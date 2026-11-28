@@ -330,6 +330,7 @@ _TEMPLATE_DATA_EXTRA_KEY = "template_data_sets_extra"
 _RENDERED_NONE = "None"
 _IMPORT_RE_COMPILE = Import.from_full_path("re.compile")
 _NEUTRALIZE_ROOT_MODEL_EXTRA_CONFIG_TEMPLATE_DATA_KEY = "neutralize_root_model_extra_config"
+_ROOT_MODEL_SUBCLASS_TEMPLATE_DATA_KEY = "root_model_subclass"
 _MIN_QUOTED_STRING_LENGTH = 2
 _LEGACY_CONFIG_LITERAL_STRINGS: frozenset[str] = frozenset({"False", "None", "True"})
 _COMPILED_PATTERN = Why(RuleId("D2.pydantic.compiled-pattern"), keyword="pattern")
@@ -2418,11 +2419,13 @@ class _PydanticV2Model(DataModel):
     def _sets_extra_itself(self) -> bool:
         """Return whether the model keeps the ``extra`` it has whatever its bases apply.
 
-        A RootModel writes none; the user's ``extra`` (``_record_template_data_extra``) stays, and so does the
-        ``extra='allow'`` of a model whose schema validators read the extra keys (``force_extra_allow``).
+        A RootModel writes none, nor does a root model class's subclass (``mark_root_model_subclass``); the user's
+        ``extra`` (``_record_template_data_extra``) stays, and so does the ``extra='allow'`` of a model whose schema
+        validators read the extra keys (``force_extra_allow``).
         """
         return (
             not self.SUPPORTS_CONFIG_EXTRA
+            or self._is_root_model_subclass()
             or bool(self._internal_template_data.get(_TEMPLATE_DATA_EXTRA_KEY))
             or bool(self.extra_template_data.get("force_extra_allow"))
         )
@@ -2430,6 +2433,40 @@ class _PydanticV2Model(DataModel):
     def _config_items_to_keep(self) -> dict[str, object]:
         """Return the items of the config the model has, which a config of its own keeps."""
         return dict(_config_dict_items(self.extra_template_data.get("config")))
+
+    @override
+    def mark_root_model_subclass(self) -> None:
+        """Make the model a root model class to Pydantic, as the subclass of one it adds nothing to.
+
+        Pydantic refuses ``extra`` in the config of a root model class from 2.2, and the root model the model inherits
+        writes none, so the model drops the one it has and every config it stores from now on leaves it out
+        (``_store_config``), whichever option, keyword or base sets it; its other items stay.
+        """
+        self._set_internal_template_data(_ROOT_MODEL_SUBCLASS_TEMPLATE_DATA_KEY, value=True)
+        if "extra" in (config_parameters := self._config_items_to_keep()):
+            self._store_own_config(config_parameters)
+
+    def _is_root_model_subclass(self) -> bool:
+        """Return whether the model subclasses a root model class it adds nothing to (``mark_root_model_subclass``)."""
+        return bool(self._internal_template_data.get(_ROOT_MODEL_SUBCLASS_TEMPLATE_DATA_KEY))
+
+    def _writes_neutral_extra_as_root_model_subclass(self) -> bool:
+        """Write the neutral ``extra`` in a config of the model's own, if it is a root model class's subclass.
+
+        Such a model takes a base that inherits the generated base class's ``extra`` beside its root model class
+        (``_neutralize_generic_extra_config_for_runtime_root_models``), which Pydantic refuses on it; return whether it
+        is one.
+        """
+        if not self._is_root_model_subclass():
+            return False
+        self._store_own_config(with_extra(self._config_items_to_keep(), None))
+        return True
+
+    def _drop_config(self) -> None:
+        """Drop the config, its items and the ``ConfigDict`` import of a model that has no config item left."""
+        self.extra_template_data.pop("config", None)
+        self._pop_internal_template_data(self._CONFIG_ITEMS_KEY)
+        self._additional_imports = [import_ for import_ in self._additional_imports if import_ != IMPORT_CONFIG_DICT]
 
     def _store_config(self, config_parameters: dict[str, Any]) -> None:
         """Store the config the model renders with the items the template writes, and import what they name.
@@ -2439,10 +2476,18 @@ class _PydanticV2Model(DataModel):
         name. A BaseModel, RootModels included, also keeps importing the run's ``--alias-generator`` where it does not
         render it (``legacy-run-alias-generator-import``): class naming avoids every imported name of a module, so
         dropping that import would rename classes, until the module import ledger binds names without writing
-        imports.
+        imports. A root model class's subclass leaves out an ``extra`` other than the neutral ``None``, which Pydantic
+        refuses on it (``mark_root_model_subclass``), and has no config where no item is left.
         """
         from datamodel_code_generator.model.pydantic_v2 import ConfigDict  # noqa: PLC0415
 
+        if self._is_root_model_subclass() and not (
+            config_parameters := {
+                key: value for key, value in config_parameters.items() if key != "extra" or value is None
+            }
+        ):
+            self._drop_config()
+            return
         validates = self._CONFIG_AS_CONFIG_DICT
         if validates and (left_out := [key for key in config_parameters if key not in ConfigDict.model_fields]):
             warn(
@@ -2855,13 +2900,19 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
         *,
         uses_generated_generic_base_class: bool,
     ) -> None:
-        """Keep a runtime helper's generic ``extra`` config off RootModel subclasses."""
+        """Keep a runtime helper's generic ``extra`` config off RootModel subclasses.
+
+        A root model class's subclass (``mark_root_model_subclass``) takes the helper base beside its root model
+        class, so it writes the neutral ``extra`` in a config of its own, keeping its other items.
+        """
         if not uses_generated_generic_base_class:
             return
         for model in runtime_models:
-            if not model.IS_ROOT_MODEL or not model._internal_template_data.get(  # noqa: SLF001
-                "schema_runtime_validation_use_base"
-            ):
+            if not model._internal_template_data.get("schema_runtime_validation_use_base"):  # noqa: SLF001
+                continue
+            if isinstance(model, _PydanticV2Model) and model._writes_neutral_extra_as_root_model_subclass():  # noqa: SLF001
+                continue
+            if not model.IS_ROOT_MODEL:
                 continue
             model._set_internal_template_data(  # noqa: SLF001
                 key=_NEUTRALIZE_ROOT_MODEL_EXTRA_CONFIG_TEMPLATE_DATA_KEY,

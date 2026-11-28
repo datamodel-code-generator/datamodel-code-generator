@@ -167,6 +167,7 @@ def test_checker_uses_generation_store_api_surface() -> None:
             "inline_shared",
             "insert_field",
             "mark_forward_references",
+            "mark_root_model_subclass",
             "mark_serialized_as_any",
             "mark_target_null",
             "name_additional_properties_classes",

@@ -218,9 +218,7 @@ class RootModel(BaseModel):
         super().__init__(**kwargs)
 
         if not _root_model_config_items(self.extra_template_data.get("config")):
-            self.extra_template_data.pop("config", None)
-            self._pop_internal_template_data(_CONFIG_ITEMS_TEMPLATE_DATA_KEY)
-            self._additional_imports = [imp for imp in self._additional_imports if imp != IMPORT_CONFIG_DICT]
+            self._drop_config()
 
     @override
     def _config_items(self) -> list[tuple[str, str]]:

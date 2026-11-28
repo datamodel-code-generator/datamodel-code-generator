@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "mid": {"$ref": "#/$defs/Mid"},
+    "closed_leaf": {"$ref": "#/$defs/ClosedLeaf"},
+    "closed_mid": {"$ref": "#/$defs/ClosedMid"},
+    "open_leaf": {"$ref": "#/$defs/OpenLeaf"}
+  },
+  "$defs": {
+    "Labels": {"type": "object", "additionalProperties": {"type": "string"}, "propertyNames": {"maxLength": 63}, "maxProperties": 2},
+    "Mid": {"description": "Labels of a pod.", "allOf": [{"$ref": "#/$defs/Labels"}]},
+    "ClosedLeaf": {"allOf": [{"$ref": "#/$defs/Mid"}], "additionalProperties": false},
+    "ClosedMid": {"allOf": [{"$ref": "#/$defs/Labels"}], "additionalProperties": false},
+    "OpenLeaf": {"description": "Labels of a node.", "allOf": [{"$ref": "#/$defs/ClosedMid"}]}
+  }
+}

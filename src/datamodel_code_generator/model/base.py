@@ -2645,6 +2645,12 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
         Only msgspec Structs take options from their bases; other models have none to take.
         """
 
+    def mark_root_model_subclass(self) -> None:
+        """Make the model a root model class, as the subclass of one it adds nothing to (``keeps_root_model_base``).
+
+        Only Pydantic v2 models write a config item a root model class refuses; other models have none to drop.
+        """
+
     def flatten_base_layouts(
         self, adopt_field: Callable[[DataModelFieldBase, bool], DataModelFieldBase]
     ) -> list[DataModelFieldBase]:

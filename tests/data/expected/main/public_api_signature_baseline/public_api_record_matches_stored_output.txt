@@ -1847,6 +1847,7 @@ class DataModel(TemplateBase, Nullable, ABC)
     def flatten_conflicting_base_layouts(self, view: BaseLayoutView, flatten: Callable[[DataModel], None]) -> None
     def keeps_inherited_field_types(self) -> bool
     def adopt_base_options(self) -> None
+    def mark_root_model_subclass(self) -> None
     def flatten_base_layouts(self, adopt_field: Callable[[DataModelFieldBase, bool], DataModelFieldBase]) -> list[DataModelFieldBase]
     def orders_required_assignments_before_defaults(self) -> bool
     def keeps_assignment_with_required_fields(self, field: DataModelFieldBase) -> bool
@@ -3731,6 +3732,8 @@ class GenerationStore
     @staticmethod
     def mark_forward_references(model: DataModel) -> None
     @staticmethod
+    def mark_root_model_subclass(model: DataModel) -> None
+    @staticmethod
     def mark_serialized_as_any(model: DataModel, wrapped: bool) -> None
     @staticmethod
     def mark_target_null(data_type: DataType) -> None
@@ -3853,6 +3856,7 @@ class GraphBuilder
     def adopt_base_options(self, model: DataModel) -> None
     def force_field_assignment(self, field_: DataModelFieldBase) -> None
     def mark_forward_references(self, model: DataModel) -> None
+    def mark_root_model_subclass(self, model: DataModel) -> None
     def mark_serialized_as_any(self, model: DataModel, wrapped: bool) -> None
     def mark_target_null(self, data_type: DataType) -> None
     def note_changed_models(self, *models: object) -> None
@@ -3927,7 +3931,7 @@ class ModelRename
     new_class_name: str
     scheme: RenameScheme | None
     reference_name: str
-NO_SITE_EFFECT: frozenset[str] = frozenset(<set of 53>)
+NO_SITE_EFFECT: frozenset[str] = frozenset(<set of 54>)
 OrderedSet: TypeAlias = dict[_OrderedSetItem, None]
     uses _OrderedSetItem = TypeVar('_OrderedSetItem')
 OwnerModels = typing.Any
@@ -5988,6 +5992,8 @@ class _PydanticV2Model(DataModel)
     def finalize_type_alias_users(cls, models: list[DataModel]) -> None
     def reads_json_bytes_as_text(self) -> bool
     def applied_config(self) -> tuple[dict[str, str], frozenset[str] | None]
+    @override
+    def mark_root_model_subclass(self) -> None
 # a base of datamodel_code_generator.model.pydantic_v2.types.AnnotatedConstraintDataType
 class _RuntimeAnnotatedDataType(PydanticV2DataType)
     @property
