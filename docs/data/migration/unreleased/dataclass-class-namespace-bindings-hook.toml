@@ -1,0 +1,14 @@
+[[change]]
+id = "dataclass-class-namespace-bindings-hook"
+category = "api"
+title = "Model hook that names what a class's namespace holds where a subclass's annotations are evaluated in it"
+summary = "DataModel.class_namespace_bindings returns, by field name, what the namespace of a generated class holds once the model library has built it ('none' for None, 'object' for any other value): the fields its body binds and the inherited names the library binds on it, which a pydantic dataclass base gives a subclass whose annotations Pydantic evaluates in the base's namespace. The generated module reads it to alias an import or builtin such a name hides. Nothing is removed or changed."
+refs = ["#7636"]
+decision = ["#7636"]
+source = "release-note"
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.model.base.DataModel"] }
+covers = [
+    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
+]

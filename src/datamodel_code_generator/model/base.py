@@ -2448,6 +2448,10 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
     """Whether the first base of a class gives an option its bases set differently, not the last (msgspec)."""
     EVALUATES_ANNOTATIONS_IN_BASES: ClassVar[bool] = False
     """Whether the library evaluates a field's string annotation in the namespace of each base declaring it too."""
+    _INHERITED_ATTRIBUTE_REGIMES: ClassVar[tuple[_InheritedRegime, ...]] = ()
+    """How the library binds the inherited names a base's field declaration gives the class, where it evaluates the
+    annotations of a subclass in the namespace of its bases (``EVALUATES_ANNOTATIONS_IN_BASES``): the regimes
+    (``_InheritedRegime``) of its releases, of which ``_inherited_attribute_regimes`` keeps those the target admits."""
     _SETS_INHERITED_DEFAULTS: ClassVar[bool] = False
     """Whether the library sets the defaults of inherited fields on the class before it evaluates its annotations."""
     FIELD_ASSIGNMENT_CHECKER: ClassVar[Callable[[DataModelFieldBase], bool]] = staticmethod(_has_field_assignment)
@@ -3461,6 +3465,96 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
             and facts.participates_in_constructor
         }
 
+    def _class_attribute_kinds(self) -> dict[str, _ClassAttributeKind]:
+        """Return what the class holds, once the library has built it, under the name of each field its body binds.
+
+        ``field`` for an assignment the library keeps as the attribute, one from which the constructor takes no value
+        default (Pydantic leaves its ``FieldInfo``), ``none`` for ``None`` and ``object`` for any other value. A field
+        that stays an attribute of the class without an assignment (``class_attribute_hides_named_type``: the
+        ``member_descriptor`` of a dataclass with slots) is an ``object`` too.
+        """
+        body = _class_body_fields(self)
+        kinds: dict[str, _ClassAttributeKind] = {
+            name: "field" if facts.constructor_default != "value" else "none" if field.default is None else "object"
+            for field in body
+            if (name := field.name) and (facts := self._field_assignment_facts(field)).binds_class_attribute
+        }
+        kinds.update(
+            (name, "object")
+            for field in body
+            if (name := field.name)
+            and self.class_attribute_hides_named_type(field, assigned=False, resolved_late=True, as_string=False)
+        )
+        return kinds
+
+    def class_namespace_bindings(self) -> dict[str, Literal["none", "object"]]:
+        """Return what the namespace of the class holds where the library evaluates a subclass's annotations in it.
+
+        By the name of each field its body binds, what the class holds once the library has built it
+        (``_class_attribute_kinds``, a field's declaration kept as the attribute being an ``object``), beside the
+        inherited names the library binds on it (``_inherited_attribute_bindings``): ``none`` for ``None``, ``object``
+        for any other value.
+        """
+        return {
+            **self._inherited_attribute_bindings(),
+            **{name: "none" if kind == "none" else "object" for name, kind in self._class_attribute_kinds().items()},
+        }
+
+    def _inherited_attribute_regimes(self) -> tuple[_InheritedRegime, ...]:
+        """Return the regimes of ``_INHERITED_ATTRIBUTE_REGIMES`` that the releases the target admits follow: all."""
+        return self._INHERITED_ATTRIBUTE_REGIMES
+
+    def _inherited_attribute_bindings(self) -> dict[str, Literal["none", "object"]]:
+        """Return what the library binds on the class under the names it inherits, as the namespace of a base.
+
+        By the name of each field the class body does not declare that the class holds once the library has built it
+        (``none`` for ``None``, ``object`` for any other value) in a regime the target admits
+        (``_inherited_attribute_regimes``), a declaration kept as the attribute being an ``object``.
+        """
+        return _merged_bindings(
+            *(
+                {
+                    name: "object" if kind == "field" else kind
+                    for name, kind in self._inherited_attributes(regime, {}).items()
+                }
+                for regime in self._inherited_attribute_regimes()
+            )
+        )
+
+    def _inherited_attributes(
+        self, regime: _InheritedRegime, known: dict[int, dict[str, _ClassAttributeKind]]
+    ) -> dict[str, _ClassAttributeKind]:
+        """Return what the library binds on the class under the inherited names its body does not declare.
+
+        A name whose attribute is a field declaration where Python's lookup finds it (``nearest``: the first base in the
+        method resolution order whose built class holds the name, a name the library bound on that base included) takes
+        the declaration in ``wraps-inherited``, and in ``sets-collected`` the default of the collected field
+        (``collected``, `get_effective_fields`) where the constructor takes that with a value. ``known`` holds the bases
+        already read, each before its own bases are, so an inheritance cycle ends.
+        """
+        if (found := known.get(id(self))) is not None:
+            return found
+        known[id(self)] = found = {}
+        if not self.base_classes:
+            return found
+
+        def held(base: DataModel) -> Iterable[tuple[str, _ClassAttributeKind]]:
+            return {**base._inherited_attributes(regime, known), **base._class_attribute_kinds()}.items()
+
+        ancestors = linearize_data_models([self])[1:]
+        nearest = _mro.resolve_members(ancestors, held, operator.itemgetter(0))
+        body = {field.name for field in _class_body_fields(self)}
+        for name, (_, field) in _effective_field_owners(self, ancestors).items():
+            if name in body or (resolved := nearest.get(name)) is None or resolved[1][1] != "field":
+                continue
+            if regime == "wraps-inherited":
+                found[name] = "field"
+            elif (facts := self._field_assignment_facts(field)).constructor_default == "value" and (
+                facts.participates_in_constructor
+            ):
+                found[name] = "none" if field.default is None else "object"
+        return found
+
     def assigns_forward_reference_field(  # noqa: PLR6301
         self,
         field: DataModelFieldBase,  # noqa: ARG002
@@ -4269,6 +4363,34 @@ def python_base_classes(model: DataModel) -> list[BaseClassDataType] | None:
         for index, source in enumerate(sort_data_models_for_mro(_find_base_classes_of(bases)))
     }
     return sorted(bases, key=lambda base: order.get(model_key_of(base.reference), 0) if base.reference else 0)
+
+
+_ClassAttributeKind: TypeAlias = Literal["none", "object", "field"]
+"""What a class holds under the name of a field once the library has built it (`DataModel._class_attribute_kinds`).
+
+* ``none``: the value ``None``.
+* ``object``: any other value, or a descriptor.
+* ``field``: the declaration of the field that the library keeps as the attribute (a Pydantic ``FieldInfo``).
+"""
+
+
+_InheritedRegime: TypeAlias = Literal["wraps-inherited", "sets-collected"]
+"""How a library release binds a name on a class that a base's field declaration attribute gives the class.
+
+* ``wraps-inherited`` (Pydantic 2.6 to 2.11): it copies the ``FieldInfo`` into the class for every annotation of the
+  method resolution order, which keeps it as the attribute (``make_pydantic_fields_compatible``).
+* ``sets-collected`` (Pydantic 2.1 and later): it sets the default of the field that ``__dataclass_fields__`` collects
+  on the class where that has a value (``collect_dataclass_fields``).
+"""
+
+
+def _merged_bindings(*bindings: Mapping[str, Literal["none", "object"]]) -> dict[str, Literal["none", "object"]]:
+    """Return the names any of ``bindings`` binds: ``object`` where they bind a name to different values."""
+    merged: dict[str, Literal["none", "object"]] = {}
+    for binding in bindings:
+        for name, kind in binding.items():
+            merged[name] = kind if merged.get(name, kind) == kind else "object"
+    return merged
 
 
 _ClassVarRow: TypeAlias = Literal["declared", "no-place"]

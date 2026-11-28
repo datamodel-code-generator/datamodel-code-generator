@@ -1020,6 +1020,15 @@ REJECTION_EXCLUDED_CASES: dict[str, str] = {
                 f"openapi/allof_parents_as_models/required_names.yaml::components.schemas.{name}"
                 for name in ("NewPet", "NewPetFirst", "Owner")
             ),
+            *(
+                f"jsonschema/field_name_bindings_dataclass_bases/{name}.json"
+                for name in (
+                    "diamond_deeper",
+                    "diamond_redeclared",
+                    "diamond_subclass_own",
+                    "diamond_subclass_redeclared",
+                )
+            ),
         ),
         "a property that a later allOf parent requires stays optional in the model, whose class takes the parents in "
         "order (class D(B, C) keeps B's optional kind over C's required one), so it takes a payload without kind "

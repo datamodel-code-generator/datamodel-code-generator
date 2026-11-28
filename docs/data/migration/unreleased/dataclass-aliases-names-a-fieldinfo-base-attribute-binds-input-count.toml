@@ -1,0 +1,7 @@
+[[change]]
+id = "dataclass-aliases-names-a-fieldinfo-base-attribute-binds-input-count"
+extends = "dataclass-later-base-input-count"
+refs = ["#7636"]
+covers = [
+    "main/payload_validation/cases_cover_discovered_schema_files.txt",
+]
