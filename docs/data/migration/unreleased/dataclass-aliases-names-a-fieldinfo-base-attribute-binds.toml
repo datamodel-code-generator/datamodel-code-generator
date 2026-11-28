@@ -3,8 +3,8 @@ id = "dataclass-aliases-names-a-fieldinfo-base-attribute-binds"
 category = "crash-fix"
 title = "A pydantic dataclass aliases a builtin or module that an inherited name Pydantic binds hides"
 summary = "A pydantic_v2.dataclass failed to import when a class inherits a field through two bases, one of which redeclares it as a required Field(), and an annotation of the class names a builtin or module of that name (class Concert(Gig, Show) where Show redeclares list: int = Field(...) and Concert has tags: list[str], also with each class in its own module). Python finds the inherited name in the nearest base, where it is the FieldInfo of that Field(): Pydantic 2.6 to 2.11 copy it into the class, Pydantic 2.1 to 2.5 and 2.12 and later set the default of None that the dataclass fields collect through the other base, and both evaluate the class's annotations in that namespace, which raised a TypeError. A subclass of such a class failed the same way. The module now imports the builtin or module under an alias the field name does not hide (from builtins import list as list_aliased, from datetime import date as date_aliased) and names the alias in the annotation. These modules failed to import; the modules that failed only on Pydantic 2.6 to 2.11 are in the on-2-6-to-2-11 record. Class names, field names and order, bases, __init__ parameters and parsed values are the same, and the output for every other backend is unchanged."
-refs = ["#7636", "#7625"]
-decision = ["#7636"]
+refs = ["#7637", "#7625"]
+decision = ["#7637"]
 kind = "default-output"
 action = "none"
 source = "release-note"
