@@ -73,6 +73,91 @@ deps = x
 
 [testenv:client-httpx2-{min,max}-e2e]
 """
+UNITS = "tests/test_units.py"
+MODULE = """\"\"\"Units.\"\"\"
+
+import json
+from typing import TYPE_CHECKING
+
+import pytest
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+_A = 1
+_B = [_A]
+_C = [item for item in _B]
+_SORTED = sorted(_B, key=lambda item: item)
+_CASES = []
+
+
+def _register(function):
+    _CASES.append(function)
+    return function
+
+
+@_register
+def _case():
+    return 1
+
+
+def _helper():
+    return _B
+
+
+@pytest.fixture
+def data():
+    return 1
+
+
+def test_constant():
+    assert _A
+
+
+def test_helper():
+    assert _helper()
+
+
+@pytest.mark.parametrize("case", _CASES)
+def test_registered(case):
+    assert case()
+
+
+def test_loads():
+    assert json.loads("1")
+
+
+def test_plain():
+    pass
+
+
+if __name__ == "__main__":
+    pass
+"""
+NEW_TESTS = "".join(f"\n\ndef test_target_{n}():\n    assert _TARGET\n" for n in range(3))
+DYNAMIC_TESTS = """
+
+def test_globals():
+    assert globals()
+
+
+def test_exec():
+    exec("".join(["_", "B"]))
+
+
+def test_exec_in_a_namespace():
+    exec("x = 1", {})
+"""
+RESET = """
+
+def _reset():
+    global _A
+    _A = 0
+    _B[0] = 0
+
+
+_RESET = _reset()
+"""
 BASE = {
     f"{SRC}/__init__.py": "",
     f"{SRC}/parser/jsonschema.py": "value = 1\n",
@@ -138,6 +223,70 @@ CASES: dict[str, dict[str, dict[str, str | None]]] = {
     },
     "removed-test-function": {"head": {"tests/test_guide.py": TEST.partition("\n\n\n")[0] + "\n"}},
     "changed-module-level-code": {"head": {"tests/test_guide.py": "import os\n\n\n" + TEST}},
+    "changed-module-constant": {"base": {UNITS: MODULE}, "head": {UNITS: MODULE.replace("_A = 1", "_A = 2")}},
+    "changed-constant-through-a-helper": {
+        "base": {UNITS: MODULE},
+        "head": {UNITS: MODULE.replace("_B = [_A]", "_B = [_A, 2]")},
+    },
+    "changed-helper-body": {
+        "base": {UNITS: MODULE},
+        "head": {UNITS: MODULE.replace("return _B", "return list(_B)")},
+    },
+    "changed-helper-a-decorator-registers": {
+        "base": {UNITS: MODULE},
+        "head": {UNITS: MODULE.replace("return 1\n\n\ndef _helper", "return 2\n\n\ndef _helper")},
+    },
+    "added-constant-used-by-added-tests": {
+        "base": {UNITS: MODULE},
+        "head": {UNITS: MODULE.replace("_A = 1\n", '_A = 1\n_TARGET = ["--target", "2"]\n') + NEW_TESTS},
+    },
+    "removed-module-constant": {"base": {UNITS: MODULE}, "head": {UNITS: MODULE.replace("_A = 1\n", "")}},
+    "added-import": {
+        "base": {UNITS: MODULE},
+        "head": {UNITS: MODULE.replace("import json\n", "import json\nimport os\n")},
+    },
+    "moved-import": {
+        "base": {UNITS: MODULE},
+        "head": {UNITS: MODULE.replace("import json\n", "").replace("import pytest\n", "import json\nimport pytest\n")},
+    },
+    "import-binding-another-object": {
+        "base": {UNITS: MODULE},
+        "head": {UNITS: MODULE.replace("import json\n", "import ujson as json\n")},
+    },
+    "changed-type-checking-import": {
+        "base": {UNITS: MODULE},
+        "head": {UNITS: MODULE.replace("from pathlib import Path", "from pathlib import Path, PurePath")},
+    },
+    "changed-fixture": {
+        "base": {UNITS: MODULE},
+        "head": {UNITS: MODULE.replace("def data():\n    return 1", "def data():\n    return 2")},
+    },
+    "added-module-level-call": {"base": {UNITS: MODULE}, "head": {UNITS: MODULE + '\nprint("x")\n'}},
+    "added-pytestmark": {"base": {UNITS: MODULE}, "head": {UNITS: MODULE + "\npytestmark = pytest.mark.slow\n"}},
+    "changed-constant-a-module-level-statement-reads": {
+        "base": {UNITS: MODULE + "\nassert _A\n"},
+        "head": {UNITS: MODULE.replace("_A = 1", "_A = 2") + "\nassert _A\n"},
+    },
+    "changed-constant-beside-a-test-reading-globals": {
+        "base": {UNITS: MODULE + DYNAMIC_TESTS},
+        "head": {UNITS: MODULE.replace("_B = [_A]", "_B = [_A, 2]") + DYNAMIC_TESTS},
+    },
+    "changed-helper-run-at-import-that-sets-a-global": {
+        "base": {UNITS: MODULE + RESET},
+        "head": {UNITS: MODULE + RESET.replace("_A = 0", "_A = 3")},
+    },
+    "changed-statements-on-one-line": {
+        "base": {UNITS: MODULE},
+        "head": {UNITS: MODULE.replace("_A = 1", "_A = 2; _D = 0")},
+    },
+    "changed-module-docstring": {
+        "base": {UNITS: MODULE},
+        "head": {UNITS: MODULE.replace("Units.", "The units.")},
+    },
+    "added-star-import": {
+        "base": {UNITS: MODULE},
+        "head": {UNITS: MODULE.replace("import json\n", "import json\nfrom os.path import *\n")},
+    },
     "changed-test-named-fixture": {
         "base": {
             "tests/test_guide.py": "import pytest\n\n\n@pytest.fixture\ndef test_data() -> int:\n    return 1\n\n\n"
