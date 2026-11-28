@@ -1,0 +1,3 @@
+exit status 0
+tests/test_units.py::test_requests_a_made_fixture
+tests/test_units.py::test_requests_an_imported_fixture

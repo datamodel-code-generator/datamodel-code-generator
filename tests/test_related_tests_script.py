@@ -148,6 +148,20 @@ def test_exec():
 def test_exec_in_a_namespace():
     exec("x = 1", {})
 """
+FIXTURES = """
+
+from tests.servers import local_server
+
+server = make_fixture("one")
+
+
+def test_requests_an_imported_fixture(local_server):
+    pass
+
+
+def test_requests_a_made_fixture(server):
+    pass
+"""
 RESET = """
 
 def _reset():
@@ -282,6 +296,22 @@ CASES: dict[str, dict[str, dict[str, str | None]]] = {
     "changed-module-docstring": {
         "base": {UNITS: MODULE},
         "head": {UNITS: MODULE.replace("Units.", "The units.")},
+    },
+    "changed-fixture-requested-by-a-parameter": {
+        "base": {UNITS: MODULE + FIXTURES},
+        "head": {UNITS: MODULE + FIXTURES.replace("tests.servers", "tests.other_servers").replace("one", "two")},
+    },
+    "changed-import-kept-for-its-effect": {
+        "base": {UNITS: MODULE.replace("import pytest\n", "import pytest\n\nfrom tests.helpers import isolate_env\n")},
+        "head": {UNITS: MODULE.replace("import pytest\n", "import pytest\n\nfrom tests.other import isolate_env\n")},
+    },
+    "changed-import-a-type-checking-block-reads": {
+        "base": {UNITS: MODULE},
+        "head": {UNITS: MODULE.replace("from typing import", "from typing_extensions import")},
+    },
+    "removed-submodule-import-kept-for-its-effect": {
+        "base": {UNITS: MODULE.replace("import json\n", "import json\nimport json.decoder\n")},
+        "head": {UNITS: MODULE},
     },
     "added-star-import": {
         "base": {UNITS: MODULE},
