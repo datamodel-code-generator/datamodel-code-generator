@@ -249,7 +249,6 @@ def _numeric_type_domain(schema_type: str | list[str]) -> frozenset[str] | None:
 
 
 _INHERITED_ARRAY_EXTRA_CONSTRAINT_FIELDS = frozenset({"contains", "maxContains", "minContains"})
-_RAW_SCHEMA_EXPLICIT_FIELD_EXTRAS_KEY = "_raw_schema_explicit_field_extras"
 
 
 def _without_contains_keywords(extras: Mapping[str, Any]) -> dict[str, Any]:

@@ -212,6 +212,7 @@ def test_checker_uses_generation_store_api_surface() -> None:
             "set_type_discriminator",
             "set_type_expressions",
             "swap_data_type",
+            "take_explicit_field_extras",
             "update_model_reference",
             "use_assignment_for_forward_references",
             "use_typing_generics",

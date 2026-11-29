@@ -9018,22 +9018,6 @@ count = 2
 heuristic = 2
 
 [[entries]]
-path = "src/datamodel_code_generator/parser/_rw_split.py"
-qualname = "prepare_required_inherited_field"
-rule_code = "MUT201"
-target = "DataModelFieldBase._raw_schema_explicit_field_extras"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_rw_split.py"
-qualname = "prepare_required_inherited_field"
-rule_code = "MUT201"
-target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
 path = "src/datamodel_code_generator/parser/_schema_documents.py"
 qualname = "_anchors_read_as_data"
 rule_code = "MUT204"

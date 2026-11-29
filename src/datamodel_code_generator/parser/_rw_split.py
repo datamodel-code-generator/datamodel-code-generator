@@ -42,11 +42,7 @@ from datamodel_code_generator.parser._passes._shared import (
 from datamodel_code_generator.parser._schema_dispatch import SchemaSite, TypedChild
 from datamodel_code_generator.parser._schema_documents import lenient_ref
 from datamodel_code_generator.parser._schema_object import JsonSchemaObject
-from datamodel_code_generator.parser._schema_reading import (
-    _RAW_SCHEMA_EXPLICIT_FIELD_EXTRAS_KEY,
-    _declares_key_keywords,
-    _merges_ref_siblings,
-)
+from datamodel_code_generator.parser._schema_reading import _declares_key_keywords, _merges_ref_siblings
 from datamodel_code_generator.python_literal import _make_referencing_type_expression
 from datamodel_code_generator.reference import (
     _is_special_path,
@@ -658,9 +654,7 @@ def prepare_required_inherited_field(
 ) -> None:
     """Remove inherited constructor defaults while retaining explicit child metadata."""
     explicit_extras = (
-        overriding_field.__dict__.pop(_RAW_SCHEMA_EXPLICIT_FIELD_EXTRAS_KEY, overriding_field.extras)
-        if overriding_field is not None
-        else ()
+        parser._graph_builder.take_explicit_field_extras(overriding_field) if overriding_field is not None else ()
     )
     parser.data_model_type.prepare_required_inherited_field(
         field,

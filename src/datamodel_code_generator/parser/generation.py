@@ -82,6 +82,7 @@ from datamodel_code_generator.parser._facts import Phase
 from datamodel_code_generator.parser._passes._keys import (
     _RAW_SCHEMA_DEFAULT_KEY,
     _RAW_SCHEMA_DEFAULT_UNDEFINED,
+    _RAW_SCHEMA_EXPLICIT_FIELD_EXTRAS_KEY,
     _SITE_CONSTRAINTS_KEY,
 )
 from datamodel_code_generator.parser._phases import FinalFacts, ModuleFacts
@@ -232,6 +233,7 @@ NO_SITE_EFFECT: frozenset[str] = frozenset({
     "set_module_models",
     "set_type_discriminator",
     "set_type_expressions",
+    "take_explicit_field_extras",
     "update_model_reference",
     "use_assignment_for_forward_references",
     "use_typing_generics",
@@ -1513,6 +1515,14 @@ class GenerationStore:  # noqa: PLR0904
         if restored or (len(field_.__dict__), len(field_.extras)) != before:
             bump_field(field_)
         return restored
+
+    @staticmethod
+    def take_explicit_field_extras(field_: DataModelFieldBase) -> Collection[str]:
+        """Return and drop the extras the property of an override declares itself, else the extras of the field.
+
+        The field keeps its revision: nothing but this operation reads them.
+        """
+        return field_.__dict__.pop(_RAW_SCHEMA_EXPLICIT_FIELD_EXTRAS_KEY, field_.extras)
 
     @staticmethod
     def adopt_base_options(model: DataModel) -> None:
@@ -2823,6 +2833,10 @@ class GraphBuilder:
     def swap_data_type(self, data_type: DataType, new_data_type: DataType, *, refresh: Refresh = "now") -> None:
         """Put ``new_data_type`` where ``data_type`` is in its parent: a field's type or a member of a data type."""
         self._store.swap_data_type(data_type, new_data_type, refresh=refresh)
+
+    def take_explicit_field_extras(self, field_: DataModelFieldBase) -> Collection[str]:
+        """Return and drop the extras the property of an override declares itself through the store."""
+        return self._store.take_explicit_field_extras(field_)
 
     def update_model_reference(
         self, model: DataModel, *, new_path: str | None = None, new_file_path: Path | None = None

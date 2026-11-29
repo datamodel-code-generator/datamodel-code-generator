@@ -816,6 +816,7 @@ ATTRIBUTE_FACTS: tuple[AttributeFact, ...] = (
         FactKind.FACT,
         (Fact.METADATA,),
         Phase.MODULES,
+        store_ops=("take_explicit_field_extras",),
         access=Access.DICT_KEY,
     ),
     AttributeFact(
