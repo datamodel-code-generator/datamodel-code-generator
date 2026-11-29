@@ -972,6 +972,17 @@ def show(flag: bool) -> None:
         "head": _stored_lists({"one": [GAP.format(1)], "five": [NO_SEED]}),
         "args": ["--enforce"],
     },
+    "per-file-kinds-changed-files": {
+        "base": {
+            "src/pkg/kept.py": PRAGMA_FILE,
+            "src/pkg/gone.py": ANY_USES,
+            "src/pkg/c.py": COMMENTS,
+            "src/pkg/sub/ruff.toml": "line-length = 100\n",
+            "tests/test_rule.py": SCOPE_WALK,
+        },
+        "head": {"src/pkg/gone.py": None, "src/pkg/c.py": COMMENTS_MOVED, "src/pkg/d.py": DODGES},
+        "args": ["--enforce"],
+    },
     "source-rules": {"base": SOURCE_RULES_BASE, "head": SOURCE_RULES_HEAD, "args": ["--enforce"]},
     "source-rules-unchanged": {"base": SOURCE_RULES_BASE, "head": {}, "args": ["--enforce"]},
     "source-rules-unparsable": {"base": SOURCE_RULES_BASE, "head": {"tests/data/python/newer.py": UNPARSABLE}},
@@ -1029,9 +1040,13 @@ def show(flag: bool) -> None:
 }
 
 
-def _write(root: Path, files: dict[str, str]) -> None:
+def _write(root: Path, files: dict[str, str | None]) -> None:
+    """Write each file; ``None`` removes it."""
     for name, text in files.items():
         path = root / name
+        if text is None:
+            path.unlink()
+            continue
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8", newline="\n")
 
@@ -1039,11 +1054,14 @@ def _write(root: Path, files: dict[str, str]) -> None:
 def _repository(
     tmp_path: Path,
     base: dict[str, str],
-    head: dict[str, str],
+    head: dict[str, str | None],
     ahead: dict[str, str] | None = None,
     subject: str = "head",
 ) -> Path:
-    """Commit the base files on branch ``base``, ``ahead`` files on a branch beyond it, then the head on ``main``."""
+    """Commit the base files on branch ``base``, ``ahead`` files on a branch beyond it, then the head on ``main``.
+
+    A head file of ``None`` removes the file.
+    """
     repository = tmp_path / "repository"
     _write(repository, {**BASE, **base})
     for command in (["init", "-q", "-b", "main"], ["add", "-A"], ["commit", "-q", "-m", "base"], ["branch", "base"]):
