@@ -1,0 +1,14 @@
+[[change]]
+id = "dataclass-namespace-bindings-hook-on-the-base"
+category = "api"
+title = "pydantic_v2.dataclass.DataClass no longer overrides inherited_namespace_bindings"
+summary = "DataModel.inherited_namespace_bindings now holds, for every model class, the inherited names the model library binds where a base's attribute is a FieldInfo; pydantic_v2.dataclass.DataClass no longer overrides it, as the defaults Pydantic 2.0 sets are no longer bound for any target. Nothing else is removed or changed."
+refs = ["#1"]
+decision = ["#1"]
+kind = "python-api"
+action = "review"
+source = "release-note"
+affects = { python_api = ["datamodel_code_generator.model.base.DataModel", "datamodel_code_generator.model.pydantic_v2.dataclass.DataClass"] }
+covers = [
+    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
+]
