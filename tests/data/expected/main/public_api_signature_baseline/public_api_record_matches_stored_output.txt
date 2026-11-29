@@ -3557,7 +3557,7 @@ class PydanticFloors
     def of(self, parser: object) -> PydanticFloor | None
     def refused_bytes_patterns_of(self, parser: object) -> tuple[str, ...]
 REQUIREMENTS: Final[Mapping[Construct, Requirement]] = MappingProxyType({row.construct: row for row in _ROWS})
-    uses _ROWS: Final[tuple[Requirement, ...]] = <tuple of 48>
+    uses _ROWS: Final[tuple[Requirement, ...]] = <tuple of 49>
 ReferenceMapSet = dict[str, set[str]]
 class Result(BaseModel)
     model_config = ConfigDict(defer_build=True)
