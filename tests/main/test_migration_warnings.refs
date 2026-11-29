@@ -20,9 +20,11 @@ ignore	main/migration_warnings/migration_api_warning_filters[ignore].txt	= main/
 both	main/migration_warnings/migration_notices_batch_deduplicated[both].model.py
 both	main/migration_warnings/migration_notices_batch_deduplicated[both].warnings.txt	= main/migration_warnings/optional.txt
 both	main/migration_warnings/migration_notices_batch_deduplicated[both].warnings.txt	@black<24.3
+both	main/migration_warnings/migration_notices_batch_deduplicated[both].warnings.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_batch_deduplicated[both].warnings@black-lt-24.3_isort-lt-6.txt
 implicit	main/migration_warnings/migration_notices_batch_deduplicated[implicit].model.py	= main/migration_warnings/migration_notices_batch_deduplicated[both].model.py
 implicit	main/migration_warnings/migration_notices_batch_deduplicated[implicit].warnings.txt	= main/migration_warnings/default.txt
 implicit	main/migration_warnings/migration_notices_batch_deduplicated[implicit].warnings.txt	@black<24.3
+implicit	main/migration_warnings/migration_notices_batch_deduplicated[implicit].warnings.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_batch_deduplicated[implicit].warnings@black-lt-24.3_isort-lt-6.txt
 new-preset	main/migration_warnings/migration_notices_batch_deduplicated[new-preset].model.py	= main/migration_warnings/migration_notices_batch_deduplicated[both].model.py
 new-preset	main/migration_warnings/migration_notices_batch_deduplicated[new-preset].warnings.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 [test_migration_notices_name_the_code_that_called_generate]
@@ -38,6 +40,7 @@ api-both	main/migration_warnings/migration_notices_real_generation[api-both].bla
 api-both	main/migration_warnings/migration_notices_real_generation[api-both].black.txt	@black<24.3	= main/migration_warnings/migration_notices_real_generation[api-black].black.txt
 api-both	main/migration_warnings/migration_notices_real_generation[api-both].default.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 api-both	main/migration_warnings/migration_notices_real_generation[api-both].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+api-both	main/migration_warnings/migration_notices_real_generation[api-both].isort.txt	@black<24.3,isort<6
 api-both	main/migration_warnings/migration_notices_real_generation[api-both].model.py	= main/migration_warnings/migration_notices_batch_deduplicated[both].model.py
 api-both	main/migration_warnings/migration_notices_real_generation[api-both].optional.txt	= main/migration_warnings/optional.txt
 api-builtin	main/migration_warnings/migration_notices_real_generation[api-builtin].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
@@ -49,6 +52,7 @@ api-custom	main/migration_warnings/migration_notices_real_generation[api-custom]
 api-custom	main/migration_warnings/migration_notices_real_generation[api-custom].black.txt	@black<24.3	= main/migration_warnings/migration_notices_real_generation[api-black].black.txt
 api-custom	main/migration_warnings/migration_notices_real_generation[api-custom].default.txt	= main/migration_warnings/default.txt
 api-custom	main/migration_warnings/migration_notices_real_generation[api-custom].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+api-custom	main/migration_warnings/migration_notices_real_generation[api-custom].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 api-custom	main/migration_warnings/migration_notices_real_generation[api-custom].model.py
 api-custom	main/migration_warnings/migration_notices_real_generation[api-custom].optional.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 api-empty	main/migration_warnings/migration_notices_real_generation[api-empty].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
@@ -60,11 +64,13 @@ api-implicit	main/migration_warnings/migration_notices_real_generation[api-impli
 api-implicit	main/migration_warnings/migration_notices_real_generation[api-implicit].black.txt	@black<24.3	= main/migration_warnings/migration_notices_real_generation[api-black].black.txt
 api-implicit	main/migration_warnings/migration_notices_real_generation[api-implicit].default.txt	= main/migration_warnings/default.txt
 api-implicit	main/migration_warnings/migration_notices_real_generation[api-implicit].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+api-implicit	main/migration_warnings/migration_notices_real_generation[api-implicit].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 api-implicit	main/migration_warnings/migration_notices_real_generation[api-implicit].model.py	= main/migration_warnings/migration_notices_batch_deduplicated[both].model.py
 api-implicit	main/migration_warnings/migration_notices_real_generation[api-implicit].optional.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 api-isort	main/migration_warnings/migration_notices_real_generation[api-isort].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 api-isort	main/migration_warnings/migration_notices_real_generation[api-isort].default.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 api-isort	main/migration_warnings/migration_notices_real_generation[api-isort].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+api-isort	main/migration_warnings/migration_notices_real_generation[api-isort].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 api-isort	main/migration_warnings/migration_notices_real_generation[api-isort].model.py	= main/migration_warnings/migration_notices_batch_deduplicated[both].model.py
 api-isort	main/migration_warnings/migration_notices_real_generation[api-isort].optional.txt	= main/migration_warnings/optional.txt
 api-new-preset	main/migration_warnings/migration_notices_real_generation[api-new-preset].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
@@ -76,6 +82,7 @@ api-old-preset	main/migration_warnings/migration_notices_real_generation[api-old
 api-old-preset	main/migration_warnings/migration_notices_real_generation[api-old-preset].black.txt	@black<24.3	= main/migration_warnings/migration_notices_real_generation[api-black].black.txt
 api-old-preset	main/migration_warnings/migration_notices_real_generation[api-old-preset].default.txt	= main/migration_warnings/default.txt
 api-old-preset	main/migration_warnings/migration_notices_real_generation[api-old-preset].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+api-old-preset	main/migration_warnings/migration_notices_real_generation[api-old-preset].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 api-old-preset	main/migration_warnings/migration_notices_real_generation[api-old-preset].model.py	= main/migration_warnings/migration_notices_batch_deduplicated[both].model.py
 api-old-preset	main/migration_warnings/migration_notices_real_generation[api-old-preset].optional.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 api-ruff	main/migration_warnings/migration_notices_real_generation[api-ruff].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
@@ -93,6 +100,7 @@ cli-both	main/migration_warnings/migration_notices_real_generation[cli-both].bla
 cli-both	main/migration_warnings/migration_notices_real_generation[cli-both].black.txt	@black<24.3	= main/migration_warnings/migration_notices_real_generation[api-black].black.txt
 cli-both	main/migration_warnings/migration_notices_real_generation[cli-both].default.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 cli-both	main/migration_warnings/migration_notices_real_generation[cli-both].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+cli-both	main/migration_warnings/migration_notices_real_generation[cli-both].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 cli-both	main/migration_warnings/migration_notices_real_generation[cli-both].model.py	= main/migration_warnings/migration_notices_batch_deduplicated[both].model.py
 cli-both	main/migration_warnings/migration_notices_real_generation[cli-both].optional.txt	= main/migration_warnings/optional.txt
 cli-builtin	main/migration_warnings/migration_notices_real_generation[cli-builtin].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
@@ -104,6 +112,7 @@ cli-custom	main/migration_warnings/migration_notices_real_generation[cli-custom]
 cli-custom	main/migration_warnings/migration_notices_real_generation[cli-custom].black.txt	@black<24.3	= main/migration_warnings/migration_notices_real_generation[api-black].black.txt
 cli-custom	main/migration_warnings/migration_notices_real_generation[cli-custom].default.txt	= main/migration_warnings/default.txt
 cli-custom	main/migration_warnings/migration_notices_real_generation[cli-custom].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+cli-custom	main/migration_warnings/migration_notices_real_generation[cli-custom].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 cli-custom	main/migration_warnings/migration_notices_real_generation[cli-custom].model.py	= main/migration_warnings/migration_notices_real_generation[api-custom].model.py
 cli-custom	main/migration_warnings/migration_notices_real_generation[cli-custom].optional.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 cli-empty	main/migration_warnings/migration_notices_real_generation[cli-empty].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
@@ -115,11 +124,13 @@ cli-implicit	main/migration_warnings/migration_notices_real_generation[cli-impli
 cli-implicit	main/migration_warnings/migration_notices_real_generation[cli-implicit].black.txt	@black<24.3	= main/migration_warnings/migration_notices_real_generation[api-black].black.txt
 cli-implicit	main/migration_warnings/migration_notices_real_generation[cli-implicit].default.txt	= main/migration_warnings/default.txt
 cli-implicit	main/migration_warnings/migration_notices_real_generation[cli-implicit].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+cli-implicit	main/migration_warnings/migration_notices_real_generation[cli-implicit].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 cli-implicit	main/migration_warnings/migration_notices_real_generation[cli-implicit].model.py	= main/migration_warnings/migration_notices_batch_deduplicated[both].model.py
 cli-implicit	main/migration_warnings/migration_notices_real_generation[cli-implicit].optional.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 cli-isort	main/migration_warnings/migration_notices_real_generation[cli-isort].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 cli-isort	main/migration_warnings/migration_notices_real_generation[cli-isort].default.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 cli-isort	main/migration_warnings/migration_notices_real_generation[cli-isort].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+cli-isort	main/migration_warnings/migration_notices_real_generation[cli-isort].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 cli-isort	main/migration_warnings/migration_notices_real_generation[cli-isort].model.py	= main/migration_warnings/migration_notices_batch_deduplicated[both].model.py
 cli-isort	main/migration_warnings/migration_notices_real_generation[cli-isort].optional.txt	= main/migration_warnings/optional.txt
 cli-new-preset	main/migration_warnings/migration_notices_real_generation[cli-new-preset].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
@@ -131,6 +142,7 @@ cli-old-preset	main/migration_warnings/migration_notices_real_generation[cli-old
 cli-old-preset	main/migration_warnings/migration_notices_real_generation[cli-old-preset].black.txt	@black<24.3	= main/migration_warnings/migration_notices_real_generation[api-black].black.txt
 cli-old-preset	main/migration_warnings/migration_notices_real_generation[cli-old-preset].default.txt	= main/migration_warnings/default.txt
 cli-old-preset	main/migration_warnings/migration_notices_real_generation[cli-old-preset].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+cli-old-preset	main/migration_warnings/migration_notices_real_generation[cli-old-preset].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 cli-old-preset	main/migration_warnings/migration_notices_real_generation[cli-old-preset].model.py	= main/migration_warnings/migration_notices_batch_deduplicated[both].model.py
 cli-old-preset	main/migration_warnings/migration_notices_real_generation[cli-old-preset].optional.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 cli-ruff	main/migration_warnings/migration_notices_real_generation[cli-ruff].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
@@ -148,6 +160,7 @@ job-both	main/migration_warnings/migration_notices_real_generation[job-both].bla
 job-both	main/migration_warnings/migration_notices_real_generation[job-both].black.txt	@black<24.3	= main/migration_warnings/migration_notices_real_generation[api-black].black.txt
 job-both	main/migration_warnings/migration_notices_real_generation[job-both].default.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 job-both	main/migration_warnings/migration_notices_real_generation[job-both].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+job-both	main/migration_warnings/migration_notices_real_generation[job-both].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 job-both	main/migration_warnings/migration_notices_real_generation[job-both].model.py	= main/migration_warnings/migration_notices_batch_deduplicated[both].model.py
 job-both	main/migration_warnings/migration_notices_real_generation[job-both].optional.txt	= main/migration_warnings/optional.txt
 job-builtin	main/migration_warnings/migration_notices_real_generation[job-builtin].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
@@ -159,6 +172,7 @@ job-custom	main/migration_warnings/migration_notices_real_generation[job-custom]
 job-custom	main/migration_warnings/migration_notices_real_generation[job-custom].black.txt	@black<24.3	= main/migration_warnings/migration_notices_real_generation[api-black].black.txt
 job-custom	main/migration_warnings/migration_notices_real_generation[job-custom].default.txt	= main/migration_warnings/default.txt
 job-custom	main/migration_warnings/migration_notices_real_generation[job-custom].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+job-custom	main/migration_warnings/migration_notices_real_generation[job-custom].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 job-custom	main/migration_warnings/migration_notices_real_generation[job-custom].model.py	= main/migration_warnings/migration_notices_real_generation[api-custom].model.py
 job-custom	main/migration_warnings/migration_notices_real_generation[job-custom].optional.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 job-empty	main/migration_warnings/migration_notices_real_generation[job-empty].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
@@ -170,11 +184,13 @@ job-implicit	main/migration_warnings/migration_notices_real_generation[job-impli
 job-implicit	main/migration_warnings/migration_notices_real_generation[job-implicit].black.txt	@black<24.3	= main/migration_warnings/migration_notices_real_generation[api-black].black.txt
 job-implicit	main/migration_warnings/migration_notices_real_generation[job-implicit].default.txt	= main/migration_warnings/default.txt
 job-implicit	main/migration_warnings/migration_notices_real_generation[job-implicit].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+job-implicit	main/migration_warnings/migration_notices_real_generation[job-implicit].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 job-implicit	main/migration_warnings/migration_notices_real_generation[job-implicit].model.py	= main/migration_warnings/migration_notices_batch_deduplicated[both].model.py
 job-implicit	main/migration_warnings/migration_notices_real_generation[job-implicit].optional.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 job-isort	main/migration_warnings/migration_notices_real_generation[job-isort].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 job-isort	main/migration_warnings/migration_notices_real_generation[job-isort].default.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 job-isort	main/migration_warnings/migration_notices_real_generation[job-isort].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+job-isort	main/migration_warnings/migration_notices_real_generation[job-isort].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 job-isort	main/migration_warnings/migration_notices_real_generation[job-isort].model.py	= main/migration_warnings/migration_notices_batch_deduplicated[both].model.py
 job-isort	main/migration_warnings/migration_notices_real_generation[job-isort].optional.txt	= main/migration_warnings/optional.txt
 job-new-preset	main/migration_warnings/migration_notices_real_generation[job-new-preset].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
@@ -186,6 +202,7 @@ job-old-preset	main/migration_warnings/migration_notices_real_generation[job-old
 job-old-preset	main/migration_warnings/migration_notices_real_generation[job-old-preset].black.txt	@black<24.3	= main/migration_warnings/migration_notices_real_generation[api-black].black.txt
 job-old-preset	main/migration_warnings/migration_notices_real_generation[job-old-preset].default.txt	= main/migration_warnings/default.txt
 job-old-preset	main/migration_warnings/migration_notices_real_generation[job-old-preset].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+job-old-preset	main/migration_warnings/migration_notices_real_generation[job-old-preset].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 job-old-preset	main/migration_warnings/migration_notices_real_generation[job-old-preset].model.py	= main/migration_warnings/migration_notices_batch_deduplicated[both].model.py
 job-old-preset	main/migration_warnings/migration_notices_real_generation[job-old-preset].optional.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 job-ruff	main/migration_warnings/migration_notices_real_generation[job-ruff].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
@@ -203,6 +220,7 @@ profile-both	main/migration_warnings/migration_notices_real_generation[profile-b
 profile-both	main/migration_warnings/migration_notices_real_generation[profile-both].black.txt	@black<24.3	= main/migration_warnings/migration_notices_real_generation[api-black].black.txt
 profile-both	main/migration_warnings/migration_notices_real_generation[profile-both].default.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 profile-both	main/migration_warnings/migration_notices_real_generation[profile-both].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+profile-both	main/migration_warnings/migration_notices_real_generation[profile-both].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 profile-both	main/migration_warnings/migration_notices_real_generation[profile-both].model.py	= main/migration_warnings/migration_notices_batch_deduplicated[both].model.py
 profile-both	main/migration_warnings/migration_notices_real_generation[profile-both].optional.txt	= main/migration_warnings/optional.txt
 profile-builtin	main/migration_warnings/migration_notices_real_generation[profile-builtin].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
@@ -214,6 +232,7 @@ profile-custom	main/migration_warnings/migration_notices_real_generation[profile
 profile-custom	main/migration_warnings/migration_notices_real_generation[profile-custom].black.txt	@black<24.3	= main/migration_warnings/migration_notices_real_generation[api-black].black.txt
 profile-custom	main/migration_warnings/migration_notices_real_generation[profile-custom].default.txt	= main/migration_warnings/default.txt
 profile-custom	main/migration_warnings/migration_notices_real_generation[profile-custom].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+profile-custom	main/migration_warnings/migration_notices_real_generation[profile-custom].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 profile-custom	main/migration_warnings/migration_notices_real_generation[profile-custom].model.py	= main/migration_warnings/migration_notices_real_generation[api-custom].model.py
 profile-custom	main/migration_warnings/migration_notices_real_generation[profile-custom].optional.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 profile-empty	main/migration_warnings/migration_notices_real_generation[profile-empty].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
@@ -225,11 +244,13 @@ profile-implicit	main/migration_warnings/migration_notices_real_generation[profi
 profile-implicit	main/migration_warnings/migration_notices_real_generation[profile-implicit].black.txt	@black<24.3	= main/migration_warnings/migration_notices_real_generation[api-black].black.txt
 profile-implicit	main/migration_warnings/migration_notices_real_generation[profile-implicit].default.txt	= main/migration_warnings/default.txt
 profile-implicit	main/migration_warnings/migration_notices_real_generation[profile-implicit].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+profile-implicit	main/migration_warnings/migration_notices_real_generation[profile-implicit].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 profile-implicit	main/migration_warnings/migration_notices_real_generation[profile-implicit].model.py	= main/migration_warnings/migration_notices_batch_deduplicated[both].model.py
 profile-implicit	main/migration_warnings/migration_notices_real_generation[profile-implicit].optional.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 profile-isort	main/migration_warnings/migration_notices_real_generation[profile-isort].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 profile-isort	main/migration_warnings/migration_notices_real_generation[profile-isort].default.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 profile-isort	main/migration_warnings/migration_notices_real_generation[profile-isort].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+profile-isort	main/migration_warnings/migration_notices_real_generation[profile-isort].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 profile-isort	main/migration_warnings/migration_notices_real_generation[profile-isort].model.py	= main/migration_warnings/migration_notices_batch_deduplicated[both].model.py
 profile-isort	main/migration_warnings/migration_notices_real_generation[profile-isort].optional.txt	= main/migration_warnings/optional.txt
 profile-new-preset	main/migration_warnings/migration_notices_real_generation[profile-new-preset].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
@@ -241,6 +262,7 @@ profile-old-preset	main/migration_warnings/migration_notices_real_generation[pro
 profile-old-preset	main/migration_warnings/migration_notices_real_generation[profile-old-preset].black.txt	@black<24.3	= main/migration_warnings/migration_notices_real_generation[api-black].black.txt
 profile-old-preset	main/migration_warnings/migration_notices_real_generation[profile-old-preset].default.txt	= main/migration_warnings/default.txt
 profile-old-preset	main/migration_warnings/migration_notices_real_generation[profile-old-preset].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+profile-old-preset	main/migration_warnings/migration_notices_real_generation[profile-old-preset].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 profile-old-preset	main/migration_warnings/migration_notices_real_generation[profile-old-preset].model.py	= main/migration_warnings/migration_notices_batch_deduplicated[both].model.py
 profile-old-preset	main/migration_warnings/migration_notices_real_generation[profile-old-preset].optional.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 profile-ruff	main/migration_warnings/migration_notices_real_generation[profile-ruff].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
@@ -258,6 +280,7 @@ pyproject-both	main/migration_warnings/migration_notices_real_generation[pyproje
 pyproject-both	main/migration_warnings/migration_notices_real_generation[pyproject-both].black.txt	@black<24.3	= main/migration_warnings/migration_notices_real_generation[api-black].black.txt
 pyproject-both	main/migration_warnings/migration_notices_real_generation[pyproject-both].default.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 pyproject-both	main/migration_warnings/migration_notices_real_generation[pyproject-both].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+pyproject-both	main/migration_warnings/migration_notices_real_generation[pyproject-both].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 pyproject-both	main/migration_warnings/migration_notices_real_generation[pyproject-both].model.py	= main/migration_warnings/migration_notices_batch_deduplicated[both].model.py
 pyproject-both	main/migration_warnings/migration_notices_real_generation[pyproject-both].optional.txt	= main/migration_warnings/optional.txt
 pyproject-builtin	main/migration_warnings/migration_notices_real_generation[pyproject-builtin].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
@@ -269,6 +292,7 @@ pyproject-custom	main/migration_warnings/migration_notices_real_generation[pypro
 pyproject-custom	main/migration_warnings/migration_notices_real_generation[pyproject-custom].black.txt	@black<24.3	= main/migration_warnings/migration_notices_real_generation[api-black].black.txt
 pyproject-custom	main/migration_warnings/migration_notices_real_generation[pyproject-custom].default.txt	= main/migration_warnings/default.txt
 pyproject-custom	main/migration_warnings/migration_notices_real_generation[pyproject-custom].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+pyproject-custom	main/migration_warnings/migration_notices_real_generation[pyproject-custom].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 pyproject-custom	main/migration_warnings/migration_notices_real_generation[pyproject-custom].model.py	= main/migration_warnings/migration_notices_real_generation[api-custom].model.py
 pyproject-custom	main/migration_warnings/migration_notices_real_generation[pyproject-custom].optional.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 pyproject-empty	main/migration_warnings/migration_notices_real_generation[pyproject-empty].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
@@ -280,11 +304,13 @@ pyproject-implicit	main/migration_warnings/migration_notices_real_generation[pyp
 pyproject-implicit	main/migration_warnings/migration_notices_real_generation[pyproject-implicit].black.txt	@black<24.3	= main/migration_warnings/migration_notices_real_generation[api-black].black.txt
 pyproject-implicit	main/migration_warnings/migration_notices_real_generation[pyproject-implicit].default.txt	= main/migration_warnings/default.txt
 pyproject-implicit	main/migration_warnings/migration_notices_real_generation[pyproject-implicit].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+pyproject-implicit	main/migration_warnings/migration_notices_real_generation[pyproject-implicit].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 pyproject-implicit	main/migration_warnings/migration_notices_real_generation[pyproject-implicit].model.py	= main/migration_warnings/migration_notices_batch_deduplicated[both].model.py
 pyproject-implicit	main/migration_warnings/migration_notices_real_generation[pyproject-implicit].optional.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 pyproject-isort	main/migration_warnings/migration_notices_real_generation[pyproject-isort].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 pyproject-isort	main/migration_warnings/migration_notices_real_generation[pyproject-isort].default.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 pyproject-isort	main/migration_warnings/migration_notices_real_generation[pyproject-isort].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+pyproject-isort	main/migration_warnings/migration_notices_real_generation[pyproject-isort].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 pyproject-isort	main/migration_warnings/migration_notices_real_generation[pyproject-isort].model.py	= main/migration_warnings/migration_notices_batch_deduplicated[both].model.py
 pyproject-isort	main/migration_warnings/migration_notices_real_generation[pyproject-isort].optional.txt	= main/migration_warnings/optional.txt
 pyproject-new-preset	main/migration_warnings/migration_notices_real_generation[pyproject-new-preset].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
@@ -296,6 +322,7 @@ pyproject-old-preset	main/migration_warnings/migration_notices_real_generation[p
 pyproject-old-preset	main/migration_warnings/migration_notices_real_generation[pyproject-old-preset].black.txt	@black<24.3	= main/migration_warnings/migration_notices_real_generation[api-black].black.txt
 pyproject-old-preset	main/migration_warnings/migration_notices_real_generation[pyproject-old-preset].default.txt	= main/migration_warnings/default.txt
 pyproject-old-preset	main/migration_warnings/migration_notices_real_generation[pyproject-old-preset].isort.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+pyproject-old-preset	main/migration_warnings/migration_notices_real_generation[pyproject-old-preset].isort.txt	@black<24.3,isort<6	= main/migration_warnings/migration_notices_real_generation[api-both].isort.txt
 pyproject-old-preset	main/migration_warnings/migration_notices_real_generation[pyproject-old-preset].model.py	= main/migration_warnings/migration_notices_batch_deduplicated[both].model.py
 pyproject-old-preset	main/migration_warnings/migration_notices_real_generation[pyproject-old-preset].optional.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 pyproject-ruff	main/migration_warnings/migration_notices_real_generation[pyproject-ruff].black.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
