@@ -525,9 +525,10 @@ def _collected_field_collisions(
 
     ``by_subclass`` gives each subclass the names of the fields whose annotation, as ``text`` writes it, the library
     evaluates in its namespace, and that namespace (``_own_namespace_collisions``): the subclass's module binds the
-    names that precede it, and the aliases of ``model``'s module only where the subclass is one of ``models``. There
-    an alias the module binds from the subclass on, the subclass's included, is not bound yet: those classes are
-    taken out of ``hideable``.
+    names that precede it, and the aliases of ``model``'s module only where the subclass is one of ``models``. An
+    alias may stand for every class of ``hideable``, ``model`` and the classes from the subclass on included: where
+    the module binds it after the statement that evaluates it, the library leaves a forward reference that it resolves
+    in the module at the first use of the class, when the module binds the alias.
     """
     found: set[str] = set()
     models = collecting.models
@@ -541,7 +542,7 @@ def _collected_field_collisions(
                 _OwnNamespace(body, fields, scope.in_module(subclass)),
                 _Visible(
                     {name for name in scope.module_names_of(subclass) if name not in from_subclass[1:]},
-                    set(hideable).difference(from_subclass),
+                    hideable,
                 ),
                 scope._replace(aliased=frozenset((*scope.aliased, *found))),
             )
@@ -576,7 +577,8 @@ def _bind_module_field_names(
     name the module binds before the class takes an alias. It needs ``texts``. So is a name that the namespace of a
     subclass binds, of this module or another, where the library evaluates the annotation of a field the subclass
     inherits from a class of the module (``collecting_classes_of``: by subclass, the names of those fields), and the
-    alias avoids every name of the subclass's module. A class of the
+    alias avoids every name of the subclass's module; that name may be any class of the module, the class itself and
+    the later ones included, whose alias the library resolves at the first use of the class. A class of the
     module that such a name hides keeps its name: the module binds the alias beside it with the statement that the
     result holds for the index of the class (the text of the class precedes it), and only the classes whose
     annotations were evaluated through the name write it through the alias.
@@ -668,7 +670,7 @@ def _bind_module_field_names(
                         model,
                         text,
                         _Collecting(collecting[index], models),
-                        {*shadowable_imports, *class_names.difference((model.class_name,))},
+                        {*shadowable_imports, *class_names},
                         scope._replace(aliased=frozenset((*collisions, *found))),
                     )
                 )

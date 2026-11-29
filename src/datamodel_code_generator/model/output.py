@@ -337,9 +337,11 @@ def _own_namespace_collisions(
     the names its module binds, ``defined``, while the class is defined: the class's own namespace with its inherited
     defaults (``DataModel.inherited_namespace_bindings``), or that of a subclass that collects the field
     (``DataModel.collected_annotation_owners``). A name it loads from ``body`` is a collision, whether the
-    evaluation then raises or gives a type that holds the value, unless it stops at a ``NameError`` first. Its alias
-    must be one the module binds before the class that evaluates it: ``hideable`` are the imports, the builtins and
-    the earlier classes, and an annotation loading another name keeps its text, which no alias makes work. The names
+    evaluation then raises or gives a type that holds the value, unless it stops at a ``NameError`` first. Only a name
+    of ``hideable`` takes an alias, and an annotation loading another name keeps its text: for the class's own
+    namespace these are the imports, the builtins and the earlier classes, whose alias the module binds before the
+    class; for a subclass that collects the field every class of the module counts, as the library resolves an
+    alias the module binds later at the first use of the class. The names
     ``scope.aliased`` names are loaded under their aliases already, which the namespace binds where
     ``binds_aliases``, its module being the module of the class body.
     """
