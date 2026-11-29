@@ -39226,6 +39226,7 @@ _BUILTIN_REJECTED = {"str": "x"}
             _BUILTIN_PAYLOAD,
             _BUILTIN_REJECTED,
             id="subclass-py312",
+            marks=needs("type-statements"),
         ),
         pytest.param("builtin_no_redeclare.json", ["Event"], [], _BUILTIN_PAYLOAD, _BUILTIN_REJECTED, id="base"),
         pytest.param(
