@@ -6274,7 +6274,7 @@ class PydanticFloor
     target: str
     constructs: tuple[tuple[PydanticConstruct, tuple[str, ...]], ...]
 # named by the signature of datamodel_code_generator.parser.base.placeholder_identity
-class FieldIdentity(TypedDict, total=False)
+class FieldIdentity(TypedDict, total=False, closed=True)
     name: str | None
     original_name: str | None
     alias: str | None
