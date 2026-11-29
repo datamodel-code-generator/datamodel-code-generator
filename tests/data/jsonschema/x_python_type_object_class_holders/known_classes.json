@@ -9,6 +9,7 @@
     "pair": {"type": "object", "x-python-type": "tuple[int, ...]"},
     "tag": {"type": "object", "x-python-type": "typing.Literal['a', 'b']"},
     "call": {"type": "object", "x-python-type": "typing.Callable[..., int]"},
+    "od": {"type": "object", "x-python-type": "collections.OrderedDict[str, int]"},
     "root": {"$ref": "#/$defs/Count"}
   },
   "$defs": {

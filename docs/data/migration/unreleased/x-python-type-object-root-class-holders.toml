@@ -4,15 +4,14 @@ category = "output-text"
 kind = "output-text"
 action = "none"
 source = "release-note"
-title = "A root of an x-python-type class that pydantic knows is typed by that class, not by Any"
-summary = "A definition that only holds an x-python-type class Pydantic knows by its import is a RootModel of that class (class Count(RootModel[int])) where 0.105.0 wrote RootModel[Any] with arbitrary_types_allowed. Only the generic parameter and the config line move: validation, dump and JSON schema are the same on Pydantic 2.0.3 and 2.14.1."
+title = "Stored outputs of the x-python-type class holder cases that keep their form"
+summary = "New tests store the output of holders and roots that an x-python-type class does not concern (controls, targets without a Pydantic config, a root of an unknown class). The generator writes them as 0.105.0 does; no generated module changes."
 refs = ["#1"]
 covers = [
     "main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[controls-pydantic-dataclass].py",
     "main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[controls].py",
     "main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[dataclass].py",
     "main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[inline-msgspec].py",
-    "main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[known-classes].py",
     "main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[msgspec].py",
     "main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[root-holding-class].py",
     "main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[typed-dict].py",
@@ -20,26 +19,10 @@ covers = [
 
 [[change.cells]]
 input = [
-    "tests/data/jsonschema/x_python_type_object_class_holders",
-    "tests/data/jsonschema/x_python_type_object_class_holders/**",
+    "tests/data/jsonschema/x_python_type_object_class_holders/controls.json",
+    "tests/data/jsonschema/x_python_type_object_class_holders/root_holding_class.json",
     "tests/data/openapi/x_python_type_object_class_holders_modular.json",
 ]
 backends = "*"
 options = "*"
-aspects = ["bases", "config", "default", "kind", "name-removed", "probe", "type"]
-
-[[change.cells]]
-input = [
-    "tests/data/jsonschema/x_python_type_object_class_holders",
-    "tests/data/jsonschema/x_python_type_object_class_holders/**",
-    "tests/data/openapi/x_python_type_object_class_holders_modular.json",
-]
-backends = "*"
-options = [["--strip-default-none", "--use-default-factory-for-optional-nested-models"]]
-aspects = ["constructor-order", "required"]
-
-[[change.cells]]
-input = ["tests/data/openapi/x_python_type_object_class_holders_modular.json"]
-backends = "*"
-options = "*"
-aspects = ["import-path-removed", "module-removed"]
+aspects = ["config"]

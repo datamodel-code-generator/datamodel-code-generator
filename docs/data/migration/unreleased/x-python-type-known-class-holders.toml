@@ -1,0 +1,19 @@
+[[change]]
+id = "x-python-type-known-class-holders"
+category = "default-fix"
+title = "A root of an x-python-type class that pydantic knows is typed by that class, not by Any"
+summary = "A definition that only holds an x-python-type class Pydantic knows by its import is a RootModel of that class (class Count(RootModel[int])) where 0.105.0 wrote RootModel[Any] with arbitrary_types_allowed. The generic parameter of the root's base and the config line move; so does the config line of a model that holds such a root when --collapse-root-models or the 20261128 presets inline it, which no longer writes arbitrary_types_allowed for a class Pydantic knows. Accepted values, dumps and JSON schema stay the same on Pydantic 2.0.3 and 2.14.1; field types, class names, field names and signatures are unchanged."
+refs = ["#1"]
+decision = ["#1"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+covers = [
+    "main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[known-classes].py",
+]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/x_python_type_object_class_holders/known_classes.json"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["bases", "config", "type"]

@@ -16286,6 +16286,7 @@ dataclass	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_wri
 inline-msgspec	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[inline-msgspec].py
 known-classes	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[known-classes].py
 msgspec	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[msgspec].py
+root-holding-buildable	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[root-holding-buildable].py
 root-holding-class	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[root-holding-class].py
 typed-dict	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[typed-dict].py
 [test_x_python_type_object_root]

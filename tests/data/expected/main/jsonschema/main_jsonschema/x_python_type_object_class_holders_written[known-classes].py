@@ -4,9 +4,10 @@
 
 from __future__ import annotations
 
+from collections import OrderedDict
 from typing import Callable, List, Literal
 
-from pydantic import BaseModel, RootModel
+from pydantic import BaseModel, ConfigDict, RootModel
 
 
 class Count(RootModel[int]):
@@ -14,10 +15,14 @@ class Count(RootModel[int]):
 
 
 class Holder(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     count: int | None = None
     maybe: int | None = None
     names: List[str] | None = None
     pair: tuple[int, ...] | None = None
     tag: Literal['a', 'b'] | None = None
     call: Callable[..., int] | None = None
+    od: OrderedDict[str, int] | None = None
     root: Count | None = None
