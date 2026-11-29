@@ -51,6 +51,7 @@ named-outputs-fall	check_ratchets_script/check_ratchets_against_base[named-outpu
 named-outputs-moved	check_ratchets_script/check_ratchets_against_base[named-outputs-moved].txt
 nested-ruff-config	check_ratchets_script/check_ratchets_against_base[nested-ruff-config].txt
 other-kinds	check_ratchets_script/check_ratchets_against_base[other-kinds].txt
+per-file-kinds-changed-files	check_ratchets_script/check_ratchets_against_base[per-file-kinds-changed-files].txt
 quoted-hook-id	check_ratchets_script/check_ratchets_against_base[quoted-hook-id].txt
 scope-walk	check_ratchets_script/check_ratchets_against_base[scope-walk].txt
 source-rules	check_ratchets_script/check_ratchets_against_base[source-rules].txt

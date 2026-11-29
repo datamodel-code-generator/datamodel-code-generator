@@ -1,0 +1,55 @@
+[[change]]
+id = "dataclass-aliases-names-a-subclass-field-hides-in-base-modules"
+category = "default-fix"
+title = "A pydantic dataclass base for target 2 names the alias of a name a subclass field hides"
+summary = "A pydantic_v2.dataclass for --target-pydantic-version 2 whose subclass declares a field named like a class, builtin or module that the annotation of a field it inherits loads now binds the name to an alias in the module of the class that declares the inherited field and writes that annotation through it, also where the subclass is in another module: the module gains the attribute Place_aliased beside the class Place (Place_aliased = Place), and imports date and list under an alias (from datetime import date as date_aliased, from builtins import list as list_aliased), so its module attribute date becomes date_aliased. Before 2.10 Pydantic evaluates the inherited annotations again in the namespace of the subclass, where the subclass's field binds the name: the modules that failed to import there are in the crash-fix record, and the modules that imported but validated the field against the wrong type (an Optional[Place] or list[Place] field read the subclass's default of None instead of the type: valid places were rejected and None items accepted); they now accept and reject what Pydantic 2.10 and later do now accept them with the same values. On Pydantic 2.10 and later the modules keep their classes, field names and order, bases, required-ness, __init__ parameters, parsed values, rejected payloads and JSON schema; the output without --target-pydantic-version and for every other backend is unchanged."
+refs = ["#7647", "#7623", "#7584"]
+decision = ["#7647"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+covers = [
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_own_field-target2-optional].json",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_own_field-target2-optional].py",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_own_field_in_list-target2].json",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_own_field_in_list-target2].py",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/class_own_field.json",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/class_own_field_required.json",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/builtin_own_field.json",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/class_own_field_grandchild.json",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/class_own_field_in_list.json",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/class_own_field_redeclared.json",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/class_side_base_field.json",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/class_own_field_modules",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/class_own_field_modules/**",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/import_own_field_modules",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/import_own_field_modules/**",
+]
+backends = "*"
+options = [
+    ["--target-python-version", "3.10", "--formatters", "builtin", "--disable-timestamp", "--target-pydantic-version", "2"],
+]
+aspects = ["type"]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/class_own_field.json",
+]
+backends = "*"
+options = [
+    ["--target-python-version", "3.10", "--formatters", "builtin", "--disable-timestamp", "--target-pydantic-version", "2", "--dataclass-arguments", "{\"slots\": true}"],
+    ["--target-python-version", "3.10", "--formatters", "builtin", "--disable-timestamp", "--target-pydantic-version", "2", "--no-use-union-operator"],
+]
+aspects = ["type"]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases",
+]
+backends = ["pydantic_v2.dataclass"]
+options = [["--target-pydantic-version", "2"]]
+aspects = ["type"]

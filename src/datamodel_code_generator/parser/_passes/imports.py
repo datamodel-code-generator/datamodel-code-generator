@@ -15,7 +15,7 @@ from collections import defaultdict
 from functools import cache, partial
 from itertools import chain, repeat
 from keyword import iskeyword
-from typing import TYPE_CHECKING, Any, Final, Literal, TypeAlias, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Final, Literal, NamedTuple, TypeAlias, TypeVar, cast
 
 from typing_extensions import Protocol
 
@@ -69,6 +69,7 @@ from datamodel_code_generator.model.base import (
     DataModel,
     _class_body_fields,
     _find_base_classes,
+    _merged_bindings,
     _model_key_of_model,
 )
 from datamodel_code_generator.model.enum import Enum, Member, get_raw_enum_member_value
@@ -77,6 +78,8 @@ from datamodel_code_generator.model.output import (
     _model_field_name_collisions,
     _ModuleScope,
     _own_namespace_collisions,
+    _OwnNamespace,
+    _Visible,
 )
 from datamodel_code_generator.model.type_alias import TypeAliasBase
 from datamodel_code_generator.parser._imports_plan import Added, Aliased, ImportProducer, Removed
@@ -504,6 +507,48 @@ def _reserved_aliases(
     return {name: _reserve_import_alias(name, reserved) for name in names}
 
 
+class _Collecting(NamedTuple):
+    """The subclasses that collect fields, each with those fields and its namespace, and the models of the module."""
+
+    by_subclass: Mapping[DataModel, tuple[Collection[str], Mapping[str, Literal["none", "object"]]]]
+    models: Sequence[DataModel]
+
+
+def _collected_field_collisions(
+    model: DataModel,
+    text: str,
+    collecting: _Collecting,
+    hideable: Collection[str],
+    scope: _ModuleScope,
+) -> set[str]:
+    """Find the names that the namespaces of the subclasses collecting fields of ``model`` hide from its annotations.
+
+    ``by_subclass`` gives each subclass the names of the fields whose annotation, as ``text`` writes it, the library
+    evaluates in its namespace, and that namespace (``_own_namespace_collisions``): the subclass's module binds the
+    names that precede it, and the aliases of ``model``'s module only where the subclass is one of ``models``. There
+    an alias the module binds from the subclass on, the subclass's included, is not bound yet: those classes are
+    taken out of ``hideable``.
+    """
+    found: set[str] = set()
+    models = collecting.models
+    for subclass, (fields, body) in collecting.by_subclass.items():
+        position = next((index for index, other in enumerate(models) if other is subclass), len(models))
+        from_subclass = [following.class_name for following in models[position:]]
+        found.update(
+            _own_namespace_collisions(
+                model.class_name,
+                text,
+                _OwnNamespace(body, fields, scope.in_module(subclass)),
+                _Visible(
+                    {name for name in scope.module_names_of(subclass) if name not in from_subclass[1:]},
+                    set(hideable).difference(from_subclass),
+                ),
+                scope._replace(aliased=frozenset((*scope.aliased, *found))),
+            )
+        )
+    return found
+
+
 def _bind_module_field_names(
     models: list[DataModel],
     imports: Imports,
@@ -513,6 +558,7 @@ def _bind_module_field_names(
     *,
     texts: Sequence[str] | None = None,
     module_names_of: Callable[[DataModel], Collection[str]] | None = None,
+    collecting_classes_of: Callable[[DataModel], Mapping[DataModel, Collection[str]]] | None = None,
 ) -> Mapping[int, str] | None:
     """Alias the names a property hides from the text of its class; return what the module writes, None if no alias.
 
@@ -527,7 +573,10 @@ def _bind_module_field_names(
     the base from its own bases (``DataModel.class_namespace_bindings``), to a value the annotation raises on is
     hidden as well, and the alias avoids every name of those bases. So is a name that an inherited
     default binds in the namespace of the class itself (``DataModel.inherited_namespace_bindings``), where only a
-    name the module binds before the class takes an alias. It needs ``texts``. A class of the
+    name the module binds before the class takes an alias. It needs ``texts``. So is a name that the namespace of a
+    subclass binds, of this module or another, where the library evaluates the annotation of a field the subclass
+    inherits from a class of the module (``collecting_classes_of``: by subclass, the names of those fields), and the
+    alias avoids every name of the subclass's module. A class of the
     module that such a name hides keeps its name: the module binds the alias beside it with the statement that the
     result holds for the index of the class (the text of the class precedes it), and only the classes whose
     annotations were evaluated through the name write it through the alias.
@@ -540,12 +589,27 @@ def _bind_module_field_names(
         if module_names_of is not None
         else [{} for _ in models]
     )
+    collecting = (
+        [
+            {
+                subclass: (
+                    fields,
+                    _merged_bindings(subclass.inherited_namespace_bindings(), subclass.class_namespace_bindings()),
+                )
+                for subclass, fields in collecting_classes_of(model).items()
+            }
+            for model in models
+        ]
+        if module_names_of is not None and collecting_classes_of is not None
+        else [{} for _ in models]
+    )
     declaring_bases = [base for by_field in namespaces for bases in by_field.values() for base in bases]
     inherited_names = {
         field.name for base in declaring_bases for field in _class_body_fields(base) if field.name is not None
     }.union(
         *own_bindings,
         *(base.class_namespace_bindings() for base in declaring_bases),
+        *(body for by_subclass in collecting for _, body in by_subclass.values()),
     )
     field_names = {
         field.name for model in models for field in _class_body_fields(model) if field.name is not None
@@ -588,11 +652,24 @@ def _bind_module_field_names(
                 later = {later_model.class_name for later_model in models[index + 1 :]}
                 found.update(
                     _own_namespace_collisions(
+                        model.class_name,
+                        text,
+                        _OwnNamespace(own, None),
+                        _Visible(
+                            {name for name in module_names_of(model) if name not in later},
+                            {*shadowable_imports, *class_names.difference(later, (model.class_name,))},
+                        ),
+                        scope._replace(aliased=frozenset((*collisions, *found))),
+                    )
+                )
+            if collecting[index]:
+                found.update(
+                    _collected_field_collisions(
                         model,
                         text,
-                        defined={name for name in module_names_of(model) if name not in later},
-                        hideable={*shadowable_imports, *class_names.difference(later, (model.class_name,))},
-                        scope=scope._replace(aliased=frozenset((*collisions, *found))),
+                        _Collecting(collecting[index], models),
+                        {*shadowable_imports, *class_names.difference((model.class_name,))},
+                        scope._replace(aliased=frozenset((*collisions, *found))),
                     )
                 )
             collisions.update(found.intersection(shadowable_imports))
@@ -605,14 +682,26 @@ def _bind_module_field_names(
         shared_imports,
         also=inherited_names
         | (
-            {name for base in declaring_bases for name in module_names_of(base)}
+            {
+                name
+                for namespace_owner in (
+                    *declaring_bases,
+                    *(subclass for by_subclass in collecting for subclass in by_subclass),
+                )
+                for name in module_names_of(namespace_owner)
+            }
             if module_names_of is not None
             else set()
         ),
     )
     if collisions:
-        hidden_imports = {name: bound for name, bound in shadowable_imports.items() if name in collisions}
-        bindings = _alias_hidden_imports(models, imports, ledger, hidden_imports, reserved_names)
+        bindings = _alias_hidden_imports(
+            models,
+            imports,
+            ledger,
+            {name: bound for name, bound in shadowable_imports.items() if name in collisions},
+            reserved_names,
+        )
         for model in models:
             if not isinstance(model, TypeAliasBase):
                 model.set_field_name_bindings(bindings)
@@ -671,17 +760,26 @@ def render_module_models(  # noqa: PLR0917
     target: tuple[int, int],
     overrides: Mapping[str, str] | None,
     module_names_of: Callable[[DataModel], Collection[str]] | None = None,
+    collecting_classes_of: Callable[[DataModel], Mapping[DataModel, Collection[str]]] | None = None,
 ) -> list[str]:
     """Render the models of a module, alias the names a property hides in the texts and render the aliased again.
 
     Where ``bind_module_field_names`` bound the names before, the texts already write the aliases. The imports the
     aliases add go through ``--import-overrides`` (``overrides``), as ``remap_import_overrides`` routes the others.
-    ``module_names_of`` (``_bind_module_field_names``) is given where the annotations are evaluated as strings.
+    ``module_names_of`` and ``collecting_classes_of`` (``_bind_module_field_names``) are given where the annotations
+    are evaluated as strings.
     """
     texts = [model.render() for model in models]
     if (
         statements := _bind_module_field_names(
-            models, imports, shared_imports, ledger, target, texts=texts, module_names_of=module_names_of
+            models,
+            imports,
+            shared_imports,
+            ledger,
+            target,
+            texts=texts,
+            module_names_of=module_names_of,
+            collecting_classes_of=collecting_classes_of,
         )
     ) is None:
         return texts
@@ -3041,7 +3139,9 @@ def _decide_module_texts(
 
     The annotations that a library evaluates as strings are evaluated in the namespace of the module of a base as well
     (``_bind_module_field_names``), so the base's imports are final before a module that redeclares its fields
-    decides. The texts by ``id`` of the module.
+    decides. A subclass that the library builds evaluating the annotations of inherited fields in its own namespace
+    (``DataModel.collected_annotation_owners``) is collected, once, under the base that writes them. The texts by
+    ``id`` of the module.
     """
     owner = {id(model): (ctx,) for ctx in contexts for model in ctx.models}
     version_key = parser.target_python_version.version_key
@@ -3060,6 +3160,16 @@ def _decide_module_texts(
             )
         }
 
+    collecting: dict[int, dict[DataModel, list[str]]] = {}
+    if writes_strings:
+        for ctx in contexts:
+            for model in ctx.models:
+                for name, base in model.collected_annotation_owners().items():
+                    collecting.setdefault(id(base), {}).setdefault(model, []).append(name)
+
+    def collecting_classes_of(model: DataModel) -> Mapping[DataModel, Collection[str]]:
+        return collecting.get(id(model), {})
+
     texts: dict[int, list[str]] = {id(ctx): [] for ctx in contexts}
     for ctx in _bases_first(contexts):
         if ctx.models:
@@ -3071,6 +3181,7 @@ def _decide_module_texts(
                 version_key,
                 overrides,
                 module_names_of if writes_strings else None,
+                collecting_classes_of if writes_strings else None,
             )
     return texts
 
