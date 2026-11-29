@@ -69,13 +69,13 @@ CAPABILITIES: dict[str, tuple[tuple[str, ...], str]] = {
         "black before 22.6.0 has no Python 3.11 target version (TargetVersion.PY311), so it cannot format for 3.11",
     ),
     "isort-before-6": (("isort<6",), "isort before 6 is below the version datamodel-code-generator will require"),
-    "pydantic-before-2.12": (
+    "integer-literal-takes-int-only": (
+        ("pydantic<2.10",),
+        "Pydantic before 2.10 matches an integer Literal only by an int: 1.0 and true fail Literal[1]",
+    ),
+    "dataclass-variant-rejects-null-tag": (
         ("pydantic<2.12",),
-        (
-            "Pydantic before 2.10 matches an integer Literal only by an int (1.0 and true fail), and "
-            "before 2.12 a nested dataclass variant rejects a null tag: 2.12 is the first release that decides every "
-            "value neighbour like the newest"
-        ),
+        "Pydantic before 2.12 rejects a null tag in a nested dataclass variant of a discriminated union",
     ),
     "no-type-statements": (
         ("python<3.12",),

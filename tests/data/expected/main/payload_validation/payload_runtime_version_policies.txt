@@ -1,6 +1,6 @@
 {
   "jsonschema/root_alias_constraints/lookaround.json": {
-    "floor": "2.5",
+    "floor": "2.9",
     "2.8.2": {
       "acceptance": null,
       "round_trip": null
@@ -12,7 +12,7 @@
     "dataclass": null
   },
   "jsonschema/rust_unsupported_pattern.json": {
-    "floor": "2.5",
+    "floor": "2.9",
     "2.8.2": {
       "acceptance": null,
       "round_trip": null
@@ -24,7 +24,7 @@
     "dataclass": null
   },
   "openapi/pattern_backreference.yaml::components.schemas.Doubled": {
-    "floor": "2.5",
+    "floor": "2.9",
     "2.8.2": {
       "acceptance": null,
       "round_trip": null
@@ -36,7 +36,19 @@
     "dataclass": null
   },
   "jsonschema/schema_validators_runtime_root_cross_module/a.json": {
-    "floor": "2.5",
+    "floor": "2.9",
+    "2.8.2": {
+      "acceptance": null,
+      "round_trip": null
+    },
+    "2.10.6": {
+      "acceptance": null,
+      "round_trip": null
+    },
+    "dataclass": null
+  },
+  "jsonschema/compound_property_names/allof_lookbehind.json": {
+    "floor": "2.9",
     "2.8.2": {
       "acceptance": null,
       "round_trip": null

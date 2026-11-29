@@ -1137,28 +1137,6 @@ _FLOAT_CENT_MULTIPLE_REASON = (
 )
 PYDANTIC_V2_FIRST_RELEASE_RUNTIME_EXCLUDED_CASES: tuple[tuple[str, dict[PayloadBackend, dict[str, str]]], ...] = (
     (
-        "2.9.0",
-        {
-            PayloadBackend.PYDANTIC_V2: dict.fromkeys(
-                (
-                    "jsonschema/allof_literal_patterns/character_class.json",
-                    "jsonschema/allof_literal_patterns/empty.json",
-                    "jsonschema/allof_literal_patterns/escaped_prefix.json",
-                    "jsonschema/allof_literal_patterns/escaped_reverse_prefix.json",
-                    "jsonschema/allof_literal_patterns/prefix.json",
-                    "jsonschema/allof_literal_patterns/reverse_prefix.json",
-                    "jsonschema/allof_literal_patterns/unknown_escape.json",
-                    "jsonschema/allof_literal_patterns/unknown_newline_escape.json",
-                    "jsonschema/compound_property_names/allof_lookbehind.json",
-                    "jsonschema/property_names_root_model_keys.json",
-                    "openapi/pattern_size_alternation.yaml::components.schemas.Principal",
-                ),
-                "Pydantic before 2.9.0 matches a pattern of regex_engine='python-re' only at the start of the value "
-                "(re.match), so it rejects a schema-valid value whose match starts later",
-            ),
-        },
-    ),
-    (
         "2.10.0",
         {
             PayloadBackend.PYDANTIC_V2: {
