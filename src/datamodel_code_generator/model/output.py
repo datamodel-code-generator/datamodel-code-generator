@@ -168,39 +168,6 @@ _NONE = _Value("none")
 _STOP = _Value("stop")
 
 
-def _is_none_default(value: ast.expr) -> bool:
-    """Return whether a class attribute assigned ``value`` holds ``None``: ``None`` or ``Field(None, ...)``."""
-    if isinstance(value, ast.Call):
-        return any(isinstance(argument, ast.Constant) and argument.value is None for argument in value.args[:1])
-    return isinstance(value, ast.Constant) and value.value is None
-
-
-def _base_body_bindings(base: DataModel) -> dict[str, Literal["none", "object"]]:
-    """Return what the class namespace of ``base`` holds under the name of each field that its body assigns.
-
-    A field a dataclass with slots declares is a ``member_descriptor`` attribute (``class_attribute_hides_named_type``
-    of a field its body does not assign), one that is required too.
-    """
-    tree, restore_name = _parsed(base.render())
-    bindings: dict[str, Literal["none", "object"]] = {
-        restore_name(node.target.id): "none" if _is_none_default(node.value) else "object"
-        for node in next(_class_bodies(tree, restore_name, base.class_name), [])
-        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.value is not None
-    }
-    bindings.update(
-        dict.fromkeys(
-            (
-                field.name
-                for field in _class_body_fields(base)
-                if field.name
-                and base.class_attribute_hides_named_type(field, assigned=False, resolved_late=True, as_string=False)
-            ),
-            "object",
-        )
-    )
-    return bindings
-
-
 def _evaluate_name(node: ast.Name, namespace: _Namespace) -> _Value:
     """Return the value of a name an annotation loads: the class body first, then the module and the builtins.
 
@@ -302,7 +269,7 @@ def _inherited_field_name_collisions(
     tree, restore_name = _parsed(rendered)
     scopes = {
         id(base): _Namespace(
-            _base_body_bindings(base),
+            base.class_namespace_bindings(),
             {*scope.module_names_of(base), class_name},
             restore_name,
             scope.aliased,

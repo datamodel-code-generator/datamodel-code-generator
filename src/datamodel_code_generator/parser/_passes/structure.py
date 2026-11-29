@@ -313,22 +313,25 @@ def _drop_root_model_bases(parser: StructureHost, model: DataModel, form: RootMo
 
     Pydantic refuses a subclass of a root model that declares its own fields or takes another base, so a root model
     class (``form`` ``class``, ``Parser._root_model_form``) leaves the bases of such a child and stays the base of a
-    child that adds nothing (``keeps_root_model_base``), which is then a root model class too. Row
+    child that adds nothing (``keeps_root_model_base``), which is then a root model class too and writes no config
+    item one refuses (``mark_root_model_subclass``), whether or not its schema closes it. Row
     ``legacy-configured-root-model-leaves-every-child``: a root model in the configured representation leaves the bases
     of every child, also of one that adds nothing, which then has no field and parses none of the root's values.
     """
     row: RootModelBasesRow = (
         "legacy-configured-root-model-leaves-every-child" if form == "configured" else "refused-subclasses"
     )
+    builder = parser._graph_builder
     for child in model.reference.iter_data_model_children():
         if row != "legacy-configured-root-model-leaves-every-child" and keeps_root_model_base(child, model.reference):
+            builder.mark_root_model_subclass(child)
             continue
-        parser._graph_builder.set_base_classes(
+        builder.set_base_classes(
             child,
             [bc for bc in child.base_classes if bc.reference is not model.reference],
         )
         if not child.base_classes:
-            parser._graph_builder.reset_base_classes(child)
+            builder.reset_base_classes(child)
 
 
 def _drop_duplicate_root_model(parser: StructureHost, model: DataModel, root_reference: Reference) -> None:

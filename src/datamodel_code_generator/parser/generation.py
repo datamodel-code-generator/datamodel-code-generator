@@ -199,6 +199,7 @@ NO_SITE_EFFECT: frozenset[str] = frozenset({
     "drop_union_operator",
     "force_field_assignment",
     "mark_forward_references",
+    "mark_root_model_subclass",
     "mark_serialized_as_any",
     "mark_target_null",
     "override_type_import",
@@ -1533,6 +1534,12 @@ class GenerationStore:  # noqa: PLR0904
         bump_model(model)
 
     @staticmethod
+    def mark_root_model_subclass(model: DataModel) -> None:
+        """Run the model's ``mark_root_model_subclass`` hook: it keeps a root model class it adds nothing to as base."""
+        model.mark_root_model_subclass()
+        bump_model(model)
+
+    @staticmethod
     def mark_serialized_as_any(model: DataModel, wrapped: bool) -> None:  # noqa: FBT001
         """Record whether a type naming ``model`` is wrapped in ``SerializeAsAny``, which the types naming it read."""
         model.serialized_as_any = wrapped
@@ -2577,6 +2584,10 @@ class GraphBuilder:
     def mark_forward_references(self, model: DataModel) -> None:
         """Make a model write its fields for quoted forward references through the store."""
         self._store.mark_forward_references(model)
+
+    def mark_root_model_subclass(self, model: DataModel) -> None:
+        """Make a model a root model class, as the subclass of one it adds nothing to, through the store."""
+        self._store.mark_root_model_subclass(model)
 
     def mark_serialized_as_any(self, model: DataModel, wrapped: bool) -> None:  # noqa: FBT001
         """Record whether a type naming ``model`` is wrapped in ``SerializeAsAny`` through the store."""

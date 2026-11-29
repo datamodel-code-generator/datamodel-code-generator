@@ -1,0 +1,9 @@
+[[change]]
+id = "root-model-class-children-write-no-extra-input-count"
+category = "docs-text"
+title = "Schema files the payload test discovers after the root model class children cases"
+summary = "The count of discovered schema files grows by the inputs of the root model class children cases; the package writes the same output."
+refs = ["#7636", "#7629"]
+covers = [
+    "main/payload_validation/cases_cover_discovered_schema_files.txt",
+]

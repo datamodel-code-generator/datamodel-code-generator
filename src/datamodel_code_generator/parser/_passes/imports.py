@@ -523,8 +523,9 @@ def _bind_module_field_names(
 
     Where ``module_names_of`` gives the names the module of a model binds, the annotations a library evaluates as
     strings also count the namespaces of the bases it declares a redeclared field in
-    (``DataModel.annotation_namespaces``): a name that a base binds in its class body to a value the annotation
-    raises on is hidden as well, and the alias avoids every name of those bases. So is a name that an inherited
+    (``DataModel.annotation_namespaces``): a name that a base binds in its class body, or that the library binds on
+    the base from its own bases (``DataModel.class_namespace_bindings``), to a value the annotation raises on is
+    hidden as well, and the alias avoids every name of those bases. So is a name that an inherited
     default binds in the namespace of the class itself (``DataModel.inherited_namespace_bindings``), where only a
     name the module binds before the class takes an alias. It needs ``texts``. A class of the
     module that such a name hides keeps its name: the module binds the alias beside it with the statement that the
@@ -542,7 +543,10 @@ def _bind_module_field_names(
     declaring_bases = [base for by_field in namespaces for bases in by_field.values() for base in bases]
     inherited_names = {
         field.name for base in declaring_bases for field in _class_body_fields(base) if field.name is not None
-    }.union(*own_bindings)
+    }.union(
+        *own_bindings,
+        *(base.class_namespace_bindings() for base in declaring_bases),
+    )
     field_names = {
         field.name for model in models for field in _class_body_fields(model) if field.name is not None
     } | inherited_names

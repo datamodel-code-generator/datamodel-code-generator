@@ -120,6 +120,7 @@ PydanticConstruct: TypeAlias = Literal[
     "pydantic.validate_by_alias",
     "pydantic.serialize_by_alias",
     "pydantic.experimental_missing_sentinel",
+    "pydantic.dataclass_own_field_wrapping",
     "pydantic.dataclass_signature_order",
     "pydantic.root_model_tag",
     "pydantic.missing_sentinel",
@@ -274,6 +275,7 @@ _ROWS: Final[tuple[Requirement, ...]] = (
         "pydantic.serialize_by_alias", "pydantic", "2.11", label="serialize_by_alias", config_key="serialize_by_alias"
     ),
     Requirement("pydantic.experimental_missing_sentinel", "pydantic", "2.12", "unsupported"),
+    Requirement("pydantic.dataclass_own_field_wrapping", "pydantic", "2.12", "unsupported"),
     Requirement("pydantic.dataclass_signature_order", "pydantic", "2.13", "unsupported"),
     Requirement("pydantic.root_model_tag", "pydantic", "2.13", "unsupported"),
     Requirement("pydantic.missing_sentinel", "pydantic", "2.14", "unsupported", form="pydantic.MISSING"),
