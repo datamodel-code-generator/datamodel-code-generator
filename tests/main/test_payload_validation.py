@@ -1772,14 +1772,6 @@ def test_payload_runtime_pydantic_version_witnesses(
     for invalid_payload in witness["invalid"]:
         with pytest.raises(ValidationError):
             adapter.validate_python(invalid_payload)
-    if _pydantic_v2_legacy_runtime_exclusion_reason(
-        case,
-        backend,
-        exclusion_groups=PYDANTIC_V2_LEGACY_RUNTIME_ROUND_TRIP_EXCLUSION_GROUPS,
-    ):
-        with pytest.raises(UserWarning, match="serializer warnings"):
-            adapter.dump_python(validated, mode="json")
-        return
     validate_with_source_schema(case, adapter.dump_python(validated, mode="json"))
 
 

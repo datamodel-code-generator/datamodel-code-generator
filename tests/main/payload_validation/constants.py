@@ -1128,15 +1128,6 @@ PYDANTIC_V2_MISSING_SENTINEL_RUNTIME_EXCLUDED_CASES: dict[PayloadBackend, dict[s
         "Pydantic MISSING sentinel runtime support requires Pydantic 2.12+",
     )
 }
-_CROSS_MODULE_PYDANTIC_V2_CASE_IDS = (
-    "openapi/circular_imports_acyclic.yaml::components.schemas.sub.AnotherChild",
-    "openapi/exact_imports_ancestor_package.yaml::components.schemas.v0.mammal.canine.Puppy",
-)
-_CROSS_MODULE_PYDANTIC_V2_0_REASON = (
-    "Pydantic 2.0.x cannot build a model whose fields name models of another module of the generated package "
-    "(AttributeError __pydantic_core_schema__, a dataclass 'not fully defined'); 2.12, the next pinned runtime, "
-    "validates it"
-)
 PYDANTIC_V2_FIRST_RELEASE_RUNTIME_EXCLUDED_CASES: tuple[tuple[str, dict[PayloadBackend, dict[str, str]]], ...] = (
     (
         "2.11.0",
@@ -1170,38 +1161,17 @@ PYDANTIC_V2_FIRST_RELEASE_RUNTIME_EXCLUDED_CASES: tuple[tuple[str, dict[PayloadB
     (
         "2.12.0",
         {
-            PayloadBackend.PYDANTIC_V2: dict.fromkeys(
-                _CROSS_MODULE_PYDANTIC_V2_CASE_IDS, _CROSS_MODULE_PYDANTIC_V2_0_REASON
-            ),
             PayloadBackend.PYDANTIC_V2_DATACLASS: {
-                **dict.fromkeys(
-                    (
-                        *_CROSS_MODULE_PYDANTIC_V2_CASE_IDS,
-                        "openapi/alias.yaml::components.schemas.fo-o.ba-r.Clon-e",
-                        (
-                            "openapi/discriminator_nested_variant_restated_tag/restated_optional_tag_across_modules"
-                            ".yaml::components.schemas.pets.Kitten"
-                        ),
-                        *(
-                            f"openapi/discriminator_reuse_variant_module_base_fields.yaml::components.schemas.pets.{name}"
-                            for name in ("Animal", "Kitten", "Kitty")
-                        ),
-                        "openapi/dot_notation_inheritance.yaml::components.schemas.v0.animal.dog",
-                        "openapi/modular.yaml::components.schemas.foo.bar.Clone",
-                        "openapi/type_overrides_constructor_order_modules.yaml::components.schemas.zz.Child",
-                    ),
-                    _CROSS_MODULE_PYDANTIC_V2_0_REASON,
-                ),
                 **dict.fromkeys(
                     (
                         "openapi/discriminator_lone_variant_tags.yaml::components.schemas.LoneRootTag",
                         "openapi/variant_tag_values/lone_root_model_tag.yaml::components.schemas.PaymentMethod",
                     ),
-                    "Pydantic 2.0.x refuses a dataclass variant whose tag is a root model of a Literal ('needs field "
+                    "Pydantic 2.8.2 refuses a dataclass variant whose tag is a root model of a Literal ('needs field "
                     "type to be of type Literal'); 2.12, the next pinned runtime, validates it",
                 ),
                 "openapi/discriminator_duplicate_value.yaml::components.schemas.GroupedItem": (
-                    "Pydantic 2.0.x refuses a discriminator value that maps to two dataclass variants ('mapped to "
+                    "Pydantic 2.8.2 refuses a discriminator value that maps to two dataclass variants ('mapped to "
                     "multiple choices'); 2.12, the next pinned runtime, validates it"
                 ),
                 **dict.fromkeys(
@@ -1209,7 +1179,7 @@ PYDANTIC_V2_FIRST_RELEASE_RUNTIME_EXCLUDED_CASES: tuple[tuple[str, dict[PayloadB
                         f"openapi/allof_with_required_inherited_coverage.yaml::components.schemas.{name}"
                         for name in ("NestedCombinatorObjectAllOf", "NestedOneOfObjectAllOf")
                     ),
-                    "Pydantic 2.0.x cannot build the schema of a nested dataclass union that refers to itself "
+                    "Pydantic 2.8.2 cannot build the schema of a nested dataclass union that refers to itself "
                     "('Definitions error'); 2.12, the next pinned runtime, validates it",
                 ),
             },
@@ -1238,18 +1208,6 @@ PYDANTIC_V2_FIRST_RELEASE_RUNTIME_ROUND_TRIP_EXCLUDED_CASES: tuple[
                 "jsonschema/allof_base64_member_constraints.json": (
                     "Pydantic before 2.10.0 dumps a base64 value with a trailing newline, which the schema's "
                     "maxLength counts"
-                ),
-            },
-        },
-    ),
-    (
-        "2.12.0",
-        {
-            PayloadBackend.PYDANTIC_V2: {
-                "openapi/collapse_root_models_package_init.yaml::components.schemas.pkg.Holder": (
-                    "Pydantic 2.0.x warns while it dumps an enum of another module of the generated package through a "
-                    "str field ('Expected json-or-python[json=str, python=any] but got Kind'); 2.12, the next pinned "
-                    "runtime, dumps it without a warning"
                 ),
             },
         },
