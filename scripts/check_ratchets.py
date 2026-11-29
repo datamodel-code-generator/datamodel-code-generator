@@ -87,9 +87,11 @@ the area is ``src``, ``tests``, ``scripts`` or ``other``; keys of configuration 
 The source comments and calls are counted in every ``.py`` and ``.pyi`` file outside ``tests/data``, whether ruff
 checks it or not; ruff findings only in the files the hook checks. ``--base <ref>`` counts the merge-base of ``<ref>``
 and HEAD and the working tree (untracked files included) and prints every key with both counts; the base is the budget,
-so a key may stay or fall. When the base has its own copy of this script, that copy counts both trees too, so a change
-cannot weaken the counter that judges it. For each key that rose, the report names the files whose count rose, their
-sites and how to fix it. The exit status is 0 unless ``--enforce`` is given and a key rose.
+so a key may stay or fall. The kinds counted per file (`FILE_TALLIES`) are counted in the base only in the files
+whose bytes differ from the working tree's, and the source rules read each file the two trees hold equal once. When
+the base has its own copy of this script, that copy counts both trees too, so a change cannot weaken the counter that
+judges it. For each key that rose, the report names the files whose count rose, their sites and how to fix it. The
+exit status is 0 unless ``--enforce`` is given and a key rose.
 
 ``scripts/ratchet_approvals.toml`` lists the rises the owner approved, each for one pull request; it is read from the
 base revision, so a change cannot approve itself. A run of that pull request on GitHub Actions accepts the key up to the
@@ -127,7 +129,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts._ci_lanes import WORKFLOWS, Lane, read_lanes
 from scripts._import_cycles import import_cycles
 from scripts._source_model import SourceModule
-from scripts.check_source_rules import CHECKOUT_INPUTS, RULES
+from scripts.check_source_rules import CHECKOUT_INPUTS, RULES, Models
 from scripts.check_source_rules import Tree as SourceTree
 from scripts.check_source_rules import run as run_source_rules
 from tests.units import (
@@ -975,6 +977,37 @@ def _ruff_files(tally: Tally, root: Path, files: list[str]) -> None:
             tally.add(f"ruff-config:file:{path}", path)
 
 
+FILE_TALLIES = (_ruff_files, _source_tally, _comment_tally)
+"""The tallies whose sites in a file read nothing but its path and bytes: two trees holding equal bytes at a path hold
+the same sites there, so a tree counted against another (`_file_sites`) counts only the files that differ."""
+
+
+@dataclass(frozen=True)
+class FileSites:
+    """The sites the tallies of `FILE_TALLIES` find in the files of one tree."""
+
+    root: Path
+    files: tuple[str, ...]
+    tally: Tally
+
+
+def _file_sites(root: Path, files: list[str], known: FileSites | None = None) -> FileSites:
+    """Count the tallies of `FILE_TALLIES` in ``files``, taking the sites of ``known`` for each file it holds as is.
+
+    A file ``known`` lists at the same path with equal bytes holds the sites ``known`` found there; every other file,
+    one that differs or that ``known`` does not list, is counted.
+    """
+    listed = frozenset(known.files) if known else frozenset()
+    same = frozenset(path for path in files if known and path in listed and _same_file(root / path, known.root / path))
+    tally = Tally()
+    for count in FILE_TALLIES:
+        count(tally, root, [path for path in files if path not in same])
+    for key, found in known.tally.sites.items() if known else ():
+        for path in sorted(same.intersection(found)):
+            tally.sites[key][path] = [*found[path]]
+    return FileSites(root, tuple(files), tally)
+
+
 def _is_one_entry(value: ast.expr) -> bool:
     """Return whether a dict value is a constant or a record built by a class (``Entry(...)``): one entry, not many."""
     if isinstance(value, ast.Call):
@@ -1201,9 +1234,9 @@ def _import_cycle_tally(tally: Tally, root: Path, files: list[str]) -> None:
             tally.add(key, path, line)
 
 
-def _source_rule_tally(tally: Tally, root: Path, files: list[str]) -> None:
+def _source_rule_tally(tally: Tally, root: Path, files: list[str], models: Models | None) -> None:
     """Count the sites of every source rule that runs without a base, in the Python files of the tree."""
-    tree = SourceTree(root, frozenset(files))
+    tree = SourceTree(root, frozenset(files), models)
     findings = run_source_rules(tree, SOURCE_RULES, None)
     for finding in (finding for found in findings.values() for finding in found):
         tally.add(f"source-rule:{finding.rule}", finding.path, finding.line)
@@ -1211,10 +1244,10 @@ def _source_rule_tally(tally: Tally, root: Path, files: list[str]) -> None:
         tally.add("source-rule:unreadable", f"{path} ({error})")
 
 
-def _candidate_lines(base_root: Path, head_root: Path) -> list[str]:
+def _candidate_lines(base_root: Path, head_root: Path, models: Models) -> list[str]:
     """List the candidates of the base-relative source rules for the head against the base; they never fail."""
-    head = SourceTree(head_root, frozenset(_tree_files(head_root)))
-    findings = run_source_rules(head, REPORTED_RULES, SourceTree(base_root))
+    head = SourceTree(head_root, frozenset(_tree_files(head_root)), models)
+    findings = run_source_rules(head, REPORTED_RULES, SourceTree(base_root, models=models))
     lines: list[str] = []
     for rule in REPORTED_RULES:
         if not (found := findings[rule.name]):
@@ -1227,22 +1260,32 @@ def _candidate_lines(base_root: Path, head_root: Path) -> list[str]:
     return lines
 
 
-def count_tree(root: Path, ruff: list[str], *, historical: bool = False) -> Tally:
-    """Count every escape hatch of the tree at ``root``; ``historical`` for a base revision (`_stored_list_tally`)."""
+def count_tree(
+    root: Path,
+    ruff: list[str],
+    *,
+    historical: bool = False,
+    sites: FileSites | None = None,
+    models: Models | None = None,
+) -> Tally:
+    """Count every escape hatch of the tree at ``root``; ``historical`` for a base revision (`_stored_list_tally`).
+
+    ``sites`` holds what `_file_sites` counted in this tree already; ``models`` the source files already read.
+    """
     path = root / "pyproject.toml"
     pyproject = tomllib.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     tally = Tally()
-    files = _tree_files(root)
+    files = list(sites.files) if sites else _tree_files(root)
     _ruff_tally(tally, root, files, ruff, pyproject)
-    _ruff_files(tally, root, files)
-    _source_tally(tally, root, files)
-    _comment_tally(tally, root, files)
+    for key, found in (sites or _file_sites(root, files)).tally.sites.items():
+        for name, lines in found.items():
+            tally.sites[key][name] += lines
     _expected_tally(tally, root)
     _config_tally(tally, root, pyproject)
     _stored_list_tally(tally, root, historical=historical)
     _named_output_tally(tally, root)
     _import_cycle_tally(tally, root, files)
-    _source_rule_tally(tally, root, files)
+    _source_rule_tally(tally, root, files, models)
     return tally
 
 
@@ -1656,7 +1699,11 @@ def _compare(base_ref: str, head_root: Path, ruff: list[str], ruff_args: list[st
         with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
             tar.extractall(base_root, filter="data")
         copy = base_root / SCRIPT
-        base, head = count_tree(base_root, ruff, historical=True), count_tree(head_root, ruff)
+        models: Models = {}
+        head_sites = _file_sites(head_root, _tree_files(head_root))
+        base_sites = _file_sites(base_root, _tree_files(base_root), head_sites)
+        base = count_tree(base_root, ruff, historical=True, sites=base_sites, models=models)
+        head = count_tree(head_root, ruff, sites=head_sites, models=models)
         if not copy.is_file():
             copy_counts: tuple[dict[str, dict[str, int]], dict[str, dict[str, int]]] = ({}, {})
         elif _code_is_unchanged(base_root, head_root):
@@ -1682,7 +1729,7 @@ def _compare(base_ref: str, head_root: Path, ruff: list[str], ruff_args: list[st
             lambda key, total: key in seen or approvals.covering(key, total) is not None,
             judging,
         )
-        candidates = _candidate_lines(base_root, head_root)
+        candidates = _candidate_lines(base_root, head_root, models)
     rose = bool(head_rises or copy_lines or unreadable)
     verdict = (
         "Some keys rose: the budget is the base. Exit status 0 unless --enforce is given. "
