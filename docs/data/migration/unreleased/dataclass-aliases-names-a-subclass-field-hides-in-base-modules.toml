@@ -34,7 +34,6 @@ options = [
     ["--target-python-version", "3.10", "--formatters", "builtin", "--disable-timestamp", "--target-pydantic-version", "2"],
 ]
 aspects = ["type"]
-match = "_aliased\\]$"
 
 [[change.cells]]
 input = [
@@ -46,7 +45,6 @@ options = [
     ["--target-python-version", "3.10", "--formatters", "builtin", "--disable-timestamp", "--target-pydantic-version", "2", "--no-use-union-operator"],
 ]
 aspects = ["type"]
-match = "_aliased\\]$"
 
 [[change.cells]]
 input = [
@@ -55,4 +53,3 @@ input = [
 backends = ["pydantic_v2.dataclass"]
 options = [["--target-pydantic-version", "2"]]
 aspects = ["type"]
-match = "_aliased\\]$"
