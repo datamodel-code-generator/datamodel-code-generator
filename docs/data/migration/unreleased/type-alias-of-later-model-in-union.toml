@@ -103,3 +103,11 @@ input = [
 ]
 backends = "*"
 options = "*"
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/evaluated_alias_forward_ref_modular",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_modular/**",
+]
+backends = ["msgspec.Struct"]
+options = "*"
