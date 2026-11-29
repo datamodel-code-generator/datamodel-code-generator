@@ -210,5 +210,5 @@ Generated output may differ from Black or isort output in places outside the bui
 ## Dependency migration
 
 See [Dependency migration notices](dependency-migration.md) for Black/isort extras, separate optional-installation
-and old-version warnings, unchanged current requirements, and the distinction between DCG runtime Pydantic and
-generated-code compatibility. Old presets without formatters retain the implicit-default warning.
+and old-version warnings, and the Pydantic 2.8.2 floor of DCG's own runtime, which is separate from the Pydantic
+version generated code targets. Old presets without formatters retain the implicit-default warning.
