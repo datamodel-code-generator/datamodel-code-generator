@@ -27,7 +27,6 @@ from datamodel_code_generator.model.base import (
     _classify_field_assignment,
     _find_base_classes,
     _has_opaque_custom_base,
-    _merged_bindings,
     _nested_model_factory,
     _NestedModelFactory,
     _order_refusals,
@@ -260,23 +259,19 @@ class DataClass(_DataclassReuseMixin, _PydanticV2Model):
             return False
         return super().class_attribute_hides_named_type(
             field, assigned=assigned, resolved_late=resolved_late, as_string=as_string
-        ) or (resolved_late and bool(self.dataclass_arguments.get("slots")))
+        ) or (resolved_late and self._holds_slots())
 
     @override
-    def inherited_namespace_bindings(self) -> dict[str, Literal["none", "object"]]:
-        """Return the inherited names that Pydantic binds on the class before it evaluates its annotations.
+    def _inherited_default_bindings(self) -> dict[str, Literal["none", "object"]]:
+        """Return the inherited defaults that the Pydantic releases the target admits set on the class.
 
         Pydantic 2.0 sets the default of every field of the class's ``__dataclass_fields__`` that its constructor takes
-        with a value, the inherited ones too, and evaluates the annotations in ``vars(cls)`` next. Pydantic 2.1 sets
-        only those of the class body, which the own field names decide, and the inherited ones that a ``FieldInfo``
-        attribute hides (``_inherited_attribute_bindings``). The releases the target admits bind each.
+        with a value, the inherited ones too, and evaluates the annotations in ``vars(cls)`` next; from 2.1 it sets only
+        those of the class body, which the own field names decide (``pydantic.dataclass_body_namespace``).
         """
-        return _merged_bindings(
-            {}
-            if model_target_meets(self, "pydantic.dataclass_body_namespace")
-            else super().inherited_namespace_bindings(),
-            self._inherited_attribute_bindings(),
-        )
+        if model_target_meets(self, "pydantic.dataclass_body_namespace"):
+            return {}
+        return super()._inherited_default_bindings()
 
     @override
     def collected_annotation_owners(self) -> dict[str, DataModel]:

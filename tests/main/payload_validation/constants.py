@@ -1036,29 +1036,15 @@ REJECTION_EXCLUDED_CASES: dict[str, str] = {
     ),
 }
 """The cases the Pydantic v2 rejection check leaves out, by reason; their acceptance and round trip checks run."""
-PYDANTIC_V2_FULL_PAYLOAD_RUNTIME_MIN_VERSION = "2.5.0"
-PYDANTIC_V2_0_RUNTIME_MAX_VERSION = "2.1.0"
-PYDANTIC_V2_0_UNION_SERIALIZER_WARNING = r"Pydantic serializer warnings:\s+Expected `Union\["
-"""The warning Pydantic before 2.1.0 gives for a union whose boolean Literal member holds the value."""
 PYDANTIC_V2_MISSING_SENTINEL_RUNTIME_MIN_VERSION = "2.12.0"
 PYDANTIC_V2_TYPE_ALIAS_RUNTIME_MIN_VERSION = "2.10.0"
-PYDANTIC_V2_FLOAT_MULTIPLE_OF_RUNTIME_MIN_VERSION = "2.5.2"
 PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_RUNTIME_MIN_VERSION = "2.11.0"
 PYDANTIC_V2_COMPILED_PATTERN_RUNTIME_MIN_VERSION = "2.11.0"
 """The oldest Pydantic whose payload target, the newest target it runs, writes compiled alias patterns (2.8)."""
+PYDANTIC_V2_PYTHON_RE_SEARCH_RUNTIME_MIN_VERSION = "2.9.0"
+"""The oldest Pydantic whose python-re engine searches the whole value (before it, it matches only at the start)."""
 PYDANTIC_V2_DECIMAL_PRECISION_RUNTIME_MIN_VERSION = "3.0.0"
 """No Pydantic 2 release validates these cases: the exclusion lasts until Pydantic 3."""
-PYDANTIC_V2_FLOAT_MULTIPLE_OF_CASE_IDS = (
-    "jsonschema/numeric_constraint_precision/ordinary.json",
-    "jsonschema/native_decimal_default_constrained.json",
-    "jsonschema/serialized_decimal_default_multiple_of.json",
-    "jsonschema/msgspec_union_member_constraints.json",
-    "openapi/variant_tag_values/scalar_kind_mapped.yaml::components.schemas.MultipleNumberA",
-    "openapi/variant_tag_values/scalar_kind_mapped.yaml::components.schemas.MultipleNumberB",
-)
-PYDANTIC_V2_FLOAT_MULTIPLE_OF_EXCLUSION_REASON = (
-    "Pydantic before 2.5.2 rejects schema-valid negative float multipleOf values"
-)
 PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_CASE_IDS = (
     "jsonschema/msgspec_float_multiple_of.json",
     "jsonschema/use_decimal_for_multiple_of.json",
@@ -1123,25 +1109,6 @@ PYDANTIC_V2_COMPILED_PATTERN_RUNTIME_EXCLUDED_CASES: dict[PayloadBackend, dict[s
         ),
     },
 }
-PYDANTIC_V2_LEGACY_RUNTIME_EXCLUDED_CASES: dict[PayloadBackend, dict[str, str]] = {
-    PayloadBackend.PYDANTIC_V2: {
-        "openapi/allof_with_required_inherited_coverage.yaml::components.schemas.MultipleOfBase": (
-            "Pydantic before 2.5.0 can reject schema-valid inherited Decimal multipleOf values"
-        ),
-    },
-}
-"""Pydantic before 2.5 classifications that no generated construct explains.
-
-Cases whose generation states that their models need a newer Pydantic, such as ``regex_engine`` (2.5), are skipped
-from that statement instead of from a table (``runtime_below_stated_floor``).
-"""
-PYDANTIC_V2_FLOAT_MULTIPLE_OF_RUNTIME_EXCLUDED_CASES: dict[PayloadBackend, dict[str, str]] = {
-    backend: dict.fromkeys(
-        PYDANTIC_V2_FLOAT_MULTIPLE_OF_CASE_IDS,
-        PYDANTIC_V2_FLOAT_MULTIPLE_OF_EXCLUSION_REASON,
-    )
-    for backend in (PayloadBackend.PYDANTIC_V2, PayloadBackend.PYDANTIC_V2_DATACLASS)
-}
 PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_RUNTIME_EXCLUDED_CASES: dict[PayloadBackend, dict[str, str]] = {
     backend: dict.fromkeys(
         PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_CASE_IDS,
@@ -1163,73 +1130,35 @@ PYDANTIC_V2_MISSING_SENTINEL_RUNTIME_EXCLUDED_CASES: dict[PayloadBackend, dict[s
         "Pydantic MISSING sentinel runtime support requires Pydantic 2.12+",
     )
 }
-_CROSS_MODULE_PYDANTIC_V2_CASE_IDS = (
-    "openapi/circular_imports_acyclic.yaml::components.schemas.sub.AnotherChild",
-    "openapi/exact_imports_ancestor_package.yaml::components.schemas.v0.mammal.canine.Puppy",
+_BIG_INT_ENUM_REASON = (
+    "Pydantic before 2.10.0 rejects a member of an IntEnum whose value is beyond a signed 64-bit integer, which the "
+    "schema's enum lists"
 )
-_CROSS_MODULE_PYDANTIC_V2_0_REASON = (
-    "Pydantic 2.0.x cannot build a model whose fields name models of another module of the generated package "
-    "(AttributeError __pydantic_core_schema__, a dataclass 'not fully defined'); 2.12, the next pinned runtime, "
-    "validates it"
+_FLOAT_CENT_MULTIPLE_REASON = (
+    "Pydantic before 2.11.0 rejects float values that are multiples of a Decimal multipleOf of 0.01"
 )
 PYDANTIC_V2_FIRST_RELEASE_RUNTIME_EXCLUDED_CASES: tuple[tuple[str, dict[PayloadBackend, dict[str, str]]], ...] = (
     (
-        "2.1.0",
+        "2.10.0",
         {
-            PayloadBackend.PYDANTIC_V2: dict.fromkeys(
-                (
-                    "jsonschema/type_overrides_replace_whole_type.json",
-                    "openapi/false_all_of_values.yaml::components.schemas.Holder",
-                    "openapi/false_values.yaml::components.schemas.Holder",
-                ),
-                "Pydantic 2.0.x rejects a dict that holds exactly the maximum number of items "
-                "('at most N items after validation, not N')",
-            ),
-            PayloadBackend.PYDANTIC_V2_DATACLASS: {
-                **dict.fromkeys(
-                    (
-                        "jsonschema/allof_map_member_counts_no_merge.json",
-                        "jsonschema/type_overrides_replace_whole_type.json",
-                        "openapi/false_all_of_values.yaml::components.schemas.Holder",
-                        "openapi/false_values.yaml::components.schemas.Holder",
-                    ),
-                    "Pydantic 2.0.x rejects a dict that holds exactly the maximum number of items "
-                    "('at most N items after validation, not N')",
+            PayloadBackend.PYDANTIC_V2: {
+                "jsonschema/enum_multiple_of_big_integer.json": _BIG_INT_ENUM_REASON,
+                "jsonschema/schema_validator_constant_types_union.json": (
+                    "Pydantic before 2.10.0 rejects 1.0 for Literal[1], which the schema validators let through as "
+                    "the schema's const 1"
                 ),
             },
-        },
-    ),
-    (
-        "2.5.2",
-        {
             PayloadBackend.PYDANTIC_V2_DATACLASS: {
-                "jsonschema/decimal_strict_aliased_import.json": (
-                    "Pydantic before 2.5.2 rejects float values that are multiples of a Decimal multipleOf of 0.01"
-                ),
+                "jsonschema/enum_multiple_of_big_integer.json": _BIG_INT_ENUM_REASON,
             },
-        },
-    ),
-    (
-        "2.8.0",
-        {
-            backend: {
-                "jsonschema/decimal_multiple_of_field_forms.json": (
-                    "Pydantic before 2.8.0 raises TypeError for a Decimal field with a float multipleOf "
-                    "(Decimal % float)"
-                ),
-            }
-            for backend in (PayloadBackend.PYDANTIC_V2, PayloadBackend.PYDANTIC_V2_DATACLASS)
         },
     ),
     (
         "2.11.0",
         {
-            PayloadBackend.PYDANTIC_V2: {
-                "jsonschema/decimal_strict_aliased_import.json": (
-                    "Pydantic before 2.11.0 rejects float values that are multiples of a Decimal multipleOf of 0.01"
-                ),
-            },
+            PayloadBackend.PYDANTIC_V2: {"jsonschema/decimal_strict_aliased_import.json": _FLOAT_CENT_MULTIPLE_REASON},
             PayloadBackend.PYDANTIC_V2_DATACLASS: {
+                "jsonschema/decimal_strict_aliased_import.json": _FLOAT_CENT_MULTIPLE_REASON,
                 "jsonschema/compound_property_names/allof_lookbehind.json": (
                     "Pydantic before 2.11.0 cannot build the dict validator of a lookbehind key pattern in a dataclass"
                 ),
@@ -1253,38 +1182,17 @@ PYDANTIC_V2_FIRST_RELEASE_RUNTIME_EXCLUDED_CASES: tuple[tuple[str, dict[PayloadB
     (
         "2.12.0",
         {
-            PayloadBackend.PYDANTIC_V2: dict.fromkeys(
-                _CROSS_MODULE_PYDANTIC_V2_CASE_IDS, _CROSS_MODULE_PYDANTIC_V2_0_REASON
-            ),
             PayloadBackend.PYDANTIC_V2_DATACLASS: {
-                **dict.fromkeys(
-                    (
-                        *_CROSS_MODULE_PYDANTIC_V2_CASE_IDS,
-                        "openapi/alias.yaml::components.schemas.fo-o.ba-r.Clon-e",
-                        (
-                            "openapi/discriminator_nested_variant_restated_tag/restated_optional_tag_across_modules"
-                            ".yaml::components.schemas.pets.Kitten"
-                        ),
-                        *(
-                            f"openapi/discriminator_reuse_variant_module_base_fields.yaml::components.schemas.pets.{name}"
-                            for name in ("Animal", "Kitten", "Kitty")
-                        ),
-                        "openapi/dot_notation_inheritance.yaml::components.schemas.v0.animal.dog",
-                        "openapi/modular.yaml::components.schemas.foo.bar.Clone",
-                        "openapi/type_overrides_constructor_order_modules.yaml::components.schemas.zz.Child",
-                    ),
-                    _CROSS_MODULE_PYDANTIC_V2_0_REASON,
-                ),
                 **dict.fromkeys(
                     (
                         "openapi/discriminator_lone_variant_tags.yaml::components.schemas.LoneRootTag",
                         "openapi/variant_tag_values/lone_root_model_tag.yaml::components.schemas.PaymentMethod",
                     ),
-                    "Pydantic 2.0.x refuses a dataclass variant whose tag is a root model of a Literal ('needs field "
+                    "Pydantic 2.8.2 refuses a dataclass variant whose tag is a root model of a Literal ('needs field "
                     "type to be of type Literal'); 2.12, the next pinned runtime, validates it",
                 ),
                 "openapi/discriminator_duplicate_value.yaml::components.schemas.GroupedItem": (
-                    "Pydantic 2.0.x refuses a discriminator value that maps to two dataclass variants ('mapped to "
+                    "Pydantic 2.8.2 refuses a discriminator value that maps to two dataclass variants ('mapped to "
                     "multiple choices'); 2.12, the next pinned runtime, validates it"
                 ),
                 **dict.fromkeys(
@@ -1292,7 +1200,7 @@ PYDANTIC_V2_FIRST_RELEASE_RUNTIME_EXCLUDED_CASES: tuple[tuple[str, dict[PayloadB
                         f"openapi/allof_with_required_inherited_coverage.yaml::components.schemas.{name}"
                         for name in ("NestedCombinatorObjectAllOf", "NestedOneOfObjectAllOf")
                     ),
-                    "Pydantic 2.0.x cannot build the schema of a nested dataclass union that refers to itself "
+                    "Pydantic 2.8.2 cannot build the schema of a nested dataclass union that refers to itself "
                     "('Definitions error'); 2.12, the next pinned runtime, validates it",
                 ),
             },
@@ -1315,27 +1223,16 @@ PYDANTIC_V2_FIRST_RELEASE_RUNTIME_ROUND_TRIP_EXCLUDED_CASES: tuple[
     tuple[str, dict[PayloadBackend, dict[str, str]]], ...
 ] = (
     (
-        "2.3.0",
+        "2.9.0",
         {
-            PayloadBackend.PYDANTIC_V2: {
-                "jsonschema/property_names_root_model_key_literal_validation.json": (
-                    "Pydantic before 2.3.0 emits JSON-mode serializer warnings for enum dictionary keys"
+            PayloadBackend.PYDANTIC_V2: dict.fromkeys(
+                (
+                    "jsonschema/collapse_root_models_tuple_items.json",
+                    "jsonschema/collapse_root_models_tuple_prefix_items.json",
                 ),
-            },
-        },
-    ),
-    (
-        "2.6.0",
-        {
-            PayloadBackend.PYDANTIC_V2: {
-                **dict.fromkeys(
-                    (
-                        "jsonschema/prefix_items_closed_tail_unevaluated.json",
-                        "jsonschema/prefix_items_positions_unchecked.json",
-                    ),
-                    "Pydantic before 2.6.0 dumps a boolean item of a prefixItems tuple as 0",
-                ),
-            },
+                "Pydantic before 2.9.0 validates a bool as the float of a float | bool union, so the dump writes "
+                "false as 0.0 (#7657)",
+            ),
         },
     ),
     (
@@ -1349,35 +1246,7 @@ PYDANTIC_V2_FIRST_RELEASE_RUNTIME_ROUND_TRIP_EXCLUDED_CASES: tuple[
             },
         },
     ),
-    (
-        "2.12.0",
-        {
-            PayloadBackend.PYDANTIC_V2: {
-                "openapi/collapse_root_models_package_init.yaml::components.schemas.pkg.Holder": (
-                    "Pydantic 2.0.x warns while it dumps an enum of another module of the generated package through a "
-                    "str field ('Expected json-or-python[json=str, python=any] but got Kind'); 2.12, the next pinned "
-                    "runtime, dumps it without a warning"
-                ),
-            },
-        },
-    ),
 )
-PYDANTIC_V2_LEGACY_RUNTIME_ROUND_TRIP_EXCLUDED_CASES: dict[PayloadBackend, dict[str, str]] = {
-    PayloadBackend.PYDANTIC_V2: dict.fromkeys(
-        (
-            "jsonschema/compound_property_names/enum_oneof.json",
-            "jsonschema/compound_property_names/enum_refs.json",
-            "jsonschema/compound_property_names/extra_enum_disjoint.json",
-            "jsonschema/open_enums_values.json",
-            "jsonschema/property_names_anyof_ref.json",
-            "jsonschema/property_names_ref_enum.json",
-            "jsonschema/type_overrides_dict_key.json",
-            "openapi/read_only_write_only_variant_graph.yaml::components.schemas.ForwardGraphWrapper",
-            "openapi/read_only_write_only_variant_graph.yaml::components.schemas.ForwardKeyedMap",
-        ),
-        "Pydantic before 2.5.0 emits JSON-mode serializer warnings for enum dictionary keys",
-    ),
-}
 
 
 def _payload_target_python_version() -> str:

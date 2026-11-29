@@ -1384,15 +1384,9 @@ def _prepare_generate_facade_config(config: GenerateConfig) -> GenerateConfig:
 
 
 def _warn_facade_dependencies(config: GenerateConfig) -> None:
-    """Warn of an installed pydantic older than the coming minimum and of a template directory, which needs Jinja2."""
-    from pydantic import VERSION as PYDANTIC_VERSION  # ruff: ignore[import-outside-top-level]
+    """Warn of a template directory, which needs Jinja2."""
+    from datamodel_code_generator.deprecations import warn_deprecated  # ruff: ignore[import-outside-top-level]
 
-    from datamodel_code_generator.deprecations import (  # ruff: ignore[import-outside-top-level]
-        warn_deprecated,
-        warn_legacy_dependency,
-    )
-
-    warn_legacy_dependency("dependency.pydantic-runtime-minimum", PYDANTIC_VERSION, (2, 8, 2))
     if config.custom_template_dir:
         warn_deprecated("dependency.jinja2-optional")
 

@@ -4972,7 +4972,7 @@ Output never depends on the Pydantic installed with datamodel-code-generator.
 
 - **unset**: the newest supported feature forms, the same as `2.12`; config key naming is unchanged and keeps
   `populate_by_name=True` like `2`, and `--use-missing-sentinel` keeps the experimental `MISSING` import
-- **2**: Pydantic 2.0.3+ compatible forms, such as `populate_by_name=True`, `Field(...)` string constraints,
+- **2**: tested on Pydantic 2.8.2+; the forms it writes need 2.1+, such as `populate_by_name=True`,
   `json_schema_extra` for deprecated fields, and dictionary-key models defined first
 - **2.11**: Pydantic 2.11+ forms, such as `validate_by_name=True`, `StringConstraints`,
   `Field(deprecated=True)`, and `TypeAliasType` dataclass aliases

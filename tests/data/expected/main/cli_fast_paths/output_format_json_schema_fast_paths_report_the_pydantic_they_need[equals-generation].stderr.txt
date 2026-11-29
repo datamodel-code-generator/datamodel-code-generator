@@ -1,1 +1,0 @@
-The JSON output of datamodel-codegen requires pydantic 2.1 or newer, but pydantic <VERSION> is installed. Upgrade pydantic to use it; generated code and the other commands do not need it.

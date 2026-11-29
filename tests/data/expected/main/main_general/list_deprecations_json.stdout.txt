@@ -132,18 +132,6 @@
     "warning_since": "0.78.0"
   },
   {
-    "id": "dependency.pydantic-runtime-minimum",
-    "kind": "dependency",
-    "message": "Support for DCG runtime Pydantic <2.8.2 will end in a future release.",
-    "note": "This is advance notice only. Current dependency ranges and compatibility remain unchanged.",
-    "removal_version": null,
-    "replacement": "Upgrade DCG runtime Pydantic to >=2.8.2; generated-code targets are unchanged.",
-    "status": "active",
-    "target": "DCG runtime Pydantic <2.8.2",
-    "warning_category": "FutureWarning",
-    "warning_since": "0.78.0"
-  },
-  {
     "id": "dependency.genson-optional",
     "kind": "dependency",
     "message": "Genson will become optional. Declare the genson extra for JSON, YAML, CSV and dict input; see --help.",
@@ -226,6 +214,18 @@
     "target": "OpenAPI 3.1 nullable keyword",
     "warning_category": "DeprecationWarning",
     "warning_since": "0.53.0"
+  },
+  {
+    "id": "dependency.pydantic-runtime-minimum",
+    "kind": "dependency",
+    "message": "Running datamodel-code-generator on Pydantic <2.8.2 was removed in 0.106.0; install Pydantic 2.8.2 or newer. --target-pydantic-version 2 is unaffected.",
+    "note": "Generating code for Pydantic 2 with --target-pydantic-version 2 is unchanged.",
+    "removal_version": "0.106.0",
+    "replacement": "Run datamodel-code-generator with Pydantic 2.8.2 or newer.",
+    "status": "active",
+    "target": "Running datamodel-code-generator on Pydantic <2.8.2",
+    "warning_category": "FutureWarning",
+    "warning_since": "0.78.0"
   },
   {
     "id": "dependency.python-310-runtime",

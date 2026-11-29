@@ -427,7 +427,6 @@ def _serialize_python_type_full(
 
 def _get_input_model_json_schema_class(
     definition_types: dict[str, type | str],
-    model_classes: Sequence[type] | None = None,
     *,
     preserve_type_identity: bool = False,
     preserve_generic_identity: bool = False,
@@ -598,26 +597,7 @@ def _get_input_model_json_schema_class(
             return remapping
 
     core_types: dict[str, type] = {}
-    if hasattr(GenerateJsonSchema, "_build_definitions_remapping"):
-        return IdentifiedInputModelJsonSchema
-
-    class LegacyIdentifiedInputModelJsonSchema(IdentifiedInputModelJsonSchema):
-        """Pydantic 2.0 records its final names directly in defs_to_core_refs."""
-
-        def generate(self, schema: Any, mode: Any = "validation") -> dict[str, Any]:
-            nonlocal legacy_types_loaded
-            result = super().generate(schema, mode=mode)
-            definition_types.clear()
-            for name in self.definitions:
-                core_ref, _mode = self.defs_to_core_refs[name]
-                if core_ref not in core_types and not legacy_types_loaded:
-                    _collect_core_type_identities(model_classes or (), core_types)
-                    legacy_types_loaded = True
-                definition_types[name] = core_types.get(core_ref, core_ref)
-            return result
-
-    legacy_types_loaded = False
-    return LegacyIdentifiedInputModelJsonSchema
+    return IdentifiedInputModelJsonSchema
 
 
 def _plain_class(tp: object) -> TypeIs[type]:
@@ -664,12 +644,6 @@ def _reached_classes(
                 ):
                     visited.add(node)
                     yield from _reached_classes(_model_field_annotations(node).values(), visited, every_kind=every_kind)
-
-
-def _collect_core_type_identities(models: Iterable[type], core_types: dict[str, type]) -> None:
-    """Recover legacy core-ref identities without discarding same-name types."""
-    for model, _ in _reached_classes(models, set(), every_kind=True):
-        core_types[f"{model.__module__}.{model.__qualname__}:{id(model)}"] = model
 
 
 def _colliding_type_names(definition_types: Iterable[type | str]) -> set[str]:
@@ -1594,7 +1568,7 @@ def _model_schema_with_python_types(
     generator, schema = schema_generator, None
     released_typed_root = not _model_class(model) and not _KEEP_TYPED_ROOT_PYTHON_TYPES.get()
     if generic_definitions is None and released_typed_root:
-        standard = _get_input_model_json_schema_class(schema_types, [model], use_standard_schema=True)
+        standard = _get_input_model_json_schema_class(schema_types, use_standard_schema=True)
         try:
             schema = write_schema(schema_generator=standard)
         except PydanticInvalidForJsonSchema:
@@ -1952,7 +1926,6 @@ def _load_model_schema(  # noqa: PLR0914
         definitions = _InputModelDefinitions(model_classes)
         schema_generator = _get_input_model_json_schema_class(
             definitions.current_types,
-            model_classes,
             preserve_type_identity=ref_strategy is InputModelRefStrategy.ReuseAll,
             preserve_generic_identity=_reuses_pydantic_generics(ref_strategy, output_family),
         )
@@ -2039,7 +2012,6 @@ def _load_single_model_schema(
             schema_types = definition_types if definition_types is not None else {}
             schema_generator = _get_input_model_json_schema_class(
                 schema_types,
-                [obj],
                 preserve_type_identity=ref_strategy is InputModelRefStrategy.ReuseAll,
                 preserve_generic_identity=_reuses_pydantic_generics(ref_strategy, output_family),
             )
@@ -2076,7 +2048,7 @@ def _load_single_model_schema(
             nested_models, definition_types = _prepare_reused_model_types(model, ref_strategy, output_family)
             schema_types = definition_types if definition_types is not None else {}
             schema_generator = _get_input_model_json_schema_class(
-                schema_types, [model], preserve_generic_identity=definition_types is not None
+                schema_types, preserve_generic_identity=definition_types is not None
             )
             schema, merged_names = _model_schema_with_python_types(
                 model, schema_generator, expression_collector, definition_types, schema_types

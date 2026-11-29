@@ -39,10 +39,6 @@ from .payload_validation import (
     BACKEND_UNASSERTED_MUTATION_CONSTRAINTS,
     PAYLOAD_MUTATION_CONSTRAINTS,
     PAYLOAD_VALIDATION_BACKENDS,
-    PYDANTIC_V2_FLOAT_MULTIPLE_OF_RUNTIME_EXCLUDED_CASES,
-    PYDANTIC_V2_FULL_PAYLOAD_RUNTIME_MIN_VERSION,
-    PYDANTIC_V2_LEGACY_RUNTIME_EXCLUDED_CASES,
-    PYDANTIC_V2_LEGACY_RUNTIME_ROUND_TRIP_EXCLUDED_CASES,
     PYDANTIC_V2_MISSING_SENTINEL_RUNTIME_EXCLUDED_CASES,
     PYDANTIC_V2_MISSING_SENTINEL_RUNTIME_MIN_VERSION,
     PYDANTIC_V2_TYPE_ALIAS_RUNTIME_EXCLUDED_CASES,
@@ -80,12 +76,10 @@ from .payload_validation.constants import (
     PYDANTIC_V2_DECIMAL_PRECISION_RUNTIME_MIN_VERSION,
     PYDANTIC_V2_FIRST_RELEASE_RUNTIME_EXCLUDED_CASES,
     PYDANTIC_V2_FIRST_RELEASE_RUNTIME_ROUND_TRIP_EXCLUDED_CASES,
-    PYDANTIC_V2_FLOAT_MULTIPLE_OF_CASE_IDS,
-    PYDANTIC_V2_FLOAT_MULTIPLE_OF_EXCLUSION_REASON,
-    PYDANTIC_V2_FLOAT_MULTIPLE_OF_RUNTIME_MIN_VERSION,
     PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_CASE_IDS,
     PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_RUNTIME_EXCLUDED_CASES,
     PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_RUNTIME_MIN_VERSION,
+    PYDANTIC_V2_PYTHON_RE_SEARCH_RUNTIME_MIN_VERSION,
 )
 from .payload_validation.native_numeric import (
     NATIVE_NUMERIC_SAMPLING_ADAPTERS,
@@ -176,19 +170,15 @@ REACHED_INPUTS = _reached_inputs_from_env()
 BACKEND_CASE_MODE: BackendCaseMode = "all" if REACHED_INPUTS is not None else _backend_case_mode_from_env()
 """Every backend the full matrix runs is run over the cases of the inputs a change reaches."""
 PYDANTIC_RUNTIME_VERSION = Version(PYDANTIC_VERSION)
-PYDANTIC_V2_FULL_PAYLOAD_RUNTIME_MIN = Version(PYDANTIC_V2_FULL_PAYLOAD_RUNTIME_MIN_VERSION)
 PYDANTIC_V2_MISSING_SENTINEL_RUNTIME_MIN = Version(PYDANTIC_V2_MISSING_SENTINEL_RUNTIME_MIN_VERSION)
 PYDANTIC_V2_TYPE_ALIAS_RUNTIME_MIN = Version(PYDANTIC_V2_TYPE_ALIAS_RUNTIME_MIN_VERSION)
-PYDANTIC_V2_FLOAT_MULTIPLE_OF_RUNTIME_MIN = Version(PYDANTIC_V2_FLOAT_MULTIPLE_OF_RUNTIME_MIN_VERSION)
 PYDANTIC_V2_DECIMAL_PRECISION_RUNTIME_MIN = Version(PYDANTIC_V2_DECIMAL_PRECISION_RUNTIME_MIN_VERSION)
-NUMERIC_SAMPLING_FLOAT_MULTIPLE_OF_NAMES = frozenset({"unbounded_number_integer_multiple"})
 PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_RUNTIME_MIN = Version(PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_RUNTIME_MIN_VERSION)
 PYDANTIC_V2_COMPILED_PATTERN_RUNTIME_MIN = Version(PYDANTIC_V2_COMPILED_PATTERN_RUNTIME_MIN_VERSION)
+PYDANTIC_V2_PYTHON_RE_SEARCH_RUNTIME_MIN = Version(PYDANTIC_V2_PYTHON_RE_SEARCH_RUNTIME_MIN_VERSION)
 PydanticV2LegacyRuntimeExclusions: TypeAlias = Mapping[PayloadBackend, Mapping[str, str]]
 PydanticV2LegacyRuntimeExclusionGroups: TypeAlias = Sequence[tuple[Version, PydanticV2LegacyRuntimeExclusions]]
 PYDANTIC_V2_LEGACY_RUNTIME_EXCLUSION_GROUPS: PydanticV2LegacyRuntimeExclusionGroups = (
-    (PYDANTIC_V2_FULL_PAYLOAD_RUNTIME_MIN, PYDANTIC_V2_LEGACY_RUNTIME_EXCLUDED_CASES),
-    (PYDANTIC_V2_FLOAT_MULTIPLE_OF_RUNTIME_MIN, PYDANTIC_V2_FLOAT_MULTIPLE_OF_RUNTIME_EXCLUDED_CASES),
     (PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_RUNTIME_MIN, PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_RUNTIME_EXCLUDED_CASES),
     (PYDANTIC_V2_COMPILED_PATTERN_RUNTIME_MIN, PYDANTIC_V2_COMPILED_PATTERN_RUNTIME_EXCLUDED_CASES),
     (PYDANTIC_V2_TYPE_ALIAS_RUNTIME_MIN, PYDANTIC_V2_TYPE_ALIAS_RUNTIME_EXCLUDED_CASES),
@@ -197,11 +187,8 @@ PYDANTIC_V2_LEGACY_RUNTIME_EXCLUSION_GROUPS: PydanticV2LegacyRuntimeExclusionGro
     *((Version(release), cases) for release, cases in PYDANTIC_V2_FIRST_RELEASE_RUNTIME_EXCLUDED_CASES),
 )
 PYDANTIC_V2_LEGACY_RUNTIME_ROUND_TRIP_EXCLUSION_GROUPS: PydanticV2LegacyRuntimeExclusionGroups = (
-    (PYDANTIC_V2_FULL_PAYLOAD_RUNTIME_MIN, PYDANTIC_V2_LEGACY_RUNTIME_EXCLUDED_CASES),
-    (PYDANTIC_V2_FLOAT_MULTIPLE_OF_RUNTIME_MIN, PYDANTIC_V2_FLOAT_MULTIPLE_OF_RUNTIME_EXCLUDED_CASES),
     (PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_RUNTIME_MIN, PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_RUNTIME_EXCLUDED_CASES),
     (PYDANTIC_V2_COMPILED_PATTERN_RUNTIME_MIN, PYDANTIC_V2_COMPILED_PATTERN_RUNTIME_EXCLUDED_CASES),
-    (PYDANTIC_V2_FULL_PAYLOAD_RUNTIME_MIN, PYDANTIC_V2_LEGACY_RUNTIME_ROUND_TRIP_EXCLUDED_CASES),
     (PYDANTIC_V2_MISSING_SENTINEL_RUNTIME_MIN, PYDANTIC_V2_MISSING_SENTINEL_RUNTIME_EXCLUDED_CASES),
     *((Version(release), cases) for release, cases in PYDANTIC_V2_FIRST_RELEASE_RUNTIME_EXCLUDED_CASES),
     *((Version(release), cases) for release, cases in PYDANTIC_V2_FIRST_RELEASE_RUNTIME_ROUND_TRIP_EXCLUDED_CASES),
@@ -401,21 +388,7 @@ def test_numeric_payload_sampling_preserves_source_schemas() -> None:
         )
 
 
-@pytest.mark.parametrize(
-    ("name", "schema"),
-    [
-        pytest.param(
-            name,
-            schema,
-            marks=pytest.mark.skipif(
-                name in NUMERIC_SAMPLING_FLOAT_MULTIPLE_OF_NAMES
-                and PYDANTIC_RUNTIME_VERSION < PYDANTIC_V2_FLOAT_MULTIPLE_OF_RUNTIME_MIN,
-                reason=PYDANTIC_V2_FLOAT_MULTIPLE_OF_EXCLUSION_REASON,
-            ),
-        )
-        for name, schema in NUMERIC_SAMPLING_SCHEMAS.items()
-    ],
-)
+@pytest.mark.parametrize(("name", "schema"), list(NUMERIC_SAMPLING_SCHEMAS.items()))
 @settings(
     database=None,
     deadline=None,
@@ -825,63 +798,54 @@ def test_pydantic_v2_legacy_runtime_exclusions_are_classified() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_pydantic_v2_legacy_runtime_exclusions_are_version_gated() -> None:
-    """Pydantic 2.0 keeps only version-specific skips; newer runtimes keep full coverage."""
-    case = SCHEMA_CASE_BY_ID["openapi/allof_with_required_inherited_coverage.yaml::components.schemas.MultipleOfBase"]
-    assert _pydantic_v2_legacy_runtime_exclusion_reason(case, PayloadBackend.PYDANTIC_V2, Version("2.0.3"))
+    """Older Pydantic releases keep only version-specific skips; newer runtimes keep full coverage."""
+    case = SCHEMA_CASE_BY_ID["jsonschema/use_decimal_for_multiple_of.json"]
+    assert _pydantic_v2_legacy_runtime_exclusion_reason(case, PayloadBackend.PYDANTIC_V2, Version("2.10.6"))
     assert (
         _pydantic_v2_legacy_runtime_exclusion_reason(
-            case, PayloadBackend.PYDANTIC_V2, PYDANTIC_V2_FULL_PAYLOAD_RUNTIME_MIN
+            case, PayloadBackend.PYDANTIC_V2, PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_RUNTIME_MIN
         )
         is None
     )
-    assert _pydantic_v2_legacy_runtime_exclusion_reason(case, PayloadBackend.MSGSPEC, Version("2.0.3")) is None
-    assert _pydantic_v2_legacy_runtime_skip_marks(case, PayloadBackend.PYDANTIC_V2, Version("2.0.3"))
+    assert _pydantic_v2_legacy_runtime_exclusion_reason(case, PayloadBackend.MSGSPEC, Version("2.10.6")) is None
+    assert _pydantic_v2_legacy_runtime_skip_marks(case, PayloadBackend.PYDANTIC_V2, Version("2.10.6"))
     assert not _pydantic_v2_legacy_runtime_skip_marks(
-        case, PayloadBackend.PYDANTIC_V2, PYDANTIC_V2_FULL_PAYLOAD_RUNTIME_MIN
+        case, PayloadBackend.PYDANTIC_V2, PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_RUNTIME_MIN
     )
-    for round_trip_case_id, max_version in (
-        ("jsonschema/property_names_ref_enum.json", PYDANTIC_V2_FULL_PAYLOAD_RUNTIME_MIN),
-    ):
-        round_trip_case = SCHEMA_CASE_BY_ID[round_trip_case_id]
-        assert _pydantic_v2_legacy_runtime_exclusion_reason(
+    round_trip_case = SCHEMA_CASE_BY_ID["jsonschema/allof_base64_member_constraints.json"]
+    assert _pydantic_v2_legacy_runtime_exclusion_reason(
+        round_trip_case,
+        PayloadBackend.PYDANTIC_V2,
+        Version("2.9.2"),
+        PYDANTIC_V2_LEGACY_RUNTIME_ROUND_TRIP_EXCLUSION_GROUPS,
+    )
+    assert (
+        _pydantic_v2_legacy_runtime_exclusion_reason(
             round_trip_case,
             PayloadBackend.PYDANTIC_V2,
-            Version("2.0.3"),
+            Version("2.10.0"),
             PYDANTIC_V2_LEGACY_RUNTIME_ROUND_TRIP_EXCLUSION_GROUPS,
         )
-        assert (
-            _pydantic_v2_legacy_runtime_exclusion_reason(
-                round_trip_case,
-                PayloadBackend.PYDANTIC_V2,
-                max_version,
-                PYDANTIC_V2_LEGACY_RUNTIME_ROUND_TRIP_EXCLUSION_GROUPS,
-            )
-            is None
-        )
-        assert (
-            _pydantic_v2_legacy_runtime_exclusion_reason(
-                round_trip_case,
-                PayloadBackend.PYDANTIC_V2,
-                Version("2.0.3"),
-            )
-            is None
-        )
+        is None
+    )
+    assert (
+        _pydantic_v2_legacy_runtime_exclusion_reason(round_trip_case, PayloadBackend.PYDANTIC_V2, Version("2.9.2"))
+        is None
+    )
 
 
 @pytest.mark.parametrize(
     ("backend", "case_id", "legacy_version", "min_version"),
     [
-        pytest.param(backend, case_id, legacy_version, min_version, id=f"{backend.value}:{case_id}")
-        for backend in (PayloadBackend.PYDANTIC_V2, PayloadBackend.PYDANTIC_V2_DATACLASS)
-        for case_ids, legacy_version, min_version in (
-            (PYDANTIC_V2_FLOAT_MULTIPLE_OF_CASE_IDS, Version("2.5.1"), PYDANTIC_V2_FLOAT_MULTIPLE_OF_RUNTIME_MIN),
-            (
-                PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_CASE_IDS,
-                Version("2.10.6"),
-                PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_RUNTIME_MIN,
-            ),
+        pytest.param(
+            backend,
+            case_id,
+            Version("2.10.6"),
+            PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_RUNTIME_MIN,
+            id=f"{backend.value}:{case_id}",
         )
-        for case_id in case_ids
+        for backend in (PayloadBackend.PYDANTIC_V2, PayloadBackend.PYDANTIC_V2_DATACLASS)
+        for case_id in PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_CASE_IDS
     ],
 )
 @pytest.mark.parametrize(
@@ -899,7 +863,7 @@ def test_pydantic_v2_float_multiple_of_exclusions_are_version_gated(
     min_version: Version,
     exclusion_groups: PydanticV2LegacyRuntimeExclusionGroups,
 ) -> None:
-    """Pydantic rejects negative float multiples before 2.5.2, and of inexact steps such as 0.1 before 2.11.0."""
+    """Pydantic rejects negative float multiples of inexact steps such as 0.1 before 2.11.0."""
     case = SCHEMA_CASE_BY_ID[case_id]
     assert _pydantic_v2_legacy_runtime_exclusion_reason(case, backend, legacy_version, exclusion_groups)
     exclusion_reason = _pydantic_v2_legacy_runtime_exclusion_reason(case, backend, min_version, exclusion_groups)
@@ -1336,13 +1300,15 @@ def test_generated_models_decide_value_neighbours_like_the_schema(
             verdict,
             schema_validators=schema_validators,
             default_agrees=default_agrees,
-            full_runtime=PYDANTIC_RUNTIME_VERSION >= PYDANTIC_V2_FULL_PAYLOAD_RUNTIME_MIN,
         )
         (asserted if asserted_here else unasserted).append(differing_line(neighbour, verdict))
         if neighbour.keyword == SEED_KEYWORD:
             break
     assert not asserted, f"{case.id}: the models decide asserted value neighbours otherwise:\n" + "\n".join(asserted)
-    assert_output(json.dumps(unasserted, indent=2), varies_with=("pydantic-before-2.5",))
+    assert_output(
+        json.dumps(unasserted, indent=2),
+        varies_with=("integer-literal-takes-int-only", "dataclass-variant-rejects-null-tag"),
+    )
 
 
 def _raise_type_error(value: int) -> int:
@@ -1741,7 +1707,7 @@ def test_payload_runtime_version_policies(tmp_path: Path) -> None:
                         PYDANTIC_V2_LEGACY_RUNTIME_ROUND_TRIP_EXCLUSION_GROUPS,
                     ),
                 }
-                for version in ("2.0.3", "2.5.0")
+                for version in ("2.8.2", "2.10.6")
             },
         }
         results[case_id]["dataclass"] = backend_acceptance_exclusion_reason(case, PayloadBackend.PYDANTIC_V2_DATACLASS)
@@ -1759,7 +1725,7 @@ def test_payload_runtime_version_policies(tmp_path: Path) -> None:
             pytest.param(
                 PayloadBackend(backend),
                 case_id,
-                {"valid": payloads["valid"], "invalid": [payloads["invalid"]]},
+                {**payloads, "invalid": [payloads["invalid"]]},
                 id=f"alias:{backend}:{case_id}",
             )
             for backend, cases in json.loads(
@@ -1769,18 +1735,25 @@ def test_payload_runtime_version_policies(tmp_path: Path) -> None:
         ),
     ],
 )
+@pytest.mark.allow_direct_assert(
+    "a start-anchored witness on a runtime that checks patterns only at the start fails outright when the generation"
+    " states no floor: no generated output carries that fact"
+)
 def test_payload_runtime_pydantic_version_witnesses(
     backend: PayloadBackend, case_id: str, witness: dict[str, Any], tmp_path: Path
 ) -> None:
     """The installed Pydantic runs the generated models fully exactly when it is not older than the stated floor.
 
     Each witness is generated for the newest target the installed Pydantic runs, given explicitly, and the
-    generation states the release its models need above that target. Below it the models fail to build, or accept
-    the schema-invalid payloads that the newer release rejects; from it on they validate the payload, reject the
-    invalid ones and dump schema-valid data. Lookaround patterns that a model's ``regex_engine`` serves, also through
-    a type alias it reaches, need 2.5, an alias of a model or a ``type`` statement needs 2.10, a pattern on a union of
-    ``str`` and ``bytes`` 2.2, and a pattern on bytes 2.14. A limit that no generated construct explains, such as a
-    bare dataclass alias whose string pattern no model config serves, keeps its exclusion reason.
+    generation states the release its models need above that target. Below it the models fail to build, reject the
+    schema-valid payload, or accept the schema-invalid payloads that the newer release rejects; from it on they
+    validate the payload, reject the invalid ones and dump schema-valid data. Lookaround patterns that a model's
+    ``regex_engine`` serves, also through a type alias it reaches, need 2.9, an alias of a model or a ``type``
+    statement needs 2.10, a pattern on a union of ``str`` and ``bytes`` 2.2, and a pattern on bytes 2.14. Releases
+    before 2.9 check a ``regex_engine`` pattern only at the start of the value, so a witness whose patterns all match
+    there (``start_anchored``) is decided like the schema below that floor too: there it checks that the generation
+    states the floor and runs fully. A limit that no generated construct explains, such as a bare dataclass alias
+    whose string pattern no model config serves, keeps its exclusion reason.
     """
     case = SCHEMA_CASE_BY_ID[case_id]
     args = (*case.backend_extra_args.get(backend, ()), *witness.get("args", ()))
@@ -1803,7 +1776,20 @@ def test_payload_runtime_pydantic_version_witnesses(
         if runtime_below_stated_floor(case, cache, backend) is None:
             raise
         return
-    if runtime_below_stated_floor(case, cache, backend) is not None:
+    below_floor = runtime_below_stated_floor(case, cache, backend)
+    start_only = (
+        witness.get("start_anchored", False) and PYDANTIC_RUNTIME_VERSION < PYDANTIC_V2_PYTHON_RE_SEARCH_RUNTIME_MIN
+    )
+    assert not (start_only and below_floor is None), (
+        f"{case_id}: the generation states no floor for the patterns Pydantic {PYDANTIC_VERSION} checks"
+    )
+    if below_floor is not None and not (
+        start_only and Version(below_floor) == PYDANTIC_V2_PYTHON_RE_SEARCH_RUNTIME_MIN
+    ):
+        try:
+            adapter.validate_python(witness["valid"])
+        except ValidationError:
+            return
         for invalid_payload in witness["invalid"]:
             adapter.validate_python(invalid_payload)
         return
@@ -1811,14 +1797,6 @@ def test_payload_runtime_pydantic_version_witnesses(
     for invalid_payload in witness["invalid"]:
         with pytest.raises(ValidationError):
             adapter.validate_python(invalid_payload)
-    if _pydantic_v2_legacy_runtime_exclusion_reason(
-        case,
-        backend,
-        exclusion_groups=PYDANTIC_V2_LEGACY_RUNTIME_ROUND_TRIP_EXCLUSION_GROUPS,
-    ):
-        with pytest.raises(UserWarning, match="serializer warnings"):
-            adapter.dump_python(validated, mode="json")
-        return
     validate_with_source_schema(case, adapter.dump_python(validated, mode="json"))
 
 

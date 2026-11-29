@@ -199,12 +199,10 @@
     "py315-parallel:ubuntu-24.04:7/16:3.15",
     "py315-parallel:ubuntu-24.04:8/16:3.15",
     "py315-parallel:ubuntu-24.04:9/16:3.15",
-    "pydantic200:ubuntu-24.04:/:",
-    "pydantic20:ubuntu-24.04:/:",
     "pydantic212:ubuntu-24.04:/:",
     "pydantic213:ubuntu-24.04:/:",
     "pydantic214:ubuntu-24.04:/:",
-    "pydantic25:ubuntu-24.04:/:",
+    "pydantic282:ubuntu-24.04:/:",
     "typing-nocov-e2e:ubuntu-24.04:1/4:",
     "typing-nocov-e2e:ubuntu-24.04:2/4:",
     "typing-nocov-e2e:ubuntu-24.04:3/4:",
@@ -214,12 +212,12 @@
     "typing-pydantic214-nocov-e2e:ubuntu-24.04:3/4:",
     "typing-pydantic214-nocov-e2e:ubuntu-24.04:4/4:"
   ],
-  "coverage_count": 75,
+  "coverage_count": 73,
   "coverage_if": "!cancelled() && needs.test-coverage.result == 'success' && needs.test-formatter-coverage.result == 'success' && needs.test-http-backends.result == 'success' && needs.test-shard.result == 'success'",
   "coverage_if_reads_every_need": true,
   "coverage_needs_only_producers": true,
   "coverage_producers_run_in_pull_requests": true,
-  "coverage_unique": 75,
+  "coverage_unique": 73,
   "exclude_only_without_coverage": true,
   "exclude_tests": [
     "tests/main/test_payload_validation.py"
@@ -237,7 +235,7 @@
   "gate_always": "always()",
   "gate_main_only_jobs_match": true,
   "gate_needs_all_jobs": true,
-  "job_count": 209,
+  "job_count": 207,
   "main_only_jobs": [
     "test-shard-nocov-main"
   ],

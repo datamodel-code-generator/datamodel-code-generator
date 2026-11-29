@@ -1,11 +1,17 @@
 {
-  "jsonschema/root_alias_constraints/lookaround.json": {"valid": "a", "invalid": ["b"]},
+  "jsonschema/root_alias_constraints/lookaround.json": {"valid": "a", "invalid": ["b"], "start_anchored": true},
   "jsonschema/rust_unsupported_pattern.json": {
     "valid": {"pair": "aa", "doubled": "aa", "plain": "abc", "holder": {"name": "abc"}},
-    "invalid": [{"pair": "aa", "doubled": "ab", "plain": "abc", "holder": {"name": "abc"}}]
+    "invalid": [{"pair": "aa", "doubled": "ab", "plain": "abc", "holder": {"name": "abc"}}],
+    "start_anchored": true
   },
-  "openapi/pattern_backreference.yaml::components.schemas.Doubled": {"valid": "aa", "invalid": ["ab"]},
-  "jsonschema/schema_validators_runtime_root_cross_module/a.json": {"valid": {"mixed": "abc"}, "invalid": [{"mixed": "b"}]},
+  "openapi/pattern_backreference.yaml::components.schemas.Doubled": {"valid": "aa", "invalid": ["ab"], "start_anchored": true},
+  "jsonschema/schema_validators_runtime_root_cross_module/a.json": {
+    "valid": {"mixed": "abc"},
+    "invalid": [{"mixed": "b"}],
+    "start_anchored": true
+  },
+  "jsonschema/compound_property_names/allof_lookbehind.json": {"valid": {"bc": 1}, "invalid": [{"xc": 1}]},
   "jsonschema/collapse_root_models_name_strategy_direct_refs.json": {
     "valid": {"wrapper": {"value": "a"}, "container": {"inner": {"value": "b"}}},
     "invalid": [{"wrapper": {}}],

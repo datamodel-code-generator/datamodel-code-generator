@@ -1,0 +1,23 @@
+[[change]]
+id = "target-2-writes-the-pydantic-2-1-forms"
+category = "default-fix"
+title = "Constrained strings generated for target 2 use StringConstraints"
+summary = "--target-pydantic-version 2 now writes StringConstraints(...), the form of Pydantic 2.1, for a constrained string with --use-annotated (a field, a map key from propertyNames, a type alias), where it wrote Field(...). Class names, field names, bases, required-ness and the values valid payloads parse to are the same on Pydantic 2.1.1 to 2.14.1. Target 2 counts its floor from Pydantic 2.1 too: a run that writes a ConfigDict key of 2.1 (defer_build, json_encoders, schema_generator) no longer warns that the models need pydantic>=2.1. Everything else target 2 writes is unchanged, the aliases of the names Pydantic 2.0 binds in the class body of a pydantic_v2.dataclass subclass too (Place_aliased, str_aliased). Decided by the owner on 2026-11-29."
+refs = ["#7655", "#7623"]
+decision = ["#7655"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+covers = [
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.BaseModel-builtin-api].py",
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.BaseModel-builtin-cli].py",
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.BaseModel-external-api].py",
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.BaseModel-external-cli].py",
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.dataclass-builtin-api].py",
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.dataclass-builtin-cli].py",
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.dataclass-external-api].py",
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.dataclass-external-cli].py",
+    "main/jsonschema/main_jsonschema/property_names_string_constraints_target2.py",
+    "main/jsonschema/type_alias_patterns/type_alias_lookaround[model-annotated-args1-target-2].py",
+]
+

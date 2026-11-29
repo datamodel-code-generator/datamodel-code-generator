@@ -9,7 +9,7 @@ too. A job that names its tox environment in a step, outside a matrix, runs no l
 - ``python``: the environment's ``py3NN`` factor, else its ``base_python``;
 - ``platform``: the runner (``ubuntu-*`` is ``linux``, ``macos-*`` ``darwin``, ``windows-*`` ``win32``);
 - ``formatter``: ``builtin`` where its ``set_env`` sets `FORMATTER_ENV` to ``builtin``, else ``external``;
-- ``black``, ``isort``, ``pydantic``, ``heki``: a ``deps`` pin (``pydantic==2.0.3``), else the requirement of a
+- ``black``, ``isort``, ``pydantic``, ``heki``: a ``deps`` pin (``pydantic==2.8.2``), else the requirement of a
   dependency group the environment installs (``black==22.1``, ``isort>=6,<7``, ``heki==0.2.4``), resolved to the
   newest version of ``uv.lock`` that satisfies it; with neither, the newest locked version where the package requires
   the tool (``[project].dependencies``, unless the environment skips installing the package), else empty: a tool only

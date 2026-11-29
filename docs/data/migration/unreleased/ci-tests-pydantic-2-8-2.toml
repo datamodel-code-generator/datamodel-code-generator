@@ -1,0 +1,24 @@
+[[change]]
+id = "ci-tests-pydantic-2-8-2"
+category = "internal"
+title = "CI tests Pydantic 2.8.2 in place of the 2.0 and 2.5 lanes"
+refs = ["#7655"]
+covers = [
+    "ci_coverage_script/coverage_artifact_cli[entrypoint-complete].txt",
+    "ci_coverage_script/coverage_artifact_cli[entrypoint-report-complete].txt",
+    "ci_coverage_script/coverage_artifact_cli[entrypoint-report-executed-exclusion].txt",
+    "ci_coverage_script/coverage_artifact_cli[entrypoint-report-missing-input].txt",
+    "ci_coverage_script/coverage_artifact_cli[entrypoint-report-missing-lines].txt",
+    "ci_coverage_script/coverage_artifact_cli[entrypoint-report-no-source].txt",
+    "ci_coverage_script/coverage_artifact_cli[entrypoint-report-stale-data].txt",
+    "ci_coverage_script/coverage_artifact_cli[subprocess-complete].txt",
+    "ci_coverage_script/coverage_artifact_cli[subprocess-report-complete].txt",
+    "ci_coverage_script/coverage_artifact_cli[subprocess-report-executed-exclusion].txt",
+    "ci_coverage_script/coverage_artifact_cli[subprocess-report-missing-input].txt",
+    "ci_coverage_script/coverage_artifact_cli[subprocess-report-missing-lines].txt",
+    "ci_coverage_script/coverage_artifact_cli[subprocess-report-no-source].txt",
+    "ci_coverage_script/coverage_artifact_cli[subprocess-report-stale-data].txt",
+    "ci_coverage_script/download_unpacks_the_artifacts_prepare_reads[complete].txt",
+    "ci_coverage_script/download_unpacks_the_artifacts_prepare_reads[flaky].txt",
+    "ci_workflow/workflow_matrix_and_coverage_contract.txt",
+]

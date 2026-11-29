@@ -238,13 +238,16 @@ DEPRECATIONS: dict[DeprecationId, Deprecation] = {
     "dependency.pydantic-runtime-minimum": Deprecation(
         id="dependency.pydantic-runtime-minimum",
         kind="dependency",
-        target="DCG runtime Pydantic <2.8.2",
-        message="Support for DCG runtime Pydantic <2.8.2 will end in a future release.",
+        target="Running datamodel-code-generator on Pydantic <2.8.2",
+        message=(
+            "Running datamodel-code-generator on Pydantic <2.8.2 was removed in 0.106.0; install Pydantic 2.8.2 or "
+            "newer. --target-pydantic-version 2 is unaffected."
+        ),
         warning_since="0.78.0",
-        removal_version=None,
-        replacement="Upgrade DCG runtime Pydantic to >=2.8.2; generated-code targets are unchanged.",
+        removal_version="0.106.0",
+        replacement="Run datamodel-code-generator with Pydantic 2.8.2 or newer.",
         warning_category="FutureWarning",
-        note="This is advance notice only. Current dependency ranges and compatibility remain unchanged.",
+        note="Generating code for Pydantic 2 with --target-pydantic-version 2 is unchanged.",
     ),
     "dependency.python-310-runtime": Deprecation(
         id="dependency.python-310-runtime",
@@ -329,7 +332,6 @@ _MIGRATION_WARNINGS = frozenset({
     "dependency.genson-optional",
     "dependency.black-minimum",
     "dependency.isort-minimum",
-    "dependency.pydantic-runtime-minimum",
 })
 _CLI_MIGRATION_WARNINGS: ContextVar[set[DeprecationId] | None] = ContextVar("cli_migration_warnings", default=None)
 

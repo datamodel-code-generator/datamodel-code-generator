@@ -346,7 +346,7 @@ prs = [5007]
 incident = "code that reads Pydantic internals or writes a feature with a version floor failed only on the oldest pinned Pydantic lanes"
 paths = ["src/datamodel_code_generator/*"]
 pattern = "(__pydantic_\\w+__|model_fields|object\\.__new__|union_mode|regex_engine)"
-envs = ["pydantic200", "pydantic20", "pydantic25"]
+envs = ["pydantic282"]
 
 [[rule]]
 id = "deleted-test-files"
@@ -354,7 +354,7 @@ prs = [6716]
 incident = "a deleted test file was still listed by node id in a pinned Pydantic lane, which then collected nothing and failed"
 paths = ["tests/*.py"]
 status = "D"
-envs = ["pydantic200", "pydantic20", "pydantic25", "pydantic212", "pydantic213", "pydantic214"]
+envs = ["pydantic282", "pydantic212", "pydantic213", "pydantic214"]
 
 [[rule]]
 id = "payload-runtime-lanes"

@@ -1,47 +1,59 @@
 {
   "jsonschema/root_alias_constraints/lookaround.json": {
-    "floor": "2.5",
-    "2.0.3": {
+    "floor": "2.9",
+    "2.8.2": {
       "acceptance": null,
       "round_trip": null
     },
-    "2.5.0": {
+    "2.10.6": {
       "acceptance": null,
       "round_trip": null
     },
     "dataclass": null
   },
   "jsonschema/rust_unsupported_pattern.json": {
-    "floor": "2.5",
-    "2.0.3": {
+    "floor": "2.9",
+    "2.8.2": {
       "acceptance": null,
       "round_trip": null
     },
-    "2.5.0": {
+    "2.10.6": {
       "acceptance": null,
       "round_trip": null
     },
     "dataclass": null
   },
   "openapi/pattern_backreference.yaml::components.schemas.Doubled": {
-    "floor": "2.5",
-    "2.0.3": {
+    "floor": "2.9",
+    "2.8.2": {
       "acceptance": null,
       "round_trip": null
     },
-    "2.5.0": {
+    "2.10.6": {
       "acceptance": null,
       "round_trip": null
     },
     "dataclass": null
   },
   "jsonschema/schema_validators_runtime_root_cross_module/a.json": {
-    "floor": "2.5",
-    "2.0.3": {
+    "floor": "2.9",
+    "2.8.2": {
       "acceptance": null,
       "round_trip": null
     },
-    "2.5.0": {
+    "2.10.6": {
+      "acceptance": null,
+      "round_trip": null
+    },
+    "dataclass": null
+  },
+  "jsonschema/compound_property_names/allof_lookbehind.json": {
+    "floor": "2.9",
+    "2.8.2": {
+      "acceptance": null,
+      "round_trip": null
+    },
+    "2.10.6": {
       "acceptance": null,
       "round_trip": null
     },
@@ -49,11 +61,11 @@
   },
   "jsonschema/collapse_root_models_name_strategy_direct_refs.json": {
     "floor": "2.10",
-    "2.0.3": {
+    "2.8.2": {
       "acceptance": null,
       "round_trip": null
     },
-    "2.5.0": {
+    "2.10.6": {
       "acceptance": null,
       "round_trip": null
     },
@@ -61,11 +73,11 @@
   },
   "jsonschema/selective_constraint_kwargs.json": {
     "floor": "2.14",
-    "2.0.3": {
+    "2.8.2": {
       "acceptance": null,
       "round_trip": null
     },
-    "2.5.0": {
+    "2.10.6": {
       "acceptance": null,
       "round_trip": null
     },
@@ -73,11 +85,11 @@
   },
   "jsonschema/pattern_str_bytes_union.json": {
     "floor": "2.2",
-    "2.0.3": {
+    "2.8.2": {
       "acceptance": null,
       "round_trip": null
     },
-    "2.5.0": {
+    "2.10.6": {
       "acceptance": null,
       "round_trip": null
     },
@@ -85,11 +97,11 @@
   },
   "jsonschema/compound_property_names/enum_oneof.json": {
     "floor": null,
-    "2.0.3": {
+    "2.8.2": {
       "acceptance": null,
-      "round_trip": "Pydantic before 2.5.0 emits JSON-mode serializer warnings for enum dictionary keys"
+      "round_trip": null
     },
-    "2.5.0": {
+    "2.10.6": {
       "acceptance": null,
       "round_trip": null
     },
@@ -97,11 +109,11 @@
   },
   "jsonschema/compound_property_names/enum_refs.json": {
     "floor": null,
-    "2.0.3": {
+    "2.8.2": {
       "acceptance": null,
-      "round_trip": "Pydantic before 2.5.0 emits JSON-mode serializer warnings for enum dictionary keys"
+      "round_trip": null
     },
-    "2.5.0": {
+    "2.10.6": {
       "acceptance": null,
       "round_trip": null
     },
@@ -109,11 +121,11 @@
   },
   "jsonschema/compound_property_names/extra_enum_disjoint.json": {
     "floor": null,
-    "2.0.3": {
+    "2.8.2": {
       "acceptance": null,
-      "round_trip": "Pydantic before 2.5.0 emits JSON-mode serializer warnings for enum dictionary keys"
+      "round_trip": null
     },
-    "2.5.0": {
+    "2.10.6": {
       "acceptance": null,
       "round_trip": null
     },

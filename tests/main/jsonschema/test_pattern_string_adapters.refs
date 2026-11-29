@@ -83,16 +83,12 @@ impossible-external-cli	main/jsonschema/pattern_string_adapters/pattern_string_a
 impossible-external-cli	main/jsonschema/pattern_string_adapters/pattern_string_adapters[impossible-external-cli].runtime.txt	= main/jsonschema/pattern_string_adapters/pattern_string_adapters[empty_only-builtin-api].runtime.txt
 inherited-builtin-api	main/jsonschema/pattern_string_adapters/pattern_string_adapters[inherited-builtin-api].py
 inherited-builtin-api	main/jsonschema/pattern_string_adapters/pattern_string_adapters[inherited-builtin-api].runtime.txt	= main/jsonschema/pattern_string_adapters/pattern_string_adapters[annotated-builtin-api].runtime.txt
-inherited-builtin-api	main/jsonschema/pattern_string_adapters/pattern_string_adapters[inherited-builtin-api].warnings.txt	?
 inherited-builtin-cli	main/jsonschema/pattern_string_adapters/pattern_string_adapters[inherited-builtin-cli].py	= main/jsonschema/pattern_string_adapters/pattern_string_adapters[inherited-builtin-api].py
 inherited-builtin-cli	main/jsonschema/pattern_string_adapters/pattern_string_adapters[inherited-builtin-cli].runtime.txt	= main/jsonschema/pattern_string_adapters/pattern_string_adapters[annotated-builtin-api].runtime.txt
-inherited-builtin-cli	main/jsonschema/pattern_string_adapters/pattern_string_adapters[inherited-builtin-cli].warnings.txt	?	= main/jsonschema/pattern_string_adapters/pattern_string_adapters[inherited-builtin-api].warnings.txt
 inherited-external-api	main/jsonschema/pattern_string_adapters/pattern_string_adapters[inherited-external-api].py	= main/jsonschema/pattern_string_adapters/pattern_string_adapters[inherited-builtin-api].py
 inherited-external-api	main/jsonschema/pattern_string_adapters/pattern_string_adapters[inherited-external-api].runtime.txt	= main/jsonschema/pattern_string_adapters/pattern_string_adapters[annotated-builtin-api].runtime.txt
-inherited-external-api	main/jsonschema/pattern_string_adapters/pattern_string_adapters[inherited-external-api].warnings.txt	?	= main/jsonschema/pattern_string_adapters/pattern_string_adapters[inherited-builtin-api].warnings.txt
 inherited-external-cli	main/jsonschema/pattern_string_adapters/pattern_string_adapters[inherited-external-cli].py	= main/jsonschema/pattern_string_adapters/pattern_string_adapters[inherited-builtin-api].py
 inherited-external-cli	main/jsonschema/pattern_string_adapters/pattern_string_adapters[inherited-external-cli].runtime.txt	= main/jsonschema/pattern_string_adapters/pattern_string_adapters[annotated-builtin-api].runtime.txt
-inherited-external-cli	main/jsonschema/pattern_string_adapters/pattern_string_adapters[inherited-external-cli].warnings.txt	?	= main/jsonschema/pattern_string_adapters/pattern_string_adapters[inherited-builtin-api].warnings.txt
 maximum-builtin-api	main/jsonschema/pattern_string_adapters/pattern_string_adapters[maximum-builtin-api].py
 maximum-builtin-api	main/jsonschema/pattern_string_adapters/pattern_string_adapters[maximum-builtin-api].runtime.txt
 maximum-builtin-cli	main/jsonschema/pattern_string_adapters/pattern_string_adapters[maximum-builtin-cli].py	= main/jsonschema/pattern_string_adapters/pattern_string_adapters[maximum-builtin-api].py

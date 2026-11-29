@@ -1,0 +1,51 @@
+[[change]]
+id = "regex-engine-needs-pydantic-2-9"
+category = "decided-change"
+title = "The generation warning about regex_engine names Pydantic 2.9 as the floor"
+summary = "The warning that the generated models need a newer Pydantic than the target Pydantic version now reads 2.9 for a pattern checked with regex_engine python-re, in place of 2.5: before 2.9, Pydantic's python-re engine matches a pattern only at the start of the string. Fixes #7658."
+refs = ["#7658"]
+decision = ["#7658"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+keep = { note = "Nothing restores the 2.5 floor: Pydantic 2.5 to 2.8 matches a python-re pattern only at the start of the string." }
+covers = [
+    "main/jsonschema/main_jsonschema/main_lookaround_anyof_nullable_target_pydantic_version[base-model-target-2].warnings.txt",
+    "main/jsonschema/main_jsonschema/main_lookaround_anyof_nullable_target_pydantic_version[dataclass-target-2].warnings.txt",
+    "main/jsonschema/main_jsonschema/main_rust_unsupported_syntax[2].warnings.txt",
+    "main/jsonschema/object_maps/schema_validators_target_pydantic_version[root_models].warnings.txt",
+    "main/jsonschema/object_maps/schema_validators_target_pydantic_version[type_aliases].warnings.txt",
+    "main/jsonschema/type_alias_patterns/type_alias_lookaround[annotated_root-annotated_root-args15-target-2].warnings.txt",
+    "main/jsonschema/type_alias_patterns/type_alias_lookaround[collapse-collapse-args6-target-2].warnings.txt",
+    "main/jsonschema/type_alias_patterns/type_alias_lookaround[inherited-inherited-args11-target-2].warnings.txt",
+    "main/jsonschema/type_alias_patterns/type_alias_lookaround[inherited-inherited_dataclass-args12-target-2].warnings.txt",
+    "main/jsonschema/type_alias_patterns/type_alias_lookaround[model-alias-args0-target-2].warnings.txt",
+    "main/jsonschema/type_alias_patterns/type_alias_lookaround[model-annotated-args1-target-2].warnings.txt",
+    "main/jsonschema/type_alias_patterns/type_alias_lookaround[model-dataclass-args5-target-2].warnings.txt",
+    "main/jsonschema/type_alias_patterns/type_alias_lookaround[model-field_constraints-args2-target-2].warnings.txt",
+    "main/jsonschema/type_alias_patterns/type_alias_lookaround[model-reuse_model-args4-target-2].warnings.txt",
+    "main/jsonschema/type_alias_patterns/type_alias_lookaround[model-type_statement-args3-target-2].warnings.txt",
+    "main/jsonschema/type_alias_patterns/type_alias_lookaround[multiple_bases-multiple_bases-args13-target-2].warnings.txt",
+    "main/jsonschema/type_alias_patterns/type_alias_lookaround[multiple_bases-multiple_bases_dataclass-args14-target-2].warnings.txt",
+    "main/jsonschema/type_alias_patterns/type_alias_lookaround[nested-nested-args7-target-2].warnings.txt",
+    "main/jsonschema/type_alias_patterns/type_alias_lookaround[nested-nested_dataclass-args8-target-2].warnings.txt",
+    "main/jsonschema/type_alias_patterns/type_alias_lookaround[siblings-siblings-args9-target-2].warnings.txt",
+    "main/jsonschema/type_alias_patterns/type_alias_lookaround[siblings-siblings_dataclass-args10-target-2].warnings.txt",
+    "main/jsonschema/type_alias_patterns/type_alias_lookaround_reuse_scope_tree[target-2].warnings.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~165cc554.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~24b9b452.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~29e5ddf2.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~53965956.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~5ce5c881.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~745abd43.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~8105c24a.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~9b9c56c7.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~9d0eff0b.txt",
+    "main/pydantic_floor/command_line[check].warnings.txt",
+    "main/pydantic_floor/pydantic_floor[modules].warnings.txt",
+    "main/pydantic_floor/pydantic_floor[regex-engine-dataclass].warnings.txt",
+    "main/pydantic_floor/pydantic_floor[regex-engine-root-model].warnings.txt",
+    "main/pydantic_floor/pydantic_floor[regex-engine].warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output[allof_scalar_refs-pydantic_v2.BaseModel-use-typ~d8d16cd1.warnings.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output[allof_scalar_refs-pydantic_v2.dataclass-target-pydantic-version].warnings.txt",
+]

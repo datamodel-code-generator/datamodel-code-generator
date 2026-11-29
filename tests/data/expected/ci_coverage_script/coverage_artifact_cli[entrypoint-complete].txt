@@ -70,13 +70,11 @@
     ".coverage.py315-parallel-shard7-ubuntu-24.04",
     ".coverage.py315-parallel-shard8-ubuntu-24.04",
     ".coverage.py315-parallel-shard9-ubuntu-24.04",
-    ".coverage.pydantic20-ubuntu-24.04",
-    ".coverage.pydantic200-ubuntu-24.04",
     ".coverage.pydantic212-ubuntu-24.04",
     ".coverage.pydantic213-ubuntu-24.04",
     ".coverage.pydantic214-ubuntu-24.04",
-    ".coverage.pydantic25-ubuntu-24.04"
+    ".coverage.pydantic282-ubuntu-24.04"
   ],
   "stderr": "",
-  "stdout": "Validated 75 coverage artifacts\n"
+  "stdout": "Validated 73 coverage artifacts\n"
 }

@@ -4139,14 +4139,6 @@ heuristic = 1
 
 [[entries]]
 path = "src/datamodel_code_generator/_structured_output.py"
-qualname = "<module>"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_structured_output.py"
 qualname = "_dump_payload"
 rule_code = "MUT204"
 target = "datamodel_code_generator._json_output.dump_json"

@@ -64,9 +64,6 @@ from datamodel_code_generator._shared_types import SchemaResourceRefWarning as S
 from datamodel_code_generator._shared_types import YamlScalar as YamlScalar
 from datamodel_code_generator._shared_types import YamlValue as YamlValue
 from datamodel_code_generator._shared_types import _InvalidConfigTomlError as _InvalidConfigTomlError
-from datamodel_code_generator._shared_types import (
-    _StructuredOutputUnavailableError as _StructuredOutputUnavailableError,
-)
 from datamodel_code_generator._source import (
     _clear_parser_source_data_cache as _clear_parser_source_data_cache,
 )

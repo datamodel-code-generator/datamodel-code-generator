@@ -47,7 +47,6 @@ from jsonschema.validators import validator_for
 from packaging import version
 from pydantic import VERSION as PYDANTIC_VERSION
 from pydantic import PydanticUserError, TypeAdapter, ValidationError
-from pydantic_core import SchemaError
 from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
 
@@ -18503,6 +18502,38 @@ def test_main_jsonschema_property_names_min_max_length(output_file: Path) -> Non
     )
 
 
+def test_main_jsonschema_property_names_string_constraints_target2(output_file: Path) -> None:
+    """Annotate the constrained key of a map with ``StringConstraints`` under ``--target-pydantic-version 2``.
+
+    Target ``2`` writes the forms of Pydantic 2.1, which has ``StringConstraints``; the key keeps the length limits of
+    ``propertyNames``, so a key of two characters is accepted and one of a single character rejected, as the schema
+    does.
+    """
+    input_path = JSON_SCHEMA_DATA_PATH / "property_names_min_max_length.json"
+    run_main_and_assert(
+        input_path=input_path,
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--use-annotated",
+            "--target-pydantic-version",
+            "2",
+        ],
+    )
+    valid = {"ab": 1}
+    invalid = {"a": 1}
+    validator = Draft7Validator(json.loads(input_path.read_text(encoding="utf-8")))
+    validator.validate(valid)
+    with pytest.raises(SchemaValidationError):
+        validator.validate(invalid)
+    with _generated_model(output_file, "property_names_string_constraints_target2", "LengthKeys") as model:
+        model.model_validate(valid)
+        with pytest.raises(ValidationError):
+            model.model_validate(invalid)
+
+
 def test_main_jsonschema_property_names_no_additional(output_file: Path) -> None:
     """Test propertyNames without additionalProperties generates dict with Any value type."""
     run_main_and_assert(
@@ -24319,7 +24350,6 @@ def test_main_jsonschema_use_serialization_alias_alias_generator_target_pydantic
             "--target-pydantic-version",
             "2",
         ],
-        skip_code_validation=not installed_pydantic_runs_target("2"),
     )
 
 
@@ -26633,10 +26663,6 @@ def test_main_lookaround_anyof_nullable_pydantic_v2_dataclass_json_validation(ou
     )
 
 
-_STRING_PATTERN_TARGET_RUNTIME = pytest.mark.skipif(
-    not installed_pydantic_runs_target("2.5"),
-    reason="String lookaround patterns take the engine from a model config, which needs Pydantic 2.5",
-)
 _TARGET_2_12_RUNTIME = pytest.mark.skipif(
     not installed_pydantic_runs_target("2.12"), reason="The target needs Pydantic 2.12"
 )
@@ -26650,7 +26676,6 @@ _TARGET_2_12_RUNTIME = pytest.mark.skipif(
             "2",
             ("value", "root"),
             id="base-model-target-2",
-            marks=_STRING_PATTERN_TARGET_RUNTIME,
         ),
         pytest.param(
             "pydantic_v2.BaseModel",
@@ -26664,7 +26689,6 @@ _TARGET_2_12_RUNTIME = pytest.mark.skipif(
             "2",
             ("value",),
             id="dataclass-target-2",
-            marks=_STRING_PATTERN_TARGET_RUNTIME,
         ),
         pytest.param(
             "pydantic_v2.dataclass",
@@ -38001,10 +38025,6 @@ def test_explicit_alias_names_namespace_prefix(
         ],
         name="model",
     )
-    if PYDANTIC_VERSION in {"2.0", "2.0.0"}:
-        with pytest.raises(NameError, match='has conflict with protected namespace "model_"'):
-            _assert_python_module_importable(output_file, "namespace_output", "AliasNames")
-        return
     if external_method:
         # External attributes are unknown during generation; this collision also failed before alias checking.
         with pytest.raises((NameError, ValueError), match=r"conflicts with member .*\.model_foo"):
@@ -38991,6 +39011,7 @@ def _dataclass_bases_values(cls: type, sample: dict[str, object]) -> dict[str, o
             marks=needs("type-statements"),
         ),
         pytest.param("no_redeclare", "pydantic_v2.dataclass", [], {}, id="no_redeclare"),
+        pytest.param("no_redeclare", "pydantic_v2.dataclass", _SLOTS, {}, id="no_redeclare-slots"),
         pytest.param("own_and_inherited", "pydantic_v2.dataclass", [], {"Place.str": "s"}, id="own_and_inherited"),
         pytest.param("import_cycle", "pydantic_v2.dataclass", [], {}, id="import_cycle"),
         pytest.param("qualifier_required", "pydantic_v2.dataclass", [], {}, id="required_base"),
@@ -39176,6 +39197,10 @@ def test_field_name_bindings_of_dataclass_bases(
     ``alias_of_*`` cases a base declares a field named like the alias that the names a class hides were given before,
     so the alias is renamed again and the annotations write the last one.
 
+    On Python 3.10 a dataclass with slots holds a slot of every field it collects, those of its bases too, so a name
+    the subclass loads that an inherited field is named like takes an alias for the target 3.10 on every Pydantic
+    release (``no_redeclare-slots``, ``no_redeclare-target2-slots``).
+
     With ``--target-pydantic-version 2`` the annotations of every field of the class body count too: Pydantic 2.0
     sets the default of each inherited field on the subclass before it evaluates them, so a name the subclass loads
     that an inherited default binds (a module, a builtin, a class of a module) is imported or bound under an alias.
@@ -39253,6 +39278,7 @@ _REJECTED_PAYLOADS = {
         pytest.param("class_in_union.json", [], _CLASS_PAYLOAD, id="class_in_union"),
         pytest.param("class_of_the_module.json", ["--no-use-union-operator"], _CLASS_PAYLOAD, id="class_optional"),
         pytest.param("class_required.json", [], {"where": {"name": "x"}}, id="class_required"),
+        pytest.param("class_required.json", _SLOTS, {"where": {"name": "x"}}, id="class_required-slots"),
         pytest.param("class_required_base.json", [], {"Place": "p"}, id="class_required_base"),
         pytest.param("class_base_default.json", [], _CLASS_PAYLOAD, id="class_base_default"),
         pytest.param("class_no_redeclare.json", [], {"other": {"name": "x"}}, id="class_no_redeclare"),
@@ -39389,8 +39415,10 @@ def test_field_name_bindings_of_dataclass_base_of_the_module(
     ``*_own_field*`` and ``class_side_base_field`` cases with ``--target-pydantic-version 2`` the base's module writes
     the annotation through an alias, ``class_own_field_redeclared`` that of the class between that redeclares the
     field, ``class_side_base_field`` for a name the other base binds. Unset, the target admits no such release and
-    the text stays (``class_own_field``). In ``self_base`` the subclass's field hides the base itself, which no alias
-    bound before the subclass names, so the annotation keeps its text. The models of the ``_REJECTED_PAYLOADS``
+    the text stays (``class_own_field``). With slots on Python 3.10 the subclass holds a slot of the ``Place`` field
+    it inherits, so its own annotation loads ``Place`` through the alias (``class_required-slots``). In ``self_base``
+    the subclass's field hides the base itself, which no alias bound before the subclass names, so the annotation
+    keeps its text. The models of the ``_REJECTED_PAYLOADS``
     inputs reject the payload there as their schemas do.
     """
     run_main_and_assert(
@@ -39416,6 +39444,99 @@ def test_field_name_bindings_of_dataclass_base_of_the_module(
         if (rejected := _REJECTED_PAYLOADS.get(input_name)) is not None:
             with pytest.raises(ValidationError):
                 TypeAdapter(model).validate_python(rejected)
+
+
+_BUILTIN_PAYLOAD = {"str": 1, "label": "7"}
+_BUILTIN_REJECTED = {"str": "x"}
+
+
+@pytest.mark.parametrize(
+    ("input_name", "slotted", "args", "payload", "rejected"),
+    [
+        pytest.param("builtin_no_redeclare.json", ["Concert"], [], _BUILTIN_PAYLOAD, _BUILTIN_REJECTED, id="subclass"),
+        pytest.param(
+            "builtin_no_redeclare.json",
+            ["Concert"],
+            ["--target-python-version", "3.12"],
+            _BUILTIN_PAYLOAD,
+            _BUILTIN_REJECTED,
+            id="subclass-py312",
+            marks=needs("type-statements"),
+        ),
+        pytest.param("builtin_no_redeclare.json", ["Event"], [], _BUILTIN_PAYLOAD, _BUILTIN_REJECTED, id="base"),
+        pytest.param(
+            "builtin_no_redeclare.json", ["Event", "Concert"], [], _BUILTIN_PAYLOAD, _BUILTIN_REJECTED, id="both"
+        ),
+        pytest.param(
+            "builtin_no_redeclare.json",
+            ["Event", "Concert"],
+            ["--target-python-version", "3.10"],
+            _BUILTIN_PAYLOAD,
+            _BUILTIN_REJECTED,
+            id="both-py310",
+        ),
+        pytest.param(
+            "builtin_no_redeclare.json",
+            ["Event", "Concert"],
+            _TARGET_2,
+            _BUILTIN_PAYLOAD,
+            _BUILTIN_REJECTED,
+            id="both-target2",
+        ),
+        pytest.param("diamond.json", ["Concert"], [], _BUILTIN_PAYLOAD, _BUILTIN_REJECTED, id="diamond-subclass"),
+        pytest.param("diamond.json", ["Gig", "Concert"], [], _BUILTIN_PAYLOAD, _BUILTIN_REJECTED, id="diamond-side"),
+        pytest.param(
+            "class_no_redeclare.json", ["Concert"], [], {"other": {"name": "x"}}, {"other": 3}, id="class-subclass"
+        ),
+    ],
+)
+def test_field_name_bindings_of_dataclass_slots_beside_bases(
+    output_file: Path,
+    tmp_path: Path,
+    input_name: str,
+    slotted: list[str],
+    args: list[str],
+    payload: dict[str, object],
+    rejected: dict[str, object],
+) -> None:
+    """Import a module whose dataclasses with slots, given per class, inherit a field named like a name they load.
+
+    A dataclass with slots holds a slot of every field it collects, so ``Concert`` binds the inherited ``str`` (or
+    ``Place``) to a ``member_descriptor`` where Pydantic evaluates its own annotations, and the module imports the name
+    under an alias. From Python 3.11 the class writes no slot of a field that a class of its method resolution order
+    holds a slot of already: with slots on ``Event`` too (``both``), or on ``Gig``, the base of the diamond between
+    (``diamond-side``), the annotation keeps its text, which a target of Python 3.10 does not admit
+    (``both-py310``). With slots on the base only, the subclass binds no slot at all. With
+    ``--target-pydantic-version 2`` Pydantic 2.0 sets the inherited default of ``str`` on the subclass, so the name
+    takes the alias whatever holds the slot (``both-target2``).
+    """
+    extra_template_data = tmp_path / "extra-template-data.json"
+    extra_template_data.write_text(
+        json.dumps({name: {"dataclass_arguments": {"slots": True}} for name in slotted}), encoding="utf-8"
+    )
+    run_main_and_assert(
+        input_path=_DATACLASS_BASES_PATH / input_name,
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--output-model-type",
+            "pydantic_v2.dataclass",
+            *(() if "--target-python-version" in args else ("--target-python-version", "3.11")),
+            "--extra-template-data",
+            str(extra_template_data),
+            "--formatters",
+            "builtin",
+            "--disable-timestamp",
+            *args,
+        ],
+    )
+    with _generated_model(output_file, "dataclass_slots_beside_bases", "Concert") as model:
+        assert_output(
+            json.dumps(asdict(TypeAdapter(model).validate_python(payload)), indent=2, default=str) + "\n",
+            suffix=".json",
+        )
+        with pytest.raises(ValidationError):
+            TypeAdapter(model).validate_python(rejected)
 
 
 def test_field_name_bindings_of_dataclass_base_field_named_like_the_subclass(output_file: Path) -> None:
@@ -41028,26 +41149,6 @@ def test_root_alias_constraints(
             assert_input_unchanged=True,
             **options,
         )
-    if case == "lookaround":
-        try:
-            with _generated_model(
-                DATA_PATH / "python/root_alias_constraints/native_lookaround.py",
-                "native_lookaround_control",
-                "NativeLookaround",
-            ) as native_model:
-                native_model.model_validate("a")
-        except SchemaError as native_error:
-            assert_output(str(native_error) + "\n", name="native_error")
-            with ExitStack() as stack, pytest.raises(SchemaError) as generated_error:
-                stack.enter_context(_generated_model(output_file, "generated_lookaround_probe", "Root"))
-            assert_output(str(generated_error.value) + "\n", name="generated_error")
-            validator = Draft7Validator(json.loads(source.read_text()))
-            payloads = json.loads((DATA_PATH / "python/root_alias_constraints/cases.json").read_text())[case]
-            assert_output(
-                json.dumps([{"payload": p, "native": validator.is_valid(p)} for p in payloads], indent=2) + "\n",
-                name="native",
-            )
-            return
     validator = Draft7Validator(json.loads(source.read_text()))
     payloads = json.loads((DATA_PATH / "python/root_alias_constraints/cases.json").read_text())[case]
     results = []
@@ -41202,15 +41303,6 @@ def test_root_alias_null_constraints(
     payloads = json.loads((DATA_PATH / "payloads/root_alias_null_values.json").read_text())
     validator = Draft7Validator(json.loads(source.read_text()))
     assert_output(json.dumps([validator.is_valid(value) for value in payloads]) + "\n", name="native")
-    try:
-        with _generated_model(DATA_PATH / "python/root_alias_constraints/native_null.py", "native_null", "NativeNull"):
-            pass
-    except AssertionError as native_error:
-        assert_output(str(native_error) + "\n", name="native_error")
-        with ExitStack() as stack, pytest.raises(AssertionError) as generated_error:
-            stack.enter_context(_generated_model(output_file, "generated_null_alias", "Root"))
-        assert_output(str(generated_error.value) + "\n", name="native_error")
-        return
     for value in payloads[1:]:
         assert_generated_model_json_validation(
             output_file,
@@ -41267,22 +41359,6 @@ def test_numeric_allof_types(
     assert_output(json.dumps([str(item.message) for item in captured], indent=2) + "\n", name="warnings")
     payloads = json.loads((DATA_PATH / "python/numeric_allof_types/cases.json").read_text())[case]
     validator = Draft7Validator(schema)
-    if case in json.loads((DATA_PATH / "python/numeric_allof_types/native_null_cases.json").read_text()):
-        try:
-            with _generated_model(
-                DATA_PATH / "python/numeric_allof_types/native_null.py", "native_null_control", "NativeNull"
-            ) as native_model:
-                native_model.model_validate(None)
-        except AssertionError as native_error:
-            assert_output(str(native_error) + "\n", name="native_error")
-            with ExitStack() as stack, pytest.raises(AssertionError) as generated_error:
-                stack.enter_context(_generated_model(output_file, "numeric_allof_type_probe", "Root"))
-            assert_output(str(generated_error.value) + "\n", name="native_error")
-            assert_output(
-                json.dumps([{"payload": p, "native": validator.is_valid(p)} for p in payloads], indent=2) + "\n",
-                name="native",
-            )
-            return
     results = []
     with _generated_model(output_file, "numeric_allof_type_probe", "Root") as model:
         for payload in payloads:
@@ -41389,17 +41465,6 @@ def test_numeric_null_custom_template(output_file: Path, entrypoint: str) -> Non
             field_constraints=True,
             custom_template_dir=template_dir,
         )
-    try:
-        with _generated_model(
-            DATA_PATH / "python/numeric_allof_types/native_null.py", "native_null_control", "NativeNull"
-        ):
-            pass
-    except AssertionError as native_error:
-        assert_output(str(native_error) + "\n", name="native_error")
-        with ExitStack() as stack, pytest.raises(AssertionError) as generated_error:
-            stack.enter_context(_generated_model(output_file, "numeric_custom_null", "Root"))
-        assert_output(str(generated_error.value) + "\n", name="native_error")
-        return
     assert_generated_model_json_validation(
         output_file,
         module_name="numeric_custom_null",

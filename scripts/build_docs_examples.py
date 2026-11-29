@@ -745,7 +745,7 @@ def docs_examples() -> tuple[DocsExample, ...]:
             "recommend-options.report",
             "recommend-options.md",
             language="text",
-            path=EXPECTED_MAIN / "recommend_options" / "titled_variants.txt",
+            path=EXPECTED_MAIN / "main_recommend_options" / "recommend_options_small_schema_default.stdout.txt",
         ),
         _file_example(
             "recommend-options.naming-hint",

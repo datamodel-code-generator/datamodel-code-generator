@@ -22,7 +22,7 @@ from datamodel_code_generator.util import load_toml
 from tests.conftest import assert_output
 from tests.main.conftest import DATA_PATH, run_main_with_args
 
-NOTICE_FACTS = ("pydantic-before-2.8.2", "black-before-24.3", "isort-before-6")
+NOTICE_FACTS = ("black-before-24.3", "isort-before-6")
 
 
 @pytest.mark.parametrize(
@@ -67,7 +67,6 @@ def test_migration_notices_real_generation(selection: str, entry: str, tmp_path:
         ("Black/isort", "optional"),
         ("Support for Black", "black"),
         ("Support for isort", "isort"),
-        ("Support for DCG", "pydantic"),
     )
     for prefix, name in notices:
         assert_output(

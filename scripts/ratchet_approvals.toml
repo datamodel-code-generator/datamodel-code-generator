@@ -8,17 +8,3 @@
 # `--enforce` fails on a malformed entry and on a stale one: an entry whose key the tree already counts at `head`
 # accepts no rise, so the pull request that reaches the count removes its entry and the table holds only pending
 # approvals.
-
-[[approved]]
-key = "stored-list:test_generated_models_decide_value_neighbours_like_the_schema:items"
-head = 5818
-pr = 7655
-decision = ["#7655"]
-reason = "#7655 raises the Pydantic floor to 2.8.2 and runs the oldest-runtime payload lane there: the verdicts Pydantic 2.8 to 2.11 give (an integer tag written as a float, a null variant tag on a dataclass) are stored under the capabilities that decide them, in place of the removed 2.0.3 lines; the list's lines fall from 4915 to 4900 and its items rise by 4 (owner decision, 2026-11-29)"
-
-[[approved]]
-key = "stored-list:test_generated_models_decide_value_neighbours_like_the_schema:lines"
-head = 4916
-pr = 7655
-decision = ["#7655"]
-reason = "#7655 stores the verdicts Pydantic 2.8 to 2.11 give under the capabilities that decide them (117 new lines, an integer tag written as a float or a null variant tag), in place of the removed 2.0.3 lines, so the list falls from 4915 to 4900 lines; an entry at or below the base count is stale, so head is one above the base (owner decision, 2026-11-29)"

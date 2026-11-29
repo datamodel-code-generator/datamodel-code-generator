@@ -4,7 +4,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING, Annotated, Any, Literal, TypeAlias
 
-from pydantic import VERSION, ConfigDict, Field, TypeAdapter
+from pydantic import ConfigDict, Field, TypeAdapter
+from pydantic.json_schema import SkipJsonSchema
 
 from datamodel_code_generator._json_output import OUTPUT_HEAD, dump_json, schema_document
 from datamodel_code_generator._recommend_vocabulary import (  # noqa: TC001 - pydantic evaluates the payload annotations.
@@ -13,17 +14,7 @@ from datamodel_code_generator._recommend_vocabulary import (  # noqa: TC001 - py
     OptionValue,
     RecommendMode,
 )
-from datamodel_code_generator._shared_types import _StructuredOutputUnavailableError
 from datamodel_code_generator.prompt import PromptPayload, _Envelope, _Payload
-
-try:
-    from pydantic.json_schema import SkipJsonSchema
-except ImportError as exc:
-    msg = (
-        f"The JSON output of datamodel-codegen requires pydantic 2.1 or newer, but pydantic {VERSION} is installed. "
-        "Upgrade pydantic to use it; generated code and the other commands do not need it."
-    )
-    raise _StructuredOutputUnavailableError(msg) from exc
 
 if TYPE_CHECKING:
     from pydantic.json_schema import JsonDict

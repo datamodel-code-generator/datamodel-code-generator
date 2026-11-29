@@ -35,7 +35,7 @@ ResponseObserver: TypeAlias = Callable[
 ]
 """Take a remote fetch's URL, headers and query parameters as requested, and the body that answered them."""
 
-# Pydantic 2.5 cannot build schemas from stdlib TypeAliasType on Python 3.12.
+# Pydantic before 2.10 cannot build schemas from stdlib TypeAliasType on Python 3.12 and 3.13.
 if sys.version_info >= (3, 14):
     from typing import TypeAliasType
 else:
@@ -99,10 +99,6 @@ class Error(Exception):
     def __str__(self) -> str:
         """Return string representation."""
         return self.message
-
-
-class _StructuredOutputUnavailableError(Error):
-    """Raised when the installed Pydantic is too old for the payload models of the JSON output of the CLI."""
 
 
 class _InvalidConfigTomlError(Error, ValueError):
@@ -207,7 +203,6 @@ class Exit(IntEnum):
 LiteralType.__module__ = _LEGACY_MODULE
 DefaultPutDict.__module__ = _LEGACY_MODULE
 Error.__module__ = _ROOT_MODULE
-_StructuredOutputUnavailableError.__module__ = _ROOT_MODULE
 _InvalidConfigTomlError.__module__ = _ROOT_MODULE
 DanglingRefWarning.__module__ = _ROOT_MODULE
 SchemaResourceRefWarning.__module__ = _ROOT_MODULE

@@ -88,8 +88,8 @@ class Pet:
 
 Pydantic output depends only on the inputs and options, never on the Pydantic version installed next to
 `datamodel-codegen`. Use `--target-pydantic-version` to choose the oldest Pydantic release the generated code must
-run on. Pass `--target-pydantic-version 2` when the generated code must also run on older Pydantic 2 releases. `2`
-means Pydantic 2.0.3 or later: generated code is not checked on 2.0.0 to 2.0.2.
+run on. Pass `--target-pydantic-version 2` when the generated code must also run on older Pydantic 2 releases. Code
+generated for `2` is tested on Pydantic 2.8.2 and later; the forms it writes need 2.1 or later.
 
 When the target is unset:
 
@@ -98,9 +98,8 @@ When the target is unset:
   Only an explicit `2.11`, `2.12` or `2.14` emits `validate_by_name=True`.
 - **`--use-missing-sentinel`** keeps the experimental `pydantic.experimental.missing_sentinel` import, as with `2.12`.
 
-| Generated form | `2` (Pydantic 2.0.3+) | Unset, `2.11`, `2.12`, `2.14` |
+| Generated form | `2` (tested on Pydantic 2.8.2+, forms for 2.1+) | Unset, `2.11`, `2.12`, `2.14` |
 | --- | --- | --- |
-| Constrained strings with `--use-annotated` (2.1+) | `Annotated[str, Field(...)]` | `Annotated[str, StringConstraints(...)]` |
 | `pydantic_v2.dataclass` aliases that are not identifiers (2.4+) | `Field(validation_alias=..., serialization_alias=...)` assignment | `Field(alias=...)` |
 | Deprecated fields (2.7+) | `Field(json_schema_extra={'deprecated': True})` | `Field(deprecated=True)` |
 | Models used as dictionary keys (2.8+) | Defined before the models that use them as keys | Schema order |
@@ -115,7 +114,7 @@ accepts and applies such a construct, the generation warns once, for the output 
 generated models need and the models and fields that need it:
 
 ```text
-UserWarning: The generated models need pydantic>=2.5, newer than the target Pydantic version 2: regex_engine needs 2.5
+UserWarning: The generated models need pydantic>=2.9, newer than the target Pydantic version 2: regex_engine needs 2.9
 (Model).
 ```
 
@@ -127,7 +126,7 @@ never warns, and `2.14` has nothing to warn about.
 | `Field(union_mode=...)` | 2.2; 2.0 and 2.1 ignore it | `--union-mode` on a union field |
 | A pattern on a union of `str` and `bytes` | 2.2; 2.0 and 2.1 reject it at import | `--use-annotated` or `--field-constraints` with a `pattern` beside string and `format: binary` branches that `--collapse-root-models` inlines |
 | `coerce_numbers_to_str` config key | 2.4; older releases ignore it | `config` in `--extra-template-data` |
-| `regex_engine` config key | 2.5; older releases ignore it | a pattern needs Python's regex engine, or `config` in `--extra-template-data` |
+| `regex_engine` config key | 2.9; 2.5 to 2.8 check its patterns only at the start of the value, older releases ignore it | a pattern needs Python's regex engine, or `config` in `--extra-template-data` |
 | `use_attribute_docstrings` config key | 2.7; older releases ignore it | `--use-attribute-docstrings`, or `config` in `--extra-template-data` |
 | A pattern compiled with `re.compile` | 2.8 | the combined `pattern` facets of XML Schema input |
 | A `type` statement | 2.10 | `--use-type-alias` and the other aliases of `pydantic_v2.BaseModel` output with `--target-python-version 3.12` or later |
