@@ -383,14 +383,41 @@ def bound_python_type_data_type(
     )
 
 
+_PYDANTIC_BUILT_BUILTIN_NAMES = frozenset({
+    "None",
+    "bool",
+    "bytes",
+    "dict",
+    "float",
+    "frozenset",
+    "int",
+    "list",
+    "object",
+    "set",
+    "str",
+    "tuple",
+    "type",
+})
+"""The bare builtin names that ``pydantic.TypeAdapter`` builds without arbitrary types.
+
+Measured, never probed at generation: every name of ``PYTHON_BUILTIN_TYPE_NAMES`` was passed to ``TypeAdapter`` on
+Pydantic 2.0.3 and 2.14.1, and the names that build on both are listed (``complex`` builds only on 2.14.1). Every
+other builtin class, such as ``range``, ``memoryview``, ``slice`` or an exception, is an unknown class.
+"""
+
+
+def _is_pydantic_built_builtin(parser: TypeOverridesHost, name: str) -> bool:
+    return name in _PYDANTIC_BUILT_BUILTIN_NAMES and is_target_python_builtin_type(parser, name)
+
+
 def names_unknown_class(parser: TypeOverridesHost, bound_type: BoundPythonType) -> bool:
     """Return whether a bound type names a class that the generator does not know Pydantic builds.
 
-    It knows the builtins of the target and the typing classes and forms by the import that binds them
-    (``BoundPythonType.names_class_outside``). Any other class is unknown without importing it, which the output never
-    depends on, so whether Pydantic builds it is not known.
+    It knows the builtins of the target that Pydantic builds (``_PYDANTIC_BUILT_BUILTIN_NAMES``) and the typing classes
+    and forms by the import that binds them (``BoundPythonType.names_class_outside``). Any other class is unknown
+    without importing it, which the output never depends on, so whether Pydantic builds it is not known.
     """
-    return bound_type.names_class_outside(partial(is_target_python_builtin_type, parser))
+    return bound_type.names_class_outside(partial(_is_pydantic_built_builtin, parser))
 
 
 def _override_expression(parser: TypeOverridesHost, path: str) -> PythonTypeExpr | None:

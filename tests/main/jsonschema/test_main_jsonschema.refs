@@ -16266,6 +16266,7 @@ typed-dict	main/jsonschema/main_jsonschema/x_python_type_binding_collisions[type
 as-written	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[as-written].py
 ast-list	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[ast-list].py
 collapse-root-models	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[collapse-root-models].py	= main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[as-written].py
+field-slice	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[field-slice].py
 inline	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[inline].py
 inline-items	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[inline-items].py
 inline-map-value	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[inline-map-value].py
@@ -16275,7 +16276,9 @@ ref-max-properties	main/jsonschema/main_jsonschema/x_python_type_object_class_ho
 ref-min-properties	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[ref-min-properties].py
 required	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[required].py
 root-holding-class-collapsed	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[root-holding-class-collapsed].py
+root-memoryview	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[root-memoryview].py
 root-model-any-option	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[root-model-any-option].py	= main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[as-written].py
+root-range	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[root-range].py
 type-alias	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[type-alias].py
 union-member	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[union-member].py
 use-annotated	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[use-annotated].py	= main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[as-written].py

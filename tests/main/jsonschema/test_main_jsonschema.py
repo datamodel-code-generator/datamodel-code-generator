@@ -29238,6 +29238,18 @@ def _held_ast_list() -> object:
     return ast.List(elts=[], ctx=ast.Load())
 
 
+def _held_range() -> object:
+    return range(3)
+
+
+def _held_memoryview() -> object:
+    return memoryview(b"ab")
+
+
+def _held_slice() -> object:
+    return slice(1, 2)
+
+
 @pytest.mark.allow_direct_assert("the generated model's values are the payload facts under test")
 @pytest.mark.parametrize(
     ("schema", "extra_args", "payload", "held"),
@@ -29253,6 +29265,9 @@ def _held_ast_list() -> object:
             "inline_map_value.json", [], lambda value: {"b": {"k": value}}, _held_logger, id="inline-map-value"
         ),
         pytest.param("ast_list.json", [], lambda value: {"b": value}, _held_ast_list, id="ast-list"),
+        pytest.param("root_range.json", [], lambda value: value, _held_range, id="root-range"),
+        pytest.param("root_memoryview.json", [], lambda value: value, _held_memoryview, id="root-memoryview"),
+        pytest.param("field_slice.json", [], lambda value: {"b": value}, _held_slice, id="field-slice"),
         pytest.param(
             "ref_max_properties.json",
             ["--use-annotated"],
