@@ -2843,6 +2843,9 @@ class TypeAlias(TypeAliasTypeBackport)
     def template_file_path(self) -> Path
     @property
     @override
+    def writes_evaluated_alias(self) -> bool
+    @property
+    @override
     def imports(self) -> tuple[Import, ...]
 
 [datamodel_code_generator.model.pydantic_v2.types]
@@ -3067,6 +3070,9 @@ class TypeAlias(TypeAliasBase)
     TEMPLATE_FILE_PATH: ClassVar[str] = 'TypeAliasAnnotation.jinja2'
     DEFAULT_IMPORTS: ClassVar[tuple[Import, ...]] = (IMPORT_TYPE_ALIAS,)
     IS_EVALUATED_ALIAS: ClassVar[bool] = True
+    @property
+    @override
+    def writes_evaluated_alias(self) -> bool
 class TypeAliasBase(DataModel)
     IS_ALIAS: ClassVar[bool] = True
     SUPPORTS_GENERIC_BASE_CLASS: ClassVar[bool] = False
@@ -3074,6 +3080,8 @@ class TypeAliasBase(DataModel)
     ANNOTATED_CONSTRAINTS_CONTEXT: ClassVar[object | None] = None
     DOCSTRING_INDENT: ClassVar[int] = 0
     FIELD_DOCSTRING_INDENT: ClassVar[int] = 0
+    @property
+    def writes_evaluated_alias(self) -> bool
     @property
     @override
     def imports(self) -> tuple[Import, ...]
@@ -5533,6 +5541,10 @@ class DataType(_BaseModel)
     def names_nullable_model(self) -> bool
     @property
     def names_none_alias(self) -> bool
+    @property
+    def names_string_alias(self) -> bool
+    @property
+    def is_quoted_text(self) -> bool
     @property
     def adds_reference_null(self) -> bool
     @property

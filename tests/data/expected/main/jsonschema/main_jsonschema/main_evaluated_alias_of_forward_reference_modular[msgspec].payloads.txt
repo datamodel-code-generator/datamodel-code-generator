@@ -1,0 +1,3 @@
+['again', 'either', 'event', 'events', 'nothing']
+{"parent": {}}: accepted Event(parent=Event(parent=UNSET))
+{"parent": "x"}: rejected ValidationError

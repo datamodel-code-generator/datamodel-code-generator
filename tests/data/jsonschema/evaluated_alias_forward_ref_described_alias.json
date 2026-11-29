@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "EventRef": {
+      "$ref": "#/$defs/Event",
+      "description": "The event."
+    },
+    "Event": {
+      "type": "object",
+      "properties": {
+        "parent": {
+          "$ref": "#/$defs/EventRef"
+        }
+      }
+    }
+  },
+  "$ref": "#/$defs/Event"
+}

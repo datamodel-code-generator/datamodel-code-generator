@@ -724,6 +724,10 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
                 MODULE_RENDER_PREPARATION_BODY,
             ),
             PassSpec(
+                "keep_string_alias_names_out_of_union_operator",
+                lambda self, run: render_prep.keep_string_alias_names_out_of_union_operator(self, run.contexts),
+            ),
+            PassSpec(
                 "fix_tag_opt_out_field_ordering",
                 lambda self, run: render_prep.fix_tag_opt_out_field_ordering(
                     self, self._tag_plan.opted_out, run.contexts

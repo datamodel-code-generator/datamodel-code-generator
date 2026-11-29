@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "EventRef": {
+      "$ref": "#/$defs/Event"
+    },
+    "Either": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/EventRef"
+        },
+        {
+          "type": "string",
+          "maxLength": 3
+        }
+      ]
+    },
+    "Event": {
+      "type": "object",
+      "properties": {
+        "parent": {
+          "$ref": "#/$defs/Either"
+        },
+        "name": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "$ref": "#/$defs/Event"
+}

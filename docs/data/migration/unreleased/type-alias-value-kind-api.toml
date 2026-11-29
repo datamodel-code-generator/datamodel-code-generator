@@ -1,0 +1,14 @@
+[[change]]
+id = "type-alias-value-kind-api"
+category = "api"
+title = "Alias and data type properties that say what an alias name is at runtime"
+summary = "TypeAliasBase.writes_evaluated_alias says whether an alias is written Name: TypeAlias = value (the TypeAlias class, and the Pydantic v2 compatibility alias of another model), and DataType.names_string_alias says whether a type hint names such an alias whose value is a quoted name, which the union operator cannot join. Nothing is removed or changed."
+refs = ["#7654"]
+decision = ["#7654"]
+source = "release-note"
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.model.type_alias.TypeAliasBase", "datamodel_code_generator.types.DataType"] }
+covers = [
+    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
+]
