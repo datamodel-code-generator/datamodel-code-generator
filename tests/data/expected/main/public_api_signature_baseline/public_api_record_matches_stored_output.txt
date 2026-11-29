@@ -2707,8 +2707,6 @@ class DataClass(_DataclassReuseMixin, _PydanticV2Model)
     @override
     def collected_annotation_owners(self) -> dict[str, DataModel]
     @override
-    def collected_annotation_owners(self) -> dict[str, DataModel]
-    @override
     def assign_forward_reference_fields(self, positions: Mapping[str, int], index: int) -> bool
     @property
     @override

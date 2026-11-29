@@ -46,6 +46,7 @@ covers = [
     "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[value_default-target2].json",
     "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[value_default-target2]/",
     "main/jsonschema/main_jsonschema/property_names_string_constraints_target2.py",
+    "main/jsonschema/type_alias_patterns/type_alias_lookaround[model-annotated-args1-target-2].py",
 ]
 
 [[change.cells]]

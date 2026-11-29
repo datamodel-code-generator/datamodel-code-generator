@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from typing_extensions import TypeAliasType
 
 Code = TypeAliasType(
@@ -33,11 +33,13 @@ Mapping = TypeAliasType("Mapping", dict[str, MappingAdditionalProperty])
 
 
 Keys = TypeAliasType(
-    "Keys", dict[Annotated[str, Field(pattern=r'^(?=key)[a-z0-9_]+$')], int]
+    "Keys", dict[Annotated[str, StringConstraints(pattern=r'^(?=key)[a-z0-9_]+$')], int]
 )
 
 
-Tags = TypeAliasType("Tags", dict[Annotated[str, Field(pattern=r'^(?=t)')], str])
+Tags = TypeAliasType(
+    "Tags", dict[Annotated[str, StringConstraints(pattern=r'^(?=t)')], str]
+)
 
 
 Either1 = TypeAliasType("Either1", Annotated[str, Field(pattern='^(?!no)[a-z]+$')])
