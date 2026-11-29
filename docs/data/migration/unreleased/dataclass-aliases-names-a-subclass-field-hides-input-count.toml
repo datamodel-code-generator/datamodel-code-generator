@@ -1,0 +1,9 @@
+[[change]]
+id = "dataclass-aliases-names-a-subclass-field-hides-input-count"
+category = "docs-text"
+title = "Schema files the payload test discovers after the subclass field cases"
+summary = "The count of discovered schema files grows by the inputs of the cases where a subclass field hides a name from an inherited annotation; the package writes the same output."
+refs = ["#7647"]
+covers = [
+    "main/payload_validation/cases_cover_discovered_schema_files.txt",
+]
