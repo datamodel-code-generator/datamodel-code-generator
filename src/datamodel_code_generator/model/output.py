@@ -309,16 +309,27 @@ def _own_hidden_names(annotation: ast.expr, namespace: _Namespace, hideable: Col
     return hidden
 
 
+class _OwnNamespace(NamedTuple):
+    """A class namespace ``body`` and the ``fields`` whose annotations the library evaluates in it (None: all)."""
+
+    body: Mapping[str, Literal["none", "object"]]
+    fields: Collection[str] | None
+    binds_aliases: bool = True
+
+
+class _Visible(NamedTuple):
+    """The names a module binds while the class is defined, ``defined``, and those an alias may stand for."""
+
+    defined: Collection[str]
+    hideable: Collection[str]
+
+
 def _own_namespace_collisions(
     class_name: str,
     rendered: str,
-    body: Mapping[str, Literal["none", "object"]],
-    fields: Collection[str] | None,
-    *,
-    defined: Collection[str],
-    hideable: Collection[str],
+    own: _OwnNamespace,
+    visible: _Visible,
     scope: _ModuleScope,
-    binds_aliases: bool = True,
 ) -> set[str]:
     """Find the names that a class namespace ``body`` hides from the annotations of the class body of ``class_name``.
 
@@ -333,14 +344,14 @@ def _own_namespace_collisions(
     ``binds_aliases``, its module being the module of the class body.
     """
     tree, restore_name = _parsed(rendered)
-    namespace = _Namespace(body, defined, restore_name, scope.aliased, scope.is_builtin, binds_aliases)
+    namespace = _Namespace(own.body, visible.defined, restore_name, scope.aliased, scope.is_builtin, own.binds_aliases)
     return {
         name
         for node in next(_class_bodies(tree, restore_name, class_name), [])
         if isinstance(node, ast.AnnAssign)
         and isinstance(node.target, ast.Name)
-        and (fields is None or restore_name(node.target.id) in fields)
-        for name in _own_hidden_names(node.annotation, namespace, hideable)
+        and (own.fields is None or restore_name(node.target.id) in own.fields)
+        for name in _own_hidden_names(node.annotation, namespace, visible.hideable)
     }
 
 

@@ -15,7 +15,7 @@ from collections import defaultdict
 from functools import cache, partial
 from itertools import chain, repeat
 from keyword import iskeyword
-from typing import TYPE_CHECKING, Any, Final, Literal, TypeAlias, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Final, Literal, NamedTuple, TypeAlias, TypeVar, cast
 
 from typing_extensions import Protocol
 
@@ -78,6 +78,8 @@ from datamodel_code_generator.model.output import (
     _model_field_name_collisions,
     _ModuleScope,
     _own_namespace_collisions,
+    _OwnNamespace,
+    _Visible,
 )
 from datamodel_code_generator.model.type_alias import TypeAliasBase
 from datamodel_code_generator.parser._imports_plan import Added, Aliased, ImportProducer, Removed
@@ -505,12 +507,17 @@ def _reserved_aliases(
     return {name: _reserve_import_alias(name, reserved) for name in names}
 
 
+class _Collecting(NamedTuple):
+    """The subclasses that collect fields, each with those fields and its namespace, and the models of the module."""
+
+    by_subclass: Mapping[DataModel, tuple[Collection[str], Mapping[str, Literal["none", "object"]]]]
+    models: Sequence[DataModel]
+
+
 def _collected_field_collisions(
     model: DataModel,
     text: str,
-    by_subclass: Mapping[DataModel, tuple[Collection[str], Mapping[str, Literal["none", "object"]]]],
-    models: Sequence[DataModel],
-    *,
+    collecting: _Collecting,
     hideable: Collection[str],
     scope: _ModuleScope,
 ) -> set[str]:
@@ -523,19 +530,20 @@ def _collected_field_collisions(
     taken out of ``hideable``.
     """
     found: set[str] = set()
-    for subclass, (fields, body) in by_subclass.items():
+    models = collecting.models
+    for subclass, (fields, body) in collecting.by_subclass.items():
         position = next((index for index, other in enumerate(models) if other is subclass), len(models))
         from_subclass = [following.class_name for following in models[position:]]
         found.update(
             _own_namespace_collisions(
                 model.class_name,
                 text,
-                body,
-                fields,
-                defined={name for name in scope.module_names_of(subclass) if name not in from_subclass[1:]},
-                hideable=set(hideable).difference(from_subclass),
-                scope=scope._replace(aliased=frozenset((*scope.aliased, *found))),
-                binds_aliases=scope.in_module(subclass),
+                _OwnNamespace(body, fields, scope.in_module(subclass)),
+                _Visible(
+                    {name for name in scope.module_names_of(subclass) if name not in from_subclass[1:]},
+                    set(hideable).difference(from_subclass),
+                ),
+                scope._replace(aliased=frozenset((*scope.aliased, *found))),
             )
         )
     return found
@@ -646,11 +654,12 @@ def _bind_module_field_names(
                     _own_namespace_collisions(
                         model.class_name,
                         text,
-                        own,
-                        None,
-                        defined={name for name in module_names_of(model) if name not in later},
-                        hideable={*shadowable_imports, *class_names.difference(later, (model.class_name,))},
-                        scope=scope._replace(aliased=frozenset((*collisions, *found))),
+                        _OwnNamespace(own, None),
+                        _Visible(
+                            {name for name in module_names_of(model) if name not in later},
+                            {*shadowable_imports, *class_names.difference(later, (model.class_name,))},
+                        ),
+                        scope._replace(aliased=frozenset((*collisions, *found))),
                     )
                 )
             if collecting[index]:
@@ -658,10 +667,9 @@ def _bind_module_field_names(
                     _collected_field_collisions(
                         model,
                         text,
-                        collecting[index],
-                        models,
-                        hideable={*shadowable_imports, *class_names.difference((model.class_name,))},
-                        scope=scope._replace(aliased=frozenset((*collisions, *found))),
+                        _Collecting(collecting[index], models),
+                        {*shadowable_imports, *class_names.difference((model.class_name,))},
+                        scope._replace(aliased=frozenset((*collisions, *found))),
                     )
                 )
             collisions.update(found.intersection(shadowable_imports))
