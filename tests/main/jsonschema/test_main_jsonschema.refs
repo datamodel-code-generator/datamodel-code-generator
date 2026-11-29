@@ -8692,7 +8692,7 @@ base-model-target-2	main/jsonschema/main_jsonschema/main_lookaround_anyof_nullab
 base-model-target-2.12	main/jsonschema/main_jsonschema/main_lookaround_anyof_nullable_target_pydantic_version[base-model-target-2.12].py	= main/jsonschema/main_jsonschema/main_lookaround_anyof_nullable_pydantic_v2.py
 base-model-target-2.12	main/jsonschema/main_jsonschema/main_lookaround_anyof_nullable_target_pydantic_version[base-model-target-2.12].warnings.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 dataclass-target-2	main/jsonschema/main_jsonschema/main_lookaround_anyof_nullable_target_pydantic_version[dataclass-target-2].py
-dataclass-target-2	main/jsonschema/main_jsonschema/main_lookaround_anyof_nullable_target_pydantic_version[dataclass-target-2].warnings.txt
+dataclass-target-2	main/jsonschema/main_jsonschema/main_lookaround_anyof_nullable_target_pydantic_version[dataclass-target-2].warnings.txt	= main/jsonschema/main_jsonschema/main_lookaround_anyof_nullable_target_pydantic_version[datac~b0b24e73~main_lookaround_anyof_nullable_target_pydantic_version[dataclass-target-2].txt
 dataclass-target-2.12	main/jsonschema/main_jsonschema/main_lookaround_anyof_nullable_target_pydantic_version[dataclass-target-2.12].py	= main/jsonschema/lookaround_anyof_nullable_pydantic_v2_dataclass.py
 dataclass-target-2.12	main/jsonschema/main_jsonschema/main_lookaround_anyof_nullable_target_pydantic_version[dataclass-target-2.12].warnings.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 [test_main_lookaround_dict_generic_container]
