@@ -1,6 +1,11 @@
 [[change]]
 id = "x-python-type-object-root-class-holders"
-extends = "x-python-type-object-root"
+category = "output-text"
+kind = "output-text"
+action = "none"
+source = "release-note"
+title = "A root of an x-python-type class that pydantic knows is typed by that class, not by Any"
+summary = "A definition that only holds an x-python-type class Pydantic knows by its import is a RootModel of that class (class Count(RootModel[int])) where 0.105.0 wrote RootModel[Any] with arbitrary_types_allowed. Only the generic parameter and the config line move: validation, dump and JSON schema are the same on Pydantic 2.0.3 and 2.14.1."
 refs = ["#1"]
 covers = [
     "main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[controls-pydantic-dataclass].py",
