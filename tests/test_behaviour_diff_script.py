@@ -1426,6 +1426,25 @@ def _inherited_field_tree(kind: str, where: str, aliased: str = "Place") -> dict
     }
 
 
+def _eager_inherited_field_tree(kind: str, where: str, aliased: str = "Place") -> dict[str, str]:
+    """Return the tree of `_inherited_field_tree` without the future import: `where` is a nested quoted name."""
+    _, imports, decorator, root = INHERITING_BACKENDS[kind]
+    return {
+        "pkg/__init__.py": "",
+        "pkg/event.py": (
+            f"from typing import Optional\n{imports}\n"
+            f"{decorator}class Place({root}):\n    name: Optional[str] = None\n"
+            f"{decorator}class Other({root}):\n    code: Optional[int] = None\n"
+            f"{decorator}class Event({root}):\n    where: {where} = None\n"
+            f"Later = {aliased}\n"
+        ),
+        "pkg/venue.py": (
+            f"from typing import Optional\n{imports}\nfrom .event import Event\n"
+            f"{decorator}class Concert(Event):\n    Place: Optional[str] = None\n"
+        ),
+    }
+
+
 TREE_CASES: dict[str, tuple[str, dict[str, str], dict[str, str]]] = {
     **{
         f"inherited_field_{shape}_{kind}": (
@@ -1434,6 +1453,15 @@ TREE_CASES: dict[str, tuple[str, dict[str, str], dict[str, str]]] = {
             _inherited_field_tree(kind, "Place_aliased", aliased),
         )
         for kind in INHERITING_BACKENDS
+        for shape, aliased in (("alias_of_its_class", "Place"), ("alias_of_another_class", "Other"))
+    },
+    **{
+        f"inherited_nested_quoted_{shape}_{kind}": (
+            INHERITING_BACKENDS[kind][0],
+            _eager_inherited_field_tree(kind, 'Optional["Place"]'),
+            _eager_inherited_field_tree(kind, 'Optional["Later"]', aliased),
+        )
+        for kind in ("dataclass", "pydantic_dataclass", "struct")
         for shape, aliased in (("alias_of_its_class", "Place"), ("alias_of_another_class", "Other"))
     },
     "string_keywords_on_uuid_and_date": (

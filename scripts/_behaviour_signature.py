@@ -375,12 +375,16 @@ def _bases(cls: type) -> list[str]:
     return names
 
 
-def _annotations(cls: type) -> dict[str, Any]:
-    """Return the field annotations of a class and its bases, a postponed one bound to the module that declares it."""
-    merged: dict[str, Any] = {}
+def _annotations(cls: type, ctx: Context) -> dict[str, tuple[Any, Context]]:
+    """Return the field annotations of a class and its bases, each with the context of the module declaring it."""
+    merged: dict[str, tuple[Any, Context]] = {}
     for klass in reversed(cls.__mro__):
+        declared_in = ctx.written_in(klass.__module__)
         merged |= {
-            name: typing.ForwardRef(annotation, module=klass.__module__) if isinstance(annotation, str) else annotation
+            name: (
+                typing.ForwardRef(annotation, module=klass.__module__) if isinstance(annotation, str) else annotation,
+                declared_in,
+            )
             for name, annotation in (getattr(klass, "__annotations__", {}) or {}).items()
         }
     return merged
@@ -499,8 +503,8 @@ def _dotted_name(node: ast.expr) -> str:
 
 def _typed_dict_item(cls: type, ctx: Context) -> dict[str, Any]:
     required_keys = getattr(cls, "__required_keys__", frozenset())
-    annotations = _annotations(cls)
-    wrappers = {name: qualifiers(tp) for name, tp in annotations.items()}
+    annotations = _annotations(cls, ctx)
+    wrappers = {name: qualifiers(tp) for name, (tp, _) in annotations.items()}
     required = {
         name
         for name, found in wrappers.items()
@@ -517,12 +521,14 @@ def _typed_dict_item(cls: type, ctx: Context) -> dict[str, Any]:
         "bases": [b.__qualname__ for b in getattr(cls, "__orig_bases__", ()) if isinstance(b, type)],
         "config": config,
         "readonly": sorted(readonly),
-        "fields": {name: _field(ctx, tp, required=name in required) for name, tp in annotations.items()},
+        "fields": {
+            name: _field(declared_in, tp, required=name in required) for name, (tp, declared_in) in annotations.items()
+        },
     }
 
 
 def _struct_item(cls: type, ctx: Context) -> dict[str, Any]:
-    annotations = _annotations(cls)
+    annotations = _annotations(cls, ctx)
     names = cls.__struct_fields__  # ty: ignore[unresolved-attribute]
     defaults = cls.__struct_defaults__  # ty: ignore[unresolved-attribute]
     required_count = len(names) - len(defaults)
@@ -541,9 +547,10 @@ def _struct_item(cls: type, ctx: Context) -> dict[str, Any]:
             default = _default_text(
                 value, getattr(value, "factory", None) if type(value).__name__ == "Factory" else None
             )
+        annotation, declared_in = annotations.get(name, (None, ctx))
         fields[name] = _field(
-            ctx,
-            annotations.get(name),
+            declared_in,
+            annotation,
             required=index < required_count,
             alias=encoded[index] if encoded[index] != name else None,
             default=default,
@@ -558,14 +565,15 @@ def _struct_item(cls: type, ctx: Context) -> dict[str, Any]:
 
 
 def _dataclass_item(cls: type[DataclassInstance], ctx: Context) -> dict[str, Any]:
-    annotations = _annotations(cls)
+    annotations = _annotations(cls, ctx)
     fields = {}
     for field in dataclasses.fields(cls):
         factory = None if field.default_factory is dataclasses.MISSING else field.default_factory
         has_default = field.default is not dataclasses.MISSING or factory is not None
+        annotation, declared_in = annotations.get(field.name, (field.type, ctx))
         fields[field.name] = _field(
-            ctx,
-            annotations.get(field.name, field.type),
+            declared_in,
+            annotation,
             required=not has_default,
             default=_default_text(field.default, factory) if has_default else None,
         )
