@@ -3458,8 +3458,9 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
 
         By the name of each inherited field whose default the namespace of the class then holds beside its class body:
         ``none`` for ``None``, ``object`` for any other value. These are the inherited names the library binds where a
-        base's attribute is a field declaration (``_inherited_attribute_bindings``); Pydantic sets the defaults of the
-        class body only, which the own field names decide. A library without such regimes binds none.
+        base's attribute is a field declaration and the slots the class holds for the fields of its bases
+        (``_inherited_attribute_bindings``); Pydantic sets the defaults of the class body only, which the own field
+        names decide. A library without such regimes or slots binds none.
         """
         return self._inherited_attribute_bindings()
 
@@ -3530,7 +3531,8 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
 
         By the name of each field the class body does not declare that the class holds once the library has built it
         (``none`` for ``None``, ``object`` for any other value) in a regime the target admits
-        (``_inherited_attribute_regimes``), a declaration kept as the attribute being an ``object``.
+        (``_inherited_attribute_regimes``), a declaration kept as the attribute being an ``object``, and each slot the
+        class holds for a field of its bases (``_inherited_slot_bindings``).
         """
         return _merged_bindings(
             *(
@@ -3539,8 +3541,29 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
                     for name, kind in self._inherited_attributes(regime, {}).items()
                 }
                 for regime in self._inherited_attribute_regimes()
-            )
+            ),
+            self._inherited_slot_bindings(),
         )
+
+    def _inherited_slot_bindings(self) -> dict[str, Literal["object"]]:
+        """Return the inherited names that the class binds to a slot of its own, on every release of the library.
+
+        A dataclass with slots on Python 3.10 writes a slot for every field it collects, those of its bases too, where
+        later Pythons write the slots of the class body only (``python.dataclass_own_slots``); a slot stays an
+        attribute of the class once it exists (``class_attribute_hides_named_type``). By the name of each field the
+        class body does not declare.
+        """
+        if not self.base_classes or python_target_meets(
+            "python.dataclass_own_slots", self.target_python_version.version_key
+        ):
+            return {}
+        body = {field.name for field in _class_body_fields(self)}
+        return {
+            name: "object"
+            for name, (_, field) in _effective_field_owners(self, linearize_data_models([self])[1:]).items()
+            if name not in body
+            and self.class_attribute_hides_named_type(field, assigned=False, resolved_late=True, as_string=False)
+        }
 
     def _inherited_attributes(
         self, regime: _InheritedRegime, known: dict[int, dict[str, _ClassAttributeKind]]

@@ -38777,6 +38777,7 @@ def _dataclass_bases_values(cls: type, sample: dict[str, object]) -> dict[str, o
             marks=needs("type-statements"),
         ),
         pytest.param("no_redeclare", "pydantic_v2.dataclass", [], {}, id="no_redeclare"),
+        pytest.param("no_redeclare", "pydantic_v2.dataclass", _SLOTS, {}, id="no_redeclare-slots"),
         pytest.param("own_and_inherited", "pydantic_v2.dataclass", [], {"Place.str": "s"}, id="own_and_inherited"),
         pytest.param("import_cycle", "pydantic_v2.dataclass", [], {}, id="import_cycle"),
         pytest.param("qualifier_required", "pydantic_v2.dataclass", [], {}, id="required_base"),
@@ -38962,6 +38963,10 @@ def test_field_name_bindings_of_dataclass_bases(
     ``alias_of_*`` cases a base declares a field named like the alias that the names a class hides were given before,
     so the alias is renamed again and the annotations write the last one.
 
+    On Python 3.10 a dataclass with slots holds a slot of every field it collects, those of its bases too, so a name
+    the subclass loads that an inherited field is named like takes an alias for the target 3.10 on every Pydantic
+    release (``no_redeclare-slots``, ``no_redeclare-target2-slots``).
+
     With ``--target-pydantic-version 2`` the output has the forms of Pydantic 2.1, which sets only the defaults of
     the class body on the class, so a name the subclass loads that an inherited default binds (a module, a builtin, a
     class of a module) keeps its text. One redeclared required on the way (``required_redeclare``) leaves its
@@ -39038,6 +39043,7 @@ _REJECTED_PAYLOADS = {
         pytest.param("class_in_union.json", [], _CLASS_PAYLOAD, id="class_in_union"),
         pytest.param("class_of_the_module.json", ["--no-use-union-operator"], _CLASS_PAYLOAD, id="class_optional"),
         pytest.param("class_required.json", [], {"where": {"name": "x"}}, id="class_required"),
+        pytest.param("class_required.json", _SLOTS, {"where": {"name": "x"}}, id="class_required-slots"),
         pytest.param("class_required_base.json", [], {"Place": "p"}, id="class_required_base"),
         pytest.param("class_base_default.json", [], _CLASS_PAYLOAD, id="class_base_default"),
         pytest.param("class_no_redeclare.json", [], {"other": {"name": "x"}}, id="class_no_redeclare"),
@@ -39174,7 +39180,9 @@ def test_field_name_bindings_of_dataclass_base_of_the_module(
     alias, ``class_own_field_redeclared`` that of the class between that redeclares the field. In
     ``class_side_base_field`` the name is a field of the other base, which Pydantic 2.1 and later do not set on the
     class, so the annotation keeps its text. Unset, the target admits no such release and the text stays
-    (``class_own_field``). In ``self_base`` the subclass's field hides the base itself, which no alias
+    (``class_own_field``). With slots on Python 3.10 the subclass holds a slot of the ``Place`` field it inherits, so
+    its own annotation loads ``Place`` through the alias (``class_required-slots``). In ``self_base`` the subclass's
+    field hides the base itself, which no alias
     bound before the subclass names, so the annotation keeps its text. The models of the ``_REJECTED_PAYLOADS``
     inputs reject the payload there as their schemas do.
     """
