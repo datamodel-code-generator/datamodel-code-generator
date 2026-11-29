@@ -20,6 +20,7 @@
 "20261124" = "0.102.0"
 "20261125" = "0.103.0"
 "20261127" = "0.104.0"
+"20261128" = "0.105.0"
 
 [options]
 "--apply-default-values-to-true-properties" = "0.102.0"
@@ -29,10 +30,12 @@
 "--intersect-merged-allof-members" = "0.101.0"
 "--keep-bases-beside-generic-base-class" = "0.101.0"
 "--keep-bases-of-typed-dicts-listed-before-their-parents" = "0.103.0"
+"--keep-constrained-map-roots-as-classes" = "0.105.0"
 "--keep-inherited-dataclass-config" = "0.104.0"
 "--keep-null-of-nullable-items" = "0.101.0"
 "--keep-string-keywords-beside-formats" = "0.101.0"
 "--keep-typed-input-model-root-python-types" = "0.104.0"
+"--merge-config-of-generated-bases" = "0.105.0"
 "--merge-msgspec-str-like-union-members" = "0.100.0"
 "--open-enum-base-class-map" = "0.97.0"
 "--open-enums" = "0.97.0"
@@ -55,6 +58,7 @@
 "--strict-types=datetime" = "0.101.0"
 "--strict-types=time" = "0.101.0"
 "--untyped-value-type" = "0.97.0"
+"--use-root-model-any-for-custom-type-path" = "0.105.0"
 "--use-root-types-for-mixed-union-map-keys" = "0.101.0"
 "--use-str-for-formats-msgspec-cannot-decode" = "0.101.0"
 "--use-unmapped-variant-tag-values" = "0.98.0"
