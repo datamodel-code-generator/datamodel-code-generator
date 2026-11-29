@@ -46,3 +46,11 @@ covers = [
     "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[value_default-target2].json",
     "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[value_default-target2]/",
 ]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases",
+]
+backends = ["pydantic_v2.dataclass"]
+options = [["--target-pydantic-version", "2"]]
+aspects = ["name-removed"]
