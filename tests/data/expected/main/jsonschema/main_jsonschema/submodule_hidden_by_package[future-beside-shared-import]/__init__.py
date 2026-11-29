@@ -5,8 +5,11 @@ from __future__ import annotations
 
 from collections import Counter
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class Catalog(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     tally: Counter[str] | None = None
