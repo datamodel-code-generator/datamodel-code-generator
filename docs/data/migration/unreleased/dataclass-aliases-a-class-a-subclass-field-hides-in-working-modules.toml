@@ -1,0 +1,47 @@
+[[change]]
+id = "dataclass-aliases-a-class-a-subclass-field-hides-in-working-modules"
+category = "default-fix"
+title = "A pydantic dataclass for target 2 builds a class a subclass field hides at its first use"
+summary = "With --target-pydantic-version 2, a pydantic_v2.dataclass whose inherited field's annotation names a class that a subclass field hides (the class itself, a class between or the subclass) now refers to it through <Name>_aliased, bound after the class (owner decision 2026-11-29, an exception to the opt-in rule). The modules that failed to import are in the crash-fix record. Modules that imported but validated the field against the wrong type on Pydantic 2.8.2 and 2.9 (an Optional[Event] or list[Event] field read the subclass's default of None: valid payloads were rejected) now accept and reject what Pydantic 2.10 and later do. Modules that import today (a single module on Pydantic 2.10 and later, the base module of a package output on every release) change on every Pydantic version in these ways only: the class named through the alias is built at its first use (__pydantic_complete__ is False until then; on Pydantic 2.8.2 it stays False after it while the class validates as before), its inspect.signature after that shows Pydantic's rebuilt form (*args: Any, parent: <module>.Event | None = None) as any dataclass in a reference cycle does, the annotation strings of dataclasses.fields and of the signature read Event_aliased, and the module has one more attribute, Event_aliased. Values, rejections, JSON schema, keyword and positional construction and dataclasses.asdict are unchanged, and no rebuild_dataclass call is needed. Class names, field names and order, bases and required-ness are the same; the output without --target-pydantic-version and for every other backend is unchanged."
+refs = ["#1", "#7649", "#7584"]
+decision = ["#1"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+covers = [
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[self_base-target2-optional].json",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[self_base-target2-optional].py",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[self_base_in_list-target2].json",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[self_base_in_list-target2].py",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/class_self_base.json",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/class_self_base_required.json",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/class_self_base_grandchild.json",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/class_self_base_two_subclasses.json",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/class_self_base_in_list.json",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/class_self_middle.json",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/class_subclass_self.json",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/class_self_base_modules",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/class_self_base_modules/**",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/class_self_base_grandchild_modules",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/class_self_base_grandchild_modules/**",
+]
+backends = "*"
+options = [
+    ["--target-python-version", "3.10", "--formatters", "builtin", "--disable-timestamp", "--target-pydantic-version", "2"],
+]
+aspects = ["type"]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/class_self_base.json",
+]
+backends = "*"
+options = [
+    ["--target-python-version", "3.10", "--formatters", "builtin", "--disable-timestamp", "--target-pydantic-version", "2", "--dataclass-arguments", "{\"slots\": true}"],
+    ["--target-python-version", "3.10", "--formatters", "builtin", "--disable-timestamp", "--target-pydantic-version", "2", "--no-use-union-operator"],
+]
+aspects = ["type"]
