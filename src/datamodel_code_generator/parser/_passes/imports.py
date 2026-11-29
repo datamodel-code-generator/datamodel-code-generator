@@ -3131,7 +3131,7 @@ def _decide_module_texts(
     The annotations that a library evaluates as strings are evaluated in the namespace of the module of a base as well
     (``_bind_module_field_names``), so the base's imports are final before a module that redeclares its fields
     decides. A subclass that the library builds evaluating the annotations of inherited fields in its own namespace
-    (``DataModel._collected_annotation_owners``) is collected, once, under the base that writes them. The texts by
+    (``DataModel.collected_annotation_owners``) is collected, once, under the base that writes them. The texts by
     ``id`` of the module.
     """
     owner = {id(model): (ctx,) for ctx in contexts for model in ctx.models}
@@ -3155,7 +3155,7 @@ def _decide_module_texts(
     if writes_strings:
         for ctx in contexts:
             for model in ctx.models:
-                for name, base in model._collected_annotation_owners().items():
+                for name, base in model.collected_annotation_owners().items():
                     collecting.setdefault(id(base), {}).setdefault(model, []).append(name)
 
     def collecting_classes_of(model: DataModel) -> Mapping[DataModel, Collection[str]]:

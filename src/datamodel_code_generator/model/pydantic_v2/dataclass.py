@@ -279,7 +279,7 @@ class DataClass(_DataclassReuseMixin, _PydanticV2Model):
         )
 
     @override
-    def _collected_annotation_owners(self) -> dict[str, DataModel]:
+    def collected_annotation_owners(self) -> dict[str, DataModel]:
         """Return the base declaring each inherited field whose annotation Pydantic evaluates in this class.
 
         Pydantic before 2.10 evaluates the annotation of every field of the class's ``__dataclass_fields__`` while it
@@ -289,7 +289,7 @@ class DataClass(_DataclassReuseMixin, _PydanticV2Model):
         """
         if model_target_meets(self, "pydantic.dataclass_declaring_namespace"):
             return {}
-        return super()._collected_annotation_owners()
+        return super().collected_annotation_owners()
 
     @override
     def _inherited_attribute_regimes(self) -> tuple[_InheritedRegime, ...]:

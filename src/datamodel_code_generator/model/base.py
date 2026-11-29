@@ -3475,7 +3475,7 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
             and facts.participates_in_constructor
         }
 
-    def _collected_annotation_owners(self) -> dict[str, DataModel]:
+    def collected_annotation_owners(self) -> dict[str, DataModel]:
         """Return the base declaring each inherited field whose annotation the library evaluates in this class.
 
         By the name of the field: where the library evaluates the annotation of every field it collects while it

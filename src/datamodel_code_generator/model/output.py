@@ -325,7 +325,7 @@ def _own_namespace_collisions(
     The library evaluates each annotation of ``fields`` (all where None) in a namespace that holds ``body`` and then
     the names its module binds, ``defined``, while the class is defined: the class's own namespace with its inherited
     defaults (``DataModel.inherited_namespace_bindings``), or that of a subclass that collects the field
-    (``DataModel._collected_annotation_owners``). A name it loads from ``body`` is a collision, whether the
+    (``DataModel.collected_annotation_owners``). A name it loads from ``body`` is a collision, whether the
     evaluation then raises or gives a type that holds the value, unless it stops at a ``NameError`` first. Its alias
     must be one the module binds before the class that evaluates it: ``hideable`` are the imports, the builtins and
     the earlier classes, and an annotation loading another name keeps its text, which no alias makes work. The names
