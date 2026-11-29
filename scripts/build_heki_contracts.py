@@ -1570,6 +1570,19 @@ TABLES = "parser/_passes/_tables.py"
 """The pipeline tables of ``Parser``: their steps name the functions each pass and hook runs."""
 PIPELINE_RUNNER = "parser/_pipeline.py"
 """The module that runs the tables: segments, module loops, hook calls and passes."""
+FRAME_READERS: Final[Mapping[str, str]] = {
+    f"{PACKAGE}._warning_control.frame_at": "walks ``f_back`` from the current frame to the frame a warning names",
+    f"{PACKAGE}._warning_control.is_tracer_frame": "reads ``f_globals`` of a frame to skip the wrappers of ``--debug``",
+    f"{PACKAGE}._warning_control.warn_at_frame": "warns for a frame: its ``f_globals`` registry and ``warn_explicit``",
+    f"{PACKAGE}.deprecations._stacklevel_at_caller": "counts the frames above the package from the current frame",
+    f"{PACKAGE}.parser._pipeline.parse_caller": "returns the frame that called ``Parser.parse()``, ``sys._getframe``",
+    f"{PACKAGE}.parser._pipeline.warn_at_parse_caller": "warns for that frame, or counts the stack for ``warn()``",
+}
+"""The functions that read the call stack to place a warning, each with what it reads, which no fact row holds.
+
+heki models no frame object (``heki assumptions``: frame introspection), so a pass that warns reaches calls it cannot
+judge; they write no attribute of the graph, so each pass boundary and the glue allow them (``allowed-callees``).
+"""
 PARSER_CLASS = f"{PACKAGE}.parser.base.Parser"
 """The parser a table step's ``self`` is: a method it calls is any parser class's method of that name."""
 MODEL_CLASS = f"{PACKAGE}.model.base.DataModel"
@@ -1829,6 +1842,7 @@ def finality_contracts(
                 allow_writes=sorted(
                     target for target, written in targets.items() if all(may_write(decl, row) for row in written)
                 ),
+                allowed_callees=sorted(FRAME_READERS),
                 message=PASS_ADVICE,
             )
         )
@@ -1849,6 +1863,7 @@ def finality_contracts(
             scopes=glue,
             forbid=["writes-targets"],
             write_targets=fact_targets,
+            allowed_callees=sorted(FRAME_READERS),
             message=GLUE_ADVICE,
         )
     )

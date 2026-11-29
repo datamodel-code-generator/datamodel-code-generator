@@ -9,7 +9,6 @@ expressions of the fields, a model's additional imports and its base classes, th
 
 from __future__ import annotations
 
-from functools import cache
 from typing import TYPE_CHECKING, Any, Final, cast
 
 from typing_extensions import Protocol
@@ -136,7 +135,9 @@ def _alias_data_type_structured_imports(
             builder.name_reference(data_type, aliased_import.binding_name)
         builder.set_type_expressions(data_type, type_=aliased_import.binding_name, import_=aliased_import)
     if python_type := data_type.python_type:
-        alias_bound_python_type, render_python_type_expr = _python_type_import_alias_helpers()
+        from datamodel_code_generator._python_type_annotation import render_python_type_expr  # noqa: PLC0415
+        from datamodel_code_generator._python_type_binding import alias_bound_python_type  # noqa: PLC0415
+
         bound_type = alias_bound_python_type(python_type, aliased_imports)
         if bound_type is not python_type:
             type_text = render_python_type_expr(bound_type.expression)
@@ -153,15 +154,6 @@ def _alias_data_type_structured_imports(
         kwargs=cast("dict[str, Any]", rewrite_runtime_expressions(data_type.kwargs, aliased_imports)),
         runtime_expression_imports=rewritten_imports,
     )
-
-
-@cache
-def _python_type_import_alias_helpers() -> tuple[Any, Any]:
-    """Load annotation alias helpers only for the structured annotation path."""
-    from datamodel_code_generator._python_type_annotation import render_python_type_expr  # noqa: PLC0415
-    from datamodel_code_generator._python_type_binding import alias_bound_python_type  # noqa: PLC0415
-
-    return alias_bound_python_type, render_python_type_expr
 
 
 def _alias_base_class_imports(
