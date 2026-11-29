@@ -35,6 +35,7 @@ from datamodel_code_generator.parser._field_rows import require_field
 from datamodel_code_generator.parser._naming import rw_variant_class_name
 from datamodel_code_generator.parser._passes._keys import _DEFERRED_INHERITED_CLASS_KEY, _DEFERRED_INHERITED_FIELD_KEY
 from datamodel_code_generator.parser._passes._shared import (
+    GenerationStoreHost,
     _detach_deferred_inherited_field_parents,
     inherited_default_source,
     with_dedupe_request_response_hint,
@@ -184,7 +185,7 @@ def _get_rw_model_variant_source_path(
     return f"{source_prefix}{separator}{source_name}{suffix}"
 
 
-class RwSplitHost(AllOfValuesHost, Protocol):
+class RwSplitHost(AllOfValuesHost, GenerationStoreHost, Protocol):
     """The options, caches and hooks of the parser that the request and response model split reads."""
 
     _DEFINITION_TABLE: ClassVar[DispatchTable[Any, JsonSchemaObject, None]]
@@ -654,7 +655,9 @@ def prepare_required_inherited_field(
 ) -> None:
     """Remove inherited constructor defaults while retaining explicit child metadata."""
     explicit_extras = (
-        parser._graph_builder.take_explicit_field_extras(overriding_field) if overriding_field is not None else ()
+        parser.generation_store.builder().take_explicit_field_extras(overriding_field)
+        if overriding_field is not None
+        else ()
     )
     parser.data_model_type.prepare_required_inherited_field(
         field,
