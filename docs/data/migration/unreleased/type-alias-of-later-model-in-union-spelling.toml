@@ -36,3 +36,12 @@ input = [
 backends = ["dataclasses.dataclass", "msgspec.Struct"]
 options = "*"
 aspects = ["type"]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/evaluated_alias_forward_ref_modular",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_modular/**",
+]
+backends = ["dataclasses.dataclass", "msgspec.Struct", "typing.TypedDict"]
+options = "*"
+aspects = ["type"]
