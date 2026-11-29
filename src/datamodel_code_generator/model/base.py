@@ -153,6 +153,7 @@ from datamodel_code_generator.types import (
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Generator, Hashable, Iterable, Iterator, Mapping, Sequence
+    from os import DirEntry
 
     from jinja2 import Environment, Template
 
@@ -2037,7 +2038,7 @@ def _scan_custom_template_directory(
 
 
 def _scan_custom_template_entry(
-    entry: Any,
+    entry: DirEntry[str],
     relative_path: str,
     entries: list[tuple[str, ...]],
     pending_directories: list[tuple[Path, str]],
@@ -3951,7 +3952,8 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
 
     def _append_internal_template_data(self, key: str, value: str) -> None:
         """Append a project-produced line that a built-in template renders as code."""
-        self._internal_template_data.setdefault(key, []).append(value)
+        lines: list[str] = self._internal_template_data.setdefault(key, [])
+        lines.append(value)
 
     def _pop_internal_template_data(self, key: str) -> None:
         """Forget a project-produced built-in template value."""

@@ -210,6 +210,13 @@ class ReferenceChild(Protocol):
 
 if TYPE_CHECKING:
 
+    class _ReferenceUser(Protocol):
+        """A data type that names a reference: a child of it that ``data_type_children`` returns."""
+
+        def replace_reference(self, reference: Reference | None) -> None:
+            """Make the data type name ``reference``."""
+            raise NotImplementedError
+
     class _ReferenceSource(ReferenceChild, Protocol):
         """Protocol for objects that can be assigned to Reference.source."""
 
@@ -325,7 +332,8 @@ class Reference(_BaseModel):
 
     def replace_children_references(self, new_reference: Reference) -> None:
         """Replace all DataType children's reference with new_reference."""
-        for child in data_type_children(self):
+        users: list[_ReferenceUser] = data_type_children(self)
+        for child in users:
             child.replace_reference(new_reference)
 
     def iter_data_model_children(self) -> Iterator[Any]:

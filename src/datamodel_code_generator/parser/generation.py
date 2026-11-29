@@ -2326,7 +2326,8 @@ class GenerationStore:  # noqa: PLR0904
         """
         model_ids = {id(candidate) for candidate in models}
         cache_owners = []
-        for child in data_type_children(model.reference):
+        users: list[DataType] = data_type_children(model.reference)
+        for child in users:
             cache_owners_for_child = self._cache_owners_for_data_type(child)
             owner_models = cache_owners_for_child[1]
             if isinstance(owner_models, tuple):

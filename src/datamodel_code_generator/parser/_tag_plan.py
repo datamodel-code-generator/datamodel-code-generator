@@ -403,12 +403,13 @@ def union_site(model: DataModel, field: DataModelFieldBase) -> UnionSite | None:
     """Return the site a field of a model is, or None where its extras carry no discriminator naming a property."""
     match field.extras.get("discriminator"):
         case {"propertyName": str() as property_name} as discriminator if property_name:
+            written: Mapping[str, Any] = discriminator
             return UnionSite(
                 model,
                 field,
                 property_name,
-                discriminator,
-                located_mapping(discriminator.get("mapping"), field.data_type.data_types),
+                written,
+                located_mapping(written.get("mapping"), field.data_type.data_types),
             )
     return None
 
@@ -423,7 +424,7 @@ def collapsed_item_site(
     """
     if not (declared := field.extras.get("discriminator")):
         return None
-    discriminator = declared if isinstance(declared, dict) else {"propertyName": declared}
+    discriminator: dict[str, Any] = declared if isinstance(declared, dict) else {"propertyName": declared}
     mapping = located_mapping(discriminator.get("mapping"), data_types)
     return UnionSite(model, field, cast("str", discriminator.get("propertyName")), discriminator, mapping)
 
