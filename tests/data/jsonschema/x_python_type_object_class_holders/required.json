@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Holder",
+  "type": "object",
+  "properties": {
+    "b": {"$ref": "#/$defs/LoggerBase", "minProperties": 1}
+  },
+  "required": ["b"],
+  "$defs": {
+    "LoggerBase": {"type": "object", "x-python-type": "logging.Logger"}
+  }
+}

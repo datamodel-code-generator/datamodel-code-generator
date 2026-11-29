@@ -14,4 +14,7 @@ class BaseModel(_BaseModel):
 
 
 class Other(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     x: _BaseModel | None = None

@@ -72,15 +72,16 @@ _LEADING_CONFIG_KEYS: frozenset[str] = frozenset({
 
 
 def names_class_by_text(data_type: DataType) -> bool:
-    """Return whether the data type is a class named by text (``customTypePath``).
+    """Return whether the data type is a class named by text (``customTypePath``, or an unknown ``x-python-type``).
 
     Its class is unknown without importing it, so a model that builds it assumes the class needs
-    ``arbitrary_types_allowed``: the model that declares it at ``__init__``, and once the field types are final every
-    model that builds it, from a base, a collapsed root or a type alias, but a root model, which
-    ``--use-root-model-any-for-custom-type-path`` gives the key by proving the class
-    (``_counts_classes_named_by_text``).
+    ``arbitrary_types_allowed``: once the field types are final every model that builds it, from its own field, a
+    base, a collapsed root or a type alias, but a root model, which ``--use-root-model-any-for-custom-type-path`` gives
+    the key by proving the class (``_counts_classes_named_by_text``). The model that declares a ``customTypePath`` type
+    writes it at ``__init__`` already (``build_base_config_parameters``); an ``x-python-type`` that names a class the
+    generator does not know (``DataType.names_unknown_class``) is read only once the field types are final.
     """
-    return data_type.is_custom_type
+    return data_type.is_custom_type or data_type.names_unknown_class
 
 
 def with_arbitrary_types_allowed(config_parameters: Mapping[str, object]) -> dict[str, object]:
@@ -111,8 +112,8 @@ def build_base_config_parameters(
 ) -> dict[str, ConfigParameterValue]:
     """Build shared ConfigDict parameters for Pydantic v2 models.
 
-    A class named by text (``names_class_by_text``, a ``customTypePath`` type) in the fields at ``__init__`` writes
-    ``arbitrary_types_allowed``, and the config keeps it where ``--type-overrides`` later replaces the type (row
+    A ``customTypePath`` type (``is_custom_type``) in the fields at ``__init__`` writes ``arbitrary_types_allowed``,
+    and the config keeps it where ``--type-overrides`` later replaces the type (row
     ``legacy-custom-type-config-at-init``): the class is unknown, so the model assumes it needs the key. Once the
     field types are final, every model that builds such a class with the config it applies gets the key from the same
     reading, as do the classes of an input model, which the model's own config allows
@@ -140,7 +141,7 @@ def build_base_config_parameters(
             value: bool = extra_template_data[from_]
             config_parameters[to] = not value if invert else value
 
-    if any(names_class_by_text(data_type) for data_type in all_data_types):
+    if any(data_type.is_custom_type for data_type in all_data_types):
         config_parameters[ARBITRARY_TYPES_ALLOWED_KEY] = True
 
     return config_parameters

@@ -2398,6 +2398,8 @@ cli	main/openapi/main_openapi/numeric_union_preserves_nullable_warning[cli].py	=
 	main/openapi/main_openapi/validation_refused_with_no_allow_remote_refs.txt
 [test_webhooks_ref_with_external_schema]
 	main/openapi/main_openapi/webhooks_ref_with_external_schema.py
+[test_x_python_type_object_class_holders_modular]
+	main/openapi/main_openapi/x_python_type_object_class_holders_modular/
 [test_x_python_type_object_component]
 collapse-root-models	main/openapi/main_openapi/x_python_type_object_component[collapse-root-models].py
 dataclass	main/openapi/main_openapi/x_python_type_object_component[dataclass].py

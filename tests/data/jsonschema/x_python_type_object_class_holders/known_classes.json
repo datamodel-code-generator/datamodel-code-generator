@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Holder",
+  "type": "object",
+  "properties": {
+    "count": {"type": "object", "x-python-type": "int"},
+    "maybe": {"type": "object", "x-python-type": "int | None"},
+    "names": {"type": "object", "x-python-type": "typing.List[str]"},
+    "pair": {"type": "object", "x-python-type": "tuple[int, ...]"},
+    "tag": {"type": "object", "x-python-type": "typing.Literal['a', 'b']"},
+    "call": {"type": "object", "x-python-type": "typing.Callable[..., int]"},
+    "root": {"$ref": "#/$defs/Count"}
+  },
+  "$defs": {
+    "Count": {"type": "object", "x-python-type": "int"}
+  }
+}
