@@ -38724,6 +38724,13 @@ def _dataclass_bases_values(cls: type, sample: dict[str, object]) -> dict[str, o
             {"time": "10:00", "ends": "12:00:00"},
             id="chain_modules",
         ),
+        pytest.param(
+            "custom_template_assignment",
+            "pydantic_v2.dataclass",
+            ["--custom-template-dir", str(DATA_PATH / "templates_dataclass_required_assignment")],
+            {},
+            id="custom_template_assignment",
+        ),
     ],
 )
 def test_field_name_bindings_of_dataclass_bases(
@@ -38748,6 +38755,9 @@ def test_field_name_bindings_of_dataclass_bases(
     ``date`` through one base and the ``FieldInfo`` of a required ``date`` through the other binds ``None`` (from
     Pydantic 2.1) or the ``FieldInfo`` (2.6 to 2.11), and its module imports ``date`` under an alias.
     ``chain_modules`` is a single chain whose base in another module has a required ``Field()`` named ``time``.
+    In ``custom_template_assignment`` a custom template assigns ``Field(...)`` to the required ``date`` of the base,
+    which the builtin template leaves unassigned: the class body binds what the rendered template assigns, so the
+    module of the subclass imports ``date`` under an alias.
     """
     run_main_and_assert(
         input_path=_DATACLASS_BASES_PATH / case,

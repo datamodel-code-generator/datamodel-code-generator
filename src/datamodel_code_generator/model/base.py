@@ -129,6 +129,8 @@ from datamodel_code_generator.model._rendered_names import (
     FieldNameBindings,
     _bind_bare_loads,
     _bind_field_expressions,
+    _class_body_assignments,
+    _ClassAttributeKind,
     _composed_aliases,
 )
 from datamodel_code_generator.python_literal import (
@@ -3472,13 +3474,20 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
         default (Pydantic leaves its ``FieldInfo``), ``none`` for ``None`` and ``object`` for any other value. A field
         that stays an attribute of the class without an assignment (``class_attribute_hides_named_type``: the
         ``member_descriptor`` of a dataclass with slots) is an ``object`` too.
+
+        The field facts give the assignments the builtin template writes. A custom root template writes the class body
+        itself (``_uses_custom_root_template``), so its rendered body gives them (``_class_body_assignments``).
         """
         body = _class_body_fields(self)
-        kinds: dict[str, _ClassAttributeKind] = {
-            name: "field" if facts.constructor_default != "value" else "none" if field.default is None else "object"
-            for field in body
-            if (name := field.name) and (facts := self._field_assignment_facts(field)).binds_class_attribute
-        }
+        kinds: dict[str, _ClassAttributeKind] = (
+            _class_body_assignments(self.render(), self.class_name)
+            if self._uses_custom_root_template
+            else {
+                name: "field" if facts.constructor_default != "value" else "none" if field.default is None else "object"
+                for field in body
+                if (name := field.name) and (facts := self._field_assignment_facts(field)).binds_class_attribute
+            }
+        )
         kinds.update(
             (name, "object")
             for field in body
@@ -4363,15 +4372,6 @@ def python_base_classes(model: DataModel) -> list[BaseClassDataType] | None:
         for index, source in enumerate(sort_data_models_for_mro(_find_base_classes_of(bases)))
     }
     return sorted(bases, key=lambda base: order.get(model_key_of(base.reference), 0) if base.reference else 0)
-
-
-_ClassAttributeKind: TypeAlias = Literal["none", "object", "field"]
-"""What a class holds under the name of a field once the library has built it (`DataModel._class_attribute_kinds`).
-
-* ``none``: the value ``None``.
-* ``object``: any other value, or a descriptor.
-* ``field``: the declaration of the field that the library keeps as the attribute (a Pydantic ``FieldInfo``).
-"""
 
 
 _InheritedRegime: TypeAlias = Literal["wraps-inherited", "sets-collected"]
