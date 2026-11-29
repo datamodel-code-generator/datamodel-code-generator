@@ -93,6 +93,6 @@ input = [
 backends = ["pydantic_v2.dataclass"]
 options = [
     [],
-    ["--preset", "standard-py310-20261127"],
-    ["--preset", "practical-py310-20261127"],
+    ["--preset", "standard-py310-20261128"],
+    ["--preset", "practical-py310-20261128"],
 ]
