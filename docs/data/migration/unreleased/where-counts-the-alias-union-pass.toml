@@ -1,0 +1,10 @@
+[[change]]
+id = "where-counts-the-alias-union-pass"
+category = "internal"
+title = "Count the TypeAlias union pass among the readers of the model kind"
+summary = "The pass that writes Union for a TypeAlias of a model defined later reads the model kind, so the where script counts one more reader of it; the package writes the same output."
+refs = ["#1"]
+covers = [
+    "where_script/where_grammar[fact-without-attribute-rows].txt",
+    "where_script/where_runs_only_the_lookups_of_the_kind.txt",
+]
