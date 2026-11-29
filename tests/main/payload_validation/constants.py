@@ -1041,6 +1041,8 @@ PYDANTIC_V2_TYPE_ALIAS_RUNTIME_MIN_VERSION = "2.10.0"
 PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_RUNTIME_MIN_VERSION = "2.11.0"
 PYDANTIC_V2_COMPILED_PATTERN_RUNTIME_MIN_VERSION = "2.11.0"
 """The oldest Pydantic whose payload target, the newest target it runs, writes compiled alias patterns (2.8)."""
+PYDANTIC_V2_PYTHON_RE_SEARCH_RUNTIME_MIN_VERSION = "2.9.0"
+"""The oldest Pydantic whose python-re engine searches the whole value (before it, it matches only at the start)."""
 PYDANTIC_V2_DECIMAL_PRECISION_RUNTIME_MIN_VERSION = "3.0.0"
 """No Pydantic 2 release validates these cases: the exclusion lasts until Pydantic 3."""
 PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_CASE_IDS = (

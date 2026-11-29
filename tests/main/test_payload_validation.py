@@ -21,7 +21,6 @@ from packaging.version import Version
 from pydantic import VERSION as PYDANTIC_VERSION
 from pydantic import AfterValidator, TypeAdapter, ValidationError
 
-from datamodel_code_generator._requirements import CONFIG_KEY_REQUIREMENTS
 from datamodel_code_generator.format import PythonVersion
 from scripts.check_ratchets import NO_SEED_LINE
 from tests.conftest import assert_inputs_not_mutated, assert_output
@@ -80,6 +79,7 @@ from .payload_validation.constants import (
     PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_CASE_IDS,
     PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_RUNTIME_EXCLUDED_CASES,
     PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_RUNTIME_MIN_VERSION,
+    PYDANTIC_V2_PYTHON_RE_SEARCH_RUNTIME_MIN_VERSION,
 )
 from .payload_validation.native_numeric import (
     NATIVE_NUMERIC_SAMPLING_ADAPTERS,
@@ -175,8 +175,7 @@ PYDANTIC_V2_TYPE_ALIAS_RUNTIME_MIN = Version(PYDANTIC_V2_TYPE_ALIAS_RUNTIME_MIN_
 PYDANTIC_V2_DECIMAL_PRECISION_RUNTIME_MIN = Version(PYDANTIC_V2_DECIMAL_PRECISION_RUNTIME_MIN_VERSION)
 PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_RUNTIME_MIN = Version(PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_RUNTIME_MIN_VERSION)
 PYDANTIC_V2_COMPILED_PATTERN_RUNTIME_MIN = Version(PYDANTIC_V2_COMPILED_PATTERN_RUNTIME_MIN_VERSION)
-PYDANTIC_V2_PYTHON_RE_SEARCH_RUNTIME_MIN = Version(CONFIG_KEY_REQUIREMENTS["regex_engine"].minimum)
-"""The release the generation states for ``regex_engine``: the first that checks a pattern anywhere in the value."""
+PYDANTIC_V2_PYTHON_RE_SEARCH_RUNTIME_MIN = Version(PYDANTIC_V2_PYTHON_RE_SEARCH_RUNTIME_MIN_VERSION)
 PydanticV2LegacyRuntimeExclusions: TypeAlias = Mapping[PayloadBackend, Mapping[str, str]]
 PydanticV2LegacyRuntimeExclusionGroups: TypeAlias = Sequence[tuple[Version, PydanticV2LegacyRuntimeExclusions]]
 PYDANTIC_V2_LEGACY_RUNTIME_EXCLUSION_GROUPS: PydanticV2LegacyRuntimeExclusionGroups = (
@@ -1735,6 +1734,10 @@ def test_payload_runtime_version_policies(tmp_path: Path) -> None:
             for case_id, payloads in cases.items()
         ),
     ],
+)
+@pytest.mark.allow_direct_assert(
+    "a start-anchored witness on a runtime that checks patterns only at the start fails outright when the generation"
+    " states no floor: no generated output carries that fact"
 )
 def test_payload_runtime_pydantic_version_witnesses(
     backend: PayloadBackend, case_id: str, witness: dict[str, Any], tmp_path: Path
