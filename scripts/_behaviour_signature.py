@@ -82,10 +82,24 @@ MAX_DEPTH = 25
 class Context:
     """The namespace annotations of one generated module resolve in."""
 
-    def __init__(self, module: types.ModuleType) -> None:
-        """Capture the module namespace and the root package name."""
+    def __init__(self, module: types.ModuleType, root: str | None = None) -> None:
+        """Capture the module namespace and the root package name (`root`: the package of the module signed)."""
+        self.name = module.__name__
         self.namespace = dict(vars(module))
-        self.root = module.__name__.split(".")[0]
+        self.root = root or module.__name__.split(".")[0]
+        self._written_in: dict[str, Context] = {}
+
+    def written_in(self, module_name: object) -> Context:
+        """Return the context of the module an annotation is written in; this one when no such module is loaded.
+
+        Python and Pydantic resolve an inherited field's annotation in the module of the class that declares it.
+        """
+        module = sys.modules.get(module_name) if isinstance(module_name, str) else None
+        if module is None or module.__name__ == self.name:
+            return self
+        if module.__name__ not in self._written_in:
+            self._written_in[module.__name__] = Context(module, self.root)
+        return self._written_in[module.__name__]
 
     def own(self, obj: object) -> bool:
         """Return whether an object is defined in the generated module or package."""
@@ -194,7 +208,8 @@ def canonical(tp: object, ctx: Context, *, meta: bool, depth: int = 0, seen: fro
             return tp
         return canonical_node(node, ctx, meta=meta, depth=depth + 1, seen=seen)
     if isinstance(tp, typing.ForwardRef):
-        return canonical(tp.__forward_arg__, ctx, meta=meta, depth=depth + 1, seen=seen)
+        written_in = ctx.written_in(getattr(tp, "__forward_module__", None))
+        return canonical(tp.__forward_arg__, written_in, meta=meta, depth=depth + 1, seen=seen)
     if type(tp).__name__ == "TypeAliasType":
         if id(tp) in seen:
             return getattr(tp, "__name__", "...")
@@ -361,9 +376,13 @@ def _bases(cls: type) -> list[str]:
 
 
 def _annotations(cls: type) -> dict[str, Any]:
+    """Return the field annotations of a class and its bases, a postponed one bound to the module that declares it."""
     merged: dict[str, Any] = {}
     for klass in reversed(cls.__mro__):
-        merged.update(getattr(klass, "__annotations__", {}) or {})
+        merged |= {
+            name: typing.ForwardRef(annotation, module=klass.__module__) if isinstance(annotation, str) else annotation
+            for name, annotation in (getattr(klass, "__annotations__", {}) or {}).items()
+        }
     return merged
 
 

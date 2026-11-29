@@ -1398,7 +1398,44 @@ UUID_MIN_LENGTH = (
 )
 UUID_WITH_KEYWORDS = UUID_MIN_LENGTH.format(day=" = Field(..., max_length=10)", uuid=" = Field(..., min_length=1)")
 UUID_WITHOUT_KEYWORDS = UUID_MIN_LENGTH.format(day="", uuid="")
+INHERITING_BACKENDS = {
+    "pydantic_dataclass": ("pydantic_v2.dataclass", "from pydantic.dataclasses import dataclass", "@dataclass\n", ""),
+    "dataclass": ("dataclasses.dataclass", "from dataclasses import dataclass", "@dataclass\n", ""),
+    "basemodel": ("pydantic_v2.BaseModel", "from pydantic import BaseModel", "", "BaseModel"),
+    "typeddict": ("typing.TypedDict", "from typing_extensions import TypedDict", "", "TypedDict"),
+    "struct": ("msgspec.Struct", "from msgspec import Struct", "", "Struct"),
+}
+
+
+def _inherited_field_tree(kind: str, where: str, aliased: str = "Place") -> dict[str, str]:
+    """Return a package whose `venue.Concert` inherits `event.Event.where`, typed `where` beside `Place_aliased`."""
+    _, imports, decorator, root = INHERITING_BACKENDS[kind]
+    default = "" if kind == "typeddict" else " = None"
+    future = f"from __future__ import annotations\n{imports}\n"
+    return {
+        "pkg/__init__.py": "",
+        "pkg/event.py": (
+            f"{future}{decorator}class Place({root}):\n    name: str | None{default}\n"
+            f"{decorator}class Other({root}):\n    code: int | None{default}\n"
+            f"Place_aliased = {aliased}\n"
+            f"{decorator}class Event({root}):\n    where: {where} | None{default}\n"
+        ),
+        "pkg/venue.py": (
+            f"{future}from .event import Event\n{decorator}class Concert(Event):\n    Place: str | None{default}\n"
+        ),
+    }
+
+
 TREE_CASES: dict[str, tuple[str, dict[str, str], dict[str, str]]] = {
+    **{
+        f"inherited_field_{shape}_{kind}": (
+            INHERITING_BACKENDS[kind][0],
+            _inherited_field_tree(kind, "Place"),
+            _inherited_field_tree(kind, "Place_aliased", aliased),
+        )
+        for kind in INHERITING_BACKENDS
+        for shape, aliased in (("alias_of_its_class", "Place"), ("alias_of_another_class", "Other"))
+    },
     "string_keywords_on_uuid_and_date": (
         "pydantic_v2.BaseModel",
         {"model.py": UUID_WITH_KEYWORDS},
@@ -1441,7 +1478,8 @@ def _tree_signature(files: dict[str, str], backend: str, directory: Path, *, tar
 def test_classify_trees(case: str, tmp_path: Path) -> None:
     """Released and candidate trees of real cases classify by their validation probes and import paths.
 
-    String keywords on a UUID or date raise only while validating; a submodule bound as `list` is no re-export.
+    String keywords on a UUID or date raise only while validating; a submodule bound as `list` is no re-export; an
+    inherited field's type is the class its annotation names in the module of the class declaring it.
     """
     backend, base_files, candidate_files = TREE_CASES[case]
     sides = [
