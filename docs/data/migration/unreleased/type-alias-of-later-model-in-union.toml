@@ -2,7 +2,7 @@
 id = "type-alias-of-later-model-in-union"
 category = "crash-fix"
 title = "A union joining the TypeAlias of a model defined later writes Union"
-summary = "With --target-pydantic-version 2 a pydantic dataclass alias of a model defined later is written EventRef: TypeAlias = \"Event\", so the name EventRef is the string \"Event\" at runtime and EventRef | None, EventRef | int or an alias body joining it failed at import (since 0.84.0; since 0.78.0 next to Pydantic before 2.10). The same alias of the TypeAlias class (dataclasses, msgspec and TypedDict up to Python 3.11) failed at import in an alias body or a functional TypedDict, and in typing.get_type_hints and every msgspec decode in a class. Every union that joins such a name, through a chain of aliases too, and its None join now write Union and Optional, as a quoted name does. Class names, field names, bases, field order, required-ness, signatures and parsed values are the same; only the spelling of those annotations changes, also where a union joining the name already worked (with an Annotated, Literal or TypeAliasType member)."
+summary = "With --target-pydantic-version 2 a pydantic dataclass alias of a model defined later is written EventRef: TypeAlias = \"Event\", so the name EventRef is the string \"Event\" at runtime and EventRef | None, EventRef | int or an alias body joining it failed at import (since 0.84.0; since 0.78.0 next to Pydantic before 2.10). The same alias of the TypeAlias class (dataclasses, msgspec and TypedDict up to Python 3.11) failed at import in an alias body or a functional TypedDict, and in typing.get_type_hints and every msgspec decode in a class. Every union that joins such a name, through a chain of aliases too, and its None join now write Union and Optional, as a quoted name does. Class names, field names, bases, field order, required-ness, signatures and parsed values are the same; only the spelling of those annotations changes."
 refs = ["#1"]
 kind = "default-output"
 action = "none"
@@ -68,7 +68,28 @@ covers = [
 
 [[change.cells]]
 input = [
-    "tests/data/jsonschema/evaluated_alias_forward_ref_*.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_acyclic.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_chain.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_constrained_union.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_dashed.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_described_alias.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_dict.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_field_default.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_list.json",
+]
+backends = "*"
+options = "*"
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/evaluated_alias_forward_ref_nullable_alias.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_nullable.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_required.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_root_self.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_two_users.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_union_alias.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_union_member.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_unquoted_chain.json",
 ]
 backends = "*"
 options = "*"
