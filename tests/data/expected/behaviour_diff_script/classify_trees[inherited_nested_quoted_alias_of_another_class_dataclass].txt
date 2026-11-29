@@ -1,0 +1,9 @@
+{
+  "cls": "violation",
+  "notes": [
+    "[type] event:Event:where: Union[None, Place] -> Union[None, Other]",
+    "[type] event:Later: Place -> Other",
+    "[type] venue:Concert:where: Union[None, Place] -> Union[None, Other]"
+  ],
+  "accepted_by": []
+}

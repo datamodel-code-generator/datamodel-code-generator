@@ -29220,6 +29220,188 @@ def test_x_python_type_object_root_import_directory(output_dir: Path) -> None:
             b_module.Other.model_validate({"box": logger})
 
 
+_CLASS_HOLDERS = JSON_SCHEMA_DATA_PATH / "x_python_type_object_class_holders"
+
+
+def _held_logger() -> object:
+    return logging.getLogger("x_python_type_object_class_holders")
+
+
+def _held_ast_list() -> object:
+    return ast.List(elts=[], ctx=ast.Load())
+
+
+def _held_range() -> object:
+    return range(3)
+
+
+def _held_memoryview() -> object:
+    return memoryview(b"ab")
+
+
+def _held_slice() -> object:
+    return slice(1, 2)
+
+
+@pytest.mark.allow_direct_assert("the generated model's values are the payload facts under test")
+@pytest.mark.parametrize(
+    ("schema", "extra_args", "payload", "held"),
+    [
+        pytest.param("ref_min_properties.json", [], lambda value: {"b": value}, _held_logger, id="ref-min-properties"),
+        pytest.param("ref_max_properties.json", [], lambda value: {"b": value}, _held_logger, id="ref-max-properties"),
+        pytest.param("inline.json", [], lambda value: {"b": value}, _held_logger, id="inline"),
+        pytest.param("items.json", [], lambda value: {"b": [value]}, _held_logger, id="items"),
+        pytest.param("inline_items.json", [], lambda value: {"b": [value]}, _held_logger, id="inline-items"),
+        pytest.param("union_member.json", [], lambda value: {"b": value}, _held_logger, id="union-member"),
+        pytest.param("required.json", [], lambda value: {"b": value}, _held_logger, id="required"),
+        pytest.param(
+            "inline_map_value.json", [], lambda value: {"b": {"k": value}}, _held_logger, id="inline-map-value"
+        ),
+        pytest.param("ast_list.json", [], lambda value: {"b": value}, _held_ast_list, id="ast-list"),
+        pytest.param("root_range.json", [], lambda value: value, _held_range, id="root-range"),
+        pytest.param("root_memoryview.json", [], lambda value: value, _held_memoryview, id="root-memoryview"),
+        pytest.param("field_slice.json", [], lambda value: {"b": value}, _held_slice, id="field-slice"),
+        pytest.param(
+            "ref_max_properties.json",
+            ["--use-annotated"],
+            lambda value: {"b": value},
+            _held_logger,
+            id="use-annotated",
+        ),
+        pytest.param(
+            "ref_max_properties.json",
+            ["--output-model-type", "pydantic_v2.dataclass"],
+            lambda value: {"b": value},
+            _held_logger,
+            id="pydantic-dataclass",
+        ),
+        pytest.param(
+            "ref_max_properties.json",
+            ["--collapse-root-models"],
+            lambda value: {"b": value},
+            _held_logger,
+            id="collapse-root-models",
+        ),
+        pytest.param(
+            "ref_max_properties.json",
+            ["--use-root-model-any-for-custom-type-path"],
+            lambda value: {"b": value},
+            _held_logger,
+            id="root-model-any-option",
+        ),
+        pytest.param(
+            "ref_max_properties.json",
+            ["--use-x-python-type-as-written"],
+            lambda value: {"b": value},
+            _held_logger,
+            id="as-written",
+        ),
+        pytest.param(
+            "ref_max_properties.json", ["--use-type-alias"], lambda value: {"b": value}, _held_logger, id="type-alias"
+        ),
+        pytest.param(
+            "root_holding_class.json",
+            ["--collapse-root-models"],
+            lambda value: {"b": [value]},
+            _held_logger,
+            id="root-holding-class-collapsed",
+        ),
+    ],
+)
+def test_x_python_type_object_class_holders_import(
+    schema: str,
+    extra_args: list[str],
+    payload: ABCCallable[[object], dict[str, object]],
+    held: ABCCallable[[], object],
+    output_file: Path,
+) -> None:
+    """Allow arbitrary types in a model holding an x-python-type class that no object fits (#7624).
+
+    A field, an array item, a union member or a map value typed by an object schema whose x-python-type names a class
+    the generator does not know (a ``$ref`` with a sibling keyword, which parses a merged copy, or an inline schema)
+    makes its model allow arbitrary types, as a ``customTypePath`` class does, so the module imports and the model
+    holds an instance of the class. A known name is read by its import: ``ast.List`` is not ``typing.List``.
+    """
+    run_main_and_assert(
+        input_path=_CLASS_HOLDERS / schema,
+        output_path=output_file,
+        input_file_type=None,
+        extra_args=extra_args,
+    )
+    value = held()
+    with _generated_model(output_file, "_generated_x_python_type_object_class_holders", "Holder") as holder:
+        adapter = TypeAdapter(holder)
+        assert adapter.dump_python(adapter.validate_python(payload(value)), exclude_none=True) == payload(value)
+        with pytest.raises(ValidationError):
+            adapter.validate_python(payload({}))
+
+
+_NO_PAYLOADS: tuple[dict[str, object], dict[str, object]] | None = None
+_CONTROLS_PAYLOADS = ({"path": Path("/tmp/x"), "noType": 1}, {"path": 5})
+_KNOWN_CLASSES_PAYLOADS = (
+    {"count": 3, "names": ["a"], "tag": "a", "root": 5, "od": {"a": 1}},
+    {"count": "x"},
+)
+
+
+@pytest.mark.allow_direct_assert("the generated model's values are the payload facts under test")
+@pytest.mark.parametrize(
+    ("schema", "extra_args", "payloads"),
+    [
+        pytest.param("controls.json", [], _CONTROLS_PAYLOADS, id="controls"),
+        pytest.param(
+            "controls.json",
+            ["--output-model-type", "pydantic_v2.dataclass"],
+            _CONTROLS_PAYLOADS,
+            id="controls-pydantic-dataclass",
+        ),
+        pytest.param("known_classes.json", [], _KNOWN_CLASSES_PAYLOADS, id="known-classes"),
+        pytest.param("root_buildable.json", [], ({"b": []}, {"b": [5]}), id="root-holding-buildable"),
+        pytest.param("root_holding_class.json", [], _NO_PAYLOADS, id="root-holding-class"),
+        pytest.param("ref_max_properties.json", ["--output-model-type", "msgspec.Struct"], _NO_PAYLOADS, id="msgspec"),
+        pytest.param("inline.json", ["--output-model-type", "msgspec.Struct"], _NO_PAYLOADS, id="inline-msgspec"),
+        pytest.param(
+            "ref_max_properties.json", ["--output-model-type", "typing.TypedDict"], _NO_PAYLOADS, id="typed-dict"
+        ),
+        pytest.param(
+            "ref_max_properties.json",
+            ["--output-model-type", "dataclasses.dataclass"],
+            _NO_PAYLOADS,
+            id="dataclass",
+        ),
+    ],
+)
+def test_x_python_type_object_class_holders_written(
+    schema: str,
+    extra_args: list[str],
+    payloads: tuple[dict[str, object], dict[str, object]] | None,
+    output_file: Path,
+) -> None:
+    """Write the holders of a class that the key does not concern as before (#7624).
+
+    A plain ``$ref``, a ``$ref`` with a sibling that keeps the reference (description, title, default) or inside an
+    allOf, an x-python-type on a string, on no type or a type list, and targets without a Pydantic config are written
+    as before. A class the generator knows on an object (a builtin, a typing form by its import, a ``Literal``, a
+    given container such as ``collections.OrderedDict``) needs no key on a root, which is ``RootModel[<class>]``,
+    and a root of a class Pydantic builds keeps its base. A root holding an unknown class keeps ``RootModel[<class>]``
+    without the key, as in 0.105.0 (row ``legacy-custom-type-root-keeps-subscript``), so ``Many`` fails at import.
+    The modules of the Pydantic outputs that import accept a valid payload and reject an invalid one.
+    """
+    run_main_and_assert(
+        input_path=_CLASS_HOLDERS / schema,
+        output_path=output_file,
+        input_file_type=None,
+        extra_args=extra_args,
+    )
+    if payloads is not None:
+        valid, invalid = payloads
+        with _generated_model(output_file, "_generated_x_python_type_object_class_holders_written", "Holder") as holder:
+            adapter = TypeAdapter(holder)
+            assert adapter.dump_python(adapter.validate_python(valid), exclude_none=True) == valid
+            with pytest.raises(ValidationError):
+                adapter.validate_python(invalid)
+
+
 @pytest.mark.parametrize(
     "extra_args",
     [

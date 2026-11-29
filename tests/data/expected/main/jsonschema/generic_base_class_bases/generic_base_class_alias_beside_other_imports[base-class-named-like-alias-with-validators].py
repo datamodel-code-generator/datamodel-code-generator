@@ -79,6 +79,7 @@ class _JsonSchemaRuntimeValidationBase(BaseModel):
 class Item(_JsonSchemaRuntimeValidationBase):
     model_config = ConfigDict(
         extra='allow',
+        arbitrary_types_allowed=True,
     )
 
     __json_schema_pattern_properties__: ClassVar[tuple[Any, ...]] = (
