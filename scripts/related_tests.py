@@ -1,10 +1,11 @@
 """Print the test node ids, the environments or a row's paths a diff selects: changed tests, mirrors and table rows.
 
 A changed test function or class of the test suite selects itself, and a changed module-level value, helper or import
-the tests that spell the names it binds or may change (through the module's other values and helpers that spell them);
-a new module, a helper module or module-level code that cannot be followed (a fixture, a hook, a call, a block)
-selects the whole module. A changed source module or script selects its mirror, a module the stored fast-path lists
-name the fast-path tests, and the rows of related_tests.toml the tests they name.
+the tests that spell the names it binds (through the module's other values and helpers that spell them); a new module,
+a helper module or module-level code that cannot be followed (a fixture, a hook, a call, a block, a lazy import, an
+import of a requested fixture or one moved across other code) selects the whole module. A changed source module or
+script selects its mirror, a module the stored fast-path lists name the fast-path tests, and the rows of
+related_tests.toml the tests they name.
 """
 
 from __future__ import annotations
@@ -21,11 +22,9 @@ from typing import TYPE_CHECKING
 import tomllib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts._source_model import SourceModelError, SourceModule, argument
+from scripts._source_model import UNKNOWN, SourceModelError, SourceModule, argument
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
-
     from scripts._source_model import Binding, Import, Reference, Scope
 
 RULES = Path(__file__).with_name("related_tests.toml")
@@ -47,8 +46,27 @@ SPECIAL = re.compile(
 DYNAMIC = frozenset({"globals", "__name__"})
 EVALUATORS = frozenset({"eval", "exec"})
 NAMESPACE_ARGUMENT = 1
+CONSTRUCTORS = frozenset(
+    f"builtins.{type_.__name__}"
+    for type_ in (
+        bool,
+        bytes,
+        classmethod,
+        complex,
+        dict,
+        float,
+        frozenset,
+        int,
+        list,
+        property,
+        range,
+        set,
+        staticmethod,
+        str,
+        tuple,
+    )
+)
 DEFINITIONS = frozenset({"def", "class"})
-IMPORTED = frozenset({"import", "import-from"})
 VALUES = frozenset({"assign", "annassign", "annotation-only"})
 ASSIGNMENTS = VALUES | {"walrus"}
 WRITES = frozenset({"subscript-store", "subscript-del", "attribute-store", "attribute-del"})
@@ -148,18 +166,6 @@ def test_units(model: SourceModule) -> list[tuple[range, str | None]]:
     return units
 
 
-def _decorators(node: ast.stmt) -> list[ast.expr]:
-    """Return the decorators of a `def` or `class` statement: the expressions written above its keyword's line."""
-    return [child for child in ast.iter_child_nodes(node) if isinstance(child, ast.expr) and child.lineno < node.lineno]
-
-
-def _root(node: ast.expr) -> ast.expr:
-    """Return the expression an attribute or item chain starts from (`CASES` of `CASES["a"].append`)."""
-    while isinstance(node, (ast.Attribute, ast.Subscript)):
-        node = node.value
-    return node
-
-
 class _Units:
     """The top-level statements of one side of a test module, read for the tests a change of some of them reaches.
 
@@ -189,6 +195,9 @@ class _Units:
         self.dynamic: list[int] = []
         self.code_lines = model.code_lines
         self.binders: dict[str, list[tuple[Binding, int]]] = {}
+        self.requested = {binding.name for binding in model.bindings() if binding.kind == "param"}
+        self.keys: list[str | None] = []
+        self.first_import: dict[str, int] = {}
         for index, (node, (lines, test)) in enumerate(zip(self.statements, test_units(model), strict=True)):
             bindings = self._module_bindings(self.nodes[index])
             for binding in bindings:
@@ -206,6 +215,11 @@ class _Units:
             self.kinds.append(kind)
             self.bound.append(frozenset(binding.name for binding in bindings))
             self.statement_imports.append(imports or [])
+            self.keys.append(
+                None if kind in {"import", "inert"} else " ".join(sorted(self.bound[index])) or ast.dump(node)
+            )
+            for item in (item for item in imports or [] if not item.typing_only):
+                self.first_import.setdefault(str(item.source), index)
             for line in lines:
                 self.lines.setdefault(line, set()).add(index)
             if kind == "import":
@@ -218,17 +232,6 @@ class _Units:
                 self.spelled.setdefault(name, set()).add(index)
             if self._dynamic(self.nodes[index]):
                 self.dynamic.append(index)
-        external = {name for name, found in self.binders.items() if all(b.kind in IMPORTED for b, _ in found)}
-        constant = {
-            name
-            for name, found in self.binders.items()
-            if all(b.kind in VALUES and isinstance(b.value, (ast.Constant, ast.JoinedStr)) for b, _ in found)
-        }
-        self.changeable = set(self.binders) - external - constant
-        self.callables = {
-            name: [binding.node for binding, _ in found if binding.kind in DEFINITIONS]
-            for name, found in self.binders.items()
-        }
 
     def _deferred(self, node: ast.AST) -> bool:
         """Whether a node runs only when a function or lambda it sits in is called, not when the module is imported."""
@@ -251,27 +254,31 @@ class _Units:
         """Return the imports of an import statement, or None for any other statement.
 
         An `if TYPE_CHECKING:` block of imports alone counts as imports whose names are bound for type checkers only.
-        A star import and a `__future__` import are no such statement: they change the meaning of names the module never
-        spells.
+        A star import, a `__future__` import and a lazy import are no such statement: the first two change the meaning
+        of names the module never spells, and a lazy one runs its module at a first use, not where it stands.
         """
         found = self.imported.get(node)
         if found is None and isinstance(node, ast.If) and node.body and not node.orelse:
             parts = [self.imported.get(statement) for statement in node.body]
             found = [item for part in parts for item in part or []] if all(parts) else None
             found = found if found and all(item.typing_only for item in found) else None
-        if found is None or any(item.kind == "star" or item.source == "__future__" for item in found):
+        if found is None or any(item.kind == "star" or item.source == "__future__" or item.lazy for item in found):
             return None
         return found
 
     def _inert(self, node: ast.stmt) -> bool:
-        """Whether a statement runs nothing a test sees: a docstring, `pass`, an `if __name__ == "__main__":` block."""
+        """Whether a statement runs nothing a test sees: a docstring, `pass`, an `if __name__ == "__main__":` block.
+
+        The block has no `else`: pytest imports the module under another name, so only the `else` would run.
+        """
         if isinstance(node, ast.Pass) or (isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)):
             return True
-        if not (isinstance(node, ast.If) and isinstance(test := node.test, ast.Compare)):
+        if not (isinstance(node, ast.If) and not node.orelse and isinstance(test := node.test, ast.Compare)):
             return False
         reference = self.reads.get(test.left)
         main = [item.value if isinstance(item, ast.Constant) else None for item in test.comparators] == ["__main__"]
-        return main and reference is not None and reference.name == "__name__"
+        equal = [type(item) for item in test.ops] == [ast.Eq]
+        return main and equal and reference is not None and reference.name == "__name__"
 
     def _spelling(self, nodes: list[ast.AST]) -> tuple[set[str], set[str]]:
         """Return the names a statement spells as code, and the words of its strings.
@@ -296,81 +303,59 @@ class _Units:
     def _dynamic(self, nodes: list[ast.AST]) -> bool:
         """Whether a statement reads the module's names by a computed name.
 
-        It does through `globals()`, `__name__`, and `eval` or `exec` without a namespace of their own.
+        It does through `globals()`, `__name__`, and `eval` or `exec` without a namespace of their own: none passed, an
+        explicit `None`, or one an unpacked argument may pass.
         """
         names = {reference.name for item in nodes if (reference := self.reads.get(item)) is not None}
-        evaluated = (
-            item
+        namespaces = (
+            argument(item, NAMESPACE_ARGUMENT, "globals")
             for item in nodes
             if isinstance(item, ast.Call)
             and (callee := self.reads.get(item.func)) is not None
             and callee.name in EVALUATORS
         )
-        return bool(names & DYNAMIC) or any(argument(call, NAMESPACE_ARGUMENT, "globals") is None for call in evaluated)
+        none = (
+            space is None or space is UNKNOWN or (isinstance(space, ast.Constant) and space.value is None)
+            for space in namespaces
+        )
+        return bool(names & DYNAMIC) or any(none)
 
     def _binding(self, index: int, bindings: list[Binding]) -> bool:
         """Whether a module-level statement only binds names a test reaches by spelling them: a value, helper or class.
 
         A fixture (pytest finds it by its name), a name pytest reads itself (`pytestmark`, `pytest_*` hooks, xunit setup
         and teardown, dunders, a `test*` callable) and a `unittest.TestCase` class are not: their change keeps the whole
-        module. A value is a simple statement that binds names by assignment alone and stores through no attribute or
-        item.
+        module. Nor is a statement whose import calls anything but a builtin constructor (a decorator is called too)
+        or stores through an attribute or item: what that code changes is not followed. A value is an assignment of
+        names.
         """
         if any(SPECIAL.fullmatch(binding.name) for binding in bindings):
             return False
         node, nodes = self.statements[index], self.nodes[index]
+        running = [item for item in nodes if not (isinstance(item, CODE) and self._deferred(item))]
+        if self._calls(running) or self._writes(running):
+            return False
         code, _ = self._spelling(nodes)
         definition = self.model.binding_at(node)
         if definition is not None and definition.kind in DEFINITIONS:
-            spelled = {"TestCase", "__test__"} & code if definition.kind == "class" else set()
-            return not spelled and "pytest.fixture" not in self.model.decorator_origins(node)
+            return definition.kind == "def" or not {"TestCase", "__test__"} & code
         kinds = {binding.kind for binding in bindings}
-        return (
-            bool(kinds & VALUES)
-            and kinds <= ASSIGNMENTS
-            and not self.model.clauses(node)
-            and not self._writes(nodes)
-            and "fixture" not in code
+        return bool(kinds & VALUES) and kinds <= ASSIGNMENTS and not self.model.clauses(node) and "fixture" not in code
+
+    def _calls(self, nodes: list[ast.AST]) -> bool:
+        """Whether the nodes call anything but a builtin constructor (`frozenset(...)`, `@property`), decorators too."""
+        callees = {self.model.origin(item.func) for item in nodes if isinstance(item, ast.Call)}
+        callees.update(
+            origin for item in nodes if isinstance(item, ast.stmt) for origin in self.model.decorator_origins(item)
         )
+        return not callees <= CONSTRUCTORS
 
-    def _writes(self, nodes: Iterable[ast.AST]) -> list[ast.expr]:
-        """Return the attributes and items the nodes store or delete."""
-        return [
-            item
+    def _writes(self, nodes: list[ast.AST]) -> bool:
+        """Whether the nodes store or delete an attribute or an item."""
+        return any(
+            isinstance(item, (ast.Attribute, ast.Subscript)) and self.model.use_of(item.value) in WRITES
             for item in nodes
-            if isinstance(item, (ast.Attribute, ast.Subscript)) and self.model.use_of(item.value) in WRITES
-        ]
-
-    def _effects(self, nodes: Iterable[ast.AST], *, imported: bool) -> tuple[set[str], set[str], set[str]]:
-        """Return the names code may change in place, the module-level names it binds in a function, and those it calls.
-
-        It may change the receiver of a method call, an item or attribute it stores or deletes, and what it passes to a
-        call by name; a decorator that is no call is called with what it decorates. With `imported`, only the code that
-        runs when the module is imported counts (not the bodies of functions and lambdas).
-        """
-        nodes = [item for item in nodes if not (imported and isinstance(item, CODE) and self._deferred(item))]
-        roots: list[ast.expr] = self._writes(nodes)
-        rebound: set[str] = set()
-        called: set[str] = set()
-        for item in nodes:
-            binding = self.model.binding_at(item)
-            if binding is not None and binding.scope is self.module and self._deferred(item):
-                rebound.add(binding.name)
-            if isinstance(item, ast.Call):
-                calls = [(item.func, [*item.args, *(keyword.value for keyword in item.keywords)])]
-            elif isinstance(item, ast.stmt) and binding is not None and binding.kind in DEFINITIONS:
-                calls = [(decorator, []) for decorator in _decorators(item) if not isinstance(decorator, ast.Call)]
-            else:
-                calls = []
-            for function, arguments in calls:
-                if (callee := self.reads.get(function)) is not None:
-                    called.add(callee.name)
-                    roots.extend(
-                        argument.value if isinstance(argument, ast.Starred) else argument for argument in arguments
-                    )
-                else:
-                    roots.append(function)
-        return {reference.name for node in roots if (reference := self.reads.get(_root(node)))}, rebound, called
+        )
 
     def meaning(self, name: str) -> tuple[object, ...]:
         """Return what the module binds a name to: each statement binding it, in order (an import by what it names)."""
@@ -401,30 +386,11 @@ class _Units:
         """Return the statements the code lines `numbers` fall in (blank and comment-only lines change nothing)."""
         return {index for number in numbers if number in self.code_lines for index in self.lines.get(number, ())}
 
-    def changes(self, index: int) -> set[str]:
-        """Return the names a binding binds, and those a statement may change when the module is imported.
-
-        A statement changes what its import-time code changes in place and what the helpers it calls change: what their
-        bodies change in place or bind as `global` names, what the helpers they call change, and what they are passed.
-        A value bound to a constant alone cannot change in place.
-        """
-        changed, rebound, called = self._effects(self.nodes[index], imported=True)
-        seen: set[str] = set()
-        while pending := {name for name in called if self.callables.get(name)} - seen:
-            seen |= pending
-            for helper in (node for name in pending for node in self.callables[name]):
-                more, names, calls = self._effects(ast.walk(helper), imported=False)
-                changed |= more
-                rebound |= names
-                called |= calls
-        own = set(self.bound[index]) if self.kinds[index] == "binding" else set()
-        return own | rebound | (changed & self.changeable)
-
     def reach(self, names: set[str]) -> set[str] | None:
         """Return the tests whose statements spell one of the names, or None when an opaque statement spells one.
 
-        The names the statements that spell them bind or may change are followed to a fixpoint. A statement that reads
-        the module's names by a computed name (`_names`) spells every name.
+        The names the bindings that spell them bind are followed to a fixpoint. A statement that reads the module's
+        names by a computed name (`_dynamic`) spells every name.
         """
         reached = set(names)
         pending = list(names)
@@ -438,37 +404,61 @@ class _Units:
             if (index := queue.pop()) in visited:
                 continue
             visited.add(index)
-            if self.kinds[index] == "opaque":
-                return None
-            tests.update([test] if (test := self.tests[index]) else [])
-            new = self.changes(index) - reached
-            reached |= new
-            pending.extend(new)
+            match self.kinds[index]:
+                case "opaque":
+                    return None
+                case "binding":
+                    new = self.bound[index] - reached
+                    reached |= new
+                    pending.extend(new)
+                case _:
+                    tests.update([test] if (test := self.tests[index]) else [])
         return tests
+
+
+def _reordered(units: list[_Units]) -> bool:
+    """Whether a module both sides import runs after other statements of the test module on one side than the other.
+
+    An import runs its module where it stands, so moving it across a statement both sides hold may change what either
+    sees; moving it among imports does not count.
+    """
+    common = {key for key in units[0].keys if key is not None} & set(units[1].keys)
+    after = [
+        {source: common.intersection(side.keys[:index]) for source, index in side.first_import.items()}
+        for side in units
+    ]
+    return any(after[0][source] != after[1][source] for source in after[0].keys() & after[1].keys())
 
 
 def _reached(units: list[_Units], touched: list[set[int]]) -> set[str] | None:
     """Return the tests a change of the `touched` statements of the base and head sides reaches, or None for all.
 
-    A changed test selects itself; a changed binding selects the tests that spell the names it binds or may change; a
-    changed import those that spell a name whose meaning differs between the sides, or all when it is kept for its
-    effect (`_Units.effect_only`); a changed opaque statement all.
+    A changed test selects itself; a changed binding selects the tests that spell the names it binds; a changed import
+    those that spell a name whose meaning differs between the sides, or all when it is kept for its effect
+    (`_Units.effect_only`), binds a name a parameter requests (an imported fixture may be autouse) or moved across
+    other statements (`_reordered`); a changed opaque statement all.
     """
     tests: set[str] = set()
     names: set[str] = set()
+    requested = units[0].requested | units[1].requested
+    imports = False
     for side, indices in zip(units, touched, strict=True):
         for index in indices:
             match side.kinds[index]:
                 case "opaque":
                     return None
                 case "import":
-                    if side.effect_only(index):
+                    meant = {name for name in side.bound[index] if units[0].meaning(name) != units[1].meaning(name)}
+                    if side.effect_only(index) or meant & requested:
                         return None
-                    names.update(name for name in side.bound[index] if units[0].meaning(name) != units[1].meaning(name))
+                    names |= meant
+                    imports = True
                 case "test":
                     tests.update([test] if (test := side.tests[index]) else [])
                 case "binding":
-                    names.update(side.changes(index))
+                    names |= side.bound[index]
+    if imports and _reordered(units):
+        return None
     for side in units:
         if (found := side.reach(names)) is None:
             return None

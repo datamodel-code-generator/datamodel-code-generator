@@ -87,7 +87,8 @@ if TYPE_CHECKING:
 _A = 1
 _B = [_A]
 _C = [item for item in _B]
-_SORTED = sorted(_B, key=lambda item: item)
+_SORTED = tuple(_B)
+_KEY = lambda item: sorted(item)
 _CASES = []
 
 
@@ -161,6 +162,27 @@ def test_requests_an_imported_fixture(local_server):
 
 def test_requests_a_made_fixture(server):
     pass
+"""
+EVALUATED = """
+
+def test_eval_in_no_namespace():
+    assert eval("".join(["_", "A"]), None)
+
+
+def test_exec_in_unpacked_namespaces(spaces):
+    exec("".join(["_", "A"]), *spaces)
+"""
+GUARDED = """
+
+if __name__ != "__main__":
+    _E = 1
+"""
+MAIN_ELSE = """
+
+if __name__ == "__main__":
+    pass
+else:
+    _E = 1
 """
 RESET = """
 
@@ -299,7 +321,7 @@ CASES: dict[str, dict[str, dict[str, str | None]]] = {
     },
     "changed-fixture-requested-by-a-parameter": {
         "base": {UNITS: MODULE + FIXTURES},
-        "head": {UNITS: MODULE + FIXTURES.replace("tests.servers", "tests.other_servers").replace("one", "two")},
+        "head": {UNITS: MODULE + FIXTURES.replace("tests.servers", "tests.other_servers")},
     },
     "changed-import-kept-for-its-effect": {
         "base": {UNITS: MODULE.replace("import pytest\n", "import pytest\n\nfrom tests.helpers import isolate_env\n")},
@@ -316,6 +338,26 @@ CASES: dict[str, dict[str, dict[str, str | None]]] = {
     "added-star-import": {
         "base": {UNITS: MODULE},
         "head": {UNITS: MODULE.replace("import json\n", "import json\nfrom os.path import *\n")},
+    },
+    "changed-constant-beside-tests-evaluating-in-the-module": {
+        "base": {UNITS: MODULE + EVALUATED},
+        "head": {UNITS: MODULE.replace("_A = 1", "_A = 2") + EVALUATED},
+    },
+    "changed-code-under-a-guard-other-than-main": {
+        "base": {UNITS: MODULE + GUARDED},
+        "head": {UNITS: MODULE + GUARDED.replace("_E = 1", "_E = 2")},
+    },
+    "changed-else-of-a-main-guard": {
+        "base": {UNITS: MODULE + MAIN_ELSE},
+        "head": {UNITS: MODULE + MAIN_ELSE.replace("_E = 1", "_E = 2")},
+    },
+    "changed-argument-of-a-method-call-at-import": {
+        "base": {UNITS: MODULE + "\n_INIT = _B.append(1)\n"},
+        "head": {UNITS: MODULE + "\n_INIT = _B.append(2)\n"},
+    },
+    "moved-import-across-a-statement": {
+        "base": {UNITS: MODULE},
+        "head": {UNITS: MODULE.replace("import json\n", "").replace("_A = 1\n", "_A = 1\nimport json\n")},
     },
     "changed-test-named-fixture": {
         "base": {

@@ -47,16 +47,20 @@ added-pytestmark	related_tests_script/related_tests_select_the_diff[added-pytest
 added-star-import	related_tests_script/related_tests_select_the_diff[added-star-import].txt	= related_tests_script/related_tests_select_the_diff[added-module-level-call].txt
 added-test-function	related_tests_script/related_tests_select_the_diff[added-test-function].txt
 added-test-helper	related_tests_script/related_tests_select_the_diff[added-test-helper].txt
+changed-argument-of-a-method-call-at-import	related_tests_script/related_tests_select_the_diff[changed-argument-of-a-method-call-at-import].txt	= related_tests_script/related_tests_select_the_diff[added-module-level-call].txt
 changed-blank-line-only	related_tests_script/related_tests_select_the_diff[changed-blank-line-only].txt	= related_tests_script/related_tests_rows_of_the_repository_name_existing_targets.txt
+changed-code-under-a-guard-other-than-main	related_tests_script/related_tests_select_the_diff[changed-code-under-a-guard-other-than-main].txt	= related_tests_script/related_tests_select_the_diff[added-module-level-call].txt
 changed-constant-a-module-level-statement-reads	related_tests_script/related_tests_select_the_diff[changed-constant-a-module-level-statement-reads].txt	= related_tests_script/related_tests_select_the_diff[added-module-level-call].txt
 changed-constant-beside-a-test-reading-globals	related_tests_script/related_tests_select_the_diff[changed-constant-beside-a-test-reading-globals].txt
+changed-constant-beside-tests-evaluating-in-the-module	related_tests_script/related_tests_select_the_diff[changed-constant-beside-tests-evaluating-in-the-module].txt
 changed-constant-through-a-helper	related_tests_script/related_tests_select_the_diff[changed-constant-through-a-helper].txt
+changed-else-of-a-main-guard	related_tests_script/related_tests_select_the_diff[changed-else-of-a-main-guard].txt	= related_tests_script/related_tests_select_the_diff[added-module-level-call].txt
 changed-fixture	related_tests_script/related_tests_select_the_diff[changed-fixture].txt	= related_tests_script/related_tests_select_the_diff[added-module-level-call].txt
-changed-fixture-requested-by-a-parameter	related_tests_script/related_tests_select_the_diff[changed-fixture-requested-by-a-parameter].txt
-changed-helper-a-decorator-registers	related_tests_script/related_tests_select_the_diff[changed-helper-a-decorator-registers].txt
+changed-fixture-requested-by-a-parameter	related_tests_script/related_tests_select_the_diff[changed-fixture-requested-by-a-parameter].txt	= related_tests_script/related_tests_select_the_diff[added-module-level-call].txt
+changed-helper-a-decorator-registers	related_tests_script/related_tests_select_the_diff[changed-helper-a-decorator-registers].txt	= related_tests_script/related_tests_select_the_diff[added-module-level-call].txt
 changed-helper-body	related_tests_script/related_tests_select_the_diff[changed-helper-body].txt	= related_tests_script/related_tests_select_the_diff[changed-constant-through-a-helper].txt
 changed-helper-module	related_tests_script/related_tests_select_the_diff[changed-helper-module].txt	= related_tests_script/related_tests_select_the_diff[added-test-helper].txt
-changed-helper-run-at-import-that-sets-a-global	related_tests_script/related_tests_select_the_diff[changed-helper-run-at-import-that-sets-a-global].txt	= related_tests_script/related_tests_select_the_diff[changed-module-constant].txt
+changed-helper-run-at-import-that-sets-a-global	related_tests_script/related_tests_select_the_diff[changed-helper-run-at-import-that-sets-a-global].txt	= related_tests_script/related_tests_select_the_diff[added-module-level-call].txt
 changed-import-a-type-checking-block-reads	related_tests_script/related_tests_select_the_diff[changed-import-a-type-checking-block-reads].txt	= related_tests_script/related_tests_rows_of_the_repository_name_existing_targets.txt
 changed-import-kept-for-its-effect	related_tests_script/related_tests_select_the_diff[changed-import-kept-for-its-effect].txt	= related_tests_script/related_tests_select_the_diff[added-module-level-call].txt
 changed-module-constant	related_tests_script/related_tests_select_the_diff[changed-module-constant].txt
@@ -83,6 +87,7 @@ mirror-of-a-private-module	related_tests_script/related_tests_select_the_diff[mi
 mirror-of-a-script	related_tests_script/related_tests_select_the_diff[mirror-of-a-script].txt
 module-without-a-mirror	related_tests_script/related_tests_select_the_diff[module-without-a-mirror].txt	= related_tests_script/related_tests_rows_of_the_repository_name_existing_targets.txt
 moved-import	related_tests_script/related_tests_select_the_diff[moved-import].txt	= related_tests_script/related_tests_rows_of_the_repository_name_existing_targets.txt
+moved-import-across-a-statement	related_tests_script/related_tests_select_the_diff[moved-import-across-a-statement].txt	= related_tests_script/related_tests_select_the_diff[added-module-level-call].txt
 nothing-changed	related_tests_script/related_tests_select_the_diff[nothing-changed].txt	= related_tests_script/related_tests_rows_of_the_repository_name_existing_targets.txt
 removed-module-constant	related_tests_script/related_tests_select_the_diff[removed-module-constant].txt	= related_tests_script/related_tests_select_the_diff[changed-module-constant].txt
 removed-submodule-import-kept-for-its-effect	related_tests_script/related_tests_select_the_diff[removed-submodule-import-kept-for-its-effect].txt	= related_tests_script/related_tests_select_the_diff[added-module-level-call].txt
