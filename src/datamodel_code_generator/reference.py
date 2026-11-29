@@ -1065,6 +1065,11 @@ def _name_request_of(reference: object) -> NameRequest | None:
     return reference.__dict__.get(NAME_REQUEST_KEY)
 
 
+def _record_name_request(reference: Reference, request: NameRequest) -> None:
+    """Record on a reference the ``NameRequest`` its model asked the resolver for, which ``_name_request_of`` reads."""
+    reference.__dict__[NAME_REQUEST_KEY] = request
+
+
 class _YieldingName(NamedTuple):
     """A reference whose name moves aside when a reference that does not yield asks for it."""
 
@@ -2369,8 +2374,9 @@ class ModelResolver:  # noqa: PLR0904
             self.references[path] = reference
             self._update_reference_name(None, name, unique=unique)
         if records_request and self._records_name_requests:
-            reference.__dict__[NAME_REQUEST_KEY] = NameRequest(
-                original_name, singular_name, singular_name_suffix, model_type, preserve_class_name
+            _record_name_request(
+                reference,
+                NameRequest(original_name, singular_name, singular_name_suffix, model_type, preserve_class_name),
             )
         if yields:
             self._yielding_names[name] = _YieldingName(
