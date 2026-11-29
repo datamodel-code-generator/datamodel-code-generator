@@ -9,6 +9,14 @@ kind = "default-output"
 action = "review"
 source = "release-note"
 covers = [
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.BaseModel-builtin-api].py",
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.BaseModel-builtin-cli].py",
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.BaseModel-external-api].py",
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.BaseModel-external-cli].py",
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.dataclass-builtin-api].py",
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.dataclass-builtin-cli].py",
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.dataclass-external-api].py",
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.dataclass-external-cli].py",
     "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[builtin-target2-optional].py",
     "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[builtin-target2].py",
     "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_in_list-target2].py",
@@ -55,4 +63,4 @@ input = [
 ]
 backends = ["pydantic_v2.dataclass"]
 options = [["--target-pydantic-version", "2"]]
-aspects = ["name-removed"]
+aspects = ["import-path-removed", "name-removed"]
