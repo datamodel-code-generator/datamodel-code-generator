@@ -87,7 +87,7 @@ if TYPE_CHECKING:
 _A = 1
 _B = [_A]
 _C = [item for item in _B]
-_SORTED = tuple(_B)
+_PAIR = tuple("ab")
 _KEY = lambda item: sorted(item)
 _CASES = []
 
@@ -183,6 +183,43 @@ if __name__ == "__main__":
     pass
 else:
     _E = 1
+"""
+NAMESPACE = """VALUE = 1
+NAMESPACE = locals()
+
+
+def test_value():
+    assert NAMESPACE["".join(["VA", "LUE"])] == 1
+"""
+SUBCLASS_HOOK = """REGISTRY = []
+
+
+class _Base:
+    def __init_subclass__(cls):
+        REGISTRY.append(cls.VALUE)
+
+
+class _Case(_Base):
+    VALUE = 1
+
+
+def test_registry():
+    assert REGISTRY == [1]
+"""
+ITERATOR = """_ITER = iter([1])
+_UNUSED = list(_ITER)
+
+
+def test_iterator():
+    assert list(_ITER) == []
+"""
+IMPORT_ORDER = """import tests.configure as configure
+from tests.settings import MODE
+
+
+def test_mode():
+    assert configure is not None
+    assert MODE == "two"
 """
 RESET = """
 
@@ -358,6 +395,27 @@ CASES: dict[str, dict[str, dict[str, str | None]]] = {
     "moved-import-across-a-statement": {
         "base": {UNITS: MODULE},
         "head": {UNITS: MODULE.replace("import json\n", "").replace("_A = 1\n", "_A = 1\nimport json\n")},
+    },
+    "changed-value-a-locals-namespace-holds": {
+        "base": {"tests/test_namespace.py": NAMESPACE},
+        "head": {"tests/test_namespace.py": NAMESPACE.replace("VALUE = 1", "VALUE = 2")},
+    },
+    "changed-class-a-base-hook-registers": {
+        "base": {"tests/test_registry.py": SUBCLASS_HOOK},
+        "head": {"tests/test_registry.py": SUBCLASS_HOOK.replace("VALUE = 1", "VALUE = 2")},
+    },
+    "changed-constructor-call-of-an-iterator": {
+        "base": {"tests/test_iterator.py": ITERATOR},
+        "head": {"tests/test_iterator.py": ITERATOR.replace("list(_ITER)\n\n", "[]\n\n")},
+    },
+    "swapped-imports": {
+        "base": {"tests/test_mode.py": IMPORT_ORDER},
+        "head": {
+            "tests/test_mode.py": IMPORT_ORDER.replace(
+                "import tests.configure as configure\nfrom tests.settings import MODE\n",
+                "from tests.settings import MODE\nimport tests.configure as configure\n",
+            )
+        },
     },
     "changed-test-named-fixture": {
         "base": {
