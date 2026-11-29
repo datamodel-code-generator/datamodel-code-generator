@@ -1910,6 +1910,7 @@ class DataModel(TemplateBase, Nullable, ABC)
     def class_attribute_hides_named_type(self, field: DataModelFieldBase, *, assigned: bool, resolved_late: bool, as_string: bool) -> bool
     def annotation_namespaces(self) -> dict[str, list[DataModel]]
     def inherited_namespace_bindings(self) -> dict[str, Literal['none', 'object']]
+    def collected_annotation_owners(self) -> dict[str, DataModel]
     def class_namespace_bindings(self) -> dict[str, Literal['none', 'object']]
     def assigns_forward_reference_field(self, field: DataModelFieldBase, positions: Mapping[str, int], index: int) -> bool
     def assign_forward_reference_fields(self, positions: Mapping[str, int], index: int) -> bool
@@ -2705,6 +2706,8 @@ class DataClass(_DataclassReuseMixin, _PydanticV2Model)
     def class_attribute_hides_named_type(self, field: DataModelFieldBase, *, assigned: bool, resolved_late: bool, as_string: bool) -> bool
     @override
     def inherited_namespace_bindings(self) -> dict[str, Literal['none', 'object']]
+    @override
+    def collected_annotation_owners(self) -> dict[str, DataModel]
     @override
     def assign_forward_reference_fields(self, positions: Mapping[str, int], index: int) -> bool
     @property
@@ -3556,7 +3559,7 @@ class PydanticFloors
     def of(self, parser: object) -> PydanticFloor | None
     def refused_bytes_patterns_of(self, parser: object) -> tuple[str, ...]
 REQUIREMENTS: Final[Mapping[Construct, Requirement]] = MappingProxyType({row.construct: row for row in _ROWS})
-    uses _ROWS: Final[tuple[Requirement, ...]] = <tuple of 47>
+    uses _ROWS: Final[tuple[Requirement, ...]] = <tuple of 48>
 ReferenceMapSet = dict[str, set[str]]
 class Result(BaseModel)
     model_config = ConfigDict(defer_build=True)

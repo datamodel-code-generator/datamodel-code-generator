@@ -2456,6 +2456,8 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
     (``_InheritedRegime``) of its releases, of which ``_inherited_attribute_regimes`` keeps those the target admits."""
     _SETS_INHERITED_DEFAULTS: ClassVar[bool] = False
     """Whether the library sets the defaults of inherited fields on the class before it evaluates its annotations."""
+    _EVALUATES_COLLECTED_ANNOTATIONS: ClassVar[bool] = False
+    """Whether the library evaluates the annotations of the inherited fields too in the namespace of the class."""
     FIELD_ASSIGNMENT_CHECKER: ClassVar[Callable[[DataModelFieldBase], bool]] = staticmethod(_has_field_assignment)
     FIELD_DEFAULT_CLASSIFIER: ClassVar[Callable[[DataModelFieldBase], tuple[bool, bool]]] = staticmethod(
         _get_field_default_info
@@ -3471,6 +3473,22 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
             and name not in body
             and (facts := self._field_assignment_facts(field)).constructor_default == "value"
             and facts.participates_in_constructor
+        }
+
+    def collected_annotation_owners(self) -> dict[str, DataModel]:
+        """Return the base declaring each inherited field whose annotation the library evaluates in this class.
+
+        By the name of the field: where the library evaluates the annotation of every field it collects while it
+        builds the class, in the namespace of the class (``_EVALUATES_COLLECTED_ANNOTATIONS``), the base whose class
+        body writes the annotation of each inherited field, as the stdlib collects them (``_effective_field_owners``).
+        The other libraries evaluate none.
+        """
+        if not (self._EVALUATES_COLLECTED_ANNOTATIONS and self.base_classes):
+            return {}
+        return {
+            name: owner
+            for name, (owner, _) in _effective_field_owners(self, linearize_data_models([self])[1:]).items()
+            if owner is not self
         }
 
     def _class_attribute_kinds(self) -> dict[str, _ClassAttributeKind]:
