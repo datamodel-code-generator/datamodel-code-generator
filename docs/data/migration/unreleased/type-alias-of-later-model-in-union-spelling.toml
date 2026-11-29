@@ -27,3 +27,12 @@ input = [
 backends = ["dataclasses.dataclass", "msgspec.Struct", "typing.TypedDict"]
 options = "*"
 aspects = ["type"]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/circular_ref_ref_with_schema_keywords.json",
+    "tests/data/jsonschema/dynamic_ref_embedded_generic_specialization.json",
+]
+backends = ["dataclasses.dataclass", "msgspec.Struct"]
+options = "*"
+aspects = ["type"]
