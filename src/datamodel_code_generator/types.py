@@ -1202,7 +1202,7 @@ class DataType(_BaseModel):  # noqa: PLR0904
         if reference is not None and (
             self.data_types
             or any(named is reference for named in chain)
-            or not getattr(reference.source, "IS_EVALUATED_ALIAS", False)
+            or not getattr(reference.source, "writes_evaluated_alias", False)
         ):
             return False
         if self._is_container:

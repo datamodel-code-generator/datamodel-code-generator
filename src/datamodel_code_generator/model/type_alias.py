@@ -48,6 +48,11 @@ class TypeAliasBase(DataModel):
         return "alias"
 
     @property
+    def writes_evaluated_alias(self) -> bool:
+        """Return whether the alias is written ``Name: TypeAlias = value``, so its name is the value at runtime."""
+        return False
+
+    @property
     @override
     def imports(self) -> tuple[Import, ...]:
         """Get imports including Annotated if needed."""
@@ -76,6 +81,12 @@ class TypeAlias(TypeAliasBase):
     DEFAULT_IMPORTS: ClassVar[tuple[Import, ...]] = (IMPORT_TYPE_ALIAS,)
     IS_EVALUATED_ALIAS: ClassVar[bool] = True
     """Whether the name is the value itself at runtime, so a name of the value None is None."""
+
+    @property
+    @override
+    def writes_evaluated_alias(self) -> bool:
+        """Return ``IS_EVALUATED_ALIAS``: every alias of the class is written ``Name: TypeAlias = value``."""
+        return self.IS_EVALUATED_ALIAS
 
 
 class TypeAliasTypeBackport(TypeAliasBase):
