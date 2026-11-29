@@ -7349,6 +7349,12 @@ _PARENT_PAYLOADS = ('{"parent": {}}', '{"parent": "x"}')
             ('{"parent": "abc"}', '{"parent": "abcd"}'),
             id="constrained_union",
         ),
+        pytest.param(
+            "container_member", ["--target-python-version", "3.10"], "Event", _PARENT_PAYLOADS, id="container_member"
+        ),
+        pytest.param(
+            "container_union", ["--target-python-version", "3.10"], "Event", _PARENT_PAYLOADS, id="container_union"
+        ),
     ],
 )
 def test_main_evaluated_alias_of_forward_reference(
@@ -7359,7 +7365,8 @@ def test_main_evaluated_alias_of_forward_reference(
     For ``--target-pydantic-version 2`` a pydantic dataclass alias of another model is ``EventRef: TypeAlias =
     "Event"``, so the name is the string ``"Event"`` at runtime and ``EventRef | None`` failed at import. Every union
     that joins such a name, through a chain of aliases too, writes ``Union`` and ``Optional``, as for a quoted name;
-    a container, an alias with an annotation and a ``TypeAliasType`` alias write what they did.
+    a container, a union of containers that hold the name (``list[EventRef] | None`` evaluates), an alias with an
+    annotation and a ``TypeAliasType`` alias write what they did.
     """
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / f"evaluated_alias_forward_ref_{shape}.json",
@@ -7382,6 +7389,16 @@ def test_main_evaluated_alias_of_forward_reference(
         pytest.param("dataclasses.dataclass", "union_alias", id="dataclass-union_alias"),
         pytest.param("msgspec.Struct", "nullable_wrapper", id="msgspec-nullable_wrapper"),
         pytest.param("dataclasses.dataclass", "nullable_wrapper", id="dataclass-nullable_wrapper"),
+        pytest.param("msgspec.Struct", "container_member", id="msgspec-container_member"),
+        pytest.param("dataclasses.dataclass", "container_member", id="dataclass-container_member"),
+        pytest.param(
+            "typing.TypedDict",
+            "container_member",
+            id="typeddict-container_member",
+            marks=needs("typed-dict-validation"),
+        ),
+        pytest.param("msgspec.Struct", "container_union", id="msgspec-container_union"),
+        pytest.param("dataclasses.dataclass", "container_union", id="dataclass-container_union"),
         pytest.param("typing.TypedDict", "dashed", id="typeddict-functional", marks=needs("typed-dict-validation")),
         pytest.param("typing.TypedDict", "field_default", id="typeddict-class", marks=needs("typed-dict-validation")),
     ],
@@ -7394,7 +7411,9 @@ def test_main_evaluated_alias_of_forward_reference_other_backends(
     ``EventRef: TypeAlias = "Event"`` is the string ``"Event"``: an alias body ``EventRef | int`` and a functional
     TypedDict failed at import, and ``EventRef | None`` in a class failed in ``typing.get_type_hints`` and in every
     msgspec decode. Those unions write ``Union`` and ``Optional``. ``MaybeEvent: TypeAlias = Optional["Event"]``, of
-    a nullable ``oneOf``, is a typing object, so ``MaybeEvent | int | None`` evaluates and stays as 0.105.0 wrote it.
+    a nullable ``oneOf``, is a typing object, so ``MaybeEvent | int | None`` evaluates and stays as 0.105.0 wrote it,
+    as does a union of containers that hold the name (``list[EventRef] | int``); a union inside the brackets of a
+    container writes ``Union`` and ``Optional`` there (``list[Union[EventRef, int]] | None``).
     """
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / f"evaluated_alias_forward_ref_{shape}.json",
@@ -7422,26 +7441,35 @@ def test_main_evaluated_alias_of_forward_reference_other_backends(
 
 
 @pytest.mark.parametrize(
-    ("output_model_type", "extra_args"),
+    ("shape", "output_model_type", "extra_args"),
     [
-        pytest.param("pydantic_v2.dataclass", ["--target-pydantic-version", "2"], id="pydantic_v2-dataclass"),
-        pytest.param("dataclasses.dataclass", [], id="dataclass"),
-        pytest.param("msgspec.Struct", [], id="msgspec"),
+        pytest.param("", "pydantic_v2.dataclass", ["--target-pydantic-version", "2"], id="pydantic_v2-dataclass"),
+        pytest.param("", "dataclasses.dataclass", [], id="dataclass"),
+        pytest.param("", "msgspec.Struct", [], id="msgspec"),
+        pytest.param(
+            "_container",
+            "pydantic_v2.dataclass",
+            ["--target-pydantic-version", "2"],
+            id="container-pydantic_v2-dataclass",
+        ),
+        pytest.param("_container", "dataclasses.dataclass", [], id="container-dataclass"),
+        pytest.param("_container", "msgspec.Struct", ["--use-exact-imports"], id="container-msgspec-exact-imports"),
     ],
 )
 def test_main_evaluated_alias_of_forward_reference_modular(
-    output_dir: Path, output_model_type: str, extra_args: list[str]
+    output_dir: Path, shape: str, output_model_type: str, extra_args: list[str]
 ) -> None:
     """Keep the name of an alias of a model defined later out of ``|`` where another module names it (#7650).
 
     ``b.py`` names ``a.EventRef``, whose value is the string ``"Event"``, through its module: ``a.EventRef | None``
     failed at import of a pydantic dataclass and in ``typing.get_type_hints`` of the others, as ``Again | None`` did
     for ``Again: TypeAlias = a.EventRef``; they write ``Optional`` and ``Union``. ``a.Nothing``, an alias of None, is
-    written without a second None, as in its own module. The hints of ``b.Holder`` evaluate where the namespace of
+    written without a second None, as in its own module. A union of containers that hold the name (``list[a.EventRef]
+    | None``) evaluates and stays as 0.105.0 wrote it. The hints of ``b.Holder`` evaluate where the namespace of
     ``a.py`` gives ``"Event"``.
     """
     run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "evaluated_alias_forward_ref_modular",
+        input_path=JSON_SCHEMA_DATA_PATH / f"evaluated_alias_forward_ref_modular{shape}",
         output_path=output_dir,
         input_file_type="jsonschema",
         extra_args=[

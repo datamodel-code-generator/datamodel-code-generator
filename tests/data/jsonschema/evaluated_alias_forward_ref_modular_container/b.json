@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Again": {
+      "$ref": "a.json#/$defs/EventRef"
+    }
+  },
+  "title": "Holder",
+  "type": "object",
+  "properties": {
+    "events": {
+      "anyOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "a.json#/$defs/EventRef"
+          }
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "again": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Again"
+          }
+        },
+        {
+          "type": "string"
+        }
+      ]
+    }
+  }
+}

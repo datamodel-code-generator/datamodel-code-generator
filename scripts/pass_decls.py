@@ -1425,7 +1425,7 @@ KEEP_STRING_ALIAS_NAMES_OUT_OF_UNION_OPERATOR = PassDecl(
     Phase.RENDER_PREPARATION,
     Scope.GLOBAL,
     PassKind.TRANSFORM,
-    reads=_facts(Fact.FIELD_TYPES, Fact.MODEL_KIND, RenderFact.QUOTING, RenderFact.TYPE_ALIAS_BODY),
+    reads=_facts(Fact.FIELD_TYPES, Fact.MODEL_KIND, Fact.NULLABLE, RenderFact.QUOTING, RenderFact.TYPE_ALIAS_BODY),
     writes=_facts(RenderFact.QUOTING),
     after=(
         After(
