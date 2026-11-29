@@ -123,13 +123,25 @@ class Finding:
     detail: str
 
 
+Models = dict[tuple[str, bytes], tuple[SourceModule, str]]
+"""Files read through the source model, by path and the SHA-256 of their bytes: what `Module._read` returns for them.
+
+The model of a file is a function of its path and bytes, and no rule writes into it, so trees that share one (the
+base and the head a ratchet run compares) read each equal file once.
+"""
+
+
 class Module:
     """One Python file of the tree, read through the source model (`model`) on first use."""
 
-    def __init__(self, root: Path, rel: str) -> None:
-        """Name ``rel`` below ``root``; a file this Python cannot read or parse holds nothing to report."""
+    def __init__(self, root: Path, rel: str, models: Models | None = None) -> None:
+        """Name ``rel`` below ``root``; a file this Python cannot read or parse holds nothing to report.
+
+        ``models`` holds the files already read by path and content (`Models`), shared with other trees.
+        """
         self.root = root
         self.rel = rel
+        self.models = models
 
     @cached_property
     def name(self) -> str:
@@ -143,6 +155,15 @@ class Module:
 
     @cached_property
     def _read(self) -> tuple[SourceModule, str]:
+        """Return what `_parse` reads from the file, taken from ``models`` where it holds an equal file."""
+        if self.models is None:
+            return self._parse()
+        key = (self.rel, hashlib.sha256((self.root / self.rel).read_bytes()).digest())
+        if (read := self.models.get(key)) is None:
+            read = self.models[key] = self._parse()
+        return read
+
+    def _parse(self) -> tuple[SourceModule, str]:
         """Read the file: its model (an empty one if unread) and why the source model refuses it (empty: it does not).
 
         A file this Python cannot parse (newer syntax) holds nothing to report. One that parses and that the model
@@ -203,10 +224,14 @@ class Module:
 class Tree:
     """The files of a checkout that the rules read: every ``.py`` file below ``root``, or those of ``files``."""
 
-    def __init__(self, root: Path, files: frozenset[str] | None = None) -> None:
-        """Index the tree at ``root``; ``files`` (paths relative to it) limits what the rules read."""
+    def __init__(self, root: Path, files: frozenset[str] | None = None, models: Models | None = None) -> None:
+        """Index the tree at ``root``; ``files`` (paths relative to it) limits what the rules read.
+
+        ``models`` (`Models`) lets trees that hold equal files read each of them once.
+        """
         self.root = root
         self.files = files
+        self.models = models
         self._parsed: dict[str, Module] = {}
 
     def _python_files(self, top: str) -> list[str]:
@@ -215,7 +240,9 @@ class Tree:
         return [rel for rel in found if self.files is None or rel in self.files]
 
     def _modules(self, top: str) -> list[Module]:
-        return [Module(self.root, rel) for rel in self._python_files(top) if GENERATED not in Path(rel).parts]
+        return [
+            Module(self.root, rel, self.models) for rel in self._python_files(top) if GENERATED not in Path(rel).parts
+        ]
 
     @cached_property
     def package(self) -> list[Module]:
@@ -230,7 +257,9 @@ class Tree:
     @cached_property
     def tests(self) -> list[Module]:
         """Return the Python files of ``tests`` (stored expected output aside)."""
-        return [Module(self.root, rel) for rel in self._python_files(TESTS) if not rel.startswith(TESTS_STORED)]
+        return [
+            Module(self.root, rel, self.models) for rel in self._python_files(TESTS) if not rel.startswith(TESTS_STORED)
+        ]
 
     @cached_property
     def paths(self) -> list[str]:
@@ -264,7 +293,7 @@ class Tree:
         if not self._parsed:
             self._parsed.update((module.rel, module) for module in (*self.package, *self.scripts))
         if rel not in self._parsed:
-            self._parsed[rel] = Module(self.root, rel)
+            self._parsed[rel] = Module(self.root, rel, self.models)
         return self._parsed[rel]
 
 
