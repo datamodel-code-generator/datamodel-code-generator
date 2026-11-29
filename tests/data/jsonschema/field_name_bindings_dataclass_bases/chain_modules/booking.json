@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Booking",
+  "type": "object",
+  "properties": {
+    "time": {
+      "type": "string",
+      "maxLength": 5
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "time"
+  ]
+}

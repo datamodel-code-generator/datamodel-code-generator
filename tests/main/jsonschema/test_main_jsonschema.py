@@ -38487,6 +38487,13 @@ _DATACLASS_BASES_SAMPLE = {
     "str": 1,
     "tag": "abc",
 }
+_DATACLASS_BASES_SIGNATURE_FACTS = {"diamond_modules": ("native-deferred-annotations",)}
+"""The facts the runtime signatures of a case depend on, beside the fields and values every Python gives alike.
+
+Python 3.14 annotates a dataclass's ``__init__`` with the annotation of a field that the nearest class of the method
+resolution order declares, where older ones take the annotation of the collected field: ``Concert(Gig, Show)``
+signs ``date`` with ``Show``'s ``int``, and its field stays ``Gig``'s ``int | None``.
+"""
 _SLOTS = ["--dataclass-arguments", '{"slots": true}']
 _TARGET_2 = ["--target-pydantic-version", "2"]
 _CLASS_SAMPLE = {"Place": "p", "where": "w", "Concert.where": {"name": "x"}, "x": 1}
@@ -38709,6 +38716,21 @@ def _dataclass_bases_values(cls: type, sample: dict[str, object]) -> dict[str, o
             {"postal_address": {"city": "p"}},
             id="field_alias-target2-default_kwarg",
         ),
+        pytest.param("diamond_modules", "pydantic_v2.dataclass", [], {"date": 1}, id="diamond_modules"),
+        pytest.param(
+            "chain_modules",
+            "pydantic_v2.dataclass",
+            ["--field-constraints"],
+            {"time": "10:00", "ends": "12:00:00"},
+            id="chain_modules",
+        ),
+        pytest.param(
+            "custom_template_assignment",
+            "pydantic_v2.dataclass",
+            ["--custom-template-dir", str(DATA_PATH / "templates_dataclass_required_assignment")],
+            {},
+            id="custom_template_assignment",
+        ),
     ],
 )
 def test_field_name_bindings_of_dataclass_bases(
@@ -38725,8 +38747,17 @@ def test_field_name_bindings_of_dataclass_bases(
     With ``--target-pydantic-version 2`` the annotations of every field of the class body count too: Pydantic 2.0
     sets the default of each inherited field on the subclass before it evaluates them, so a name the subclass loads
     that an inherited default binds (a module, a builtin, a class of a module) is imported or bound under an alias.
-    A required field, one redeclared required on the way (``required_redeclare``) and the other outputs bind none
-    and keep their text.
+    A required field and the other outputs bind none and keep their text. One redeclared required on the way
+    (``required_redeclare``) leaves its ``FieldInfo`` on the class between, which Pydantic 2.6 to 2.11 copy into
+    the subclass before they evaluate its annotations, so the module of the subclass imports ``user`` under an alias.
+
+    ``diamond_modules`` puts each class of a diamond in its own module: the class that inherits the default of
+    ``date`` through one base and the ``FieldInfo`` of a required ``date`` through the other binds ``None`` (from
+    Pydantic 2.1) or the ``FieldInfo`` (2.6 to 2.11), and its module imports ``date`` under an alias.
+    ``chain_modules`` is a single chain whose base in another module has a required ``Field()`` named ``time``.
+    In ``custom_template_assignment`` a custom template assigns ``Field(...)`` to the required ``date`` of the base,
+    which the builtin template leaves unassigned: the class body binds what the rendered template assigns, so the
+    module of the subclass imports ``date`` under an alias.
     """
     run_main_and_assert(
         input_path=_DATACLASS_BASES_PATH / case,
@@ -38742,10 +38773,15 @@ def test_field_name_bindings_of_dataclass_bases(
             *args,
         ],
     )
-    assert_output(_dataclass_bases_observations(output_dir, {**_DATACLASS_BASES_SAMPLE, **sample}), suffix=".json")
+    assert_output(
+        _dataclass_bases_observations(output_dir, {**_DATACLASS_BASES_SAMPLE, **sample}),
+        suffix=".json",
+        varies_with=_DATACLASS_BASES_SIGNATURE_FACTS.get(case, ()),
+    )
 
 
 _CLASS_PAYLOAD = {"Place": "p", "where": {"name": "x"}}
+_DIAMOND_PAYLOAD = {"list": 1, "tags": ["a"]}
 
 
 @pytest.mark.parametrize(
@@ -38814,6 +38850,27 @@ _CLASS_PAYLOAD = {"Place": "p", "where": {"name": "x"}}
         pytest.param(
             "diamond_required_side.json", _TARGET_2, {"str": 1, "label": "7"}, id="diamond_required_side-target2"
         ),
+        pytest.param("diamond_required_side.json", [], {"str": 1, "label": "7"}, id="diamond_required_side"),
+        pytest.param("diamond_redeclared.json", [], _DIAMOND_PAYLOAD, id="diamond_redeclared"),
+        pytest.param(
+            "diamond_redeclared.json",
+            ["--target-pydantic-version", "2.14"],
+            _DIAMOND_PAYLOAD,
+            id="diamond_redeclared-target2.14",
+        ),
+        pytest.param(
+            "diamond_redeclared.json", ["--no-use-union-operator"], _DIAMOND_PAYLOAD, id="diamond_redeclared-optional"
+        ),
+        pytest.param("diamond_deeper.json", [], _DIAMOND_PAYLOAD, id="diamond_deeper"),
+        pytest.param("diamond_subclass_redeclared.json", [], _DIAMOND_PAYLOAD, id="diamond_subclass_redeclared"),
+        pytest.param("diamond_subclass_own.json", [], _DIAMOND_PAYLOAD, id="diamond_subclass_own"),
+        pytest.param(
+            "diamond_subclass_own.json",
+            ["--target-pydantic-version", "2.12"],
+            _DIAMOND_PAYLOAD,
+            id="diamond_subclass_own-target2.12",
+        ),
+        pytest.param("chain_required_redeclared.json", [], _DIAMOND_PAYLOAD, id="chain_required_redeclared"),
     ],
 )
 def test_field_name_bindings_of_dataclass_base_of_the_module(
@@ -38831,9 +38888,18 @@ def test_field_name_bindings_of_dataclass_base_of_the_module(
 
     The ``-target2`` cases redeclare nothing: Pydantic 2.0 evaluates the subclass's annotations with the inherited
     defaults bound, so ``str`` and an earlier class of the module take an alias, also in ``Optional[str]`` and
-    ``list[Place]``, which import there but name ``None``. ``diamond_required_side`` takes the required ``str`` that
-    the merged dataclass fields give it, so nothing changes, and ``class_self_and_earlier`` loads the class itself
-    beside ``Place``: no alias bound before the class names it, so the annotation keeps its text.
+    ``list[Place]``, which import there but name ``None``. ``class_self_and_earlier`` loads the class itself beside
+    ``Place``: no alias bound before the class names it, so the annotation keeps its text.
+
+    Python finds an inherited name in the nearest base that holds it, which is the ``FieldInfo`` of a required
+    ``Field()`` where that base redeclares the field. Pydantic 2.6 to 2.11 copy it into the class, so ``str`` takes an
+    alias in ``diamond_required_side``, where Pydantic 2.0 takes the required ``str`` that the merged dataclass fields
+    give it, and so does ``list`` in ``chain_required_redeclared``, a single chain. From Pydantic 2.1 a class whose
+    ``__dataclass_fields__`` collect a default of ``None`` through its other base (``diamond_redeclared``,
+    ``diamond_deeper``) sets that on the class instead, which a target of 2.14 still evaluates. ``Encore`` inherits
+    from that class: Pydantic 2.10 and later evaluate its redeclared ``tags`` in the class as a base too
+    (``diamond_subclass_redeclared``), and Pydantic 2.6 to 2.11 copy the ``FieldInfo`` into ``Encore`` again
+    (``diamond_subclass_own``), which a target of 2.12 does not admit.
     """
     run_main_and_assert(
         input_path=_DATACLASS_BASES_PATH / input_name,

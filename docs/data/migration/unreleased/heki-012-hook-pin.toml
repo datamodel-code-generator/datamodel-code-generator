@@ -3,7 +3,7 @@ id = "heki-012-hook-pin"
 category = "internal"
 title = "Pin the heki hook to 0.12.0"
 summary = "The pre-commit heki hook installs heki 0.12.0, the version the heki dependency group pins; the package writes the same output."
-refs = ["#1"]
+refs = ["#7645"]
 covers = [
     "main/generation_observation/generation_observation[DataModelType.MsgspecStruct].txt",
     "pre_commit_hooks/hook_dependency_pins_are_locked_versions.txt",

@@ -3,8 +3,8 @@ id = "field-identity-closed-api"
 category = "api"
 title = "FieldIdentity is a closed TypedDict"
 summary = "FieldIdentity, the keys of a field's identity that placeholder_identity returns and set_field_identity writes, declares closed=True, so a type checker refuses a key it does not list. Its keys and their types are unchanged, and nothing changes at run time."
-refs = ["#1"]
-decision = ["#1"]
+refs = ["#7645"]
+decision = ["#7645"]
 source = "release-note"
 kind = "python-api"
 action = "review"

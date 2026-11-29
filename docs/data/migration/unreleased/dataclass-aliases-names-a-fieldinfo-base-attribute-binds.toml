@@ -1,0 +1,98 @@
+[[change]]
+id = "dataclass-aliases-names-a-fieldinfo-base-attribute-binds"
+category = "crash-fix"
+title = "A pydantic dataclass aliases a builtin or module that an inherited name Pydantic binds hides"
+summary = "A pydantic_v2.dataclass failed to import when a class inherits a field through two bases, one of which redeclares it as a required Field(), and an annotation of the class names a builtin or module of that name (class Concert(Gig, Show) where Show redeclares list: int = Field(...) and Concert has tags: list[str], also with each class in its own module). Python finds the inherited name in the nearest base, where it is the FieldInfo of that Field(): Pydantic 2.6 to 2.11 copy it into the class, Pydantic 2.1 to 2.5 and 2.12 and later set the default of None that the dataclass fields collect through the other base, and both evaluate the class's annotations in that namespace, which raised a TypeError. A subclass of such a class failed the same way. The module now imports the builtin or module under an alias the field name does not hide (from builtins import list as list_aliased, from datetime import date as date_aliased) and names the alias in the annotation. These modules failed to import; the modules that failed only on Pydantic 2.6 to 2.11 are in the on-2-6-to-2-11 record. With --custom-template-dir the names a base binds are still those its rendered class body assigns. Class names, field names and order, bases, __init__ parameters and parsed values are the same, and the output for every other backend is unchanged."
+refs = ["#7637", "#7625"]
+decision = ["#7637"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+covers = [
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[diamond_deeper].json",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[diamond_deeper].py",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[diamond_redeclared-optional].json",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[diamond_redeclared-optional].py",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[diamond_redeclared-target2.14].json",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[diamond_redeclared-target2.14].py",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[diamond_redeclared].json",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[diamond_redeclared].py",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[diamond_subclass_own-target2.12].json",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[diamond_subclass_own-target2.12].py",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[diamond_subclass_own].json",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[diamond_subclass_own].py",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[diamond_subclass_redeclared].json",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[diamond_subclass_redeclared].py",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[custom_template_assignment].json",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[custom_template_assignment]/",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[diamond_modules].json",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[diamond_modules]/",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_field_nam~011537e5.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_field_nam~3e2388b8.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_field_nam~4d41a9ed.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_field_nam~acabb260.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_field_nam~d810f89f.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_field_nam~ee022646.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_field_name_bi~1a286b75.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_field_name_bi~221e5884.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_field_name_bi~8c3970b3.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_field_name_bi~a0bf641e.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_field_name_bi~c154ba8b.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_field_name_bi~ff0dcbb2.errors.txt",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/diamond_redeclared.json",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/diamond_deeper.json",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/diamond_subclass_redeclared.json",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/diamond_subclass_own.json",
+]
+backends = "*"
+options = [
+    ["--target-python-version", "3.10", "--formatters", "builtin", "--disable-timestamp"],
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/diamond_redeclared.json",
+]
+backends = "*"
+options = [
+    ["--target-python-version", "3.10", "--formatters", "builtin", "--disable-timestamp", "--target-pydantic-version", "2.14"],
+    ["--target-python-version", "3.10", "--formatters", "builtin", "--disable-timestamp", "--no-use-union-operator"],
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/diamond_subclass_own.json",
+]
+backends = "*"
+options = [
+    ["--target-python-version", "3.10", "--formatters", "builtin", "--disable-timestamp", "--target-pydantic-version", "2.12"],
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/diamond_modules",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/diamond_modules/**",
+]
+backends = "*"
+options = [
+    ["--target-python-version", "3.10", "--formatters", "builtin", "--disable-timestamp"],
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/diamond_redeclared.json",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/diamond_deeper.json",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/diamond_subclass_redeclared.json",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases/diamond_subclass_own.json",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases",
+]
+backends = ["pydantic_v2.dataclass"]
+options = [
+    [],
+    ["--preset", "standard-py310-20261128"],
+    ["--preset", "practical-py310-20261128"],
+]

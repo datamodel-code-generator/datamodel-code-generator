@@ -280,8 +280,21 @@ ROOT_MODEL_CLASS_BASES_PAYLOADS: dict[str, dict[str, object]] = {
         "invalid three keys two levels down": {"tagged": THREE_LABELS},
         "invalid int property": {"leaf": {"x": 1}},
     },
+    "closed": {"valid empty": {"labels": {}}, "invalid one key": {"labels": {"a": "x"}}},
+    "closed_member": {"valid empty": {"labels": {}}, "invalid one key": {"labels": {"a": "x"}}},
+    "chain_closed": {
+        "valid empty closed leaf": {"closed_leaf": {}},
+        "invalid one key closed leaf": {"closed_leaf": {"a": "x"}},
+        "invalid one key under a closed middle": {"open_leaf": {"a": "x"}},
+        "valid one key open middle": {"mid": {"a": "x"}},
+        "invalid three keys open middle": {"mid": THREE_LABELS},
+    },
+    "max_properties": {"valid one key": {"labels": {"a": "x"}}, "invalid three keys": {"labels": THREE_LABELS}},
+    "openapi_closed": {"valid empty": {"labels": {}}, "invalid one key": {"labels": {"a": "x"}}},
 }
 """The payloads ``Model`` of each input parses: the label says whether the schema accepts it."""
+ROOT_MODEL_CLASS_BASES_OPEN_API_INPUTS = {"openapi_closed": "root_model_class_bases_closed.yaml"}
+"""The OpenAPI documents of the cases, by input name; every other input is a JSON Schema of the root model bases."""
 
 
 @pytest.mark.parametrize(
@@ -302,6 +315,36 @@ ROOT_MODEL_CLASS_BASES_PAYLOADS: dict[str, dict[str, object]] = {
             id="pod_labels-alias-generic_base",
         ),
         pytest.param("chain", [USE_ROOT_MODEL_TYPE_ALIAS], id="chain-alias"),
+        pytest.param("closed", [USE_ROOT_MODEL_TYPE_ALIAS], id="closed-alias"),
+        pytest.param("closed_member", [USE_ROOT_MODEL_TYPE_ALIAS], id="closed_member-alias"),
+        pytest.param("chain_closed", [USE_ROOT_MODEL_TYPE_ALIAS], id="chain_closed-alias"),
+        pytest.param("openapi_closed", [USE_ROOT_MODEL_TYPE_ALIAS], id="openapi_closed-alias"),
+        *(
+            pytest.param(
+                "pod_labels", [USE_ROOT_MODEL_TYPE_ALIAS, "--extra-fields", extra], id=f"pod_labels-alias-extra_{extra}"
+            )
+            for extra in ("forbid", "ignore", "allow")
+        ),
+        pytest.param(
+            "pod_labels",
+            [USE_ROOT_MODEL_TYPE_ALIAS, "--allow-extra-fields", "--allow-population-by-field-name"],
+            id="pod_labels-alias-allow_extra_fields",
+        ),
+        pytest.param(
+            "pod_labels",
+            [
+                USE_ROOT_MODEL_TYPE_ALIAS,
+                SCHEMA_VALIDATORS,
+                "--use-generic-base-class",
+                *("--extra-fields", "forbid"),
+            ],
+            id="pod_labels-alias-schema_validators-generic_base",
+        ),
+        pytest.param(
+            "max_properties",
+            [USE_ROOT_MODEL_TYPE_ALIAS, KEEP_CONSTRAINED_MAP_ROOTS_AS_CLASSES, *("--extra-fields", "forbid")],
+            id="max_properties-keep_classes-extra_forbid",
+        ),
     ],
 )
 def test_root_model_classes_as_bases(tmp_path: Path, input_name: str, extra_args: list[str]) -> None:
@@ -318,12 +361,24 @@ def test_root_model_classes_as_bases(tmp_path: Path, input_name: str, extra_args
     ``--use-generic-base-class`` it takes no generated base class beside ``Labels``, and in ``chain`` the model ``Leaf``
     with its own field takes its default base instead of ``Mid``, while ``Tagged`` stays a subclass of ``Mid`` two
     levels down; from 0.80.0 to 0.104.0 ``class Leaf(Mid)`` failed at import.
+
+    Such a child writes no ``extra``, which Pydantic refuses on a root model class from 2.2 (#7629), as the root writes
+    none: neither the ``additionalProperties: false`` of its schema (``closed``, an inline member in
+    ``closed_member``, a link of a chain in ``chain_closed``, OpenAPI components in ``openapi_closed``), nor
+    ``--extra-fields``, ``--allow-extra-fields`` (its other config items stay), nor the generated base class its
+    schema validators base inherits under ``--use-generic-base-class`` (it writes the neutral ``extra=None``), nor
+    ``--extra-fields`` on a map root that ``--keep-constrained-map-roots-as-classes`` keeps as a class
+    (``max_properties``). From 0.80.0 each failed at import on Pydantic 2.2 and later; on 2.0 and 2.1 it imported and
+    parsed as now, so a closed child still accepts the map's keys, which its schema rejects.
     """
     output_path = tmp_path / "model.py"
+    openapi_input = ROOT_MODEL_CLASS_BASES_OPEN_API_INPUTS.get(input_name)
     run_main_and_assert(
-        input_path=ROOT_MODEL_CLASS_BASES_PATH / f"{input_name}.json",
+        input_path=(
+            OPEN_API_DATA_PATH / openapi_input if openapi_input else ROOT_MODEL_CLASS_BASES_PATH / f"{input_name}.json"
+        ),
         output_path=output_path,
-        input_file_type="jsonschema",
+        input_file_type="openapi" if openapi_input else "jsonschema",
         extra_args=[
             *("--output-model-type", "pydantic_v2.BaseModel"),
             *extra_args,

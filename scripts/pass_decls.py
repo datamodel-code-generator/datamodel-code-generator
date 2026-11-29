@@ -301,7 +301,13 @@ DELETE_DUPLICATE_MODELS = PassDecl(
     PassKind.TRANSFORM,
     reads=_facts(*Fact, RenderFact.FIELD_ORDER, RenderFact.CLASS_NAMES, RenderFact.MODULE_MEMBERSHIP, RenderFact.PLANS),
     writes=_facts(
-        Fact.MODELS_EXIST, Fact.BASES, Fact.FIELD_ALIASES, Fact.FIELD_TYPES, Fact.NULLABLE, RenderFact.CLASS_NAMES
+        Fact.MODELS_EXIST,
+        Fact.BASES,
+        Fact.FIELD_ALIASES,
+        Fact.FIELD_TYPES,
+        Fact.NULLABLE,
+        RenderFact.CLASS_NAMES,
+        RenderFact.BACKEND_CONFIG,
     ),
     summary="Removes models of the module that render the same as another and redirects their users.",
 )

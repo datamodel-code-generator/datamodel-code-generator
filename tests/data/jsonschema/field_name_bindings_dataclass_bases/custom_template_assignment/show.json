@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Show",
+  "type": "object",
+  "properties": {
+    "date": {
+      "type": "string"
+    },
+    "when": {
+      "type": "string"
+    },
+    "stage-name": {
+      "type": "string",
+      "default": "main"
+    },
+    "capacity": {
+      "type": "integer",
+      "default": 100
+    },
+    "door-code": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "date"
+  ]
+}
