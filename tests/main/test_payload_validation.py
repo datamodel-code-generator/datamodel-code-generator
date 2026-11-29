@@ -1780,8 +1780,9 @@ def test_payload_runtime_pydantic_version_witnesses(
     start_only = (
         witness.get("start_anchored", False) and PYDANTIC_RUNTIME_VERSION < PYDANTIC_V2_PYTHON_RE_SEARCH_RUNTIME_MIN
     )
-    if start_only and below_floor is None:
-        pytest.fail(f"{case_id}: the generation states no floor for the patterns Pydantic {PYDANTIC_VERSION} checks")
+    assert not (start_only and below_floor is None), (
+        f"{case_id}: the generation states no floor for the patterns Pydantic {PYDANTIC_VERSION} checks"
+    )
     if below_floor is not None and not (
         start_only and Version(below_floor) == PYDANTIC_V2_PYTHON_RE_SEARCH_RUNTIME_MIN
     ):
