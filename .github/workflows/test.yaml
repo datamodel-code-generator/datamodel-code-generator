@@ -36,15 +36,9 @@ jobs:
           - tox_env: migration-boundary
             name: migration-boundary
             coverage_name: migration-boundary
-          - tox_env: pydantic200
-            name: pydantic200
-            coverage_name: pydantic200
-          - tox_env: pydantic20
-            name: pydantic20
-            coverage_name: pydantic20
-          - tox_env: pydantic25
-            name: pydantic25
-            coverage_name: pydantic25
+          - tox_env: pydantic282
+            name: pydantic282
+            coverage_name: pydantic282
           - tox_env: pydantic212
             name: pydantic212
             coverage_name: pydantic212
