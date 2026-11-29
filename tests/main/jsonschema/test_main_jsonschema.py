@@ -18268,6 +18268,38 @@ def test_main_jsonschema_property_names_min_max_length(output_file: Path) -> Non
     )
 
 
+def test_main_jsonschema_property_names_string_constraints_target2(output_file: Path) -> None:
+    """Annotate the constrained key of a map with ``StringConstraints`` under ``--target-pydantic-version 2``.
+
+    Target ``2`` writes the forms of Pydantic 2.1, which has ``StringConstraints``; the key keeps the length limits of
+    ``propertyNames``, so a key of two characters is accepted and one of a single character rejected, as the schema
+    does.
+    """
+    input_path = JSON_SCHEMA_DATA_PATH / "property_names_min_max_length.json"
+    run_main_and_assert(
+        input_path=input_path,
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--use-annotated",
+            "--target-pydantic-version",
+            "2",
+        ],
+    )
+    valid = {"ab": 1}
+    invalid = {"a": 1}
+    validator = Draft7Validator(json.loads(input_path.read_text(encoding="utf-8")))
+    validator.validate(valid)
+    with pytest.raises(SchemaValidationError):
+        validator.validate(invalid)
+    with _generated_model(output_file, "property_names_string_constraints_target2", "LengthKeys") as model:
+        model.model_validate(valid)
+        with pytest.raises(ValidationError):
+            model.model_validate(invalid)
+
+
 def test_main_jsonschema_property_names_no_additional(output_file: Path) -> None:
     """Test propertyNames without additionalProperties generates dict with Any value type."""
     run_main_and_assert(

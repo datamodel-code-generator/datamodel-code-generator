@@ -7934,6 +7934,8 @@ single-value-enum-as-const	main/jsonschema/main_jsonschema/property_names_root_m
 single-value-enum-as-const	main/jsonschema/main_jsonschema/property_names_root_model_keys[single-value-enum-as-const].warnings.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 use-annotated	main/jsonschema/main_jsonschema/property_names_root_model_keys[use-annotated].py
 use-annotated	main/jsonschema/main_jsonschema/property_names_root_model_keys[use-annotated].warnings.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+[test_main_jsonschema_property_names_string_constraints_target2]
+	main/jsonschema/main_jsonschema/property_names_string_constraints_target2.py
 [test_main_jsonschema_property_names_true]
 	main/jsonschema/main_jsonschema/property_names_true.py
 [test_main_jsonschema_property_names_true_additional_properties_schema_with_properties]
