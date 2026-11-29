@@ -1025,21 +1025,20 @@ def disable_union_operator_for_forward_ref(
     inlined_holders: Callable[[DataType], tuple[DataType, ...]],
     *,
     use_typing_generics: bool = False,
-    through_containers: bool = True,
 ) -> None:
     """Keep a quoted name out of ``|`` and, with ``use_typing_generics``, out of builtin generics.
 
-    With ``through_containers``, every union above the name through its parent stops using ``|``, containers
-    included. A string cannot be an operand of ``|``, so every union that joins the name, itself or through the unions
-    it spreads, and every type whose hint is the name, as it joins its ``None``, stop using it too where they hold the
-    name through a type sharing the parent's children, as the sites of a collapsed root model do
-    (``inlined_holders``). A container ends this walk: it takes the name inside its brackets, and ``list["Event"] |
-    None`` evaluates, so without ``through_containers`` only this walk runs. With ``use_typing_generics``, every type
-    above the name through its parent and every type holding the name itself writes the ``typing`` generic, as a
-    builtin generic before Python 3.11 does not resolve a string it holds.
+    A name written as quoted text climbs past a container, as released: every union above it through its parent stops
+    using ``|``, containers included. The unquoted name of a string alias stops at a container, as released:
+    ``list[EventRef] | None`` evaluates. A string cannot be an operand of ``|``, so every union that joins the name,
+    itself or through the unions it spreads, and every type whose hint is the name, as it joins its ``None``, stop
+    using it too where they hold the name through a type sharing the parent's children, as the sites of a collapsed
+    root model do (``inlined_holders``). A container ends this walk: it takes the name inside its brackets. With
+    ``use_typing_generics``, every type above the name through its parent and every type holding the name itself
+    writes the ``typing`` generic, as a builtin generic before Python 3.11 does not resolve a string it holds.
     """
     graph_builder.drop_union_operator(data_type)
-    parent = data_type.parent if through_containers else None
+    parent = data_type.parent if data_type.is_quoted_text else None
     while isinstance(parent, DataType):
         if parent.is_union:
             graph_builder.drop_union_operator(parent)
@@ -1424,9 +1423,7 @@ def keep_string_alias_names_out_of_union_operator(
         for field in model.fields:
             for data_type in field.data_type.all_data_types:
                 if data_type.names_string_alias:
-                    disable_union_operator_for_forward_ref(
-                        data_type, builder, inlined_holders, through_containers=False
-                    )
+                    disable_union_operator_for_forward_ref(data_type, builder, inlined_holders)
 
 
 def settle_module_unused_models(

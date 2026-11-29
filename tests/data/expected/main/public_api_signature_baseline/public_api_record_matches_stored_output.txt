@@ -5544,6 +5544,8 @@ class DataType(_BaseModel)
     @property
     def names_string_alias(self) -> bool
     @property
+    def is_quoted_text(self) -> bool
+    @property
     def adds_reference_null(self) -> bool
     @property
     def has_target_null(self) -> bool

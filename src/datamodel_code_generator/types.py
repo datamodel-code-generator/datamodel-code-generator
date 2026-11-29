@@ -1172,6 +1172,15 @@ class DataType(_BaseModel):  # noqa: PLR0904
         """
         return self._alias_value_kind(()) == "string"
 
+    @property
+    def is_quoted_text(self) -> bool:
+        """Return whether the type hint is written as quoted text: a quoted name or one forward-reference string.
+
+        Quoted text is a string at runtime, so a union above it, containers included, cannot use ``|``. The unquoted
+        name of a string ``TypeAlias`` is not quoted text: a container holding it joins ``|``.
+        """
+        return self._writes_quoted_text or self._is_forward_reference
+
     def _alias_value_kind(self, chain: tuple[Reference, ...]) -> _AliasValueKind:
         """Return what the type hint is at runtime as the name of a ``TypeAlias``: None, a string or another type.
 
