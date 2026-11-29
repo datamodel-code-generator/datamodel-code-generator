@@ -1,0 +1,6 @@
+[[change]]
+id = "fix-7650"
+extends = "heki-012-hook-pin"
+covers = [
+    "main/generation_observation/generation_observation[DataModelType.MsgspecStruct].txt",
+]

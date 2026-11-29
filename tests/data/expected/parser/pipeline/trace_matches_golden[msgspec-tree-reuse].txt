@@ -59,6 +59,7 @@ update_type_aliases
 collect_live_models
 set_validate_default_on_fields
 warn_required_assignments_after_defaults
+keep_string_alias_names_out_of_union_operator
 fix_tag_opt_out_field_ordering
 finalize_rendered_nullability
 collect_all_models

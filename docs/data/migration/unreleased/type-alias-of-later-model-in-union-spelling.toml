@@ -3,8 +3,8 @@ id = "type-alias-of-later-model-in-union-spelling"
 category = "default-fix"
 title = "A union joining the TypeAlias of a model defined later writes Union where the module already imported"
 summary = "An alias of a model defined later is written EventRef: TypeAlias = \"Event\", so the name EventRef is the string \"Event\" at runtime. A union joining it with an Annotated, Literal or TypeAliasType member, and every such union of a dataclasses, msgspec or TypedDict module that defers its annotations, already imported, and now writes Union and Optional as a quoted name does, like the unions that failed before. Class names, field names, bases, field order, required-ness, signatures, payload verdicts, parsed values and the JSON schema are the same; typing.get_type_hints and msgspec decoding, which raised TypeError on such a union, now read it."
-refs = ["#1", "#7650"]
-decision = ["#1"]
+refs = ["#7654", "#7650"]
+decision = ["#7654"]
 kind = "default-output"
 action = "review"
 source = "release-note"

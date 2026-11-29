@@ -3,7 +3,7 @@ id = "type-alias-of-later-model-in-union-input-count"
 category = "docs-text"
 title = "Schema files the payload test discovers after the TypeAlias union cases"
 summary = "The count of discovered schema files grows by the input of the TypeAlias union cases; the package writes the same output."
-refs = ["#1"]
+refs = ["#7654"]
 covers = [
     "main/payload_validation/cases_cover_discovered_schema_files.txt",
 ]
