@@ -29,7 +29,7 @@ if TYPE_CHECKING:
 
     from datamodel_code_generator.imports import Imports, _ImportKey
     from datamodel_code_generator.model.base import DataModel, DataModelFieldBase
-    from datamodel_code_generator.parser._passes._shared import RuntimeExpressionFlags
+    from datamodel_code_generator.parser._passes._shared import RuntimeExpressionFlagsHost
     from datamodel_code_generator.parser._passes._state import (
         DecidedImportAliases,
         ParseConfigView,
@@ -191,7 +191,7 @@ def _alias_additional_imports(
             model._additional_imports[index] = aliased_import
 
 
-def alias_module_shadowed_imports(host: RuntimeExpressionFlags, state: _ModuleState[ParseConfigView]) -> None:
+def alias_module_shadowed_imports(host: RuntimeExpressionFlagsHost, state: _ModuleState[ParseConfigView]) -> None:
     """Alias the imports a field name of the module hides and keep the aliases for the types later passes write."""
     state.decided_import_aliases = alias_shadowed_imports(host, state.model_list, state.all_module_fields)
 
@@ -234,7 +234,7 @@ def apply_decided_import_aliases(host: DecidedImportAliasesHost, _: object) -> N
 
 
 def alias_shadowed_imports(
-    host: RuntimeExpressionFlags,
+    host: RuntimeExpressionFlagsHost,
     models: list[DataModel],
     all_model_field_names: set[str],
     *,

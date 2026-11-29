@@ -554,7 +554,7 @@ class InheritedFieldHost(Protocol):
         """Return whether a model uses the configured root model representation."""
 
 
-class RuntimeExpressionFlags(GraphBuilderHost, Protocol):
+class RuntimeExpressionFlagsHost(GraphBuilderHost, Protocol):
     """The shared imports and per-run flags that passes creating runtime expressions write on the parser."""
 
     _has_bound_python_types: bool
@@ -569,7 +569,7 @@ class RuntimeExpressionFlags(GraphBuilderHost, Protocol):
         """The imports every module shares."""
 
 
-def register_runtime_expression(host: RuntimeExpressionFlags) -> None:
+def register_runtime_expression(host: RuntimeExpressionFlagsHost) -> None:
     """Mark a parser-owned expression created after the initial import scan."""
     host._has_runtime_expressions = True
 
@@ -651,7 +651,7 @@ def merged_models(host: MergedDuplicatesHost, model: DataModel) -> list[DataMode
 
 
 def normalize_default_value_constraints(
-    host: RuntimeExpressionFlags,
+    host: RuntimeExpressionFlagsHost,
     models: list[DataModel],
     *,
     data_type_manager: DataTypeManager,
