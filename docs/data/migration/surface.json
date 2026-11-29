@@ -133,6 +133,7 @@
   "intersect_merged_allof_members",
   "keep_bases_beside_generic_base_class",
   "keep_bases_of_typed_dicts_listed_before_their_parents",
+  "keep_constrained_map_roots_as_classes",
   "keep_constrained_root_models_in_every_container",
   "keep_content_parameter_refs",
   "keep_defaults_of_inherited_required_fields",
@@ -153,6 +154,7 @@
   "keyword_only",
   "locked",
   "lockfile",
+  "merge_config_of_generated_bases",
   "merge_message_trait_headers",
   "merge_msgspec_str_like_union_members",
   "merge_shared_variant_tags",
@@ -290,6 +292,7 @@
   "use_operation_id_as_name",
   "use_pendulum",
   "use_plain_alias_for_recursive_models",
+  "use_root_model_any_for_custom_type_path",
   "use_root_model_sequence_interface",
   "use_root_model_type_alias",
   "use_root_types_for_mixed_union_map_keys",
@@ -942,6 +945,12 @@
    ],
    "choices": null
   },
+  "--keep-constrained-map-roots-as-classes": {
+   "aliases": [
+    "--no-keep-constrained-map-roots-as-classes"
+   ],
+   "choices": null
+  },
   "--keep-constrained-root-models-in-every-container": {
    "aliases": [
     "--no-keep-constrained-root-models-in-every-container"
@@ -1068,6 +1077,12 @@
   },
   "--lockfile": {
    "aliases": [],
+   "choices": null
+  },
+  "--merge-config-of-generated-bases": {
+   "aliases": [
+    "--no-merge-config-of-generated-bases"
+   ],
    "choices": null
   },
   "--merge-message-trait-headers": {
@@ -1297,6 +1312,7 @@
     "practical-py310-20261124",
     "practical-py310-20261125",
     "practical-py310-20261127",
+    "practical-py310-20261128",
     "practical-py311-20260619",
     "practical-py311-20260826",
     "practical-py311-20260909",
@@ -1314,6 +1330,7 @@
     "practical-py311-20261124",
     "practical-py311-20261125",
     "practical-py311-20261127",
+    "practical-py311-20261128",
     "practical-py312-20260619",
     "practical-py312-20260826",
     "practical-py312-20260909",
@@ -1331,6 +1348,7 @@
     "practical-py312-20261124",
     "practical-py312-20261125",
     "practical-py312-20261127",
+    "practical-py312-20261128",
     "practical-py313-20260619",
     "practical-py313-20260826",
     "practical-py313-20260909",
@@ -1348,6 +1366,7 @@
     "practical-py313-20261124",
     "practical-py313-20261125",
     "practical-py313-20261127",
+    "practical-py313-20261128",
     "practical-py314-20260619",
     "practical-py314-20260826",
     "practical-py314-20260909",
@@ -1365,6 +1384,7 @@
     "practical-py314-20261124",
     "practical-py314-20261125",
     "practical-py314-20261127",
+    "practical-py314-20261128",
     "practical-py315-20261015",
     "practical-py315-20261017",
     "practical-py315-20261027",
@@ -1379,6 +1399,7 @@
     "practical-py315-20261124",
     "practical-py315-20261125",
     "practical-py315-20261127",
+    "practical-py315-20261128",
     "standard-py310-20260619",
     "standard-py310-20260826",
     "standard-py310-20260909",
@@ -1396,6 +1417,7 @@
     "standard-py310-20261124",
     "standard-py310-20261125",
     "standard-py310-20261127",
+    "standard-py310-20261128",
     "standard-py311-20260619",
     "standard-py311-20260826",
     "standard-py311-20260909",
@@ -1413,6 +1435,7 @@
     "standard-py311-20261124",
     "standard-py311-20261125",
     "standard-py311-20261127",
+    "standard-py311-20261128",
     "standard-py312-20260619",
     "standard-py312-20260826",
     "standard-py312-20260909",
@@ -1430,6 +1453,7 @@
     "standard-py312-20261124",
     "standard-py312-20261125",
     "standard-py312-20261127",
+    "standard-py312-20261128",
     "standard-py313-20260619",
     "standard-py313-20260826",
     "standard-py313-20260909",
@@ -1447,6 +1471,7 @@
     "standard-py313-20261124",
     "standard-py313-20261125",
     "standard-py313-20261127",
+    "standard-py313-20261128",
     "standard-py314-20260619",
     "standard-py314-20260826",
     "standard-py314-20260909",
@@ -1464,6 +1489,7 @@
     "standard-py314-20261124",
     "standard-py314-20261125",
     "standard-py314-20261127",
+    "standard-py314-20261128",
     "standard-py315-20261015",
     "standard-py315-20261017",
     "standard-py315-20261027",
@@ -1477,7 +1503,8 @@
     "standard-py315-20261123",
     "standard-py315-20261124",
     "standard-py315-20261125",
-    "standard-py315-20261127"
+    "standard-py315-20261127",
+    "standard-py315-20261128"
    ]
   },
   "--profile": {
@@ -2089,6 +2116,12 @@
    ],
    "choices": null
   },
+  "--use-root-model-any-for-custom-type-path": {
+   "aliases": [
+    "--no-use-root-model-any-for-custom-type-path"
+   ],
+   "choices": null
+  },
   "--use-root-model-sequence-interface": {
    "aliases": [],
    "choices": null
@@ -2552,6 +2585,20 @@
    "standard-py313-20261127": "cf4abe8828859f6c",
    "standard-py314-20261127": "cf4abe8828859f6c",
    "standard-py315-20261127": "cf4abe8828859f6c"
+  },
+  "20261128": {
+   "practical-py310-20261128": "4ee52afa13d460cc",
+   "practical-py311-20261128": "4dd3800f9d7e0a4b",
+   "practical-py312-20261128": "4dd3800f9d7e0a4b",
+   "practical-py313-20261128": "4dd3800f9d7e0a4b",
+   "practical-py314-20261128": "4dd3800f9d7e0a4b",
+   "practical-py315-20261128": "4dd3800f9d7e0a4b",
+   "standard-py310-20261128": "93205efec424cace",
+   "standard-py311-20261128": "ad1c2cb3ff78d7fd",
+   "standard-py312-20261128": "ad1c2cb3ff78d7fd",
+   "standard-py313-20261128": "ad1c2cb3ff78d7fd",
+   "standard-py314-20261128": "ad1c2cb3ff78d7fd",
+   "standard-py315-20261128": "ad1c2cb3ff78d7fd"
   }
  },
  "python_api": [
