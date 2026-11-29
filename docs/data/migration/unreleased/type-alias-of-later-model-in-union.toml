@@ -2,7 +2,7 @@
 id = "type-alias-of-later-model-in-union"
 category = "crash-fix"
 title = "A union joining the TypeAlias of a model defined later writes Union"
-summary = "With --target-pydantic-version 2 a pydantic dataclass alias of a model defined later is written EventRef: TypeAlias = \"Event\", so the name EventRef is the string \"Event\" at runtime and EventRef | None, EventRef | int or an alias body joining it failed at import (since 0.84.0; since 0.78.0 next to Pydantic before 2.10). The same alias of the TypeAlias class (dataclasses, msgspec and TypedDict up to Python 3.11) failed at import in an alias body or a functional TypedDict, and in typing.get_type_hints and every msgspec decode in a class. Every union that joins such a name, through a chain of aliases too, and its None join now write Union and Optional, as a quoted name does. Class names, field names, bases, field order, required-ness, signatures and parsed values are the same; only the spelling of those annotations changes."
+summary = "With --target-pydantic-version 2 a pydantic dataclass alias of a model defined later is written EventRef: TypeAlias = \"Event\", so the name EventRef is the string \"Event\" at runtime and EventRef | None, EventRef | int or an alias body joining it failed at import (since 0.84.0; since 0.78.0 next to Pydantic before 2.10). The same alias of the TypeAlias class (dataclasses, msgspec and TypedDict up to Python 3.11) failed at import in an alias body or a functional TypedDict, and in typing.get_type_hints and every msgspec decode in a class. Every union that joins such a name, through a chain of aliases too, and its None join now write Union and Optional, as a quoted name does; a union of containers that hold the name, such as list[EventRef] | None, evaluates and keeps |. Class names, field names, bases, field order, required-ness, signatures and parsed values are the same; only the spelling of those annotations changes."
 refs = ["#7654", "#7650"]
 kind = "default-output"
 action = "none"
@@ -14,6 +14,10 @@ covers = [
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference[chain].py",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference[constrained_union].payloads.txt",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference[constrained_union].py",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference[container_member].payloads.txt",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference[container_member].py",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference[container_union].payloads.txt",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference[container_union].py",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference[described_alias].payloads.txt",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference[described_alias].py",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference[dict].payloads.txt",
@@ -50,18 +54,32 @@ covers = [
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference[union_member].py",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference[unquoted_chain].payloads.txt",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference[unquoted_chain].py",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[container-dataclass].payloads.txt",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[container-dataclass]/",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[container-msgspec-exact-imports].payloads.txt",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[container-msgspec-exact-imports]/",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[container-pydantic_v2-dataclass].payloads.txt",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[container-pydantic_v2-dataclass]/",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[dataclass].payloads.txt",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[dataclass]/",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[msgspec].payloads.txt",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[msgspec]/",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[pydantic_v2-dataclass].payloads.txt",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[pydantic_v2-dataclass]/",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[dataclass-container_member].payloads.txt",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[dataclass-container_member].py",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[dataclass-container_union].payloads.txt",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[dataclass-container_union].py",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[dataclass-nullable].payloads.txt",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[dataclass-nullable].py",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[dataclass-nullable_wrapper].payloads.txt",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[dataclass-nullable_wrapper].py",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[dataclass-union_alias].payloads.txt",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[dataclass-union_alias].py",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[msgspec-container_member].payloads.txt",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[msgspec-container_member].py",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[msgspec-container_union].payloads.txt",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[msgspec-container_union].py",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[msgspec-nullable].payloads.txt",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[msgspec-nullable].py",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[msgspec-nullable_wrapper].payloads.txt",
@@ -70,6 +88,8 @@ covers = [
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[msgspec-union_alias].py",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[typeddict-class].payloads.txt",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[typeddict-class].py",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[typeddict-container_member].payloads.txt",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[typeddict-container_member].py",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[typeddict-functional].payloads.txt",
     "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_other_backends[typeddict-functional].py",
     "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_evaluated~183f4c16.errors.txt",

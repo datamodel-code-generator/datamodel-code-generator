@@ -13,6 +13,7 @@ source = "release-note"
 input = [
     "tests/data/jsonschema/evaluated_alias_forward_ref_chain.json",
     "tests/data/jsonschema/evaluated_alias_forward_ref_constrained_union.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_container_union.json",
     "tests/data/jsonschema/evaluated_alias_forward_ref_dashed.json",
     "tests/data/jsonschema/evaluated_alias_forward_ref_described_alias.json",
     "tests/data/jsonschema/evaluated_alias_forward_ref_field_default.json",
