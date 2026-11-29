@@ -196,8 +196,8 @@ the parsers and the model backends check, with what an unset target means for it
 client targets imply when none is set is still written in `base_config.py`. Leaving the option unset gives the newest
 supported feature forms, while config key naming keeps its existing rule (`populate_by_name` unless the target is
 `2.11` or later); `2` writes the forms of Pydantic 2.1. Since 0.106.0 that includes `StringConstraints` for
-constrained strings with `--use-annotated`, and `pydantic_v2.dataclass` output no longer aliases the names only
-Pydantic 2.0 binds in a class body; both forms validate the same values on Pydantic 2.1 and later.
+constrained strings with `--use-annotated`, which validates the same values as `Field(...)` on Pydantic 2.1 and
+later. `pydantic_v2.dataclass` output for `2` still aliases the names Pydantic 2.0 binds in a class body.
 The constructs written for every target without an older form also have a row there, and the generation warns when
 they need a newer Pydantic than the target (see
 [Targeting a Pydantic version](output-model-types.md#targeting-a-pydantic-version)).

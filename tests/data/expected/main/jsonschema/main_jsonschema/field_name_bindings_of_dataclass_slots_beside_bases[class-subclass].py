@@ -3,9 +3,8 @@
 
 from __future__ import annotations
 
-from typing import TypeAlias
-
 from pydantic.dataclasses import dataclass
+from typing_extensions import TypeAliasType
 
 
 @dataclass
@@ -27,4 +26,4 @@ class Concert(Event):
     other: Place_aliased | None = None
 
 
-Model: TypeAlias = Concert
+Model = TypeAliasType("Model", Concert)

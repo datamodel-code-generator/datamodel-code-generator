@@ -4,12 +4,11 @@
 from __future__ import annotations
 
 from builtins import str as str_aliased
-from typing import TypeAlias
 
 from pydantic.dataclasses import dataclass
 
 
-@dataclass(slots=True)
+@dataclass
 class Event:
     str: int | None = None
 
@@ -19,4 +18,4 @@ class Concert(Event):
     label: str_aliased | None = None
 
 
-Model: TypeAlias = Concert
+type Model = Concert

@@ -2455,6 +2455,9 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
     """How the library binds the inherited names a base's field declaration gives the class, where it evaluates the
     annotations of a subclass in the namespace of its bases (``EVALUATES_ANNOTATIONS_IN_BASES``): the regimes
     (``_InheritedRegime``) of its releases, of which ``_inherited_attribute_regimes`` keeps those the target admits."""
+    _SETS_INHERITED_DEFAULTS: ClassVar[bool] = False
+    """Whether a release of the library sets the defaults of inherited fields on the class before it evaluates its
+    annotations, which ``_inherited_default_bindings`` keeps where the target admits that release."""
     _EVALUATES_COLLECTED_ANNOTATIONS: ClassVar[bool] = False
     """Whether the library evaluates the annotations of the inherited fields too in the namespace of the class."""
     FIELD_ASSIGNMENT_CHECKER: ClassVar[Callable[[DataModelFieldBase], bool]] = staticmethod(_has_field_assignment)
@@ -3454,15 +3457,34 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
         }
 
     def inherited_namespace_bindings(self) -> dict[str, Literal["none", "object"]]:
-        """Return the inherited defaults that the library binds on the class before it evaluates its own annotations.
+        """Return the inherited names that the library binds on the class before it evaluates its own annotations.
 
-        By the name of each inherited field whose default the namespace of the class then holds beside its class body:
-        ``none`` for ``None``, ``object`` for any other value. These are the inherited names the library binds where a
-        base's attribute is a field declaration and the slots the class holds for the fields of its bases
-        (``_inherited_attribute_bindings``); Pydantic sets the defaults of the class body only, which the own field
-        names decide. A library without such regimes or slots binds none.
+        By the name of each inherited field whose value the namespace of the class then holds beside its class body:
+        ``none`` for ``None``, ``object`` for any other value. These are the defaults the library sets on the class
+        (``_inherited_default_bindings``), the inherited names it binds where a base's attribute is a field declaration
+        and the slots the class holds for the fields of its bases (``_inherited_attribute_bindings``). A library with
+        none of them binds none.
         """
-        return self._inherited_attribute_bindings()
+        return _merged_bindings(self._inherited_default_bindings(), self._inherited_attribute_bindings())
+
+    def _inherited_default_bindings(self) -> dict[str, Literal["none", "object"]]:
+        """Return the inherited defaults that the library sets on the class before it evaluates its own annotations.
+
+        Where the library sets the defaults of the fields it collects on the class (``_SETS_INHERITED_DEFAULTS``), those
+        are the fields of the class with its bases (``get_effective_fields``) that its body does not declare and that
+        its constructor takes with a value. The other libraries set none.
+        """
+        if not (self._SETS_INHERITED_DEFAULTS and self.base_classes):
+            return {}
+        body = {field.name for field in _class_body_fields(self)}
+        return {
+            name: "none" if field.default is None else "object"
+            for field in get_effective_fields(self)
+            if (name := field.name) is not None
+            and name not in body
+            and (facts := self._field_assignment_facts(field)).constructor_default == "value"
+            and facts.participates_in_constructor
+        }
 
     def collected_annotation_owners(self) -> dict[str, DataModel]:
         """Return the base declaring each inherited field whose annotation the library evaluates in this class.
