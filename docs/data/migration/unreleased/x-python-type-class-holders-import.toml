@@ -8,6 +8,7 @@ kind = "default-output"
 action = "none"
 source = "release-note"
 covers = [
+    "main/jsonschema/main_jsonschema/main_builtin_field_names_python_315_builtins[python-3.15].py",
     "main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[as-written].py",
     "main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[ast-list].py",
     "main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[collapse-root-models].py",
