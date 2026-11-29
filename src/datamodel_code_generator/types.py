@@ -766,6 +766,12 @@ class DataType(_BaseModel):  # noqa: PLR0904
 
     An input model's class, or with ``--use-root-model-any-for-custom-type-path`` a class named by ``customTypePath``.
     """
+    names_unknown_class: bool = False
+    """Whether the type is an ``x-python-type`` text on an object schema that names a class the generator does not know.
+
+    Like a class named by ``customTypePath`` (``names_class_by_text``), the class is unknown without importing it, so
+    a model that builds it, a root model excepted, assumes it needs ``arbitrary_types_allowed``.
+    """
     literals: list[Union[StrictBool, StrictInt, StrictStr]] = Field(default_factory=list)
     enum_member_literals: list[tuple[str, str]] = Field(default_factory=list)  # [(EnumClassName, member_name), ...]
     enum_member_tag_values: tuple[Union[StrictBool, StrictInt, StrictStr], ...] = ()

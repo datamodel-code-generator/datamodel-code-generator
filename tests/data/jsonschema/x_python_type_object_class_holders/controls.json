@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Holder",
+  "type": "object",
+  "properties": {
+    "plain": {"$ref": "#/$defs/LoggerBase"},
+    "described": {"$ref": "#/$defs/LoggerBase", "description": "A logger."},
+    "titled": {"$ref": "#/$defs/LoggerBase", "title": "Titled"},
+    "defaulted": {"$ref": "#/$defs/LoggerBase", "default": null},
+    "allOfRef": {"allOf": [{"$ref": "#/$defs/LoggerBase"}], "minProperties": 1},
+    "allOfSibling": {"allOf": [{"$ref": "#/$defs/LoggerBase", "minProperties": 1}]},
+    "noType": {"x-python-type": "logging.Logger"},
+    "typeList": {"type": ["object", "null"], "x-python-type": "logging.Logger"},
+    "path": {"type": "string", "x-python-type": "pathlib.Path"},
+    "pathRef": {"$ref": "#/$defs/PathBase", "minLength": 1}
+  },
+  "$defs": {
+    "LoggerBase": {"type": "object", "x-python-type": "logging.Logger"},
+    "PathBase": {"type": "string", "x-python-type": "pathlib.Path"}
+  }
+}
