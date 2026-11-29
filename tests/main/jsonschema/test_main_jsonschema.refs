@@ -16313,6 +16313,36 @@ typed-dict	main/jsonschema/main_jsonschema/x_python_type_binding_collisions[type
 	main/jsonschema/main_jsonschema/x_python_type_nested_unknown_type.py
 [test_x_python_type_no_schema_type]
 	main/jsonschema/main_jsonschema/x_python_type_no_schema_type.py
+[test_x_python_type_object_class_holders_import]
+as-written	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[as-written].py
+ast-list	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[ast-list].py
+collapse-root-models	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[collapse-root-models].py	= main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[as-written].py
+field-slice	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[field-slice].py
+inline	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[inline].py
+inline-items	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[inline-items].py
+inline-map-value	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[inline-map-value].py
+items	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[items].py
+pydantic-dataclass	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[pydantic-dataclass].py
+ref-max-properties	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[ref-max-properties].py	= main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[as-written].py
+ref-min-properties	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[ref-min-properties].py
+required	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[required].py
+root-holding-class-collapsed	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[root-holding-class-collapsed].py
+root-memoryview	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[root-memoryview].py
+root-model-any-option	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[root-model-any-option].py	= main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[as-written].py
+root-range	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[root-range].py
+type-alias	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[type-alias].py
+union-member	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[union-member].py
+use-annotated	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[use-annotated].py	= main/jsonschema/main_jsonschema/x_python_type_object_class_holders_import[as-written].py
+[test_x_python_type_object_class_holders_written]
+controls	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[controls].py
+controls-pydantic-dataclass	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[controls-pydantic-dataclass].py
+dataclass	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[dataclass].py
+inline-msgspec	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[inline-msgspec].py
+known-classes	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[known-classes].py
+msgspec	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[msgspec].py
+root-holding-buildable	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[root-holding-buildable].py
+root-holding-class	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[root-holding-class].py
+typed-dict	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[typed-dict].py
 [test_x_python_type_object_root]
 allow-extra-fields	main/jsonschema/main_jsonschema/x_python_type_object_root[allow-extra-fields].py
 as-written	main/jsonschema/main_jsonschema/x_python_type_object_root[as-written].py

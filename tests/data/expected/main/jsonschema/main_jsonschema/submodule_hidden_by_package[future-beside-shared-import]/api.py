@@ -5,11 +5,14 @@ from __future__ import annotations
 
 from collections import Counter
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 from .annotations import Counter as Counter_1
 
 
 class Order(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     counter: Counter_1 | None = None
     tally: Counter[str] | None = None

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Holder",
+  "type": "object",
+  "properties": {
+    "b": {"$ref": "#/$defs/Many"}
+  },
+  "$defs": {
+    "Many": {"type": "array", "items": {"type": "object", "x-python-type": "logging.Logger"}}
+  }
+}

@@ -18418,6 +18418,33 @@ def test_x_python_type_object_component_holds_its_value(output_file: Path) -> No
             basket.model_validate({"thing": {}, "requiredNullable": None})
 
 
+@pytest.mark.allow_direct_assert("the generated modules' classes and values are the payload facts under test")
+def test_x_python_type_object_class_holders_modular(output_dir: Path) -> None:
+    """Allow arbitrary types in a module's model holding an x-python-type class of another module (#7624).
+
+    ``api.Holder`` holds ``core.LoggerBase`` through ``$ref`` siblings of OpenAPI 3.1: ``minProperties`` parses a
+    merged copy, typed ``Logger``, and so does an array item, which a type alias ``Item`` holds; ``description``
+    keeps the reference. The holder allows arbitrary types, ``core`` and ``api.Other`` are written as before.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "x_python_type_object_class_holders_modular.json",
+        output_path=output_dir,
+        input_file_type="openapi",
+    )
+    logger = logging.getLogger("x_python_type_object_class_holders_modular")
+    payload = {"b": logger, "described": logger, "inline": logger, "items": [logger]}
+    with _generated_package_module(output_dir, "api") as api_module:
+        parsed = api_module.Other.model_validate({"h": payload})
+        assert (parsed.h.b, parsed.h.described.root, parsed.h.inline, parsed.h.items) == (
+            logger,
+            logger,
+            logger,
+            [logger],
+        )
+        with pytest.raises(pydantic.ValidationError):
+            api_module.Holder.model_validate({"b": {}})
+
+
 @pytest.mark.allow_direct_assert("the naming record of a parsed model is internal state with no generated output")
 def test_x_python_type_object_component_keeps_its_naming_record() -> None:
     """Keep on a fieldless class written as a root the naming record of the frame its class was built in (#7581).
