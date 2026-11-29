@@ -133,7 +133,7 @@ def test_regex_literal_surrogate(output_file: Path, output_type: str) -> None:
         pytest.param(
             ["--output-model-type", "pydantic_v2.BaseModel", "--use-type-alias", "--target-pydantic-version", "2"],
             id="model-type-alias-target-2",
-            marks=pytest.mark.filterwarnings("ignore:The generated models need pydantic>=2.5:UserWarning"),
+            marks=pytest.mark.filterwarnings("ignore:The generated models need pydantic>=2.9:UserWarning"),
         ),
         pytest.param(["--output-model-type", "pydantic_v2.dataclass", "--use-type-alias"], id="dataclass-type-alias"),
     ],
