@@ -2,13 +2,21 @@
 id = "target-2-writes-the-pydantic-2-1-forms"
 category = "default-fix"
 title = "Code generated for target 2 uses the Pydantic 2.1 forms"
-summary = "--target-pydantic-version 2 now writes the forms of Pydantic 2.1: constrained strings with --use-annotated use StringConstraints(...) instead of Field(...), and a pydantic_v2.dataclass no longer aliases an import, builtin or class whose name only Pydantic 2.0 binds in the class body of a subclass (Place_aliased, str_aliased). Class names, field names, bases, required-ness and the values valid payloads parse to are the same on Pydantic 2.1.1 to 2.14.1. Decided by the owner on 2026-11-29."
-refs = ["#1"]
-decision = ["#1"]
+summary = "--target-pydantic-version 2 now writes the forms of Pydantic 2.1: constrained strings with --use-annotated use StringConstraints(...) instead of Field(...), and a pydantic_v2.dataclass no longer aliases an import, builtin or class whose name only Pydantic 2.0 binds in the class body of a subclass (Place_aliased, str_aliased); the alias a dataclass with slots needs on Python 3.10, where the class holds a slot of every inherited field, stays. Class names, field names, bases, required-ness and the values valid payloads parse to are the same on Pydantic 2.1.1 to 2.14.1. Decided by the owner on 2026-11-29."
+refs = ["#7655", "#7623"]
+decision = ["#7655"]
 kind = "default-output"
 action = "review"
 source = "release-note"
 covers = [
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.BaseModel-builtin-api].py",
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.BaseModel-builtin-cli].py",
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.BaseModel-external-api].py",
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.BaseModel-external-cli].py",
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.dataclass-builtin-api].py",
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.dataclass-builtin-cli].py",
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.dataclass-external-api].py",
+    "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.dataclass-external-cli].py",
     "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[builtin-target2-optional].py",
     "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[builtin-target2].py",
     "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_in_list-target2].py",
@@ -37,8 +45,6 @@ covers = [
     "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[no_redeclare-target2-optional]/",
     "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[no_redeclare-target2-preset].json",
     "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[no_redeclare-target2-preset]/",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[no_redeclare-target2-slots].json",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[no_redeclare-target2-slots]/",
     "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[no_redeclare-target2].json",
     "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[no_redeclare-target2]/",
     "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[several_bases-target2].json",
@@ -55,4 +61,4 @@ input = [
 ]
 backends = ["pydantic_v2.dataclass"]
 options = [["--target-pydantic-version", "2"]]
-aspects = ["name-removed"]
+aspects = ["import-path-removed", "name-removed"]

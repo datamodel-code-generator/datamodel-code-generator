@@ -1,9 +1,9 @@
 exit: 1
-error: `targets` entry `DataModel.gone_cached` of write-owners `cache:no store operation` names no attribute, method, or `__dict__` key of `DataModel` in the analyzed files
-error: `targets` entry `DataType._read_only` of write-owners `cache:no store operation` names no attribute, method, or `__dict__` key of `DataType` in the analyzed files, unless it is one the code names at run time; `DataType.read` exists
-error: `targets` entry `DataType._gone` of write-owners `presentation:no store operation` names no attribute, method, or `__dict__` key of `DataType` in the analyzed files, unless it is one the code names at run time
-error: `targets` entry `DataType.gone_attribute` of write-owners `presentation:no store operation` names no attribute, method, or `__dict__` key of `DataType` in the analyzed files, unless it is one the code names at run time
-error: `targets` entry `DataType._gone_bookkeeping` of write-owners `bookkeeping` names no attribute, method, or `__dict__` key of `DataType` in the analyzed files, unless it is one the code names at run time; `DataType._bookkeeping` exists
+error: `targets` entry `DataModel.gone_cached` of write-owners `cache:no store operation` (from contracts.toml:6; contract at contracts.toml:4) names no attribute, method, or `__dict__` key of `DataModel` in the analyzed files
+error: `targets` entry `DataType._read_only` of write-owners `cache:no store operation` (from contracts.toml:6; contract at contracts.toml:4) names no attribute, method, or `__dict__` key of `DataType` in the analyzed files, unless it is one the code names at run time; `DataType.read` exists
+error: `targets` entry `DataType._gone` of write-owners `presentation:no store operation` (from contracts.toml:27; contract at contracts.toml:25) names no attribute, method, or `__dict__` key of `DataType` in the analyzed files, unless it is one the code names at run time
+error: `targets` entry `DataType.gone_attribute` of write-owners `presentation:no store operation` (from contracts.toml:27; contract at contracts.toml:25) names no attribute, method, or `__dict__` key of `DataType` in the analyzed files, unless it is one the code names at run time
+error: `targets` entry `DataType._gone_bookkeeping` of write-owners `bookkeeping` (from contracts.toml:37; contract at contracts.toml:35) names no attribute, method, or `__dict__` key of `DataType` in the analyzed files, unless it is one the code names at run time; `DataType._bookkeeping` exists
 src/datamodel_code_generator/model/enum.py:6: MUT201 Enum.mark Enum._new_own
 src/datamodel_code_generator/parser/keys.py:29: MUT201 literal DataType._new_literal
 src/datamodel_code_generator/parser/keys.py:33: MUT201 constant DataType._new_constant

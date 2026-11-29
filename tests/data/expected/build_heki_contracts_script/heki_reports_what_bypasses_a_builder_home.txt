@@ -11,4 +11,4 @@ src/datamodel_code_generator/parser/kinds.py:56: MUT203 via_host datamodel_code_
 src/datamodel_code_generator/parser/kinds.py:56: MUT204 via_host datamodel_code_generator.parser.kinds.KindsHost._build_enum
 src/datamodel_code_generator/parser/maps.py:33: MUT204 flags datamodel_code_generator.types.DataType(is_dict=True)
 src/datamodel_code_generator/parser/maps.py:49: MUT204 subclass_map datamodel_code_generator.types.DataType(is_dict=True)
-src/datamodel_code_generator/parser/maps.py:53: MUT204 seeded_slot datamodel_code_generator.parser.maps.MapsHost._container_flags(slot="dict")
+src/datamodel_code_generator/parser/maps.py:53: MUT204 seeded_slot datamodel_code_generator.parser.maps.MapParser._container_flags(slot="dict")

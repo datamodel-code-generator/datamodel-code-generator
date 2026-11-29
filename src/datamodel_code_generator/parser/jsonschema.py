@@ -348,6 +348,7 @@ from datamodel_code_generator.parser._passes._keys import (
     _DERIVED_FROM_KEY,
     _RAW_SCHEMA_DEFAULT_KEY,
     _RAW_SCHEMA_DEFAULT_UNDEFINED,
+    _RAW_SCHEMA_EXPLICIT_FIELD_EXTRAS_KEY,
     declares_type_list_unique_items,
     with_type_list_unique_items,
 )
@@ -418,7 +419,6 @@ from datamodel_code_generator.parser._schema_reading import (
     _LIGHTWEIGHT_MAX_DEPTH,
     _LIGHTWEIGHT_MAX_UNION_ELEMENTS,
     _MISSING_JSON_POINTER,
-    _RAW_SCHEMA_EXPLICIT_FIELD_EXTRAS_KEY,
     _AllOfItemGroups,
     _constraint_values,
     _declares_key_keywords,

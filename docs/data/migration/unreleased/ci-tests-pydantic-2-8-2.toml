@@ -2,7 +2,7 @@
 id = "ci-tests-pydantic-2-8-2"
 category = "internal"
 title = "CI tests Pydantic 2.8.2 in place of the 2.0 and 2.5 lanes"
-refs = ["#1"]
+refs = ["#7655"]
 covers = [
     "ci_coverage_script/coverage_artifact_cli[entrypoint-complete].txt",
     "ci_coverage_script/coverage_artifact_cli[entrypoint-report-complete].txt",

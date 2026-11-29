@@ -17,6 +17,7 @@ __all__ = [
     "_INLINED_SITE_KEY",
     "_RAW_SCHEMA_DEFAULT_KEY",
     "_RAW_SCHEMA_DEFAULT_UNDEFINED",
+    "_RAW_SCHEMA_EXPLICIT_FIELD_EXTRAS_KEY",
     "_SITE_CONSTRAINTS_KEY",
     "_TYPE_LIST_UNIQUE_ITEMS_KEY",
     "_UNIQUE_ITEMS_SET_KEY",
@@ -40,6 +41,8 @@ _INLINED_SITE_KEY: Final = "_inlined_site"
 """The union site whose union ``--collapse-root-models`` inlined as list items with its ``discriminator=``."""
 _RAW_SCHEMA_DEFAULT_KEY: Final = "_raw_schema_default"
 _RAW_SCHEMA_DEFAULT_UNDEFINED: Final = Sentinel("_RAW_SCHEMA_DEFAULT_UNDEFINED")
+_RAW_SCHEMA_EXPLICIT_FIELD_EXTRAS_KEY: Final = "_raw_schema_explicit_field_extras"
+"""The field extras the property of an override declares itself, before its schema is merged with the inherited one."""
 _SITE_CONSTRAINTS_KEY: Final = "_site_constraints"
 """The constraint keywords an allOf site adds to the ``$ref`` target its type names (``site_constraints``)."""
 _TYPE_LIST_UNIQUE_ITEMS_KEY: Final = "_type_list_unique_items"

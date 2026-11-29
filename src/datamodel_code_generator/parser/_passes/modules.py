@@ -3105,7 +3105,8 @@ def constrain_fields_by_their_reference_sites(parser: ModulesHost, run: ModulesR
                 taken = {key: value for key, value in site.items() if key in counts or key in takes()}
                 constraints_class = _field_constraints_class(type(field))
                 if isinstance(alias, TypeAliasBase) and not layers and (root := alias.fields[0].constraints):
-                    written = root.set_values()
+                    root_constraints: ConstraintsBase = root
+                    written = root_constraints.set_values()
                     taken = {key: value for key, value in taken.items() if key not in written}
                 in_annotated = (
                     bool(taken)

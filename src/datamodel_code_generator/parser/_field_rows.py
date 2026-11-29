@@ -80,7 +80,7 @@ FieldAliasRow: TypeAlias = Literal["required-copy", "final-class", "rename"]
 """
 
 
-class FieldIdentity(TypedDict, total=False):
+class FieldIdentity(TypedDict, total=False, closed=True):
     """The names and aliases a field takes, the attributes ``GenerationStore.set_field_identity`` writes.
 
     A field takes exactly the keys given and keeps the others: a copy takes all of them from the placeholder it

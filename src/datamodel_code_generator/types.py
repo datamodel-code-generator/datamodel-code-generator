@@ -968,7 +968,8 @@ class DataType(_BaseModel):  # noqa: PLR0904
             return
         visited.add(node_id)
         visitor(self)
-        for child in type_children(self):
+        children: tuple[DataType, ...] = type_children(self)
+        for child in children:
             child.walk(visitor, visited)
 
     def find_source(self, source_type: type[SourceT]) -> SourceT | None:  # ty: ignore[invalid-type-form]

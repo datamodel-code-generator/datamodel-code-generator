@@ -1,0 +1,9 @@
+[[change]]
+id = "where-lists-typed-constraints-users"
+category = "internal"
+title = "Type the constraints values the passes read"
+summary = "Two parser functions annotate a field's constraints as ConstraintsBase, so the where script lists them as users of the class; the package writes the same output."
+refs = ["#7653"]
+covers = [
+    "where_script/where_grammar[users-through-a-package].txt",
+]

@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from ast import literal_eval
 from fractions import Fraction
-from functools import partial, wraps
+from functools import wraps
 from itertools import chain
 from operator import is_not, itemgetter
 from types import MappingProxyType
@@ -350,9 +350,8 @@ class _MetaType(DataType):
     @override
     def type_hint(self) -> str:
         """Write ``Annotated`` over the type and the ``Meta()`` call, its arguments sorted by their text."""
-        return subscript_text(
-            "Annotated", (super().type_hint, f"Meta({_meta_keywords_text(self.meta_keywords.items())})")
-        )
+        keywords: dict[str, object] = self.meta_keywords
+        return subscript_text("Annotated", (super().type_hint, f"Meta({_meta_keywords_text(keywords.items())})"))
 
     @property
     @override
@@ -500,7 +499,7 @@ def _attribute_default(data_type: DataType, value: object, seen: frozenset[int] 
                 return _struct_attribute_default(source, value)
         return value
     if (array := data_type in ARRAYS) or data_type in MAPPINGS:
-        entries = (
+        entries: dict[object, object] = (
             dict(enumerate(value))
             if array and not data_type.is_tuple and isinstance(value, list)
             else value
@@ -1150,7 +1149,7 @@ class Struct(DataModel):
     @override
     def has_keyword_only_definition(self) -> bool:
         """Return whether msgspec's class declaration already enables keyword-only fields."""
-        if self._internal_template_data["base_class_kwargs"].get("kw_only") == "True":
+        if self._written_struct_options.get("kw_only") == "True":
             return True
         return _user_struct_options(self).get("kw_only") in {True, "True"}
 
@@ -1306,8 +1305,10 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         """
         return any(self._data_type_writes_hint(member) for member in union_members(data_type))
 
-    _copy_data_type = staticmethod(partial(_copy_data_type, register_references=False, link_parents=False))
-    """Copy a data type tree whose copies keep no parents and register no references."""
+    @staticmethod
+    def _copy_data_type(data_type: DataType) -> DataType:
+        """Copy a data type tree whose copies keep no parents and register no references."""
+        return _copy_data_type(data_type, register_references=False, link_parents=False)
 
     def _copy_data_type_without_top_level_none(self, data_type: DataType) -> DataType:
         """Copy a data type without its top-level None, for a hint that writes None itself.
@@ -1317,7 +1318,8 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         data_type = self._copy_data_type(data_type)
         data_type._strip_null(own=self.nullable is True and not self.type_has_null)  # noqa: SLF001
         if data_type.is_union:
-            data_type.data_types = [child for child in data_type.data_types if not self._data_type_renders_none(child)]
+            members = [child for child in data_type.data_types if not self._data_type_renders_none(child)]
+            return data_type.model_copy(update={"data_types": members})
         return data_type
 
     def _unset_union_data_type(self) -> DataType:
@@ -1909,7 +1911,8 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         ):
             return [], ()
         if isinstance(data_type, _MetaType):
-            constraints += (written := tuple(data_type.meta_keywords.items()))
+            keywords: dict[str, Any] = data_type.meta_keywords
+            constraints += (written := tuple(keywords.items()))
             schema_constraints += written
         kinds = {type(literal).__name__ for literal in data_type.literals} or {data_type.type}
         return [], tuple(
