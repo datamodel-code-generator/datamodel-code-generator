@@ -47,7 +47,6 @@ from jsonschema.validators import validator_for
 from packaging import version
 from pydantic import VERSION as PYDANTIC_VERSION
 from pydantic import PydanticUserError, TypeAdapter, ValidationError
-from pydantic_core import SchemaError
 from referencing import Registry, Resource
 from referencing.exceptions import Unresolvable
 
@@ -40821,26 +40820,6 @@ def test_root_alias_constraints(
             assert_input_unchanged=True,
             **options,
         )
-    if case == "lookaround":
-        try:
-            with _generated_model(
-                DATA_PATH / "python/root_alias_constraints/native_lookaround.py",
-                "native_lookaround_control",
-                "NativeLookaround",
-            ) as native_model:
-                native_model.model_validate("a")
-        except SchemaError as native_error:
-            assert_output(str(native_error) + "\n", name="native_error")
-            with ExitStack() as stack, pytest.raises(SchemaError) as generated_error:
-                stack.enter_context(_generated_model(output_file, "generated_lookaround_probe", "Root"))
-            assert_output(str(generated_error.value) + "\n", name="generated_error")
-            validator = Draft7Validator(json.loads(source.read_text()))
-            payloads = json.loads((DATA_PATH / "python/root_alias_constraints/cases.json").read_text())[case]
-            assert_output(
-                json.dumps([{"payload": p, "native": validator.is_valid(p)} for p in payloads], indent=2) + "\n",
-                name="native",
-            )
-            return
     validator = Draft7Validator(json.loads(source.read_text()))
     payloads = json.loads((DATA_PATH / "python/root_alias_constraints/cases.json").read_text())[case]
     results = []
@@ -40995,15 +40974,6 @@ def test_root_alias_null_constraints(
     payloads = json.loads((DATA_PATH / "payloads/root_alias_null_values.json").read_text())
     validator = Draft7Validator(json.loads(source.read_text()))
     assert_output(json.dumps([validator.is_valid(value) for value in payloads]) + "\n", name="native")
-    try:
-        with _generated_model(DATA_PATH / "python/root_alias_constraints/native_null.py", "native_null", "NativeNull"):
-            pass
-    except AssertionError as native_error:
-        assert_output(str(native_error) + "\n", name="native_error")
-        with ExitStack() as stack, pytest.raises(AssertionError) as generated_error:
-            stack.enter_context(_generated_model(output_file, "generated_null_alias", "Root"))
-        assert_output(str(generated_error.value) + "\n", name="native_error")
-        return
     for value in payloads[1:]:
         assert_generated_model_json_validation(
             output_file,
@@ -41060,22 +41030,6 @@ def test_numeric_allof_types(
     assert_output(json.dumps([str(item.message) for item in captured], indent=2) + "\n", name="warnings")
     payloads = json.loads((DATA_PATH / "python/numeric_allof_types/cases.json").read_text())[case]
     validator = Draft7Validator(schema)
-    if case in json.loads((DATA_PATH / "python/numeric_allof_types/native_null_cases.json").read_text()):
-        try:
-            with _generated_model(
-                DATA_PATH / "python/numeric_allof_types/native_null.py", "native_null_control", "NativeNull"
-            ) as native_model:
-                native_model.model_validate(None)
-        except AssertionError as native_error:
-            assert_output(str(native_error) + "\n", name="native_error")
-            with ExitStack() as stack, pytest.raises(AssertionError) as generated_error:
-                stack.enter_context(_generated_model(output_file, "numeric_allof_type_probe", "Root"))
-            assert_output(str(generated_error.value) + "\n", name="native_error")
-            assert_output(
-                json.dumps([{"payload": p, "native": validator.is_valid(p)} for p in payloads], indent=2) + "\n",
-                name="native",
-            )
-            return
     results = []
     with _generated_model(output_file, "numeric_allof_type_probe", "Root") as model:
         for payload in payloads:
@@ -41182,17 +41136,6 @@ def test_numeric_null_custom_template(output_file: Path, entrypoint: str) -> Non
             field_constraints=True,
             custom_template_dir=template_dir,
         )
-    try:
-        with _generated_model(
-            DATA_PATH / "python/numeric_allof_types/native_null.py", "native_null_control", "NativeNull"
-        ):
-            pass
-    except AssertionError as native_error:
-        assert_output(str(native_error) + "\n", name="native_error")
-        with ExitStack() as stack, pytest.raises(AssertionError) as generated_error:
-            stack.enter_context(_generated_model(output_file, "numeric_custom_null", "Root"))
-        assert_output(str(generated_error.value) + "\n", name="native_error")
-        return
     assert_generated_model_json_validation(
         output_file,
         module_name="numeric_custom_null",
