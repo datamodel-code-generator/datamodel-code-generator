@@ -1,0 +1,2 @@
+Model valid empty: accepted {'labels': {}} as Model
+Model invalid one key: accepted {'labels': {'a': 'x'}} as Model

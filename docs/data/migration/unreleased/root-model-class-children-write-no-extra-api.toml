@@ -1,0 +1,14 @@
+[[change]]
+id = "root-model-class-children-write-no-extra-api"
+category = "api"
+title = "Model hook and store operation that make a model a root model class's subclass"
+summary = "DataModel.mark_root_model_subclass is the hook the generation store runs (GenerationStore.mark_root_model_subclass, GraphBuilder.mark_root_model_subclass) for a model that keeps a root model class it adds nothing to as its base. It does nothing on every model class except the Pydantic v2 models, which drop extra from their config there. Nothing is removed or changed."
+refs = ["#7636"]
+decision = ["#7636"]
+source = "release-note"
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.model.base.DataModel", "datamodel_code_generator.parser.generation.GenerationStore", "datamodel_code_generator.parser.generation.GraphBuilder"] }
+covers = [
+    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
+]
