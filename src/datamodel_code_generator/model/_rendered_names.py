@@ -9,7 +9,8 @@ beside its alias, a builtin or an import a type alias keeps, which a field name 
 loads bare (``_bare_loads_of``), and so does the pass that aliases the module imports named like a builtin, by its own
 row. Each parses the rendered text as the target writes it (``host_parsable``, ``_parsed``); the two binders rewrite
 name nodes at the offsets the parse gives. A model's own fields are the annotated statements of the class body of its
-name (``_class_bodies``), and the names an expression names its name nodes (``_names_of``). Nothing here reads a model.
+name (``_class_bodies``), what that body assigns them (``_class_body_assignments``), and the names an expression names
+its name nodes (``_names_of``). Nothing here reads a model.
 """
 
 from __future__ import annotations
@@ -41,6 +42,48 @@ def _class_bodies(tree: ast.Module, restore_name: Callable[[str], str], class_na
         for statement in tree.body
         if isinstance(statement, ast.ClassDef) and restore_name(statement.name) == class_name
     )
+
+
+_ClassAttributeKind: TypeAlias = Literal["none", "object", "field"]
+"""What a class holds under the name of a field once the library has built it (`DataModel._class_attribute_kinds`).
+
+* ``none``: the value ``None``.
+* ``object``: any other value, or a descriptor.
+* ``field``: the declaration of the field that the library keeps as the attribute (a Pydantic ``FieldInfo``).
+"""
+
+
+def _assigned_kind(value: ast.expr) -> _ClassAttributeKind:
+    """Return what a class holds under a name its body assigns ``value`` to, as the text tells it.
+
+    ``none`` for ``None`` and a call whose first argument is ``None`` (``Field(None, ...)``), ``field`` for any other
+    call that passes no value default: no first argument but ``...`` and no ``default`` keyword (``Field(...)``,
+    ``Field(default_factory=list)``), ``object`` for any other value.
+    """
+    if not isinstance(value, ast.Call):
+        return "none" if isinstance(value, ast.Constant) and value.value is None else "object"
+    first = value.args[0] if value.args else None
+    if isinstance(first, ast.Constant) and first.value is None:
+        return "none"
+    if (first is None or (isinstance(first, ast.Constant) and first.value is Ellipsis)) and all(
+        keyword.arg != "default" for keyword in value.keywords
+    ):
+        return "field"
+    return "object"
+
+
+def _class_body_assignments(rendered: str, class_name: str) -> dict[str, _ClassAttributeKind]:
+    """Return what the class ``class_name`` of ``rendered`` holds under each name its body assigns with an annotation.
+
+    The kind of the value of each annotated assignment (``_assigned_kind``); none where ``rendered`` has no class of
+    that name.
+    """
+    tree, restore_name = _parsed(rendered)
+    return {
+        restore_name(node.target.id): _assigned_kind(node.value)
+        for node in next(_class_bodies(tree, restore_name, class_name), [])
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.value is not None
+    }
 
 
 def _class_body_expressions(statement: ast.stmt) -> tuple[ast.expr, ...]:
