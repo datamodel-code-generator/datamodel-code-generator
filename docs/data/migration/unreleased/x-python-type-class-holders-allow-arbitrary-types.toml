@@ -3,7 +3,7 @@ id = "x-python-type-class-holders-allow-arbitrary-types"
 category = "default-fix"
 title = "A model holding an x-python-type class the generator does not know writes arbitrary_types_allowed"
 summary = "A Pydantic v2 model that holds, in a field typed by an object schema, an x-python-type class the generator does not know by its import (anything but the target's builtins and the typing containers and forms, such as pydantic.BaseModel or collections.Counter) now writes arbitrary_types_allowed=True, as a holder of a customTypePath class does, since whether Pydantic builds the class is unknown without importing it. For a class Pydantic builds the key changes nothing: class names, field names, bases, signatures and parsed values are the same, and the module imports as before. A holder of a class whose import failed with a Pydantic schema error (msgspec.Struct) now imports. A root model holding such a class keeps RootModel[<class>] without the key, as in 0.105.0."
-refs = ["#1"]
+refs = ["#1", "#7624"]
 decision = ["#1"]
 kind = "default-output"
 action = "review"

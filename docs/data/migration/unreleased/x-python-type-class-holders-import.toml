@@ -3,7 +3,7 @@ id = "x-python-type-class-holders-import"
 category = "crash-fix"
 title = "A model holding an x-python-type class that no object fits allows arbitrary types"
 summary = "A Pydantic v2 model whose field, array item, union member or map value is typed by an object schema whose x-python-type names a class the generator does not know (an inline schema, or a $ref with a sibling keyword such as minProperties, which parses a merged copy of the definition) was written without arbitrary_types_allowed and failed at import for a class such as logging.Logger. The model now writes model_config = ConfigDict(arbitrary_types_allowed=True), as a holder of a customTypePath class does; a pydantic dataclass writes it in its decorator. Only modules that failed to import change; class names, field names, bases, field types and parsed values are the same. A root model that holds such a class keeps RootModel[<class>] as in 0.105.0."
-refs = ["#1"]
+refs = ["#1", "#7624"]
 kind = "default-output"
 action = "none"
 source = "release-note"
