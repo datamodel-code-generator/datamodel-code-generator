@@ -3730,6 +3730,8 @@ class GenerationStore
     @staticmethod
     def restore_required_inherited_field(model: DataModel, field_: DataModelFieldBase) -> bool
     @staticmethod
+    def take_explicit_field_extras(field_: DataModelFieldBase) -> Collection[str]
+    @staticmethod
     def adopt_base_options(model: DataModel) -> None
     @staticmethod
     def force_field_assignment(field_: DataModelFieldBase) -> None
@@ -3908,6 +3910,7 @@ class GraphBuilder
     def set_nested_data_types(self, data_type: DataType, nested_data_types: Iterable[DataType]) -> None
     def set_type_discriminator(self, data_type: DataType, discriminator: str | None) -> None
     def swap_data_type(self, data_type: DataType, new_data_type: DataType, *, refresh: Refresh='now') -> None
+    def take_explicit_field_extras(self, field_: DataModelFieldBase) -> Collection[str]
     def update_model_reference(self, model: DataModel, *, new_path: str | None=None, new_file_path: Path | None=None) -> None
     def use_assignment_for_forward_references(self, model: DataModel, positions: Mapping[str, int], index: int, *, refresh: Refresh='now') -> bool
     def write_rendered_null(self, data_type: DataType) -> None
@@ -3935,7 +3938,7 @@ class ModelRename
     new_class_name: str
     scheme: RenameScheme | None
     reference_name: str
-NO_SITE_EFFECT: frozenset[str] = frozenset(<set of 54>)
+NO_SITE_EFFECT: frozenset[str] = frozenset(<set of 55>)
 OrderedSet: TypeAlias = dict[_OrderedSetItem, None]
     uses _OrderedSetItem = TypeVar('_OrderedSetItem')
 OwnerModels = typing.Any
@@ -6285,7 +6288,7 @@ class PydanticFloor
     target: str
     constructs: tuple[tuple[PydanticConstruct, tuple[str, ...]], ...]
 # named by the signature of datamodel_code_generator.parser.base.placeholder_identity
-class FieldIdentity(TypedDict, total=False)
+class FieldIdentity(TypedDict, total=False, closed=True)
     name: str | None
     original_name: str | None
     alias: str | None

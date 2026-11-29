@@ -1,0 +1,10 @@
+[[change]]
+id = "heki-012-reports"
+category = "docs-text"
+title = "Run heki 0.12.0 on the package"
+summary = "The seeded heki packages report where each contract and entry is written and name a call through a Protocol by its class target, as heki 0.12.0 does; the package writes the same output."
+refs = ["#7645"]
+covers = [
+    "build_heki_contracts_script/heki_reports_unlisted_dict_keys_and_rows_that_name_nothing.txt",
+    "build_heki_contracts_script/heki_reports_what_bypasses_a_builder_home.txt",
+]

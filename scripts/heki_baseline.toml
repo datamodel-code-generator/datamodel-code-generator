@@ -339,14 +339,6 @@ heuristic = 1
 
 [[entries]]
 path = "src/datamodel_code_generator/_builtin_formatter.py"
-qualname = "_rename_lent_identifiers"
-rule_code = "MUT205"
-target = "*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_builtin_formatter.py"
 qualname = "_try_apply_builtin_generated_formatter"
 rule_code = "EFF201"
 target = "no-environment-reads:reads-environment"
@@ -5595,22 +5587,6 @@ heuristic = 1
 
 [[entries]]
 path = "src/datamodel_code_generator/model/msgspec.py"
-qualname = "<module>"
-rule_code = "MUT204"
-target = "datamodel_code_generator.types._copy_data_type"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/msgspec.py"
-qualname = "DataModelField._copy_data_type_without_top_level_none"
-rule_code = "MUT205"
-target = "data_types"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/msgspec.py"
 qualname = "DataModelField._get_simple_unset_type_hint"
 rule_code = "MUT204"
 target = "datamodel_code_generator.model._decisions.union_assembly.join_union"
@@ -6499,14 +6475,6 @@ heuristic = 4
 
 [[entries]]
 path = "src/datamodel_code_generator/parser/_all_of_values.py"
-qualname = "_reference_root"
-rule_code = "MUT205"
-target = "_site_constraints"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_all_of_values.py"
 qualname = "_site_intersection"
 rule_code = "MUT204"
 target = "datamodel_code_generator._url_redaction.named_location"
@@ -6915,14 +6883,6 @@ heuristic = 1
 
 [[entries]]
 path = "src/datamodel_code_generator/parser/_inherited_schemas.py"
-qualname = "_read_within"
-rule_code = "MUT205"
-target = "_all_of_read_through"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_inherited_schemas.py"
 qualname = "build_missing_required_field"
 rule_code = "MUT201"
 target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
@@ -7163,14 +7123,6 @@ heuristic = 1
 
 [[entries]]
 path = "src/datamodel_code_generator/parser/_object_maps.py"
-qualname = "object_map_key_type"
-rule_code = "MUT205"
-target = "type"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_object_maps.py"
 qualname = "parse_string_property_name_union"
 rule_code = "MUT207"
 target = "_property_names_forbids_all_keys"
@@ -7208,22 +7160,6 @@ rule_code = "MUT204"
 target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
 count = 1
 heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_import_aliases.py"
-qualname = "alias_shadowed_imports"
-rule_code = "MUT201"
-target = "datamodel_code_generator.parser._passes._shared.RuntimeExpressionFlags._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_import_aliases.py"
-qualname = "alias_shadowed_imports"
-rule_code = "MUT203"
-target = "datamodel_code_generator.parser._passes._shared.RuntimeExpressionFlags._[!_]*"
-count = 4
-heuristic = 4
 
 [[entries]]
 path = "src/datamodel_code_generator/parser/_passes/_import_binding.py"
@@ -7571,14 +7507,6 @@ heuristic = 1
 
 [[entries]]
 path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "normalize_default_value_constraints"
-rule_code = "MUT203"
-target = "datamodel_code_generator.parser._passes._shared.RuntimeExpressionFlags._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
 qualname = "override_required_field"
 rule_code = "EFF201"
 target = "pass:override_required_field:DataModelFieldBase._nullable_without_default"
@@ -7696,14 +7624,6 @@ rule_code = "MUT203"
 target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
 count = 2
 heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "register_runtime_expression"
-rule_code = "MUT201"
-target = "datamodel_code_generator.parser._passes._shared.RuntimeExpressionFlags._[!_]*"
-count = 1
-heuristic = 1
 
 [[entries]]
 path = "src/datamodel_code_generator/parser/_passes/_shared.py"
@@ -9096,22 +9016,6 @@ rule_code = "MUT203"
 target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
 count = 2
 heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_rw_split.py"
-qualname = "prepare_required_inherited_field"
-rule_code = "MUT201"
-target = "DataModelFieldBase._raw_schema_explicit_field_extras"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_rw_split.py"
-qualname = "prepare_required_inherited_field"
-rule_code = "MUT201"
-target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
-count = 1
-heuristic = 1
 
 [[entries]]
 path = "src/datamodel_code_generator/parser/_schema_documents.py"
@@ -11206,14 +11110,6 @@ path = "src/datamodel_code_generator/reference.py"
 qualname = "_load_private_inflect"
 rule_code = "EFF201"
 target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/reference.py"
-qualname = "_load_private_inflect"
-rule_code = "MUT205"
-target = "name"
 count = 1
 heuristic = 1
 

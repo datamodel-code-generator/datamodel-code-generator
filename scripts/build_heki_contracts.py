@@ -184,6 +184,10 @@ if TYPE_CHECKING:
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACTS = ROOT / "scripts" / "heki.toml"
 PYPROJECT = ROOT / "pyproject.toml"
+VERSION_FILE: Final[str] = tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))["tool"]["hatch"]["build"]["hooks"][
+    "vcs"
+]["version-file"]
+"""The module the build's version hook writes into the package: git ignores it, so heki reads no such module."""
 SOURCE_ROOT = ROOT / PACKAGE_DIR
 STORE_MODULE = f"{PACKAGE}.parser.generation"
 """The generation store's module: its functions write the facts the store operations write."""
@@ -424,8 +428,12 @@ def _scope(module: str, name: str) -> list[str]:
 
 
 def _package_modules(repo: Repo) -> dict[str, str]:
-    """Return the dotted module of each module path of the package (relative to the repository)."""
-    return {rel: name for rel, (_, name) in repo.names.items() if rel.startswith(PACKAGE_DIR)}
+    """Return the dotted module of each module path of the package (relative to the repository), as heki reads them.
+
+    The build's version file is left out: it exists only where the package was built, and heki reads no file git
+    ignores.
+    """
+    return {rel: name for rel, (_, name) in repo.names.items() if rel.startswith(PACKAGE_DIR) and rel != VERSION_FILE}
 
 
 def _constant_values(repo: Repo, name: str) -> set[str]:

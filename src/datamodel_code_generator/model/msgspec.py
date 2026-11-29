@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from ast import literal_eval
 from fractions import Fraction
-from functools import partial, wraps
+from functools import wraps
 from itertools import chain
 from operator import is_not, itemgetter
 from types import MappingProxyType
@@ -1306,8 +1306,10 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         """
         return any(self._data_type_writes_hint(member) for member in union_members(data_type))
 
-    _copy_data_type = staticmethod(partial(_copy_data_type, register_references=False, link_parents=False))
-    """Copy a data type tree whose copies keep no parents and register no references."""
+    @staticmethod
+    def _copy_data_type(data_type: DataType) -> DataType:
+        """Copy a data type tree whose copies keep no parents and register no references."""
+        return _copy_data_type(data_type, register_references=False, link_parents=False)
 
     def _copy_data_type_without_top_level_none(self, data_type: DataType) -> DataType:
         """Copy a data type without its top-level None, for a hint that writes None itself.
@@ -1317,7 +1319,8 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         data_type = self._copy_data_type(data_type)
         data_type._strip_null(own=self.nullable is True and not self.type_has_null)  # noqa: SLF001
         if data_type.is_union:
-            data_type.data_types = [child for child in data_type.data_types if not self._data_type_renders_none(child)]
+            members = [child for child in data_type.data_types if not self._data_type_renders_none(child)]
+            return data_type.model_copy(update={"data_types": members})
         return data_type
 
     def _unset_union_data_type(self) -> DataType:
