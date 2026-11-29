@@ -1128,16 +1128,35 @@ PYDANTIC_V2_MISSING_SENTINEL_RUNTIME_EXCLUDED_CASES: dict[PayloadBackend, dict[s
         "Pydantic MISSING sentinel runtime support requires Pydantic 2.12+",
     )
 }
+_BIG_INT_ENUM_REASON = (
+    "Pydantic before 2.10.0 rejects a member of an IntEnum whose value is beyond a signed 64-bit integer, which the "
+    "schema's enum lists"
+)
+_FLOAT_CENT_MULTIPLE_REASON = (
+    "Pydantic before 2.11.0 rejects float values that are multiples of a Decimal multipleOf of 0.01"
+)
 PYDANTIC_V2_FIRST_RELEASE_RUNTIME_EXCLUDED_CASES: tuple[tuple[str, dict[PayloadBackend, dict[str, str]]], ...] = (
     (
-        "2.11.0",
+        "2.10.0",
         {
             PayloadBackend.PYDANTIC_V2: {
-                "jsonschema/decimal_strict_aliased_import.json": (
-                    "Pydantic before 2.11.0 rejects float values that are multiples of a Decimal multipleOf of 0.01"
+                "jsonschema/enum_multiple_of_big_integer.json": _BIG_INT_ENUM_REASON,
+                "jsonschema/schema_validator_constant_types_union.json": (
+                    "Pydantic before 2.10.0 rejects 1.0 for Literal[1], which the schema validators let through as "
+                    "the schema's const 1"
                 ),
             },
             PayloadBackend.PYDANTIC_V2_DATACLASS: {
+                "jsonschema/enum_multiple_of_big_integer.json": _BIG_INT_ENUM_REASON,
+            },
+        },
+    ),
+    (
+        "2.11.0",
+        {
+            PayloadBackend.PYDANTIC_V2: {"jsonschema/decimal_strict_aliased_import.json": _FLOAT_CENT_MULTIPLE_REASON},
+            PayloadBackend.PYDANTIC_V2_DATACLASS: {
+                "jsonschema/decimal_strict_aliased_import.json": _FLOAT_CENT_MULTIPLE_REASON,
                 "jsonschema/compound_property_names/allof_lookbehind.json": (
                     "Pydantic before 2.11.0 cannot build the dict validator of a lookbehind key pattern in a dataclass"
                 ),
@@ -1201,6 +1220,19 @@ PYDANTIC_V2_FIRST_RELEASE_RUNTIME_EXCLUDED_CASES: tuple[tuple[str, dict[PayloadB
 PYDANTIC_V2_FIRST_RELEASE_RUNTIME_ROUND_TRIP_EXCLUDED_CASES: tuple[
     tuple[str, dict[PayloadBackend, dict[str, str]]], ...
 ] = (
+    (
+        "2.9.0",
+        {
+            PayloadBackend.PYDANTIC_V2: dict.fromkeys(
+                (
+                    "jsonschema/collapse_root_models_tuple_items.json",
+                    "jsonschema/collapse_root_models_tuple_prefix_items.json",
+                ),
+                "Pydantic before 2.9.0 validates a bool as the float of a float | bool union, so the dump writes "
+                "false as 0.0 (#7657)",
+            ),
+        },
+    ),
     (
         "2.10.0",
         {

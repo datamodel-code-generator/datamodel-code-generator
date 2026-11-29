@@ -242,7 +242,7 @@ _ROWS: Final[tuple[Requirement, ...]] = (
         config_key="coerce_numbers_to_str",
     ),
     Requirement("pydantic.dataclass_alias", "pydantic", "2.4"),
-    Requirement("pydantic.regex_engine", "pydantic", "2.5", label="regex_engine", config_key="regex_engine"),
+    Requirement("pydantic.regex_engine", "pydantic", "2.9", label="regex_engine", config_key="regex_engine"),
     Requirement("pydantic.json_value", "pydantic", "2.5", form="pydantic.JsonValue", label="pydantic.JsonValue"),
     Requirement(
         "pydantic.attribute_docstrings",
