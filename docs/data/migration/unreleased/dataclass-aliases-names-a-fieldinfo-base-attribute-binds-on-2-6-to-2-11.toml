@@ -76,6 +76,7 @@ input = [
     "tests/data/jsonschema/field_name_bindings_dataclass_bases/chain_required",
     "tests/data/jsonschema/field_name_bindings_dataclass_bases/chain_required/**",
     "tests/data/jsonschema/field_name_bindings_dataclass_bases/chain_required_redeclared.json",
+    "tests/data/jsonschema/field_name_bindings_dataclass_bases",
 ]
 backends = ["pydantic_v2.dataclass"]
 options = [
