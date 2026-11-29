@@ -1,0 +1,9 @@
+[[change]]
+id = "related-tests-follow-module-level-names"
+category = "harness"
+title = "Select the tests a module-level change of a test module reaches"
+summary = "Only scripts/related_tests.py and its tests change; the package writes the same output."
+refs = ["#7635"]
+covers = [
+    "where_script/where_reads_other_inputs[line-past-the-file].txt",
+]
