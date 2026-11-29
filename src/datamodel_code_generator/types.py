@@ -1167,7 +1167,8 @@ class DataType(_BaseModel):  # noqa: PLR0904
     def names_string_alias(self) -> bool:
         """Return whether the type hint is the name of a ``TypeAlias`` whose value is a string, which ``|`` cannot join.
 
-        The value is a string where the alias writes a quoted name, or the name of another such alias.
+        The value is a string where the alias writes a quoted name, or the name of another such alias, and holds no
+        None (``Optional["Event"]`` is a typing object). The name may be written through its module (``a.EventRef``).
         """
         return self._alias_value_kind(()) == "string"
 
@@ -1177,7 +1178,8 @@ class DataType(_BaseModel):  # noqa: PLR0904
         It follows the aliases of ``chain`` once, so aliases that name each other end. The types it reads are walked
         with a stack of their own, so a chain of aliases of any length is read: a union is None where a member names
         an alias of None and every other member does or is None, an alias is what the value of its field, which writes
-        the value and nothing else (no annotation, no call), names or is.
+        the value and nothing else (no annotation, no call), names or is; a string only where the alias holds no None
+        (``DataModel.holds_null``).
         """
         if isinstance(read := self._none_alias_parts(chain), bool):
             return "other"
@@ -1196,8 +1198,11 @@ class DataType(_BaseModel):  # noqa: PLR0904
             read_kinds = kinds[len(kinds) - len(parts) :]
             del kinds[len(kinds) - len(parts) :]
             own = [part._own_value_kind for part, _ in parts]  # noqa: SLF001
-            if data_type.reference is not None:
-                kinds.append(own[0] if read_kinds[0] == "other" else read_kinds[0])
+            if (reference := data_type.reference) is not None:
+                value_kind = own[0] if read_kinds[0] == "other" else read_kinds[0]
+                kinds.append(
+                    "other" if value_kind == "string" and getattr(reference.source, "holds_null", False) else value_kind
+                )
             elif "none" in read_kinds and all(
                 "none" in {kind, own_kind} for kind, own_kind in zip(read_kinds, own, strict=True)
             ):
@@ -1207,10 +1212,14 @@ class DataType(_BaseModel):  # noqa: PLR0904
         return kinds[0]
 
     def _none_alias_parts(self, chain: tuple[Reference, ...]) -> bool | tuple[_NoneAliasRead, ...]:
-        """Return False where ``_alias_value_kind`` reads no other type, else the types it reads, with their chain."""
-        if self._own_text:
-            return False
+        """Return False where ``_alias_value_kind`` reads no other type, else the types it reads, with their chain.
+
+        A type that names its model by an expression of its own (``a.EventRef``, an import's binding) is that model at
+        runtime, as its name is; a quoted name is a string of its own.
+        """
         reference = self.reference
+        if (own_text := self._own_text) and (reference is None or own_text != self.alias or self._writes_quoted_text):
+            return False
         if reference is not None and (
             self.data_types
             or any(named is reference for named in chain)
@@ -1231,7 +1240,12 @@ class DataType(_BaseModel):  # noqa: PLR0904
         """Return what the type is at runtime where an alias's value writes it: None, a quoted name or another type."""
         if self._is_bare_none:
             return "none"
-        return "string" if self._is_quoted_reference else "other"
+        return "string" if self._writes_quoted_text else "other"
+
+    @property
+    def _writes_quoted_text(self) -> bool:
+        """Return whether the type writes a quoted text of its own, such as a forward reference: a string at runtime."""
+        return (alias := self.alias) is not None and alias[:1] in {'"', "'"}
 
     @property
     def _is_container(self) -> bool:
