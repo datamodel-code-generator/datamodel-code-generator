@@ -1,0 +1,25 @@
+{
+  "openapi": "3.1.0",
+  "info": {"title": "Python type holders", "version": "1.0"},
+  "paths": {},
+  "components": {
+    "schemas": {
+      "core.LoggerBase": {"type": "object", "x-python-type": "logging.Logger"},
+      "api.Holder": {
+        "type": "object",
+        "properties": {
+          "b": {"$ref": "#/components/schemas/core.LoggerBase", "minProperties": 1},
+          "described": {"$ref": "#/components/schemas/core.LoggerBase", "description": "A logger."},
+          "inline": {"type": "object", "x-python-type": "logging.Logger"},
+          "items": {"type": "array", "items": {"$ref": "#/components/schemas/core.LoggerBase", "minProperties": 1}}
+        }
+      },
+      "api.Other": {
+        "type": "object",
+        "properties": {
+          "h": {"$ref": "#/components/schemas/api.Holder"}
+        }
+      }
+    }
+  }
+}

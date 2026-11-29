@@ -15,4 +15,7 @@ class BaseModel(BaseModel_1):
 
 
 class Item(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     x: BaseModel_1 | None = None

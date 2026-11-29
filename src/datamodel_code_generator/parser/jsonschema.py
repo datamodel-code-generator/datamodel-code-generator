@@ -512,6 +512,7 @@ if TYPE_CHECKING:
     from typing_extensions import TypeIs
 
     from datamodel_code_generator._python_type_annotation import PythonTypeExpr, PythonTypeRuntimeSymbol
+    from datamodel_code_generator._python_type_binding import BoundPythonType
     from datamodel_code_generator._types import JSONSchemaParserConfigDict
     from datamodel_code_generator.config import JSONSchemaParserConfig
     from datamodel_code_generator.model._decisions.tag_value import MappingPath
@@ -3139,17 +3140,38 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         )
 
     def _get_python_type_override(self, obj: JsonSchemaObject) -> DataType | None:
-        """Get DataType from x-python-type if it's incompatible with schema type."""
+        """Get DataType from x-python-type if it's incompatible with schema type.
+
+        A class an input model proved (``_python_type_arbitrary_types``) needs ``arbitrary_types_allowed``; one assumed
+        to is a class named by text, which every model that builds it but a root model counts, as a ``customTypePath``
+        class (row ``legacy-custom-type-root-keeps-subscript``).
+        """
         if (python_type := self._overriding_python_type(obj)) is None:
             return None
-        return _type_overrides.python_type_data_type(
+        bound_type = _type_overrides.bind_python_type(self, python_type)
+        reading = self._python_type_arbitrary_types(obj, bound_type)
+        return _type_overrides.bound_python_type_data_type(
             self,
-            python_type,
-            needs_arbitrary_types=isinstance(
-                x_python_type := obj.extras.get("x-python-type"), PythonTypeSchemaAnnotation
-            )
-            and x_python_type.arbitrary_types,
+            bound_type,
+            needs_arbitrary_types=reading == "proven",
+            names_unknown_class=reading == "assumed",
         )
+
+    def _python_type_arbitrary_types(
+        self, obj: JsonSchemaObject, bound_type: BoundPythonType
+    ) -> Literal["proven", "assumed"] | None:
+        """Return how a schema's overriding x-python-type tells that its class needs ``arbitrary_types_allowed``.
+
+        ``proven`` where an input model's annotation marked the class (``PythonTypeSchemaAnnotation.arbitrary_types``);
+        ``assumed`` where a text on a schema typed ``object``, which a class it does not fit types, names a class the
+        generator does not know (``_type_overrides.names_unknown_class``); None otherwise. The field builder
+        (``_get_python_type_override``) and the roots of such classes (``_settle_python_type_roots``) both read it.
+        """
+        if isinstance(x_python_type := obj.extras.get("x-python-type"), PythonTypeSchemaAnnotation):
+            return "proven" if x_python_type.arbitrary_types else None
+        if obj.type == "object" and _type_overrides.names_unknown_class(self, bound_type):
+            return "assumed"
+        return None
 
     def _apply_title_as_name(self, name: str, obj: JsonSchemaObject) -> str:
         """Apply title as name if use_title_as_name is enabled."""
@@ -9586,12 +9608,12 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                             obj.schema_location
                         )
                     else:
-                        x_python_type = held.named_by.extras.get("x-python-type")
-                        root_type = _type_overrides.python_type_data_type(
+                        bound_type = _type_overrides.bind_python_type(self, held.python_type)
+                        root_type = _type_overrides.bound_python_type_data_type(
                             self,
-                            held.python_type,
-                            needs_arbitrary_types=not isinstance(x_python_type, PythonTypeSchemaAnnotation)
-                            or x_python_type.arbitrary_types,
+                            bound_type,
+                            needs_arbitrary_types=self._python_type_arbitrary_types(held.named_by, bound_type)
+                            is not None,
                         )
                     with self._unrecorded_naming_frames(), self._graph_builder.replace_parsed_model(model) as taken:
                         JsonSchemaParser._parse_root_type_with_context(

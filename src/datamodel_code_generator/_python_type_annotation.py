@@ -433,6 +433,21 @@ def python_type_expr_arguments(expression: PythonTypeExpr) -> tuple[PythonTypeEx
     return ()
 
 
+def iter_python_type_expr_built_leaves(expression: PythonTypeExpr) -> Iterator[PythonTypeExpr]:
+    """Yield the leaves of the types Pydantic builds to validate an annotation, in written order.
+
+    A ``Literal`` is built from its values, which name no type, and an ``Annotated`` type from the type it annotates,
+    not from its metadata; any other node from all the leaves it holds.
+    """
+    if not is_literal_python_type_expr(expression):
+        children, held = _held_children(expression)
+        if children is None:
+            yield expression
+        else:
+            for child in children[:held]:
+                yield from iter_python_type_expr_built_leaves(child)
+
+
 def iter_python_type_expr_qualified_names(expression: PythonTypeExpr) -> Iterator[str]:
     """Yield dotted syntactic and runtime names in stable traversal order."""
     return _iter_names(expression, form="qualified")
@@ -667,6 +682,7 @@ __all__ = [
     "is_literal_python_type_expr",
     "is_union_python_type_expr",
     "iter_literal_members",
+    "iter_python_type_expr_built_leaves",
     "iter_python_type_expr_head_names",
     "iter_python_type_expr_names",
     "iter_python_type_expr_qualified_names",
