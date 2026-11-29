@@ -310,31 +310,36 @@ def _own_hidden_names(annotation: ast.expr, namespace: _Namespace, hideable: Col
 
 
 def _own_namespace_collisions(
-    model: DataModel,
+    class_name: str,
     rendered: str,
+    body: Mapping[str, Literal["none", "object"]],
+    fields: Collection[str] | None,
     *,
     defined: Collection[str],
     hideable: Collection[str],
     scope: _ModuleScope,
+    binds_aliases: bool = True,
 ) -> set[str]:
-    """Find the names that the inherited defaults of the model hide from the annotations of its class body.
+    """Find the names that a class namespace ``body`` hides from the annotations of the class body of ``class_name``.
 
-    The library evaluates each of them in the namespace of the class too, which holds the inherited defaults
-    (``DataModel.inherited_namespace_bindings``) beside the class body, then in its module, which binds
-    ``defined`` while the class is defined. A name it loads from them is a collision, whether the evaluation then
-    raises or gives a type that holds the value, unless it stops at a ``NameError`` first. Its alias must be one the
-    module binds before the class: ``hideable`` are the imports, the builtins and the earlier classes, and an
-    annotation loading another name keeps its text, which no alias makes work. The names ``scope.aliased`` names are
-    loaded under their aliases already.
+    The library evaluates each annotation of ``fields`` (all where None) in a namespace that holds ``body`` and then
+    the names its module binds, ``defined``, while the class is defined: the class's own namespace with its inherited
+    defaults (``DataModel.inherited_namespace_bindings``), or that of a subclass that collects the field
+    (``DataModel._collected_annotation_owners``). A name it loads from ``body`` is a collision, whether the
+    evaluation then raises or gives a type that holds the value, unless it stops at a ``NameError`` first. Its alias
+    must be one the module binds before the class that evaluates it: ``hideable`` are the imports, the builtins and
+    the earlier classes, and an annotation loading another name keeps its text, which no alias makes work. The names
+    ``scope.aliased`` names are loaded under their aliases already, which the namespace binds where
+    ``binds_aliases``, its module being the module of the class body.
     """
     tree, restore_name = _parsed(rendered)
-    namespace = _Namespace(
-        model.inherited_namespace_bindings(), defined, restore_name, scope.aliased, scope.is_builtin, binds_aliases=True
-    )
+    namespace = _Namespace(body, defined, restore_name, scope.aliased, scope.is_builtin, binds_aliases)
     return {
         name
-        for node in next(_class_bodies(tree, restore_name, model.class_name), [])
-        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name)
+        for node in next(_class_bodies(tree, restore_name, class_name), [])
+        if isinstance(node, ast.AnnAssign)
+        and isinstance(node.target, ast.Name)
+        and (fields is None or restore_name(node.target.id) in fields)
         for name in _own_hidden_names(node.annotation, namespace, hideable)
     }
 

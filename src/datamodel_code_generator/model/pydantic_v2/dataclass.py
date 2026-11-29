@@ -123,6 +123,7 @@ class DataClass(_DataclassReuseMixin, _PydanticV2Model):
     EVALUATES_ANNOTATIONS_IN_BASES: ClassVar[bool] = True
     _INHERITED_ATTRIBUTE_REGIMES: ClassVar[tuple[_InheritedRegime, ...]] = ("wraps-inherited", "sets-collected")
     _SETS_INHERITED_DEFAULTS: ClassVar[bool] = True
+    _EVALUATES_COLLECTED_ANNOTATIONS: ClassVar[bool] = True
     _ORDERS_FIELDS_FOR_CONSTRUCTION: ClassVar[bool] = True
     FIELD_ASSIGNMENT_CHECKER = staticmethod(_has_pydantic_dataclass_field_assignment)
     FIELD_DEFAULT_CLASSIFIER = staticmethod(_get_pydantic_dataclass_field_default_info)
@@ -276,6 +277,19 @@ class DataClass(_DataclassReuseMixin, _PydanticV2Model):
             else super().inherited_namespace_bindings(),
             self._inherited_attribute_bindings(),
         )
+
+    @override
+    def _collected_annotation_owners(self) -> dict[str, DataModel]:
+        """Return the base declaring each inherited field whose annotation Pydantic evaluates in this class.
+
+        Pydantic before 2.10 evaluates the annotation of every field of the class's ``__dataclass_fields__`` while it
+        builds the class, in the namespace of the class: an inherited one as the base that ``__dataclass_fields__``
+        takes it from declares it. From 2.10 each base evaluates the fields its own class body declares, in its own
+        namespace. The releases the target admits evaluate each.
+        """
+        if model_target_meets(self, "pydantic.dataclass_declaring_namespace"):
+            return {}
+        return super()._collected_annotation_owners()
 
     @override
     def _inherited_attribute_regimes(self) -> tuple[_InheritedRegime, ...]:
