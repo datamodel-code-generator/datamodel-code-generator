@@ -258,7 +258,7 @@ class DataClass(_DataclassReuseMixin, _PydanticV2Model):
             return False
         return super().class_attribute_hides_named_type(
             field, assigned=assigned, resolved_late=resolved_late, as_string=as_string
-        ) or (resolved_late and bool(self.dataclass_arguments.get("slots")))
+        ) or (resolved_late and self._holds_slots())
 
     @override
     def collected_annotation_owners(self) -> dict[str, DataModel]:

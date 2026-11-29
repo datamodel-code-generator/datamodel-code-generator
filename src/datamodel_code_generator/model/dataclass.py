@@ -313,7 +313,7 @@ class DataClass(_DataclassReuseMixin, DataModel):
         ``dataclasses`` evaluates native deferred annotations while the class still binds the field's name. A class
         with slots is built anew once the name is unbound, and a string would find the slot of that name instead.
         """
-        return not self.dataclass_arguments.get("slots")
+        return not self._holds_slots()
 
     @classmethod
     @override

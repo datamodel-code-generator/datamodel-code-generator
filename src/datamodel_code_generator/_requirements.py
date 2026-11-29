@@ -40,7 +40,7 @@ PythonConstruct: TypeAlias = Literal[
     "python.type_alias_annotation",
     "python.kw_only_dataclass",
     "python.dataclass_weakref_slot",
-    "python.dataclass_own_slots",
+    "python.dataclass_slots_skip_base_slots",
     "python.typed_dict_required",
     "python.typed_dict_not_required",
     "python.builtin_generic_strings",
@@ -159,7 +159,7 @@ _ROWS: Final[tuple[Requirement, ...]] = (
     Requirement("python.type_alias_annotation", "python", "3.10"),
     Requirement("python.kw_only_dataclass", "python", "3.10"),
     Requirement("python.dataclass_weakref_slot", "python", "3.11"),
-    Requirement("python.dataclass_own_slots", "python", "3.11"),
+    Requirement("python.dataclass_slots_skip_base_slots", "python", "3.11"),
     Requirement(
         "python.typed_dict_required", "python", "3.11", form="typing.Required", backport="typing_extensions.Required"
     ),

@@ -39210,6 +39210,117 @@ def test_field_name_bindings_of_dataclass_base_of_the_module(
                 TypeAdapter(model).validate_python(rejected)
 
 
+_BUILTIN_PAYLOAD = {"str": 1, "label": "7"}
+_BUILTIN_REJECTED = {"str": "x"}
+
+
+@pytest.mark.parametrize(
+    ("input_name", "slotted", "args", "payload", "rejected"),
+    [
+        pytest.param(
+            "builtin_no_redeclare.json",
+            ["Concert"],
+            _TARGET_2,
+            _BUILTIN_PAYLOAD,
+            _BUILTIN_REJECTED,
+            id="subclass-target2",
+        ),
+        pytest.param("builtin_no_redeclare.json", ["Concert"], [], _BUILTIN_PAYLOAD, _BUILTIN_REJECTED, id="subclass"),
+        pytest.param(
+            "builtin_no_redeclare.json",
+            ["Concert"],
+            ["--target-python-version", "3.12", *_TARGET_2],
+            _BUILTIN_PAYLOAD,
+            _BUILTIN_REJECTED,
+            id="subclass-py312-target2",
+        ),
+        pytest.param(
+            "builtin_no_redeclare.json", ["Event"], _TARGET_2, _BUILTIN_PAYLOAD, _BUILTIN_REJECTED, id="base-target2"
+        ),
+        pytest.param(
+            "builtin_no_redeclare.json",
+            ["Event", "Concert"],
+            _TARGET_2,
+            _BUILTIN_PAYLOAD,
+            _BUILTIN_REJECTED,
+            id="both-target2",
+        ),
+        pytest.param(
+            "builtin_no_redeclare.json",
+            ["Event", "Concert"],
+            ["--target-python-version", "3.10", *_TARGET_2],
+            _BUILTIN_PAYLOAD,
+            _BUILTIN_REJECTED,
+            id="both-py310-target2",
+        ),
+        pytest.param(
+            "diamond.json", ["Concert"], _TARGET_2, _BUILTIN_PAYLOAD, _BUILTIN_REJECTED, id="diamond-subclass-target2"
+        ),
+        pytest.param(
+            "diamond.json",
+            ["Gig", "Concert"],
+            _TARGET_2,
+            _BUILTIN_PAYLOAD,
+            _BUILTIN_REJECTED,
+            id="diamond-side-target2",
+        ),
+        pytest.param(
+            "class_no_redeclare.json",
+            ["Concert"],
+            _TARGET_2,
+            {"other": {"name": "x"}},
+            {"other": 3},
+            id="class-subclass-target2",
+        ),
+    ],
+)
+def test_field_name_bindings_of_dataclass_slots_beside_bases(
+    output_file: Path,
+    tmp_path: Path,
+    input_name: str,
+    slotted: list[str],
+    args: list[str],
+    payload: dict[str, object],
+    rejected: dict[str, object],
+) -> None:
+    """Import a module whose dataclasses with slots, given per class, inherit a field named like a name they load.
+
+    A dataclass with slots holds a slot of every field it collects, so ``Concert`` binds the inherited ``str`` (or
+    ``Place``) to a ``member_descriptor`` where Pydantic evaluates its own annotations, and the module imports the name
+    under an alias. From Python 3.11 the class writes no slot of a field that a class of its method resolution order
+    holds a slot of already: with slots on ``Event`` too (``both``), or on ``Gig``, the base of the diamond between
+    (``diamond-side``), the annotation keeps its text, which a target of Python 3.10 does not admit
+    (``both-py310``). With slots on the base only, the subclass binds no slot at all.
+    """
+    extra_template_data = tmp_path / "extra-template-data.json"
+    extra_template_data.write_text(
+        json.dumps({name: {"dataclass_arguments": {"slots": True}} for name in slotted}), encoding="utf-8"
+    )
+    run_main_and_assert(
+        input_path=_DATACLASS_BASES_PATH / input_name,
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--output-model-type",
+            "pydantic_v2.dataclass",
+            *(() if "--target-python-version" in args else ("--target-python-version", "3.11")),
+            "--extra-template-data",
+            str(extra_template_data),
+            "--formatters",
+            "builtin",
+            "--disable-timestamp",
+            *args,
+        ],
+    )
+    with _generated_model(output_file, "dataclass_slots_beside_bases", "Concert") as model:
+        assert_output(
+            json.dumps(asdict(TypeAdapter(model).validate_python(payload)), indent=2, default=str) + "\n",
+            suffix=".json",
+        )
+        with pytest.raises(ValidationError):
+            TypeAdapter(model).validate_python(rejected)
+
+
 def test_field_name_bindings_of_dataclass_base_field_named_like_the_subclass(output_file: Path) -> None:
     """Import a module whose subclass redeclares a field where a base field is named like the subclass.
 

@@ -3545,23 +3545,40 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
             self._inherited_slot_bindings(),
         )
 
+    def _holds_slots(self) -> bool:
+        """Return whether the class is a dataclass with slots (``slots`` among its dataclass arguments)."""
+        return self.USES_DATACLASS_ARGUMENTS and bool(self.dataclass_arguments.get("slots"))
+
     def _inherited_slot_bindings(self) -> dict[str, Literal["object"]]:
         """Return the inherited names that the class binds to a slot of its own, on every release of the library.
 
-        A dataclass with slots on Python 3.10 writes a slot for every field it collects, those of its bases too, where
-        later Pythons write the slots of the class body only (``python.dataclass_own_slots``); a slot stays an
-        attribute of the class once it exists (``class_attribute_hides_named_type``). By the name of each field the
-        class body does not declare.
+        A dataclass with slots (``_holds_slots``) writes a slot for every field it collects, those of its bases too,
+        but from Python 3.11 none for a name that a class of its method resolution order already holds a slot of
+        (``python.dataclass_slots_skip_base_slots``). A base with slots holds a slot of every field it collects, as
+        the farthest base with slots that collects the field writes one. A slot stays an attribute of the class once
+        it exists (``class_attribute_hides_named_type``). By the name of each field the class body does not declare.
         """
-        if not self.base_classes or python_target_meets(
-            "python.dataclass_own_slots", self.target_python_version.version_key
-        ):
+        if not (self.base_classes and self._holds_slots()):
             return {}
+
+        def slots_of(base: DataModel) -> Iterable[str]:
+            if not base._holds_slots():
+                return ()
+            owners = _effective_field_owners(base, linearize_data_models([base])[1:])
+            return (name for name, (_, field) in owners.items() if not field.is_class_var)
+
+        ancestors = linearize_data_models([self])[1:]
+        held = (
+            {name for base in ancestors for name in slots_of(base)}
+            if python_target_meets("python.dataclass_slots_skip_base_slots", self.target_python_version.version_key)
+            else set()
+        )
         body = {field.name for field in _class_body_fields(self)}
         return {
             name: "object"
-            for name, (_, field) in _effective_field_owners(self, linearize_data_models([self])[1:]).items()
+            for name, (_, field) in _effective_field_owners(self, ancestors).items()
             if name not in body
+            and name not in held
             and self.class_attribute_hides_named_type(field, assigned=False, resolved_late=True, as_string=False)
         }
 
