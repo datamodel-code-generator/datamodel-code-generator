@@ -41,6 +41,7 @@ __all__ = [
     "FLATTEN_CONFLICTING_FINAL_LAYOUTS",
     "FLATTEN_NARROWED_INHERITED_FIELDS",
     "HOOK_BODIES",
+    "KEEP_STRING_ALIAS_NAMES_OUT_OF_UNION_OPERATOR",
     "NAME_MODELS",
     "PASS_DECLS",
     "REJECT_LONE_SURROGATES_PYDANTIC_READS",
@@ -1419,6 +1420,24 @@ WARN_REQUIRED_ASSIGNMENTS_AFTER_DEFAULTS = PassDecl(
         RenderFact.KEYWORD_ONLY,
     ),
 )
+KEEP_STRING_ALIAS_NAMES_OUT_OF_UNION_OPERATOR = PassDecl(
+    "keep_string_alias_names_out_of_union_operator",
+    Phase.RENDER_PREPARATION,
+    Scope.GLOBAL,
+    PassKind.TRANSFORM,
+    reads=_facts(Fact.FIELD_TYPES, Fact.MODEL_KIND, RenderFact.QUOTING, RenderFact.TYPE_ALIAS_BODY),
+    writes=_facts(RenderFact.QUOTING),
+    after=(
+        After(
+            "update_type_aliases",
+            "an alias's value is a string once its module quotes it, and a module may name the alias of another one",
+        ),
+    ),
+    summary=(
+        "Writes Union and Optional where a union joins the name of a TypeAlias whose value is a string; the value of"
+        " an alias of a model writes no annotation or call (prepare_type_alias_fields constrains no model)."
+    ),
+)
 FIX_TAG_OPT_OUT_FIELD_ORDERING = PassDecl(
     "fix_tag_opt_out_field_ordering",
     Phase.RENDER_PREPARATION,
@@ -2144,6 +2163,7 @@ PASS_DECLS: tuple[PassDecl, ...] = in_execution_order(
     COLLECT_LIVE_MODELS,
     SET_VALIDATE_DEFAULT_ON_FIELDS,
     WARN_REQUIRED_ASSIGNMENTS_AFTER_DEFAULTS,
+    KEEP_STRING_ALIAS_NAMES_OUT_OF_UNION_OPERATOR,
     FIX_TAG_OPT_OUT_FIELD_ORDERING,
     FINALIZE_RENDERED_NULLABILITY,
     COLLECT_ALL_MODELS,

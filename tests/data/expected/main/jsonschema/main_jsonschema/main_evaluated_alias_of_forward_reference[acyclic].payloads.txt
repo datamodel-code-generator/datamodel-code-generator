@@ -1,0 +1,2 @@
+{"x": {"n": 1}}: accepted Holder(x=B(n=1))
+{"x": {"n": "a"}}: rejected ValidationError

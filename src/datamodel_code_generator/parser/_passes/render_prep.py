@@ -1402,6 +1402,24 @@ def update_module_type_aliases(parser: RenderPrepHost, state: _PreparedModule[An
     )
 
 
+def keep_string_alias_names_out_of_union_operator(parser: RenderPrepHost, models: Sequence[DataModel]) -> None:
+    """Keep the name of a ``TypeAlias`` whose value is a string out of ``|``, as a quoted name is kept out of it.
+
+    ``EventRef: TypeAlias = "Event"`` binds the name to the string ``"Event"``, so ``EventRef | None`` fails as the
+    module or the model library evaluates it (#7650). Every union that joins such a name, and its None join, writes
+    ``Union`` and ``Optional`` as for a quoted name (``disable_union_operator_for_forward_ref``). It runs once every
+    module's aliases are quoted (``update_type_aliases``), as a module may name the alias of another one.
+    """
+    if not any(isinstance(model, TypeAliasBase) and model.writes_evaluated_alias for model in models):
+        return
+    inlined_holders = parser.generation_store.index.inlined_holders_of
+    for model in models:
+        for field in model.fields:
+            for data_type in field.data_type.all_data_types:
+                if data_type.names_string_alias:
+                    disable_union_operator_for_forward_ref(data_type, parser._graph_builder, inlined_holders)
+
+
 def settle_module_unused_models(
     parser: RenderPrepHost, prepared_modules: Iterable[_PreparedModule[Any]], run: UnusedModelsHolder
 ) -> None:

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "EventRef": {
+      "$ref": "#/$defs/Event"
+    },
+    "Event": {
+      "type": "object",
+      "properties": {
+        "parent": {
+          "$ref": "#/$defs/Other"
+        }
+      }
+    },
+    "Other": {
+      "type": "object",
+      "properties": {
+        "e": {
+          "$ref": "#/$defs/EventRef"
+        },
+        "es": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EventRef"
+          }
+        }
+      }
+    }
+  },
+  "$ref": "#/$defs/Event"
+}

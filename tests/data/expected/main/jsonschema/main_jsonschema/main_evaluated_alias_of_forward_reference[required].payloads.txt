@@ -1,0 +1,2 @@
+{"kids": [{"kids": []}]}: accepted Event(kids=[Event(kids=[], parent=None)], parent=None)
+{"kids": ["x"]}: rejected ValidationError

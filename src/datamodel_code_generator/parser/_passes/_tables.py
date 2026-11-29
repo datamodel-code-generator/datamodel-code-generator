@@ -339,6 +339,10 @@ def _models_before_override_removal(parser: PipelineHost, _: object) -> list[Dat
     return [model for prepared in parser._prepared_modules for model in prepared.model_list_before_override_removal]
 
 
+def _prepared_models(parser: PipelineHost, _: object) -> list[DataModel]:
+    return [model for prepared in parser._prepared_modules for model in prepared.model_list]
+
+
 MODULE_RENDER_PREPARATION_BODY: tuple[StepLike[PipelineHost, _PreparedModule[Any]], ...] = (
     PassSpec("unbind_hidden_type_fields", render_prep.unbind_hidden_type_fields),
     PassSpec("update_type_aliases", late(render_prep.update_module_type_aliases)),
@@ -722,6 +726,12 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
                 "prepare_module_rendering",
                 lambda self, _: self._prepared_modules,
                 MODULE_RENDER_PREPARATION_BODY,
+            ),
+            PassSpec(
+                "keep_string_alias_names_out_of_union_operator",
+                lambda self, run: render_prep.keep_string_alias_names_out_of_union_operator(
+                    self, _prepared_models(self, run)
+                ),
             ),
             PassSpec(
                 "fix_tag_opt_out_field_ordering",

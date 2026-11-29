@@ -7258,6 +7258,166 @@ def test_main_pydantic_v2_dataclass_reference_alias_defaults(
     )
 
 
+_PYDANTIC_V2_DATACLASS_TARGET_2 = ("--output-model-type", "pydantic_v2.dataclass", "--target-pydantic-version", "2")
+_PARENT_PAYLOADS = ('{"parent": {}}', '{"parent": "x"}')
+
+
+@pytest.mark.parametrize(
+    ("shape", "extra_args", "model_name", "payloads"),
+    [
+        pytest.param("nullable", ["--target-python-version", "3.10"], "Event", _PARENT_PAYLOADS, id="nullable"),
+        pytest.param("nullable", ["--target-python-version", "3.12"], "Event", _PARENT_PAYLOADS, id="nullable-py312"),
+        pytest.param(
+            "nullable",
+            ["--target-python-version", "3.14"],
+            "Event",
+            _PARENT_PAYLOADS,
+            id="nullable-py314",
+            marks=needs("native-deferred-annotations"),
+        ),
+        pytest.param(
+            "nullable",
+            ["--target-python-version", "3.10", "--collapse-root-models"],
+            "Event",
+            _PARENT_PAYLOADS,
+            id="nullable-collapse",
+        ),
+        pytest.param(
+            "nullable",
+            ["--target-python-version", "3.10", "--no-use-union-operator"],
+            "Event",
+            _PARENT_PAYLOADS,
+            id="nullable-no-union-operator",
+        ),
+        pytest.param("union_member", ["--target-python-version", "3.10"], "Event", _PARENT_PAYLOADS, id="union_member"),
+        pytest.param(
+            "list", ["--target-python-version", "3.10"], "Event", ('{"parent": [{}]}', '{"parent": ["x"]}'), id="list"
+        ),
+        pytest.param(
+            "dict", ["--target-python-version", "3.10"], "Event", ('{"parent": {}}', '{"parent": 1}'), id="dict"
+        ),
+        pytest.param(
+            "required",
+            ["--target-python-version", "3.10"],
+            "Event",
+            ('{"kids": [{"kids": []}]}', '{"kids": ["x"]}'),
+            id="required",
+        ),
+        pytest.param("chain", ["--target-python-version", "3.10"], "Event", _PARENT_PAYLOADS, id="chain"),
+        pytest.param(
+            "unquoted_chain", ["--target-python-version", "3.10"], "Event", _PARENT_PAYLOADS, id="unquoted_chain"
+        ),
+        pytest.param("union_alias", ["--target-python-version", "3.10"], "Event", _PARENT_PAYLOADS, id="union_alias"),
+        pytest.param(
+            "union_alias", ["--target-python-version", "3.12"], "Event", _PARENT_PAYLOADS, id="union_alias-py312"
+        ),
+        pytest.param(
+            "acyclic",
+            ["--target-python-version", "3.10"],
+            "Holder",
+            ('{"x": {"n": 1}}', '{"x": {"n": "a"}}'),
+            id="acyclic",
+        ),
+        pytest.param(
+            "described_alias", ["--target-python-version", "3.10"], "Event", _PARENT_PAYLOADS, id="described_alias"
+        ),
+        pytest.param(
+            "nullable_alias", ["--target-python-version", "3.10"], "Event", _PARENT_PAYLOADS, id="nullable_alias"
+        ),
+        pytest.param(
+            "two_users",
+            ["--target-python-version", "3.10"],
+            "Event",
+            ('{"parent": {"e": {}}}', '{"parent": {"e": "x"}}'),
+            id="two_users",
+        ),
+        pytest.param("root_self", ["--target-python-version", "3.10"], "Event", _PARENT_PAYLOADS, id="root_self"),
+        pytest.param(
+            "field_default", ["--target-python-version", "3.10"], "Event", _PARENT_PAYLOADS, id="field_default"
+        ),
+        pytest.param(
+            "field_default",
+            ["--target-python-version", "3.10", "--use-annotated"],
+            "Event",
+            _PARENT_PAYLOADS,
+            id="field_default-use-annotated",
+        ),
+        pytest.param(
+            "constrained_union",
+            ["--target-python-version", "3.10"],
+            "Event",
+            ('{"parent": "abc"}', '{"parent": "abcd"}'),
+            id="constrained_union",
+        ),
+    ],
+)
+def test_main_evaluated_alias_of_forward_reference(
+    output_file: Path, shape: str, extra_args: list[str], model_name: str, payloads: tuple[str, str]
+) -> None:
+    """Keep out of ``|`` the name of an alias that the compatibility form binds to a quoted name (#7650).
+
+    For ``--target-pydantic-version 2`` a pydantic dataclass alias of another model is ``EventRef: TypeAlias =
+    "Event"``, so the name is the string ``"Event"`` at runtime and ``EventRef | None`` failed at import. Every union
+    that joins such a name, through a chain of aliases too, writes ``Union`` and ``Optional``, as for a quoted name;
+    a container, an alias with an annotation and a ``TypeAliasType`` alias write what they did.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / f"evaluated_alias_forward_ref_{shape}.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[*_PYDANTIC_V2_DATACLASS_TARGET_2, *extra_args, "--formatters", "builtin", "--disable-timestamp"],
+        force_exec_validation=True,
+    )
+    with _generated_model(output_file, f"generated_evaluated_alias_{shape}", model_name) as model:
+        verdicts = [_decode_with_generated_model("pydantic_v2.dataclass", model, payload) for payload in payloads]
+    assert_output("\n".join(verdicts) + "\n", name="payloads")
+
+
+@pytest.mark.parametrize(
+    ("output_model_type", "shape"),
+    [
+        pytest.param("msgspec.Struct", "nullable", id="msgspec-nullable"),
+        pytest.param("msgspec.Struct", "union_alias", id="msgspec-union_alias"),
+        pytest.param("dataclasses.dataclass", "nullable", id="dataclass-nullable"),
+        pytest.param("dataclasses.dataclass", "union_alias", id="dataclass-union_alias"),
+        pytest.param("typing.TypedDict", "dashed", id="typeddict-functional", marks=needs("typed-dict-validation")),
+        pytest.param("typing.TypedDict", "field_default", id="typeddict-class", marks=needs("typed-dict-validation")),
+    ],
+)
+def test_main_evaluated_alias_of_forward_reference_other_backends(
+    output_file: Path, output_model_type: str, shape: str
+) -> None:
+    """Keep the name of an alias of a model defined later out of ``|`` for the other backends too (#7650).
+
+    ``EventRef: TypeAlias = "Event"`` is the string ``"Event"``: an alias body ``EventRef | int`` and a functional
+    TypedDict failed at import, and ``EventRef | None`` in a class failed in ``typing.get_type_hints`` and in every
+    msgspec decode. Those unions write ``Union`` and ``Optional``.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / f"evaluated_alias_forward_ref_{shape}.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--output-model-type",
+            output_model_type,
+            "--target-python-version",
+            "3.10",
+            "--formatters",
+            "builtin",
+            "--disable-timestamp",
+        ],
+        force_exec_validation=True,
+    )
+    key = "parent-event" if shape == "dashed" else "parent"
+    with _generated_model(output_file, f"generated_evaluated_alias_{shape}", "Event") as model:
+        type_hints = get_type_hints(model)
+        verdicts = [
+            _decode_with_generated_model(output_model_type, model, payload)
+            for payload in (f'{{"{key}": {{}}}}', f'{{"{key}": "x"}}')
+        ]
+    assert_output(f"{sorted(type_hints)}\n" + "\n".join(verdicts) + "\n", name="payloads")
+
+
 def test_main_generate_pydantic_v2_dataclass_nested(output_file: Path) -> None:
     """Test pydantic_v2.dataclass with nested models."""
     run_generate_file_and_assert(
