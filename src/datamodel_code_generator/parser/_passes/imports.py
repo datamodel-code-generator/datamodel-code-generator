@@ -164,7 +164,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator.enums import AllExportsScope
     from datamodel_code_generator.imports import Imports, _ImportKey
     from datamodel_code_generator.model._render_plan import RenderReady
-    from datamodel_code_generator.model.base import DataModelFieldBase
+    from datamodel_code_generator.model.base import ConstraintsBase, DataModelFieldBase
     from datamodel_code_generator.model.output import OutputModelContext
     from datamodel_code_generator.model_metadata import ModelMetadata
     from datamodel_code_generator.parser._imports_plan import ModuleImportLedger
@@ -1455,7 +1455,8 @@ def _bounds_fixed_value(parser: FinishHost, field: DataModelFieldBase) -> object
         or field.constraints is None
     ):
         return None
-    values = field.constraints.set_values()
+    constraints: ConstraintsBase = field.constraints
+    values = constraints.set_values()
     return minimum if (minimum := values.get("minimum")) == values.get("maximum") else None
 
 

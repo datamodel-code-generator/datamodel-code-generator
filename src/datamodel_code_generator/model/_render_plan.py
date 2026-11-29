@@ -498,7 +498,8 @@ def unchanged_render_inputs(inputs: RenderInputs) -> bool:
     if keys is None:
         same = all(map(is_, live, values)) or all(map(_same_value, live, values))
     else:
-        current = live.values()
+        mapping: Mapping[object, object] = live
+        current = mapping.values()
         same = all(map(eq, live, keys)) and (all(map(is_, current, values)) or all(map(_same_value, current, values)))
     return same and all(map(unchanged_render_inputs, nested))
 

@@ -9,7 +9,6 @@ expressions of the fields, a model's additional imports and its base classes, th
 
 from __future__ import annotations
 
-from functools import cache
 from typing import TYPE_CHECKING, Any, Final, cast
 
 from typing_extensions import Protocol
@@ -29,7 +28,7 @@ if TYPE_CHECKING:
 
     from datamodel_code_generator.imports import Imports, _ImportKey
     from datamodel_code_generator.model.base import DataModel, DataModelFieldBase
-    from datamodel_code_generator.parser._passes._shared import RuntimeExpressionFlags
+    from datamodel_code_generator.parser._passes._shared import RuntimeExpressionFlagsHost
     from datamodel_code_generator.parser._passes._state import (
         DecidedImportAliases,
         ParseConfigView,
@@ -136,7 +135,9 @@ def _alias_data_type_structured_imports(
             builder.name_reference(data_type, aliased_import.binding_name)
         builder.set_type_expressions(data_type, type_=aliased_import.binding_name, import_=aliased_import)
     if python_type := data_type.python_type:
-        alias_bound_python_type, render_python_type_expr = _python_type_import_alias_helpers()
+        from datamodel_code_generator._python_type_annotation import render_python_type_expr  # noqa: PLC0415
+        from datamodel_code_generator._python_type_binding import alias_bound_python_type  # noqa: PLC0415
+
         bound_type = alias_bound_python_type(python_type, aliased_imports)
         if bound_type is not python_type:
             type_text = render_python_type_expr(bound_type.expression)
@@ -153,15 +154,6 @@ def _alias_data_type_structured_imports(
         kwargs=cast("dict[str, Any]", rewrite_runtime_expressions(data_type.kwargs, aliased_imports)),
         runtime_expression_imports=rewritten_imports,
     )
-
-
-@cache
-def _python_type_import_alias_helpers() -> tuple[Any, Any]:
-    """Load annotation alias helpers only for the structured annotation path."""
-    from datamodel_code_generator._python_type_annotation import render_python_type_expr  # noqa: PLC0415
-    from datamodel_code_generator._python_type_binding import alias_bound_python_type  # noqa: PLC0415
-
-    return alias_bound_python_type, render_python_type_expr
 
 
 def _alias_base_class_imports(
@@ -191,7 +183,7 @@ def _alias_additional_imports(
             model._additional_imports[index] = aliased_import
 
 
-def alias_module_shadowed_imports(host: RuntimeExpressionFlags, state: _ModuleState[ParseConfigView]) -> None:
+def alias_module_shadowed_imports(host: RuntimeExpressionFlagsHost, state: _ModuleState[ParseConfigView]) -> None:
     """Alias the imports a field name of the module hides and keep the aliases for the types later passes write."""
     state.decided_import_aliases = alias_shadowed_imports(host, state.model_list, state.all_module_fields)
 
@@ -234,7 +226,7 @@ def apply_decided_import_aliases(host: DecidedImportAliasesHost, _: object) -> N
 
 
 def alias_shadowed_imports(
-    host: RuntimeExpressionFlags,
+    host: RuntimeExpressionFlagsHost,
     models: list[DataModel],
     all_model_field_names: set[str],
     *,

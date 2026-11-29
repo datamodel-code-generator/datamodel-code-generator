@@ -2639,6 +2639,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
         ),
         sites=(
             Home("types.py", "DataTypeManager.copy_data_type"),
+            Home("model/msgspec.py", "DataModelField._copy_data_type"),
             Home("parser/_passes/modules.py", "collapse_root_models_in_scope"),
             Home("parser/generation.py", "GenerationStore.record_hint_body_types"),
             Home("parser/jsonschema.py", "JsonSchemaParser._copy_schema_runtime_validation_for_variant"),

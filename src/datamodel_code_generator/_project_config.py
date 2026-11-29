@@ -21,6 +21,7 @@ from datamodel_code_generator.enums import DataModelType
 from datamodel_code_generator.util import _load_config_toml
 
 if TYPE_CHECKING:
+    from datamodel_code_generator.base_config import BaseGenerateConfig
     from datamodel_code_generator.config import GenerateConfig
 
 
@@ -229,7 +230,7 @@ def load_pyproject_config(
     from datamodel_code_generator._run_record import RunOptions  # ruff: ignore[import-outside-top-level]
 
     options = _resolve_pyproject_relative_paths(options, pyproject_path, PYPROJECT_API_PATH_FIELDS)
-    config = _get_config_class().model_validate(options)
+    config: BaseGenerateConfig = _get_config_class().model_validate(options)
     if "output_model_type" in explicit:
         config.output_model_type = DataModelType(explicit["output_model_type"])
     for field in ("use_annotated", "field_constraints"):

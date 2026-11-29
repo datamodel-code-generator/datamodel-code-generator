@@ -210,6 +210,13 @@ class ReferenceChild(Protocol):
 
 if TYPE_CHECKING:
 
+    class _ReferenceUser(Protocol):
+        """A data type that names a reference: a child of it that ``data_type_children`` returns."""
+
+        def replace_reference(self, reference: Reference | None) -> None:
+            """Make the data type name ``reference``."""
+            raise NotImplementedError
+
     class _ReferenceSource(ReferenceChild, Protocol):
         """Protocol for objects that can be assigned to Reference.source."""
 
@@ -325,7 +332,8 @@ class Reference(_BaseModel):
 
     def replace_children_references(self, new_reference: Reference) -> None:
         """Replace all DataType children's reference with new_reference."""
-        for child in data_type_children(self):
+        users: list[_ReferenceUser] = data_type_children(self)
+        for child in users:
             child.replace_reference(new_reference)
 
     def iter_data_model_children(self) -> Iterator[Any]:
@@ -1063,6 +1071,11 @@ class NameRequest(NamedTuple):
 def _name_request_of(reference: object) -> NameRequest | None:
     """Return the ``NameRequest`` the resolver recorded on a reference when it named its model, if it recorded one."""
     return reference.__dict__.get(NAME_REQUEST_KEY)
+
+
+def _record_name_request(reference: Reference, request: NameRequest) -> None:
+    """Record on a reference the ``NameRequest`` its model asked the resolver for, which ``_name_request_of`` reads."""
+    reference.__dict__[NAME_REQUEST_KEY] = request
 
 
 class _YieldingName(NamedTuple):
@@ -2369,8 +2382,9 @@ class ModelResolver:  # noqa: PLR0904
             self.references[path] = reference
             self._update_reference_name(None, name, unique=unique)
         if records_request and self._records_name_requests:
-            reference.__dict__[NAME_REQUEST_KEY] = NameRequest(
-                original_name, singular_name, singular_name_suffix, model_type, preserve_class_name
+            _record_name_request(
+                reference,
+                NameRequest(original_name, singular_name, singular_name_suffix, model_type, preserve_class_name),
             )
         if yields:
             self._yielding_names[name] = _YieldingName(

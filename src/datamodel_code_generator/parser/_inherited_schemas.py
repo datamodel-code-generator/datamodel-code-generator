@@ -59,7 +59,11 @@ from datamodel_code_generator.parser._intersection import (
     merge_inherited_value,
 )
 from datamodel_code_generator.parser._null_facts import dump_null_sources, resolve_null_facts
-from datamodel_code_generator.parser._passes._keys import _DEFERRED_INHERITED_FIELD_KEY, _DEFERRED_INHERITED_TYPE_KEY
+from datamodel_code_generator.parser._passes._keys import (
+    _DEFERRED_INHERITED_FIELD_KEY,
+    _DEFERRED_INHERITED_TYPE_KEY,
+    _RAW_SCHEMA_EXPLICIT_FIELD_EXTRAS_KEY,
+)
 from datamodel_code_generator.parser._rw_split import RwSplitHost
 from datamodel_code_generator.parser._schema_documents import current_document
 from datamodel_code_generator.parser._schema_object import (
@@ -75,7 +79,6 @@ from datamodel_code_generator.parser._schema_object import (
 from datamodel_code_generator.parser._schema_reading import (
     _ARRAY_ITEMS_CONSTRAINT_FIELDS,
     _INHERITED_ARRAY_EXTRA_CONSTRAINT_FIELDS,
-    _RAW_SCHEMA_EXPLICIT_FIELD_EXTRAS_KEY,
     _declares_key_keywords,
     _get_json_value_type,
     _intersect_dumps,

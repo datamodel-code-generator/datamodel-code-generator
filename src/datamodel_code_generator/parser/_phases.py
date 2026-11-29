@@ -26,7 +26,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
 
     from datamodel_code_generator._model_keys import ModelKey
-    from datamodel_code_generator.model.base import DataModel, DataModelFieldBase
+    from datamodel_code_generator.model.base import ConstraintsBase, DataModel, DataModelFieldBase
     from datamodel_code_generator.reference import Reference
     from datamodel_code_generator.types import DataType
 
@@ -220,7 +220,7 @@ class _DecisionWriter:
             self._store.replace_field_type(
                 field, rewrite_copied_type(self._store, self._copy, field.data_type, rewrites)
             )
-        constraints: Any = field.constraints
+        constraints: ConstraintsBase = field.constraints
         values = {key: value for key, value in constraints.set_values().items() if key not in keywords}
         self._store.set_field_constraints(field, type(constraints).model_validate(values))
         self._mark_changed(model)
