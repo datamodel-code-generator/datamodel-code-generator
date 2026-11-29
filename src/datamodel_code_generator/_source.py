@@ -26,7 +26,7 @@ if TYPE_CHECKING:
     from contextlib import AbstractContextManager
     from typing import Any
 
-# Pydantic 2.5 cannot build schemas from stdlib TypeAliasType on Python 3.12.
+# Pydantic before 2.10 cannot build schemas from stdlib TypeAliasType on Python 3.12 and 3.13.
 if sys.version_info >= (3, 14):
     from typing import TypeAliasType
 else:

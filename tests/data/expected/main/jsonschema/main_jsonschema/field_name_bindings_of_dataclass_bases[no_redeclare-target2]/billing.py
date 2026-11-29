@@ -5,10 +5,10 @@ from __future__ import annotations
 
 from pydantic.dataclasses import dataclass
 
-from . import user as user_aliased
+from . import user
 from .user import Account
 
 
 @dataclass
 class Invoice(Account):
-    billing_address: user_aliased.Address | None = None
+    billing_address: user.Address | None = None

@@ -974,19 +974,17 @@ def neighbour_is_asserted(
     *,
     schema_validators: bool,
     default_agrees: bool,
-    full_runtime: bool,
 ) -> bool:
     """Return whether a differing verdict fails the suite instead of going into the unasserted list of its backend.
 
     The keywords ``conformance.py`` asserts for a backend are asserted; the models of ``--generate-schema-validators``
-    are asserted wherever this environment's default Pydantic v2 model of the case decides like the validator, on a
-    Pydantic release the suite fully supports, because the checks the option adds may close the default model's gaps
+    are asserted wherever this environment's default Pydantic v2 model of the case decides like the validator, because
+    the checks the option adds may close the default model's gaps
     but never open one. A verdict that names a raised error is never asserted: it is recorded with the error's type.
     """
     decided = verdict in {"accepts", "rejects"}
     return decided and (
-        rejected_mutation_reason(neighbour.keyword, backend) is not None
-        or (schema_validators and default_agrees and full_runtime)
+        rejected_mutation_reason(neighbour.keyword, backend) is not None or (schema_validators and default_agrees)
     )
 
 

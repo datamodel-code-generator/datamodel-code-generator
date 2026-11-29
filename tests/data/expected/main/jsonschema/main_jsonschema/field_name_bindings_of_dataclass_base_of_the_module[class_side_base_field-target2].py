@@ -13,12 +13,9 @@ class Place:
     name: str | None = None
 
 
-Place_aliased = Place
-
-
 @dataclass
 class Event:
-    where: Place_aliased | None = None
+    where: Place | None = None
 
 
 @dataclass

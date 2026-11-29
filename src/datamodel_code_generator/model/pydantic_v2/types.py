@@ -21,7 +21,6 @@ from datamodel_code_generator._python_syntax import (
     subscript_text,
 )
 from datamodel_code_generator._regex_syntax import control_escapes_keep_meaning
-from datamodel_code_generator._requirements import pydantic_target_meets
 from datamodel_code_generator.imports import (
     IMPORT_ANNOTATED,
     IMPORT_DATE,
@@ -487,7 +486,11 @@ class DataTypeManager(_DataTypeManagerBase):
         target_pydantic_version: TargetPydanticVersion | None = None,
         **kwargs: Any,
     ) -> DataType:
-        """Get a string type with constraints in the requested annotation style."""
+        """Get a string type with constraints in the requested annotation style.
+
+        Every target Pydantic version writes ``StringConstraints``, so ``target_pydantic_version`` decides nothing.
+        """
+        del target_pydantic_version
         strict = StrictTypes.str in self.strict_types
         if data_type_kwargs := self.transform_kwargs(kwargs, string_kwargs):
             if strict:
@@ -495,14 +498,9 @@ class DataTypeManager(_DataTypeManagerBase):
             if self.PATTERN_KEY in data_type_kwargs:
                 data_type_kwargs[self.PATTERN_KEY] = _get_regex_literal(data_type_kwargs[self.PATTERN_KEY])
             if use_annotated:
-                constraint_import = (
-                    IMPORT_STRING_CONSTRAINTS
-                    if pydantic_target_meets("pydantic.string_constraints", target_pydantic_version)
-                    else IMPORT_FIELD
-                )
                 data_type = AnnotatedStringDataType(
-                    type=constraint_import.import_,
-                    import_=constraint_import,
+                    type=IMPORT_STRING_CONSTRAINTS.import_,
+                    import_=IMPORT_STRING_CONSTRAINTS,
                     is_func=True,
                     kwargs=data_type_kwargs,
                     python_version=self.python_version,

@@ -42,14 +42,7 @@ ALIAS_PATTERN_TARGETS = (
             reason="Compiled alias patterns need Pydantic 2.8, and referenced aliases keep their names from 2.10",
         ),
     ),
-    pytest.param(
-        STRING_PATTERN_TARGET,
-        id="target-2",
-        marks=pytest.mark.skipif(
-            not installed_pydantic_runs_target("2.5"),
-            reason="String alias patterns take the engine from a model config, which needs Pydantic 2.5",
-        ),
-    ),
+    pytest.param(STRING_PATTERN_TARGET, id="target-2"),
     pytest.param(
         "2.12",
         id="target-2.12",
@@ -198,13 +191,7 @@ def test_type_alias_lookaround_reuse_scope_tree(output_dir: Path, target_pydanti
             "ac",
             ["--target-pydantic-version", STRING_PATTERN_TARGET],
             id="lookaround-target-2",
-            marks=[
-                pytest.mark.skipif(
-                    not installed_pydantic_runs_target("2.5"),
-                    reason="String alias patterns take the engine from a model config, which needs Pydantic 2.5",
-                ),
-                pytest.mark.filterwarnings("ignore:The generated models need pydantic>=2.5:UserWarning"),
-            ],
+            marks=pytest.mark.filterwarnings("ignore:The generated models need pydantic>=2.5:UserWarning"),
         ),
     ],
 )

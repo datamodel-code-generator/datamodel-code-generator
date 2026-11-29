@@ -69,18 +69,6 @@ CAPABILITIES: dict[str, tuple[tuple[str, ...], str]] = {
         "black before 22.6.0 has no Python 3.11 target version (TargetVersion.PY311), so it cannot format for 3.11",
     ),
     "isort-before-6": (("isort<6",), "isort before 6 is below the version datamodel-code-generator will require"),
-    "pydantic-before-2.5": (
-        ("pydantic<2.5",),
-        (
-            "Pydantic 2.0.3 builds and validates models differently from 2.5.3; no lane pins 2.1 to 2.4, so the "
-            "release in between that changed it is unknown and the bound is the first pinned release that agrees "
-            "with later ones"
-        ),
-    ),
-    "pydantic-before-2.8.2": (
-        ("pydantic<2.8.2",),
-        "Pydantic before 2.8.2 is below the version datamodel-code-generator will require; generation says so",
-    ),
     "no-type-statements": (
         ("python<3.12",),
         "Python 3.11 has no type statements (PEP 695): their errors read differently there",

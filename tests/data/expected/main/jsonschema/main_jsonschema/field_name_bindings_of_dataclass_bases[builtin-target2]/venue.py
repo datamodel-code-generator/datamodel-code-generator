@@ -3,8 +3,6 @@
 
 from __future__ import annotations
 
-from builtins import str as str_aliased
-
 from pydantic.dataclasses import dataclass
 
 from .event import Event
@@ -12,4 +10,4 @@ from .event import Event
 
 @dataclass
 class Concert(Event):
-    label: str_aliased | None = None
+    label: str | None = None

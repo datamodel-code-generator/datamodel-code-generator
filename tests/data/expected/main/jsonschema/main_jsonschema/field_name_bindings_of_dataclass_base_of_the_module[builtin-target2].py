@@ -3,7 +3,6 @@
 
 from __future__ import annotations
 
-from builtins import str as str_aliased
 from typing import TypeAlias
 
 from pydantic.dataclasses import dataclass
@@ -16,7 +15,7 @@ class Event:
 
 @dataclass
 class Concert(Event):
-    label: str_aliased | None = None
+    label: str | None = None
 
 
 Model: TypeAlias = Concert

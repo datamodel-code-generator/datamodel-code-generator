@@ -30,9 +30,7 @@ SHARD_COUNTS = {
 COVERAGE_ENVS = (
     "migration-legacy",
     "migration-boundary",
-    "pydantic200",
-    "pydantic20",
-    "pydantic25",
+    "pydantic282",
     "pydantic212",
     "pydantic213",
     "pydantic214",

@@ -21,7 +21,6 @@ from datamodel_code_generator._shared_types import (
     Error,
     InvalidClassNameError,
     NamingHintWarning,
-    _StructuredOutputUnavailableError,
 )
 from datamodel_code_generator._shared_types import Exit as Exit
 from datamodel_code_generator._url_redaction import is_url, redact_url
@@ -50,14 +49,10 @@ def _skill_options_given(namespace: Namespace) -> bool:
 
 
 def _print_json_schema(name: str) -> int:
-    """Print a JSON Schema on a fast path and return the exit code, an error if Pydantic lacks JSON output support."""
+    """Print a JSON Schema on a fast path and return the exit code."""
     from datamodel_code_generator._json_output import json_schema_text  # noqa: PLC0415
 
-    try:
-        sys.stdout.write(f"{json_schema_text(name)}\n")
-    except _StructuredOutputUnavailableError as error:
-        sys.stderr.write(f"{error}\n")
-        return _ExitCode.ERROR
+    sys.stdout.write(f"{json_schema_text(name)}\n")
     return _ExitCode.OK
 
 
@@ -2615,9 +2610,6 @@ def main(args: Sequence[str] | None = None) -> Exit:
     try:
         with cli_migration_warning_scope(), naming_hint_scope():
             return _main(args, start_watch=True)
-    except _StructuredOutputUnavailableError as e:
-        print(str(e), file=sys.stderr)
-        return Exit.ERROR
     except Warning:
         return _error_with_traceback()
 

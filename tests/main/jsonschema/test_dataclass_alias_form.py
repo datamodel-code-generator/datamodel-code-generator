@@ -9,7 +9,6 @@ import pytest
 
 from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
-    installed_pydantic_runs_target,
     run_main_and_assert,
     target_pydantic_args,
 )
@@ -23,14 +22,7 @@ SCOPED_ALIASES = json.dumps({"ApiMerged.x-y": "renamed", "ApiDerived.p-q": "rena
 @pytest.mark.parametrize(
     "target_pydantic_version",
     [
-        pytest.param(
-            None,
-            id="target-unset",
-            marks=pytest.mark.skipif(
-                not installed_pydantic_runs_target("2.4"),
-                reason="A dataclass field alias must be an identifier before Pydantic 2.4",
-            ),
-        ),
+        pytest.param(None, id="target-unset"),
         pytest.param("2", id="target-2"),
     ],
 )

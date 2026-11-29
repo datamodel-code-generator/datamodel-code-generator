@@ -91,8 +91,8 @@ def test_allof_ref_siblings(
         generated_validator = validator_for(generated_schema)(generated_schema)
         if not schema_validators:
             expected = DATA_PATH / "payloads/allof_ref_sibling_outputs" / f"{case['name']}_without_validators.txt"
-            # Pydantic 2.1 through 2.13 validate a value matching no member of an enum with a None member as None.
-            if case["name"] == "enum_null" and not (Version("2.1") <= Version(PYDANTIC_VERSION) < Version("2.14")):
+            # Pydantic before 2.14 validates a value matching no member of an enum with a None member as None.
+            if case["name"] == "enum_null" and Version(PYDANTIC_VERSION) >= Version("2.14"):
                 expected = expected.with_name("enum_null_rejected_without_validators.txt")
             oracle = expected.with_name(f"{case['oracle']}_without_validators.txt") if "oracle" in case else expected
             actual = []

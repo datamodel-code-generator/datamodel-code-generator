@@ -309,10 +309,26 @@ _PADDED_MINIMUM_KEYS: Final[Mapping[Construct, tuple[int, ...]]] = MappingProxyT
 })
 
 
+_TARGET_FORMS: Final[Mapping[str, str]] = MappingProxyType({TargetPydanticVersion.V2.value: "2.1"})
+"""The release whose forms an explicit target writes, where it is not the target's own release.
+
+Target ``2`` is tested on Pydantic 2.8.2 and later and writes the forms of Pydantic 2.1, which every release it is
+tested on reads alike; the rows of a minimum up to 2.1 apply to it, and its floor counts from 2.1.
+"""
+
+
+def _target_forms(target: TargetPydanticVersion | str) -> str:
+    """Return the release whose forms an explicit target Pydantic version writes (``_TARGET_FORMS``)."""
+    version = target.value if isinstance(target, TargetPydanticVersion) else target
+    return _TARGET_FORMS.get(version, version)
+
+
 @cache
 def _pydantic_version_meets(target: TargetPydanticVersion | str | None, minimum: str) -> bool:
     """Return whether a target Pydantic version reaches ``minimum``; an unset target is the newest one."""
-    return _is_pydantic_version_at_least(NEWEST_TARGET_PYDANTIC_VERSION if target is None else target, minimum)
+    return _is_pydantic_version_at_least(
+        NEWEST_TARGET_PYDANTIC_VERSION if target is None else _target_forms(target), minimum
+    )
 
 
 def pydantic_target_meets(construct: PydanticConstruct, target: TargetPydanticVersion | str | None) -> bool:
@@ -347,9 +363,10 @@ def pydantic_floor(
 ) -> PydanticFloor | None:
     """Return the floor of the constructs a run writes, each with its owner, when it is above the explicit target.
 
-    Versions compare padded, so ``2`` equals ``2.0``. Owners keep the order they were first written in.
+    Versions compare padded, so ``2.1`` equals ``2.1.0``; a target compares as the release whose forms it writes
+    (``_target_forms``). Owners keep the order they were first written in.
     """
-    target_key = _padded_version_key(_pydantic_version_key(target))
+    target_key = _padded_version_key(_pydantic_version_key(_target_forms(target)))
     owners: dict[PydanticConstruct, dict[str, None]] = {}
     for construct, owner in used:
         if target_key < _PADDED_MINIMUM_KEYS[construct]:

@@ -7,10 +7,10 @@ from typing import Optional
 
 from pydantic.dataclasses import dataclass
 
-from . import user as user_aliased
+from . import user
 from .user import Account
 
 
 @dataclass
 class Invoice(Account):
-    billing_address: Optional[user_aliased.Address] = None
+    billing_address: Optional[user.Address] = None

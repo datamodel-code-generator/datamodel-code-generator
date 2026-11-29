@@ -24084,7 +24084,6 @@ def test_main_jsonschema_use_serialization_alias_alias_generator_target_pydantic
             "--target-pydantic-version",
             "2",
         ],
-        skip_code_validation=not installed_pydantic_runs_target("2"),
     )
 
 
@@ -26398,10 +26397,6 @@ def test_main_lookaround_anyof_nullable_pydantic_v2_dataclass_json_validation(ou
     )
 
 
-_STRING_PATTERN_TARGET_RUNTIME = pytest.mark.skipif(
-    not installed_pydantic_runs_target("2.5"),
-    reason="String lookaround patterns take the engine from a model config, which needs Pydantic 2.5",
-)
 _TARGET_2_12_RUNTIME = pytest.mark.skipif(
     not installed_pydantic_runs_target("2.12"), reason="The target needs Pydantic 2.12"
 )
@@ -26415,7 +26410,6 @@ _TARGET_2_12_RUNTIME = pytest.mark.skipif(
             "2",
             ("value", "root"),
             id="base-model-target-2",
-            marks=_STRING_PATTERN_TARGET_RUNTIME,
         ),
         pytest.param(
             "pydantic_v2.BaseModel",
@@ -26429,7 +26423,6 @@ _TARGET_2_12_RUNTIME = pytest.mark.skipif(
             "2",
             ("value",),
             id="dataclass-target-2",
-            marks=_STRING_PATTERN_TARGET_RUNTIME,
         ),
         pytest.param(
             "pydantic_v2.dataclass",
@@ -37584,10 +37577,6 @@ def test_explicit_alias_names_namespace_prefix(
         ],
         name="model",
     )
-    if PYDANTIC_VERSION in {"2.0", "2.0.0"}:
-        with pytest.raises(NameError, match='has conflict with protected namespace "model_"'):
-            _assert_python_module_importable(output_file, "namespace_output", "AliasNames")
-        return
     if external_method:
         # External attributes are unknown during generation; this collision also failed before alias checking.
         with pytest.raises((NameError, ValueError), match=r"conflicts with member .*\.model_foo"):

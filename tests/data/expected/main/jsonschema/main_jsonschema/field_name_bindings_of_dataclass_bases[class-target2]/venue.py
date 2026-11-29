@@ -18,9 +18,6 @@ class Place:
     name: str | None = None
 
 
-Place_aliased = Place
-
-
 @dataclass
 class Concert(Event):
-    other: Place_aliased | None = None
+    other: Place | None = None

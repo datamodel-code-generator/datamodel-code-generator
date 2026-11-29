@@ -7736,8 +7736,8 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
         adapters=(
             "the classes an annotation names and those the fields of the models among them reach, each model followed "
             "where the walk first meets it (`_reached_classes`: the nested types of a model by name, of which a later "
-            "class of a name replaces an earlier one, `_collect_nested_models`; the core identities of Pydantic 2.0, "
-            "`_collect_core_type_identities`), the classes a Python type imports (`_imported_python_type_expr`), the "
+            "class of a name replaces an earlier one, `_collect_nested_models`), the classes a Python type imports "
+            "(`_imported_python_type_expr`), the "
             "arguments a reused generic expression respells, the first written of two that are spelled alike "
             "(`_reused_python_type_expression`), and the native field paths (`_native_generic_field_paths`, which "
             "follows the classes through `_graph.py:reach` and reads a field from its last argument to its first, row "

@@ -3777,7 +3777,7 @@ def test_python_generic_reuse(  # noqa: PLR0912, PLR0914
     paths = ["tests.data.python.input_model." + source for source in record["sources"]]
     (tmp_path / "pyproject.toml").write_text((INPUT_GENERIC_FIXTURES / "collision_settings/pyproject.toml").read_text())
     formatters = ["builtin"] if formatter == "builtin" else ["black", "isort"]
-    varies_with = ("pydantic-before-2.5",) if formatter == "builtin" else ("black-before-24", "pydantic-before-2.5")
+    varies_with = () if formatter == "builtin" else ("black-before-24",)
     output = tmp_path / "output.py"
     if entrypoint == "cli":
         extra_args = [

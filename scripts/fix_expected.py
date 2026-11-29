@@ -125,9 +125,7 @@ ENVIRONMENTS = {
     **{
         name: Environment(name, tests=None)
         for name in (
-            "pydantic200",
-            "pydantic20",
-            "pydantic25",
+            "pydantic282",
             "pydantic212",
             "pydantic213",
             "pydantic214",
