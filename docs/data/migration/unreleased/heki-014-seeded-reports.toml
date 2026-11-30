@@ -1,0 +1,10 @@
+[[change]]
+id = "heki-014-seeded-reports"
+category = "docs-text"
+title = "Store the seeded heki reports of 0.14.0"
+summary = "heki 0.14.0 types the parameter of a lambda map passes items to, so a store-only call in such a callback is a call of the store method, and reads __dict__.update({}) as writing no key; the package writes the same output."
+refs = ["#1"]
+covers = [
+    "build_heki_contracts_script/heki_reports_the_seeded_violations[fact_writes].txt",
+    "build_heki_contracts_script/heki_reports_unlisted_dict_keys_and_rows_that_name_nothing.txt",
+]

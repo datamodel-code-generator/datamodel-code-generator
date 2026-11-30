@@ -7,7 +7,7 @@ src/datamodel_code_generator/parser/forms.py:23: MUT201 reorder DataModel.fields
 src/datamodel_code_generator/parser/forms.py:23: MUT201 reorder DataModel.fields
 src/datamodel_code_generator/parser/forms.py:24: MUT201 reorder DataModel.fields
 src/datamodel_code_generator/parser/forms.py:34: MUT201 mark_through_an_alias DataModelFieldBase.extras
-src/datamodel_code_generator/parser/forms.py:38: MUT207 rebase_in_a_callback set_base_class
+src/datamodel_code_generator/parser/forms.py:38: MUT204 rebase_in_a_callback datamodel_code_generator.model.base.DataModel.set_base_class
 src/datamodel_code_generator/parser/forms.py:42: MUT201 set_base_class DataModel.fields
 src/datamodel_code_generator/parser/forms.py:47: MUT205 clear_untyped fields
 src/datamodel_code_generator/parser/seeded.py:16: MUT201 rename_fields DataModel.fields
