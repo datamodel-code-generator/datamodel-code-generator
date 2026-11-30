@@ -3,8 +3,8 @@ id = "dataclass-aliases-a-class-a-subclass-field-hides-from-its-own-annotation"
 category = "crash-fix"
 title = "A pydantic dataclass for target 2 aliases a class a subclass field hides from the class's own annotation"
 summary = "A pydantic_v2.dataclass for --target-pydantic-version 2 failed to import on Pydantic 2.8.2 and 2.9 when a subclass declares a field named like the class whose inherited annotation loads it: the base that refers to itself (class Concert(Event) with a field Event beside Event's parent: Event | None, also required, with slots, through a class between, from two subclasses, or with the subclass in another module), a class between that refers to itself, or the subclass itself (Event's encore: Concert | None beside Concert's field Concert). Before 2.10 Pydantic evaluates every inherited annotation again in the namespace of the subclass it builds, where the subclass's field binds the name, and raised a TypeError such as unsupported operand type(s) for |: 'NoneType'. The module of that class now binds it to an alias after it (Event_aliased = Event) and names the alias in the annotation; Pydantic resolves it in the module at the first use of the class. Class names, field names and order, bases, __init__ parameters and parsed values are the same; the output without --target-pydantic-version, whose target admits no release before 2.10, and the output for every other backend are unchanged."
-refs = ["#1", "#7649"]
-decision = ["#1"]
+refs = ["#7663", "#7649", "#7623"]
+decision = ["#7663"]
 kind = "default-output"
 action = "none"
 source = "release-note"

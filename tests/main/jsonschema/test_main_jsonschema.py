@@ -39451,19 +39451,20 @@ def test_field_name_bindings_of_dataclass_base_of_the_module(
     two builtins. ``class_py314`` writes no future import, and the plain execution of the generated code that the run
     validates it with has no module name for Pydantic to find the base in: the import below checks it.
 
-    The ``-target2`` cases redeclare nothing: target 2 has the forms of Pydantic 2.1, which evaluates the subclass's
-    annotations without the inherited defaults bound, so ``str`` and an earlier class of the module keep their text,
-    also in ``Optional[str]`` and ``list[Place]``, and so does ``class_self_and_earlier``, which loads the class
-    itself beside ``Place``.
+    The ``-target2`` cases redeclare nothing: Pydantic 2.0 evaluates the subclass's annotations with the inherited
+    defaults bound, so ``str`` and an earlier class of the module take an alias, also in ``Optional[str]`` and
+    ``list[Place]``, which import there but name ``None``. ``class_self_and_earlier`` loads the class itself beside
+    ``Place``: no alias bound before the class names it, so the annotation keeps its text.
 
     Python finds an inherited name in the nearest base that holds it, which is the ``FieldInfo`` of a required
     ``Field()`` where that base redeclares the field. Pydantic 2.6 to 2.11 copy it into the class, so ``str`` takes an
-    alias in ``diamond_required_side``, and so does ``list`` in ``chain_required_redeclared``, a single chain. From
-    Pydantic 2.1 a class whose ``__dataclass_fields__`` collect a default of ``None`` through its other base
-    (``diamond_redeclared``, ``diamond_deeper``) sets that on the class instead, which a target of 2.14 still
-    evaluates. ``Encore`` inherits from that class: Pydantic 2.10 and later evaluate its redeclared ``tags`` in the
-    class as a base too (``diamond_subclass_redeclared``), and Pydantic 2.6 to 2.11 copy the ``FieldInfo`` into
-    ``Encore`` again (``diamond_subclass_own``), which a target of 2.12 does not admit.
+    alias in ``diamond_required_side``, where Pydantic 2.0 takes the required ``str`` that the merged dataclass fields
+    give it, and so does ``list`` in ``chain_required_redeclared``, a single chain. From Pydantic 2.1 a class whose
+    ``__dataclass_fields__`` collect a default of ``None`` through its other base (``diamond_redeclared``,
+    ``diamond_deeper``) sets that on the class instead, which a target of 2.14 still evaluates. ``Encore`` inherits
+    from that class: Pydantic 2.10 and later evaluate its redeclared ``tags`` in the class as a base too
+    (``diamond_subclass_redeclared``), and Pydantic 2.6 to 2.11 copy the ``FieldInfo`` into ``Encore`` again
+    (``diamond_subclass_own``), which a target of 2.12 does not admit.
 
     Before 2.10 Pydantic evaluates every inherited field of a dataclass again in the class it builds, so a field of
     the subclass named like a class, builtin or import the base's annotation loads hides it there: in the
