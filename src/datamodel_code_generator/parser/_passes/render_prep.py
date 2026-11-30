@@ -1511,7 +1511,9 @@ def _written_alias_values(
     the hint writes the value with the names unquoted, through the aliases of other modules the value names the same
     way. Where the field's module binds a quoted name (``bound``: its classes and imports), the string resolves to that
     binding, as it always did, and the alias is kept. A reference names its model, or the one ``--reuse-model`` writes
-    in its place (``reused``, by the ``id`` of the reference it replaced).
+    in its place (``reused``, by the ``id`` of the reference it replaced). An alias whose value reaches a cycle of
+    such aliases (``A = list["B"]``, ``B = list[A]``) is kept too: its value names an alias of the cycle again, whose
+    quoted name no hint of another module resolves, so writing it would change the hint and fix nothing.
     """
 
     def model_of(reference: Reference) -> object:
@@ -1532,7 +1534,21 @@ def _written_alias_values(
             continue
         values[id(reference)] = value
         pending.extend(value.all_data_types)
-    return values
+    reached = {key: _aliases_reached(key, values) for key in values}
+    cyclic = {key for key, keys in reached.items() if key in keys}
+    return {key: value for key, value in values.items() if not (reached[key] | {key}) & cyclic}
+
+
+def _aliases_reached(start: int, values: Mapping[int, DataType]) -> set[int]:
+    """Return the aliases of ``values`` that the value of ``start`` names, directly or through their own values."""
+    reached: set[int] = set()
+    pending = [start]
+    while pending:
+        for nested in values[pending.pop()].all_data_types:
+            if (reference := nested.reference) is not None and id(reference) in values and id(reference) not in reached:
+                reached.add(id(reference))
+                pending.append(id(reference))
+    return reached
 
 
 def prepare_type_alias_fields(parser: RenderPrepHost, state: _FinalizeState[Any]) -> None:

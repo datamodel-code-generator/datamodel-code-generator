@@ -91,6 +91,26 @@ def test_main_jsonschema_root_model_type_alias_alias_cycle(output_file: Path) ->
     )
 
 
+def test_main_openapi_alias_cycle_used_from_another_module_keeps_its_name(output_dir: Path) -> None:
+    """Keep the name of another module's alias whose value reaches a cycle of quoted aliases (#7652).
+
+    ``foo.A`` is ``list["B"]``, ``B`` is ``list["C"]`` and ``C`` is ``list[A]``: writing ``A``'s value in ``bar`` would
+    name an alias of the cycle again, whose quoted name ``bar`` cannot resolve either, so ``bar`` keeps ``foo.A``.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "root_model_type_alias_constrained_cycle_modular.json",
+        output_path=output_dir,
+        input_file_type="openapi",
+        extra_args=[
+            "--output-model-type",
+            "dataclasses.dataclass",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+        ],
+    )
+
+
 def test_main_openapi_root_model_type_alias_constrained_cycle_modular(output_dir: Path) -> None:
     """Order and quote the root classes of each module of a modular output."""
     run_main_and_assert(
