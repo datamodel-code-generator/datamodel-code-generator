@@ -214,7 +214,7 @@ from datamodel_code_generator.model._decisions.enum_kind import (
 from datamodel_code_generator.model._decisions.enum_kind import holds_member_value as holds_member_value
 from datamodel_code_generator.model._decisions.enum_kind import is_literal_kind as is_literal_kind
 from datamodel_code_generator.model._decisions.enum_kind import literal_value_kind as literal_value_kind
-from datamodel_code_generator.model._decisions.extra_keys import keeps_extra_keys
+from datamodel_code_generator.model._decisions.extra_keys import get_config_extra
 from datamodel_code_generator.model._decisions.literal_default import const_type as const_type
 from datamodel_code_generator.model._decisions.tag_value import FieldTag as FieldTag
 from datamodel_code_generator.model._decisions.tag_value import distinct_tags as distinct_tags
@@ -515,6 +515,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator._python_type_binding import BoundPythonType
     from datamodel_code_generator._types import JSONSchemaParserConfigDict
     from datamodel_code_generator.config import JSONSchemaParserConfig
+    from datamodel_code_generator.model._decisions.extra_keys import ConfigExtra
     from datamodel_code_generator.model._decisions.tag_value import MappingPath
     from datamodel_code_generator.parser._inherited_schemas import (
         InheritedOrderRow,
@@ -596,6 +597,13 @@ _PYTHON_TYPE_FLAGS: dict[str, str] = {
 }
 """The container flag each class an x-python-type names gives its data type, but a list's and a dict's (the callers'
 default)."""
+
+
+def _is_mapping_class(name: str) -> bool:
+    """Return whether a class an x-python-type names is a mapping container (``dict``, ``Mapping``, ...)."""
+    return (given := GIVEN_CONTAINERS.get(name)) is not None and given.slot in MAPPINGS.slots
+
+
 _RootTypeRow = Literal[
     "ref",
     "custom-type",
@@ -991,6 +999,25 @@ class _PythonTypeRootCandidate(NamedTuple):
     """The one base or x-python-type the class holds."""
     document: str
     """The document of the class's schema (its ``SchemaLocation``), where its root is built; inline paths name none."""
+
+
+def _finally_held(
+    candidate: _PythonTypeRootCandidate, by_reference: dict[int, _PythonTypeRootCandidate]
+) -> _HeldBase | _HeldType:
+    """Return what a candidate finally holds: its x-python-type, or the end of its chain of held bases.
+
+    ``by_reference`` maps the id of each candidate's Reference to it; a base that is no candidate ends the chain.
+    """
+    held = candidate.held
+    seen = {id(candidate.model.reference)}
+    while (
+        isinstance(held, _HeldBase)
+        and (key := id(held.reference)) not in seen
+        and (base := by_reference.get(key)) is not None
+    ):
+        seen.add(key)
+        held = base.held
+    return held
 
 
 class _UnionBranch(NamedTuple):
@@ -2992,20 +3019,18 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         if not self.use_x_python_type_as_written or python_type is None:
             return flags
 
-        from datamodel_code_generator._python_type_annotation import python_type_expr_base_name  # noqa: PLC0415
-
         if (
-            (given := GIVEN_CONTAINERS.get(base_type := python_type_expr_base_name(python_type))) is not None
+            (base_type := self._fitting_python_class(obj, python_type)) is not None
+            and (given := GIVEN_CONTAINERS.get(base_type)) is not None
             and CONTAINER_FLAGS[given.slot] in flags
-            and self._x_python_type_fits(obj, python_type)
         ):
             return {**flags, "given_container": base_type}
         return flags
 
-    def _is_compatible_python_type(self, schema_type: str | None, python_type: PythonTypeExpr) -> bool:
-        """Check if x-python-type is compatible with the JSON Schema type.
+    def _compatible_python_class(self, schema_type: str | None, python_type: PythonTypeExpr) -> str | None:
+        """Return the class an x-python-type names (its base name) if it is compatible with the JSON Schema type.
 
-        A compatible x-python-type leaves the schema's type to the field; any other one types it. A union spelled
+        A compatible x-python-type leaves the schema's type to the field; any other one types it (None). A union spelled
         ``X | Y`` is never compatible. Row ``legacy-spelled-union-takes-schema-type``: without
         --use-x-python-type-as-written a union spelled ``Optional[...]`` or ``Union[...]`` is compatible with every
         declared type, so the field takes the schema's type.
@@ -3018,13 +3043,14 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
 
         base_type = python_type_expr_base_name(python_type)
         if any(name in self.PYTHON_TYPE_OVERRIDE_ALWAYS for name in iter_python_type_expr_names(python_type)):
-            return False
+            return None
         if schema_type is None:
-            return not is_union_python_type_expr(python_type)
-        if base_type in _PYTHON_UNION_BASE_TYPES:
-            return not self.use_x_python_type_as_written
-        compatible = self.COMPATIBLE_PYTHON_TYPES.get(schema_type, frozenset())
-        return base_type in compatible
+            compatible = not is_union_python_type_expr(python_type)
+        elif base_type in _PYTHON_UNION_BASE_TYPES:
+            compatible = not self.use_x_python_type_as_written
+        else:
+            compatible = base_type in self.COMPATIBLE_PYTHON_TYPES.get(schema_type, frozenset())
+        return base_type if compatible else None
 
     def _get_x_python_type(self, obj: JsonSchemaObject) -> PythonTypeExpr | None:
         """Resolve internal IR or parse external text at the schema boundary."""
@@ -3082,7 +3108,19 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """Return the x-python-type of a schema when it is incompatible with the schema type, so it types the schema."""
         if (python_type := self._get_x_python_type(obj)) is None:
             return None
-        return None if self._x_python_type_fits(obj, python_type) else python_type
+        return None if self._fitting_python_class(obj, python_type) is not None else python_type
+
+    def _held_python_type(self, obj: JsonSchemaObject) -> PythonTypeExpr | None:
+        """Return the x-python-type a class built from an object schema holds when it has no field.
+
+        That is an x-python-type that types the schema (``_overriding_python_type``), or a mapping class that fits it
+        (``dict[str, int]``, ``Mapping[str, str]``), which states the values of an object that declares none (#7667).
+        """
+        if (python_type := self._get_x_python_type(obj)) is None:
+            return None
+        if (fitting := self._fitting_python_class(obj, python_type)) is None or _is_mapping_class(fitting):
+            return python_type
+        return None
 
     def _record_python_type_root_candidate(
         self,
@@ -3098,7 +3136,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         Both class builders call it (``parse_object`` and ``_parse_object_common_part``). Such a class has no field, is
         the one model of its Reference, is built from a schema of a loaded document (its ``SchemaLocation`` names the
         document the root is built in), takes the default base and no schema validators, and holds exactly one class:
-        the overriding x-python-type of the schema or of its inline allOf members where they are typed ``object``, or
+        the x-python-type of the schema or of its inline allOf members where they are typed ``object`` and hold it
+        (``_held_python_type``), or
         its one base, named by its one ``$ref`` member, directly or inside its inline allOf members. Any other class is
         no candidate and stays as it is.
         """
@@ -3111,7 +3150,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         pending: list[JsonSchemaObject] = [obj]
         while pending:
             schema = pending.pop(0)
-            if schema.type == "object" and (python_type := self._overriding_python_type(schema)) is not None:
+            if schema.type == "object" and (python_type := self._held_python_type(schema)) is not None:
                 typed.setdefault(python_type, schema)
             members = [
                 member
@@ -3133,11 +3172,9 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             _PythonTypeRootCandidate(model, name, obj, path, held, location.document)
         )
 
-    def _x_python_type_fits(self, obj: JsonSchemaObject, python_type: PythonTypeExpr) -> bool:
-        """Return whether a schema's x-python-type is compatible with its type (``_is_compatible_python_type``)."""
-        return self._is_compatible_python_type(
-            type_ if isinstance(type_ := _read_type(obj), str) else None, python_type
-        )
+    def _fitting_python_class(self, obj: JsonSchemaObject, python_type: PythonTypeExpr) -> str | None:
+        """Return the class a schema's x-python-type names if it fits its type (``_compatible_python_class``)."""
+        return self._compatible_python_class(type_ if isinstance(type_ := _read_type(obj), str) else None, python_type)
 
     def _get_python_type_override(self, obj: JsonSchemaObject) -> DataType | None:
         """Get DataType from x-python-type if it's incompatible with schema type.
@@ -9544,14 +9581,34 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         self._generate_forced_base_models()
         self._settle_python_type_roots()
 
+    def _python_type_class_keeps_its_keys(self, held: _HeldBase | _HeldType, extra: ConfigExtra | None) -> bool:
+        """Return whether a class that holds one class decides the keys it does not declare, so it stays a class.
+
+        ``extra`` is what the class does with them (``get_config_extra``). ``held`` is the class it finally holds: its
+        own x-python-type, or the one its chain of held bases ends in (``_finally_held``). A class that keeps them
+        (``extra='allow'``) holds them. One that finally holds a mapping class its object schema fits
+        (``_held_python_type``) and forbids them, by the schema or the options, holds every value it accepts: the
+        mapping states only the values a class that ignores them drops, and its root would accept the keys the class
+        refuses (#7667).
+        """
+        if extra == "'allow'":
+            return True
+        return (
+            extra == "'forbid'"
+            and isinstance(held, _HeldType)
+            and (fitting := self._fitting_python_class(held.named_by, held.python_type)) is not None
+            and _is_mapping_class(fitting)
+        )
+
     def _settle_python_type_roots(self) -> None:
         """Write each class that holds one class (``_record_python_type_root_candidate``) as a root of what it holds.
 
-        It runs last in L1, where every model is parsed, so the facts it reads are final. A class stays where it keeps
-        the keys it does not declare, where a discriminated union names it as a variant, as a member or through its
-        mapping (``_get_mapping_discriminator_values``, as L5 reads it), where a model that derives from it stays a
-        class, and where it holds a base that stays a class: a chain or tree of classes over one x-python-type becomes
-        roots as a whole or stays as a whole. A class that holds an x-python-type becomes a root of that type, one that
+        It runs last in L1, where every model is parsed, so the facts it reads are final. A class stays where it decides
+        the keys it does not declare (``_python_type_class_keeps_its_keys``), where a discriminated union names it as a
+        variant, as a member or through its mapping (``_get_mapping_discriminator_values``, as L5 reads it), where a
+        model that derives from it stays a class, and where it holds a base that stays a class: a chain or tree of
+        classes over one x-python-type becomes roots as a whole or stays as a whole. A class that holds an x-python-type
+        (``_held_python_type``) becomes a root of that type, one that
         holds a base a root of that base in the one form of an allOf of a ``$ref`` to a value
         (``_all_of_values.reference_root``), whose root type the ``$ref`` row reads. The root takes the class's
         name, Reference, description and place (``replace_parsed_model``) and keeps the naming record the class wrote,
@@ -9578,7 +9635,9 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         roots = {
             id(candidate.model): candidate
             for candidate in candidates
-            if not keeps_extra_keys(candidate.model.extra_template_data)
+            if not self._python_type_class_keeps_its_keys(
+                _finally_held(candidate, by_reference), get_config_extra(candidate.model.extra_template_data)
+            )
             and id(candidate.model.reference) not in variants
             and not any(_get_mapping_discriminator_values(candidate.model, site.mapping) for site in sites)
             and (not isinstance(candidate.held, _HeldBase) or id(candidate.held.reference) in by_reference)

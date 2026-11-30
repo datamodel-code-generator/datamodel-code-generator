@@ -1,0 +1,74 @@
+[[change]]
+id = "x-python-type-object-mapping-root"
+category = "default-fix"
+title = "An object x-python-type of a mapping class is a root of that mapping, not an empty class"
+summary = "A definition or document of type object with no properties whose x-python-type is a mapping class the schema type fits (dict[str, int], typing.Dict, Mapping, MutableMapping, a bare dict, or such an object in an allOf) was an empty class (class Counts(BaseModel): pass) that dropped every value: Holder.model_validate({\"counts\": {\"a\": 1}}) gave counts {}. It is a root of that mapping now (class Counts(RootModel[dict[str, int]])), as 0.106.0 roots an object x-python-type of a class that does not fit (#7643); --use-root-model-type-alias keeps it a class, --use-type-alias, pydantic_v2.dataclass, dataclasses.dataclass, typing.TypedDict and msgspec.Struct write a type alias of the mapping, and --collapse-root-models inlines it. The values now stay ({\"a\": 1}), and a value the mapping refuses ({\"a\": \"x\"} for int) is rejected where the empty class dropped it. A class that forbids undeclared keys (additionalProperties: false, --extra-fields forbid), over its own mapping or over a $ref base that holds one (that base stays a class too), or keeps them (additionalProperties: true, --extra-fields allow) is written as before, and so are a bare TypedDict and an Optional[...] text without --use-x-python-type-as-written; --extra-fields ignore, which comes before additionalProperties: false, roots such a closed object, so it keeps the keys the schema forbids where the class dropped them. The root takes its value type from the x-python-type, while the same object written inline in a field, or with additionalProperties, minProperties, propertyNames or patternProperties, takes the schema's value type (dict[str, Any] where the schema leaves the values open), so {\"a\": \"x\"}, valid for the schema, is rejected only in the root form. Class names, field names, references and model order are the same; under --collapse-root-models and the dated presets the former class name is inlined into its holders, and under --strip-default-none together with --use-default-factory-for-optional-nested-models a field that holds such a root is required (no default factory), as for the roots of 0.105.0 (#7581). Decided by the owner on 2026-11-30 under the #7581 exception."
+refs = ["#7686", "#7667"]
+decision = ["#7686"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+covers = [
+    "main/jsonschema/main_jsonschema/x_python_type_object_root[as-written].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root[base-class-default].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root[base-class-map-holder].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root[base-class-map].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root[collapse-root-models].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root[dataclass].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root[default].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root[extra-fields-ignore].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root[msgspec].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root[preset-20261127].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root[preset].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root[pydantic-dataclass].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root[reuse-model].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root[root-model-type-alias].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root[schema-description-typed-dict].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root[schema-description].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root[schema-validators].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root[type-alias].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root[typed-dict].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root_allof_kept[dataclass].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root_allof_kept[default].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root_allof_kept[msgspec].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root_holds_its_value.py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[collapse-root-models].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[dataclass].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[default].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[document-root-msgspec].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[document-root-type-alias].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[document-root].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[extra-fields-forbid].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[msgspec].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[pydantic-dataclass].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[root-type-alias].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[type-alias].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[typed-dict].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[x-python-type-as-written].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root_mapping_holds_its_values.py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root_mapping_holds_its_values_msgspec.py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root_template_data[name-key-allow].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root_template_data[name-key-forbid].py",
+    "main/jsonschema/main_jsonschema/x_python_type_object_root_template_data[path-key-allow].py",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/x_python_type_object_root.json",
+    "tests/data/jsonschema/x_python_type_object_root_allof_kept.json",
+    "tests/data/jsonschema/x_python_type_object_root_mapping.json",
+    "tests/data/jsonschema/x_python_type_object_root_mapping_document.json",
+]
+backends = "*"
+options = "*"
+aspects = ["kind", "type", "name-removed", "config"]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/x_python_type_object_root.json",
+    "tests/data/jsonschema/x_python_type_object_root_allof_kept.json",
+    "tests/data/jsonschema/x_python_type_object_root_mapping.json",
+]
+backends = "*"
+options = [["--strip-default-none", "--use-default-factory-for-optional-nested-models"]]
+aspects = ["required", "default", "constructor-order"]

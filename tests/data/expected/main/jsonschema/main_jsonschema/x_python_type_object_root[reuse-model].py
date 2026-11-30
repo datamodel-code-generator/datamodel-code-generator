@@ -74,7 +74,7 @@ class Nullable(RootModel[dict[str, Any] | None]):
     root: dict[str, Any] | None
 
 
-class Compatible(BaseModel):
+class Compatible(Map):
     pass
 
 

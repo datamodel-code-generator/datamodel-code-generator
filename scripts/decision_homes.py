@@ -1930,15 +1930,12 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "schema's `additionalProperties` and `unevaluatedProperties` say), where `extra_fields` and "
             "`allow_extra_fields` come before the schema's keywords"
         ),
-        homes=(
-            Home("model/_decisions/extra_keys.py", "get_config_extra"),
-            Home("model/_decisions/extra_keys.py", "keeps_extra_keys"),
-        ),
-        core="`model/_decisions/extra_keys.py`: `get_config_extra`, `keeps_extra_keys`",
+        homes=(Home("model/_decisions/extra_keys.py", "get_config_extra"),),
+        core="`model/_decisions/extra_keys.py`: `get_config_extra`",
         adapters=(
             "`model/pydantic_v2/_config.py:build_base_config_parameters` (the `extra` of the config, from the data of "
             "the model); `parser/jsonschema.py:JsonSchemaParser._settle_python_type_roots` (the same data, to leave a "
-            "model that keeps keys as the model it is)"
+            "model that keeps keys, or forbids them over a mapping it holds, as the model it is)"
         ),
         sites=(
             Home("model/pydantic_v2/_config.py", "build_base_config_parameters"),

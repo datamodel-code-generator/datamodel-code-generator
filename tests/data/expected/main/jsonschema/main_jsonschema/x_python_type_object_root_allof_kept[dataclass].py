@@ -47,9 +47,7 @@ class BaseWithProperties(PropertyBase):
 DecimalValue: TypeAlias = Decimal
 
 
-@dataclass
-class DictValue:
-    pass
+DictValue: TypeAlias = dict[str, int]
 
 
 @dataclass

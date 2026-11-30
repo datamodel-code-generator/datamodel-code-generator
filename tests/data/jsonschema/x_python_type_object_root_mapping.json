@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Holder",
+  "type": "object",
+  "properties": {
+    "counts": {"$ref": "#/$defs/Counts"},
+    "pets": {"$ref": "#/$defs/PetsByName"},
+    "legacyCounts": {"$ref": "#/$defs/LegacyCounts"},
+    "labels": {"$ref": "#/$defs/Labels"},
+    "scores": {"$ref": "#/$defs/Scores"},
+    "anything": {"$ref": "#/$defs/Anything"},
+    "wrapped": {"$ref": "#/$defs/Wrapped"},
+    "closed": {"$ref": "#/$defs/Closed"},
+    "typed": {"$ref": "#/$defs/Typed"},
+    "optionalCounts": {"$ref": "#/$defs/OptionalCounts"},
+    "valueCounts": {"$ref": "#/$defs/ValueCounts"},
+    "empty": {"$ref": "#/$defs/Empty"},
+    "forbidWrapper": {"$ref": "#/$defs/ForbidWrapper"},
+    "inlineCounts": {"type": "object", "x-python-type": "dict[str, int]"}
+  },
+  "$defs": {
+    "Counts": {"type": "object", "description": "Counts by name.", "x-python-type": "dict[str, int]"},
+    "Pet": {"type": "object", "properties": {"name": {"type": "string"}}},
+    "PetsByName": {"type": "object", "x-python-type": "dict[str, Pet]"},
+    "LegacyCounts": {"type": "object", "x-python-type": "typing.Dict[str, int]"},
+    "Labels": {"type": "object", "x-python-type": "Mapping[str, str]"},
+    "Scores": {"type": "object", "x-python-type": "collections.abc.MutableMapping[str, float]"},
+    "Anything": {"type": "object", "x-python-type": "dict"},
+    "Wrapped": {"allOf": [{"type": "object", "x-python-type": "dict[str, bool]"}]},
+    "Closed": {"type": "object", "additionalProperties": false, "x-python-type": "dict[str, int]"},
+    "Typed": {"type": "object", "x-python-type": "TypedDict"},
+    "OptionalCounts": {"type": "object", "x-python-type": "Optional[dict[str, int]]"},
+    "ValueCounts": {"type": "object", "additionalProperties": {"type": "integer"}, "x-python-type": "dict[str, int]"},
+    "Empty": {"type": "object"},
+    "WrappedCounts": {"type": "object", "description": "Counts a closed wrapper holds.", "x-python-type": "dict[str, int]"},
+    "ForbidWrapper": {"type": "object", "additionalProperties": false, "allOf": [{"$ref": "#/$defs/WrappedCounts"}]}
+  }
+}

@@ -41,8 +41,7 @@ class BaseWithProperties(PropertyBase):
 DecimalValue: TypeAlias = Decimal
 
 
-class DictValue(Struct):
-    pass
+DictValue: TypeAlias = dict[str, int]
 
 
 class ChildBase(Struct):
