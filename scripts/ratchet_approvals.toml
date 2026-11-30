@@ -8,10 +8,3 @@
 # `--enforce` fails on a malformed entry and on a stale one: an entry whose key the tree already counts at `head`
 # accepts no rise, so the pull request that reaches the count removes its entry and the table holds only pending
 # approvals.
-
-[[approved]]
-key = "allowlist:heki-baseline"
-head = 1842
-pr = 7664
-decision = ["#7664"]
-reason = "#7664 moves heki to 0.13.0, which counts the delattr(cls, name) of _records._build as an unresolved write (MUT205, heki #740): an existing write now shows, so the baseline rises from 1841 to 1842 (owner decision, 2026-11-30)"
