@@ -1,0 +1,9 @@
+[[change]]
+id = "hash-split-contract-seeded-reports"
+category = "docs-text"
+title = "Store the reports of the hash-split heki contract"
+summary = "heki's hash-split contract reports each cut of a string at # outside the reference home on the seeded package, as the source rule it replaces did, and a separator held by a Final constant too; the package writes the same output."
+refs = ["#1"]
+covers = [
+    "build_heki_contracts_script/heki_reports_the_seeded_violations[hash_split].txt",
+]

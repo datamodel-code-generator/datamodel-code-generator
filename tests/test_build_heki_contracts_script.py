@@ -210,7 +210,7 @@ def _record_reports(
 
 
 @needs("heki")
-@pytest.mark.parametrize("case", ["cached_properties", "fact_writes", "import_cycles", "shared_objects"])
+@pytest.mark.parametrize("case", ["cached_properties", "fact_writes", "hash_split", "import_cycles", "shared_objects"])
 def test_heki_reports_the_seeded_violations(tmp_path: Path, case: str) -> None:
     """The contracts of the repository report what the docstrings of each seeded package say, and nothing else."""
     _seeded(case, tmp_path)

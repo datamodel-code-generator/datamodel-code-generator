@@ -3299,6 +3299,14 @@ heuristic = 3
 
 [[entries]]
 path = "src/datamodel_code_generator/_fastapi/source_document.py"
+qualname = "SourceDocument.resolve"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/_fastapi/source_document.py"
 qualname = "SourceDocument.served"
 rule_code = "MUT204"
 target = "datamodel_code_generator._json_pointer.join_pointer"
@@ -3720,6 +3728,14 @@ rule_code = "MUT204"
 target = "datamodel_code_generator.python_literal.stable_repr"
 count = 2
 heuristic = 2
+
+[[entries]]
+path = "src/datamodel_code_generator/_recommend/_metrics.py"
+qualname = "_identity_steps"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
 
 [[entries]]
 path = "src/datamodel_code_generator/_recommend/_report.py"
@@ -4243,6 +4259,14 @@ heuristic = 1
 
 [[entries]]
 path = "src/datamodel_code_generator/_target_binding.py"
+qualname = "_SchemaUses.schema_uses"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/_target_binding.py"
 qualname = "_UseFacts.object_symbols"
 rule_code = "MUT204"
 target = "datamodel_code_generator.model.base.linearize_data_models"
@@ -4267,9 +4291,25 @@ heuristic = 1
 
 [[entries]]
 path = "src/datamodel_code_generator/_target_binding.py"
+qualname = "_pointer_tokens"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/_target_binding.py"
 qualname = "_read_required"
 rule_code = "MUT204"
 target = "datamodel_code_generator.python_literal.stable_repr"
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/_target_binding.py"
+qualname = "_registered"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
 count = 1
 heuristic = 1
 
@@ -4539,6 +4579,14 @@ heuristic = 1
 
 [[entries]]
 path = "src/datamodel_code_generator/_target_selection.py"
+qualname = "_operation"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/_target_selection.py"
 qualname = "keyed.<locals>.named"
 rule_code = "MUT204"
 target = "datamodel_code_generator.python_literal.stable_repr"
@@ -4550,6 +4598,14 @@ path = "src/datamodel_code_generator/_target_templates.py"
 qualname = "TemplateOverlay.render"
 rule_code = "MUT204"
 target = "datamodel_code_generator.python_literal.stable_repr"
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/_url_redaction.py"
+qualname = "redact_reference"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
 count = 1
 heuristic = 1
 
@@ -4802,6 +4858,14 @@ count = 1
 heuristic = 1
 
 [[entries]]
+path = "src/datamodel_code_generator/http.py"
+qualname = "join_url"
+rule_code = "MUT204"
+target = '<any>.split("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
 path = "src/datamodel_code_generator/imports.py"
 qualname = "Imports._set_alias"
 rule_code = "MUT204"
@@ -4998,6 +5062,14 @@ path = "src/datamodel_code_generator/model/_decisions/tag_value.py"
 qualname = "is_tag_value"
 rule_code = "MUT204"
 target = "datamodel_code_generator.model._decisions.enum_kind.is_literal_kind"
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/model/_decisions/tag_value.py"
+qualname = "schema_path_keys"
+rule_code = "MUT204"
+target = '<any>.find("#")'
 count = 1
 heuristic = 1
 
@@ -6573,6 +6645,14 @@ heuristic = 1
 path = "src/datamodel_code_generator/parser/_api_reference.py"
 qualname = "EscapedPointerModelResolver.ref_original_name"
 rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_api_reference.py"
+qualname = "EscapedPointerModelResolver.ref_original_name"
+rule_code = "MUT204"
 target = "datamodel_code_generator._json_pointer.decode_token"
 count = 1
 heuristic = 1
@@ -6589,9 +6669,25 @@ heuristic = 1
 path = "src/datamodel_code_generator/parser/_api_reference.py"
 qualname = "canonical_path"
 rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_api_reference.py"
+qualname = "canonical_path"
+rule_code = "MUT204"
 target = "datamodel_code_generator.reference._is_special_path"
 count = 2
 heuristic = 2
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_api_reference.py"
+qualname = "check_pointer_interpretation"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
 
 [[entries]]
 path = "src/datamodel_code_generator/parser/_api_reference.py"
@@ -6606,6 +6702,14 @@ path = "src/datamodel_code_generator/parser/_api_reference.py"
 qualname = "pointer_fragment"
 rule_code = "MUT204"
 target = "datamodel_code_generator._json_pointer.escape_token"
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_api_reference.py"
+qualname = "pointer_tokens"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
 count = 1
 heuristic = 1
 
@@ -6926,6 +7030,14 @@ path = "src/datamodel_code_generator/parser/_inherited_schemas.py"
 qualname = "get_inherited_field_compatible_types"
 rule_code = "MUT204"
 target = "datamodel_code_generator._constraint_applicability.keyword_kinds"
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_inherited_schemas.py"
+qualname = "get_inherited_field_owner_reference"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
 count = 1
 heuristic = 1
 
@@ -9019,6 +9131,14 @@ heuristic = 1
 
 [[entries]]
 path = "src/datamodel_code_generator/parser/_schema_documents.py"
+qualname = "_document_location"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_schema_documents.py"
 qualname = "_searched"
 rule_code = "MUT204"
 target = "datamodel_code_generator._json_pointer.pointer_tokens"
@@ -9053,6 +9173,14 @@ heuristic = 1
 path = "src/datamodel_code_generator/parser/_schema_documents.py"
 qualname = "duplicate_name_location"
 rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_schema_documents.py"
+qualname = "duplicate_name_location"
+rule_code = "MUT204"
 target = "datamodel_code_generator.python_literal.stable_repr"
 count = 3
 heuristic = 3
@@ -9062,6 +9190,14 @@ path = "src/datamodel_code_generator/parser/_schema_documents.py"
 qualname = "has_schema_affecting_keywords"
 rule_code = "MUT204"
 target = "datamodel_code_generator.parser.base.Parser._[!_]*"
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_schema_documents.py"
+qualname = "is_input_document_root"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
 count = 1
 heuristic = 1
 
@@ -9083,9 +9219,41 @@ heuristic = 1
 
 [[entries]]
 path = "src/datamodel_code_generator/parser/_schema_documents.py"
+qualname = "mount_converted_schema.<locals>.mounted_ref"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_schema_documents.py"
+qualname = "normalize_external_ref"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 2
+heuristic = 2
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_schema_documents.py"
 qualname = "prepare_schema_resources"
 rule_code = "MUT204"
 target = "datamodel_code_generator.parser.schema_version.configured_version"
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_schema_documents.py"
+qualname = "ref_pointer_parts"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_schema_documents.py"
+qualname = "ref_value_in"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
 count = 1
 heuristic = 1
 
@@ -9096,6 +9264,22 @@ rule_code = "MUT204"
 target = "datamodel_code_generator.python_literal.stable_repr"
 count = 4
 heuristic = 4
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_schema_documents.py"
+qualname = "resolve_schema_resource_ref"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_schema_documents.py"
+qualname = "resolve_schema_resource_ref"
+rule_code = "MUT204"
+target = '<any>.split("#")'
+count = 1
+heuristic = 1
 
 [[entries]]
 path = "src/datamodel_code_generator/parser/_schema_documents.py"
@@ -9123,9 +9307,25 @@ heuristic = 1
 
 [[entries]]
 path = "src/datamodel_code_generator/parser/_schema_graph.py"
+qualname = "pointer_ref_spelling"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_schema_graph.py"
 qualname = "walk_schema_resources"
 rule_code = "MUT204"
 target = "datamodel_code_generator._json_pointer.join_pointer"
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_schema_graph.py"
+qualname = "walk_schema_resources.<locals>.name"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
 count = 1
 heuristic = 1
 
@@ -9275,6 +9475,22 @@ heuristic = 1
 
 [[entries]]
 path = "src/datamodel_code_generator/parser/_schema_refs.py"
+qualname = "dynamic_ref_edges"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_schema_refs.py"
+qualname = "dynamic_target_bindings"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_schema_refs.py"
 qualname = "dynamic_target_bindings"
 rule_code = "MUT204"
 target = "datamodel_code_generator._graph.reach"
@@ -9299,9 +9515,49 @@ heuristic = 1
 
 [[entries]]
 path = "src/datamodel_code_generator/parser/_schema_refs.py"
+qualname = "location_ref"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_schema_refs.py"
 qualname = "merge_ref_with_schema"
 rule_code = "MUT204"
 target = "datamodel_code_generator._url_redaction.named_location"
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_schema_refs.py"
+qualname = "parse_dynamic_specialization"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_schema_refs.py"
+qualname = "read_ref_value"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_schema_refs.py"
+qualname = "schema_location"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_schema_refs.py"
+qualname = "subschema_scope"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
 count = 1
 heuristic = 1
 
@@ -9589,6 +9845,14 @@ heuristic = 1
 path = "src/datamodel_code_generator/parser/_union_tags.py"
 qualname = "_names_local_file"
 rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/_union_tags.py"
+qualname = "_names_local_file"
+rule_code = "MUT204"
 target = "datamodel_code_generator._json_pointer.is_pointer_fragment"
 count = 1
 heuristic = 1
@@ -9827,6 +10091,14 @@ heuristic = 1
 
 [[entries]]
 path = "src/datamodel_code_generator/parser/asyncapi.py"
+qualname = "AsyncAPIParser._resolve_asyncapi_ref"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/asyncapi.py"
 qualname = "_escape_context_path_part"
 rule_code = "MUT204"
 target = "datamodel_code_generator._json_pointer.escape_token"
@@ -10026,6 +10298,14 @@ count = 1
 heuristic = 1
 
 [[entries]]
+path = "src/datamodel_code_generator/parser/base.py"
+qualname = "_source_path_from_reference_path"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
 path = "src/datamodel_code_generator/parser/generation.py"
 qualname = "<module>"
 rule_code = "MUT204"
@@ -10195,6 +10475,14 @@ heuristic = 1
 
 [[entries]]
 path = "src/datamodel_code_generator/parser/jsonschema.py"
+qualname = "JsonSchemaParser._dynamic_scope_context"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/jsonschema.py"
 qualname = "JsonSchemaParser._enum_positions_outside_const"
 rule_code = "MUT204"
 target = "datamodel_code_generator._url_redaction.named_location"
@@ -10214,6 +10502,14 @@ path = "src/datamodel_code_generator/parser/jsonschema.py"
 qualname = "JsonSchemaParser._exact_const_enum_value"
 rule_code = "MUT204"
 target = "datamodel_code_generator.parser._intersection.intersect_enum_values"
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/jsonschema.py"
+qualname = "JsonSchemaParser._get_model_by_json_pointer"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
 count = 1
 heuristic = 1
 
@@ -10365,6 +10661,14 @@ heuristic = 1
 path = "src/datamodel_code_generator/parser/jsonschema.py"
 qualname = "JsonSchemaParser._pointer_path_tokens"
 rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/jsonschema.py"
+qualname = "JsonSchemaParser._pointer_path_tokens"
+rule_code = "MUT204"
 target = "datamodel_code_generator._json_pointer.reference_tokens"
 count = 1
 heuristic = 1
@@ -10382,6 +10686,14 @@ path = "src/datamodel_code_generator/parser/jsonschema.py"
 qualname = "JsonSchemaParser._record_schema_location"
 rule_code = "MUT201"
 target = "datamodel_code_generator.reference.Reference._[!_]*"
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/jsonschema.py"
+qualname = "JsonSchemaParser._reference_location"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
 count = 1
 heuristic = 1
 
@@ -10419,9 +10731,25 @@ heuristic = 3
 
 [[entries]]
 path = "src/datamodel_code_generator/parser/jsonschema.py"
+qualname = "JsonSchemaParser._resolve_external_ref_mapping"
+rule_code = "MUT204"
+target = '<any>.split("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/jsonschema.py"
 qualname = "JsonSchemaParser._satisfiable_all_of_value_parts"
 rule_code = "MUT204"
 target = "datamodel_code_generator._url_redaction.named_location"
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/jsonschema.py"
+qualname = "JsonSchemaParser._schema_location_context"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
 count = 1
 heuristic = 1
 
@@ -10659,6 +10987,14 @@ heuristic = 2
 
 [[entries]]
 path = "src/datamodel_code_generator/parser/openapi.py"
+qualname = "OpenAPIParser._get_discriminator_union_type"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/openapi.py"
 qualname = "OpenAPIParser._insert_info_version_constant"
 rule_code = "MUT204"
 target = "datamodel_code_generator.python_literal.stable_repr"
@@ -10702,6 +11038,14 @@ path = "src/datamodel_code_generator/parser/openapi.py"
 qualname = "OpenAPIParser.parse_raw"
 rule_code = "EFF201"
 target = "no-environment-reads:reads-environment"
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/parser/openapi_scope.py"
+qualname = "ApiOpenAPIParser._reference_target"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
 count = 1
 heuristic = 1
 
@@ -11011,6 +11355,14 @@ heuristic = 4
 
 [[entries]]
 path = "src/datamodel_code_generator/reference.py"
+qualname = "ModelResolver._get_path_absolute_local_file"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 1
+heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/reference.py"
 qualname = "ModelResolver._register_reference"
 rule_code = "MUT201"
 target = "Reference.duplicate_name"
@@ -11056,6 +11408,22 @@ rule_code = "MUT204"
 target = "datamodel_code_generator._user_keys.ModelNameRecord"
 count = 1
 heuristic = 1
+
+[[entries]]
+path = "src/datamodel_code_generator/reference.py"
+qualname = "ModelResolver.resolve_ref"
+rule_code = "MUT204"
+target = '<any>.partition("#")'
+count = 3
+heuristic = 3
+
+[[entries]]
+path = "src/datamodel_code_generator/reference.py"
+qualname = "ModelResolver.resolve_ref"
+rule_code = "MUT204"
+target = '<any>.split("#")'
+count = 4
+heuristic = 4
 
 [[entries]]
 path = "src/datamodel_code_generator/reference.py"
