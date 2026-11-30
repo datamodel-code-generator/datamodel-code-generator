@@ -866,11 +866,13 @@ def _generation_store_usage(form: Path) -> list[Finding]:
 
 
 def _pass_pipeline(form: Path) -> list[Finding]:
-    """Run the pass pipeline check's reading over a form's modules: the deep warnings."""
+    """Run the pass pipeline check's reading over a form's modules: what the ``when`` of each ``PassSpec`` names."""
     return [
-        Finding("deep-warning", _site(form, name, line), f"{name}:{line}: deep warning in {function}")
+        Finding("when-read", _site(form, name, gate.lineno), f"{name}:{gate.lineno}: the when of {spec} names {reads}")
         for name, text in _form_files(form)
-        for function, line in check_pass_pipeline.deep_warnings(source_model.SourceModule(text, name, "forms.form"))
+        for model in [source_model.SourceModule(text, name, "forms.form")]
+        for spec, gate in check_pass_pipeline._gates(model).items()
+        for reads in [", ".join(sorted(check_pass_pipeline._gate_reads(model, gate)))]
     ]
 
 

@@ -1,0 +1,7 @@
+"""The module of the types: its deep warning is a report."""
+
+import warnings
+
+
+def deep() -> None:
+    warnings.warn("x", stacklevel=3)

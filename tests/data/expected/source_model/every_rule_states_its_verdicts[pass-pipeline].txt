@@ -1,6 +1,0 @@
-verdict problems: none
-undeclared questions: none
-references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:47: deep warning in warns
-references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:51: deep warning in warns
-references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:51: deep warning in nested
-references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:57: deep warning in warns_later

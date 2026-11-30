@@ -261,6 +261,7 @@ HEKI_RULES = {
     "unshielded-cleanup-checkpoint": "EFF118",
     "unretained-async-task": "EFF107",
     "effect-boundary-violation": "EFF201",
+    "path-boundary-violation": "EFF202",
     "import-cycle": "IMP101",
     "circular-import-failure": "IMP102",
     "development-code-import": "IMP104",

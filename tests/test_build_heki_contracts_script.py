@@ -71,10 +71,11 @@ def _seeded_contracts(path: Path) -> Path:
     """Write the contracts of the repository to ``path/heki.toml`` with unmatched entries ignored, and return it.
 
     A seeded package has few of the classes and keys the contracts name, so the entries naming the others would be
-    errors of their own, which fail the run whatever it finds.
+    errors of their own, which fail the run whatever it finds; so would the allowances of the functions it lacks.
     """
     unmatched = f'unmatched-contract-entries = "{build_heki_contracts.UNMATCHED_ENTRIES}"\n'
     text = CONTRACTS.read_text(encoding="utf-8").replace(unmatched, 'unmatched-contract-entries = "ignore"\n', 1)
+    text = text.replace('unused-allowances = "error"\n', 'unused-allowances = "ignore"\n')
     (config := path / "heki.toml").write_text(text, encoding="utf-8")
     return config
 
@@ -122,6 +123,24 @@ def test_the_package_has_no_heki_finding_beyond_the_baseline(tmp_path: Path) -> 
     assert baseline.read_text(encoding="utf-8") == BASELINE.read_text(encoding="utf-8"), (
         "baseline entries the code no longer reaches: run heki check --config scripts/heki.toml --baseline "
         "scripts/heki_baseline.toml --update-baseline src\n" + result.stderr
+    )
+
+
+@pytest.mark.allow_direct_assert("the guard of the contracts must fail the test, not be stored as an expected output")
+def test_the_baseline_allows_no_deep_warning() -> None:
+    """The baseline holds no site of the deep-warnings contract: ``DEEP_WARNINGS`` is the only allowance.
+
+    The removed checker had no baseline, and an entry here would count under the shared ``allowlist:heki-baseline``,
+    where an unrelated cleanup in the same change pays for it.
+    """
+    entries = tomllib.loads(BASELINE.read_text(encoding="utf-8")).get("entries", [])
+
+    deep = [entry for entry in entries if entry.get("target") in build_heki_contracts.DEEP_STACKLEVELS]
+
+    assert not deep, (
+        "the heki baseline allows a deep warning: list the function in DEEP_WARNINGS of "
+        "scripts/build_heki_contracts.py with the frame its stacklevel names, then regenerate scripts/heki.toml and "
+        f"the baseline\n{deep}"
     )
 
 
@@ -598,6 +617,27 @@ def test_heki_reports_what_bypasses_a_builder_home(tmp_path: Path) -> None:
             "builders", tmp_path, lambda repo: build_heki_contracts.builder_contracts(repo, SEEDED_BUILDER_RECORDS)
         )
     )
+
+
+SEEDED_DEEP_WARNINGS = {
+    ("parser/warns.py", "listed"): "the frame the seeded record names",
+    ("parser/warns.py", "stale"): "a record whose function no longer warns deep",
+}
+"""The deep warnings the seeded package ``deep_warnings`` lists."""
+
+
+@needs("heki")
+def test_heki_reports_deep_warnings_the_records_do_not_list(tmp_path: Path) -> None:
+    """A stacklevel above 2 or unbounded in a parser, model or type module is a report unless its function is listed.
+
+    A record that allows no call any more is an error of its own.
+    """
+    _seeded("deep_warnings", tmp_path)
+    contracts = tmp_path / "contracts.toml"
+    _contracts_file(contracts, build_heki_contracts.deep_warning_contracts(SEEDED_DEEP_WARNINGS), unmatched=True)
+    groups = "".join(build_heki_contracts.deep_warning_groups(SEEDED_DEEP_WARNINGS))
+    contracts.write_text(f"{groups}\n{contracts.read_text(encoding='utf-8')}", encoding="utf-8")
+    assert_output(_reports(_heki("--output-format", "json", cwd=tmp_path, config=contracts)))
 
 
 @needs("heki")

@@ -14,9 +14,9 @@ through ``parser/_pipeline.py``) against ``scripts/pass_decls.py``, which declar
 * the repair passes are those ``REPAIRS`` lists, a set that only shrinks;
 * the decision registry of ``Parser`` and of every parser class that sets one (``_DECISION_PASSES``) holds global
   transforms of ``DECIDE`` with unique names, declared in ``DECISION_DECLS``, that read and write facts only, name
-  their issue, and satisfy the order rule, which computes the order the registry lists them in;
-* every ``warn()`` of the parser, model and type modules whose ``stacklevel`` reaches past its caller is listed in
-  ``DEEP_WARNINGS`` with the frame it names, so that a warning the pipeline would attribute to its own frames shows.
+  their issue, and satisfy the order rule, which computes the order the registry lists them in.
+
+heki checks the deep warnings of those modules (``deep-warnings`` of ``scripts/heki.toml``).
 
 A trace (``--trace``) has one line per pass that runs, named as in ``scripts/pass_decls.py``, and a ``-- module`` line
 where the pipeline starts processing each output module. The test suite compares the traces of a few inputs with stored
@@ -152,21 +152,8 @@ CONFIGURATION = frozenset({
 settings of a run's state), constants of the output classes, and the helpers that read nothing else. An attribute
 chain of a parameter is an option where it or a leading part of it is listed: ``self.config.aliases`` names
 ``config``, and only ``model_name_record`` of ``self.model_resolver`` is an option."""
-DEEP_WARNINGS = {
-    "model/pydantic_v2/base_model.py:_warn_template_update": "the caller of render() (L7)",
-    "parser/_intersection.py:warn_unsatisfiable": "the parser method that met the unsatisfiable schema (L1)",
-    "parser/_intersection.py:warn_untaken_patterns": "the parser method that conjoined the patterns (L1)",
-    "parser/jsonschema.py:_build_allof_type": "the parser method that built the allOf (L1)",
-    "parser/jsonschema.py:_check_array_version_features": "the parser method that checked the array (L1)",
-    "parser/jsonschema.py:_check_version_specific_features": "the parser method that checked the schema (L1)",
-    "parser/protobuf.py:_effective_version": "the parser method that read the syntax (L1)",
-}
-"""Each ``warn()`` with a ``stacklevel`` above 2, by ``file:function``, with the frame its location names."""
 TEMPORARY_DIRECTORY = "{tmp}"
 """Replaced, in traced arguments, by a temporary directory that the run may write files into."""
-WARNING_FUNCTIONS = frozenset({"warn", "warn_deprecated"})
-CALLER_STACKLEVEL = 2
-"""The ``stacklevel`` that names the caller of the function that warns."""
 
 
 DECLARED = {decl.name: decl for decl in PASS_DECLS}
@@ -534,56 +521,6 @@ def _callee(model: SourceModule, call: ast.Call) -> str | None:
     return call.func.attr if isinstance(call.func, ast.Attribute) else _spellings(model).get(call.func)
 
 
-def _holding(paths: Iterable[Path], *words: str) -> Iterator[Path]:
-    """Yield the modules whose text holds one of ``words``: a module without any of them cannot spell what is sought."""
-    return (path for path in sorted(paths) if any(word in path.read_text(encoding="utf-8") for word in words))
-
-
-def _deep_warning(model: SourceModule, call: ast.Call) -> bool:
-    """Return whether ``call`` warns with a ``stacklevel`` that is a call or a number above 2."""
-    return _callee(model, call) in WARNING_FUNCTIONS and any(
-        keyword.arg == "stacklevel"
-        and (
-            isinstance(keyword.value, ast.Call)
-            or (isinstance(keyword.value, ast.Constant) and keyword.value.value > CALLER_STACKLEVEL)
-        )
-        for keyword in call.keywords
-    )
-
-
-def deep_warnings(model: SourceModule) -> Iterator[tuple[str, int]]:
-    """Yield the function and the line of each deep warning of a module, once for every function that holds it."""
-    for function in model.scopes:
-        if function.kind == "function":
-            for node in ast.walk(function.node):
-                if isinstance(node, ast.Call) and _deep_warning(model, node):
-                    yield function.code_name, node.lineno
-
-
-def warning_problems(package: Path = PACKAGE) -> list[str]:
-    """Return the deep warnings of the parser, model and type modules that ``DEEP_WARNINGS`` does not list.
-
-    The entries that no warning matches any more are problems too.
-    """
-    sites = {
-        f"{path.relative_to(package).as_posix()}:{function}"
-        for path in _holding(
-            {*package.glob("parser/**/*.py"), *package.glob("model/**/*.py"), package / "types.py"}, "stacklevel"
-        )
-        for function, _ in deep_warnings(_model(path))
-    }
-    return [
-        *(
-            f"{site} warns with a stacklevel above 2: list the frame it names in DEEP_WARNINGS"
-            for site in sorted(sites - DEEP_WARNINGS.keys())
-        ),
-        *(
-            f"DEEP_WARNINGS lists {site}, which no longer warns that deep: remove it"
-            for site in sorted(DEEP_WARNINGS.keys() - sites)
-        ),
-    ]
-
-
 def call_trace(call: Callable[[], object]) -> list[str]:
     """Return the pass trace of ``call``, which runs one or more generations."""
     with recording_pass_trace() as trace:
@@ -622,7 +559,6 @@ def main(argv: list[str] | None = None) -> int:
         *table_problems(),
         *when_problems(),
         *registry_problems(),
-        *warning_problems(),
     ]
     for problem in problems:
         print(problem, file=sys.stderr)
