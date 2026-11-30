@@ -78,7 +78,7 @@ from datamodel_code_generator.model.pydantic_v2.types import annotated_constrain
 from datamodel_code_generator.python_literal import stable_repr
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Iterator
+    from collections.abc import Iterable, Iterator, Sequence
 
     from datamodel_code_generator._fastapi.config import FastAPIConfig
     from datamodel_code_generator._fastapi.plan import (
@@ -1322,7 +1322,7 @@ def _parameter_type(module: Module, parameter: ParameterSpec | None) -> str:
     return module.optional(text)
 
 
-def _parameter_arguments(module: Module, adapters: list[Argument]) -> str:
+def _parameter_arguments(module: Module, adapters: Sequence[Argument]) -> str:
     """Return the ParameterArgument constructors of an operation's adapter parameters, as one tuple."""
     arguments: list[str] = []
     for argument in adapters:

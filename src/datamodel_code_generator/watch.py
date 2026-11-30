@@ -14,6 +14,7 @@ from datamodel_code_generator._shared_types import Exit
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
+    from collections.abc import Set as AbstractSet
 
     from datamodel_code_generator._cli_config import Config
     from datamodel_code_generator.watch_dependencies import WatchDependencies
@@ -102,7 +103,7 @@ class _WatcherState:
         return self.has_pending_changes or self.error is not None or self.exhausted
 
 
-def _regenerate_after_change(changes: set[tuple[Any, str]] | None, regenerate: Callable[[], Exit]) -> None:
+def _regenerate_after_change(changes: AbstractSet[tuple[Any, str]] | None, regenerate: Callable[[], Exit]) -> None:
     if changes is None:
         print("\nDetected changes while restarting the watcher.")
     else:

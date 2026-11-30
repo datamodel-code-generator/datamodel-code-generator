@@ -1545,7 +1545,7 @@ class RetypedTagField:
 def iter_tag_field_decisions(
     variant: DataModel,
     view: UnionView,
-    values: list[DiscriminatorValue],
+    values: Sequence[DiscriminatorValue],
     *,
     const_tags: bool,
     enum_values: bool,
@@ -1576,7 +1576,7 @@ def iter_tag_field_decisions(
         yield RetypedTagField(tag_field, expected_value, enum_source)
 
 
-def mapped_struct_tag(values: list[DiscriminatorValue], enum_source: Enum | None) -> DiscriminatorValue | None:
+def mapped_struct_tag(values: Sequence[DiscriminatorValue], enum_source: Enum | None) -> DiscriminatorValue | None:
     """Return the wire tag of a variant whose discriminator resolves to exactly one value."""
     if len(values) != 1:
         return None

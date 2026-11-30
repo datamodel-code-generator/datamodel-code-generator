@@ -24,7 +24,7 @@ from datamodel_code_generator._runtime.model_codecs.parameters import parameter_
 from datamodel_code_generator.python_literal import stable_repr
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Mapping
+    from collections.abc import Iterator, Mapping, Sequence
 
     from datamodel_code_generator._client.plan import OperationSpec, ParameterSpec
     from datamodel_code_generator._client.protocols import Helper
@@ -141,7 +141,7 @@ class _Uploads:
         return None if found else _parameter(create, target)
 
     def typed(  # noqa: PLR0917
-        self, helper: Helper, sources: list[_Source], read: Mapping[str, Any], at: str, what: str, wanted: str
+        self, helper: Helper, sources: Sequence[_Source], read: Mapping[str, Any], at: str, what: str, wanted: str
     ) -> Iterator[Diagnostic]:
         """Check that a selector reads values of one JSON type, or header text, from each response, never the status."""
         if not sources:
@@ -159,7 +159,7 @@ class _Uploads:
         if types is not None and (others := sorted(types - allowed)):
             yield _value_types_problem(helper, spec, what, others, f"{wanted} values fit", at, joined=", ".join)
 
-    def expiry(self, helper: Helper, created: list[_Source]) -> Iterator[Diagnostic]:
+    def expiry(self, helper: Helper, created: Sequence[_Source]) -> Iterator[Diagnostic]:
         """Check that a server expiry reads strings from every create response."""
         if (read := helper.tree["create"].get("expires_at")) is not None:
             yield from self.typed(helper, created, read, f"{helper.at}.create.expires_at", "server expiry", "string")

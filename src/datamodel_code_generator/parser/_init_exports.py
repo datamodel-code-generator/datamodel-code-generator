@@ -25,6 +25,7 @@ from datamodel_code_generator.imports import Import, Imports
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator, Sequence
+    from collections.abc import Set as AbstractSet
 
     from datamodel_code_generator._format_types import PythonVersion
     from datamodel_code_generator.model.base import DataModel
@@ -122,7 +123,7 @@ def collect_exports_for_init(
 
 def resolve_export_collisions(
     cls: type[InitExportsHost],
-    exports: list[_Export],
+    exports: Sequence[_Export],
     strategy: AllExportsCollisionStrategy | None,
     reserved: set[str] | None = None,
     target_python_version: PythonVersion | None = None,
@@ -175,7 +176,7 @@ def resolve_export_collisions(
 
 def raise_collision_error(
     by_name: dict[str, list[_Export]],
-    colliding: set[str],
+    colliding: AbstractSet[str],
 ) -> None:
     """Raise an error with collision details."""
     details = []

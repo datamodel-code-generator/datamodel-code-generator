@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Mapping
+from collections.abc import Set as AbstractSet
 from dataclasses import dataclass, replace
 from enum import Enum
 from itertools import starmap
@@ -927,7 +928,7 @@ class Planner:  # noqa: PLR0904
         return use
 
     def parameter(
-        self, operation: OperationContract, declaration: WireDeclaration, repeated: set[str]
+        self, operation: OperationContract, declaration: WireDeclaration, repeated: AbstractSet[str]
     ) -> ParameterSpec:
         """Decide how the server receives one effective parameter: natively when FastAPI reads its style and type."""
         location, name = parameter_place(declaration)

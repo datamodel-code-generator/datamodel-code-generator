@@ -41,7 +41,8 @@ from datamodel_code_generator._target_unicode import (
 from datamodel_code_generator.util import _find_pyproject_toml, load_toml
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator, Mapping
+    from collections.abc import Callable, Iterator, Mapping, Sequence
+    from collections.abc import Set as AbstractSet
     from pathlib import Path
 
     from datamodel_code_generator._format_types import PythonVersion
@@ -528,7 +529,7 @@ def _nested_bodies(statement: ast.stmt) -> Iterator[list[ast.stmt]]:
         yield clause.body
 
 
-def _import_runs(body: list[ast.stmt], lines: list[str]) -> Iterator[list[ast.Import | ast.ImportFrom]]:
+def _import_runs(body: Sequence[ast.stmt], lines: list[str]) -> Iterator[list[ast.Import | ast.ImportFrom]]:
     """Yield the runs of imports in ``body`` that isort sorts as one block.
 
     A run holds imports that take their own lines with only blank lines between them; a comment ends it.
@@ -726,7 +727,7 @@ def _collect_header_replacements(
 
 
 def _import_run_replacements(
-    body: list[ast.stmt],
+    body: Sequence[ast.stmt],
     lines: list[str],
     line_length: int,
     known_first_party: frozenset[str],
@@ -837,7 +838,7 @@ def _body_on_header_line(body: list[ast.stmt], lines: list[str]) -> bool:
     return bool(lines[body[0].lineno - 1].encode()[: body[0].col_offset].strip())
 
 
-def _logical_lines(body: list[ast.stmt], lines: list[str], depth: int) -> Iterator[_LogicalLine]:
+def _logical_lines(body: Sequence[ast.stmt], lines: list[str], depth: int) -> Iterator[_LogicalLine]:
     """Yield black's logical lines of ``body`` in source order, each as its first and last line, depth and kind."""
     for index, statement in enumerate(body):
         for decorator in getattr(statement, "decorator_list", ()):
@@ -1147,7 +1148,7 @@ def _iter_module_import_nodes(tree: ast.Module) -> list[ast.Import | ast.ImportF
 
 
 def _import_block_comments(
-    import_nodes: list[ast.Import | ast.ImportFrom], lines: list[str]
+    import_nodes: Sequence[ast.Import | ast.ImportFrom], lines: list[str]
 ) -> tuple[dict[int, list[str]], list[str]]:
     """Split the comment lines between the imports of the module's import block as isort does.
 
@@ -1171,7 +1172,7 @@ def _import_block_comments(
     return comments_above, moved
 
 
-def _disjoint_replacements(replacements: list[_LineReplacement]) -> list[_LineReplacement]:
+def _disjoint_replacements(replacements: Sequence[_LineReplacement]) -> list[_LineReplacement]:
     """Return the replacements in line order, leaving out each one whose lines another one before it replaces.
 
     A replacement inside another one, such as the blank lines between two imports of a sorted run, is part of it. One
@@ -1184,7 +1185,9 @@ def _disjoint_replacements(replacements: list[_LineReplacement]) -> list[_LineRe
     return kept
 
 
-def _apply_line_replacements(lines: list[str], replacements: list[_LineReplacement], *, offset: int = 0) -> list[str]:
+def _apply_line_replacements(
+    lines: list[str], replacements: Sequence[_LineReplacement], *, offset: int = 0
+) -> list[str]:
     formatted_lines = list(lines)
     for start, end, replacement_lines in reversed(_disjoint_replacements(replacements)):
         start_index = start - offset - 1
@@ -1759,7 +1762,7 @@ def _reindented(code: str) -> str:
 _LAYOUT_TOKENS = frozenset({tokenize.INDENT, tokenize.DEDENT, tokenize.NL, tokenize.ENDMARKER})
 
 
-def _shift_lines(lines: list[str], indexes: range, delta: int, string_rows: set[int]) -> None:
+def _shift_lines(lines: list[str], indexes: range, delta: int, string_rows: AbstractSet[int]) -> None:
     """Move the lines at ``indexes`` right by ``delta`` columns, but not those a string continues on."""
     for index in indexes:
         if index + 1 not in string_rows and (line := lines[index]):

@@ -7,7 +7,7 @@ normalized metadata of each helper. Selectors and request targets are the runtim
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import Enum
 from functools import partial
@@ -895,7 +895,7 @@ def _unsupported(at: str, message: str) -> Diagnostic:
     return Diagnostic(code="E_CLIENT_UNSUPPORTED", severity="error", stage="target", message=message, option_path=at)
 
 
-def _targets(bindings: list[Tree], at: str) -> tuple[tuple[str, Tree], ...]:
+def _targets(bindings: Sequence[Tree], at: str) -> tuple[tuple[str, Tree], ...]:
     return tuple((f"{at}[{index}].target", binding["target"]) for index, binding in enumerate(bindings))
 
 

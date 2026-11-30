@@ -264,7 +264,7 @@ class _Sockets(_Streams):
         return found
 
     @staticmethod
-    def union(spec: OperationSpec, jsons: list[MessageRoute], types: list[TypeView]) -> MessageRoute:
+    def union(spec: OperationSpec, jsons: Sequence[MessageRoute], types: list[TypeView]) -> MessageRoute:
         """Return the one JSON message that codes several by the union of their types, a use at the channel itself."""
         first = jsons[0].use
         assert first is not None

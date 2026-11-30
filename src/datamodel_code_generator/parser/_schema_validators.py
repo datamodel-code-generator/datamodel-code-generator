@@ -74,6 +74,7 @@ from datamodel_code_generator.types import DataType, Types
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator, Mapping, Sequence
+    from collections.abc import Set as AbstractSet
 
     from typing_extensions import TypeIs
 
@@ -1433,7 +1434,10 @@ def add_path_rules_validator(
 
 
 def _register_path_rules(
-    parser: SchemaValidatorsHost, reference_path: str, rules: list[_PathRule], replaced_kinds: set[type[_PathRule]]
+    parser: SchemaValidatorsHost,
+    reference_path: str,
+    rules: list[_PathRule],
+    replaced_kinds: AbstractSet[type[_PathRule]],
 ) -> None:
     """Add the rules of each kind that has some, or whose inherited rules the model replaces, to its validation."""
     if not rules and not replaced_kinds:
@@ -1559,7 +1563,7 @@ def pattern_rejects_declared_value(
 def pattern_validation_loses_raw_value(
     cls: type[SchemaValidatorsHost],
     obj: JsonSchemaObject,
-    pattern_value_types: list[tuple[str, DataType]],
+    pattern_value_types: Sequence[tuple[str, DataType]],
     *,
     declared_witness: bool = False,
 ) -> Literal["declared", "models"] | None:
@@ -1572,7 +1576,7 @@ def pattern_validation_loses_raw_value(
 def pattern_validation_intersection(
     cls: type[SchemaValidatorsHost],
     obj: JsonSchemaObject,
-    pattern_value_types: list[tuple[str, DataType]],
+    pattern_value_types: Sequence[tuple[str, DataType]],
     *,
     declared_witness: bool = False,
 ) -> Literal["declared", "models"] | None:
@@ -1640,7 +1644,7 @@ def pattern_validation_intersection(
 def pattern_validation_with_undeclared_required(
     cls: type[SchemaValidatorsHost],
     obj: JsonSchemaObject,
-    pattern_value_types: list[tuple[str, DataType]],
+    pattern_value_types: Sequence[tuple[str, DataType]],
     *,
     declared_witness: bool = False,
 ) -> Literal["models"] | None:

@@ -545,7 +545,7 @@ def find_duplicate_models_across_modules(
 def replace_typed_map_value_duplicates(
     parser: StructureHost,
     module_models: list[tuple[tuple[str, ...], list[DataModel]]],
-    duplicates: list[tuple[tuple[str, ...], DataModel, tuple[str, ...], DataModel]],
+    duplicates: Sequence[tuple[tuple[str, ...], DataModel, tuple[str, ...], DataModel]],
 ) -> list[tuple[tuple[str, ...], DataModel, tuple[str, ...], DataModel]]:
     """Replace typed map values by the other models they duplicate, leaving the rest to the shared module.
 
@@ -583,7 +583,7 @@ def validate_shared_module_name(
 def create_shared_module_from_duplicates(  # noqa: PLR0912
     parser: StructureHost,
     module_models: list[tuple[tuple[str, ...], list[DataModel]]],
-    duplicates: list[tuple[tuple[str, ...], DataModel, tuple[str, ...], DataModel]],
+    duplicates: Sequence[tuple[tuple[str, ...], DataModel, tuple[str, ...], DataModel]],
     reference_models: list[DataModel] | None,
 ) -> tuple[tuple[str, ...], list[DataModel]]:
     """Create shared module with canonical models and replace duplicates with inherited models.
@@ -698,7 +698,7 @@ def reuse_model_tree_scope(
 
 
 def compute_internal_module_path(
-    scc_modules: set[tuple[str, ...]],
+    scc_modules: AbstractSet[tuple[str, ...]],
     existing_modules: set[tuple[str, ...]],
     *,
     base_name: str = "_internal",
@@ -718,7 +718,7 @@ def compute_internal_module_path(
 
 
 def collect_scc_models(
-    scc: set[tuple[str, ...]],
+    scc: AbstractSet[tuple[str, ...]],
     result_modules: dict[tuple[str, ...], list[DataModel]],
 ) -> tuple[list[DataModel], dict[int, tuple[str, ...]]]:
     """Collect all models from SCC modules.
@@ -847,7 +847,7 @@ def _module_merges(
 
 
 def _released_internal_modules(
-    released: list[set[tuple[str, ...]]], existing_modules: set[tuple[str, ...]]
+    released: Sequence[set[tuple[str, ...]]], existing_modules: set[tuple[str, ...]]
 ) -> dict[frozenset[tuple[str, ...]], tuple[str, ...]]:
     """Return the ``_internal`` module that the released layout gives each of its merges, numbered in merge order."""
     paths: dict[frozenset[tuple[str, ...]], tuple[str, ...]] = {}

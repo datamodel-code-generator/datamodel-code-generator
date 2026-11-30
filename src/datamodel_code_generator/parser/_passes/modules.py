@@ -1354,7 +1354,7 @@ def mark_unused_models_start(state: ModuleStateView) -> None:
 
 def set_reference_default_value_to_field(
     parser: ModulesHost,
-    models: list[DataModel],
+    models: Sequence[DataModel],
 ) -> None:
     for model in models:
         for model_field in model.fields:
@@ -2076,7 +2076,7 @@ def settle_kept_parent_roots(parser: CollapseHost, run: ModulesRun) -> None:
 
 def set_default_enum_member(
     parser: ModulesHost,
-    models: list[DataModel],
+    models: Sequence[DataModel],
 ) -> None:
     """Convert matching defaults to enum members while preserving unmatched list values."""
     for model in models:
@@ -2231,7 +2231,7 @@ def follow_hiding_field_renames(parser: ModulesHost, run: ModulesRun) -> None:
                         _rename_keeping_wire_name(parser, field, new)
 
 
-def restore_inherited_field_names_for_unique_aliases(parser: ModulesHost, models: list[DataModel]) -> None:
+def restore_inherited_field_names_for_unique_aliases(parser: ModulesHost, models: Sequence[DataModel]) -> None:
     """Reserve inherited Python names for output models with unique wire aliases."""
     for model in models:
         if model.REQUIRES_UNIQUE_FIELD_ALIASES:
@@ -2543,7 +2543,7 @@ def _replace_in_place(builder: GraphBuilder, parent: DataType, old: DataType, ne
 
 def type_const_narrowed_values(
     parser: ModulesHost,
-    models: list[DataModel],
+    models: Sequence[DataModel],
     imports: Imports,
 ) -> None:
     """Type each value whose model is built from an enum that a const narrows by that const.
@@ -2580,7 +2580,7 @@ def type_const_narrowed_values(
         parser._graph_builder.detach_data_type_ref(data_type)
 
 
-def set_one_literal_on_default(parser: ModulesHost, models: list[DataModel]) -> None:
+def set_one_literal_on_default(parser: ModulesHost, models: Sequence[DataModel]) -> None:
     """Write the default, required and nullability one literal gives its field (``decide_literal_default``)."""
     for model in models:
         for model_field in model.fields:
@@ -2876,7 +2876,7 @@ def derived_override_import(parser: ModulesHost, model: DataModel) -> Import | N
     return model_type_override(parser._model_type_override_imports, target, row="class-name")
 
 
-def apply_field_type_overrides(parser: ModulesHost, models: list[DataModel]) -> None:
+def apply_field_type_overrides(parser: ModulesHost, models: Sequence[DataModel]) -> None:
     """Replace field type references with custom import types, before constructor ordering reads the field types.
 
     Supports two key formats:
@@ -3019,7 +3019,7 @@ def snapshot_module_unused_models(state: ModuleStateView) -> None:
         state.current_unused_models = state.unused_models[state.unused_models_start :]
 
 
-def apply_base_class_type_overrides(parser: ModulesHost, models: list[DataModel]) -> None:
+def apply_base_class_type_overrides(parser: ModulesHost, models: Sequence[DataModel]) -> None:
     """Replace base classes that model-level overrides name with custom import types, before constructor ordering.
 
     Each replaced base keeps the generated model it referenced as its stand-in: constructor ordering, after the
@@ -3195,7 +3195,7 @@ def apply_base_stand_in_imports(parser: ModulesHost, run: ModulesRun) -> None:
 
 
 def _replace_bases_by_imports(
-    parser: ModulesHost, models: list[DataModel], replaces: Callable[[Reference | None], bool]
+    parser: ModulesHost, models: Sequence[DataModel], replaces: Callable[[Reference | None], bool]
 ) -> None:
     """Replace the bases of the models whose reference ``replaces`` takes by their imports, keeping their models."""
     for model in models:

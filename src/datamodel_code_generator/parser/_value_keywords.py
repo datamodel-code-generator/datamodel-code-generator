@@ -533,7 +533,7 @@ def combined_values_admitted(
     parser: ValueKeywordsHost,
     parent: JsonSchemaObject,
     values: list[Any],
-    branches: list[JsonSchemaObject],
+    branches: Sequence[JsonSchemaObject],
     *,
     writes: bool,
 ) -> tuple[bool, ...] | None:

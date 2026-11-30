@@ -29,7 +29,7 @@ from datamodel_code_generator._target_types import without_none
 from datamodel_code_generator.python_literal import stable_repr
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator, Mapping
+    from collections.abc import Iterator, Mapping, Sequence
 
     from datamodel_code_generator._client.model_facts import ItemStep
     from datamodel_code_generator._client.pagination import _Reached, _Types
@@ -148,7 +148,7 @@ class _Polls:
             cancel=cancel,
         ), problems
 
-    def expiry(self, helper: Helper, created: list[_Source]) -> Iterator[Diagnostic]:
+    def expiry(self, helper: Helper, created: Sequence[_Source]) -> Iterator[Diagnostic]:
         """Check that a declared server expiry reads strings from every accepted create response."""
         if (read := helper.tree.get("expires_at")) is None or not created:
             return
@@ -192,7 +192,7 @@ class _Polls:
         return sources
 
     def read(
-        self, helper: Helper, sources: list[_Source], selector: Mapping[str, Any], at: str, what: str
+        self, helper: Helper, sources: Sequence[_Source], selector: Mapping[str, Any], at: str, what: str
     ) -> _Types | Diagnostic:
         """Return the JSON types a selector reads from every response it may read, or why one cannot give a value.
 
@@ -234,7 +234,7 @@ class _Polls:
         self,
         helper: Helper,
         spec: OperationSpec,
-        bindings: list[Mapping[str, Any]],
+        bindings: Sequence[Mapping[str, Any]],
         at: str,
         sources: Mapping[str, list[_Source]],
         what: str,

@@ -187,7 +187,7 @@ def _nullable_map_value_schema(obj: JsonSchemaObject, *, beside_other_types: boo
 
 
 def _pattern_value_groups(
-    patterns: list[str], value_types: list[DataType], built_types: list[DataType]
+    patterns: list[str], value_types: Sequence[DataType], built_types: Sequence[DataType]
 ) -> dict[str, tuple[list[str], list[DataType]]]:
     """Group the patterns of row ``legacy-map-union-of-dicts`` by the rendered hint of the types their values built.
 

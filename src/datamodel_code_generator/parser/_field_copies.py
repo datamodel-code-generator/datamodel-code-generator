@@ -26,6 +26,8 @@ from datamodel_code_generator.parser._passes._shared import _InheritedTypeModifi
 from datamodel_code_generator.types import DataType, _copy_data_type, _is_plain_none, build_union, union_members
 
 if TYPE_CHECKING:
+    from collections.abc import Set as AbstractSet
+
     from typing_extensions import Unpack
 
     from datamodel_code_generator.model.base import DataModelFieldBase
@@ -180,7 +182,7 @@ def _copy_resolved_inherited_field(
     force_optional: bool = False,
     partial_merge_mode: AllOfMergeMode = AllOfMergeMode.All,
     register_references: bool = True,
-    reserved_names: set[str] | None = None,
+    reserved_names: AbstractSet[str] | None = None,
 ) -> DataModelFieldBase | None:
     """Resolve a deferred inherited field without copying its reference graph; ``builder`` writes the copy's nulls."""
     deferred_type = field.__dict__.get(_DEFERRED_INHERITED_TYPE_KEY)

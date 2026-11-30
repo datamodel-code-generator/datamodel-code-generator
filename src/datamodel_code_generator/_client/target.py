@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from functools import partial
 from pathlib import Path
@@ -211,7 +211,7 @@ def _narrowed(
 
 def _warn(
     output: str,
-    skipped: list[tuple[str, list[Diagnostic]]],
+    skipped: Sequence[tuple[str, list[Diagnostic]]],
     left_out: Mapping[OperationId, list[tuple[str, str, list[Diagnostic]]]],
     *,
     asyncapi: bool,
@@ -233,7 +233,7 @@ def _why(found: list[Diagnostic], *, asyncapi: bool) -> str:
 
 
 def _kept(
-    operation: OperationContract, found: list[Diagnostic]
+    operation: OperationContract, found: Sequence[Diagnostic]
 ) -> tuple[OperationContract, list[tuple[str, list[Diagnostic]]]] | None:
     """Return an operation without the request body media its findings all lie in, with each one's findings.
 

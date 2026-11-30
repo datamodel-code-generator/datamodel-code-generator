@@ -49,7 +49,8 @@ from datamodel_code_generator.python_literal import runtime_expression_imports
 from datamodel_code_generator.util import record_watch_dependency
 
 if TYPE_CHECKING:
-    from collections.abc import Generator, Iterator
+    from collections.abc import Generator, Iterator, Sequence
+    from collections.abc import Set as AbstractSet
     from urllib.parse import ParseResult
 
     from datamodel_code_generator._source import YamlValue
@@ -318,7 +319,7 @@ def _digest_path(path: Path) -> str:
     return _digest_bytes(path.read_bytes())
 
 
-def _xml_schema_cache_dependencies(paths: set[Path]) -> tuple[tuple[Path, str], ...]:
+def _xml_schema_cache_dependencies(paths: AbstractSet[Path]) -> tuple[tuple[Path, str], ...]:
     return tuple((path, _digest_path(path)) for path in sorted(paths))
 
 
@@ -1073,7 +1074,7 @@ class _XMLSchemaConverter:
                 return _safe_day_time_duration_expression(value)
         return None
 
-    def _parse_union_literal(self, value: str, schemas: list[JsonSchema], *, parse_temporal: bool = False) -> Any:
+    def _parse_union_literal(self, value: str, schemas: Sequence[JsonSchema], *, parse_temporal: bool = False) -> Any:
         for schema in schemas:
             parsed = self._parse_literal(value, schema, parse_temporal=parse_temporal)
             if parsed != value or schema.get("type") == "string":

@@ -34,7 +34,7 @@ class RunOptions:
     staged: Mapping[str, str] = field(default_factory=dict)
     """Each field an option stage gave a value, with the stage that gave it last, in the order they were first given."""
 
-    def __deepcopy__(self, memo: dict[int, Any]) -> RunOptions:
+    def __deepcopy__(self, memo: Mapping[int, Any]) -> RunOptions:
         """Return the record itself: the deep copy of a config shares the history of its source."""
         return self
 

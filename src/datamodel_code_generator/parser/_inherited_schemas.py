@@ -1434,7 +1434,7 @@ def get_deferred_inherited_property_names(
 
 def mark_partial_inherited_fields(
     parser: InheritedSchemasHost,
-    fields: list[DataModelFieldBase],
+    fields: Sequence[DataModelFieldBase],
     deferred_property_names: frozenset[str],
     source_obj: JsonSchemaObject,
 ) -> None:
@@ -1641,7 +1641,7 @@ def member_reading(legacy_rows: frozenset[str]) -> tuple[bool, bool, bool]:
 
 
 def _read_through_members(
-    parser: InheritedSchemasHost, schema: JsonSchemaObject, members: list[JsonSchemaObject | bool]
+    parser: InheritedSchemasHost, schema: JsonSchemaObject, members: Sequence[JsonSchemaObject | bool]
 ) -> list[JsonSchemaObject | bool]:
     """Return the members of an allOf with each ``$ref`` member that names an allOf holding a union read in place.
 
