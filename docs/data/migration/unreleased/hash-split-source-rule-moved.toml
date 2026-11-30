@@ -3,7 +3,7 @@ id = "hash-split-source-rule-moved"
 category = "internal"
 title = "Count the hash-split sites from the heki baseline"
 summary = "The hash-split source rule moves to a heki contract; the ratchet counts source-rule:hash-split from its baseline entries, so the source rules no longer report it; the package writes the same output."
-refs = ["#1"]
+refs = ["#7683"]
 covers = [
     "check_ratchets_script/check_ratchets_against_base[heki-baseline-hash-split-swap].txt",
     "source_model/every_rule_states_its_verdicts[source-rules].txt",
