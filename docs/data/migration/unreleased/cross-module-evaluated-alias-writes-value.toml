@@ -68,8 +68,20 @@ input = [
     "tests/data/jsonschema/evaluated_alias_forward_ref_modular/**",
     "tests/data/jsonschema/evaluated_alias_forward_ref_modular_container",
     "tests/data/jsonschema/evaluated_alias_forward_ref_modular_container/**",
+    "tests/data/openapi/cross_module_evaluated_alias.yaml",
+    "tests/data/openapi/reuse_model_cross_module_users.yaml",
 ]
-backends = "*"
+backends = ["msgspec.Struct"]
+options = "*"
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/evaluated_alias_forward_ref_modular",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_modular/**",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_modular_container",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_modular_container/**",
+]
+backends = ["msgspec.Struct"]
 options = [
     ["--target-python-version", "3.10", "--formatters", "builtin", "--disable-timestamp"],
     ["--target-pydantic-version", "2", "--target-python-version", "3.10", "--formatters", "builtin", "--disable-timestamp"],
@@ -77,11 +89,8 @@ options = [
 ]
 
 [[change.cells]]
-input = [
-    "tests/data/openapi/cross_module_evaluated_alias.yaml",
-    "tests/data/openapi/cross_module_evaluated_alias_own_name.yaml",
-]
-backends = "*"
+input = ["tests/data/openapi/cross_module_evaluated_alias.yaml"]
+backends = ["msgspec.Struct"]
 options = [
     ["--target-python-version", "3.10", "--formatters", "builtin", "--disable-timestamp"],
     ["--target-python-version", "3.10", "--use-exact-imports", "--formatters", "builtin", "--disable-timestamp"],
@@ -91,7 +100,7 @@ options = [
 
 [[change.cells]]
 input = ["tests/data/openapi/reuse_model_cross_module_users.yaml"]
-backends = "*"
+backends = ["msgspec.Struct"]
 options = [
     ["--reuse-model", "--target-python-version", "3.10", "--disable-timestamp", "--formatters", "builtin"],
     ["--reuse-model", "--collapse-reuse-models", "--target-python-version", "3.10", "--disable-timestamp", "--formatters", "builtin"],

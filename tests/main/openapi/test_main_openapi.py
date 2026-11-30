@@ -13920,6 +13920,8 @@ _CROSS_MODULE_ALIAS_PAYLOADS: dict[str, dict[str, tuple[tuple[str, dict[str, obj
             ("HMixed", {"f": _EVENT}),
             ("HMixed", {"f": "book"}),
             ("HListAlias", {"f": [_EVENT]}),
+            ("HNullList", {"f": [_EVENT]}),
+            ("HNullList", {"f": None}),
             ("HUnionAlias", {"f": _EVENT}),
             ("HPlain", {"f": {"name": "x"}}),
             ("HDash", {"f-x": _EVENT}),

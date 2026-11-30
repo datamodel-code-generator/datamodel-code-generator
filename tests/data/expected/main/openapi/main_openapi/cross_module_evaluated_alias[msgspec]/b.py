@@ -42,6 +42,10 @@ class HListAlias(Struct):
     f: list[a.Event]
 
 
+class HNullList(Struct):
+    f: list[a.Event] | None
+
+
 class HUnionAlias(Struct):
     f: Union[a.Event, str]
 

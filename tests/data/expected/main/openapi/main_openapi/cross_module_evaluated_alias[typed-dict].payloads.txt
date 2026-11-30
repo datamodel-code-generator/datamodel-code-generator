@@ -6,6 +6,8 @@ b.HUnion - {"f": {"name": "x", "parent": {"name": "p"}}}: accepted {'f': {'name'
 b.HMixed - {"f": {"name": "x", "parent": {"name": "p"}}}: accepted {'f': {'name': 'x', 'parent': {'name': 'p'}}}
 b.HMixed - {"f": "book"}: accepted {'f': 'book'}
 b.HListAlias - {"f": [{"name": "x", "parent": {"name": "p"}}]}: accepted {'f': [{'name': 'x', 'parent': {'name': 'p'}}]}
+b.HNullList - {"f": [{"name": "x", "parent": {"name": "p"}}]}: accepted {'f': [{'name': 'x', 'parent': {'name': 'p'}}]}
+b.HNullList - {"f": null}: accepted {'f': None}
 b.HUnionAlias - {"f": {"name": "x", "parent": {"name": "p"}}}: accepted {'f': {'name': 'x', 'parent': {'name': 'p'}}}
 b.HPlain a.Plain {"f": {"name": "x"}}: accepted {'f': {'name': 'x'}}
 b.HDash a.Event {"f-x": {"name": "x", "parent": {"name": "p"}}}: accepted {'f-x': {'name': 'x', 'parent': {'name': 'p'}}}

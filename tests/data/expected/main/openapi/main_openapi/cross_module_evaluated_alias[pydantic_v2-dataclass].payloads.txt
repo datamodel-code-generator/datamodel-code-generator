@@ -6,6 +6,8 @@ b.HUnion - {"f": {"name": "x", "parent": {"name": "p"}}}: accepted HUnion(f=Even
 b.HMixed - {"f": {"name": "x", "parent": {"name": "p"}}}: accepted HMixed(f=Event(parent=Event(parent=None, children=None, other=None, name='p'), children=None, other=None, name='x'))
 b.HMixed - {"f": "book"}: accepted HMixed(f=<Kind.book: 'book'>)
 b.HListAlias - {"f": [{"name": "x", "parent": {"name": "p"}}]}: accepted HListAlias(f=[Event(parent=Event(parent=None, children=None, other=None, name='p'), children=None, other=None, name='x')])
+b.HNullList - {"f": [{"name": "x", "parent": {"name": "p"}}]}: accepted HNullList(f=[Event(parent=Event(parent=None, children=None, other=None, name='p'), children=None, other=None, name='x')])
+b.HNullList - {"f": null}: accepted HNullList(f=None)
 b.HUnionAlias - {"f": {"name": "x", "parent": {"name": "p"}}}: accepted HUnionAlias(f=Event(parent=Event(parent=None, children=None, other=None, name='p'), children=None, other=None, name='x'))
 b.HPlain a.Plain {"f": {"name": "x"}}: accepted HPlain(f=Plain(name='x'))
 b.HDash a.Event {"f-x": {"name": "x", "parent": {"name": "p"}}}: accepted HDash(f_x=Event(parent=Event(parent=None, children=None, other=None, name='p'), children=None, other=None, name='x'))

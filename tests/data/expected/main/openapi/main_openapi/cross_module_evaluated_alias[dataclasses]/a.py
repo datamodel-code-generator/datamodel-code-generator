@@ -27,6 +27,9 @@ EventRef: TypeAlias = "Event"
 EventList: TypeAlias = list["Event"]
 
 
+EventListOrNull: TypeAlias = Optional[list["Event"]]
+
+
 EventOrText: TypeAlias = Union["Event", str]
 
 

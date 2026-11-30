@@ -36,6 +36,10 @@ class EventList(RootModel[list[Event]]):
     root: list[Event]
 
 
+class EventListOrNull(RootModel[list[Event] | None]):
+    root: list[Event] | None = None
+
+
 class EventOrText(RootModel[Event | str]):
     root: Event | str
 

@@ -51,6 +51,11 @@ class HListAlias:
 
 
 @dataclass
+class HNullList:
+    f: a.EventListOrNull
+
+
+@dataclass
 class HUnionAlias:
     f: a.EventOrText
 

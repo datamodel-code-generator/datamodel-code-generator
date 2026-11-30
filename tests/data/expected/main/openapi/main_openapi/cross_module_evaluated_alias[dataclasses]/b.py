@@ -50,6 +50,11 @@ class HListAlias:
 
 
 @dataclass
+class HNullList:
+    f: list[a.Event] | None
+
+
+@dataclass
 class HUnionAlias:
     f: Union[a.Event, str]
 

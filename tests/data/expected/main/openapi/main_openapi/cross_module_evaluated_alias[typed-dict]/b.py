@@ -42,6 +42,10 @@ class HListAlias(TypedDict):
     f: list[a.Event]
 
 
+class HNullList(TypedDict):
+    f: list[a.Event] | None
+
+
 class HUnionAlias(TypedDict):
     f: Union[a.Event, str]
 

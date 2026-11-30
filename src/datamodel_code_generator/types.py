@@ -1558,13 +1558,21 @@ def _evaluated_alias_value(model: object) -> DataType | None:
     """Return the value an evaluated ``TypeAlias`` writes, where its field writes the value alone; None for any other.
 
     An alias that ``--reuse-model`` makes of a duplicate has no field and writes the alias it reuses, its base. An alias
-    whose field writes an annotation or a call around the value is left out.
+    that holds null (``holds_null``) where its field's type does not admit None writes None around it (a nullable
+    schema: ``Optional[list["Event"]]``): its value is a copy of the type that admits None. An alias whose field writes
+    an annotation or a call around the value is left out.
     """
     if not getattr(model, "writes_evaluated_alias", False):
         return None
     if not (fields := getattr(model, "fields", ())[:1]):
         return next(iter(getattr(model, "base_classes", ())), None)
-    return None if fields[0].annotated or fields[0].field else fields[0].data_type
+    if (field := fields[0]).annotated or field.field:
+        return None
+    if (value := field.data_type).admits_none or not getattr(model, "holds_null", False):
+        return value
+    return _copy_data_type(value, register_references=False, link_parents=False).model_copy(
+        update={"is_optional": True}
+    )
 
 
 def _container_name(data_type: DataType, container: str) -> str | None:

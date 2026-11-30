@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import TypeAlias, Union
+from typing import Optional, TypeAlias, Union
 
 from msgspec import UNSET, Struct, UnsetType
 
@@ -25,6 +25,9 @@ EventRef: TypeAlias = "Event"
 
 
 EventList: TypeAlias = list["Event"]
+
+
+EventListOrNull: TypeAlias = Optional[list["Event"]]
 
 
 EventOrText: TypeAlias = Union["Event", str]

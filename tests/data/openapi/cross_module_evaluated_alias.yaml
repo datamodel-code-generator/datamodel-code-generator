@@ -11,6 +11,11 @@ components:
       type: array
       items:
         $ref: '#/components/schemas/a.Event'
+    a.EventListOrNull:
+      type: array
+      nullable: true
+      items:
+        $ref: '#/components/schemas/a.Event'
     a.EventOrText:
       anyOf:
         - $ref: '#/components/schemas/a.Event'
@@ -85,6 +90,12 @@ components:
       properties:
         f:
           $ref: '#/components/schemas/a.EventList'
+    b.HNullList:
+      type: object
+      required: [f]
+      properties:
+        f:
+          $ref: '#/components/schemas/a.EventListOrNull'
     b.HUnionAlias:
       type: object
       required: [f]

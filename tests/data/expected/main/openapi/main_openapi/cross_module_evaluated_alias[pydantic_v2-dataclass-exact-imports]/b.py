@@ -8,7 +8,7 @@ from typing import Optional, TypeAlias, Union
 from pydantic import AliasChoices, Field
 from pydantic.dataclasses import dataclass
 
-from .a import Event, EventList, EventOrText, EventRef, Kind, PlainRef
+from .a import Event, EventList, EventListOrNull, EventOrText, EventRef, Kind, PlainRef
 
 
 @dataclass
@@ -49,6 +49,11 @@ class HMixed:
 @dataclass
 class HListAlias:
     f: EventList
+
+
+@dataclass
+class HNullList:
+    f: EventListOrNull
 
 
 @dataclass

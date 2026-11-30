@@ -40,6 +40,10 @@ class HListAlias(BaseModel):
     f: a.EventList
 
 
+class HNullList(BaseModel):
+    f: a.EventListOrNull
+
+
 class HUnionAlias(BaseModel):
     f: a.EventOrText
 

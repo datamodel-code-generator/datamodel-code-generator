@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from typing import Literal, TypeAlias, TypedDict, Union
+from typing import Literal, Optional, TypeAlias, TypedDict, Union
 
 from typing_extensions import NotRequired
 
@@ -22,6 +22,9 @@ EventRef: TypeAlias = "Event"
 
 
 EventList: TypeAlias = list["Event"]
+
+
+EventListOrNull: TypeAlias = Optional[list["Event"]]
 
 
 EventOrText: TypeAlias = Union["Event", str]

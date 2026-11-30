@@ -26,6 +26,9 @@ type EventRef = Event
 type EventList = list[Event]
 
 
+type EventListOrNull = list[Event] | None
+
+
 type EventOrText = Event | str
 
 

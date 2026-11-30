@@ -6,7 +6,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Optional, TypeAlias, Union
 
-from .a import Event, EventList, EventOrText, EventRef, Kind, PlainRef
+from .a import Event, EventList, EventListOrNull, EventOrText, EventRef, Kind, PlainRef
 
 
 @dataclass
@@ -47,6 +47,11 @@ class HMixed:
 @dataclass
 class HListAlias:
     f: list[Event]
+
+
+@dataclass
+class HNullList:
+    f: list[Event] | None
 
 
 @dataclass

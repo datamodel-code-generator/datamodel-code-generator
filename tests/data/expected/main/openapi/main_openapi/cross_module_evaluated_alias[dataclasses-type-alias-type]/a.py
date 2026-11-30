@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from enum import Enum
-from typing import Union
+from typing import Optional, Union
 
 from typing_extensions import TypeAliasType
 
@@ -27,6 +27,9 @@ EventRef = TypeAliasType("EventRef", "Event")
 
 
 EventList = TypeAliasType("EventList", list["Event"])
+
+
+EventListOrNull = TypeAliasType("EventListOrNull", Optional[list["Event"]])
 
 
 EventOrText = TypeAliasType("EventOrText", Union["Event", str])
