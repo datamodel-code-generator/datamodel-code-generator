@@ -29,13 +29,18 @@ if TYPE_CHECKING:
 
 
 def _constrained_root_model(fields: list[DataModelFieldBase]) -> type[RootModel] | None:
-    """Keep what the alias template cannot write (constraints, an engine, arbitrary types) on a root class."""
+    """Keep what the alias template cannot write (constraints, an engine, arbitrary types) on a root class.
+
+    A root of an ``x-python-type`` text on an object schema (``DataType.is_object_python_type_root``) stays a class as
+    in 0.105.0, which assumed it holds an arbitrary type; it is ``RootModel[<class>]`` where Pydantic builds the class.
+    """
     if len(fields) == 1 and (data_type := fields[0].data_type).type == NONE and not data_type.is_custom_type:
         return None
     if (
         any(map(_root_constraint_keywords, fields))
         or _needs_model_regex_engine(fields)
         or _holds_arbitrary_type(fields)
+        or any(field.data_type.is_object_python_type_root for field in fields)
     ):
         return RootModel
     return None

@@ -363,6 +363,7 @@ ATTRIBUTE_FACTS: tuple[AttributeFact, ...] = (
     AttributeFact("DataType", "is_custom_type", FactKind.FACT, (Fact.FIELD_TYPES,), Phase.PARSE),
     AttributeFact("DataType", "needs_arbitrary_types", FactKind.FACT, (Fact.FIELD_TYPES,), Phase.PARSE),
     AttributeFact("DataType", "names_unknown_class", FactKind.FACT, (Fact.FIELD_TYPES,), Phase.PARSE),
+    AttributeFact("DataType", "is_object_python_type_root", FactKind.FACT, (Fact.FIELD_TYPES,), Phase.PARSE),
     AttributeFact(
         "DataType",
         "literals",

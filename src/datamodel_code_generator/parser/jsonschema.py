@@ -3150,27 +3150,23 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             return None
         bound_type = _type_overrides.bind_python_type(self, python_type)
         reading = self._python_type_arbitrary_types(obj, bound_type)
-        return _type_overrides.bound_python_type_data_type(
-            self,
-            bound_type,
-            needs_arbitrary_types=reading == "proven",
-            names_unknown_class=reading == "assumed",
-        )
+        return _type_overrides.bound_python_type_data_type(self, bound_type, reading=reading)
 
     def _python_type_arbitrary_types(
         self, obj: JsonSchemaObject, bound_type: BoundPythonType
-    ) -> Literal["proven", "assumed"] | None:
+    ) -> _type_overrides.PythonTypeReading | None:
         """Return how a schema's overriding x-python-type tells that its class needs ``arbitrary_types_allowed``.
 
         ``proven`` where an input model's annotation marked the class (``PythonTypeSchemaAnnotation.arbitrary_types``);
         ``assumed`` where a text on a schema typed ``object``, which a class it does not fit types, names a class the
-        generator does not know (``_type_overrides.names_unknown_class``); None otherwise. The field builder
-        (``_get_python_type_override``) and the roots of such classes (``_settle_python_type_roots``) both read it.
+        generator does not know (``_type_overrides.names_unknown_class``), and ``known`` where such a text names a class
+        it knows, which needs no key; None otherwise. The field builder (``_get_python_type_override``) and the roots
+        of such classes (``_settle_python_type_roots``) both read it.
         """
         if isinstance(x_python_type := obj.extras.get("x-python-type"), PythonTypeSchemaAnnotation):
             return "proven" if x_python_type.arbitrary_types else None
-        if obj.type == "object" and _type_overrides.names_unknown_class(self, bound_type):
-            return "assumed"
+        if obj.type == "object":
+            return "assumed" if _type_overrides.names_unknown_class(self, bound_type) else "known"
         return None
 
     def _apply_title_as_name(self, name: str, obj: JsonSchemaObject) -> str:
@@ -9561,7 +9557,9 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         name, Reference, description and place (``replace_parsed_model``) and keeps the naming record the class wrote,
         so no name, reference or model order moves. It is built in the document of the class, as
         ``_parse_base_stand_in`` builds a stand-in, so the x-python-type binds there as a field of that document binds
-        it and the ``$ref`` of a base resolves there, and it stays in the module of the class.
+        it and the ``$ref`` of a base resolves there, and it stays in the module of the class. The type of a root of an
+        x-python-type text is marked (``DataType.is_object_python_type_root``), so the root alias option keeps it a
+        class (``_constrained_root_model``).
         """
         if not (candidates := self._python_type_root_candidates):
             return
@@ -9612,8 +9610,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                         root_type = _type_overrides.bound_python_type_data_type(
                             self,
                             bound_type,
-                            needs_arbitrary_types=self._python_type_arbitrary_types(held.named_by, bound_type)
-                            is not None,
+                            reading=self._python_type_arbitrary_types(held.named_by, bound_type),
+                            root=True,
                         )
                     with self._unrecorded_naming_frames(), self._graph_builder.replace_parsed_model(model) as taken:
                         JsonSchemaParser._parse_root_type_with_context(

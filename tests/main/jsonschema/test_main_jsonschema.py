@@ -29622,6 +29622,18 @@ _KNOWN_CLASSES_PAYLOADS = (
             id="controls-pydantic-dataclass",
         ),
         pytest.param("known_classes.json", [], _KNOWN_CLASSES_PAYLOADS, id="known-classes"),
+        pytest.param(
+            "known_classes.json",
+            ["--use-root-model-type-alias"],
+            _KNOWN_CLASSES_PAYLOADS,
+            id="known-classes-root-model-type-alias",
+        ),
+        pytest.param(
+            "known_classes.json",
+            ["--use-root-model-type-alias", "--collapse-root-models"],
+            _KNOWN_CLASSES_PAYLOADS,
+            id="known-classes-root-model-type-alias-collapsed",
+        ),
         pytest.param("root_buildable.json", [], ({"b": []}, {"b": [5]}), id="root-holding-buildable"),
         pytest.param("root_holding_class.json", [], _NO_PAYLOADS, id="root-holding-class"),
         pytest.param("ref_max_properties.json", ["--output-model-type", "msgspec.Struct"], _NO_PAYLOADS, id="msgspec"),
@@ -29647,10 +29659,14 @@ def test_x_python_type_object_class_holders_written(
 
     A plain ``$ref``, a ``$ref`` with a sibling that keeps the reference (description, title, default) or inside an
     allOf, an x-python-type on a string, on no type or a type list, and targets without a Pydantic config are written
-    as before. A class the generator knows on an object (a builtin, a typing form by its import, a ``Literal``, a
-    given container such as ``collections.OrderedDict``) needs no key on a root, which is ``RootModel[<class>]``,
-    and a root of a class Pydantic builds keeps its base. A root holding an unknown class keeps ``RootModel[<class>]``
-    without the key, as in 0.105.0 (row ``legacy-custom-type-root-keeps-subscript``), so ``Many`` fails at import.
+    as before. A class the generator knows on an object (a builtin, a typing form by its import, a ``Literal``) needs
+    no key on a root, which is ``RootModel[<class>]``, and a root of a class Pydantic builds keeps its base. Under
+    ``--use-root-model-type-alias`` such a root stays a class, as in 0.105.0, also where ``--collapse-root-models``
+    inlines the other roots (#7666). A given container such as ``collections.OrderedDict`` is read by its import,
+    which no typing module binds, so it is a class the generator does not know: its holder allows arbitrary types and
+    a root of it keeps ``RootModel[Any]`` with the key, as in 0.105.0. A root holding an unknown class keeps
+    ``RootModel[<class>]`` without the key, as in 0.105.0 (row ``legacy-custom-type-root-keeps-subscript``), so
+    ``Many`` fails at import.
     The modules of the Pydantic outputs that import accept a valid payload and reject an invalid one.
     """
     run_main_and_assert(

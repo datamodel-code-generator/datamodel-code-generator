@@ -12,7 +12,7 @@ from __future__ import annotations
 
 from functools import partial
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Any, Final
+from typing import TYPE_CHECKING, Any, Final, Literal
 
 from typing_extensions import Protocol
 
@@ -60,7 +60,12 @@ if TYPE_CHECKING:
     from datamodel_code_generator.parser.generation import GraphBuilder
     from datamodel_code_generator.types import DataType, DataTypeManager
 
+PythonTypeReading = Literal["proven", "assumed", "known"]
+"""How an ``x-python-type`` tells that its class needs ``arbitrary_types_allowed``
+(``JsonSchemaParser._python_type_arbitrary_types``)."""
+
 __all__ = [
+    "PythonTypeReading",
     "TypeOverridesHost",
     "apply_override_to_data_type",
     "apply_override_to_field",
@@ -363,14 +368,17 @@ def bound_python_type_data_type(
     bound_type: BoundPythonType,
     *,
     is_optional: bool = False,
-    needs_arbitrary_types: bool = False,
-    names_unknown_class: bool = False,
+    reading: PythonTypeReading | None = None,
+    root: bool = False,
 ) -> DataType:
     """Return the type a bound Python type expression spells, written as the bound expression.
 
-    An ``x-python-type`` names a class that Pydantic is assumed to build only with ``arbitrary_types_allowed``, where
-    an input model proved it (``needs_arbitrary_types``) or where the text names a class the generator does not know
-    (``names_unknown_class``).
+    ``reading`` tells how an ``x-python-type`` says its class needs ``arbitrary_types_allowed``
+    (``JsonSchemaParser._python_type_arbitrary_types``). A class an input model proved needs it
+    (``needs_arbitrary_types``). A text on an object schema that names a class the generator does not know is assumed
+    to need it: a field type records it as ``names_unknown_class``, the root of a class that held only that text
+    (``root``) as ``needs_arbitrary_types``. Such a root of any text, known class or not, is marked
+    ``is_object_python_type_root``.
     """
     from datamodel_code_generator._python_type_annotation import render_python_type_expr  # noqa: PLC0415
 
@@ -378,8 +386,9 @@ def bound_python_type_data_type(
         type=render_python_type_expr(bound_type.expression),
         python_type=bound_type,
         is_optional=is_optional,
-        needs_arbitrary_types=needs_arbitrary_types,
-        names_unknown_class=names_unknown_class,
+        needs_arbitrary_types=reading == "proven" or (root and reading == "assumed"),
+        names_unknown_class=not root and reading == "assumed",
+        is_object_python_type_root=root and reading in {"assumed", "known"},
     )
 
 
@@ -559,8 +568,8 @@ def _override_node(data_type: DataType, *, whole_type: bool) -> DataType:
 
     With ``whole_type`` the copy holds none of the container it replaces (``_WITHOUT_CONTAINER``), so an object map
     gives the class itself; the members of any other copy leave once the override replaces the type. The copy names no
-    arbitrary type of the input model and no unknown class of an ``x-python-type``: the class the override names is
-    not that one.
+    arbitrary type of the input model and no class of an ``x-python-type``: the class the override names is not that
+    one.
     """
     return _copy_data_type(
         data_type.model_copy(
@@ -568,6 +577,7 @@ def _override_node(data_type: DataType, *, whole_type: bool) -> DataType:
                 **(_WITHOUT_CONTAINER if whole_type else {}),
                 "needs_arbitrary_types": False,
                 "names_unknown_class": False,
+                "is_object_python_type_root": False,
             }
         )
     )
