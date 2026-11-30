@@ -1,0 +1,14 @@
+[[change]]
+id = "object-python-type-root-api"
+category = "api"
+title = "DataType fact for the root of a class that held only an x-python-type"
+summary = "DataType has an is_object_python_type_root field (default False): the type is the root of a class that held only an x-python-type text on an object schema, which --use-root-model-type-alias keeps a class as 0.105.0 wrote it. Nothing is removed or changed."
+refs = ["#7669"]
+decision = ["#7669"]
+source = "release-note"
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.types.DataType"] }
+covers = [
+    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
+]

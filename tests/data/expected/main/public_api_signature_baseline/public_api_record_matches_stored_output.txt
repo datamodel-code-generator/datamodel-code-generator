@@ -5494,6 +5494,7 @@ class DataType(_BaseModel)
     is_custom_type: bool = False
     needs_arbitrary_types: bool = False
     names_unknown_class: bool = False
+    is_object_python_type_root: bool = False
     literals: list[Union[StrictBool, StrictInt, StrictStr]] = Field(default_factory=list)
     enum_member_literals: list[tuple[str, str]] = Field(default_factory=list)
     enum_member_tag_values: tuple[Union[StrictBool, StrictInt, StrictStr], ...] = ()

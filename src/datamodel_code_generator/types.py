@@ -772,6 +772,12 @@ class DataType(_BaseModel):  # noqa: PLR0904
     Like a class named by ``customTypePath`` (``names_class_by_text``), the class is unknown without importing it, so
     a model that builds it, a root model excepted, assumes it needs ``arbitrary_types_allowed``.
     """
+    is_object_python_type_root: bool = False
+    """Whether the type is the root of a class that held only an ``x-python-type`` text on an object schema.
+
+    0.105.0 assumed such a class needs ``arbitrary_types_allowed`` and wrote its root as a class under
+    ``--use-root-model-type-alias``, which keeps that class where the class is one Pydantic builds.
+    """
     literals: list[Union[StrictBool, StrictInt, StrictStr]] = Field(default_factory=list)
     enum_member_literals: list[tuple[str, str]] = Field(default_factory=list)  # [(EnumClassName, member_name), ...]
     enum_member_tag_values: tuple[Union[StrictBool, StrictInt, StrictStr], ...] = ()

@@ -16473,6 +16473,8 @@ controls-pydantic-dataclass	main/jsonschema/main_jsonschema/x_python_type_object
 dataclass	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[dataclass].py
 inline-msgspec	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[inline-msgspec].py
 known-classes	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[known-classes].py
+known-classes-root-model-type-alias	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[known-classes-root-model-type-alias].py	= main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[known-classes].py
+known-classes-root-model-type-alias-collapsed	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[known-classes-root-model-type-alias-collapsed].py	= main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[known-classes].py
 msgspec	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[msgspec].py
 root-holding-buildable	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[root-holding-buildable].py
 root-holding-class	main/jsonschema/main_jsonschema/x_python_type_object_class_holders_written[root-holding-class].py
