@@ -38,4 +38,3 @@ src/datamodel_code_generator/parser/keys.py:163: MUT201 closure_direct.<locals>.
 src/datamodel_code_generator/parser/keys.py:170: MUT205 rebound_in_a_loop _new_rebound_loop
 src/datamodel_code_generator/parser/keys.py:174: MUT205 built _new_built
 src/datamodel_code_generator/parser/keys.py:178: MUT205 computed DataType
-src/datamodel_code_generator/parser/keys.py:182: MUT205 no_key DataType
