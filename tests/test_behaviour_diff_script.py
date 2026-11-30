@@ -1445,9 +1445,13 @@ def _eager_inherited_field_tree(kind: str, where: str, aliased: str = "Place") -
     }
 
 
-def _quoted_alias_tree(kind: str, fields: str, imports: str = "") -> dict[str, str]:
-    """Return a package whose `b.Holder` has `fields`, beside `a`'s aliases that hold a quoted `Event` (#7652)."""
+def _quoted_alias_tree(kind: str, fields: str, imports: str = "", extra_items: str = "") -> dict[str, str]:
+    """Return a package whose `b.Holder` has `fields`, beside `a`'s aliases that hold a quoted `Event` (#7652).
+
+    `extra_items` names the type of a TypedDict's extra items, which the class keyword evaluates.
+    """
     _, backend_imports, decorator, root = INHERITING_BACKENDS[kind]
+    holder = f"{root}, extra_items={extra_items}" if extra_items else root
     future = f"from __future__ import annotations\nfrom typing import TypeAlias, Union\n{backend_imports}\n"
     return {
         "pkg/__init__.py": "",
@@ -1457,7 +1461,7 @@ def _quoted_alias_tree(kind: str, fields: str, imports: str = "") -> dict[str, s
             'EventOrText: TypeAlias = Union["Event", str]\n'
             f"{decorator}class Event({root}):\n    name: str\n"
         ),
-        "pkg/b.py": f"{future}from . import a\n{imports}{decorator}class Holder({root}):\n{fields}",
+        "pkg/b.py": f"{future}from . import a\n{imports}{decorator}class Holder({holder}):\n{fields}",
     }
 
 
@@ -1480,6 +1484,11 @@ TREE_CASES: dict[str, tuple[str, dict[str, str], dict[str, str]]] = {
             ),
         )
     },
+    "quoted_name_in_extra_items_typeddict": (
+        INHERITING_BACKENDS["typeddict"][0],
+        _quoted_alias_tree("typeddict", "    name: str\n", extra_items="a.EventRef"),
+        _quoted_alias_tree("typeddict", "    name: str\n", extra_items="a.Event"),
+    ),
     **{
         f"inherited_field_{shape}_{kind}": (
             INHERITING_BACKENDS[kind][0],
