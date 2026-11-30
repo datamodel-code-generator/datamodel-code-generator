@@ -609,6 +609,9 @@ references/output_policy_by_origin: output_policy_by_origin.py:27: def rewrite_s
 references/parameter_shadows_global: parameter_shadows_global.py:7: def f(_CACHE)
 references/parameter_shadows_global: parameter_shadows_global.py:11: def g()
 references/parser_pass_public_import: parser_pass_public_import.py:5: generation = datamodel_code_generator.parser.generation
+references/pass_spec_arguments: pass_spec_arguments.py:12: PIPELINE = (PassSpec('by_position', step, lambda self, _: self.option_by_position), PassSpec(name='by_keyword', run=step, when=lambda self, _: self.option_by_keyword), PassSpec('name_by_position', step, when=lambda self, _: self.option_name_by_position), PassSpec('no_when', step))
+references/pass_spec_arguments: pass_spec_arguments.py:8: def PassSpec(name, run, when=None)
+references/pass_spec_arguments: pass_spec_arguments.py:4: def step(parser, state)
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:15: class Parser
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:28: class Store
         @decorate(FinalFacts())

@@ -1,0 +1,5 @@
+verdict problems: none
+undeclared questions: none
+references/pass_spec_arguments: pass_spec_arguments.py:13: the when of by_position names option_by_position
+references/pass_spec_arguments: pass_spec_arguments.py:14: the when of by_keyword names option_by_keyword
+references/pass_spec_arguments: pass_spec_arguments.py:15: the when of name_by_position names option_name_by_position

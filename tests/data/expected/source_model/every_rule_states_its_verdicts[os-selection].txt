@@ -316,6 +316,8 @@ references/output_policy_by_origin: output_policy_by_origin.py:22-24: rewrite_sc
 references/output_policy_by_origin: output_policy_by_origin.py:28-30: rewrite_shared_schema
 references/parameter_shadows_global: parameter_shadows_global.py:8-8: f
 references/parameter_shadows_global: parameter_shadows_global.py:12-12: g
+references/pass_spec_arguments: pass_spec_arguments.py:5-5: step
+references/pass_spec_arguments: pass_spec_arguments.py:9-9: PassSpec
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:12-12: decorate
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:19-19: Parser.__enter
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:22-22: Parser.__leave

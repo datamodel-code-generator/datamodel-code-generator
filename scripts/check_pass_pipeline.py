@@ -275,13 +275,20 @@ def table_problems(pipeline: tuple[StepLike[Any, Any], ...] = PIPELINE) -> list[
 
 
 def _gates(model: SourceModule) -> dict[str, ast.expr]:
-    """Return the ``when`` expression of each ``PassSpec`` of a tables module, by pass name."""
-    return {
-        call.args[0].value: when
-        for call in ast.walk(model.tree)
-        if isinstance(call, ast.Call) and _callee(model, call) == "PassSpec" and isinstance(call.args[0], ast.Constant)
-        for when in [*call.args[2:3], *(keyword.value for keyword in call.keywords if keyword.arg == "when")]
-    }
+    """Return the ``when`` expression of each ``PassSpec`` of a tables module, by pass name.
+
+    ``name`` and ``when`` are read as ``PassSpec`` takes them, by position (first and third) or by keyword.
+    """
+    gates: dict[str, ast.expr] = {}
+    for call in ast.walk(model.tree):
+        if not (isinstance(call, ast.Call) and _callee(model, call) == "PassSpec"):
+            continue
+        keywords = {keyword.arg: keyword.value for keyword in call.keywords}
+        name = call.args[0] if call.args else keywords.get("name")
+        when = next(iter(call.args[2:3]), keywords.get("when"))
+        if isinstance(name, ast.Constant) and when is not None:
+            gates[name.value] = when
+    return gates
 
 
 def _gate_reads(model: SourceModule, gate: ast.expr) -> set[str]:

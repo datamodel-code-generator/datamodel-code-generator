@@ -28,7 +28,7 @@ import-cycle	source_model/every_rule_states_its_verdicts[import-cycle].txt
 legacy-row-reads	source_model/every_rule_states_its_verdicts[legacy-row-reads].txt
 os-selection	source_model/every_rule_states_its_verdicts[os-selection].txt
 package-layer-reads	source_model/every_rule_states_its_verdicts[package-layer-reads].txt
-pass-pipeline	source_model/every_rule_states_its_verdicts[pass-pipeline].txt	= source_model/every_rule_states_its_verdicts[source-model-compiler-check].txt
+pass-pipeline	source_model/every_rule_states_its_verdicts[pass-pipeline].txt
 pre-commit-hook-runs	source_model/every_rule_states_its_verdicts[pre-commit-hook-runs].txt
 private-scope-walk	source_model/every_rule_states_its_verdicts[private-scope-walk].txt
 public-api-record	source_model/every_rule_states_its_verdicts[public-api-record].txt
@@ -170,6 +170,7 @@ references/nested_scope_shadows	source_model/model_answers_on_every_form[referen
 references/output_policy_by_origin	source_model/model_answers_on_every_form[references_output_policy_by_origin].txt
 references/parameter_shadows_global	source_model/model_answers_on_every_form[references_parameter_shadows_global].txt
 references/parser_pass_public_import	source_model/model_answers_on_every_form[references_parser_pass_public_import].txt
+references/pass_spec_arguments	source_model/model_answers_on_every_form[references_pass_spec_arguments].txt
 references/pipeline_calls_and_parser_members	source_model/model_answers_on_every_form[references_pipeline_calls_and_parser_members].txt
 references/portable_names_by_key	source_model/model_answers_on_every_form[references_portable_names_by_key].txt
 references/portable_names_in_paths	source_model/model_answers_on_every_form[references_portable_names_in_paths].txt

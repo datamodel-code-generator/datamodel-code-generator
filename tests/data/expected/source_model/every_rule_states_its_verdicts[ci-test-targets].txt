@@ -607,6 +607,9 @@ references/parameter_shadows_global: parameter_shadows_global.py::f
 references/parameter_shadows_global: parameter_shadows_global.py::g
 references/parser_pass_public_import: parser_pass_public_import.py::__all__
 references/parser_pass_public_import: parser_pass_public_import.py::generation
+references/pass_spec_arguments: pass_spec_arguments.py::PIPELINE
+references/pass_spec_arguments: pass_spec_arguments.py::PassSpec
+references/pass_spec_arguments: pass_spec_arguments.py::step
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py::Parser
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py::Parser::__enter
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py::Parser::__index
