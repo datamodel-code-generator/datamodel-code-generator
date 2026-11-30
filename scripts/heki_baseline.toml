@@ -7020,16 +7020,16 @@ heuristic = 2
 [[entries]]
 path = "src/datamodel_code_generator/parser/_lightweight_types.py"
 qualname = "merge_primitive_schemas"
-rule_code = "MUT207"
-target = "_first_typed_schema_dict"
+rule_code = "MUT204"
+target = "datamodel_code_generator.parser.base.Parser._[!_]*"
 count = 1
 heuristic = 1
 
 [[entries]]
 path = "src/datamodel_code_generator/parser/_lightweight_types.py"
 qualname = "merge_primitive_schemas_for_allof"
-rule_code = "MUT207"
-target = "_first_typed_schema_dict"
+rule_code = "MUT204"
+target = "datamodel_code_generator.parser.base.Parser._[!_]*"
 count = 1
 heuristic = 1
 
@@ -7100,8 +7100,8 @@ heuristic = 1
 [[entries]]
 path = "src/datamodel_code_generator/parser/_object_maps.py"
 qualname = "is_direct_key_schema"
-rule_code = "MUT207"
-target = "_property_names_forbids_all_keys"
+rule_code = "MUT204"
+target = "datamodel_code_generator.parser.base.Parser._[!_]*"
 count = 1
 heuristic = 1
 
@@ -7116,8 +7116,8 @@ heuristic = 1
 [[entries]]
 path = "src/datamodel_code_generator/parser/_object_maps.py"
 qualname = "parse_string_property_name_union"
-rule_code = "MUT207"
-target = "_property_names_forbids_all_keys"
+rule_code = "MUT204"
+target = "datamodel_code_generator.parser.base.Parser._[!_]*"
 count = 2
 heuristic = 2
 
@@ -8908,8 +8908,8 @@ heuristic = 1
 [[entries]]
 path = "src/datamodel_code_generator/parser/_passes/structure.py"
 qualname = "configure_code_formatter"
-rule_code = "MUT206"
-target = "_build_code_formatter"
+rule_code = "MUT203"
+target = "datamodel_code_generator.parser.base.Parser._[!_]*"
 count = 1
 heuristic = 1
 
@@ -9060,16 +9060,16 @@ heuristic = 3
 [[entries]]
 path = "src/datamodel_code_generator/parser/_schema_documents.py"
 qualname = "has_schema_affecting_keywords"
-rule_code = "MUT207"
-target = "_schema_object_raw_key_sets"
+rule_code = "MUT204"
+target = "datamodel_code_generator.parser.base.Parser._[!_]*"
 count = 1
 heuristic = 1
 
 [[entries]]
 path = "src/datamodel_code_generator/parser/_schema_documents.py"
 qualname = "known_schema_object_raw_keys"
-rule_code = "MUT207"
-target = "_schema_object_raw_key_sets"
+rule_code = "MUT204"
+target = "datamodel_code_generator.parser.base.Parser._[!_]*"
 count = 1
 heuristic = 1
 
@@ -9284,8 +9284,8 @@ heuristic = 1
 [[entries]]
 path = "src/datamodel_code_generator/parser/_schema_refs.py"
 qualname = "get_contains_bounds"
-rule_code = "MUT207"
-target = "_get_array_items_constraints"
+rule_code = "MUT204"
+target = "datamodel_code_generator.parser.base.Parser._[!_]*"
 count = 1
 heuristic = 1
 
@@ -9348,8 +9348,8 @@ heuristic = 1
 [[entries]]
 path = "src/datamodel_code_generator/parser/_stdout_repair.py"
 qualname = "inspect_invalid_dotted_stdout"
-rule_code = "MUT207"
-target = "_find_stdout_defect_models"
+rule_code = "MUT204"
+target = "datamodel_code_generator.parser.base.Parser._[!_]*"
 count = 1
 heuristic = 1
 

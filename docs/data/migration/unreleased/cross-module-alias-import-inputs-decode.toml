@@ -1,15 +1,10 @@
 [[change]]
-id = "quoted-alias-imported-name-inputs-decode"
-category = "crash-fix"
-title = "A module that imports only some of the names another module's alias quotes names the alias's value"
-summary = "In a package output, a module that named an alias of another module whose value quotes several names (Pair: TypeAlias = Union[\"Event\", \"Other\"]) and imported only some of them (from .a import Event, Pair under --use-exact-imports) kept the alias and failed at the first use of its hints with NameError for the others, for dataclasses.dataclass, typing.TypedDict and msgspec.Struct with a target Python of 3.10 or 3.11 and for pydantic_v2.dataclass with --target-pydantic-version 2. The hint now writes the value (Union[Event, Other]) and imports the names it lacks. The same holds for the inputs whose module also uses a.Event or another module's Event without --use-exact-imports, where it imports the alias's module and no Event."
-refs = ["#7680", "#7675", "#7678"]
-kind = "default-output"
-action = "none"
-source = "release-note"
+id = "cross-module-alias-import-inputs-decode"
+extends = "cross-module-evaluated-alias-writes-value"
+refs = ["#7675"]
 covers = [
-    "main/openapi/main_openapi/cross_module_evaluated_alias[partly-imported-dataclasses-exact-imports].payloads.txt",
-    "main/openapi/main_openapi/cross_module_evaluated_alias[partly-imported-dataclasses-exact-imports]/",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[same-import-dataclasses-exact-imports].payloads.txt",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[same-import-dataclasses-exact-imports]/",
     "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_cross_module~14911a68.errors.txt",
     "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_cross_module_eva~3412bf3c.errors.txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_cross_module_evaluated_alias_other_import.yaml].txt",

@@ -1,0 +1,7 @@
+[[change]]
+id = "cross-module-alias-import-input-count"
+extends = "cross-module-evaluated-alias-input-count"
+refs = ["#7681"]
+covers = [
+    "main/payload_validation/cases_cover_discovered_schema_files.txt",
+]

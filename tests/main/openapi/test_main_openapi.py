@@ -13936,6 +13936,7 @@ _CROSS_MODULE_ALIAS_PAYLOADS: dict[str, dict[str, tuple[tuple[str, dict[str, obj
     "cross_module_evaluated_alias_partly_imported": {
         "b": (("Holder", {"viaref": {"name": "x", "pair": {"code": 1}}, "direct": {"name": "y"}}),)
     },
+    "cross_module_evaluated_alias_same_import": {"b": (("Holder", {"viaref": _EVENT, "direct": _EVENT}),)},
 }
 """The holders of each module of the inputs of ``test_main_openapi_cross_module_evaluated_alias``, with a payload."""
 

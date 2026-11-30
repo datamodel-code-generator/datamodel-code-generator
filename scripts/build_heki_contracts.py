@@ -121,7 +121,8 @@ help for the kind whose sites rose.
 - ``call-owners`` (``MUT204``) ``deep-warnings``: a call in the parser, model and type modules that passes a
   ``stacklevel`` above 2, or one heki cannot bound, is allowed only in the functions of `DEEP_WARNINGS`, each in a group
   whose reason is the frame the location names (``[groups]``); an entry that allows no call any more is an error
-  (``unused-allowances``), so a warning the pipeline would attribute to its own frames shows.
+  (``unused-allowances``), so a warning the pipeline would attribute to its own frames shows. The baseline never holds
+  one of its sites (``baseline = "never"``: ``--update-baseline`` leaves them out and an entry of them is an error).
 
 The file also sets ``required-version`` to at least the heki that the ``heki`` dependency group of pyproject.toml pins,
 so an older heki stops with a clear error instead of failing on a key it does not know.
@@ -1626,6 +1627,7 @@ def deep_warning_contracts(records: Mapping[tuple[str, str], str] = DEEP_WARNING
             attribution="lexical",
             subclasses=False,
             unused_allowances="error",
+            baseline="never",
             message=DEEP_WARNING_ADVICE,
         )
     ]
