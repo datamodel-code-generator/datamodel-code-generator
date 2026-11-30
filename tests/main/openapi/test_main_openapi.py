@@ -13929,7 +13929,12 @@ _CROSS_MODULE_ALIAS_PAYLOADS: dict[str, dict[str, tuple[tuple[str, dict[str, obj
         "c": (("HChain", {"f": _EVENT, "g": _EVENT}),),
     },
     "cross_module_evaluated_alias_own_name": {
-        "b": (("Holder", {"viaref": {"local": 1}, "own": {"local": 2}}), ("Direct", {"direct": _EVENT})),
+        "b": (("Holder", {"viaref": _EVENT, "own": {"local": 2}}), ("Direct", {"direct": _EVENT})),
+    },
+    "cross_module_evaluated_alias_same_import": {"b": (("Holder", {"viaref": _EVENT, "direct": _EVENT}),)},
+    "cross_module_evaluated_alias_other_import": {"b": (("Holder", {"viaref": _EVENT, "other": {"local": 2}}),)},
+    "cross_module_evaluated_alias_partly_imported": {
+        "b": (("Holder", {"viaref": {"name": "x", "pair": {"code": 1}}, "direct": {"name": "y"}}),)
     },
 }
 """The holders of each module of the inputs of ``test_main_openapi_cross_module_evaluated_alias``, with a payload."""
@@ -13980,6 +13985,31 @@ _CROSS_MODULE_ALIAS_PAYLOADS: dict[str, dict[str, tuple[tuple[str, dict[str, obj
             ["--use-exact-imports"],
             id="own-name-dataclasses-exact-imports",
         ),
+        pytest.param("cross_module_evaluated_alias_own_name", "msgspec.Struct", [], id="own-name-msgspec"),
+        pytest.param(
+            "cross_module_evaluated_alias_own_name",
+            "pydantic_v2.dataclass",
+            ["--target-pydantic-version", "2"],
+            id="own-name-pydantic_v2-dataclass",
+        ),
+        pytest.param(
+            "cross_module_evaluated_alias_same_import",
+            "dataclasses.dataclass",
+            ["--use-exact-imports"],
+            id="same-import-dataclasses-exact-imports",
+        ),
+        pytest.param(
+            "cross_module_evaluated_alias_other_import",
+            "dataclasses.dataclass",
+            ["--use-exact-imports"],
+            id="other-import-dataclasses-exact-imports",
+        ),
+        pytest.param(
+            "cross_module_evaluated_alias_partly_imported",
+            "dataclasses.dataclass",
+            ["--use-exact-imports"],
+            id="partly-imported-dataclasses-exact-imports",
+        ),
     ],
 )
 def test_main_openapi_cross_module_evaluated_alias(
@@ -13990,9 +14020,11 @@ def test_main_openapi_cross_module_evaluated_alias(
     ``EventRef: TypeAlias = "Event"`` in ``a`` is the string ``"Event"`` at runtime, which a hint of ``b`` resolved in
     ``b``, where no ``Event`` is, as it did for ``list["Event"]`` and through ``b.BRef`` from ``c`` (#7660). The hints
     write ``a.Event`` and the values of the aliases with the names unquoted, the modules keep the names they imported,
-    and every payload decodes to ``a.Event``. A module that binds ``Event`` itself resolves the string to its own
-    binding, as it always did, and keeps the alias; the type statement, ``TypeAliasType`` and ``BaseModel`` outputs
-    resolve the name in the alias's module and stay as they were.
+    and every payload decodes to ``a.Event``. A module that imports ``a.Event`` as ``Event`` resolves the string to it,
+    as it always did, and keeps the alias; one that binds ``Event`` to another class, its own or an import of another
+    module's, writes ``a.Event`` too, under the name its import of ``a.Event`` takes (#7678), as does one that imports
+    only one of the names a value quotes (``Union["Event", "Other"]``). The type statement,
+    ``TypeAliasType`` and ``BaseModel`` outputs resolve the name in the alias's module and stay as they were.
     """
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / f"{input_name}.yaml",

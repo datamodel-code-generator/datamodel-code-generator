@@ -1011,16 +1011,26 @@ dataclasses-type-alias-type	main/openapi/main_openapi/cross_module_evaluated_ali
 dataclasses-type-alias-type	main/openapi/main_openapi/cross_module_evaluated_alias[dataclasses-type-alias-type]/
 msgspec	main/openapi/main_openapi/cross_module_evaluated_alias[msgspec].payloads.txt
 msgspec	main/openapi/main_openapi/cross_module_evaluated_alias[msgspec]/
+other-import-dataclasses-exact-imports	main/openapi/main_openapi/cross_module_evaluated_alias[other-import-dataclasses-exact-imports].payloads.txt
+other-import-dataclasses-exact-imports	main/openapi/main_openapi/cross_module_evaluated_alias[other-import-dataclasses-exact-imports]/
 own-name-dataclasses	main/openapi/main_openapi/cross_module_evaluated_alias[own-name-dataclasses].payloads.txt
 own-name-dataclasses	main/openapi/main_openapi/cross_module_evaluated_alias[own-name-dataclasses]/
 own-name-dataclasses-exact-imports	main/openapi/main_openapi/cross_module_evaluated_alias[own-name-dataclasses-exact-imports].payloads.txt	= main/openapi/main_openapi/cross_module_evaluated_alias[own-name-dataclasses].payloads.txt
 own-name-dataclasses-exact-imports	main/openapi/main_openapi/cross_module_evaluated_alias[own-name-dataclasses-exact-imports]/
+own-name-msgspec	main/openapi/main_openapi/cross_module_evaluated_alias[own-name-msgspec].payloads.txt
+own-name-msgspec	main/openapi/main_openapi/cross_module_evaluated_alias[own-name-msgspec]/
+own-name-pydantic_v2-dataclass	main/openapi/main_openapi/cross_module_evaluated_alias[own-name-pydantic_v2-dataclass].payloads.txt	= main/openapi/main_openapi/cross_module_evaluated_alias[own-name-dataclasses].payloads.txt
+own-name-pydantic_v2-dataclass	main/openapi/main_openapi/cross_module_evaluated_alias[own-name-pydantic_v2-dataclass]/
+partly-imported-dataclasses-exact-imports	main/openapi/main_openapi/cross_module_evaluated_alias[partly-imported-dataclasses-exact-imports].payloads.txt
+partly-imported-dataclasses-exact-imports	main/openapi/main_openapi/cross_module_evaluated_alias[partly-imported-dataclasses-exact-imports]/
 pydantic_v2	main/openapi/main_openapi/cross_module_evaluated_alias[pydantic_v2].payloads.txt
 pydantic_v2	main/openapi/main_openapi/cross_module_evaluated_alias[pydantic_v2]/
 pydantic_v2-dataclass	main/openapi/main_openapi/cross_module_evaluated_alias[pydantic_v2-dataclass].payloads.txt
 pydantic_v2-dataclass	main/openapi/main_openapi/cross_module_evaluated_alias[pydantic_v2-dataclass]/
 pydantic_v2-dataclass-exact-imports	main/openapi/main_openapi/cross_module_evaluated_alias[pydantic_v2-dataclass-exact-imports].payloads.txt	= main/openapi/main_openapi/cross_module_evaluated_alias[pydantic_v2-dataclass].payloads.txt
 pydantic_v2-dataclass-exact-imports	main/openapi/main_openapi/cross_module_evaluated_alias[pydantic_v2-dataclass-exact-imports]/
+same-import-dataclasses-exact-imports	main/openapi/main_openapi/cross_module_evaluated_alias[same-import-dataclasses-exact-imports].payloads.txt
+same-import-dataclasses-exact-imports	main/openapi/main_openapi/cross_module_evaluated_alias[same-import-dataclasses-exact-imports]/
 typed-dict	main/openapi/main_openapi/cross_module_evaluated_alias[typed-dict].payloads.txt
 typed-dict	main/openapi/main_openapi/cross_module_evaluated_alias[typed-dict]/
 [test_main_openapi_custom_id_pydantic_v2]

@@ -1527,18 +1527,21 @@ _AliasValueKind: TypeAlias = Literal["none", "string", "other"]
 """What the name of a ``TypeAlias`` is at runtime (``DataType._alias_value_kind``): None, a string or another type."""
 
 
-def _alias_quoted_names(data_type: DataType, model_of: Callable[[Reference], object]) -> frozenset[str]:
+def _alias_quoted_names(
+    data_type: DataType, model_of: Callable[[Reference], object]
+) -> tuple[tuple[str, Reference], ...]:
     """Return the names the value of the evaluated ``TypeAlias`` a type names holds as quoted text at runtime.
 
     An alias written ``Name: TypeAlias = value`` (``writes_evaluated_alias``) is its value at runtime, so a quoted name
     in it is a string that a hint naming the alias resolves where the hint is evaluated, not in the module of the alias.
     ``model_of`` gives the model a reference names; the value is the one it writes (``_evaluated_alias_value``), read
-    with every type it holds and the values of the evaluated aliases those name, each alias once. Empty where the type
-    names no such alias or its value quotes no name. An alias's value holds no forward-reference string (the passes
+    with every type it holds and the values of the evaluated aliases those name, each alias once. Each name comes with
+    the reference of the type that quotes it, the model the alias's module binds to the name. Empty where the type
+    names no such alias or its value quotes no model. An alias's value holds no forward-reference string (the passes
     that write one prepare class fields and the deferred hints of ``TypeAliasType``), so its quoted text
-    (``is_quoted_text``) is a quoted name.
+    (``is_quoted_text``) of a model is a quoted name.
     """
-    names: set[str] = set()
+    names: list[tuple[str, Reference]] = []
     seen: set[int] = set()
     pending = [data_type]
     while pending:
@@ -1548,10 +1551,10 @@ def _alias_quoted_names(data_type: DataType, model_of: Callable[[Reference], obj
         if (value := _evaluated_alias_value(model_of(reference))) is None:
             continue
         for held in value.all_data_types:
-            if held.is_quoted_text and (text := held.alias):
-                names.add(text[1:-1])
+            if held.is_quoted_text and (text := held.alias) and (quoted := held.reference) is not None:
+                names.append((text[1:-1], quoted))
             pending.append(held)
-    return frozenset(names)
+    return tuple(names)
 
 
 def _evaluated_alias_value(model: object) -> DataType | None:

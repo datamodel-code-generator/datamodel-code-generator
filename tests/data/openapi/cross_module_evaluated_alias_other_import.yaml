@@ -1,0 +1,29 @@
+openapi: 3.0.3
+info:
+  title: cross module evaluated alias, user module importing another module's Event
+  version: "1"
+paths: {}
+components:
+  schemas:
+    a.EventRef:
+      $ref: '#/components/schemas/a.Event'
+    a.Event:
+      type: object
+      properties:
+        parent:
+          $ref: '#/components/schemas/a.EventRef'
+        name:
+          type: string
+    c.Event:
+      type: object
+      properties:
+        local:
+          type: integer
+    b.Holder:
+      type: object
+      required: [viaref, other]
+      properties:
+        viaref:
+          $ref: '#/components/schemas/a.EventRef'
+        other:
+          $ref: '#/components/schemas/c.Event'

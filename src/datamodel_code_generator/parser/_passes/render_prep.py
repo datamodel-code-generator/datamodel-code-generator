@@ -25,7 +25,7 @@ from datamodel_code_generator._model_keys import model_key_of
 from datamodel_code_generator._records import record
 from datamodel_code_generator._reference_graph import EdgeKind, GraphSnapshot, walk_graph
 from datamodel_code_generator._requirements import pydantic_target_meets, python_target_meets
-from datamodel_code_generator.imports import IMPORT_DATETIME_MODULE, _iter_import_bindings
+from datamodel_code_generator.imports import IMPORT_DATETIME_MODULE
 from datamodel_code_generator.model._decisions.assignment import requires_value
 from datamodel_code_generator.model._decisions.hashability import set_items_may_keep_builtin_hash
 from datamodel_code_generator.model._decisions.union_assembly import FLATTENED, MemberFacts, assemble_union
@@ -107,7 +107,7 @@ if TYPE_CHECKING:
 
     from datamodel_code_generator._model_keys import ModelKey
     from datamodel_code_generator.config import ParserConfig
-    from datamodel_code_generator.imports import Import
+    from datamodel_code_generator.imports import Import, Imports
     from datamodel_code_generator.model._render_plan import (
         AssignmentFacts,
         FieldRenderPlan,
@@ -1474,9 +1474,8 @@ def finalize_type_alias_users(parser: RenderPrepHost, state: _FinalizeState[Modu
     reused = {id(model.reused_reference): model for model in state.all_models if model.reused_reference is not None}
     for ctx in state.contexts:
         members = module_member_keys(parser, ctx.models, row="members")
-        bound = {model.class_name for model in ctx.models} | set(_iter_import_bindings(ctx.imports))
         for field in (field for model in ctx.models for field in _class_body_fields(model)):
-            if values := _written_alias_values(field, reused, members, bound):
+            if values := _written_alias_values(field, reused, members, ctx.imports):
                 builder.record_hint_alias_values(field, values)
     record_hint_body_types = builder.record_hint_body_types
     for field in (field for model in state.all_models for field in _class_body_fields(model)):
@@ -1502,16 +1501,18 @@ def finalize_type_alias_users(parser: RenderPrepHost, state: _FinalizeState[Modu
 
 
 def _written_alias_values(
-    field: DataModelFieldBase, reused: Mapping[int, DataModel], members: KeyedModels, bound: set[str]
+    field: DataModelFieldBase, reused: Mapping[int, DataModel], members: KeyedModels, imports: Imports
 ) -> dict[int, DataType]:
     """Return the values the hint of ``field`` writes in place of evaluated aliases, by the ``id`` of their reference.
 
     An alias of another module than the field's (not one of ``members``) whose value quotes a name
     (``_alias_quoted_names``) is its value at runtime, a string the hint would resolve in the field's module:
     the hint writes the value with the names unquoted, through the aliases of other modules the value names the same
-    way. Where the field's module binds a quoted name (``bound``: its classes and imports), the string resolves to that
-    binding, as it always did, and the alias is kept. A reference names its model, or the one ``--reuse-model`` writes
-    in its place (``reused``, by the ``id`` of the reference it replaced). An alias whose value reaches a cycle of
+    way. Where the field's module binds every quoted name to the model the value names by it (``_binds_quoted_name``),
+    the string resolves to that model, as it always did, and the alias is kept; a name the module leaves unbound or
+    binds to another class (a class of its own, an import of another module's class of that name) is written
+    (#7678). A reference names its model, or the one ``--reuse-model`` writes in its place (``reused``, by the ``id``
+    of the reference it replaced). An alias whose value reaches a cycle of
     such aliases (``A = list["B"]``, ``B = list[A]``) is kept too: its value names an alias of the cycle again, whose
     quoted name no hint of another module resolves, so writing it would change the hint and fix nothing.
     """
@@ -1528,7 +1529,7 @@ def _written_alias_values(
             continue
         if (
             not (names := _alias_quoted_names(data_type, model_of))
-            or not names.isdisjoint(bound)
+            or all(_binds_quoted_name(name, quoted, imports) for name, quoted in names)
             or (value := _evaluated_alias_value(model_of(reference))) is None
         ):
             continue
@@ -1537,6 +1538,19 @@ def _written_alias_values(
     reached = {key: _aliases_reached(key, values) for key in values}
     cyclic = {key for key, keys in reached.items() if key in keys}
     return {key: value for key, value in values.items() if not (reached[key] | {key}) & cyclic}
+
+
+def _binds_quoted_name(name: str, reference: Reference, imports: Imports) -> bool:
+    """Return whether the module of ``imports`` binds ``name`` to the model ``reference`` names, quoted as ``name``.
+
+    Only an import of that model that binds that name does (``Imports.reference_paths``, with the alias the import
+    takes); a class of the module's own of that name is another class. The model is never one of the module's own: an
+    alias of another module whose value reached it would make the two modules import each other, and modules that do
+    are written as one.
+    """
+    return (import_ := imports.reference_paths.get(reference.path)) is not None and imports.get_effective_name(
+        import_.from_, import_.import_
+    ) == name
 
 
 def _aliases_reached(start: int, values: Mapping[int, DataType]) -> set[int]:

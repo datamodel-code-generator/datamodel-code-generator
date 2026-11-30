@@ -1,0 +1,1 @@
+b.Holder a.Event {"viaref": {"name": "x", "parent": {"name": "p"}}, "other": {"local": 2}}: accepted Holder(viaref=Event(parent=Event(parent=None, name='p'), name='x'), other=Event(local=2))

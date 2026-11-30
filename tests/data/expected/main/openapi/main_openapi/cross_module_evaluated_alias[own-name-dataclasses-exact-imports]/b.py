@@ -16,7 +16,7 @@ class Event:
 
 @dataclass
 class Holder:
-    viaref: EventRef
+    viaref: Event_1
     own: Event
 
 

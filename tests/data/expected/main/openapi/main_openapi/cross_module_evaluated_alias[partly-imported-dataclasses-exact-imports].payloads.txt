@@ -1,0 +1,1 @@
+b.Holder - {"viaref": {"name": "x", "pair": {"code": 1}}, "direct": {"name": "y"}}: accepted Holder(viaref=Event(pair=Other(pair=None, code=1), name='x'), direct=Event(pair=None, name='y'))

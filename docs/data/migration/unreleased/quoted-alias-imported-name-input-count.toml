@@ -1,0 +1,9 @@
+[[change]]
+id = "quoted-alias-imported-name-input-count"
+category = "docs-text"
+title = "Payload validation counts the cross-module alias inputs that import a name"
+summary = "The payload validation discovery listing counts the three new OpenAPI inputs whose user module imports the alias's target, another module's Event, or only some of the quoted names."
+refs = ["#7680"]
+covers = [
+    "main/payload_validation/cases_cover_discovered_schema_files.txt",
+]
