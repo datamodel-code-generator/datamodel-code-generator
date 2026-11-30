@@ -55,6 +55,7 @@ from datamodel_code_generator.model._render_plan import (
 )
 from datamodel_code_generator.model._render_plan import CallArguments as _FieldArguments
 from datamodel_code_generator.model.base import (
+    _alias_values_written,
     _default_state,
     _field_render,
     _hint_body_types,
@@ -518,29 +519,29 @@ class DataModelField(DataModelFieldBase):
     @property
     @override
     def _alias_body_named_types(self) -> list[DataType]:
-        """The types naming a model that the hint writes from the bodies of type aliases (``_written_type``)."""
+        """The types naming a model that the hint writes from the bodies and the values of type aliases.
+
+        Those of the bodies it writes without their patterns (``_written_type``), then those of the values it writes
+        in place of aliases of other modules (``DataModelFieldBase._alias_body_named_types``).
+        """
         named: list[DataType] = []
         self._written_type(named=named)
-        return named
+        return [*named, *super()._alias_body_named_types]
 
     @override
     def _hint_data_type(self) -> DataType:
         """Return the type the field's hint and its imports write: the copy its frozen plan holds, else its own type.
 
-        Before B2 the copy is built at each read (``_written_type``), so no read builds a plan.
+        Before B2 the copy is built at each read (``_written_type``), so no read builds a plan. Either writes the values
+        of aliases in their place where the field's does (``DataModelFieldBase._hint_data_type``).
         """
         if not self._python_engine_builds():
-            return self.data_type
+            return super()._hint_data_type()
         if (plan := frozen_render_plan(self)) is not None:
-            return plan.written_type if isinstance(plan.written_type, DataType) else self.data_type
-        return self._written_type() or self.data_type
-
-    @override
-    def _collect_field_imports(self, *, needs_annotated: bool, data_type: DataType | None = None) -> tuple[Import, ...]:
-        """Collect the imports of the type the hint writes (``_hint_data_type``)."""
-        return super()._collect_field_imports(
-            needs_annotated=needs_annotated, data_type=data_type or self._hint_data_type()
-        )
+            written = plan.written_type if isinstance(plan.written_type, DataType) else self.data_type
+        else:
+            written = self._written_type() or self.data_type
+        return _alias_values_written(written, self, None)
 
     def _normalized_constraint_arguments(
         self, omitted: list[Omitted], *, beside_models: bool = True
@@ -1021,8 +1022,6 @@ class DataModelField(DataModelFieldBase):
             is_class_var = self.is_class_var
         if is_class_var:
             return subscript_text("ClassVar", (super().type_hint,))
-        if (written := self._hint_data_type()) is not self.data_type:
-            return self._type_hint_from_data_type(written)
         return super().type_hint
 
     @property

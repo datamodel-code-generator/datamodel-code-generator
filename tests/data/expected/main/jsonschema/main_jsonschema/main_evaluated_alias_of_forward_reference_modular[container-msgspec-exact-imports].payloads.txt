@@ -1,0 +1,5 @@
+['again', 'events']
+[]
+{"parent": {}}: accepted Event(parent={})
+{"parent": "x"}: rejected ValidationError
+{"events": [{"parent": {"k": {}}}], "again": {"k": {}}}: accepted Holder(events=[Event(parent={'k': Event(parent=UNSET)})], again={'k': Event(parent=UNSET)})

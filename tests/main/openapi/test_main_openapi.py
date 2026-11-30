@@ -15,7 +15,7 @@ import sys
 import warnings
 from collections import defaultdict
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any, cast, get_type_hints
 
 import black
 import msgspec
@@ -13880,7 +13880,11 @@ def test_main_openapi_collapse_root_models_name_strategy_as_direct_reference(
 def test_main_openapi_reuse_model_cross_module_users(
     input_file: str, reuse_args: list[str], output_model_type: str, output_dir: Path
 ) -> None:
-    """Point users in other modules, written before or after, at the kept model when reuse removes a duplicate."""
+    """Point users in other modules, written before or after, at the kept model when reuse removes a duplicate.
+
+    The hints of the users evaluate in their own modules: ``Rank``, an alias of ``Item: TypeAlias = dict[str, "Node"]``
+    in ``_internal``, is written as its value there (#7660).
+    """
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / input_file,
         output_path=output_dir,
@@ -13898,6 +13902,133 @@ def test_main_openapi_reuse_model_cross_module_users(
         ],
         force_exec_validation=True,
     )
+    users = (("z", "Holder"), ("", "Top")) if input_file == "reuse_model_cross_module_users.yaml" else ()
+    for module_path, class_name in users:
+        with _generated_package_module(output_dir, module_path) as module:
+            get_type_hints(getattr(module, class_name))
+
+
+_EVENT = {"name": "x", "parent": {"name": "p"}}
+_CROSS_MODULE_ALIAS_PAYLOADS: dict[str, dict[str, tuple[tuple[str, dict[str, object]], ...]]] = {
+    "cross_module_evaluated_alias": {
+        "b": (
+            ("HReq", {"f": _EVENT}),
+            ("HOpt", {"f": _EVENT}),
+            ("HList", {"f": [_EVENT]}),
+            ("HDict", {"f": {"k": _EVENT}}),
+            ("HUnion", {"f": _EVENT}),
+            ("HMixed", {"f": _EVENT}),
+            ("HMixed", {"f": "book"}),
+            ("HListAlias", {"f": [_EVENT]}),
+            ("HNullList", {"f": [_EVENT]}),
+            ("HNullList", {"f": None}),
+            ("HUnionAlias", {"f": _EVENT}),
+            ("HPlain", {"f": {"name": "x"}}),
+            ("HDash", {"f-x": _EVENT}),
+        ),
+        "c": (("HChain", {"f": _EVENT, "g": _EVENT}),),
+    },
+    "cross_module_evaluated_alias_own_name": {
+        "b": (("Holder", {"viaref": {"local": 1}, "own": {"local": 2}}), ("Direct", {"direct": _EVENT})),
+    },
+}
+"""The holders of each module of the inputs of ``test_main_openapi_cross_module_evaluated_alias``, with a payload."""
+
+
+@pytest.mark.parametrize(
+    ("input_name", "output_model_type", "extra_args"),
+    [
+        pytest.param("cross_module_evaluated_alias", "dataclasses.dataclass", [], id="dataclasses"),
+        pytest.param(
+            "cross_module_evaluated_alias",
+            "dataclasses.dataclass",
+            ["--use-exact-imports"],
+            id="dataclasses-exact-imports",
+        ),
+        pytest.param("cross_module_evaluated_alias", "typing.TypedDict", [], id="typed-dict"),
+        pytest.param("cross_module_evaluated_alias", "msgspec.Struct", [], id="msgspec"),
+        pytest.param(
+            "cross_module_evaluated_alias",
+            "pydantic_v2.dataclass",
+            ["--target-pydantic-version", "2"],
+            id="pydantic_v2-dataclass",
+        ),
+        pytest.param(
+            "cross_module_evaluated_alias",
+            "pydantic_v2.dataclass",
+            ["--target-pydantic-version", "2", "--use-exact-imports"],
+            id="pydantic_v2-dataclass-exact-imports",
+        ),
+        pytest.param("cross_module_evaluated_alias", "pydantic_v2.BaseModel", [], id="pydantic_v2"),
+        pytest.param(
+            "cross_module_evaluated_alias",
+            "dataclasses.dataclass",
+            ["--use-type-alias-type"],
+            id="dataclasses-type-alias-type",
+        ),
+        pytest.param(
+            "cross_module_evaluated_alias",
+            "dataclasses.dataclass",
+            ["--target-python-version", "3.12"],
+            id="dataclasses-py312",
+            marks=needs("type-statements"),
+        ),
+        pytest.param("cross_module_evaluated_alias_own_name", "dataclasses.dataclass", [], id="own-name-dataclasses"),
+        pytest.param(
+            "cross_module_evaluated_alias_own_name",
+            "dataclasses.dataclass",
+            ["--use-exact-imports"],
+            id="own-name-dataclasses-exact-imports",
+        ),
+    ],
+)
+def test_main_openapi_cross_module_evaluated_alias(
+    output_dir: Path, input_name: str, output_model_type: str, extra_args: list[str]
+) -> None:
+    """Write the value of another module's alias whose value quotes a name, so the hint resolves where it is (#7652).
+
+    ``EventRef: TypeAlias = "Event"`` in ``a`` is the string ``"Event"`` at runtime, which a hint of ``b`` resolved in
+    ``b``, where no ``Event`` is, as it did for ``list["Event"]`` and through ``b.BRef`` from ``c`` (#7660). The hints
+    write ``a.Event`` and the values of the aliases with the names unquoted, the modules keep the names they imported,
+    and every payload decodes to ``a.Event``. A module that binds ``Event`` itself resolves the string to its own
+    binding, as it always did, and keeps the alias; the type statement, ``TypeAliasType`` and ``BaseModel`` outputs
+    resolve the name in the alias's module and stay as they were.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / f"{input_name}.yaml",
+        output_path=output_dir,
+        input_file_type="openapi",
+        extra_args=[
+            "--output-model-type",
+            output_model_type,
+            "--target-python-version",
+            "3.10",
+            *extra_args,
+            "--formatters",
+            "builtin",
+            "--disable-timestamp",
+        ],
+        force_exec_validation=True,
+    )
+    lines = []
+    for module_path, holders in _CROSS_MODULE_ALIAS_PAYLOADS[input_name].items():
+        with _generated_package_module(output_dir, module_path) as module:
+            for class_name, payload in holders:
+                model = getattr(module, class_name)
+                hints = get_type_hints(model)
+                hint = hints.get(key := next(iter(payload)), hints.get(key.replace("-", "_")))
+                written = f"{hint.__module__.rpartition('.')[2]}.{hint.__name__}" if isinstance(hint, type) else "-"
+                try:
+                    if output_model_type in {"msgspec.Struct", "typing.TypedDict"}:
+                        value = msgspec.json.decode(json.dumps(payload), type=model)
+                    else:
+                        value = _model_json_validator(model)(json.dumps(payload))
+                except (msgspec.ValidationError, pydantic.ValidationError) as error:
+                    result = f"rejected {type(error).__name__}"
+                else:
+                    result = f"accepted {value!r}"
+                lines.append(f"{module_path}.{class_name} {written} {json.dumps(payload)}: {result}\n")
+    assert_output("".join(lines), name="payloads")
 
 
 @pytest.mark.parametrize(

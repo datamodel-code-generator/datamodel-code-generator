@@ -2635,12 +2635,15 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "`JsonSchemaParser._copy_schema_runtime_validation_for_variant`, "
             "`JsonSchemaParser._get_inherited_field_type`), `model/msgspec.py:DataModelField._copy_data_type`, "
             "`parser/generation.py:GenerationStore.record_hint_body_types` (the copies a field keeps of the types "
-            "naming a model that its hint writes from type alias bodies)"
+            "naming a model that its hint writes from type alias bodies), `model/base.py:_alias_values_written` (the "
+            "copy of a field's type that its hint writes, with the values of evaluated aliases of other modules in "
+            "their place)"
         ),
         sites=(
             Home("types.py", "DataTypeManager.copy_data_type"),
             Home("model/msgspec.py", "DataModelField._copy_data_type"),
             Home("parser/_passes/modules.py", "collapse_root_models_in_scope"),
+            Home("model/base.py", "_alias_values_written"),
             Home("parser/generation.py", "GenerationStore.record_hint_body_types"),
             Home("parser/jsonschema.py", "JsonSchemaParser._copy_schema_runtime_validation_for_variant"),
             Home("parser/jsonschema.py", "JsonSchemaParser._get_inherited_field_type"),
