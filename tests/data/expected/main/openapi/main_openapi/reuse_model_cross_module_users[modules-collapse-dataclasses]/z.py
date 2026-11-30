@@ -6,11 +6,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from . import c
-from ._internal import Item
+from ._internal import Item, Node
 
 
 @dataclass
 class Holder:
     counts: c.Item | None = None
-    nodes: Item | None = None
+    nodes: dict[str, Node] | None = None
     kind: c.Color | None = None

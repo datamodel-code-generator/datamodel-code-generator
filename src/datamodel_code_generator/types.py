@@ -1230,7 +1230,8 @@ class DataType(_BaseModel):  # noqa: PLR0904
         """Return False where ``_alias_value_kind`` reads no other type, else the types it reads, with their chain.
 
         A type that names its model by an expression of its own (``a.EventRef``, an import's binding) is that model at
-        runtime, as its name is; a quoted name is a string of its own.
+        runtime, as its name is; a quoted name is a string of its own. The fieldless alias that ``--reuse-model`` makes
+        of a duplicate reads as no other type here, as released.
         """
         reference = self.reference
         if (own_text := self._own_text) and (reference is None or own_text != self.alias or self._writes_quoted_text):
@@ -1245,10 +1246,9 @@ class DataType(_BaseModel):  # noqa: PLR0904
             return False
         if reference is None:
             return tuple((member, chain) for member in self.data_types)
-        fields = getattr(reference.source, "fields", ())[:1]
-        if not fields or fields[0].annotated or fields[0].field:
+        if not getattr(reference.source, "fields", ()) or (value := _evaluated_alias_value(reference.source)) is None:
             return False
-        return ((fields[0].data_type, (*chain, reference)),)
+        return ((value, (*chain, reference)),)
 
     @property
     def _own_value_kind(self) -> _AliasValueKind:
@@ -1525,6 +1525,46 @@ _NoneAliasRead: TypeAlias = "tuple[DataType, tuple[Reference, ...]]"
 
 _AliasValueKind: TypeAlias = Literal["none", "string", "other"]
 """What the name of a ``TypeAlias`` is at runtime (``DataType._alias_value_kind``): None, a string or another type."""
+
+
+def _alias_quoted_names(data_type: DataType, model_of: Callable[[Reference], object]) -> frozenset[str]:
+    """Return the names the value of the evaluated ``TypeAlias`` a type names holds as quoted text at runtime.
+
+    An alias written ``Name: TypeAlias = value`` (``writes_evaluated_alias``) is its value at runtime, so a quoted name
+    in it is a string that a hint naming the alias resolves where the hint is evaluated, not in the module of the alias.
+    ``model_of`` gives the model a reference names; the value is the one it writes (``_evaluated_alias_value``), read
+    with every type it holds and the values of the evaluated aliases those name, each alias once. Empty where the type
+    names no such alias or its value quotes no name. An alias's value holds no forward-reference string (the passes
+    that write one prepare class fields and the deferred hints of ``TypeAliasType``), so its quoted text
+    (``is_quoted_text``) is a quoted name.
+    """
+    names: set[str] = set()
+    seen: set[int] = set()
+    pending = [data_type]
+    while pending:
+        if (reference := pending.pop().reference) is None or id(reference) in seen:
+            continue
+        seen.add(id(reference))
+        if (value := _evaluated_alias_value(model_of(reference))) is None:
+            continue
+        for held in value.all_data_types:
+            if held.is_quoted_text and (text := held.alias):
+                names.add(text[1:-1])
+            pending.append(held)
+    return frozenset(names)
+
+
+def _evaluated_alias_value(model: object) -> DataType | None:
+    """Return the value an evaluated ``TypeAlias`` writes, where its field writes the value alone; None for any other.
+
+    An alias that ``--reuse-model`` makes of a duplicate has no field and writes the alias it reuses, its base. An alias
+    whose field writes an annotation or a call around the value is left out.
+    """
+    if not getattr(model, "writes_evaluated_alias", False):
+        return None
+    if not (fields := getattr(model, "fields", ())[:1]):
+        return next(iter(getattr(model, "base_classes", ())), None)
+    return None if fields[0].annotated or fields[0].field else fields[0].data_type
 
 
 def _container_name(data_type: DataType, container: str) -> str | None:

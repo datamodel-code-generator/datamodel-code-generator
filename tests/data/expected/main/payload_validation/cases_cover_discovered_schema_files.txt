@@ -1,7 +1,7 @@
 {
   "jsonschema": 1251,
-  "openapi": 2492,
-  "openapi generated as a package": 226,
+  "openapi": 2497,
+  "openapi generated as a package": 228,
   "openapi skipped for an unresolved internal $ref": 20,
-  "openapi with referenced components": 1035
+  "openapi with referenced components": 1037
 }

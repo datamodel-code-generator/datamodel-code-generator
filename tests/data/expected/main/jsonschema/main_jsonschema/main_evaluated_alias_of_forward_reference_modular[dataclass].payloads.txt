@@ -1,3 +1,5 @@
-['again', 'either', 'event', 'events', 'nothing']
+['again', 'either', 'event', 'events', 'first', 'nothing']
+[('first', 'a.Event'), ('nothing', 'builtins.NoneType')]
 {"parent": {}}: accepted Event(parent=Event(parent=None))
 {"parent": "x"}: rejected ValidationError
+{"first": {"parent": {}}, "event": {}, "events": [{}], "again": {}}: accepted Holder(first=Event(parent=Event(parent=None)), event=Event(parent=None), either=None, events=[Event(parent=None)], again=Event(parent=None), nothing=None)

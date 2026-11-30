@@ -11,11 +11,12 @@ from . import a
 
 @dataclass
 class Holder:
-    event: Optional[a.EventRef] = None
-    either: Optional[Union[a.EventRef, int]] = None
-    events: list[a.EventRef] | None = None
+    first: a.Event
+    event: Optional[a.Event] = None
+    either: Optional[Union[a.Event, int]] = None
+    events: list[a.Event] | None = None
     again: Optional[Again] = None
     nothing: a.Nothing = None
 
 
-Again: TypeAlias = a.EventRef
+Again: TypeAlias = a.Event

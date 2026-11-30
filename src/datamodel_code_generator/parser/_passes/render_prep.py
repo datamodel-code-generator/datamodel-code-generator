@@ -25,7 +25,7 @@ from datamodel_code_generator._model_keys import model_key_of
 from datamodel_code_generator._records import record
 from datamodel_code_generator._reference_graph import EdgeKind, GraphSnapshot, walk_graph
 from datamodel_code_generator._requirements import pydantic_target_meets, python_target_meets
-from datamodel_code_generator.imports import IMPORT_DATETIME_MODULE
+from datamodel_code_generator.imports import IMPORT_DATETIME_MODULE, _iter_import_bindings
 from datamodel_code_generator.model._decisions.assignment import requires_value
 from datamodel_code_generator.model._decisions.hashability import set_items_may_keep_builtin_hash
 from datamodel_code_generator.model._decisions.union_assembly import FLATTENED, MemberFacts, assemble_union
@@ -90,7 +90,15 @@ from datamodel_code_generator.python_literal import (
     represent_python_value,
     runtime_expression_imports,
 )
-from datamodel_code_generator.types import DataType, DefaultValueRecipe, _copy_data_type, _sole_member, type_expr_of
+from datamodel_code_generator.types import (
+    DataType,
+    DefaultValueRecipe,
+    _alias_quoted_names,
+    _copy_data_type,
+    _evaluated_alias_value,
+    _sole_member,
+    type_expr_of,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
@@ -109,6 +117,7 @@ if TYPE_CHECKING:
     )
     from datamodel_code_generator.model.base import DataModelFieldBase
     from datamodel_code_generator.parser._field_rows import FieldCopyFacts, FieldIdentity
+    from datamodel_code_generator.parser._graph_ids import KeyedModels
     from datamodel_code_generator.parser._passes._shared import (
         ConstructorPlaces,
         UnusedModelsHolder,
@@ -1456,10 +1465,20 @@ def finalize_type_alias_users(parser: RenderPrepHost, state: _FinalizeState[Modu
     (``_redeclared_fields``), whose types name the models of the module of their base, and hints that write the body
     of a type alias in its place, whose types name the models of the alias's module: each field keeps its own copy of
     those (``GenerationStore.record_hint_body_types``). The model names them all from its own module
-    (``_hint_types_beyond_fields``), importing those of others.
+    (``_hint_types_beyond_fields``), importing those of others. A hint also writes the value of an evaluated alias of
+    another module in its place where the value quotes a name that only the alias's module resolves
+    (``_written_alias_values``).
     """
     parser.data_model_type.finalize_type_alias_users(state.all_models)
-    record_hint_body_types = parser.generation_store.builder().record_hint_body_types
+    builder = parser.generation_store.builder()
+    reused = {id(model.reused_reference): model for model in state.all_models if model.reused_reference is not None}
+    for ctx in state.contexts:
+        members = module_member_keys(parser, ctx.models, row="members")
+        bound = {model.class_name for model in ctx.models} | set(_iter_import_bindings(ctx.imports))
+        for field in (field for model in ctx.models for field in _class_body_fields(model)):
+            if values := _written_alias_values(field, reused, members, bound):
+                builder.record_hint_alias_values(field, values)
+    record_hint_body_types = builder.record_hint_body_types
     for field in (field for model in state.all_models for field in _class_body_fields(model)):
         if named := _hint_body_named_types(field):
             record_hint_body_types(field, named)
@@ -1480,6 +1499,40 @@ def finalize_type_alias_users(parser: RenderPrepHost, state: _FinalizeState[Modu
             members=module_member_keys(parser, ctx.models, row="members"),
             producer=ImportProducer("redeclared-python-rejected-copies", model),
         )
+
+
+def _written_alias_values(
+    field: DataModelFieldBase, reused: Mapping[int, DataModel], members: KeyedModels, bound: set[str]
+) -> dict[int, DataType]:
+    """Return the values the hint of ``field`` writes in place of evaluated aliases, by the ``id`` of their reference.
+
+    An alias of another module than the field's (not one of ``members``) whose value quotes a name
+    (``_alias_quoted_names``) is its value at runtime, a string the hint would resolve in the field's module:
+    the hint writes the value with the names unquoted, through the aliases of other modules the value names the same
+    way. Where the field's module binds a quoted name (``bound``: its classes and imports), the string resolves to that
+    binding, as it always did, and the alias is kept. A reference names its model, or the one ``--reuse-model`` writes
+    in its place (``reused``, by the ``id`` of the reference it replaced).
+    """
+
+    def model_of(reference: Reference) -> object:
+        return reused.get(id(reference), reference.source)
+
+    values: dict[int, DataType] = {}
+    pending = list(field.data_type.all_data_types)
+    while pending:
+        if (reference := (data_type := pending.pop()).reference) is None or id(reference) in values:
+            continue
+        if members.key_of(reference) in members.models:
+            continue
+        if (
+            not (names := _alias_quoted_names(data_type, model_of))
+            or not names.isdisjoint(bound)
+            or (value := _evaluated_alias_value(model_of(reference))) is None
+        ):
+            continue
+        values[id(reference)] = value
+        pending.extend(value.all_data_types)
+    return values
 
 
 def prepare_type_alias_fields(parser: RenderPrepHost, state: _FinalizeState[Any]) -> None:

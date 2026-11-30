@@ -1,3 +1,5 @@
-['again', 'either', 'event', 'events', 'nothing']
+['again', 'either', 'event', 'events', 'first', 'nothing']
+[('first', 'a.Event')]
 {"parent": {}}: accepted Event(parent=Event(parent=UNSET))
 {"parent": "x"}: rejected ValidationError
+{"first": {"parent": {}}, "event": {}, "events": [{}], "again": {}}: accepted Holder(first=Event(parent=Event(parent=UNSET)), event=Event(parent=UNSET), either=UNSET, events=[Event(parent=UNSET)], again=Event(parent=UNSET), nothing=UNSET)

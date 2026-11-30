@@ -1,0 +1,117 @@
+openapi: 3.0.3
+info:
+  title: cross module evaluated alias
+  version: "1"
+paths: {}
+components:
+  schemas:
+    a.EventRef:
+      $ref: '#/components/schemas/a.Event'
+    a.EventList:
+      type: array
+      items:
+        $ref: '#/components/schemas/a.Event'
+    a.EventOrText:
+      anyOf:
+        - $ref: '#/components/schemas/a.Event'
+        - type: string
+    a.Event:
+      type: object
+      properties:
+        parent:
+          $ref: '#/components/schemas/a.EventRef'
+        children:
+          $ref: '#/components/schemas/a.EventList'
+        other:
+          $ref: '#/components/schemas/a.EventOrText'
+        name:
+          type: string
+    a.Plain:
+      type: object
+      properties:
+        name:
+          type: string
+    a.Kind:
+      type: string
+      enum: [book, film]
+    a.PlainRef:
+      $ref: '#/components/schemas/a.Plain'
+    b.HReq:
+      type: object
+      required: [f]
+      properties:
+        f:
+          $ref: '#/components/schemas/a.EventRef'
+    b.HOpt:
+      type: object
+      properties:
+        f:
+          $ref: '#/components/schemas/a.EventRef'
+    b.HList:
+      type: object
+      required: [f]
+      properties:
+        f:
+          type: array
+          items:
+            $ref: '#/components/schemas/a.EventRef'
+    b.HDict:
+      type: object
+      required: [f]
+      properties:
+        f:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/a.EventRef'
+    b.HUnion:
+      type: object
+      required: [f]
+      properties:
+        f:
+          anyOf:
+            - $ref: '#/components/schemas/a.EventRef'
+            - type: integer
+    b.HMixed:
+      type: object
+      required: [f]
+      properties:
+        f:
+          anyOf:
+            - $ref: '#/components/schemas/a.EventRef'
+            - $ref: '#/components/schemas/a.Kind'
+    b.HListAlias:
+      type: object
+      required: [f]
+      properties:
+        f:
+          $ref: '#/components/schemas/a.EventList'
+    b.HUnionAlias:
+      type: object
+      required: [f]
+      properties:
+        f:
+          $ref: '#/components/schemas/a.EventOrText'
+    b.HPlain:
+      type: object
+      required: [f]
+      properties:
+        f:
+          $ref: '#/components/schemas/a.PlainRef'
+    b.HDash:
+      type: object
+      required: [f-x]
+      properties:
+        f-x:
+          $ref: '#/components/schemas/a.EventRef'
+    b.BRef:
+      $ref: '#/components/schemas/a.EventRef'
+    c.X:
+      $ref: '#/components/schemas/b.BRef'
+    c.HChain:
+      type: object
+      required: [f, g]
+      properties:
+        f:
+          $ref: '#/components/schemas/b.BRef'
+        g:
+          $ref: '#/components/schemas/c.X'

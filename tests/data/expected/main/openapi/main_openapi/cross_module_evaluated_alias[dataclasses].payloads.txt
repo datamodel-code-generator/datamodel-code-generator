@@ -1,0 +1,12 @@
+b.HReq a.Event {"f": {"name": "x", "parent": {"name": "p"}}}: accepted HReq(f=Event(parent=Event(parent=None, children=None, other=None, name='p'), children=None, other=None, name='x'))
+b.HOpt - {"f": {"name": "x", "parent": {"name": "p"}}}: accepted HOpt(f=Event(parent=Event(parent=None, children=None, other=None, name='p'), children=None, other=None, name='x'))
+b.HList - {"f": [{"name": "x", "parent": {"name": "p"}}]}: accepted HList(f=[Event(parent=Event(parent=None, children=None, other=None, name='p'), children=None, other=None, name='x')])
+b.HDict - {"f": {"k": {"name": "x", "parent": {"name": "p"}}}}: accepted HDict(f={'k': Event(parent=Event(parent=None, children=None, other=None, name='p'), children=None, other=None, name='x')})
+b.HUnion - {"f": {"name": "x", "parent": {"name": "p"}}}: accepted HUnion(f=Event(parent=Event(parent=None, children=None, other=None, name='p'), children=None, other=None, name='x'))
+b.HMixed - {"f": {"name": "x", "parent": {"name": "p"}}}: accepted HMixed(f=Event(parent=Event(parent=None, children=None, other=None, name='p'), children=None, other=None, name='x'))
+b.HMixed - {"f": "book"}: accepted HMixed(f=<Kind.book: 'book'>)
+b.HListAlias - {"f": [{"name": "x", "parent": {"name": "p"}}]}: accepted HListAlias(f=[Event(parent=Event(parent=None, children=None, other=None, name='p'), children=None, other=None, name='x')])
+b.HUnionAlias - {"f": {"name": "x", "parent": {"name": "p"}}}: accepted HUnionAlias(f=Event(parent=Event(parent=None, children=None, other=None, name='p'), children=None, other=None, name='x'))
+b.HPlain a.Plain {"f": {"name": "x"}}: accepted HPlain(f=Plain(name='x'))
+b.HDash a.Event {"f-x": {"name": "x", "parent": {"name": "p"}}}: rejected ValidationError
+c.HChain a.Event {"f": {"name": "x", "parent": {"name": "p"}}, "g": {"name": "x", "parent": {"name": "p"}}}: accepted HChain(f=Event(parent=Event(parent=None, children=None, other=None, name='p'), children=None, other=None, name='x'), g=Event(parent=Event(parent=None, children=None, other=None, name='p'), children=None, other=None, name='x'))

@@ -12,8 +12,8 @@ from . import a
 
 @dataclass
 class Holder:
-    events: list[a.EventRef] | None = None
+    events: list[a.Event] | None = None
     again: dict[str, Again] | str | None = None
 
 
-Again: TypeAlias = a.EventRef
+Again: TypeAlias = a.Event

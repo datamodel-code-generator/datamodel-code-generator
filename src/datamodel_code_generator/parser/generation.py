@@ -73,6 +73,7 @@ from datamodel_code_generator._records import mutable_record, record
 from datamodel_code_generator._reference_graph import EdgeKind, reference_graph
 from datamodel_code_generator.model._decisions.union_assembly import MEMBER, MemberFacts, UnionPolicy, assemble_union
 from datamodel_code_generator.model.base import (
+    _HINT_ALIAS_VALUES_KEY,
     _HINT_BODY_TYPES_KEY,
     NULLABLE_WITHOUT_DEFAULT_KEY,
     _apply_literal_default,
@@ -211,6 +212,7 @@ NO_SITE_EFFECT: frozenset[str] = frozenset({
     "omit_field_default",
     "record_alias_resolution_scope",
     "record_dropped_multiple_of",
+    "record_hint_alias_values",
     "record_hint_body_types",
     "record_nullable_without_default",
     "record_raw_schema_default",
@@ -1945,6 +1947,15 @@ class GenerationStore:  # noqa: PLR0904
         bump_field(field_)
 
     @staticmethod
+    def record_hint_alias_values(field_: DataModelFieldBase, values: Mapping[int, DataType]) -> None:
+        """Make the hint of a field write the value of evaluated type aliases in their place, by ``id`` of reference.
+
+        The field's own type keeps naming the aliases; its hint writes a copy (``_hint_alias_values``).
+        """
+        field_.__dict__[_HINT_ALIAS_VALUES_KEY] = dict(values)
+        bump_field(field_)
+
+    @staticmethod
     def record_hint_body_types(field_: DataModelFieldBase, data_types: Iterable[DataType]) -> None:
         """Give a field a copy of each type naming a model that its hint writes from a type alias body.
 
@@ -2799,6 +2810,10 @@ class GraphBuilder:
     def record_alias_resolution_scope(self, field_: DataModelFieldBase, scope: ClassScope | None) -> None:
         """Record the class scope under which ``--aliases`` names the field, through the store."""
         self._store.record_alias_resolution_scope(field_, scope)
+
+    def record_hint_alias_values(self, field_: DataModelFieldBase, values: Mapping[int, DataType]) -> None:
+        """Make the hint of a field write the values of evaluated type aliases in their place through the store."""
+        self._store.record_hint_alias_values(field_, values)
 
     def record_hint_body_types(self, field_: DataModelFieldBase, data_types: Iterable[DataType]) -> None:
         """Give a field a copy of each type naming a model that its hint writes from alias bodies through the store."""

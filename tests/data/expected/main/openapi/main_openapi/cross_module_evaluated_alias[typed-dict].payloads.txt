@@ -1,0 +1,12 @@
+b.HReq a.Event {"f": {"name": "x", "parent": {"name": "p"}}}: accepted {'f': {'name': 'x', 'parent': {'name': 'p'}}}
+b.HOpt a.Event {"f": {"name": "x", "parent": {"name": "p"}}}: accepted {'f': {'name': 'x', 'parent': {'name': 'p'}}}
+b.HList - {"f": [{"name": "x", "parent": {"name": "p"}}]}: accepted {'f': [{'name': 'x', 'parent': {'name': 'p'}}]}
+b.HDict - {"f": {"k": {"name": "x", "parent": {"name": "p"}}}}: accepted {'f': {'k': {'name': 'x', 'parent': {'name': 'p'}}}}
+b.HUnion - {"f": {"name": "x", "parent": {"name": "p"}}}: accepted {'f': {'name': 'x', 'parent': {'name': 'p'}}}
+b.HMixed - {"f": {"name": "x", "parent": {"name": "p"}}}: accepted {'f': {'name': 'x', 'parent': {'name': 'p'}}}
+b.HMixed - {"f": "book"}: accepted {'f': 'book'}
+b.HListAlias - {"f": [{"name": "x", "parent": {"name": "p"}}]}: accepted {'f': [{'name': 'x', 'parent': {'name': 'p'}}]}
+b.HUnionAlias - {"f": {"name": "x", "parent": {"name": "p"}}}: accepted {'f': {'name': 'x', 'parent': {'name': 'p'}}}
+b.HPlain a.Plain {"f": {"name": "x"}}: accepted {'f': {'name': 'x'}}
+b.HDash a.Event {"f-x": {"name": "x", "parent": {"name": "p"}}}: accepted {'f-x': {'name': 'x', 'parent': {'name': 'p'}}}
+c.HChain a.Event {"f": {"name": "x", "parent": {"name": "p"}}, "g": {"name": "x", "parent": {"name": "p"}}}: accepted {'f': {'name': 'x', 'parent': {'name': 'p'}}, 'g': {'name': 'x', 'parent': {'name': 'p'}}}
