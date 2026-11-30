@@ -1,0 +1,7 @@
+{
+  "cls": "crash-fix",
+  "notes": [
+    "crash-fix [kind] b:Holder: error -> pydantic.dataclass"
+  ],
+  "accepted_by": []
+}
