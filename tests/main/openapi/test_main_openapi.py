@@ -13931,6 +13931,7 @@ _CROSS_MODULE_ALIAS_PAYLOADS: dict[str, dict[str, tuple[tuple[str, dict[str, obj
     "cross_module_evaluated_alias_own_name": {
         "b": (("Holder", {"viaref": {"local": 1}, "own": {"local": 2}}), ("Direct", {"direct": _EVENT})),
     },
+    "cross_module_evaluated_alias_same_import": {"b": (("Holder", {"viaref": _EVENT, "direct": _EVENT}),)},
 }
 """The holders of each module of the inputs of ``test_main_openapi_cross_module_evaluated_alias``, with a payload."""
 
@@ -13979,6 +13980,12 @@ _CROSS_MODULE_ALIAS_PAYLOADS: dict[str, dict[str, tuple[tuple[str, dict[str, obj
             "dataclasses.dataclass",
             ["--use-exact-imports"],
             id="own-name-dataclasses-exact-imports",
+        ),
+        pytest.param(
+            "cross_module_evaluated_alias_same_import",
+            "dataclasses.dataclass",
+            ["--use-exact-imports"],
+            id="same-import-dataclasses-exact-imports",
         ),
     ],
 )

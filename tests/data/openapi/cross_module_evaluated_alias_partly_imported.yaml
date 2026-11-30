@@ -1,0 +1,33 @@
+openapi: 3.0.3
+info:
+  title: cross module evaluated alias, user module importing one of the quoted names
+  version: "1"
+paths: {}
+components:
+  schemas:
+    a.Pair:
+      anyOf:
+        - $ref: '#/components/schemas/a.Event'
+        - $ref: '#/components/schemas/a.Other'
+    a.Event:
+      type: object
+      properties:
+        pair:
+          $ref: '#/components/schemas/a.Pair'
+        name:
+          type: string
+    a.Other:
+      type: object
+      properties:
+        pair:
+          $ref: '#/components/schemas/a.Pair'
+        code:
+          type: integer
+    b.Holder:
+      type: object
+      required: [viaref]
+      properties:
+        viaref:
+          $ref: '#/components/schemas/a.Pair'
+        direct:
+          $ref: '#/components/schemas/a.Event'
