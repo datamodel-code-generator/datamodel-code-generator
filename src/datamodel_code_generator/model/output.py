@@ -340,8 +340,10 @@ def _own_namespace_collisions(
     evaluation then raises or gives a type that holds the value, unless it stops at a ``NameError`` first. Only a name
     of ``hideable`` takes an alias, and an annotation loading another name keeps its text: for the class's own
     namespace these are the imports, the builtins and the earlier classes, whose alias the module binds before the
-    class; for a subclass that collects the field every class of the module counts, as the library resolves an
-    alias the module binds later at the first use of the class. The names
+    class, and the later classes and the class itself for a name the class still holds once built, whose alias the
+    library resolves at the first use of the class (the names only the defaults of Pydantic 2.0 bind stay out, issue
+    #7689); for a subclass that collects the field every class of the module
+    counts, as the library resolves an alias the module binds later at the first use of the class. The names
     ``scope.aliased`` names are loaded under their aliases already, which the namespace binds where
     ``binds_aliases``, its module being the module of the class body.
     """
