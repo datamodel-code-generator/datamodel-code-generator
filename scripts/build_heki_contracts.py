@@ -1765,11 +1765,11 @@ WHEN_OPTIONS = (
 )
 """What a ``when`` may read, as heki names reads: the attributes of the parser that ``Parser.__init__`` sets from the
 configuration and the constants of the output classes it holds, among them the run context that says whether the run
-records model names; the settings of the run state and what a ``when`` reads of the arguments and the configuration they hold (``*.name``: heki reads the
-state of a step as one of the classes of `WHEN_STATE`, so it judges such a read, and a read below it, by the name
-alone); and the module names a ``when`` reaches, the module objects of the helpers it calls among them. The other
-attributes of each class an entry names, of the run state, and every module variable of the package are what the run
-produces, which no ``when`` reads (`when_contracts`)."""
+records model names; the settings of the run state and what a ``when`` reads of the arguments and the configuration
+they hold (``*.name``: heki reads the state of a step as one of the classes of `WHEN_STATE`, so it judges such a read,
+and a read below it, by the name alone); and the module names a ``when`` reaches, the module objects of the helpers it
+calls among them. The other attributes of each class an entry names, of the run state, and every module variable of
+the package are what the run produces, which no ``when`` reads (`when_contracts`)."""
 FREEZE_PHASES = {FreezePoint.B1: Phase.RENDER_PREPARATION, FreezePoint.B2: Phase.IMPORTS}
 """The first phase in which the facts final at each freeze point are frozen.
 
