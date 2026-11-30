@@ -3758,8 +3758,8 @@ path = "src/datamodel_code_generator/_records.py"
 qualname = "_build"
 rule_code = "MUT205"
 target = "*"
-count = 1
-heuristic = 1
+count = 2
+heuristic = 2
 
 [[entries]]
 path = "src/datamodel_code_generator/_records.py"
