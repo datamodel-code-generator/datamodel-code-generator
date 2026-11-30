@@ -1,0 +1,19 @@
+== references
+12:0 PIPELINE store in <module> -> local <module> @12
+13:4 PassSpec load in <module> -> local <module> @8; origin forms.references.pass_spec_arguments.PassSpec
+13:28 step load in <module> -> local <module> @4; origin forms.references.pass_spec_arguments.step
+13:50 self load in <lambda> -> local <lambda> @13
+14:4 PassSpec load in <module> -> local <module> @8; origin forms.references.pass_spec_arguments.PassSpec
+14:36 step load in <module> -> local <module> @4; origin forms.references.pass_spec_arguments.step
+14:63 self load in <lambda> -> local <lambda> @14
+15:4 PassSpec load in <module> -> local <module> @8; origin forms.references.pass_spec_arguments.PassSpec
+15:33 step load in <module> -> local <module> @4; origin forms.references.pass_spec_arguments.step
+15:60 self load in <lambda> -> local <lambda> @15
+16:4 PassSpec load in <module> -> local <module> @8; origin forms.references.pass_spec_arguments.PassSpec
+16:24 step load in <module> -> local <module> @4; origin forms.references.pass_spec_arguments.step
+uses of <module>:step@4: argument@13, argument@14, argument@15, argument@16
+uses of <module>:PassSpec@8: call@13, call@14, call@15, call@16
+uses of <lambda>:self@13: read@13
+uses of <lambda>:self@14: read@14
+uses of <lambda>:self@15: read@15
+== code objects: one per scope that compiles on this Python
