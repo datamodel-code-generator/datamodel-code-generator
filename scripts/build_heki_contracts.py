@@ -118,6 +118,11 @@ Each effect boundary's report carries the help of its kind, ``BOUNDARY_ADVICE`` 
 the baseline sites of these boundaries, one key per kind (``allowlist:heki-baseline:EFF201:<kind>``), prints the same
 help for the kind whose sites rose.
 
+- ``call-owners`` (``MUT204``) ``deep-warnings``: a call in the parser, model and type modules that passes a
+  ``stacklevel`` above 2, or one heki cannot bound, is allowed only in the functions of `DEEP_WARNINGS`, each in a group
+  whose reason is the frame the location names (``[groups]``); an entry that allows no call any more is an error
+  (``unused-allowances``), so a warning the pipeline would attribute to its own frames shows.
+
 The file also sets ``required-version`` to at least the heki that the ``heki`` dependency group of pyproject.toml pins,
 so an older heki stops with a clear error instead of failing on a key it does not know.
 """
@@ -230,6 +235,36 @@ SHARED_PRODUCERS = (
     ("parser/openapi_scope.py", "ApiOpenAPIParser._site_facts"),
 )
 """The functions that give the readers of a parse an object they share: the path of their module and their name."""
+DEEP_WARNINGS = {
+    ("model/pydantic_v2/base_model.py", "_LegacyPydanticExtraTemplate._warn_template_update"): (
+        "the caller of render() (L7)"
+    ),
+    ("parser/_intersection.py", "warn_unsatisfiable"): "the parser method that met the unsatisfiable schema (L1)",
+    ("parser/_intersection.py", "warn_untaken_patterns"): "the parser method that conjoined the patterns (L1)",
+    ("parser/jsonschema.py", "JsonSchemaParser._build_allof_type"): "the parser method that built the allOf (L1)",
+    ("parser/jsonschema.py", "JsonSchemaParser._check_array_version_features"): (
+        "the parser method that checked the array (L1)"
+    ),
+    ("parser/jsonschema.py", "JsonSchemaParser._check_version_specific_features"): (
+        "the parser method that checked the schema (L1)"
+    ),
+    ("parser/protobuf.py", "_ProtobufDescriptorConverter._effective_version"): (
+        "the parser method that read the syntax (L1)"
+    ),
+    ("parser/_passes/_warnings.py", "warn_as_module"): "the frame its caller's stacklevel names",
+    ("parser/_passes/_warnings.py", "warn_as_parser_base"): "the frame its caller's stacklevel names",
+    ("parser/_pipeline.py", "warn_at_parse_caller"): "the outermost frame, outside Parser.parse()",
+}
+"""Each function that warns with a ``stacklevel`` above 2 or one heki cannot bound, by its module's path and its name,
+with the frame its location names."""
+DEEP_WARNING_CALLERS = ("parser/", "model/", "types.py")
+"""The modules whose deep warnings `DEEP_WARNINGS` lists: below a folder, or the one module."""
+DEEP_STACKLEVELS = ("*(stacklevel>2)", "*(stacklevel=<dynamic>)")
+"""A call passing a ``stacklevel`` above the caller of the warning function (2), or one heki cannot bound."""
+DEEP_WARNING_ADVICE = (
+    "A warning of the parser, model and type modules names its caller's frame (stacklevel=2): list a deeper frame in "
+    "DEEP_WARNINGS of scripts/build_heki_contracts.py with the frame it names."
+)
 IMPORT_EDGES = ("body", "lazy", "function", "type-checking")
 """The imports that close an ``IMP101`` cycle: every import, those in a function and under ``TYPE_CHECKING`` too."""
 HEADER = """\
@@ -1553,6 +1588,49 @@ def environment_contracts() -> list[str]:
     ]
 
 
+def _deep_warning_groups(records: Mapping[tuple[str, str], str]) -> dict[str, tuple[str, list[str]]]:
+    """Return the groups of `DEEP_WARNINGS` by name: one per frame, with the functions that warn there."""
+    frames: dict[str, list[str]] = defaultdict(list)
+    for (path, name), frame in records.items():
+        frames[frame].append(f"{_module(path)}:{name}")
+    return {f"deep-warning-{index}": item for index, item in enumerate(frames.items(), 1)}
+
+
+def deep_warning_groups(records: Mapping[tuple[str, str], str] = DEEP_WARNINGS) -> list[str]:
+    """Return the ``[groups]`` tables of the deep warnings, each with the frame its functions name as its reason."""
+    return [
+        "\n".join([f"[groups.{name}]", f"reason = {_quote(frame)}", f"entries = {_array(entries)}"]) + "\n"
+        for name, (frame, entries) in _deep_warning_groups(records).items()
+    ]
+
+
+def deep_warning_contracts(records: Mapping[tuple[str, str], str] = DEEP_WARNINGS) -> list[str]:
+    """Return the contract that lists every warning of the parser, model and type modules that names a deeper frame."""
+    callers = [
+        pattern
+        for place in DEEP_WARNING_CALLERS
+        for pattern in (
+            [f"{_module(place.removesuffix('/'))}.*", f"{_module(place.removesuffix('/'))}:*"]
+            if place.endswith("/")
+            else [f"{_module(place)}:*"]
+        )
+    ]
+    return [
+        _table(
+            "call-owners",
+            name="deep-warnings",
+            targets=list(DEEP_STACKLEVELS),
+            forbidden_callers=callers,
+            allowed_callers=[f"@{name}" for name in _deep_warning_groups(records)],
+            references="calls",
+            attribution="lexical",
+            subclasses=False,
+            unused_allowances="error",
+            message=DEEP_WARNING_ADVICE,
+        )
+    ]
+
+
 def shared_object_contracts(repo: Repo, producers: Iterable[tuple[str, str]] = SHARED_PRODUCERS) -> list[str]:
     """Return the ``readonly-returns`` contract of the objects the schema graph shares with the readers of a parse."""
     functions = _package_functions(repo)
@@ -1896,6 +1974,7 @@ def generate() -> str:
                 *pipeline_contracts(repo),
                 *shared_object_contracts(repo),
                 *environment_contracts(),
+                *deep_warning_contracts(),
                 *finality_contracts(repo),
             ])
         )
@@ -1913,7 +1992,7 @@ def generate() -> str:
         f"cycle-edges = {_array(IMPORT_EDGES)}",
         "",
     ])
-    return "\n".join([head, *defaults, *contracts])
+    return "\n".join([head, *deep_warning_groups(), *defaults, *contracts])
 
 
 def main(argv: list[str] | None = None) -> int:

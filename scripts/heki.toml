@@ -11,6 +11,42 @@ unmatched-contract-entries = "error"
 [imports]
 cycle-edges = ["body", "lazy", "function", "type-checking"]
 
+[groups.deep-warning-1]
+reason = "the caller of render() (L7)"
+entries = ["datamodel_code_generator.model.pydantic_v2.base_model:_LegacyPydanticExtraTemplate._warn_template_update"]
+
+[groups.deep-warning-2]
+reason = "the parser method that met the unsatisfiable schema (L1)"
+entries = ["datamodel_code_generator.parser._intersection:warn_unsatisfiable"]
+
+[groups.deep-warning-3]
+reason = "the parser method that conjoined the patterns (L1)"
+entries = ["datamodel_code_generator.parser._intersection:warn_untaken_patterns"]
+
+[groups.deep-warning-4]
+reason = "the parser method that built the allOf (L1)"
+entries = ["datamodel_code_generator.parser.jsonschema:JsonSchemaParser._build_allof_type"]
+
+[groups.deep-warning-5]
+reason = "the parser method that checked the array (L1)"
+entries = ["datamodel_code_generator.parser.jsonschema:JsonSchemaParser._check_array_version_features"]
+
+[groups.deep-warning-6]
+reason = "the parser method that checked the schema (L1)"
+entries = ["datamodel_code_generator.parser.jsonschema:JsonSchemaParser._check_version_specific_features"]
+
+[groups.deep-warning-7]
+reason = "the parser method that read the syntax (L1)"
+entries = ["datamodel_code_generator.parser.protobuf:_ProtobufDescriptorConverter._effective_version"]
+
+[groups.deep-warning-8]
+reason = "the frame its caller's stacklevel names"
+entries = ["datamodel_code_generator.parser._passes._warnings:warn_as_module", "datamodel_code_generator.parser._passes._warnings:warn_as_parser_base"]
+
+[groups.deep-warning-9]
+reason = "the outermost frame, outside Parser.parse()"
+entries = ["datamodel_code_generator.parser._pipeline:warn_at_parse_caller"]
+
 [write-owners-defaults]
 unresolved = "report"
 fresh-objects = "report"
@@ -2053,6 +2089,15 @@ forbid = ["reads-environment"]
 import-probes = "report"
 message = "Output must not depend on the environment the generator runs in: key the decision on an option or a static rule, not on the interpreter, the platform, a variable or an installed package. A read that belongs to the runtime itself (an optional dependency) is paid for by removing another one."
 write-universe = []
+
+[[call-owners]]
+name = "deep-warnings"
+targets = ["*(stacklevel>2)", "*(stacklevel=<dynamic>)"]
+forbidden-callers = ["datamodel_code_generator.parser.*", "datamodel_code_generator.parser:*", "datamodel_code_generator.model.*", "datamodel_code_generator.model:*", "datamodel_code_generator.types:*"]
+allowed-callers = ["@deep-warning-1", "@deep-warning-2", "@deep-warning-3", "@deep-warning-4", "@deep-warning-5", "@deep-warning-6", "@deep-warning-7", "@deep-warning-8", "@deep-warning-9"]
+references = "calls"
+unused-allowances = "error"
+message = "A warning of the parser, model and type modules names its caller's frame (stacklevel=2): list a deeper frame in DEEP_WARNINGS of scripts/build_heki_contracts.py with the frame it names."
 
 [[effect-boundaries]]
 name = "pass:settle_yielding_names"

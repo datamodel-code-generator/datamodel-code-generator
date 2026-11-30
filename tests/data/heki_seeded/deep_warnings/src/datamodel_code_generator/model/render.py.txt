@@ -1,0 +1,11 @@
+"""A model module: a warning at its caller is no report, a dynamic stacklevel is one."""
+
+import warnings
+
+
+def shallow() -> None:
+    warnings.warn("x", stacklevel=2)
+
+
+def forwarded(stacklevel: int) -> None:
+    warnings.warn("x", stacklevel=stacklevel)

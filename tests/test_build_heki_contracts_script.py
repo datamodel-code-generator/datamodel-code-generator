@@ -71,10 +71,11 @@ def _seeded_contracts(path: Path) -> Path:
     """Write the contracts of the repository to ``path/heki.toml`` with unmatched entries ignored, and return it.
 
     A seeded package has few of the classes and keys the contracts name, so the entries naming the others would be
-    errors of their own, which fail the run whatever it finds.
+    errors of their own, which fail the run whatever it finds; so would the allowances of the functions it lacks.
     """
     unmatched = f'unmatched-contract-entries = "{build_heki_contracts.UNMATCHED_ENTRIES}"\n'
     text = CONTRACTS.read_text(encoding="utf-8").replace(unmatched, 'unmatched-contract-entries = "ignore"\n', 1)
+    text = text.replace('unused-allowances = "error"\n', 'unused-allowances = "ignore"\n')
     (config := path / "heki.toml").write_text(text, encoding="utf-8")
     return config
 
@@ -598,6 +599,27 @@ def test_heki_reports_what_bypasses_a_builder_home(tmp_path: Path) -> None:
             "builders", tmp_path, lambda repo: build_heki_contracts.builder_contracts(repo, SEEDED_BUILDER_RECORDS)
         )
     )
+
+
+SEEDED_DEEP_WARNINGS = {
+    ("parser/warns.py", "listed"): "the frame the seeded record names",
+    ("parser/warns.py", "stale"): "a record whose function no longer warns deep",
+}
+"""The deep warnings the seeded package ``deep_warnings`` lists."""
+
+
+@needs("heki")
+def test_heki_reports_deep_warnings_the_records_do_not_list(tmp_path: Path) -> None:
+    """A stacklevel above 2 or unbounded in a parser, model or type module is a report unless its function is listed.
+
+    A record that allows no call any more is an error of its own.
+    """
+    _seeded("deep_warnings", tmp_path)
+    contracts = tmp_path / "contracts.toml"
+    _contracts_file(contracts, build_heki_contracts.deep_warning_contracts(SEEDED_DEEP_WARNINGS), unmatched=True)
+    groups = "".join(build_heki_contracts.deep_warning_groups(SEEDED_DEEP_WARNINGS))
+    contracts.write_text(f"{groups}\n{contracts.read_text(encoding='utf-8')}", encoding="utf-8")
+    assert_output(_reports(_heki("--output-format", "json", cwd=tmp_path, config=contracts)))
 
 
 @needs("heki")

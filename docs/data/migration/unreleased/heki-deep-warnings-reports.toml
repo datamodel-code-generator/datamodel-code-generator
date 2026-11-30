@@ -1,0 +1,9 @@
+[[change]]
+id = "heki-deep-warnings-reports"
+category = "docs-text"
+title = "Check deep warnings with heki"
+summary = "heki lists every warning of the parser, model and type modules that names a frame above its caller, which the pass pipeline check listed before; the package writes the same output."
+refs = ["#1"]
+covers = [
+    "build_heki_contracts_script/heki_reports_deep_warnings_the_records_do_not_list.txt",
+]

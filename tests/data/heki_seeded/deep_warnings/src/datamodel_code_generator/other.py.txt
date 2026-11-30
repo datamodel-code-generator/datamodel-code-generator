@@ -1,0 +1,7 @@
+"""A module outside the parser, model and type modules: its deep warning is no report."""
+
+import warnings
+
+
+def deep() -> None:
+    warnings.warn("x", stacklevel=3)
