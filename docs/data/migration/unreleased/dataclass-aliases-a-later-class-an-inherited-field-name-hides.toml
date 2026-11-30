@@ -1,0 +1,39 @@
+[[change]]
+id = "dataclass-aliases-a-later-class-an-inherited-field-name-hides"
+category = "decided-change"
+decision = ["#7690"]
+title = "A pydantic dataclass aliases a later class that an inherited field name hides"
+summary = "A pydantic_v2.dataclass failed to import when a base has a required Field() (such as Place: str = Field(..., min_length=1) with --field-constraints) named like a class the module defines after the subclass or like the subclass itself, and an annotation of the subclass names that class (where: Place | None, Optional[Place], list[Place], also through a class between and in a package module). The failure is on Pydantic 2.8.2 to 2.11.7 for a later class and on 2.8.2 for the class itself: those releases copy the base's FieldInfo into the subclass and evaluate its annotations there. A dataclass with slots for a target Python of 3.10 failed the same way on Python 3.10, where the subclass holds a slot of the inherited field. The annotation now names <Name>_aliased, which the module binds after the class (Place_aliased = Place), as it already did for an earlier class; Pydantic resolves it at the first use of the subclass. Class names, field names and order, bases, required-ness, __init__ parameters and parsed values are the same; a target of 2.12 and later, the constr form and a later class that only the inherited defaults of Pydantic 2.0 bind keep their text."
+refs = ["#7690"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+keep = { note = "Nothing restores the old text: it failed to import on the Pydantic releases above." }
+covers = [
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_later_default-target2].json",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_later_default-target2].py",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_later_required-constr].json",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_later_required-constr].py",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_later_required-optional].json",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_later_required-optional].py",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_later_required-slots].json",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_later_required-slots].py",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_later_required-target2.12].json",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_later_required-target2.12].py",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_later_required-target2].json",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_later_required-target2].py",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_later_required].json",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_later_required].py",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_later_required_grandchild].json",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_later_required_grandchild].py",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_self_required].json",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_self_required].py",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[class_later_required_modules].json",
+    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[class_later_required_modules]/",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_jsonschema_fiel~8d38a3c5.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_j~77622410.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_jsonschema_~e575ba09.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~1e27cad7.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_field_nam~54ebdf06.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_field_name_bi~7769ac89.errors.txt",
+]

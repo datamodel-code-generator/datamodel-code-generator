@@ -38960,12 +38960,14 @@ signs ``date`` with ``Show``'s ``int``, and its field stays ``Gig``'s ``int | No
 """
 _SLOTS = ["--dataclass-arguments", '{"slots": true}']
 _TARGET_2 = ["--target-pydantic-version", "2"]
+_CONSTRAINTS = ["--field-constraints"]
 _CLASS_SAMPLE = {"Place": "p", "where": "w", "Concert.where": {"name": "x"}, "x": 1}
 _REJECTED_SAMPLES = {
     "class_own_field_modules": ("venue", "Concert", {"where": 3}),
     "import_own_field_modules": ("venue", "Concert", {"when": "never"}),
     "class_self_base_modules": ("venue", "Concert", {"parent": 3}),
     "class_self_base_grandchild_modules": ("encore", "Encore", {"Event": "e", "parent": {"parent": 3}}),
+    "class_later_required_modules": ("venue", "Concert", {"Place": "p", "where": 3}),
 }
 """By directory input, a module, a dataclass of it and a payload its schema rejects, which the dataclass rejects."""
 
@@ -39227,6 +39229,13 @@ def _dataclass_bases_values(cls: type, sample: dict[str, object]) -> dict[str, o
             {"Event": "e", "title": "t", "parent": {"parent": None}},
             id="class_self_base_grandchild_modules-target2",
         ),
+        pytest.param(
+            "class_later_required_modules",
+            "pydantic_v2.dataclass",
+            _CONSTRAINTS,
+            _CLASS_SAMPLE,
+            id="class_later_required_modules",
+        ),
     ],
 )
 def test_field_name_bindings_of_dataclass_bases(
@@ -39264,7 +39273,9 @@ def test_field_name_bindings_of_dataclass_bases(
     cases with ``--target-pydantic-version 2`` the base's module writes the annotation through an alias, which is a
     ``NameError`` in the subclass's module that Pydantic tolerates. In ``class_self_base_modules`` and
     ``class_self_base_grandchild_modules`` the name is the base itself, whose alias its module binds after it, so the
-    base is built at its first use. The dataclasses of ``_REJECTED_SAMPLES`` reject the payload there as their schemas
+    base is built at its first use. In ``class_later_required_modules`` the base in another module has a required
+    ``Field()`` named like the class its subclass loads, which the subclass's module defines after it: the module binds
+    the alias after that class too. The dataclasses of ``_REJECTED_SAMPLES`` reject the payload there as their schemas
     do.
     """
     run_main_and_assert(
@@ -39309,6 +39320,9 @@ _REJECTED_PAYLOADS = {
     "class_self_base_in_list.json": {"children": [3]},
     "class_self_middle.json": {"next": 3},
     "class_subclass_self.json": {"encore": 3},
+    "class_later_required.json": {"Place": "p", "where": 3},
+    "class_later_required_grandchild.json": {"Place": "p", "where": 3},
+    "class_self_required.json": {"Concert": "c", "next": 3},
 }
 """By input, a payload its schema rejects, which the generated ``Concert`` rejects too."""
 _SELF_BASE_PAYLOAD = {"Event": "e", "parent": {"parent": None}}
@@ -39463,6 +39477,37 @@ _SELF_BASE_PAYLOAD = {"Event": "e", "parent": {"parent": None}}
             {"Concert": "d", "encore": {"Concert": "c"}},
             id="subclass_self-target2",
         ),
+        pytest.param("class_later_required.json", _CONSTRAINTS, _CLASS_PAYLOAD, id="class_later_required"),
+        pytest.param(
+            "class_later_required.json", [*_CONSTRAINTS, *_TARGET_2], _CLASS_PAYLOAD, id="class_later_required-target2"
+        ),
+        pytest.param(
+            "class_later_required.json",
+            [*_CONSTRAINTS, "--no-use-union-operator"],
+            _CLASS_PAYLOAD,
+            id="class_later_required-optional",
+        ),
+        pytest.param("class_later_required.json", _SLOTS, _CLASS_PAYLOAD, id="class_later_required-slots"),
+        pytest.param(
+            "class_later_required.json",
+            [*_CONSTRAINTS, "--target-pydantic-version", "2.12"],
+            _CLASS_PAYLOAD,
+            id="class_later_required-target2.12",
+        ),
+        pytest.param("class_later_required.json", [], _CLASS_PAYLOAD, id="class_later_required-constr"),
+        pytest.param(
+            "class_later_required_grandchild.json",
+            _CONSTRAINTS,
+            _CLASS_PAYLOAD,
+            id="class_later_required_grandchild",
+        ),
+        pytest.param(
+            "class_self_required.json",
+            _CONSTRAINTS,
+            {"Concert": "c", "next": {"Concert": "d"}},
+            id="class_self_required",
+        ),
+        pytest.param("class_later_default.json", _TARGET_2, {"where": {"name": "x"}}, id="class_later_default-target2"),
     ],
 )
 def test_field_name_bindings_of_dataclass_base_of_the_module(
@@ -39503,8 +39548,17 @@ def test_field_name_bindings_of_dataclass_base_of_the_module(
     and ``subclass_self`` cases the subclass's field hides the class whose annotation loads it (the base, a base
     between in ``self_middle``) or the subclass itself: the module binds the alias after that class, so the annotation
     is a forward reference that Pydantic resolves in the module at the first use of the class. Unset, the target admits
-    no such release and the text stays (``self_base``). The models of the ``_REJECTED_PAYLOADS`` inputs reject the
-    payload there as their schemas do.
+    no such release and the text stays (``self_base``).
+
+    In the ``class_later_required*`` cases the base has a required ``Field()`` named like a class the module defines
+    after the subclass, whose ``FieldInfo`` Pydantic 2.6 to 2.11 copy into the subclass (the base of a base in
+    ``_grandchild``), and so does a slot on Python 3.10 (``-slots``): the module binds the alias after that class,
+    which Pydantic resolves at the first use of the subclass, and ``class_self_required`` binds that of the class
+    itself. A target of 2.12 (``-target2.12``) and the ``constr`` form (``-constr``) bind nothing and keep the text, and
+    so does a later class that only the inherited default of Pydantic 2.0 binds (``class_later_default-target2``):
+    Pydantic 2.0 resolves the alias as well, and the text that stays fails on Pydantic 2.0 with the ``|`` union
+    operator, which the issue #7689 tracks. The models of the ``_REJECTED_PAYLOADS`` inputs reject the payload there
+    as their schemas do.
     """
     run_main_and_assert(
         input_path=_DATACLASS_BASES_PATH / input_name,

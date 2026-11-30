@@ -573,9 +573,14 @@ def _bind_module_field_names(
     (``DataModel.annotation_namespaces``): a name that a base binds in its class body, or that the library binds on
     the base from its own bases (``DataModel.class_namespace_bindings``), to a value the annotation raises on is
     hidden as well, and the alias avoids every name of those bases. So is a name that an inherited
-    default binds in the namespace of the class itself (``DataModel.inherited_namespace_bindings``), where only a
-    name the module binds before the class takes an alias. It needs ``texts``. So is a name that the namespace of a
-    subclass binds, of this module or another, where the library evaluates the annotation of a field the subclass
+    default binds in the namespace of the class itself (``DataModel.inherited_namespace_bindings``), where a name the
+    module binds before the class takes an alias, and a later class or the class itself only where the class still
+    holds the name once the library has built it (``DataModel.class_namespace_bindings``, which leaves out the
+    defaults only Pydantic 2.0 sets): the library resolves the alias the module binds after the class at the first
+    use of the class. A later class or the class itself bound only by those Pydantic 2.0 defaults keeps its text
+    here, which fails on Pydantic 2.0 with the ``|`` union operator (issue #7689). It needs ``texts``. So is a name
+    that the namespace of a subclass binds, of this module or another, where the library evaluates the annotation of a
+    field the subclass
     inherits from a class of the module (``collecting_classes_of``: by subclass, the names of those fields), and the
     alias avoids every name of the subclass's module; that name may be any class of the module, the class itself and
     the later ones included, whose alias the library resolves at the first use of the class. A class of the
@@ -659,7 +664,12 @@ def _bind_module_field_names(
                         _OwnNamespace(own, None),
                         _Visible(
                             {name for name in module_names_of(model) if name not in later},
-                            {*shadowable_imports, *class_names.difference(later, (model.class_name,))},
+                            {
+                                *shadowable_imports,
+                                *class_names.difference(
+                                    {*later, model.class_name}.difference(model.class_namespace_bindings())
+                                ),
+                            },
                         ),
                         scope._replace(aliased=frozenset((*collisions, *found))),
                     )
