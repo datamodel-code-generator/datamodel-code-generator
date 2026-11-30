@@ -8,10 +8,3 @@
 # `--enforce` fails on a malformed entry and on a stale one: an entry whose key the tree already counts at `head`
 # accepts no rise, so the pull request that reaches the count removes its entry and the table holds only pending
 # approvals.
-
-[[approved]]
-key = "allowlist:heki-baseline"
-head = 1894
-pr = 7683
-decision = ["#7683"]
-reason = "#7683 adds heki's hash-split contract and records its 52 sites, which the hash-split source rule counts today, in heki's baseline (1842 -> 1894); a later pull request moves the rule onto the contract and its key onto those entries, and the key counts 1842 again (owner decision, 2026-11-30)"
