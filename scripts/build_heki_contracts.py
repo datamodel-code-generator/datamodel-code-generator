@@ -1725,6 +1725,7 @@ WHEN_OPTIONS = (
             "_import_overrides",
             "_model_type_override_imports",
             "_output_model_context",
+            "_run_context",
             "_tag_capabilities",
             "collapse_root_models",
             "custom_template_dir",
@@ -1734,11 +1735,11 @@ WHEN_OPTIONS = (
             "generate_schema_validators",
             "generic_base_class_config",
             "keep_model_order",
-            "model_resolver",
             "order_constructor_fields_by_final_names",
             "order_constructor_fields_by_written_defaults",
             "reuse_model",
             "reuse_scope",
+            "run_context",
             "set_default_enum_member",
             "type_overrides",
             "use_annotated",
@@ -1750,24 +1751,21 @@ WHEN_OPTIONS = (
             "use_unique_items_as_set_by_value",
         )
     ),
-    f"{PACKAGE}.reference.ModelResolver.model_name_record",
     "*.args",
     "*.config",
     "*.suppress_settle_diagnostics",
     "*.with_import",
-    "*.collect_model_metadata",
-    "*.format_",
-    "*.use_deferred_annotations",
     f"{PACKAGE}.enums:DefaultValueType",
     f"{PACKAGE}.enums:ReuseScope",
     f"{PACKAGE}._naming_hint:_NAMING_HINT",
+    f"{PACKAGE}.parser.base:_DEFAULT_PARSER_RUN_CONTEXT",
     f"{PACKAGE}.parser._passes:imports",
     f"{PACKAGE}.parser._passes:modules",
     f"{WHEN_STATE}:_PYDANTIC_FLOORS",
 )
 """What a ``when`` may read, as heki names reads: the attributes of the parser that ``Parser.__init__`` sets from the
-configuration and the constants of the output classes it holds; the one option of its model resolver; the settings of
-the run state and what a ``when`` reads of the arguments and the configuration they hold (``*.name``: heki reads the
+configuration and the constants of the output classes it holds, among them the run context that says whether the run
+records model names; the settings of the run state and what a ``when`` reads of the arguments and the configuration they hold (``*.name``: heki reads the
 state of a step as one of the classes of `WHEN_STATE`, so it judges such a read, and a read below it, by the name
 alone); and the module names a ``when`` reaches, the module objects of the helpers it calls among them. The other
 attributes of each class an entry names, of the run state, and every module variable of the package are what the run
@@ -2078,7 +2076,9 @@ def when_contracts(repo: Repo, options: Iterable[str] = WHEN_OPTIONS) -> list[st
     run state (`WHEN_STATE`). What it reaches, through the helpers it calls too, reads ``options`` only of the class of
     each ``Class.attr`` entry, of the run state but `WHEN_OPTION_VIEWS`, and of the module variables of the package.
     Nothing it cannot judge passes (``unresolved``), an entry that allows nothing is an error, and the baseline never
-    holds one of its sites.
+    holds one of its sites. Its ``lambda-parameters`` types the lambdas for every contract, so a read the other
+    contracts judge in a ``when`` (a ``_tables.py`` module variable of the model class: MUT203, no longer MUT206)
+    belongs to the baseline of those.
     """
     steps = _TableSteps(repo)
     allowed = sorted(options)

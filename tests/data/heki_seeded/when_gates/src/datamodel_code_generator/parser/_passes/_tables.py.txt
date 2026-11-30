@@ -3,12 +3,14 @@ from typing import Protocol
 from datamodel_code_generator.parser._passes import helpers
 from datamodel_code_generator.parser._passes._state import _FLOORS, _RUN_RECORD, _FinalizeState, _PipelineRun
 from datamodel_code_generator.parser._pipeline import ForEachModule, PassSpec, Segment
+from datamodel_code_generator.parser.base import ParserRunContext
 from datamodel_code_generator.reference import ModelResolver
 
 
 class PipelineHost(Protocol):
     use_annotated: bool
     model_resolver: ModelResolver
+    run_context: ParserRunContext
     by_keyword: list[str]
     by_position: list[str]
     all_keywords: list[str]
@@ -20,6 +22,7 @@ class PipelineHost(Protocol):
 
 
 REGISTRY: dict[str, int] = {}
+NAMES = ("use_annotated",)
 
 
 def run(parser: PipelineHost, state: object) -> None:
@@ -48,7 +51,9 @@ PIPELINE: tuple[PassSpec[PipelineHost, _PipelineRun], ...] = (
     PassSpec("argument", run, when=lambda _, state: state.args.with_import and not state.args.format_),
     PassSpec("configuration", run, when=lambda _, state: state.config.use_deferred_annotations),
     PassSpec("state_fact", run, when=lambda _, state: bool(state.module_models)),
-    PassSpec("resolver_option", run, when=lambda self, _: self.model_resolver.model_name_record is not None),
+    PassSpec("resolver_option", run, when=lambda self, _: self.run_context.records_model_names),
+    PassSpec("resolver_whole", run, when=lambda self, _: bool(self.model_resolver)),
+    PassSpec("resolver_by_name", run, when=lambda self, _: getattr(self, NAMES[0])),
     PassSpec("resolver_record", run, when=lambda self, _: bool(self.model_resolver.references)),
     PassSpec("listed_module_variable", run, when=lambda *_: _FLOORS.get() is not None),
     PassSpec("module_variable", run, when=lambda *_: bool(REGISTRY)),

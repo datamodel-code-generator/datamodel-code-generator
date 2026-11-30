@@ -239,7 +239,6 @@ paths = [
   "scripts/_package_layers.py",
   "scripts/_source_model.py",
   "scripts/check_generation_store_usage.py",
-  "scripts/check_pass_pipeline.py",
   "scripts/check_ratchets.py",
   "scripts/check_source_rules.py",
   "scripts/coverage_exclusions.py",
