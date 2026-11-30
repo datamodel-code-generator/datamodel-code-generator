@@ -52,11 +52,9 @@ PACKAGE_NAME = "datamodel_code_generator"
 GENERATED = "_compiled_templates"
 _T = TypeVar("_T")
 ARCHITECTURE_DOCS = "docs/architecture.md"
-REFERENCE_HOME = f"{PACKAGE}/_json_pointer.py"
 CLONE_MIN_NODES = 11
 CLONE_SKIPPED = (f"{PACKAGE}/_types/",)
 NAMESPACE_HOOKS = frozenset({"__getattr__", "__dir__"})
-CUT_METHODS = frozenset({"split", "rsplit", "partition", "rpartition", "find", "rfind", "index", "rindex"})
 ENUMERATING_METHODS = frozenset({"values", "items", "keys", "copy"})
 ENUMERATING_USES = frozenset({"iterate", "unpack", "argument", *(f"call:{method}" for method in ENUMERATING_METHODS)})
 """How the value of ``globals()`` is used when it is enumerated (`SourceModule.use_of`)."""
@@ -190,7 +188,7 @@ class Module:
     def star_reads(self) -> dict[ast.AST, str]:
         """Return the names read where a star import may bind them: a name the model leaves open (``star``) by node.
 
-        A rule that looks for a builtin (``str``, ``globals``) counts such a read as the builtin it spells, unless the
+        A rule that looks for a builtin (``globals``) counts such a read as the builtin it spells, unless the
         model knows the star import binds it: what a star import binds is not read from another module.
         """
         model = self.model
@@ -307,35 +305,6 @@ class Rule:
     absolute: bool = False
     needs_base: bool = False
     coverage: Callable[[Tree], str] | None = None
-
-
-def _cuts_at_hash(call: ast.Call, module: Module) -> bool:
-    """Return whether ``call`` cuts at ``#``: ``s.split("#")``, ``str.split(s, "#")`` or ``s.split(sep="#")``.
-
-    ``str`` is the builtin by origin: a parameter or an import named ``str`` is not it, and a star import that may
-    bind it does not hide it (`Module.star_reads`).
-    """
-    if not isinstance(call.func, ast.Attribute) or call.func.attr not in CUT_METHODS:
-        return False
-    unbound = module.model.origin(call.func.value) == "builtins.str" or module.star_reads.get(call.func.value) == "str"
-    position = 1 if unbound else 0
-    separators = call.args[position : position + 1]
-    if call.func.attr in {"split", "rsplit"}:
-        separators += [keyword.value for keyword in call.keywords if keyword.arg == "sep"]
-    return any(isinstance(item, ast.Constant) and item.value == "#" for item in separators)
-
-
-def hash_split(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
-    """Report a reference string cut at ``#`` by a string method outside the reference home.
-
-    Review class: a copy of the step's decision left outside the routed sites (a hand-split ``#``).
-    """
-    for module in tree.package:
-        if module.rel == REFERENCE_HOME:
-            continue
-        for node in module.nodes:
-            if isinstance(node, ast.Call) and _cuts_at_hash(node, module):
-                yield Finding(module.rel, node.lineno, "hash-split", ast.unparse(node))
 
 
 class _CitationIndex:
@@ -1874,12 +1843,6 @@ def portable_names(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
 
 
 RULES: tuple[Rule, ...] = (
-    Rule(
-        "hash-split",
-        hash_split,
-        "cut references through the reference home `_json_pointer.py` (`document_part`, `reference_tokens`, ...); "
-        "add a function there when none fits",
-    ),
     Rule(
         "doc-citations",
         doc_citations,

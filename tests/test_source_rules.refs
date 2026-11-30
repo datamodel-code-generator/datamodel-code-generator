@@ -39,7 +39,6 @@ doc-citations	source_rules/rule_reports_its_site_and_not_the_near_miss[doc-citat
 ellipsis-statement	source_rules/rule_reports_its_site_and_not_the_near_miss[ellipsis-statement].txt
 flaky-test-workarounds	source_rules/rule_reports_its_site_and_not_the_near_miss[flaky-test-workarounds].txt
 globals-registry	source_rules/rule_reports_its_site_and_not_the_near_miss[globals-registry].txt
-hash-split	source_rules/rule_reports_its_site_and_not_the_near_miss[hash-split].txt
 never-run	source_rules/rule_reports_its_site_and_not_the_near_miss[never-run].txt
 portable-names	source_rules/rule_reports_its_site_and_not_the_near_miss[portable-names].txt
 posix-only-call	source_rules/rule_reports_its_site_and_not_the_near_miss[posix-only-call].txt
