@@ -157,15 +157,6 @@ target = "pass-glue:Parser.state"
 count = 1
 """
 """A baseline entry of the glue between the passes, which counts under the key of its own kind."""
-HEKI_HASH_SPLIT = """
-[[entries]]
-path = "src/pkg/a.py"
-qualname = "cut"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-"""
-"""A baseline entry of the hash-split contract, which counts under the source rule's key in the file it names."""
 HEKI_UNKNOWN_KIND = """
 [[entries]]
 path = "src/pkg/a.py"
@@ -690,15 +681,6 @@ def show(flag: bool) -> None:
     "heki-baseline-environment-swap": {
         "base": {"scripts/heki_baseline.toml": HEKI_BASELINE.replace("count = 1", "count = 2") + HEKI_ENVIRONMENT},
         "head": {"scripts/heki_baseline.toml": HEKI_BASELINE + HEKI_ENVIRONMENT.replace("count = 1", "count = 2")},
-        "args": ["--enforce"],
-    },
-    "heki-baseline-hash-split-swap": {
-        "base": {"scripts/heki_baseline.toml": HEKI_BASELINE.replace("count = 1", "count = 2") + HEKI_HASH_SPLIT},
-        "head": {
-            "scripts/heki_baseline.toml": HEKI_BASELINE
-            + HEKI_HASH_SPLIT
-            + HEKI_HASH_SPLIT.replace("a.py", "b.py").replace("partition", "split")
-        },
         "args": ["--enforce"],
     },
     "heki-baseline-pass-boundaries": {

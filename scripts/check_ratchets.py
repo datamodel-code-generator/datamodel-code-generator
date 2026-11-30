@@ -31,9 +31,7 @@ the area is ``src``, ``tests``, ``scripts`` or ``other``; keys of configuration 
 - ``source-rule:<rule>``: the sites of each rule of `scripts/check_source_rules.py` that runs without a base, as its
   ``--count`` prints them. A rule absolute in the head or in the base revision (read with the base's own rules) fails
   on any site, whatever the base holds. The base-relative rules (``lost-last-caller``) report candidates that need
-  coverage data to decide: a run with ``--base`` prints them and never fails on them. ``source-rule:hash-split``
-  counts the cuts of a string at ``#`` outside the reference home, which heki's ``hash-split`` contract reports: the
-  sites of its baseline entries, per file (`HASH_SPLIT_TARGETS`).
+  coverage data to decide: a run with ``--base`` prints them and never fails on them.
 - ``private-scope-walk``, in ``scripts`` and ``tests``: a check that reads bindings, scopes, imports or comments with
   ``ast``, ``symtable`` or ``tokenize`` itself instead of through ``scripts/_source_model.py`` (`scope_walk_sites`),
   read by origin with the model; the model and its test are not counted.
@@ -60,10 +58,10 @@ the area is ``src``, ``tests``, ``scripts`` or ``other``; keys of configuration 
   ``allowlist:heki-baseline:EFF201:<kind>`` for the effect boundaries, the reads of the environment the package runs
   in, the fact writes of the passes and the facts a decision reads, one key per kind of boundary (`BOUNDARY_ADVICE`),
   so that no other key and no other kind budgets a site and a rise prints the help of its kind;
-  ``source-rule:hash-split`` for the sites of the ``hash-split`` contract; ``allowlist:heki-baseline`` for the rest;
-  an entry of no known kind counts under ``allowlist:heki-baseline:EFF201:unreadable``, which always fails), and the
-  allowlists of the test style and architecture checks (``allowlist:<NAME>:unreadable`` when one is written in a form
-  this script cannot read).
+  ``allowlist:heki-baseline`` for the rest; an entry of no known kind counts under
+  ``allowlist:heki-baseline:EFF201:unreadable``, which always fails), and the allowlists of the test
+  style and architecture checks (``allowlist:<NAME>:unreadable`` when one is written in a form this script cannot
+  read).
 - ``stored-list:<test>:items``, ``stored-list:<test>:lines`` and ``stored-list:<test>:blind``: the lists that a test
   of ``STORED_LISTS`` stores per item (through its ``.refs`` file), which may only shrink. ``items`` counts the
   records, an item's default and each environment's override (``@<predicate>``), which is never a rise. ``lines``
@@ -179,29 +177,6 @@ BOUNDARY_ADVICE = {
 }
 """The help of each kind of heki effect boundary (its name up to the first ``:``): the kinds the baseline tally knows,
 each with the help its key prints on a rise."""
-
-
-HASH_SPLIT_KEY = "source-rule:hash-split"
-HASH_SPLIT_TARGETS = (
-    '<any>.split("#")',
-    '<any>.rsplit("#")',
-    '<any>.partition("#")',
-    '<any>.rpartition("#")',
-    '<any>.find("#")',
-    '<any>.rfind("#")',
-    '<any>.index("#")',
-    '<any>.rindex("#")',
-    '<any>.split(sep="#")',
-    '<any>.rsplit(sep="#")',
-)
-"""The calls that cut a string at ``#`` or find ``#`` in it, which heki's ``hash-split`` contract allows only in the
-reference home (scripts/build_heki_contracts.py): the baseline sites of these targets count under ``HASH_SPLIT_KEY``,
-per file, as the source rule that checked them before counted them, and under no other key."""
-HASH_SPLIT_ADVICE = (
-    "Cut references through the reference home `_json_pointer.py` (`document_part`, `fragment_part`, "
-    "`reference_tokens`, ...); add a function there when none fits"
-)
-"""How to fix a cut at ``#`` outside the reference home: the help of the ``hash-split`` contract and of its key."""
 
 
 def heki_boundary_key(rule: str, kind: str) -> str:
@@ -461,10 +436,6 @@ ADVICE = {
         )
         for rule in SOURCE_RULES
     },
-    HASH_SPLIT_KEY: (
-        f"{HASH_SPLIT_ADVICE}; `heki check --config scripts/heki.toml --baseline {HEKI_BASELINE} src` prints each new "
-        "site of the hash-split contract."
-    ),
     "unreadable": (
         "Write the ruff hook's `args:` and `exclude:` as inline values or a block list, without --select or --config "
         "(put those in pyproject.toml), so that the counter can read them."
@@ -1082,26 +1053,20 @@ def _heki_baseline_tally(tally: Tally, root: Path) -> None:
     """Count the sites of heki's baseline, those of `HEKI_OWN_KEY_RULES` under a key per rule and kind of boundary.
 
     The kind is the one the entry's target names (`boundary_kind`), so each kind is budgeted on its own
-    (`heki_boundary_key`). The sites of the ``hash-split`` contract (`HASH_SPLIT_TARGETS`) count under
-    ``HASH_SPLIT_KEY`` in the file the entry names. A file that is not entries with integer counts is unreadable, and
-    so is an entry of those rules whose kind `BOUNDARY_ADVICE` does not know: no help could say how to fix it.
+    (`heki_boundary_key`). A file that is not entries with integer counts is unreadable, and so is an entry of those
+    rules whose kind `BOUNDARY_ADVICE` does not know: no help could say how to fix it.
     """
     file = root / HEKI_BASELINE
     try:
         entries = tomllib.loads(file.read_text(encoding="utf-8")).get("entries", []) if file.is_file() else []
-        counted = [
-            (entry.get("count"), entry.get("rule_code"), entry.get("target", ""), entry.get("path", HEKI_BASELINE))
-            for entry in entries
-        ]
+        counted = [(entry.get("count"), entry.get("rule_code"), entry.get("target", "")) for entry in entries]
     except (tomllib.TOMLDecodeError, AttributeError, TypeError):
-        counted = [(None, None, "", HEKI_BASELINE)]
-    for count, rule, target, path in counted:
+        counted = [(None, None, "")]
+    for count, rule, target in counted:
         kind = boundary_kind(str(target))
         key, site = "allowlist:heki-baseline", HEKI_BASELINE
         if type(count) is not int:
             key += ":unreadable"
-        elif rule == "MUT204" and target in HASH_SPLIT_TARGETS:
-            key, site = HASH_SPLIT_KEY, str(path)
         elif rule not in HEKI_OWN_KEY_RULES:
             pass
         elif kind in BOUNDARY_ADVICE:
