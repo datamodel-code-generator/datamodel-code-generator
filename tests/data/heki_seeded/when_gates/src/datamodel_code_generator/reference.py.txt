@@ -1,0 +1,4 @@
+class ModelResolver:
+    def __init__(self) -> None:
+        self.model_name_record: dict[str, str] | None = None
+        self.references: dict[str, str] = {}

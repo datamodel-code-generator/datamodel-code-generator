@@ -1,0 +1,17 @@
+from datamodel_code_generator.reference import ModelResolver
+
+
+class Parser:
+    def __init__(self) -> None:
+        self.use_annotated = True
+        self.model_resolver = ModelResolver()
+        self.by_keyword: list[str] = []
+        self.by_position: list[str] = []
+        self.all_keywords: list[str] = []
+        self.subscripted: list[str] = []
+        self.in_a_module_loop: list[str] = []
+        self.in_a_segment: list[str] = []
+        self.through_a_helper: list[str] = []
+        self.in_a_function: list[str] = []
+        self.in_a_module_function: list[str] = []
+        self.in_a_run: list[str] = []

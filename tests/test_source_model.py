@@ -29,7 +29,6 @@ from scripts import _source_model as source_model
 from scripts import (
     build_heki_contracts,
     check_generation_store_usage,
-    check_pass_pipeline,
     check_ratchets,
     check_source_rules,
     coverage_exclusions,
@@ -865,17 +864,6 @@ def _generation_store_usage(form: Path) -> list[Finding]:
     return [Finding(p.target, _site(form, at, p.line), f"{at}:{p.line}: {p.message}") for p, at in pairs]
 
 
-def _pass_pipeline(form: Path) -> list[Finding]:
-    """Run the pass pipeline check's reading over a form's modules: what the ``when`` of each ``PassSpec`` names."""
-    return [
-        Finding("when-read", _site(form, name, gate.lineno), f"{name}:{gate.lineno}: the when of {spec} names {reads}")
-        for name, text in _form_files(form)
-        for model in [source_model.SourceModule(text, name, "forms.form")]
-        for spec, gate in check_pass_pipeline._gates(model).items()
-        for reads in [", ".join(sorted(check_pass_pipeline._gate_reads(model, gate)))]
-    ]
-
-
 def _coverage_exclusions(form: Path) -> list[Finding]:
     """Run coverage_exclusions over a form's modules as if every statement ran, with coverage's default marks."""
     found = []
@@ -1234,7 +1222,6 @@ RULES: dict[str, RuleRun] = {
         "tests.checks.template_assignments", frozenset({"bindings", "references"}), _template_assignment_lines
     ),
     "check-run-on-the-tree": RuleRun("tests.test_checks_are_run", frozenset({"bindings", "references"}), _check_runs),
-    "pass-pipeline": RuleRun("scripts.check_pass_pipeline", frozenset({"bindings", "references"}), _pass_pipeline),
     "coverage-exclusions": RuleRun("scripts.coverage_exclusions", frozenset({"extents"}), _coverage_exclusions),
     "legacy-row-reads": RuleRun(
         "scripts.legacy_row_reads",

@@ -9,14 +9,14 @@ through ``parser/_pipeline.py``) against ``scripts/pass_decls.py``, which declar
 * the labels name segments and hooks of the tables, every hook has its body, and the segments enter the boundaries in
   the order ``BOUNDARIES`` gives;
 * the passes of each segment satisfy the order rule (``check_order``);
-* a ``when`` names only what the run's options set (``CONFIGURATION``), so that nothing produced gates a pass: a pass
-  with nothing to do returns early from its own body;
 * the repair passes are those ``REPAIRS`` lists, a set that only shrinks;
 * the decision registry of ``Parser`` and of every parser class that sets one (``_DECISION_PASSES``) holds global
   transforms of ``DECIDE`` with unique names, declared in ``DECISION_DECLS``, that read and write facts only, name
   their issue, and satisfy the order rule, which computes the order the registry lists them in.
 
-heki checks the deep warnings of those modules (``deep-warnings`` of ``scripts/heki.toml``).
+heki checks the deep warnings of those modules (``deep-warnings`` of ``scripts/heki.toml``), and that the ``when`` of
+every pass reads only options of the run (``pass-when``, from ``WHEN_OPTIONS`` of ``scripts/build_heki_contracts.py``),
+so that nothing produced gates a pass: a pass with nothing to do returns early from its own body.
 
 A trace (``--trace``) has one line per pass that runs, named as in ``scripts/pass_decls.py``, and a ``-- module`` line
 where the pipeline starts processing each output module. The test suite compares the traces of a few inputs with stored
@@ -30,13 +30,10 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import ast
 import shlex
 import sys
-from functools import cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from types import ModuleType
 from typing import TYPE_CHECKING, Any, NamedTuple, cast
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,7 +57,6 @@ from datamodel_code_generator.parser._pipeline import (  # noqa: E402, PLC2701
     StepLike,
 )
 from datamodel_code_generator.parser.base import Parser  # noqa: E402
-from scripts._source_model import SourceModule  # noqa: E402
 from scripts.fact_tables import Fact, RenderFact  # noqa: E402
 from scripts.pass_decls import (  # noqa: E402
     BOUNDARY_BEFORE,
@@ -76,7 +72,7 @@ from scripts.pass_decls import (  # noqa: E402
 from tests.checks.trace import MODULE_TRACE_MARK, recording_pass_trace  # noqa: E402
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
+    from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 
 
 __all__ = [
@@ -108,50 +104,6 @@ REPAIRS = frozenset({
     "replan_schema_validators_after_renames",
 })
 """The repair passes: a change that removes one removes its entry, and no entry is added."""
-CONFIGURATION = frozenset({
-    "ReuseScope",
-    "DefaultValueType",
-    "_PYDANTIC_FLOORS",
-    "_import_overrides",
-    "_model_type_override_imports",
-    "_output_model_context",
-    "_tag_capabilities",
-    "_writes_unique_sets_in_modules",
-    "alias_loop_failure",
-    "args",
-    "bool",
-    "collapse_root_models",
-    "collecting_class_names",
-    "config",
-    "custom_template_dir",
-    "data_model_field_type",
-    "data_model_type",
-    "deserialize_default_value_types",
-    "follows_hiding_field_renames",
-    "generate_schema_validators",
-    "generic_base_class_config",
-    "keep_model_order",
-    "model_resolver.model_name_record",
-    "order_constructor_fields_by_final_names",
-    "order_constructor_fields_by_written_defaults",
-    "renames_hiding_fields",
-    "reuse_model",
-    "reuse_scope",
-    "run_context",
-    "set_default_enum_member",
-    "suppress_settle_diagnostics",
-    "type_overrides",
-    "use_annotated",
-    "use_default_factory_for_optional_nested_models",
-    "use_generic_base_class",
-    "use_one_literal_as_default",
-    "use_root_model_sequence_interface",
-    "with_import",
-})
-"""What a ``when`` may name: the options of the run (attributes ``Parser.__init__`` sets from the configuration, the
-settings of a run's state), constants of the output classes, and the helpers that read nothing else. An attribute
-chain of a parameter is an option where it or a leading part of it is listed: ``self.config.aliases`` names
-``config``, and only ``model_name_record`` of ``self.model_resolver`` is an option."""
 TEMPORARY_DIRECTORY = "{tmp}"
 """Replaced, in traced arguments, by a temporary directory that the run may write files into."""
 
@@ -272,68 +224,6 @@ def table_problems(pipeline: tuple[StepLike[Any, Any], ...] = PIPELINE) -> list[
     problems.extend(f"repair pass {name} is new: the repair set only shrinks" for name in sorted(repairs - REPAIRS))
     problems.extend(f"REPAIRS lists {name}, which is no repair pass: remove it" for name in sorted(REPAIRS - repairs))
     return problems
-
-
-def _gates(model: SourceModule) -> dict[str, ast.expr]:
-    """Return the ``when`` expression of each ``PassSpec`` of a tables module, by pass name.
-
-    ``name`` and ``when`` are read as ``PassSpec`` takes them, by position (first and third) or by keyword.
-    """
-    gates: dict[str, ast.expr] = {}
-    for call in ast.walk(model.tree):
-        if not (isinstance(call, ast.Call) and _callee(model, call) == "PassSpec"):
-            continue
-        keywords = {keyword.arg: keyword.value for keyword in call.keywords}
-        name = call.args[0] if call.args else keywords.get("name")
-        when = next(iter(call.args[2:3]), keywords.get("when"))
-        if isinstance(name, ast.Constant) and when is not None:
-            gates[name.value] = when
-    return gates
-
-
-def _gate_reads(model: SourceModule, gate: ast.expr) -> set[str]:
-    """Return what a ``when`` names: the attribute chain of each parameter, the helper or class of any other name."""
-    inside = set(ast.walk(gate))
-    parents = {child: parent for parent in inside for child in ast.iter_child_nodes(parent)}
-    reads = set()
-    for reference in model.references:
-        if reference.node not in inside or reference.context != "load":
-            continue
-        node: ast.AST = reference.node
-        parent = parents.get(node)
-        qualified = isinstance(parent, ast.Attribute) and parent.value is node
-        if any(binding.kind == "param" for binding in model.resolve(reference.node).bindings):
-            chain: list[str] = []
-            while isinstance(parent, ast.Attribute) and parent.value is node:
-                chain.append(parent.attr)
-                node, parent = parent, parents.get(parent)
-            if chain:
-                reads.add(".".join(chain))
-        elif qualified and isinstance(getattr(_tables, reference.name, None), ModuleType):
-            reads.add(parent.attr)
-        else:
-            reads.add(reference.name)
-    return reads
-
-
-def _is_option(read: str, allowed: Collection[str]) -> bool:
-    """Return whether ``read`` or a leading part of its attribute chain is an option of the run."""
-    parts = read.split(".")
-    return any(".".join(parts[:end]) in allowed for end in range(1, len(parts) + 1))
-
-
-def when_problems(source: str | None = None, allowed: Collection[str] = CONFIGURATION) -> list[str]:
-    """Return the passes whose ``when`` names a fact that is no option of the run, in ``source`` or the tables.
-
-    A pass that waits for a produced fact decides on it in its body.
-    """
-    return [
-        f"the when of {name} names {', '.join(names)}, which no option of the run sets (CONFIGURATION): decide on it "
-        "in the pass"
-        for model in [_model(Path(_tables.__file__)) if source is None else SourceModule(source)]
-        for name, gate in _gates(model).items()
-        if (names := sorted(read for read in _gate_reads(model, gate) if not _is_option(read, allowed)))
-    ]
 
 
 def provisional_reads(pipeline: tuple[StepLike[Any, Any], ...] = PIPELINE) -> list[str]:
@@ -505,29 +395,6 @@ def registry_problems() -> list[str]:
     ]
 
 
-_MODELS: dict[Path, SourceModule] = {}
-
-
-def _model(path: Path) -> SourceModule:
-    """Return the source model of a module, read once per run (named by its path below ``src/`` when it has one)."""
-    if (model := _MODELS.get(path)) is None:
-        parts = path.resolve().relative_to(SRC).with_suffix("").parts if path.resolve().is_relative_to(SRC) else ()
-        name = ".".join(parts[:-1] if parts[-1:] == ("__init__",) else parts)
-        model = _MODELS[path] = SourceModule(path.read_text(encoding="utf-8"), path.as_posix(), name)
-    return model
-
-
-@cache
-def _spellings(model: SourceModule) -> dict[ast.AST, str]:
-    """Return the name each name node of a model's tree spells."""
-    return {reference.node: reference.name for reference in model.references}
-
-
-def _callee(model: SourceModule, call: ast.Call) -> str | None:
-    """Return the name a call calls: the attribute of a method call, or the name a plain call spells."""
-    return call.func.attr if isinstance(call.func, ast.Attribute) else _spellings(model).get(call.func)
-
-
 def call_trace(call: Callable[[], object]) -> list[str]:
     """Return the pass trace of ``call``, which runs one or more generations."""
     with recording_pass_trace() as trace:
@@ -564,7 +431,6 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     problems = [
         *table_problems(),
-        *when_problems(),
         *registry_problems(),
     ]
     for problem in problems:

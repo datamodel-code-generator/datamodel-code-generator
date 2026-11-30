@@ -1,0 +1,16 @@
+[[change]]
+id = "when-gate-check-moved"
+category = "internal"
+title = "Check the pass when gates with the heki contract instead of the pipeline rule"
+summary = "The rule of scripts/check_pass_pipeline.py that a pass's when names only options moves to heki's pass-when boundary, so its tests and their stored outputs go; the package writes the same output."
+refs = ["#1"]
+covers = [
+    "parser/pipeline/when_names_only_options[a-helper-of-a-module].txt",
+    "parser/pipeline/when_names_only_options[a-positional-when].txt",
+    "parser/pipeline/when_names_only_options[a-produced-length].txt",
+    "parser/pipeline/when_names_only_options[a-produced-record].txt",
+    "parser/pipeline/when_names_only_options[a-record-of-an-option-object].txt",
+    "parser/pipeline/when_names_only_options[a-record-of-the-parser].txt",
+    "parser/pipeline/when_names_only_options[options-only].txt",
+    "source_model/every_rule_states_its_verdicts[pass-pipeline].txt",
+]

@@ -769,11 +769,12 @@ method. The diagnostics warnings that name the code calling
 `parse()` (the dangling and schema-resource references, and each `enum` that lists no value, which the schema objects of
 a document collect as they are validated) find that frame however deep the pipeline is (`warn_at_parse_caller`).
 
-A pass runs wherever its `when` holds, and `when` names only options (`CONFIGURATION` of `scripts/check_pass_pipeline.py`).
-Nothing outside a pass decides that it has nothing to do: a pass whose source can be empty returns early from the first
-statement of its body, on the collection its body iterates or a factor of the set it computes, never on a proxy fact
-such as the number of modules. So a write the pass makes runs on every input, and the stored outputs and the finality
-check see it as they see the writes of every other pass.
+A pass runs wherever its `when` holds, and `when` reads only options (`WHEN_OPTIONS` of
+`scripts/build_heki_contracts.py`, which heki's `pass-when` boundary checks). Nothing outside a pass decides that it has
+nothing to do: a pass whose source can be empty returns early from the first statement of its body, on the collection
+its body iterates or a factor of the set it computes, never on a proxy fact such as the number of modules. So a write
+the pass makes runs on every input, and the stored outputs and the finality check see it as they see the writes of every
+other pass.
 
 The order rule (`scripts/check_pass_pipeline.py:check_order`): two passes of one segment conflict when one writes what
 the other reads or both write the same fact. Where only the earlier writes what the later reads, a derived edge orders

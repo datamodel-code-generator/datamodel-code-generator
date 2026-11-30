@@ -7748,42 +7748,10 @@ heuristic = 1
 [[entries]]
 path = "src/datamodel_code_generator/parser/_passes/_tables.py"
 qualname = "<module>"
-rule_code = "MUT206"
-target = "_KEEPS_INHERITED_FIELD_TYPES"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_tables.py"
-qualname = "<module>"
-rule_code = "MUT206"
-target = "_READ_BY_PYDANTIC"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_tables.py"
-qualname = "<module>"
-rule_code = "MUT206"
-target = "_import_overrides"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_tables.py"
-qualname = "<module>"
-rule_code = "MUT206"
-target = "_model_type_override_imports"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_tables.py"
-qualname = "<module>"
-rule_code = "MUT206"
-target = "_output_model_context"
-count = 1
-heuristic = 1
+rule_code = "MUT203"
+target = "datamodel_code_generator.model.base.DataModel._[!_]*"
+count = 3
+heuristic = 3
 
 [[entries]]
 path = "src/datamodel_code_generator/parser/_passes/_tables.py"
@@ -7792,14 +7760,6 @@ rule_code = "MUT206"
 target = "_prepared_modules"
 count = 3
 heuristic = 3
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_tables.py"
-qualname = "<module>"
-rule_code = "MUT206"
-target = "_tag_capabilities"
-count = 6
-heuristic = 6
 
 [[entries]]
 path = "src/datamodel_code_generator/parser/_passes/_tables.py"

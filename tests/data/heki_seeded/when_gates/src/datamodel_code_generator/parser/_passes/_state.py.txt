@@ -1,0 +1,30 @@
+from contextvars import ContextVar
+from typing import NamedTuple, Protocol
+
+
+class _ParseArgs(NamedTuple):
+    with_import: bool
+    format_: bool
+
+
+class ParseConfigView(Protocol):
+    @property
+    def use_deferred_annotations(self) -> bool:
+        return False
+
+
+class _PipelineRun:
+    def __init__(self, args: _ParseArgs, config: ParseConfigView) -> None:
+        self.args = args
+        self.config = config
+        self.module_models: list[str] = []
+
+
+class _FinalizeState:
+    def __init__(self, with_import: bool) -> None:
+        self.with_import = with_import
+        self.contexts: list[str] = []
+
+
+_FLOORS: ContextVar[int | None] = ContextVar("floors", default=None)
+_RUN_RECORD: ContextVar[list[str] | None] = ContextVar("run_record", default=None)
