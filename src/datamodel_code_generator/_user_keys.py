@@ -63,6 +63,7 @@ from typing import TYPE_CHECKING, Final, Literal, Protocol, TypeAlias, TypeVar, 
 
 from typing_extensions import override
 
+from datamodel_code_generator._json_pointer import fragment_part
 from datamodel_code_generator._records import mutable_record, record
 
 if TYPE_CHECKING:
@@ -402,8 +403,7 @@ _DISPLACED_MATCH: Final = 4
 
 def model_name_path_keys(path: str) -> tuple[str, ...]:
     """Return the ``--model-name-map`` keys that name the model at schema ``path``: the path, then its ``#fragment``."""
-    _, separator, fragment = path.partition(_PATH_KEY_MARKER)
-    return (path, f"{_PATH_KEY_MARKER}{fragment}") if separator else (path,)
+    return (path,) if (fragment := fragment_part(path)) is None else (path, f"{_PATH_KEY_MARKER}{fragment}")
 
 
 def _class_key_target(key: str, record: ModelNameRecord, eligible: Mapping[str, None]) -> tuple[str, int] | None:
