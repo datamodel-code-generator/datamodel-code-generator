@@ -1,6 +1,0 @@
-[[change]]
-id = "generation-observation-moves-with-the-alias-union-pass"
-extends = "heki-012-hook-pin"
-covers = [
-    "main/generation_observation/generation_observation[DataModelType.MsgspecStruct].txt",
-]

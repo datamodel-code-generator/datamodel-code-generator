@@ -1,9 +1,0 @@
-[[change]]
-id = "dataclass-aliases-names-a-fieldinfo-base-attribute-binds-input-count"
-category = "docs-text"
-title = "Schema files the payload test discovers after the FieldInfo base attribute cases"
-summary = "The count of discovered schema files grows by the inputs of the FieldInfo base attribute cases; the package writes the same output."
-refs = ["#7637"]
-covers = [
-    "main/payload_validation/cases_cover_discovered_schema_files.txt",
-]
