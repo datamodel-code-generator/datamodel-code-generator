@@ -122,9 +122,3 @@ options = [
     ["--reuse-model", "--target-python-version", "3.10", "--disable-timestamp", "--formatters", "builtin"],
     ["--reuse-model", "--collapse-reuse-models", "--target-python-version", "3.10", "--disable-timestamp", "--formatters", "builtin"],
 ]
-
-[[change.cells]]
-input = ["payload:openapi/cross_module_evaluated_alias.yaml/**", "payload:openapi/cross_module_evaluated_alias_own_name.yaml/**"]
-backends = "*"
-options = "*"
-input_file_type = "openapi"
