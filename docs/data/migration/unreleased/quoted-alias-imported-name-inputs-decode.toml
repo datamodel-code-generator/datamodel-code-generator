@@ -20,8 +20,24 @@ covers = [
 [[change.cells]]
 input = [
     "tests/data/openapi/cross_module_evaluated_alias_other_import.yaml",
-    "tests/data/openapi/cross_module_evaluated_alias_partly_imported.yaml",
     "tests/data/openapi/cross_module_evaluated_alias_same_import.yaml",
 ]
 backends = ["dataclasses.dataclass", "msgspec.Struct", "typing.TypedDict"]
-options = "*"
+options = [
+    [],
+    ["--preset", "practical-py310-20261128"],
+    ["--preset", "standard-py310-20261128"],
+    ["--strip-default-none"],
+    ["--strip-default-none", "--keyword-only"],
+    ["--strip-default-none", "--use-default-factory-for-optional-nested-models"],
+]
+
+[[change.cells]]
+input = ["tests/data/openapi/cross_module_evaluated_alias_partly_imported.yaml"]
+backends = ["dataclasses.dataclass", "msgspec.Struct", "typing.TypedDict"]
+options = [
+    [],
+    ["--strip-default-none"],
+    ["--strip-default-none", "--keyword-only"],
+    ["--strip-default-none", "--use-default-factory-for-optional-nested-models"],
+]
