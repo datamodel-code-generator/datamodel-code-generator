@@ -1,0 +1,2 @@
+b.Holder a.Event {"viaref": {"name": "x", "parent": {"name": "p"}}, "own": {"local": 2}}: accepted Holder(viaref=Event(parent=Event(parent=UNSET, name='p'), name='x'), own=Event(local=2))
+b.Direct - {"direct": {"name": "x", "parent": {"name": "p"}}}: accepted Direct(direct=Event(parent=Event(parent=UNSET, name='p'), name='x'))
