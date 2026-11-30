@@ -40,7 +40,7 @@ PythonConstruct: TypeAlias = Literal[
     "python.type_alias_annotation",
     "python.kw_only_dataclass",
     "python.dataclass_weakref_slot",
-    "python.dataclass_own_slots",
+    "python.dataclass_slots_skip_base_slots",
     "python.typed_dict_required",
     "python.typed_dict_not_required",
     "python.builtin_generic_strings",
@@ -159,7 +159,7 @@ _ROWS: Final[tuple[Requirement, ...]] = (
     Requirement("python.type_alias_annotation", "python", "3.10"),
     Requirement("python.kw_only_dataclass", "python", "3.10"),
     Requirement("python.dataclass_weakref_slot", "python", "3.11"),
-    Requirement("python.dataclass_own_slots", "python", "3.11"),
+    Requirement("python.dataclass_slots_skip_base_slots", "python", "3.11"),
     Requirement(
         "python.typed_dict_required", "python", "3.11", form="typing.Required", backport="typing_extensions.Required"
     ),
@@ -242,7 +242,7 @@ _ROWS: Final[tuple[Requirement, ...]] = (
         config_key="coerce_numbers_to_str",
     ),
     Requirement("pydantic.dataclass_alias", "pydantic", "2.4"),
-    Requirement("pydantic.regex_engine", "pydantic", "2.5", label="regex_engine", config_key="regex_engine"),
+    Requirement("pydantic.regex_engine", "pydantic", "2.9", label="regex_engine", config_key="regex_engine"),
     Requirement("pydantic.json_value", "pydantic", "2.5", form="pydantic.JsonValue", label="pydantic.JsonValue"),
     Requirement(
         "pydantic.attribute_docstrings",
@@ -314,8 +314,10 @@ _PADDED_MINIMUM_KEYS: Final[Mapping[Construct, tuple[int, ...]]] = MappingProxyT
 _TARGET_FORMS: Final[Mapping[str, str]] = MappingProxyType({TargetPydanticVersion.V2.value: "2.1"})
 """The release whose forms an explicit target writes, where it is not the target's own release.
 
-Target ``2`` is tested on Pydantic 2.8.2 and later and writes the forms of Pydantic 2.1, which every release it is
-tested on reads alike; the rows of a minimum up to 2.1 apply to it, and its floor counts from 2.1.
+Target ``2`` is tested on Pydantic 2.8.2 and later and writes the forms of Pydantic 2.1 (``StringConstraints``), which
+every release it is tested on reads alike, so its floor (``pydantic_floor``) counts from 2.1. A row still compares the
+target's own release (``_pydantic_version_meets``): its output keeps what every release of the target binds, such as
+the inherited defaults that Pydantic 2.0 sets on a dataclass (``pydantic.dataclass_body_namespace``).
 """
 
 
@@ -328,9 +330,7 @@ def _target_forms(target: TargetPydanticVersion | str) -> str:
 @cache
 def _pydantic_version_meets(target: TargetPydanticVersion | str | None, minimum: str) -> bool:
     """Return whether a target Pydantic version reaches ``minimum``; an unset target is the newest one."""
-    return _is_pydantic_version_at_least(
-        NEWEST_TARGET_PYDANTIC_VERSION if target is None else _target_forms(target), minimum
-    )
+    return _is_pydantic_version_at_least(NEWEST_TARGET_PYDANTIC_VERSION if target is None else target, minimum)
 
 
 def pydantic_target_meets(construct: PydanticConstruct, target: TargetPydanticVersion | str | None) -> bool:

@@ -1,0 +1,3 @@
+['again', 'items', 'nested', 'parent']
+{"parent": {}}: accepted Event(parent={}, items=UNSET, nested=UNSET, again=UNSET)
+{"parent": "x"}: rejected ValidationError

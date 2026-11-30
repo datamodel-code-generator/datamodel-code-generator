@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "MaybeEvent": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/Event"
+        }
+      ],
+      "nullable": true
+    },
+    "Event": {
+      "type": "object",
+      "properties": {
+        "parent": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MaybeEvent"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "$ref": "#/$defs/Event"
+}

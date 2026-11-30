@@ -29,9 +29,18 @@ class TypeAlias(TypeAliasTypeBackport):
 
     @property
     @override
+    def writes_evaluated_alias(self) -> bool:
+        """Return whether the compatibility template writes ``Name: TypeAlias = value``: for a value naming a model.
+
+        A custom ``TypeAliasType.jinja2`` that takes the place of the compatibility template writes ``TypeAliasType``.
+        """
+        return self._aliases_reference() and self.template_file_path.name != TypeAliasTypeBackport.TEMPLATE_FILE_PATH
+
+    @property
+    @override
     def imports(self) -> tuple[Import, ...]:
         """Import the alias syntax selected by the compatibility template."""
         imports = super().imports
-        if self._aliases_reference() and self.template_file_path.name != TypeAliasTypeBackport.TEMPLATE_FILE_PATH:
+        if self.writes_evaluated_alias:
             return (*(value for value in imports if value != IMPORT_TYPE_ALIAS_TYPE), IMPORT_TYPE_ALIAS)
         return imports

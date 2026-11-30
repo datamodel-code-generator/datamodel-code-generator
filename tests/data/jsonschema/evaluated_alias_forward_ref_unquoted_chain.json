@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "BRef": {
+      "$ref": "#/$defs/Event"
+    },
+    "ARef": {
+      "$ref": "#/$defs/BRef"
+    },
+    "Event": {
+      "type": "object",
+      "properties": {
+        "parent": {
+          "$ref": "#/$defs/ARef"
+        }
+      }
+    }
+  },
+  "$ref": "#/$defs/Event"
+}

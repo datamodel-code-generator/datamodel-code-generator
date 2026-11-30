@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Holder": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "$ref": "#/$defs/BRef"
+        }
+      }
+    },
+    "BRef": {
+      "$ref": "#/$defs/B"
+    },
+    "B": {
+      "type": "object",
+      "properties": {
+        "n": {
+          "type": "integer"
+        }
+      }
+    }
+  },
+  "$ref": "#/$defs/Holder"
+}

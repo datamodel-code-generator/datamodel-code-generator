@@ -1028,16 +1028,17 @@ def disable_union_operator_for_forward_ref(
 ) -> None:
     """Keep a quoted name out of ``|`` and, with ``use_typing_generics``, out of builtin generics.
 
-    Every union above the name through its parent stops using ``|``. A string cannot be an operand of ``|``, so
-    every union that joins the name, itself or through the unions it spreads, and every type whose hint is the
-    name, as it joins its ``None``, stop using it too where they hold the name through a type sharing the parent's
-    children, as the sites of a collapsed root model do (``inlined_holders``). A container ends the walk: it takes
-    the name inside its brackets. With ``use_typing_generics``, every type above the name through its parent and
-    every type holding the name itself writes the ``typing`` generic, as a builtin generic before Python 3.11 does
-    not resolve a string it holds.
+    A name written as quoted text climbs past a container, as released: every union above it through its parent stops
+    using ``|``, containers included. The unquoted name of a string alias stops at a container, as released:
+    ``list[EventRef] | None`` evaluates. A string cannot be an operand of ``|``, so every union that joins the name,
+    itself or through the unions it spreads, and every type whose hint is the name, as it joins its ``None``, stop
+    using it too where they hold the name through a type sharing the parent's children, as the sites of a collapsed
+    root model do (``inlined_holders``). A container ends this walk: it takes the name inside its brackets. With
+    ``use_typing_generics``, every type above the name through its parent and every type holding the name itself
+    writes the ``typing`` generic, as a builtin generic before Python 3.11 does not resolve a string it holds.
     """
     graph_builder.drop_union_operator(data_type)
-    parent = data_type.parent
+    parent = data_type.parent if data_type.is_quoted_text else None
     while isinstance(parent, DataType):
         if parent.is_union:
             graph_builder.drop_union_operator(parent)
@@ -1400,6 +1401,29 @@ def update_module_type_aliases(parser: RenderPrepHost, state: _PreparedModule[An
             "python.builtin_generic_strings", parser.target_python_version.version_key
         ),
     )
+
+
+def keep_string_alias_names_out_of_union_operator(
+    parser: RenderPrepHost, contexts: Sequence[ModuleContextView]
+) -> None:
+    """Keep the name of a ``TypeAlias`` whose value is a string out of ``|``, as a quoted name is kept out of it.
+
+    ``EventRef: TypeAlias = "Event"`` binds the name to the string ``"Event"``, so ``EventRef | None`` fails as the
+    module or the model library evaluates it (#7650). Every union that joins such a name, and its None join, writes
+    ``Union`` and ``Optional`` as for a quoted name (``disable_union_operator_for_forward_ref``), but a union of a
+    container holding the name keeps ``|``: ``list[EventRef] | None`` evaluates. It runs once every module's aliases
+    are quoted (``update_type_aliases``), as a module may name the alias of another one.
+    """
+    models = _context_models(contexts)
+    if not any(isinstance(model, TypeAliasBase) and model.writes_evaluated_alias for model in models):
+        return
+    store = parser.generation_store
+    builder, inlined_holders = store.builder(), store.index.inlined_holders_of
+    for model in models:
+        for field in model.fields:
+            for data_type in field.data_type.all_data_types:
+                if data_type.names_string_alias:
+                    disable_union_operator_for_forward_ref(data_type, builder, inlined_holders)
 
 
 def settle_module_unused_models(

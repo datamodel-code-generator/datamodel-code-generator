@@ -114,7 +114,7 @@ accepts and applies such a construct, the generation warns once, for the output 
 generated models need and the models and fields that need it:
 
 ```text
-UserWarning: The generated models need pydantic>=2.5, newer than the target Pydantic version 2: regex_engine needs 2.5
+UserWarning: The generated models need pydantic>=2.9, newer than the target Pydantic version 2: regex_engine needs 2.9
 (Model).
 ```
 
@@ -126,7 +126,7 @@ never warns, and `2.14` has nothing to warn about.
 | `Field(union_mode=...)` | 2.2; 2.0 and 2.1 ignore it | `--union-mode` on a union field |
 | A pattern on a union of `str` and `bytes` | 2.2; 2.0 and 2.1 reject it at import | `--use-annotated` or `--field-constraints` with a `pattern` beside string and `format: binary` branches that `--collapse-root-models` inlines |
 | `coerce_numbers_to_str` config key | 2.4; older releases ignore it | `config` in `--extra-template-data` |
-| `regex_engine` config key | 2.5; older releases ignore it | a pattern needs Python's regex engine, or `config` in `--extra-template-data` |
+| `regex_engine` config key | 2.9; 2.5 to 2.8 check its patterns only at the start of the value, older releases ignore it | a pattern needs Python's regex engine, or `config` in `--extra-template-data` |
 | `use_attribute_docstrings` config key | 2.7; older releases ignore it | `--use-attribute-docstrings`, or `config` in `--extra-template-data` |
 | A pattern compiled with `re.compile` | 2.8 | the combined `pattern` facets of XML Schema input |
 | A `type` statement | 2.10 | `--use-type-alias` and the other aliases of `pydantic_v2.BaseModel` output with `--target-python-version 3.12` or later |

@@ -51,6 +51,7 @@ update_type_aliases
 collect_live_models
 set_validate_default_on_fields
 warn_required_assignments_after_defaults
+keep_string_alias_names_out_of_union_operator
 finalize_rendered_nullability
 collect_all_models
 finalize_type_alias_users

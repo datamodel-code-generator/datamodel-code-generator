@@ -1,8 +1,8 @@
 [[change]]
 id = "target-2-writes-the-pydantic-2-1-forms"
 category = "default-fix"
-title = "Code generated for target 2 uses the Pydantic 2.1 forms"
-summary = "--target-pydantic-version 2 now writes the forms of Pydantic 2.1: constrained strings with --use-annotated use StringConstraints(...) instead of Field(...), and a pydantic_v2.dataclass no longer aliases an import, builtin or class whose name only Pydantic 2.0 binds in the class body of a subclass (Place_aliased, str_aliased); the alias a dataclass with slots needs on Python 3.10, where the class holds a slot of every inherited field, stays. Class names, field names, bases, required-ness and the values valid payloads parse to are the same on Pydantic 2.1.1 to 2.14.1. Decided by the owner on 2026-11-29."
+title = "Constrained strings generated for target 2 use StringConstraints"
+summary = "--target-pydantic-version 2 now writes StringConstraints(...), the form of Pydantic 2.1, for a constrained string with --use-annotated (a field, a map key from propertyNames, a type alias), where it wrote Field(...). Class names, field names, bases, required-ness and the values valid payloads parse to are the same on Pydantic 2.1.1 to 2.14.1. Target 2 counts its floor from Pydantic 2.1 too: a run that writes a ConfigDict key of 2.1 (defer_build, json_encoders, schema_generator) no longer warns that the models need pydantic>=2.1. Everything else target 2 writes is unchanged, the aliases of the names Pydantic 2.0 binds in the class body of a pydantic_v2.dataclass subclass too (Place_aliased, str_aliased). Decided by the owner on 2026-11-29."
 refs = ["#7655", "#7623"]
 decision = ["#7655"]
 kind = "default-output"
@@ -17,48 +17,7 @@ covers = [
     "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.dataclass-builtin-cli].py",
     "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.dataclass-external-api].py",
     "main/jsonschema/annotated_string_keys/annotated_string_keys[target_v2_pydantic_v2.dataclass-external-cli].py",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[builtin-target2-optional].py",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[builtin-target2].py",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_in_list-target2].py",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_no_redeclare-target2].py",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[class_side_base_field-target2].py",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_base_of_the_module[diamond-target2].py",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[builtin-target2].json",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[builtin-target2]/",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[class-target2].json",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[class-target2]/",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[class_other_module-target2-exact].json",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[class_other_module-target2-exact]/",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[field_alias-target2-default_kwarg].json",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[field_alias-target2-default_kwarg]/",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[field_alias-target2].json",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[field_alias-target2]/",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[from_import-target2-optional].json",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[from_import-target2-optional]/",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[from_import-target2].json",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[from_import-target2]/",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[grandparent-target2].json",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[grandparent-target2]/",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[no_redeclare-target2-annotated].json",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[no_redeclare-target2-annotated]/",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[no_redeclare-target2-optional].json",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[no_redeclare-target2-optional]/",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[no_redeclare-target2-preset].json",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[no_redeclare-target2-preset]/",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[no_redeclare-target2].json",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[no_redeclare-target2]/",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[several_bases-target2].json",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[several_bases-target2]/",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[value_default-target2].json",
-    "main/jsonschema/main_jsonschema/field_name_bindings_of_dataclass_bases[value_default-target2]/",
     "main/jsonschema/main_jsonschema/property_names_string_constraints_target2.py",
     "main/jsonschema/type_alias_patterns/type_alias_lookaround[model-annotated-args1-target-2].py",
 ]
 
-[[change.cells]]
-input = [
-    "tests/data/jsonschema/field_name_bindings_dataclass_bases",
-]
-backends = ["pydantic_v2.dataclass"]
-options = [["--target-pydantic-version", "2"]]
-aspects = ["import-path-removed", "name-removed"]

@@ -2,7 +2,7 @@
 id = "dataclass-namespace-bindings-hook-on-the-base"
 category = "api"
 title = "pydantic_v2.dataclass.DataClass no longer overrides inherited_namespace_bindings"
-summary = "DataModel.inherited_namespace_bindings now holds, for every model class, the inherited names the model library binds where a base's attribute is a FieldInfo; pydantic_v2.dataclass.DataClass no longer overrides it, as the defaults Pydantic 2.0 sets are no longer bound for any target. For a dataclass with slots and a target Python before 3.11 it also holds the inherited names the class binds to a slot of its own, and the requirement table that datamodel_code_generator.parser.base reads (REQUIREMENTS) gains the row python.dataclass_own_slots (Python 3.11). Nothing else is removed or changed."
+summary = "DataModel.inherited_namespace_bindings now holds, for every model class, the inherited defaults the model library sets on the class (Pydantic 2.0 on a pydantic dataclass, for --target-pydantic-version 2 as before) and the inherited names it binds where a base's attribute is a FieldInfo; pydantic_v2.dataclass.DataClass no longer overrides it. For a dataclass with slots it also holds the inherited names the class binds to a slot of its own (from Python 3.11 those no base with slots holds a slot of), and the requirement table that datamodel_code_generator.parser.base reads (REQUIREMENTS) gains the row python.dataclass_slots_skip_base_slots (Python 3.11). Nothing else is removed or changed."
 refs = ["#7655"]
 decision = ["#7655"]
 kind = "python-api"

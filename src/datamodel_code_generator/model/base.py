@@ -2455,6 +2455,9 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
     """How the library binds the inherited names a base's field declaration gives the class, where it evaluates the
     annotations of a subclass in the namespace of its bases (``EVALUATES_ANNOTATIONS_IN_BASES``): the regimes
     (``_InheritedRegime``) of its releases, of which ``_inherited_attribute_regimes`` keeps those the target admits."""
+    _SETS_INHERITED_DEFAULTS: ClassVar[bool] = False
+    """Whether a release of the library sets the defaults of inherited fields on the class before it evaluates its
+    annotations, which ``_inherited_default_bindings`` keeps where the target admits that release."""
     _EVALUATES_COLLECTED_ANNOTATIONS: ClassVar[bool] = False
     """Whether the library evaluates the annotations of the inherited fields too in the namespace of the class."""
     FIELD_ASSIGNMENT_CHECKER: ClassVar[Callable[[DataModelFieldBase], bool]] = staticmethod(_has_field_assignment)
@@ -3454,15 +3457,34 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
         }
 
     def inherited_namespace_bindings(self) -> dict[str, Literal["none", "object"]]:
-        """Return the inherited defaults that the library binds on the class before it evaluates its own annotations.
+        """Return the inherited names that the library binds on the class before it evaluates its own annotations.
 
-        By the name of each inherited field whose default the namespace of the class then holds beside its class body:
-        ``none`` for ``None``, ``object`` for any other value. These are the inherited names the library binds where a
-        base's attribute is a field declaration and the slots the class holds for the fields of its bases
-        (``_inherited_attribute_bindings``); Pydantic sets the defaults of the class body only, which the own field
-        names decide. A library without such regimes or slots binds none.
+        By the name of each inherited field whose value the namespace of the class then holds beside its class body:
+        ``none`` for ``None``, ``object`` for any other value. These are the defaults the library sets on the class
+        (``_inherited_default_bindings``), the inherited names it binds where a base's attribute is a field declaration
+        and the slots the class holds for the fields of its bases (``_inherited_attribute_bindings``). A library with
+        none of them binds none.
         """
-        return self._inherited_attribute_bindings()
+        return _merged_bindings(self._inherited_default_bindings(), self._inherited_attribute_bindings())
+
+    def _inherited_default_bindings(self) -> dict[str, Literal["none", "object"]]:
+        """Return the inherited defaults that the library sets on the class before it evaluates its own annotations.
+
+        Where the library sets the defaults of the fields it collects on the class (``_SETS_INHERITED_DEFAULTS``), those
+        are the fields of the class with its bases (``get_effective_fields``) that its body does not declare and that
+        its constructor takes with a value. The other libraries set none.
+        """
+        if not (self._SETS_INHERITED_DEFAULTS and self.base_classes):
+            return {}
+        body = {field.name for field in _class_body_fields(self)}
+        return {
+            name: "none" if field.default is None else "object"
+            for field in get_effective_fields(self)
+            if (name := field.name) is not None
+            and name not in body
+            and (facts := self._field_assignment_facts(field)).constructor_default == "value"
+            and facts.participates_in_constructor
+        }
 
     def collected_annotation_owners(self) -> dict[str, DataModel]:
         """Return the base declaring each inherited field whose annotation the library evaluates in this class.
@@ -3545,23 +3567,40 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
             self._inherited_slot_bindings(),
         )
 
+    def _holds_slots(self) -> bool:
+        """Return whether the class is a dataclass with slots (``slots`` among its dataclass arguments)."""
+        return self.USES_DATACLASS_ARGUMENTS and bool(self.dataclass_arguments.get("slots"))
+
     def _inherited_slot_bindings(self) -> dict[str, Literal["object"]]:
         """Return the inherited names that the class binds to a slot of its own, on every release of the library.
 
-        A dataclass with slots on Python 3.10 writes a slot for every field it collects, those of its bases too, where
-        later Pythons write the slots of the class body only (``python.dataclass_own_slots``); a slot stays an
-        attribute of the class once it exists (``class_attribute_hides_named_type``). By the name of each field the
-        class body does not declare.
+        A dataclass with slots (``_holds_slots``) writes a slot for every field it collects, those of its bases too,
+        but from Python 3.11 none for a name that a class of its method resolution order already holds a slot of
+        (``python.dataclass_slots_skip_base_slots``). A base with slots holds a slot of every field it collects, as
+        the farthest base with slots that collects the field writes one. A slot stays an attribute of the class once
+        it exists (``class_attribute_hides_named_type``). By the name of each field the class body does not declare.
         """
-        if not self.base_classes or python_target_meets(
-            "python.dataclass_own_slots", self.target_python_version.version_key
-        ):
+        if not (self.base_classes and self._holds_slots()):
             return {}
+
+        def slots_of(base: DataModel) -> Iterable[str]:
+            if not base._holds_slots():
+                return ()
+            owners = _effective_field_owners(base, linearize_data_models([base])[1:])
+            return (name for name, (_, field) in owners.items() if not field.is_class_var)
+
+        ancestors = linearize_data_models([self])[1:]
+        held = (
+            {name for base in ancestors for name in slots_of(base)}
+            if python_target_meets("python.dataclass_slots_skip_base_slots", self.target_python_version.version_key)
+            else set()
+        )
         body = {field.name for field in _class_body_fields(self)}
         return {
             name: "object"
-            for name, (_, field) in _effective_field_owners(self, linearize_data_models([self])[1:]).items()
+            for name, (_, field) in _effective_field_owners(self, ancestors).items()
             if name not in body
+            and name not in held
             and self.class_attribute_hides_named_type(field, assigned=False, resolved_late=True, as_string=False)
         }
 

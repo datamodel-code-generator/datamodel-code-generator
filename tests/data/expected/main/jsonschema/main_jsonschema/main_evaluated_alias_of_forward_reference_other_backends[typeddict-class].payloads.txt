@@ -1,0 +1,3 @@
+['parent']
+{"parent": {}}: accepted {'parent': {}}
+{"parent": "x"}: rejected ValidationError

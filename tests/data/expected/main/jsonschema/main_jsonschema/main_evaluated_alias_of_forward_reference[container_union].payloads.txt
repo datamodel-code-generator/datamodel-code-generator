@@ -1,0 +1,2 @@
+{"parent": {}}: accepted Event(parent={}, items=None, nested=None, again=None)
+{"parent": "x"}: rejected ValidationError

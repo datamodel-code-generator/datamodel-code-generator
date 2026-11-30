@@ -18,11 +18,9 @@ import warnings
 from argparse import Namespace
 from collections.abc import Callable, Collection, Generator, Iterator, Mapping, Sequence
 from contextlib import AbstractContextManager, contextmanager, nullcontext, redirect_stdout, suppress
-from dataclasses import fields as dataclass_fields
-from dataclasses import is_dataclass
 from functools import cache
 from pathlib import Path
-from typing import Any, Literal, get_type_hints
+from typing import Any, Literal
 
 import black
 import hypothesis
@@ -30,7 +28,6 @@ import pytest
 from packaging import version
 from pydantic import VERSION as PYDANTIC_VERSION
 from pydantic import TypeAdapter, ValidationError
-from pydantic.errors import PydanticUndefinedAnnotation
 
 from datamodel_code_generator import (
     DataModelType,
@@ -1547,26 +1544,6 @@ def _model_json_validator(model: Any) -> Callable[[str], Any]:
     """Return a JSON validation callable for a generated Pydantic model or dataclass."""
     if callable(validate_json := getattr(model, "model_validate_json", None)):
         return validate_json
-    if not is_dataclass(model):
-        return TypeAdapter(model).validate_json
-    try:
-        return TypeAdapter(model).validate_json
-    except PydanticUndefinedAnnotation:
-        pass
-
-    module_namespace = vars(sys.modules[model.__module__])
-    for candidate in tuple(module_namespace.values()):
-        if not (isinstance(candidate, type) and candidate.__module__ == model.__module__ and is_dataclass(candidate)):
-            continue
-        resolved_annotations = get_type_hints(
-            candidate,
-            globalns=module_namespace,
-            localns=module_namespace,
-            include_extras=True,
-        )
-        candidate.__annotations__.update(resolved_annotations)
-        for field in dataclass_fields(candidate):
-            field.type = resolved_annotations.get(field.name, field.type)
     return TypeAdapter(model).validate_json
 
 

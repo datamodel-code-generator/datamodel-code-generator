@@ -1,0 +1,3 @@
+['again', 'items', 'named', 'parent']
+{"parent": {}}: accepted Event(parent={}, items=None, named=None, again=None)
+{"parent": "x"}: rejected ValidationError

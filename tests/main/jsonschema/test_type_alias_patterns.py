@@ -191,7 +191,7 @@ def test_type_alias_lookaround_reuse_scope_tree(output_dir: Path, target_pydanti
             "ac",
             ["--target-pydantic-version", STRING_PATTERN_TARGET],
             id="lookaround-target-2",
-            marks=pytest.mark.filterwarnings("ignore:The generated models need pydantic>=2.5:UserWarning"),
+            marks=pytest.mark.filterwarnings("ignore:The generated models need pydantic>=2.9:UserWarning"),
         ),
     ],
 )

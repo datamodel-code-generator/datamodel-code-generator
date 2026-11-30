@@ -1,0 +1,57 @@
+[[change]]
+id = "type-alias-of-later-model-in-union-spelling"
+category = "default-fix"
+title = "A union joining the TypeAlias of a model defined later writes Union where the module already imported"
+summary = "An alias of a model defined later is written EventRef: TypeAlias = \"Event\", so the name EventRef is the string \"Event\" at runtime. A union joining it with an Annotated, Literal or TypeAliasType member, and every such union of a dataclasses, msgspec or TypedDict module that defers its annotations, already imported, and now writes Union and Optional as a quoted name does, like the unions that failed before. Class names, field names, bases, field order, required-ness, signatures, payload verdicts, parsed values and the JSON schema are the same; typing.get_type_hints and msgspec decoding, which raised TypeError on such a union, now read it. Two inputs whose aliases cycle back to themselves (a $ref-only cycle) decode nothing on either side: every decode raised TypeError before and still does, and only the error changes (owner decision of 2026-11-29)."
+refs = ["#7654", "#7650"]
+decision = ["#7654"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/evaluated_alias_forward_ref_chain.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_constrained_union.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_container_union.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_dashed.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_described_alias.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_field_default.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_nullable.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_required.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_root_self.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_two_users.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_union_alias.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_union_member.json",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_unquoted_chain.json",
+]
+backends = ["dataclasses.dataclass", "msgspec.Struct", "typing.TypedDict"]
+options = "*"
+aspects = ["type"]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/circular_ref_ref_with_schema_keywords.json",
+    "tests/data/jsonschema/dynamic_ref_embedded_generic_specialization.json",
+]
+backends = ["dataclasses.dataclass", "msgspec.Struct"]
+options = "*"
+aspects = ["type"]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/evaluated_alias_forward_ref_modular",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_modular/**",
+]
+backends = ["dataclasses.dataclass", "msgspec.Struct", "typing.TypedDict"]
+options = "*"
+aspects = ["type"]
+
+[[change.cells]]
+input = [
+    "tests/data/openapi/ref_sibling_cycle_description.yaml",
+    "tests/data/openapi/collapse_root_models_ref_cycle_alias.yaml",
+]
+backends = ["msgspec.Struct"]
+options = "*"
+aspects = ["type"]

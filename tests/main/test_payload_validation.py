@@ -79,6 +79,7 @@ from .payload_validation.constants import (
     PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_CASE_IDS,
     PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_RUNTIME_EXCLUDED_CASES,
     PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_RUNTIME_MIN_VERSION,
+    PYDANTIC_V2_PYTHON_RE_SEARCH_RUNTIME_MIN_VERSION,
 )
 from .payload_validation.native_numeric import (
     NATIVE_NUMERIC_SAMPLING_ADAPTERS,
@@ -174,6 +175,7 @@ PYDANTIC_V2_TYPE_ALIAS_RUNTIME_MIN = Version(PYDANTIC_V2_TYPE_ALIAS_RUNTIME_MIN_
 PYDANTIC_V2_DECIMAL_PRECISION_RUNTIME_MIN = Version(PYDANTIC_V2_DECIMAL_PRECISION_RUNTIME_MIN_VERSION)
 PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_RUNTIME_MIN = Version(PYDANTIC_V2_INEXACT_FLOAT_MULTIPLE_OF_RUNTIME_MIN_VERSION)
 PYDANTIC_V2_COMPILED_PATTERN_RUNTIME_MIN = Version(PYDANTIC_V2_COMPILED_PATTERN_RUNTIME_MIN_VERSION)
+PYDANTIC_V2_PYTHON_RE_SEARCH_RUNTIME_MIN = Version(PYDANTIC_V2_PYTHON_RE_SEARCH_RUNTIME_MIN_VERSION)
 PydanticV2LegacyRuntimeExclusions: TypeAlias = Mapping[PayloadBackend, Mapping[str, str]]
 PydanticV2LegacyRuntimeExclusionGroups: TypeAlias = Sequence[tuple[Version, PydanticV2LegacyRuntimeExclusions]]
 PYDANTIC_V2_LEGACY_RUNTIME_EXCLUSION_GROUPS: PydanticV2LegacyRuntimeExclusionGroups = (
@@ -1303,7 +1305,10 @@ def test_generated_models_decide_value_neighbours_like_the_schema(
         if neighbour.keyword == SEED_KEYWORD:
             break
     assert not asserted, f"{case.id}: the models decide asserted value neighbours otherwise:\n" + "\n".join(asserted)
-    assert_output(json.dumps(unasserted, indent=2))
+    assert_output(
+        json.dumps(unasserted, indent=2),
+        varies_with=("integer-literal-takes-int-only", "dataclass-variant-rejects-null-tag"),
+    )
 
 
 def _raise_type_error(value: int) -> int:
@@ -1720,7 +1725,7 @@ def test_payload_runtime_version_policies(tmp_path: Path) -> None:
             pytest.param(
                 PayloadBackend(backend),
                 case_id,
-                {"valid": payloads["valid"], "invalid": [payloads["invalid"]]},
+                {**payloads, "invalid": [payloads["invalid"]]},
                 id=f"alias:{backend}:{case_id}",
             )
             for backend, cases in json.loads(
@@ -1730,18 +1735,25 @@ def test_payload_runtime_version_policies(tmp_path: Path) -> None:
         ),
     ],
 )
+@pytest.mark.allow_direct_assert(
+    "a start-anchored witness on a runtime that checks patterns only at the start fails outright when the generation"
+    " states no floor: no generated output carries that fact"
+)
 def test_payload_runtime_pydantic_version_witnesses(
     backend: PayloadBackend, case_id: str, witness: dict[str, Any], tmp_path: Path
 ) -> None:
     """The installed Pydantic runs the generated models fully exactly when it is not older than the stated floor.
 
     Each witness is generated for the newest target the installed Pydantic runs, given explicitly, and the
-    generation states the release its models need above that target. Below it the models fail to build, or accept
-    the schema-invalid payloads that the newer release rejects; from it on they validate the payload, reject the
-    invalid ones and dump schema-valid data. Lookaround patterns that a model's ``regex_engine`` serves, also through
-    a type alias it reaches, need 2.5, an alias of a model or a ``type`` statement needs 2.10, a pattern on a union of
-    ``str`` and ``bytes`` 2.2, and a pattern on bytes 2.14. A limit that no generated construct explains, such as a
-    bare dataclass alias whose string pattern no model config serves, keeps its exclusion reason.
+    generation states the release its models need above that target. Below it the models fail to build, reject the
+    schema-valid payload, or accept the schema-invalid payloads that the newer release rejects; from it on they
+    validate the payload, reject the invalid ones and dump schema-valid data. Lookaround patterns that a model's
+    ``regex_engine`` serves, also through a type alias it reaches, need 2.9, an alias of a model or a ``type``
+    statement needs 2.10, a pattern on a union of ``str`` and ``bytes`` 2.2, and a pattern on bytes 2.14. Releases
+    before 2.9 check a ``regex_engine`` pattern only at the start of the value, so a witness whose patterns all match
+    there (``start_anchored``) is decided like the schema below that floor too: there it checks that the generation
+    states the floor and runs fully. A limit that no generated construct explains, such as a bare dataclass alias
+    whose string pattern no model config serves, keeps its exclusion reason.
     """
     case = SCHEMA_CASE_BY_ID[case_id]
     args = (*case.backend_extra_args.get(backend, ()), *witness.get("args", ()))
@@ -1764,7 +1776,20 @@ def test_payload_runtime_pydantic_version_witnesses(
         if runtime_below_stated_floor(case, cache, backend) is None:
             raise
         return
-    if runtime_below_stated_floor(case, cache, backend) is not None:
+    below_floor = runtime_below_stated_floor(case, cache, backend)
+    start_only = (
+        witness.get("start_anchored", False) and PYDANTIC_RUNTIME_VERSION < PYDANTIC_V2_PYTHON_RE_SEARCH_RUNTIME_MIN
+    )
+    assert not (start_only and below_floor is None), (
+        f"{case_id}: the generation states no floor for the patterns Pydantic {PYDANTIC_VERSION} checks"
+    )
+    if below_floor is not None and not (
+        start_only and Version(below_floor) == PYDANTIC_V2_PYTHON_RE_SEARCH_RUNTIME_MIN
+    ):
+        try:
+            adapter.validate_python(witness["valid"])
+        except ValidationError:
+            return
         for invalid_payload in witness["invalid"]:
             adapter.validate_python(invalid_payload)
         return
