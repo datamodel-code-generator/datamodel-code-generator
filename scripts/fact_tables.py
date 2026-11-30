@@ -849,6 +849,15 @@ ATTRIBUTE_FACTS: tuple[AttributeFact, ...] = (
     ),
     AttributeFact(
         "DataModelFieldBase",
+        "_HINT_ALIAS_VALUES_KEY",
+        FactKind.PRESENTATION,
+        (RenderFact.HINT_BODY_TYPES,),
+        Phase.RENDER_PREPARATION,
+        store_ops=("record_hint_alias_values",),
+        access=Access.DICT_KEY,
+    ),
+    AttributeFact(
+        "DataModelFieldBase",
         "_forced_field_assignment",
         FactKind.PRESENTATION,
         (RenderFact.FORCED_ASSIGNMENT,),

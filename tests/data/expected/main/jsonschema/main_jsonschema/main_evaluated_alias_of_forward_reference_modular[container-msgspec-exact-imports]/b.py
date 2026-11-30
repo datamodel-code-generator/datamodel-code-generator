@@ -7,12 +7,12 @@ from typing import TypeAlias
 
 from msgspec import UNSET, Struct, UnsetType
 
-from .a import EventRef
+from .a import Event, EventRef
 
 
 class Holder(Struct):
-    events: list[EventRef] | None | UnsetType = UNSET
+    events: list[Event] | None | UnsetType = UNSET
     again: dict[str, Again] | str | UnsetType = UNSET
 
 
-Again: TypeAlias = EventRef
+Again: TypeAlias = Event

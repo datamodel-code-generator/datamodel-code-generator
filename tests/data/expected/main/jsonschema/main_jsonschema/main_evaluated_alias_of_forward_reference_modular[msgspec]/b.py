@@ -11,11 +11,12 @@ from . import a
 
 
 class Holder(Struct):
-    event: Union[a.EventRef, None, UnsetType] = UNSET
-    either: Union[a.EventRef, int, UnsetType] = UNSET
-    events: list[a.EventRef] | UnsetType = UNSET
+    first: a.Event
+    event: Union[a.Event, None, UnsetType] = UNSET
+    either: Union[a.Event, int, UnsetType] = UNSET
+    events: list[a.Event] | UnsetType = UNSET
     again: Union[Again, None, UnsetType] = UNSET
     nothing: a.Nothing | UnsetType = UNSET
 
 
-Again: TypeAlias = a.EventRef
+Again: TypeAlias = a.Event

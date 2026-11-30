@@ -1,0 +1,34 @@
+openapi: 3.0.3
+info:
+  title: cross module evaluated alias, user module with its own Event
+  version: "1"
+paths: {}
+components:
+  schemas:
+    a.EventRef:
+      $ref: '#/components/schemas/a.Event'
+    a.Event:
+      type: object
+      properties:
+        parent:
+          $ref: '#/components/schemas/a.EventRef'
+        name:
+          type: string
+    b.Event:
+      type: object
+      properties:
+        local:
+          type: integer
+    b.Holder:
+      type: object
+      required: [viaref, own]
+      properties:
+        viaref:
+          $ref: '#/components/schemas/a.EventRef'
+        own:
+          $ref: '#/components/schemas/b.Event'
+    b.Direct:
+      type: object
+      properties:
+        direct:
+          $ref: '#/components/schemas/a.Event'

@@ -1326,13 +1326,14 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         """Return the union of the field's type with ``UnsetType``, and None where the field writes it.
 
         The None is left out where the type without its own None still writes one: that of the nullable model it names.
+        It is the union of the type the hint writes (``_hint_data_type``).
         """
-        if self._data_type_renders_none(self.data_type):
+        if self._data_type_renders_none(written := self._hint_data_type()):
             return self._ordered_union_data_type([], null=True, unset=True)
 
         has_none = self._field_has_top_level_none()
-        if not has_none and self._data_type_spreads_members(self.data_type):
-            data_types = [self._copy_data_type(child) for child in self.data_type.data_types]
+        if not has_none and self._data_type_spreads_members(written):
+            data_types = [self._copy_data_type(child) for child in written.data_types]
         elif self._data_type_has_renderable_structure(
             base_data_type := self._annotated_base_data_type()
         ) and not self._data_type_renders_none(base_data_type):
@@ -1343,9 +1344,10 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         return self._ordered_union_data_type(data_types, null=has_none, unset=True)
 
     def _annotated_base_data_type(self) -> DataType:
+        """Copy the type the hint writes (``_hint_data_type``), without its top-level None where the field writes it."""
         if not self._field_has_top_level_none():
-            return self._copy_data_type(self.data_type)
-        return self._copy_data_type_without_top_level_none(self.data_type)
+            return self._copy_data_type(self._hint_data_type())
+        return self._copy_data_type_without_top_level_none(self._hint_data_type())
 
     def _annotated_union_data_type(self, meta: CallPlan, *, include_unset: bool) -> DataType:
         """Return the ``Annotated`` field type, over None where the type writes nothing, as the field hint does."""
@@ -1422,13 +1424,13 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         return join_union((type_hint, "UnsetType"), union_operator=self._use_union_operator)
 
     def _imports_data_type(self, plan: FieldRenderPlan) -> DataType:
-        """Return the type imports collect from: the one the annotation of ``plan`` writes, else the field's own.
+        """Return the type imports collect from: the one the annotation of ``plan`` writes, else that of the hint.
 
         The ``Annotated`` type of a field neither required, nullable nor in a struct is not.
         """
         if plan.annotated_call is not None and not (self.required or self.nullable or self._not_required):
-            return self.data_type
-        return cast("DataType | None", plan.written_type) or self.data_type
+            return self._hint_data_type()
+        return cast("DataType | None", plan.written_type) or self._hint_data_type()
 
     @property
     @override

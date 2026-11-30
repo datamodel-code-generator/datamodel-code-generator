@@ -14,6 +14,7 @@ import shutil
 import sys
 import textwrap
 import time
+import typing
 import warnings
 from argparse import Namespace
 from collections.abc import Callable, Collection, Generator, Iterator, Mapping, Sequence
@@ -433,6 +434,17 @@ def _forget_generated_package(package_name: str) -> dict[str, Any]:
     }
 
 
+def _clear_typing_caches() -> None:
+    """Drop the parametrized aliases ``typing`` caches, which outlive the generated package that made them.
+
+    Up to Python 3.13 ``typing`` caches ``Union["Event", str]`` by its arguments and keeps, on the cached
+    ``ForwardRef``, the class it was last evaluated to: a package generated later under the same name would read the
+    ``Event`` of an earlier one, and resolve that class's hints in its own modules.
+    """
+    for clear in vars(typing)["_cleanups"]:
+        clear()
+
+
 @contextmanager
 def _generated_package_module(output_path: Path, module_path: str) -> Generator[Any, None, None]:
     """Temporarily import a generated package module without leaking module cache state."""
@@ -443,12 +455,14 @@ def _generated_package_module(output_path: Path, module_path: str) -> Generator[
     parent_directory = str(output_path.parent)
     sys.path.insert(0, parent_directory)
     importlib.invalidate_caches()
+    _clear_typing_caches()
     try:
         yield importlib.import_module(module_name)
     finally:
         sys.path.remove(parent_directory)
         _forget_generated_package(package_name)
         sys.modules.update(previous_modules)
+        _clear_typing_caches()
 
 
 def _assert_generated_package_model_validation(

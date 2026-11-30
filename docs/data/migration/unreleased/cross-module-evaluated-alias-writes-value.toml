@@ -1,0 +1,130 @@
+[[change]]
+id = "cross-module-evaluated-alias-writes-value"
+category = "crash-fix"
+title = "A module names another module's alias whose value quotes a name by that value"
+summary = "In a package output, a module that named an alias of another module written Name: TypeAlias = \"Event\" (also list[\"Event\"] or dict[str, \"Node\"], and aliases of such aliases) failed at the first use of its hints: Python and Pydantic resolve the string in the module that names the alias, where no Event is, so typing.get_type_hints and msgspec raised NameError and a pydantic_v2.dataclass for --target-pydantic-version 2 was not fully defined. This happened for dataclasses.dataclass, typing.TypedDict and msgspec.Struct with a target Python of 3.10 or 3.11, and for pydantic_v2.dataclass with --target-pydantic-version 2. The hint now writes the alias's value with the names unquoted (a.Event, list[a.Event], Optional[a.Event]), also in an alias of the alias (Again: TypeAlias = a.Event) and through a third module, and imports the classes it names; the module keeps every name it imported. Only modules that failed at first use change: class names, field names and order, bases, required-ness and parsed values are the same, and a module that binds the quoted name itself, where the string resolved to that binding, is unchanged."
+refs = ["#7675", "#7652", "#7660"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+covers = [
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[container-dataclass].payloads.txt",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[container-dataclass]/",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[container-msgspec-exact-imports].payloads.txt",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[container-msgspec-exact-imports]/",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[container-pydantic_v2-dataclass].payloads.txt",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[container-pydantic_v2-dataclass]/",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[dataclass].payloads.txt",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[dataclass]/",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[msgspec].payloads.txt",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[msgspec]/",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[pydantic_v2-dataclass].payloads.txt",
+    "main/jsonschema/main_jsonschema/main_evaluated_alias_of_forward_reference_modular[pydantic_v2-dataclass]/",
+    "main/jsonschema/root_model_type_alias_cycles/main_openapi_alias_cycle_used_from_another_module_keeps_its_name/",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[dataclasses-exact-imports].payloads.txt",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[dataclasses-exact-imports]/",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[dataclasses-py312].payloads.txt",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[dataclasses-py312]/",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[dataclasses-type-alias-type].payloads.txt",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[dataclasses-type-alias-type]/",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[dataclasses].payloads.txt",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[dataclasses]/",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[msgspec].payloads.txt",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[msgspec]/",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[own-name-dataclasses-exact-imports].payloads.txt",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[own-name-dataclasses-exact-imports]/",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[own-name-dataclasses].payloads.txt",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[own-name-dataclasses]/",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[pydantic_v2-dataclass-exact-imports].payloads.txt",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[pydantic_v2-dataclass-exact-imports]/",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[pydantic_v2-dataclass].payloads.txt",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[pydantic_v2-dataclass]/",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[pydantic_v2].payloads.txt",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[pydantic_v2]/",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[typed-dict].payloads.txt",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[typed-dict]/",
+    "main/openapi/main_openapi/reuse_model_cross_module_users[modules-collapse-dataclasses]/",
+    "main/openapi/main_openapi/reuse_model_cross_module_users[modules-dataclasses]/",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_cross_m~d2e46325.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~986af367.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_cro~b3d629a5.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~473d16f4.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_cross_module~12cacac7.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_cross_module~34c3d9e6.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_cross_module~5fb7c3d3.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_cross_module~bd9e8beb.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_cross_module~d43ab781.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_cross_module_eva~3c31a96c.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_cross_module_eva~41554645.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_cross_module_eva~57cac8fe.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_cross_module_eva~a3fe4a39.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_cross_module_eva~d3641ea7.errors.txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_cross_module_evaluated_alias.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_cross_module_evaluated_alias_own_name.yaml].txt",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/evaluated_alias_forward_ref_modular",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_modular/**",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_modular_container",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_modular_container/**",
+    "tests/data/openapi/cross_module_evaluated_alias.yaml",
+    "tests/data/openapi/reuse_model_cross_module_users.yaml",
+]
+backends = "*"
+options = "*"
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/enum_const_collapsed_root_modules",
+    "tests/data/jsonschema/enum_const_collapsed_root_modules/**",
+]
+backends = "*"
+options = "*"
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/dynamic_ref_generic_specialization",
+    "tests/data/jsonschema/dynamic_ref_generic_specialization/**",
+]
+backends = "*"
+options = "*"
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/evaluated_alias_forward_ref_modular",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_modular/**",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_modular_container",
+    "tests/data/jsonschema/evaluated_alias_forward_ref_modular_container/**",
+]
+backends = "*"
+options = [
+    ["--target-python-version", "3.10", "--formatters", "builtin", "--disable-timestamp"],
+    ["--target-pydantic-version", "2", "--target-python-version", "3.10", "--formatters", "builtin", "--disable-timestamp"],
+    ["--use-exact-imports", "--target-python-version", "3.10", "--formatters", "builtin", "--disable-timestamp"],
+]
+
+[[change.cells]]
+input = ["tests/data/openapi/cross_module_evaluated_alias.yaml"]
+backends = "*"
+options = [
+    ["--target-python-version", "3.10", "--formatters", "builtin", "--disable-timestamp"],
+    ["--target-python-version", "3.10", "--use-exact-imports", "--formatters", "builtin", "--disable-timestamp"],
+    ["--target-python-version", "3.10", "--target-pydantic-version", "2", "--formatters", "builtin", "--disable-timestamp"],
+    ["--target-python-version", "3.10", "--target-pydantic-version", "2", "--use-exact-imports", "--formatters", "builtin", "--disable-timestamp"],
+]
+
+[[change.cells]]
+input = ["tests/data/openapi/reuse_model_cross_module_users.yaml"]
+backends = "*"
+options = [
+    ["--reuse-model", "--target-python-version", "3.10", "--disable-timestamp", "--formatters", "builtin"],
+    ["--reuse-model", "--collapse-reuse-models", "--target-python-version", "3.10", "--disable-timestamp", "--formatters", "builtin"],
+]
+
+[[change.cells]]
+input = ["payload:openapi/cross_module_evaluated_alias.yaml/**", "payload:openapi/cross_module_evaluated_alias_own_name.yaml/**"]
+backends = "*"
+options = "*"
+input_file_type = "openapi"

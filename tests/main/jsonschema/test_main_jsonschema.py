@@ -7439,6 +7439,12 @@ def test_main_evaluated_alias_of_forward_reference_other_backends(
     assert_output(f"{sorted(type_hints)}\n" + "\n".join(verdicts) + "\n", name="payloads")
 
 
+_HOLDER_PAYLOADS = {
+    "": '{"first": {"parent": {}}, "event": {}, "events": [{}], "again": {}}',
+    "_container": '{"events": [{"parent": {"k": {}}}], "again": {"k": {}}}',
+}
+
+
 @pytest.mark.parametrize(
     ("shape", "output_model_type", "extra_args"),
     [
@@ -7458,14 +7464,13 @@ def test_main_evaluated_alias_of_forward_reference_other_backends(
 def test_main_evaluated_alias_of_forward_reference_modular(
     output_dir: Path, shape: str, output_model_type: str, extra_args: list[str]
 ) -> None:
-    """Keep the name of an alias of a model defined later out of ``|`` where another module names it (#7650).
+    """Write the value of an alias of a model defined later where another module names it (#7650, #7652, #7660).
 
-    ``b.py`` names ``a.EventRef``, whose value is the string ``"Event"``, through its module: ``a.EventRef | None``
-    failed at import of a pydantic dataclass and in ``typing.get_type_hints`` of the others, as ``Again | None`` did
-    for ``Again: TypeAlias = a.EventRef``; they write ``Optional`` and ``Union``. ``a.Nothing``, an alias of None, is
-    written without a second None, as in its own module. A union of containers that hold the name (``list[a.EventRef]
-    | None``) evaluates and stays as 0.105.0 wrote it. The hints of ``b.Holder`` evaluate where the namespace of
-    ``a.py`` gives ``"Event"``.
+    ``a.EventRef`` is the string ``"Event"`` at runtime, which ``b.py`` would resolve in its own namespace, where no
+    ``Event`` is: its hints write ``a.Event``, the value with the name unquoted, also in ``Again: TypeAlias``, and in
+    ``Optional`` and ``Union`` as 0.106.0 wrote the alias. ``a.Nothing``, an alias of None, is written without a second
+    None, as in its own module. The hints of ``b.Holder`` evaluate in its own module, where its required ``first`` is
+    the class ``a.Event``.
     """
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / f"evaluated_alias_forward_ref_modular{shape}",
@@ -7485,11 +7490,17 @@ def test_main_evaluated_alias_of_forward_reference_modular(
     )
     with _generated_package_module(output_dir, "b") as module:
         namespace = vars(sys.modules[f"{output_dir.name}.a"])
-        type_hints = get_type_hints(module.Holder, localns=namespace)
+        type_hints = get_type_hints(module.Holder)
+        classes = sorted(
+            (name, f"{hint.__module__.rpartition('.')[2]}.{hint.__qualname__}")
+            for name, hint in type_hints.items()
+            if isinstance(hint, type)
+        )
         verdicts = [
             _decode_with_generated_model(output_model_type, namespace["Event"], payload) for payload in _PARENT_PAYLOADS
         ]
-    assert_output(f"{sorted(type_hints)}\n" + "\n".join(verdicts) + "\n", name="payloads")
+        verdicts.append(_decode_with_generated_model(output_model_type, module.Holder, _HOLDER_PAYLOADS[shape]))
+    assert_output(f"{sorted(type_hints)}\n{classes}\n" + "\n".join(verdicts) + "\n", name="payloads")
 
 
 def test_main_generate_pydantic_v2_dataclass_nested(output_file: Path) -> None:
