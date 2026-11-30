@@ -6,9 +6,9 @@ from __future__ import annotations
 from pydantic.dataclasses import dataclass
 
 from .event import Event
-from .place import Place
+from .place import Place as Place_aliased
 
 
 @dataclass
 class Concert(Event):
-    other: Place | None = None
+    other: Place_aliased | None = None

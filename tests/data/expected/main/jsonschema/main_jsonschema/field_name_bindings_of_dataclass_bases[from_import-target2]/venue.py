@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from datetime import date
+from datetime import date as date_aliased
 
 from pydantic.dataclasses import dataclass
 
@@ -12,4 +12,4 @@ from .event import Event
 
 @dataclass
 class Concert(Event):
-    when: date | None = None
+    when: date_aliased | None = None

@@ -13,6 +13,9 @@ class Place:
     name: str | None = None
 
 
+Place_aliased = Place
+
+
 @dataclass
 class Event:
     Place: str | None = None
@@ -20,7 +23,7 @@ class Event:
 
 @dataclass
 class Concert(Event):
-    others: list[Place] | None = None
+    others: list[Place_aliased] | None = None
 
 
 Model: TypeAlias = Concert

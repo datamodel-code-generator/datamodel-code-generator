@@ -6,10 +6,10 @@ from __future__ import annotations
 from pydantic import ConfigDict
 from pydantic.dataclasses import dataclass
 
-from . import user
+from . import user as user_aliased
 from .user import Account
 
 
 @dataclass(config=ConfigDict(populate_by_name=True))
 class Invoice(Account):
-    billing_address: user.Address | None = None
+    billing_address: user_aliased.Address | None = None
