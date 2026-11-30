@@ -9,8 +9,6 @@ kind = "default-output"
 action = "review"
 source = "release-note"
 covers = [
-    "main/openapi/main_openapi/cross_module_evaluated_alias[partly-imported-dataclasses-exact-imports].payloads.txt",
-    "main/openapi/main_openapi/cross_module_evaluated_alias[partly-imported-dataclasses-exact-imports]/",
     "main/openapi/main_openapi/cross_module_evaluated_alias[other-import-dataclasses-exact-imports].payloads.txt",
     "main/openapi/main_openapi/cross_module_evaluated_alias[other-import-dataclasses-exact-imports]/",
     "main/openapi/main_openapi/cross_module_evaluated_alias[own-name-dataclasses-exact-imports].payloads.txt",
@@ -21,8 +19,8 @@ covers = [
     "main/openapi/main_openapi/cross_module_evaluated_alias[own-name-msgspec]/",
     "main/openapi/main_openapi/cross_module_evaluated_alias[own-name-pydantic_v2-dataclass].payloads.txt",
     "main/openapi/main_openapi/cross_module_evaluated_alias[own-name-pydantic_v2-dataclass]/",
-    "main/openapi/main_openapi/cross_module_evaluated_alias[same-import-dataclasses-exact-imports].payloads.txt",
-    "main/openapi/main_openapi/cross_module_evaluated_alias[same-import-dataclasses-exact-imports]/",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[partly-imported-dataclasses-exact-imports].payloads.txt",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[partly-imported-dataclasses-exact-imports]/",
 ]
 
 [[change.cells]]
