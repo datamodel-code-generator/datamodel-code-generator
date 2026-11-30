@@ -38937,6 +38937,8 @@ _CLASS_SAMPLE = {"Place": "p", "where": "w", "Concert.where": {"name": "x"}, "x"
 _REJECTED_SAMPLES = {
     "class_own_field_modules": ("venue", "Concert", {"where": 3}),
     "import_own_field_modules": ("venue", "Concert", {"when": "never"}),
+    "class_self_base_modules": ("venue", "Concert", {"parent": 3}),
+    "class_self_base_grandchild_modules": ("encore", "Encore", {"Event": "e", "parent": {"parent": 3}}),
 }
 """By directory input, a module, a dataclass of it and a payload its schema rejects, which the dataclass rejects."""
 
@@ -39184,6 +39186,20 @@ def _dataclass_bases_values(cls: type, sample: dict[str, object]) -> dict[str, o
         pytest.param(
             "import_own_field_modules", "pydantic_v2.dataclass", _TARGET_2, {}, id="import_own_field_modules-target2"
         ),
+        pytest.param(
+            "class_self_base_modules",
+            "pydantic_v2.dataclass",
+            _TARGET_2,
+            {"Event": "e", "parent": {"parent": None}},
+            id="class_self_base_modules-target2",
+        ),
+        pytest.param(
+            "class_self_base_grandchild_modules",
+            "pydantic_v2.dataclass",
+            _TARGET_2,
+            {"Event": "e", "title": "t", "parent": {"parent": None}},
+            id="class_self_base_grandchild_modules-target2",
+        ),
     ],
 )
 def test_field_name_bindings_of_dataclass_bases(
@@ -39219,8 +39235,10 @@ def test_field_name_bindings_of_dataclass_bases(
     Before 2.10 Pydantic evaluates every inherited field of a dataclass again in the class it builds, so a field of
     the subclass named like a class or import the base's annotation loads hides it there: in the ``*_own_field_modules``
     cases with ``--target-pydantic-version 2`` the base's module writes the annotation through an alias, which is a
-    ``NameError`` in the subclass's module that Pydantic tolerates. The dataclasses of ``_REJECTED_SAMPLES`` reject the
-    payload there as their schemas do.
+    ``NameError`` in the subclass's module that Pydantic tolerates. In ``class_self_base_modules`` and
+    ``class_self_base_grandchild_modules`` the name is the base itself, whose alias its module binds after it, so the
+    base is built at its first use. The dataclasses of ``_REJECTED_SAMPLES`` reject the payload there as their schemas
+    do.
     """
     run_main_and_assert(
         input_path=_DATACLASS_BASES_PATH / case,
@@ -39258,8 +39276,15 @@ _REJECTED_PAYLOADS = {
     "class_own_field_redeclared.json": {"where": 3},
     "class_side_base_field.json": {"where": 3},
     "class_self_base.json": {"parent": 3},
+    "class_self_base_required.json": {"Event": "e", "parent": 3},
+    "class_self_base_grandchild.json": {"Event": "e", "parent": {"parent": 3}},
+    "class_self_base_two_subclasses.json": {"parent": 3},
+    "class_self_base_in_list.json": {"children": [3]},
+    "class_self_middle.json": {"next": 3},
+    "class_subclass_self.json": {"encore": 3},
 }
 """By input, a payload its schema rejects, which the generated ``Concert`` rejects too."""
+_SELF_BASE_PAYLOAD = {"Event": "e", "parent": {"parent": None}}
 
 
 @pytest.mark.parametrize(
@@ -39377,8 +39402,39 @@ _REJECTED_PAYLOADS = {
             id="class_own_field_redeclared-target2",
         ),
         pytest.param("class_side_base_field.json", _TARGET_2, _CLASS_PAYLOAD, id="class_side_base_field-target2"),
+        pytest.param("class_self_base.json", [], _SELF_BASE_PAYLOAD, id="self_base"),
+        pytest.param("class_self_base.json", _TARGET_2, _SELF_BASE_PAYLOAD, id="self_base-target2"),
+        pytest.param("class_self_base.json", [*_TARGET_2, *_SLOTS], _SELF_BASE_PAYLOAD, id="self_base-target2-slots"),
         pytest.param(
-            "class_self_base.json", _TARGET_2, {"Event": "e", "parent": {"parent": None}}, id="self_base-target2"
+            "class_self_base.json",
+            [*_TARGET_2, "--no-use-union-operator"],
+            _SELF_BASE_PAYLOAD,
+            id="self_base-target2-optional",
+        ),
+        pytest.param("class_self_base_required.json", _TARGET_2, _SELF_BASE_PAYLOAD, id="self_base_required-target2"),
+        pytest.param(
+            "class_self_base_grandchild.json", _TARGET_2, _SELF_BASE_PAYLOAD, id="self_base_grandchild-target2"
+        ),
+        pytest.param(
+            "class_self_base_two_subclasses.json",
+            _TARGET_2,
+            _SELF_BASE_PAYLOAD,
+            id="self_base_two_subclasses-target2",
+        ),
+        pytest.param(
+            "class_self_base_in_list.json",
+            _TARGET_2,
+            {"Event": "x", "children": [{"children": []}]},
+            id="self_base_in_list-target2",
+        ),
+        pytest.param(
+            "class_self_middle.json", _TARGET_2, {"Show": "x", "next": {"next": None}}, id="self_middle-target2"
+        ),
+        pytest.param(
+            "class_subclass_self.json",
+            _TARGET_2,
+            {"Concert": "d", "encore": {"Concert": "c"}},
+            id="subclass_self-target2",
         ),
     ],
 )
@@ -39416,10 +39472,12 @@ def test_field_name_bindings_of_dataclass_base_of_the_module(
     the annotation through an alias, ``class_own_field_redeclared`` that of the class between that redeclares the
     field, ``class_side_base_field`` for a name the other base binds. Unset, the target admits no such release and
     the text stays (``class_own_field``). With slots on Python 3.10 the subclass holds a slot of the ``Place`` field
-    it inherits, so its own annotation loads ``Place`` through the alias (``class_required-slots``). In ``self_base``
-    the subclass's field hides the base itself, which no alias bound before the subclass names, so the annotation
-    keeps its text. The models of the ``_REJECTED_PAYLOADS``
-    inputs reject the payload there as their schemas do.
+    it inherits, so its own annotation loads ``Place`` through the alias (``class_required-slots``). In the ``self_*``
+    and ``subclass_self`` cases the subclass's field hides the class whose annotation loads it (the base, a base
+    between in ``self_middle``) or the subclass itself: the module binds the alias after that class, so the annotation
+    is a forward reference that Pydantic resolves in the module at the first use of the class. Unset, the target admits
+    no such release and the text stays (``self_base``). The models of the ``_REJECTED_PAYLOADS`` inputs reject the
+    payload there as their schemas do.
     """
     run_main_and_assert(
         input_path=_DATACLASS_BASES_PATH / input_name,
@@ -39544,8 +39602,8 @@ def test_field_name_bindings_of_dataclass_base_field_named_like_the_subclass(out
 
     Pydantic 2.10 and later evaluate ``Concert | None`` where the class body of the base binds ``Concert`` to
     ``None``, so the module did not import. The subclass is bound beside the class as ``Concert_aliased`` and the
-    annotation names that. It is a forward reference, which Pydantic 2.1 to 2.5 never resolve (their dataclasses fail
-    at first use, as every forward reference does there, where the old output imported on them).
+    annotation names that. It is a forward reference, which Pydantic resolves in the module at the first use of the
+    class.
     """
     run_main_and_assert(
         input_path=_DATACLASS_BASES_PATH / "class_self_name.json",

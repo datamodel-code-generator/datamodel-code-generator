@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Encore",
+  "allOf": [
+    {
+      "$ref": "event.json#/$defs/Concert"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "Event": {
+          "type": "string"
+        }
+      }
+    }
+  ]
+}

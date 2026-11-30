@@ -10,7 +10,10 @@ from pydantic.dataclasses import dataclass
 
 @dataclass
 class Event:
-    parent: Event | None = None
+    parent: Event_aliased | None = None
+
+
+Event_aliased = Event
 
 
 @dataclass
