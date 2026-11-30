@@ -115,8 +115,6 @@ class Context:
 
         A module-level alias's value is no hint: nothing evaluates it until a hint names it.
         """
-        if self.hint:
-            return self
         if self._hints is None:
             view = copy.copy(self)
             view.hint = True
