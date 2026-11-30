@@ -1445,7 +1445,41 @@ def _eager_inherited_field_tree(kind: str, where: str, aliased: str = "Place") -
     }
 
 
+def _quoted_alias_tree(kind: str, fields: str, imports: str = "") -> dict[str, str]:
+    """Return a package whose `b.Holder` has `fields`, beside `a`'s aliases that hold a quoted `Event` (#7652)."""
+    _, backend_imports, decorator, root = INHERITING_BACKENDS[kind]
+    future = f"from __future__ import annotations\nfrom typing import TypeAlias, Union\n{backend_imports}\n"
+    return {
+        "pkg/__init__.py": "",
+        "pkg/a.py": (
+            f'{future}EventRef: TypeAlias = "Event"\n'
+            'EventList: TypeAlias = list["Event"]\n'
+            'EventOrText: TypeAlias = Union["Event", str]\n'
+            f"{decorator}class Event({root}):\n    name: str\n"
+        ),
+        "pkg/b.py": f"{future}from . import a\n{imports}{decorator}class Holder({root}):\n{fields}",
+    }
+
+
 TREE_CASES: dict[str, tuple[str, dict[str, str], dict[str, str]]] = {
+    **{
+        f"quoted_name_{shape}_{kind}": (
+            INHERITING_BACKENDS[kind][0],
+            _quoted_alias_tree(kind, base, imports),
+            _quoted_alias_tree(kind, candidate, imports),
+        )
+        for kind in INHERITING_BACKENDS
+        for shape, base, candidate, imports in (
+            ("the_hint_module_cannot_resolve", "    f: a.EventRef\n", "    f: a.Event\n", ""),
+            ("the_hint_module_resolves", "    f: a.EventRef\n", "    f: a.Event\n", "from .a import Event\n"),
+            (
+                "in_a_container",
+                "    f: a.EventList\n    g: a.EventOrText\n",
+                "    f: list[a.Event]\n    g: Union[a.Event, str]\n",
+                "",
+            ),
+        )
+    },
     **{
         f"inherited_field_{shape}_{kind}": (
             INHERITING_BACKENDS[kind][0],
@@ -1507,7 +1541,8 @@ def test_classify_trees(case: str, tmp_path: Path) -> None:
     """Released and candidate trees of real cases classify by their validation probes and import paths.
 
     String keywords on a UUID or date raise only while validating; a submodule bound as `list` is no re-export; an
-    inherited field's type is the class its annotation names in the module of the class declaring it.
+    inherited field's type is the class its annotation names in the module of the class declaring it; a quoted name
+    an alias of another module holds resolves in the module of the hint, and where it does not the model failed.
     """
     backend, base_files, candidate_files = TREE_CASES[case]
     sides = [
@@ -2703,6 +2738,67 @@ def test_annotation_text_of_other_metadata(annotation: str) -> None:
     module = ModuleType("generated")
     exec(CONSTRAINT_SPELLING_NAMESPACE, module.__dict__)
     assert_output(canonical(annotation, Context(module), meta=True) + "\n")
+
+
+QUOTED_NAME_MODULES = {
+    "generated.a": (
+        "from typing import TypeAlias, Union\n"
+        "from typing_extensions import TypeAliasType\n"
+        "class Event:\n"
+        "    pass\n"
+        'EventRef: TypeAlias = "Event"\n'
+        'EventList: TypeAlias = list["Event"]\n'
+        'EventOrText: TypeAlias = Union["Event", str]\n'
+        'EventStatement = TypeAliasType("EventStatement", list["Event"])\n'
+        'Orphans = TypeAliasType("Orphans", list["Orphan"])\n'
+    ),
+    "generated.b": "from typing import Optional\nfrom generated import a\n",
+    "generated.c": (
+        "from typing import Optional\nfrom generated import a\nfrom generated.a import Event\nclass Orphan:\n    pass\n"
+    ),
+}
+"""Module `a` holds quoted names of its own class and of `c`'s; `b` imports only `a`, `c` also the class."""
+
+
+@pytest.mark.parametrize(
+    ("annotation", "module", "hint"),
+    [
+        pytest.param("a.EventRef", "generated.b", True, id="alias-string-the-hint-module-cannot-resolve"),
+        pytest.param("Optional[a.EventRef]", "generated.b", True, id="alias-string-under-optional"),
+        pytest.param("a.EventList", "generated.b", True, id="forward-reference-in-a-list"),
+        pytest.param("a.EventOrText", "generated.b", True, id="forward-reference-in-a-union"),
+        pytest.param("a.Missing", "generated.b", True, id="missing-attribute"),
+        pytest.param("Missing", "generated.b", True, id="missing-name"),
+        pytest.param("a.EventRef", "generated.c", True, id="alias-string-the-hint-module-resolves"),
+        pytest.param("a.EventList", "generated.c", True, id="forward-reference-in-a-list-resolves"),
+        pytest.param("a.EventStatement", "generated.b", True, id="type-alias-type-resolves-in-its-module"),
+        pytest.param("a.Orphans", "generated.c", True, id="type-alias-type-not-in-the-hint-module"),
+        pytest.param("List[int]", "generated.b", True, id="typing-name-the-module-does-not-import"),
+        pytest.param("List[int]", "generated.b", False, id="outside-a-hint-typing-name-resolves"),
+        pytest.param("a.EventRef", "generated.b", False, id="outside-a-hint-keeps-its-text"),
+        pytest.param("Optional[Missing]", "generated.b", False, id="outside-a-hint-missing-name-keeps-its-text"),
+    ],
+)
+def test_quoted_names_resolve_where_python_does(
+    annotation: str, module: str, hint: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A quoted name resolves in the module of the hint, as `typing.get_type_hints` resolves it.
+
+    A hint naming one that does not resolve there raises Python's error, which makes the model's signature that
+    error; outside a hint the name keeps its text. A `TypeAliasType` value resolves in its own module, as pydantic
+    resolves it.
+    """
+    monkeypatch.setitem(sys.modules, "generated", ModuleType("generated"))
+    for name, source in QUOTED_NAME_MODULES.items():
+        monkeypatch.setitem(sys.modules, name, loaded := ModuleType(name))
+        monkeypatch.setattr(sys.modules["generated"], name.rpartition(".")[2], loaded, raising=False)
+        exec(source, loaded.__dict__)
+    ctx = Context(sys.modules[module])
+    try:
+        text = canonical(annotation, ctx.hints() if hint else ctx, meta=True)
+    except (NameError, AttributeError) as exc:
+        text = f"{type(exc).__name__}: {exc}"
+    assert_output(text + "\n")
 
 
 CELLS_TAG = "0.1.0"

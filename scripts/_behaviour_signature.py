@@ -20,6 +20,7 @@ import ast
 import builtins
 import concurrent.futures
 import contextlib
+import copy
 import dataclasses
 import enum
 import functools
@@ -80,14 +81,21 @@ MAX_DEPTH = 25
 
 
 class Context:
-    """The namespace annotations of one generated module resolve in."""
+    """The namespace annotations of one generated module resolve in.
+
+    A quoted name resolves in it, also the string an alias of another module holds, as `typing.get_type_hints`
+    resolves it. In the context of a hint (`hints`) a name that does not resolve raises Python's NameError or
+    AttributeError, which makes the model's signature that error; elsewhere it keeps its source text.
+    """
 
     def __init__(self, module: types.ModuleType, root: str | None = None) -> None:
         """Capture the module namespace and the root package name (`root`: the package of the module signed)."""
         self.name = module.__name__
         self.namespace = dict(vars(module))
         self.root = root or module.__name__.split(".")[0]
+        self.hint = False
         self._written_in: dict[str, Context] = {}
+        self._hints: Context | None = None
 
     def written_in(self, module_name: object) -> Context:
         """Return the context of the module an annotation is written in; this one when no such module is loaded.
@@ -99,7 +107,21 @@ class Context:
             return self
         if module.__name__ not in self._written_in:
             self._written_in[module.__name__] = Context(module, self.root)
-        return self._written_in[module.__name__]
+        context = self._written_in[module.__name__]
+        return context.hints() if self.hint else context
+
+    def hints(self) -> Context:
+        """Return this namespace for a field's annotation, which validation and decoding evaluate as Python does.
+
+        A module-level alias's value is no hint: nothing evaluates it until a hint names it.
+        """
+        if self.hint:
+            return self
+        if self._hints is None:
+            view = copy.copy(self)
+            view.hint = True
+            self._hints = view
+        return self._hints
 
     def own(self, obj: object) -> bool:
         """Return whether an object is defined in the generated module or package."""
@@ -213,7 +235,8 @@ def canonical(tp: object, ctx: Context, *, meta: bool, depth: int = 0, seen: fro
     if type(tp).__name__ == "TypeAliasType":
         if id(tp) in seen:
             return getattr(tp, "__name__", "...")
-        return canonical(getattr(tp, "__value__", None), ctx, meta=meta, depth=depth + 1, seen=seen | {id(tp)})
+        written_in = ctx.written_in(getattr(tp, "__module__", None))
+        return canonical(getattr(tp, "__value__", None), written_in, meta=meta, depth=depth + 1, seen=seen | {id(tp)})
     if isinstance(tp, typing.TypeVar):
         return f"~{tp.__name__}"
     origin, args = typing.get_origin(tp), typing.get_args(tp)
@@ -243,11 +266,13 @@ def canonical(tp: object, ctx: Context, *, meta: bool, depth: int = 0, seen: fro
 
 
 def _resolve(node: ast.expr, ctx: Context) -> object:
+    """Return the object a name or attribute expression names; a hint sees only what Python's evaluation sees."""
     if isinstance(node, ast.Name):
-        for space in (ctx.namespace, vars(builtins), vars(typing)):
+        for space in (ctx.namespace, vars(builtins), *(() if ctx.hint else (vars(typing),))):
             if node.id in space:
                 return space[node.id]
-        raise NameError(node.id)
+        msg = f"name {node.id!r} is not defined"
+        raise NameError(msg)
     if isinstance(node, ast.Attribute):
         return getattr(_resolve(node.value, ctx), node.attr)
     raise TypeError(type(node).__name__)
@@ -306,7 +331,9 @@ def canonical_node(node: ast.expr, ctx: Context, *, meta: bool, depth: int, seen
         return ast.unparse(node)
     try:
         resolved = _resolve(node.value if isinstance(node, ast.Subscript) else node, ctx)
-    except Exception:  # ruff: ignore[blind-except] - a name the module does not define keeps its source text
+    except Exception as exc:
+        if ctx.hint and isinstance(exc, (NameError, AttributeError)):
+            raise
         return ast.unparse(node)
     if not isinstance(node, ast.Subscript):
         return canonical(resolved, ctx, meta=meta, depth=depth + 1, seen=seen)
@@ -342,11 +369,11 @@ def _field(
     default: str | None = None,
     metadata: tuple[object, ...] = (),
 ) -> dict[str, Any]:
-    constrained = canonical(annotation, ctx, meta=True)
+    constrained = canonical(annotation, ctx.hints(), meta=True)
     if extra := [item for meta in metadata for item in meta_items(meta)]:
         constrained = _annotated(constrained, [extra], meta=True)
     return {
-        "type": canonical(annotation, ctx, meta=False),
+        "type": canonical(annotation, ctx.hints(), meta=False),
         "ctype": constrained,
         "required": required,
         "alias": alias,
@@ -410,7 +437,7 @@ def _pydantic_item(cls: type, ctx: Context) -> dict[str, Any] | None:
             "kind": "RootModel",
             "bases": _bases(cls),
             "config": config,
-            "root": canonical(info.annotation, ctx, meta=False) if info else None,
+            "root": canonical(info.annotation, ctx.hints(), meta=False) if info else None,
             "croot": _field(ctx, info.annotation, required=True, metadata=tuple(info.metadata))["ctype"]
             if info
             else None,
@@ -515,7 +542,9 @@ def _typed_dict_item(cls: type, ctx: Context) -> dict[str, Any]:
     for key in ("__closed__", "__extra_items__"):
         value = getattr(cls, key, None)
         if value is not None and value is not _no_extra_items():
-            config[key.strip("_")] = canonical(value, ctx, meta=True) if key == "__extra_items__" else repr(value)
+            config[key.strip("_")] = (
+                canonical(value, ctx.hints(), meta=True) if key == "__extra_items__" else repr(value)
+            )
     return {
         "kind": "TypedDict",
         "bases": [b.__qualname__ for b in getattr(cls, "__orig_bases__", ()) if isinstance(b, type)],
