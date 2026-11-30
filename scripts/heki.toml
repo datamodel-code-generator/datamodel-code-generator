@@ -2097,6 +2097,7 @@ forbidden-callers = ["datamodel_code_generator.parser.*", "datamodel_code_genera
 allowed-callers = ["@deep-warning-1", "@deep-warning-2", "@deep-warning-3", "@deep-warning-4", "@deep-warning-5", "@deep-warning-6", "@deep-warning-7", "@deep-warning-8", "@deep-warning-9"]
 references = "calls"
 unused-allowances = "error"
+baseline = "never"
 message = "A warning of the parser, model and type modules names its caller's frame (stacklevel=2): list a deeper frame in DEEP_WARNINGS of scripts/build_heki_contracts.py with the frame it names."
 
 [[effect-boundaries]]
