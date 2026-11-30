@@ -470,9 +470,9 @@ def _handshake_inputs(document: _Document, channel: ReadChannel) -> tuple[object
 def _kind(
     document: _Document,
     members: Members,
-    served: list[ReadServer],
-    messages: list[ReadMessage],
-    bound: list[tuple[SchemaLocation, Mapping[str, YamlValue]]],
+    served: Sequence[ReadServer],
+    messages: Sequence[ReadMessage],
+    bound: Sequence[tuple[SchemaLocation, Mapping[str, YamlValue]]],
 ) -> Kind:
     """Return how a client opens a channel: as a server-sent event stream, or as a WebSocket.
 
@@ -808,7 +808,7 @@ class _Reader:
 
     def handshakes(
         self,
-        bound: list[tuple[SchemaLocation, Mapping[str, YamlValue]]],
+        bound: Sequence[tuple[SchemaLocation, Mapping[str, YamlValue]]],
         kind: Kind,
         skips: Skips,
         subprotocols: list[str],

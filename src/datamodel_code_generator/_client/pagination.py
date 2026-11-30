@@ -31,7 +31,7 @@ from datamodel_code_generator._target_types import admits_none, container_slot
 from datamodel_code_generator.python_literal import stable_repr
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Container, Iterable, Iterator, Mapping
+    from collections.abc import Callable, Container, Iterable, Iterator, Mapping, Sequence
 
     from typing_extensions import TypeIs
 
@@ -112,7 +112,7 @@ def _label(spec: OperationSpec) -> str:
     return label(spec.contract)
 
 
-def _dot_literals(spec: OperationSpec, bindings: list[Mapping[str, Any]]) -> frozenset[int]:
+def _dot_literals(spec: OperationSpec, bindings: Sequence[Mapping[str, Any]]) -> frozenset[int]:
     """Return the first literal binding of each path segment the literal bindings make `.` or `..`, by index.
 
     Only a segment whose every parameter a literal writes is judged, each literal encoded in its parameter's style; a
@@ -674,7 +674,7 @@ class _Pages(HelperPlanner):
         self,
         helper: Helper,
         spec: OperationSpec,
-        bindings: list[Mapping[str, Any]],
+        bindings: Sequence[Mapping[str, Any]],
         at: str,
         what: str,
         *,
@@ -814,7 +814,7 @@ def _unsent(target: Mapping[str, Any], continuation: Mapping[str, Any]) -> str |
     return unsent
 
 
-def _page_use(successes: list[ResponseSpec]) -> TypeUseBinding | None:
+def _page_use(successes: Sequence[ResponseSpec]) -> TypeUseBinding | None:
     """Return the use of the one JSON media with a schema of the one success response, which has a body, or None."""
     return None if len(successes) != 1 or successes[0].bodyless else successes[0].json_use
 

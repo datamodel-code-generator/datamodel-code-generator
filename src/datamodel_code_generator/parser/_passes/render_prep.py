@@ -471,7 +471,7 @@ def mark_set_item_models_hashable(parser: RenderPrepHost, models: list[DataModel
 
 def set_validate_default_on_fields(
     parser: RenderPrepHost,
-    models: list[DataModel],
+    models: Sequence[DataModel],
 ) -> None:
     """Set validate_default=True on fields with structured defaults needing validation.
 
@@ -878,7 +878,7 @@ def order_constructor_fields_by_decided_nested_factories(parser: RenderPrepHost,
 
 
 def fix_constructor_field_ordering_of(
-    parser: RenderPrepHost, models: list[DataModel], *, early: bool, copies: InheritedFieldCopies | None = None
+    parser: RenderPrepHost, models: Sequence[DataModel], *, early: bool, copies: InheritedFieldCopies | None = None
 ) -> None:
     """Fix the constructor field ordering of ``models`` (``fix_constructor_field_ordering``)."""
     written = {} if copies is None else {id(model): ctx for ctx in copies.contexts for model in ctx.models}
@@ -993,7 +993,7 @@ def get_local_constructor_ordering_key(
     return None
 
 
-def warn_required_assignments_after_defaults(parser: RenderPrepHost, models: list[DataModel]) -> None:
+def warn_required_assignments_after_defaults(parser: RenderPrepHost, models: Sequence[DataModel]) -> None:
     """Warn once per model whose signature lists a required ``= Field(...)`` field after a default.
 
     Such a field, its own or inherited, is a dataclass default, so the class is created, but its validator

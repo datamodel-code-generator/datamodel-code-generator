@@ -26,7 +26,7 @@ from datamodel_code_generator._shared_types import Error, SchemaParseError
 from datamodel_code_generator.python_literal import stable_repr
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Generator, Iterable, Mapping
+    from collections.abc import Callable, Generator, Iterable, Mapping, Sequence
 
     from datamodel_code_generator._source import YamlValue
 
@@ -78,7 +78,7 @@ class ArrayIndexOutOfRangeError(Error):
     """A syntactically valid JSON Pointer array index beyond a list's length (row ``refusing``)."""
 
 
-def _array_item(value: list[YamlValue], token: str) -> YamlValue:
+def _array_item(value: Sequence[YamlValue], token: str) -> YamlValue:
     """Return a list's item by an RFC 6901 array index; any other token is an error (row ``refusing``)."""
     if not is_array_index(token):
         msg = f"Invalid JSON pointer array index {stable_repr(token)}: expected a non-negative integer."

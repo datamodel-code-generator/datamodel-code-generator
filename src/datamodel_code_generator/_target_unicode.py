@@ -113,7 +113,7 @@ def _ranges(texts: Iterable[str]) -> list[tuple[int, int]]:
     return sorted(ranges)
 
 
-def _without(ranges: list[tuple[int, int]], code_points: Iterable[int]) -> list[tuple[int, int]]:
+def _without(ranges: Sequence[tuple[int, int]], code_points: Iterable[int]) -> list[tuple[int, int]]:
     """Return ranges without the given code points."""
     points = sorted(code_points)
     result: list[tuple[int, int]] = []
@@ -269,7 +269,7 @@ class _TargetUnicode:
         return _host_case(character)
 
     @staticmethod
-    def lower_at(value: str, cases: list[_Case], index: int) -> str:
+    def lower_at(value: str, cases: Sequence[_Case], index: int) -> str:
         """Return the lowercase of a character of text, applying the final sigma rule as `str.lower()` does."""
         if value[index] != _SIGMA:
             return cases[index].lower

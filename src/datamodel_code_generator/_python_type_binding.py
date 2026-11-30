@@ -18,7 +18,7 @@ from datamodel_code_generator._python_type_annotation import (
 from datamodel_code_generator.imports import _import_key
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
 
     from datamodel_code_generator.imports import Import, _ImportKey
 
@@ -48,7 +48,7 @@ class BoundPythonType:
     expression: PythonTypeExpr
     imports: tuple[Import, ...]
 
-    def __deepcopy__(self, _memo: dict[int, object]) -> BoundPythonType:
+    def __deepcopy__(self, _memo: Mapping[int, object]) -> BoundPythonType:
         """Share the immutable binding across copied model graphs."""
         return self
 

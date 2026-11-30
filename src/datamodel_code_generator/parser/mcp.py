@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections import ChainMap
-from collections.abc import Mapping, MutableMapping
+from collections.abc import Mapping, MutableMapping, Sequence
 from typing import Any, Literal, TypeAlias
 
 from pydantic import ConfigDict, Field, StrictStr, ValidationError
@@ -88,7 +88,7 @@ def _coerce_tool(value: Any, fallback_name: str | None = None) -> MCPTool | None
     return _parse_tool(value)
 
 
-def _validate_tools(value: list[Any], context: str) -> list[MCPTool]:
+def _validate_tools(value: Sequence[Any], context: str) -> list[MCPTool]:
     tools: list[MCPTool] = []
     for item in value:
         if tool := _coerce_tool(item):

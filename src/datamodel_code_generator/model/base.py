@@ -1888,7 +1888,7 @@ def _merge_config_of_generated_bases(extra_template_data: defaultdict[str, dict[
     extra_template_data[ALL_MODEL][_MERGE_CONFIG_OF_GENERATED_BASES_TEMPLATE_DATA_KEY] = True
 
 
-def _set_nested_model_default_factory_order(models: list[DataModel], metadata: NestedFactoryMetadata) -> None:
+def _set_nested_model_default_factory_order(models: Sequence[DataModel], metadata: NestedFactoryMetadata) -> None:
     """Publish the declaration order and the reference cycle of each model for the nested model factories."""
     for model in models:
         model.__dict__[_NESTED_MODEL_DEFAULT_FACTORY_ORDER_KEY] = metadata.order[id(model)]

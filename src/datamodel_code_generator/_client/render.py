@@ -105,7 +105,7 @@ from datamodel_code_generator._target_types import admits_none, styled_without_n
 from datamodel_code_generator.python_literal import stable_repr
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Iterator, Mapping
+    from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 
     from datamodel_code_generator._client.codec_plan import ClientCodecs, CodecBackend
     from datamodel_code_generator._client.codec_render import RenderedBindings, UseAccessors
@@ -3552,7 +3552,7 @@ class ClientRenderer:
             ),
         )
 
-    def example(self, keywords: list[tuple[str, ...]], resources: _Resources) -> dict[str, object]:
+    def example(self, keywords: Sequence[tuple[str, ...]], resources: _Resources) -> dict[str, object]:
         """Return the README's use of an operation: the client's arguments, the statements, and what they assume.
 
         The client sends to the operation's default server with the credentials of its first security alternative.

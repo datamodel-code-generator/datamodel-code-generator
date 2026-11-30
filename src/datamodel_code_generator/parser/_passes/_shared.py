@@ -109,6 +109,7 @@ from datamodel_code_generator.types import (
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
+    from collections.abc import Set as AbstractSet
 
     from typing_extensions import Unpack
 
@@ -281,7 +282,7 @@ def _detach_deferred_inherited_field_parents(field: DataModelFieldBase) -> None:
 
 def _restore_inherited_field_names_for_unique_aliases(
     builder: GraphBuilder,
-    fields: list[DataModelFieldBase],
+    fields: Sequence[DataModelFieldBase],
     inherited_fields: Mapping[str, DataModelFieldBase],
 ) -> bool:
     """Keep the Python name of every required inherited field when wire aliases must be unique; True when one moved."""
@@ -652,7 +653,7 @@ def merged_models(host: MergedDuplicatesHost, model: DataModel) -> list[DataMode
 
 def normalize_default_value_constraints(
     host: RuntimeExpressionFlagsHost,
-    models: list[DataModel],
+    models: Sequence[DataModel],
     *,
     data_type_manager: DataTypeManager,
     import_overrides: dict[str, str] | None,
@@ -959,7 +960,7 @@ def assignment_facts_of(model: AssignmentFactsHost) -> Callable[[DataModelFieldB
 def get_constructor_ordering_conflicts(
     model: DataModel,
     effective_fields: Mapping[str, tuple[DataModelFieldBase, DataModel, bool | None]],
-    required_assignment_names: set[str],
+    required_assignment_names: AbstractSet[str],
     facts_of: Callable[[DataModelFieldBase], AssignmentFacts],
     *,
     place_defaults: bool = True,
@@ -1020,7 +1021,7 @@ ConstructorPlaces: TypeAlias = Literal["collected", "legacy-struct-conflicts-at-
 def get_constructor_conflicts(
     model: DataModel,
     effective_fields: Mapping[str, tuple[DataModelFieldBase, DataModel, bool | None]],
-    required_assignment_names: set[str],
+    required_assignment_names: AbstractSet[str],
     facts_of: Callable[[DataModelFieldBase], AssignmentFacts],
     *,
     placed_bases: tuple[Sequence[DataModel], Mapping[int, Reference | None]] | None = None,
@@ -2242,7 +2243,7 @@ def module_members(host: ModuleMembersHost, models: list[DataModel], *, row: Mod
     return without_stand_ins(host, members) if row == "members-without-stand-ins" else members
 
 
-def keyed_module_members(members: list[DataModel]) -> KeyedModels:
+def keyed_module_members(members: Sequence[DataModel]) -> KeyedModels:
     """Key ``members``, the models that ``module_members`` took of a module's list, by model key."""
     return keyed_models(members, "module members")
 

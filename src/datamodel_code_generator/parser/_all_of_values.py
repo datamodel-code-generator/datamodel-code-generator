@@ -1848,7 +1848,7 @@ def _value_conjunctions(
 
 def _value_variants(
     parser: AllOfValuesHost,
-    conjunctions: list[_ValueConjunction],
+    conjunctions: Sequence[_ValueConjunction],
     *,
     objects_admitted: bool,
     leaves_unread: bool = False,

@@ -660,7 +660,7 @@ def _planned(
     planner: _WirePlanner,
     operation: OperationId,
     declaration: WireDeclaration,
-    names: list[tuple[object, str]],
+    names: Sequence[tuple[object, str]],
     *,
     written: bool = False,
 ) -> ParameterPlan | None:
@@ -833,7 +833,7 @@ def _style_of(declaration: WireDeclaration, location: ParameterLocation) -> tupl
 
 
 def _parameter(
-    planner: _WirePlanner, declaration: WireDeclaration, names: list[tuple[object, str]], *, written: bool
+    planner: _WirePlanner, declaration: WireDeclaration, names: Sequence[tuple[object, str]], *, written: bool
 ) -> ParameterPlan:
     source = declaration.use_site
     location, name = parameter_place(declaration)

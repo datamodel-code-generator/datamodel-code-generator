@@ -27,6 +27,8 @@ from datamodel_code_generator.parser._passes._state import ContextT, ResultT
 from datamodel_code_generator.reference import split_module_name
 
 if TYPE_CHECKING:
+    from collections.abc import Sequence
+
     from datamodel_code_generator._format_types import PythonVersion
     from datamodel_code_generator._internal_utils import HashableComparable
     from datamodel_code_generator.enums import ModuleSplitMode
@@ -246,7 +248,7 @@ def inspect_invalid_dotted_stdout(
     parser.source_data_fingerprint = source_fingerprint
 
 
-def model_inventory(parser: StdoutRepairHost[ContextT, ResultT], models: list[DataModel]) -> tuple[str, ...]:
+def model_inventory(parser: StdoutRepairHost[ContextT, ResultT], models: Sequence[DataModel]) -> tuple[str, ...]:
     """Return the paths of the models other than typed map values, which a retry with untyped values omits."""
     groups = parser._reuse_groups
     return tuple(sorted(model.path for model in models if not groups.is_typed_map_value(model)))

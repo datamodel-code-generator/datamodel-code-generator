@@ -60,6 +60,7 @@ from datamodel_code_generator.reference import Reference
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Mapping, Sequence
+    from collections.abc import Set as AbstractSet
     from pathlib import Path
 
     from datamodel_code_generator._model_keys import ModelKey
@@ -470,7 +471,7 @@ def _bases_beside_generic(
 
 
 def _bases_with_generic(
-    model: DataModel, generic: BaseClassDataType, kept: list[BaseClassDataType]
+    model: DataModel, generic: BaseClassDataType, kept: Sequence[BaseClassDataType]
 ) -> list[BaseClassDataType]:
     """Return the bases of ``model`` that keeps ``kept`` beside the generic base class, in the order it lists them.
 
@@ -508,7 +509,7 @@ def _bound_names(
     )
 
 
-def _unbound_generic_name(name: str, bound_names: set[str]) -> str:
+def _unbound_generic_name(name: str, bound_names: AbstractSet[str]) -> str:
     """Return ``name``, with ``_CLASH_SUFFIX`` added while another class or import of the output binds it."""
     while name in bound_names:
         name += _CLASH_SUFFIX

@@ -1830,7 +1830,7 @@ def _mark_element_facts(leaves: list[_Leaf], brackets: _Brackets) -> None:  # no
 _SOFT_KEYWORD_HEADERS: Final = frozenset({"match", "case"})
 
 
-def _read_soft_keyword_header(leaves: list[_Leaf], brackets: _Brackets) -> None:
+def _read_soft_keyword_header(leaves: Sequence[_Leaf], brackets: _Brackets) -> None:
     """Read a ``match`` or ``case`` header as black's tree has it: its keyword is no operand of a bracket or sign.
 
     The guard ``if`` of a ``case``, its first ``if`` outside brackets, is no conditional expression.
@@ -1844,7 +1844,7 @@ def _read_soft_keyword_header(leaves: list[_Leaf], brackets: _Brackets) -> None:
             return
 
 
-def _set_whitespace(leaves: list[_Leaf], brackets: _Brackets) -> None:
+def _set_whitespace(leaves: Sequence[_Leaf], brackets: _Brackets) -> None:
     """Give each leaf the whitespace black puts before it.
 
     In a definition's parameters a default takes spaces around its ``=`` when its parameter is annotated, and the
@@ -1881,7 +1881,7 @@ def _set_whitespace(leaves: list[_Leaf], brackets: _Brackets) -> None:
         previous = leaf
 
 
-def _inside_parameters(leaves: list[_Leaf], brackets: _Brackets, opener: int) -> bool:
+def _inside_parameters(leaves: Sequence[_Leaf], brackets: _Brackets, opener: int) -> bool:
     """Return whether the opener at ``opener``, or one around it, opens the parameters of a definition."""
     while opener >= 0:
         if leaves[opener].kind is _Kind.PARAMETERS:
@@ -1972,7 +1972,7 @@ def _keyword_children(leaves: list[_Leaf], brackets: _Brackets) -> list[tuple[in
     return spans
 
 
-def _statement_children(leaves: list[_Leaf], brackets: _Brackets) -> list[tuple[int, int]]:
+def _statement_children(leaves: Sequence[_Leaf], brackets: _Brackets) -> list[tuple[int, int]]:
     """Return the spans black wraps in invisible parentheses: after an annotation colon and after each ``=``.
 
     An annotation that holds a lambda before the value's ``=`` is not laid out.

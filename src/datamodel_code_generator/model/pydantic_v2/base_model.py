@@ -2205,7 +2205,7 @@ class _PydanticV2Model(DataModel):
         """
         decided: set[int] = set()
 
-        def apply_strictest(model: _PydanticV2Model, bases: list[_PydanticV2Model]) -> None:
+        def apply_strictest(model: _PydanticV2Model, bases: Sequence[_PydanticV2Model]) -> None:
             if not _merges_config_of_generated_bases(model) or model._sets_extra_itself():
                 return
             strictest = max(
