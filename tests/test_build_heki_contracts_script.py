@@ -126,6 +126,24 @@ def test_the_package_has_no_heki_finding_beyond_the_baseline(tmp_path: Path) -> 
     )
 
 
+@pytest.mark.allow_direct_assert("the guard of the contracts must fail the test, not be stored as an expected output")
+def test_the_baseline_allows_no_deep_warning() -> None:
+    """The baseline holds no site of the deep-warnings contract: ``DEEP_WARNINGS`` is the only allowance.
+
+    The removed checker had no baseline, and an entry here would count under the shared ``allowlist:heki-baseline``,
+    where an unrelated cleanup in the same change pays for it.
+    """
+    entries = tomllib.loads(BASELINE.read_text(encoding="utf-8")).get("entries", [])
+
+    deep = [entry for entry in entries if entry.get("target") in build_heki_contracts.DEEP_STACKLEVELS]
+
+    assert not deep, (
+        "the heki baseline allows a deep warning: list the function in DEEP_WARNINGS of "
+        "scripts/build_heki_contracts.py with the frame its stacklevel names, then regenerate scripts/heki.toml and "
+        f"the baseline\n{deep}"
+    )
+
+
 MODULE_LEVEL_CYCLES = """\
 [lint]
 select = ["IMP101"]

@@ -3,7 +3,7 @@ id = "pass-pipeline-reads-when-gates"
 category = "internal"
 title = "Read the when gates in the pass pipeline rule of the source model test"
 summary = "The source model test runs the when reading of the pass pipeline check over its forms, now that heki checks the deep warnings; the package writes the same output."
-refs = ["#1"]
+refs = ["#7664"]
 covers = [
     "source_model/every_rule_states_its_verdicts[pass-pipeline].txt",
 ]
