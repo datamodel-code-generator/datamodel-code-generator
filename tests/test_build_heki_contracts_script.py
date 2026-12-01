@@ -23,7 +23,7 @@ import pytest
 import tomllib
 
 from scripts import build_heki_contracts, check_ratchets
-from scripts.decision_homes import BuilderHome, DecisionHome, Home, Mark
+from scripts.decision_homes import BuilderHome, Caller, DecisionHome, Home, Mark
 from scripts.fact_tables import (
     ATTRIBUTE_FACTS,
     Access,
@@ -539,8 +539,8 @@ SEEDED_HOME_RECORD = DecisionHome(
         Home("core.py", "Detail"),
     ),
     core="",
-    adapters="",
-    sites=(Home("adapter.py", "site"), Home("adapter.py", "Site"), Home("whole.py")),
+    callers=(Caller("adapter.py", "site"), Caller("adapter.py", "Site"), Caller("whole.py"), Caller("parts/")),
+    unrouted=(Caller("through.py"),),
 )
 
 

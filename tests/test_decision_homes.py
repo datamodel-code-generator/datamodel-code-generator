@@ -1,7 +1,7 @@
-"""Tests for the decision homes of scripts/decision_homes.py: homes and sites are definitions their rows name.
+"""Tests for the decision homes of scripts/decision_homes.py: homes and callers are definitions their rows name.
 
 heki's contracts (`scripts/build_heki_contracts.py`) keep the reads of a row's homes inside its home modules and
-adapter sites. The passes a placement row puts its decision after are declared and write a fact the row reads.
+callers. The passes a placement row puts its decision after are declared and write a fact the row reads.
 """
 
 from __future__ import annotations
@@ -9,11 +9,13 @@ from __future__ import annotations
 import re
 from collections import Counter
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, get_args
 
 import pytest
+import tomllib
 
 from scripts._decision_home_reads import builder_problems, default_repo, missing
+from scripts._package_layers import SOURCE_ROOT, Layer, classify_source_path
 from scripts.build_architecture_docs import (
     DECISION_BEGIN_MARKER,
     DECISION_END_MARKER,
@@ -25,8 +27,11 @@ from scripts.build_architecture_docs import (
 from scripts.decision_homes import (
     BUILDER_HOMES,
     DECISION_HOMES,
+    LAYER,
+    PATH,
     PLACEMENTS,
     BuilderHome,
+    Caller,
     DecisionHome,
     Home,
     Mark,
@@ -37,50 +42,97 @@ from scripts.pass_decls import DECISION_DECLS, PASS_DECLS
 from scripts.where import SPAN, Page, Repo
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Collection, Iterable, Mapping
 
 
 ROOT = Path(__file__).parents[1]
 PACKAGE = "datamodel_code_generator"
 
 
-def _named(home: Home, cell: str) -> bool:
-    """Return whether a cell names a home: its file in a code span, and the last part of its name in one."""
+def _named(home: Home | Caller, cell: str, own: Collection[str] = ()) -> bool:
+    """Return whether a cell names a home or place: its file in a code span, and the last part of its name in one.
+
+    A directory is named by its path in a code span and a layer by its name in one before the word ``layer``; a place
+    in one of its row's own home modules (``own``) by its name alone.
+    """
+    if home.path.startswith(LAYER):
+        return f"`{home.path.removeprefix(LAYER)}` layer" in cell
     spans = SPAN.findall(cell)
+    if home.path.endswith("/"):
+        return home.path in spans
     files = {file for span in spans if (file := span.partition(":")[0]).endswith(".py")}
     words = {word for span in spans for word in re.findall(r"[A-Za-z_]\w*", span)}
-    cited = any(home.path == file or home.path.endswith(f"/{file}") for file in files)
+    cited = home.path in own or any(home.path == file or home.path.endswith(f"/{file}") for file in files)
     return cited and (not home.name or home.name.rpartition(".")[2] in words)
 
 
+def _gap(place: Caller) -> str | None:
+    """Return what src/ lacks of a place: its layer, its directory, or its module, definition (`missing`) or class.
+
+    A place may name an attribute of a class src/ defines (a field the decision reads); no code runs in it.
+    """
+    if place.path.startswith(LAYER):
+        layer = place.path.removeprefix(LAYER)
+        return None if layer in get_args(Layer) else f"{layer} is no layer of scripts/_package_layers.py"
+    if place.path.endswith("/"):
+        package = (SOURCE_ROOT / place.path / "__init__.py").is_file()
+        return None if package else f"src/{PACKAGE}/{place.path} is no package"
+    owner, _, _ = place.name.rpartition(".")
+    gap = missing(Home(place.path, place.name))
+    return None if gap and owner and missing(Home(place.path, owner)) is None else gap
+
+
+def _holds(place: Caller, path: str, qualname: str = "") -> bool:
+    """Return whether a place holds a scope of a module: its layer, its directory, its module, or its def within."""
+    if place.path.startswith(LAYER):
+        return classify_source_path(SOURCE_ROOT / path) == place.path.removeprefix(LAYER)
+    if place.path.endswith("/"):
+        return path.startswith(place.path)
+    named = not place.name or qualname == place.name or qualname.startswith(f"{place.name}.")
+    return place.path == path and named
+
+
+def _note_paths(note: str) -> list[str]:
+    """Return the modules and directories of the package a note names in code spans of its own, not as ``PATH``."""
+    return [
+        span
+        for span in SPAN.findall(note)
+        if (path := span.partition(":")[0]) != "__init__.py"
+        and not path.startswith("/")
+        and path.endswith((".py", "/"))
+        and ((SOURCE_ROOT / path).is_file() if path.endswith(".py") else (SOURCE_ROOT / path / "__init__.py").is_file())
+    ]
+
+
 def _problems(records: Iterable[DecisionHome]) -> list[str]:
-    """Return what is wrong with records: a home or site src/ lacks, one its cell does not name, or no home at all."""
+    """Return what is wrong with records: a home or place src/ lacks or its cell does not name, or no home at all.
+
+    A note names no module or directory of the package but through its place's ``PATH``, and an unrouted place is
+    no caller, nor held by one.
+    """
     problems: list[str] = []
     for record in records:
         key = f"{record.decision[:60]}..."
         if not record.homes:
             problems.append(f"{key}: no home")
-        for kind, cell, homes in (("core", record.core, record.homes), ("adapters", record.adapters, record.sites)):
-            for home in homes:
-                if (gap := missing(home)) is not None:
+        cells = (
+            ("core", record.core, record.homes),
+            ("adapters", record.adapters, (*record.callers, *record.unrouted)),
+        )
+        for kind, cell, places in cells:
+            for place in places:
+                if (gap := missing(place) if isinstance(place, Home) else _gap(place)) is not None:
                     problems.append(f"{key}: {gap}")
-                elif not _named(home, cell):
-                    problems.append(f"{key}: the {kind} cell does not name {':'.join(filter(None, home))}")
-                elif kind == "adapters" and not home.name and (named := _named_after(home, cell)):
-                    problems.append(f"{key}: the adapters cell names `{named}` after {home.path}, no whole-module site")
+                elif not _named(place, cell, {home.path for home in record.homes} if kind == "adapters" else set()):
+                    problems.append(f"{key}: the {kind} cell does not name {':'.join(filter(None, place[:2]))}")
+        for place in (*record.callers, *record.unrouted):
+            problems.extend(f"{key}: a note names {path} outside its place" for path in _note_paths(place.note))
+        problems.extend(
+            f"{key}: {':'.join(filter(None, place[:2]))} is unrouted and a caller holds it"
+            for place in record.unrouted
+            if any(_holds(caller, place.path, place.name) for caller in record.callers)
+        )
     return problems
-
-
-def _named_after(home: Home, cell: str) -> str:
-    """Return the name a cell gives right after the file of a whole-module site (`` `f.py`: `x` ``, `` `f.py` (`x` ``).
-
-    A cell states a whole module by citing its file with no name after it; a name it gives there that no scope
-    carries (a constant, a parameter, an alias) must not widen the site to the module.
-    """
-    for match in re.finditer(r"`([^`:]+\.py)`(?::| \()\s*`([^`]+)`", cell):
-        if home.path == match[1] or home.path.endswith(f"/{match[1]}"):
-            return match[2]
-    return ""
 
 
 def placement_problems(records: Iterable[Placement]) -> list[str]:
@@ -122,6 +174,45 @@ def placement_problems(records: Iterable[Placement]) -> list[str]:
 def test_decision_homes_are_defined_in_src() -> None:
     """Every home of a record is a definition of src/ that the record's core cell names."""
     problems = _problems(DECISION_HOMES)
+
+    assert not problems, "\n".join(problems)
+
+
+def _held_reports(records: Iterable[DecisionHome], entries: Iterable[Mapping[str, object]]) -> list[str]:
+    """Return the reported reads of a row's homes that a module, directory or layer among its callers holds.
+
+    Such a caller would let heki drop a read the baseline records as debt: a row names the def that reads its home
+    instead, or leaves the read reported.
+    """
+    reads = [
+        (str(entry["target"]), str(entry["path"]).removeprefix(f"src/{PACKAGE}/"), str(entry["qualname"]))
+        for entry in entries
+        if entry.get("rule_code") == "MUT204"
+    ]
+    problems: list[str] = []
+    for record in records:
+        targets = {_dotted(home) for home in record.homes}
+        problems.extend(
+            f"{record.decision[:60]}...: {place.path} holds the reported read {path}:{qualname} of {target}"
+            for place in record.callers
+            if not place.name
+            for target, path, qualname in reads
+            if target in targets and _holds(place, path, qualname)
+        )
+    return problems
+
+
+def _dotted(home: Home) -> str:
+    """Return the dotted path of a home's definition, as heki names its target."""
+    parts = home.path.removesuffix(".py").split("/")
+    return ".".join([PACKAGE, *parts[: -1 if parts[-1] == "__init__" else None], home.name])
+
+
+@pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
+def test_whole_callers_hold_no_reported_read() -> None:
+    """No module, directory or layer that a row names as a caller holds a read of its homes the baseline records."""
+    baseline = tomllib.loads((ROOT / "scripts" / "heki_baseline.toml").read_text(encoding="utf-8"))
+    problems = _held_reports(DECISION_HOMES, baseline["entries"])
 
     assert not problems, "\n".join(problems)
 
@@ -180,45 +271,72 @@ SEEDED = (
         ),
         core="`types.py`: `no_such_decision`, `DataType.no_such_member`; `no_such_module.py:decide`; "
         "`parser/_intersection.py:json_values_equal`",
-        adapters="`types.py:no_such_site`",
-        sites=(Home("types.py", "no_such_site"),),
+        callers=(Caller("types.py", "no_such_site"), Caller("no_such_dir/"), Caller(f"{LAYER}no-such-layer")),
     ),
     DecisionHome(
         "seeded: a home the core cell does not name",
         homes=(Home("types.py", "DataType.admits_none"), Home("_json_schema.py")),
         core="`types.py:DataType`",
-        adapters="`types.py:DataType`",
-        sites=(Home("types.py", "DataType.admits_none"),),
+        callers=(Caller("types.py", "DataType.admits_none", f"`{PATH}:DataType`"),),
     ),
     DecisionHome(
-        "seeded: a whole-module site the cell qualifies",
+        "seeded: a note that names a module",
         homes=(Home("types.py", "DataType"),),
         core="`types.py:DataType`",
-        adapters="`parser/avro.py` (`NULL_SCHEMA`), `_json_schema.py`",
-        sites=(Home("parser/avro.py"), Home("_json_schema.py")),
+        callers=(Caller("parser/avro.py", note=f"`{PATH}` (`NULL_SCHEMA`, as `_json_schema.py` reads it)"),),
     ),
-    DecisionHome("seeded: no home", homes=(), core="", adapters="", sites=()),
+    DecisionHome(
+        "seeded: an unrouted place a caller holds",
+        homes=(Home("types.py", "DataType"),),
+        core="`types.py:DataType`",
+        callers=(Caller("parser/"), Caller("types.py", "DataType")),
+        unrouted=(Caller("parser/avro.py"), Caller("types.py", "DataType")),
+    ),
+    DecisionHome("seeded: no home", homes=(), core="", callers=()),
 )
-"""Records whose homes or sites src/ does not define, or that their cells do not name or qualify."""
+"""Records whose homes or places src/ does not define, that their cells do not name, or whose places overlap."""
 
 
 @pytest.mark.allow_direct_assert("the problems of seeded records are the check's verdict, not a stored output")
 def test_decision_home_check_fails_on_seeded_records() -> None:
-    """A missing function, module or class member, an import, an unnamed home or site and no home are problems."""
+    """A missing home or place, an import, an unnamed home, a module a note names, an unrouted caller are problems."""
     assert _problems(SEEDED) == [
         "seeded: homes src/ lacks...: types.py defines no no_such_decision",
         f"seeded: homes src/ lacks...: src/{PACKAGE}/no_such_module.py does not exist",
         "seeded: homes src/ lacks...: types.py defines no DataType.no_such_member",
         "seeded: homes src/ lacks...: parser/_intersection.py defines no json_values_equal",
         "seeded: homes src/ lacks...: types.py defines no no_such_site",
+        f"seeded: homes src/ lacks...: src/{PACKAGE}/no_such_dir/ is no package",
+        "seeded: homes src/ lacks...: no-such-layer is no layer of scripts/_package_layers.py",
         "seeded: a home the core cell does not name...: the core cell does not name types.py:DataType.admits_none",
         "seeded: a home the core cell does not name...: the core cell does not name _json_schema.py",
         "seeded: a home the core cell does not name...: the adapters cell does not name types.py:DataType.admits_none",
-        (
-            "seeded: a whole-module site the cell qualifies...: "
-            "the adapters cell names `NULL_SCHEMA` after parser/avro.py, no whole-module site"
-        ),
+        "seeded: a note that names a module...: a note names _json_schema.py outside its place",
+        "seeded: an unrouted place a caller holds...: parser/avro.py is unrouted and a caller holds it",
+        "seeded: an unrouted place a caller holds...: types.py:DataType is unrouted and a caller holds it",
         "seeded: no home...: no home",
+    ]
+
+
+@pytest.mark.allow_direct_assert("the problems of seeded records are the check's verdict, not a stored output")
+def test_whole_caller_check_fails_on_a_seeded_reported_read() -> None:
+    """A directory caller holding a recorded read of the row's home is a problem; a def caller and another home not."""
+    record = SEEDED[3]._replace(unrouted=())
+    entries = [
+        {"rule_code": "MUT204", "target": f"{PACKAGE}.types.DataType", "path": f"src/{PACKAGE}/parser/avro.py"}
+        | {"qualname": qualname}
+        for qualname in ("<module>", "AvroParser.parse")
+    ] + [
+        {"rule_code": "MUT204", "target": f"{PACKAGE}.types.DataTypeManager", "path": f"src/{PACKAGE}/parser/x.py"}
+        | {"qualname": "f"},
+        {"rule_code": "MUT204", "target": f"{PACKAGE}.types.DataType", "path": f"src/{PACKAGE}/types.py"}
+        | {"qualname": "DataType.copy"},
+    ]
+
+    assert _held_reports([record], entries) == [
+        f"seeded: an unrouted place a caller holds...: parser/ holds the reported read parser/avro.py:{qualname} of "
+        f"{PACKAGE}.types.DataType"
+        for qualname in ("<module>", "AvroParser.parse")
     ]
 
 
