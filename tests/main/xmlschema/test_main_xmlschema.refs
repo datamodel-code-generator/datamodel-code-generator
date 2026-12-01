@@ -13,6 +13,11 @@ rebound_prefix	main/xmlschema/main_xmlschema/attribute_ref_type_scope[rebound_pr
 root	main/xmlschema/main_xmlschema/attribute_ref_type_scope[root].payload.txt	= main/xmlschema/main_xmlschema/attribute_ref_type_scope[rebound_prefix].payload.txt
 root	main/xmlschema/main_xmlschema/attribute_ref_type_scope[root].py
 root	main/xmlschema/main_xmlschema/attribute_ref_type_scope[root].warnings.txt	= main/xmlschema/main_xmlschema/attribute_ref_type_scope[rebound_prefix].warnings.txt
+[test_main_xmlschema_boolean_attribute_spellings]
+api-boolean_attribute_spellings	main/xmlschema/main_xmlschema/boolean_attribute_spellings[api-boolean_attribute_spellings].py
+api-boolean_attribute_whitespace	main/xmlschema/main_xmlschema/boolean_attribute_spellings[api-boolean_attribute_whitespace].py
+cli-boolean_attribute_spellings	main/xmlschema/main_xmlschema/boolean_attribute_spellings[cli-boolean_attribute_spellings].py	= main/xmlschema/main_xmlschema/boolean_attribute_spellings[api-boolean_attribute_spellings].py
+cli-boolean_attribute_whitespace	main/xmlschema/main_xmlschema/boolean_attribute_spellings[cli-boolean_attribute_whitespace].py	= main/xmlschema/main_xmlschema/boolean_attribute_spellings[api-boolean_attribute_whitespace].py
 [test_main_xmlschema_boolean_whitespace_defaults]
 	main/xmlschema/main_xmlschema/boolean_whitespace_defaults.py
 [test_main_xmlschema_builtin_datatypes_matrix]
@@ -31,6 +36,8 @@ root	main/xmlschema/main_xmlschema/attribute_ref_type_scope[root].warnings.txt	=
 	main/xmlschema/main_xmlschema/datetime_classes_naive.py
 [test_main_xmlschema_default_open_content_applies_to_empty]
 	main/xmlschema/main_xmlschema/default_open_content_applies_to_empty.py
+[test_main_xmlschema_default_open_content_applies_to_empty_whitespace]
+	main/xmlschema/main_xmlschema/default_open_content_applies_to_empty_whitespace.py
 [test_main_xmlschema_directory_input_ignores_its_own_output]
 	main/xmlschema/main_xmlschema/directory_input_ignores_its_own_output.tree/
 [test_main_xmlschema_edge_cases]

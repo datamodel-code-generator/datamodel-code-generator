@@ -144,6 +144,11 @@ def _occurs(owner: ET.Element) -> _Occurs:
     return _Occurs(min_occurs, max_occurs, max_occurs != "0", min_occurs == "0", max_occurs not in {None, "1"})
 
 
+def _xsd_boolean_attribute(element: ET.Element, name: str) -> bool:
+    """Read an xs:boolean attribute: ``true`` and ``1`` (whitespace collapsed) are true, anything else is false."""
+    return (value := element.get(name)) is not None and _safe_bool(value) is True
+
+
 _NUMERIC_FACET_KEYS = {
     "minInclusive": "minimum",
     "maxInclusive": "maximum",
@@ -507,7 +512,7 @@ class _XMLSchemaConverter:
             for key, element in self.elements.items()
             if key in self.local_elements
             and element.get("name")
-            and element.get("abstract") != "true"
+            and not _xsd_boolean_attribute(element, "abstract")
             and key not in self.substitution_members
         ]
 
@@ -870,9 +875,9 @@ class _XMLSchemaConverter:
             _first_xsd_child(element, "simpleType") if default is not None else None,
             element,
         )
-        if element.get("nillable") in {"true", "1"}:
+        if _xsd_boolean_attribute(element, "nillable"):
             schema = with_null(_copy_schema(schema), "type-list")
-        if element.get("abstract") == "true":
+        if _xsd_boolean_attribute(element, "abstract"):
             schema["x-xsd-abstract"] = True
         return schema
 
@@ -1140,7 +1145,9 @@ class _XMLSchemaConverter:
         if (
             self.default_open_content is not None
             and _first_xsd_child(self.default_open_content, "any") is not None
-            and (self._has_explicit_content(owner) or self.default_open_content.get("appliesToEmpty") in {"true", "1"})
+            and (
+                self._has_explicit_content(owner) or _xsd_boolean_attribute(self.default_open_content, "appliesToEmpty")
+            )
         ):
             schema["additionalProperties"] = True
 
@@ -1364,7 +1371,7 @@ class _XMLSchemaConverter:
         *additional_owners: ET.Element,
     ) -> None:
         for candidate in (owner, *additional_owners):
-            if candidate.get("mixed") == "true":
+            if _xsd_boolean_attribute(candidate, "mixed"):
                 schema.setdefault("properties", {})["value"] = _copy_schema(STRING_SCHEMA)
                 return
 
@@ -1374,7 +1381,7 @@ class _XMLSchemaConverter:
             return None
         schemas = []
         head_element = self.elements.get(head_key)
-        if head_element is not None and head_element.get("abstract") != "true":
+        if head_element is not None and not _xsd_boolean_attribute(head_element, "abstract"):
             schemas.append({"$ref": self._element_ref(head_key)})
         schemas.extend({"$ref": self._element_ref(key)} for key in sorted(member_keys, key=self._sort_key))
         return {"anyOf": schemas} if len(schemas) > 1 else schemas[0]

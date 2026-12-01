@@ -317,6 +317,28 @@ def test_main_xmlschema_nillable_boolean(output_file: Path) -> None:
     )
 
 
+@pytest.mark.parametrize("name", ["boolean_attribute_spellings", "boolean_attribute_whitespace"])
+@pytest.mark.parametrize("entrypoint", ["cli", "api"])
+def test_main_xmlschema_boolean_attribute_spellings(output_file: Path, name: str, entrypoint: str) -> None:
+    """Read every xs:boolean attribute of the converter through one reader (#7719).
+
+    ``abstract`` (of a substitution head and of a root element), ``mixed`` (of a complex type and of complex
+    content) and ``nillable`` take ``1`` and ``0`` as ``true`` and ``false`` do, and the whitespace of the lexical
+    value is collapsed (XML Schema Part 2, ``boolean`` has ``whiteSpace`` ``collapse``). ``boolean_attribute_spellings``
+    is a schema a validating XSD library loads; the whitespace spellings of ``boolean_attribute_whitespace`` are
+    valid by the specification, but libxml2 rejects them, so that schema has no native check.
+    """
+    source = XML_SCHEMA_DATA_PATH / f"{name}.xsd"
+    if entrypoint == "cli":
+        run_main_and_assert(input_path=source, output_path=output_file, input_file_type="xmlschema")
+    else:
+        run_generate_file_and_assert(
+            input_path=source, output_path=output_file, input_file_type=InputFileType.XMLSchema
+        )
+    if name == "boolean_attribute_spellings":
+        etree.XMLSchema(etree.parse(str(source)))
+
+
 def test_main_xmlschema_temporal_defaults(output_file: Path) -> None:
     """Generate typed defaults for XML Schema temporal lexical values."""
     run_main_and_assert(
@@ -765,6 +787,15 @@ def test_main_xmlschema_default_open_content_applies_to_empty(output_file: Path)
     """Apply defaultOpenContent to empty complex content only when requested."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "default_open_content_applies_to_empty.xsd",
+        output_path=output_file,
+        input_file_type="xmlschema",
+    )
+
+
+def test_main_xmlschema_default_open_content_applies_to_empty_whitespace(output_file: Path) -> None:
+    """Read the whitespace of an xs:boolean appliesToEmpty value as the specification collapses it (#7719)."""
+    run_main_and_assert(
+        input_path=XML_SCHEMA_DATA_PATH / "default_open_content_applies_to_empty_whitespace.xsd",
         output_path=output_file,
         input_file_type="xmlschema",
     )
