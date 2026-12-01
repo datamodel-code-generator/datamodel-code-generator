@@ -205,6 +205,11 @@ class _JsonSchemaRuntimeValidationBase(_JsonSchemaRuntimeValidationBaseCore):
                         return
 
 
+class Range(BaseModel):
+    start: int
+    end: int | None = None
+
+
 class OrderRequest(_JsonSchemaRuntimeValidationBase):
     __json_schema_required_groups_paths__: ClassVar[tuple[tuple[object, ...], ...]] = (
         (
@@ -222,11 +227,13 @@ class OrderRequest(_JsonSchemaRuntimeValidationBase):
                 ),
             ),
         ),
+        ((('range',),), ((('not', ((('end',),),)),), ())),
     )
 
     kind: str | None = None
     note: str | None = None
     tag: str | None = None
+    range: Range | None = None
 
 
 class OrderResponse(_JsonSchemaRuntimeValidationBase):
@@ -264,9 +271,13 @@ class OrderResponse(_JsonSchemaRuntimeValidationBase):
                 ),
             ),
         ),
+        ((('range',),), ((('not', ((('end',),),)),), ())),
+        ((('frozen',),), ((('required', ((('end',),),)),), ())),
     )
 
     id: int | None = None
     kind: str | None = None
     note: str | None = None
     tag: str | None = None
+    range: Range | None = None
+    frozen: Range | None = None

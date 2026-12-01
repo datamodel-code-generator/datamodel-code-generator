@@ -78,6 +78,7 @@ from datamodel_code_generator.parser._schema_reading import (
     _schema_dump,
 )
 from datamodel_code_generator.parser.base import get_special_path
+from datamodel_code_generator.reference import location_of
 from datamodel_code_generator.types import DataType, Types
 
 if TYPE_CHECKING:
@@ -307,7 +308,7 @@ class SchemaValidatorsHost(
 
 _IMPLIED_SUBSCHEMA_KEYWORDS = frozenset({"items", "propertyNames"})
 _CONSTANT_TYPES = frozenset({"boolean", "integer", "number"})
-_PathRule: TypeAlias = UniqueItemsRule | ConstantTypesRule | ContainsRule
+_PathRule: TypeAlias = UniqueItemsRule | ConstantTypesRule | ContainsRule | RequiredGroupsPathRule
 _Rule = TypeVar("_Rule")
 _Groups: TypeAlias = tuple[tuple[str, ...], ...]
 """Required-property groups by property names, each group the names all present together."""
@@ -959,8 +960,10 @@ def get_union_path_branch_rules(
     path: UniqueItemsPath,
     visited_refs: frozenset[_TargetNode],
     property_input_names: Mapping[str, tuple[str, ...]] | None,
+    *,
+    site_owners: tuple[JsonSchemaObject, ...] | None = (),
 ) -> tuple[list[tuple[JsonSchemaObject | bool, tuple[_PathRule, ...]]], list[_PathRule]]:
-    """Collect ordered path rules produced by each union branch."""
+    """Collect ordered path rules produced by each union branch; ``site_owners`` as for ``iter_path_rules``."""
     branch_rules: list[tuple[JsonSchemaObject | bool, tuple[_PathRule, ...]]] = []
     candidates: list[_PathRule] = []
     for item in items:
@@ -971,7 +974,15 @@ def get_union_path_branch_rules(
             continue
         branch = item
         rules = tuple(
-            iter_path_rules(parser, branch, path, visited_refs, property_input_names, include_properties=True)
+            iter_path_rules(
+                parser,
+                branch,
+                path,
+                visited_refs,
+                property_input_names,
+                include_properties=True,
+                site_owners=site_owners,
+            )
         )
         if (
             branch.ref
@@ -980,7 +991,15 @@ def get_union_path_branch_rules(
         ):
             rules = (
                 *rules,
-                *iter_path_rules(parser, target[0], path, target[1], property_input_names, include_properties=True),
+                *iter_path_rules(
+                    parser,
+                    target[0],
+                    path,
+                    target[1],
+                    property_input_names,
+                    include_properties=True,
+                    site_owners=None,
+                ),
             )
         branch_rules.append((branch, rules))
         candidates.extend(rule for rule in rules if rule not in candidates)
@@ -994,18 +1013,26 @@ def iter_union_path_rules(
     visited_refs: frozenset[_TargetNode],
     *,
     property_input_names: Mapping[str, tuple[str, ...]] | None = None,
+    site_owners: tuple[JsonSchemaObject, ...] | None = (),
 ) -> Iterator[_PathRule]:
     """Yield paths unconditionally required by every shape-compatible union branch.
 
-    The constants of the union itself are one rule over the values of every branch (``_union_constant_values``).
+    The constants of the union itself are one rule over the values of every branch (``_union_constant_values``). A
+    group rule set at the union's own path checks an object, so every branch that may accept an object must hold it.
     """
-    branch_rules, candidates = get_union_path_branch_rules(parser, items, path, visited_refs, property_input_names)
+    branch_rules, candidates = get_union_path_branch_rules(
+        parser, items, path, visited_refs, property_input_names, site_owners=site_owners
+    )
 
     for candidate in candidates:
         relative_path = candidate.path[len(path) :]
         if isinstance(candidate, ConstantTypesRule) and not relative_path:
             continue
-        container_type = parser._unique_items_path_container_type(relative_path)
+        container_type = (
+            "object"
+            if isinstance(candidate, RequiredGroupsPathRule) and not relative_path
+            else parser._unique_items_path_container_type(relative_path)
+        )
         for branch, rules in branch_rules:
             if not parser._schema_item_may_accept_container(branch, container_type, visited_refs):
                 continue
@@ -1211,6 +1238,95 @@ def get_executable_unique_items_paths(  # noqa: PLR0911, PLR0912
         visited.remove(data_type_id)
 
 
+def _model_input_names(parser: SchemaValidatorsHost, model: DataModel) -> dict[str, tuple[str, ...]]:
+    """Return the raw input names of each property the fields of ``model`` and its bases declare."""
+    return {
+        property_name: parser._field_input_names(field)
+        for field in model.iter_all_fields()
+        if (property_name := _field_source_name(field)) is not None
+    }
+
+
+def _map_owners(
+    site_owners: tuple[JsonSchemaObject, ...] | None, obj: JsonSchemaObject, path: UniqueItemsPath
+) -> tuple[JsonSchemaObject, ...] | None:
+    """Return the site owners of the map values of ``obj``, which ``obj`` joins unless it is the holder's own input."""
+    return site_owners if site_owners is None or not path else (*site_owners, obj)
+
+
+def _site_group_rules(
+    parser: SchemaValidatorsHost,
+    site: JsonSchemaObject,
+    path: UniqueItemsPath,
+    site_owners: tuple[JsonSchemaObject, ...],
+) -> RequiredGroupsPathRule | None:
+    """Return the group rules a site typed as the class it references hands its holder at ``path``, None for none.
+
+    The site is a ``$ref`` beside keywords its draft applies, or an allOf whose ``$ref`` members name one schema, of
+    which no model is built (a schema validator rule or a field of its own keeps a site a model, which checks its
+    rules itself), nor of an object whose map values hold it. The rules are those of its parts besides the ``$ref``
+    (``iter_schema_validation_sources`` without references): their ``required`` names the referenced schema does not
+    require already, their oneOf, anyOf and not groups and their if/then/else group rules, by the input names of the
+    class where its model is built already, else by JSON names; none then where an option lets a class take its field
+    names (--allow-population-by-field-name, an alias generator, serialization aliases: ``field_input_names``).
+    """
+    if site.ref:
+        refs = (site.ref,) if _ref_siblings_read(parser, site) else ()
+    else:
+        refs = tuple(_inherited_schemas.iter_allof_refs(parser, site)) if site.allOf else ()
+    if len(ref_paths := {_schema_refs.ref_path(parser, ref) for ref in refs}) != 1:
+        return None
+    sources = list(iter_schema_validation_sources(parser, site, include_references=False))
+    if not any(
+        source.required or _group_rules(parser, source) or get_conditional_predicate(parser, source)
+        for source in sources
+    ) or any(_builds_model(parser, schema) for schema in (site, *site_owners)):
+        return None
+    reference = parser.model_resolver.references.get(ref_path := ref_paths.pop())
+    if reference is not None and isinstance(model := reference.source, DataModel):
+        names_by_property = _model_input_names(parser, model)
+    elif (
+        parser.config.allow_population_by_field_name
+        or parser.config.alias_generator
+        or parser.config.use_serialization_alias
+    ):
+        return None
+    else:
+        names_by_property = {}
+    base_required = (
+        frozenset()
+        if parser._resolve_external_ref_mapping(refs[0]) is not None
+        else _inherited_schemas.required_names_at(parser, ref_path)
+    )
+    group_rules: list[tuple[GroupKeyword, _Groups]] = []
+    conditional_rules: list[ConditionalGroupRules] = []
+    for source in sources:
+        if not parser.force_optional_for_required_fields and (
+            required := tuple(name for name in source.required if name not in base_required)
+        ):
+            group_rules.append(("required", (required,)))
+        group_rules.extend(_group_rules(parser, source))
+        if conditional := _conditional_group_rules(parser, source, names_by_property, own_required=True):
+            _add_rule(conditional_rules, conditional)
+    if not group_rules and not conditional_rules:
+        return None
+    return RequiredGroupsPathRule(
+        path=path,
+        group_rules=tuple(
+            (keyword, parser._required_group_input_names(groups, names_by_property))
+            for keyword, groups in dict.fromkeys(group_rules)
+        ),
+        conditional_rules=tuple(conditional_rules),
+    )
+
+
+def _builds_model(parser: SchemaValidatorsHost, schema: JsonSchemaObject) -> bool:
+    """Return whether a model is built from ``schema``: one records its location; True where it has none."""
+    return (location := schema.schema_location) is None or any(
+        location_of(model.reference) == location for model in parser.results
+    )
+
+
 def iter_path_rules(  # noqa: PLR0912
     parser: SchemaValidatorsHost,
     obj: JsonSchemaObject,
@@ -1219,13 +1335,19 @@ def iter_path_rules(  # noqa: PLR0912
     property_input_names: Mapping[str, tuple[str, ...]] | None = None,
     *,
     include_properties: bool = False,
+    site_owners: tuple[JsonSchemaObject, ...] | None = (),
 ) -> Iterator[_PathRule]:
     """Yield the compact path rules required by all applicable union branches.
 
     A ``uniqueItems`` array yields a ``UniqueItemsRule``, a ``contains`` the matcher reads a ``ContainsRule``
     (``_contains_rule``), and a const or enum a ``ConstantTypesRule``, also that of a schema it references: an Enum
-    class cannot check it.
+    class cannot check it. At a path other than the holder's own input, a site typed as the class it references
+    yields the group rules of its other parts (``_site_group_rules``). ``site_owners`` is None where the holder does
+    not type ``obj`` itself (a part of an allOf, a referenced schema, a property of an object model), else the objects
+    whose map values the walk entered, which must not be models of their own either.
     """
+    if site_owners is not None and path and (site_rule := _site_group_rules(parser, obj, path, site_owners)):
+        yield site_rule
     if obj.ref:
         if parser.collapse_root_models and (target := _schema_refs.unmapped_ref_target(parser, obj.ref, visited_refs)):
             yield from iter_path_rules(
@@ -1235,6 +1357,7 @@ def iter_path_rules(  # noqa: PLR0912
                 target[1],
                 property_input_names,
                 include_properties=include_properties,
+                site_owners=None,
             )
         elif (values := _ref_constant_values(parser, obj, visited_refs)) and (
             rule := _constant_types_rule(path, values)
@@ -1264,12 +1387,13 @@ def iter_path_rules(  # noqa: PLR0912
                 node_visited_refs,
                 property_input_names,
                 include_properties=include_properties,
+                site_owners=None,
             )
 
     for members in (obj.anyOf, obj.oneOf):
         if members:
             yield from iter_union_path_rules(
-                parser, members, path, visited_refs, property_input_names=property_input_names
+                parser, members, path, visited_refs, property_input_names=property_input_names, site_owners=site_owners
             )
 
     if include_properties:
@@ -1281,6 +1405,7 @@ def iter_path_rules(  # noqa: PLR0912
                     (*path, _input_names(property_input_names, property_name)),
                     visited_refs,
                     include_properties=True,
+                    site_owners=None,
                 )
 
     if isinstance(obj.items, JsonSchemaObject):
@@ -1290,7 +1415,12 @@ def iter_path_rules(  # noqa: PLR0912
             else None
         )
         yield from iter_path_rules(
-            parser, obj.items, (*path, items_path_step), visited_refs, include_properties=include_properties
+            parser,
+            obj.items,
+            (*path, items_path_step),
+            visited_refs,
+            include_properties=include_properties,
+            site_owners=site_owners,
         )
     for index, item in chain(
         enumerate(obj.items if isinstance(obj.items, list) else ()),
@@ -1298,7 +1428,12 @@ def iter_path_rules(  # noqa: PLR0912
     ):
         if isinstance(item, JsonSchemaObject):
             yield from iter_path_rules(
-                parser, item, (*path, index), visited_refs, include_properties=include_properties
+                parser,
+                item,
+                (*path, index),
+                visited_refs,
+                include_properties=include_properties,
+                site_owners=site_owners,
             )
 
     if (
@@ -1312,6 +1447,7 @@ def iter_path_rules(  # noqa: PLR0912
             (*path, (UNIQUE_ITEMS_ARRAY_TAIL_PATH_STEP, len(obj.items))),
             visited_refs,
             include_properties=include_properties,
+            site_owners=_map_owners(site_owners, obj, path),
         )
 
     for pattern, item in (obj.patternProperties or {}).items():
@@ -1322,6 +1458,7 @@ def iter_path_rules(  # noqa: PLR0912
                 (*path, (UNIQUE_ITEMS_MAPPING_PATTERN_VALUES_PATH_STEP, pattern, None)),
                 visited_refs,
                 include_properties=include_properties,
+                site_owners=_map_owners(site_owners, obj, path),
             )
 
     if isinstance(obj.additionalProperties, JsonSchemaObject):
@@ -1339,6 +1476,7 @@ def iter_path_rules(  # noqa: PLR0912
             (*path, additional_path_step),
             visited_refs,
             include_properties=include_properties,
+            site_owners=_map_owners(site_owners, obj, path),
         )
 
 
@@ -1581,11 +1719,7 @@ def add_path_rules_validator(
 
     def get_data_type_property_input_names(data_type: DataType) -> dict[str, tuple[str, ...]] | None:
         if data_type.reference and isinstance(data_type.reference.source, DataModel):
-            return {
-                property_name: parser._field_input_names(field)
-                for field in data_type.reference.source.iter_all_fields()
-                if (property_name := _field_source_name(field)) is not None
-            }
+            return _model_input_names(parser, data_type.reference.source)
         return None
 
     def add_rules(
@@ -1659,6 +1793,9 @@ def _register_path_rules(
     unique_items = [rule for rule in rules if isinstance(rule, UniqueItemsRule)]
     constant_types = [rule for rule in rules if isinstance(rule, ConstantTypesRule)]
     contains = [rule for rule in rules if isinstance(rule, ContainsRule)]
+    for rule in rules:
+        if isinstance(rule, RequiredGroupsPathRule):
+            _add_rule(runtime_validation.required_group_paths, rule)
     if unique_items or UniqueItemsRule in replaced_kinds:
         runtime_validation.unique_items.extend(unique_items)
         runtime_validation.replace_unique_items = UniqueItemsRule in replaced_kinds
@@ -2029,28 +2166,45 @@ def add_conditional_group_rules_validator(
     for the conditional bounds: a model whose own rules replace those of its base class still checks the base's.
     """
     for source in iter_schema_validation_sources(parser, obj):
-        if (predicate := get_conditional_predicate(parser, source)) is None:
+        if (conditional := _conditional_group_rules(parser, source, names_by_property, own_required=False)) is None:
             continue
-        then_rules, else_rules = (
-            tuple(
-                (keyword, parser._required_group_input_names(groups, names_by_property))
-                for keyword, groups in _branch_group_rules(parser, branch)
-            )
-            if isinstance(branch := get_conditional_schema(parser, source, keyword), JsonSchemaObject)
-            else ()
-            for keyword in ("then", "else")
-        )
-        if not then_rules and not else_rules:
-            continue
-        conditional = ConditionalGroupRules(
-            condition=_condition_input_names(predicate, names_by_property),
-            then_rules=then_rules,
-            else_rules=else_rules,
-        )
         _add_rule(
             parser._schema_runtime_validation(reference_path).required_group_paths,
             RequiredGroupsPathRule(path=(), group_rules=(), conditional_rules=(conditional,)),
         )
+
+
+def _conditional_group_rules(
+    parser: SchemaValidatorsHost,
+    source: JsonSchemaObject,
+    names_by_property: dict[str, tuple[str, ...]],
+    *,
+    own_required: bool,
+) -> ConditionalGroupRules | None:
+    """Return the group rules the then and else of the if/then/else of ``source`` put, None where they put none.
+
+    They are the rules of each branch besides its own ``required`` (``_branch_group_rules``), and with
+    ``own_required`` that ``required`` too, which a model's conditional required rule checks otherwise.
+    """
+    if (predicate := get_conditional_predicate(parser, source)) is None:
+        return None
+    then_rules, else_rules = (
+        tuple(
+            (keyword, parser._required_group_input_names(groups, names_by_property))
+            for keyword, groups in (
+                *((("required", (tuple(branch.required),)),) if own_required and branch.required else ()),
+                *_branch_group_rules(parser, branch),
+            )
+        )
+        if isinstance(branch := get_conditional_schema(parser, source, keyword), JsonSchemaObject)
+        else ()
+        for keyword in ("then", "else")
+    )
+    if not then_rules and not else_rules:
+        return None
+    return ConditionalGroupRules(
+        condition=_condition_input_names(predicate, names_by_property), then_rules=then_rules, else_rules=else_rules
+    )
 
 
 def add_schema_validators(  # noqa: PLR0917

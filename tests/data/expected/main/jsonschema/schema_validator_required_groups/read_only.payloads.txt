@@ -4,3 +4,6 @@
 {"id": 1, "tag": "t"} (invalid): rejected/rejected
 {"id": 1} (valid): accepted/accepted
 {"kind": "b"} (valid): accepted/accepted
+{"range": {"start": 1}} (valid): accepted/accepted
+{"range": {"start": 1, "end": 2}} (invalid): rejected/rejected
+{"frozen": {"start": 1}} (invalid): rejected/rejected

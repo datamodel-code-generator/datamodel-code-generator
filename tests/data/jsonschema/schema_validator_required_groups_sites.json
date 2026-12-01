@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sites",
+  "type": "object",
+  "properties": {
+    "direct": {"$ref": "#/$defs/Ladder"},
+    "open": {"allOf": [{"$ref": "#/$defs/Ladder"}, {"not": {"required": ["endValue"]}}]},
+    "sibling": {"$ref": "#/$defs/Ladder", "not": {"required": ["endValue"]}},
+    "needs": {"allOf": [{"$ref": "#/$defs/Ladder"}, {"required": ["endValue"]}]},
+    "either": {
+      "allOf": [{"$ref": "#/$defs/Ladder"}, {"anyOf": [{"required": ["endValue"]}, {"required": ["step"]}]}]
+    },
+    "switch": {
+      "allOf": [
+        {"$ref": "#/$defs/Ladder"},
+        {
+          "if": {"properties": {"start": {"const": 0}}, "required": ["start"]},
+          "then": {"not": {"required": ["endValue"]}},
+          "else": {"required": ["endValue"]}
+        }
+      ]
+    },
+    "list": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/Ladder"}, {"not": {"required": ["endValue"]}}]}},
+    "map": {
+      "type": "object",
+      "additionalProperties": {"allOf": [{"$ref": "#/$defs/Ladder"}, {"not": {"required": ["endValue"]}}]}
+    },
+    "nested": {
+      "type": "object",
+      "properties": {"inner": {"allOf": [{"$ref": "#/$defs/Ladder"}, {"not": {"required": ["endValue"]}}]}}
+    },
+    "union": {"anyOf": [{"allOf": [{"$ref": "#/$defs/Ladder"}, {"not": {"required": ["endValue"]}}]}, {"type": "null"}]},
+    "mixed": {"anyOf": [{"allOf": [{"$ref": "#/$defs/Ladder"}, {"not": {"required": ["endValue"]}}]}, {"$ref": "#/$defs/Other"}]},
+    "kept": {"allOf": [{"$ref": "#/$defs/Ladder"}, {"minProperties": 1}, {"not": {"required": ["endValue"]}}]},
+    "extended": {
+      "allOf": [{"$ref": "#/$defs/Ladder"}, {"properties": {"note": {"type": "string"}}, "not": {"required": ["endValue"]}}]
+    },
+    "named": {"$ref": "#/$defs/OpenLadder"},
+    "restated": {"allOf": [{"$ref": "#/$defs/Ladder"}, {"required": ["start"]}]},
+    "probe": {"$ref": "#/$defs/Probe"}
+  },
+  "$defs": {
+    "Ladder": {
+      "type": "object",
+      "required": ["start"],
+      "properties": {"start": {"type": "integer"}, "endValue": {"type": "integer"}, "step": {"type": "integer"}},
+      "additionalProperties": false
+    },
+    "OpenLadder": {"allOf": [{"$ref": "#/$defs/Ladder"}, {"not": {"required": ["endValue"]}}]},
+    "Other": {"type": "object", "required": ["name"], "properties": {"name": {"type": "string"}}},
+    "Probe": {
+      "type": "object",
+      "properties": {"scheme": {"allOf": [{"$ref": "#/$defs/Ladder"}, {"not": {"required": ["endValue"]}}]}}
+    }
+  }
+}

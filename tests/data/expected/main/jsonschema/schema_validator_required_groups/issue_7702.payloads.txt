@@ -1,0 +1,5 @@
+{"scheme": {"start": 1}} (valid): accepted/accepted
+{"scheme": {"start": 1, "end": 5}} (invalid): rejected/rejected
+Probe(scheme=Ladder(start=1)): accepted
+Probe(scheme=Ladder(start=1, end=5)): accepted
+Ladder(start=1, end=5): accepted

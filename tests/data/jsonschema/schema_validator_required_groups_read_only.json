@@ -6,7 +6,12 @@
     "id": {"type": "integer", "readOnly": true},
     "kind": {"type": "string"},
     "note": {"type": "string"},
-    "tag": {"type": "string"}
+    "tag": {"type": "string"},
+    "range": {"allOf": [{"$ref": "#/$defs/Range"}, {"not": {"required": ["end"]}}]},
+    "frozen": {"readOnly": true, "allOf": [{"$ref": "#/$defs/Range"}, {"required": ["end"]}]}
+  },
+  "$defs": {
+    "Range": {"type": "object", "required": ["start"], "properties": {"start": {"type": "integer"}, "end": {"type": "integer"}}}
   },
   "allOf": [
     {
