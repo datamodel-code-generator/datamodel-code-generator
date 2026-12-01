@@ -350,8 +350,10 @@ def group_contracts(contracts: Iterable[str]) -> list[str]:
             members[0][1],
             name=f"{members[0][2]['name']} +{len(members) - 1}",
             targets=list(dict.fromkeys(target for *_, targets in members for target in targets)),
-            **{key: value for key, value in members[0][2].items() if key not in _IDENTITY},
-            **({"targets_call_each_other": "report"} if members[0][1] == "call-owners" else {}),
+            **(
+                {key: value for key, value in members[0][2].items() if key not in _IDENTITY}
+                | ({"targets-call-each-other": "report"} if members[0][1] == "call-owners" else {})
+            ),
         )
         for members in groups.values()
     ]
@@ -753,6 +755,7 @@ def decision_home_contracts(repo: Repo, records: Iterable[DecisionHome] = DECISI
             "call-owners",
             name=f"home:{home.path}:{home.name}",
             targets=[f"{_module(home.path)}.{home.name}"],
+            targets_call_each_other="report",
             allowed_callers=sorted(allowed),
             references="reads",
             subclasses=False,

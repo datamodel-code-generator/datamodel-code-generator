@@ -411,13 +411,11 @@ subclasses = true
 name = "home:__main__.py:_imply_remote_refs"
 targets = ["datamodel_code_generator.__main__._imply_remote_refs"]
 allowed-callers = ["datamodel_code_generator.__main__:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_all_or_none.py:all_or_none"
 targets = ["datamodel_code_generator._all_or_none.all_or_none"]
 allowed-callers = ["datamodel_code_generator._all_or_none:*", "datamodel_code_generator._client.plan:*", "datamodel_code_generator._client.webhooks:*", "datamodel_code_generator._fastapi.plan:*", "datamodel_code_generator._mro:*", "datamodel_code_generator._reference_graph:*", "datamodel_code_generator._target_contract:*", "datamodel_code_generator._target_types:*", "datamodel_code_generator.http:*", "datamodel_code_generator.input_model:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_api_generation.py:artifact_text +1"
@@ -433,7 +431,6 @@ allowed-callers = ["datamodel_code_generator._api_generation:*", "datamodel_code
 name = "home:_caches.py:BoundedLru"
 targets = ["datamodel_code_generator._caches.BoundedLru"]
 allowed-callers = ["datamodel_code_generator._caches:*", "datamodel_code_generator._source:*", "datamodel_code_generator.http:*", "datamodel_code_generator.model.base:*", "datamodel_code_generator.parser.xmlschema:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_client/naming.py:header_constant +8"
@@ -444,7 +441,6 @@ allowed-callers = ["datamodel_code_generator._client.codec_render:*", "datamodel
 name = "home:_client/protocol_plan.py:missing_schema"
 targets = ["datamodel_code_generator._client.protocol_plan.missing_schema"]
 allowed-callers = ["datamodel_code_generator._client.pagination:*", "datamodel_code_generator._client.protocol_plan:*", "datamodel_code_generator._client.streams:*", "datamodel_code_generator._client.webhooks:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_client/protocols.py:selector_record +1"
@@ -460,7 +456,6 @@ allowed-callers = ["datamodel_code_generator._client.pagination:*", "datamodel_c
 name = "home:_client/streams.py:discriminator"
 targets = ["datamodel_code_generator._client.streams.discriminator"]
 allowed-callers = ["datamodel_code_generator._client.render:*", "datamodel_code_generator._client.sockets:*", "datamodel_code_generator._client.streams:*", "datamodel_code_generator._client.webhooks:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_config_fields.py:json_file +3"
@@ -481,19 +476,16 @@ allowed-callers = ["datamodel_code_generator._constraint_applicability:*", "data
 name = "home:_constraint_applicability.py:json_integer"
 targets = ["datamodel_code_generator._constraint_applicability.json_integer"]
 allowed-callers = ["datamodel_code_generator._builtin_formatter:*", "datamodel_code_generator._constraint_applicability:*", "datamodel_code_generator.parser._value_keywords:*", "datamodel_code_generator.types:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_constraint_applicability.py:json_number"
 targets = ["datamodel_code_generator._constraint_applicability.json_number"]
 allowed-callers = ["datamodel_code_generator._constraint_applicability:*", "datamodel_code_generator._recommend._signals:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_constraint_applicability.py:literal_check"
 targets = ["datamodel_code_generator._constraint_applicability.literal_check"]
 allowed-callers = ["datamodel_code_generator._constraint_applicability:*", "datamodel_code_generator.parser._value_keywords:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_container_kinds.py:ContainerClass +7"
@@ -504,19 +496,16 @@ allowed-callers = ["datamodel_code_generator._container_kinds:*", "datamodel_cod
 name = "home:_context_scope.py:context_values"
 targets = ["datamodel_code_generator._context_scope.context_values"]
 allowed-callers = ["datamodel_code_generator._context_scope:*", "datamodel_code_generator._naming_hint:*", "datamodel_code_generator._parse_memo:*", "datamodel_code_generator._source:*", "datamodel_code_generator.deprecations:*", "datamodel_code_generator.input_model:*", "datamodel_code_generator.model.base:*", "datamodel_code_generator.parser._passes._state:*", "datamodel_code_generator.parser.base:*", "datamodel_code_generator.reference:*", "datamodel_code_generator.util:*", "datamodel_code_generator.watch_dependencies:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_copy_on_change.py:unchanged"
 targets = ["datamodel_code_generator._copy_on_change.unchanged"]
 allowed-callers = ["datamodel_code_generator._copy_on_change:*", "datamodel_code_generator._python_type_annotation:*", "datamodel_code_generator.parser._imports_plan:*", "datamodel_code_generator.parser._inherited_schemas:*", "datamodel_code_generator.parser._passes.render_prep:*", "datamodel_code_generator.python_literal:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_document_reader.py:as_mapping"
 targets = ["datamodel_code_generator._document_reader.as_mapping"]
 allowed-callers = ["datamodel_code_generator.__main__:*", "datamodel_code_generator._agent_skill_cli:*", "datamodel_code_generator._alias_generators:*", "datamodel_code_generator._all_or_none:*", "datamodel_code_generator._api_generation:*", "datamodel_code_generator._api_types:*", "datamodel_code_generator._asyncapi_connections:*", "datamodel_code_generator._avro_detection:*", "datamodel_code_generator._builtin_formatter:*", "datamodel_code_generator._builtin_line_split:*", "datamodel_code_generator._caches:*", "datamodel_code_generator._cli_config:*", "datamodel_code_generator._cli_messages:*", "datamodel_code_generator._client{,.*}:*", "datamodel_code_generator._config_export:*", "datamodel_code_generator._config_fields:*", "datamodel_code_generator._copy_on_change:*", "datamodel_code_generator._debug:*", "datamodel_code_generator._document_reader:*", "datamodel_code_generator._fastapi{,.*}:*", "datamodel_code_generator._format_types:*", "datamodel_code_generator._generation_contract:*", "datamodel_code_generator._generation_timestamp:*", "datamodel_code_generator._graph:*", "datamodel_code_generator._input_model_transport:*", "datamodel_code_generator._internal_utils:*", "datamodel_code_generator._json_config_fields:*", "datamodel_code_generator._json_limits:*", "datamodel_code_generator._json_output:*", "datamodel_code_generator._lazy_exports:*", "datamodel_code_generator._leftover_files:*", "datamodel_code_generator._lock_plan:*", "datamodel_code_generator._model_keys:*", "datamodel_code_generator._mro:*", "datamodel_code_generator._naming_hint:*", "datamodel_code_generator._open_file_limit:*", "datamodel_code_generator._openapi_codec_plan:*", "datamodel_code_generator._openapi_features:*", "datamodel_code_generator._openapi_generation:*", "datamodel_code_generator._openapi_objects:*", "datamodel_code_generator._openapi_wire_plan:*", "datamodel_code_generator._option_names:*", "datamodel_code_generator._option_rules:*", "datamodel_code_generator._option_table:*", "datamodel_code_generator._output_comparison:*", "datamodel_code_generator._parse_memo:*", "datamodel_code_generator._parser_context:*", "datamodel_code_generator._paths:*", "datamodel_code_generator._process:*", "datamodel_code_generator._process_state:*", "datamodel_code_generator._project_config:*", "datamodel_code_generator._publication:*", "datamodel_code_generator._python_decorator:*", "datamodel_code_generator._python_target_names:*", "datamodel_code_generator._python_type_annotation:*", "datamodel_code_generator._python_type_annotation_codec:*", "datamodel_code_generator._python_type_binding:*", "datamodel_code_generator._python_type_import_registry:*", "datamodel_code_generator._python_type_runtime:*", "datamodel_code_generator._recommend_vocabulary:*", "datamodel_code_generator._recommend{,.*}:*", "datamodel_code_generator._records:*", "datamodel_code_generator._reference_graph:*", "datamodel_code_generator._registry_render:*", "datamodel_code_generator._run_record:*", "datamodel_code_generator._scc:*", "datamodel_code_generator._shadowed_modules:*", "datamodel_code_generator._shared_types:*", "datamodel_code_generator._site_facts:*", "datamodel_code_generator._source:*", "datamodel_code_generator._structured_output:*", "datamodel_code_generator._target_binding:*", "datamodel_code_generator._target_cli:*", "datamodel_code_generator._target_config:*", "datamodel_code_generator._target_contract:*", "datamodel_code_generator._target_documents:*", "datamodel_code_generator._target_format:*", "datamodel_code_generator._target_module:*", "datamodel_code_generator._target_naming:*", "datamodel_code_generator._target_operations:*", "datamodel_code_generator._target_render:*", "datamodel_code_generator._target_selection:*", "datamodel_code_generator._target_stdlib_data:*", "datamodel_code_generator._target_templates:*", "datamodel_code_generator._target_types:*", "datamodel_code_generator._target_unicode:*", "datamodel_code_generator._target_unicode_data:*", "datamodel_code_generator._template_data:*", "datamodel_code_generator._types{,.*}:*", "datamodel_code_generator._url_redaction:*", "datamodel_code_generator._user_keys:*", "datamodel_code_generator._xmlschema_detection:*", "datamodel_code_generator.agent_skill:*", "datamodel_code_generator.arguments:*", "datamodel_code_generator.base_config:*", "datamodel_code_generator.cli_options:*", "datamodel_code_generator.deprecations:*", "datamodel_code_generator.dynamic:*", "datamodel_code_generator.enums:*", "datamodel_code_generator.experimental:*", "datamodel_code_generator.format:*", "datamodel_code_generator.http:*", "datamodel_code_generator.imports:*", "datamodel_code_generator.input_model_result:*", "datamodel_code_generator.json_config:*", "datamodel_code_generator.model._compiled_template_runtime:*", "datamodel_code_generator.model._compiled_templates{,.*}:*", "datamodel_code_generator.model._constraints:*", "datamodel_code_generator.model._pydantic_imports:*", "datamodel_code_generator.model._template_dependencies:*", "datamodel_code_generator.model.dataclass:*", "datamodel_code_generator.model.field_name:*", "datamodel_code_generator.model.msgspec:*", "datamodel_code_generator.model.pydantic_base:*", "datamodel_code_generator.model.pydantic_v2{,.*}:*", "datamodel_code_generator.model.typed_dict:*", "datamodel_code_generator.model_metadata:*", "datamodel_code_generator.parser._all_of_values:*", "datamodel_code_generator.parser._api_reference:*", "datamodel_code_generator.parser._convert_common:*", "datamodel_code_generator.parser._field_copies:*", "datamodel_code_generator.parser._field_rows:*", "datamodel_code_generator.parser._graph_ids:*", "datamodel_code_generator.parser._held_null:*", "datamodel_code_generator.parser._imports_plan:*", "datamodel_code_generator.parser._incomplete_defaults:*", "datamodel_code_generator.parser._inheritance_check:*", "datamodel_code_generator.parser._inherited_schemas:*", "datamodel_code_generator.parser._init_exports:*", "datamodel_code_generator.parser._lightweight_types:*", "datamodel_code_generator.parser._object_maps:*", "datamodel_code_generator.parser._output_context:*", "datamodel_code_generator.parser._phases:*", "datamodel_code_generator.parser._pipeline:*", "datamodel_code_generator.parser._python_type_imports:*", "datamodel_code_generator.parser._rw_split:*", "datamodel_code_generator.parser._scc:*", "datamodel_code_generator.parser._schema_documents:*", "datamodel_code_generator.parser._schema_object:*", "datamodel_code_generator.parser._schema_reading:*", "datamodel_code_generator.parser._schema_refs:*", "datamodel_code_generator.parser._schema_validators:*", "datamodel_code_generator.parser._serialize_as_any:*", "datamodel_code_generator.parser._sites:*", "datamodel_code_generator.parser._stdout_repair:*", "datamodel_code_generator.parser._str_like_unions:*", "datamodel_code_generator.parser._tag_plan:*", "datamodel_code_generator.parser._type_overrides:*", "datamodel_code_generator.parser._union_constraints:*", "datamodel_code_generator.parser._union_member_order:*", "datamodel_code_generator.parser._union_tags:*", "datamodel_code_generator.parser._unique_sets:*", "datamodel_code_generator.parser._value_keywords:*", "datamodel_code_generator.parser._xmlschema_literals:*", "datamodel_code_generator.parser.asyncapi:*", "datamodel_code_generator.parser.avro:*", "datamodel_code_generator.parser.base:*", "datamodel_code_generator.parser.generation:*", "datamodel_code_generator.parser.graphql:*", "datamodel_code_generator.parser.jsonschema:*", "datamodel_code_generator.parser.mcp:*", "datamodel_code_generator.parser.openapi:*", "datamodel_code_generator.parser.openapi_media:*", "datamodel_code_generator.parser.openapi_scope:*", "datamodel_code_generator.parser.protobuf:*", "datamodel_code_generator.parser.schema_version:*", "datamodel_code_generator.parser.xmlschema:*", "datamodel_code_generator.parser:*", "datamodel_code_generator.preset:*", "datamodel_code_generator.preset_names:*", "datamodel_code_generator.prompt:*", "datamodel_code_generator.prompt_data:*", "datamodel_code_generator.python_literal:*", "datamodel_code_generator.remote_lock:*", "datamodel_code_generator.resources:*", "datamodel_code_generator.types:*", "datamodel_code_generator.util:*", "datamodel_code_generator.validators:*", "datamodel_code_generator.watch:*", "datamodel_code_generator.watch_dependencies:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_document_reader.py:descend +3"
@@ -527,25 +516,21 @@ allowed-callers = ["datamodel_code_generator._document_reader:*", "datamodel_cod
 name = "home:_document_reader.py:discriminator_mapping_ref"
 targets = ["datamodel_code_generator._document_reader.discriminator_mapping_ref"]
 allowed-callers = ["datamodel_code_generator._document_reader:*", "datamodel_code_generator._fastapi.source_document:*", "datamodel_code_generator.parser.openapi:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_document_reader.py:held_schema"
 targets = ["datamodel_code_generator._document_reader.held_schema"]
 allowed-callers = ["datamodel_code_generator._asyncapi_connections:*", "datamodel_code_generator._document_reader:*", "datamodel_code_generator._recommend._signals:*", "datamodel_code_generator.parser._schema_documents:*", "datamodel_code_generator.parser.asyncapi:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_document_reader.py:is_multi_format_schema_object"
 targets = ["datamodel_code_generator._document_reader.is_multi_format_schema_object"]
 allowed-callers = ["datamodel_code_generator._document_reader:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_document_reader.py:nesting_limit"
 targets = ["datamodel_code_generator._document_reader.nesting_limit"]
 allowed-callers = ["datamodel_code_generator._document_reader:*", "datamodel_code_generator._recommend:*", "datamodel_code_generator.parser._passes.settle:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_document_reader.py:schema_format_media_type +1"
@@ -566,19 +551,16 @@ allowed-callers = ["datamodel_code_generator._fastapi.routes:*", "datamodel_code
 name = "home:_generation_timestamp.py:current_timestamp"
 targets = ["datamodel_code_generator._generation_timestamp.current_timestamp"]
 allowed-callers = ["datamodel_code_generator.__main__:*", "datamodel_code_generator._api_generation:*", "datamodel_code_generator._generation:*", "datamodel_code_generator._generation_timestamp:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_graph.py:reach"
 targets = ["datamodel_code_generator._graph.reach"]
 allowed-callers = ["datamodel_code_generator.__main__:*", "datamodel_code_generator._agent_skill_cli:*", "datamodel_code_generator._alias_generators:*", "datamodel_code_generator._all_or_none:*", "datamodel_code_generator._api_generation:*", "datamodel_code_generator._api_types:*", "datamodel_code_generator._asyncapi_connections:*", "datamodel_code_generator._avro_detection:*", "datamodel_code_generator._builtin_formatter:*", "datamodel_code_generator._builtin_line_split:*", "datamodel_code_generator._caches:*", "datamodel_code_generator._cli_config:*", "datamodel_code_generator._cli_messages:*", "datamodel_code_generator._client{,.*}:*", "datamodel_code_generator._config_export:*", "datamodel_code_generator._config_fields:*", "datamodel_code_generator._copy_on_change:*", "datamodel_code_generator._debug:*", "datamodel_code_generator._document_reader:*", "datamodel_code_generator._fastapi{,.*}:*", "datamodel_code_generator._format_types:*", "datamodel_code_generator._generation_contract:*", "datamodel_code_generator._generation_timestamp:*", "datamodel_code_generator._graph:*", "datamodel_code_generator._input_model_transport:*", "datamodel_code_generator._internal_utils:*", "datamodel_code_generator._json_config_fields:*", "datamodel_code_generator._json_limits:*", "datamodel_code_generator._json_output:*", "datamodel_code_generator._lazy_exports:*", "datamodel_code_generator._leftover_files:*", "datamodel_code_generator._lock_plan:*", "datamodel_code_generator._model_keys:*", "datamodel_code_generator._mro:*", "datamodel_code_generator._naming_hint:*", "datamodel_code_generator._open_file_limit:*", "datamodel_code_generator._openapi_codec_plan:*", "datamodel_code_generator._openapi_features:*", "datamodel_code_generator._openapi_generation:*", "datamodel_code_generator._openapi_objects:*", "datamodel_code_generator._openapi_wire_plan:*", "datamodel_code_generator._option_names:*", "datamodel_code_generator._option_rules:*", "datamodel_code_generator._option_table:*", "datamodel_code_generator._output_comparison:*", "datamodel_code_generator._parse_memo:*", "datamodel_code_generator._parser_context:*", "datamodel_code_generator._paths:*", "datamodel_code_generator._process:*", "datamodel_code_generator._process_state:*", "datamodel_code_generator._project_config:*", "datamodel_code_generator._publication:*", "datamodel_code_generator._python_decorator:*", "datamodel_code_generator._python_target_names:*", "datamodel_code_generator._python_type_annotation:*", "datamodel_code_generator._python_type_annotation_codec:*", "datamodel_code_generator._python_type_binding:*", "datamodel_code_generator._python_type_import_registry:*", "datamodel_code_generator._python_type_runtime:*", "datamodel_code_generator._recommend_vocabulary:*", "datamodel_code_generator._recommend{,.*}:*", "datamodel_code_generator._records:*", "datamodel_code_generator._reference_graph:*", "datamodel_code_generator._registry_render:*", "datamodel_code_generator._run_record:*", "datamodel_code_generator._scc:*", "datamodel_code_generator._shadowed_modules:*", "datamodel_code_generator._shared_types:*", "datamodel_code_generator._site_facts:*", "datamodel_code_generator._source:*", "datamodel_code_generator._structured_output:*", "datamodel_code_generator._target_binding:*", "datamodel_code_generator._target_cli:*", "datamodel_code_generator._target_config:*", "datamodel_code_generator._target_contract:*", "datamodel_code_generator._target_documents:*", "datamodel_code_generator._target_format:*", "datamodel_code_generator._target_module:*", "datamodel_code_generator._target_naming:*", "datamodel_code_generator._target_operations:*", "datamodel_code_generator._target_render:*", "datamodel_code_generator._target_selection:*", "datamodel_code_generator._target_stdlib_data:*", "datamodel_code_generator._target_templates:*", "datamodel_code_generator._target_types:*", "datamodel_code_generator._target_unicode:*", "datamodel_code_generator._target_unicode_data:*", "datamodel_code_generator._template_data:*", "datamodel_code_generator._types{,.*}:*", "datamodel_code_generator._url_redaction:*", "datamodel_code_generator._user_keys:*", "datamodel_code_generator._xmlschema_detection:*", "datamodel_code_generator.agent_skill:*", "datamodel_code_generator.arguments:*", "datamodel_code_generator.base_config:*", "datamodel_code_generator.cli_options:*", "datamodel_code_generator.deprecations:*", "datamodel_code_generator.dynamic:*", "datamodel_code_generator.enums:*", "datamodel_code_generator.experimental:*", "datamodel_code_generator.format:*", "datamodel_code_generator.http:*", "datamodel_code_generator.imports:*", "datamodel_code_generator.input_model:*", "datamodel_code_generator.input_model_result:*", "datamodel_code_generator.json_config:*", "datamodel_code_generator.model._compiled_template_runtime:*", "datamodel_code_generator.model._compiled_templates{,.*}:*", "datamodel_code_generator.model._constraints:*", "datamodel_code_generator.model._pydantic_imports:*", "datamodel_code_generator.model._template_dependencies:*", "datamodel_code_generator.model.dataclass:*", "datamodel_code_generator.model.field_name:*", "datamodel_code_generator.model.msgspec:*", "datamodel_code_generator.model.pydantic_base:*", "datamodel_code_generator.model.pydantic_v2{,.*}:*", "datamodel_code_generator.model.typed_dict:*", "datamodel_code_generator.model_metadata:*", "datamodel_code_generator.parser._all_of_values:*", "datamodel_code_generator.parser._api_reference:*", "datamodel_code_generator.parser._convert_common:*", "datamodel_code_generator.parser._field_copies:*", "datamodel_code_generator.parser._field_rows:*", "datamodel_code_generator.parser._graph_ids:*", "datamodel_code_generator.parser._held_null:*", "datamodel_code_generator.parser._imports_plan:*", "datamodel_code_generator.parser._incomplete_defaults:*", "datamodel_code_generator.parser._inheritance_check:*", "datamodel_code_generator.parser._inherited_schemas:*", "datamodel_code_generator.parser._init_exports:*", "datamodel_code_generator.parser._lightweight_types:*", "datamodel_code_generator.parser._object_maps:*", "datamodel_code_generator.parser._output_context:*", "datamodel_code_generator.parser._passes{,.*}:*", "datamodel_code_generator.parser._phases:*", "datamodel_code_generator.parser._pipeline:*", "datamodel_code_generator.parser._python_type_imports:*", "datamodel_code_generator.parser._rw_split:*", "datamodel_code_generator.parser._scc:*", "datamodel_code_generator.parser._schema_documents:*", "datamodel_code_generator.parser._schema_object:*", "datamodel_code_generator.parser._schema_reading:*", "datamodel_code_generator.parser._schema_refs:*", "datamodel_code_generator.parser._schema_validators:*", "datamodel_code_generator.parser._serialize_as_any:*", "datamodel_code_generator.parser._sites:*", "datamodel_code_generator.parser._stdout_repair:*", "datamodel_code_generator.parser._str_like_unions:*", "datamodel_code_generator.parser._tag_plan:*", "datamodel_code_generator.parser._type_overrides:*", "datamodel_code_generator.parser._union_constraints:*", "datamodel_code_generator.parser._union_member_order:*", "datamodel_code_generator.parser._union_tags:*", "datamodel_code_generator.parser._unique_sets:*", "datamodel_code_generator.parser._value_keywords:*", "datamodel_code_generator.parser._xmlschema_literals:*", "datamodel_code_generator.parser.asyncapi:*", "datamodel_code_generator.parser.avro:*", "datamodel_code_generator.parser.base:*", "datamodel_code_generator.parser.generation:*", "datamodel_code_generator.parser.graphql:*", "datamodel_code_generator.parser.jsonschema:*", "datamodel_code_generator.parser.mcp:*", "datamodel_code_generator.parser.openapi:*", "datamodel_code_generator.parser.openapi_media:*", "datamodel_code_generator.parser.openapi_scope:*", "datamodel_code_generator.parser.protobuf:*", "datamodel_code_generator.parser.schema_version:*", "datamodel_code_generator.parser.xmlschema:*", "datamodel_code_generator.parser:*", "datamodel_code_generator.preset:*", "datamodel_code_generator.preset_names:*", "datamodel_code_generator.prompt:*", "datamodel_code_generator.prompt_data:*", "datamodel_code_generator.python_literal:*", "datamodel_code_generator.remote_lock:*", "datamodel_code_generator.resources:*", "datamodel_code_generator.types:*", "datamodel_code_generator.util:*", "datamodel_code_generator.validators:*", "datamodel_code_generator.watch:*", "datamodel_code_generator.watch_dependencies:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_graph.py:reaching"
 targets = ["datamodel_code_generator._graph.reaching"]
 allowed-callers = ["datamodel_code_generator.__main__:*", "datamodel_code_generator._agent_skill_cli:*", "datamodel_code_generator._alias_generators:*", "datamodel_code_generator._all_or_none:*", "datamodel_code_generator._asyncapi_connections:*", "datamodel_code_generator._avro_detection:*", "datamodel_code_generator._builtin_formatter:*", "datamodel_code_generator._builtin_line_split:*", "datamodel_code_generator._caches:*", "datamodel_code_generator._cli_config:*", "datamodel_code_generator._cli_messages:*", "datamodel_code_generator._config_export:*", "datamodel_code_generator._config_fields:*", "datamodel_code_generator._copy_on_change:*", "datamodel_code_generator._debug:*", "datamodel_code_generator._document_reader:*", "datamodel_code_generator._format_types:*", "datamodel_code_generator._generation_contract:*", "datamodel_code_generator._generation_timestamp:*", "datamodel_code_generator._graph:*", "datamodel_code_generator._input_model_transport:*", "datamodel_code_generator._internal_utils:*", "datamodel_code_generator._json_config_fields:*", "datamodel_code_generator._json_limits:*", "datamodel_code_generator._json_output:*", "datamodel_code_generator._lazy_exports:*", "datamodel_code_generator._leftover_files:*", "datamodel_code_generator._lock_plan:*", "datamodel_code_generator._model_keys:*", "datamodel_code_generator._mro:*", "datamodel_code_generator._naming_hint:*", "datamodel_code_generator._open_file_limit:*", "datamodel_code_generator._openapi_codec_plan:*", "datamodel_code_generator._openapi_features:*", "datamodel_code_generator._openapi_generation:*", "datamodel_code_generator._openapi_objects:*", "datamodel_code_generator._openapi_wire_plan:*", "datamodel_code_generator._option_names:*", "datamodel_code_generator._option_rules:*", "datamodel_code_generator._option_table:*", "datamodel_code_generator._output_comparison:*", "datamodel_code_generator._parse_memo:*", "datamodel_code_generator._parser_context:*", "datamodel_code_generator._paths:*", "datamodel_code_generator._process:*", "datamodel_code_generator._process_state:*", "datamodel_code_generator._project_config:*", "datamodel_code_generator._publication:*", "datamodel_code_generator._python_decorator:*", "datamodel_code_generator._python_target_names:*", "datamodel_code_generator._python_type_annotation:*", "datamodel_code_generator._python_type_annotation_codec:*", "datamodel_code_generator._python_type_binding:*", "datamodel_code_generator._python_type_import_registry:*", "datamodel_code_generator._python_type_runtime:*", "datamodel_code_generator._recommend_vocabulary:*", "datamodel_code_generator._recommend{,.*}:*", "datamodel_code_generator._records:*", "datamodel_code_generator._reference_graph:*", "datamodel_code_generator._registry_render:*", "datamodel_code_generator._run_record:*", "datamodel_code_generator._scc:*", "datamodel_code_generator._shadowed_modules:*", "datamodel_code_generator._shared_types:*", "datamodel_code_generator._site_facts:*", "datamodel_code_generator._source:*", "datamodel_code_generator._structured_output:*", "datamodel_code_generator._target_binding:*", "datamodel_code_generator._target_contract:*", "datamodel_code_generator._target_module:*", "datamodel_code_generator._target_naming:*", "datamodel_code_generator._target_stdlib_data:*", "datamodel_code_generator._target_types:*", "datamodel_code_generator._target_unicode:*", "datamodel_code_generator._target_unicode_data:*", "datamodel_code_generator._template_data:*", "datamodel_code_generator._types{,.*}:*", "datamodel_code_generator._url_redaction:*", "datamodel_code_generator._user_keys:*", "datamodel_code_generator._xmlschema_detection:*", "datamodel_code_generator.agent_skill:*", "datamodel_code_generator.arguments:*", "datamodel_code_generator.base_config:*", "datamodel_code_generator.cli_options:*", "datamodel_code_generator.deprecations:*", "datamodel_code_generator.dynamic:*", "datamodel_code_generator.enums:*", "datamodel_code_generator.experimental:*", "datamodel_code_generator.format:*", "datamodel_code_generator.http:*", "datamodel_code_generator.imports:*", "datamodel_code_generator.input_model_result:*", "datamodel_code_generator.json_config:*", "datamodel_code_generator.model._compiled_template_runtime:*", "datamodel_code_generator.model._compiled_templates{,.*}:*", "datamodel_code_generator.model._constraints:*", "datamodel_code_generator.model._pydantic_imports:*", "datamodel_code_generator.model._template_dependencies:*", "datamodel_code_generator.model.dataclass:*", "datamodel_code_generator.model.field_name:*", "datamodel_code_generator.model.msgspec:*", "datamodel_code_generator.model.pydantic_base:*", "datamodel_code_generator.model.pydantic_v2{,.*}:*", "datamodel_code_generator.model.typed_dict:*", "datamodel_code_generator.model_metadata:*", "datamodel_code_generator.parser._all_of_values:*", "datamodel_code_generator.parser._api_reference:*", "datamodel_code_generator.parser._convert_common:*", "datamodel_code_generator.parser._field_copies:*", "datamodel_code_generator.parser._field_rows:*", "datamodel_code_generator.parser._graph_ids:*", "datamodel_code_generator.parser._held_null:*", "datamodel_code_generator.parser._imports_plan:*", "datamodel_code_generator.parser._incomplete_defaults:*", "datamodel_code_generator.parser._inheritance_check:*", "datamodel_code_generator.parser._inherited_schemas:*", "datamodel_code_generator.parser._init_exports:*", "datamodel_code_generator.parser._lightweight_types:*", "datamodel_code_generator.parser._object_maps:*", "datamodel_code_generator.parser._output_context:*", "datamodel_code_generator.parser._passes{,.*}:*", "datamodel_code_generator.parser._phases:*", "datamodel_code_generator.parser._pipeline:*", "datamodel_code_generator.parser._python_type_imports:*", "datamodel_code_generator.parser._rw_split:*", "datamodel_code_generator.parser._scc:*", "datamodel_code_generator.parser._schema_documents:*", "datamodel_code_generator.parser._schema_object:*", "datamodel_code_generator.parser._schema_reading:*", "datamodel_code_generator.parser._schema_refs:*", "datamodel_code_generator.parser._schema_validators:*", "datamodel_code_generator.parser._serialize_as_any:*", "datamodel_code_generator.parser._sites:*", "datamodel_code_generator.parser._stdout_repair:*", "datamodel_code_generator.parser._str_like_unions:*", "datamodel_code_generator.parser._tag_plan:*", "datamodel_code_generator.parser._type_overrides:*", "datamodel_code_generator.parser._union_constraints:*", "datamodel_code_generator.parser._union_member_order:*", "datamodel_code_generator.parser._union_tags:*", "datamodel_code_generator.parser._unique_sets:*", "datamodel_code_generator.parser._value_keywords:*", "datamodel_code_generator.parser._xmlschema_literals:*", "datamodel_code_generator.parser.asyncapi:*", "datamodel_code_generator.parser.avro:*", "datamodel_code_generator.parser.base:*", "datamodel_code_generator.parser.generation:*", "datamodel_code_generator.parser.graphql:*", "datamodel_code_generator.parser.jsonschema:*", "datamodel_code_generator.parser.mcp:*", "datamodel_code_generator.parser.openapi:*", "datamodel_code_generator.parser.openapi_media:*", "datamodel_code_generator.parser.openapi_scope:*", "datamodel_code_generator.parser.protobuf:*", "datamodel_code_generator.parser.schema_version:*", "datamodel_code_generator.parser.xmlschema:*", "datamodel_code_generator.parser:*", "datamodel_code_generator.preset:*", "datamodel_code_generator.preset_names:*", "datamodel_code_generator.prompt:*", "datamodel_code_generator.prompt_data:*", "datamodel_code_generator.python_literal:*", "datamodel_code_generator.remote_lock:*", "datamodel_code_generator.resources:*", "datamodel_code_generator.types:*", "datamodel_code_generator.util:*", "datamodel_code_generator.validators:*", "datamodel_code_generator.watch:*", "datamodel_code_generator.watch_dependencies:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_graph_links.py:add_child +5"
@@ -594,7 +576,6 @@ allowed-callers = ["datamodel_code_generator._graph_links:*", "datamodel_code_ge
 name = "home:_json_output.py:OutputHead"
 targets = ["datamodel_code_generator._json_output.OutputHead"]
 allowed-callers = ["datamodel_code_generator._json_output:*", "datamodel_code_generator.prompt:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_json_output.py:dump_json +2"
@@ -620,25 +601,21 @@ allowed-callers = ["datamodel_code_generator._json_pointer:*", "datamodel_code_g
 name = "home:_json_pointer.py:uri_entry"
 targets = ["datamodel_code_generator._json_pointer.uri_entry"]
 allowed-callers = ["datamodel_code_generator._api_generation:*", "datamodel_code_generator._api_types:*", "datamodel_code_generator._client{,.*}:*", "datamodel_code_generator._fastapi{,.*}:*", "datamodel_code_generator._json_pointer:*", "datamodel_code_generator._target_cli:*", "datamodel_code_generator._target_config:*", "datamodel_code_generator._target_documents:*", "datamodel_code_generator._target_format:*", "datamodel_code_generator._target_operations:*", "datamodel_code_generator._target_render:*", "datamodel_code_generator._target_selection:*", "datamodel_code_generator._target_templates:*", "datamodel_code_generator.parser._schema_graph:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_json_schema.py:admitted_types"
 targets = ["datamodel_code_generator._json_schema.admitted_types"]
 allowed-callers = ["datamodel_code_generator._client.pagination:*", "datamodel_code_generator._json_schema:*", "datamodel_code_generator.parser._inherited_schemas:*", "datamodel_code_generator.parser._intersection:*", "datamodel_code_generator.parser._schema_reading:*", "datamodel_code_generator.parser._schema_validators:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_json_schema.py:declared_types"
 targets = ["datamodel_code_generator._json_schema.declared_types"]
 allowed-callers = ["datamodel_code_generator._json_schema:*", "datamodel_code_generator._recommend._signals:*", "datamodel_code_generator.parser._all_of_values:*", "datamodel_code_generator.parser._inherited_schemas:*", "datamodel_code_generator.parser._intersection:*", "datamodel_code_generator.parser._schema_validators:*", "datamodel_code_generator.parser._value_keywords:*", "datamodel_code_generator.parser.jsonschema:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_json_schema.py:definition_ref"
 targets = ["datamodel_code_generator._json_schema.definition_ref"]
 allowed-callers = ["datamodel_code_generator._json_schema:*", "datamodel_code_generator.input_model:*", "datamodel_code_generator.parser.asyncapi:*", "datamodel_code_generator.parser.avro:*", "datamodel_code_generator.parser.jsonschema:*", "datamodel_code_generator.parser.protobuf:*", "datamodel_code_generator.parser.xmlschema:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_json_schema.py:json_nodes +2"
@@ -654,19 +631,16 @@ allowed-callers = ["datamodel_code_generator._client.pagination:*", "datamodel_c
 name = "home:_json_schema.py:json_value_key"
 targets = ["datamodel_code_generator._json_schema.json_value_key"]
 allowed-callers = ["datamodel_code_generator._json_schema:*", "datamodel_code_generator.model.enum:*", "datamodel_code_generator.parser._all_of_values:*", "datamodel_code_generator.parser._inherited_schemas:*", "datamodel_code_generator.parser._intersection:*", "datamodel_code_generator.parser._schema_validators:*", "datamodel_code_generator.parser.jsonschema:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_json_schema.py:json_values_equal"
 targets = ["datamodel_code_generator._json_schema.json_values_equal"]
 allowed-callers = ["datamodel_code_generator._json_schema:*", "datamodel_code_generator.model.enum:*", "datamodel_code_generator.parser._all_of_values:*", "datamodel_code_generator.parser._inherited_schemas:*", "datamodel_code_generator.parser._intersection:*", "datamodel_code_generator.parser._lightweight_types:*", "datamodel_code_generator.parser._passes._shared:*", "datamodel_code_generator.parser._schema_reading:*", "datamodel_code_generator.parser._schema_validators:*", "datamodel_code_generator.parser._value_keywords:*", "datamodel_code_generator.parser.jsonschema:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_json_schema.py:non_null_types"
 targets = ["datamodel_code_generator._json_schema.non_null_types"]
 allowed-callers = ["datamodel_code_generator._json_schema:*", "datamodel_code_generator.parser._all_of_values:*", "datamodel_code_generator.parser._inherited_schemas:copy_carries_override{,.*}", "datamodel_code_generator.parser._inherited_schemas:merge_inherited_type_shape_dict{,.*}", "datamodel_code_generator.parser._intersection:*", "datamodel_code_generator.parser._schema_object:*", "datamodel_code_generator.parser._value_keywords:*", "datamodel_code_generator.parser.jsonschema:JsonSchemaParser._build_constrained_type_union{,.*}", "datamodel_code_generator.parser.jsonschema:JsonSchemaParser._get_array_union_non_array_types{,.*}", "datamodel_code_generator.parser.jsonschema:JsonSchemaParser._get_data_type{,.*}", "datamodel_code_generator.parser.jsonschema:JsonSchemaParser._iter_non_object_union_types{,.*}", "datamodel_code_generator.parser.jsonschema:JsonSchemaParser._should_skip_root_field_constraints_for_multiple_types{,.*}", "datamodel_code_generator.parser.jsonschema:JsonSchemaParser._with_open_enum_type{,.*}"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_lock_plan.py:default_lock_parent +3"
@@ -697,7 +671,6 @@ allowed-callers = ["datamodel_code_generator._message_text:*", "datamodel_code_g
 name = "home:_message_text.py:wrapped_lines"
 targets = ["datamodel_code_generator._message_text.wrapped_lines"]
 allowed-callers = ["datamodel_code_generator.__main__:*", "datamodel_code_generator._agent_skill_cli:*", "datamodel_code_generator._alias_generators:*", "datamodel_code_generator._all_or_none:*", "datamodel_code_generator._asyncapi_connections:*", "datamodel_code_generator._avro_detection:*", "datamodel_code_generator._builtin_formatter:*", "datamodel_code_generator._builtin_line_split:*", "datamodel_code_generator._caches:*", "datamodel_code_generator._cli_config:*", "datamodel_code_generator._cli_messages:*", "datamodel_code_generator._config_export:*", "datamodel_code_generator._config_fields:*", "datamodel_code_generator._copy_on_change:*", "datamodel_code_generator._debug:*", "datamodel_code_generator._document_reader:*", "datamodel_code_generator._format_types:*", "datamodel_code_generator._generation_contract:*", "datamodel_code_generator._generation_timestamp:*", "datamodel_code_generator._graph:*", "datamodel_code_generator._input_model_transport:*", "datamodel_code_generator._internal_utils:*", "datamodel_code_generator._json_config_fields:*", "datamodel_code_generator._json_limits:*", "datamodel_code_generator._json_output:*", "datamodel_code_generator._lazy_exports:*", "datamodel_code_generator._leftover_files:*", "datamodel_code_generator._lock_plan:*", "datamodel_code_generator._message_text:*", "datamodel_code_generator._model_keys:*", "datamodel_code_generator._mro:*", "datamodel_code_generator._naming_hint:*", "datamodel_code_generator._open_file_limit:*", "datamodel_code_generator._openapi_codec_plan:*", "datamodel_code_generator._openapi_features:*", "datamodel_code_generator._openapi_generation:*", "datamodel_code_generator._openapi_objects:*", "datamodel_code_generator._openapi_wire_plan:*", "datamodel_code_generator._option_names:*", "datamodel_code_generator._option_rules:*", "datamodel_code_generator._option_table:*", "datamodel_code_generator._output_comparison:*", "datamodel_code_generator._parse_memo:*", "datamodel_code_generator._parser_context:*", "datamodel_code_generator._paths:*", "datamodel_code_generator._process:*", "datamodel_code_generator._process_state:*", "datamodel_code_generator._project_config:*", "datamodel_code_generator._publication:*", "datamodel_code_generator._python_decorator:*", "datamodel_code_generator._python_target_names:*", "datamodel_code_generator._python_type_annotation:*", "datamodel_code_generator._python_type_annotation_codec:*", "datamodel_code_generator._python_type_binding:*", "datamodel_code_generator._python_type_import_registry:*", "datamodel_code_generator._python_type_runtime:*", "datamodel_code_generator._recommend_vocabulary:*", "datamodel_code_generator._recommend{,.*}:*", "datamodel_code_generator._records:*", "datamodel_code_generator._reference_graph:*", "datamodel_code_generator._registry_render:*", "datamodel_code_generator._run_record:*", "datamodel_code_generator._scc:*", "datamodel_code_generator._shadowed_modules:*", "datamodel_code_generator._shared_types:*", "datamodel_code_generator._site_facts:*", "datamodel_code_generator._source:*", "datamodel_code_generator._structured_output:*", "datamodel_code_generator._target_binding:*", "datamodel_code_generator._target_contract:*", "datamodel_code_generator._target_module:*", "datamodel_code_generator._target_naming:*", "datamodel_code_generator._target_stdlib_data:*", "datamodel_code_generator._target_types:*", "datamodel_code_generator._target_unicode:*", "datamodel_code_generator._target_unicode_data:*", "datamodel_code_generator._template_data:*", "datamodel_code_generator._types{,.*}:*", "datamodel_code_generator._url_redaction:*", "datamodel_code_generator._user_keys:*", "datamodel_code_generator._xmlschema_detection:*", "datamodel_code_generator.agent_skill:*", "datamodel_code_generator.arguments:*", "datamodel_code_generator.base_config:*", "datamodel_code_generator.cli_options:*", "datamodel_code_generator.deprecations:*", "datamodel_code_generator.dynamic:*", "datamodel_code_generator.enums:*", "datamodel_code_generator.experimental:*", "datamodel_code_generator.format:*", "datamodel_code_generator.http:*", "datamodel_code_generator.imports:*", "datamodel_code_generator.input_model_result:*", "datamodel_code_generator.json_config:*", "datamodel_code_generator.model_metadata:*", "datamodel_code_generator.preset:*", "datamodel_code_generator.preset_names:*", "datamodel_code_generator.prompt:*", "datamodel_code_generator.prompt_data:*", "datamodel_code_generator.python_literal:*", "datamodel_code_generator.remote_lock:*", "datamodel_code_generator.resources:*", "datamodel_code_generator.types:*", "datamodel_code_generator.util:*", "datamodel_code_generator.validators:*", "datamodel_code_generator.watch:*", "datamodel_code_generator.watch_dependencies:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_module_paths.py:dotted_module +2"
@@ -748,25 +721,21 @@ allowed-callers = ["datamodel_code_generator._openapi_paths:*", "datamodel_code_
 name = "home:_openapi_wire_plan.py:_style_of"
 targets = ["datamodel_code_generator._openapi_wire_plan._style_of"]
 allowed-callers = ["datamodel_code_generator._openapi_wire_plan:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_option_names.py:configured_value"
 targets = ["datamodel_code_generator._option_names.configured_value"]
 allowed-callers = ["datamodel_code_generator._option_names:*", "datamodel_code_generator._recommend._rules:*", "datamodel_code_generator._recommend:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_option_names.py:option_arguments"
 targets = ["datamodel_code_generator._option_names.option_arguments"]
 allowed-callers = ["datamodel_code_generator._option_names:*", "datamodel_code_generator.cli_options:*", "datamodel_code_generator.preset:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_option_names.py:values_arguments"
 targets = ["datamodel_code_generator._option_names.values_arguments"]
 allowed-callers = ["datamodel_code_generator._option_names:*", "datamodel_code_generator.cli_options:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_option_rules.py:check_option_relation +1"
@@ -787,7 +756,6 @@ allowed-callers = ["datamodel_code_generator.__main__:*", "datamodel_code_genera
 name = "home:_option_table.py:_values"
 targets = ["datamodel_code_generator._option_table._values"]
 allowed-callers = ["datamodel_code_generator._option_table:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_paths.py:concrete +1"
@@ -803,7 +771,6 @@ allowed-callers = ["datamodel_code_generator._generation:*", "datamodel_code_gen
 name = "home:_paths.py:file_uri_path"
 targets = ["datamodel_code_generator._paths.file_uri_path"]
 allowed-callers = ["datamodel_code_generator._paths:*", "datamodel_code_generator._target_documents:*", "datamodel_code_generator.parser._schema_documents:*", "datamodel_code_generator.parser.jsonschema:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_paths.py:layout_refusal +2"
@@ -824,13 +791,11 @@ allowed-callers = ["datamodel_code_generator.__main__:*", "datamodel_code_genera
 name = "home:_process_state.py:restore_entry"
 targets = ["datamodel_code_generator._process_state.restore_entry"]
 allowed-callers = ["datamodel_code_generator._process_state:*", "datamodel_code_generator.dynamic:_execute_multi_module{,.*}", "datamodel_code_generator.input_model:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_project_config.py:names_profile"
 targets = ["datamodel_code_generator._project_config.names_profile"]
 allowed-callers = ["datamodel_code_generator.__main__:*", "datamodel_code_generator._project_config:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_publication.py:StagedArtifact +3"
@@ -841,13 +806,11 @@ allowed-callers = ["datamodel_code_generator.__main__:*", "datamodel_code_genera
 name = "home:_publication.py:staged_artifact_path"
 targets = ["datamodel_code_generator._publication.staged_artifact_path"]
 allowed-callers = ["datamodel_code_generator._api_generation:*", "datamodel_code_generator._publication:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_publication.py:staging_directory_for"
 targets = ["datamodel_code_generator._publication.staging_directory_for"]
 allowed-callers = ["datamodel_code_generator._api_generation:_staging{,.*}", "datamodel_code_generator._publication:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_python_syntax.py:aliased +14"
@@ -858,7 +821,6 @@ allowed-callers = ["datamodel_code_generator.__main__:*", "datamodel_code_genera
 name = "home:_python_syntax.py:normalize_newlines"
 targets = ["datamodel_code_generator._python_syntax.normalize_newlines"]
 allowed-callers = ["datamodel_code_generator.__main__:*", "datamodel_code_generator._agent_skill_cli:*", "datamodel_code_generator._alias_generators:*", "datamodel_code_generator._all_or_none:*", "datamodel_code_generator._api_generation:*", "datamodel_code_generator._api_types:*", "datamodel_code_generator._asyncapi_connections:*", "datamodel_code_generator._avro_detection:*", "datamodel_code_generator._builtin_formatter:*", "datamodel_code_generator._builtin_line_split:*", "datamodel_code_generator._caches:*", "datamodel_code_generator._cli_config:*", "datamodel_code_generator._cli_messages:*", "datamodel_code_generator._client{,.*}:*", "datamodel_code_generator._config_export:*", "datamodel_code_generator._config_fields:*", "datamodel_code_generator._copy_on_change:*", "datamodel_code_generator._debug:*", "datamodel_code_generator._document_reader:*", "datamodel_code_generator._facade:*", "datamodel_code_generator._fastapi{,.*}:*", "datamodel_code_generator._format_types:*", "datamodel_code_generator._generation:*", "datamodel_code_generator._generation_contract:*", "datamodel_code_generator._generation_timestamp:*", "datamodel_code_generator._graph:*", "datamodel_code_generator._input_model_transport:*", "datamodel_code_generator._internal_utils:*", "datamodel_code_generator._json_config_fields:*", "datamodel_code_generator._json_limits:*", "datamodel_code_generator._json_output:*", "datamodel_code_generator._lazy_exports:*", "datamodel_code_generator._leftover_files:*", "datamodel_code_generator._lock_plan:*", "datamodel_code_generator._model_keys:*", "datamodel_code_generator._mro:*", "datamodel_code_generator._naming_hint:*", "datamodel_code_generator._open_file_limit:*", "datamodel_code_generator._openapi_codec_plan:*", "datamodel_code_generator._openapi_features:*", "datamodel_code_generator._openapi_generation:*", "datamodel_code_generator._openapi_objects:*", "datamodel_code_generator._openapi_wire_plan:*", "datamodel_code_generator._option_names:*", "datamodel_code_generator._option_rules:*", "datamodel_code_generator._option_stages:*", "datamodel_code_generator._option_table:*", "datamodel_code_generator._output_comparison:*", "datamodel_code_generator._parse_memo:*", "datamodel_code_generator._parser_context:*", "datamodel_code_generator._paths:*", "datamodel_code_generator._process:*", "datamodel_code_generator._process_state:*", "datamodel_code_generator._project_config:*", "datamodel_code_generator._publication:*", "datamodel_code_generator._python_decorator:*", "datamodel_code_generator._python_syntax:*", "datamodel_code_generator._python_target_names:*", "datamodel_code_generator._python_type_annotation:*", "datamodel_code_generator._python_type_annotation_codec:*", "datamodel_code_generator._python_type_binding:*", "datamodel_code_generator._python_type_import_registry:*", "datamodel_code_generator._python_type_runtime:*", "datamodel_code_generator._recommend_vocabulary:*", "datamodel_code_generator._recommend{,.*}:*", "datamodel_code_generator._records:*", "datamodel_code_generator._reference_graph:*", "datamodel_code_generator._registry_render:*", "datamodel_code_generator._run_record:*", "datamodel_code_generator._scc:*", "datamodel_code_generator._shadowed_modules:*", "datamodel_code_generator._shared_types:*", "datamodel_code_generator._site_facts:*", "datamodel_code_generator._source:*", "datamodel_code_generator._structured_output:*", "datamodel_code_generator._target_binding:*", "datamodel_code_generator._target_cli:*", "datamodel_code_generator._target_config:*", "datamodel_code_generator._target_contract:*", "datamodel_code_generator._target_documents:*", "datamodel_code_generator._target_format:*", "datamodel_code_generator._target_module:*", "datamodel_code_generator._target_naming:*", "datamodel_code_generator._target_operations:*", "datamodel_code_generator._target_render:*", "datamodel_code_generator._target_selection:*", "datamodel_code_generator._target_stdlib_data:*", "datamodel_code_generator._target_templates:*", "datamodel_code_generator._target_types:*", "datamodel_code_generator._target_unicode:*", "datamodel_code_generator._target_unicode_data:*", "datamodel_code_generator._template_data:*", "datamodel_code_generator._types{,.*}:*", "datamodel_code_generator._url_redaction:*", "datamodel_code_generator._user_keys:*", "datamodel_code_generator._xmlschema_detection:*", "datamodel_code_generator.agent_skill:*", "datamodel_code_generator.arguments:*", "datamodel_code_generator.base_config:*", "datamodel_code_generator.cli_options:*", "datamodel_code_generator.deprecations:*", "datamodel_code_generator.dynamic:*", "datamodel_code_generator.enums:*", "datamodel_code_generator.experimental:*", "datamodel_code_generator.format:*", "datamodel_code_generator.http:*", "datamodel_code_generator.imports:*", "datamodel_code_generator.input_model_result:*", "datamodel_code_generator.json_config:*", "datamodel_code_generator.model_metadata:*", "datamodel_code_generator.preset:*", "datamodel_code_generator.preset_names:*", "datamodel_code_generator.prompt:*", "datamodel_code_generator.prompt_data:*", "datamodel_code_generator.python_literal:*", "datamodel_code_generator.remote_lock:*", "datamodel_code_generator.resources:*", "datamodel_code_generator.types:*", "datamodel_code_generator.util:*", "datamodel_code_generator.validators:*", "datamodel_code_generator.watch:*", "datamodel_code_generator.watch_dependencies:*", "datamodel_code_generator:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_python_target_names.py:is_builtin_type_name +2"
@@ -869,7 +831,6 @@ allowed-callers = ["datamodel_code_generator._python_target_names:*", "datamodel
 name = "home:_python_target_names.py:target_stdlib_module_names"
 targets = ["datamodel_code_generator._python_target_names.target_stdlib_module_names"]
 allowed-callers = ["datamodel_code_generator._builtin_formatter:*", "datamodel_code_generator._python_target_names:*", "datamodel_code_generator.parser._type_overrides:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_python_type_annotation.py:_children +3"
@@ -885,19 +846,16 @@ allowed-callers = ["datamodel_code_generator._recommend:*"]
 name = "home:_recommend/_metrics.py:_match"
 targets = ["datamodel_code_generator._recommend._metrics._match"]
 allowed-callers = ["datamodel_code_generator._recommend._metrics:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_recommend/_rules.py:format_text"
 targets = ["datamodel_code_generator._recommend._rules.format_text"]
 allowed-callers = ["datamodel_code_generator._recommend._report:*", "datamodel_code_generator._recommend._rules:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_regex_syntax.py:control_escapes_keep_meaning"
 targets = ["datamodel_code_generator._regex_syntax.control_escapes_keep_meaning"]
 allowed-callers = ["datamodel_code_generator._regex_syntax:*", "datamodel_code_generator.model.pydantic_v2.types:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_regex_syntax.py:is_portable_pattern +2"
@@ -908,7 +866,6 @@ allowed-callers = ["datamodel_code_generator._regex_syntax:*", "datamodel_code_g
 name = "home:_regex_syntax.py:read_pattern"
 targets = ["datamodel_code_generator._regex_syntax.read_pattern"]
 allowed-callers = ["datamodel_code_generator._regex_syntax:*", "datamodel_code_generator.parser._schema_object:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_registry_render.py:_RegistryPage +5"
@@ -924,7 +881,6 @@ allowed-callers = ["datamodel_code_generator._generation:*", "datamodel_code_gen
 name = "home:_run_record.py:RunOptions"
 targets = ["datamodel_code_generator._run_record.RunOptions"]
 allowed-callers = ["datamodel_code_generator.__main__:_get_job_config{,.*}", "datamodel_code_generator.__main__:_main{,.*}", "datamodel_code_generator._cli_config:*", "datamodel_code_generator._option_stages:*", "datamodel_code_generator._project_config:*", "datamodel_code_generator._run_record:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_runtime/client/auth.py:basic_credentials +2"
@@ -945,7 +901,6 @@ allowed-callers = ["datamodel_code_generator._runtime.client.auth:*", "datamodel
 name = "home:_runtime/client/media.py:charset_text"
 targets = ["datamodel_code_generator._runtime.client.media.charset_text"]
 allowed-callers = ["datamodel_code_generator._runtime.client.media:*", "datamodel_code_generator._runtime.client.multipart_responses:*", "datamodel_code_generator._runtime.client.operations:*", "datamodel_code_generator._runtime.client.raw:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_runtime/client/multipart_responses.py:_text_kind +2"
@@ -956,7 +911,6 @@ allowed-callers = ["datamodel_code_generator._runtime.client.multipart_responses
 name = "home:_runtime/client/native.py:_unsent"
 targets = ["datamodel_code_generator._runtime.client.native._unsent"]
 allowed-callers = ["datamodel_code_generator._runtime.client.native:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_runtime/client/native.py:native_phases +3"
@@ -997,13 +951,11 @@ allowed-callers = ["datamodel_code_generator._runtime.model_codecs.shared:*"]
 name = "home:_runtime/model_codecs/shared.py:identity_cached"
 targets = ["datamodel_code_generator._runtime.model_codecs.shared.identity_cached"]
 allowed-callers = ["datamodel_code_generator._runtime.client.body_sources:*", "datamodel_code_generator._runtime.client.client:*", "datamodel_code_generator._runtime.model_codecs.msgspec_structs:*", "datamodel_code_generator._runtime.model_codecs.pydantic_adapters:*", "datamodel_code_generator._runtime.model_codecs.pydantic_extras:*", "datamodel_code_generator._runtime.model_codecs.shared:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_runtime/protocols/client.py:_ProtocolCore"
 targets = ["datamodel_code_generator._runtime.protocols.client._ProtocolCore"]
 allowed-callers = ["datamodel_code_generator._runtime.protocols.client:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_runtime/protocols/pagination.py:required_values +7"
@@ -1014,7 +966,6 @@ allowed-callers = ["datamodel_code_generator._runtime.protocols.pagination:*", "
 name = "home:_runtime/protocols/resume.py:restored"
 targets = ["datamodel_code_generator._runtime.protocols.resume.restored"]
 allowed-callers = ["datamodel_code_generator._runtime.protocols.polling:*", "datamodel_code_generator._runtime.protocols.resume:*", "datamodel_code_generator._runtime.protocols.streams:*", "datamodel_code_generator._runtime.protocols.uploads:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_runtime/protocols/values.py:accessed +4"
@@ -1025,13 +976,11 @@ allowed-callers = ["datamodel_code_generator._runtime.protocols.pagination:*", "
 name = "home:_target_binding.py:TargetAsyncAPIParser"
 targets = ["datamodel_code_generator._target_binding.TargetAsyncAPIParser"]
 allowed-callers = ["datamodel_code_generator._openapi_generation:*", "datamodel_code_generator._target_binding:*", "datamodel_code_generator.parser.asyncapi:*", "datamodel_code_generator.parser.openapi_scope:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_target_cli.py:_payload_fields"
 targets = ["datamodel_code_generator._target_cli._payload_fields"]
 allowed-callers = ["datamodel_code_generator._target_cli:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_target_contract.py:children_of +2"
@@ -1057,7 +1006,6 @@ allowed-callers = ["datamodel_code_generator._client.model_facts:*", "datamodel_
 name = "home:_target_contract.py:literal_text"
 targets = ["datamodel_code_generator._target_contract.literal_text"]
 allowed-callers = ["datamodel_code_generator._client.sockets:*", "datamodel_code_generator._fastapi.plan:*", "datamodel_code_generator._target_contract:*", "datamodel_code_generator._target_operations:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_target_naming.py:TargetNames +1"
@@ -1088,7 +1036,6 @@ allowed-callers = ["datamodel_code_generator.__main__:*", "datamodel_code_genera
 name = "home:_url_redaction.py:is_url"
 targets = ["datamodel_code_generator._url_redaction.is_url"]
 allowed-callers = ["datamodel_code_generator.__main__:*", "datamodel_code_generator._cli_config:*", "datamodel_code_generator._url_redaction:*", "datamodel_code_generator.parser._schema_documents:*", "datamodel_code_generator.parser._schema_object:*", "datamodel_code_generator.parser._schema_refs:*", "datamodel_code_generator.parser._union_tags:*", "datamodel_code_generator.parser.jsonschema:*", "datamodel_code_generator.reference:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_user_keys.py:ClassScope +17"
@@ -1099,73 +1046,61 @@ allowed-callers = ["datamodel_code_generator._generation:*", "datamodel_code_gen
 name = "home:_warning_control.py:first_report"
 targets = ["datamodel_code_generator._warning_control.first_report"]
 allowed-callers = ["datamodel_code_generator._warning_control:*", "datamodel_code_generator.parser.jsonschema:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_warning_control.py:is_tracer_frame"
 targets = ["datamodel_code_generator._warning_control.is_tracer_frame"]
 allowed-callers = ["datamodel_code_generator._warning_control:*", "datamodel_code_generator.parser._pipeline:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_warning_control.py:quiet"
 targets = ["datamodel_code_generator._warning_control.quiet"]
 allowed-callers = ["datamodel_code_generator.__main__:*", "datamodel_code_generator._generation:*", "datamodel_code_generator._recommend._trial:*", "datamodel_code_generator._warning_control:*", "datamodel_code_generator.parser._inherited_schemas:*", "datamodel_code_generator.parser.base:*", "datamodel_code_generator.parser.jsonschema:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:_warning_control.py:warn_at_frame"
 targets = ["datamodel_code_generator._warning_control.warn_at_frame"]
 allowed-callers = ["datamodel_code_generator._warning_control:*", "datamodel_code_generator.parser._passes._warnings:*", "datamodel_code_generator.parser._pipeline:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:arguments.py:_reset_namespace"
 targets = ["datamodel_code_generator.arguments._reset_namespace"]
 allowed-callers = ["datamodel_code_generator.__main__:*", "datamodel_code_generator._agent_skill_cli:*", "datamodel_code_generator.arguments:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:base_config.py:_schema_validator_base_class_name_error"
 targets = ["datamodel_code_generator.base_config._schema_validator_base_class_name_error"]
 allowed-callers = ["datamodel_code_generator._cli_config:*", "datamodel_code_generator.base_config:*", "datamodel_code_generator.config:*", "datamodel_code_generator.parser.base:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:deprecations.py:cli_deprecations"
 targets = ["datamodel_code_generator.deprecations.cli_deprecations"]
 allowed-callers = ["datamodel_code_generator._option_table:*", "datamodel_code_generator.cli_options:*", "datamodel_code_generator.deprecations:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:enums.py:DataclassArguments"
 targets = ["datamodel_code_generator.enums.DataclassArguments"]
 allowed-callers = ["datamodel_code_generator._generation:*", "datamodel_code_generator._option_table:*", "datamodel_code_generator._target_binding:*", "datamodel_code_generator.enums:*", "datamodel_code_generator.model.base:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:enums.py:_ExitCode"
 targets = ["datamodel_code_generator.enums._ExitCode"]
 allowed-callers = ["datamodel_code_generator.__main__:_print_json_schema{,.*}", "datamodel_code_generator._agent_skill_cli:*", "datamodel_code_generator._target_cli:*", "datamodel_code_generator.enums:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:enums.py:_version_key"
 targets = ["datamodel_code_generator.enums._version_key"]
 allowed-callers = ["datamodel_code_generator._format_types:*", "datamodel_code_generator._requirements:*", "datamodel_code_generator.enums:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:format.py:_model_formatter_arguments"
 targets = ["datamodel_code_generator.format._model_formatter_arguments"]
 allowed-callers = ["datamodel_code_generator._api_generation:*", "datamodel_code_generator._generation:*", "datamodel_code_generator.format:*", "datamodel_code_generator.parser.base:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:http.py:_get_configured_body"
 targets = ["datamodel_code_generator.http._get_configured_body"]
 allowed-callers = ["datamodel_code_generator._generation:*", "datamodel_code_generator._recommend:*", "datamodel_code_generator.http:*", "datamodel_code_generator.parser.base:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:input_model.py:_annotation_nodes +7"
@@ -1176,7 +1111,6 @@ allowed-callers = ["datamodel_code_generator.input_model:*"]
 name = "home:json_config.py:document_base"
 targets = ["datamodel_code_generator.json_config.document_base"]
 allowed-callers = ["datamodel_code_generator._project_config:*", "datamodel_code_generator._target_cli:*", "datamodel_code_generator.json_config:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:model/_decisions/assignment.py:classify_assignment +7"
@@ -1192,13 +1126,11 @@ allowed-callers = ["datamodel_code_generator.model._decisions.collapse_eligibili
 name = "home:model/_decisions/enum_kind.py:decide_enum_kind"
 targets = ["datamodel_code_generator.model._decisions.enum_kind.decide_enum_kind"]
 allowed-callers = ["datamodel_code_generator.model._decisions.enum_kind:*", "datamodel_code_generator.parser._passes.modules:*", "datamodel_code_generator.parser.graphql:*", "datamodel_code_generator.parser.jsonschema:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:model/_decisions/enum_kind.py:enum_as_literal"
 targets = ["datamodel_code_generator.model._decisions.enum_kind.enum_as_literal"]
 allowed-callers = ["datamodel_code_generator.model._decisions.enum_kind:*", "datamodel_code_generator.parser._value_keywords:*", "datamodel_code_generator.parser.graphql:*", "datamodel_code_generator.parser.jsonschema:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:model/_decisions/enum_kind.py:enum_is_open +2"
@@ -1214,7 +1146,6 @@ allowed-callers = ["datamodel_code_generator.model._decisions.enum_kind:*", "dat
 name = "home:model/_decisions/extra_keys.py:get_config_extra"
 targets = ["datamodel_code_generator.model._decisions.extra_keys.get_config_extra"]
 allowed-callers = ["datamodel_code_generator.model._decisions.extra_keys:*", "datamodel_code_generator.model.pydantic_v2._config:*", "datamodel_code_generator.parser.jsonschema:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:model/_decisions/hashability.py:HashClassFacts +9"
@@ -1235,7 +1166,6 @@ allowed-callers = ["datamodel_code_generator._target_binding:*", "datamodel_code
 name = "home:model/_decisions/nullability.py:written_annotation_null"
 targets = ["datamodel_code_generator.model._decisions.nullability.written_annotation_null"]
 allowed-callers = ["datamodel_code_generator._target_types:*", "datamodel_code_generator.model._decisions.nullability:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:model/_decisions/tag_value.py:distinct_tags +22"
@@ -1251,31 +1181,26 @@ allowed-callers = ["datamodel_code_generator._target_binding:*", "datamodel_code
 name = "home:model/_render_plan.py:Why"
 targets = ["datamodel_code_generator.model._render_plan.Why"]
 allowed-callers = ["datamodel_code_generator.model._render_plan:*", "datamodel_code_generator.model.base:*", "datamodel_code_generator.model.dataclass:*", "datamodel_code_generator.model.msgspec:*", "datamodel_code_generator.model.pydantic_base:*", "datamodel_code_generator.model.pydantic_v2.base_model:*", "datamodel_code_generator.model.pydantic_v2.dataclass:*", "datamodel_code_generator.model.typed_dict:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:model/base.py:_builtin_renderer"
 targets = ["datamodel_code_generator.model.base._builtin_renderer"]
 allowed-callers = ["datamodel_code_generator.model.base:*", "datamodel_code_generator.model.pydantic_v2.base_model:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:model/base.py:_has_root_field_constraints"
 targets = ["datamodel_code_generator.model.base._has_root_field_constraints"]
 allowed-callers = ["datamodel_code_generator._target_binding:*", "datamodel_code_generator.model.base:*", "datamodel_code_generator.parser._passes.modules:*", "datamodel_code_generator.parser.base:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:model/base.py:_model_package_class"
 targets = ["datamodel_code_generator.model.base._model_package_class"]
 allowed-callers = ["datamodel_code_generator.model.base:*", "datamodel_code_generator.parser.base:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:model/base.py:_overlay_constraints"
 targets = ["datamodel_code_generator.model.base._overlay_constraints"]
 allowed-callers = ["datamodel_code_generator.model.base:*", "datamodel_code_generator.parser._field_copies:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:model/base.py:_walk_bases_first +41"
@@ -1286,13 +1211,11 @@ allowed-callers = ["datamodel_code_generator.model.base:*", "datamodel_code_gene
 name = "home:model/enum.py:enum_value_base"
 targets = ["datamodel_code_generator.model.enum.enum_value_base"]
 allowed-callers = ["datamodel_code_generator.model.enum:*", "datamodel_code_generator.parser._all_of_values:*", "datamodel_code_generator.parser._passes.modules:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:model/output.py:prepare_output_model_config"
 targets = ["datamodel_code_generator.model.output.prepare_output_model_config"]
 allowed-callers = ["datamodel_code_generator.model.base:*", "datamodel_code_generator.model.msgspec:*", "datamodel_code_generator.model.output:*", "datamodel_code_generator.model.pydantic_v2.base_model:*", "datamodel_code_generator.model.pydantic_v2.dataclass:*", "datamodel_code_generator.parser.base:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:model/pydantic_v2/dataclass.py:DataModelFieldBackport +5"
@@ -1313,7 +1236,6 @@ allowed-callers = ["datamodel_code_generator.parser._all_of_values:*", "datamode
 name = "home:parser/_convert_common.py:_name_definitions"
 targets = ["datamodel_code_generator.parser._convert_common._name_definitions"]
 allowed-callers = ["datamodel_code_generator.parser._convert_common:*", "datamodel_code_generator.parser.avro:*", "datamodel_code_generator.parser.xmlschema:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:parser/_field_copies.py:_copy_data_model_field +1"
@@ -1324,7 +1246,6 @@ allowed-callers = ["datamodel_code_generator.model.base:*", "datamodel_code_gene
 name = "home:parser/_field_rows.py:FieldIdentity"
 targets = ["datamodel_code_generator.parser._field_rows.FieldIdentity"]
 allowed-callers = ["datamodel_code_generator.model.base:*", "datamodel_code_generator.model.pydantic_v2.dataclass:*", "datamodel_code_generator.model:*", "datamodel_code_generator.parser._field_copies:*", "datamodel_code_generator.parser._field_rows:*", "datamodel_code_generator.parser._passes._shared:*", "datamodel_code_generator.parser.base:*", "datamodel_code_generator.parser.generation:*", "datamodel_code_generator.parser.graphql:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:parser/_inherited_schemas.py:_BaseList +2"
@@ -1335,13 +1256,11 @@ allowed-callers = ["datamodel_code_generator.parser._inherited_schemas:*", "data
 name = "home:parser/_init_exports.py:exported_modules"
 targets = ["datamodel_code_generator.parser._init_exports.exported_modules"]
 allowed-callers = ["datamodel_code_generator.parser._init_exports:*", "datamodel_code_generator.parser._passes._import_edges:*", "datamodel_code_generator.parser._passes.structure:*", "datamodel_code_generator.parser.base:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:parser/_init_exports.py:exported_names"
 targets = ["datamodel_code_generator.parser._init_exports.exported_names"]
 allowed-callers = ["datamodel_code_generator.parser._init_exports:*", "datamodel_code_generator.parser._passes.structure:*", "datamodel_code_generator.parser.base:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:parser/_intersection.py:branch_combinations +11"
@@ -1392,13 +1311,11 @@ allowed-callers = ["datamodel_code_generator.parser._passes._shared:*", "datamod
 name = "home:parser/_passes/_shared.py:definition_reads"
 targets = ["datamodel_code_generator.parser._passes._shared.definition_reads"]
 allowed-callers = ["datamodel_code_generator.parser._passes._shared:*", "datamodel_code_generator.parser._passes.imports:*", "datamodel_code_generator.parser._passes.render_prep:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:parser/_passes/_shared.py:inherited_default_source"
 targets = ["datamodel_code_generator.parser._passes._shared.inherited_default_source"]
 allowed-callers = ["datamodel_code_generator.parser._passes._shared:*", "datamodel_code_generator.parser._rw_split:*", "datamodel_code_generator.parser.jsonschema:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:parser/_passes/_shared.py:merge_duplicate +4"
@@ -1409,7 +1326,6 @@ allowed-callers = ["datamodel_code_generator._target_binding:*", "datamodel_code
 name = "home:parser/_rw_split.py:_cache_request_response_split"
 targets = ["datamodel_code_generator.parser._rw_split._cache_request_response_split"]
 allowed-callers = ["datamodel_code_generator.parser._rw_split:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:parser/_schema_documents.py:base_path_context +1"
@@ -1425,25 +1341,21 @@ allowed-callers = ["datamodel_code_generator.parser._schema_documents:*", "datam
 name = "home:parser/_schema_refs.py:ref_file_document"
 targets = ["datamodel_code_generator.parser._schema_refs.ref_file_document"]
 allowed-callers = ["datamodel_code_generator.parser._schema_refs:*", "datamodel_code_generator.parser.jsonschema:*", "datamodel_code_generator.parser.openapi_scope:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:parser/_type_overrides.py:python_type_data_type"
 targets = ["datamodel_code_generator.parser._type_overrides.python_type_data_type"]
 allowed-callers = ["datamodel_code_generator.parser._type_overrides:*", "datamodel_code_generator.parser.jsonschema:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:parser/asyncapi.py:schema_format_kind"
 targets = ["datamodel_code_generator.parser.asyncapi.schema_format_kind"]
 allowed-callers = ["datamodel_code_generator._asyncapi_connections:*", "datamodel_code_generator._recommend._signals:*", "datamodel_code_generator.parser.asyncapi:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:parser/openapi.py:_item_schema_array"
 targets = ["datamodel_code_generator.parser.openapi._item_schema_array"]
 allowed-callers = ["datamodel_code_generator.parser.openapi:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:parser/openapi.py:yaml_string_keywords +4"
@@ -1459,7 +1371,6 @@ allowed-callers = ["datamodel_code_generator._recommend._signals:*", "datamodel_
 name = "home:preset.py:_pyproject_values"
 targets = ["datamodel_code_generator.preset._pyproject_values"]
 allowed-callers = ["datamodel_code_generator._recommend._rules:*", "datamodel_code_generator._recommend:*", "datamodel_code_generator.preset:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:python_literal.py:_converted_float +1"
@@ -1475,7 +1386,6 @@ allowed-callers = ["datamodel_code_generator.imports:*", "datamodel_code_generat
 name = "home:python_literal.py:_text_constructor_expression"
 targets = ["datamodel_code_generator.python_literal._text_constructor_expression"]
 allowed-callers = ["datamodel_code_generator.model.pydantic_v2.base_model:*", "datamodel_code_generator.parser._passes._shared:*", "datamodel_code_generator.parser._passes.render_prep:*", "datamodel_code_generator.python_literal:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:reference.py:_is_special_path +2"
@@ -1501,7 +1411,6 @@ allowed-callers = ["datamodel_code_generator.model.base:*", "datamodel_code_gene
 name = "home:types.py:_is_plain_none"
 targets = ["datamodel_code_generator.types._is_plain_none"]
 allowed-callers = ["datamodel_code_generator.parser._field_copies:*", "datamodel_code_generator.parser._value_keywords:*", "datamodel_code_generator.types:*"]
-targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:types.py:render_type_expr +1"
@@ -2707,7 +2616,6 @@ allow-writes = ["AnnotatedConstraintDataType.constrained_base", "BaseModel._vali
 name = "pass:order_bool_before_float_union_members"
 scopes = ["datamodel_code_generator.parser._union_member_order:_order_bool_before_float_union_members"]
 allow-writes = ["AnnotatedConstraintDataType.constrained_base", "BaseModel._validator_bindings", "DataModel._additional_imports", "DataModel._builtin_name_bindings", "DataModel._custom_template_dir", "DataModel._field_name_bindings", "DataModel._internal_template_data", "DataModel._nested_model_default_factory_order", "DataModel._nested_model_default_factory_recursive_keys", "DataModel._treat_dot_as_module", "DataModel.class_name", "DataModel.dataclass_arguments", "DataModel.decorators", "DataModel.extra_template_data", "DataModel.file_path", "DataModel.frozen", "DataModel.has_forward_reference", "DataModel.keyword_only", "DataModel.methods", "DataModel.serialized_as_any", "DataModel.target_python_version", "DataModelFieldBase._forced_field_assignment", "DataModelFieldBase._hint_alias_values", "DataModelFieldBase._hint_body_types", "DataModelFieldBase._runtime_expression_imports", "DataModelFieldBase._unbound_field", "DataModelFieldBase.const", "DataModelFieldBase.data_type", 'DataModelFieldBase.extras["_compiled_python_pattern"]', 'DataModelFieldBase.extras["kw_only"]', 'DataModelFieldBase.extras["validate_default"]', "DataModelFieldBase.order_constructor_fields_by_written_defaults", "DataModelFieldBase.strip_default_none", "DataModelFieldBase.target_python_version", "DataModelFieldBase.use_annotated", "DataModelFieldBase.use_default_factory_for_optional_nested_models", "DataModelFieldBase.use_default_kwarg", "DataModelFieldBase.use_field_description", "DataModelFieldBase.use_field_description_example", "DataModelFieldBase.use_frozen_field", "DataModelFieldBase.use_inline_field_description", "DataModelFieldBase.use_missing_sentinel", "DataModelFieldBase.use_one_literal_as_default", "DataModelFieldBase.use_serialization_alias", "DataModelFieldBase.use_serialize_as_any", "DataType._enum_member_literal_reference", "DataType._is_forward_reference", "DataType._literal_import", "DataType._runtime_expression_imports", "DataType._type_null", "DataType.alias", "DataType.data_types", "DataType.dict_key", "DataType.enum_member_literals", "DataType.enum_member_tag_values", "DataType.import_", "DataType.is_custom_type", "DataType.is_func", "DataType.is_object_python_type_root", "DataType.literals", "DataType.names_unknown_class", "DataType.needs_arbitrary_types", "DataType.preserve_union_member_order", "DataType.python_type", "DataType.python_version", "DataType.reference", "DataType.strict", "DataType.treat_dot_as_module", "DataType.type", "DataType.use_generic_container", "DataType.use_serialize_as_any", "DataType.use_standard_collections", "DataType.use_union_operator", "Member.alias", "ModuleContext.imports", "ModuleContext.models", "Reference.duplicate_name", "Reference.name", "Reference.original_name", "Reference.path", "RootModel._requires_literal_validation", "TypedDict.use_total_false_for_typed_dict"]
-allowed-callees = ["datamodel_code_generator._warning_control.frame_at", "datamodel_code_generator._warning_control.is_tracer_frame", "datamodel_code_generator._warning_control.warn_at_frame", "datamodel_code_generator.deprecations._stacklevel_at_caller", "datamodel_code_generator.parser._pipeline.parse_caller", "datamodel_code_generator.parser._pipeline.warn_at_parse_caller"]
 
 [[effect-boundaries]]
 name = "pass-glue"
