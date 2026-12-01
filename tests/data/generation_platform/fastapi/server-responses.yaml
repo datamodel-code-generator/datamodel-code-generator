@@ -151,6 +151,53 @@ paths:
               schema: {$ref: "#/components/schemas/Pet"}
             application/vnd.tally+json:
               schema: {$ref: "#/components/schemas/Tally"}
+  /counts:
+    get:
+      operationId: getCount
+      parameters:
+        - {name: mode, in: query, schema: {type: string, enum: [found, missing]}}
+      responses:
+        "200":
+          description: A count as text or as JSON with a charset.
+          content:
+            text/plain:
+              schema: {type: string}
+            application/json; charset=utf-8:
+              schema: {type: integer}
+        "404":
+          description: Missing, as text or as JSON with a charset.
+          content:
+            text/plain:
+              schema: {type: string}
+            application/json; charset=utf-8:
+              schema: {$ref: "#/components/schemas/Error"}
+  /verdicts:
+    get:
+      operationId: getVerdict
+      responses:
+        "200":
+          description: A problem text or a verdict that may be null.
+          content:
+            application/problem+json:
+              schema: {type: string}
+            Application/JSON; Charset=UTF-8:
+              schema: {type: [integer, "null"]}
+  /made:
+    get:
+      operationId: getMade
+      responses:
+        "200":
+          description: Made earlier.
+          content:
+            application/json:
+              schema: {type: string}
+        "201":
+          description: Made now, as text or as JSON with a charset.
+          content:
+            text/plain:
+              schema: {type: string}
+            application/json; charset=utf-8:
+              schema: {type: integer}
   /ratios:
     get:
       operationId: getRatio

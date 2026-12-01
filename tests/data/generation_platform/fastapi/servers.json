@@ -4947,6 +4947,9 @@
         "/paths/~1tallies/get": {
           "status_code": 200,
           "media_type": "application/vnd.tally+json"
+        },
+        "/paths/~1made/get": {
+          "status_code": 201
         }
       }
     },
@@ -5045,6 +5048,22 @@
           {
             "method": "GET",
             "url": "/ratios?kind=large"
+          },
+          {
+            "method": "GET",
+            "url": "/counts"
+          },
+          {
+            "method": "GET",
+            "url": "/counts?mode=missing"
+          },
+          {
+            "method": "GET",
+            "url": "/verdicts"
+          },
+          {
+            "method": "GET",
+            "url": "/made"
           },
           {
             "openapi": [

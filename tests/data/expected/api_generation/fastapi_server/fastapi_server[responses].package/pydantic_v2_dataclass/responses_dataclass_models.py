@@ -65,4 +65,30 @@ NotesGetResponse = TypeAliasType("NotesGetResponse", str | None)
 ChosenGetResponse = TypeAliasType("ChosenGetResponse", str)
 
 
+class CountsGetQueryModeParameter(StrEnum):
+    found = 'found'
+    missing = 'missing'
+
+
+CountsGetResponse = TypeAliasType("CountsGetResponse", str)
+
+
+CountsGetResponse1 = TypeAliasType("CountsGetResponse1", int)
+
+
+CountsGetResponse2 = TypeAliasType("CountsGetResponse2", str)
+
+
+VerdictsGetResponse = TypeAliasType("VerdictsGetResponse", str)
+
+
+VerdictsGetResponse1 = TypeAliasType("VerdictsGetResponse1", int | None)
+
+
+MadeGetResponse = TypeAliasType("MadeGetResponse", str)
+
+
+MadeGetResponse2 = TypeAliasType("MadeGetResponse2", int)
+
+
 RatiosGetQueryKindParameter = TypeAliasType("RatiosGetQueryKindParameter", str)

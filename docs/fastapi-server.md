@@ -1528,7 +1528,8 @@ stops generation with an error, on the server and the client alike, since no HTT
 A response is declared under a status from `100` to `599`, a range from `1XX` to `5XX`, or `default`; any other key of
 `responses`, such as an extension `x-note` or an empty key, declares no response. A service method returns the value
 of its primary response, which FastAPI validates and serializes with the route's
-`response_model` when the response is JSON (`by_alias=True`, `exclude_unset=True`). Without a
+`response_model` when its media type is `application/json` without parameters (`by_alias=True`,
+`exclude_unset=True`). Without a
 [`--server-primary-responses`](cli-reference/target-generation-options.md#server-primary-responses) entry, the
 primary response is `200` when the operation declares it, or else its lowest success status, or else its `2XX` or
 else its `default` response, sent as `200`, or else its lowest status. An entry's `status_code` takes the response
@@ -1536,7 +1537,9 @@ that declares it exactly, by its range such as `2XX`, or as `default`. An operat
 such as `4XX`, has no primary response: a bare value, `None` included, answers `500` with a `ResponseValidationError`,
 so its method returns an `HTTPResult` or a `Response`. A bare value is sent with the `media_type` its entry names,
 such as `text/plain` of a response that also declares JSON, and validated and serialized with that media type's
-model; without a `media_type`, it takes the response's default media type.
+model; without a `media_type`, it takes the response's default media type. A response's default media type is
+`application/json`, with or without parameters (one without first), else its first other JSON type such as
+`application/problem+json`, else its first declared one.
 
 A `text/*` response labels text it encodes with the charset it encodes it in: the one its media type declares, or
 else `utf-8`. Bytes a method returns for a `text/*` response are sent as they are, with the media type the document
