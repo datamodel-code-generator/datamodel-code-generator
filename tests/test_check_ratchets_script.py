@@ -560,6 +560,10 @@ UNPARSABLE = 'try:\n    VALUE = int("1")\nexcept (ValueError, TypeError:\n    VA
 """A test input this Python cannot parse: an unclosed bracket stands for syntax newer than the interpreter."""
 REFUSED = "def f():\n    nonlocal x\n    x = 1\n"
 """A test input that parses and that the source model refuses: a ``nonlocal`` name no function binds."""
+TY_IGNORES = FUTURE + "\nvalue = f()  # ty: ignore[{one}, {two}]\n"
+"""A module with one ``ty:`` ignore listing two rules, which the format fills in with the names to write."""
+TY_OLD_NAMES = TY_IGNORES.format(one="unresolved-attribute", two="invalid-return-type")
+TY_NEW_NAMES = TY_IGNORES.format(one="missing-attribute", two="invalid-explicit-return")
 CASES = {
     "unchanged": {"base": COUNTER, "head": {}},
     "approved-rise": {
@@ -620,6 +624,24 @@ CASES = {
         "args": ["--enforce"],
     },
     "stopgap-comments-prose": {"head": {"src/pkg/c.py": PROSE_COMMENTS}, "args": ["--enforce"]},
+    "ty-rule-renamed": {
+        "base": {"src/pkg/c.py": TY_OLD_NAMES},
+        "head": {"src/pkg/c.py": TY_NEW_NAMES},
+        "args": ["--enforce"],
+    },
+    "ty-rule-renamed-back": {
+        "base": {"src/pkg/c.py": TY_NEW_NAMES},
+        "head": {"src/pkg/c.py": TY_OLD_NAMES},
+        "args": ["--enforce"],
+    },
+    "ty-ignore-added": {
+        "base": {"src/pkg/c.py": TY_OLD_NAMES},
+        "head": {
+            "src/pkg/c.py": TY_NEW_NAMES,
+            "src/pkg/d.py": TY_IGNORES.format(one="unresolved-attribute", two="invalid-argument-type"),
+        },
+        "args": ["--enforce"],
+    },
     "expected-reported-only": {"head": {"tests/test_a.refs": EXPECTED_REFS}, "args": ["--enforce"]},
     "moved-line": {"head": {"src/pkg/a.py": FUTURE + NAME, "src/pkg/b.py": FUTURE + SIZE}, "args": ["--enforce"]},
     "form-swap": {

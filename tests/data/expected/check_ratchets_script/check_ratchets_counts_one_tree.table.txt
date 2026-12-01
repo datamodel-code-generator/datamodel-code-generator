@@ -31,6 +31,6 @@ ruff:FURB113@src                                   1
 ruff:PLC0415@src                                   1
 source-rule:raw-skip                               1
 ty-config:deprecated                               1
-ty-config:unresolved-import                        1
-ty-ignore:unresolved-import@src                    1
+ty-config:import-not-found                         1
+ty-ignore:import-not-found@src                     1
 type-ignore:return-value@src                       1

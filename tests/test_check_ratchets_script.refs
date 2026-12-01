@@ -76,6 +76,9 @@ stored-lists-relabeled	check_ratchets_script/check_ratchets_against_base[stored-
 stored-lists-shrink	check_ratchets_script/check_ratchets_against_base[stored-lists-shrink].txt
 stored-lists-without-lanes	check_ratchets_script/check_ratchets_against_base[stored-lists-without-lanes].txt
 top-level-extended-ignores	check_ratchets_script/check_ratchets_against_base[top-level-extended-ignores].txt	= check_ratchets_script/check_ratchets_against_base[added-hatch].txt
+ty-ignore-added	check_ratchets_script/check_ratchets_against_base[ty-ignore-added].txt
+ty-rule-renamed	check_ratchets_script/check_ratchets_against_base[ty-rule-renamed].txt
+ty-rule-renamed-back	check_ratchets_script/check_ratchets_against_base[ty-rule-renamed-back].txt	= check_ratchets_script/check_ratchets_against_base[ty-rule-renamed].txt
 unchanged	check_ratchets_script/check_ratchets_against_base[unchanged].txt
 unchanged-counter	check_ratchets_script/check_ratchets_against_base[unchanged-counter].txt	= check_ratchets_script/check_ratchets_against_base[unchanged].txt
 unchanged-counter-other-checkout-input	check_ratchets_script/check_ratchets_against_base[unchanged-counter-other-checkout-input].txt

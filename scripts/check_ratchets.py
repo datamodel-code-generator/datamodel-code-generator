@@ -13,7 +13,9 @@ the area is ``src``, ``tests``, ``scripts`` or ``other``; keys of configuration 
   not check, keyed by their text, so widening one in place is a new key; ``ruff-config:file:<path>``: every other
   ruff configuration file (``ruff.toml``, ``.ruff.toml``, a nested ``pyproject.toml`` with ``[tool.ruff]``).
 - ``pragma:no-cover``, ``pragma:no-branch``, ``pragma:conditional-cover``, ``ty-ignore:<rule>``,
-  ``pyright-ignore:<rule>`` and ``type-ignore:<code>`` comments, read with ``tokenize``.
+  ``pyright-ignore:<rule>`` and ``type-ignore:<code>`` comments, read with ``tokenize``. A ``ty:`` ignore counts under
+  the rule's current name whichever name it writes (`TY_RULE_RENAMES`, the names ty 1.0 changed), so renaming the rule
+  in a comment is neutral.
 - ``heki-ignore:<rule>``: ``# heki: ignore`` comments, bare (``BARE``) or per listed rule, and ``# noqa`` comments,
   bare (``BARE``) or naming a heki rule, which heki reads as suppressions too. A rule is named by its code
   (``EFF101``, ``MUT201``, ``DATA101``, ``OPT110``) or its name (``write-owner-violation``; anywhere after
@@ -255,6 +257,23 @@ CHUNK = 200
 PRAGMA = re.compile(r"\bpragma:\s*(no\s+cover|no\s+branch|\S+(?:\s+no)?\s+cover)\b")
 PRAGMA_KINDS = {"no cover": "no-cover", "no branch": "no-branch"}
 TYPE_IGNORE = re.compile(r"\b(ty|pyright|type):\s*ignore\b(?:\[([^\]]*)\])?")
+TY_RULE_RENAMES = {
+    "call-abstract-method": "abstract-method-call",
+    "call-non-callable": "not-callable",
+    "call-top-callable": "call-to-function-with-unknown-signature",
+    "dataclass-field-order": "invalid-dataclass-field-order",
+    "empty-body": "invalid-implicit-return-in-function-with-stub-body",
+    "implicit-concatenated-string-type-annotation": "implicit-string-concatenation-in-annotation",
+    "invalid-attribute-override": "incompatible-attribute-override",
+    "invalid-key": "invalid-typed-dict-key",
+    "invalid-method-override": "incompatible-method-override",
+    "invalid-mutable-override": "incompatible-mutable-override",
+    "invalid-property-type-override": "incompatible-property-override",
+    "invalid-return-type": "invalid-explicit-return",
+    "unresolved-attribute": "missing-attribute",
+    "unresolved-import": "import-not-found",
+    "unsound-return-statement": "unsound-return",
+}
 HEKI_IGNORE = re.compile(r"\bheki:\s*ignore\b(?!\[[^\]]*$)(?:\[([^\]]*)\])?", re.IGNORECASE)
 HEKI_NOQA = re.compile(r"#\s*noqa(?![\w-])(?::(.*))?", re.IGNORECASE)
 HEKI_RULES = {
@@ -794,14 +813,18 @@ def _heki_rule(word: str) -> str:
     return word.upper() if HEKI_CODE.fullmatch(word) else HEKI_RULES.get(word.lower(), word)
 
 
+def _ignore_key(tool: str, rule: str) -> str:
+    """Return the key of an ignore comment; a ``ty:`` ignore counts under the rule's current name."""
+    rule = rule.strip() or "BARE"
+    return f"{tool}-ignore:{TY_RULE_RENAMES.get(rule, rule) if tool == 'ty' else rule}"
+
+
 def _comment_keys(text: str) -> list[str]:
     pragmas = [
         f"pragma:{PRAGMA_KINDS.get(' '.join(match[1].split()), 'conditional-cover')}" for match in PRAGMA.finditer(text)
     ]
     ignores = [
-        f"{match[1]}-ignore:{rule.strip() or 'BARE'}"
-        for match in TYPE_IGNORE.finditer(text)
-        for rule in (match[2] or "").split(",")
+        _ignore_key(match[1], rule) for match in TYPE_IGNORE.finditer(text) for rule in (match[2] or "").split(",")
     ]
     heki: list[str] = []
     for match in HEKI_IGNORE.finditer(text):
@@ -1152,7 +1175,7 @@ def _config_tally(tally: Tally, root: Path, pyproject: dict) -> None:
     ty = tool.get("ty", {})
     for rules in (ty.get("rules", {}), *(override.get("rules", {}) for override in ty.get("overrides", []))):
         for rule in (rule for rule, level in rules.items() if level in {"ignore", "warn"}):
-            tally.add(f"ty-config:{rule}", "pyproject.toml")
+            tally.add(f"ty-config:{TY_RULE_RENAMES.get(rule, rule)}", "pyproject.toml")
     pytest = tool.get("pytest", {})
     filters = [*pytest.get("filterwarnings", []), *pytest.get("ini_options", {}).get("filterwarnings", [])]
     for _ in (entry for entry in filters if str(entry).startswith("ignore")):
