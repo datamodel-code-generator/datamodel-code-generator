@@ -7,7 +7,7 @@ title = "Schema validators check required groups in if/then/else branches and at
 summary = "With `--generate-schema-validators` (or `--schema-validator-type pydantic-v2`), the shared base checks the `oneOf`, `anyOf` and `not` required-property groups and the `required` of an if/then/else branch with one evaluator written in Python beside the template part of the base. The rows of the models are unchanged; a payload that breaks two rules may report another of them first. A custom `schema_runtime_validation_helpers.jinja2` no longer stops generation for presence-only conditions or `not` groups: the base it writes gets the group checks after it. An if condition reads a property by the first input name present, as the numeric bounds layer does. The `oneOf`, `anyOf`, `not` (a `not` of an `anyOf` of required groups too) and `required` group rules that the `then` and `else` of an if/then/else put beside their own `required` are checked for the branch the condition selects. A property, array item or map value typed as a class by a `$ref` whose siblings the draft applies, or by an allOf with one `$ref` and no model of its own, is checked for the required names, `oneOf`, `anyOf`, `not` groups and if/then/else branches beside the `$ref` that the referenced schema does not hold itself; the names are the input names of the referenced class once it is generated, else the names of the schema, and with `--allow-population-by-field-name`, `--alias-generator` or `--use-serialization-alias` such a site gets no check. Class names, fields, types and bases are unchanged, and without the option nothing changes."
 refs = ["#7725", "#7700", "#7701", "#7702"]
 decision = ["#7725"]
-affects = { experimental = ["cli-option.generate-schema-validators"] }
+affects = { experimental = ["cli-option.generate-schema-validators", "cli-option.schema-validator-type"] }
 source = "release-note"
 covers = [
     "main/jsonschema/main_jsonschema/conditional_json_equality[array-True-builtin-api].py",
@@ -277,4 +277,14 @@ covers = [
     "model/compiled_templates/module_runtime_validation_helper_uses_generated_or_custom_jinja_renderer.custom.txt",
     "model/compiled_templates/module_runtime_validation_helper_uses_generated_or_custom_jinja_renderer.rendered.txt",
     "model/compiled_templates/module_runtime_validation_helper_uses_generated_or_custom_jinja_renderer.template.txt",
+]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/schema_validators.json"]
+backends = ["pydantic_v2.BaseModel"]
+options = [
+    ["--generate-schema-validators"],
+    ["--generate-schema-validators", "--disable-timestamp"],
+    ["--schema-validator-type", "pydantic-v2"],
+    ["--schema-validator-type", "pydantic-v2", "--disable-timestamp"],
 ]
