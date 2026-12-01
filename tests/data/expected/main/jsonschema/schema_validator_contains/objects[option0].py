@@ -12,6 +12,51 @@ from pydantic import BaseModel, ConfigDict, RootModel, TypeAdapter, model_valida
 
 
 class _JsonSchemaRuntimeValidationBase(BaseModel):
+    @classmethod
+    def _json_schema_json_value(cls, value: Any) -> Any:
+        if isinstance(value, _Enum):
+            return cls._json_schema_json_value(value.value)
+        if isinstance(value, (list, tuple)):
+            return type(value)(cls._json_schema_json_value(item) for item in value)
+        if isinstance(value, dict) or isinstance(value, _Mapping):
+            return {
+                key: cls._json_schema_json_value(item) for key, item in value.items()
+            }
+        return value
+
+    @classmethod
+    def _json_schema_conditional_any(cls, value: Any, expected: Any) -> bool:
+        value = cls._json_schema_json_value(value)
+        return any(cls._json_schema_conditional_equal(value, item) for item in expected)
+
+    @classmethod
+    def _json_schema_conditional_equal(cls, value: Any, expected: Any) -> bool:
+        match expected:
+            case bool():
+                return isinstance(value, bool) and value == expected
+            case int() | float():
+                return not isinstance(value, bool) and value == expected
+            case dict():
+                return (
+                    (isinstance(value, dict) or isinstance(value, _Mapping))
+                    and len(value) == len(expected)
+                    and all(
+                        key in value
+                        and cls._json_schema_conditional_equal(value[key], item)
+                        for key, item in expected.items()
+                    )
+                )
+            case list():
+                return (
+                    isinstance(value, list)
+                    and len(value) == len(expected)
+                    and all(
+                        cls._json_schema_conditional_equal(item, other)
+                        for item, other in zip(value, expected, strict=True)
+                    )
+                )
+        return value == expected
+
     __json_schema_pattern_properties__: ClassVar[tuple[Any, ...]] = ()
 
     @model_validator(mode='before')
@@ -67,51 +112,6 @@ class _JsonSchemaRuntimeValidationBase(BaseModel):
                 if not rule['allow_unmatched']:
                     raise ValueError(f'Unexpected property {key!r}')
         return values
-
-    @classmethod
-    def _json_schema_json_value(cls, value: Any) -> Any:
-        if isinstance(value, _Enum):
-            return cls._json_schema_json_value(value.value)
-        if isinstance(value, (list, tuple)):
-            return type(value)(cls._json_schema_json_value(item) for item in value)
-        if isinstance(value, dict) or isinstance(value, _Mapping):
-            return {
-                key: cls._json_schema_json_value(item) for key, item in value.items()
-            }
-        return value
-
-    @classmethod
-    def _json_schema_conditional_any(cls, value: Any, expected: Any) -> bool:
-        value = cls._json_schema_json_value(value)
-        return any(cls._json_schema_conditional_equal(value, item) for item in expected)
-
-    @classmethod
-    def _json_schema_conditional_equal(cls, value: Any, expected: Any) -> bool:
-        match expected:
-            case bool():
-                return isinstance(value, bool) and value == expected
-            case int() | float():
-                return not isinstance(value, bool) and value == expected
-            case dict():
-                return (
-                    (isinstance(value, dict) or isinstance(value, _Mapping))
-                    and len(value) == len(expected)
-                    and all(
-                        key in value
-                        and cls._json_schema_conditional_equal(value[key], item)
-                        for key, item in expected.items()
-                    )
-                )
-            case list():
-                return (
-                    isinstance(value, list)
-                    and len(value) == len(expected)
-                    and all(
-                        cls._json_schema_conditional_equal(item, other)
-                        for item, other in zip(value, expected, strict=True)
-                    )
-                )
-        return value == expected
 
 
 class _JsonSchemaRuntimeValidationBaseCoreContains(_JsonSchemaRuntimeValidationBase):
