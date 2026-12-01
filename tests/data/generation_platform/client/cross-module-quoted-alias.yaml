@@ -1,0 +1,143 @@
+openapi: 3.2.0
+info:
+  title: Cross-module quoted aliases
+  version: 1.0.0
+servers:
+  - url: https://api.example.com
+paths:
+  /events:
+    post:
+      operationId: postEvent
+      tags: [events]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/a.EventRef'}
+      responses:
+        '200':
+          description: The event as stored.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/a.EventRef'}
+        '404':
+          description: The parent event is missing.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/a.EventRef'}
+    get:
+      operationId: listEvents
+      tags: [events]
+      parameters:
+        - name: filter
+          in: query
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/a.EventRef'}
+      responses:
+        '200':
+          description: Every event.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/a.EventRef'}
+  /events/pages:
+    get:
+      operationId: pageEvents
+      tags: [events]
+      parameters:
+        - name: cursor
+          in: query
+          schema: {type: string}
+      responses:
+        '200':
+          description: One page of events.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/a.EventPage'}
+  /events/stream:
+    get:
+      operationId: streamEvents
+      tags: [events]
+      responses:
+        '200':
+          description: Events as JSON Lines.
+          content:
+            application/jsonl:
+              itemSchema: {$ref: '#/components/schemas/a.EventRef'}
+  /trees:
+    put:
+      operationId: putTrees
+      tags: [trees]
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/a.Trees'}
+      responses:
+        '200':
+          description: The first tree, if any.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/a.MaybeTree'}
+  /pets:
+    post:
+      operationId: postPet
+      tags: [pets]
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/a.PetRef'}
+      responses:
+        '200':
+          description: The pet.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/a.Pet'}
+webhooks:
+  event:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/a.EventRef'}
+      responses:
+        '200':
+          description: Received.
+components:
+  schemas:
+    a.EventRef:
+      $ref: '#/components/schemas/a.Event'
+    a.Event:
+      type: object
+      properties:
+        parent:
+          $ref: '#/components/schemas/a.EventRef'
+        name:
+          type: string
+    a.EventPage:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items: {$ref: '#/components/schemas/a.EventRef'}
+        next: {type: string}
+    a.Trees:
+      type: array
+      items: {$ref: '#/components/schemas/a.Tree'}
+    a.MaybeTree:
+      anyOf:
+        - $ref: '#/components/schemas/a.Tree'
+        - type: 'null'
+    a.Tree:
+      type: object
+      properties:
+        children: {$ref: '#/components/schemas/a.Trees'}
+        other: {$ref: '#/components/schemas/a.MaybeTree'}
+    a.PetRef:
+      $ref: '#/components/schemas/a.Pet'
+    a.Pet:
+      type: object
+      properties:
+        name: {type: string}

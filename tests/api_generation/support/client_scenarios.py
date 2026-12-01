@@ -94,6 +94,7 @@ from tests.api_generation.scenarios.client_polling_resume import polling_resume
 from tests.api_generation.scenarios.client_protocol_contracts import protocol_contracts
 from tests.api_generation.scenarios.client_protocol_errors import protocol_errors
 from tests.api_generation.scenarios.client_query import bracketed, free_objects, item_or_array, query
+from tests.api_generation.scenarios.client_quoted_aliases import quoted_aliases
 from tests.api_generation.scenarios.client_raw import raw
 from tests.api_generation.scenarios.client_redirects import head_redirects, redirects
 from tests.api_generation.scenarios.client_regressions import (
@@ -1001,6 +1002,7 @@ SCENARIOS: Final[dict[str, tuple[str, tuple[str, ...], Callable[[ModuleType, lis
     "stream-resume": ("stream-resume", ("pydantic_v2.BaseModel",), stream_resume),
     "ndjson-split": ("ndjson-split", STRUCTURAL, ndjson_split),
     "item-streams": ("item-streams", ("pydantic_v2.BaseModel", "dataclasses.dataclass"), item_streams),
+    "cross-module-quoted-alias": ("cross-module-quoted-alias", STRUCTURAL, quoted_aliases),
     "sockets": ("sockets", ("pydantic_v2.BaseModel",), sockets),
     "asyncapi-sockets": ("asyncapi-market-v3", ("pydantic_v2.BaseModel", "dataclasses.dataclass"), asyncapi_sockets),
     "asyncapi-perspective": ("asyncapi-perspective", ("pydantic_v2.BaseModel",), asyncapi_perspective),

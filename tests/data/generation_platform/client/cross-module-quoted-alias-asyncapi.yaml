@@ -1,0 +1,54 @@
+asyncapi: 3.0.0
+info:
+  title: Cross-module quoted aliases
+  version: 1.0.0
+defaultContentType: application/json
+servers:
+  feed:
+    host: feed.example.com
+    protocol: https
+  socket:
+    host: feed.example.com
+    pathname: /ws
+    protocol: wss
+channels:
+  events:
+    address: /v1/events
+    servers:
+      - $ref: '#/servers/feed'
+    messages:
+      event:
+        payload:
+          $ref: '#/components/schemas/a.EventRef'
+  chat:
+    address: /chat
+    servers:
+      - $ref: '#/servers/socket'
+    messages:
+      line:
+        payload:
+          $ref: '#/components/schemas/a.EventRef'
+operations:
+  receiveEvents:
+    action: receive
+    channel:
+      $ref: '#/channels/events'
+  sendLine:
+    action: send
+    channel:
+      $ref: '#/channels/chat'
+  receiveLine:
+    action: receive
+    channel:
+      $ref: '#/channels/chat'
+components:
+  schemas:
+    a.EventRef:
+      $ref: '#/components/schemas/a.Event'
+    a.Event:
+      type: object
+      properties:
+        parent:
+          $ref: '#/components/schemas/a.EventRef'
+        name:
+          type: string

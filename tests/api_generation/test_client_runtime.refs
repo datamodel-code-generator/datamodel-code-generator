@@ -48,6 +48,7 @@ cache-stores	api_generation/client_runtime/client_runtime[cache-stores].txt
 call-layers	api_generation/client_runtime/client_runtime[call-layers].txt
 codings	api_generation/client_runtime/client_runtime[codings].txt
 compression	api_generation/client_runtime/client_runtime[compression].txt
+cross-module-quoted-alias	api_generation/client_runtime/client_runtime[cross-module-quoted-alias].txt
 deadline-cleanup	api_generation/client_runtime/client_runtime[deadline-cleanup].txt
 deadline-options	api_generation/client_runtime/client_runtime[deadline-options].txt
 deadline-races	api_generation/client_runtime/client_runtime[deadline-races].txt

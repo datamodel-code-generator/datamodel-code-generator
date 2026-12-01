@@ -432,6 +432,11 @@ unknown keys and leaves out absent ones; a dataclass drops unknown keys and leav
   without validation. With Pydantic models, an argument whose parameter is a root model is built into it before it is
   sent, which checks it as the root model's constructor does: a value it refuses fails with a request `DecodeError`
   with the reason `unencodable`.
+- **Quoted aliases.** A type alias of the models whose value quotes a model's name, such as `EventRef: TypeAlias =
+  "Event"` for a target Python of 3.11, is that string at runtime, which no client module resolves. Wherever a body,
+  response, item, or event type would name such an alias, the client names its value instead (`a.Event`,
+  `list[a.Tree]`), as the models of another module do. Aliases whose values reach each other in a cycle (`A =
+  list["B"]`, `B = list[A]`) keep their names, as in the models.
 - **Parameter defaults.** An optional parameter whose schema declares a boolean, number, or string default of its
   builtin type, alone or with null, defaults to it, such as `limit: int = 20`; any other optional parameter defaults to
   `UNSET`. A parameter with such a default is always sent, with the default when the call omits it: the client pins

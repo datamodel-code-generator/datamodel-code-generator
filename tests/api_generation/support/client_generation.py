@@ -149,14 +149,12 @@ def generate_client(
 ) -> None:
     """Generate a client package and its `<package>_models` module under a root through generate().
 
-    The model and client settings are fixture option values.
+    The model and client settings are fixture option values. Models a fixture writes as a package (it names an
+    `output` directory, as modular references need) go to the `<package>_models` directory.
     """
-    generate(
-        source,
-        config=model_config(
-            root / f"{package}_models.py", backend, {**(model or {}), **client_options(config or {}, root, package)}
-        ),
-    )
+    options = dict(model or {})
+    output = root / (f"{package}_models" if options.pop("output", None) else f"{package}_models.py")
+    generate(source, config=model_config(output, backend, {**options, **client_options(config or {}, root, package)}))
 
 
 def client_render_call(

@@ -165,7 +165,13 @@ from datamodel_code_generator.reference import (
     location_of,
     type_origin_of,
 )
-from datamodel_code_generator.types import DataType, Types, reference_names_nullable, written_type_name
+from datamodel_code_generator.types import (
+    DataType,
+    Types,
+    _written_alias_values,
+    reference_names_nullable,
+    written_type_name,
+)
 
 FieldKind: TypeAlias = Literal[
     "property", "required_only", "additional_properties", "root_value", "discriminator_synthetic"
@@ -1301,6 +1307,7 @@ class _Binder:
         self.hints = _Hints(manager.data_type)
         self.projectors: dict[tuple[Direction, bool], _Projector] = {}
         self.finals: dict[tuple[int, Direction], tuple[Reference | None, bool | None]] = {}
+        self.alias_values: dict[tuple[int, Direction], DataType | None] = {}
         self.declaration_types = dict(parser._declaration_types)  # noqa: SLF001
 
     def identity(self, node: object) -> GraphObjectId:
@@ -1400,6 +1407,23 @@ class _Binder:
             model.IS_ALIAS,
             self.serialize_as_any and _writes_serialize_as_any(model.reference),
         )
+
+    def alias_value(self, reference: Reference, direction: Direction) -> DataType | None:
+        """Return the value a type naming an evaluated alias writes in its place, or None where it names the alias.
+
+        A target module is never the module of an alias and spells the models by symbol, so it resolves no name an
+        alias's value quotes: it writes the value of every such alias (``_written_alias_values``), as the hint of a
+        model of another module does. A reference names its model in the direction.
+        """
+        key = id(reference), direction
+        if key not in self.alias_values:
+
+            def model_of(named: Reference) -> object:
+                return named.source if (final := self.final(named, direction)) is None else _source(final)
+
+            values = _written_alias_values((reference,), model_of, lambda _alias: False, lambda _name, _quoted: False)
+            self.alias_values[key] = values.get(id(reference))
+        return self.alias_values[key]
 
     @staticmethod
     def unwrapped(reference: Reference) -> DataType | None:
@@ -1706,7 +1730,8 @@ class _Projector:
         """Project a schema's own model, which as a nullable value also takes None when an object model stands for it.
 
         An object model, unlike an alias or a root model, cannot hold the null its schema admits; the null is the one
-        a reference to the schema admits (``_Binder.schema_null``).
+        a reference to the schema admits (``_Binder.schema_null``). An alias whose value is written in its place
+        (``_alias_value``) holds that null in its value, as it does as an alias.
         """
         try:
             value = self._reference_value(reference, serialize_as_any=False)
@@ -1714,6 +1739,7 @@ class _Projector:
                 nullable
                 and isinstance(value, GeneratedSymbolType)
                 and self.binder.policies[id(self.binder.models[value.symbol])].kind == "model"
+                and self._alias_value(reference) is None
                 and self.binder.schema_null(reference, self.direction)
             ):
                 hint = self.hints.composed(self.hints.hint_type.model_construct(), base=value, is_optional=True)
@@ -1790,11 +1816,22 @@ class _Projector:
                 return self._project(root.data_type)
             finally:
                 self.inlined.discard(symbol)
+        if (value := self._alias_value(reference)) is not None:
+            return self._project(value)
         result: TypeView = GeneratedSymbolType(symbol)
         if serialize_as_any and binding.serialize_as_any:
             spelled = subscript_text(self.hints.slot(IMPORT_SERIALIZE_AS_ANY), (self.hints.slot(symbol),)), ()
             result = GenericType(ImportedType(IMPORT_SERIALIZE_AS_ANY), (result,), hint=self.hints.hint(spelled))
         return result
+
+    def _alias_value(self, reference: Reference) -> DataType | None:
+        """Return the value written in place of an emitted evaluated alias (``_Binder.alias_value``), or None.
+
+        An inlining projector reads an alias as the type it stands for already.
+        """
+        if self.inline or self.binder.reference(reference, self.direction) is None:
+            return None
+        return self.binder.alias_value(reference, self.direction)
 
     def _atomic(self, data_type: DataType) -> TypeView | None:
         if data_type.enum_member_literals:
