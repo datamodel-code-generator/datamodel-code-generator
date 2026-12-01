@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pick",
+  "type": "object",
+  "properties": {
+    "kind": {},
+    "a": {"type": "integer"},
+    "b": {"type": "integer"}
+  },
+  "if": {"properties": {"kind": {"enum": [["a"], {"k": true}]}}, "required": ["kind"]},
+  "then": {"required": ["a"]},
+  "else": {"required": ["b"]}
+}

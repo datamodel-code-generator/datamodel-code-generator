@@ -1686,6 +1686,10 @@ def _python_layer_rules(runtime_validation: SchemaRuntimeValidation) -> tuple[bo
     )
 
 
+_CLASS_HEADER_TAIL = r"[^\n(:]*(?:\((?:[^()]|\([^()]*\))*\))?[ \t]*:[ \t]*"
+"""What follows the name in a class statement that ends its line: bases in parentheses, which may span lines."""
+
+
 def _join_core_helper(template_text: str, class_name: str, rule_helpers: str) -> str:
     """Return the core helper: the class the template writes, the part ``render_core_rule_helpers`` writes first in it.
 
@@ -1696,9 +1700,10 @@ def _join_core_helper(template_text: str, class_name: str, rule_helpers: str) ->
     template_text = template_text.rstrip()
     if not rule_helpers:
         return template_text
-    if (header := re.search(rf"^class {re.escape(class_name)}\b.*:[ \t]*$", template_text, re.MULTILINE)) is None:
+    header_pattern = rf"^class {re.escape(class_name)}\b{_CLASS_HEADER_TAIL}$"
+    if (header := re.search(header_pattern, template_text, re.MULTILINE)) is None:
         msg = (
-            f"The schema runtime validation helper template writes no one-line class header for {class_name}, "
+            f"The schema runtime validation helper template writes no class header for {class_name}, "
             "which the generated required-group checks go into. Write the class or remove the helper override."
         )
         raise Error(msg)

@@ -2079,9 +2079,6 @@ def add_required_groups_validator(
     names_by_property: dict[str, tuple[str, ...]],
 ) -> None:
     """Register a required-property group runtime rule for keyword, deduplicated by what it writes (``_add_rule``)."""
-    if not groups:
-        return
-
     rule = RequiredGroupsRule(
         keyword=keyword,
         groups=parser._required_group_input_names(groups, names_by_property),

@@ -232,6 +232,87 @@ def test_schema_validator_required_groups_custom_helper(output_file: Path, tmp_p
         )
 
 
+def test_schema_validator_required_groups_custom_helper_multiline_header(output_file: Path, tmp_path: Path) -> None:
+    """A helper override whose class header spans lines takes the generated group checks like a one-line header.
+
+    The override compares condition values without case and ends with a module-level statement: the branch's ``anyOf``
+    is checked by the generated group evaluator, which the class opens with, and reads the condition with the
+    override's comparison, so ``"X"`` selects ``then`` for both rules (the schema says ``else``).
+    """
+    custom_dir = tmp_path / "templates"
+    (custom_dir / "pydantic_v2").mkdir(parents=True)
+    (custom_dir / "pydantic_v2/schema_runtime_validation_helpers.jinja2").write_text(
+        CASE_INSENSITIVE_HELPER.replace("(BaseModel):", "(\n    BaseModel,\n):", 1),
+        encoding="utf-8",
+    )
+    run_main_and_assert(
+        input_path=CUSTOM_HELPER_PATH,
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            *("--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", "--disable-timestamp"),
+            *("--generate-schema-validators", "--custom-template-dir", str(custom_dir)),
+        ],
+    )
+    with _generated_model(output_file, CUSTOM_HELPER_PATH.stem, "Pick") as model:
+        assert_output(
+            _verdicts(
+                CUSTOM_HELPER_PATH,
+                model,
+                (
+                    {"kind": "x", "a": 1, "c": 1},
+                    {"kind": "x", "a": 1},
+                    {"kind": "X", "a": 1, "d": 1},
+                    {"kind": "X", "b": 1},
+                    {"kind": "y", "b": 1},
+                ),
+            ),
+            name="payloads",
+        )
+
+
+JSON_VALUES_HELPER_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_required_groups_custom_helper_json_values.json"
+
+
+def test_schema_validator_required_groups_custom_helper_json_values(output_file: Path, tmp_path: Path) -> None:
+    """A helper override compares condition values that are a list or an object holding a boolean.
+
+    The condition ``enum`` is ``[["a"], {"k": true}]``: the override's comparison, written for the list and the
+    object that hold a value Python conflates with a number, selects ``then`` for ``{"K": true}`` and ``else`` for
+    ``{"k": 1}``.
+    """
+    custom_dir = tmp_path / "templates"
+    (custom_dir / "pydantic_v2").mkdir(parents=True)
+    (custom_dir / "pydantic_v2/schema_runtime_validation_helpers.jinja2").write_text(
+        CASE_INSENSITIVE_HELPER, encoding="utf-8"
+    )
+    run_main_and_assert(
+        input_path=JSON_VALUES_HELPER_PATH,
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            *("--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", "--disable-timestamp"),
+            *("--generate-schema-validators", "--custom-template-dir", str(custom_dir)),
+        ],
+    )
+    with _generated_model(output_file, JSON_VALUES_HELPER_PATH.stem, "Pick") as model:
+        assert_output(
+            _verdicts(
+                JSON_VALUES_HELPER_PATH,
+                model,
+                (
+                    {"kind": ["a"], "a": 1},
+                    {"kind": ["a"], "b": 1},
+                    {"kind": {"K": True}, "a": 1},
+                    {"kind": {"K": True}, "b": 1},
+                    {"kind": {"k": 1}, "b": 1},
+                    {"kind": {"k": 1}, "a": 1},
+                ),
+            ),
+            name="payloads",
+        )
+
+
 def test_schema_validator_required_groups_custom_helper_without_class(output_file: Path, tmp_path: Path) -> None:
     """A helper override that writes no class for the generated group checks to go into is refused."""
     custom_dir = tmp_path / "templates"
