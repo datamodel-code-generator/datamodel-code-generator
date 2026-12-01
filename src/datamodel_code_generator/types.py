@@ -237,7 +237,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator._requirements import PydanticConstruct
     from datamodel_code_generator.enums import StrictTypes
     from datamodel_code_generator.model._decisions.nullability import NullSource, TypeNull
-    from datamodel_code_generator.model._decisions.union_assembly import MemberRole, MergedMembers, UnionRow
+    from datamodel_code_generator.model._decisions.union_assembly import MemberRole, MergedMembers, OrderKind, UnionRow
     from datamodel_code_generator.reference import SchemaLocation
 
     class DataModelFieldBase(Protocol):
@@ -1832,7 +1832,9 @@ def _render_union(node: DataType, members: tuple[TypeExpr, ...], *, discriminate
     """
     if node.preserve_union_member_order:
         union = _union_core()
-        merged = union.merge_members(union.WrittenMember(hint, hint) for hint in _union_member_hints(members) if hint)
+        merged = union.merge_members(
+            union.WrittenMember(hint, hint, order_kind=kind) for hint, kind in _union_member_hints(members) if hint
+        )
     else:
         merged = _merge_union_members(node, members)
     kept, takes_null = merged.kept, merged.takes_null
@@ -1846,7 +1848,8 @@ def _render_union(node: DataType, members: tuple[TypeExpr, ...], *, discriminate
     else:
         text = _union_core().join_union(kept, union_operator=node.use_union_operator)
         if (memo := PARSE_MEMO.get()) is not None:
-            memo.keep_union_members(NodeKey(id(node)), node, text, kept)
+            kinds = dict(zip(merged.kept, merged.order_kinds, strict=True))
+            memo.keep_union_members(NodeKey(id(node)), node, text, tuple((hint, kinds.get(hint)) for hint in kept))
     if discriminated and (discriminator := node.discriminator):
         text = node._wrap_discriminator_type_hint(text, discriminator)  # noqa: SLF001
     return text, takes_null, merged_null
@@ -1880,14 +1883,74 @@ def _merge_union_members(node: DataType, members: tuple[TypeExpr, ...]) -> Merge
             else _remove_none_from_union(hint, use_union_operator=node.use_union_operator),
             null=null,
             strips_null=kept != hint,
+            order_kind=kind,
         )
-        for hint in _union_member_hints(members)
+        for hint, kind in _union_member_hints(members)
         if hint
     )
 
 
-def _union_member_hints(members: tuple[TypeExpr, ...]) -> list[str]:
-    """Return the hints of union members, spreading a member union that renders as a plain union.
+_ORDER_KINDS: Final[Mapping[tuple[str | None, str | None], OrderKind]] = {
+    **dict.fromkeys(
+        [
+            (None, "float"),
+            *(
+                ("pydantic", name)
+                for name in (
+                    "StrictFloat",
+                    "confloat",
+                    "PositiveFloat",
+                    "NegativeFloat",
+                    "NonNegativeFloat",
+                    "NonPositiveFloat",
+                )
+            ),
+        ],
+        "float",
+    ),
+    **dict.fromkeys([(None, "bool"), ("pydantic", "StrictBool")], "bool"),
+}
+
+
+def _named_order_kind(import_: Import | None, name: str | None) -> OrderKind | None:
+    """Return the order kind of a type written by its import, else by its builtin name (``bool-before-float``)."""
+    return _ORDER_KINDS.get((None, name) if import_ is None else (import_.from_, import_.import_))
+
+
+def _alias_value_type(model: object) -> DataType | None:
+    """Return the type a type alias stands for: the type of its field, or for a fieldless alias the alias it reuses."""
+    if not getattr(model, "is_alias", False):
+        return None
+    if fields := getattr(model, "fields", ()):
+        return fields[0].data_type
+    return next(iter(getattr(model, "base_classes", ())), None)
+
+
+def _union_member_kind(data_type: DataType | None) -> OrderKind | None:
+    """Return whether a union member is a float or a bool type, the order ``merge_members`` reads.
+
+    The member is the type its import or builtin name writes, a ``con*`` call or ``Annotated`` constraints included,
+    the one member a type wraps, or the value of the type alias it names; a container, a literal and a model are
+    neither.
+    """
+    seen: set[int] = set()
+    while data_type is not None and id(data_type) not in seen:
+        seen.add(id(data_type))
+        if (reference := data_type.reference) is not None:
+            data_type = _alias_value_type(reference.source)
+        elif data_type._is_container or data_type.literals or data_type.enum_member_literals:  # noqa: SLF001
+            return None
+        elif data_type.import_ is not None or data_type.type is not None:
+            return _named_order_kind(data_type.import_, data_type.type)
+        elif len(data_type.data_types) == 1:
+            data_type = data_type.data_types[0]
+        else:
+            return None
+    return None
+
+
+def _union_member_hints(members: tuple[TypeExpr, ...]) -> list[tuple[str, OrderKind | None]]:
+    """Return the hints of union members with their order kinds, spreading a member union that renders as a plain one.
 
     A member's rendering keeps the hints it joins in the parse's memo, or outside a parse in the rendering's own.
     """
@@ -1897,15 +1960,15 @@ def _union_member_hints(members: tuple[TypeExpr, ...]) -> list[str]:
         return _spread_union_member_hints(memo, members)
 
 
-def _spread_union_member_hints(memo: ParseMemo, members: tuple[TypeExpr, ...]) -> list[str]:
-    hints: list[str] = []
+def _spread_union_member_hints(memo: ParseMemo, members: tuple[TypeExpr, ...]) -> list[tuple[str, OrderKind | None]]:
+    hints: list[tuple[str, OrderKind | None]] = []
     for member in members:
         hint = render_type_expr(member)
         node = cast("DataType", member.node)
         if spread := memo.union_members(NodeKey(id(node)), node, hint):
             hints.extend(spread)
         else:
-            hints.append(hint)
+            hints.append((hint, _union_member_kind(node)))
     return hints
 
 

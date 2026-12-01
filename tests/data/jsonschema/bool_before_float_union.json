@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reading",
+  "type": "object",
+  "$defs": {
+    "Gauge": {"type": "number"},
+    "Probe": {"type": "object", "properties": {"id": {"type": "integer"}}},
+    "Tag": {"type": "string"}
+  },
+  "properties": {
+    "value": {"type": ["number", "boolean"]},
+    "flag_first": {"type": ["boolean", "number"]},
+    "nullable_value": {"type": ["number", "boolean", "null"]},
+    "any_value": {"anyOf": [{"type": "number"}, {"type": "boolean"}]},
+    "one_value": {"oneOf": [{"type": "number"}, {"type": "boolean"}, {"type": "null"}]},
+    "count_or_flag": {"type": ["integer", "boolean"]},
+    "count_value_or_flag": {"type": ["integer", "number", "boolean"]},
+    "text_value_or_flag": {"type": ["number", "string", "boolean"]},
+    "probe_value_or_flag": {"anyOf": [{"type": "number"}, {"$ref": "#/$defs/Probe"}, {"type": "boolean"}]},
+    "gauge_or_flag": {"anyOf": [{"$ref": "#/$defs/Gauge"}, {"type": "boolean"}]},
+    "bounded_or_flag": {"anyOf": [{"type": "number", "minimum": 0}, {"type": "boolean"}]},
+    "step_or_flag": {"anyOf": [{"type": "number", "multipleOf": 0.5}, {"type": "boolean"}]},
+    "value_or_true": {"anyOf": [{"type": "number"}, {"const": true}]},
+    "nested_value_or_flag": {"anyOf": [{"anyOf": [{"type": "number"}, {"type": "string"}]}, {"type": "boolean"}]},
+    "values": {"type": "array", "items": {"type": ["number", "boolean"]}},
+    "row": {
+      "type": "array",
+      "prefixItems": [{"type": "number"}, {"$ref": "#/$defs/Tag"}, {"type": "boolean"}],
+      "items": false
+    },
+    "by_name": {"type": "object", "additionalProperties": {"type": ["number", "boolean"]}}
+  }
+}

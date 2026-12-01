@@ -14,8 +14,8 @@ class JsonValue(
         Optional[
             Union[
                 str,
-                float,
                 bool,
+                float,
                 list[Optional["JsonValue"]],
                 dict[str, Optional["JsonValue"]],
             ]
@@ -25,8 +25,8 @@ class JsonValue(
     root: Optional[
         Union[
             str,
-            float,
             bool,
+            float,
             list[Optional["JsonValue"]],
             dict[str, Optional["JsonValue"]],
         ]

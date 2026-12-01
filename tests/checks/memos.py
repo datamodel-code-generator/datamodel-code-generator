@@ -120,7 +120,9 @@ def keep_union_members(original: Callable[..., None]) -> Callable[..., None]:
     """Wrap ``ParseMemo.keep_union_members``: count the rendering that kept the members."""
 
     @wraps(original)
-    def keep_union_members(self: Any, key: Hashable, node: object, hint: str, members: tuple[str, ...]) -> None:
+    def keep_union_members(
+        self: Any, key: Hashable, node: object, hint: str, members: tuple[tuple[str, str | None], ...]
+    ) -> None:
         original(self, key, node, hint, members)
         if (memo_mode := mode(Area.RENDER_MEMOS)) is not None:
             joins = _joins(memo_mode, self)
@@ -130,11 +132,13 @@ def keep_union_members(original: Callable[..., None]) -> Callable[..., None]:
     return keep_union_members
 
 
-def spread_union_member_hints(original: Callable[..., list[str]]) -> Callable[..., list[str]]:
+def spread_union_member_hints(
+    original: Callable[..., list[tuple[str, str | None]]],
+) -> Callable[..., list[tuple[str, str | None]]]:
     """Wrap ``types._spread_union_member_hints``: mark the count before the first member renders."""
 
     @wraps(original)
-    def spread_union_member_hints(memo: Any, members: tuple[Any, ...]) -> list[str]:
+    def spread_union_member_hints(memo: Any, members: tuple[Any, ...]) -> list[tuple[str, str | None]]:
         if (memo_mode := mode(Area.RENDER_MEMOS)) is None:
             return original(memo, members)
         joins = _joins(memo_mode, memo)
@@ -147,14 +151,16 @@ def spread_union_member_hints(original: Callable[..., list[str]]) -> Callable[..
     return spread_union_member_hints
 
 
-def union_members(original: Callable[..., tuple[str, ...] | None]) -> Callable[..., tuple[str, ...] | None]:
+def union_members(
+    original: Callable[..., tuple[tuple[str, str | None], ...] | None],
+) -> Callable[..., tuple[tuple[str, str | None], ...] | None]:
     """Wrap ``ParseMemo.union_members``: members a rendering before the node rendered ``hint`` kept are a stale hit.
 
     The node rendered ``hint`` without joining them. The member after this one starts rendering at the count now.
     """
 
     @wraps(original)
-    def union_members(self: Any, key: Hashable, node: object, hint: str) -> tuple[str, ...] | None:
+    def union_members(self: Any, key: Hashable, node: object, hint: str) -> tuple[tuple[str, str | None], ...] | None:
         members = original(self, key, node, hint)
         if (memo_mode := mode(Area.RENDER_MEMOS)) is None:
             return members

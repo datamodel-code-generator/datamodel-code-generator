@@ -1,0 +1,10 @@
+[[change]]
+id = "bool-before-float-union"
+category = "default-fix"
+title = "A union writes its bool member before its first float member"
+summary = "A union that held a float member before a bool member (type: [number, boolean], anyOf or oneOf of number and boolean, the JSON value alias str | float | int | bool | ...) now writes the bool member just before the first float member, and the other members keep their order: float | bool is bool | float, int | float | bool is int | bool | float. Pydantic before 2.9, which the default target and --target-pydantic-version 2 run on, dumped a bool of such a union as 0.0 or 1.0 in JSON mode (model_dump(mode=\"json\"), model_dump_json()), since its union serializer takes the first member whose serializer accepts the value. A float member is float, StrictFloat, a confloat() call or Annotated constraints of a float, the Positive, Negative, NonNegative and NonPositive floats, and the name of a type alias whose value is one of these; an integer, a Decimal, a model, a root model and Literal[True] are not, and keep their place. Every backend writes the same order. Class names, field names and order, bases, required-ness and the parsed values of valid payloads are the same; the order of the union's members in its annotation and in model_json_schema() changes, and in a union without a str member a numeric string such as \"1\" now validates as True instead of 1.0."
+refs = ["#1"]
+decision = ["#7657"]
+kind = "default-output"
+action = "review"
+source = "release-note"

@@ -18186,7 +18186,7 @@ def test_main_jsonschema_additional_properties_oneof_schema_with_required_proper
         model_name="RCloneConfig",
         valid_json='{"type":"s3","size":1}',
         invalid_json='{"type":"s3","items":[]}',
-        expected_error_type="float_type",
+        expected_error_type="bool_type",
         expected_attribute_path=("__pydantic_extra__",),
         expected_attribute_value={"size": 1.0},
     )
@@ -44385,3 +44385,49 @@ def test_directory_input_same_named_files_order(
                 extra_args=["--disable-timestamp", "--formatters", "builtin"],
                 name="model",
             )
+
+
+@pytest.mark.parametrize(
+    ("output_model_type", "options"),
+    [
+        ("pydantic_v2.BaseModel", ()),
+        ("pydantic_v2.BaseModel", ("--no-use-union-operator",)),
+        ("pydantic_v2.BaseModel", ("--strict-types", "float", "bool", "--field-constraints")),
+        ("pydantic_v2.BaseModel", ("--use-type-alias", "--use-decimal-for-multiple-of")),
+        (
+            "pydantic_v2.BaseModel",
+            ("--use-type-alias-type", "--use-annotated", "--field-constraints", "--no-use-union-operator"),
+        ),
+        ("pydantic_v2.BaseModel", ("--collapse-root-models",)),
+        ("pydantic_v2.dataclass", ()),
+        ("dataclasses.dataclass", ()),
+        ("typing.TypedDict", ()),
+        ("msgspec.Struct", ()),
+    ],
+)
+def test_main_jsonschema_bool_before_float_union(
+    output_file: Path, output_model_type: str, options: tuple[str, ...]
+) -> None:
+    """Write a bool member of a union before its first float member, which Pydantic before 2.9 dumps as ``1.0`` (#7657).
+
+    The other members keep their order: ``int | bool | float`` and ``bool | float | str``. A constrained number, a
+    strict one and the name of a type alias of one are float members; an integer, a ``Decimal``, a model, a root model
+    and ``Literal[True]`` are not, so ``Gauge | bool``, ``int | bool`` and ``float | Literal[True]`` stay. A union
+    nested in a union is ordered with the members of the union it is written in.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "bool_before_float_union.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            *options,
+            "--output-model-type",
+            output_model_type,
+            "--target-python-version",
+            "3.11",
+            "--formatters",
+            "builtin",
+            "--disable-timestamp",
+        ],
+        force_exec_validation=True,
+    )

@@ -14,6 +14,6 @@ class RCloneConfig(BaseModel):
         extra='allow',
     )
     __annotations__ = {
-        '__pydantic_extra__': Dict[str, float | str | bool | dict[str, Any] | None],
+        '__pydantic_extra__': Dict[str, bool | float | str | dict[str, Any] | None],
     }
     type: str

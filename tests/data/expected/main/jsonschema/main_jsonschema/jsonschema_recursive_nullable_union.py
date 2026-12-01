@@ -16,8 +16,8 @@ class JsonValue(
                 list[Optional["JsonValue"]],
                 str,
                 int,
-                float,
                 bool,
+                float,
             ]
         ]
     ]
@@ -28,8 +28,8 @@ class JsonValue(
             list[Optional["JsonValue"]],
             str,
             int,
-            float,
             bool,
+            float,
         ]
     ]
 

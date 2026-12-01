@@ -29,7 +29,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 from contextvars import ContextVar
 from enum import Enum
-from typing import TYPE_CHECKING, Any, Final, TypeAlias, TypeVar, final
+from typing import TYPE_CHECKING, Any, Final, Literal, TypeAlias, TypeVar, final
 
 from datamodel_code_generator._context_scope import context_values
 from datamodel_code_generator._graph_links import nearest_field, type_children
@@ -42,6 +42,8 @@ if TYPE_CHECKING:
 
 _V = TypeVar("_V")
 MemoKey: TypeAlias = "ModelKey | FieldKey | NodeKey"
+UnionMembers: TypeAlias = tuple[tuple[str, Literal["float", "bool"] | None], ...]
+"""The member hints a union joined, each with its order kind (``union_assembly.OrderKind``)."""
 
 
 class MemoTable(Enum):
@@ -326,12 +328,12 @@ class ParseMemo:
         if (slot := self._slots.get(slot_key)) is not None and slot.owner is owner:
             self._epochs[slot_key] = self._epochs.get(slot_key, 0) + 1
 
-    def keep_union_members(self, key: NodeKey, node: object, hint: str, members: tuple[str, ...]) -> None:
-        """Keep the member hints a union node joined to ``hint``, in place of what it joined before."""
+    def keep_union_members(self, key: NodeKey, node: object, hint: str, members: UnionMembers) -> None:
+        """Keep the member hints a union node joined to ``hint``, with their order kinds, in place of earlier ones."""
         self._slots[MemoTable.UNION_MEMBERS, key] = _Slot(node, 0, {hint: members})
 
-    def union_members(self, key: NodeKey, node: object, hint: str) -> tuple[str, ...] | None:
-        """Return the member hints the node last joined, when they joined to ``hint``, else None."""
+    def union_members(self, key: NodeKey, node: object, hint: str) -> UnionMembers | None:
+        """Return the member hints and order kinds the node last joined, when they joined to ``hint``, else None."""
         if (
             (slot := self._slots.get((MemoTable.UNION_MEMBERS, key))) is None
             or slot.owner is not node

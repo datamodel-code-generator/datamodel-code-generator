@@ -119,7 +119,7 @@ from datamodel_code_generator.model import msgspec, pydantic_v2, typed_dict
 from datamodel_code_generator.model._decisions.enum_kind import json_type
 from datamodel_code_generator.model._decisions.nullability import field_renders_none, reference_null
 from datamodel_code_generator.model._decisions.tag_value import field_source_name
-from datamodel_code_generator.model._decisions.union_assembly import WrittenMember, merge_members
+from datamodel_code_generator.model._decisions.union_assembly import OrderKind, WrittenMember, merge_members
 from datamodel_code_generator.model._field_imports import field_admits_none
 from datamodel_code_generator.model.base import (
     DataModel,
@@ -168,6 +168,9 @@ from datamodel_code_generator.reference import (
 from datamodel_code_generator.types import (
     DataType,
     Types,
+    _alias_value_type,
+    _named_order_kind,
+    _union_member_kind,
     _written_alias_values,
     reference_names_nullable,
     written_type_name,
@@ -1890,7 +1893,9 @@ class _Projector:
         projected = tuple(self._project(child) for child in data_type.data_types)
         flattened = tuple(member for value in projected for member in _members(value))
         members = merge_members(
-            WrittenMember(member, member, null=not preserve_order and is_none(member))
+            WrittenMember(
+                member, member, null=not preserve_order and is_none(member), order_kind=self._order_kind(member)
+            )
             for member in (projected if preserve_order else flattened)
         ).kept
         union = (
@@ -1925,6 +1930,19 @@ class _Projector:
                 hint=lambda _: hints.composed(data_type, base=items, is_optional=True),
             )
         return union
+
+    def _order_kind(self, value: TypeView) -> OrderKind | None:
+        """Return whether a projected union member is a float or a bool type, as ``_union_member_kind`` reads one."""
+        match value:
+            case BuiltinType():
+                return _named_order_kind(None, value.name)
+            case ImportedType() if not value.qualified_suffix:
+                return _named_order_kind(value.import_, None)
+            case ConstructorType():
+                return self._order_kind(value.callable)
+            case GeneratedSymbolType():
+                return _union_member_kind(_alias_value_type(self.binder.models[value.symbol]))
+        return None
 
     def selector(self, data_type: DataType) -> UnionDiscriminator | None:
         """Return the discriminator a union's schema declares, with the tags the model reads for each of its variants.
