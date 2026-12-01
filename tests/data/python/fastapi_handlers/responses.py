@@ -90,6 +90,20 @@ def services(server: ModuleType, models: ModuleType, calls: list[str]) -> dict[s
             calls.append(f"get_ratio(kind={kind!r})")
             return server.HTTPResult(200, {"ratio": float("nan")} if kind == "nan" else {"total": 10**5000})
 
+        def get_count(self, *, mode: object) -> object:
+            calls.append(f"get_count(mode={'absent' if mode is None else repr(mode)})")
+            if mode == "missing":
+                return server.HTTPResult(404, models.Error(message="Missing"))
+            return 42
+
+        def get_verdict(self) -> object:
+            calls.append("get_verdict()")
+            return None
+
+        def get_made(self) -> object:
+            calls.append("get_made()")
+            return 42
+
     default = {"default": Default()}
     return {"standard": default, "plain": default, "included": default}
 

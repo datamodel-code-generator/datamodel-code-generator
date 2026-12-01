@@ -1,0 +1,16 @@
+[[change]]
+id = "server-default-media-json-charset"
+category = "experimental"
+kind = "experimental"
+action = "none"
+title = "Generated servers take `application/json; charset=utf-8` as a response's default media type"
+summary = "With `--generate-server fastapi`, a response that lists another media type, such as `text/plain` or `application/problem+json`, before `application/json; charset=utf-8` took the first one as its default media type, so a service that returned the JSON model's value answered `500`. The default media type is now the declaration `application/json` falls under (one without parameters first, then the first with parameters), else the first other JSON type, else the first declared one. The route answers with the declared `Content-Type`, for example `application/json; charset=utf-8`. The contract, the services protocol and its return types name the JSON media's model instead of the text one, and a response whose JSON type takes `null` accepts `None`. A service that relied on returning the value of the first media's type now goes through the JSON model. Responses that declare `application/json` without parameters, a `+json` type without a parameterized `application/json`, or a single media type are unchanged."
+affects = { experimental = ["cli-option.generate-server"] }
+before = "Declared(media_type='text/plain', kind='text', ...)"
+after = "Declared(media_type='application/json; charset=utf-8', kind='json', ...)"
+refs = ["#7723"]
+source = "release-note"
+covers = [
+    "api_generation/fastapi_server/fastapi_server[responses].package/",
+    "api_generation/fastapi_server/fastapi_server[responses].report.txt",
+]

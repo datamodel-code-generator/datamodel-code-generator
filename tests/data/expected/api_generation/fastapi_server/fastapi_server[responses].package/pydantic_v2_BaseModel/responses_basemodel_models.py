@@ -70,4 +70,37 @@ class ChosenGetResponse(RootModel[str]):
     root: str
 
 
+class CountsGetQueryModeParameter(StrEnum):
+    found = 'found'
+    missing = 'missing'
+
+
+class CountsGetResponse(RootModel[str]):
+    root: str
+
+
+class CountsGetResponse1(RootModel[int]):
+    root: int
+
+
+class CountsGetResponse2(RootModel[str]):
+    root: str
+
+
+class VerdictsGetResponse(RootModel[str]):
+    root: str
+
+
+class VerdictsGetResponse1(RootModel[int | None]):
+    root: int | None
+
+
+class MadeGetResponse(RootModel[str]):
+    root: str
+
+
+class MadeGetResponse2(RootModel[int]):
+    root: int
+
+
 RatiosGetQueryKindParameter = TypeAliasType("RatiosGetQueryKindParameter", str)
