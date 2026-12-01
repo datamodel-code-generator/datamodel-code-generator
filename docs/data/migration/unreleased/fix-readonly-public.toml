@@ -1,0 +1,14 @@
+[[change]]
+id = "fix-readonly-public"
+category = "api"
+title = "resolve_preset_config_updates accepts any set of explicit fields"
+summary = "The explicit_fields parameter of resolve_preset_config_updates is typed AbstractSet[str] instead of set[str]; the function only reads it, so a frozenset is accepted too. Callers passing a set are unaffected."
+refs = ["#7694"]
+decision = ["#7694"]
+source = "release-note"
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.preset.resolve_preset_config_updates"] }
+covers = [
+    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
+]
