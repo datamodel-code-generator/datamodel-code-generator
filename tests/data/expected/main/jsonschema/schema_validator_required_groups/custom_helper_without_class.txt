@@ -1,1 +1,0 @@
-The schema runtime validation helper template writes no class header for _JsonSchemaRuntimeValidationBase, which the generated required-group checks go into. Write the class or remove the helper override.

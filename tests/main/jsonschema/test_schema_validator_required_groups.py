@@ -232,18 +232,36 @@ def test_schema_validator_required_groups_custom_helper(output_file: Path, tmp_p
         )
 
 
-def test_schema_validator_required_groups_custom_helper_multiline_header(output_file: Path, tmp_path: Path) -> None:
-    """A helper override whose class header spans lines takes the generated group checks like a one-line header.
+HELPER_HEADER = "class {{ schema_runtime_validation_base_class_name }}(BaseModel):\n"
+HELPER_HEADER_SHAPES = {
+    "multiline_bases": (HELPER_HEADER, "class {{ schema_runtime_validation_base_class_name }}(\n    BaseModel,\n):\n"),
+    "comment_after_colon": (HELPER_HEADER, HELPER_HEADER.replace("\n", "  # Runtime validators\n")),
+    "decorator": (
+        HELPER_HEADER,
+        "def _keep(cls):\n    return cls\n\n\n@_keep\n" + HELPER_HEADER,
+    ),
+    "docstring": (HELPER_HEADER, HELPER_HEADER + '    """Runtime validators."""\n\n'),
+    "comment_between": (HELPER_HEADER, HELPER_HEADER + "\n    # Runtime validators\n\n"),
+    "docstring_and_comment": (HELPER_HEADER, HELPER_HEADER + '    """Runtime validators."""\n    # Members\n'),
+}
+
+
+@pytest.mark.parametrize("shape", HELPER_HEADER_SHAPES)
+def test_schema_validator_required_groups_custom_helper_header_shapes(
+    shape: str, output_file: Path, tmp_path: Path
+) -> None:
+    """A helper override takes the generated group checks whatever its class statement looks like.
 
     The override compares condition values without case and ends with a module-level statement: the branch's ``anyOf``
     is checked by the generated group evaluator, which the class opens with, and reads the condition with the
-    override's comparison, so ``"X"`` selects ``then`` for both rules (the schema says ``else``).
+    override's comparison, so ``"X"`` selects ``then`` for both rules (the schema says ``else``); every shape of the
+    class header has the verdicts of the one-line header.
     """
+    old, new = HELPER_HEADER_SHAPES[shape]
     custom_dir = tmp_path / "templates"
     (custom_dir / "pydantic_v2").mkdir(parents=True)
     (custom_dir / "pydantic_v2/schema_runtime_validation_helpers.jinja2").write_text(
-        CASE_INSENSITIVE_HELPER.replace("(BaseModel):", "(\n    BaseModel,\n):", 1),
-        encoding="utf-8",
+        CASE_INSENSITIVE_HELPER.replace(old, new, 1), encoding="utf-8"
     )
     run_main_and_assert(
         input_path=CUSTOM_HELPER_PATH,
@@ -269,6 +287,26 @@ def test_schema_validator_required_groups_custom_helper_multiline_header(output_
             ),
             name="payloads",
         )
+
+
+def test_schema_validator_required_groups_custom_helper_body_on_header_line(output_file: Path, tmp_path: Path) -> None:
+    """A helper override whose class body is on the line of its header takes the generated group checks."""
+    custom_dir = tmp_path / "templates"
+    (custom_dir / "pydantic_v2").mkdir(parents=True)
+    (custom_dir / "pydantic_v2/schema_runtime_validation_helpers.jinja2").write_text(
+        "class {{ schema_runtime_validation_base_class_name }}(BaseModel): pass\n", encoding="utf-8"
+    )
+    run_main_and_assert(
+        input_path=INPUT_PATH,
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            *("--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", "--disable-timestamp"),
+            *("--generate-schema-validators", "--custom-template-dir", str(custom_dir)),
+        ],
+    )
+    with _generated_model(output_file, INPUT_PATH.stem, "Groups") as model:
+        assert_output(_verdicts(INPUT_PATH, model, DOCUMENTS), name="payloads")
 
 
 JSON_VALUES_HELPER_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_required_groups_custom_helper_json_values.json"
@@ -313,15 +351,24 @@ def test_schema_validator_required_groups_custom_helper_json_values(output_file:
         )
 
 
-def test_schema_validator_required_groups_custom_helper_without_class(output_file: Path, tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    "template",
+    [
+        (
+            "{% if has_required_groups %}class {{ schema_runtime_validation_base_class_name }}(BaseModel):\n"
+            "    pass\n{% endif %}"
+        ),
+        "class {{ schema_runtime_validation_base_class_name }}(BaseModel:\n    pass\n",
+    ],
+    ids=["no_class", "not_python"],
+)
+def test_schema_validator_required_groups_custom_helper_without_class(
+    template: str, output_file: Path, tmp_path: Path
+) -> None:
     """A helper override that writes no class for the generated group checks to go into is refused."""
     custom_dir = tmp_path / "templates"
     (custom_dir / "pydantic_v2").mkdir(parents=True)
-    (custom_dir / "pydantic_v2/schema_runtime_validation_helpers.jinja2").write_text(
-        "{% if has_required_groups %}class {{ schema_runtime_validation_base_class_name }}(BaseModel):\n"
-        "    pass\n{% endif %}",
-        encoding="utf-8",
-    )
+    (custom_dir / "pydantic_v2/schema_runtime_validation_helpers.jinja2").write_text(template, encoding="utf-8")
     run_generate_and_assert(
         input_=INPUT_PATH,
         input_file_type=InputFileType.JsonSchema,

@@ -6,10 +6,12 @@ with support for Field() constraints and ConfigDict.
 
 from __future__ import annotations
 
+import ast
 import json
 import re
 from abc import abstractmethod
 from collections import defaultdict
+from contextlib import suppress
 from dataclasses import replace
 from itertools import chain
 from pathlib import Path
@@ -1686,29 +1688,70 @@ def _python_layer_rules(runtime_validation: SchemaRuntimeValidation) -> tuple[bo
     )
 
 
-_CLASS_HEADER_TAIL = r"[^\n(:]*(?:\((?:[^()]|\([^()]*\))*\))?[ \t]*:[ \t]*"
-"""What follows the name in a class statement that ends its line: bases in parentheses, which may span lines."""
+def _parse_helper(template_text: str, class_name: str) -> ast.Module:
+    """Return the parsed helper text; a class the template leaves without members ends it, so ``pass`` stands in."""
+    for text in (template_text, f"{template_text}\n    pass"):
+        with suppress(SyntaxError):
+            return ast.parse(text)
+    msg = (
+        "The schema runtime validation helper template writes text that is not Python, "
+        f"so the generated required-group checks cannot go into the class {class_name}. "
+        "Fix the template or remove the helper override."
+    )
+    raise Error(msg)
+
+
+def _helper_class(template_text: str, class_name: str) -> tuple[list[str], list[ast.stmt], int]:
+    """Return the lines of the helper text, the body statements and the end line of its class ``class_name``.
+
+    The body of the class starts its own line: a body written on the header's line is moved to the next one.
+    """
+    module = _parse_helper(template_text, class_name)
+    node = next((item for item in module.body if isinstance(item, ast.ClassDef) and item.name == class_name), None)
+    if node is None:
+        msg = (
+            f"The schema runtime validation helper template writes no class {class_name}, "
+            "which the generated required-group checks go into. Write the class or remove the helper override."
+        )
+        raise Error(msg)
+    lines = template_text.split("\n")
+    body = [statement for statement in node.body if statement.lineno <= len(lines)]
+    if body and (header := lines[body[0].lineno - 1].encode()[: body[0].col_offset].decode()).strip():
+        index = body[0].lineno - 1
+        lines[index : index + 1] = [header.rstrip(), "    " + lines[index][len(header) :]]
+        return _helper_class("\n".join(lines), class_name)
+    return lines, body, min(node.end_lineno or len(lines), len(lines))
+
+
+def _first_line(statement: ast.stmt) -> int:
+    """Return the 1-based line a statement starts on, its first decorator included."""
+    return min(chain([statement.lineno], (item.lineno for item in getattr(statement, "decorator_list", ()))))
 
 
 def _join_core_helper(template_text: str, class_name: str, rule_helpers: str) -> str:
     """Return the core helper: the class the template writes, the part ``render_core_rule_helpers`` writes first in it.
 
-    The part opens the class body: Pydantic runs the before validators of a class from the last one written, so its
-    group checks read the values the template's patternProperties rules coerce, and whatever the template writes after
-    the class stays outside it.
+    The part is written before the first statement of the class body, after its docstring: Pydantic runs the before
+    validators of a class from the last one written, so its group checks read the values the template's
+    patternProperties rules coerce, and whatever the template writes after the class stays outside it. The class is
+    found in the parsed helper, so every header (decorators, bases over several lines, a comment after the colon, a
+    body on the header's line) takes the part alike.
     """
     template_text = template_text.rstrip()
     if not rule_helpers:
         return template_text
-    header_pattern = rf"^class {re.escape(class_name)}\b{_CLASS_HEADER_TAIL}$"
-    if (header := re.search(header_pattern, template_text, re.MULTILINE)) is None:
-        msg = (
-            f"The schema runtime validation helper template writes no class header for {class_name}, "
-            "which the generated required-group checks go into. Write the class or remove the helper override."
-        )
-        raise Error(msg)
-    body = template_text[header.end() :].lstrip("\n")
-    return f"{template_text[: header.end()]}\n{rule_helpers}" + (f"\n\n{body}" if body else "")
+    lines, body, end = _helper_class(template_text, class_name)
+    has_docstring = (
+        bool(body)
+        and isinstance(body[0], ast.Expr)
+        and isinstance(body[0].value, ast.Constant)
+        and isinstance(body[0].value.value, str)
+    )
+    following = body[1:] if has_docstring else body
+    split = _first_line(following[0]) - 1 if following else end
+    head = "\n".join(lines[:split]).rstrip()
+    tail = "\n".join(lines[split:]).strip("\n")
+    return f"{head}\n{chr(10) if has_docstring else ''}{rule_helpers}" + (f"\n\n{tail}" if tail else "")
 
 
 _CORE_RULE_GROUP_FACTS: tuple[str, ...] = (
