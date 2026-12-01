@@ -102,6 +102,8 @@ if TYPE_CHECKING:
     from datamodel_code_generator.reference import Reference
 
 __all__ = [
+    "HOLDER_SCOPE",
+    "RuleScope",
     "SchemaValidatorsHost",
     "add_conditional_bounds_validator",
     "add_conditional_validator",
@@ -954,16 +956,35 @@ def unique_items_path_container_type(
     return "object"
 
 
+@dataclasses.dataclass(frozen=True)
+class RuleScope:
+    """What ``iter_path_rules`` reads of the holder besides the schema: its property input names and site owners.
+
+    ``site_owners`` is None where the holder does not type the schema itself (a part of an allOf, a referenced schema,
+    a property of an object model), else the objects whose map values the walk entered, which must not be models of
+    their own either.
+    """
+
+    property_input_names: Mapping[str, tuple[str, ...]] | None = None
+    site_owners: tuple[JsonSchemaObject, ...] | None = ()
+
+    def without_sites(self) -> RuleScope:
+        """Return the scope of a schema the holder does not type itself."""
+        return RuleScope(self.property_input_names, None)
+
+
+HOLDER_SCOPE = RuleScope()
+"""The scope of a schema the holder types itself, with no property input names."""
+
+
 def get_union_path_branch_rules(
     parser: SchemaValidatorsHost,
     items: Sequence[JsonSchemaObject | bool],
     path: UniqueItemsPath,
     visited_refs: frozenset[_TargetNode],
-    property_input_names: Mapping[str, tuple[str, ...]] | None,
-    *,
-    site_owners: tuple[JsonSchemaObject, ...] | None = (),
+    scope: RuleScope,
 ) -> tuple[list[tuple[JsonSchemaObject | bool, tuple[_PathRule, ...]]], list[_PathRule]]:
-    """Collect ordered path rules produced by each union branch; ``site_owners`` as for ``iter_path_rules``."""
+    """Collect ordered path rules produced by each union branch; ``scope`` as for ``iter_path_rules``."""
     branch_rules: list[tuple[JsonSchemaObject | bool, tuple[_PathRule, ...]]] = []
     candidates: list[_PathRule] = []
     for item in items:
@@ -973,17 +994,7 @@ def get_union_path_branch_rules(
             branch_rules.append((item, ()))
             continue
         branch = item
-        rules = tuple(
-            iter_path_rules(
-                parser,
-                branch,
-                path,
-                visited_refs,
-                property_input_names,
-                include_properties=True,
-                site_owners=site_owners,
-            )
-        )
+        rules = tuple(iter_path_rules(parser, branch, path, visited_refs, scope, include_properties=True))
         if (
             branch.ref
             and not parser.collapse_root_models
@@ -991,15 +1002,7 @@ def get_union_path_branch_rules(
         ):
             rules = (
                 *rules,
-                *iter_path_rules(
-                    parser,
-                    target[0],
-                    path,
-                    target[1],
-                    property_input_names,
-                    include_properties=True,
-                    site_owners=None,
-                ),
+                *iter_path_rules(parser, target[0], path, target[1], scope.without_sites(), include_properties=True),
             )
         branch_rules.append((branch, rules))
         candidates.extend(rule for rule in rules if rule not in candidates)
@@ -1011,18 +1014,14 @@ def iter_union_path_rules(
     items: Sequence[JsonSchemaObject | bool],
     path: UniqueItemsPath,
     visited_refs: frozenset[_TargetNode],
-    *,
-    property_input_names: Mapping[str, tuple[str, ...]] | None = None,
-    site_owners: tuple[JsonSchemaObject, ...] | None = (),
+    scope: RuleScope = HOLDER_SCOPE,
 ) -> Iterator[_PathRule]:
     """Yield paths unconditionally required by every shape-compatible union branch.
 
     The constants of the union itself are one rule over the values of every branch (``_union_constant_values``). A
     group rule set at the union's own path checks an object, so every branch that may accept an object must hold it.
     """
-    branch_rules, candidates = get_union_path_branch_rules(
-        parser, items, path, visited_refs, property_input_names, site_owners=site_owners
-    )
+    branch_rules, candidates = get_union_path_branch_rules(parser, items, path, visited_refs, scope)
 
     for candidate in candidates:
         relative_path = candidate.path[len(path) :]
@@ -1313,7 +1312,7 @@ def _site_group_rules(
     return RequiredGroupsPathRule(
         path=path,
         group_rules=tuple(
-            (keyword, parser._required_group_input_names(groups, names_by_property))
+            (keyword, required_group_input_names(parser, groups, names_by_property))
             for keyword, groups in dict.fromkeys(group_rules)
         ),
         conditional_rules=tuple(conditional_rules),
@@ -1332,32 +1331,27 @@ def iter_path_rules(  # noqa: PLR0912
     obj: JsonSchemaObject,
     path: UniqueItemsPath,
     visited_refs: frozenset[_TargetNode] = frozenset(),
-    property_input_names: Mapping[str, tuple[str, ...]] | None = None,
+    scope: RuleScope = HOLDER_SCOPE,
     *,
     include_properties: bool = False,
-    site_owners: tuple[JsonSchemaObject, ...] | None = (),
 ) -> Iterator[_PathRule]:
     """Yield the compact path rules required by all applicable union branches.
 
     A ``uniqueItems`` array yields a ``UniqueItemsRule``, a ``contains`` the matcher reads a ``ContainsRule``
     (``_contains_rule``), and a const or enum a ``ConstantTypesRule``, also that of a schema it references: an Enum
     class cannot check it. At a path other than the holder's own input, a site typed as the class it references
-    yields the group rules of its other parts (``_site_group_rules``). ``site_owners`` is None where the holder does
-    not type ``obj`` itself (a part of an allOf, a referenced schema, a property of an object model), else the objects
-    whose map values the walk entered, which must not be models of their own either.
+    yields the group rules of its other parts (``_site_group_rules``) while the ``scope`` has site owners.
     """
-    if site_owners is not None and path and (site_rule := _site_group_rules(parser, obj, path, site_owners)):
+    if (
+        (site_owners := scope.site_owners) is not None
+        and path
+        and (site_rule := _site_group_rules(parser, obj, path, site_owners))
+    ):
         yield site_rule
     if obj.ref:
         if parser.collapse_root_models and (target := _schema_refs.unmapped_ref_target(parser, obj.ref, visited_refs)):
             yield from iter_path_rules(
-                parser,
-                target[0],
-                path,
-                target[1],
-                property_input_names,
-                include_properties=include_properties,
-                site_owners=None,
+                parser, target[0], path, target[1], scope.without_sites(), include_properties=include_properties
             )
         elif (values := _ref_constant_values(parser, obj, visited_refs)) and (
             rule := _constant_types_rule(path, values)
@@ -1381,20 +1375,12 @@ def iter_path_rules(  # noqa: PLR0912
             parser, obj, visited_refs, "", include_references=True, ref_siblings=None, track_scope=False
         ):
             yield from iter_path_rules(
-                parser,
-                node,
-                path,
-                node_visited_refs,
-                property_input_names,
-                include_properties=include_properties,
-                site_owners=None,
+                parser, node, path, node_visited_refs, scope.without_sites(), include_properties=include_properties
             )
 
     for members in (obj.anyOf, obj.oneOf):
         if members:
-            yield from iter_union_path_rules(
-                parser, members, path, visited_refs, property_input_names=property_input_names, site_owners=site_owners
-            )
+            yield from iter_union_path_rules(parser, members, path, visited_refs, scope)
 
     if include_properties:
         for property_name, property_schema in (obj.properties or {}).items():
@@ -1402,10 +1388,10 @@ def iter_path_rules(  # noqa: PLR0912
                 yield from iter_path_rules(
                     parser,
                     property_schema,
-                    (*path, _input_names(property_input_names, property_name)),
+                    (*path, _input_names(scope.property_input_names, property_name)),
                     visited_refs,
+                    RuleScope(site_owners=None),
                     include_properties=True,
-                    site_owners=None,
                 )
 
     if isinstance(obj.items, JsonSchemaObject):
@@ -1419,8 +1405,8 @@ def iter_path_rules(  # noqa: PLR0912
             obj.items,
             (*path, items_path_step),
             visited_refs,
+            RuleScope(site_owners=site_owners),
             include_properties=include_properties,
-            site_owners=site_owners,
         )
     for index, item in chain(
         enumerate(obj.items if isinstance(obj.items, list) else ()),
@@ -1432,8 +1418,8 @@ def iter_path_rules(  # noqa: PLR0912
                 item,
                 (*path, index),
                 visited_refs,
+                RuleScope(site_owners=site_owners),
                 include_properties=include_properties,
-                site_owners=site_owners,
             )
 
     if (
@@ -1446,8 +1432,8 @@ def iter_path_rules(  # noqa: PLR0912
             obj.additionalItems,
             (*path, (UNIQUE_ITEMS_ARRAY_TAIL_PATH_STEP, len(obj.items))),
             visited_refs,
+            RuleScope(site_owners=_map_owners(site_owners, obj, path)),
             include_properties=include_properties,
-            site_owners=_map_owners(site_owners, obj, path),
         )
 
     for pattern, item in (obj.patternProperties or {}).items():
@@ -1457,15 +1443,15 @@ def iter_path_rules(  # noqa: PLR0912
                 item,
                 (*path, (UNIQUE_ITEMS_MAPPING_PATTERN_VALUES_PATH_STEP, pattern, None)),
                 visited_refs,
+                RuleScope(site_owners=_map_owners(site_owners, obj, path)),
                 include_properties=include_properties,
-                site_owners=_map_owners(site_owners, obj, path),
             )
 
     if isinstance(obj.additionalProperties, JsonSchemaObject):
         if obj.properties or obj.patternProperties:
             additional_path_step: UniqueItemsPathStep = (
                 UNIQUE_ITEMS_MAPPING_ADDITIONAL_VALUES_PATH_STEP,
-                tuple(_input_names(property_input_names, property_name) for property_name in obj.properties or {}),
+                tuple(_input_names(scope.property_input_names, name) for name in obj.properties or {}),
                 tuple(obj.patternProperties or {}),
             )
         else:
@@ -1475,8 +1461,8 @@ def iter_path_rules(  # noqa: PLR0912
             obj.additionalProperties,
             (*path, additional_path_step),
             visited_refs,
+            RuleScope(site_owners=_map_owners(site_owners, obj, path)),
             include_properties=include_properties,
-            site_owners=_map_owners(site_owners, obj, path),
         )
 
 
@@ -1728,7 +1714,7 @@ def add_path_rules_validator(
         owned_paths: set[UniqueItemsPath] | None = None,
         property_input_names: Mapping[str, tuple[str, ...]] | None = None,
     ) -> None:
-        for rule in iter_path_rules(parser, schema, path, property_input_names=property_input_names):
+        for rule in iter_path_rules(parser, schema, path, scope=RuleScope(property_input_names)):
             if owned_paths is not None and isinstance(rule, UniqueItemsRule) and is_owned_path(rule.path, owned_paths):
                 continue
             if rule not in rules:
@@ -2190,7 +2176,7 @@ def _conditional_group_rules(
         return None
     then_rules, else_rules = (
         tuple(
-            (keyword, parser._required_group_input_names(groups, names_by_property))
+            (keyword, required_group_input_names(parser, groups, names_by_property))
             for keyword, groups in (
                 *((("required", (tuple(branch.required),)),) if own_required and branch.required else ()),
                 *_branch_group_rules(parser, branch),

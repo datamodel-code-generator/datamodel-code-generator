@@ -4429,7 +4429,9 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         ],
         list[UniqueItemsRule | ConstantTypesRule | ContainsRule | RequiredGroupsPathRule],
     ]:
-        return _schema_validators.get_union_path_branch_rules(self, items, path, visited_refs, property_input_names)
+        return _schema_validators.get_union_path_branch_rules(
+            self, items, path, visited_refs, _schema_validators.RuleScope(property_input_names)
+        )
 
     def _iter_union_unique_items_rules(
         self,
@@ -4440,7 +4442,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         property_input_names: Mapping[str, tuple[str, ...]] | None = None,
     ) -> Iterator[UniqueItemsRule | ConstantTypesRule | ContainsRule | RequiredGroupsPathRule]:
         return _schema_validators.iter_union_path_rules(
-            self, items, path, visited_refs, property_input_names=property_input_names
+            self, items, path, visited_refs, _schema_validators.RuleScope(property_input_names)
         )
 
     def _get_common_executable_unique_items_paths(
@@ -4480,7 +4482,12 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         include_properties: bool = False,
     ) -> Iterator[UniqueItemsRule | ConstantTypesRule | ContainsRule | RequiredGroupsPathRule]:
         return _schema_validators.iter_path_rules(
-            self, obj, path, visited_refs, property_input_names, include_properties=include_properties
+            self,
+            obj,
+            path,
+            visited_refs,
+            _schema_validators.RuleScope(property_input_names),
+            include_properties=include_properties,
         )
 
     def _add_path_rules_validator(
