@@ -77,8 +77,8 @@ def late(function: Callable[Q, R]) -> Callable[Q, R]:
 class PassSpec(Generic[P, S]):
     """One pass, named as its declaration: ``run`` runs it on the state of its segment when ``when`` (if any) holds.
 
-    ``when`` names only options of the run (``scripts/check_pass_pipeline.py`` checks it); a pass that has nothing to do
-    returns early from its own body.
+    ``when`` reads only options of the run (heki's ``pass-when`` boundary of ``scripts/heki.toml`` checks it); a pass
+    that has nothing to do returns early from its own body.
     """
 
     name: str

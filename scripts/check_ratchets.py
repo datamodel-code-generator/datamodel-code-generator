@@ -171,11 +171,17 @@ DECISION_READ_ADVICE = (
     "a member that DECISION_ACCESSORS of scripts/fact_tables.py lists."
 )
 """How to fix a read of a render fact in a decision: the help of heki's ``decisions-read-final-facts`` boundary."""
+WHEN_ADVICE = (
+    "A pass's when reads only options of the run (WHEN_OPTIONS of scripts/build_heki_contracts.py), so that nothing "
+    "produced gates a pass: a pass that waits for a produced fact decides on it in its body and returns early."
+)
+"""How to fix a ``when`` that reads what the run produces: the help of heki's ``pass-when`` boundary."""
 BOUNDARY_ADVICE = {
     "no-environment-reads": ENVIRONMENT_ADVICE,
     "pass": PASS_ADVICE,
     "pass-glue": GLUE_ADVICE,
     "decisions-read-final-facts": DECISION_READ_ADVICE,
+    "pass-when": WHEN_ADVICE,
 }
 """The help of each kind of heki effect boundary (its name up to the first ``:``): the kinds the baseline tally knows,
 each with the help its key prints on a rise."""

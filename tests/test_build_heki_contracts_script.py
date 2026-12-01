@@ -1117,6 +1117,37 @@ def test_heki_reports_a_pass_that_writes_beyond_its_declaration(tmp_path: Path) 
     )
 
 
+SEEDED_WHEN_OPTIONS = (
+    f"{build_heki_contracts.PARSER_CLASS}.use_annotated",
+    f"{build_heki_contracts.PARSER_CLASS}.run_context",
+    f"{build_heki_contracts.PARSER_CLASS}._run_context",
+    f"{build_heki_contracts.PACKAGE}.parser.base:_DEFAULT_RUN_CONTEXT",
+    "*.args",
+    "*.config",
+    "*.with_import",
+    f"{build_heki_contracts.PACKAGE}.parser._passes:helpers",
+    f"{build_heki_contracts.WHEN_STATE}:_FLOORS",
+)
+"""The options of the seeded ``when`` gates: two attributes of the parser, the one of its resolver, the settings of the
+run state, the module of the helpers and one context variable."""
+
+
+@needs("heki")
+def test_heki_reports_a_when_that_reads_what_the_run_produces(tmp_path: Path) -> None:
+    """A pass's ``when`` that reads what the run produces is reported, and one that reads options is not.
+
+    A produced fact of the parser, its resolver (as a whole too: `bool(self.model_resolver)`), the run state or a
+    module is reported, and so is a read by a name the builder cannot judge (`getattr`), given by position or keyword,
+    through a subscripted ``PassSpec``, in a module loop or a segment, through a helper, or in a function given by name;
+    the run of a pass and the modules of a loop are no gates.
+    """
+    assert_output(
+        _record_reports(
+            "when_gates", tmp_path, lambda repo: build_heki_contracts.when_contracts(repo, SEEDED_WHEN_OPTIONS)
+        )
+    )
+
+
 @pytest.mark.parametrize(
     ("tables", "message"),
     [

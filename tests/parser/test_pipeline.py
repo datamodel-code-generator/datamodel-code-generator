@@ -254,32 +254,6 @@ def test_check_order(decls: list[check_pass_pipeline.PassDecl], computed: bool) 
     )
 
 
-WHEN_CASES = {
-    "options-only": (
-        'PassSpec("a", f, when=lambda self, s: self.use_annotated and s.config.use_deferred_annotations)\n'
-        'PassSpec("b", f, when=lambda self, _: modules.renames_hiding_fields(self) and self.reuse_scope)\n'
-        'PassSpec("c", f, when=lambda *_: _PYDANTIC_FLOORS.get() is not None)\n'
-        'PassSpec("d", f, when=_writes_unique_sets_in_modules)\n'
-        'PassSpec("e", f, when=lambda self, _: self.model_resolver.model_name_record is not None)\n'
-    ),
-    "a-produced-record": 'PassSpec("a", f, when=lambda self, s: self.use_annotated and s.renamed_models)\n',
-    "a-produced-length": 'PassSpec("a", f, when=lambda _, s: len(s.module_models) > 1)\n',
-    "a-helper-of-a-module": 'PassSpec("a", f, when=imports.import_names_class)\n',
-    "a-record-of-an-option-object": 'PassSpec("a", f, when=lambda self, _: bool(self.model_resolver.references))\n',
-    "a-positional-when": 'PassSpec("a", f, lambda self, s: s.renamed_models)\n',
-    "a-record-of-the-parser": 'PassSpec("a", f, when=lambda self, _: bool(self._kept_parent_roots))\n',
-}
-"""Tables of one pass each."""
-
-
-@pytest.mark.parametrize("table", WHEN_CASES.values(), ids=WHEN_CASES)
-def test_when_names_only_options(table: str) -> None:
-    """A ``when`` that names a produced fact is reported."""
-    problems = check_pass_pipeline.when_problems(table)
-
-    assert_output("".join(f"{problem}\n" for problem in problems) or "no problem\n")
-
-
 def _no_decision(_facts: check_pass_pipeline.FinalFacts, _writer: object) -> None:
     """Decide nothing."""
 

@@ -1,0 +1,3 @@
+"""A pipeline whose pass ``when`` gates read options of the run, which the ``pass-when`` boundary allows, or what the
+run produces, which it reports: each produced fact has the name of the form that reads it (``parser/_passes/_tables``).
+"""
