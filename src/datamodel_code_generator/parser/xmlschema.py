@@ -1333,8 +1333,9 @@ class _XMLSchemaConverter:
             return
         use = attribute.get("use") or source_attribute.get("use")
         simple_type = None
-        if type_name := attribute.get("type") or source_attribute.get("type"):
-            attribute_schema = self._schema_for_qname(type_name, attribute)
+        type_owner = attribute if attribute.get("type") else source_attribute
+        if type_name := type_owner.get("type"):
+            attribute_schema = self._schema_for_qname(type_name, type_owner)
         else:
             simple_type = _first_xsd_child(attribute, "simpleType")
             if simple_type is None:
@@ -1350,7 +1351,7 @@ class _XMLSchemaConverter:
         if fixed is None and "fixed" not in attribute.attrib:
             fixed = source_attribute.get("fixed")
         self._apply_value_constraint(
-            attribute_schema, "attribute", name, default, fixed, type_name, simple_type, attribute
+            attribute_schema, "attribute", name, default, fixed, type_name, simple_type, type_owner
         )
         schema.setdefault("properties", {})[name] = attribute_schema
         if use == "required" and (inherited_required is None or name not in inherited_required):

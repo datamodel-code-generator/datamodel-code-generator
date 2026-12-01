@@ -1,0 +1,9 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:t="urn:p" xmlns:p="urn:p" targetNamespace="urn:p" attributeFormDefault="qualified">
+  <xs:simpleType name="Cost"><xs:restriction base="xs:integer"/></xs:simpleType>
+  <xs:simpleType name="Wait"><xs:restriction base="xs:duration"/></xs:simpleType>
+  <xs:attribute name="cost" type="t:Cost"/>
+  <xs:attribute name="wait" type="t:Wait" default="soon"/>
+  <xs:element name="root">
+    <xs:complexType xmlns:t="urn:other"><xs:attribute ref="p:cost"/><xs:attribute ref="p:wait"/></xs:complexType>
+  </xs:element>
+</xs:schema>

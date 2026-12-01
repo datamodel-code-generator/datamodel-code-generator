@@ -1346,6 +1346,41 @@ def test_xmlschema_composed_content(output_file: Path, entrypoint: str, schema_g
             )
 
 
+@pytest.mark.parametrize("name", ["root", "rebound_prefix"])
+def test_main_xmlschema_attribute_ref_type_scope(output_file: Path, name: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Resolve the type of a referenced attribute in the scope of the declaration that names it (#7718).
+
+    ``root`` refers to attributes of another schema document, where the referrer binds ``tns`` to its own namespace;
+    ``rebound_prefix`` rebinds ``t`` on the complex type that holds the references. The default of ``wait`` is no
+    lexical duration, so no validating XSD library loads these schemas. ``cost`` is a ``Cost`` and ``wait`` a ``Wait``
+    where the type name is read in the scope of the declared attribute, as it is where the referrer binds no prefix
+    of that name.
+    """
+    monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", raising=False)
+    with warnings.catch_warnings(record=True) as recorded:
+        warnings.simplefilter("always")
+        run_main_and_assert(
+            input_path=XML_SCHEMA_DATA_PATH / "attribute_ref_scope" / f"{name}.xsd",
+            output_path=output_file,
+            input_file_type="xmlschema",
+            extra_args=["--disable-timestamp", "--target-python-version", "3.10"],
+        )
+    assert_output(
+        "".join(
+            f"{message}\n"
+            for message in dict.fromkeys(str(record.message) for record in recorded if record.category is UserWarning)
+        ),
+        name="warnings",
+    )
+    with _generated_model(output_file, f"generated_attribute_ref_scope_{name}", "Root") as model:
+        assert_output(
+            json.dumps({"cost": model.model_validate({"cost": "5"}).model_dump(mode="json")["cost"]}) + "\n",
+            name="payload",
+        )
+        with pytest.raises(ValidationError):
+            model.model_validate({"cost": "never"})
+
+
 def test_main_xmlschema_warn_invalid_duration_defaults(output_file: Path) -> None:
     """Warn about a duration default that is no lexical value of its type and keep it as written (#5536).
 

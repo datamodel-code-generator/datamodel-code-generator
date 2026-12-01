@@ -1,0 +1,10 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:tns="urn:types" targetNamespace="urn:types" attributeFormDefault="qualified">
+  <xs:simpleType name="Cost"><xs:restriction base="xs:integer"/></xs:simpleType>
+  <xs:simpleType name="Wait"><xs:restriction base="xs:duration"/></xs:simpleType>
+  <xs:attribute name="cost" type="tns:Cost"/>
+  <xs:attribute name="wait" type="tns:Wait" default="soon"/>
+  <xs:attribute name="kind">
+    <xs:simpleType><xs:restriction base="xs:string"><xs:enumeration value="a"/></xs:restriction></xs:simpleType>
+  </xs:attribute>
+  <xs:attributeGroup name="common"><xs:attribute ref="tns:cost"/></xs:attributeGroup>
+</xs:schema>

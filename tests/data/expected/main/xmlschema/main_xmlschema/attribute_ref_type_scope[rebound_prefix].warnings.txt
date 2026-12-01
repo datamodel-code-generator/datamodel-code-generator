@@ -1,0 +1,1 @@
+The default of attribute 'wait' is kept as written, but 'soon' is not a valid xs:duration value: XML Schema requires P, then years (Y), months (M) and days (D), then after a T hours (H), minutes (M) and seconds (S), with at least one component, and one after a T
