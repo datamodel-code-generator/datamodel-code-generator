@@ -19,7 +19,7 @@ parametrizations (the ids of some differ by platform and Python):
 ``cover`` adds, cheapest first by the Windows durations of scripts/ci_shard_weights.json (greedy), the test functions
 that run the arcs of the platform functions which the rest of the selection leaves unrun. A platform function makes a
 platform effect directly (file system, processes, time, signals, streams, path semantics): heki reports it under the
-effect boundaries of scripts/heki_platform_effects.toml. The map is a coverage data file of the whole suite with branch
+effect boundary of scripts/heki_platform_effects.toml. The map is a coverage data file of the whole suite with branch
 arcs and test contexts, recorded with the Python tracer (the sys.monitoring core of Python 3.12 and later records an arc
 once per process, not once per test)::
 
@@ -229,7 +229,7 @@ def _collectible(qualname: str) -> bool:
 
 
 def platform_functions(root: Path) -> dict[str, set[str]]:
-    """Return the qualified names of the functions heki reports under the platform effect boundaries, per module."""
+    """Return the qualified names of the functions heki reports under the platform effect boundary, per module."""
     heki = shutil.which("heki", path=sysconfig.get_path("scripts")) or "heki"
     command = [heki, "check", "--config", str(PLATFORM_EFFECTS), "--output-format", "json", "src"]
     result = subprocess.run(command, cwd=root, capture_output=True, text=True, encoding="utf-8", check=False)

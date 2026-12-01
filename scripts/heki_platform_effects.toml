@@ -1,50 +1,27 @@
-# The effect boundaries whose reports name the platform functions of scripts/os_selection.py: the functions of the
-# package that make a platform effect directly (file system, processes, time, signals, standard streams, path
-# semantics). `os_selection.py cover` keeps a test of each of their arcs on Windows and macOS. The calls heki 0.7 does
-# not tag under its own kinds (blocking-fs, blocking-subprocess, reads-environment) are named here.
+# scripts/os_selection.py uses the reported files and functions to select test coverage for Windows and macOS.
+# This boundary covers file systems, processes, time, signals, standard streams and path operations.
+# The named targets supplement heki's built-in effect kinds.
 required-version = ">=0.9"
 
 [lint]
 select = ["EFF201"]
 
 [[effect-boundaries]]
-name = "fs-read"
+name = "platform-effects"
 scopes = ["datamodel_code_generator.*", "datamodel_code_generator:*"]
-forbid = ["calls"]
-call-targets = ["pathlib.Path.glob", "pathlib.Path.rglob", "pathlib.Path.walk", "os.walk", "glob.iglob"]
-
-[[effect-boundaries]]
-name = "fs-mutate"
-scopes = ["datamodel_code_generator.*", "datamodel_code_generator:*"]
-forbid = ["calls"]
-call-targets = ["os.close", "os.fdopen", "os.write", "os.read", "os.chdir", "os.ftruncate", "tempfile.*", "shutil.*"]
-
-[[effect-boundaries]]
-name = "fs-other"
-scopes = ["datamodel_code_generator.*", "datamodel_code_generator:*"]
-forbid = ["blocking-fs"]
-
-[[effect-boundaries]]
-name = "subprocess"
-scopes = ["datamodel_code_generator.*", "datamodel_code_generator:*"]
-forbid = ["blocking-subprocess", "calls"]
-call-targets = ["os.popen", "os.kill", "os.killpg", "os.setsid", "os.fork", "asyncio.create_subprocess_exec", "asyncio.create_subprocess_shell", "webbrowser.open"]
-
-[[effect-boundaries]]
-name = "platform-reads"
-scopes = ["datamodel_code_generator.*", "datamodel_code_generator:*"]
-forbid = ["reads-environment", "reads-targets", "calls"]
+forbid = ["blocking-fs", "blocking-subprocess", "calls", "reads-environment", "reads-targets", "sleep"]
 read-targets = ["os.sep", "os.altsep", "os.pathsep", "os.linesep", "os.curdir", "os.pardir", "os.devnull", "sys.stdout", "sys.stderr", "sys.stdin"]
-call-targets = ["locale.*", "sys.getfilesystemencoding", "sys.getdefaultencoding", "os.umask", "os.cpu_count", "os.get_terminal_size", "shutil.get_terminal_size", "builtins.print", "builtins.input"]
-
-[[effect-boundaries]]
-name = "pure-path"
-scopes = ["datamodel_code_generator.*", "datamodel_code_generator:*"]
-forbid = ["calls"]
-call-targets = ["pathlib.Path", "pathlib.PurePath", "pathlib.PurePosixPath", "pathlib.PureWindowsPath", "pathlib.Path.as_posix", "pathlib.Path.relative_to", "pathlib.Path.with_suffix", "pathlib.Path.with_name", "pathlib.Path.with_stem", "pathlib.Path.joinpath", "pathlib.Path.is_absolute", "pathlib.Path.as_uri", "pathlib.Path.is_relative_to", "pathlib.Path.match", "pathlib.PurePath.as_posix", "pathlib.PurePath.relative_to", "pathlib.PurePath.with_suffix", "pathlib.PurePath.joinpath", "pathlib.PurePosixPath.as_posix", "os.fspath", "os.fsencode", "os.fsdecode", "urllib.request.url2pathname", "urllib.request.pathname2url"]
-
-[[effect-boundaries]]
-name = "time-signal-proc"
-scopes = ["datamodel_code_generator.*", "datamodel_code_generator:*"]
-forbid = ["calls", "sleep"]
-call-targets = ["datetime.datetime.now", "datetime.datetime.today", "datetime.date.today", "datetime.datetime.fromtimestamp", "datetime.datetime.astimezone", "time.time", "time.localtime", "time.strftime", "time.mktime", "time.monotonic", "time.perf_counter", "zoneinfo.ZoneInfo", "signal.*", "multiprocessing.*", "concurrent.futures.*", "threading.Thread", "threading.Timer", "atexit.register", "watchfiles.*"]
+call-targets = [
+    # Directory traversal
+    "pathlib.Path.glob", "pathlib.Path.rglob", "pathlib.Path.walk", "os.walk", "glob.iglob",
+    # File and directory changes
+    "os.close", "os.fdopen", "os.write", "os.read", "os.chdir", "os.ftruncate", "tempfile.*", "shutil.*",
+    # Process control
+    "os.popen", "os.kill", "os.killpg", "os.setsid", "os.fork", "asyncio.create_subprocess_exec", "asyncio.create_subprocess_shell", "webbrowser.open",
+    # Locale, terminal and streams
+    "locale.*", "sys.getfilesystemencoding", "sys.getdefaultencoding", "os.umask", "os.cpu_count", "os.get_terminal_size", "shutil.get_terminal_size", "builtins.print", "builtins.input",
+    # Path operations
+    "pathlib.Path", "pathlib.PurePath", "pathlib.PurePosixPath", "pathlib.PureWindowsPath", "pathlib.Path.as_posix", "pathlib.Path.relative_to", "pathlib.Path.with_suffix", "pathlib.Path.with_name", "pathlib.Path.with_stem", "pathlib.Path.joinpath", "pathlib.Path.is_absolute", "pathlib.Path.as_uri", "pathlib.Path.is_relative_to", "pathlib.Path.match", "pathlib.PurePath.as_posix", "pathlib.PurePath.relative_to", "pathlib.PurePath.with_suffix", "pathlib.PurePath.joinpath", "pathlib.PurePosixPath.as_posix", "os.fspath", "os.fsencode", "os.fsdecode", "urllib.request.url2pathname", "urllib.request.pathname2url",
+    # Time, signals and concurrent work
+    "datetime.datetime.now", "datetime.datetime.today", "datetime.date.today", "datetime.datetime.fromtimestamp", "datetime.datetime.astimezone", "time.time", "time.localtime", "time.strftime", "time.mktime", "time.monotonic", "time.perf_counter", "zoneinfo.ZoneInfo", "signal.*", "multiprocessing.*", "concurrent.futures.*", "threading.Thread", "threading.Timer", "atexit.register", "watchfiles.*",
+]
