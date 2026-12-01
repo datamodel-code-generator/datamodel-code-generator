@@ -3081,6 +3081,12 @@ exclusiveMinimum and exclusiveMaximum that their then/else branches put on
 properties, uniqueItems array validation, and the JSON type of const and enum
 values: a boolean for a numeric value and a number for a boolean one, which
 Python's `True == 1` lets through, are rejected.
+The oneOf, anyOf and `not` groups of required names that a then or else branch
+holds, directly or through its allOf members and a `$ref` within the same
+document, are checked for the branch the condition selects, as are the required
+names of the branch. A `not` of an anyOf of required-only schemas forbids each
+group. A branch with any other form of these keywords, a conditional inside a
+branch and a `false` branch get no group check.
 The minContains (1 when absent) and maxContains of a contains are checked by
 counting the items the contains schema accepts, read as JSON Schema reads it,
 where that schema, its subschemas and the schemas it references hold only type,

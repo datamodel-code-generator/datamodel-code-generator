@@ -16,6 +16,7 @@ if TYPE_CHECKING:
         ConstantTypesRule,
         ContainsRule,
         PropertyCountRule,
+        RequiredGroupsPathRule,
         SchemaRuntimeValidation,
         UniqueItemsRule,
     )
@@ -128,6 +129,36 @@ def render_conditional_bounds_rules(rules: Iterable[ConditionalBoundsRule]) -> t
     return _render_path_rules(
         "__json_schema_conditional_bounds__",
         ((rule.condition, rule.then_bounds, rule.else_bounds) for rule in rules),
+    )
+
+
+def render_required_group_paths_rules(rules: Iterable[RequiredGroupsPathRule]) -> tuple[str, ...]:
+    """Render the raw path of each group rule set with its group rules and its if/then/else group rules.
+
+    An if/then/else rule is written as the conditional required rows are, with the group rules of each branch
+    (``then_group_rules``, ``else_group_rules``) that the group evaluator of the core helper reads.
+    """
+    return _render_path_rules(
+        "__json_schema_required_groups_paths__",
+        (
+            (
+                rule.path,
+                (
+                    rule.group_rules,
+                    tuple(
+                        {
+                            "condition": conditional.condition,
+                            "then_required_groups": (),
+                            "else_required_groups": (),
+                            "then_group_rules": conditional.then_rules,
+                            "else_group_rules": conditional.else_rules,
+                        }
+                        for conditional in rule.conditional_rules
+                    ),
+                ),
+            )
+            for rule in rules
+        ),
     )
 
 
@@ -530,7 +561,7 @@ def render_core_rule_helpers(facts: Mapping[str, bool]) -> str:
         conditional_rules = (
             "cls.__json_schema_conditional_required__" if facts.get("has_conditional_required") else "()"
         )
-        parts.extend((
+        parts.append(
             "\n".join(rows)
             + f"""
 
@@ -542,9 +573,10 @@ def render_core_rule_helpers(facts: Mapping[str, bool]) -> str:
             {group_rules},
             {conditional_rules},
         )
-        return data""",
-            _GROUP_RULES_HELPER,
-        ))
+        return data"""
+        )
+    if rows or facts.get("has_required_group_paths"):
+        parts.append(_GROUP_RULES_HELPER)
     if facts.get("has_conditions"):
         parts.append(_CONDITION_HELPER)
     if facts.get("has_json_value"):
@@ -552,6 +584,22 @@ def render_core_rule_helpers(facts: Mapping[str, bool]) -> str:
     if facts.get("has_conditional_json_equality"):
         parts.append(_JSON_EQUALITY_HELPER)
     return "\n\n".join(parts)
+
+
+def render_required_group_paths_validation_base(class_name: str, base_class_name: str) -> str:
+    """Render the shared validator base that checks the group rule sets of the objects on raw paths.
+
+    A path takes the steps of the uniqueItems paths; the object at its end is checked by the group evaluator of the
+    core helper this layer is rendered on (``_validate_json_schema_group_rules``), which leaves a value that is not a
+    mapping unchecked.
+    """
+    return _render_path_validation_base(
+        class_name,
+        base_class_name,
+        "required_groups_paths",
+        "rules",
+        "            cls._validate_json_schema_group_rules(value, *rules)",
+    )
 
 
 def render_conditional_bounds_validation_base(class_name: str, base_class_name: str) -> str:

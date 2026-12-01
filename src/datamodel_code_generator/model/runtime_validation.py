@@ -171,6 +171,36 @@ class ConditionalRequiredRule:
     else_groups: RequiredGroups
 
 
+GroupKeyword: TypeAlias = Literal["anyOf", "oneOf", "not", "required"]
+GroupRules: TypeAlias = tuple[tuple[GroupKeyword, RequiredGroups], ...]
+
+
+@record(slots=False)
+class ConditionalGroupRules:
+    """Runtime rule for the group rules the ``then`` and ``else`` of an if/then/else put beside their own ``required``.
+
+    Each group rule is a keyword (``oneOf``, ``anyOf``, ``not``, or ``required`` for all groups present) and its
+    groups; the condition is that of ``ConditionalRequiredRule``.
+    """
+
+    condition: Condition
+    then_rules: GroupRules
+    else_rules: GroupRules
+
+
+@record(slots=False)
+class RequiredGroupsPathRule:
+    """Runtime rule for the group rules and the if/then/else group rules of the object at a raw path.
+
+    The path takes the steps of the uniqueItems paths; the empty path is the model's own input. A value at the path
+    that is not a mapping, such as a model instance, is not checked.
+    """
+
+    path: UniqueItemsPath
+    group_rules: GroupRules
+    conditional_rules: tuple[ConditionalGroupRules, ...]
+
+
 BoundKeyword: TypeAlias = Literal["minimum", "exclusiveMinimum", "maximum", "exclusiveMaximum"]
 ConditionalBounds: TypeAlias = tuple[tuple[InputNames, BoundKeyword, int | float], ...]
 
@@ -318,6 +348,7 @@ class SchemaRuntimeValidation:
     conditional_bounds: list[ConditionalBoundsRule] = field(default_factory=list, init=False)
     contains: list[ContainsRule] = field(default_factory=list, init=False)
     replace_contains: bool = field(default=False, init=False)
+    required_group_paths: list[RequiredGroupsPathRule] = field(default_factory=list, init=False)
 
     def __bool__(self) -> bool:
         """Return whether any runtime validation rule is registered."""
@@ -333,6 +364,7 @@ class SchemaRuntimeValidation:
             or self.conditional_bounds
             or self.contains
             or self.replace_contains
+            or self.required_group_paths
         )
 
     @property
@@ -364,6 +396,7 @@ class SchemaRuntimeValidation:
             stable_repr(self.conditional_bounds),
             stable_repr(self.contains),
             self.replace_contains,
+            stable_repr(self.required_group_paths),
         )
 
     def _replace_pattern_properties(self, pattern_properties: list[PatternPropertiesRule]) -> SchemaRuntimeValidation:

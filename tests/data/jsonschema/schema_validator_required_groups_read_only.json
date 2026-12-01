@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "properties": {
+    "id": {"type": "integer", "readOnly": true},
+    "kind": {"type": "string"},
+    "note": {"type": "string"},
+    "tag": {"type": "string"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"kind": {"const": "a"}}, "required": ["kind"]},
+      "then": {"not": {"required": ["id"]}, "anyOf": [{"required": ["note"]}, {"required": ["tag"]}]}
+    },
+    {"if": {"required": ["id"]}, "then": {"not": {"required": ["tag"]}}}
+  ]
+}

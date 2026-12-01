@@ -1610,7 +1610,14 @@ def _inherits_schema_runtime_validation_base(model: DataModel, local_model_ids: 
     )
 
 
-_HELPER_LAYER_NAMES: tuple[str, ...] = ("Core", "PropertyCount", "ConstantTypes", "ConditionalBounds", "Contains")
+_HELPER_LAYER_NAMES: tuple[str, ...] = (
+    "Core",
+    "PropertyCount",
+    "ConstantTypes",
+    "ConditionalBounds",
+    "Contains",
+    "RequiredGroupPaths",
+)
 """The helper layers, innermost first: the core helper template, then the Python-rendered layers."""
 _HELPER_PREFIXES: dict[tuple[bool, ...], str] = {
     (True, False): "Core",
@@ -1674,6 +1681,7 @@ def _python_layer_rules(runtime_validation: SchemaRuntimeValidation) -> tuple[bo
         bool(runtime_validation.constant_types),
         bool(runtime_validation.conditional_bounds),
         bool(runtime_validation.contains),
+        bool(runtime_validation.required_group_paths),
     )
 
 
@@ -1690,8 +1698,20 @@ _CORE_RULE_GROUP_FACTS: tuple[str, ...] = (
     "has_required_groups",
     "has_not_required_groups",
     "has_conditional_required",
+    "has_required_group_paths",
 )
 """The facts of ``_helper_template_facts`` whose rows the one group evaluator of the core helper reads."""
+
+
+def _has_conditions(runtime_validation: SchemaRuntimeValidation) -> bool:
+    """Return whether a model has a rule that reads an if condition, which the condition evaluator checks."""
+    return bool(
+        runtime_validation.conditional_required
+        or runtime_validation.conditional_bounds
+        or any(rule.conditional_rules for rule in runtime_validation.required_group_paths)
+    )
+
+
 _CORE_RULE_FACTS: frozenset[str] = frozenset({
     *_CORE_RULE_GROUP_FACTS,
     "has_conditions",
@@ -1726,20 +1746,16 @@ def _helper_template_facts(runtime_validations: list[SchemaRuntimeValidation]) -
         "has_conditional_required": any(
             runtime_validation.conditional_required for runtime_validation in runtime_validations
         ),
-        "has_conditions": any(
-            runtime_validation.conditional_required or runtime_validation.conditional_bounds
-            for runtime_validation in runtime_validations
+        "has_required_group_paths": any(
+            runtime_validation.required_group_paths for runtime_validation in runtime_validations
         ),
+        "has_conditions": any(map(_has_conditions, runtime_validations)),
         "has_json_value": any(
-            runtime_validation.conditional_required
-            or runtime_validation.conditional_bounds
-            or runtime_validation.contains
+            _has_conditions(runtime_validation) or runtime_validation.contains
             for runtime_validation in runtime_validations
         ),
         "has_conditional_json_equality": any(
-            runtime_validation.conditional_required
-            or runtime_validation.conditional_bounds
-            or any(rule.uses_json_equality for rule in runtime_validation.contains)
+            _has_conditions(runtime_validation) or any(rule.uses_json_equality for rule in runtime_validation.contains)
             for runtime_validation in runtime_validations
         ),
         "has_unique_items": any(runtime_validation.unique_items for runtime_validation in runtime_validations),
@@ -2562,6 +2578,7 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
     _CONSTANT_TYPES_VALIDATION_BASE_MARKER: ClassVar[str] = "_constant_types_validation_base"
     _CONDITIONAL_BOUNDS_VALIDATION_BASE_MARKER: ClassVar[str] = "_conditional_bounds_validation_base"
     _CONTAINS_VALIDATION_BASE_MARKER: ClassVar[str] = "_contains_validation_base"
+    _REQUIRED_GROUP_PATHS_VALIDATION_BASE_MARKER: ClassVar[str] = "_required_group_paths_validation_base"
     BASE_CLASS: ClassVar[str] = "pydantic.BaseModel"
     BASE_CLASS_NAME: ClassVar[str] = "BaseModel"
     _READ_BY_PYDANTIC: ClassVar[bool] = True
@@ -2888,7 +2905,7 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
 
         ``local_helpers`` says whether the module renders each helper layer (``_HELPER_LAYER_NAMES``).
         """
-        has_local_core_helper, _, has_local_constant_types_helper, _, has_local_contains_helper = local_helpers
+        has_local_core_helper, _, has_local_constant_types_helper, _, *has_local_path_helpers = local_helpers
         additional_imports = model._additional_imports  # noqa: SLF001
         helper_imports = (IMPORT_MODEL_VALIDATOR, IMPORT_ANY, IMPORT_CLASSVAR)
         facts = _helper_template_facts(runtime_validations)
@@ -2905,7 +2922,7 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
             helper_imports += (IMPORT_BASE_MODEL,)
         if (
             has_local_constant_types_helper
-            or has_local_contains_helper
+            or any(has_local_path_helpers)
             or (has_local_core_helper and (facts["has_pattern_properties"] or facts["has_unique_items_regex_paths"]))
         ):
             helper_imports += (Import(import_="re"),)
@@ -2952,7 +2969,8 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
 
         A conditional bounds rule and a contains rule need it for the JSON value of a Python value
         (``_json_schema_json_value``) and the JSON equality of a condition or a matcher
-        (``_json_schema_conditional_equal``), which their layers call on the core helper they are rendered on.
+        (``_json_schema_conditional_equal``), which their layers call on the core helper they are rendered on; a group
+        rule set on a raw path needs its group evaluator (``_validate_json_schema_group_rules``).
         """
         return bool(
             runtime_validation.pattern_properties
@@ -2961,6 +2979,7 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
             or runtime_validation.unique_items
             or runtime_validation.conditional_bounds
             or runtime_validation.contains
+            or runtime_validation.required_group_paths
         )
 
     @classmethod
@@ -2991,6 +3010,7 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
             cls._CONSTANT_TYPES_VALIDATION_BASE_MARKER,
             cls._CONDITIONAL_BOUNDS_VALIDATION_BASE_MARKER,
             cls._CONTAINS_VALIDATION_BASE_MARKER,
+            cls._REQUIRED_GROUP_PATHS_VALIDATION_BASE_MARKER,
         )
 
     @classmethod
@@ -3091,6 +3111,7 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
             render_constant_types_validation_base,
             render_contains_validation_base,
             render_property_count_validation_base,
+            render_required_group_paths_validation_base,
         )
 
         layer_renderers = (
@@ -3098,6 +3119,7 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
             render_constant_types_validation_base,
             render_conditional_bounds_validation_base,
             render_contains_validation_base,
+            render_required_group_paths_validation_base,
         )
 
         names = dict(helper_base_class_names)
@@ -3298,6 +3320,7 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
             render_conditional_bounds_rules,
             render_constant_types_rules,
             render_contains_rules,
+            render_required_group_paths_rules,
             render_unique_items_rules,
         )
 
@@ -3313,6 +3336,9 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
             else (),
             render_contains_rules(runtime_validation.contains)
             if runtime_validation.contains or runtime_validation.replace_contains
+            else (),
+            render_required_group_paths_rules(runtime_validation.required_group_paths)
+            if runtime_validation.required_group_paths
             else (),
         )
         for rule_lines in rule_lines_by_kind:

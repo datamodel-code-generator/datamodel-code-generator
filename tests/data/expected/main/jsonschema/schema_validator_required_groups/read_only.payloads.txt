@@ -1,0 +1,6 @@
+{"kind": "a", "note": "n"} (valid): accepted/accepted
+{"kind": "a"} (invalid): rejected/rejected
+{"kind": "a", "id": 1, "note": "n"} (invalid): rejected/rejected
+{"id": 1, "tag": "t"} (invalid): rejected/rejected
+{"id": 1} (valid): accepted/accepted
+{"kind": "b"} (valid): accepted/accepted

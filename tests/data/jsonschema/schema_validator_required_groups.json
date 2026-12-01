@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Groups",
+  "type": "object",
+  "properties": {
+    "partition": {"$ref": "#/$defs/Partition"},
+    "rounds": {"$ref": "#/$defs/Rounds"},
+    "direct": {"$ref": "#/$defs/Direct"},
+    "choice": {"$ref": "#/$defs/Choice"},
+    "composed": {"$ref": "#/$defs/Composed"},
+    "forbidden": {"$ref": "#/$defs/Forbidden"},
+    "unsupported": {"$ref": "#/$defs/Unsupported"},
+    "bare": {"$ref": "#/$defs/Bare"},
+    "child": {"$ref": "#/$defs/Child"},
+    "names": {"$ref": "#/$defs/Names"},
+    "trueFirst": {"$ref": "#/$defs/TrueFirst"},
+    "oneFirst": {"$ref": "#/$defs/OneFirst"}
+  },
+  "$defs": {
+    "Partition": {
+      "type": "object",
+      "properties": {
+        "partitioning": {"type": "boolean"},
+        "schemes": {"type": "array", "items": {"type": "integer"}}
+      },
+      "allOf": [{"if": {"required": ["partitioning"]}, "then": {"not": {"required": ["schemes"]}}}]
+    },
+    "Rounds": {
+      "type": "object",
+      "properties": {
+        "alternating": {"type": "boolean"},
+        "rounds": {"type": "integer"},
+        "schemes": {"type": "array", "items": {"type": "integer"}}
+      },
+      "allOf": [
+        {
+          "if": {"required": ["alternating"]},
+          "then": {"anyOf": [{"required": ["rounds"]}, {"required": ["schemes"]}]}
+        }
+      ]
+    },
+    "Direct": {
+      "type": "object",
+      "properties": {"mode": {"enum": ["a", "b"]}, "x": {"type": "integer"}, "y": {"type": "integer"}},
+      "if": {"properties": {"mode": {"const": "a"}}, "required": ["mode"]},
+      "then": {"not": {"required": ["x"]}},
+      "else": {"not": {"required": ["y"]}}
+    },
+    "Choice": {
+      "type": "object",
+      "properties": {"kind": {"type": "string"}, "a": {}, "b": {}, "c": {}},
+      "allOf": [
+        {
+          "if": {"properties": {"kind": {"const": "one"}}, "required": ["kind"]},
+          "then": {"oneOf": [{"required": ["a"]}, {"required": ["b"]}]},
+          "else": {"anyOf": [{"required": ["b"]}, {"required": ["c"]}]}
+        }
+      ]
+    },
+    "Composed": {
+      "type": "object",
+      "properties": {"on": {"type": "boolean"}, "a": {}, "b": {}, "c": {}, "d": {}, "e": {}},
+      "if": {"properties": {"on": {"const": true}}, "required": ["on"]},
+      "then": {
+        "required": ["a"],
+        "not": {"required": ["b"]},
+        "allOf": [{"required": ["c"]}, {"$ref": "#/$defs/Extra"}]
+      }
+    },
+    "Extra": {
+      "type": "object",
+      "properties": {"d": {}, "e": {}},
+      "anyOf": [{"required": ["d"]}, {"required": ["e"]}]
+    },
+    "Forbidden": {
+      "type": "object",
+      "properties": {"lock": {"type": "boolean"}, "p": {}, "q": {}, "r": {}, "s": {}},
+      "not": {"anyOf": [{"required": ["p"]}, {"required": ["q"]}]},
+      "if": {"properties": {"lock": {"const": true}}, "required": ["lock"]},
+      "then": {"not": {"anyOf": [{"required": ["r"]}, {"required": ["s"]}]}}
+    },
+    "Unsupported": {
+      "type": "object",
+      "properties": {"k": {"type": "boolean"}, "a": {}, "b": {}},
+      "allOf": [
+        {"if": {"required": ["k"]}, "then": {"anyOf": [{"required": ["a"]}, {"properties": {"b": {"const": 1}}}]}},
+        {"if": {"required": ["k"]}, "then": {"not": {"properties": {"a": {"const": 1}}}}},
+        {"if": {"required": ["k"]}, "then": {"if": {"required": ["a"]}, "then": {"required": ["b"]}}},
+        {"if": {"required": ["b"]}, "then": false}
+      ]
+    },
+    "Bare": {
+      "type": "object",
+      "if": {"required": ["a"]},
+      "then": {"not": {"required": ["b"]}}
+    },
+    "Child": {
+      "allOf": [{"$ref": "#/$defs/Partition"}, {"properties": {"label": {"type": "string"}}}]
+    },
+    "Names": {
+      "type": "object",
+      "properties": {"wire-kind": {"type": "string"}, "wireValue": {}, "other-value": {}},
+      "if": {"properties": {"wire-kind": {"const": "a"}}, "required": ["wire-kind"]},
+      "then": {"not": {"required": ["wireValue"]}},
+      "else": {"anyOf": [{"required": ["wireValue"]}, {"required": ["other-value"]}]}
+    },
+    "TrueFirst": {
+      "type": "object",
+      "properties": {"kind": {}, "note": {"type": "string"}},
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": true}}, "required": ["kind"]}, "then": {"required": ["note"]}},
+        {"if": {"properties": {"kind": {"const": 1}}, "required": ["kind"]}, "then": {"required": ["note"]}}
+      ]
+    },
+    "OneFirst": {
+      "type": "object",
+      "properties": {"kind": {}, "note": {"type": "string"}},
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": 1}}, "required": ["kind"]}, "then": {"required": ["note"]}},
+        {"if": {"properties": {"kind": {"const": true}}, "required": ["kind"]}, "then": {"required": ["note"]}}
+      ]
+    }
+  }
+}

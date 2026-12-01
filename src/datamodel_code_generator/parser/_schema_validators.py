@@ -8,11 +8,12 @@ method for each one that tests or other parser code call.
 
 from __future__ import annotations
 
+import dataclasses
 import math
 import re
 from functools import partial
 from itertools import chain
-from typing import TYPE_CHECKING, Any, ClassVar, Literal, TypeAlias, cast
+from typing import TYPE_CHECKING, Any, ClassVar, Literal, TypeAlias, TypeVar, cast
 
 from typing_extensions import Protocol
 
@@ -20,7 +21,13 @@ from datamodel_code_generator._alias_generators import generate_alias
 from datamodel_code_generator._constraint_applicability import constrained_type_keyword_order
 from datamodel_code_generator._container_kinds import ARRAYS, ITEM_CONTAINERS, MAPPINGS
 from datamodel_code_generator._json_pointer import document_part
-from datamodel_code_generator._json_schema import MODELED_SCHEMA_MAPS, SCHEMA_MAP_KEYS, admitted_types, schema_positions
+from datamodel_code_generator._json_schema import (
+    MODELED_SCHEMA_MAPS,
+    SCHEMA_MAP_KEYS,
+    admitted_types,
+    json_value_key,
+    schema_positions,
+)
 from datamodel_code_generator._regex_syntax import python_rejects
 from datamodel_code_generator.enums import AliasGenerator
 from datamodel_code_generator.model import DataModel
@@ -31,6 +38,7 @@ from datamodel_code_generator.model.runtime_validation import (
     UNIQUE_ITEMS_MAPPING_PATTERN_VALUES_PATH_STEP,
     UNIQUE_ITEMS_MAPPING_VALUES_PATH_STEP,
     ConditionalBoundsRule,
+    ConditionalGroupRules,
     ConditionalRequiredRule,
     ConstantTypesRule,
     ContainsRule,
@@ -38,6 +46,7 @@ from datamodel_code_generator.model.runtime_validation import (
     IndependentModelPatternPropertiesRule,
     PatternPropertiesRule,
     PropertyCountRule,
+    RequiredGroupsPathRule,
     RequiredGroupsRule,
     SchemaRuntimeValidation,
     UniqueItemsRule,
@@ -69,7 +78,6 @@ from datamodel_code_generator.parser._schema_reading import (
     _schema_dump,
 )
 from datamodel_code_generator.parser.base import get_special_path
-from datamodel_code_generator.python_literal import stable_repr
 from datamodel_code_generator.types import DataType, Types
 
 if TYPE_CHECKING:
@@ -85,6 +93,7 @@ if TYPE_CHECKING:
         Condition,
         ConditionalBounds,
         ContainsMatcher,
+        GroupKeyword,
         UniqueItemsPath,
         UniqueItemsPathStep,
     )
@@ -299,6 +308,9 @@ class SchemaValidatorsHost(
 _IMPLIED_SUBSCHEMA_KEYWORDS = frozenset({"items", "propertyNames"})
 _CONSTANT_TYPES = frozenset({"boolean", "integer", "number"})
 _PathRule: TypeAlias = UniqueItemsRule | ConstantTypesRule | ContainsRule
+_Rule = TypeVar("_Rule")
+_Groups: TypeAlias = tuple[tuple[str, ...], ...]
+"""Required-property groups by property names, each group the names all present together."""
 _BOUND_KEYWORDS: tuple[BoundKeyword, ...] = ("minimum", "exclusiveMinimum", "maximum", "exclusiveMaximum")
 _CONTAINS_STRING_KEYWORDS = ("pattern", "minLength", "maxLength")
 _CONTAINS_NUMBER_KEYWORDS = (*_BOUND_KEYWORDS, "multipleOf")
@@ -492,6 +504,56 @@ def get_not_required_groups(parser: SchemaValidatorsHost, obj: JsonSchemaObject)
     if not_schema is None or not parser._is_required_only_schema(not_schema, allow_empty=True):
         return ()
     return (tuple(not_schema.required),)
+
+
+def _not_groups(parser: SchemaValidatorsHost, obj: JsonSchemaObject) -> tuple[tuple[str, ...], ...]:
+    """Return the property groups `not` forbids: its required-only group, or each member of its required-only anyOf.
+
+    ``not: {anyOf: [{required: [a]}, {required: [b]}]}`` forbids ``a`` and forbids ``b``. Any other ``not`` gives none.
+    """
+    if groups := get_not_required_groups(parser, obj):
+        return groups
+    not_schema = get_conditional_schema(parser, obj, "not")
+    if not isinstance(not_schema, JsonSchemaObject) or not _is_empty_property_schema(
+        not_schema, allowed_keywords=frozenset({"anyOf", "type"})
+    ):
+        return ()
+    return get_required_groups(parser, not_schema.anyOf) if _is_object_only_type(not_schema.type) else ()
+
+
+def _group_rules(
+    parser: SchemaValidatorsHost, source: JsonSchemaObject
+) -> tuple[tuple[Literal["anyOf", "oneOf", "not"], _Groups], ...]:
+    """Return the required-property group rules of the oneOf, anyOf and not of ``source``, by property names.
+
+    An applicator is read whole or not at all: one member that is not a presence rule leaves it unchecked.
+    """
+    return tuple(
+        (keyword, groups)
+        for keyword, groups in (
+            ("oneOf", get_required_groups(parser, source.oneOf)),
+            ("anyOf", get_required_groups(parser, source.anyOf)),
+            ("not", _not_groups(parser, source)),
+        )
+        if groups
+    )
+
+
+def _branch_group_rules(
+    parser: SchemaValidatorsHost, branch: JsonSchemaObject
+) -> tuple[tuple[GroupKeyword, _Groups], ...]:
+    """Return the group rules a then or else branch puts beside its own ``required``, by property names.
+
+    They are the group rules of the branch and of the schemas that apply to its instance (``_bound_sources``: its allOf
+    members, what a ``$ref`` names and the keywords beside one where they apply), and the ``required`` of those
+    schemas. An if/then/else inside a branch is not read.
+    """
+    rules: list[tuple[GroupKeyword, _Groups]] = []
+    for source in _bound_sources(parser, branch):
+        if source is not branch and source.required:
+            rules.append(("required", (tuple(source.required),)))
+        rules.extend(_group_rules(parser, source))
+    return tuple(dict.fromkeys(rules))
 
 
 def has_required_group_validators(parser: SchemaValidatorsHost, obj: JsonSchemaObject) -> bool:
@@ -1892,7 +1954,7 @@ def add_required_groups_validator(
     groups: Sequence[Sequence[str]],
     names_by_property: dict[str, tuple[str, ...]],
 ) -> None:
-    """Register a required-property group runtime rule for keyword, deduplicated by value."""
+    """Register a required-property group runtime rule for keyword, deduplicated by what it writes (``_add_rule``)."""
     if not groups:
         return
 
@@ -1900,9 +1962,26 @@ def add_required_groups_validator(
         keyword=keyword,
         groups=parser._required_group_input_names(groups, names_by_property),
     )
-    runtime_validation = parser._schema_runtime_validation(reference_path)
-    if rule not in runtime_validation.required_groups:
-        runtime_validation.required_groups.append(rule)
+    _add_rule(parser._schema_runtime_validation(reference_path).required_groups, rule)
+
+
+def _rule_key(value: object) -> object:
+    """Return the key two runtime rules share exactly when they write the same check.
+
+    A JSON value is keyed under JSON equality (``json_value_key``: a boolean is no number, ``1`` is ``1.0``), a tuple
+    by its items and a rule by its fields.
+    """
+    if isinstance(value, tuple):
+        return tuple(map(_rule_key, value))
+    if dataclasses.is_dataclass(value) and not isinstance(value, type):
+        return type(value), tuple(_rule_key(getattr(value, field.name)) for field in dataclasses.fields(value))
+    return json_value_key(value)
+
+
+def _add_rule(rules: list[_Rule], rule: _Rule) -> None:
+    """Append ``rule`` unless ``rules`` holds one with the same key (``_rule_key``)."""
+    if all(_rule_key(rule) != _rule_key(existing) for existing in rules):
+        rules.append(rule)
 
 
 def add_property_count_validator(parser: SchemaValidatorsHost, reference_path: str, obj: JsonSchemaObject) -> None:
@@ -1918,7 +1997,7 @@ def add_conditional_validator(
     obj: JsonSchemaObject,
     names_by_property: dict[str, tuple[str, ...]],
 ) -> None:
-    """Register the if/then/else required-property rule of ``obj``, deduplicated by value."""
+    """Register the if/then/else required-property rule of ``obj``, deduplicated by what it writes (``_add_rule``)."""
     if (predicate := get_conditional_predicate(parser, obj)) is None:
         return
 
@@ -1934,9 +2013,44 @@ def add_conditional_validator(
         then_groups=parser._required_group_input_names(then_groups, names_by_property),
         else_groups=parser._required_group_input_names(else_groups, names_by_property),
     )
-    runtime_validation = parser._schema_runtime_validation(reference_path)
-    if rule not in runtime_validation.conditional_required:
-        runtime_validation.conditional_required.append(rule)
+    _add_rule(parser._schema_runtime_validation(reference_path).conditional_required, rule)
+
+
+def add_conditional_group_rules_validator(
+    parser: SchemaValidatorsHost,
+    reference_path: str,
+    obj: JsonSchemaObject,
+    names_by_property: dict[str, tuple[str, ...]],
+) -> None:
+    """Register the group rules the then and else of each if/then/else of ``obj`` and its allOf sources put.
+
+    They are the rules of each branch besides its own ``required``, which the conditional required rule checks
+    (``_branch_group_rules``), on the model's own input (the empty raw path). The sources include the references, as
+    for the conditional bounds: a model whose own rules replace those of its base class still checks the base's.
+    """
+    for source in iter_schema_validation_sources(parser, obj):
+        if (predicate := get_conditional_predicate(parser, source)) is None:
+            continue
+        then_rules, else_rules = (
+            tuple(
+                (keyword, parser._required_group_input_names(groups, names_by_property))
+                for keyword, groups in _branch_group_rules(parser, branch)
+            )
+            if isinstance(branch := get_conditional_schema(parser, source, keyword), JsonSchemaObject)
+            else ()
+            for keyword in ("then", "else")
+        )
+        if not then_rules and not else_rules:
+            continue
+        conditional = ConditionalGroupRules(
+            condition=_condition_input_names(predicate, names_by_property),
+            then_rules=then_rules,
+            else_rules=else_rules,
+        )
+        _add_rule(
+            parser._schema_runtime_validation(reference_path).required_group_paths,
+            RequiredGroupsPathRule(path=(), group_rules=(), conditional_rules=(conditional,)),
+        )
 
 
 def add_schema_validators(  # noqa: PLR0917
@@ -1966,6 +2080,7 @@ def add_schema_validators(  # noqa: PLR0917
         parser._add_required_groups_validator(reference_path, "anyOf", [missing_required], names_by_property)
     add_group_validators(parser, reference_path, obj, names_by_property)
     add_conditional_bounds_validator(parser, reference_path, obj, names_by_property)
+    add_conditional_group_rules_validator(parser, reference_path, obj, names_by_property)
     if include_property_count:
         parser._add_property_count_validator(reference_path, obj)
     parser._add_path_rules_validator(reference_path, obj, fields, base_classes, is_root_model=False)
@@ -1995,12 +2110,8 @@ def add_group_validators(
     names_by_property: dict[str, tuple[str, ...]],
 ) -> None:
     """Register the required-property groups of the oneOf, anyOf and not of ``source``, then its if/then/else."""
-    oneof_groups = get_required_groups(parser, source.oneOf)
-    parser._add_required_groups_validator(reference_path, "oneOf", oneof_groups, names_by_property)
-    anyof_groups = get_required_groups(parser, source.anyOf)
-    parser._add_required_groups_validator(reference_path, "anyOf", anyof_groups, names_by_property)
-    not_groups = get_not_required_groups(parser, source)
-    parser._add_required_groups_validator(reference_path, "not", not_groups, names_by_property)
+    for keyword, groups in _group_rules(parser, source):
+        parser._add_required_groups_validator(reference_path, keyword, groups, names_by_property)
     parser._add_conditional_validator(reference_path, source, names_by_property)
 
 
@@ -2139,7 +2250,7 @@ def add_conditional_bounds_validator(
 
     The sources include the references, as for the path rules: a model whose own rules replace those of its base
     class still checks the base's. The condition is that of the conditional required rule; rules are told apart by
-    what they write (``stable_repr``), where a boolean is no number.
+    what they write (``_add_rule``), where a boolean is no number.
     """
     for source in iter_schema_validation_sources(parser, obj):
         if (predicate := get_conditional_predicate(parser, source)) is None:
@@ -2157,9 +2268,7 @@ def add_conditional_bounds_validator(
             then_bounds=then_bounds,
             else_bounds=else_bounds,
         )
-        runtime_validation = parser._schema_runtime_validation(reference_path)
-        if all(stable_repr(rule) != stable_repr(existing) for existing in runtime_validation.conditional_bounds):
-            runtime_validation.conditional_bounds.append(rule)
+        _add_rule(parser._schema_runtime_validation(reference_path).conditional_bounds, rule)
 
 
 def _branch_bounds(

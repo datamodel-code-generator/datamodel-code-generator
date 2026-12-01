@@ -4,7 +4,7 @@ category = "experimental"
 kind = "experimental"
 action = "review"
 title = "Schema validators check required groups in if/then/else branches and at referenced sites"
-summary = "With `--generate-schema-validators` (or `--schema-validator-type pydantic-v2`), the shared base checks the `oneOf`, `anyOf` and `not` required-property groups and the `required` of an if/then/else branch with one evaluator written in Python beside the template part of the base. The rows of the models are unchanged; a payload that breaks two rules may report another of them first. A custom `schema_runtime_validation_helpers.jinja2` no longer stops generation for presence-only conditions or `not` groups: the base it writes gets the group checks after it. Class names, fields, types and bases are unchanged, and without the option nothing changes."
+summary = "With `--generate-schema-validators` (or `--schema-validator-type pydantic-v2`), the shared base checks the `oneOf`, `anyOf` and `not` required-property groups and the `required` of an if/then/else branch with one evaluator written in Python beside the template part of the base. The rows of the models are unchanged; a payload that breaks two rules may report another of them first. A custom `schema_runtime_validation_helpers.jinja2` no longer stops generation for presence-only conditions or `not` groups: the base it writes gets the group checks after it. An if condition reads a property by the first input name present, as the numeric bounds layer does. The `oneOf`, `anyOf`, `not` (a `not` of an `anyOf` of required groups too) and `required` group rules that the `then` and `else` of an if/then/else put beside their own `required` are checked for the branch the condition selects. Class names, fields, types and bases are unchanged, and without the option nothing changes."
 refs = ["#1", "#7700", "#7701", "#7702"]
 decision = ["#1"]
 affects = { experimental = ["cli-option.generate-schema-validators"] }
@@ -156,6 +156,22 @@ covers = [
     "main/jsonschema/schema_validator_contains/schema_validator_contains[option2].py",
     "main/jsonschema/schema_validator_contains/schema_validator_contains[option3].py",
     "main/jsonschema/schema_validator_contains/schema_validator_contains[option4].py",
+    "main/jsonschema/schema_validator_required_groups/read_only.payloads.txt",
+    "main/jsonschema/schema_validator_required_groups/read_only.py",
+    "main/jsonschema/schema_validator_required_groups/schema_validator_required_groups[default].payloads.txt",
+    "main/jsonschema/schema_validator_required_groups/schema_validator_required_groups[default].py",
+    "main/jsonschema/schema_validator_required_groups/schema_validator_required_groups[population_by_field_name].payloads.txt",
+    "main/jsonschema/schema_validator_required_groups/schema_validator_required_groups[population_by_field_name].py",
+    "main/jsonschema/schema_validator_required_groups/schema_validator_required_groups[snake_case_field].payloads.txt",
+    "main/jsonschema/schema_validator_required_groups/schema_validator_required_groups[snake_case_field].py",
+    "main/jsonschema/schema_validator_required_groups/schema_validator_required_groups[strict_types].payloads.txt",
+    "main/jsonschema/schema_validator_required_groups/schema_validator_required_groups[strict_types].py",
+    "main/jsonschema/schema_validator_required_groups/templates[builtin_jinja].payloads.txt",
+    "main/jsonschema/schema_validator_required_groups/templates[builtin_jinja].py",
+    "main/jsonschema/schema_validator_required_groups/templates[custom_directory].payloads.txt",
+    "main/jsonschema/schema_validator_required_groups/templates[custom_directory].py",
+    "main/jsonschema/schema_validator_required_groups/templates[custom_helper].payloads.txt",
+    "main/jsonschema/schema_validator_required_groups/templates[custom_helper].py",
     "main/jsonschema/schema_validators_presence/custom_helper[schema_validators_not_required].py",
     "main/jsonschema/schema_validators_presence/custom_helper[schema_validators_not_required].txt",
     "main/jsonschema/schema_validators_presence/custom_helper[schema_validators_presence_else].py",
