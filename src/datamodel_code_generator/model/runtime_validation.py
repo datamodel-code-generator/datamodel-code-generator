@@ -154,6 +154,10 @@ class IndependentModelPatternPropertiesRule(PatternPropertiesRule):
     """Distinct pattern models must validate the same original input."""
 
 
+GroupKeyword: TypeAlias = Literal["anyOf", "oneOf", "not", "required"]
+GroupRules: TypeAlias = tuple[tuple[GroupKeyword, RequiredGroups], ...]
+
+
 @record(slots=False)
 class RequiredGroupsRule:
     """Runtime rule for required-property oneOf/anyOf groups and not-required groups."""
@@ -164,11 +168,30 @@ class RequiredGroupsRule:
 
 @record(slots=False)
 class ConditionalRequiredRule:
-    """Runtime rule for if/then/else required-property conditions."""
+    """Runtime rule for if/then/else required-property conditions.
+
+    ``then_group_rules`` and ``else_group_rules`` hold the group rules of a branch besides its own ``required``:
+    each a keyword (``oneOf``, ``anyOf``, ``not``, or ``required`` for all groups present) and its groups.
+    """
 
     condition: Condition
     then_groups: RequiredGroups
     else_groups: RequiredGroups
+    then_group_rules: GroupRules = ()
+    else_group_rules: GroupRules = ()
+
+
+@record(slots=False)
+class RequiredGroupsPathRule:
+    """Runtime rule for the required-property group rules and if/then/else rules of the object at a raw path.
+
+    The path takes the steps of the uniqueItems paths; the empty path is the model's own input. A value at the path
+    that is not a mapping, such as a model instance, is not checked.
+    """
+
+    path: UniqueItemsPath
+    group_rules: GroupRules
+    conditional_rules: tuple[ConditionalRequiredRule, ...] = ()
 
 
 BoundKeyword: TypeAlias = Literal["minimum", "exclusiveMinimum", "maximum", "exclusiveMaximum"]
@@ -318,6 +341,7 @@ class SchemaRuntimeValidation:
     conditional_bounds: list[ConditionalBoundsRule] = field(default_factory=list, init=False)
     contains: list[ContainsRule] = field(default_factory=list, init=False)
     replace_contains: bool = field(default=False, init=False)
+    required_group_paths: list[RequiredGroupsPathRule] = field(default_factory=list, init=False)
 
     def __bool__(self) -> bool:
         """Return whether any runtime validation rule is registered."""
@@ -333,6 +357,7 @@ class SchemaRuntimeValidation:
             or self.conditional_bounds
             or self.contains
             or self.replace_contains
+            or self.required_group_paths
         )
 
     @property
@@ -364,6 +389,7 @@ class SchemaRuntimeValidation:
             stable_repr(self.conditional_bounds),
             stable_repr(self.contains),
             self.replace_contains,
+            stable_repr(self.required_group_paths),
         )
 
     def _replace_pattern_properties(self, pattern_properties: list[PatternPropertiesRule]) -> SchemaRuntimeValidation:

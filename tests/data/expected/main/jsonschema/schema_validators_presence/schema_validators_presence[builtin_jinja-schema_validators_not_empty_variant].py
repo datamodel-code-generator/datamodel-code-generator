@@ -14,19 +14,56 @@ class _JsonSchemaRuntimeValidationBase(BaseModel):
 
     @model_validator(mode='before')
     @classmethod
-    def _validate_json_schema_runtime_rules(cls, data: Any) -> Any:
-        data = cls._validate_json_schema_not_required_groups(data)
+    def _validate_json_schema_required_group_rules(cls, data: Any) -> Any:
+        cls._validate_json_schema_group_rules(
+            data,
+            (*(('not', groups) for groups in cls.__json_schema_not_required_groups__),),
+            (),
+        )
         return data
 
     @classmethod
-    def _validate_json_schema_not_required_groups(cls, data: Any) -> Any:
+    def _validate_json_schema_group_rules(
+        cls,
+        data: Any,
+        group_rules: tuple[Any, ...],
+        conditional_rules: tuple[Any, ...],
+    ) -> None:
         if not (isinstance(data, dict) or isinstance(data, _Mapping)):
-            return data
-        for required_groups in cls.__json_schema_not_required_groups__:
-            for group in required_groups:
-                if all(any(name in data for name in names) for names in group):
-                    raise ValueError('Expected required property group to be absent')
-        return data
+            return
+        for keyword, groups in group_rules:
+            present = sum(
+                all(any(name in data for name in names) for names in group)
+                for group in groups
+            )
+            if keyword == 'oneOf' and present != 1:
+                raise ValueError(
+                    'Expected exactly one required property group to be present'
+                )
+            if keyword == 'anyOf' and not present:
+                raise ValueError(
+                    'Expected at least one required property group to be present'
+                )
+            if keyword == 'not' and present:
+                raise ValueError('Expected required property group to be absent')
+            if keyword == 'required' and present != len(groups):
+                raise ValueError('Required properties are missing')
+            if keyword == 'conditional' and present != len(groups):
+                raise ValueError('Conditional required properties are missing')
+        for rule in conditional_rules:
+            branch = (
+                'then'
+                if cls._json_schema_condition_matches(data, rule['condition'])
+                else 'else'
+            )
+            cls._validate_json_schema_group_rules(
+                data,
+                (
+                    ('conditional', rule[f'{branch}_required_groups']),
+                    *rule.get(f'{branch}_group_rules', ()),
+                ),
+                (),
+            )
 
 
 class PresenceRulesRequest(_JsonSchemaRuntimeValidationBase):

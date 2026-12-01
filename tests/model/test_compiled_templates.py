@@ -1383,7 +1383,7 @@ def test_external_base_model_module_helper_stays_on_jinja(monkeypatch: pytest.Mo
     rendered = ExternalBaseModel.render_module_code([model])
     compiled_lookup.assert_not_called()
 
-    assert_output(f"{jinja!r}\n", name="rendered")
+    assert rendered.startswith(jinja.rstrip())
     assert_output(f"{rendered!r}\n", name="rendered")
 
 

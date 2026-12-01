@@ -153,7 +153,6 @@ from datamodel_code_generator.model.runtime_validation import (
     _is_internal_schema_runtime_validation,
     alias_keeps_string_pattern,
     alias_pattern_counter,
-    conditional_value_uses_json_equality,
     unique_items_path_uses_regex,
 )
 from datamodel_code_generator.python_literal import (
@@ -1677,6 +1676,15 @@ def _python_layer_rules(runtime_validation: SchemaRuntimeValidation) -> tuple[bo
     )
 
 
+def _join_core_helper(template_text: str, rule_helpers: str) -> str:
+    """Return the core helper: the class the template writes, then the part ``render_core_rule_helpers`` writes."""
+    template_text = template_text.rstrip()
+    if not rule_helpers:
+        return template_text
+    separator = "\n" if template_text.endswith(":") else "\n\n"
+    return f"{template_text}{separator}{rule_helpers}"
+
+
 def _helper_template_facts(runtime_validations: list[SchemaRuntimeValidation]) -> dict[str, bool]:
     """Return what the schema validator helpers write for the rules of a module's models; imports read it too."""
     facts = {
@@ -1696,11 +1704,9 @@ def _helper_template_facts(runtime_validations: list[SchemaRuntimeValidation]) -
         "has_conditional_required": any(
             runtime_validation.conditional_required for runtime_validation in runtime_validations
         ),
-        "has_conditional_presence": any(
-            not expected
+        "has_conditions": any(
+            runtime_validation.conditional_required or runtime_validation.conditional_bounds
             for runtime_validation in runtime_validations
-            for rule in runtime_validation.conditional_required
-            for _names, expected in rule.condition
         ),
         "has_json_value": any(
             runtime_validation.conditional_required
@@ -1709,14 +1715,9 @@ def _helper_template_facts(runtime_validations: list[SchemaRuntimeValidation]) -
             for runtime_validation in runtime_validations
         ),
         "has_conditional_json_equality": any(
-            runtime_validation.conditional_bounds
+            runtime_validation.conditional_required
+            or runtime_validation.conditional_bounds
             or any(rule.uses_json_equality for rule in runtime_validation.contains)
-            or any(
-                conditional_value_uses_json_equality(value)
-                for rule in runtime_validation.conditional_required
-                for _names, expected in rule.condition
-                for value in expected
-            )
             for runtime_validation in runtime_validations
         ),
         "has_unique_items": any(runtime_validation.unique_items for runtime_validation in runtime_validations),
@@ -2867,9 +2868,15 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
         """
         has_local_core_helper, _, has_local_constant_types_helper, _, has_local_contains_helper = local_helpers
         additional_imports = model._additional_imports  # noqa: SLF001
+        from datamodel_code_generator.model.pydantic_v2._schema_runtime_validation import (  # noqa: PLC0415
+            needs_core_rule_helpers,
+        )
+
         helper_imports = (IMPORT_MODEL_VALIDATOR, IMPORT_ANY, IMPORT_CLASSVAR)
+        facts = _helper_template_facts(runtime_validations)
         if (
             any(local_helpers[1:])
+            or (has_local_core_helper and needs_core_rule_helpers(facts))
             or not cls._has_custom_schema_runtime_validation_helper(model)
             or (model.custom_template_dir is not None and not overrides_builtin_templates(model.custom_template_dir))
         ):
@@ -2878,7 +2885,6 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
             )
         if not uses_generated_generic_base_class:
             helper_imports += (IMPORT_BASE_MODEL,)
-        facts = _helper_template_facts(runtime_validations)
         if (
             has_local_constant_types_helper
             or has_local_contains_helper
@@ -3118,38 +3124,38 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
             (model.custom_template_dir for model in models if model.custom_template_dir is not None),
             None,
         )
+        from datamodel_code_generator.model.pydantic_v2._schema_runtime_validation import (  # noqa: PLC0415
+            CORE_RULE_FACTS,
+            render_core_rule_helpers,
+        )
+
+        facts = _helper_template_facts(runtime_validations)
         context: dict[str, Any] = {
             "schema_runtime_validation_base_class_name": base_class_name,
-            **_helper_template_facts(runtime_validations),
+            **{fact: value for fact, value in facts.items() if fact not in CORE_RULE_FACTS},
         }
+        rule_helpers = render_core_rule_helpers(facts)
         if renderer := _builtin_renderer(
             cls, cls.SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH, custom_template_dir
         ):
-            return renderer(**context)
+            return _join_core_helper(renderer(**context), rule_helpers)
 
         custom_template_path = (
             custom_template_dir / cls.SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH
             if custom_template_dir is not None and overrides_builtin_templates(custom_template_dir)
             else None
         )
-        if custom_template_path is not None and custom_template_path.is_file():
-            if context["has_conditional_presence"] or context["has_not_required_groups"]:
-                msg = (
-                    "Custom schema runtime validation helper overrides do not yet support generated presence-only "
-                    "conditions or not-required groups. Remove the helper override or disable schema validators."
-                )
-                raise Error(msg)
-            if context["has_unique_items"]:
-                msg = (
-                    f"Custom schema runtime validation helper {custom_template_path} overrides do not yet support "
-                    "generated uniqueItems validation. Remove the helper override or disable schema validators."
-                )
-                raise Error(msg)
+        if custom_template_path is not None and custom_template_path.is_file() and context["has_unique_items"]:
+            msg = (
+                f"Custom schema runtime validation helper {custom_template_path} overrides do not yet support "
+                "generated uniqueItems validation. Remove the helper override or disable schema validators."
+            )
+            raise Error(msg)
         template = _get_template_with_custom_dir(
             Path(cls.SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH),
             custom_template_dir,
         )
-        return template.render(**context)
+        return _join_core_helper(template.render(**context), rule_helpers)
 
     @classmethod
     @override
