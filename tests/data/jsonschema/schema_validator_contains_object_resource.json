@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Probe",
+  "type": "array",
+  "items": {"type": "object"},
+  "contains": {"$ref": "#/$defs/Scoped"},
+  "minContains": 0,
+  "maxContains": 1,
+  "$defs": {
+    "Scoped": {
+      "$id": "https://example.com/scoped.json",
+      "type": "object",
+      "required": ["kind"],
+      "properties": {"kind": {"$ref": "#/$defs/Kind"}},
+      "$defs": {"Kind": {"const": "a"}}
+    },
+    "Kind": {"const": "b"}
+  }
+}

@@ -1,0 +1,312 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Probe",
+  "type": "object",
+  "properties": {
+    "requiredOnly": {
+      "type": "array",
+      "contains": {
+        "required": [
+          "a"
+        ]
+      },
+      "maxContains": 1
+    },
+    "nested": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "contains": {
+        "required": [
+          "meta"
+        ],
+        "properties": {
+          "meta": {
+            "type": "object",
+            "required": [
+              "level"
+            ],
+            "properties": {
+              "level": {
+                "minimum": 3
+              }
+            }
+          }
+        }
+      }
+    },
+    "additional": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "contains": {
+        "properties": {
+          "kind": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": {
+          "type": "integer"
+        }
+      },
+      "maxContains": 1
+    },
+    "sized": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "contains": {
+        "type": "object",
+        "minProperties": 2,
+        "maxProperties": 3
+      }
+    },
+    "forbidden": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "contains": {
+        "type": "object",
+        "properties": {
+          "secret": false,
+          "open": true
+        }
+      }
+    },
+    "forbiddenRef": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "contains": {
+        "type": "object",
+        "properties": {
+          "secret": {
+            "$ref": "#/$defs/Disabled"
+          },
+          "hidden": {
+            "$ref": "#/$defs/DisabledAlias"
+          },
+          "open": {
+            "$ref": "#/$defs/Enabled"
+          }
+        }
+      }
+    },
+    "disabledRef": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "contains": {
+        "$ref": "#/$defs/Disabled"
+      }
+    },
+    "tree": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "contains": {
+        "$ref": "#/$defs/Node"
+      },
+      "maxContains": 1
+    },
+    "composed": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "contains": {
+        "allOf": [
+          {
+            "required": [
+              "a"
+            ]
+          },
+          {
+            "properties": {
+              "a": {
+                "type": "string"
+              }
+            }
+          }
+        ]
+      },
+      "minContains": 2
+    },
+    "inline": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "contains": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "const": "target"
+          }
+        }
+      },
+      "minContains": 0,
+      "maxContains": 1
+    },
+    "allOfMember": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "allOf": [
+        {
+          "contains": {
+            "$ref": "#/$defs/Target"
+          },
+          "minContains": 0,
+          "maxContains": 1
+        }
+      ]
+    },
+    "closed": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "contains": {
+        "properties": {
+          "kind": {
+            "const": "a"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "refSiblings": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "contains": {
+        "$ref": "#/$defs/Target",
+        "required": [
+          "note"
+        ]
+      }
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "contains": {
+        "required": [
+          "on"
+        ],
+        "properties": {
+          "on": {
+            "const": true
+          },
+          "level": {
+            "enum": [
+              1,
+              2
+            ]
+          }
+        }
+      }
+    },
+    "byKind": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        },
+        "contains": {
+          "$ref": "#/$defs/Node"
+        },
+        "maxContains": 1
+      }
+    },
+    "unsupported": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "contains": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "const": "a"
+              },
+              {
+                "const": "b"
+              }
+            ]
+          }
+        }
+      },
+      "maxContains": 1
+    },
+    "unsupportedRef": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "contains": {
+        "$ref": "#/$defs/Loose"
+      },
+      "maxContains": 1
+    }
+  },
+  "$defs": {
+    "Target": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "properties": {
+        "kind": {
+          "const": "target"
+        }
+      }
+    },
+    "Node": {
+      "type": "object",
+      "required": [
+        "value"
+      ],
+      "properties": {
+        "value": {
+          "type": "integer"
+        },
+        "child": {
+          "$ref": "#/$defs/Node"
+        }
+      }
+    },
+    "Loose": {
+      "type": "object",
+      "patternProperties": {
+        "^k": {
+          "const": "a"
+        }
+      }
+    },
+    "Disabled": false,
+    "DisabledAlias": {
+      "$ref": "#/$defs/Disabled"
+    },
+    "Enabled": true
+  }
+}

@@ -1,0 +1,10 @@
+[
+  "/0/class const 1: invalid, model accepts",
+  "/0/class const 1.0: invalid, model accepts",
+  "/0/class const [\"x\"]: invalid, model accepts",
+  "/0/class const null: invalid, model accepts",
+  "/0/class const true: invalid, model accepts",
+  "/0/class const {\"a\": \"x\"}: invalid, model accepts",
+  "contains [{}]: invalid, model accepts",
+  "maxContains [{\"class\": \"x\"}, {\"class\": \"x\"}]: invalid, model accepts"
+]

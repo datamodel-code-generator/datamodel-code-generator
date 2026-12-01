@@ -1,0 +1,8 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Probe",
+  "type": "array",
+  "items": {"type": "object"},
+  "contains": {"type": "object", "required": ["class"], "properties": {"class": {"const": "x"}}},
+  "maxContains": 1
+}

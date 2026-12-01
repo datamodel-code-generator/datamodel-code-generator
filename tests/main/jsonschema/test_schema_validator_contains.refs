@@ -11,6 +11,20 @@ option3	main/jsonschema/schema_validator_contains/schema_validator_contains[opti
 option3	main/jsonschema/schema_validator_contains/schema_validator_contains[option3].py
 option4	main/jsonschema/schema_validator_contains/schema_validator_contains[option4].payloads.txt
 option4	main/jsonschema/schema_validator_contains/schema_validator_contains[option4].py
+[test_schema_validator_contains_instances]
+	main/jsonschema/schema_validator_contains/instances.instances.txt
+	main/jsonschema/schema_validator_contains/instances.py
+[test_schema_validator_contains_objects]
+option0	main/jsonschema/schema_validator_contains/objects[option0].payloads.txt
+option0	main/jsonschema/schema_validator_contains/objects[option0].py
+option1	main/jsonschema/schema_validator_contains/objects[option1].payloads.txt	= main/jsonschema/schema_validator_contains/objects[option0].payloads.txt
+option1	main/jsonschema/schema_validator_contains/objects[option1].py
+option2	main/jsonschema/schema_validator_contains/objects[option2].payloads.txt	= main/jsonschema/schema_validator_contains/objects[option0].payloads.txt
+option2	main/jsonschema/schema_validator_contains/objects[option2].py	= main/jsonschema/schema_validator_contains/objects[option0].py
+option3	main/jsonschema/schema_validator_contains/objects[option3].payloads.txt	= main/jsonschema/schema_validator_contains/objects[option0].payloads.txt
+option3	main/jsonschema/schema_validator_contains/objects[option3].py
+option4	main/jsonschema/schema_validator_contains/objects[option4].payloads.txt
+option4	main/jsonschema/schema_validator_contains/objects[option4].py
 [test_schema_validator_contains_rule_scope]
 draft4	main/jsonschema/schema_validator_contains/rule_scope[draft4].py
 draft4	main/jsonschema/schema_validator_contains/rule_scope[draft4].txt
@@ -18,5 +32,13 @@ draft7	main/jsonschema/schema_validator_contains/rule_scope[draft7].py
 draft7	main/jsonschema/schema_validator_contains/rule_scope[draft7].txt	= main/jsonschema/schema_validator_contains/rule_scope[root].txt
 inexact	main/jsonschema/schema_validator_contains/rule_scope[inexact].py
 inexact	main/jsonschema/schema_validator_contains/rule_scope[inexact].txt
+object_by_name	main/jsonschema/schema_validator_contains/rule_scope[object_by_name].py
+object_by_name	main/jsonschema/schema_validator_contains/rule_scope[object_by_name].txt
+object_draft7	main/jsonschema/schema_validator_contains/rule_scope[object_draft7].py
+object_draft7	main/jsonschema/schema_validator_contains/rule_scope[object_draft7].txt
+object_ref	main/jsonschema/schema_validator_contains/rule_scope[object_ref].py
+object_ref	main/jsonschema/schema_validator_contains/rule_scope[object_ref].txt
+object_resource	main/jsonschema/schema_validator_contains/rule_scope[object_resource].py
+object_resource	main/jsonschema/schema_validator_contains/rule_scope[object_resource].txt
 root	main/jsonschema/schema_validator_contains/rule_scope[root].py
 root	main/jsonschema/schema_validator_contains/rule_scope[root].txt

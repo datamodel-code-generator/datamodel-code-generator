@@ -1,0 +1,13 @@
+objects [Target(kind='a')] (valid): accepted
+objects [] (invalid): rejected
+tagged [Target(kind='a')] (valid): accepted
+tagged [Target(kind='a'), Target(kind='a')] (invalid): accepted
+containers [{'date': datetime.date(2026, 12, 1)}, {}] (invalid): rejected
+containers [{'date': datetime.date(2026, 12, 1)}, 1] (valid): accepted
+flagged [{'on': datetime.date(2026, 12, 1)}] (invalid): accepted
+flagged [{'on': datetime.date(2026, 12, 1)}, {'on': True}] (valid): accepted
+flagged [{'on': True}, {'on': True}] (invalid): rejected
+flagged [{'on': datetime.date(2026, 12, 1)}, {'on': False}] (invalid): accepted
+paired [{'pair': (1,)}] (valid): accepted
+paired [{'pair': [1]}] (valid): accepted
+paired [{'pair': [2]}] (invalid): rejected

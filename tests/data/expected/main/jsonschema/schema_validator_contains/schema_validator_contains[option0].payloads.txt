@@ -44,7 +44,7 @@
 {"either": ["x"]} (valid): accepted/accepted
 {"either": ["y"]} (invalid): rejected/rejected
 {"either": "s"} (valid): accepted/accepted
-{"records": [{"kind": 1}, {"kind": 2}]} (invalid): accepted/accepted
+{"records": [{"kind": 1}, {"kind": 2}]} (invalid): rejected/rejected
 {"emails": ["a@b.c"]} (valid): accepted/accepted
 {"anything": [1, 2]} (invalid): rejected/rejected
 {"nothing": [1, 2]} (valid): accepted/accepted

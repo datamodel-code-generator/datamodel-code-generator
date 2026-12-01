@@ -1,0 +1,4 @@
+[] (invalid): rejected/rejected
+[{"kind": "other"}] (invalid): rejected/rejected
+[{"kind": "target"}] (valid): accepted/accepted
+[{"kind": "target", "note": 1}, {"kind": "target"}] (valid): accepted/accepted

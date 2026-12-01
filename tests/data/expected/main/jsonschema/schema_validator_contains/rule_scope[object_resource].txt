@@ -1,0 +1,2 @@
+[{"kind": "a"}, {"kind": "b"}] (valid): accepted/accepted
+[{"kind": "a"}, {"kind": "a"}] (invalid): accepted/accepted
