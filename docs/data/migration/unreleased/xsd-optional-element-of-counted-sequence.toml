@@ -1,0 +1,21 @@
+[[change]]
+id = "xsd-optional-element-of-counted-sequence"
+category = "experimental"
+kind = "experimental"
+action = "none"
+title = "An XML Schema element that may be absent keeps no minimum length inside a counted sequence, group or choice"
+summary = "An element with minOccurs=\"0\" inside a sequence or group whose own minOccurs is 2 or more (or a nested one) took the minimum of the repeating particle as the minimum length of its list (a sequence of minOccurs=\"2\" holding x minOccurs=\"0\" maxOccurs=\"2\" gave min_length=2). The list now has no minimum, since the element may be absent in every repetition; the maximum, the names, the types and required-ness are the same, and every document a schema validator accepts is accepted."
+affects = { experimental = ["input-format.xmlschema"] }
+before = "x: list[X] | None = Field(None, max_length=4, min_length=2)"
+after = "x: list[X] | None = Field(None, max_length=4)"
+refs = ["#7716"]
+decision = ["#7716"]
+source = "release-note"
+covers = [
+    "main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-group_2_2_optional-api].py",
+    "main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-group_2_2_optional-cli].py",
+    "main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-nested_2_2_optional-api].py",
+    "main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-nested_2_2_optional-cli].py",
+    "main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-sequence_2_2_optional-api].py",
+    "main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-sequence_2_2_optional-cli].py",
+]

@@ -1285,7 +1285,7 @@ class _XMLSchemaConverter:
         if occurrence.repeating:
             property_schema = self._repeat_property_schema(
                 property_schema,
-                min_items=occurrence.min_items,
+                min_items=None if occurs.optional else occurrence.min_items,
                 max_items=occurrence.max_items,
             )
         properties[name] = property_schema

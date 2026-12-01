@@ -156,6 +156,8 @@ occurrence_bounds-choice_unbounded_2-api	main/xmlschema/main_xmlschema/xmlschema
 occurrence_bounds-choice_unbounded_2-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-choice_unbounded_2-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-choice_unbounded_2-api].py
 occurrence_bounds-group_2_2-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-group_2_2-api].py
 occurrence_bounds-group_2_2-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-group_2_2-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-group_2_2-api].py
+occurrence_bounds-group_2_2_optional-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-group_2_2_optional-api].py
+occurrence_bounds-group_2_2_optional-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-group_2_2_optional-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-group_2_2_optional-api].py
 occurrence_bounds-group_2_unbounded-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-group_2_unbounded-api].py
 occurrence_bounds-group_2_unbounded-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-group_2_unbounded-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-group_2_unbounded-api].py
 occurrence_bounds-group_unbounded_2-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-group_unbounded_2-api].py
@@ -168,6 +170,8 @@ occurrence_bounds-list_None_None-api	main/xmlschema/main_xmlschema/xmlschema_com
 occurrence_bounds-list_None_None-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-list_None_None-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-list_None_None-api].py
 occurrence_bounds-list_unbounded_2-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-list_unbounded_2-api].py
 occurrence_bounds-list_unbounded_2-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-list_unbounded_2-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-list_unbounded_2-api].py
+occurrence_bounds-nested_2_2_optional-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-nested_2_2_optional-api].py
+occurrence_bounds-nested_2_2_optional-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-nested_2_2_optional-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-nested_2_2_optional-api].py
 occurrence_bounds-nested_finite_unbounded-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-nested_finite_unbounded-api].py
 occurrence_bounds-nested_finite_unbounded-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-nested_finite_unbounded-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-nested_finite_unbounded-api].py
 occurrence_bounds-nested_unbounded_finite-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-nested_unbounded_finite-api].py
@@ -182,6 +186,8 @@ occurrence_bounds-sequence_2_0-api	main/xmlschema/main_xmlschema/xmlschema_compo
 occurrence_bounds-sequence_2_0-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-sequence_2_0-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-sequence_2_0-api].py
 occurrence_bounds-sequence_2_2-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-sequence_2_2-api].py
 occurrence_bounds-sequence_2_2-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-sequence_2_2-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-sequence_2_2-api].py
+occurrence_bounds-sequence_2_2_optional-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-sequence_2_2_optional-api].py
+occurrence_bounds-sequence_2_2_optional-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-sequence_2_2_optional-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-sequence_2_2_optional-api].py
 occurrence_bounds-sequence_2_unbounded-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-sequence_2_unbounded-api].py
 occurrence_bounds-sequence_2_unbounded-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-sequence_2_unbounded-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-sequence_2_unbounded-api].py
 occurrence_bounds-sequence_None_None-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-sequence_None_None-api].py
