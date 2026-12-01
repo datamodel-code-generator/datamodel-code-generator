@@ -463,13 +463,24 @@ class _AvroSchemaConverter:
                                 converted = value.copy()
                             converted[index] = converted_item
                     return converted
-                case {"type": "map" | "record"} if isinstance(value, dict):
-                    return self._convert_default_mapping(value, schema, namespace, type_override)
-                case {"type": "bytes" | "fixed", "logicalType": "decimal"} | {
-                    "type": "fixed",
+                case {"type": "map" | "record" as avro_type} if isinstance(value, dict):
+                    return self._convert_default_mapping(
+                        value,
+                        schema,
+                        namespace,
+                        type_override,
+                        fullname=self._fullname_from_named_schema(schema, namespace) if avro_type == "record" else None,
+                    )
+                case {"type": "bytes" | "fixed" as avro_type, "logicalType": "decimal"} | {
+                    "type": "fixed" as avro_type,
                     "logicalType": "duration",
                 } if self._convert_logical_defaults:
-                    return self._convert_logical_bytes_default(value, schema, namespace, type_override)
+                    return self._convert_logical_bytes_default(
+                        value,
+                        schema,
+                        type_override,
+                        fullname=self._fullname_from_named_schema(schema, namespace) if avro_type == "fixed" else None,
+                    )
             if (schema := self._schema_below(schema)) is None:
                 return value
         return self._convert_default_type(value, schema, namespace, type_override)
@@ -542,13 +553,24 @@ class _AvroSchemaConverter:
             fullname = self._resolve_fullname(schema, namespace)
             if (named_schema := self.named_schemas.get(fullname)) is None:
                 return value
+            fullname = self._legacy_default_fullname(named_schema, namespace, fullname)
             if named_schema.get("type") == "record" and isinstance(value, dict):
-                return self._convert_default_mapping(value, named_schema, namespace, type_override)
+                return self._convert_default_mapping(value, named_schema, namespace, type_override, fullname=fullname)
             if named_schema.get("type") != "fixed":
                 return value
             if named_schema.get("logicalType") in {"decimal", "duration"} and self._convert_logical_defaults:
-                return self._convert_logical_bytes_default(value, named_schema, namespace, type_override)
+                return self._convert_logical_bytes_default(value, named_schema, type_override, fullname=fullname)
         return self._decode_bytes_default(value)
+
+    def _legacy_default_fullname(self, named_schema: JsonSchema, namespace: str | None, fullname: str) -> str:
+        """Return the full name a default read against ``named_schema`` found by name uses for its scope.
+
+        Released versions took the name of the schema in the referring namespace, which is another schema when that
+        namespace defines one of the same name and no schema at all (a KeyError) otherwise: only that second case
+        takes the full name the schema was found under.
+        """
+        legacy = self._fullname_from_named_schema(named_schema, namespace)
+        return legacy if legacy in self.names else fullname
 
     @staticmethod
     def _decode_bytes_default(value: Any) -> Any:
@@ -562,12 +584,14 @@ class _AvroSchemaConverter:
             raise Error(msg) from exc
 
     def _convert_logical_bytes_default(
-        self, value: Any, schema: JsonSchema, namespace: str | None, type_override: Import | None = None
+        self, value: Any, schema: JsonSchema, type_override: Import | None = None, *, fullname: str | None
     ) -> Any:
-        """Decode decimal and duration defaults using their distinct byte layouts."""
+        """Decode decimal and duration defaults using their distinct byte layouts.
+
+        ``fullname`` is the full name of the named ``fixed`` schema, decided where it was found; None for bytes.
+        """
         value = self._decode_bytes_default(value)
-        if type_override is None and self._default_type_overrides is not None and schema["type"] == "fixed":
-            fullname = self._fullname_from_named_schema(schema, namespace)
+        if type_override is None and self._default_type_overrides is not None and fullname is not None:
             type_override = self._default_type_overrides(self.definition_names[fullname], schema, False).get("")  # ruff: ignore[boolean-positional-value-in-call]
         if self._logical_default_enabled is not None and not self._logical_default_enabled(
             self._logical_format(schema["logicalType"], schema["type"]), type_override
@@ -623,13 +647,21 @@ class _AvroSchemaConverter:
         return self._logical_value("timedelta", "duration", str(int.from_bytes(value[8:], "little")))
 
     def _convert_default_mapping(
-        self, value: dict[str, Any], schema: JsonSchema, namespace: str | None, type_override: Import | None = None
+        self,
+        value: dict[str, Any],
+        schema: JsonSchema,
+        namespace: str | None,
+        type_override: Import | None = None,
+        *,
+        fullname: str | None,
     ) -> Any:
-        """Decode mapping leaves without changing the input values or their order."""
+        """Decode mapping leaves without changing the input values or their order.
+
+        ``fullname`` is the full name of the named record schema, decided where it was found; None for a map.
+        """
         field_types = None
         overrides = None
-        if schema["type"] == "record":
-            fullname = self._fullname_from_named_schema(schema, namespace)
+        if fullname is not None:
             namespace = self.names[fullname].namespace
             if self._default_type_overrides is not None:
                 overrides = self._default_type_overrides(self.definition_names[fullname], schema, False)  # ruff: ignore[boolean-positional-value-in-call]

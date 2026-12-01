@@ -377,6 +377,19 @@ dataclass	main/avro/main_avro/output_model_types[dataclass].py
 msgspec	main/avro/main_avro/output_model_types[msgspec].py
 pydantic-v2	main/avro/main_avro/output_model_types[pydantic-v2].py
 typed-dict	main/avro/main_avro/output_model_types[typed-dict].py
+[test_main_avro_record_default_from_another_namespace]
+dataclass	main/avro/main_avro/record_default_from_another_namespace[dataclass].py
+dataclass	main/avro/main_avro/record_default_from_another_namespace[dataclass].txt
+msgspec	main/avro/main_avro/record_default_from_another_namespace[msgspec].py
+msgspec	main/avro/main_avro/record_default_from_another_namespace[msgspec].txt
+pydantic_v2	main/avro/main_avro/record_default_from_another_namespace[pydantic_v2].py
+pydantic_v2	main/avro/main_avro/record_default_from_another_namespace[pydantic_v2].txt
+shadowed-dataclass	main/avro/main_avro/record_default_from_another_namespace[shadowed-dataclass].py
+shadowed-dataclass	main/avro/main_avro/record_default_from_another_namespace[shadowed-dataclass].txt
+shadowed-pydantic_v2	main/avro/main_avro/record_default_from_another_namespace[shadowed-pydantic_v2].py
+shadowed-pydantic_v2	main/avro/main_avro/record_default_from_another_namespace[shadowed-pydantic_v2].txt
+type-overrides	main/avro/main_avro/record_default_from_another_namespace[type-overrides].py
+type-overrides	main/avro/main_avro/record_default_from_another_namespace[type-overrides].txt
 [test_main_avro_record_default_with_a_key_the_record_does_not_declare]
 	main/avro/main_avro/record_default_with_a_key_the_record_does_not_declare.py
 [test_main_avro_schema_declaration_forms]

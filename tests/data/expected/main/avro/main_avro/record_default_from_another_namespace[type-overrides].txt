@@ -1,0 +1,1 @@
+Consumer(field=Child(n=1, b=b'C', leaf=Leaf(raw=b'D')), items=[Child(n=2, b=b'E', leaf=Leaf(raw=b'F'))], values={'k': Child(n=3, b=b'G', leaf=Leaf(raw=b'H'))}, union=Child(n=4, b=b'I', leaf=Leaf(raw=b'J')), wrapped=Child(n=5, b=b'K', leaf=Leaf(raw=b'L')), money=b'\x00d', plain=Plain(b=b'Z'))

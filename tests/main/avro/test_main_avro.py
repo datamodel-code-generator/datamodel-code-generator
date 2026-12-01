@@ -118,6 +118,65 @@ def test_main_avro_fixed_reference_default(output_file: Path) -> None:
 
 
 @pytest.mark.parametrize(
+    ("fixture", "output_model_type", "type_overrides", "backend"),
+    [
+        pytest.param("record_default_other_namespace", DataModelType.PydanticV2BaseModel, {}, "pydantic_v2"),
+        pytest.param("record_default_other_namespace", DataModelType.DataclassesDataclass, {}, "dataclass"),
+        pytest.param("record_default_other_namespace", DataModelType.MsgspecStruct, {}, "msgspec"),
+        pytest.param(
+            "record_default_other_namespace",
+            DataModelType.PydanticV2BaseModel,
+            {"Money": "builtins.bytes"},
+            "pydantic_v2_bytes",
+            id="type-overrides",
+        ),
+        pytest.param("record_default_shadowed_namespace", DataModelType.PydanticV2BaseModel, {}, "pydantic_v2"),
+        pytest.param("record_default_shadowed_namespace", DataModelType.DataclassesDataclass, {}, "dataclass"),
+    ],
+    ids=[
+        "pydantic_v2",
+        "dataclass",
+        "msgspec",
+        "type-overrides",
+        "shadowed-pydantic_v2",
+        "shadowed-dataclass",
+    ],
+)
+def test_main_avro_record_default_from_another_namespace(
+    output_file: Path, fixture: str, output_model_type: DataModelType, type_overrides: dict[str, str], backend: str
+) -> None:
+    """Read a record or fixed default against the named schema it refers to, whichever namespace refers to it.
+
+    A namespace that defines a schema of the same name keeps the default read against that schema. msgspec decodes no
+    union of untagged Structs, so msgspec output warns about the root union.
+    """
+    with (
+        pytest.warns(UserWarning, match=r"msgspec cannot decode the union Model")
+        if output_model_type == DataModelType.MsgspecStruct
+        else nullcontext()
+    ):
+        run_main_and_assert(
+            input_path=AVRO_DATA_PATH / f"{fixture}.avsc",
+            output_path=output_file,
+            input_file_type="avro",
+            extra_args=[
+                "--target-python-version",
+                "3.10",
+                "--output-model-type",
+                output_model_type.value,
+                *(["--type-overrides", json.dumps(type_overrides)] if type_overrides else []),
+                "--disable-timestamp",
+                "--formatters",
+                "builtin",
+            ],
+            force_exec_validation=True,
+        )
+    with _generated_model(output_file, f"generated_{fixture}_{backend}", "Consumer") as model:
+        rendered = repr(model())
+    assert_output(f"{rendered}\n")
+
+
+@pytest.mark.parametrize(
     ("output_model_type", "backend"),
     [
         (DataModelType.PydanticV2BaseModel, "pydantic_v2"),
