@@ -175,6 +175,16 @@ target = "new-boundary:Model.fields"
 count = 1
 """
 """A baseline entry of a boundary kind the counter has no key and no help for."""
+HEKI_V5_START = "version = 5\nentries = [\n"
+HEKI_V5_RUN = '  { path = "src/pkg/a.py", qualname = "run", rule_code = "MUT201", target = "Model.fields" },\n'
+HEKI_V5_STOP = HEKI_V5_RUN.replace('"run"', '"stop"')
+HEKI_V5_ENVIRONMENT = (
+    '  { path = "src/pkg/a.py", qualname = "<module>", rule_code = "EFF201", '
+    'target = "no-environment-reads:reads-environment", heuristic = 1 },\n'
+)
+HEKI_V5_END = "]\n"
+"""The entries of a baseline of version 5, which leaves out ``count = 1`` and ``heuristic = 0``: an entry without a
+count counts once."""
 ALLOWLIST = 'FROZEN_EXEMPT_FILES = frozenset({"a.py"})\n'
 HOOK_START = """repos:
 - repo: https://github.com/astral-sh/ruff-pre-commit
@@ -729,6 +739,48 @@ def show(flag: bool) -> None:
     "heki-baseline-shrinks": {
         "base": {"scripts/heki_baseline.toml": HEKI_BASELINE.replace("count = 1", "count = 3")},
         "head": {"scripts/heki_baseline.toml": HEKI_BASELINE},
+        "args": ["--enforce"],
+    },
+    "heki-baseline-version-5-grows": {
+        "base": {"scripts/heki_baseline.toml": HEKI_V5_START + HEKI_V5_RUN + HEKI_V5_ENVIRONMENT + HEKI_V5_END},
+        "head": {
+            "scripts/heki_baseline.toml": HEKI_V5_START
+            + HEKI_V5_RUN
+            + HEKI_V5_STOP
+            + HEKI_V5_ENVIRONMENT
+            + HEKI_V5_ENVIRONMENT.replace("<module>", "other")
+            + HEKI_V5_END
+        },
+        "args": ["--enforce"],
+    },
+    "heki-baseline-version-5-mixed-counts-shrink": {
+        "base": {
+            "scripts/heki_baseline.toml": HEKI_V5_START
+            + HEKI_V5_RUN.replace(" },", ", count = 2 },")
+            + HEKI_V5_STOP
+            + HEKI_V5_END
+        },
+        "head": {"scripts/heki_baseline.toml": HEKI_V5_START + HEKI_V5_RUN + HEKI_V5_STOP + HEKI_V5_END},
+        "args": ["--enforce"],
+    },
+    "heki-baseline-version-5-rewrite-of-older-version": {
+        "base": {
+            "scripts/heki_baseline.toml": HEKI_BASELINE.replace("version = 2", "version = 4")
+            + HEKI_ENVIRONMENT.replace("count = 1", "count = 1\nheuristic = 0")
+        },
+        "head": {"scripts/heki_baseline.toml": HEKI_V5_START + HEKI_V5_RUN + HEKI_V5_ENVIRONMENT + HEKI_V5_END},
+        "args": ["--enforce"],
+    },
+    "heki-baseline-version-4-omitted-count": {
+        "head": {
+            "scripts/heki_baseline.toml": HEKI_BASELINE.replace("version = 2", "version = 4").replace("count = 1\n", "")
+        },
+        "args": ["--enforce"],
+    },
+    "heki-baseline-version-5-unreadable-count": {
+        "head": {
+            "scripts/heki_baseline.toml": HEKI_V5_START + HEKI_V5_RUN.replace(" },", ', count = "one" },') + HEKI_V5_END
+        },
         "args": ["--enforce"],
     },
     "heki-baseline-unreadable": {
