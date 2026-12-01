@@ -7683,7 +7683,7 @@ typed_dict-kept	main/jsonschema/main_jsonschema/keep_reference_null_on_merged_mo
 	main/jsonschema/main_jsonschema/keyword_only_msgspec_with_extra_data.py	= main/jsonschema/discriminator_literals_msgspec_keyword_only_omit_defaults.py
 [test_main_jsonschema_leaf_schema_traversal_cli]
 anchor-reference	main/jsonschema/main_jsonschema/leaf_schema_traversal_cli[anchor-reference].py	= main/jsonschema/main_jsonschema/anchor_ref.py
-children-conditional-reference	main/jsonschema/main_jsonschema/leaf_schema_traversal_cli[children-conditional-reference].py	= main/jsonschema/schema_validators.py
+children-conditional-reference	main/jsonschema/main_jsonschema/leaf_schema_traversal_cli[children-conditional-reference].py	= main/jsonschema/main_jsonschema/generate_schema_validators.py
 children-dynamic-anchor	main/jsonschema/main_jsonschema/leaf_schema_traversal_cli[children-dynamic-anchor].py	= main/jsonschema/dynamic_ref_pydantic_v2.py
 primitive-leaf	main/jsonschema/main_jsonschema/leaf_schema_traversal_cli[primitive-leaf].py	= main/jsonschema/simple_string.py
 [test_main_jsonschema_legacy_pydantic_extra_custom_template]
