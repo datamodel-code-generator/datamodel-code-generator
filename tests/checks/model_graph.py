@@ -35,11 +35,6 @@ _COPIES: Final = "reference copies"
 """The key of the Reference objects each store met first under each model key, in the state of the parse."""
 
 
-def _violation(graph_mode: Mode, message: str, **details: object) -> None:
-
-    graph_mode.violation(message, **details)
-
-
 def records_naming_claims(original: Callable[[Any], bool]) -> Callable[[Any], bool]:
     """Wrap ``Parser._records_naming_claims``: L1 records the naming frames, which the owner check reads, too."""
 
@@ -69,8 +64,7 @@ def check_model_owners(parser: Any) -> None:
 
         paths = [(model.class_name, redact_reference(model.reference.path)) for model in unowned]
         names = ", ".join(f"{name} ({path})" for name, path in paths)
-        _violation(
-            graph_mode,
+        graph_mode.violation(
             f"models without an owner that are not roots: {names}",
             models=[{"class_name": name, "path": path} for name, path in paths],
         )
@@ -92,7 +86,7 @@ def check_emitted_models(store: Any, written: Iterable[Any]) -> None:
         for model_id, model in models.items():
             if model_id not in others:
                 path = redact_reference(model.reference.path)
-                _violation(graph_mode, f"the model {model.class_name} ({path}) {problem}", path=path)
+                graph_mode.violation(f"the model {model.class_name} ({path}) {problem}", path=path)
 
 
 def model_key(original: Callable[[Any, Any], Any]) -> Callable[[Any, Any], Any]:
@@ -117,8 +111,7 @@ def model_key(original: Callable[[Any, Any], Any]) -> Callable[[Any, Any], Any]:
             reported.add(key)
             location = location_of(reference)
             path = redact_reference(reference.path)
-            _violation(
-                graph_mode,
+            graph_mode.violation(
                 f"a copy of the Reference of {reference.name} ({path}) reached the generation store beside the "
                 "original, whose model key it shares",
                 name=reference.name,
@@ -169,8 +162,8 @@ def collapse_module_root_models(original: Callable[[Any, Any], None]) -> Callabl
             original(parser, state)
         except _CollapseRootModelsRecursionError as error:
             if (graph_mode := mode(Area.MODEL_GRAPH)) is not None and isinstance(error.__cause__, RecursionError):
-                _violation(
-                    graph_mode, "collapsing root models reached the recursion limit instead of stopping at a cycle"
+                graph_mode.violation(
+                    "collapsing root models reached the recursion limit instead of stopping at a cycle"
                 )
             raise
 
@@ -245,8 +238,7 @@ def _check_update_matches_rebuild(graph_mode: Mode, store: Any) -> None:
     updated = _fact_record(store._facts)
     for part, recorded in _fact_record(rebuilt.facts).items():
         if updated[part] != recorded:
-            _violation(
-                graph_mode,
+            graph_mode.violation(
                 f"the {part} that a refresh recorded for the noted models differ from a full rebuild",
                 part=part,
             )
@@ -267,8 +259,7 @@ def _check_no_data_type_cycles(graph_mode: Mode, store: Any) -> tuple[int, ...] 
     for model in store.models:
         roots = chain((field_.data_type for field_ in model.fields), model.base_classes)
         if (node := _node_in_cycle(roots, finished)) is not None:
-            _violation(
-                graph_mode,
+            graph_mode.violation(
                 f"a data type of {model.class_name} contains itself",
                 model=model.class_name,
                 type=type(node).__name__,
@@ -296,8 +287,7 @@ def _check_parents_are_holders(graph_mode: Mode, store: Any, model_ids: Iterable
                 continue
             if (mismatch := _parent_mismatch(store, parent)) in KNOWN_PARENT_MISMATCHES:
                 continue
-            _violation(
-                graph_mode,
+            graph_mode.violation(
                 f"a {fact.role} data type of {model_fact.class_name} has a {mismatch} as its parent, which does not "
                 "hold it",
                 model=model_fact.class_name,
