@@ -9,7 +9,7 @@ from datamodel_code_generator._records import record
 from datamodel_code_generator.python_literal import stable_repr
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable
+    from collections.abc import Callable, Iterable, Mapping
 
     from datamodel_code_generator.model.runtime_validation import (
         ConditionalBoundsRule,
@@ -411,12 +411,155 @@ def _render_path_validation_base(
                         return"""
 
 
+_GROUP_ROWS: tuple[tuple[str, str, str], ...] = (
+    ("has_required_groups", "oneOf", "one_of"),
+    ("has_required_groups", "anyOf", "any_of"),
+    ("has_not_required_groups", "not", "not"),
+)
+_GROUP_RULES_HELPER = """    @classmethod
+    def _validate_json_schema_group_rules(
+        cls,
+        data: Any,
+        group_rules: tuple[Any, ...],
+        conditional_rules: tuple[Any, ...],
+    ) -> None:
+        if not (isinstance(data, dict) or isinstance(data, _Mapping)):
+            return
+        for keyword, groups in group_rules:
+            present = sum(all(any(name in data for name in names) for names in group) for group in groups)
+            if keyword == 'oneOf' and present != 1:
+                raise ValueError('Expected exactly one required property group to be present')
+            if keyword == 'anyOf' and not present:
+                raise ValueError('Expected at least one required property group to be present')
+            if keyword == 'not' and present:
+                raise ValueError('Expected required property group to be absent')
+            if keyword == 'required' and present != len(groups):
+                raise ValueError('Required properties are missing')
+            if keyword == 'conditional' and present != len(groups):
+                raise ValueError('Conditional required properties are missing')
+        for rule in conditional_rules:
+            branch = 'then' if cls._json_schema_condition_matches(data, rule['condition']) else 'else'
+            cls._validate_json_schema_group_rules(
+                data,
+                (('conditional', rule[f'{branch}_required_groups']), *rule.get(f'{branch}_group_rules', ())),
+                (),
+            )"""
+_CONDITION_HELPER = """    @classmethod
+    def _json_schema_condition_matches(cls, data: Any, condition: tuple[Any, ...]) -> bool:
+        return all(
+            next(
+                (
+                    not expected
+                    or cls._json_schema_conditional_any(data[name], expected)
+                    for name in names
+                    if name in data
+                ),
+                False,
+            )
+            for names, expected in condition
+        )"""
+_JSON_VALUE_HELPER = """    @classmethod
+    def _json_schema_json_value(cls, value: Any) -> Any:
+        if isinstance(value, _Enum):
+            return cls._json_schema_json_value(value.value)
+        if isinstance(value, (list, tuple)):
+            return type(value)(cls._json_schema_json_value(item) for item in value)
+        if isinstance(value, dict) or isinstance(value, _Mapping):
+            return {key: cls._json_schema_json_value(item) for key, item in value.items()}
+        return value"""
+_JSON_EQUALITY_HELPER = """    @classmethod
+    def _json_schema_conditional_any(cls, value: Any, expected: Any) -> bool:
+        value = cls._json_schema_json_value(value)
+        return any(cls._json_schema_conditional_equal(value, item) for item in expected)
+
+    @classmethod
+    def _json_schema_conditional_equal(cls, value: Any, expected: Any) -> bool:
+        match expected:
+            case bool():
+                return isinstance(value, bool) and value == expected
+            case int() | float():
+                return not isinstance(value, bool) and value == expected
+            case dict():
+                return (
+                    (isinstance(value, dict) or isinstance(value, _Mapping))
+                    and len(value) == len(expected)
+                    and all(
+                        key in value
+                        and cls._json_schema_conditional_equal(value[key], item)
+                        for key, item in expected.items()
+                    )
+                )
+            case list():
+                return (
+                    isinstance(value, list)
+                    and len(value) == len(expected)
+                    and all(
+                        cls._json_schema_conditional_equal(item, other)
+                        for item, other in zip(value, expected, strict=True)
+                    )
+                )
+        return value == expected"""
+
+
+def render_core_rule_helpers(facts: Mapping[str, bool]) -> str:
+    """Render the part of the core helper that checks the required-property groups and reads JSON values.
+
+    One evaluator (``_validate_json_schema_group_rules``) checks every group rule: the ``oneOf``, ``anyOf`` and
+    ``not`` rows of a model, the ``required`` groups of the branch an if/then/else selects and the rule sets of
+    the raw paths; it reads a property by any of its input names. One condition evaluator
+    (``_json_schema_condition_matches``) reads an if condition, for this part and for the conditional bounds layer:
+    a property by the first of its input names the input holds, the one the field's value comes from, with JSON
+    equality (a boolean is no number). ``facts`` are those of the module's rules; each piece is written where a rule
+    reads it.
+    """
+    rows = [
+        f"    __json_schema_{stem}_required_groups__: ClassVar[tuple[Any, ...]] = ()"
+        for fact, _keyword, stem in _GROUP_ROWS
+        if facts.get(fact)
+    ]
+    if facts.get("has_conditional_required"):
+        rows.append("    __json_schema_conditional_required__: ClassVar[tuple[Any, ...]] = ()")
+    parts: list[str] = []
+    if rows:
+        group_rules = "".join(
+            f"\n                *(('{keyword}', groups) for groups in cls.__json_schema_{stem}_required_groups__),"
+            for fact, keyword, stem in _GROUP_ROWS
+            if facts.get(fact)
+        )
+        group_rules = f"({group_rules}\n            )" if group_rules else "()"
+        conditional_rules = (
+            "cls.__json_schema_conditional_required__" if facts.get("has_conditional_required") else "()"
+        )
+        parts.extend((
+            "\n".join(rows)
+            + f"""
+
+    @model_validator(mode='before')
+    @classmethod
+    def _validate_json_schema_required_group_rules(cls, data: Any) -> Any:
+        cls._validate_json_schema_group_rules(
+            data,
+            {group_rules},
+            {conditional_rules},
+        )
+        return data""",
+            _GROUP_RULES_HELPER,
+        ))
+    if facts.get("has_conditions"):
+        parts.append(_CONDITION_HELPER)
+    if facts.get("has_json_value"):
+        parts.append(_JSON_VALUE_HELPER)
+    if facts.get("has_conditional_json_equality"):
+        parts.append(_JSON_EQUALITY_HELPER)
+    return "\n\n".join(parts)
+
+
 def render_conditional_bounds_validation_base(class_name: str, base_class_name: str) -> str:
     """Render the shared validator base that checks the numeric bounds of the branch an if/then/else selects.
 
-    The condition is read with the JSON equality of the core helper this layer is rendered on
-    (``_json_schema_conditional_equal``: a boolean is no number); it and a bound read a property by the first of its
-    input names the input holds, the one the field's value comes from. A bound applies to a JSON number only.
+    The condition is read by the condition evaluator of the core helper this layer is rendered on
+    (``_json_schema_condition_matches``); a bound reads a property by the first of its input names the input holds,
+    the one the field's value comes from. A bound applies to a JSON number only.
     """
     return f"""class {class_name}({base_class_name}):
     __json_schema_conditional_bounds__: ClassVar[tuple[tuple[object, ...], ...]] = ()
@@ -427,18 +570,7 @@ def render_conditional_bounds_validation_base(class_name: str, base_class_name: 
         if not (isinstance(data, dict) or isinstance(data, _Mapping)):
             return data
         for condition, then_bounds, else_bounds in cls.__json_schema_conditional_bounds__:
-            condition_matches = all(
-                next(
-                    (
-                        not expected
-                        or cls._json_schema_conditional_any(data[name], expected)
-                        for name in names
-                        if name in data
-                    ),
-                    False,
-                )
-                for names, expected in condition
-            )
+            condition_matches = cls._json_schema_condition_matches(data, condition)
             for names, keyword, limit in then_bounds if condition_matches else else_bounds:
                 value = cls._json_schema_json_value(next((data[name] for name in names if name in data), None))
                 if isinstance(value, bool) or not isinstance(value, (int, float)):

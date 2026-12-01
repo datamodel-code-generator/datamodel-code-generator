@@ -11,11 +11,22 @@ from pydantic import BaseModel, model_validator
 
 
 class _JsonSchemaRuntimeValidationBaseCore(BaseModel):
-
-    @model_validator(mode='before')
     @classmethod
-    def _validate_json_schema_runtime_rules(cls, data: Any) -> Any:
-        return data
+    def _json_schema_condition_matches(
+        cls, data: Any, condition: tuple[Any, ...]
+    ) -> bool:
+        return all(
+            next(
+                (
+                    not expected
+                    or cls._json_schema_conditional_any(data[name], expected)
+                    for name in names
+                    if name in data
+                ),
+                False,
+            )
+            for names, expected in condition
+        )
 
     @classmethod
     def _json_schema_json_value(cls, value: Any) -> Any:
@@ -76,18 +87,7 @@ class _JsonSchemaRuntimeValidationBase(_JsonSchemaRuntimeValidationBaseCore):
             then_bounds,
             else_bounds,
         ) in cls.__json_schema_conditional_bounds__:
-            condition_matches = all(
-                next(
-                    (
-                        not expected
-                        or cls._json_schema_conditional_any(data[name], expected)
-                        for name in names
-                        if name in data
-                    ),
-                    False,
-                )
-                for names, expected in condition
-            )
+            condition_matches = cls._json_schema_condition_matches(data, condition)
             for names, keyword, limit in (
                 then_bounds if condition_matches else else_bounds
             ):

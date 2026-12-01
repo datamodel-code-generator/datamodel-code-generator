@@ -1383,7 +1383,7 @@ def test_external_base_model_module_helper_stays_on_jinja(monkeypatch: pytest.Mo
     rendered = ExternalBaseModel.render_module_code([model])
     compiled_lookup.assert_not_called()
 
-    assert_output(f"{jinja!r}\n", name="rendered")
+    assert_output(f"{jinja!r}\n", name="template")
     assert_output(f"{rendered!r}\n", name="rendered")
 
 
@@ -1413,7 +1413,7 @@ def test_module_runtime_validation_helper_uses_generated_or_custom_jinja_rendere
         has_required_groups=True,
         has_conditional_required=False,
     )
-    assert_output(f"{jinja!r}\n", name="rendered")
+    assert_output(f"{jinja!r}\n", name="template")
     assert_output(f"{generated!r}\n", name="rendered")
 
     from datamodel_code_generator.model import _compiled_templates
