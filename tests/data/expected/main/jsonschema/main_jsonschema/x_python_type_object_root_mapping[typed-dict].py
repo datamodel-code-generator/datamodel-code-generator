@@ -61,6 +61,10 @@ class ForbidWrapper(WrappedCounts, closed=True):
     pass
 
 
+class ClosedChild(Empty, closed=True):
+    pass
+
+
 class Holder(TypedDict):
     counts: NotRequired[Counts]
     pets: NotRequired[PetsByName]
@@ -75,4 +79,5 @@ class Holder(TypedDict):
     valueCounts: NotRequired[ValueCounts]
     empty: NotRequired[Empty]
     forbidWrapper: NotRequired[ForbidWrapper]
+    closedChild: NotRequired[ClosedChild]
     inlineCounts: NotRequired[dict[str, Any]]

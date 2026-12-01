@@ -29405,6 +29405,10 @@ def test_x_python_type_object_root_template_data(
             "x_python_type_object_root_mapping.json", ["--output-model-type", "typing.TypedDict"], id="typed-dict"
         ),
         pytest.param("x_python_type_object_root_mapping.json", ["--output-model-type", "msgspec.Struct"], id="msgspec"),
+        pytest.param("x_python_type_object_root_mapping.json", ["--reuse-model"], id="reuse-model"),
+        pytest.param(
+            "x_python_type_object_root_mapping.json", ["--preset", "practical-py312-20261128"], id="practical-preset"
+        ),
         pytest.param("x_python_type_object_root_mapping_document.json", [], id="document-root"),
         pytest.param(
             "x_python_type_object_root_mapping_document.json",
@@ -29426,7 +29430,8 @@ def test_x_python_type_object_root_mapping(schema: str, extra_args: list[str], o
     now, as a class #7643 roots, on the document root too. --use-root-model-type-alias keeps each a class (#7669); the
     backends without a root model write a type alias. A class that forbids undeclared keys (``additionalProperties:
     false``, ``--extra-fields forbid``) over its own mapping or over a ``$ref`` base that holds one holds every value
-    it accepts and is written as before, and so are a bare
+    it accepts and is written as before, and so is each mapping class under --reuse-model (the practical presets turn
+    it on): the class the others reuse is chosen after the roots, so a root would move their bases. So are a bare
     ``TypedDict``, an ``Optional[...]`` text the schema's type takes, an object with typed values, an object without an
     x-python-type and an inline field.
     """

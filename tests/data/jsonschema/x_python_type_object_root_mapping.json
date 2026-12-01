@@ -16,6 +16,7 @@
     "valueCounts": {"$ref": "#/$defs/ValueCounts"},
     "empty": {"$ref": "#/$defs/Empty"},
     "forbidWrapper": {"$ref": "#/$defs/ForbidWrapper"},
+    "closedChild": {"$ref": "#/$defs/ClosedChild"},
     "inlineCounts": {"type": "object", "x-python-type": "dict[str, int]"}
   },
   "$defs": {
@@ -32,7 +33,8 @@
     "OptionalCounts": {"type": "object", "x-python-type": "Optional[dict[str, int]]"},
     "ValueCounts": {"type": "object", "additionalProperties": {"type": "integer"}, "x-python-type": "dict[str, int]"},
     "Empty": {"type": "object"},
-    "WrappedCounts": {"type": "object", "description": "Counts a closed wrapper holds.", "x-python-type": "dict[str, int]"},
-    "ForbidWrapper": {"type": "object", "additionalProperties": false, "allOf": [{"$ref": "#/$defs/WrappedCounts"}]}
+    "WrappedCounts": {"type": "object", "x-python-type": "dict[str, int]"},
+    "ForbidWrapper": {"type": "object", "additionalProperties": false, "allOf": [{"$ref": "#/$defs/WrappedCounts"}]},
+    "ClosedChild": {"type": "object", "additionalProperties": false, "allOf": [{"$ref": "#/$defs/Empty"}]}
   }
 }

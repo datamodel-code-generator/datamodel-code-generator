@@ -72,6 +72,11 @@ class ForbidWrapper(WrappedCounts):
     pass
 
 
+@dataclass(config=ConfigDict(extra='forbid'))
+class ClosedChild(Empty):
+    pass
+
+
 @dataclass(config=ConfigDict(arbitrary_types_allowed=True))
 class Holder:
     counts: Counts | None = None
@@ -87,4 +92,5 @@ class Holder:
     valueCounts: ValueCounts | None = None
     empty: Empty | None = None
     forbidWrapper: ForbidWrapper | None = None
+    closedChild: ClosedChild | None = None
     inlineCounts: dict[str, Any] | None = None

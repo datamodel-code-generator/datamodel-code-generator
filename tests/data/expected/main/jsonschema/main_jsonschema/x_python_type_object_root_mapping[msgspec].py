@@ -61,6 +61,10 @@ class ForbidWrapper(WrappedCounts):
     pass
 
 
+class ClosedChild(Empty):
+    pass
+
+
 class Holder(Struct):
     counts: Counts | UnsetType = UNSET
     pets: PetsByName | UnsetType = UNSET
@@ -75,4 +79,5 @@ class Holder(Struct):
     valueCounts: ValueCounts | UnsetType = UNSET
     empty: Empty | UnsetType = UNSET
     forbidWrapper: ForbidWrapper | UnsetType = UNSET
+    closedChild: ClosedChild | UnsetType = UNSET
     inlineCounts: dict[str, Any] | UnsetType = UNSET

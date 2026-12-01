@@ -68,6 +68,11 @@ class ForbidWrapper(WrappedCounts):
 
 
 @dataclass
+class ClosedChild(Empty):
+    pass
+
+
+@dataclass
 class Holder:
     counts: Counts | None = None
     pets: PetsByName | None = None
@@ -82,4 +87,5 @@ class Holder:
     valueCounts: ValueCounts | None = None
     empty: Empty | None = None
     forbidWrapper: ForbidWrapper | None = None
+    closedChild: ClosedChild | None = None
     inlineCounts: dict[str, Any] | None = None

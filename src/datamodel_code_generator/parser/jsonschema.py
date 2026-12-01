@@ -9593,9 +9593,12 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """
         if extra == "'allow'":
             return True
+        return extra == "'forbid'" and self._holds_fitting_mapping(held)
+
+    def _holds_fitting_mapping(self, held: _HeldBase | _HeldType) -> bool:
+        """Return whether a class finally holds a mapping class its object schema fits (``_held_python_type``)."""
         return (
-            extra == "'forbid'"
-            and isinstance(held, _HeldType)
+            isinstance(held, _HeldType)
             and (fitting := self._fitting_python_class(held.named_by, held.python_type)) is not None
             and _is_mapping_class(fitting)
         )
@@ -9607,7 +9610,10 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         the keys it does not declare (``_python_type_class_keeps_its_keys``), where a discriminated union names it as a
         variant, as a member or through its mapping (``_get_mapping_discriminator_values``, as L5 reads it), where a
         model that derives from it stays a class, and where it holds a base that stays a class: a chain or tree of
-        classes over one x-python-type becomes roots as a whole or stays as a whole. A class that holds an x-python-type
+        classes over one x-python-type becomes roots as a whole or stays as a whole. Under ``--reuse-model`` (which
+        ``--collapse-reuse-models`` and ``--reuse-scope tree`` act under) a class that finally holds a mapping class its
+        object schema fits (``_holds_fitting_mapping``) stays a class: which equal class the others reuse is decided
+        after this pass, so its root would move their bases. A class that holds an x-python-type
         (``_held_python_type``) becomes a root of that type, one that
         holds a base a root of that base in the one form of an allOf of a ``$ref`` to a value
         (``_all_of_values.reference_root``), whose root type the ``$ref`` row reads. The root takes the class's
@@ -9632,12 +9638,14 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         }
         index = self.generation_store.index
         by_reference = {id(candidate.model.reference): candidate for candidate in candidates}
+        finally_held = {id(candidate.model): _finally_held(candidate, by_reference) for candidate in candidates}
         roots = {
             id(candidate.model): candidate
             for candidate in candidates
             if not self._python_type_class_keeps_its_keys(
-                _finally_held(candidate, by_reference), get_config_extra(candidate.model.extra_template_data)
+                finally_held[id(candidate.model)], get_config_extra(candidate.model.extra_template_data)
             )
+            and not (self.reuse_model and self._holds_fitting_mapping(finally_held[id(candidate.model)]))
             and id(candidate.model.reference) not in variants
             and not any(_get_mapping_discriminator_values(candidate.model, site.mapping) for site in sites)
             and (not isinstance(candidate.held, _HeldBase) or id(candidate.held.reference) in by_reference)

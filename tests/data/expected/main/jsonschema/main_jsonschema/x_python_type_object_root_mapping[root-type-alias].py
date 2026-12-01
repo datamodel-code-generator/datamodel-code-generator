@@ -76,6 +76,12 @@ class ForbidWrapper(WrappedCounts):
     )
 
 
+class ClosedChild(Empty):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+
+
 class Holder(BaseModel):
     counts: Counts | None = None
     pets: PetsByName | None = None
@@ -90,4 +96,5 @@ class Holder(BaseModel):
     valueCounts: ValueCounts | None = None
     empty: Empty | None = None
     forbidWrapper: ForbidWrapper | None = None
+    closedChild: ClosedChild | None = None
     inlineCounts: dict[str, Any] | None = None
