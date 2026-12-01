@@ -14,6 +14,123 @@ from .required_parent import BaseModel
 
 
 class _JsonSchemaRuntimeValidationBase(BaseModel):
+    __json_schema_conditional_required__: ClassVar[tuple[Any, ...]] = ()
+
+    @model_validator(mode='before')
+    @classmethod
+    def _validate_json_schema_required_group_rules(cls, data: Any) -> Any:
+        cls._validate_json_schema_group_rules(
+            data,
+            (),
+            cls.__json_schema_conditional_required__,
+        )
+        return data
+
+    @classmethod
+    def _validate_json_schema_group_rules(
+        cls,
+        data: Any,
+        group_rules: tuple[Any, ...],
+        conditional_rules: tuple[Any, ...],
+    ) -> None:
+        if not (isinstance(data, dict) or isinstance(data, _Mapping)):
+            return
+        for keyword, groups in group_rules:
+            present = sum(
+                all(any(name in data for name in names) for names in group)
+                for group in groups
+            )
+            if keyword == 'oneOf' and present != 1:
+                raise ValueError(
+                    'Expected exactly one required property group to be present'
+                )
+            if keyword == 'anyOf' and not present:
+                raise ValueError(
+                    'Expected at least one required property group to be present'
+                )
+            if keyword == 'not' and present:
+                raise ValueError('Expected required property group to be absent')
+            if keyword == 'required' and present != len(groups):
+                raise ValueError('Required properties are missing')
+            if keyword == 'conditional' and present != len(groups):
+                raise ValueError('Conditional required properties are missing')
+        for rule in conditional_rules:
+            branch = (
+                'then'
+                if cls._json_schema_condition_matches(data, rule['condition'])
+                else 'else'
+            )
+            cls._validate_json_schema_group_rules(
+                data,
+                (
+                    ('conditional', rule[f'{branch}_required_groups']),
+                    *rule.get(f'{branch}_group_rules', ()),
+                ),
+                (),
+            )
+
+    @classmethod
+    def _json_schema_condition_matches(
+        cls, data: Any, condition: tuple[Any, ...]
+    ) -> bool:
+        return all(
+            next(
+                (
+                    not expected
+                    or cls._json_schema_conditional_any(data[name], expected)
+                    for name in names
+                    if name in data
+                ),
+                False,
+            )
+            for names, expected in condition
+        )
+
+    @classmethod
+    def _json_schema_json_value(cls, value: Any) -> Any:
+        if isinstance(value, _Enum):
+            return cls._json_schema_json_value(value.value)
+        if isinstance(value, (list, tuple)):
+            return type(value)(cls._json_schema_json_value(item) for item in value)
+        if isinstance(value, dict) or isinstance(value, _Mapping):
+            return {
+                key: cls._json_schema_json_value(item) for key, item in value.items()
+            }
+        return value
+
+    @classmethod
+    def _json_schema_conditional_any(cls, value: Any, expected: Any) -> bool:
+        value = cls._json_schema_json_value(value)
+        return any(cls._json_schema_conditional_equal(value, item) for item in expected)
+
+    @classmethod
+    def _json_schema_conditional_equal(cls, value: Any, expected: Any) -> bool:
+        match expected:
+            case bool():
+                return isinstance(value, bool) and value == expected
+            case int() | float():
+                return not isinstance(value, bool) and value == expected
+            case dict():
+                return (
+                    (isinstance(value, dict) or isinstance(value, _Mapping))
+                    and len(value) == len(expected)
+                    and all(
+                        key in value
+                        and cls._json_schema_conditional_equal(value[key], item)
+                        for key, item in expected.items()
+                    )
+                )
+            case list():
+                return (
+                    isinstance(value, list)
+                    and len(value) == len(expected)
+                    and all(
+                        cls._json_schema_conditional_equal(item, other)
+                        for item, other in zip(value, expected, strict=True)
+                    )
+                )
+        return value == expected
+
     __json_schema_unique_items__: ClassVar[tuple[tuple[object, ...], ...]] = ()
 
     @model_validator(mode='before')
@@ -273,123 +390,6 @@ class _JsonSchemaRuntimeValidationBase(BaseModel):
         return cls._json_schema_unique_items_equal(
             left, right
         ) or cls._json_schema_unique_items_equal(right, left)
-
-    __json_schema_conditional_required__: ClassVar[tuple[Any, ...]] = ()
-
-    @model_validator(mode='before')
-    @classmethod
-    def _validate_json_schema_required_group_rules(cls, data: Any) -> Any:
-        cls._validate_json_schema_group_rules(
-            data,
-            (),
-            cls.__json_schema_conditional_required__,
-        )
-        return data
-
-    @classmethod
-    def _validate_json_schema_group_rules(
-        cls,
-        data: Any,
-        group_rules: tuple[Any, ...],
-        conditional_rules: tuple[Any, ...],
-    ) -> None:
-        if not (isinstance(data, dict) or isinstance(data, _Mapping)):
-            return
-        for keyword, groups in group_rules:
-            present = sum(
-                all(any(name in data for name in names) for names in group)
-                for group in groups
-            )
-            if keyword == 'oneOf' and present != 1:
-                raise ValueError(
-                    'Expected exactly one required property group to be present'
-                )
-            if keyword == 'anyOf' and not present:
-                raise ValueError(
-                    'Expected at least one required property group to be present'
-                )
-            if keyword == 'not' and present:
-                raise ValueError('Expected required property group to be absent')
-            if keyword == 'required' and present != len(groups):
-                raise ValueError('Required properties are missing')
-            if keyword == 'conditional' and present != len(groups):
-                raise ValueError('Conditional required properties are missing')
-        for rule in conditional_rules:
-            branch = (
-                'then'
-                if cls._json_schema_condition_matches(data, rule['condition'])
-                else 'else'
-            )
-            cls._validate_json_schema_group_rules(
-                data,
-                (
-                    ('conditional', rule[f'{branch}_required_groups']),
-                    *rule.get(f'{branch}_group_rules', ()),
-                ),
-                (),
-            )
-
-    @classmethod
-    def _json_schema_condition_matches(
-        cls, data: Any, condition: tuple[Any, ...]
-    ) -> bool:
-        return all(
-            next(
-                (
-                    not expected
-                    or cls._json_schema_conditional_any(data[name], expected)
-                    for name in names
-                    if name in data
-                ),
-                False,
-            )
-            for names, expected in condition
-        )
-
-    @classmethod
-    def _json_schema_json_value(cls, value: Any) -> Any:
-        if isinstance(value, _Enum):
-            return cls._json_schema_json_value(value.value)
-        if isinstance(value, (list, tuple)):
-            return type(value)(cls._json_schema_json_value(item) for item in value)
-        if isinstance(value, dict) or isinstance(value, _Mapping):
-            return {
-                key: cls._json_schema_json_value(item) for key, item in value.items()
-            }
-        return value
-
-    @classmethod
-    def _json_schema_conditional_any(cls, value: Any, expected: Any) -> bool:
-        value = cls._json_schema_json_value(value)
-        return any(cls._json_schema_conditional_equal(value, item) for item in expected)
-
-    @classmethod
-    def _json_schema_conditional_equal(cls, value: Any, expected: Any) -> bool:
-        match expected:
-            case bool():
-                return isinstance(value, bool) and value == expected
-            case int() | float():
-                return not isinstance(value, bool) and value == expected
-            case dict():
-                return (
-                    (isinstance(value, dict) or isinstance(value, _Mapping))
-                    and len(value) == len(expected)
-                    and all(
-                        key in value
-                        and cls._json_schema_conditional_equal(value[key], item)
-                        for key, item in expected.items()
-                    )
-                )
-            case list():
-                return (
-                    isinstance(value, list)
-                    and len(value) == len(expected)
-                    and all(
-                        cls._json_schema_conditional_equal(item, other)
-                        for item, other in zip(value, expected, strict=True)
-                    )
-                )
-        return value == expected
 
 
 class ExternalCoreConditionalChild(_JsonSchemaRuntimeValidationBase, ConditionalParent):
