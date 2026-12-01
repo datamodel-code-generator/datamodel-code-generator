@@ -291,6 +291,17 @@ container-item-nulls-30	api_generation/client_generation/client_render[container
 cookie-names	api_generation/client_generation/client_render[cookie-names].txt	= main/generation_platform/client/cookie-names.txt
 credential-name-errors	api_generation/client_generation/client_render[credential-name-errors].pydantic_v2_BaseModel/
 credential-name-errors	api_generation/client_generation/client_render[credential-name-errors].txt
+cross-module-quoted-alias	api_generation/client_generation/client_render[cross-module-quoted-alias].dataclasses_dataclass/
+cross-module-quoted-alias	api_generation/client_generation/client_render[cross-module-quoted-alias].msgspec_Struct/
+cross-module-quoted-alias	api_generation/client_generation/client_render[cross-module-quoted-alias].pydantic_v2_BaseModel/
+cross-module-quoted-alias	api_generation/client_generation/client_render[cross-module-quoted-alias].pydantic_v2_dataclass/
+cross-module-quoted-alias	api_generation/client_generation/client_render[cross-module-quoted-alias].txt
+cross-module-quoted-alias	api_generation/client_generation/client_render[cross-module-quoted-alias].typing_TypedDict/
+cross-module-quoted-alias-asyncapi	api_generation/client_generation/client_render[cross-module-quoted-alias-asyncapi].dataclasses_dataclass/
+cross-module-quoted-alias-asyncapi	api_generation/client_generation/client_render[cross-module-quoted-alias-asyncapi].msgspec_Struct/
+cross-module-quoted-alias-asyncapi	api_generation/client_generation/client_render[cross-module-quoted-alias-asyncapi].txt
+cross-module-quoted-alias-exact	api_generation/client_generation/client_render[cross-module-quoted-alias-exact].dataclasses_dataclass/
+cross-module-quoted-alias-exact	api_generation/client_generation/client_render[cross-module-quoted-alias-exact].txt
 deep-object-brackets	api_generation/client_generation/client_render[deep-object-brackets].msgspec_Struct/
 deep-object-brackets	api_generation/client_generation/client_render[deep-object-brackets].pydantic_v2_BaseModel/
 deep-object-brackets	api_generation/client_generation/client_render[deep-object-brackets].txt

@@ -93,10 +93,9 @@ from datamodel_code_generator.python_literal import (
 from datamodel_code_generator.types import (
     DataType,
     DefaultValueRecipe,
-    _alias_quoted_names,
     _copy_data_type,
-    _evaluated_alias_value,
     _sole_member,
+    _written_alias_values,
     type_expr_of,
 )
 
@@ -1475,7 +1474,7 @@ def finalize_type_alias_users(parser: RenderPrepHost, state: _FinalizeState[Modu
     for ctx in state.contexts:
         members = module_member_keys(parser, ctx.models, row="members")
         for field in (field for model in ctx.models for field in _class_body_fields(model)):
-            if values := _written_alias_values(field, reused, members, ctx.imports):
+            if values := _hint_alias_values(field, reused, members, ctx.imports):
                 builder.record_hint_alias_values(field, values)
     record_hint_body_types = builder.record_hint_body_types
     for field in (field for model in state.all_models for field in _class_body_fields(model)):
@@ -1500,44 +1499,29 @@ def finalize_type_alias_users(parser: RenderPrepHost, state: _FinalizeState[Modu
         )
 
 
-def _written_alias_values(
+def _hint_alias_values(
     field: DataModelFieldBase, reused: Mapping[int, DataModel], members: KeyedModels, imports: Imports
 ) -> dict[int, DataType]:
     """Return the values the hint of ``field`` writes in place of evaluated aliases, by the ``id`` of their reference.
 
-    An alias of another module than the field's (not one of ``members``) whose value quotes a name
-    (``_alias_quoted_names``) is its value at runtime, a string the hint would resolve in the field's module:
-    the hint writes the value with the names unquoted, through the aliases of other modules the value names the same
-    way. Where the field's module binds every quoted name to the model the value names by it (``_binds_quoted_name``),
-    the string resolves to that model, as it always did, and the alias is kept; a name the module leaves unbound or
-    binds to another class (a class of its own, an import of another module's class of that name) is written
-    (#7678). A reference names its model, or the one ``--reuse-model`` writes in its place (``reused``, by the ``id``
-    of the reference it replaced). An alias whose value reaches a cycle of
-    such aliases (``A = list["B"]``, ``B = list[A]``) is kept too: its value names an alias of the cycle again, whose
-    quoted name no hint of another module resolves, so writing it would change the hint and fix nothing.
+    The hint writes the value of an evaluated alias whose value quotes a name (``_written_alias_values``) where the
+    field's module does not resolve the name as the alias's module does. An alias of the field's own module (one of
+    ``members``) is kept. Where the field's module binds every quoted name to the model the value names by it
+    (``_binds_quoted_name``), the string resolves to that model, as it always did, and the alias is kept; a name the
+    module leaves unbound or binds to another class (a class of its own, an import of another module's class of that
+    name) is written (#7678). A reference names its model, or the one ``--reuse-model`` writes in its place
+    (``reused``, by the ``id`` of the reference it replaced).
     """
 
     def model_of(reference: Reference) -> object:
         return reused.get(id(reference), reference.source)
 
-    values: dict[int, DataType] = {}
-    pending = list(field.data_type.all_data_types)
-    while pending:
-        if (reference := (data_type := pending.pop()).reference) is None or id(reference) in values:
-            continue
-        if members.key_of(reference) in members.models:
-            continue
-        if (
-            not (names := _alias_quoted_names(data_type, model_of))
-            or all(_binds_quoted_name(name, quoted, imports) for name, quoted in names)
-            or (value := _evaluated_alias_value(model_of(reference))) is None
-        ):
-            continue
-        values[id(reference)] = value
-        pending.extend(value.all_data_types)
-    reached = {key: _aliases_reached(key, values) for key in values}
-    cyclic = {key for key, keys in reached.items() if key in keys}
-    return {key: value for key, value in values.items() if not (reached[key] | {key}) & cyclic}
+    return _written_alias_values(
+        (reference for data_type in field.data_type.all_data_types if (reference := data_type.reference) is not None),
+        model_of,
+        lambda reference: members.key_of(reference) in members.models,
+        lambda name, quoted: _binds_quoted_name(name, quoted, imports),
+    )
 
 
 def _binds_quoted_name(name: str, reference: Reference, imports: Imports) -> bool:
@@ -1551,18 +1535,6 @@ def _binds_quoted_name(name: str, reference: Reference, imports: Imports) -> boo
     return (import_ := imports.reference_paths.get(reference.path)) is not None and imports.get_effective_name(
         import_.from_, import_.import_
     ) == name
-
-
-def _aliases_reached(start: int, values: Mapping[int, DataType]) -> set[int]:
-    """Return the aliases of ``values`` that the value of ``start`` names, directly or through their own values."""
-    reached: set[int] = set()
-    pending = [start]
-    while pending:
-        for nested in values[pending.pop()].all_data_types:
-            if (reference := nested.reference) is not None and id(reference) in values and id(reference) not in reached:
-                reached.add(id(reference))
-                pending.append(id(reference))
-    return reached
 
 
 def prepare_type_alias_fields(parser: RenderPrepHost, state: _FinalizeState[Any]) -> None:

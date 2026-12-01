@@ -15,7 +15,7 @@ from decimal import Decimal
 from enum import Enum, auto
 from fractions import Fraction
 from functools import cache, lru_cache
-from itertools import chain, repeat
+from itertools import chain, repeat, starmap
 from re import Pattern
 from types import MappingProxyType
 from typing import (
@@ -1527,33 +1527,79 @@ _AliasValueKind: TypeAlias = Literal["none", "string", "other"]
 """What the name of a ``TypeAlias`` is at runtime (``DataType._alias_value_kind``): None, a string or another type."""
 
 
+def _written_alias_values(
+    references: Iterable[Reference],
+    model_of: Callable[[Reference], object],
+    own: Callable[[Reference], bool],
+    binds: Callable[[str, Reference], bool],
+) -> dict[int, DataType]:
+    """Return the values a hint naming ``references`` writes in place of evaluated aliases, by their reference's ``id``.
+
+    An alias whose value quotes a name (``_alias_quoted_names``) is its value at runtime, a string the hint would
+    resolve where it is evaluated, not in the module of the alias: the hint writes the value with the names unquoted,
+    through the aliases the value names the same way. ``model_of`` gives the model a reference names. An alias of the
+    hint's own module (``own``) is kept, and so is one whose every quoted name the hint's module binds to the model the
+    value names by it (``binds``), where the string resolves to that model. An alias whose value reaches a cycle of
+    such aliases (``A = list["B"]``, ``B = list[A]``) is kept too: its value names an alias of the cycle again, whose
+    quoted name no hint of another module resolves, so writing it would change the hint and fix nothing.
+    """
+    values: dict[int, DataType] = {}
+    pending = list(references)
+    while pending:
+        if id(reference := pending.pop()) in values or own(reference):
+            continue
+        if (
+            not (names := _alias_quoted_names(reference, model_of))
+            or all(starmap(binds, names))
+            or (value := _evaluated_alias_value(model_of(reference))) is None
+        ):
+            continue
+        values[id(reference)] = value
+        pending.extend(held for data_type in value.all_data_types if (held := data_type.reference) is not None)
+    reached = {key: _aliases_reached(key, values) for key in values}
+    cyclic = {key for key, keys in reached.items() if key in keys}
+    return {key: value for key, value in values.items() if not (reached[key] | {key}) & cyclic}
+
+
+def _aliases_reached(start: int, values: Mapping[int, DataType]) -> set[int]:
+    """Return the aliases of ``values`` that the value of ``start`` names, directly or through their own values."""
+    reached: set[int] = set()
+    pending = [start]
+    while pending:
+        for nested in values[pending.pop()].all_data_types:
+            if (reference := nested.reference) is not None and id(reference) in values and id(reference) not in reached:
+                reached.add(id(reference))
+                pending.append(id(reference))
+    return reached
+
+
 def _alias_quoted_names(
-    data_type: DataType, model_of: Callable[[Reference], object]
+    reference: Reference, model_of: Callable[[Reference], object]
 ) -> tuple[tuple[str, Reference], ...]:
-    """Return the names the value of the evaluated ``TypeAlias`` a type names holds as quoted text at runtime.
+    """Return the names the value of the evaluated ``TypeAlias`` a reference names holds as quoted text at runtime.
 
     An alias written ``Name: TypeAlias = value`` (``writes_evaluated_alias``) is its value at runtime, so a quoted name
     in it is a string that a hint naming the alias resolves where the hint is evaluated, not in the module of the alias.
     ``model_of`` gives the model a reference names; the value is the one it writes (``_evaluated_alias_value``), read
     with every type it holds and the values of the evaluated aliases those name, each alias once. Each name comes with
-    the reference of the type that quotes it, the model the alias's module binds to the name. Empty where the type
+    the reference of the type that quotes it, the model the alias's module binds to the name. Empty where the reference
     names no such alias or its value quotes no model. An alias's value holds no forward-reference string (the passes
     that write one prepare class fields and the deferred hints of ``TypeAliasType``), so its quoted text
     (``is_quoted_text``) of a model is a quoted name.
     """
     names: list[tuple[str, Reference]] = []
     seen: set[int] = set()
-    pending = [data_type]
+    pending: list[Reference | None] = [reference]
     while pending:
-        if (reference := pending.pop().reference) is None or id(reference) in seen:
+        if (current := pending.pop()) is None or id(current) in seen:
             continue
-        seen.add(id(reference))
-        if (value := _evaluated_alias_value(model_of(reference))) is None:
+        seen.add(id(current))
+        if (value := _evaluated_alias_value(model_of(current))) is None:
             continue
         for held in value.all_data_types:
             if held.is_quoted_text and (text := held.alias) and (quoted := held.reference) is not None:
                 names.append((text[1:-1], quoted))
-            pending.append(held)
+            pending.append(held.reference)
     return tuple(names)
 
 
