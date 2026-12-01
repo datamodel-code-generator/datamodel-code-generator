@@ -185,7 +185,7 @@ class _JsonSchemaRuntimeValidationBase(_JsonSchemaRuntimeValidationBaseCore):
     def _json_schema_contains_is_json(cls, value: Any) -> bool:
         if value is None or isinstance(value, (bool, int, float, str)):
             return True
-        if isinstance(value, (list, tuple)):
+        if isinstance(value, list):
             return all(cls._json_schema_contains_is_json(item) for item in value)
         if isinstance(value, dict):
             return all(
@@ -340,9 +340,14 @@ class Probe(_JsonSchemaRuntimeValidationBase):
         ),
         ((('containers',),), ((('type', ('object',)),), 1, 1, ())),
         ((('flagged',),), ((('properties', (('on', (('const', True),)),)),), 1, 1, ())),
+        (
+            (('paired',),),
+            ((('properties', (('pair', (('const', [1]),)),)),), 1, None, ()),
+        ),
     )
 
     objects: list[Target] | None = None
     tagged: list[Target] | None = None
     containers: list[Any] | None = None
     flagged: list[Any] | None = None
+    paired: list[Any] | None = None

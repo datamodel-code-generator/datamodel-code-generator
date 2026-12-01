@@ -8,3 +8,6 @@ flagged [{'on': datetime.date(2026, 12, 1)}] (invalid): accepted
 flagged [{'on': datetime.date(2026, 12, 1)}, {'on': True}] (valid): accepted
 flagged [{'on': True}, {'on': True}] (invalid): rejected
 flagged [{'on': datetime.date(2026, 12, 1)}, {'on': False}] (invalid): accepted
+paired [{'pair': (1,)}] (valid): accepted
+paired [{'pair': [1]}] (valid): accepted
+paired [{'pair': [2]}] (invalid): rejected

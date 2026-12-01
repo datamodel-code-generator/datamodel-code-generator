@@ -235,7 +235,7 @@ class _JsonSchemaRuntimeValidationBaseCoreContains(_JsonSchemaRuntimeValidationB
     def _json_schema_contains_is_json(cls, value: Any) -> bool:
         if value is None or isinstance(value, (bool, int, float, str)):
             return True
-        if isinstance(value, (list, tuple)):
+        if isinstance(value, list):
             return all(cls._json_schema_contains_is_json(item) for item in value)
         if isinstance(value, dict):
             return all(

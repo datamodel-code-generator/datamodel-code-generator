@@ -53,6 +53,18 @@
       },
       "minContains": 1,
       "maxContains": 1
+    },
+    "paired": {
+      "type": "array",
+      "contains": {
+        "properties": {
+          "pair": {
+            "const": [
+              1
+            ]
+          }
+        }
+      }
     }
   },
   "$defs": {

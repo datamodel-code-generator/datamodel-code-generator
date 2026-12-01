@@ -296,6 +296,9 @@ def test_schema_validator_contains_instances(output_file: Path) -> None:
                     ("flagged", [{"on": day}, {"on": True}], [{"on": day.isoformat()}, {"on": True}]),
                     ("flagged", [{"on": True}, {"on": True}], [{"on": True}, {"on": True}]),
                     ("flagged", [{"on": day}, {"on": False}], [{"on": day.isoformat()}, {"on": False}]),
+                    ("paired", [{"pair": (1,)}], [{"pair": [1]}]),
+                    ("paired", [{"pair": [1]}], [{"pair": [1]}]),
+                    ("paired", [{"pair": [2]}], [{"pair": [2]}]),
                 )
                 for document in ({name: stand_in},)
             ),
