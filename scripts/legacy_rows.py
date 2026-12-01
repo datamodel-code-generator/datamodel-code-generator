@@ -1712,7 +1712,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         (
             "without `--use-x-python-type-as-written`, an `x-python-type` union spelled `Optional[...]` or "
             "`Union[...]` counts as compatible with every type the schema declares "
-            "(`JsonSchemaParser._is_compatible_python_type`), so the field takes the schema's type, where the same "
+            "(`JsonSchemaParser._compatible_python_class`), so the field takes the schema's type, where the same "
             "union spelled `X \\| Y` types it"
         ),
         fix=KEEP,

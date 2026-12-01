@@ -54,8 +54,7 @@ class UnevaluatedOpen(Struct):
 Nullable: TypeAlias = dict[str, Any] | None
 
 
-class Compatible(Struct):
-    pass
+Compatible: TypeAlias = dict[str, int]
 
 
 NoType: TypeAlias = Any

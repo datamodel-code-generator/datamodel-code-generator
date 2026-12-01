@@ -1253,9 +1253,10 @@ targets = ["datamodel_code_generator.model._decisions.enum_kind.enum_member_kind
 allowed-callers = ["datamodel_code_generator.model._decisions.enum_kind:*", "datamodel_code_generator.model._decisions.literal_default:*", "datamodel_code_generator.model._decisions.tag_value:*", "datamodel_code_generator.parser._passes.imports:*", "datamodel_code_generator.parser._tag_plan:*", "datamodel_code_generator.parser._value_keywords:*", "datamodel_code_generator.parser.jsonschema:*"]
 
 [[call-owners]]
-name = "home:model/_decisions/extra_keys.py:get_config_extra +1"
-targets = ["datamodel_code_generator.model._decisions.extra_keys.get_config_extra", "datamodel_code_generator.model._decisions.extra_keys.keeps_extra_keys"]
+name = "home:model/_decisions/extra_keys.py:get_config_extra"
+targets = ["datamodel_code_generator.model._decisions.extra_keys.get_config_extra"]
 allowed-callers = ["datamodel_code_generator.model._decisions.extra_keys:*", "datamodel_code_generator.model.pydantic_v2._config:*", "datamodel_code_generator.parser.jsonschema:*"]
+targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "home:model/_decisions/hashability.py:HashClassFacts +9"

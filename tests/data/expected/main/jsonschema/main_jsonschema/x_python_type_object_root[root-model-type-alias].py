@@ -85,8 +85,8 @@ class UnevaluatedOpen(BaseModel):
 Nullable = RootModel[dict[str, Any] | None]
 
 
-class Compatible(BaseModel):
-    pass
+class Compatible(RootModel[dict[str, int]]):
+    root: dict[str, int]
 
 
 NoType = RootModel[Any]

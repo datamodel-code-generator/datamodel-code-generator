@@ -31,10 +31,6 @@ class UnevaluatedOpen(BaseModel):
     )
 
 
-class Compatible(BaseModel):
-    pass
-
-
 class Holder(BaseModel):
     model_config = ConfigDict(
         arbitrary_types_allowed=True,
@@ -52,7 +48,7 @@ class Holder(BaseModel):
     open: Open | None = None
     unevaluatedOpen: UnevaluatedOpen | None = None
     nullable: dict[str, Any] | None = None
-    compatible: Compatible | None = None
+    compatible: dict[str, int] | None = None
     noType: Any | None = None
     plainWithSibling: Logger | None = Field(
         None, description='A reference stays a reference.'

@@ -62,9 +62,7 @@ class UnevaluatedOpen:
 Nullable = TypeAliasType("Nullable", dict[str, Any] | None)
 
 
-@dataclass
-class Compatible:
-    pass
+Compatible = TypeAliasType("Compatible", dict[str, int])
 
 
 NoType = TypeAliasType("NoType", Any)

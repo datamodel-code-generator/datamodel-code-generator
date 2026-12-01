@@ -16556,6 +16556,26 @@ msgspec	main/jsonschema/main_jsonschema/x_python_type_object_root_allof_kept[msg
 	main/jsonschema/main_jsonschema/x_python_type_object_root_holds_its_value.py	= main/jsonschema/main_jsonschema/x_python_type_object_root[as-written].py
 [test_x_python_type_object_root_import_directory]
 	main/jsonschema/main_jsonschema/x_python_type_object_root_import_directory/
+[test_x_python_type_object_root_mapping]
+collapse-root-models	main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[collapse-root-models].py
+dataclass	main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[dataclass].py
+default	main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[default].py
+document-root	main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[document-root].py
+document-root-msgspec	main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[document-root-msgspec].py
+document-root-type-alias	main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[document-root-type-alias].py	= main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[document-root].py
+extra-fields-forbid	main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[extra-fields-forbid].py
+msgspec	main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[msgspec].py
+practical-preset	main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[practical-preset].py
+pydantic-dataclass	main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[pydantic-dataclass].py
+reuse-model	main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[reuse-model].py
+root-type-alias	main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[root-type-alias].py
+type-alias	main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[type-alias].py
+typed-dict	main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[typed-dict].py
+x-python-type-as-written	main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[x-python-type-as-written].py
+[test_x_python_type_object_root_mapping_holds_its_values]
+	main/jsonschema/main_jsonschema/x_python_type_object_root_mapping_holds_its_values.py	= main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[default].py
+[test_x_python_type_object_root_mapping_holds_its_values_msgspec]
+	main/jsonschema/main_jsonschema/x_python_type_object_root_mapping_holds_its_values_msgspec.py	= main/jsonschema/main_jsonschema/x_python_type_object_root_mapping[msgspec].py
 [test_x_python_type_object_root_same_name_directory]
 	main/jsonschema/main_jsonschema/x_python_type_object_root_same_name_directory/
 [test_x_python_type_object_root_shapes]

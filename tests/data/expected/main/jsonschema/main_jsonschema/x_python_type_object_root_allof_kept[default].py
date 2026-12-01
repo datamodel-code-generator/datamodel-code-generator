@@ -42,8 +42,8 @@ class DecimalValue(RootModel[Decimal]):
     root: Decimal
 
 
-class DictValue(BaseModel):
-    pass
+class DictValue(RootModel[dict[str, int]]):
+    root: dict[str, int]
 
 
 class ChildBase(BaseModel):

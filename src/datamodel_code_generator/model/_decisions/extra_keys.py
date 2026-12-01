@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Final, Literal, TypeAlias
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-__all__ = ["CONFIG_EXTRA_KEYS", "ConfigExtra", "get_config_extra", "keeps_extra_keys"]
+__all__ = ["CONFIG_EXTRA_KEYS", "ConfigExtra", "get_config_extra"]
 
 ConfigExtra: TypeAlias = Literal["'allow'", "'forbid'", "'ignore'"]
 CONFIG_EXTRA_KEYS: Final[frozenset[str]] = frozenset({
@@ -51,8 +51,3 @@ def get_config_extra(extra_template_data: Mapping[str, object]) -> ConfigExtra |
     elif unevaluated_properties is False:
         config_extra = "'forbid'"
     return config_extra
-
-
-def keeps_extra_keys(extra_template_data: Mapping[str, object]) -> bool:
-    """Return whether a model with this template data keeps the keys it does not declare (``extra='allow'``)."""
-    return get_config_extra(extra_template_data) == "'allow'"
