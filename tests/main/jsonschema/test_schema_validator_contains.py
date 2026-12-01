@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
+from datetime import date
 from typing import TYPE_CHECKING
 
 import pydantic
@@ -273,12 +274,24 @@ def test_schema_validator_contains_instances(output_file: Path) -> None:
         target = sys.modules[model.__module__].Target
         schema = json.loads(INSTANCES_PATH.read_text(encoding="utf-8"))
         validator = validator_for(schema)(schema)
+        day = date(2026, 12, 1)
         assert_output(
             "".join(
-                f"{name} {kinds} ({'valid' if validator.is_valid(document) else 'invalid'}): "
-                f"{_accepts(model.model_validate, {name: [target(kind=kind) for kind in kinds]})}\n"
-                for name, kinds in (("objects", ["a"]), ("objects", []), ("tagged", ["a"]), ("tagged", ["a", "a"]))
-                for document in ({name: [{"kind": kind} for kind in kinds]},)
+                f"{name} {items!r} ({'valid' if validator.is_valid(document) else 'invalid'}): "
+                f"{_accepts(model.model_validate, {name: items})}\n"
+                for name, items, stand_in in (
+                    ("objects", [target(kind="a")], [{"kind": "a"}]),
+                    ("objects", [], []),
+                    ("tagged", [target(kind="a")], [{"kind": "a"}]),
+                    ("tagged", [target(kind="a"), target(kind="a")], [{"kind": "a"}, {"kind": "a"}]),
+                    ("containers", [{"date": day}, {}], [{"date": day.isoformat()}, {}]),
+                    ("containers", [{"date": day}, 1], [{"date": day.isoformat()}, 1]),
+                    ("flagged", [{"on": day}], [{"on": day.isoformat()}]),
+                    ("flagged", [{"on": day}, {"on": True}], [{"on": day.isoformat()}, {"on": True}]),
+                    ("flagged", [{"on": True}, {"on": True}], [{"on": True}, {"on": True}]),
+                    ("flagged", [{"on": day}, {"on": False}], [{"on": day.isoformat()}, {"on": False}]),
+                )
+                for document in ({name: stand_in},)
             ),
             name="instances",
         )

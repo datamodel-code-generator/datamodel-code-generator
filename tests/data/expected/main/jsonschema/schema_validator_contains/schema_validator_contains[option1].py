@@ -179,9 +179,15 @@ class _JsonSchemaRuntimeValidationBase(_JsonSchemaRuntimeValidationBaseCore):
         cls, item: Any, matcher: tuple[tuple[str, Any], ...], refs: tuple[Any, ...]
     ) -> bool | None:
         item = cls._json_schema_json_value(item)
-        if not cls._json_schema_contains_is_json(item):
+        if not cls._json_schema_contains_has_kind(item):
             return None
         return cls._json_schema_contains_match(item, matcher, refs)
+
+    @classmethod
+    def _json_schema_contains_has_kind(cls, value: Any) -> bool:
+        return value is None or isinstance(
+            value, (bool, int, float, str, list, tuple, dict, _Mapping)
+        )
 
     @classmethod
     def _json_schema_contains_is_json(cls, value: Any) -> bool:
@@ -197,107 +203,125 @@ class _JsonSchemaRuntimeValidationBase(_JsonSchemaRuntimeValidationBaseCore):
         return False
 
     @classmethod
+    def _json_schema_contains_all(cls, outcomes: list[bool | None]) -> bool | None:
+        if False in outcomes:
+            return False
+        return None if None in outcomes else True
+
+    @classmethod
     def _json_schema_contains_match(
         cls, item: Any, matcher: Any, refs: tuple[Any, ...]
-    ) -> bool:
+    ) -> bool | None:
         if isinstance(matcher, bool):
             return matcher
+        return cls._json_schema_contains_all(
+            [
+                cls._json_schema_contains_keyword(item, keyword, expected, refs)
+                for keyword, expected in matcher
+            ]
+        )
+
+    @classmethod
+    def _json_schema_contains_keyword(
+        cls, item: Any, keyword: str, expected: Any, refs: tuple[Any, ...]
+    ) -> bool | None:
         number = isinstance(item, (int, float)) and not isinstance(item, bool)
         string = isinstance(item, str)
         mapping = isinstance(item, dict)
-        for keyword, expected in matcher:
-            match keyword:
-                case 'type':
-                    if not any(
-                        (name == 'null' and item is None)
-                        or (name == 'boolean' and isinstance(item, bool))
-                        or (
-                            name == 'integer'
-                            and number
-                            and (isinstance(item, int) or item.is_integer())
-                        )
-                        or (name == 'number' and number)
-                        or (name == 'string' and string)
-                        or (name == 'array' and isinstance(item, (list, tuple)))
-                        or (
-                            name == 'object'
-                            and (isinstance(item, dict) or isinstance(item, _Mapping))
-                        )
-                        for name in expected
-                    ):
-                        return False
-                case 'const':
-                    if not cls._json_schema_conditional_equal(item, expected):
-                        return False
-                case 'enum':
-                    if not any(
-                        cls._json_schema_conditional_equal(item, value)
-                        for value in expected
-                    ):
-                        return False
-                case 'pattern' | 'minLength' | 'maxLength' if string:
-                    if (
-                        (keyword == 'pattern' and not re.search(expected, item))
-                        or (keyword == 'minLength' and len(item) < expected)
-                        or (keyword == 'maxLength' and len(item) > expected)
-                    ):
-                        return False
-                case (
-                    'minimum'
-                    | 'exclusiveMinimum'
-                    | 'maximum'
-                    | 'exclusiveMaximum'
-                    | 'multipleOf'
-                ) if number:
-                    if (
-                        (keyword == 'minimum' and item < expected)
-                        or (keyword == 'exclusiveMinimum' and item <= expected)
-                        or (keyword == 'maximum' and item > expected)
-                        or (keyword == 'exclusiveMaximum' and item >= expected)
-                        or (
-                            keyword == 'multipleOf'
-                            and (
-                                not (item / expected).is_integer()
-                                if isinstance(expected, float)
-                                else item % expected != 0
-                            )
-                        )
-                    ):
-                        return False
-                case '$ref':
-                    if not cls._json_schema_contains_match(item, refs[expected], refs):
-                        return False
-                case 'allOf':
-                    if not all(
+        match keyword:
+            case '$ref':
+                return cls._json_schema_contains_match(item, refs[expected], refs)
+            case 'allOf':
+                return cls._json_schema_contains_all(
+                    [
                         cls._json_schema_contains_match(item, schema, refs)
                         for schema in expected
-                    ):
-                        return False
-                case 'required' if mapping:
-                    if any(name not in item for name in expected):
-                        return False
-                case 'properties' if mapping:
-                    if any(
-                        name in item
-                        and not cls._json_schema_contains_match(
-                            item[name], schema, refs
+                    ]
+                )
+            case _ if not cls._json_schema_contains_has_kind(item):
+                return None
+            case 'type':
+                return any(
+                    (name == 'null' and item is None)
+                    or (name == 'boolean' and isinstance(item, bool))
+                    or (
+                        name == 'integer'
+                        and number
+                        and (isinstance(item, int) or item.is_integer())
+                    )
+                    or (name == 'number' and number)
+                    or (name == 'string' and string)
+                    or (name == 'array' and isinstance(item, (list, tuple)))
+                    or (
+                        name == 'object'
+                        and (isinstance(item, dict) or isinstance(item, _Mapping))
+                    )
+                    for name in expected
+                )
+            case 'const' | 'enum' if not cls._json_schema_contains_is_json(item):
+                return None
+            case 'const':
+                return cls._json_schema_conditional_equal(item, expected)
+            case 'enum':
+                return any(
+                    cls._json_schema_conditional_equal(item, value)
+                    for value in expected
+                )
+            case 'pattern' | 'minLength' | 'maxLength' if string:
+                return not (
+                    (keyword == 'pattern' and not re.search(expected, item))
+                    or (keyword == 'minLength' and len(item) < expected)
+                    or (keyword == 'maxLength' and len(item) > expected)
+                )
+            case (
+                'minimum'
+                | 'exclusiveMinimum'
+                | 'maximum'
+                | 'exclusiveMaximum'
+                | 'multipleOf'
+            ) if number:
+                return not (
+                    (keyword == 'minimum' and item < expected)
+                    or (keyword == 'exclusiveMinimum' and item <= expected)
+                    or (keyword == 'maximum' and item > expected)
+                    or (keyword == 'exclusiveMaximum' and item >= expected)
+                    or (
+                        keyword == 'multipleOf'
+                        and (
+                            not (item / expected).is_integer()
+                            if isinstance(expected, float)
+                            else item % expected != 0
                         )
+                    )
+                )
+            case 'required' if mapping:
+                return all(name in item for name in expected)
+            case 'properties' if mapping:
+                return cls._json_schema_contains_all(
+                    [
+                        cls._json_schema_contains_match(item[name], schema, refs)
                         for name, schema in expected
-                    ):
-                        return False
-                case 'additionalProperties' if mapping:
-                    declared_names, schema = expected
-                    if any(
-                        name not in declared_names
-                        and not cls._json_schema_contains_match(value, schema, refs)
+                        if name in item
+                    ]
+                )
+            case 'additionalProperties' if mapping:
+                declared_names, schema = expected
+                return cls._json_schema_contains_all(
+                    [
+                        (
+                            cls._json_schema_contains_match(value, schema, refs)
+                            if isinstance(name, str)
+                            else None
+                        )
                         for name, value in item.items()
-                    ):
-                        return False
-                case 'minProperties' | 'maxProperties' if mapping:
-                    if (keyword == 'minProperties' and len(item) < expected) or (
-                        keyword == 'maxProperties' and len(item) > expected
-                    ):
-                        return False
+                        if name not in declared_names
+                    ]
+                )
+            case 'minProperties' | 'maxProperties' if mapping:
+                return not (
+                    (keyword == 'minProperties' and len(item) < expected)
+                    or (keyword == 'maxProperties' and len(item) > expected)
+                )
         return True
 
 
