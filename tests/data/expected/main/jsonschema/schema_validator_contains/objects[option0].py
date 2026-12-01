@@ -8,7 +8,7 @@ from collections.abc import Mapping as _Mapping
 from enum import Enum as _Enum
 from typing import Any, ClassVar, Literal
 
-from pydantic import BaseModel, ConfigDict, TypeAdapter, model_validator
+from pydantic import BaseModel, ConfigDict, RootModel, TypeAdapter, model_validator
 
 
 class _JsonSchemaRuntimeValidationBase(BaseModel):
@@ -448,6 +448,26 @@ class Probe(_JsonSchemaRuntimeValidationBaseCoreContains):
             ),
         ),
         (
+            (('forbiddenRef',),),
+            (
+                (
+                    ('type', ('object',)),
+                    (
+                        'properties',
+                        (
+                            ('secret', (('$ref', 0),)),
+                            ('hidden', (('$ref', 1),)),
+                            ('open', (('$ref', 2),)),
+                        ),
+                    ),
+                ),
+                1,
+                None,
+                (False, (('$ref', 0),), ()),
+            ),
+        ),
+        ((('disabledRef',),), ((('$ref', 0),), 1, None, (False,))),
+        (
             (('tree',),),
             (
                 (('$ref', 0),),
@@ -583,6 +603,8 @@ class Probe(_JsonSchemaRuntimeValidationBaseCoreContains):
     additional: list[dict[str, Any]] | None = None
     sized: list[dict[str, Any]] | None = None
     forbidden: list[dict[str, Any]] | None = None
+    forbiddenRef: list[dict[str, Any]] | None = None
+    disabledRef: list[dict[str, Any]] | None = None
     tree: list[dict[str, Any]] | None = None
     composed: list[dict[str, Any]] | None = None
     inline: list[dict[str, Any]] | None = None
@@ -618,6 +640,18 @@ class Loose(_JsonSchemaRuntimeValidationBase):
             'allow_unmatched': True,
         },
     )
+
+
+class Disabled(RootModel[Any]):
+    root: Any
+
+
+class DisabledAlias(RootModel[Disabled]):
+    root: Disabled
+
+
+class Enabled(RootModel[Any]):
+    root: Any
 
 
 Node.model_rebuild()

@@ -15,6 +15,10 @@
 {"sized": [{"a": 1}, {"a": 1, "b": 2, "c": 3, "d": 4}]} (invalid): rejected/rejected
 {"forbidden": [{"open": 1}]} (valid): accepted/accepted
 {"forbidden": [{"secret": 1}]} (invalid): rejected/rejected
+{"forbiddenRef": [{"open": 1}, {}]} (valid): accepted/accepted
+{"forbiddenRef": [{"secret": 1}]} (invalid): rejected/rejected
+{"forbiddenRef": [{"hidden": 1}]} (invalid): rejected/rejected
+{"disabledRef": [{}]} (invalid): rejected/rejected
 {"tree": [{"value": 1, "child": {"value": 2}}, {"value": 3}]} (invalid): rejected/rejected
 {"tree": [{"value": 1, "child": {"value": "x"}}, {"value": 3}]} (valid): accepted/accepted
 {"refSiblings": [{"kind": "target"}]} (invalid): rejected/rejected

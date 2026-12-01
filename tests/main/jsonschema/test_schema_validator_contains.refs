@@ -22,7 +22,7 @@ option1	main/jsonschema/schema_validator_contains/objects[option1].py
 option2	main/jsonschema/schema_validator_contains/objects[option2].payloads.txt	= main/jsonschema/schema_validator_contains/objects[option0].payloads.txt
 option2	main/jsonschema/schema_validator_contains/objects[option2].py	= main/jsonschema/schema_validator_contains/objects[option0].py
 option3	main/jsonschema/schema_validator_contains/objects[option3].payloads.txt	= main/jsonschema/schema_validator_contains/objects[option0].payloads.txt
-option3	main/jsonschema/schema_validator_contains/objects[option3].py	= main/jsonschema/schema_validator_contains/objects[option0].py
+option3	main/jsonschema/schema_validator_contains/objects[option3].py
 option4	main/jsonschema/schema_validator_contains/objects[option4].payloads.txt
 option4	main/jsonschema/schema_validator_contains/objects[option4].py
 [test_schema_validator_contains_rule_scope]

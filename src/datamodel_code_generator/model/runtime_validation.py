@@ -243,8 +243,8 @@ class ContainsRule:
 
     ``matcher`` holds the keywords of the ``contains`` schema as (keyword, value) pairs; the count must be at least
     ``min_contains`` and at most ``max_contains`` where each is set. A subschema of an object keyword is a matcher or a
-    boolean, and a ``("$ref", index)`` pair names the matcher ``refs[index]`` of its target. ``key`` writes the
-    matcher and the targets, so that a rule whose const is ``1`` never equals or hashes as one whose const is
+    boolean, and a ``("$ref", index)`` pair names ``refs[index]``, the matcher or boolean of its target. ``key`` writes
+    the matcher and the targets, so that a rule whose const is ``1`` never equals or hashes as one whose const is
     ``true``.
     """
 
@@ -252,7 +252,7 @@ class ContainsRule:
     matcher: ContainsMatcher = field(compare=False)
     min_contains: int | None
     max_contains: int | None
-    refs: tuple[ContainsMatcher, ...] = field(default=(), compare=False)
+    refs: tuple[ContainsMatcher | bool, ...] = field(default=(), compare=False)
     key: str = field(init=False)
 
     def __post_init__(self) -> None:

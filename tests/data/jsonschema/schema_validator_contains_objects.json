@@ -77,6 +77,35 @@
         }
       }
     },
+    "forbiddenRef": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "contains": {
+        "type": "object",
+        "properties": {
+          "secret": {
+            "$ref": "#/$defs/Disabled"
+          },
+          "hidden": {
+            "$ref": "#/$defs/DisabledAlias"
+          },
+          "open": {
+            "$ref": "#/$defs/Enabled"
+          }
+        }
+      }
+    },
+    "disabledRef": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      },
+      "contains": {
+        "$ref": "#/$defs/Disabled"
+      }
+    },
     "tree": {
       "type": "array",
       "items": {
@@ -273,6 +302,11 @@
           "const": "a"
         }
       }
-    }
+    },
+    "Disabled": false,
+    "DisabledAlias": {
+      "$ref": "#/$defs/Disabled"
+    },
+    "Enabled": true
   }
 }

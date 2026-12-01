@@ -100,6 +100,10 @@ OBJECT_DOCUMENTS = (
     {"sized": [{"a": 1}, {"a": 1, "b": 2, "c": 3, "d": 4}]},
     {"forbidden": [{"open": 1}]},
     {"forbidden": [{"secret": 1}]},
+    {"forbiddenRef": [{"open": 1}, {}]},
+    {"forbiddenRef": [{"secret": 1}]},
+    {"forbiddenRef": [{"hidden": 1}]},
+    {"disabledRef": [{}]},
     {"tree": [{"value": 1, "child": {"value": 2}}, {"value": 3}]},
     {"tree": [{"value": 1, "child": {"value": "x"}}, {"value": 3}]},
     {"refSiblings": [{"kind": "target"}]},
@@ -230,8 +234,10 @@ def test_schema_validator_contains_objects(output_file: Path, option: tuple[str,
 
     ``required``, ``properties``, ``additionalProperties``, ``minProperties``, ``maxProperties``, ``allOf`` and a
     local ``$ref``, also a recursive one and one with keywords beside it, are read in nested subschemas too; an object
-    keyword passes a value that is no object. A contains with a keyword the matcher does not read anywhere inside, or
-    a nested enum ``--ignore-enum-constraints`` drops, gets no count.
+    keyword passes a value that is no object. A ``$ref`` to a boolean schema, also through another ``$ref``, matches
+    as the boolean written in place: ``false`` matches no value, also as the contains schema itself. A contains with
+    a keyword the matcher does not read anywhere inside, or a nested enum ``--ignore-enum-constraints`` drops, gets no
+    count.
     """
     run_main_and_assert(
         input_path=OBJECTS_PATH,

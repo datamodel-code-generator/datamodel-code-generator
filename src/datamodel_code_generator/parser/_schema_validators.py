@@ -1319,7 +1319,7 @@ class _ContainsRefs:
 
     def __init__(self) -> None:
         """Start with no target."""
-        self.matchers: list[ContainsMatcher] = []
+        self.matchers: list[ContainsMatcher | bool] = []
         self.indexes: dict[_TargetNode, int] = {}
 
 
@@ -1438,9 +1438,16 @@ def _contains_subschema_matcher(
     const_support: bool,
     in_resource: bool,
 ) -> ContainsMatcher | bool | None:
-    """Return the matcher of a subschema of a contains matcher's schema (``_contains_matcher``); a boolean is itself."""
+    """Return the matcher of a subschema of a contains matcher's schema (``_contains_matcher``) or a ``$ref`` target.
+
+    A boolean schema is itself, also the ``false`` a ``$ref`` loads (``is_boolean_schema_false``), so that a schema
+    reached by a reference matches as the same schema written in place; the ``true`` it loads is an empty schema, whose
+    matcher has no keyword and matches every value as ``true`` does.
+    """
     if isinstance(schema, bool):
         return schema
+    if schema.is_boolean_schema_false:
+        return False
     return _contains_matcher(parser, schema, refs, const_support=const_support, in_resource=in_resource)
 
 
@@ -1460,7 +1467,11 @@ def _contains_ref(
         index = refs.indexes[node] = len(refs.matchers)
         refs.matchers.append(())
         target = _schema_refs.load_ref_schema_object(parser, ref)
-        if (target_matcher := _contains_matcher(parser, target, refs, const_support=const_support)) is None:
+        if (
+            target_matcher := _contains_subschema_matcher(
+                parser, refs, schema=target, const_support=const_support, in_resource=False
+            )
+        ) is None:
             return None
         refs.matchers[index] = target_matcher
     return ("$ref", index)
