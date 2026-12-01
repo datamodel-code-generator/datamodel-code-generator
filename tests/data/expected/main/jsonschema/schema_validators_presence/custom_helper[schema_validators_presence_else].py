@@ -11,12 +11,6 @@ from pydantic import BaseModel, model_validator
 
 
 class _JsonSchemaRuntimeValidationBase(BaseModel):
-
-    @model_validator(mode='before')
-    @classmethod
-    def _validate_json_schema_runtime_rules(cls, data: Any) -> Any:
-        return data
-
     __json_schema_conditional_required__: ClassVar[tuple[Any, ...]] = ()
 
     @model_validator(mode='before')
@@ -133,6 +127,11 @@ class _JsonSchemaRuntimeValidationBase(BaseModel):
                     )
                 )
         return value == expected
+
+    @model_validator(mode='before')
+    @classmethod
+    def _validate_json_schema_runtime_rules(cls, data: Any) -> Any:
+        return data
 
 
 class PresenceRules(_JsonSchemaRuntimeValidationBase):

@@ -154,6 +154,7 @@ from datamodel_code_generator.model.runtime_validation import (
     _is_internal_schema_runtime_validation,
     alias_keeps_string_pattern,
     alias_pattern_counter,
+    conditional_value_uses_json_equality,
     unique_items_path_uses_regex,
 )
 from datamodel_code_generator.python_literal import (
@@ -1685,13 +1686,24 @@ def _python_layer_rules(runtime_validation: SchemaRuntimeValidation) -> tuple[bo
     )
 
 
-def _join_core_helper(template_text: str, rule_helpers: str) -> str:
-    """Return the core helper: the class the template writes, then the part ``render_core_rule_helpers`` writes."""
+def _join_core_helper(template_text: str, class_name: str, rule_helpers: str) -> str:
+    """Return the core helper: the class the template writes, the part ``render_core_rule_helpers`` writes first in it.
+
+    The part opens the class body: Pydantic runs the before validators of a class from the last one written, so its
+    group checks read the values the template's patternProperties rules coerce, and whatever the template writes after
+    the class stays outside it.
+    """
     template_text = template_text.rstrip()
     if not rule_helpers:
         return template_text
-    separator = "\n" if template_text.endswith(":") else "\n\n"
-    return f"{template_text}{separator}{rule_helpers}"
+    if (header := re.search(rf"^class {re.escape(class_name)}\b.*:[ \t]*$", template_text, re.MULTILINE)) is None:
+        msg = (
+            f"The schema runtime validation helper template writes no one-line class header for {class_name}, "
+            "which the generated required-group checks go into. Write the class or remove the helper override."
+        )
+        raise Error(msg)
+    body = template_text[header.end() :].lstrip("\n")
+    return f"{template_text[: header.end()]}\n{rule_helpers}" + (f"\n\n{body}" if body else "")
 
 
 _CORE_RULE_GROUP_FACTS: tuple[str, ...] = (
@@ -1725,6 +1737,44 @@ sees, so that a copy of an earlier template writes no second group check."""
 def _needs_core_rule_helpers(facts: Mapping[str, bool]) -> bool:
     """Return whether the core helper of a module holds a part ``render_core_rule_helpers`` writes."""
     return any(facts.get(fact) for fact in (*_CORE_RULE_GROUP_FACTS, "has_json_value"))
+
+
+def _core_helper_facts(
+    runtime_validations: list[SchemaRuntimeValidation], *, custom_helper: bool
+) -> tuple[dict[str, bool], dict[str, bool]]:
+    """Return the facts the core helper template reads and those ``render_core_rule_helpers`` reads for a module.
+
+    A helper template a user overrides keeps the contract of 0.106.0 where it served the module's rules: it reads the
+    facts of that release and writes the rows and checks of the oneOf, anyOf and if/then required rules and the JSON
+    value helpers itself, and the generated part adds only the evaluators the Python-rendered layers call. That contract
+    refused not-required groups and presence-only conditions; for those, as for the built-in template, the generated
+    part checks every group and the template reads none of its facts.
+    """
+    facts = _helper_template_facts(runtime_validations)
+    expected_values = [
+        expected
+        for runtime_validation in runtime_validations
+        for rule in runtime_validation.conditional_required
+        for _names, expected in rule.condition
+    ]
+    if not custom_helper or facts["has_not_required_groups"] or not all(expected_values):
+        return {fact: value for fact, value in facts.items() if fact not in _CORE_RULE_FACTS}, facts
+    layer_conditions = any(
+        runtime_validation.conditional_bounds
+        or any(rule.conditional_rules for rule in runtime_validation.required_group_paths)
+        for runtime_validation in runtime_validations
+    )
+    return {
+        **facts,
+        "has_conditional_presence": False,
+        "has_conditional_json_equality": layer_conditions
+        or any(
+            rule.uses_json_equality
+            for runtime_validation in runtime_validations
+            for rule in runtime_validation.contains
+        )
+        or any(conditional_value_uses_json_equality(value) for expected in expected_values for value in expected),
+    }, {"has_required_group_paths": facts["has_required_group_paths"], "has_conditions": layer_conditions}
 
 
 def _helper_template_facts(runtime_validations: list[SchemaRuntimeValidation]) -> dict[str, bool]:
@@ -2909,11 +2959,16 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
         additional_imports = model._additional_imports  # noqa: SLF001
         helper_imports = (IMPORT_MODEL_VALIDATOR, IMPORT_ANY, IMPORT_CLASSVAR)
         facts = _helper_template_facts(runtime_validations)
-        writes_python_helpers = any(local_helpers[1:]) or (has_local_core_helper and _needs_core_rule_helpers(facts))
+        custom_helper = (
+            model.custom_template_dir is not None
+            and cls._has_custom_schema_runtime_validation_helper(model)
+            and overrides_builtin_templates(model.custom_template_dir)
+        )
+        _, rule_facts = _core_helper_facts(runtime_validations, custom_helper=custom_helper)
         if (
-            writes_python_helpers
-            or not cls._has_custom_schema_runtime_validation_helper(model)
-            or (model.custom_template_dir is not None and not overrides_builtin_templates(model.custom_template_dir))
+            any(local_helpers[1:])
+            or not custom_helper
+            or (has_local_core_helper and _needs_core_rule_helpers(rule_facts))
         ):
             helper_imports += (
                 Import(from_="collections.abc", import_="Mapping", alias="_Mapping", keep_unaliased=True),
@@ -3164,23 +3219,21 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
             (model.custom_template_dir for model in models if model.custom_template_dir is not None),
             None,
         )
-        facts = _helper_template_facts(runtime_validations)
-        context: dict[str, Any] = {
-            "schema_runtime_validation_base_class_name": base_class_name,
-            **{fact: value for fact, value in facts.items() if fact not in _CORE_RULE_FACTS},
-        }
-        rule_helpers = render_core_rule_helpers(facts)
-        if renderer := _builtin_renderer(
-            cls, cls.SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH, custom_template_dir
-        ):
-            return _join_core_helper(renderer(**context), rule_helpers)
-
         custom_template_path = (
             custom_template_dir / cls.SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH
             if custom_template_dir is not None and overrides_builtin_templates(custom_template_dir)
             else None
         )
-        if custom_template_path is not None and custom_template_path.is_file() and context["has_unique_items"]:
+        custom_helper = custom_template_path is not None and custom_template_path.is_file()
+        template_facts, rule_facts = _core_helper_facts(runtime_validations, custom_helper=custom_helper)
+        context: dict[str, Any] = {"schema_runtime_validation_base_class_name": base_class_name, **template_facts}
+        rule_helpers = render_core_rule_helpers(rule_facts)
+        if renderer := _builtin_renderer(
+            cls, cls.SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH, custom_template_dir
+        ):
+            return _join_core_helper(renderer(**context), base_class_name, rule_helpers)
+
+        if custom_helper and context["has_unique_items"]:
             msg = (
                 f"Custom schema runtime validation helper {custom_template_path} overrides do not yet support "
                 "generated uniqueItems validation. Remove the helper override or disable schema validators."
@@ -3190,7 +3243,7 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
             Path(cls.SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH),
             custom_template_dir,
         )
-        return _join_core_helper(template.render(**context), rule_helpers)
+        return _join_core_helper(template.render(**context), base_class_name, rule_helpers)
 
     @classmethod
     @override

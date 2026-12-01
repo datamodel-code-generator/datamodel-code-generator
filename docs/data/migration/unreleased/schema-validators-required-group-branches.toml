@@ -4,7 +4,7 @@ category = "experimental"
 kind = "experimental"
 action = "review"
 title = "Schema validators check required groups in if/then/else branches and at referenced sites"
-summary = "With `--generate-schema-validators` (or `--schema-validator-type pydantic-v2`), the shared base checks the `oneOf`, `anyOf` and `not` required-property groups and the `required` of an if/then/else branch with one evaluator written in Python beside the template part of the base. The rows of the models are unchanged; a payload that breaks two rules may report another of them first. A custom `schema_runtime_validation_helpers.jinja2` no longer stops generation for presence-only conditions or `not` groups: the base it writes gets the group checks after it. An if condition reads a property by the first input name present, as the numeric bounds layer does. The `oneOf`, `anyOf`, `not` (a `not` of an `anyOf` of required groups too) and `required` group rules that the `then` and `else` of an if/then/else put beside their own `required` are checked for the branch the condition selects. A property, array item or map value typed as a class by a `$ref` whose siblings the draft applies, or by an allOf with one `$ref` and no model of its own, is checked for the required names, `oneOf`, `anyOf`, `not` groups and if/then/else branches beside the `$ref` that the referenced schema does not hold itself; the names are the input names of the referenced class once it is generated, else the names of the schema, and with `--allow-population-by-field-name`, `--alias-generator` or `--use-serialization-alias` such a site gets no check. Class names, fields, types and bases are unchanged, and without the option nothing changes."
+summary = "With `--generate-schema-validators` (or `--schema-validator-type pydantic-v2`), the shared base checks the `oneOf`, `anyOf` and `not` required-property groups and the `required` of an if/then/else branch with one evaluator written in Python beside the template part of the base. The rows of the models are unchanged; a payload that breaks two rules may report another of them first. A custom `schema_runtime_validation_helpers.jinja2` keeps writing the `oneOf`, `anyOf` and if/then `required` checks and the value comparison it wrote before, and the class it writes opens with the evaluator the branch and site rules call; for presence-only conditions or `not` groups, which stopped generation with such a template, the generated part writes every group check at the top of that class instead. An if condition reads a property by the first input name present, as the numeric bounds layer does. The `oneOf`, `anyOf`, `not` (a `not` of an `anyOf` of required groups too) and `required` group rules that the `then` and `else` of an if/then/else put beside their own `required` are checked for the branch the condition selects. A property, array item or map value typed as a class by a `$ref` whose siblings the draft applies, or by an allOf with one `$ref` and no model of its own, is checked for the required names, `oneOf`, `anyOf`, `not` groups and if/then/else branches beside the `$ref` that the referenced schema does not hold itself; the names are the input names of the referenced class once it is generated, else the names of the schema, and with `--allow-population-by-field-name`, `--alias-generator` or `--use-serialization-alias` such a site gets no check. Class names, fields, types and bases are unchanged, and without the option nothing changes."
 refs = ["#7725", "#7700", "#7701", "#7702"]
 decision = ["#7725"]
 affects = { experimental = ["cli-option.generate-schema-validators", "cli-option.schema-validator-type"] }
@@ -66,8 +66,10 @@ covers = [
     "main/jsonschema/main_jsonschema/conditional_json_equality[zero-True-builtin-cli].py",
     "main/jsonschema/main_jsonschema/conditional_json_equality[zero-True-external-api].py",
     "main/jsonschema/main_jsonschema/conditional_json_equality[zero-True-external-cli].py",
+    "main/jsonschema/main_jsonschema/generate_schema_validator_type_public_api.py",
     "main/jsonschema/main_jsonschema/generate_schema_validators.py",
     "main/jsonschema/main_jsonschema/generate_schema_validators_conditional_const_beside_enum.py",
+    "main/jsonschema/main_jsonschema/generate_schema_validators_extra_template_collision.py",
     "main/jsonschema/main_jsonschema/generate_schema_validators_property_count.py",
     "main/jsonschema/main_jsonschema/inline_allof_validators[anyof-api-builtin].py",
     "main/jsonschema/main_jsonschema/inline_allof_validators[anyof-api-external].py",
@@ -106,14 +108,6 @@ covers = [
     "main/jsonschema/main_jsonschema/inline_allof_validators[referenced-cli-builtin].py",
     "main/jsonschema/main_jsonschema/inline_allof_validators[referenced-cli-external].py",
     "main/jsonschema/main_jsonschema/leaf_schema_traversal_cli[children-conditional-reference].py",
-    "main/jsonschema/main_jsonschema/main_builtin_boolean_wrapping[and-builtin-api].py",
-    "main/jsonschema/main_jsonschema/main_builtin_boolean_wrapping[and-builtin-cli].py",
-    "main/jsonschema/main_jsonschema/main_builtin_boolean_wrapping[and-external-api].py",
-    "main/jsonschema/main_jsonschema/main_builtin_boolean_wrapping[and-external-cli].py",
-    "main/jsonschema/main_jsonschema/main_builtin_boolean_wrapping[or-builtin-api].py",
-    "main/jsonschema/main_jsonschema/main_builtin_boolean_wrapping[or-builtin-cli].py",
-    "main/jsonschema/main_jsonschema/main_builtin_boolean_wrapping[or-external-api].py",
-    "main/jsonschema/main_jsonschema/main_builtin_boolean_wrapping[or-external-cli].py",
     "main/jsonschema/main_jsonschema/pattern_property_intersections[builtin-api-True-undeclared_required_object].py",
     "main/jsonschema/main_jsonschema/pattern_property_intersections[builtin-api-True-undeclared_root_required].py",
     "main/jsonschema/main_jsonschema/pattern_property_intersections[builtin-cli-True-undeclared_required_object].py",
@@ -126,12 +120,11 @@ covers = [
     "main/jsonschema/main_jsonschema/property_count_cross_module_with_generic_base_class/",
     "main/jsonschema/main_jsonschema/schema_validator_legacy_custom_helper[bundled-api].py",
     "main/jsonschema/main_jsonschema/schema_validator_legacy_custom_helper[bundled-cli].py",
-    "main/jsonschema/main_jsonschema/schema_validator_legacy_custom_helper[legacy-api].py",
-    "main/jsonschema/main_jsonschema/schema_validator_legacy_custom_helper[legacy-cli].py",
     "main/jsonschema/main_jsonschema/schema_validator_mapping_inputs[api-builtin].py",
     "main/jsonschema/main_jsonschema/schema_validator_mapping_inputs[api-external].py",
     "main/jsonschema/main_jsonschema/schema_validator_mapping_inputs[cli-builtin].py",
     "main/jsonschema/main_jsonschema/schema_validator_mapping_inputs[cli-external].py",
+    "main/jsonschema/main_jsonschema/schema_validator_type_pydantic_v2.py",
     "main/jsonschema/main_jsonschema/schema_validators_inherit_runtime_base_through_plain_model.py",
     "main/jsonschema/main_jsonschema/undeclared_required[builtin-api-True-alias_open].py",
     "main/jsonschema/main_jsonschema/undeclared_required[builtin-api-True-closed].py",
@@ -177,10 +170,15 @@ covers = [
     "main/jsonschema/schema_validator_contains/schema_validator_contains[option2].py",
     "main/jsonschema/schema_validator_contains/schema_validator_contains[option3].py",
     "main/jsonschema/schema_validator_contains/schema_validator_contains[option4].py",
+    "main/jsonschema/schema_validator_required_groups/custom_helper.payloads.txt",
+    "main/jsonschema/schema_validator_required_groups/custom_helper.py",
+    "main/jsonschema/schema_validator_required_groups/custom_helper_without_class.txt",
     "main/jsonschema/schema_validator_required_groups/issue_7702.payloads.txt",
     "main/jsonschema/schema_validator_required_groups/issue_7702.py",
     "main/jsonschema/schema_validator_required_groups/mapped_site[default].py",
     "main/jsonschema/schema_validator_required_groups/mapped_site[population_by_field_name].py",
+    "main/jsonschema/schema_validator_required_groups/modules.payloads.txt",
+    "main/jsonschema/schema_validator_required_groups/modules/",
     "main/jsonschema/schema_validator_required_groups/read_only.payloads.txt",
     "main/jsonschema/schema_validator_required_groups/read_only.py",
     "main/jsonschema/schema_validator_required_groups/schema_validator_required_groups[default].payloads.txt",
@@ -274,7 +272,6 @@ covers = [
     "model/compiled_templates/every_built_in_template_matches_its_jinja_oracle.rendered.txt",
     "model/compiled_templates/external_base_model_module_helper_stays_on_jinja.rendered.txt",
     "model/compiled_templates/external_base_model_module_helper_stays_on_jinja.template.txt",
-    "model/compiled_templates/module_runtime_validation_helper_uses_generated_or_custom_jinja_renderer.custom.txt",
     "model/compiled_templates/module_runtime_validation_helper_uses_generated_or_custom_jinja_renderer.rendered.txt",
     "model/compiled_templates/module_runtime_validation_helper_uses_generated_or_custom_jinja_renderer.template.txt",
 ]

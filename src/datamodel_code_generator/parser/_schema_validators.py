@@ -621,6 +621,7 @@ def has_core_schema_runtime_rules(parser: SchemaValidatorsHost, runtime_validati
         or runtime_validation.required_groups
         or runtime_validation.conditional_required
         or runtime_validation.unique_items
+        or runtime_validation.required_group_paths
     )
 
 

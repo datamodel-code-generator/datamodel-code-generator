@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pick",
+  "type": "object",
+  "properties": {
+    "kind": {"type": "string"},
+    "a": {"type": "integer"},
+    "b": {"type": "integer"},
+    "c": {"type": "integer"},
+    "d": {"type": "integer"}
+  },
+  "if": {"properties": {"kind": {"const": "x"}}, "required": ["kind"]},
+  "then": {"required": ["a"], "anyOf": [{"required": ["c"]}, {"required": ["d"]}]},
+  "else": {"required": ["b"]}
+}

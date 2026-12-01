@@ -51,3 +51,7 @@
 {"oneFirst": {"kind": true}} (invalid): rejected/rejected
 {"oneFirst": {"kind": 1}} (invalid): rejected/rejected
 {"oneFirst": {"kind": true, "note": "n"}} (valid): accepted/accepted
+{"coerced": {"x": 2, "a": 1}} (valid): accepted/accepted
+{"coerced": {"x": "2", "a": 1}} (invalid): accepted/accepted
+{"coerced": {"x": "2", "b": 1}} (invalid): rejected/rejected
+{"coerced": {"x": 3, "b": 1}} (valid): accepted/accepted

@@ -14,7 +14,8 @@
     "child": {"$ref": "#/$defs/Child"},
     "names": {"$ref": "#/$defs/Names"},
     "trueFirst": {"$ref": "#/$defs/TrueFirst"},
-    "oneFirst": {"$ref": "#/$defs/OneFirst"}
+    "oneFirst": {"$ref": "#/$defs/OneFirst"},
+    "coerced": {"$ref": "#/$defs/Coerced"}
   },
   "$defs": {
     "Partition": {
@@ -119,6 +120,14 @@
         {"if": {"properties": {"kind": {"const": 1}}, "required": ["kind"]}, "then": {"required": ["note"]}},
         {"if": {"properties": {"kind": {"const": true}}, "required": ["kind"]}, "then": {"required": ["note"]}}
       ]
+    },
+    "Coerced": {
+      "type": "object",
+      "properties": {"a": {"type": "integer"}, "b": {"type": "integer"}},
+      "patternProperties": {"^x$": {"type": "integer", "minimum": 2}},
+      "if": {"properties": {"x": {"const": 2}}, "required": ["x"]},
+      "then": {"required": ["a"]},
+      "else": {"required": ["b"]}
     }
   }
 }

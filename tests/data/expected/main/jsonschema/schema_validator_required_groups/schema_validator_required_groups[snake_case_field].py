@@ -9,7 +9,7 @@ from enum import Enum
 from enum import Enum as _Enum
 from typing import Any, ClassVar
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, conint, model_validator
 
 
 class _JsonSchemaRuntimeValidationBase(BaseModel):
@@ -145,6 +145,62 @@ class _JsonSchemaRuntimeValidationBase(BaseModel):
                     )
                 )
         return value == expected
+
+    __json_schema_pattern_properties__: ClassVar[tuple[Any, ...]] = ()
+
+    @model_validator(mode='before')
+    @classmethod
+    def _validate_json_schema_runtime_rules(cls, data: Any) -> Any:
+        data = cls._validate_json_schema_pattern_properties(data)
+        return data
+
+    @classmethod
+    def _validate_json_schema_pattern_properties(cls, data: Any) -> Any:
+        if not (isinstance(data, dict) or isinstance(data, _Mapping)):
+            return data
+        values = data
+        for rule in cls.__json_schema_pattern_properties__:
+            pattern_adapters = None
+            additional_adapter = None
+            for key, value in data.items():
+                if key in rule['declared_properties']:
+                    continue
+                if any(
+                    re.search(pattern, key) for pattern in rule['rejected_patterns']
+                ):
+                    raise ValueError(
+                        f'Property {key!r} is not allowed by patternProperties'
+                    )
+                matched = False
+                for index, (pattern, value_type) in enumerate(
+                    rule['pattern_properties'],
+                ):
+                    if not re.search(pattern, key):
+                        continue
+                    matched = True
+                    if pattern_adapters is None:
+                        pattern_adapters = {}
+                    if (adapter := pattern_adapters.get(index)) is None:
+                        adapter = TypeAdapter(value_type)
+                        pattern_adapters[index] = adapter
+                    value = adapter.validate_python(value)
+                if matched:
+                    if values is data:
+                        values = dict(data)
+                    values[key] = value
+                    continue
+                if rule['additional_property_type'] is not None:
+                    if additional_adapter is None:
+                        additional_adapter = TypeAdapter(
+                            rule['additional_property_type'],
+                        )
+                    if values is data:
+                        values = dict(data)
+                    values[key] = additional_adapter.validate_python(value)
+                    continue
+                if not rule['allow_unmatched']:
+                    raise ValueError(f'Unexpected property {key!r}')
+        return values
 
 
 class _JsonSchemaRuntimeValidationBaseCoreRequiredGroupPaths(
@@ -527,6 +583,33 @@ class OneFirst(_JsonSchemaRuntimeValidationBase):
     note: str | None = None
 
 
+class Coerced(_JsonSchemaRuntimeValidationBase):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+
+    __json_schema_pattern_properties__: ClassVar[tuple[Any, ...]] = (
+        {
+            'declared_properties': ('a', 'b'),
+            'rejected_patterns': (),
+            'pattern_properties': (('^x$', conint(ge=2)),),
+            'additional_property_type': None,
+            'allow_unmatched': True,
+        },
+    )
+
+    __json_schema_conditional_required__: ClassVar[tuple[Any, ...]] = (
+        {
+            'condition': ((('x',), (2,)),),
+            'then_required_groups': ((('a',),),),
+            'else_required_groups': ((('b',),),),
+        },
+    )
+
+    a: int | None = None
+    b: int | None = None
+
+
 class Groups(BaseModel):
     partition: Partition | None = None
     rounds: Rounds | None = None
@@ -540,3 +623,4 @@ class Groups(BaseModel):
     names: Names | None = None
     true_first: TrueFirst | None = Field(None, alias='trueFirst')
     one_first: OneFirst | None = Field(None, alias='oneFirst')
+    coerced: Coerced | None = None
