@@ -132,6 +132,7 @@ def test_main_avro_fixed_reference_default(output_file: Path) -> None:
         ),
         pytest.param("record_default_shadowed_namespace", DataModelType.PydanticV2BaseModel, {}, "pydantic_v2"),
         pytest.param("record_default_shadowed_namespace", DataModelType.DataclassesDataclass, {}, "dataclass"),
+        pytest.param("record_default_shadowed_namespace", DataModelType.MsgspecStruct, {}, "msgspec"),
     ],
     ids=[
         "pydantic_v2",
@@ -140,6 +141,7 @@ def test_main_avro_fixed_reference_default(output_file: Path) -> None:
         "type-overrides",
         "shadowed-pydantic_v2",
         "shadowed-dataclass",
+        "shadowed-msgspec",
     ],
 )
 def test_main_avro_record_default_from_another_namespace(
@@ -147,7 +149,7 @@ def test_main_avro_record_default_from_another_namespace(
 ) -> None:
     """Read a record or fixed default against the named schema it refers to, whichever namespace refers to it.
 
-    A namespace that defines a schema of the same name keeps the default read against that schema. msgspec decodes no
+    A namespace that defines a schema of the same name does not take the default. msgspec decodes no
     union of untagged Structs, so msgspec output warns about the root union.
     """
     with (

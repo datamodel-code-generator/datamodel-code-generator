@@ -36,7 +36,7 @@ class BetaChild:
 @dataclass
 class Consumer:
     field: AlphaChild | None = field(
-        default_factory=lambda: AlphaChild(leaf={'raw': 'D'})
+        default_factory=lambda: AlphaChild(leaf={'raw': b'D'})
     )
 
 

@@ -386,6 +386,8 @@ pydantic_v2	main/avro/main_avro/record_default_from_another_namespace[pydantic_v
 pydantic_v2	main/avro/main_avro/record_default_from_another_namespace[pydantic_v2].txt
 shadowed-dataclass	main/avro/main_avro/record_default_from_another_namespace[shadowed-dataclass].py
 shadowed-dataclass	main/avro/main_avro/record_default_from_another_namespace[shadowed-dataclass].txt
+shadowed-msgspec	main/avro/main_avro/record_default_from_another_namespace[shadowed-msgspec].py
+shadowed-msgspec	main/avro/main_avro/record_default_from_another_namespace[shadowed-msgspec].txt
 shadowed-pydantic_v2	main/avro/main_avro/record_default_from_another_namespace[shadowed-pydantic_v2].py
 shadowed-pydantic_v2	main/avro/main_avro/record_default_from_another_namespace[shadowed-pydantic_v2].txt
 type-overrides	main/avro/main_avro/record_default_from_another_namespace[type-overrides].py

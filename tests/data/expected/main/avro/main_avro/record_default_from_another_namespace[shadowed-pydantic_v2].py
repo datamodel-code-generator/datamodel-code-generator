@@ -28,7 +28,7 @@ class BetaChild(BaseModel):
 
 
 class Consumer(BaseModel):
-    field: AlphaChild | None = Field({'leaf': {'raw': 'D'}}, validate_default=True)
+    field: AlphaChild | None = Field({'leaf': {'raw': b'D'}}, validate_default=True)
 
 
 class Model(RootModel[Outer | BetaLeaf | BetaChild | Consumer]):

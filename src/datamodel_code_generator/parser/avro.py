@@ -553,7 +553,6 @@ class _AvroSchemaConverter:
             fullname = self._resolve_fullname(schema, namespace)
             if (named_schema := self.named_schemas.get(fullname)) is None:
                 return value
-            fullname = self._legacy_default_fullname(named_schema, namespace, fullname)
             if named_schema.get("type") == "record" and isinstance(value, dict):
                 return self._convert_default_mapping(value, named_schema, namespace, type_override, fullname=fullname)
             if named_schema.get("type") != "fixed":
@@ -561,16 +560,6 @@ class _AvroSchemaConverter:
             if named_schema.get("logicalType") in {"decimal", "duration"} and self._convert_logical_defaults:
                 return self._convert_logical_bytes_default(value, named_schema, type_override, fullname=fullname)
         return self._decode_bytes_default(value)
-
-    def _legacy_default_fullname(self, named_schema: JsonSchema, namespace: str | None, fullname: str) -> str:
-        """Return the full name a default read against ``named_schema`` found by name uses for its scope.
-
-        Released versions took the name of the schema in the referring namespace, which is another schema when that
-        namespace defines one of the same name and no schema at all (a KeyError) otherwise: only that second case
-        takes the full name the schema was found under.
-        """
-        legacy = self._fullname_from_named_schema(named_schema, namespace)
-        return legacy if legacy in self.names else fullname
 
     @staticmethod
     def _decode_bytes_default(value: Any) -> Any:

@@ -1,1 +1,1 @@
-Consumer(field=AlphaChild(leaf={'raw': 'D'}))
+Consumer(field=AlphaChild(leaf={'raw': b'D'}))
