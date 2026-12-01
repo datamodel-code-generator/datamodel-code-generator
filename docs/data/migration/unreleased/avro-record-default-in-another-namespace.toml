@@ -4,6 +4,9 @@ category = "crash-fix"
 title = "An Avro record or fixed default of a schema defined in another namespace is read in its own scope"
 summary = "An Avro default of a record or fixed schema that a field names from another namespace (alpha.Child referred to from beta, as a field, an array item, a map value, a union branch, a wrapped type or an unqualified name of the null namespace) stopped generation with KeyError: 'beta.Child'. The default is now read against the schema the name resolves to, in that schema's namespace, as it was for a schema written with its namespace key."
 refs = ["#7715"]
+kind = "default-output"
+action = "none"
+source = "release-note"
 covers = [
     "main/avro/main_avro/record_default_from_another_namespace[dataclass].py",
     "main/avro/main_avro/record_default_from_another_namespace[dataclass].txt",

@@ -1,0 +1,1 @@
+R(text_or_binary=Binary(level='HIGH', raw=b'A'))

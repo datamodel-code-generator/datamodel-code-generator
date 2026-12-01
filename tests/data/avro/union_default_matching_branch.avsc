@@ -1,0 +1,26 @@
+[
+{"type": "record", "name": "Inner", "namespace": "x", "fields": [{"name": "raw", "type": "bytes"}]},
+{"type": "fixed", "name": "Hash", "namespace": "x", "size": 2},
+{"type": "fixed", "name": "Money", "namespace": "x", "size": 2, "logicalType": "decimal", "precision": 4, "scale": 2},
+{"type": "record", "name": "R", "namespace": "x", "fields": [
+  {"name": "u01_bytes", "type": ["null", "bytes"], "default": "A"},
+  {"name": "u02_date", "type": ["null", {"type": "int", "logicalType": "date"}], "default": 1},
+  {"name": "u03_ts_millis", "type": ["null", {"type": "long", "logicalType": "timestamp-millis"}], "default": 1000},
+  {"name": "u04_decimal_bytes", "type": ["null", {"type": "bytes", "logicalType": "decimal", "precision": 4, "scale": 2}], "default": "\u0000d"},
+  {"name": "u05_fixed_named", "type": ["null", "Hash"], "default": "AB"},
+  {"name": "u06_fixed_decimal_named", "type": ["null", "Money"], "default": "\u0000d"},
+  {"name": "u07_record", "type": ["null", "Inner"], "default": {"raw": "C"}},
+  {"name": "u08_array", "type": ["null", {"type": "array", "items": "bytes"}], "default": ["D"]},
+  {"name": "u09_map", "type": ["null", {"type": "map", "values": "bytes"}], "default": {"k": "E"}},
+  {"name": "u10_items_union", "type": {"type": "array", "items": ["null", "bytes"]}, "default": ["F", null]},
+  {"name": "u11_wrapped_union", "type": {"type": ["null", "bytes"]}, "default": "G"},
+  {"name": "u13_bytes_first_ctl", "type": ["bytes", "null"], "default": "I"},
+  {"name": "u14_no_match", "type": ["null", "int"], "default": "J"},
+  {"name": "u15_record_inner_union", "type": "Inner2", "default": {"opt": "K"}},
+  {"name": "u16_long_then_date", "type": ["null", "long", {"type": "int", "logicalType": "date"}], "default": 1},
+  {"name": "u17_bool_then_date", "type": ["null", "boolean", {"type": "int", "logicalType": "date"}], "default": 2},
+  {"name": "u18_date_ctl", "type": [{"type": "int", "logicalType": "date"}, "null"], "default": 1},
+  {"name": "u19_null_ctl", "type": ["null", "bytes"], "default": null}
+]},
+{"type": "record", "name": "Inner2", "namespace": "x", "fields": [{"name": "opt", "type": ["null", "bytes"]}]}
+]

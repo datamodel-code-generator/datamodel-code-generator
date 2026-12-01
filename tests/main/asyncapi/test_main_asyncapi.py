@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from datamodel_code_generator import InputFileType, inferred_message
+from datamodel_code_generator import DataModelType, InputFileType, inferred_message
 from datamodel_code_generator.__main__ import Exit
 from datamodel_code_generator.parser.asyncapi import AsyncAPIParser
 from tests.conftest import assert_output
@@ -18,6 +18,7 @@ from tests.main.conftest import (
     BACKEND_GOLDEN_CASES,
     BACKEND_GOLDEN_TARGET_ARGS,
     DATA_PATH,
+    _generated_model,
     assert_generated_model_json_validation,
     run_generate_file_and_assert,
     run_main_and_assert,
@@ -325,6 +326,26 @@ def test_main_asyncapi_avro_named_types(output_file: Path) -> None:
         invalid_json='{"address": {"street": 1}, "billing": {"street": "b"}, "color": "RED", "favorite": "GREEN"}',
         expected_error_type="string_type",
     )
+
+
+@pytest.mark.parametrize(
+    ("output_model_type", "backend"),
+    [(DataModelType.PydanticV2BaseModel, "pydantic_v2"), (DataModelType.MsgspecStruct, "msgspec")],
+)
+def test_main_asyncapi_avro_union_default_matching_branch(
+    output_file: Path, output_model_type: DataModelType, backend: str
+) -> None:
+    """Read the default of an embedded Avro union field against the first branch it fits."""
+    run_main_and_assert(
+        input_path=ASYNC_API_DATA_PATH / "avro-union-defaults.yaml",
+        output_path=output_file,
+        input_file_type="asyncapi",
+        extra_args=[*PY310_TARGET_ARGS, "--output-model-type", output_model_type.value],
+        force_exec_validation=True,
+    )
+    with _generated_model(output_file, f"asyncapi_avro_union_defaults_{backend}", "EventsEventPayload") as model:
+        rendered = repr(model())
+    assert_output(f"{rendered}\n")
 
 
 def test_main_asyncapi_v2_message_schema_format(output_file: Path) -> None:

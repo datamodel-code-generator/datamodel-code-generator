@@ -1,0 +1,27 @@
+asyncapi: 3.0.0
+info:
+  title: Avro union defaults
+  version: 1.0.0
+channels:
+  events:
+    address: events
+    messages:
+      event:
+        payload:
+          schemaFormat: application/vnd.apache.avro+json;version=1.12.0
+          schema:
+            type: record
+            name: Event
+            namespace: com.example
+            fields:
+              - name: blob
+                type: ["null", "bytes"]
+                default: "A"
+              - name: blobs
+                type: ["null", {type: array, items: bytes}]
+                default: ["B"]
+operations:
+  receiveEvent:
+    action: receive
+    channel:
+      $ref: '#/channels/events'

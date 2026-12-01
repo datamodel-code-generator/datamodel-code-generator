@@ -7,7 +7,8 @@ JSON Schema parser while preserving Avro named type and logical type semantics.
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, NamedTuple, cast
+from types import MappingProxyType
+from typing import TYPE_CHECKING, Any, ClassVar, Final, NamedTuple, TypeGuard, cast
 
 from typing_extensions import Unpack
 
@@ -18,7 +19,7 @@ from datamodel_code_generator._avro_detection import (
     is_avro_schema_data as _is_avro_schema_data,
 )
 from datamodel_code_generator._json_pointer import document_part
-from datamodel_code_generator._json_schema import definition_ref
+from datamodel_code_generator._json_schema import definition_ref, json_value_type
 from datamodel_code_generator._lazy_exports import module_hooks as _module_hooks
 from datamodel_code_generator._name_words import first_upper
 from datamodel_code_generator._shared_types import Error
@@ -33,7 +34,7 @@ from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 from datamodel_code_generator.python_literal import stable_repr
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
     from pathlib import Path
     from urllib.parse import ParseResult
 
@@ -48,6 +49,22 @@ MICROSECONDS_PER_DAY = 86_400_000_000
 DURATION_BYTE_LENGTH = 12
 _PHYSICAL_DEFAULT_BUILTINS = frozenset({"int", "bytes"})
 _TEMPORAL_KINDS = {"date": "date", "time": "time", "date-time": "datetime", "date-time-local": "datetime"}
+_DEFAULT_JSON_TYPES: Final[Mapping[str, frozenset[str]]] = MappingProxyType({
+    "null": frozenset({"null"}),
+    "boolean": frozenset({"boolean"}),
+    "int": frozenset({"integer"}),
+    "long": frozenset({"integer"}),
+    "float": frozenset({"integer", "number"}),
+    "double": frozenset({"integer", "number"}),
+    "bytes": frozenset({"string", "bytes"}),
+    "string": frozenset({"string"}),
+})
+"""The JSON types the Avro specification permits as the default of each primitive type; a YAML binary is ``bytes``."""
+_INTEGER_DEFAULT_RANGES: Final[Mapping[str, range]] = MappingProxyType({
+    "int": range(-(2**31), 2**31),
+    "long": range(-(2**63), 2**63),
+})
+"""The integers an ``int`` and a ``long`` default may hold: 32 and 64 bits, signed."""
 
 STRING_SCHEMA: JsonSchema = {"type": "string"}
 NULL_SCHEMA: JsonSchema = null_schema()
@@ -94,6 +111,28 @@ def _is_valid_fullname(name: str) -> bool:
 
 def _is_valid_namespace(namespace: str) -> bool:
     return not namespace or _is_valid_fullname(namespace)
+
+
+def _record_fields(schema: JsonSchema) -> list[JsonSchema]:
+    """Return the fields of a record schema that have a name: a malformed one is refused when the record is built."""
+    return [
+        field for field in schema.get("fields", []) if isinstance(field, dict) and isinstance(field.get("name"), str)
+    ]
+
+
+def _is_byte_string(value: object) -> TypeGuard[str | bytes]:
+    """Return whether ``value`` is the default of a bytes or fixed: bytes or a string of code points 0 through 255."""
+    return isinstance(value, bytes) or (isinstance(value, str) and max(value, default="") <= "\xff")
+
+
+def _primitive_default_fits(value: object, type_name: str) -> bool:
+    """Return whether ``value`` is a valid default of a primitive type: a JSON type it permits, an int in its range."""
+    json_type = "bytes" if isinstance(value, bytes) else json_value_type(value)
+    return (
+        json_type in _DEFAULT_JSON_TYPES[type_name]
+        and ((integers := _INTEGER_DEFAULT_RANGES.get(type_name)) is None or value in integers)
+        and (type_name != "bytes" or _is_byte_string(value))
+    )
 
 
 def _is_physical_default_override(type_override: Import | None) -> bool:
@@ -428,18 +467,68 @@ class _AvroSchemaConverter:
         converted["x-avro-fullname"] = fullname
         return converted
 
-    @staticmethod
-    def _schema_below(schema: list[Any] | dict[str, Any]) -> Any:
-        """Return the schema a default is read against below ``schema``: a union's first branch or an object's type.
+    def _schema_below(self, schema: list[Any] | dict[str, Any], value: object, namespace: str | None) -> Any:
+        """Return the schema a default is read against below ``schema``: a union's branch or an object's type.
 
-        None when ``schema`` has neither: the default is kept as written.
+        A union's branch is the first one the default fits (Avro 1.12), the first branch when none does (an invalid
+        default). None when ``schema`` has neither: the default is kept as written.
         """
         match schema:
             case [first, *_]:
-                return first
+                return next((branch for branch in schema if self._default_fits(value, branch, namespace)), first)
             case {"type": nested_schema}:
                 return nested_schema
         return None
+
+    def _default_fits(self, value: object, schema: object, namespace: str | None) -> bool:
+        """Return whether ``value`` is a valid default of ``schema``, whose names are read in ``namespace``.
+
+        A union fits when one of its branches does and a logical type follows its underlying type. A shape that is no
+        Avro schema, as a later field of a record whose definition is still being built may be, is an unknown
+        target: it fits any value.
+        """
+        match schema:
+            case [*_]:
+                return any(self._default_fits(value, branch, namespace) for branch in schema)
+            case {"type": list() | dict() as nested_type}:
+                return self._default_fits(value, nested_type, namespace)
+            case dict() as complex_schema if complex_schema.get("type") in _COMPLEX_TYPES:
+                return self._complex_default_fits(value, complex_schema, namespace)
+            case {"type": str() as type_name} | (str() as type_name) if type_name in PRIMITIVE_TYPES:
+                return _primitive_default_fits(value, type_name)
+            case {"type": str() as type_name} | (str() as type_name):
+                fullname = self._resolve_fullname(type_name, namespace)
+                named_schema = self.named_schemas.get(fullname)
+                return named_schema is None or self._default_fits(value, named_schema, self.names[fullname].namespace)
+        return True
+
+    def _complex_default_fits(self, value: object, schema: JsonSchema, namespace: str | None) -> bool:
+        """Return whether ``value`` is a valid default of an enum, fixed, array, map or record ``schema``.
+
+        A symbol of the enum, a string of exactly the size of the fixed, a list or an object whose items all fit, and
+        for a record an object that holds every field without a default, each field it holds fitting, the names of
+        a field read in the namespace of the record. A key the record does not declare is not read.
+        """
+        match schema["type"]:
+            case "enum":
+                return isinstance(symbols := schema.get("symbols"), list) and value in symbols
+            case "fixed":
+                return _is_byte_string(value) and len(value) == schema.get("size")
+            case "array":
+                return isinstance(value, list) and all(
+                    self._default_fits(item, schema.get("items"), namespace) for item in value
+                )
+            case "map":
+                return isinstance(value, dict) and all(
+                    self._default_fits(item, schema.get("values"), namespace) for item in value.values()
+                )
+        record_namespace = self.names[self._fullname_from_named_schema(schema, namespace)].namespace
+        return isinstance(value, dict) and all(
+            self._default_fits(value[field["name"]], field.get("type"), record_namespace)
+            if field["name"] in value
+            else "default" in field
+            for field in _record_fields(schema)
+        )
 
     def _convert_default(
         self, value: Any, schema: Any, namespace: str | None, type_override: Import | None = None
@@ -447,7 +536,7 @@ class _AvroSchemaConverter:
         """Decode defaults using the Avro schema's physical and logical types."""
         if not isinstance(value, str | bytes | list | dict):
             return (
-                self._convert_integer_default(value, schema, type_override)
+                self._convert_integer_default(value, schema, namespace, type_override)
                 if type(value) is int and self._convert_logical_defaults
                 else value
             )
@@ -481,18 +570,18 @@ class _AvroSchemaConverter:
                         type_override,
                         fullname=self._fullname_from_named_schema(schema, namespace) if avro_type == "fixed" else None,
                     )
-            if (schema := self._schema_below(schema)) is None:
-                return value
+            schema = self._schema_below(schema, value, namespace)
         return self._convert_default_type(value, schema, namespace, type_override)
 
-    def _convert_integer_default(self, value: int, schema: Any, type_override: Import | None = None) -> Any:
+    def _convert_integer_default(
+        self, value: int, schema: Any, namespace: str | None, type_override: Import | None = None
+    ) -> Any:
         """Inspect only integer defaults for temporal logical types."""
         while isinstance(schema, list | dict):
             match schema:
                 case {"type": "int" | "long" as avro_type, "logicalType": str() as logical_type}:
                     return self._convert_temporal_default(value, avro_type, logical_type, type_override)
-            if (schema := self._schema_below(schema)) is None:
-                return value
+            schema = self._schema_below(schema, value, namespace)
         return value
 
     def _convert_temporal_default(
@@ -654,11 +743,7 @@ class _AvroSchemaConverter:
             namespace = self.names[fullname].namespace
             if self._default_type_overrides is not None:
                 overrides = self._default_type_overrides(self.definition_names[fullname], schema, False)  # ruff: ignore[boolean-positional-value-in-call]
-            field_types = {
-                field["name"]: field.get("type")
-                for field in schema.get("fields", [])
-                if isinstance(field, dict) and isinstance(field.get("name"), str)
-            }
+            field_types = {field["name"]: field.get("type") for field in _record_fields(schema)}
         converted = value
         for name, item in value.items():
             item_schema = field_types.get(name) if field_types is not None else schema.get("values")

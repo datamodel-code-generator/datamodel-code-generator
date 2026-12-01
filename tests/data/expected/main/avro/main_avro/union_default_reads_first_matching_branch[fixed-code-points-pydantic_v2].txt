@@ -1,0 +1,1 @@
+R(hash_or_string='日本', latin1_hash_or_string=Hash(root=b'\xff\xff'))

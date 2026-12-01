@@ -1,0 +1,8 @@
+{
+  "type": "record",
+  "name": "R",
+  "fields": [
+    {"name": "bytes_or_string", "type": ["bytes", "string"], "default": "日本"},
+    {"name": "latin1_bytes_or_string", "type": ["bytes", "string"], "default": "ÿ"}
+  ]
+}

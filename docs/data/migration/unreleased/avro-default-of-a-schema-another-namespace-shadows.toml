@@ -5,6 +5,9 @@ title = "An Avro default of a schema from another namespace is read against that
 summary = "An Avro record default of a schema a field names from another namespace (alpha.Child referred to from beta) was read against the schema of the same name in the referring namespace when that namespace defines one (beta.Leaf instead of alpha.Leaf for a field Leaf of alpha.Child), so a bytes field of the record kept the default as a str ('D') on dataclasses and msgspec, where msgspec rejected an omitted field, and as a str inside the validated default of pydantic, where the parsed value was the same. The default is now read against the schema the name resolves to (b'D'). Class and field names, structure and parsed values of pydantic output are the same."
 refs = ["#7715"]
 decision = ["#7715"]
+kind = "default-output"
+action = "review"
+source = "release-note"
 covers = [
     "main/avro/main_avro/record_default_from_another_namespace[shadowed-dataclass].py",
     "main/avro/main_avro/record_default_from_another_namespace[shadowed-dataclass].txt",

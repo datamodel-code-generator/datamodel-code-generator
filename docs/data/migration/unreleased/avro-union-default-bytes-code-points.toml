@@ -1,0 +1,23 @@
+[[change]]
+id = "avro-union-default-bytes-code-points"
+category = "crash-fix"
+title = "An Avro union default of code points above 255 is read against the first bytes or fixed branch it fits"
+summary = "A union field whose first branch is a bytes, or a fixed of the size of the default, stopped generation with \"Avro bytes and fixed defaults must contain only code points from 0 through 255\" when the default holds a code point above 255 and a later branch (a string) takes it. A bytes or fixed default is a string of code points 0 through 255, as Avro writes each byte as one, so the default is now read against the first branch it fits and the string branch takes it."
+refs = ["#7720"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+covers = [
+    "main/avro/main_avro/union_default_reads_first_matching_branch[bytes-code-points-pydantic_v2].py",
+    "main/avro/main_avro/union_default_reads_first_matching_branch[bytes-code-points-pydantic_v2].txt",
+    "main/avro/main_avro/union_default_reads_first_matching_branch[fixed-code-points-pydantic_v2].py",
+    "main/avro/main_avro/union_default_reads_first_matching_branch[fixed-code-points-pydantic_v2].txt",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/avro/union_default_bytes_code_points.avsc",
+    "tests/data/avro/union_default_fixed_code_points.avsc",
+]
+backends = "*"
+options = "*"

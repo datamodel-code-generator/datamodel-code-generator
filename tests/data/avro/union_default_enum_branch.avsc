@@ -1,0 +1,11 @@
+{
+  "type": "record",
+  "name": "R",
+  "fields": [
+    {
+      "name": "level_or_bytes",
+      "type": [{"type": "enum", "name": "Level", "symbols": ["LOW", "HIGH"]}, "bytes"],
+      "default": "A"
+    }
+  ]
+}

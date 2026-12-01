@@ -1,0 +1,7 @@
+{
+  "type": "record",
+  "name": "StringBranch",
+  "fields": [
+    {"name": "string_first", "type": ["null", "string", "bytes"], "default": "H"}
+  ]
+}

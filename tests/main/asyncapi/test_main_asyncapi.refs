@@ -12,6 +12,11 @@
 	main/asyncapi/main_asyncapi/auto_inference.py	= main/asyncapi/main_asyncapi/generate_asyncapi.py
 [test_main_asyncapi_avro_named_types]
 	main/asyncapi/main_asyncapi/avro_named_types.py
+[test_main_asyncapi_avro_union_default_matching_branch]
+DataModelType.MsgspecStruct-msgspec	main/asyncapi/main_asyncapi/avro_union_default_matching_branch[DataModelType.MsgspecStruct-msgspec].py
+DataModelType.MsgspecStruct-msgspec	main/asyncapi/main_asyncapi/avro_union_default_matching_branch[DataModelType.MsgspecStruct-msgspec].txt
+DataModelType.PydanticV2BaseModel-pydantic_v2	main/asyncapi/main_asyncapi/avro_union_default_matching_branch[DataModelType.PydanticV2BaseModel-pydantic_v2].py
+DataModelType.PydanticV2BaseModel-pydantic_v2	main/asyncapi/main_asyncapi/avro_union_default_matching_branch[DataModelType.PydanticV2BaseModel-pydantic_v2].txt	= main/asyncapi/main_asyncapi/avro_union_default_matching_branch[DataModelType.MsgspecStruct-msgspec].txt
 [test_main_asyncapi_component_aliases_of_multi_format_schema_object]
 	main/asyncapi/main_asyncapi/component_aliases_of_multi_format_schema_object.py
 [test_main_asyncapi_component_schema_plain_name_anchors]

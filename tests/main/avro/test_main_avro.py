@@ -179,6 +179,90 @@ def test_main_avro_record_default_from_another_namespace(
 
 
 @pytest.mark.parametrize(
+    ("fixture", "output_model_type", "type_overrides", "backend"),
+    [
+        pytest.param("union_default_matching_branch", DataModelType.PydanticV2BaseModel, {}, "pydantic_v2"),
+        pytest.param("union_default_matching_branch", DataModelType.DataclassesDataclass, {}, "dataclass"),
+        pytest.param("union_default_matching_branch", DataModelType.MsgspecStruct, {}, "msgspec"),
+        pytest.param(
+            "union_default_matching_branch",
+            DataModelType.PydanticV2BaseModel,
+            {"Money": "builtins.bytes"},
+            "pydantic_v2_bytes",
+        ),
+        pytest.param("union_default_string_branch", DataModelType.PydanticV2BaseModel, {}, "pydantic_v2"),
+        pytest.param("union_default_string_branch", DataModelType.DataclassesDataclass, {}, "dataclass"),
+        pytest.param("union_default_enum_branch", DataModelType.PydanticV2BaseModel, {}, "pydantic_v2"),
+        pytest.param("union_default_fixed_branch", DataModelType.PydanticV2BaseModel, {}, "pydantic_v2"),
+        pytest.param("union_default_int_branch", DataModelType.PydanticV2BaseModel, {}, "pydantic_v2"),
+        pytest.param("union_default_record_missing_field", DataModelType.PydanticV2BaseModel, {}, "pydantic_v2"),
+        pytest.param("union_default_record_field_value", DataModelType.PydanticV2BaseModel, {}, "pydantic_v2"),
+        pytest.param("union_default_record_array_field", DataModelType.PydanticV2BaseModel, {}, "pydantic_v2"),
+        pytest.param("union_default_record_map_field", DataModelType.PydanticV2BaseModel, {}, "pydantic_v2"),
+        pytest.param("union_default_record_namespace", DataModelType.PydanticV2BaseModel, {}, "pydantic_v2"),
+        pytest.param("union_default_bytes_code_points", DataModelType.PydanticV2BaseModel, {}, "pydantic_v2"),
+        pytest.param("union_default_fixed_code_points", DataModelType.PydanticV2BaseModel, {}, "pydantic_v2"),
+    ],
+    ids=[
+        "pydantic_v2",
+        "dataclass",
+        "msgspec",
+        "type-overrides",
+        "string-pydantic_v2",
+        "string-dataclass",
+        "enum-pydantic_v2",
+        "fixed-pydantic_v2",
+        "int-pydantic_v2",
+        "record-missing-field-pydantic_v2",
+        "record-field-value-pydantic_v2",
+        "record-array-field-pydantic_v2",
+        "record-map-field-pydantic_v2",
+        "record-namespace-pydantic_v2",
+        "bytes-code-points-pydantic_v2",
+        "fixed-code-points-pydantic_v2",
+    ],
+)
+def test_main_avro_union_default_reads_first_matching_branch(
+    output_file: Path, fixture: str, output_model_type: DataModelType, type_overrides: dict[str, str], backend: str
+) -> None:
+    """Read the default of a union field against the first branch it fits, not the first branch (Avro 1.12).
+
+    A branch fits a default that is a valid value of it: a symbol of an enum, a string of the size of a fixed, an int
+    in 32 bits, a bytes or fixed of code points 0 through 255, a record with every field it has no default for, each of
+    them valid, in the namespace of the record.
+    msgspec decodes no union of untagged Structs, so msgspec output warns about the root union.
+    """
+    with (
+        pytest.warns(UserWarning, match=r"msgspec cannot decode the union Model")
+        if output_model_type == DataModelType.MsgspecStruct
+        else nullcontext()
+    ):
+        run_main_and_assert(
+            input_path=AVRO_DATA_PATH / f"{fixture}.avsc",
+            output_path=output_file,
+            input_file_type="avro",
+            extra_args=[
+                "--target-python-version",
+                "3.10",
+                "--output-model-type",
+                output_model_type.value,
+                *(["--type-overrides", json.dumps(type_overrides)] if type_overrides else []),
+                "--disable-timestamp",
+                "--formatters",
+                "builtin",
+            ],
+            force_exec_validation=True,
+        )
+    with _generated_model(
+        output_file,
+        f"generated_{fixture}_{backend}",
+        "StringBranch" if fixture == "union_default_string_branch" else "R",
+    ) as model:
+        rendered = repr(model())
+    assert_output(f"{rendered}\n")
+
+
+@pytest.mark.parametrize(
     ("output_model_type", "backend"),
     [
         (DataModelType.PydanticV2BaseModel, "pydantic_v2"),
@@ -1155,6 +1239,7 @@ def test_main_avro_schema_version_not_supported(output_file: Path, capsys: pytes
         ("invalid_schema_bad_field.avsc", "Avro record field requires a string name"),
         ("invalid_schema_field_item.avsc", "Avro record field requires a string name"),
         ("invalid_schema_recursive_default_fields.avsc", "Avro record field requires a string name"),
+        ("invalid_schema_recursive_default_field_type.avsc", "Unsupported Avro schema value"),
         ("invalid_schema_field_value.avsc", "Unsupported Avro schema value"),
         ("invalid_schema_duplicate.avsc", "Duplicate Avro named type"),
         ("invalid_schema_unknown_ref.avsc", "Unknown Avro named type reference"),

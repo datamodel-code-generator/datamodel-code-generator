@@ -1,0 +1,1 @@
+R(bytes_or_string='日本', latin1_bytes_or_string=b'\xff')

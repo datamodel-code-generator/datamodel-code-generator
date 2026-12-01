@@ -428,3 +428,36 @@ root_union_named.avsc-False	main/avro/main_avro/schema_declaration_forms[root_un
 	main/avro/main_avro/temporal_default_controls.py
 [test_main_avro_temporal_defaults_unused_by_typed_dict]
 	main/avro/main_avro/temporal_defaults_unused_by_typed_dict.py
+[test_main_avro_union_default_reads_first_matching_branch]
+bytes-code-points-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[bytes-code-points-pydantic_v2].py
+bytes-code-points-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[bytes-code-points-pydantic_v2].txt
+dataclass	main/avro/main_avro/union_default_reads_first_matching_branch[dataclass].py
+dataclass	main/avro/main_avro/union_default_reads_first_matching_branch[dataclass].txt
+enum-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[enum-pydantic_v2].py
+enum-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[enum-pydantic_v2].txt
+fixed-code-points-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[fixed-code-points-pydantic_v2].py
+fixed-code-points-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[fixed-code-points-pydantic_v2].txt
+fixed-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[fixed-pydantic_v2].py
+fixed-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[fixed-pydantic_v2].txt
+int-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[int-pydantic_v2].py
+int-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[int-pydantic_v2].txt
+msgspec	main/avro/main_avro/union_default_reads_first_matching_branch[msgspec].py
+msgspec	main/avro/main_avro/union_default_reads_first_matching_branch[msgspec].txt
+pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[pydantic_v2].py
+pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[pydantic_v2].txt
+record-array-field-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[record-array-field-pydantic_v2].py
+record-array-field-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[record-array-field-pydantic_v2].txt
+record-field-value-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[record-field-value-pydantic_v2].py
+record-field-value-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[record-field-value-pydantic_v2].txt
+record-map-field-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[record-map-field-pydantic_v2].py
+record-map-field-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[record-map-field-pydantic_v2].txt
+record-missing-field-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[record-missing-field-pydantic_v2].py
+record-missing-field-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[record-missing-field-pydantic_v2].txt
+record-namespace-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[record-namespace-pydantic_v2].py
+record-namespace-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[record-namespace-pydantic_v2].txt
+string-dataclass	main/avro/main_avro/union_default_reads_first_matching_branch[string-dataclass].py
+string-dataclass	main/avro/main_avro/union_default_reads_first_matching_branch[string-dataclass].txt
+string-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[string-pydantic_v2].py
+string-pydantic_v2	main/avro/main_avro/union_default_reads_first_matching_branch[string-pydantic_v2].txt	= main/avro/main_avro/union_default_reads_first_matching_branch[string-dataclass].txt
+type-overrides	main/avro/main_avro/union_default_reads_first_matching_branch[type-overrides].py
+type-overrides	main/avro/main_avro/union_default_reads_first_matching_branch[type-overrides].txt
