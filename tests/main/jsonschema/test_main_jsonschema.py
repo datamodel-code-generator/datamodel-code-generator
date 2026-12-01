@@ -29324,8 +29324,9 @@ def test_x_python_type_object_root(extra_args: list[str], output_file: Path) -> 
 
     A definition of type object without properties, a dict root or kept keys was an empty model. It is the root of its
     class now, as a field of the same schema takes the class (owner exception to the default rule, 2026-11-27), and
-    keeps the docstring of the class (``--use-schema-description``). An object with properties, size keywords, typed
-    values, a type that fits ``object``, a type list, no type, kept keys (``additionalProperties: true``,
+    keeps the docstring of the class (``--use-schema-description``). One whose type is a mapping that fits ``object``
+    (``Compatible``) is a root of that mapping too, unless ``--extra-fields forbid`` refuses its keys (#7667). An object
+    with properties, size keywords, typed values, a type list, no type, kept keys (``additionalProperties: true``,
     ``--extra-fields allow``, ``--allow-extra-fields``) or a configured base other than the default (``--base-class``,
     ``--base-class-map``) is written as before, and a reference to a changed definition stays a reference.
     """
@@ -29379,6 +29380,117 @@ def test_x_python_type_object_root_template_data(
         input_file_type=None,
         extra_args=["--extra-template-data", str(extra_template_data)],
     )
+
+
+@pytest.mark.parametrize(
+    ("schema", "extra_args"),
+    [
+        pytest.param("x_python_type_object_root_mapping.json", [], id="default"),
+        pytest.param("x_python_type_object_root_mapping.json", ["--use-root-model-type-alias"], id="root-type-alias"),
+        pytest.param("x_python_type_object_root_mapping.json", ["--collapse-root-models"], id="collapse-root-models"),
+        pytest.param("x_python_type_object_root_mapping.json", ["--use-type-alias"], id="type-alias"),
+        pytest.param("x_python_type_object_root_mapping.json", ["--extra-fields", "forbid"], id="extra-fields-forbid"),
+        pytest.param(
+            "x_python_type_object_root_mapping.json", ["--use-x-python-type-as-written"], id="x-python-type-as-written"
+        ),
+        pytest.param(
+            "x_python_type_object_root_mapping.json",
+            ["--output-model-type", "pydantic_v2.dataclass"],
+            id="pydantic-dataclass",
+        ),
+        pytest.param(
+            "x_python_type_object_root_mapping.json", ["--output-model-type", "dataclasses.dataclass"], id="dataclass"
+        ),
+        pytest.param(
+            "x_python_type_object_root_mapping.json", ["--output-model-type", "typing.TypedDict"], id="typed-dict"
+        ),
+        pytest.param("x_python_type_object_root_mapping.json", ["--output-model-type", "msgspec.Struct"], id="msgspec"),
+        pytest.param("x_python_type_object_root_mapping.json", ["--reuse-model"], id="reuse-model"),
+        pytest.param(
+            "x_python_type_object_root_mapping.json", ["--preset", "practical-py312-20261128"], id="practical-preset"
+        ),
+        pytest.param("x_python_type_object_root_mapping_document.json", [], id="document-root"),
+        pytest.param(
+            "x_python_type_object_root_mapping_document.json",
+            ["--use-root-model-type-alias"],
+            id="document-root-type-alias",
+        ),
+        pytest.param(
+            "x_python_type_object_root_mapping_document.json",
+            ["--output-model-type", "msgspec.Struct"],
+            id="document-root-msgspec",
+        ),
+    ],
+)
+def test_x_python_type_object_root_mapping(schema: str, extra_args: list[str], output_file: Path) -> None:
+    """Write a fieldless object whose x-python-type is a mapping class as a root of that mapping (#7667).
+
+    ``dict[str, int]``, ``typing.Dict``, ``Mapping``, ``collections.abc.MutableMapping``, a bare ``dict``, a mapping of
+    a model and an allOf of such an object were empty classes that dropped every value; each is a root of its mapping
+    now, as a class #7643 roots, on the document root too. --use-root-model-type-alias keeps each a class (#7669); the
+    backends without a root model write a type alias. A class that forbids undeclared keys (``additionalProperties:
+    false``, ``--extra-fields forbid``) over its own mapping or over a ``$ref`` base that holds one holds every value
+    it accepts and is written as before, and so is each mapping class under --reuse-model (the practical presets turn
+    it on): the class the others reuse is chosen after the roots, so a root would move their bases. So are a bare
+    ``TypedDict``, an ``Optional[...]`` text the schema's type takes, an object with typed values, an object without an
+    x-python-type and an inline field.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / schema,
+        output_path=output_file,
+        input_file_type=None,
+        extra_args=extra_args,
+    )
+
+
+_MAPPING_ROOT_PAYLOAD = {
+    "counts": {"a": 1},
+    "pets": {"rex": {"name": "Rex"}},
+    "legacyCounts": {"b": 2},
+    "labels": {"k": "v"},
+    "scores": {"s": 1.5},
+    "anything": {"x": [1]},
+    "wrapped": {"on": True},
+}
+
+
+@pytest.mark.allow_direct_assert("the generated model's values are the payload facts under test")
+def test_x_python_type_object_root_mapping_holds_its_values(output_file: Path) -> None:
+    """Keep the values of a fieldless object whose x-python-type is a mapping, which an empty class dropped (#7667).
+
+    The roots refuse a value their mapping refuses, and the classes that forbid undeclared keys, over their own mapping
+    or over a ``$ref`` base that holds one, still refuse them.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_object_root_mapping.json",
+        output_path=output_file,
+        input_file_type=None,
+    )
+    with _generated_model(output_file, "_generated_x_python_type_object_root_mapping", "Holder") as holder:
+        assert holder.model_validate(_MAPPING_ROOT_PAYLOAD).model_dump(exclude_none=True) == _MAPPING_ROOT_PAYLOAD
+        for invalid in (
+            {"counts": {"a": "x"}},
+            {"wrapped": {"on": "maybe"}},
+            {"closed": {"a": 1}},
+            {"forbidWrapper": {"a": 1}},
+        ):
+            with pytest.raises(ValidationError):
+                holder.model_validate(invalid)
+
+
+@pytest.mark.allow_direct_assert("the generated struct's values are the payload facts under test")
+def test_x_python_type_object_root_mapping_holds_its_values_msgspec(output_file: Path) -> None:
+    """Decode the values of a fieldless object whose x-python-type is a mapping class into msgspec structs (#7667)."""
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_object_root_mapping.json",
+        output_path=output_file,
+        input_file_type=None,
+        extra_args=["--output-model-type", "msgspec.Struct"],
+    )
+    with _generated_model(output_file, "_generated_x_python_type_object_root_mapping_msgspec", "Holder") as holder:
+        assert msgspec.to_builtins(msgspec.convert(_MAPPING_ROOT_PAYLOAD, holder)) == _MAPPING_ROOT_PAYLOAD
+        with pytest.raises(msgspec.ValidationError):
+            msgspec.convert({"counts": {"a": "x"}}, holder)
 
 
 @pytest.mark.parametrize(
@@ -29750,9 +29862,10 @@ def test_x_python_type_object_root_allof(extra_args: list[str], output_file: Pat
 def test_x_python_type_object_root_allof_kept(extra_args: list[str], output_file: Path) -> None:
     """Keep the allOf classes over an x-python-type that hold more than one class, or that a class must keep (#7618).
 
-    Two different classes, two bases, a member or base beside properties, value members (a ``Decimal`` string, a
-    compatible ``dict``), a base or wrapper another model extends, a wrapper that keeps keys, requires one, names its
-    own type or adds a typed member beside the reference, and a wrapper of an ordinary model are written as before.
+    Two different classes, two bases, a member or base beside properties, a value member (a ``Decimal`` string), a base
+    or wrapper another model extends, a wrapper that keeps keys, requires one, names its own type or adds a typed member
+    beside the reference, and a wrapper of an ordinary model are written as before. A wrapper of an object whose type is
+    a mapping (``DictValue``) is a root of that mapping (#7667).
     """
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_object_root_allof_kept.json",

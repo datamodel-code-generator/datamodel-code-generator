@@ -33,12 +33,6 @@ class UnevaluatedOpen(BaseModel):
     )
 
 
-class Compatible(BaseModel):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-
-
 class Holder(BaseModel):
     model_config = ConfigDict(
         populate_by_name=True,
@@ -63,7 +57,7 @@ class Holder(BaseModel):
         UnevaluatedOpen | None, Field(alias='unevaluatedOpen')
     ] = None
     nullable: dict[str, Any] | None = None
-    compatible: Compatible | None = None
+    compatible: dict[str, int] | None = None
     no_type: Annotated[Any | None, Field(alias='noType')] = None
     plain_with_sibling: Annotated[
         Logger | None,

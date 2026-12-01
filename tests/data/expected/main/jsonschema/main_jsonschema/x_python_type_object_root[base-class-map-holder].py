@@ -90,8 +90,8 @@ class Nullable(RootModel[dict[str, Any] | None]):
     root: dict[str, Any] | None
 
 
-class Compatible(BaseModel):
-    pass
+class Compatible(RootModel[dict[str, int]]):
+    root: dict[str, int]
 
 
 class NoType(RootModel[Any]):

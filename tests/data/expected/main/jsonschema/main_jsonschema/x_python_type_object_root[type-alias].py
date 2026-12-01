@@ -62,8 +62,7 @@ class UnevaluatedOpen(BaseModel):
 Nullable = TypeAliasType("Nullable", dict[str, Any] | None)
 
 
-class Compatible(BaseModel):
-    pass
+Compatible = TypeAliasType("Compatible", dict[str, int])
 
 
 NoType = TypeAliasType("NoType", Any)
