@@ -1,3802 +1,480 @@
 # heki Ratchet baseline: counts may only shrink (`heki check --update-baseline`).
-version = 3
-
-[[entries]]
-rule_code = "IMP101"
-target = "datamodel_code_generator._python_type_annotation, datamodel_code_generator._python_type_annotation_codec"
-count = 1
-heuristic = 1
-
-[[entries]]
-rule_code = "IMP101"
-target = "datamodel_code_generator.model, datamodel_code_generator.model._constraints, datamodel_code_generator.model.base, datamodel_code_generator.model.dataclass, datamodel_code_generator.model.field_name, datamodel_code_generator.model.msgspec, datamodel_code_generator.model.pydantic_base, datamodel_code_generator.model.pydantic_v2, datamodel_code_generator.model.pydantic_v2._config, datamodel_code_generator.model.pydantic_v2._schema_runtime_validation, datamodel_code_generator.model.pydantic_v2.base_model, datamodel_code_generator.model.pydantic_v2.dataclass, datamodel_code_generator.model.pydantic_v2.root_model, datamodel_code_generator.model.pydantic_v2.root_model_type_alias, datamodel_code_generator.model.pydantic_v2.type_alias, datamodel_code_generator.model.pydantic_v2.types, datamodel_code_generator.model.pydantic_v2.version, datamodel_code_generator.model.runtime_validation, datamodel_code_generator.model.scalar, datamodel_code_generator.model.type_alias, datamodel_code_generator.model.typed_dict, datamodel_code_generator.model.types, datamodel_code_generator.model.union, datamodel_code_generator.reference, datamodel_code_generator.types"
-count = 1
-heuristic = 1
-
-[[entries]]
-rule_code = "IMP101"
-target = "datamodel_code_generator.parser._api_reference, datamodel_code_generator.parser._schema_object, datamodel_code_generator.parser._schema_reading, datamodel_code_generator.parser.base"
-count = 1
-heuristic = 1
-
-[[entries]]
-rule_code = "IMP101"
-target = "datamodel_code_generator.parser._inherited_schemas, datamodel_code_generator.parser._rw_split"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/__main__.py"
-qualname = "_main"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/__main__.py"
-qualname = "_publish_staged_files"
-rule_code = "IMP201"
-target = "datamodel_code_generator._target_cli.publish_targets"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/__main__.py"
-qualname = "_recommend_generation_config.<locals>.generation_config"
-rule_code = "MUT205"
-target = "*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/__main__.py"
-qualname = "_run_target"
-rule_code = "IMP201"
-target = "datamodel_code_generator._target_cli.run_target"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_builtin_formatter.py"
-qualname = "_needs_pep695_type_alias_placeholders"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_builtin_formatter.py"
-qualname = "_try_apply_builtin_generated_formatter"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_client/render.py"
-qualname = "_Registry.branches"
-rule_code = "MUT204"
-target = "datamodel_code_generator._target_operations.coded_use"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_client/render.py"
-qualname = "_Registry.media"
-rule_code = "MUT204"
-target = "datamodel_code_generator._target_operations.coded_use"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_debug.py"
-qualname = "enable_debug_message"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_debug.py"
-qualname = "snooper_to_methods.<locals>.inner"
-rule_code = "MUT205"
-target = "*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/_facade.py"
-qualname = "generate"
-rule_code = "IMP201"
-target = "datamodel_code_generator._target_selection.generate_selected_target"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_fastapi/render.py"
-qualname = "_checked"
-rule_code = "MUT204"
-target = "datamodel_code_generator._target_operations.coded_use"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_fastapi/source_document.py"
-qualname = "SourceDocument.resolve"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_generation.py"
-qualname = "_build_parser"
-rule_code = "IMP202"
-target = "datamodel_code_generator.parser.*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_json_output.py"
-qualname = "json_schema_text"
-rule_code = "IMP202"
-target = "datamodel_code_generator.*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_lazy_exports.py"
-qualname = "_load"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/_lazy_exports.py"
-qualname = "_load"
-rule_code = "IMP202"
-target = "*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/_lazy_exports.py"
-qualname = "module_hooks.<locals>.module_getattr"
-rule_code = "MUT205"
-target = "*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_open_file_limit.py"
-qualname = "raise_open_file_limit"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_paths.py"
-qualname = "_folded"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_paths.py"
-qualname = "absolute_form"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_paths.py"
-qualname = "expand_user"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_paths.py"
-qualname = "relative_spelling"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_publication.py"
-qualname = "publication_anchor"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_publication.py"
-qualname = "publish_staged_files"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_recommend/_metrics.py"
-qualname = "_identity_steps"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_records.py"
-qualname = "_build"
-rule_code = "MUT205"
-target = "*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/_records.py"
-qualname = "_build"
-rule_code = "MUT205"
-target = "name"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_records.py"
-qualname = "_build"
-rule_code = "MUT205"
-target = "type"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_runtime/model_codecs/msgspec_structs.py"
-qualname = "<module>"
-rule_code = "MUT204"
-target = "datamodel_code_generator._runtime.model_codecs.shared.ValidatingCodec"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_runtime/model_codecs/pydantic_adapters.py"
-qualname = "<module>"
-rule_code = "MUT204"
-target = "datamodel_code_generator._runtime.model_codecs.shared.ValidatingCodec"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_runtime/model_codecs/stdlib_dataclasses.py"
-qualname = "<module>"
-rule_code = "MUT204"
-target = "datamodel_code_generator._runtime.model_codecs.shared.ModelCodec"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_runtime/model_codecs/stdlib_typeddicts.py"
-qualname = "<module>"
-rule_code = "MUT204"
-target = "datamodel_code_generator._runtime.model_codecs.shared.ModelCodec"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_runtime/server/application.py"
-qualname = "_shown"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_runtime/server/application.py"
-qualname = "_signature"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_shared_types.py"
-qualname = "<module>"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_shared_types.py"
-qualname = "<module>"
-rule_code = "MUT204"
-target = "datamodel_code_generator.enums._ExitCode"
-count = 4
-heuristic = 4
-
-[[entries]]
-path = "src/datamodel_code_generator/_source.py"
-qualname = "<module>"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_target_binding.py"
-qualname = "_SchemaUses.schema_uses"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_target_binding.py"
-qualname = "_pointer_tokens"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_target_binding.py"
-qualname = "_registered"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_target_selection.py"
-qualname = "_operation"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/_url_redaction.py"
-qualname = "redact_reference"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/config.py"
-qualname = "<module>"
-rule_code = "IMP201"
-target = "datamodel_code_generator.model.pydantic_v2"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/dynamic.py"
-qualname = "_bind_to_parent_package"
-rule_code = "MUT205"
-target = "*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/dynamic.py"
-qualname = "_find_module_spec"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/dynamic.py"
-qualname = "_parent_import_error"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/dynamic.py"
-qualname = "_parent_import_error"
-rule_code = "IMP202"
-target = "*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/dynamic.py"
-qualname = "_run_locked"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/dynamic.py"
-qualname = "_run_locked"
-rule_code = "IMP202"
-target = "*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/format.py"
-qualname = "CodeFormatter._find_ruff_path"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/format.py"
-qualname = "CodeFormatter._load_custom_formatter"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/format.py"
-qualname = "CodeFormatter._load_custom_formatter"
-rule_code = "IMP202"
-target = "*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/format.py"
-qualname = "_bind_watch_module"
-rule_code = "MUT205"
-target = "*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/format.py"
-qualname = "_get_black_mode"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/format.py"
-qualname = "_is_formatter_available"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/format.py"
-qualname = "_is_formatter_available"
-rule_code = "IMP202"
-target = "*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/format.py"
-qualname = "_load_watch_formatter_module"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/format.py"
-qualname = "_load_watch_formatter_module"
-rule_code = "IMP202"
-target = "*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/format.py"
-qualname = "_record_watch_module_candidates"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/http.py"
-qualname = "_HTTPStack.transport_type"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/http.py"
-qualname = "_HTTPStack.transport_type"
-rule_code = "IMP202"
-target = "*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/http.py"
-qualname = "_load_http_stack"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/http.py"
-qualname = "_load_http_stack"
-rule_code = "IMP202"
-target = "*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/http.py"
-qualname = "join_url"
-rule_code = "MUT204"
-target = '<any>.split("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/input_model.py"
-qualname = "_load_input_model_module"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/input_model.py"
-qualname = "_load_input_model_module"
-rule_code = "IMP202"
-target = "*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/input_model.py"
-qualname = "_remove_local_module"
-rule_code = "MUT205"
-target = "*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/__init__.py"
-qualname = "<module>"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/model/_compiled_templates/registry.py"
-qualname = "_load_renderer"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/_compiled_templates/registry.py"
-qualname = "_load_renderer"
-rule_code = "IMP202"
-target = "*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/_decisions/tag_value.py"
-qualname = "schema_path_keys"
-rule_code = "MUT204"
-target = '<any>.find("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/_field_imports.py"
-qualname = "add_explicit_typing_import_names"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/_field_imports.py"
-qualname = "add_explicit_typing_import_names"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/_field_imports.py"
-qualname = "can_skip_data_type_imports"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/_field_imports.py"
-qualname = "can_skip_data_type_imports"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/_field_imports.py"
-qualname = "data_type_has_renderable_structure"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/_field_imports.py"
-qualname = "data_type_has_renderable_structure"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/_field_imports.py"
-qualname = "has_renderable_data_type_without_type_hint"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/_field_imports.py"
-qualname = "has_renderable_data_type_without_type_hint"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/_field_imports.py"
-qualname = "mapping_writes_value"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/_field_imports.py"
-qualname = "mapping_writes_value"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/_field_imports.py"
-qualname = "mapping_writes_value"
-rule_code = "MUT207"
-target = "_data_type_writes_hint"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/_field_imports.py"
-qualname = "write_pre_render_nullability"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/_field_imports.py"
-qualname = "write_pre_render_nullability"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*"
-count = 3
-heuristic = 3
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "ConstraintsBase._exclude_unset_dump"
-rule_code = "MUT201"
-target = "ConstraintsBase._exclude_unset_dump"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "ConstraintsBase.has_constraints"
-rule_code = "MUT201"
-target = "ConstraintsBase.has_constraints"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "DataModel.__init__"
-rule_code = "MUT201"
-target = "Reference.source"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "DataModel._append_internal_template_data"
-rule_code = "MUT201"
-target = "DataModel._internal_template_data"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "DataModel._pop_internal_template_data"
-rule_code = "MUT201"
-target = "DataModel._internal_template_data"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "DataModel._set_internal_template_data"
-rule_code = "MUT201"
-target = "DataModel._internal_template_data"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "DataModel._uses_custom_root_template"
-rule_code = "MUT201"
-target = "DataModel._uses_custom_root_template"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "DataModel.class_name"
-rule_code = "MUT201"
-target = "Reference.name"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "DataModel.create_reuse_model"
-rule_code = "MUT201"
-target = "DataModel.reused_reference"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "DataModel.create_reuse_model"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference.Reference"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "DataModel.finalize_required_inherited_field"
-rule_code = "MUT201"
-target = "DataModelFieldBase.extras"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "DataModel.finalize_required_inherited_field"
-rule_code = "MUT201"
-target = 'DataModelFieldBase.extras["default_factory"]'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "DataModel.path"
-rule_code = "MUT201"
-target = "DataModel.path"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "DataModel.set_field_name_bindings"
-rule_code = "MUT201"
-target = "DataModel._field_name_bindings"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "DataModel.template"
-rule_code = "MUT201"
-target = "DataModel.template"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "DataModel.template_file_path"
-rule_code = "MUT201"
-target = "DataModel.template_file_path"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "DataModelFieldBase._merge_untaken_constraints"
-rule_code = "MUT205"
-target = "DataModelFieldBase"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "DataModelFieldBase._set_runtime_expression_imports"
-rule_code = "MUT201"
-target = "DataModelFieldBase._runtime_expression_imports"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "DataModelFieldBase.force_field_assignment"
-rule_code = "MUT201"
-target = "DataModelFieldBase._forced_field_assignment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "DataModelFieldBase.mark_as_keyword_only"
-rule_code = "MUT201"
-target = "DataModelFieldBase.extras"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "DataModelFieldBase.mark_as_keyword_only"
-rule_code = "MUT201"
-target = 'DataModelFieldBase.extras["kw_only"]'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "DataModelFieldBase.pop_untaken_constraints"
-rule_code = "MUT201"
-target = "DataModelFieldBase._member_untaken_constraints"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "DataModelFieldBase.pop_untaken_constraints"
-rule_code = "MUT201"
-target = "DataModelFieldBase._untaken_constraints"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "DataModelFieldBase.record_overridden_constraints"
-rule_code = "MUT201"
-target = "DataModelFieldBase._overridden_constraints"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "DataModelFieldBase.record_untaken_constraints"
-rule_code = "MUT201"
-target = "DataModelFieldBase._untaken_constraints"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "TemplateBase.template"
-rule_code = "MUT201"
-target = "TemplateBase.template"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "TemplateBase.template_file_path"
-rule_code = "MUT201"
-target = "TemplateBase.template_file_path"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "_RenderedDataModelField.__getattr__"
-rule_code = "MUT201"
-target = "_RenderedDataModelField.annotated"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "_RenderedDataModelField.__getattr__"
-rule_code = "MUT201"
-target = "_RenderedDataModelField.field"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "_RenderedDataModelField.__getattr__"
-rule_code = "MUT205"
-target = "_RenderedDataModelField"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "_apply_literal_default"
-rule_code = "MUT201"
-target = "DataModelFieldBase.default"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "_apply_literal_default"
-rule_code = "MUT201"
-target = "DataModelFieldBase.nullable"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "_apply_literal_default"
-rule_code = "MUT201"
-target = "DataModelFieldBase.required"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "_set_nested_model_default_factory_order"
-rule_code = "MUT201"
-target = "DataModel._nested_model_default_factory_order"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/base.py"
-qualname = "_set_nested_model_default_factory_order"
-rule_code = "MUT201"
-target = "DataModel._nested_model_default_factory_recursive_keys"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/dataclass.py"
-qualname = "DataClass.restore_required_inherited_field_state"
-rule_code = "MUT201"
-target = "DataModelFieldBase.extras"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/dataclass.py"
-qualname = "DataClass.restore_required_inherited_field_state"
-rule_code = "MUT201"
-target = 'DataModelFieldBase.extras["init"]'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/dataclass.py"
-qualname = "DataClass.unbind_fields"
-rule_code = "MUT201"
-target = "DataModelFieldBase._unbound_field"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/msgspec.py"
-qualname = "DataModelField._record_unconstrained_union_members"
-rule_code = "MUT201"
-target = "DataModelFieldBase._unconstrained_union_members"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/msgspec.py"
-qualname = "Struct.add_base_class_kwarg"
-rule_code = "MUT201"
-target = "DataModel._internal_template_data"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/msgspec.py"
-qualname = "Struct.create_base_class_model"
-rule_code = "MUT201"
-target = "DataModel._additional_imports"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/msgspec.py"
-qualname = "Struct.create_base_class_model"
-rule_code = "MUT201"
-target = "DataModel.base_classes"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/msgspec.py"
-qualname = "Struct.create_base_class_model"
-rule_code = "MUT201"
-target = "Reference.name"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/msgspec.py"
-qualname = "Struct.create_base_class_model"
-rule_code = "MUT201"
-target = "Reference.path"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_base.py"
-qualname = "BaseModelBase.template_file_path"
-rule_code = "MUT201"
-target = "BaseModelBase.template_file_path"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py"
-qualname = "BaseModel._add_schema_runtime_validation_helper_imports"
-rule_code = "MUT201"
-target = "DataModel._additional_imports"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py"
-qualname = "BaseModel._get_schema_runtime_validation_module_plan"
-rule_code = "MUT201"
-target = "DataModel._schema_runtime_validation_module_plan"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py"
-qualname = "BaseModel._neutralize_generic_extra_config_for_runtime_root_models"
-rule_code = "MUT201"
-target = "DataModel._additional_imports"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py"
-qualname = "BaseModel.create_base_class_model"
-rule_code = "MUT201"
-target = "DataModel._additional_imports"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py"
-qualname = "BaseModel.create_base_class_model"
-rule_code = "MUT201"
-target = "DataModel.base_classes"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py"
-qualname = "BaseModel.create_base_class_model"
-rule_code = "MUT201"
-target = "Reference.name"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py"
-qualname = "BaseModel.create_base_class_model"
-rule_code = "MUT201"
-target = "Reference.path"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py"
-qualname = "BaseModel.create_typed_extra_field"
-rule_code = "MUT201"
-target = "DataType.dict_key"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py"
-qualname = "BaseModel.create_typed_extra_field"
-rule_code = "MUT201"
-target = "DataType.use_generic_container"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py"
-qualname = "BaseModel.invalidate_module_code_cache"
-rule_code = "MUT201"
-target = "DataModel._schema_runtime_validation_module_plan"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py"
-qualname = "BaseModel.invalidate_render_caches"
-rule_code = "MUT201"
-target = "DataModel._schema_runtime_validation_module_plan"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py"
-qualname = "_PydanticV2Model._store_config"
-rule_code = "MUT201"
-target = "DataModel._additional_imports"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py"
-qualname = "_PydanticV2Model._store_config"
-rule_code = "MUT201"
-target = "DataModel.extra_template_data"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py"
-qualname = "_copy_alias_data_type"
-rule_code = "MUT201"
-target = "DataType.data_types"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py"
-qualname = "_copy_alias_data_type"
-rule_code = "MUT201"
-target = "DataType.dict_key"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py"
-qualname = "_copy_alias_data_type"
-rule_code = "MUT201"
-target = "DataType.kwargs"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py"
-qualname = "_prepare_field_python_pattern"
-rule_code = "MUT201"
-target = "DataModelFieldBase.extras"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py"
-qualname = "_prepare_python_patterns"
-rule_code = "MUT201"
-target = "DataType.kwargs"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/dataclass.py"
-qualname = "DataClass._apply_lookaround_regex_engine"
-rule_code = "MUT201"
-target = "DataClass._lookaround_regex_engine_checked"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/root_model.py"
-qualname = "RootModel._decide_config_items_outside_a_parse"
-rule_code = "MUT201"
-target = "DataModel._additional_imports"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/root_model.py"
-qualname = "RootModel._decide_config_items_outside_a_parse"
-rule_code = "MUT201"
-target = "DataModel.extra_template_data"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/root_model.py"
-qualname = "RootModel._keep_string_pattern_aliases_out_of_bases"
-rule_code = "MUT201"
-target = "DataModel._additional_imports"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/root_model.py"
-qualname = "RootModel.add_literal_validation"
-rule_code = "MUT201"
-target = "DataModel._additional_imports"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/root_model.py"
-qualname = "RootModel.add_literal_validation"
-rule_code = "MUT201"
-target = "RootModel._literal_values"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/root_model.py"
-qualname = "RootModel.add_literal_validation"
-rule_code = "MUT201"
-target = "RootModel._requires_literal_validation"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/root_model.py"
-qualname = "RootModel.add_sequence_interface"
-rule_code = "MUT201"
-target = "DataModel._additional_imports"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/root_model.py"
-qualname = "RootModel.finalize_sequence_interface"
-rule_code = "MUT201"
-target = "DataModel._additional_imports"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/pydantic_v2/type_alias.py"
-qualname = "TypeAlias.template_file_path"
-rule_code = "MUT201"
-target = "TypeAlias.template_file_path"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/model/typed_dict.py"
-qualname = "TypedDict.create_reuse_model"
-rule_code = "MUT201"
-target = "DataModel.extra_template_data"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/model/typed_dict.py"
-qualname = "TypedDict.create_reuse_model"
-rule_code = "MUT201"
-target = "TypedDict.use_total_false_for_typed_dict"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_api_reference.py"
-qualname = "EscapedPointerModelResolver.ref_original_name"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_api_reference.py"
-qualname = "canonical_path"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_api_reference.py"
-qualname = "check_pointer_interpretation"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_api_reference.py"
-qualname = "pointer_tokens"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_field_copies.py"
-qualname = "_apply_inherited_field_nullability"
-rule_code = "MUT201"
-target = "DataType.is_optional"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_field_copies.py"
-qualname = "_copy_resolved_inherited_field"
-rule_code = "MUT201"
-target = "DataModelFieldBase._raw_schema_default"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_field_copies.py"
-qualname = "_copy_resolved_inherited_field"
-rule_code = "MUT201"
-target = "DataType.data_types"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_field_copies.py"
-qualname = "_copy_resolved_inherited_field"
-rule_code = "MUT201"
-target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
-count = 4
-heuristic = 4
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_field_copies.py"
-qualname = "_copy_resolved_inherited_field"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
-count = 3
-heuristic = 3
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_field_copies.py"
-qualname = "_get_inherited_type_modifiers"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_field_copies.py"
-qualname = "_get_inherited_type_modifiers"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_field_copies.py"
-qualname = "_merge_data_type_modifiers"
-rule_code = "MUT201"
-target = "DataType.is_dict"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_field_copies.py"
-qualname = "_merge_data_type_modifiers"
-rule_code = "MUT201"
-target = "DataType.is_frozen_set"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_field_copies.py"
-qualname = "_merge_data_type_modifiers"
-rule_code = "MUT201"
-target = "DataType.is_list"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_field_copies.py"
-qualname = "_merge_data_type_modifiers"
-rule_code = "MUT201"
-target = "DataType.is_mapping"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_field_copies.py"
-qualname = "_merge_data_type_modifiers"
-rule_code = "MUT201"
-target = "DataType.is_optional"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_field_copies.py"
-qualname = "_merge_data_type_modifiers"
-rule_code = "MUT201"
-target = "DataType.is_sequence"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_field_copies.py"
-qualname = "_merge_data_type_modifiers"
-rule_code = "MUT201"
-target = "DataType.is_set"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_field_copies.py"
-qualname = "_merge_data_type_modifiers"
-rule_code = "MUT201"
-target = "DataType.is_tuple"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_field_copies.py"
-qualname = "_merge_data_type_modifiers"
-rule_code = "MUT201"
-target = "DataType.kwargs"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_field_copies.py"
-qualname = "_merge_data_type_modifiers"
-rule_code = "MUT201"
-target = "DataType.tuple_item_count"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_field_copies.py"
-qualname = "_merge_data_type_modifiers"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_field_copies.py"
-qualname = "_merge_data_type_modifiers"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_imports_plan.py"
-qualname = "<module>"
-rule_code = "MUT203"
-target = "datamodel_code_generator.imports.Imports._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_imports_plan.py"
-qualname = "_without_unrendered"
-rule_code = "MUT204"
-target = "datamodel_code_generator.imports.Imports._[!_]*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_imports_plan.py"
-qualname = "_without_unrendered"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_inheritance_check.py"
-qualname = "check_model_inheritance.<locals>.builtin"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_inheritance_check.py"
-qualname = "check_model_inheritance.<locals>.builtin"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_inherited_schemas.py"
-qualname = "_dump_drops_inherited_null"
-rule_code = "MUT204"
-target = "datamodel_code_generator.parser._null_facts.dump_null_sources"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_inherited_schemas.py"
-qualname = "_dump_drops_inherited_null"
-rule_code = "MUT204"
-target = "datamodel_code_generator.parser._null_facts.resolve_null_facts"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_inherited_schemas.py"
-qualname = "build_missing_required_field"
-rule_code = "MUT201"
-target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_inherited_schemas.py"
-qualname = "get_inherited_field_owner_reference"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_inherited_schemas.py"
-qualname = "mark_partial_inherited_fields"
-rule_code = "MUT201"
-target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_inherited_schemas.py"
-qualname = "property_conjunctions"
-rule_code = "MUT206"
-target = "_all_of_read_through"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_lightweight_types.py"
-qualname = "is_list_with_any_item_type"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_lightweight_types.py"
-qualname = "is_list_with_any_item_type"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_naming.py"
-qualname = "NamingFrames.built"
-rule_code = "MUT206"
-target = "_build_record"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_naming.py"
-qualname = "build_record_of"
-rule_code = "MUT206"
-target = "_build_record"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_object_maps.py"
-qualname = "get_additional_properties_root_field"
-rule_code = "MUT204"
-target = "datamodel_code_generator.types.DataType(is_dict=True)"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_object_maps.py"
-qualname = "get_typed_additional_properties_field"
-rule_code = "MUT204"
-target = "datamodel_code_generator.types.DataType(is_dict=True)"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_import_aliases.py"
-qualname = "_alias_additional_imports"
-rule_code = "MUT201"
-target = "DataModel._additional_imports"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_import_aliases.py"
-qualname = "_alias_additional_imports"
-rule_code = "MUT201"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_import_aliases.py"
-qualname = "_alias_additional_imports"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_import_aliases.py"
-qualname = "_alias_field_runtime_expressions"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_keys.py"
-qualname = "inlined_site"
-rule_code = "MUT206"
-target = "_inlined_site"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_keys.py"
-qualname = "raw_schema_default"
-rule_code = "MUT206"
-target = "_raw_schema_default"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_keys.py"
-qualname = "site_constraints"
-rule_code = "MUT206"
-target = "_site_constraints"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_keys.py"
-qualname = "with_unique_items_set"
-rule_code = "MUT205"
-target = "_unique_items_set"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_reference_users.py"
-qualname = "_named_alias"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_reference_users.py"
-qualname = "_named_alias"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_reference_users.py"
-qualname = "type_additional_properties_users"
-rule_code = "MUT201"
-target = "DataModel.extra_template_data"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_reference_users.py"
-qualname = "type_additional_properties_users"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "_annotated_reference"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "_annotated_reference"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "_data_types_beside_fields"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "_detach_deferred_inherited_field_parents"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "_forward_enum_member_literals"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "_forward_enum_member_literals"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "_resolve_default_scalar_data_type"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "_resolve_default_scalar_data_type"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "_rule_data_types"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "_rule_data_types"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "_set_item_step"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "_unwrap_default_scalar_data_type"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "_unwrap_default_scalar_data_type"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "apply_inherited_field_default"
-rule_code = "MUT201"
-target = "DataModelFieldBase.default"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "apply_inherited_field_default"
-rule_code = "MUT201"
-target = "DataModelFieldBase.has_default"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "apply_inherited_field_default"
-rule_code = "MUT201"
-target = "DataModelFieldBase.use_default_with_required"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "enum_member_literal_values"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "enum_member_literal_values"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "enum_site_override_import"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference.Reference._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "override_required_field"
-rule_code = "EFF201"
-target = "pass:override_required_field:DataModelFieldBase._nullable_without_default"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "override_required_field"
-rule_code = "EFF201"
-target = "pass:override_required_field:DataType.data_types"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "override_required_field"
-rule_code = "EFF201"
-target = "pass:override_required_field:DataType.is_dict"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "override_required_field"
-rule_code = "EFF201"
-target = "pass:override_required_field:DataType.is_frozen_set"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "override_required_field"
-rule_code = "EFF201"
-target = "pass:override_required_field:DataType.is_list"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "override_required_field"
-rule_code = "EFF201"
-target = "pass:override_required_field:DataType.is_mapping"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "override_required_field"
-rule_code = "EFF201"
-target = "pass:override_required_field:DataType.is_optional"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "override_required_field"
-rule_code = "EFF201"
-target = "pass:override_required_field:DataType.is_sequence"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "override_required_field"
-rule_code = "EFF201"
-target = "pass:override_required_field:DataType.is_set"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "override_required_field"
-rule_code = "EFF201"
-target = "pass:override_required_field:DataType.is_tuple"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "override_required_field"
-rule_code = "EFF201"
-target = "pass:override_required_field:DataType.kwargs"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "override_required_field"
-rule_code = "EFF201"
-target = "pass:override_required_field:DataType.tuple_item_count"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "override_required_field"
-rule_code = "MUT201"
-target = "DataModel.fields"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "override_required_field"
-rule_code = "MUT201"
-target = "DataModelFieldBase.use_default_with_required"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "override_required_field"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "required_fields_a_default_lacks"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_shared.py"
-qualname = "required_fields_a_default_lacks"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_tables.py"
-qualname = "<module>"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 3
-heuristic = 3
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_tables.py"
-qualname = "<module>"
-rule_code = "MUT206"
-target = "_prepared_modules"
-count = 3
-heuristic = 3
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_tables.py"
-qualname = "<module>"
-rule_code = "MUT206"
-target = "_tag_plan"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_tables.py"
-qualname = "<module>"
-rule_code = "MUT207"
-target = "_check_model_inheritance"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_tables.py"
-qualname = "<module>"
-rule_code = "MUT207"
-target = "_finalize_modules"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_tables.py"
-qualname = "<module>"
-rule_code = "MUT207"
-target = "_finalize_structured_imports"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_tables.py"
-qualname = "<module>"
-rule_code = "MUT207"
-target = "_merge_runtime_expression_imports"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_tables.py"
-qualname = "<module>"
-rule_code = "MUT207"
-target = "_prepare_schema_runtime_validation_module_code"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_tables.py"
-qualname = "<module>"
-rule_code = "MUT207"
-target = "_set_nested_model_default_factory_metadata"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_tables.py"
-qualname = "<module>"
-rule_code = "MUT207"
-target = "_set_typed_extra_annotation_mode"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_tables.py"
-qualname = "<module>"
-rule_code = "MUT207"
-target = "_sync_schema_runtime_validation_module_imports"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/_tables.py"
-qualname = "<module>"
-rule_code = "MUT207"
-target = "_uses_deferred_annotations"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/cross_module.py"
-qualname = "apply_generic_base_class"
-rule_code = "MUT201"
-target = "DataModel._additional_imports"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/cross_module.py"
-qualname = "apply_generic_base_class"
-rule_code = "MUT201"
-target = "DataModel.file_path"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/cross_module.py"
-qualname = "apply_generic_base_class"
-rule_code = "MUT201"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/cross_module.py"
-qualname = "apply_generic_base_class"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/cross_module.py"
-qualname = "apply_generic_base_class"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference.Reference"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/cross_module.py"
-qualname = "flatten_narrowed_inherited_fields"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/cross_module.py"
-qualname = "import_enum_member_literal_classes"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/cross_module.py"
-qualname = "import_enum_member_literal_classes"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/imports.py"
-qualname = "_alias_imports_hidden_by_loaded_submodules"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/imports.py"
-qualname = "_definition_reads"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/imports.py"
-qualname = "_evaluates_class_annotations"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/imports.py"
-qualname = "_pydantic_read_aliases"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/imports.py"
-qualname = "_written_reference"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/imports.py"
-qualname = "_written_reference"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/imports.py"
-qualname = "alias_loop_failure"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/imports.py"
-qualname = "alias_reused_variant_literal"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/imports.py"
-qualname = "decide_config_items"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/imports.py"
-qualname = "name_final_classes_of_additional_properties"
-rule_code = "EFF201"
-target = "pass:name_final_classes_of_additional_properties:DataModel._internal_template_data"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/imports.py"
-qualname = "name_final_classes_of_additional_properties"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/imports.py"
-qualname = "record_pydantic_floor"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/imports.py"
-qualname = "record_pydantic_floor"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/imports.py"
-qualname = "record_pydantic_floor"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/imports.py"
-qualname = "refresh_sequence_interface_after_renames"
-rule_code = "EFF201"
-target = "pass:refresh_sequence_interface_after_renames:DataModel._internal_template_data"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/imports.py"
-qualname = "reject_lone_surrogates_pydantic_reads"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/imports.py"
-qualname = "submodules_hidden_by_packages.<locals>.named_modules"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/imports.py"
-qualname = "submodules_hidden_by_packages.<locals>.named_modules"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/imports.py"
-qualname = "tuple_unique_items_warning"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/imports.py"
-qualname = "widened_values_warning"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/imports.py"
-qualname = "widened_values_warning"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/modules.py"
-qualname = "_recursive_class_of_alias"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/modules.py"
-qualname = "_replace_default_enum_list_members"
-rule_code = "MUT201"
-target = "Member.alias"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/modules.py"
-qualname = "apply_discriminator_type"
-rule_code = "EFF201"
-target = "pass:apply_discriminator_type:DataModelFieldBase._alias_resolution_class_name"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/modules.py"
-qualname = "change_field_name"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference.ModelResolver._[!_]*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/modules.py"
-qualname = "collapse_root_models_in_scope"
-rule_code = "MUT201"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/modules.py"
-qualname = "collapse_root_models_in_scope"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/modules.py"
-qualname = "collapse_root_models_in_scope"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/modules.py"
-qualname = "collapse_root_models_in_scope"
-rule_code = "MUT204"
-target = "datamodel_code_generator.parser.generation.GenerationStore._[!_]*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/modules.py"
-qualname = "collapse_site_facts"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/modules.py"
-qualname = "const_narrowed_data_type"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/modules.py"
-qualname = "derived_override_import"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference.Reference._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/modules.py"
-qualname = "process_each_module"
-rule_code = "EFF201"
-target = "pass-glue:Parser._recursion_facts"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/modules.py"
-qualname = "rename_fields_hiding_types"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference.ModelResolver._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/modules.py"
-qualname = "replace_merged_unique_list_to_set"
-rule_code = "MUT201"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/modules.py"
-qualname = "replace_unhashable_unique_set_to_list"
-rule_code = "MUT201"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/modules.py"
-qualname = "set_default_enum_member"
-rule_code = "MUT201"
-target = "Member.alias"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/modules.py"
-qualname = "type_dict_keys_by_root_types"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/modules.py"
-qualname = "type_dict_keys_by_root_types"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/modules.py"
-qualname = "write_rule_aliases_as_classes"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/modules.py"
-qualname = "write_rule_aliases_as_classes"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/naming.py"
-qualname = "_ResolverNamer.affixed"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference.ModelResolver._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/naming.py"
-qualname = "_ResolverNamer.prefixed"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference.ModelResolver._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/naming.py"
-qualname = "_ResolverNamer.prefixed_as_written"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference.ModelResolver._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/naming.py"
-qualname = "_ResolverNamer.prefixed_as_written"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference.ModelResolver._[!_]*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/naming.py"
-qualname = "_ResolverNamer.reserved"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference.ModelResolver._[!_]*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/naming.py"
-qualname = "_ResolverNamer.suffix"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference.ModelResolver._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/naming.py"
-qualname = "_claims"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference.ModelResolver._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/naming.py"
-qualname = "name_models"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference.ModelResolver._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/render_prep.py"
-qualname = "_assigned_key"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/render_prep.py"
-qualname = "_flatten_union_members"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/render_prep.py"
-qualname = "_only_groups_members"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/render_prep.py"
-qualname = "_only_groups_members"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/render_prep.py"
-qualname = "defer_recursive_containers"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/render_prep.py"
-qualname = "defer_recursive_containers"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/render_prep.py"
-qualname = "disable_union_operator_for_forward_ref"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/render_prep.py"
-qualname = "disable_union_operator_for_forward_ref"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/render_prep.py"
-qualname = "fix_constructor_field_ordering_bases_first"
-rule_code = "EFF201"
-target = 'pass:fix_constructor_field_ordering:DataModelFieldBase.extras["init"]'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/render_prep.py"
-qualname = "freeze_field_render_plans"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/render_prep.py"
-qualname = "freeze_field_render_plans"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model._render_plan.PlannedField._[!_]*"
-count = 3
-heuristic = 3
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/render_prep.py"
-qualname = "freeze_field_render_plans"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/render_prep.py"
-qualname = "has_required_assignment_after_default"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/render_prep.py"
-qualname = "mark_set_item_models_hashable"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/render_prep.py"
-qualname = "order_constructor_fields_by_decided_nested_factories"
-rule_code = "EFF201"
-target = 'pass:order_constructor_fields_by_decided_nested_factories:DataModelFieldBase.extras["init"]'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/render_prep.py"
-qualname = "quote_forward_enum_member_literals"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/render_prep.py"
-qualname = "quote_forward_rule_types"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/render_prep.py"
-qualname = "quote_forward_rule_types"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.runtime_validation.SchemaRuntimeValidation._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/render_prep.py"
-qualname = "quote_forward_rule_types.<locals>.quoted"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/structure.py"
-qualname = "_module_segment_renamed"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/structure.py"
-qualname = "renders_as_duplicate"
-rule_code = "MUT201"
-target = "DataModel._additional_imports"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/structure.py"
-qualname = "renders_as_duplicate"
-rule_code = "MUT201"
-target = "DataModel._internal_template_data"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/structure.py"
-qualname = "renders_as_duplicate"
-rule_code = "MUT201"
-target = "DataModel._schema_runtime_validation_module_plan"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/structure.py"
-qualname = "renders_as_duplicate"
-rule_code = "MUT201"
-target = "DataModel.fields"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/structure.py"
-qualname = "renders_as_duplicate"
-rule_code = "MUT201"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_passes/structure.py"
-qualname = "replace_duplicate_name_in_module"
-rule_code = "MUT207"
-target = "_write_pre_render_nullability"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_phases.py"
-qualname = "_DecisionWriter.write_additional_properties_sets"
-rule_code = "MUT201"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_python_type_imports.py"
-qualname = "_collect_data_type_imports"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_python_type_imports.py"
-qualname = "_collect_data_type_imports"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_rw_split.py"
-qualname = "get_rw_model_variant_reference"
-rule_code = "MUT201"
-target = "Reference.loaded"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_rw_split.py"
-qualname = "merge_inherited_field_overrides"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_documents.py"
-qualname = "_document_location"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_documents.py"
-qualname = "_single_value_enum_as_const"
-rule_code = "MUT204"
-target = "datamodel_code_generator.parser._null_facts.dump_null_sources"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_documents.py"
-qualname = "_single_value_enum_as_const"
-rule_code = "MUT204"
-target = "datamodel_code_generator.parser._null_facts.resolve_null_facts"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_documents.py"
-qualname = "base_path_context"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference.ModelResolver._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_documents.py"
-qualname = "duplicate_name_location"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_documents.py"
-qualname = "is_input_document_root"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_documents.py"
-qualname = "mount_converted_schema.<locals>.mounted_ref"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_documents.py"
-qualname = "normalize_external_ref"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_documents.py"
-qualname = "ref_pointer_parts"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_documents.py"
-qualname = "ref_value_in"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_documents.py"
-qualname = "resolve_schema_resource_ref"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_documents.py"
-qualname = "resolve_schema_resource_ref"
-rule_code = "MUT204"
-target = '<any>.split("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_graph.py"
-qualname = "pointer_ref_spelling"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_graph.py"
-qualname = "walk_schema_resources.<locals>.name"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_object.py"
-qualname = "JsonSchemaObject.collect_extra_fields"
-rule_code = "MUT206"
-target = "_python_field_overrides"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_reading.py"
-qualname = "_dump_enum_entries_skip_null"
-rule_code = "MUT204"
-target = "datamodel_code_generator.parser._null_facts.dump_null_sources"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_reading.py"
-qualname = "_dump_enum_entries_skip_null"
-rule_code = "MUT204"
-target = "datamodel_code_generator.parser._null_facts.resolve_null_facts"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_reading.py"
-qualname = "_dump_parts_admit_null"
-rule_code = "MUT204"
-target = "datamodel_code_generator.parser._null_facts.dump_null_sources"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_reading.py"
-qualname = "_dump_parts_admit_null"
-rule_code = "MUT204"
-target = "datamodel_code_generator.parser._null_facts.resolve_null_facts"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_reading.py"
-qualname = "_intersect_parts"
-rule_code = "MUT203"
-target = "datamodel_code_generator.parser._schema_reading._IntersectionReader._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_reading.py"
-qualname = "_intersect_parts"
-rule_code = "MUT204"
-target = "datamodel_code_generator.parser._schema_reading._IntersectionReader._[!_]*"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_reading.py"
-qualname = "_with_ref_siblings"
-rule_code = "MUT204"
-target = "datamodel_code_generator.parser._schema_reading._RefSiblingsMerger._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_refs.py"
-qualname = "dynamic_ref_edges"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_refs.py"
-qualname = "dynamic_target_bindings"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_refs.py"
-qualname = "location_ref"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_refs.py"
-qualname = "parse_dynamic_specialization"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_refs.py"
-qualname = "read_ref_value"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_refs.py"
-qualname = "schema_location"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_schema_refs.py"
-qualname = "subschema_scope"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_stdout_repair.py"
-qualname = "get_source_data_fingerprint"
-rule_code = "MUT203"
-target = "datamodel_code_generator.parser.base.Parser._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_tag_plan.py"
-qualname = "_root_writes_default"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_tag_plan.py"
-qualname = "_root_writes_default"
-rule_code = "MUT204"
-target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_tag_plan.py"
-qualname = "_site_tag_keys"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_tag_plan.py"
-qualname = "_site_tag_keys"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_tag_plan.py"
-qualname = "_variant_carries_tag"
-rule_code = "MUT207"
-target = "_admits_none"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_tag_plan.py"
-qualname = "tag_capabilities"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_tag_plan.py"
-qualname = "writes_member_values"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModel._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_type_overrides.py"
-qualname = "apply_override_to_field"
-rule_code = "MUT201"
-target = "DataType.alias"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_type_overrides.py"
-qualname = "apply_override_to_field"
-rule_code = "MUT201"
-target = "DataType.import_"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_type_overrides.py"
-qualname = "apply_override_to_field"
-rule_code = "MUT201"
-target = "DataType.kwargs"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_type_overrides.py"
-qualname = "decide_overridden_constraints"
-rule_code = "MUT203"
-target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_union_tags.py"
-qualname = "_names_local_file"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_value_keywords.py"
-qualname = "_carried_constraint_keywords"
-rule_code = "MUT203"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 3
-heuristic = 3
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_value_keywords.py"
-qualname = "_carried_constraint_keywords"
-rule_code = "MUT204"
-target = "datamodel_code_generator.reference._BaseModel._[!_]*"
-count = 3
-heuristic = 3
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_value_keywords.py"
-qualname = "get_data_type_from_json_value"
-rule_code = "MUT204"
-target = "datamodel_code_generator.types.DataType(is_dict=True)"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_value_keywords.py"
-qualname = "mark_type_dependent_constraints"
-rule_code = "MUT201"
-target = "DataModelFieldBase._type_dependent_constraints"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/_value_keywords.py"
-qualname = "mark_type_dependent_constraints"
-rule_code = "MUT201"
-target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/asyncapi.py"
-qualname = "AsyncAPIParser._resolve_asyncapi_ref"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/avro.py"
-qualname = "AvroParser._finalize_structured_imports"
-rule_code = "MUT201"
-target = "DataModelFieldBase.default"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/base.py"
-qualname = "<module>"
-rule_code = "MUT204"
-target = "datamodel_code_generator.parser._field_copies._copy_data_model_field"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/base.py"
-qualname = "<module>"
-rule_code = "MUT204"
-target = "datamodel_code_generator.types._copy_data_type"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/base.py"
-qualname = "Parser._set_nested_model_default_factory_metadata"
-rule_code = "EFF201"
-target = "pass:set_nested_model_default_factory_metadata:DataModel._nested_model_default_factory_order"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/base.py"
-qualname = "Parser._set_nested_model_default_factory_metadata"
-rule_code = "EFF201"
-target = "pass:set_nested_model_default_factory_metadata:DataModel._nested_model_default_factory_recursive_keys"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/base.py"
-qualname = "_dataclass_model"
-rule_code = "IMP201"
-target = "datamodel_code_generator.model.dataclass"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/base.py"
-qualname = "_msgspec_model"
-rule_code = "IMP201"
-target = "datamodel_code_generator.model.msgspec"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/base.py"
-qualname = "_source_path_from_reference_path"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/graphql.py"
-qualname = "<module>"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/graphql.py"
-qualname = "GraphQLParser.parse_field"
-rule_code = "MUT201"
-target = "DataType.data_types"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/graphql.py"
-qualname = "GraphQLParser.parse_field"
-rule_code = "MUT201"
-target = "DataType.import_"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/graphql.py"
-qualname = "GraphQLParser.parse_field"
-rule_code = "MUT201"
-target = "DataType.is_list"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/graphql.py"
-qualname = "GraphQLParser.parse_field"
-rule_code = "MUT201"
-target = "DataType.is_optional"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/graphql.py"
-qualname = "GraphQLParser.parse_field"
-rule_code = "MUT201"
-target = "DataType.type"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/jsonschema.py"
-qualname = "JsonSchemaParser._build_allof_type"
-rule_code = "MUT204"
-target = "datamodel_code_generator.types.DataType(is_dict=True)"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/jsonschema.py"
-qualname = "JsonSchemaParser._build_field_ref_site"
-rule_code = "MUT204"
-target = "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_object_item"
-count = 3
-heuristic = 3
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/jsonschema.py"
-qualname = "JsonSchemaParser._build_lightweight_type"
-rule_code = "MUT204"
-target = "datamodel_code_generator.types.DataType(is_dict=True)"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/jsonschema.py"
-qualname = "JsonSchemaParser._dynamic_scope_context"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/jsonschema.py"
-qualname = "JsonSchemaParser._get_model_by_json_pointer"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/jsonschema.py"
-qualname = "JsonSchemaParser._mark_assembled_constraints"
-rule_code = "MUT201"
-target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/jsonschema.py"
-qualname = "JsonSchemaParser._parse_all_of_root_value"
-rule_code = "MUT201"
-target = "DataType.data_types"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/jsonschema.py"
-qualname = "JsonSchemaParser._parse_object_common_part"
-rule_code = "MUT201"
-target = "DataModelFieldBase.target_python_version"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/jsonschema.py"
-qualname = "JsonSchemaParser._parse_object_item"
-rule_code = "MUT204"
-target = "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_schema_validator_object"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/jsonschema.py"
-qualname = "JsonSchemaParser._pointer_path_tokens"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/jsonschema.py"
-qualname = "JsonSchemaParser._record_schema_location"
-rule_code = "MUT201"
-target = "datamodel_code_generator.reference.Reference._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/jsonschema.py"
-qualname = "JsonSchemaParser._reference_location"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/jsonschema.py"
-qualname = "JsonSchemaParser._resolve_external_ref_mapping"
-rule_code = "MUT204"
-target = '<any>.split("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/jsonschema.py"
-qualname = "JsonSchemaParser._schema_location_context"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/jsonschema.py"
-qualname = "JsonSchemaParser.get_object_field"
-rule_code = "MUT201"
-target = "DataModelFieldBase._raw_schema_default"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/jsonschema.py"
-qualname = "JsonSchemaParser.get_object_field"
-rule_code = "MUT201"
-target = "DataModelFieldBase._raw_schema_explicit_field_extras"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/jsonschema.py"
-qualname = "JsonSchemaParser.parse_array"
-rule_code = "MUT201"
-target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/jsonschema.py"
-qualname = "JsonSchemaParser.parse_array_fields"
-rule_code = "MUT201"
-target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/jsonschema.py"
-qualname = "JsonSchemaParser.parse_object"
-rule_code = "MUT201"
-target = "DataModelFieldBase.target_python_version"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/jsonschema.py"
-qualname = "_typed_dict_model"
-rule_code = "IMP201"
-target = "datamodel_code_generator.model.typed_dict.TypedDict"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/openapi.py"
-qualname = "OpenAPIParser._get_discriminator_union_type"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/openapi.py"
-qualname = "OpenAPIParser.parse_raw"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/openapi_scope.py"
-qualname = "ApiOpenAPIParser._reference_target"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/protobuf.py"
-qualname = "_ProtoInputPreparer.without_temp_dir"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/protobuf.py"
-qualname = "_load_descriptor_pb2"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/parser/protobuf.py"
-qualname = "_load_grpc_tools"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/reference.py"
-qualname = "ModelResolver._get_path_absolute_local_file"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/reference.py"
-qualname = "ModelResolver._register_reference"
-rule_code = "MUT201"
-target = "Reference.duplicate_name"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/reference.py"
-qualname = "ModelResolver._register_reference"
-rule_code = "MUT201"
-target = "Reference.name"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/reference.py"
-qualname = "ModelResolver._register_reference"
-rule_code = "MUT201"
-target = "Reference.original_name"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/reference.py"
-qualname = "ModelResolver._rename_reference"
-rule_code = "MUT201"
-target = "Reference.duplicate_name"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/reference.py"
-qualname = "ModelResolver._rename_reference"
-rule_code = "MUT201"
-target = "Reference.name"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/reference.py"
-qualname = "ModelResolver.resolve_ref"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 3
-heuristic = 3
-
-[[entries]]
-path = "src/datamodel_code_generator/reference.py"
-qualname = "ModelResolver.resolve_ref"
-rule_code = "MUT204"
-target = '<any>.split("#")'
-count = 4
-heuristic = 4
-
-[[entries]]
-path = "src/datamodel_code_generator/reference.py"
-qualname = "_default_field_name_resolver_class"
-rule_code = "IMP201"
-target = "datamodel_code_generator.model.field_name.MsgspecFieldNameResolver"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/reference.py"
-qualname = "_default_field_name_resolver_class"
-rule_code = "IMP201"
-target = "datamodel_code_generator.model.field_name.PydanticFieldNameResolver"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/reference.py"
-qualname = "_import_inflect_without_typeguard_instrumentation"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/reference.py"
-qualname = "_load_private_inflect"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/reference.py"
-qualname = "_load_private_inflect.<locals>.import_without_typeguard"
-rule_code = "IMP202"
-target = "*"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/types.py"
-qualname = "DataType.__deepcopy__"
-rule_code = "MUT205"
-target = "DataType"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/types.py"
-qualname = "DataType._materialize_render_state"
-rule_code = "MUT201"
-target = "DataType.is_optional"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/types.py"
-qualname = "DataType._set_enum_member_literal_reference"
-rule_code = "MUT201"
-target = "DataType._enum_member_literal_reference"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/types.py"
-qualname = "DataType._set_forward_reference"
-rule_code = "MUT201"
-target = "DataType._is_forward_reference"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/types.py"
-qualname = "DataType._set_literal_import"
-rule_code = "MUT201"
-target = "DataType._literal_import"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/types.py"
-qualname = "DataType._set_runtime_expression_imports"
-rule_code = "MUT201"
-target = "DataType._runtime_expression_imports"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/types.py"
-qualname = "DataType._set_type_null"
-rule_code = "MUT201"
-target = "DataType._type_null"
-count = 2
-heuristic = 2
-
-[[entries]]
-path = "src/datamodel_code_generator/types.py"
-qualname = "DataType._strip_null"
-rule_code = "MUT201"
-target = "DataType.is_optional"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/types.py"
-qualname = "DataTypeManager.copy_data_type"
-rule_code = "MUT201"
-target = "DataType.data_types"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/types.py"
-qualname = "_copied_node"
-rule_code = "MUT201"
-target = "DataType.enum_member_literals"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/types.py"
-qualname = "_copied_node"
-rule_code = "MUT201"
-target = "DataType.kwargs"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/types.py"
-qualname = "_copied_node"
-rule_code = "MUT201"
-target = "DataType.literals"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/types.py"
-qualname = "_copy_data_type"
-rule_code = "MUT201"
-target = "DataType.data_types"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/types.py"
-qualname = "_copy_data_type"
-rule_code = "MUT201"
-target = "DataType.dict_key"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/types.py"
-qualname = "_link_parts"
-rule_code = "MUT201"
-target = "DataType.data_types"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/types.py"
-qualname = "_link_parts"
-rule_code = "MUT201"
-target = "DataType.is_optional"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/types.py"
-qualname = "untyped_value_data_type"
-rule_code = "MUT201"
-target = "DataType.import_"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/util.py"
-qualname = "get_safe_loader"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/util.py"
-qualname = "get_yaml_backend"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/util.py"
-qualname = "get_yaml_parse_errors"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/watch.py"
-qualname = "_force_polling"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/watch.py"
-qualname = "_get_watchfiles"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
-
-[[entries]]
-path = "src/datamodel_code_generator/watch_dependencies.py"
-qualname = "_logical_working_directory"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-heuristic = 1
+version = 5
+entries = [
+  { rule_code = "IMP101", target = "datamodel_code_generator._python_type_annotation, datamodel_code_generator._python_type_annotation_codec", heuristic = 1 },
+  { rule_code = "IMP101", target = "datamodel_code_generator.model, datamodel_code_generator.model._constraints, datamodel_code_generator.model.base, datamodel_code_generator.model.dataclass, datamodel_code_generator.model.field_name, datamodel_code_generator.model.msgspec, datamodel_code_generator.model.pydantic_base, datamodel_code_generator.model.pydantic_v2, datamodel_code_generator.model.pydantic_v2._config, datamodel_code_generator.model.pydantic_v2._schema_runtime_validation, datamodel_code_generator.model.pydantic_v2.base_model, datamodel_code_generator.model.pydantic_v2.dataclass, datamodel_code_generator.model.pydantic_v2.root_model, datamodel_code_generator.model.pydantic_v2.root_model_type_alias, datamodel_code_generator.model.pydantic_v2.type_alias, datamodel_code_generator.model.pydantic_v2.types, datamodel_code_generator.model.pydantic_v2.version, datamodel_code_generator.model.runtime_validation, datamodel_code_generator.model.scalar, datamodel_code_generator.model.type_alias, datamodel_code_generator.model.typed_dict, datamodel_code_generator.model.types, datamodel_code_generator.model.union, datamodel_code_generator.reference, datamodel_code_generator.types", heuristic = 1 },
+  { rule_code = "IMP101", target = "datamodel_code_generator.parser._api_reference, datamodel_code_generator.parser._schema_object, datamodel_code_generator.parser._schema_reading, datamodel_code_generator.parser.base", heuristic = 1 },
+  { rule_code = "IMP101", target = "datamodel_code_generator.parser._inherited_schemas, datamodel_code_generator.parser._rw_split", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/__main__.py", qualname = "_main", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "IMP201", path = "src/datamodel_code_generator/__main__.py", qualname = "_publish_staged_files", target = "datamodel_code_generator._target_cli.publish_targets", heuristic = 1 },
+  { rule_code = "MUT205", path = "src/datamodel_code_generator/__main__.py", qualname = "_recommend_generation_config.<locals>.generation_config", target = "*", heuristic = 1 },
+  { rule_code = "IMP201", path = "src/datamodel_code_generator/__main__.py", qualname = "_run_target", target = "datamodel_code_generator._target_cli.run_target", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/_builtin_formatter.py", qualname = "_needs_pep695_type_alias_placeholders", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/_builtin_formatter.py", qualname = "_try_apply_builtin_generated_formatter", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/_client/render.py", qualname = "_Registry.branches", target = "datamodel_code_generator._target_operations.coded_use", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/_client/render.py", qualname = "_Registry.media", target = "datamodel_code_generator._target_operations.coded_use", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/_debug.py", qualname = "enable_debug_message", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "MUT205", path = "src/datamodel_code_generator/_debug.py", qualname = "snooper_to_methods.<locals>.inner", target = "*", count = 2, heuristic = 2 },
+  { rule_code = "IMP201", path = "src/datamodel_code_generator/_facade.py", qualname = "generate", target = "datamodel_code_generator._target_selection.generate_selected_target", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/_fastapi/render.py", qualname = "_checked", target = "datamodel_code_generator._target_operations.coded_use", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/_fastapi/source_document.py", qualname = "SourceDocument.resolve", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "IMP202", path = "src/datamodel_code_generator/_generation.py", qualname = "_build_parser", target = "datamodel_code_generator.parser.*", heuristic = 1 },
+  { rule_code = "IMP202", path = "src/datamodel_code_generator/_json_output.py", qualname = "json_schema_text", target = "datamodel_code_generator.*", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/_lazy_exports.py", qualname = "_load", target = "no-environment-reads:reads-environment", count = 2, heuristic = 2 },
+  { rule_code = "IMP202", path = "src/datamodel_code_generator/_lazy_exports.py", qualname = "_load", target = "*", count = 2, heuristic = 2 },
+  { rule_code = "MUT205", path = "src/datamodel_code_generator/_lazy_exports.py", qualname = "module_hooks.<locals>.module_getattr", target = "*", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/_open_file_limit.py", qualname = "raise_open_file_limit", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/_paths.py", qualname = "_folded", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/_paths.py", qualname = "absolute_form", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/_paths.py", qualname = "expand_user", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/_paths.py", qualname = "relative_spelling", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/_publication.py", qualname = "publication_anchor", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/_publication.py", qualname = "publish_staged_files", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/_recommend/_metrics.py", qualname = "_identity_steps", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT205", path = "src/datamodel_code_generator/_records.py", qualname = "_build", target = "*", count = 2, heuristic = 2 },
+  { rule_code = "MUT205", path = "src/datamodel_code_generator/_records.py", qualname = "_build", target = "name", heuristic = 1 },
+  { rule_code = "MUT205", path = "src/datamodel_code_generator/_records.py", qualname = "_build", target = "type", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/_runtime/model_codecs/msgspec_structs.py", qualname = "<module>", target = "datamodel_code_generator._runtime.model_codecs.shared.ValidatingCodec", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/_runtime/model_codecs/pydantic_adapters.py", qualname = "<module>", target = "datamodel_code_generator._runtime.model_codecs.shared.ValidatingCodec", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/_runtime/model_codecs/stdlib_dataclasses.py", qualname = "<module>", target = "datamodel_code_generator._runtime.model_codecs.shared.ModelCodec", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/_runtime/model_codecs/stdlib_typeddicts.py", qualname = "<module>", target = "datamodel_code_generator._runtime.model_codecs.shared.ModelCodec", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/_runtime/server/application.py", qualname = "_shown", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/_runtime/server/application.py", qualname = "_signature", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/_shared_types.py", qualname = "<module>", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/_shared_types.py", qualname = "<module>", target = "datamodel_code_generator.enums._ExitCode", count = 4, heuristic = 4 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/_source.py", qualname = "<module>", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/_target_binding.py", qualname = "_SchemaUses.schema_uses", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/_target_binding.py", qualname = "_pointer_tokens", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/_target_binding.py", qualname = "_registered", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/_target_selection.py", qualname = "_operation", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/_url_redaction.py", qualname = "redact_reference", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "IMP201", path = "src/datamodel_code_generator/config.py", qualname = "<module>", target = "datamodel_code_generator.model.pydantic_v2", heuristic = 1 },
+  { rule_code = "MUT205", path = "src/datamodel_code_generator/dynamic.py", qualname = "_bind_to_parent_package", target = "*", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/dynamic.py", qualname = "_find_module_spec", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/dynamic.py", qualname = "_parent_import_error", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "IMP202", path = "src/datamodel_code_generator/dynamic.py", qualname = "_parent_import_error", target = "*", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/dynamic.py", qualname = "_run_locked", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "IMP202", path = "src/datamodel_code_generator/dynamic.py", qualname = "_run_locked", target = "*", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/format.py", qualname = "CodeFormatter._find_ruff_path", target = "no-environment-reads:reads-environment", count = 2, heuristic = 2 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/format.py", qualname = "CodeFormatter._load_custom_formatter", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "IMP202", path = "src/datamodel_code_generator/format.py", qualname = "CodeFormatter._load_custom_formatter", target = "*", heuristic = 1 },
+  { rule_code = "MUT205", path = "src/datamodel_code_generator/format.py", qualname = "_bind_watch_module", target = "*", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/format.py", qualname = "_get_black_mode", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/format.py", qualname = "_is_formatter_available", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "IMP202", path = "src/datamodel_code_generator/format.py", qualname = "_is_formatter_available", target = "*", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/format.py", qualname = "_load_watch_formatter_module", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "IMP202", path = "src/datamodel_code_generator/format.py", qualname = "_load_watch_formatter_module", target = "*", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/format.py", qualname = "_record_watch_module_candidates", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/http.py", qualname = "_HTTPStack.transport_type", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "IMP202", path = "src/datamodel_code_generator/http.py", qualname = "_HTTPStack.transport_type", target = "*", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/http.py", qualname = "_load_http_stack", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "IMP202", path = "src/datamodel_code_generator/http.py", qualname = "_load_http_stack", target = "*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/http.py", qualname = "join_url", target = "<any>.split(\"#\")", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/input_model.py", qualname = "_load_input_model_module", target = "no-environment-reads:reads-environment", count = 2, heuristic = 2 },
+  { rule_code = "IMP202", path = "src/datamodel_code_generator/input_model.py", qualname = "_load_input_model_module", target = "*", heuristic = 1 },
+  { rule_code = "MUT205", path = "src/datamodel_code_generator/input_model.py", qualname = "_remove_local_module", target = "*", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/model/__init__.py", qualname = "<module>", target = "no-environment-reads:reads-environment", count = 2, heuristic = 2 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/model/_compiled_templates/registry.py", qualname = "_load_renderer", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "IMP202", path = "src/datamodel_code_generator/model/_compiled_templates/registry.py", qualname = "_load_renderer", target = "*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/model/_decisions/tag_value.py", qualname = "schema_path_keys", target = "<any>.find(\"#\")", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/model/_field_imports.py", qualname = "add_explicit_typing_import_names", target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/model/_field_imports.py", qualname = "add_explicit_typing_import_names", target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/model/_field_imports.py", qualname = "can_skip_data_type_imports", target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/model/_field_imports.py", qualname = "can_skip_data_type_imports", target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/model/_field_imports.py", qualname = "data_type_has_renderable_structure", target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/model/_field_imports.py", qualname = "data_type_has_renderable_structure", target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/model/_field_imports.py", qualname = "has_renderable_data_type_without_type_hint", target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/model/_field_imports.py", qualname = "has_renderable_data_type_without_type_hint", target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/model/_field_imports.py", qualname = "mapping_writes_value", target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/model/_field_imports.py", qualname = "mapping_writes_value", target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*", heuristic = 1 },
+  { rule_code = "MUT207", path = "src/datamodel_code_generator/model/_field_imports.py", qualname = "mapping_writes_value", target = "_data_type_writes_hint", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/model/_field_imports.py", qualname = "write_pre_render_nullability", target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/model/_field_imports.py", qualname = "write_pre_render_nullability", target = "datamodel_code_generator.model._field_imports._DataTypeView._[!_]*", count = 3, heuristic = 3 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "ConstraintsBase._exclude_unset_dump", target = "ConstraintsBase._exclude_unset_dump", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "ConstraintsBase.has_constraints", target = "ConstraintsBase.has_constraints", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "DataModel.__init__", target = "Reference.source", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "DataModel._append_internal_template_data", target = "DataModel._internal_template_data", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "DataModel._pop_internal_template_data", target = "DataModel._internal_template_data", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "DataModel._set_internal_template_data", target = "DataModel._internal_template_data", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "DataModel._uses_custom_root_template", target = "DataModel._uses_custom_root_template", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "DataModel.class_name", target = "Reference.name", count = 2, heuristic = 2 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "DataModel.create_reuse_model", target = "DataModel.reused_reference", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/model/base.py", qualname = "DataModel.create_reuse_model", target = "datamodel_code_generator.reference.Reference", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "DataModel.finalize_required_inherited_field", target = "DataModelFieldBase.extras", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "DataModel.finalize_required_inherited_field", target = "DataModelFieldBase.extras[\"default_factory\"]", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "DataModel.path", target = "DataModel.path", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "DataModel.set_field_name_bindings", target = "DataModel._field_name_bindings", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "DataModel.template", target = "DataModel.template", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "DataModel.template_file_path", target = "DataModel.template_file_path", heuristic = 1 },
+  { rule_code = "MUT205", path = "src/datamodel_code_generator/model/base.py", qualname = "DataModelFieldBase._merge_untaken_constraints", target = "DataModelFieldBase", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "DataModelFieldBase._set_runtime_expression_imports", target = "DataModelFieldBase._runtime_expression_imports", count = 2, heuristic = 2 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "DataModelFieldBase.force_field_assignment", target = "DataModelFieldBase._forced_field_assignment", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "DataModelFieldBase.mark_as_keyword_only", target = "DataModelFieldBase.extras", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "DataModelFieldBase.mark_as_keyword_only", target = "DataModelFieldBase.extras[\"kw_only\"]", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "DataModelFieldBase.pop_untaken_constraints", target = "DataModelFieldBase._member_untaken_constraints", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "DataModelFieldBase.pop_untaken_constraints", target = "DataModelFieldBase._untaken_constraints", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "DataModelFieldBase.record_overridden_constraints", target = "DataModelFieldBase._overridden_constraints", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "DataModelFieldBase.record_untaken_constraints", target = "DataModelFieldBase._untaken_constraints", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "TemplateBase.template", target = "TemplateBase.template", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "TemplateBase.template_file_path", target = "TemplateBase.template_file_path", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "_RenderedDataModelField.__getattr__", target = "_RenderedDataModelField.annotated", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "_RenderedDataModelField.__getattr__", target = "_RenderedDataModelField.field", heuristic = 1 },
+  { rule_code = "MUT205", path = "src/datamodel_code_generator/model/base.py", qualname = "_RenderedDataModelField.__getattr__", target = "_RenderedDataModelField", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "_apply_literal_default", target = "DataModelFieldBase.default", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "_apply_literal_default", target = "DataModelFieldBase.nullable", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "_apply_literal_default", target = "DataModelFieldBase.required", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "_set_nested_model_default_factory_order", target = "DataModel._nested_model_default_factory_order", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/base.py", qualname = "_set_nested_model_default_factory_order", target = "DataModel._nested_model_default_factory_recursive_keys", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/dataclass.py", qualname = "DataClass.restore_required_inherited_field_state", target = "DataModelFieldBase.extras", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/dataclass.py", qualname = "DataClass.restore_required_inherited_field_state", target = "DataModelFieldBase.extras[\"init\"]", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/dataclass.py", qualname = "DataClass.unbind_fields", target = "DataModelFieldBase._unbound_field", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/msgspec.py", qualname = "DataModelField._record_unconstrained_union_members", target = "DataModelFieldBase._unconstrained_union_members", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/msgspec.py", qualname = "Struct.add_base_class_kwarg", target = "DataModel._internal_template_data", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/msgspec.py", qualname = "Struct.create_base_class_model", target = "DataModel._additional_imports", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/msgspec.py", qualname = "Struct.create_base_class_model", target = "DataModel.base_classes", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/msgspec.py", qualname = "Struct.create_base_class_model", target = "Reference.name", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/msgspec.py", qualname = "Struct.create_base_class_model", target = "Reference.path", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_base.py", qualname = "BaseModelBase.template_file_path", target = "BaseModelBase.template_file_path", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py", qualname = "BaseModel._add_schema_runtime_validation_helper_imports", target = "DataModel._additional_imports", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py", qualname = "BaseModel._get_schema_runtime_validation_module_plan", target = "DataModel._schema_runtime_validation_module_plan", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py", qualname = "BaseModel._neutralize_generic_extra_config_for_runtime_root_models", target = "DataModel._additional_imports", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py", qualname = "BaseModel.create_base_class_model", target = "DataModel._additional_imports", count = 2, heuristic = 2 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py", qualname = "BaseModel.create_base_class_model", target = "DataModel.base_classes", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py", qualname = "BaseModel.create_base_class_model", target = "Reference.name", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py", qualname = "BaseModel.create_base_class_model", target = "Reference.path", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py", qualname = "BaseModel.create_typed_extra_field", target = "DataType.dict_key", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py", qualname = "BaseModel.create_typed_extra_field", target = "DataType.use_generic_container", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py", qualname = "BaseModel.invalidate_module_code_cache", target = "DataModel._schema_runtime_validation_module_plan", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py", qualname = "BaseModel.invalidate_render_caches", target = "DataModel._schema_runtime_validation_module_plan", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py", qualname = "_PydanticV2Model._store_config", target = "DataModel._additional_imports", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py", qualname = "_PydanticV2Model._store_config", target = "DataModel.extra_template_data", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py", qualname = "_copy_alias_data_type", target = "DataType.data_types", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py", qualname = "_copy_alias_data_type", target = "DataType.dict_key", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py", qualname = "_copy_alias_data_type", target = "DataType.kwargs", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py", qualname = "_prepare_field_python_pattern", target = "DataModelFieldBase.extras", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/base_model.py", qualname = "_prepare_python_patterns", target = "DataType.kwargs", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/dataclass.py", qualname = "DataClass._apply_lookaround_regex_engine", target = "DataClass._lookaround_regex_engine_checked", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/root_model.py", qualname = "RootModel._decide_config_items_outside_a_parse", target = "DataModel._additional_imports", count = 2, heuristic = 2 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/root_model.py", qualname = "RootModel._decide_config_items_outside_a_parse", target = "DataModel.extra_template_data", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/root_model.py", qualname = "RootModel._keep_string_pattern_aliases_out_of_bases", target = "DataModel._additional_imports", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/root_model.py", qualname = "RootModel.add_literal_validation", target = "DataModel._additional_imports", count = 2, heuristic = 2 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/root_model.py", qualname = "RootModel.add_literal_validation", target = "RootModel._literal_values", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/root_model.py", qualname = "RootModel.add_literal_validation", target = "RootModel._requires_literal_validation", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/root_model.py", qualname = "RootModel.add_sequence_interface", target = "DataModel._additional_imports", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/root_model.py", qualname = "RootModel.finalize_sequence_interface", target = "DataModel._additional_imports", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/pydantic_v2/type_alias.py", qualname = "TypeAlias.template_file_path", target = "TypeAlias.template_file_path", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/typed_dict.py", qualname = "TypedDict.create_reuse_model", target = "DataModel.extra_template_data", count = 2, heuristic = 2 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/model/typed_dict.py", qualname = "TypedDict.create_reuse_model", target = "TypedDict.use_total_false_for_typed_dict", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_api_reference.py", qualname = "EscapedPointerModelResolver.ref_original_name", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_api_reference.py", qualname = "canonical_path", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_api_reference.py", qualname = "check_pointer_interpretation", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_api_reference.py", qualname = "pointer_tokens", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_field_copies.py", qualname = "_apply_inherited_field_nullability", target = "DataType.is_optional", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_field_copies.py", qualname = "_copy_resolved_inherited_field", target = "DataModelFieldBase._raw_schema_default", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_field_copies.py", qualname = "_copy_resolved_inherited_field", target = "DataType.data_types", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_field_copies.py", qualname = "_copy_resolved_inherited_field", target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*", count = 4, heuristic = 4 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_field_copies.py", qualname = "_copy_resolved_inherited_field", target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*", count = 3, heuristic = 3 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_field_copies.py", qualname = "_get_inherited_type_modifiers", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_field_copies.py", qualname = "_get_inherited_type_modifiers", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_field_copies.py", qualname = "_merge_data_type_modifiers", target = "DataType.is_dict", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_field_copies.py", qualname = "_merge_data_type_modifiers", target = "DataType.is_frozen_set", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_field_copies.py", qualname = "_merge_data_type_modifiers", target = "DataType.is_list", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_field_copies.py", qualname = "_merge_data_type_modifiers", target = "DataType.is_mapping", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_field_copies.py", qualname = "_merge_data_type_modifiers", target = "DataType.is_optional", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_field_copies.py", qualname = "_merge_data_type_modifiers", target = "DataType.is_sequence", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_field_copies.py", qualname = "_merge_data_type_modifiers", target = "DataType.is_set", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_field_copies.py", qualname = "_merge_data_type_modifiers", target = "DataType.is_tuple", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_field_copies.py", qualname = "_merge_data_type_modifiers", target = "DataType.kwargs", count = 2, heuristic = 2 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_field_copies.py", qualname = "_merge_data_type_modifiers", target = "DataType.tuple_item_count", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_field_copies.py", qualname = "_merge_data_type_modifiers", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_field_copies.py", qualname = "_merge_data_type_modifiers", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_imports_plan.py", qualname = "<module>", target = "datamodel_code_generator.imports.Imports._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_imports_plan.py", qualname = "_without_unrendered", target = "datamodel_code_generator.imports.Imports._[!_]*", count = 2, heuristic = 2 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_imports_plan.py", qualname = "_without_unrendered", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_inheritance_check.py", qualname = "check_model_inheritance.<locals>.builtin", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_inheritance_check.py", qualname = "check_model_inheritance.<locals>.builtin", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_inherited_schemas.py", qualname = "_dump_drops_inherited_null", target = "datamodel_code_generator.parser._null_facts.dump_null_sources", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_inherited_schemas.py", qualname = "_dump_drops_inherited_null", target = "datamodel_code_generator.parser._null_facts.resolve_null_facts", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_inherited_schemas.py", qualname = "build_missing_required_field", target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_inherited_schemas.py", qualname = "get_inherited_field_owner_reference", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_inherited_schemas.py", qualname = "mark_partial_inherited_fields", target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*", heuristic = 1 },
+  { rule_code = "MUT206", path = "src/datamodel_code_generator/parser/_inherited_schemas.py", qualname = "property_conjunctions", target = "_all_of_read_through", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_lightweight_types.py", qualname = "is_list_with_any_item_type", target = "datamodel_code_generator.reference._BaseModel._[!_]*", count = 2, heuristic = 2 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_lightweight_types.py", qualname = "is_list_with_any_item_type", target = "datamodel_code_generator.reference._BaseModel._[!_]*", count = 2, heuristic = 2 },
+  { rule_code = "MUT206", path = "src/datamodel_code_generator/parser/_naming.py", qualname = "NamingFrames.built", target = "_build_record", heuristic = 1 },
+  { rule_code = "MUT206", path = "src/datamodel_code_generator/parser/_naming.py", qualname = "build_record_of", target = "_build_record", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_object_maps.py", qualname = "get_additional_properties_root_field", target = "datamodel_code_generator.types.DataType(is_dict=True)", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_object_maps.py", qualname = "get_typed_additional_properties_field", target = "datamodel_code_generator.types.DataType(is_dict=True)", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_passes/_import_aliases.py", qualname = "_alias_additional_imports", target = "DataModel._additional_imports", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_passes/_import_aliases.py", qualname = "_alias_additional_imports", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/_import_aliases.py", qualname = "_alias_additional_imports", target = "datamodel_code_generator.model.base.DataModel._[!_]*", count = 2, heuristic = 2 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/_import_aliases.py", qualname = "_alias_field_runtime_expressions", target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*", heuristic = 1 },
+  { rule_code = "MUT206", path = "src/datamodel_code_generator/parser/_passes/_keys.py", qualname = "inlined_site", target = "_inlined_site", heuristic = 1 },
+  { rule_code = "MUT206", path = "src/datamodel_code_generator/parser/_passes/_keys.py", qualname = "raw_schema_default", target = "_raw_schema_default", heuristic = 1 },
+  { rule_code = "MUT206", path = "src/datamodel_code_generator/parser/_passes/_keys.py", qualname = "site_constraints", target = "_site_constraints", heuristic = 1 },
+  { rule_code = "MUT205", path = "src/datamodel_code_generator/parser/_passes/_keys.py", qualname = "with_unique_items_set", target = "_unique_items_set", count = 2, heuristic = 2 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/_reference_users.py", qualname = "_named_alias", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/_reference_users.py", qualname = "_named_alias", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_passes/_reference_users.py", qualname = "type_additional_properties_users", target = "DataModel.extra_template_data", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/_reference_users.py", qualname = "type_additional_properties_users", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "_annotated_reference", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "_annotated_reference", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "_data_types_beside_fields", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "_detach_deferred_inherited_field_parents", target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "_forward_enum_member_literals", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "_forward_enum_member_literals", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "_resolve_default_scalar_data_type", target = "datamodel_code_generator.reference._BaseModel._[!_]*", count = 2, heuristic = 2 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "_resolve_default_scalar_data_type", target = "datamodel_code_generator.reference._BaseModel._[!_]*", count = 2, heuristic = 2 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "_rule_data_types", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "_rule_data_types", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "_set_item_step", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "_unwrap_default_scalar_data_type", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "_unwrap_default_scalar_data_type", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "apply_inherited_field_default", target = "DataModelFieldBase.default", count = 2, heuristic = 2 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "apply_inherited_field_default", target = "DataModelFieldBase.has_default", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "apply_inherited_field_default", target = "DataModelFieldBase.use_default_with_required", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "enum_member_literal_values", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "enum_member_literal_values", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "enum_site_override_import", target = "datamodel_code_generator.reference.Reference._[!_]*", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "override_required_field", target = "pass:override_required_field:DataModelFieldBase._nullable_without_default", count = 2, heuristic = 2 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "override_required_field", target = "pass:override_required_field:DataType.data_types", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "override_required_field", target = "pass:override_required_field:DataType.is_dict", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "override_required_field", target = "pass:override_required_field:DataType.is_frozen_set", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "override_required_field", target = "pass:override_required_field:DataType.is_list", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "override_required_field", target = "pass:override_required_field:DataType.is_mapping", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "override_required_field", target = "pass:override_required_field:DataType.is_optional", count = 2, heuristic = 2 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "override_required_field", target = "pass:override_required_field:DataType.is_sequence", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "override_required_field", target = "pass:override_required_field:DataType.is_set", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "override_required_field", target = "pass:override_required_field:DataType.is_tuple", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "override_required_field", target = "pass:override_required_field:DataType.kwargs", count = 2, heuristic = 2 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "override_required_field", target = "pass:override_required_field:DataType.tuple_item_count", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "override_required_field", target = "DataModel.fields", count = 2, heuristic = 2 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "override_required_field", target = "DataModelFieldBase.use_default_with_required", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "override_required_field", target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*", count = 2, heuristic = 2 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "required_fields_a_default_lacks", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/_shared.py", qualname = "required_fields_a_default_lacks", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/_tables.py", qualname = "<module>", target = "datamodel_code_generator.model.base.DataModel._[!_]*", count = 3, heuristic = 3 },
+  { rule_code = "MUT206", path = "src/datamodel_code_generator/parser/_passes/_tables.py", qualname = "<module>", target = "_prepared_modules", count = 3, heuristic = 3 },
+  { rule_code = "MUT206", path = "src/datamodel_code_generator/parser/_passes/_tables.py", qualname = "<module>", target = "_tag_plan", heuristic = 1 },
+  { rule_code = "MUT207", path = "src/datamodel_code_generator/parser/_passes/_tables.py", qualname = "<module>", target = "_check_model_inheritance", heuristic = 1 },
+  { rule_code = "MUT207", path = "src/datamodel_code_generator/parser/_passes/_tables.py", qualname = "<module>", target = "_finalize_modules", heuristic = 1 },
+  { rule_code = "MUT207", path = "src/datamodel_code_generator/parser/_passes/_tables.py", qualname = "<module>", target = "_finalize_structured_imports", heuristic = 1 },
+  { rule_code = "MUT207", path = "src/datamodel_code_generator/parser/_passes/_tables.py", qualname = "<module>", target = "_merge_runtime_expression_imports", heuristic = 1 },
+  { rule_code = "MUT207", path = "src/datamodel_code_generator/parser/_passes/_tables.py", qualname = "<module>", target = "_prepare_schema_runtime_validation_module_code", heuristic = 1 },
+  { rule_code = "MUT207", path = "src/datamodel_code_generator/parser/_passes/_tables.py", qualname = "<module>", target = "_set_nested_model_default_factory_metadata", heuristic = 1 },
+  { rule_code = "MUT207", path = "src/datamodel_code_generator/parser/_passes/_tables.py", qualname = "<module>", target = "_set_typed_extra_annotation_mode", heuristic = 1 },
+  { rule_code = "MUT207", path = "src/datamodel_code_generator/parser/_passes/_tables.py", qualname = "<module>", target = "_sync_schema_runtime_validation_module_imports", heuristic = 1 },
+  { rule_code = "MUT207", path = "src/datamodel_code_generator/parser/_passes/_tables.py", qualname = "<module>", target = "_uses_deferred_annotations", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_passes/cross_module.py", qualname = "apply_generic_base_class", target = "DataModel._additional_imports", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_passes/cross_module.py", qualname = "apply_generic_base_class", target = "DataModel.file_path", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_passes/cross_module.py", qualname = "apply_generic_base_class", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/cross_module.py", qualname = "apply_generic_base_class", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/cross_module.py", qualname = "apply_generic_base_class", target = "datamodel_code_generator.reference.Reference", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/cross_module.py", qualname = "flatten_narrowed_inherited_fields", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/cross_module.py", qualname = "import_enum_member_literal_classes", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/cross_module.py", qualname = "import_enum_member_literal_classes", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/imports.py", qualname = "_alias_imports_hidden_by_loaded_submodules", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/imports.py", qualname = "_definition_reads", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/imports.py", qualname = "_evaluates_class_annotations", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/imports.py", qualname = "_pydantic_read_aliases", target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/imports.py", qualname = "_written_reference", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/imports.py", qualname = "_written_reference", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/imports.py", qualname = "alias_loop_failure", target = "datamodel_code_generator.model.base.DataModel._[!_]*", count = 2, heuristic = 2 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/imports.py", qualname = "alias_reused_variant_literal", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/imports.py", qualname = "decide_config_items", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/_passes/imports.py", qualname = "name_final_classes_of_additional_properties", target = "pass:name_final_classes_of_additional_properties:DataModel._internal_template_data", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/imports.py", qualname = "name_final_classes_of_additional_properties", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/imports.py", qualname = "record_pydantic_floor", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/imports.py", qualname = "record_pydantic_floor", target = "datamodel_code_generator.model.base.DataModel._[!_]*", count = 2, heuristic = 2 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/imports.py", qualname = "record_pydantic_floor", target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/_passes/imports.py", qualname = "refresh_sequence_interface_after_renames", target = "pass:refresh_sequence_interface_after_renames:DataModel._internal_template_data", count = 2, heuristic = 2 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/imports.py", qualname = "reject_lone_surrogates_pydantic_reads", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/imports.py", qualname = "submodules_hidden_by_packages.<locals>.named_modules", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/imports.py", qualname = "submodules_hidden_by_packages.<locals>.named_modules", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/imports.py", qualname = "tuple_unique_items_warning", target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/imports.py", qualname = "widened_values_warning", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/imports.py", qualname = "widened_values_warning", target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/modules.py", qualname = "_recursive_class_of_alias", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_passes/modules.py", qualname = "_replace_default_enum_list_members", target = "Member.alias", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/_passes/modules.py", qualname = "apply_discriminator_type", target = "pass:apply_discriminator_type:DataModelFieldBase._alias_resolution_class_name", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/modules.py", qualname = "change_field_name", target = "datamodel_code_generator.reference.ModelResolver._[!_]*", count = 2, heuristic = 2 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_passes/modules.py", qualname = "collapse_root_models_in_scope", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/modules.py", qualname = "collapse_root_models_in_scope", target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/modules.py", qualname = "collapse_root_models_in_scope", target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/modules.py", qualname = "collapse_root_models_in_scope", target = "datamodel_code_generator.parser.generation.GenerationStore._[!_]*", count = 2, heuristic = 2 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/modules.py", qualname = "collapse_site_facts", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/modules.py", qualname = "const_narrowed_data_type", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/modules.py", qualname = "derived_override_import", target = "datamodel_code_generator.reference.Reference._[!_]*", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/_passes/modules.py", qualname = "process_each_module", target = "pass-glue:Parser._recursion_facts", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/modules.py", qualname = "rename_fields_hiding_types", target = "datamodel_code_generator.reference.ModelResolver._[!_]*", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_passes/modules.py", qualname = "replace_merged_unique_list_to_set", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_passes/modules.py", qualname = "replace_unhashable_unique_set_to_list", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_passes/modules.py", qualname = "set_default_enum_member", target = "Member.alias", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/modules.py", qualname = "type_dict_keys_by_root_types", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/modules.py", qualname = "type_dict_keys_by_root_types", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/modules.py", qualname = "write_rule_aliases_as_classes", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/modules.py", qualname = "write_rule_aliases_as_classes", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/naming.py", qualname = "_ResolverNamer.affixed", target = "datamodel_code_generator.reference.ModelResolver._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/naming.py", qualname = "_ResolverNamer.prefixed", target = "datamodel_code_generator.reference.ModelResolver._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/naming.py", qualname = "_ResolverNamer.prefixed_as_written", target = "datamodel_code_generator.reference.ModelResolver._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/naming.py", qualname = "_ResolverNamer.prefixed_as_written", target = "datamodel_code_generator.reference.ModelResolver._[!_]*", count = 2, heuristic = 2 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/naming.py", qualname = "_ResolverNamer.reserved", target = "datamodel_code_generator.reference.ModelResolver._[!_]*", count = 2, heuristic = 2 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/naming.py", qualname = "_ResolverNamer.suffix", target = "datamodel_code_generator.reference.ModelResolver._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/naming.py", qualname = "_claims", target = "datamodel_code_generator.reference.ModelResolver._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/naming.py", qualname = "name_models", target = "datamodel_code_generator.reference.ModelResolver._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/render_prep.py", qualname = "_assigned_key", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/render_prep.py", qualname = "_flatten_union_members", target = "datamodel_code_generator.reference._BaseModel._[!_]*", count = 2, heuristic = 2 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/render_prep.py", qualname = "_only_groups_members", target = "datamodel_code_generator.reference._BaseModel._[!_]*", count = 2, heuristic = 2 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/render_prep.py", qualname = "_only_groups_members", target = "datamodel_code_generator.reference._BaseModel._[!_]*", count = 2, heuristic = 2 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/render_prep.py", qualname = "defer_recursive_containers", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/render_prep.py", qualname = "defer_recursive_containers", target = "datamodel_code_generator.reference._BaseModel._[!_]*", count = 2, heuristic = 2 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/render_prep.py", qualname = "disable_union_operator_for_forward_ref", target = "datamodel_code_generator.reference._BaseModel._[!_]*", count = 2, heuristic = 2 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/render_prep.py", qualname = "disable_union_operator_for_forward_ref", target = "datamodel_code_generator.reference._BaseModel._[!_]*", count = 2, heuristic = 2 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/_passes/render_prep.py", qualname = "fix_constructor_field_ordering_bases_first", target = "pass:fix_constructor_field_ordering:DataModelFieldBase.extras[\"init\"]", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/render_prep.py", qualname = "freeze_field_render_plans", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/render_prep.py", qualname = "freeze_field_render_plans", target = "datamodel_code_generator.model._render_plan.PlannedField._[!_]*", count = 3, heuristic = 3 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/render_prep.py", qualname = "freeze_field_render_plans", target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/render_prep.py", qualname = "has_required_assignment_after_default", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/render_prep.py", qualname = "mark_set_item_models_hashable", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/_passes/render_prep.py", qualname = "order_constructor_fields_by_decided_nested_factories", target = "pass:order_constructor_fields_by_decided_nested_factories:DataModelFieldBase.extras[\"init\"]", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/render_prep.py", qualname = "quote_forward_enum_member_literals", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/render_prep.py", qualname = "quote_forward_rule_types", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/render_prep.py", qualname = "quote_forward_rule_types", target = "datamodel_code_generator.model.runtime_validation.SchemaRuntimeValidation._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_passes/render_prep.py", qualname = "quote_forward_rule_types.<locals>.quoted", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_passes/structure.py", qualname = "_module_segment_renamed", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_passes/structure.py", qualname = "renders_as_duplicate", target = "DataModel._additional_imports", count = 2, heuristic = 2 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_passes/structure.py", qualname = "renders_as_duplicate", target = "DataModel._internal_template_data", count = 2, heuristic = 2 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_passes/structure.py", qualname = "renders_as_duplicate", target = "DataModel._schema_runtime_validation_module_plan", count = 2, heuristic = 2 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_passes/structure.py", qualname = "renders_as_duplicate", target = "DataModel.fields", count = 2, heuristic = 2 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_passes/structure.py", qualname = "renders_as_duplicate", target = "datamodel_code_generator.model.base.DataModel._[!_]*", count = 2, heuristic = 2 },
+  { rule_code = "MUT207", path = "src/datamodel_code_generator/parser/_passes/structure.py", qualname = "replace_duplicate_name_in_module", target = "_write_pre_render_nullability", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_phases.py", qualname = "_DecisionWriter.write_additional_properties_sets", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_python_type_imports.py", qualname = "_collect_data_type_imports", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_python_type_imports.py", qualname = "_collect_data_type_imports", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_rw_split.py", qualname = "get_rw_model_variant_reference", target = "Reference.loaded", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_rw_split.py", qualname = "merge_inherited_field_overrides", target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*", count = 2, heuristic = 2 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_documents.py", qualname = "_document_location", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_documents.py", qualname = "_single_value_enum_as_const", target = "datamodel_code_generator.parser._null_facts.dump_null_sources", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_documents.py", qualname = "_single_value_enum_as_const", target = "datamodel_code_generator.parser._null_facts.resolve_null_facts", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_schema_documents.py", qualname = "base_path_context", target = "datamodel_code_generator.reference.ModelResolver._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_documents.py", qualname = "duplicate_name_location", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_documents.py", qualname = "is_input_document_root", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_documents.py", qualname = "mount_converted_schema.<locals>.mounted_ref", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_documents.py", qualname = "normalize_external_ref", target = "<any>.partition(\"#\")", count = 2, heuristic = 2 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_documents.py", qualname = "ref_pointer_parts", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_documents.py", qualname = "ref_value_in", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_documents.py", qualname = "resolve_schema_resource_ref", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_documents.py", qualname = "resolve_schema_resource_ref", target = "<any>.split(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_graph.py", qualname = "pointer_ref_spelling", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_graph.py", qualname = "walk_schema_resources.<locals>.name", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT206", path = "src/datamodel_code_generator/parser/_schema_object.py", qualname = "JsonSchemaObject.collect_extra_fields", target = "_python_field_overrides", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_reading.py", qualname = "_dump_enum_entries_skip_null", target = "datamodel_code_generator.parser._null_facts.dump_null_sources", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_reading.py", qualname = "_dump_enum_entries_skip_null", target = "datamodel_code_generator.parser._null_facts.resolve_null_facts", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_reading.py", qualname = "_dump_parts_admit_null", target = "datamodel_code_generator.parser._null_facts.dump_null_sources", count = 2, heuristic = 2 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_reading.py", qualname = "_dump_parts_admit_null", target = "datamodel_code_generator.parser._null_facts.resolve_null_facts", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_schema_reading.py", qualname = "_intersect_parts", target = "datamodel_code_generator.parser._schema_reading._IntersectionReader._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_reading.py", qualname = "_intersect_parts", target = "datamodel_code_generator.parser._schema_reading._IntersectionReader._[!_]*", count = 2, heuristic = 2 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_reading.py", qualname = "_with_ref_siblings", target = "datamodel_code_generator.parser._schema_reading._RefSiblingsMerger._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_refs.py", qualname = "dynamic_ref_edges", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_refs.py", qualname = "dynamic_target_bindings", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_refs.py", qualname = "location_ref", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_refs.py", qualname = "parse_dynamic_specialization", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_refs.py", qualname = "read_ref_value", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_refs.py", qualname = "schema_location", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_schema_refs.py", qualname = "subschema_scope", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_stdout_repair.py", qualname = "get_source_data_fingerprint", target = "datamodel_code_generator.parser.base.Parser._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_tag_plan.py", qualname = "_root_writes_default", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_tag_plan.py", qualname = "_root_writes_default", target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_tag_plan.py", qualname = "_site_tag_keys", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_tag_plan.py", qualname = "_site_tag_keys", target = "datamodel_code_generator.reference._BaseModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT207", path = "src/datamodel_code_generator/parser/_tag_plan.py", qualname = "_variant_carries_tag", target = "_admits_none", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_tag_plan.py", qualname = "tag_capabilities", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_tag_plan.py", qualname = "writes_member_values", target = "datamodel_code_generator.model.base.DataModel._[!_]*", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_type_overrides.py", qualname = "apply_override_to_field", target = "DataType.alias", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_type_overrides.py", qualname = "apply_override_to_field", target = "DataType.import_", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_type_overrides.py", qualname = "apply_override_to_field", target = "DataType.kwargs", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_type_overrides.py", qualname = "decide_overridden_constraints", target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_union_tags.py", qualname = "_names_local_file", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT203", path = "src/datamodel_code_generator/parser/_value_keywords.py", qualname = "_carried_constraint_keywords", target = "datamodel_code_generator.reference._BaseModel._[!_]*", count = 3, heuristic = 3 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_value_keywords.py", qualname = "_carried_constraint_keywords", target = "datamodel_code_generator.reference._BaseModel._[!_]*", count = 3, heuristic = 3 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/_value_keywords.py", qualname = "get_data_type_from_json_value", target = "datamodel_code_generator.types.DataType(is_dict=True)", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_value_keywords.py", qualname = "mark_type_dependent_constraints", target = "DataModelFieldBase._type_dependent_constraints", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/_value_keywords.py", qualname = "mark_type_dependent_constraints", target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/asyncapi.py", qualname = "AsyncAPIParser._resolve_asyncapi_ref", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/avro.py", qualname = "AvroParser._finalize_structured_imports", target = "DataModelFieldBase.default", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/base.py", qualname = "<module>", target = "datamodel_code_generator.parser._field_copies._copy_data_model_field", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/base.py", qualname = "<module>", target = "datamodel_code_generator.types._copy_data_type", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/base.py", qualname = "Parser._set_nested_model_default_factory_metadata", target = "pass:set_nested_model_default_factory_metadata:DataModel._nested_model_default_factory_order", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/base.py", qualname = "Parser._set_nested_model_default_factory_metadata", target = "pass:set_nested_model_default_factory_metadata:DataModel._nested_model_default_factory_recursive_keys", heuristic = 1 },
+  { rule_code = "IMP201", path = "src/datamodel_code_generator/parser/base.py", qualname = "_dataclass_model", target = "datamodel_code_generator.model.dataclass", heuristic = 1 },
+  { rule_code = "IMP201", path = "src/datamodel_code_generator/parser/base.py", qualname = "_msgspec_model", target = "datamodel_code_generator.model.msgspec", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/base.py", qualname = "_source_path_from_reference_path", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/graphql.py", qualname = "<module>", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/graphql.py", qualname = "GraphQLParser.parse_field", target = "DataType.data_types", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/graphql.py", qualname = "GraphQLParser.parse_field", target = "DataType.import_", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/graphql.py", qualname = "GraphQLParser.parse_field", target = "DataType.is_list", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/graphql.py", qualname = "GraphQLParser.parse_field", target = "DataType.is_optional", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/graphql.py", qualname = "GraphQLParser.parse_field", target = "DataType.type", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "JsonSchemaParser._build_allof_type", target = "datamodel_code_generator.types.DataType(is_dict=True)", count = 2, heuristic = 2 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "JsonSchemaParser._build_field_ref_site", target = "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_object_item", count = 3, heuristic = 3 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "JsonSchemaParser._build_lightweight_type", target = "datamodel_code_generator.types.DataType(is_dict=True)", count = 2, heuristic = 2 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "JsonSchemaParser._dynamic_scope_context", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "JsonSchemaParser._get_model_by_json_pointer", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "JsonSchemaParser._mark_assembled_constraints", target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "JsonSchemaParser._parse_all_of_root_value", target = "DataType.data_types", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "JsonSchemaParser._parse_object_common_part", target = "DataModelFieldBase.target_python_version", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "JsonSchemaParser._parse_object_item", target = "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_schema_validator_object", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "JsonSchemaParser._pointer_path_tokens", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "JsonSchemaParser._record_schema_location", target = "datamodel_code_generator.reference.Reference._[!_]*", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "JsonSchemaParser._reference_location", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "JsonSchemaParser._resolve_external_ref_mapping", target = "<any>.split(\"#\")", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "JsonSchemaParser._schema_location_context", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "JsonSchemaParser.get_object_field", target = "DataModelFieldBase._raw_schema_default", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "JsonSchemaParser.get_object_field", target = "DataModelFieldBase._raw_schema_explicit_field_extras", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "JsonSchemaParser.parse_array", target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "JsonSchemaParser.parse_array_fields", target = "datamodel_code_generator.model.base.DataModelFieldBase._[!_]*", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "JsonSchemaParser.parse_object", target = "DataModelFieldBase.target_python_version", heuristic = 1 },
+  { rule_code = "IMP201", path = "src/datamodel_code_generator/parser/jsonschema.py", qualname = "_typed_dict_model", target = "datamodel_code_generator.model.typed_dict.TypedDict", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/openapi.py", qualname = "OpenAPIParser._get_discriminator_union_type", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/openapi.py", qualname = "OpenAPIParser.parse_raw", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/parser/openapi_scope.py", qualname = "ApiOpenAPIParser._reference_target", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/protobuf.py", qualname = "_ProtoInputPreparer.without_temp_dir", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/protobuf.py", qualname = "_load_descriptor_pb2", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/parser/protobuf.py", qualname = "_load_grpc_tools", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/reference.py", qualname = "ModelResolver._get_path_absolute_local_file", target = "<any>.partition(\"#\")", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/reference.py", qualname = "ModelResolver._register_reference", target = "Reference.duplicate_name", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/reference.py", qualname = "ModelResolver._register_reference", target = "Reference.name", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/reference.py", qualname = "ModelResolver._register_reference", target = "Reference.original_name", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/reference.py", qualname = "ModelResolver._rename_reference", target = "Reference.duplicate_name", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/reference.py", qualname = "ModelResolver._rename_reference", target = "Reference.name", heuristic = 1 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/reference.py", qualname = "ModelResolver.resolve_ref", target = "<any>.partition(\"#\")", count = 3, heuristic = 3 },
+  { rule_code = "MUT204", path = "src/datamodel_code_generator/reference.py", qualname = "ModelResolver.resolve_ref", target = "<any>.split(\"#\")", count = 4, heuristic = 4 },
+  { rule_code = "IMP201", path = "src/datamodel_code_generator/reference.py", qualname = "_default_field_name_resolver_class", target = "datamodel_code_generator.model.field_name.MsgspecFieldNameResolver", heuristic = 1 },
+  { rule_code = "IMP201", path = "src/datamodel_code_generator/reference.py", qualname = "_default_field_name_resolver_class", target = "datamodel_code_generator.model.field_name.PydanticFieldNameResolver", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/reference.py", qualname = "_import_inflect_without_typeguard_instrumentation", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/reference.py", qualname = "_load_private_inflect", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "IMP202", path = "src/datamodel_code_generator/reference.py", qualname = "_load_private_inflect.<locals>.import_without_typeguard", target = "*", heuristic = 1 },
+  { rule_code = "MUT205", path = "src/datamodel_code_generator/types.py", qualname = "DataType.__deepcopy__", target = "DataType", count = 2, heuristic = 2 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/types.py", qualname = "DataType._materialize_render_state", target = "DataType.is_optional", count = 2, heuristic = 2 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/types.py", qualname = "DataType._set_enum_member_literal_reference", target = "DataType._enum_member_literal_reference", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/types.py", qualname = "DataType._set_forward_reference", target = "DataType._is_forward_reference", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/types.py", qualname = "DataType._set_literal_import", target = "DataType._literal_import", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/types.py", qualname = "DataType._set_runtime_expression_imports", target = "DataType._runtime_expression_imports", count = 2, heuristic = 2 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/types.py", qualname = "DataType._set_type_null", target = "DataType._type_null", count = 2, heuristic = 2 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/types.py", qualname = "DataType._strip_null", target = "DataType.is_optional", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/types.py", qualname = "DataTypeManager.copy_data_type", target = "DataType.data_types", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/types.py", qualname = "_copied_node", target = "DataType.enum_member_literals", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/types.py", qualname = "_copied_node", target = "DataType.kwargs", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/types.py", qualname = "_copied_node", target = "DataType.literals", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/types.py", qualname = "_copy_data_type", target = "DataType.data_types", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/types.py", qualname = "_copy_data_type", target = "DataType.dict_key", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/types.py", qualname = "_link_parts", target = "DataType.data_types", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/types.py", qualname = "_link_parts", target = "DataType.is_optional", heuristic = 1 },
+  { rule_code = "MUT201", path = "src/datamodel_code_generator/types.py", qualname = "untyped_value_data_type", target = "DataType.import_", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/util.py", qualname = "get_safe_loader", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/util.py", qualname = "get_yaml_backend", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/util.py", qualname = "get_yaml_parse_errors", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/watch.py", qualname = "_force_polling", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/watch.py", qualname = "_get_watchfiles", target = "no-environment-reads:reads-environment", heuristic = 1 },
+  { rule_code = "EFF201", path = "src/datamodel_code_generator/watch_dependencies.py", qualname = "_logical_working_directory", target = "no-environment-reads:reads-environment", heuristic = 1 },
+]
