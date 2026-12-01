@@ -26,6 +26,7 @@ writes a fact its row reads and is named by the place cell, which names no other
 from __future__ import annotations
 
 import re
+from functools import cache
 from typing import Final, NamedTuple
 
 from scripts._package_layers import SOURCE_ROOT, classify_source_path
@@ -41,8 +42,12 @@ __all__ = [
     "Home",
     "Mark",
     "Placement",
+    "intersects",
     "read_places",
 ]
+
+MODULE_SCOPE: Final = "<module>"
+"""The name of a place that is the code a module runs when it is imported, outside every def and class."""
 
 LAYER = "layer:"
 """The prefix of a caller path that names a layer of ``scripts/_package_layers.py`` (``layer:target``)."""
@@ -64,10 +69,20 @@ class Caller(NamedTuple):
     """A module's path relative to ``src/datamodel_code_generator`` (``types.py``), a directory of modules
     (``parser/_passes/``) or a layer of ``scripts/_package_layers.py`` after ``LAYER`` (``layer:target``)."""
     name: str = ""
-    """The qualified name the module defines (``Class.method``), or ``""`` for the whole module, directory or layer."""
+    """The qualified name the module defines (``Class.method``), ``MODULE_SCOPE`` for the code the module runs when it
+    is imported, or ``""`` for the whole module, directory or layer."""
     note: str = ""
     """Why the place and the places listed before it since the last note are here, in the Markdown of the cell; it
     names no module of the package, as the listing names the places."""
+
+    @property
+    def breadth(self) -> int:
+        """Return how much the place holds: 0 for a def or class, 1 for a module, 2 for a directory, 3 for a layer."""
+        if self.name:
+            return 0
+        if self.path.startswith(LAYER):
+            return 3
+        return 2 if self.path.endswith("/") else 1
 
     def holds(self, path: str, qualname: str = "") -> bool:
         """Return whether the place holds a scope of a module: its layer, directory or module, or its def or class.
@@ -80,6 +95,24 @@ class Caller(NamedTuple):
             return path.startswith(self.path)
         named = not self.name or qualname == self.name or qualname.startswith(f"{self.name}.")
         return self.path == path and named
+
+
+@cache
+def _package_modules() -> tuple[str, ...]:
+    """Return the paths of the package's modules relative to the package."""
+    return tuple(sorted(path.relative_to(SOURCE_ROOT).as_posix() for path in SOURCE_ROOT.rglob("*.py")))
+
+
+def intersects(place: Caller, other: Caller) -> bool:
+    """Return whether two places share a scope: one holds the other, or a module of the package holds both."""
+    pair = (place, other)
+    broad = [item for item in pair if item.breadth > 1]
+    if len(broad) == len(pair):
+        return any(place.holds(path) and other.holds(path) for path in _package_modules())
+    if broad:
+        wide, narrow = (place, other) if broad[0] is place else (other, place)
+        return wide.holds(narrow.path, narrow.name)
+    return place.holds(other.path, other.name) or other.holds(place.path, place.name)
 
 
 def _place(place: Caller) -> str:
@@ -2055,7 +2088,8 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             ),
             Caller("_requirements.py", "", "the requirement table's own error, a leaf that names its ASCII rows"),
             Caller("parser/_all_of_values.py", "schema_signature"),
-            Caller("parser/avro.py"),
+            Caller("parser/avro.py", "_AvroSchemaConverter._convert_logical_bytes_default"),
+            Caller("parser/avro.py", "AvroParser._finalize_structured_imports"),
             Caller("_recommend/_signals.py", "", "keys that compare values only"),
         ),
     ),
@@ -5008,7 +5042,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
         ),
         unrouted=(
             Caller("parser/_schema_documents.py", "ref_pointer_parts"),
-            Caller("parser/jsonschema.py", "JsonSchemaParser"),
             Caller("parser/jsonschema.py", "JsonSchemaParser._parse_pointer_ref"),
             Caller("parser/jsonschema.py", "JsonSchemaParser._parse_base_stand_in"),
             Caller("parser/jsonschema.py", "JsonSchemaParser.resolve_ref"),
@@ -5107,9 +5140,10 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Caller("parser/_schema_reading.py", "_object_map_other_types"),
             Caller(
                 "parser/_inherited_schemas.py",
-                "",
+                "get_inherited_schema_types",
                 "tests of every listed type against a set that holds `null`, which read no order",
             ),
+            Caller("parser/_inherited_schemas.py", "is_inherited_type_narrowing"),
             Caller("_client/pagination.py", "", "it keeps `null` where the value writes it"),
         ),
     ),
@@ -5303,7 +5337,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
         unrouted=(
             Caller(
                 "__main__.py",
-                "",
+                MODULE_SCOPE,
                 (
                     "the `sys.exit(0)` of the module-level fast paths (`--version`, `--help`, the prompt) run "
                     "before its import block"

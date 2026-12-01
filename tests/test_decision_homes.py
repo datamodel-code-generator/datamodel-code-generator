@@ -28,6 +28,7 @@ from scripts.decision_homes import (
     BUILDER_HOMES,
     DECISION_HOMES,
     LAYER,
+    MODULE_SCOPE,
     PLACEMENTS,
     BuilderHome,
     Caller,
@@ -35,6 +36,7 @@ from scripts.decision_homes import (
     Home,
     Mark,
     Placement,
+    intersects,
     read_places,
 )
 from scripts.fact_tables import Fact, RenderFact
@@ -69,6 +71,8 @@ def _gap(place: Caller) -> str | None:
     if place.path.endswith("/"):
         package = (SOURCE_ROOT / place.path / "__init__.py").is_file()
         return None if package else f"src/{PACKAGE}/{place.path} is no package"
+    if place.name == MODULE_SCOPE:
+        return missing(Home(place.path))
     owner, _, _ = place.name.rpartition(".")
     gap = missing(Home(place.path, place.name))
     return None if gap and owner and missing(Home(place.path, owner)) is None else gap
@@ -90,7 +94,7 @@ def _problems(records: Iterable[DecisionHome]) -> list[str]:
     """Return what is wrong with records: a home or place src/ lacks, a home its core cell does not name, or no home.
 
     A note names no module or directory of the package (the listing names the places), and an unrouted place is no
-    caller, nor held by one.
+    caller, nor overlaps one (it is neither held by a caller nor holds one).
     """
     problems: list[str] = []
     for record in records:
@@ -107,9 +111,11 @@ def _problems(records: Iterable[DecisionHome]) -> list[str]:
                 problems.append(f"{key}: {gap}")
             problems.extend(f"{key}: a note names {path}" for path in _note_paths(place.note))
         problems.extend(
-            f"{key}: {':'.join(filter(None, place[:2]))} is unrouted and a caller holds it"
+            f"{key}: {':'.join(filter(None, place[:2]))} is unrouted and overlaps the caller "
+            f"{':'.join(filter(None, caller[:2]))}"
             for place in record.unrouted
-            if any(caller.holds(place.path, place.name) for caller in record.callers)
+            for caller in record.callers
+            if intersects(caller, place)
         )
     return problems
 
@@ -183,6 +189,23 @@ def test_a_place_holds_the_scopes_below_it() -> None:
         Caller(f"{LAYER}parser-passes").holds("parser/_passes/modules.py"),
         Caller(f"{LAYER}parser-passes").holds("parser/jsonschema.py"),
     ] == [True, False, True, False, True, False, True, False]
+
+
+@pytest.mark.allow_direct_assert("a pure rule of two places, checked as a table")
+def test_places_intersect_in_either_direction() -> None:
+    """A def, class, module, directory or layer shares a scope with what holds it or lies within it, not a sibling."""
+    assert [
+        intersects(Caller("types.py", "DataType.a"), Caller("types.py", "DataType")),
+        intersects(Caller("types.py", "DataType"), Caller("types.py", "DataType.a")),
+        intersects(Caller("types.py", "DataType.a"), Caller("types.py", "DataType.b")),
+        intersects(Caller("types.py"), Caller("types.py", MODULE_SCOPE)),
+        intersects(Caller("types.py", MODULE_SCOPE), Caller("types.py", "DataType")),
+        intersects(Caller("parser/"), Caller("parser/avro.py", "AvroParser")),
+        intersects(Caller("parser/avro.py", "AvroParser"), Caller("parser/")),
+        intersects(Caller(f"{LAYER}parser-passes"), Caller("parser/")),
+        intersects(Caller(f"{LAYER}parser-passes"), Caller("model/")),
+        intersects(Caller(f"{LAYER}parser-passes"), Caller("parser/avro.py")),
+    ] == [True, True, False, True, False, True, True, True, False, False]
 
 
 def _held_reports(records: Iterable[DecisionHome], entries: Iterable[Mapping[str, object]]) -> list[str]:
@@ -299,6 +322,24 @@ SEEDED = (
         callers=(Caller("parser/"), Caller("types.py", "DataType")),
         unrouted=(Caller("parser/avro.py"), Caller("types.py", "DataType")),
     ),
+    DecisionHome(
+        "seeded: an unrouted place that holds a caller",
+        homes=(Home("types.py", "DataType"),),
+        core="`types.py:DataType`",
+        callers=(
+            Caller("types.py", "DataType.admits_none"),
+            Caller("parser/jsonschema.py", "JsonSchemaParser._get_ref_raw_schema"),
+            Caller(f"{LAYER}parser-passes"),
+            Caller("__main__.py", "_print_json_schema"),
+        ),
+        unrouted=(
+            Caller("types.py", "DataType"),
+            Caller("parser/jsonschema.py", "JsonSchemaParser._parse_file"),
+            Caller("parser/_passes/"),
+            Caller("__main__.py", MODULE_SCOPE),
+            Caller("parser/avro.py"),
+        ),
+    ),
     DecisionHome("seeded: no home", homes=(), core="", callers=()),
 )
 """Records whose homes or places src/ does not define, that their cells do not name, or whose places overlap."""
@@ -318,8 +359,19 @@ def test_decision_home_check_fails_on_seeded_records() -> None:
         "seeded: a home the core cell does not name...: the core cell does not name types.py:DataType.admits_none",
         "seeded: a home the core cell does not name...: the core cell does not name _json_schema.py",
         "seeded: a note that names a module...: a note names _json_schema.py",
-        "seeded: an unrouted place a caller holds...: parser/avro.py is unrouted and a caller holds it",
-        "seeded: an unrouted place a caller holds...: types.py:DataType is unrouted and a caller holds it",
+        "seeded: an unrouted place a caller holds...: parser/avro.py is unrouted and overlaps the caller parser/",
+        (
+            "seeded: an unrouted place a caller holds...: types.py:DataType is unrouted and overlaps the caller "
+            "types.py:DataType"
+        ),
+        (
+            "seeded: an unrouted place that holds a caller...: types.py:DataType is unrouted and overlaps the caller "
+            "types.py:DataType.admits_none"
+        ),
+        (
+            "seeded: an unrouted place that holds a caller...: parser/_passes/ is unrouted and overlaps the caller "
+            "layer:parser-passes"
+        ),
         "seeded: no home...: no home",
     ]
 
