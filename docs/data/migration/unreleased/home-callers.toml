@@ -1,0 +1,24 @@
+[[change]]
+id = "home-callers"
+refs = ["#1"]
+category = "harness"
+title = "Let where list the rows whose callers hold a symbol"
+summary = "Only scripts/where.py and scripts/decision_homes.py change; the package writes the same output."
+covers = [
+    "where_script/where_answers[claimed-by-two-rows].txt",
+    "where_script/where_answers[option].txt",
+    "where_script/where_answers[pass].txt",
+    "where_script/where_grammar[ambiguous-name].txt",
+    "where_script/where_grammar[config-field].txt",
+    "where_script/where_grammar[definition-in-a-conditional-block].txt",
+    "where_script/where_grammar[kind-symbol].txt",
+    "where_script/where_grammar[line-in-a-method].txt",
+    "where_script/where_grammar[line-in-module-scope].txt",
+    "where_script/where_grammar[method-with-users].txt",
+    "where_script/where_grammar[negated-flag].txt",
+    "where_script/where_grammar[path-from-src].txt",
+    "where_script/where_grammar[path].txt",
+    "where_script/where_grammar[symbol-of-a-file].txt",
+    "where_script/where_grammar[users-through-a-package].txt",
+    "where_script/where_grammar[users-through-a-reexport].txt",
+]

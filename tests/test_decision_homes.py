@@ -15,7 +15,7 @@ import pytest
 import tomllib
 
 from scripts._decision_home_reads import builder_problems, default_repo, missing
-from scripts._package_layers import SOURCE_ROOT, Layer, classify_source_path
+from scripts._package_layers import SOURCE_ROOT, Layer
 from scripts.build_architecture_docs import (
     DECISION_BEGIN_MARKER,
     DECISION_END_MARKER,
@@ -35,6 +35,7 @@ from scripts.decision_homes import (
     Home,
     Mark,
     Placement,
+    read_places,
 )
 from scripts.fact_tables import Fact, RenderFact
 from scripts.pass_decls import DECISION_DECLS, PASS_DECLS
@@ -73,16 +74,6 @@ def _gap(place: Caller) -> str | None:
     return None if gap and owner and missing(Home(place.path, owner)) is None else gap
 
 
-def _holds(place: Caller, path: str, qualname: str = "") -> bool:
-    """Return whether a place holds a scope of a module: its layer, its directory, its module, or its def within."""
-    if place.path.startswith(LAYER):
-        return classify_source_path(SOURCE_ROOT / path) == place.path.removeprefix(LAYER)
-    if place.path.endswith("/"):
-        return path.startswith(place.path)
-    named = not place.name or qualname == place.name or qualname.startswith(f"{place.name}.")
-    return place.path == path and named
-
-
 def _note_paths(note: str) -> list[str]:
     """Return the modules and directories of the package a note names in code spans."""
     return [
@@ -118,7 +109,7 @@ def _problems(records: Iterable[DecisionHome]) -> list[str]:
         problems.extend(
             f"{key}: {':'.join(filter(None, place[:2]))} is unrouted and a caller holds it"
             for place in record.unrouted
-            if any(_holds(caller, place.path, place.name) for caller in record.callers)
+            if any(caller.holds(place.path, place.name) for caller in record.callers)
         )
     return problems
 
@@ -166,6 +157,34 @@ def test_decision_homes_are_defined_in_src() -> None:
     assert not problems, "\n".join(problems)
 
 
+@pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
+def test_places_of_an_adapters_cell_are_read_back() -> None:
+    """The places a cell lists are the callers and unrouted places of its record, which `where` reads from the page."""
+    problems = [
+        f"{record.decision[:60]}...: the cell lists {read} for {places}"
+        for record in DECISION_HOMES
+        if (read := sorted(read_places(record.adapters)))
+        != (places := sorted(Caller(place.path, place.name) for place in (*record.callers, *record.unrouted)))
+    ]
+
+    assert not problems, "\n".join(problems)
+
+
+@pytest.mark.allow_direct_assert("a pure rule of two strings, checked as a table")
+def test_a_place_holds_the_scopes_below_it() -> None:
+    """A def holds its scopes within, a module its defs, a directory its modules and a layer the modules it holds."""
+    assert [
+        Caller("types.py", "DataType").holds("types.py", "DataType.type_hint"),
+        Caller("types.py", "DataType").holds("types.py", "Other"),
+        Caller("types.py").holds("types.py", "anything"),
+        Caller("types.py").holds("model/base.py"),
+        Caller("parser/").holds("parser/_passes/modules.py"),
+        Caller("parser/").holds("types.py"),
+        Caller(f"{LAYER}parser-passes").holds("parser/_passes/modules.py"),
+        Caller(f"{LAYER}parser-passes").holds("parser/jsonschema.py"),
+    ] == [True, False, True, False, True, False, True, False]
+
+
 def _held_reports(records: Iterable[DecisionHome], entries: Iterable[Mapping[str, object]]) -> list[str]:
     """Return the reported reads of a row's homes that a module, directory or layer among its callers holds.
 
@@ -185,7 +204,7 @@ def _held_reports(records: Iterable[DecisionHome], entries: Iterable[Mapping[str
             for place in record.callers
             if not place.name
             for target, path, qualname in reads
-            if target in targets and _holds(place, path, qualname)
+            if target in targets and place.holds(path, qualname)
         )
     return problems
 

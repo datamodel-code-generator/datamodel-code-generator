@@ -25,8 +25,10 @@ writes a fact its row reads and is named by the place cell, which names no other
 
 from __future__ import annotations
 
+import re
 from typing import Final, NamedTuple
 
+from scripts._package_layers import SOURCE_ROOT, classify_source_path
 from scripts.fact_tables import Fact, RenderFact
 
 __all__ = [
@@ -39,6 +41,7 @@ __all__ = [
     "Home",
     "Mark",
     "Placement",
+    "read_places",
 ]
 
 LAYER = "layer:"
@@ -66,6 +69,18 @@ class Caller(NamedTuple):
     """Why the place and the places listed before it since the last note are here, in the Markdown of the cell; it
     names no module of the package, as the listing names the places."""
 
+    def holds(self, path: str, qualname: str = "") -> bool:
+        """Return whether the place holds a scope of a module: its layer, directory or module, or its def or class.
+
+        ``path`` is the module's path relative to the package; a def or class holds the scopes within it.
+        """
+        if self.path.startswith(LAYER):
+            return classify_source_path(SOURCE_ROOT / path) == self.path.removeprefix(LAYER)
+        if self.path.endswith("/"):
+            return path.startswith(self.path)
+        named = not self.name or qualname == self.name or qualname.startswith(f"{self.name}.")
+        return self.path == path and named
+
 
 def _place(place: Caller) -> str:
     """Return a place as the cell names it: a layer, a directory, a module, or a def or class by its module."""
@@ -87,6 +102,25 @@ def _listing(places: tuple[Caller, ...]) -> str:
             groups.append(f"{', '.join(listed)}: {place.note}")
             listed = []
     return "; ".join([*groups, ", ".join(listed)] if listed else groups)
+
+
+PLACE: Final = re.compile(
+    r"layer `(?P<layer>[\w-]+)`|`(?P<path>[\w./-]+(?:\.py|/))`(?: \((?P<names>`[^`]+`(?:, `[^`]+`)*)\))?"
+)
+"""A place as `_place` and `_listing` write it into a cell."""
+
+
+def read_places(cell: str) -> tuple[Caller, ...]:
+    """Return the places an adapters cell lists, callers and unrouted ones, as `_listing` wrote them (no notes)."""
+    places: list[Caller] = []
+    for found in PLACE.finditer(cell):
+        if found["layer"]:
+            places.append(Caller(f"{LAYER}{found['layer']}"))
+        elif found["names"]:
+            places.extend(Caller(found["path"], name.strip("`")) for name in found["names"].split(", "))
+        else:
+            places.append(Caller(found["path"]))
+    return tuple(places)
 
 
 class DecisionHome(NamedTuple):

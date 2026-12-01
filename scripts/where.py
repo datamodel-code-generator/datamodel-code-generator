@@ -49,6 +49,7 @@ from datamodel_code_generator.cli_options import (
 from datamodel_code_generator.parser.base import Parser
 from datamodel_code_generator.preset import get_preset_infos
 from scripts._source_model import SourceModule, SourceTree
+from scripts.decision_homes import read_places
 from scripts.fact_tables import ATTRIBUTE_FACTS, RENDER_FACT_FREEZE_POINTS, Fact, FreezePoint, RenderFact
 from scripts.pass_decls import DECISION_DECLS, PASS_DECLS
 from scripts.related_tests import mirrors
@@ -607,6 +608,16 @@ def _cited(found: tuple[Cite, ...], sites: list[Found]) -> bool:
     )
 
 
+def _listed(cell: str, sites: list[Found]) -> bool:
+    """Whether an adapters cell lists a place that holds a definition: its def, module, directory or layer."""
+    return any(
+        place.holds(site.package_path, site.qualname)
+        for place in read_places(cell)
+        for site in sites
+        if site.path.startswith(PACKAGE_DIR)
+    )
+
+
 def _named(found: tuple[Cite, ...], sites: list[Found]) -> bool:
     """Whether a cell names a definition: as `_cited` does, or by the bare name of a module-level one."""
     return _cited(found, sites) or any(
@@ -637,7 +648,7 @@ def _note_line(row: Row) -> str:
 def _symbol_rows(page: Page, sites: list[Found]) -> list[Section]:
     """Return the page rows that cite a definition: homes, sites, legacy rows and case notes."""
     homes = [row for row in page.decisions if _cited(cites(row.cells[1]), sites)]
-    listed = [row for row in page.decisions if row not in homes and _cited(cites(row.cells[2]), sites)]
+    listed = [row for row in page.decisions if row not in homes and _listed(row.cells[2], sites)]
     legacy = [row for row in page.legacy if _cited(cites(row.cells[1]), sites)]
     notes = [row for row in page.notes if _named(cites(row.cells[1]), sites)]
     claim = f", claimed by {len(homes)} rows" if len(homes) > 1 else ""
@@ -719,8 +730,13 @@ def path_block(repo: Repo, path: str) -> Block:
     def cell_cites(row: Row, index: int) -> bool:
         return any(cite.file == package_path for cite in cites(row.cells[index]))
 
+    def lists(row: Row) -> bool:
+        return path.startswith(PACKAGE_DIR) and any(
+            place.path == package_path or place.holds(package_path) for place in read_places(row.cells[2])
+        )
+
     homes = [row for row in repo.page.decisions if cell_cites(row, 1)]
-    listed = [row for row in repo.page.decisions if row not in homes and cell_cites(row, 2)]
+    listed = [row for row in repo.page.decisions if row not in homes and lists(row)]
     legacy = [row for row in repo.page.legacy if cell_cites(row, 1)]
     defined = [
         f"{scope.qualname} ({names[scope.qualname].phase.name})"
