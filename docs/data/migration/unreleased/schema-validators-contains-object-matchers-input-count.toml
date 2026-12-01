@@ -1,0 +1,7 @@
+[[change]]
+id = "schema-validators-contains-object-matchers-input-count"
+extends = "cross-module-evaluated-alias-input-count"
+refs = ["#7695"]
+covers = [
+    "main/payload_validation/cases_cover_discovered_schema_files.txt",
+]

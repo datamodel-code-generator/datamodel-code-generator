@@ -257,15 +257,18 @@ class _JsonSchemaRuntimeValidationBase(
         if position == len(path):
             if not isinstance(value, (list, tuple)):
                 return
-            matcher, min_contains, max_contains = counts
-            count = sum(
-                1 for item in value if cls._json_schema_contains_matches(item, matcher)
-            )
-            if min_contains is not None and count < min_contains:
+            matcher, min_contains, max_contains, refs = counts
+            matches = [
+                cls._json_schema_contains_matches(item, matcher, refs) for item in value
+            ]
+            if (
+                min_contains is not None
+                and len(matches) - matches.count(False) < min_contains
+            ):
                 raise ValueError(
                     f'Expected at least {min_contains} items to match contains'
                 )
-            if max_contains is not None and count > max_contains:
+            if max_contains is not None and matches.count(True) > max_contains:
                 raise ValueError(
                     f'Expected at most {max_contains} items to match contains'
                 )
@@ -337,11 +340,35 @@ class _JsonSchemaRuntimeValidationBase(
 
     @classmethod
     def _json_schema_contains_matches(
-        cls, item: Any, matcher: tuple[tuple[str, Any], ...]
-    ) -> bool:
+        cls, item: Any, matcher: tuple[tuple[str, Any], ...], refs: tuple[Any, ...]
+    ) -> bool | None:
         item = cls._json_schema_json_value(item)
+        if not cls._json_schema_contains_is_json(item):
+            return None
+        return cls._json_schema_contains_match(item, matcher, refs)
+
+    @classmethod
+    def _json_schema_contains_is_json(cls, value: Any) -> bool:
+        if value is None or isinstance(value, (bool, int, float, str)):
+            return True
+        if isinstance(value, (list, tuple)):
+            return all(cls._json_schema_contains_is_json(item) for item in value)
+        if isinstance(value, dict):
+            return all(
+                isinstance(name, str) and cls._json_schema_contains_is_json(item)
+                for name, item in value.items()
+            )
+        return False
+
+    @classmethod
+    def _json_schema_contains_match(
+        cls, item: Any, matcher: Any, refs: tuple[Any, ...]
+    ) -> bool:
+        if isinstance(matcher, bool):
+            return matcher
         number = isinstance(item, (int, float)) and not isinstance(item, bool)
         string = isinstance(item, str)
+        mapping = isinstance(item, dict)
         for keyword, expected in matcher:
             match keyword:
                 case 'type':
@@ -401,6 +428,40 @@ class _JsonSchemaRuntimeValidationBase(
                         )
                     ):
                         return False
+                case '$ref':
+                    if not cls._json_schema_contains_match(item, refs[expected], refs):
+                        return False
+                case 'allOf':
+                    if not all(
+                        cls._json_schema_contains_match(item, schema, refs)
+                        for schema in expected
+                    ):
+                        return False
+                case 'required' if mapping:
+                    if any(name not in item for name in expected):
+                        return False
+                case 'properties' if mapping:
+                    if any(
+                        name in item
+                        and not cls._json_schema_contains_match(
+                            item[name], schema, refs
+                        )
+                        for name, schema in expected
+                    ):
+                        return False
+                case 'additionalProperties' if mapping:
+                    declared_names, schema = expected
+                    if any(
+                        name not in declared_names
+                        and not cls._json_schema_contains_match(value, schema, refs)
+                        for name, value in item.items()
+                    ):
+                        return False
+                case 'minProperties' | 'maxProperties' if mapping:
+                    if (keyword == 'minProperties' and len(item) < expected) or (
+                        keyword == 'maxProperties' and len(item) > expected
+                    ):
+                        return False
         return True
 
 
@@ -444,12 +505,12 @@ class Probe(_JsonSchemaRuntimeValidationBase):
     )
 
     __json_schema_contains__: ClassVar[tuple[tuple[object, ...], ...]] = (
-        ((('ints',),), ((('type', ('integer',)), ('minimum', 4)), 1, None)),
+        ((('ints',),), ((('type', ('integer',)), ('minimum', 4)), 1, None, ())),
         (
             (('words',),),
-            ((('type', ('string',)), ('pattern', '^c'), ('minLength', 2)), 1, None),
+            ((('type', ('string',)), ('pattern', '^c'), ('minLength', 2)), 1, None, ()),
         ),
-        ((('marks',),), ((('const', 'p'),), 1, 1)),
+        ((('marks',),), ((('const', 'p'),), 1, 1, ())),
     )
 
     __json_schema_conditional_required__: ClassVar[tuple[Any, ...]] = (

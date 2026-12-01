@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Probe",
+  "type": "object",
+  "properties": {
+    "objects": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Target"
+      },
+      "contains": {
+        "type": "object"
+      }
+    },
+    "tagged": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Target"
+      },
+      "contains": {
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false,
+        "allOf": [
+          {
+            "minProperties": 1
+          }
+        ]
+      },
+      "maxContains": 1
+    }
+  },
+  "$defs": {
+    "Target": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

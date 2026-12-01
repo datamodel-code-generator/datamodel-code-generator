@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Probe",
+  "type": "array",
+  "items": {"type": "object"},
+  "contains": {"$ref": "#/definitions/Target", "required": ["note"]},
+  "definitions": {
+    "Target": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {"kind": {"const": "target"}}
+    }
+  }
+}

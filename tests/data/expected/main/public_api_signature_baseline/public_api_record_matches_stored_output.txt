@@ -2986,6 +2986,7 @@ class ContainsRule
     matcher: ContainsMatcher = field(compare=False)
     min_contains: int | None
     max_contains: int | None
+    refs: tuple[ContainsMatcher, ...] = field(default=(), compare=False)
     key: str = field(init=False)
     def __post_init__(self) -> None
     @property
@@ -4750,7 +4751,7 @@ class JsonSchemaFeatures
     const_support: bool = field(default=True, metadata=FeatureMetadata(introduced='Draft 6', doc_name='const', description='Single constant value constraint', status='supported'))
     property_names: bool = field(default=True, metadata=FeatureMetadata(introduced='Draft 6', doc_name='propertyNames', description='Dict key type constraints via pattern, enum, or $ref', status='supported'))
     contains: bool = field(default=False, metadata=FeatureMetadata(introduced='Draft 6', doc_name='contains', description='Count constraints are modeled when contains matches every item; general schema-valued contains is not supported', status='partial'))
-    contains_counts: bool = field(default=False, kw_only=True, metadata=FeatureMetadata(introduced='2019-09', doc_name='minContains/maxContains', description='Count limits on the items `contains` matches (a `contains` needs one match before 2019-09)', status='partial'))
+    contains_counts: bool = field(default=False, kw_only=True, metadata=FeatureMetadata(introduced='2019-09', doc_name='minContains/maxContains', description='Count limits on the items `contains` matches (a `contains` needs one match before 2019-09); `--generate-schema-validators` counts the matches of value, object, allOf and local $ref keywords', status='partial'))
     deprecated_keyword: bool = field(default=False, metadata=FeatureMetadata(introduced='2019-09', doc_name='deprecated', description='Marks schema elements as deprecated', status='partial'))
     if_then_else: bool = field(default=False, metadata=FeatureMetadata(introduced='Draft 7', doc_name='if/then/else', description='Conditional schema validation', status='not_supported'))
     content_encoding: bool = field(default=False, metadata=FeatureMetadata(introduced='Draft 7', doc_name='contentMediaType/contentEncoding', description='Content type and encoding hints for strings', status='partial'))

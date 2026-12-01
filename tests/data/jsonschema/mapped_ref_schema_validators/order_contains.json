@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "properties": {
+    "lines": {
+      "type": "array",
+      "items": {"type": "object"},
+      "contains": {"$ref": "absent_shared.json#/$defs/Customer"},
+      "maxContains": 1
+    }
+  }
+}

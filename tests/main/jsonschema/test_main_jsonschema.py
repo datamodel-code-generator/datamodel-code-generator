@@ -30526,10 +30526,15 @@ values: a boolean for a numeric value and a number for a boolean one, which
 Python's `True == 1` lets through, are rejected.
 The minContains (1 when absent) and maxContains of a contains are checked by
 counting the items the contains schema accepts, read as JSON Schema reads it,
-where that schema holds only type, const, enum, pattern, minLength, maxLength,
-minimum, maximum, exclusiveMinimum, exclusiveMaximum and multipleOf besides
-metadata; a contains with any other keyword (such as a `$ref`, `properties` or
-`format`) gets no count check.
+where that schema, its subschemas and the schemas it references hold only type,
+const, enum, pattern, minLength, maxLength, minimum, maximum, exclusiveMinimum,
+exclusiveMaximum, multipleOf, required, properties, additionalProperties,
+minProperties, maxProperties, allOf and a `$ref` within the same document
+besides metadata; a contains with any other keyword (such as `anyOf`, `oneOf`,
+`not`, `patternProperties` or `format`) gets no count check, nor does one that
+reads property names under `--allow-population-by-field-name`. An item that is
+not a JSON value, such as a model instance, may match, so it never gets an array
+rejected.
 This feature is experimental and may change as JSON Schema coverage is expanded.
 
 With standard models and templates, required names absent from generated fields

@@ -1,0 +1,4 @@
+objects ['a'] (valid): accepted
+objects [] (invalid): rejected
+tagged ['a'] (valid): accepted
+tagged ['a', 'a'] (invalid): accepted

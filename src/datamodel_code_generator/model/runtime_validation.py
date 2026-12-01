@@ -242,24 +242,54 @@ class ContainsRule:
     """Runtime rule that counts the items of the array at ``path`` that ``matcher`` accepts.
 
     ``matcher`` holds the keywords of the ``contains`` schema as (keyword, value) pairs; the count must be at least
-    ``min_contains`` and at most ``max_contains`` where each is set. ``key`` writes the matcher, so that a rule whose
-    const is ``1`` never equals or hashes as one whose const is ``true``.
+    ``min_contains`` and at most ``max_contains`` where each is set. A subschema of an object keyword is a matcher or a
+    boolean, and a ``("$ref", index)`` pair names the matcher ``refs[index]`` of its target. ``key`` writes the
+    matcher and the targets, so that a rule whose const is ``1`` never equals or hashes as one whose const is
+    ``true``.
     """
 
     path: UniqueItemsPath
     matcher: ContainsMatcher = field(compare=False)
     min_contains: int | None
     max_contains: int | None
+    refs: tuple[ContainsMatcher, ...] = field(default=(), compare=False)
     key: str = field(init=False)
 
     def __post_init__(self) -> None:
-        """Derive ``key`` from ``matcher``."""
-        object.__setattr__(self, "key", stable_repr(self.matcher))
+        """Derive ``key`` from ``matcher`` and ``refs``."""
+        object.__setattr__(self, "key", stable_repr((self.matcher, self.refs)))
 
     @property
     def uses_json_equality(self) -> bool:
-        """Return whether the matcher compares items with JSON values (``const``, ``enum``)."""
-        return any(keyword in CONTAINS_EQUALITY_KEYWORDS for keyword, _ in self.matcher)
+        """Return whether a matcher, also one nested in a keyword or of a target, compares items with JSON values."""
+        return any(_matcher_uses_json_equality(matcher) for matcher in (self.matcher, *self.refs))
+
+
+def _matcher_uses_json_equality(matcher: object) -> bool:
+    """Return whether a contains matcher, or one its object keywords nest, has ``const`` or ``enum``."""
+    return isinstance(matcher, tuple) and any(
+        isinstance(pair, tuple) and _keyword_uses_json_equality(*pair) for pair in matcher
+    )
+
+
+def _keyword_uses_json_equality(keyword: object, value: object) -> bool:
+    """Return whether one (keyword, value) pair of a contains matcher compares with JSON values, also in its matchers.
+
+    ``properties`` holds (name, matcher) pairs, ``additionalProperties`` (declared names, matcher) and ``allOf``
+    matchers.
+    """
+    if keyword in CONTAINS_EQUALITY_KEYWORDS:
+        return True
+    if not isinstance(value, tuple):
+        return False
+    match keyword:
+        case "properties":
+            return any(isinstance(entry, tuple) and _matcher_uses_json_equality(entry[-1]) for entry in value)
+        case "additionalProperties":
+            return _matcher_uses_json_equality(value[-1])
+        case "allOf":
+            return any(_matcher_uses_json_equality(member) for member in value)
+    return False
 
 
 def unique_items_path_uses_regex(path: UniqueItemsPath) -> bool:

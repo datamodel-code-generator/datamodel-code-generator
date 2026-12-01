@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Probe",
+  "type": "array",
+  "items": {"type": "object"},
+  "contains": {"$ref": "#/$defs/Target"},
+  "minContains": 0,
+  "maxContains": 1,
+  "$defs": {
+    "Target": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {"kind": {"const": "target"}}
+    }
+  }
+}

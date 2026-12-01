@@ -1,0 +1,8 @@
+[] (valid): accepted/accepted
+[{"kind": "other"}, {"kind": "other"}] (valid): accepted/accepted
+[{"kind": "target"}, {"kind": "other"}] (valid): accepted/accepted
+[{"kind": "target"}, {"kind": "target"}] (invalid): rejected/rejected
+[{}, {}] (valid): accepted/accepted
+[{"kind": "target", "x": 1}, {"kind": "target"}] (invalid): rejected/rejected
+[{"kind": "target"}] (valid): accepted/accepted
+[{"kind": 1}, {"kind": true}] (valid): accepted/accepted

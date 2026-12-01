@@ -1,0 +1,31 @@
+{"inline": [{"kind": "target"}, {"kind": "target"}]} (invalid): rejected/rejected
+{"inline": [{"kind": "target"}, {"kind": "other"}, {}]} (valid): accepted/accepted
+{"allOfMember": [{"kind": "target"}, {"kind": "target"}]} (invalid): rejected/rejected
+{"allOfMember": [{"kind": "target"}, {"kind": "other"}]} (valid): accepted/accepted
+{"requiredOnly": [1, {"b": 1}]} (valid): accepted/accepted
+{"requiredOnly": [1, "x"]} (invalid): rejected/rejected
+{"requiredOnly": [{"a": 1}, {"a": 2}]} (invalid): rejected/rejected
+{"nested": [{"meta": {"level": 5}}]} (valid): accepted/accepted
+{"nested": [{"meta": {"level": 1}}, {"meta": {}}, {"meta": 1}]} (invalid): rejected/rejected
+{"closed": [{"kind": "a"}]} (valid): accepted/accepted
+{"closed": [{"kind": "a", "x": 1}]} (invalid): rejected/rejected
+{"additional": [{"kind": "a", "n": 1}, {"n": 2}]} (invalid): rejected/rejected
+{"additional": [{"kind": "a", "n": "x"}, {"n": 2}]} (valid): accepted/accepted
+{"sized": [{"a": 1, "b": 2}]} (valid): accepted/accepted
+{"sized": [{"a": 1}, {"a": 1, "b": 2, "c": 3, "d": 4}]} (invalid): rejected/rejected
+{"forbidden": [{"open": 1}]} (valid): accepted/accepted
+{"forbidden": [{"secret": 1}]} (invalid): rejected/rejected
+{"tree": [{"value": 1, "child": {"value": 2}}, {"value": 3}]} (invalid): rejected/rejected
+{"tree": [{"value": 1, "child": {"value": "x"}}, {"value": 3}]} (valid): accepted/accepted
+{"refSiblings": [{"kind": "target"}]} (invalid): rejected/rejected
+{"refSiblings": [{"kind": "target", "note": 1}]} (valid): accepted/accepted
+{"composed": [{"a": "x"}, {"a": "y"}]} (valid): accepted/accepted
+{"composed": [{"a": "x"}, {"a": 1}, {"b": "y"}]} (invalid): rejected/rejected
+{"flags": [{"on": true, "level": 1}]} (valid): accepted/accepted
+{"flags": [{"on": 1}, {"on": true, "level": true}]} (invalid): accepted/accepted
+{"byKind": {"a": [{"value": 1}, {"kind": "other"}], "b": [{"value": 2, "child": {"value": 3}}]}} (valid): accepted/accepted
+{"byKind": {"a": [{"value": 1}, {"value": 2}]}} (invalid): rejected/rejected
+{"unsupported": [{"kind": "a"}]} (valid): accepted/accepted
+{"unsupported": [{"kind": "a"}, {"kind": "b"}]} (invalid): accepted/accepted
+{"unsupportedRef": [{"k": "a"}]} (valid): accepted/accepted
+{"unsupportedRef": [{"k": "a"}, {"k": "a"}]} (invalid): accepted/accepted

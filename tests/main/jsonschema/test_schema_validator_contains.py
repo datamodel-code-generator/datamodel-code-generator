@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from typing import TYPE_CHECKING
 
 import pydantic
@@ -74,18 +75,57 @@ ROOT_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_contains_root.json"
 DRAFT4_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_contains_draft4.json"
 DRAFT7_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_contains_draft7.json"
 INEXACT_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_contains_inexact.json"
-
-
-@pytest.mark.parametrize(
-    "option",
-    [
-        ("--generate-schema-validators",),
-        ("--generate-schema-validators", "--strict-types", "str", "bytes", "int", "float", "bool"),
-        ("--schema-validator-type", "pydantic-v2"),
-        ("--generate-schema-validators", "--collapse-root-models"),
-        ("--generate-schema-validators", "--ignore-enum-constraints"),
-    ],
+OBJECT_REF_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_contains_object_ref.json"
+OBJECT_DRAFT7_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_contains_object_draft7.json"
+OBJECT_BY_NAME_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_contains_object_by_name.json"
+OBJECT_RESOURCE_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_contains_object_resource.json"
+INSTANCES_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_contains_instances.json"
+OBJECTS_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_contains_objects.json"
+OBJECT_DOCUMENTS = (
+    {"inline": [{"kind": "target"}, {"kind": "target"}]},
+    {"inline": [{"kind": "target"}, {"kind": "other"}, {}]},
+    {"allOfMember": [{"kind": "target"}, {"kind": "target"}]},
+    {"allOfMember": [{"kind": "target"}, {"kind": "other"}]},
+    {"requiredOnly": [1, {"b": 1}]},
+    {"requiredOnly": [1, "x"]},
+    {"requiredOnly": [{"a": 1}, {"a": 2}]},
+    {"nested": [{"meta": {"level": 5}}]},
+    {"nested": [{"meta": {"level": 1}}, {"meta": {}}, {"meta": 1}]},
+    {"closed": [{"kind": "a"}]},
+    {"closed": [{"kind": "a", "x": 1}]},
+    {"additional": [{"kind": "a", "n": 1}, {"n": 2}]},
+    {"additional": [{"kind": "a", "n": "x"}, {"n": 2}]},
+    {"sized": [{"a": 1, "b": 2}]},
+    {"sized": [{"a": 1}, {"a": 1, "b": 2, "c": 3, "d": 4}]},
+    {"forbidden": [{"open": 1}]},
+    {"forbidden": [{"secret": 1}]},
+    {"tree": [{"value": 1, "child": {"value": 2}}, {"value": 3}]},
+    {"tree": [{"value": 1, "child": {"value": "x"}}, {"value": 3}]},
+    {"refSiblings": [{"kind": "target"}]},
+    {"refSiblings": [{"kind": "target", "note": 1}]},
+    {"composed": [{"a": "x"}, {"a": "y"}]},
+    {"composed": [{"a": "x"}, {"a": 1}, {"b": "y"}]},
+    {"flags": [{"on": True, "level": 1}]},
+    {"flags": [{"on": 1}, {"on": True, "level": True}]},
+    {"byKind": {"a": [{"value": 1}, {"kind": "other"}], "b": [{"value": 2, "child": {"value": 3}}]}},
+    {"byKind": {"a": [{"value": 1}, {"value": 2}]}},
+    {"unsupported": [{"kind": "a"}]},
+    {"unsupported": [{"kind": "a"}, {"kind": "b"}]},
+    {"unsupportedRef": [{"k": "a"}]},
+    {"unsupportedRef": [{"k": "a"}, {"k": "a"}]},
 )
+
+
+OPTIONS = [
+    ("--generate-schema-validators",),
+    ("--generate-schema-validators", "--strict-types", "str", "bytes", "int", "float", "bool"),
+    ("--schema-validator-type", "pydantic-v2"),
+    ("--generate-schema-validators", "--collapse-root-models"),
+    ("--generate-schema-validators", "--ignore-enum-constraints"),
+]
+
+
+@pytest.mark.parametrize("option", OPTIONS)
 def test_schema_validator_contains(output_file: Path, option: tuple[str, ...]) -> None:
     """Count the items the contains schema accepts as JSON Schema reads it, whatever the generated item type takes.
 
@@ -111,11 +151,11 @@ def test_schema_validator_contains(output_file: Path, option: tuple[str, ...]) -
 
 
 @pytest.mark.parametrize(
-    ("input_path", "documents"),
+    ("input_path", "documents", "option"),
     [
-        (ROOT_PATH, ([], ["other"], ["target"], ["target", "target"])),
-        (DRAFT4_PATH, ([], ["target", "target"])),
-        (DRAFT7_PATH, ([], ["other"], ["target"], ["target", "target"])),
+        (ROOT_PATH, ([], ["other"], ["target"], ["target", "target"]), ()),
+        (DRAFT4_PATH, ([], ["target", "target"]), ()),
+        (DRAFT7_PATH, ([], ["other"], ["target"], ["target", "target"]), ()),
         (
             INEXACT_PATH,
             (
@@ -124,17 +164,46 @@ def test_schema_validator_contains(output_file: Path, option: tuple[str, ...]) -
                 {"even": [2, 4]},
                 {"even": [2, 3]},
             ),
+            (),
         ),
+        (
+            OBJECT_REF_PATH,
+            (
+                [],
+                [{"kind": "other"}, {"kind": "other"}],
+                [{"kind": "target"}, {"kind": "other"}],
+                [{"kind": "target"}, {"kind": "target"}],
+                [{}, {}],
+                [{"kind": "target", "x": 1}, {"kind": "target"}],
+                [{"kind": "target"}],
+                [{"kind": 1}, {"kind": True}],
+            ),
+            (),
+        ),
+        (
+            OBJECT_DRAFT7_PATH,
+            ([], [{"kind": "other"}], [{"kind": "target"}], [{"kind": "target", "note": 1}, {"kind": "target"}]),
+            (),
+        ),
+        (
+            OBJECT_BY_NAME_PATH,
+            ([{"class": "x"}], [{"class": "x"}, {"class": "x"}]),
+            ("--allow-population-by-field-name",),
+        ),
+        (OBJECT_RESOURCE_PATH, ([{"kind": "a"}, {"kind": "b"}], [{"kind": "a"}, {"kind": "a"}]), ()),
     ],
-    ids=["root", "draft4", "draft7", "inexact"],
+    ids=["root", "draft4", "draft7", "inexact", "object_ref", "object_draft7", "object_by_name", "object_resource"],
 )
 def test_schema_validator_contains_rule_scope(
-    output_file: Path, input_path: Path, documents: tuple[object, ...]
+    output_file: Path, input_path: Path, documents: tuple[object, ...], option: tuple[str, ...]
 ) -> None:
     """Count the items of a root array (#7052) where the matcher is exact for the dialect and the draft's keywords.
 
-    A draft-04 contains, where const is not defined, gets no count; a draft-07 contains needs one match and ignores
-    ``minContains`` and ``maxContains``; a ``multipleOf`` that is no integer gets none.
+    A draft-04 contains, where const is not defined, gets no count; a draft-07 contains needs one match, ignores
+    ``minContains`` and ``maxContains`` and reads a ``$ref`` without the keywords beside it; a ``multipleOf`` that is
+    no integer gets none. An object matcher reached through a local ``$ref`` counts the tagged objects (#7692), and
+    one that reads property names gets no count under ``--allow-population-by-field-name``, where an item may be keyed
+    by field names; nor does one whose ``$ref`` stands in a subschema with its own ``$id``, which names that resource.
     """
     run_main_and_assert(
         input_path=input_path,
@@ -147,10 +216,72 @@ def test_schema_validator_contains_rule_scope(
             "builtin",
             "--disable-timestamp",
             "--generate-schema-validators",
+            *option,
         ],
     )
     with _generated_model(output_file, input_path.stem, "Probe") as model:
         assert_output(_verdicts(input_path, model, documents))
+
+
+@pytest.mark.parametrize("option", OPTIONS)
+def test_schema_validator_contains_objects(output_file: Path, option: tuple[str, ...]) -> None:
+    """Count the items an object matcher accepts, one property per shape, as JSON Schema counts them (#7692).
+
+    ``required``, ``properties``, ``additionalProperties``, ``minProperties``, ``maxProperties``, ``allOf`` and a
+    local ``$ref``, also a recursive one and one with keywords beside it, are read in nested subschemas too; an object
+    keyword passes a value that is no object. A contains with a keyword the matcher does not read anywhere inside, or
+    a nested enum ``--ignore-enum-constraints`` drops, gets no count.
+    """
+    run_main_and_assert(
+        input_path=OBJECTS_PATH,
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--formatters",
+            "builtin",
+            "--disable-timestamp",
+            *option,
+        ],
+    )
+    with _generated_model(output_file, OBJECTS_PATH.stem, "Probe") as model:
+        assert_output(_verdicts(OBJECTS_PATH, model, OBJECT_DOCUMENTS), name="payloads")
+
+
+def test_schema_validator_contains_instances(output_file: Path) -> None:
+    """Never reject a list of model instances for a contains its JSON value satisfies (#7693).
+
+    An item that is no JSON value, such as a model instance, may match: it counts toward ``maxContains`` only where
+    it certainly matches and toward ``minContains`` wherever it may, so the instances pass where their dicts do.
+    """
+    run_main_and_assert(
+        input_path=INSTANCES_PATH,
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--formatters",
+            "builtin",
+            "--disable-timestamp",
+            "--use-title-as-name",
+            "--generate-schema-validators",
+        ],
+    )
+    with _generated_model(output_file, INSTANCES_PATH.stem, "Probe") as model:
+        target = sys.modules[model.__module__].Target
+        schema = json.loads(INSTANCES_PATH.read_text(encoding="utf-8"))
+        validator = validator_for(schema)(schema)
+        assert_output(
+            "".join(
+                f"{name} {kinds} ({'valid' if validator.is_valid(document) else 'invalid'}): "
+                f"{_accepts(model.model_validate, {name: [target(kind=kind) for kind in kinds]})}\n"
+                for name, kinds in (("objects", ["a"]), ("objects", []), ("tagged", ["a"]), ("tagged", ["a", "a"]))
+                for document in ({name: [{"kind": kind} for kind in kinds]},)
+            ),
+            name="instances",
+        )
 
 
 def _verdicts(input_path: Path, model: type[pydantic.BaseModel], documents: tuple[object, ...]) -> str:
