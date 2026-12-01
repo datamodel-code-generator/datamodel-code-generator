@@ -26,11 +26,9 @@ option --use-annotated (config field use_annotated)
     src/datamodel_code_generator/parser/_passes/decide.py .use_annotated x1
     src/datamodel_code_generator/parser/_passes/modules.py .use_annotated x4
     ... 5 more (--all)
-  decision rows that name it (5):
+  decision rows that name it (3):
     row: what the class body writes after a field's annotation (its call, its default, or nothing) and wha... [Placement Guide]
     row: which option an enabled option turns on, over any value given for that option (`--use-annotated` ... [Placement Guide]
-    row: which options a run refuses or warns of together (an option that requires another, or a value of ... [Placement Guide]
-    row: whether an option of a run was given, by whom and with which value, and which fields an option st... [Placement Guide]
     row: which output model types are Pydantic's (`pydantic_v2.BaseModel`, `pydantic_v2.dataclass`): the o... [Placement Guide]
   legacy rows (2):
     legacy-alias-option-only [#5588] a required name without a property or an inherited field, and the tag field the discriminator pas...

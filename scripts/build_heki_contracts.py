@@ -32,7 +32,8 @@ that holds it (``attribution = "lexical"``), as the guards of those records do:
   (`scripts._decision_home_reads.checked_homes`), read at run time (called, subclassed, handed on or read as a value:
   ``references = "reads"``; an annotation and a name imported only under ``if TYPE_CHECKING:`` read none, and a name
   bound to the home by itself counts only where it is read by name, not through ``self``, ``cls`` or its class) only by
-  the home modules and the adapter sites of their rows, where a class site's own body counts as the code around it; the
+  the home modules and the callers of their rows (a def or class, a module, a directory or a layer:
+  `decision_home_contracts`), where a class caller's own body counts as the code around it; the
   parse methods that dispatch tables hold, callable only where the tables are built; and the outputs that builder
   records mark (a call of a class or function, binding a parameter to a constant where the mark asks for one: an
   argument-list target such as ``DataType(is_dict=True)``), built only by the builder and its parts, and under the
@@ -172,7 +173,7 @@ from scripts.check_ratchets import (
     PASS_ADVICE,
     WHEN_ADVICE,
 )
-from scripts.decision_homes import BUILDER_HOMES, DECISION_HOMES, Home, Mark
+from scripts.decision_homes import BUILDER_HOMES, DECISION_HOMES, LAYER, Caller, Home, Mark
 from scripts.fact_tables import (
     ATTRIBUTE_FACTS,
     DECISION_ACCESSORS,
@@ -194,7 +195,7 @@ from scripts.fact_tables import (
     holds_render_facts,
 )
 from scripts.pass_decls import DECISION_DECLS, PASS_DECLS
-from scripts.where import ASSIGNS, PACKAGE, PACKAGE_DIR, Page, Repo
+from scripts.where import ASSIGNS, DEFS, PACKAGE, PACKAGE_DIR, Page, Repo
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -704,16 +705,48 @@ def store_member_contracts(repo: Repo) -> list[str]:
     return contracts
 
 
+def _whole_packages(modules: set[str], every: set[str]) -> list[str]:
+    """Return the patterns of some modules of the package: a package whose every module is among them as one."""
+    packages = [
+        package
+        for package in modules
+        if len(below := _under(package, every)) > 1 and all(module in modules for module in below)
+    ]
+    tops = [package for package in packages if not any(package.startswith(f"{other}.") for other in packages)]
+    rest = [module for module in modules if not any(_under(top, [module]) for top in tops)]
+    return sorted([*(f"{top}{{,.*}}:*" for top in tops), *(f"{module}:*" for module in rest)])
+
+
+def _caller_patterns(repo: Repo, caller: Caller, layers: Mapping[str, list[str]]) -> list[str]:
+    """Return the scopes a caller of a decision home names.
+
+    A def names itself and its inner scopes, a module itself, a directory or a layer every module in it; a name no code
+    runs in (a constant, a class attribute) names none.
+    """
+    if caller.name:
+        path = f"{PACKAGE_DIR}{caller.path}"
+        found = repo.definitions(caller.name, path) if path in repo.names else []
+        runs = any(found.qualname == caller.name and found.kind in DEFS for found in found)
+        return _scope(_module(caller.path), caller.name) if runs else []
+    if caller.path.startswith(LAYER):
+        every = {module for found in layers.values() for module in found}
+        return _whole_packages(set(layers.get(caller.path.removeprefix(LAYER), [])), every)
+    if caller.path.endswith("/"):
+        return [f"{_module(f'{caller.path}__init__.py')}{{,.*}}:*"]
+    return _scope(_module(caller.path), "")
+
+
 def decision_home_contracts(repo: Repo, records: Iterable[DecisionHome] = DECISION_HOMES) -> list[str]:
     """Return a ``call-owners`` contract per def or class home of records that `checked_homes` returns.
 
-    A run-time read of the home outside the home modules and the adapter sites of every row that holds it is a
-    finding, in the scope that makes it.
+    A run-time read of the home outside the home modules and the callers of every row that holds it is a finding, in
+    the scope that makes it; an unrouted place is no caller.
     """
     contracts: dict[Home, str] = {}
-    for home, _, modules, sites in checked_homes(repo, records):
+    layers = import_layers(repo)
+    for home, _, modules, callers in checked_homes(repo, records):
         allowed = {f"{_module(module)}:*" for module in modules}
-        allowed.update(pattern for site in sites for pattern in _scope(_module(site.path), site.name))
+        allowed.update(pattern for caller in callers for pattern in _caller_patterns(repo, caller, layers))
         contracts[home] = _table(
             "call-owners",
             name=f"home:{home.path}:{home.name}",

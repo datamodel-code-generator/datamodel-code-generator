@@ -1118,9 +1118,7 @@ def _decision_home_contracts(form: Path) -> list[Finding]:
             if scope.kind in where.DEFS and scope.parent is not None and scope.parent.kind == "module"
         }
         records = [
-            DecisionHome(
-                place, homes=tuple(home for home in homes if home.path == place), core="", adapters="", sites=()
-            )
+            DecisionHome(place, homes=tuple(home for home in homes if home.path == place), core="", callers=())
             for place in sorted({home.path for home in homes})
         ]
         checked = {home for home, *_ in home_reads.checked_homes(repo, records, "scripts/")}

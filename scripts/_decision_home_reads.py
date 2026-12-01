@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 from scripts._source_model import bases
-from scripts.decision_homes import BuilderHome, DecisionHome, Home
+from scripts.decision_homes import BuilderHome, Caller, DecisionHome, Home
 from scripts.where import DEFS, PACKAGE_DIR, SPAN, Page, Repo, scope_name
 
 if TYPE_CHECKING:
@@ -47,19 +47,19 @@ def missing(home: Home, repo: Repo | None = None) -> str | None:
     return None
 
 
-def _callable_homes(records: Iterable[DecisionHome]) -> dict[Home, tuple[set[str], set[Home]]]:
-    """Return the module-level homes of records with the modules and sites that may call each, over every row.
+def _callable_homes(records: Iterable[DecisionHome]) -> dict[Home, tuple[set[str], set[Caller]]]:
+    """Return the module-level homes of records with the modules and callers that may call each, over every row.
 
     A module home, a method (its calls are attribute reads that name resolution does not follow) and a module-level
-    assignment (a constant or table) are not checked.
+    assignment (a constant or table) are not checked. An unrouted place is no caller.
     """
-    allowed: dict[Home, tuple[set[str], set[Home]]] = {}
+    allowed: dict[Home, tuple[set[str], set[Caller]]] = {}
     for record in records:
         for home in record.homes:
             if home.name and "." not in home.name:
-                modules, sites = allowed.setdefault(home, (set(), set()))
+                modules, callers = allowed.setdefault(home, (set(), set()))
                 modules.update(other.path for other in record.homes)
-                sites.update(record.sites)
+                callers.update(record.callers)
     return allowed
 
 
@@ -90,23 +90,23 @@ def _is_exception(repo: Repo, path: str, name: str) -> bool:
 
 def checked_homes(
     repo: Repo, records: Iterable[DecisionHome], package: str = PACKAGE_DIR
-) -> list[tuple[Home, Found, set[str], set[Home]]]:
+) -> list[tuple[Home, Found, set[str], set[Caller]]]:
     """Return the def and class homes of records whose readers heki checks, with what may read each.
 
-    Each comes with its definition in the package and the home modules and adapter sites of every row that holds it
+    Each comes with its definition in the package and the home modules and callers of every row that holds it
     (`_callable_homes`). A home that is an exception class (it derives from ``BaseException``) is not checked: its
     record states where the type is defined, not who may raise or catch it. `scripts/build_heki_contracts.py` writes
-    a contract per home: only those modules and sites read it at run time.
+    a contract per home: only those modules and callers read it at run time.
     """
-    checked: list[tuple[Home, Found, set[str], set[Home]]] = []
-    for home, (modules, sites) in _callable_homes(records).items():
+    checked: list[tuple[Home, Found, set[str], set[Caller]]] = []
+    for home, (modules, callers) in _callable_homes(records).items():
         path = f"{package}{home.path}"
         for found in repo.definitions(home.name, path) if path in repo.names else []:
             if found.qualname != home.name or found.parent != "module" or found.kind not in DEFS:
                 continue
             if found.kind == "class" and _is_exception(repo, found.path, found.qualname):
                 continue
-            checked.append((home, found, modules, sites))
+            checked.append((home, found, modules, callers))
     return checked
 
 
