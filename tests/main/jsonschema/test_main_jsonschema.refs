@@ -5516,7 +5516,7 @@ legacy-option-custom-template	main/jsonschema/main_jsonschema/generate_jsonschem
 	main/jsonschema/main_jsonschema/generate_refreshes_retargeted_custom_template_directory_symlink.py	= main/jsonschema/custom_template_refresh/first.py
 	main/jsonschema/main_jsonschema/generate_refreshes_retargeted_custom_template_directory_symlink.refreshed.py	= main/jsonschema/custom_template_refresh/second.py
 [test_generate_schema_validator_type_public_api]
-	main/jsonschema/main_jsonschema/generate_schema_validator_type_public_api.py	= main/jsonschema/schema_validators.py
+	main/jsonschema/main_jsonschema/generate_schema_validator_type_public_api.py	= main/jsonschema/main_jsonschema/generate_schema_validators.py
 [test_generate_strict_dotted_custom_generator_nested]
 	main/jsonschema/main_jsonschema/generate_strict_dotted_custom_generator_nested/
 [test_held_root_anchor_named_by_url]
@@ -7573,7 +7573,7 @@ typing.TypedDict	main/jsonschema/main_jsonschema/forwarded_class_read_outside_cy
 [test_main_jsonschema_generate_schema_validators_custom_base_class_name]
 	main/jsonschema/main_jsonschema/generate_schema_validators_custom_base_class_name.py
 [test_main_jsonschema_generate_schema_validators_extra_template_collision]
-	main/jsonschema/main_jsonschema/generate_schema_validators_extra_template_collision.py	= main/jsonschema/schema_validators.py
+	main/jsonschema/main_jsonschema/generate_schema_validators_extra_template_collision.py	= main/jsonschema/main_jsonschema/generate_schema_validators.py
 [test_main_jsonschema_generate_schema_validators_parser_branch_runtime]
 	main/jsonschema/main_jsonschema/generate_schema_validators_parser_branch_runtime.py
 	main/jsonschema/main_jsonschema/generate_schema_validators_parser_branch_runtime.required_ref.py
@@ -8278,7 +8278,7 @@ default	main/jsonschema/main_jsonschema/same_name_reference_models[default].py
 [test_main_jsonschema_schema_id]
 	main/jsonschema/main_jsonschema/schema_id.stdout.py
 [test_main_jsonschema_schema_validator_type_pydantic_v2]
-	main/jsonschema/main_jsonschema/schema_validator_type_pydantic_v2.py	= main/jsonschema/schema_validators.py
+	main/jsonschema/main_jsonschema/schema_validator_type_pydantic_v2.py	= main/jsonschema/main_jsonschema/generate_schema_validators.py
 [test_main_jsonschema_schema_validators_pattern_properties_own_typed_extras]
 	main/jsonschema/main_jsonschema/schema_validators_pattern_properties_own_typed_extras.py
 [test_main_jsonschema_schema_validators_pattern_ref_defined_first]
