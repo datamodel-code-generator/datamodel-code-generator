@@ -28,7 +28,6 @@ from scripts.decision_homes import (
     BUILDER_HOMES,
     DECISION_HOMES,
     LAYER,
-    PATH,
     PLACEMENTS,
     BuilderHome,
     Caller,
@@ -42,27 +41,19 @@ from scripts.pass_decls import DECISION_DECLS, PASS_DECLS
 from scripts.where import SPAN, Page, Repo
 
 if TYPE_CHECKING:
-    from collections.abc import Collection, Iterable, Mapping
+    from collections.abc import Iterable, Mapping
 
 
 ROOT = Path(__file__).parents[1]
 PACKAGE = "datamodel_code_generator"
 
 
-def _named(home: Home | Caller, cell: str, own: Collection[str] = ()) -> bool:
-    """Return whether a cell names a home or place: its file in a code span, and the last part of its name in one.
-
-    A directory is named by its path in a code span and a layer by its name in one before the word ``layer``; a place
-    in one of its row's own home modules (``own``) by its name alone.
-    """
-    if home.path.startswith(LAYER):
-        return f"`{home.path.removeprefix(LAYER)}` layer" in cell
+def _named(home: Home, cell: str) -> bool:
+    """Return whether a cell names a home: its file in a code span, and the last part of its name in one."""
     spans = SPAN.findall(cell)
-    if home.path.endswith("/"):
-        return home.path in spans
     files = {file for span in spans if (file := span.partition(":")[0]).endswith(".py")}
     words = {word for span in spans for word in re.findall(r"[A-Za-z_]\w*", span)}
-    cited = home.path in own or any(home.path == file or home.path.endswith(f"/{file}") for file in files)
+    cited = any(home.path == file or home.path.endswith(f"/{file}") for file in files)
     return cited and (not home.name or home.name.rpartition(".")[2] in words)
 
 
@@ -93,7 +84,7 @@ def _holds(place: Caller, path: str, qualname: str = "") -> bool:
 
 
 def _note_paths(note: str) -> list[str]:
-    """Return the modules and directories of the package a note names in code spans of its own, not as ``PATH``."""
+    """Return the modules and directories of the package a note names in code spans."""
     return [
         span
         for span in SPAN.findall(note)
@@ -105,28 +96,25 @@ def _note_paths(note: str) -> list[str]:
 
 
 def _problems(records: Iterable[DecisionHome]) -> list[str]:
-    """Return what is wrong with records: a home or place src/ lacks or its cell does not name, or no home at all.
+    """Return what is wrong with records: a home or place src/ lacks, a home its core cell does not name, or no home.
 
-    A note names no module or directory of the package but through its place's ``PATH``, and an unrouted place is
-    no caller, nor held by one.
+    A note names no module or directory of the package (the listing names the places), and an unrouted place is no
+    caller, nor held by one.
     """
     problems: list[str] = []
     for record in records:
         key = f"{record.decision[:60]}..."
         if not record.homes:
             problems.append(f"{key}: no home")
-        cells = (
-            ("core", record.core, record.homes),
-            ("adapters", record.adapters, (*record.callers, *record.unrouted)),
-        )
-        for kind, cell, places in cells:
-            for place in places:
-                if (gap := missing(place) if isinstance(place, Home) else _gap(place)) is not None:
-                    problems.append(f"{key}: {gap}")
-                elif not _named(place, cell, {home.path for home in record.homes} if kind == "adapters" else set()):
-                    problems.append(f"{key}: the {kind} cell does not name {':'.join(filter(None, place[:2]))}")
+        for home in record.homes:
+            if (gap := missing(home)) is not None:
+                problems.append(f"{key}: {gap}")
+            elif not _named(home, record.core):
+                problems.append(f"{key}: the core cell does not name {':'.join(filter(None, home))}")
         for place in (*record.callers, *record.unrouted):
-            problems.extend(f"{key}: a note names {path} outside its place" for path in _note_paths(place.note))
+            if (gap := _gap(place)) is not None:
+                problems.append(f"{key}: {gap}")
+            problems.extend(f"{key}: a note names {path}" for path in _note_paths(place.note))
         problems.extend(
             f"{key}: {':'.join(filter(None, place[:2]))} is unrouted and a caller holds it"
             for place in record.unrouted
@@ -277,13 +265,13 @@ SEEDED = (
         "seeded: a home the core cell does not name",
         homes=(Home("types.py", "DataType.admits_none"), Home("_json_schema.py")),
         core="`types.py:DataType`",
-        callers=(Caller("types.py", "DataType.admits_none", f"`{PATH}:DataType`"),),
+        callers=(Caller("types.py", "DataType.admits_none"),),
     ),
     DecisionHome(
         "seeded: a note that names a module",
         homes=(Home("types.py", "DataType"),),
         core="`types.py:DataType`",
-        callers=(Caller("parser/avro.py", note=f"`{PATH}` (`NULL_SCHEMA`, as `_json_schema.py` reads it)"),),
+        callers=(Caller("parser/avro.py", note="it reads `NULL_SCHEMA`, as `_json_schema.py` does"),),
     ),
     DecisionHome(
         "seeded: an unrouted place a caller holds",
@@ -310,8 +298,7 @@ def test_decision_home_check_fails_on_seeded_records() -> None:
         "seeded: homes src/ lacks...: no-such-layer is no layer of scripts/_package_layers.py",
         "seeded: a home the core cell does not name...: the core cell does not name types.py:DataType.admits_none",
         "seeded: a home the core cell does not name...: the core cell does not name _json_schema.py",
-        "seeded: a home the core cell does not name...: the adapters cell does not name types.py:DataType.admits_none",
-        "seeded: a note that names a module...: a note names _json_schema.py outside its place",
+        "seeded: a note that names a module...: a note names _json_schema.py",
         "seeded: an unrouted place a caller holds...: parser/avro.py is unrouted and a caller holds it",
         "seeded: an unrouted place a caller holds...: types.py:DataType is unrouted and a caller holds it",
         "seeded: no home...: no home",
