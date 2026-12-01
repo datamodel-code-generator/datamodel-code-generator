@@ -1223,19 +1223,6 @@ PYDANTIC_V2_FIRST_RELEASE_RUNTIME_ROUND_TRIP_EXCLUDED_CASES: tuple[
     tuple[str, dict[PayloadBackend, dict[str, str]]], ...
 ] = (
     (
-        "2.9.0",
-        {
-            PayloadBackend.PYDANTIC_V2: dict.fromkeys(
-                (
-                    "jsonschema/collapse_root_models_tuple_items.json",
-                    "jsonschema/collapse_root_models_tuple_prefix_items.json",
-                ),
-                "Pydantic before 2.9.0 validates a bool as the float of a float | bool union, so the dump writes "
-                "false as 0.0 (#7657)",
-            ),
-        },
-    ),
-    (
         "2.10.0",
         {
             PayloadBackend.PYDANTIC_V2: {

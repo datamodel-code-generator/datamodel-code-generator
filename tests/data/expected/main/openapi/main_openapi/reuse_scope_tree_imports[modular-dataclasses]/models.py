@@ -31,4 +31,4 @@ class User:
 
 @dataclass
 class Event:
-    name: str | float | int | bool | dict[str, Any] | list[str] | None = None
+    name: str | bool | float | int | dict[str, Any] | list[str] | None = None

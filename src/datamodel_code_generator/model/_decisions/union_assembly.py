@@ -3,7 +3,8 @@
 Every input is an immutable fact, so the functions read nothing else. ``assemble_union`` decides a union when it is
 built or rewritten: each builder passes the row of ``UnionRow`` it follows and a ``MemberFacts`` per member. The
 adapters that apply the plan are listed in ``docs/architecture.md``. ``merge_members`` decides which
-written members a union keeps and whether it takes over their None, by rendered text or by projected type.
+written members a union keeps, in which order, and whether it takes over their None, by rendered text or by projected
+type.
 ``join_union`` writes the members, for type hints and
 for the ``MISSING`` sentinel of Pydantic fields, which it writes after the hint as rendered, so a union in the hint
 stays nested (``legacy-missing-appended``: ``Union[Optional[Union[str, int]], MISSING]``, where msgspec writes
@@ -30,6 +31,7 @@ __all__ = [
     "MemberFacts",
     "MemberRole",
     "MergedMembers",
+    "OrderKind",
     "UnionPlan",
     "UnionPolicy",
     "UnionRow",
@@ -92,6 +94,9 @@ UnionRule: TypeAlias = Literal[
 ]
 """The row of ``UnionRow`` that decided a ``UnionPlan``, or ``optional-any-to-null`` when the constructed row dropped
 members."""
+
+OrderKind: TypeAlias = Literal["float", "bool"]
+"""What a written member is to the order of ``merge_members``: a float or a bool type (``bool-before-float``)."""
 
 
 @final
@@ -186,22 +191,24 @@ class WrittenMember(Generic[_T]):
     """A member as a union writes it: the key it is told apart by, what the union keeps of it, and its None.
 
     ``null`` tells that the member is None itself, ``strips_null`` that ``kept`` is the member without the None it
-    holds; both give the None to the union.
+    holds; both give the None to the union. ``order_kind`` tells a float or a bool member (``bool-before-float``).
     """
 
     key: Hashable
     kept: _T
     null: bool = False
     strips_null: bool = False
+    order_kind: OrderKind | None = None
 
 
 @final
 @record
 class MergedMembers(Generic[_T]):
-    """What a union keeps of its written members, and whether it takes over their None."""
+    """What a union keeps of its written members, the order kind of each, and whether it takes over their None."""
 
     kept: tuple[_T, ...]
     takes_null: bool
+    order_kinds: tuple[OrderKind | None, ...]
 
 
 def merge_members(members: Iterable[WrittenMember[_T]], /) -> MergedMembers[_T]:
@@ -210,8 +217,14 @@ def merge_members(members: Iterable[WrittenMember[_T]], /) -> MergedMembers[_T]:
     A member is a repeat when its key equals what the union kept of an earlier member (``legacy-dedup-before-strip``:
     the rendered text of a member holding None is compared before its None is stripped, so ``str`` then
     ``Optional[str]`` keeps both).
+
+    ``bool-before-float`` (#7657): a bool member that follows a float member moves to just before the first float
+    member, and the other members keep their order, so ``float | str | bool`` is ``bool | float | str``. The union
+    serializer of Pydantic before 2.9 takes the first member whose serializer accepts the value, and a float's accepts
+    a bool, which it writes as ``1.0``; a bool member before every float one keeps the value of each valid payload.
     """
     kept: list[_T] = []
+    kinds: list[OrderKind | None] = []
     takes_null = False
     for member in members:
         if member.key in kept:
@@ -221,7 +234,16 @@ def merge_members(members: Iterable[WrittenMember[_T]], /) -> MergedMembers[_T]:
             continue
         takes_null = takes_null or member.strips_null
         kept.append(member.kept)
-    return MergedMembers(tuple(kept), takes_null)
+        kinds.append(member.order_kind)
+    if (first_float := next((index for index, kind in enumerate(kinds) if kind == "float"), None)) is not None:
+        moved = [index for index in range(first_float + 1, len(kinds)) if kinds[index] == "bool"]
+        order = (
+            *range(first_float),
+            *moved,
+            *(index for index in range(first_float, len(kinds)) if index not in moved),
+        )
+        kept, kinds = [kept[index] for index in order], [kinds[index] for index in order]
+    return MergedMembers(tuple(kept), takes_null, tuple(kinds))
 
 
 def join_union(members: Sequence[str], /, *, union_operator: bool) -> str:

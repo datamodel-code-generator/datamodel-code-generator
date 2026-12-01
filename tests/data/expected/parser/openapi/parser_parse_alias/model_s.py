@@ -26,4 +26,4 @@ class UseR(BaseModel):
 
 
 class EvenT(BaseModel):
-    name: Optional[Union[str, float, int, bool, Dict[str, Any], List[str]]] = None
+    name: Optional[Union[str, bool, float, int, Dict[str, Any], List[str]]] = None

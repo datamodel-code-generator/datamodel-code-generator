@@ -23,4 +23,4 @@ class User(TypedDict):
 
 
 class Event(TypedDict):
-    name: NotRequired[str | float | int | bool | dict[str, Any] | list[str]]
+    name: NotRequired[str | bool | float | int | dict[str, Any] | list[str]]

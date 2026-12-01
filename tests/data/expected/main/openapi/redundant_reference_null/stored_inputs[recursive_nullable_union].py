@@ -11,12 +11,12 @@ from pydantic import BaseModel, RootModel
 class JsonValue(
     RootModel[
         Optional[
-            Union[dict[str, "JsonValue"], list["JsonValue"], str, int, float, bool]
+            Union[dict[str, "JsonValue"], list["JsonValue"], str, int, bool, float]
         ]
     ]
 ):
     root: Optional[
-        Union[dict[str, "JsonValue"], list["JsonValue"], str, int, float, bool]
+        Union[dict[str, "JsonValue"], list["JsonValue"], str, int, bool, float]
     ]
 
 

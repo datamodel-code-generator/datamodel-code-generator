@@ -11,7 +11,7 @@ class Item(BaseModel):
         frozen=True,
     )
     __hash__ = object.__hash__
-    value: int | float | str | bool | None
+    value: int | bool | float | str | None
 
 
 class Container(BaseModel):

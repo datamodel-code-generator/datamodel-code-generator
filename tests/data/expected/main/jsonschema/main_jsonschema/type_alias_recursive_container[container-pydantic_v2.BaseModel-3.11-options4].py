@@ -11,7 +11,7 @@ from typing_extensions import TypeAliasType
 
 JsonValue = TypeAliasType(
     "JsonValue",
-    Union[str, float, bool, "list[JsonValue]", "dict[str, JsonValue]"] | None,
+    Union[str, bool, float, "list[JsonValue]", "dict[str, JsonValue]"] | None,
 )
 
 

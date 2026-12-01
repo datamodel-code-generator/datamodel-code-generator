@@ -31,4 +31,4 @@ class User(BaseModel):
 
 
 class Event(BaseModel):
-    name: str | float | int | bool | Mapping[str, Any] | Sequence[str] | None = None
+    name: str | bool | float | int | Mapping[str, Any] | Sequence[str] | None = None
