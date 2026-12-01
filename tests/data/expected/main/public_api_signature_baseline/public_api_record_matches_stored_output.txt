@@ -5113,7 +5113,7 @@ def render_preset_history_markdown() -> str
 def render_presets(format_: PresetFormat) -> str
 def render_presets_json() -> str
 def render_presets_markdown() -> str
-def resolve_preset_config_updates(preset: PresetName | str, *, context: PresetContext, use_annotated: bool, explicit_fields: set[str]) -> ResolvedPresetConfig
+def resolve_preset_config_updates(preset: PresetName | str, *, context: PresetContext, use_annotated: bool, explicit_fields: AbstractSet[str]) -> ResolvedPresetConfig
 
 [datamodel_code_generator.preset_names]
 PRESET_NAMES: Final[tuple[PresetName, ...]] = get_args(PresetName)

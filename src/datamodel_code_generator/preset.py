@@ -2136,7 +2136,7 @@ def resolve_preset_config_updates(
     *,
     context: PresetContext,
     use_annotated: bool,
-    explicit_fields: set[str],
+    explicit_fields: AbstractSet[str],
 ) -> ResolvedPresetConfig:
     """Resolve preset updates, leaving out the items of caller-explicit config fields.
 
