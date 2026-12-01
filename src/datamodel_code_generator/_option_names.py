@@ -121,7 +121,7 @@ def compact_json(value: Mapping[str, Any]) -> str:
     return json.dumps(json_ready(value), ensure_ascii=False, separators=(",", ":"))
 
 
-def mapping_words(field: str, value: Mapping[str, Any]) -> list[str]:
+def mapping_words(field: str, value: Mapping[str, object]) -> list[str]:
     """Return the words that give a mapping to the option of a config field: its compact JSON.
 
     ``--external-ref-mapping`` reads ``FILE_PATH=PYTHON_PACKAGE`` words instead, one per entry.

@@ -31,6 +31,7 @@ from tests.capabilities import needs
 from tests.conftest import (
     assert_directory_content,
     assert_generated_modules_output,
+    assert_inputs_not_mutated,
     assert_output,
     write_generated_modules,
 )
@@ -160,6 +161,24 @@ def test_generate_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
         name="client",
         suffix=".py",
     )
+
+
+def test_generate_client_reads_additional_imports_of_extra_template_data(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Import what the extra template data declares in the models of a client run, as the command line does."""
+    monkeypatch.chdir(tmp_path)
+    extra_template_data = {"#all#": {"additional_imports": ["typing.final"]}}
+    with assert_inputs_not_mutated({"extra_template_data": extra_template_data}):
+        generate(
+            _client(tmp_path),
+            **MODELS,
+            **CLIENT,
+            output=Path("models.py"),
+            client_output=Path("client"),
+            extra_template_data=extra_template_data,
+        )
+    assert_output((tmp_path / "models.py").read_text(encoding="utf-8"), name="model", suffix=".py")
 
 
 def test_generate_server_options_without_selector(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

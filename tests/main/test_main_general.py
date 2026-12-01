@@ -48,6 +48,7 @@ from datamodel_code_generator import (
     _generate_config_values,
     chdir,
     generate,
+    load_pyproject_config,
     snooper_to_methods,
 )
 from datamodel_code_generator.__main__ import (
@@ -2747,6 +2748,7 @@ def test_class_decorators_with_empty_entries(output_file: Path) -> None:
             "@dataclass_json(letter_case=LetterCase.CAMEL, undefined=Undefined.EXCLUDE)", id="bracketed-comma"
         ),
         pytest.param("@final  # it's final,@deprecated('old')", id="comment"),
+        pytest.param("@deprecated(\n    'old'  # not, a split\n),final", id="comment-in-brackets"),
     ],
 )
 def test_class_decorators_comma_inside_arguments(output_file: Path, class_decorators: str) -> None:
@@ -3984,6 +3986,130 @@ def test_generate_revalidates_mutated_additional_imports() -> None:
     config.additional_imports = ["collections.deque\nINJECTION_MARKER = 1"]
     with pytest.raises(Error, match="additional_imports must be a Python import path composed of identifiers"):
         generate(JSON_SCHEMA_DATA_PATH / "person.json", config=config)
+
+
+@pytest.mark.parametrize(
+    ("template_data", "backend"),
+    [
+        pytest.param(
+            {"Person": {"additional_imports": ["typing.final"]}}, DataModelType.PydanticV2BaseModel, id="entry-list"
+        ),
+        pytest.param(
+            {"Person": {"additional_imports": " typing.final "}}, DataModelType.PydanticV2BaseModel, id="entry-text"
+        ),
+        pytest.param(
+            {"#all#": {"additional_imports": ["typing.final"], "kept": "value"}},
+            DataModelType.PydanticV2BaseModel,
+            id="all-models",
+        ),
+        pytest.param(
+            {"Person": {"additional_imports": ["typing.final"]}}, DataModelType.PydanticV2Dataclass, id="pydantic-dc"
+        ),
+        pytest.param(
+            {"Person": {"additional_imports": ["typing.final"]}}, DataModelType.DataclassesDataclass, id="dataclasses"
+        ),
+        pytest.param({"Person": {"additional_imports": ["typing.final"]}}, DataModelType.MsgspecStruct, id="msgspec"),
+        pytest.param(
+            {"Person": {"additional_imports": ["typing.final"]}}, DataModelType.TypingTypedDict, id="typeddict"
+        ),
+    ],
+)
+def test_generate_reads_additional_imports_of_extra_template_data(
+    template_data: dict[str, dict[str, object]], backend: DataModelType, output_file: Path
+) -> None:
+    """Import what an extra template data entry declares through generate(), as the command line does.
+
+    The run equals one given the imports as ``additional_imports``, and the caller's data keeps its imports.
+    """
+    extra_template_data = defaultdict(dict, json.loads(json.dumps(template_data)))
+    run_generate_file_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
+        output_path=output_file,
+        input_file_type=InputFileType.JsonSchema,
+        output_model_type=backend,
+        disable_timestamp=True,
+        extra_template_data=extra_template_data,
+        unchanged_inputs={"extra_template_data": extra_template_data},
+        name="model",
+    )
+    run_generate_file_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
+        output_path=output_file,
+        input_file_type=InputFileType.JsonSchema,
+        output_model_type=backend,
+        disable_timestamp=True,
+        additional_imports=["typing.final"],
+        extra_template_data=defaultdict(dict, {key: {} for key in template_data}),
+        name="model",
+    )
+
+
+def test_generate_ignores_extra_template_data_imports_that_name_none(output_file: Path) -> None:
+    """Import nothing for template data entries whose ``additional_imports`` hold no text, as a run without them."""
+    for template_data in ({"Person": {"additional_imports": [" ", 1]}}, None):
+        run_generate_file_and_assert(
+            input_path=JSON_SCHEMA_DATA_PATH / "person.json",
+            output_path=output_file,
+            input_file_type=InputFileType.JsonSchema,
+            disable_timestamp=True,
+            extra_template_data=template_data,
+            name="model",
+        )
+
+
+def test_generate_config_reads_additional_imports_of_extra_template_data(output_file: Path) -> None:
+    """Import the template data's imports after the config's own ``additional_imports``, leaving the config as given."""
+    config = GenerateConfig(
+        input_file_type=InputFileType.JsonSchema,
+        additional_imports=["collections"],
+        extra_template_data={"Person": {"additional_imports": ["typing.final", "typing.final"]}},
+        disable_timestamp=True,
+        formatters=[Formatter.BUILTIN],
+        output=output_file,
+    )
+    with assert_inputs_not_mutated({
+        "additional_imports": config.additional_imports,
+        "extra_template_data": config.extra_template_data,
+    }):
+        generate(JSON_SCHEMA_DATA_PATH / "person.json", config=config)
+    assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
+
+
+def test_generate_rejects_invalid_additional_imports_of_extra_template_data(output_file: Path) -> None:
+    """Reject an import the template data declares like one given as ``additional_imports``."""
+    invalid_import_path = (DATA_PATH / "config" / "additional_imports_invalid.txt").read_text(encoding="utf-8").strip()
+    with pytest.raises(Error, match="additional_imports must be a Python import path composed of identifiers"):
+        generate(
+            JSON_SCHEMA_DATA_PATH / "person.json",
+            input_file_type=InputFileType.JsonSchema,
+            extra_template_data={"Person": {"additional_imports": [invalid_import_path]}},
+            output=output_file,
+        )
+
+
+@pytest.mark.parametrize("with_pyproject_options", [True, False], ids=["pyproject-options", "overrides-only"])
+def test_load_pyproject_config_reads_additional_imports_of_extra_template_data(
+    with_pyproject_options: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Generate with the imports of template data given to ``load_pyproject_config`` as overrides."""
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "pyproject.toml").write_text(
+        '[tool.datamodel-codegen]\nadditional-imports = ["collections"]\n' if with_pyproject_options else "",
+        encoding="utf-8",
+    )
+    config = load_pyproject_config(
+        tmp_path,
+        overrides={
+            "input_file_type": InputFileType.JsonSchema,
+            "disable_timestamp": True,
+            "formatters": [Formatter.BUILTIN],
+            "output": Path("output.py"),
+            "extra_template_data": {"Person": {"additional_imports": ["typing.final"]}},
+        },
+    )
+    generate(JSON_SCHEMA_DATA_PATH / "person.json", config=config)
+    assert_output((tmp_path / "output.py").read_text(encoding="utf-8"), suffix=".py")
+    assert_output(f"{config.additional_imports}\n{dict(config.extra_template_data or {})}\n", name="loaded")
 
 
 def test_main_rejects_additional_import_injection(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:

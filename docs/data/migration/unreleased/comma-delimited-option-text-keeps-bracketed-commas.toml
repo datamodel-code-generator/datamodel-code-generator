@@ -10,6 +10,7 @@ action = "review"
 source = "release-note"
 covers = [
     "main/main_general/class_decorators_comma_inside_arguments[bracketed-comma].py",
+    "main/main_general/class_decorators_comma_inside_arguments[comment-in-brackets].py",
     "main/main_general/class_decorators_comma_inside_arguments[comment].py",
     "main/main_general/class_decorators_comma_inside_arguments[quoted-comma].py",
     "main/main_general/custom_formatters_text_with_spaces_and_empty_items.py",

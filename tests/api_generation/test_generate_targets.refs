@@ -3,6 +3,8 @@
 [test_generate_client]
 	api_generation/generate_targets/generate_client.client.py	= api_generation/client_cli/generate.client.py
 	api_generation/generate_targets/generate_client.model.py	= main/generation_platform/client/cli/options/models.py
+[test_generate_client_reads_additional_imports_of_extra_template_data]
+	api_generation/generate_targets/generate_client_reads_additional_imports_of_extra_template_data.model.py
 [test_generate_client_without_output]
 	api_generation/generate_targets/generate_client_without_output.files/
 	api_generation/generate_targets/generate_client_without_output.python/

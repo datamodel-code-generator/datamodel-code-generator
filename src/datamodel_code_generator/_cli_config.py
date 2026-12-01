@@ -83,26 +83,6 @@ def _delimited_items(value: object) -> list[str] | None:
     return None
 
 
-def _extract_additional_imports(extra_template_data: defaultdict[str, dict[str, Any]]) -> list[str]:
-    """Extract additional_imports from extra_template_data entries."""
-    additional_imports: list[str] = []
-    for type_data in extra_template_data.values():
-        if "additional_imports" in type_data:
-            imports = type_data.pop("additional_imports")
-            if isinstance(imports, str):
-                if imports.strip():  # pragma: no branch
-                    additional_imports.append(imports.strip())
-            elif isinstance(imports, list):  # pragma: no branch
-                additional_imports.extend(item.strip() for item in imports if isinstance(item, str) and item.strip())
-    if not additional_imports:
-        return additional_imports
-
-    from datamodel_code_generator._format_types import NEWEST_TARGET  # noqa: PLC0415
-    from datamodel_code_generator.base_config import _validate_additional_import_paths  # noqa: PLC0415
-
-    return _validate_additional_import_paths(additional_imports, NEWEST_TARGET) or []
-
-
 def _validate_http_key_value_options(
     value: Any,
     *,
@@ -438,11 +418,6 @@ def _prepare_cli_config_args(set_args: Mapping[str, _RawConfigValue]) -> dict[st
     return {**set_args, **implied_options(set_args)}
 
 
-def _template_data(config: Config) -> defaultdict[str, dict[str, Any]] | None:
-    """Return the extra template data, moving the additional imports it declares into the config."""
-    if config.extra_template_data is None:
-        return None
-    extra_template_data = cast("defaultdict[str, dict[str, Any]]", config.extra_template_data)
-    if additional_imports := _extract_additional_imports(extra_template_data):
-        config.additional_imports = [*(config.additional_imports or ()), *additional_imports]
-    return extra_template_data
+def _extra_template_data(config: Config) -> defaultdict[str, dict[str, Any]] | None:
+    """Return the template data of the config as the generation takes it; ``generate()`` lifts the imports in it."""
+    return cast("defaultdict[str, dict[str, Any]] | None", config.extra_template_data)
