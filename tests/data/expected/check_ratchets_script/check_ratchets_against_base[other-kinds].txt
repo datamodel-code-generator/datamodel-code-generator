@@ -33,8 +33,8 @@ ruff:FURB113@src                                   0       1      +1
 ruff:PLC0415@src                                   1       1       0
 source-rule:raw-skip                               0       1      +1
 ty-config:deprecated                               0       1      +1
-ty-config:unresolved-import                        0       1      +1
-ty-ignore:unresolved-import@src                    0       1      +1
+ty-config:import-not-found                         0       1      +1
+ty-ignore:import-not-found@src                     0       1      +1
 type-ignore:return-value@src                       0       1      +1
 
 abnormal-path@tests rose by 1 (0 -> 1). Reach the path end to end through the public entry points instead of marking it abnormal.
@@ -106,10 +106,10 @@ source-rule:raw-skip rose by 1 (0 -> 1). Say what the test needs with a capabili
 ty-config:deprecated rose by 1 (0 -> 1). A ty rule set below error hides its findings: fix them and keep the rule an error.
   pyproject.toml: 0 -> 1
 
-ty-config:unresolved-import rose by 1 (0 -> 1). A ty rule set below error hides its findings: fix them and keep the rule an error.
+ty-config:import-not-found rose by 1 (0 -> 1). A ty rule set below error hides its findings: fix them and keep the rule an error.
   pyproject.toml: 0 -> 1
 
-ty-ignore:unresolved-import@src rose by 1 (0 -> 1). Fix the type error or the annotation instead of ignoring it.
+ty-ignore:import-not-found@src rose by 1 (0 -> 1). Fix the type error or the annotation instead of ignoring it.
   src/pkg/d.py: 0 -> 1 (lines 12)
 
 type-ignore:return-value@src rose by 1 (0 -> 1). Fix the type error or the annotation instead of ignoring it.

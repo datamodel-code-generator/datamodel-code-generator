@@ -93,10 +93,10 @@ exit status 0
  "ty-config:deprecated": {
   "pyproject.toml": 1
  },
- "ty-config:unresolved-import": {
+ "ty-config:import-not-found": {
   "pyproject.toml": 1
  },
- "ty-ignore:unresolved-import@src": {
+ "ty-ignore:import-not-found@src": {
   "src/pkg/d.py": 1
  },
  "type-ignore:return-value@src": {

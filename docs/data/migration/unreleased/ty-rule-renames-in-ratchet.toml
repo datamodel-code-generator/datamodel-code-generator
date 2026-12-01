@@ -1,0 +1,14 @@
+[[change]]
+id = "ty-rule-renames-in-ratchet"
+category = "harness"
+title = "Count ty ignores under ty 1.0 rule names"
+refs = ["#7726"]
+summary = "Only scripts/check_ratchets.py and its tests change here; the package writes the same output."
+covers = [
+    "check_ratchets_script/check_ratchets_against_base[other-kinds].txt",
+    "check_ratchets_script/check_ratchets_against_base[ty-ignore-added].txt",
+    "check_ratchets_script/check_ratchets_against_base[ty-rule-renamed-back].txt",
+    "check_ratchets_script/check_ratchets_against_base[ty-rule-renamed].txt",
+    "check_ratchets_script/check_ratchets_counts_one_tree.json.txt",
+    "check_ratchets_script/check_ratchets_counts_one_tree.table.txt",
+]
