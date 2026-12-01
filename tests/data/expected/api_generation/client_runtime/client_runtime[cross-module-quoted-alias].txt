@@ -1,0 +1,33 @@
+# cross-module-quoted-alias dataclasses.dataclass
+  annotations evaluated 121, failing []
+  > POST https://api.example.com/events
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 16] b'{"name":"child"}'
+  post event = Event(parent=Event(parent=None, name='root'), name='child')
+  > GET https://api.example.com/events
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
+  list events = [Event(parent=Event(parent=None, name='root'), name='first')]
+  > PUT https://api.example.com/trees
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 17] b'[{"children":[]}]'
+  put trees = Tree(children=[Tree(children=[], other=None)], other=None)
+# cross-module-quoted-alias typing.TypedDict
+  annotations evaluated 121, failing []
+  > POST https://api.example.com/events
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 16] b'{"name":"child"}'
+  post event = {'parent': {'name': 'root'}, 'name': 'child'}
+  > GET https://api.example.com/events
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
+  list events = [{'parent': {'name': 'root'}, 'name': 'first'}]
+  > PUT https://api.example.com/trees
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 17] b'[{"children":[]}]'
+  put trees = {'children': [{'children': []}], 'other': None}
+# cross-module-quoted-alias msgspec.Struct
+  annotations evaluated 121, failing []
+  > POST https://api.example.com/events
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 16] b'{"name":"child"}'
+  post event = Event(parent=Event(parent=UNSET, name='root'), name='child')
+  > GET https://api.example.com/events
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
+  list events = [Event(parent=Event(parent=UNSET, name='root'), name='first')]
+  > PUT https://api.example.com/trees
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 17] b'[{"children":[]}]'
+  put trees = Tree(children=[Tree(children=[], other=UNSET)], other=None)

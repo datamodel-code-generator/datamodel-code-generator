@@ -1903,6 +1903,233 @@
       ]
     ]
   },
+  "cross-module-quoted-alias": {
+    "input": "cross-module-quoted-alias.yaml",
+    "cwd": true,
+    "model": {
+      "output": "models"
+    },
+    "references": [
+      "protocols/cross-module-quoted-alias.json"
+    ],
+    "backends": [
+      "pydantic_v2.BaseModel",
+      "pydantic_v2.dataclass",
+      "dataclasses.dataclass",
+      "typing.TypedDict",
+      "msgspec.Struct"
+    ],
+    "config": {
+      "protocols": "protocols/cross-module-quoted-alias.json",
+      "body_arguments": "both"
+    },
+    "modules": {
+      "pydantic_v2.BaseModel": [
+        [
+          "client",
+          "_generated",
+          "model_bindings.py"
+        ],
+        [
+          "client",
+          "resources",
+          "events",
+          "_sync.py"
+        ]
+      ],
+      "pydantic_v2.dataclass": [
+        [
+          "client",
+          "_generated",
+          "model_bindings.py"
+        ],
+        [
+          "client",
+          "resources",
+          "events",
+          "_sync.py"
+        ]
+      ],
+      "dataclasses.dataclass": [
+        [
+          "client",
+          "_generated",
+          "model_bindings.py"
+        ],
+        [
+          "client",
+          "resources",
+          "events",
+          "_sync.py"
+        ],
+        [
+          "client",
+          "resources",
+          "events",
+          "_async.py"
+        ],
+        [
+          "client",
+          "resources",
+          "trees",
+          "_sync.py"
+        ],
+        [
+          "client",
+          "resources",
+          "pets",
+          "_sync.py"
+        ],
+        [
+          "client",
+          "types",
+          "events",
+          "_operations.py"
+        ],
+        [
+          "client",
+          "types",
+          "trees",
+          "_operations.py"
+        ],
+        [
+          "client",
+          "protocols",
+          "_plans.py"
+        ],
+        [
+          "client",
+          "protocols",
+          "_helpers.py"
+        ],
+        [
+          "client",
+          "webhooks",
+          "standard",
+          "event.py"
+        ],
+        [
+          "models",
+          "__init__.py"
+        ],
+        [
+          "models",
+          "a.py"
+        ]
+      ],
+      "typing.TypedDict": [
+        [
+          "client",
+          "_generated",
+          "model_bindings.py"
+        ],
+        [
+          "client",
+          "resources",
+          "events",
+          "_sync.py"
+        ],
+        [
+          "client",
+          "types",
+          "events",
+          "_operations.py"
+        ]
+      ],
+      "msgspec.Struct": [
+        [
+          "client",
+          "_generated",
+          "model_bindings.py"
+        ],
+        [
+          "client",
+          "resources",
+          "events",
+          "_sync.py"
+        ],
+        [
+          "client",
+          "types",
+          "events",
+          "_operations.py"
+        ]
+      ]
+    }
+  },
+  "cross-module-quoted-alias-exact": {
+    "input": "cross-module-quoted-alias.yaml",
+    "references": [
+      "protocols/cross-module-quoted-alias.json"
+    ],
+    "backends": [
+      "dataclasses.dataclass"
+    ],
+    "cwd": true,
+    "model": {
+      "output": "models",
+      "use_exact_imports": true
+    },
+    "config": {
+      "protocols": "protocols/cross-module-quoted-alias.json",
+      "body_arguments": "both"
+    },
+    "modules": [
+      [
+        "client",
+        "_generated",
+        "model_bindings.py"
+      ],
+      [
+        "client",
+        "resources",
+        "events",
+        "_sync.py"
+      ],
+      [
+        "client",
+        "types",
+        "events",
+        "_operations.py"
+      ],
+      [
+        "models",
+        "__init__.py"
+      ]
+    ]
+  },
+  "cross-module-quoted-alias-asyncapi": {
+    "input": "cross-module-quoted-alias-asyncapi.yaml",
+    "cwd": true,
+    "model": {
+      "output": "models",
+      "input_file_type": "asyncapi",
+      "openapi_scopes": [
+        "schemas"
+      ]
+    },
+    "backends": [
+      "dataclasses.dataclass",
+      "msgspec.Struct"
+    ],
+    "modules": [
+      [
+        "client",
+        "_generated",
+        "model_bindings.py"
+      ],
+      [
+        "client",
+        "protocols",
+        "_plans.py"
+      ],
+      [
+        "client",
+        "protocols",
+        "_helpers.py"
+      ]
+    ]
+  },
   "type-spellings-legacy": {
     "input": "type-spellings-legacy.yaml",
     "references": [
