@@ -1287,6 +1287,69 @@ def test_generate_cli_command_reconstructs_external_ref_mapping_with_equals_path
     assert_output(command_output.read_text(encoding="utf-8"), name="model", suffix=".py")
 
 
+@pytest.mark.parametrize(
+    "settings",
+    [
+        pytest.param(
+            """input = "O'Brien $HOME.json"
+additional-imports = ["typing.final", "typing_extensions.deprecated"]
+class-decorators = ["@deprecated('old, use New')", "final"]
+custom-formatters = [
+    "tests.data.python.custom_formatters.add_comment",
+    "tests.data.python.custom_formatters.add_docstring",
+]
+""",
+            id="delimited-lists",
+        ),
+        pytest.param(
+            """input = "O'Brien $HOME.json"
+aliases = '{"firstName": "given name"}'
+""",
+            id="mapping-text",
+        ),
+        pytest.param(
+            """input-model = [
+    "tests.data.python.input_model.pydantic_models:User",
+    "tests.data.python.input_model.pydantic_models:Tag",
+]
+""",
+            id="repeated-option",
+        ),
+        pytest.param(
+            """input = "O'Brien $HOME.json"
+output = "-models.py"
+field-extra-keys = ["-x"]
+""",
+            id="dash-leading-values",
+        ),
+    ],
+)
+def test_generate_cli_command_reruns(tmp_path: Path, capsys: pytest.CaptureFixture[str], settings: str) -> None:
+    """Test a printed CLI command generates what its pyproject.toml configuration generates."""
+    shutil.copy(JSON_SCHEMA_DATA_PATH / "person.json", tmp_path / "O'Brien $HOME.json")
+    (tmp_path / "pyproject.toml").write_text(
+        f"[tool.datamodel-codegen]\ndisable-timestamp = true\n{settings}", encoding="utf-8"
+    )
+    config_output = tmp_path / "from-config.py"
+    command_output = tmp_path / "from-command.py"
+
+    with chdir(tmp_path):
+        run_main_with_args(["--output", str(config_output)])
+        run_main_with_args(["--generate-cli-command", "--output-format", "json"], capsys=capsys)
+        generated_command = json.loads(capsys.readouterr().out)
+        run_main_with_args([
+            *generated_command["arguments"][1:],
+            "--ignore-pyproject",
+            "--output",
+            str(command_output),
+        ])
+
+    assert_output(generated_command["content"], name="stdout")
+    assert_output(config_output.read_text(encoding="utf-8"), name="model", suffix=".py")
+    assert_output(command_output.read_text(encoding="utf-8"), name="model", suffix=".py")
+    validate_generated_code(command_output.read_text(), str(command_output), do_exec=True)
+
+
 def test_generate_cli_command_excludes_excluded_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Test --generate-cli-command excludes options like debug, version, etc."""
     pyproject_toml = """

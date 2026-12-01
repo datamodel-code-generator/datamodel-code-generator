@@ -16,7 +16,7 @@ from datamodel_code_generator._config_fields import (
     option_path,
 )
 from datamodel_code_generator._json_config_fields import JSON_CONFIG_FIELDS
-from datamodel_code_generator._option_names import split_external_ref_mapping
+from datamodel_code_generator._option_names import delimited_items, split_external_ref_mapping
 from datamodel_code_generator._paths import resolved
 from datamodel_code_generator._shared_types import Error
 from datamodel_code_generator._url_redaction import is_url, redact_url
@@ -70,14 +70,14 @@ _RawConfigValue: TypeAlias = (
 
 
 def _delimited_items(value: object) -> list[str] | None:
-    """Return the items of a delimited-list option, which the command line writes as one comma-separated string.
+    """Return the items of a delimited-list option, which the command line writes as one comma-delimited string.
 
-    A string is split at its commas and a list of strings, how pyproject.toml writes the option, is its items; any other
-    value has none here, and validation of the field reports it.
+    A string has the items ``delimited_items`` reads and a list of strings, how pyproject.toml and ``generate()`` write
+    the option, is its items; any other value has none here, and validation of the field reports it.
     """
     match value:
         case str():
-            return value.split(",")
+            return delimited_items(value)
         case [*items] if all(isinstance(item, str) for item in items):
             return cast("list[str]", items)
     return None
@@ -245,11 +245,8 @@ def _get_config_class() -> type[Config]:
         @classmethod
         def split_additional_imports(cls, values: dict[str, Any]) -> dict[str, Any]:
             """Validate and split additional imports."""
-            match values.get("additional_imports"):
-                case str() as additional_imports:
-                    values["additional_imports"] = [
-                        import_path for item in additional_imports.split(",") if (import_path := item.strip())
-                    ]
+            if (additional_imports := _delimited_items(values.get("additional_imports"))) is not None:
+                values["additional_imports"] = additional_imports
             return values
 
         @model_validator(mode="before")

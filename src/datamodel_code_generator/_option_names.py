@@ -30,6 +30,10 @@ GENERATE_FIELD_NAMES: Final = {
 }
 """The command-line config fields that ``generate()`` names differently, each with its ``generate()`` name."""
 SENSITIVE_FIELDS: Final = frozenset({"http_headers", "http_query_parameters"})
+DELIMITED_FIELDS: Final = frozenset({"additional_imports", "class_decorators", "custom_formatters"})
+"""The config fields whose command-line option reads one comma-delimited text (``delimited_items``)."""
+_DELIMITED_TOKEN: Final = re.compile(r"""(['"])(?:\\.|(?!\1).)*\1|#[^,\n]*|[^'"#,()\[\]{}]+|.""", re.DOTALL)
+"""A token of delimited-list text: a quoted string, a comment up to a comma or line end, a run of plain text, a char."""
 
 
 def option_flag(field: str, *, negative: bool = False) -> str:
@@ -117,16 +121,51 @@ def compact_json(value: Mapping[str, Any]) -> str:
     return json.dumps(json_ready(value), ensure_ascii=False, separators=(",", ":"))
 
 
-def mapping_argument(field: str, value: Mapping[str, Any]) -> str:
-    """Return the shell words that give a mapping to the option of a config field: its compact JSON, quoted.
+def mapping_words(field: str, value: Mapping[str, Any]) -> list[str]:
+    """Return the words that give a mapping to the option of a config field: its compact JSON.
 
-    ``--external-ref-mapping`` reads ``FILE_PATH=PYTHON_PACKAGE`` words instead.
+    ``--external-ref-mapping`` reads ``FILE_PATH=PYTHON_PACKAGE`` words instead, one per entry.
     """
+    if field == "external_ref_mapping":
+        return [f"{path}={package}" for path, package in value.items()]
+    return [compact_json(value)]
+
+
+def mapping_argument(field: str, value: Mapping[str, Any]) -> str:
+    """Return the shell words that give a mapping to the option of a config field (``mapping_words``), quoted."""
     import shlex  # noqa: PLC0415
 
-    if field == "external_ref_mapping":
-        return " ".join(shlex.quote(f"{path}={package}") for path, package in value.items())
-    return shlex.quote(compact_json(value))
+    return " ".join(shlex.quote(word) for word in mapping_words(field, value))
+
+
+def delimited_items(text: str) -> list[str]:
+    """Return the items of a delimited-list option's text: its parts between commas, stripped, without empty ones.
+
+    A comma inside brackets or a quoted string is part of its item (``@deprecated('old, use New')``); a ``#`` outside
+    them starts a comment up to the next comma or line end, where quotes and brackets open nothing.
+    """
+    items: list[str] = []
+    start = position = depth = 0
+    while (match := _DELIMITED_TOKEN.match(text, position)) is not None:
+        part = match.group()
+        if depth and part.startswith("#"):
+            part = "#"
+        match part:
+            case "," if not depth:
+                items.append(text[start:position])
+                start = position + 1
+            case "(" | "[" | "{":
+                depth += 1
+            case ")" | "]" | "}":
+                depth = max(depth - 1, 0)
+        position += len(part)
+    items.append(text[start:])
+    return [stripped for item in items if (stripped := item.strip())]
+
+
+def delimited_text(items: Iterable[object]) -> str:
+    """Return the text of a delimited-list option that ``delimited_items`` reads as the items."""
+    return ",".join(map(str, items))
 
 
 def toml_text(value: TomlValue) -> str:

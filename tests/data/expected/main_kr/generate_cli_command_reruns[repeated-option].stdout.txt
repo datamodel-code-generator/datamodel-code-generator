@@ -1,0 +1,1 @@
+datamodel-codegen --disable-timestamp --input-model tests.data.python.input_model.pydantic_models:User --input-model tests.data.python.input_model.pydantic_models:Tag

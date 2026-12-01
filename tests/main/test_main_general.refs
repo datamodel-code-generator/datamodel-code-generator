@@ -708,6 +708,10 @@ dataclasses	main/main_general/class_decorators_all_output_types[dataclasses].py
 msgspec	main/main_general/class_decorators_all_output_types[msgspec].py
 pydantic_v2	main/main_general/class_decorators_all_output_types[pydantic_v2].py
 pydantic_v2_dataclass	main/main_general/class_decorators_all_output_types[pydantic_v2_dataclass].py
+[test_class_decorators_comma_inside_arguments]
+bracketed-comma	main/main_general/class_decorators_comma_inside_arguments[bracketed-comma].py
+comment	main/main_general/class_decorators_comma_inside_arguments[comment].py
+quoted-comma	main/main_general/class_decorators_comma_inside_arguments[quoted-comma].py
 [test_class_decorators_command_line]
 	main/main_general/class_decorators_command_line.py	= main/main_general/class_decorators.py
 [test_class_decorators_with_empty_entries]
@@ -762,6 +766,8 @@ same	main/main_general/custom_file_header_path_prepend_jsonschema_multi_file[sam
 sibling	main/main_general/custom_file_header_path_prepend_jsonschema_multi_file[sibling].tree/	= main/jsonschema/custom_file_header_path_prepend_multi_file//*.py
 [test_custom_file_header_prepend_preserves_future_import_text]
 	main/main_general/custom_file_header_prepend_preserves_future_import_text.py
+[test_custom_formatters_text_with_spaces_and_empty_items]
+	main/main_general/custom_formatters_text_with_spaces_and_empty_items.py
 [test_dataclass_field_type_imports_follow_its_field]
 field	main/main_general/dataclass_field_type_imports_follow_its_field[field].txt
 none	main/main_general/dataclass_field_type_imports_follow_its_field[none].txt

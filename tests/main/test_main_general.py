@@ -2740,6 +2740,37 @@ def test_class_decorators_with_empty_entries(output_file: Path) -> None:
 
 @freeze_time(TIMESTAMP)
 @pytest.mark.parametrize(
+    "class_decorators",
+    [
+        pytest.param("@deprecated('old, use New'),final", id="quoted-comma"),
+        pytest.param(
+            "@dataclass_json(letter_case=LetterCase.CAMEL, undefined=Undefined.EXCLUDE)", id="bracketed-comma"
+        ),
+        pytest.param("@final  # it's final,@deprecated('old')", id="comment"),
+    ],
+)
+def test_class_decorators_comma_inside_arguments(output_file: Path, class_decorators: str) -> None:
+    """Test --class-decorators keeps a comma inside the arguments of a decorator in that decorator."""
+    run_main_and_assert(
+        input_path=DATA_PATH / "jsonschema" / "simple_frozen_test.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--output-model-type",
+            "dataclasses.dataclass",
+            "--class-decorators",
+            class_decorators,
+            "--additional-imports",
+            (
+                "typing.final, typing_extensions.deprecated,dataclasses_json.dataclass_json,"
+                "dataclasses_json.LetterCase,dataclasses_json.Undefined"
+            ),
+        ],
+    )
+
+
+@freeze_time(TIMESTAMP)
+@pytest.mark.parametrize(
     ("output_model_type"),
     [
         ("pydantic_v2.BaseModel"),
@@ -6636,6 +6667,20 @@ def test_generate_with_custom_formatter_and_empty_formatters(output_file: Path) 
         disable_timestamp=True,
         formatters=[],
         custom_formatters=["tests.data.python.custom_formatters.add_comment"],
+    )
+
+
+def test_custom_formatters_text_with_spaces_and_empty_items(output_file: Path) -> None:
+    """Test --custom-formatters reads the modules of a comma-delimited text like --additional-imports reads imports."""
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "person.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--disable-timestamp",
+            "--custom-formatters",
+            "tests.data.python.custom_formatters.add_comment, ,tests.data.python.custom_formatters.add_docstring,",
+        ],
     )
 
 
