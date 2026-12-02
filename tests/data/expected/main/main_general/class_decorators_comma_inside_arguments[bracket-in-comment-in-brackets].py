@@ -11,7 +11,9 @@ from dataclasses_json import LetterCase, Undefined, dataclass_json
 from typing_extensions import deprecated
 
 
-@deprecated('old')  # see (New
+@deprecated(
+    'old',  # see (New
+)
 @final
 @dataclass
 class User:

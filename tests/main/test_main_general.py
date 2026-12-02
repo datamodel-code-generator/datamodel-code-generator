@@ -2748,9 +2748,9 @@ def test_class_decorators_with_empty_entries(output_file: Path) -> None:
             "@dataclass_json(letter_case=LetterCase.CAMEL, undefined=Undefined.EXCLUDE)", id="bracketed-comma"
         ),
         pytest.param("@final  # it's final,@deprecated('old')", id="comment"),
-        pytest.param("@deprecated(\n    'old'  # not, a split\n),final", id="comment-in-brackets"),
-        pytest.param("@deprecated(\n    'old'  # see (New\n),final", id="bracket-in-comment-in-brackets"),
-        pytest.param("@deprecated(\n    'old'  # don't\n),deprecated('a, b')", id="quote-in-comment-in-brackets"),
+        pytest.param("@deprecated(\n    'old',  # not, a split\n),final", id="comment-in-brackets"),
+        pytest.param("@deprecated(\n    'old',  # see (New\n),final", id="bracket-in-comment-in-brackets"),
+        pytest.param("@deprecated(\n    'old',  # don't\n),deprecated('a, b')", id="quote-in-comment-in-brackets"),
         pytest.param('@deprecated("""old, "use" (New)"""),final', id="triple-quoted"),
     ],
 )
@@ -6848,7 +6848,7 @@ def test_custom_formatters_text_with_spaces_and_empty_items(output_file: Path) -
         extra_args=[
             "--disable-timestamp",
             "--custom-formatters",
-            "tests.data.python.custom_formatters.add_comment, ,tests.data.python.custom_formatters.add_docstring,",
+            "tests.data.python.custom_formatters.add_comment, ,tests.data.python.custom_formatters.replace_text,",
         ],
     )
 
