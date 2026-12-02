@@ -1938,7 +1938,7 @@ def _union_member_kind(data_type: DataType | None) -> OrderKind | None:
         seen.add(id(data_type))
         if (reference := data_type.reference) is not None:
             data_type = _alias_value_type(reference.source)
-        elif data_type._is_container or data_type.literals or data_type.enum_member_literals:  # noqa: SLF001
+        elif data_type in CONTAINERS or data_type.literals or data_type.enum_member_literals:
             return None
         elif data_type.import_ is not None or data_type.type is not None:
             return _named_order_kind(data_type.import_, data_type.type)

@@ -1,7 +1,7 @@
 [[change]]
 id = "bool-before-float-union-input-count"
 extends = "cross-module-evaluated-alias-input-count"
-refs = ["#1"]
+refs = ["#7727"]
 covers = [
     "main/payload_validation/cases_cover_discovered_schema_files.txt",
 ]

@@ -3,7 +3,7 @@ id = "bool-before-float-union-listings"
 category = "docs-text"
 title = "Listings carry the union member order of the bool-before-float rule"
 summary = "The stored modular generation outputs of the main_kr tests show the Event model of modular.yaml with its bool member before its float member."
-refs = ["#1"]
+refs = ["#7727"]
 covers = [
     "main_kr/custom_formatter_resolves_relative_resources_from_the_output_directory_with_ruff/",
     "main_kr/main_modular/",
