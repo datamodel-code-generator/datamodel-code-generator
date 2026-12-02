@@ -93,8 +93,9 @@ print(user.to_json())
   ```bash
   --class-decorators "@decorator1,@decorator2"
   ```
-  A comma inside the brackets or a quoted string of a decorator stays in that decorator, so
-  `--class-decorators "@deprecated('old, use New'),@final"` gives two decorators.
+  A comma inside the brackets or a string of a decorator stays in that decorator, so
+  `--class-decorators "@deprecated('old, use New'),@final"` gives two decorators. The text is read as Python reads it
+  (strings of any quoting, comments inside brackets), and text that leaves a bracket or quote open is refused.
 
 - **@ prefix is optional**: Both `@dataclass_json` and `dataclass_json` work - the `@` is added automatically if missing.
 

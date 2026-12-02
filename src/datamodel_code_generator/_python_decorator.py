@@ -10,9 +10,10 @@ from io import StringIO
 from typing import TYPE_CHECKING, Final, cast
 
 from datamodel_code_generator._target_unicode import is_python_name, lent_text
+from datamodel_code_generator.python_literal import message_repr
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator
 
 _OPEN_TO_CLOSE = {"(": ")", "[": "]", "{": "}"}
 _CLOSE_TOKENS = frozenset(_OPEN_TO_CLOSE.values())
@@ -24,6 +25,10 @@ _COMPONENT_AFTER_EQUALS = 3
 _PATH_SKIPPED_TOKEN_TYPES = frozenset({token.COMMENT, token.ENDMARKER})
 _LINE_BREAK_TOKEN_TYPES = frozenset({token.NEWLINE, tokenize.NL})
 _PATH_END_BRACKETS = frozenset("()[]")
+_OPENER_CLOSERS: Final = {(token.OP, opener): closer for opener, closer in _OPEN_TO_CLOSE.items()}
+_CLOSER_TOKENS: Final = frozenset((token.OP, closer) for closer in _CLOSE_TOKENS)
+_OPEN_QUOTE_TOKENS: Final = frozenset((token.ERRORTOKEN, quote) for quote in "'\"")
+"""The quote of a string that its line does not end, as Python 3.11's tokenizer reads it; later ones raise instead."""
 
 
 def _is_parenthesized_name(body: str, name: str) -> bool:
@@ -184,6 +189,56 @@ def _parse_direct_target(
     return None if wrapper_depth else (name, index, has_call)
 
 
+def _host_source(text: str) -> tuple[str, Callable[[str], str]]:
+    """Return text the running tokenizer reads as every Python version does, and the restorer of a text read from it.
+
+    A character UTF-8 cannot encode is its backslash escape, and an identifier character of a target that the running
+    interpreter does not know a letter it knows (``lent_text``).
+    """
+    return lent_text(text.encode(errors="backslashreplace").decode())
+
+
+def _goes_on(part: str) -> bool:
+    """Return whether Python's tokenizer reads ``part`` as going on after its end, inside a bracket or a string.
+
+    The part is read inside parentheses, where line breaks, indentation and a backslash at a line end go on as inside a
+    decorator's brackets and a comment ends at its line end. It goes on when the tokenizer stops inside a bracket or a
+    string of any quoting (Python 3.11 reads the quote of a string that its line does not end as an error token
+    instead), and when a closing bracket does not close the innermost open one, which no later text mends.
+    """
+    closers: list[str] = []
+    try:
+        for item, _ in string_token_spans(f"({_host_source(part)[0]}\n)"):
+            if closer := _OPENER_CLOSERS.get(key := (item.type, item.string)):
+                closers.append(closer)
+            elif key in _OPEN_QUOTE_TOKENS or (key in _CLOSER_TOKENS and (not closers or closers.pop() != item.string)):
+                return True
+    except (SyntaxError, tokenize.TokenError):
+        return True
+    return bool(closers)
+
+
+def python_source_items(text: str) -> list[str]:
+    """Return the Python expressions of a comma-delimited text as Python reads them, stripped, without empty ones.
+
+    The text is cut at each comma, and a part is joined with the next while Python's tokenizer reads it as going on
+    (``_goes_on``): a comma inside the brackets or a string of an expression is part of it, as in
+    ``@deprecated('old, use New')``. A ``#`` outside brackets starts a comment up to the next comma, as each part is
+    read alone; inside brackets, up to the line end. Raise ValueError for a text left going on at its end.
+    """
+    items: list[str] = []
+    pending: str | None = None
+    for part in text.split(","):
+        pending = part if pending is None else f"{pending},{part}"
+        if not _goes_on(pending):
+            items.append(pending)
+            pending = None
+    if pending is not None:
+        msg = f"{message_repr(pending.strip())} has a bracket or quote without its pair"
+        raise ValueError(msg)
+    return [stripped for item in items if (stripped := item.strip())]
+
+
 def python_decorator_path(decorator: str) -> str:
     """Return the path a decorator names: its tokens after ``@`` and opening parentheses, up to its next bracket.
 
@@ -195,7 +250,7 @@ def python_decorator_path(decorator: str) -> str:
     backslash escape, as every Python version reads it the same way, and an identifier character of a target that the
     running interpreter does not know is read as a letter it knows (``host_identifiers``) and given back in the path.
     """
-    source, restore = lent_text(decorator.removeprefix("@").lstrip(" \t\f").encode(errors="backslashreplace").decode())
+    source, restore = _host_source(decorator.removeprefix("@").lstrip(" \t\f"))
     path: list[str] = []
     previous: tokenize.TokenInfo | None = None
     depth = 0

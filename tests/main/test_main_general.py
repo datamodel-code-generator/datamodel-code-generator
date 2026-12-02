@@ -2751,6 +2751,7 @@ def test_class_decorators_with_empty_entries(output_file: Path) -> None:
         pytest.param("@deprecated(\n    'old'  # not, a split\n),final", id="comment-in-brackets"),
         pytest.param("@deprecated(\n    'old'  # see (New\n),final", id="bracket-in-comment-in-brackets"),
         pytest.param("@deprecated(\n    'old'  # don't\n),deprecated('a, b')", id="quote-in-comment-in-brackets"),
+        pytest.param('@deprecated("""old, "use" (New)"""),final', id="triple-quoted"),
     ],
 )
 def test_class_decorators_comma_inside_arguments(output_file: Path, class_decorators: str) -> None:
@@ -2771,6 +2772,29 @@ def test_class_decorators_comma_inside_arguments(output_file: Path, class_decora
             ),
         ],
     )
+
+
+@pytest.mark.parametrize(
+    "class_decorators",
+    [
+        pytest.param("@deprecated('old" + "\\" * 48 + ",final", id="unterminated-quote"),
+        pytest.param("@deprecated('old', (New,final", id="unclosed-bracket"),
+        pytest.param("@final),@deprecated('old')", id="unmatched-bracket"),
+    ],
+)
+def test_class_decorators_rejects_open_text(
+    output_file: Path, capsys: pytest.CaptureFixture[str], class_decorators: str
+) -> None:
+    """Reject --class-decorators text that leaves a bracket or string of a decorator open, without writing output."""
+    run_main_and_assert(
+        input_path=DATA_PATH / "jsonschema" / "simple_frozen_test.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=["--output-model-type", "dataclasses.dataclass", "--class-decorators", class_decorators],
+        expected_exit=Exit.ERROR,
+        output_should_not_exist=True,
+    )
+    assert_output(capsys.readouterr().err)
 
 
 @freeze_time(TIMESTAMP)
@@ -4188,7 +4212,7 @@ def test_main_rejects_additional_import_injection_in_extra_template_data(
         pytest.param(
             "--class-decorators",
             '@mypkg."""deco',
-            'class_decorators must be a Python import path composed of identifiers: \'@mypkg."""deco\'',
+            'Invalid --class-decorators: \'@mypkg."""deco\' has a bracket or quote without its pair',
             id="class-decorators-unterminated-string",
         ),
         pytest.param(

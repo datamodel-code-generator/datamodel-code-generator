@@ -35,6 +35,7 @@ from datamodel_code_generator.enums import (
 if TYPE_CHECKING:
     from argparse import Namespace
     from collections import defaultdict
+    from collections.abc import Callable
 
     from datamodel_code_generator.json_config import JsonConfigFieldName, JsonConfigSource
     from datamodel_code_generator.validators import ModelValidators
@@ -69,18 +70,29 @@ _RawConfigValue: TypeAlias = (
 )
 
 
-def _delimited_items(value: object) -> list[str] | None:
+def _delimited_items(value: object, read: Callable[[str], list[str]] = delimited_items) -> list[str] | None:
     """Return the items of a delimited-list option, which the command line writes as one comma-delimited string.
 
-    A string has the items ``delimited_items`` reads and a list of strings, how pyproject.toml and ``generate()`` write
-    the option, is its items; any other value has none here, and validation of the field reports it.
+    A string has the items ``read`` reads in it and a list of strings, how pyproject.toml and ``generate()`` write the
+    option, is its items; any other value has none here, and validation of the field reports it.
     """
     match value:
         case str():
-            return delimited_items(value)
+            return read(value)
         case [*items] if all(isinstance(item, str) for item in items):
             return cast("list[str]", items)
     return None
+
+
+def _decorator_items(text: str) -> list[str]:
+    """Return the decorators of a ``--class-decorators`` text, Python expressions (``python_source_items``)."""
+    from datamodel_code_generator._python_decorator import python_source_items  # noqa: PLC0415
+
+    try:
+        return python_source_items(text)
+    except ValueError as error:
+        msg = f"Invalid --class-decorators: {error}"
+        raise Error(msg) from None
 
 
 def _validate_http_key_value_options(
@@ -259,7 +271,7 @@ def _get_config_class() -> type[Config]:
         @classmethod
         def validate_class_decorators(cls, values: dict[str, Any]) -> dict[str, Any]:
             """Validate and split class decorators, adding @ prefix if missing."""
-            if (class_decorators := _delimited_items(values.get("class_decorators"))) is not None:
+            if (class_decorators := _delimited_items(values.get("class_decorators"), _decorator_items)) is not None:
                 values["class_decorators"] = [
                     stripped if stripped.startswith("@") else f"@{stripped}"
                     for decorator in class_decorators

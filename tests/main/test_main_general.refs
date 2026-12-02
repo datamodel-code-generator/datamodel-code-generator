@@ -715,8 +715,13 @@ comment	main/main_general/class_decorators_comma_inside_arguments[comment].py
 comment-in-brackets	main/main_general/class_decorators_comma_inside_arguments[comment-in-brackets].py
 quote-in-comment-in-brackets	main/main_general/class_decorators_comma_inside_arguments[quote-in-comment-in-brackets].py
 quoted-comma	main/main_general/class_decorators_comma_inside_arguments[quoted-comma].py
+triple-quoted	main/main_general/class_decorators_comma_inside_arguments[triple-quoted].py
 [test_class_decorators_command_line]
 	main/main_general/class_decorators_command_line.py	= main/main_general/class_decorators.py
+[test_class_decorators_rejects_open_text]
+unclosed-bracket	main/main_general/class_decorators_rejects_open_text[unclosed-bracket].txt
+unmatched-bracket	main/main_general/class_decorators_rejects_open_text[unmatched-bracket].txt
+unterminated-quote	main/main_general/class_decorators_rejects_open_text[unterminated-quote].txt
 [test_class_decorators_with_empty_entries]
 	main/main_general/class_decorators_with_empty_entries.py	= main/main_general/class_decorators.py
 [test_class_decorators_without_at_prefix]

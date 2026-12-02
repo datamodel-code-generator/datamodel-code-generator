@@ -3,7 +3,7 @@ id = "comma-delimited-option-text-keeps-bracketed-commas"
 category = "default-fix"
 decision = ["#1"]
 title = "A comma inside a decorator's arguments stays in the decorator"
-summary = "The comma-delimited text of --class-decorators, --additional-imports and --custom-formatters is split only at commas outside brackets and quoted strings, so --class-decorators \"@dataclass_json(letter_case=LetterCase.CAMEL, undefined=Undefined.EXCLUDE)\" or \"@deprecated('old, use New'),final\" gives whole decorators (it failed with exit status 2, and before 0.90.0 wrote code that did not parse). A # outside a string still starts a comment up to the next comma, and inside brackets up to the line end, as in Python; quotes and brackets in a comment open nothing. --custom-formatters strips each module name and drops empty items as --additional-imports does (\"a, b\" and \"a,,b\" failed). Only text that failed changes outcome."
+summary = "The comma-delimited text of --class-decorators is cut only at commas that Python's tokenizer reads outside the brackets and strings of a decorator, so --class-decorators \"@dataclass_json(letter_case=LetterCase.CAMEL, undefined=Undefined.EXCLUDE)\" or \"@deprecated('old, use New'),final\" gives whole decorators (it failed with exit status 2, and before 0.90.0 wrote code that did not parse). Strings of any quoting count, triple-quoted and prefixed ones too. A # outside brackets still starts a comment up to the next comma, and inside brackets up to the line end, as in Python. Text that leaves a bracket or quote open is refused with exit status 2 (it wrote code that did not parse, or was refused with another message). --additional-imports and --custom-formatters are still split at every comma; --custom-formatters strips each module name and drops empty items as --additional-imports does (\"a, b\" and \"a,,b\" failed). Only text that failed changes outcome."
 refs = ["#1", "#7708"]
 kind = "default-output"
 action = "review"
@@ -15,5 +15,9 @@ covers = [
     "main/main_general/class_decorators_comma_inside_arguments[comment].py",
     "main/main_general/class_decorators_comma_inside_arguments[quote-in-comment-in-brackets].py",
     "main/main_general/class_decorators_comma_inside_arguments[quoted-comma].py",
+    "main/main_general/class_decorators_comma_inside_arguments[triple-quoted].py",
+    "main/main_general/class_decorators_rejects_open_text[unclosed-bracket].txt",
+    "main/main_general/class_decorators_rejects_open_text[unmatched-bracket].txt",
+    "main/main_general/class_decorators_rejects_open_text[unterminated-quote].txt",
     "main/main_general/custom_formatters_text_with_spaces_and_empty_items.py",
 ]

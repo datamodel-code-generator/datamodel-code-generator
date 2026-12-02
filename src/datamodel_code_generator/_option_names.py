@@ -31,9 +31,11 @@ GENERATE_FIELD_NAMES: Final = {
 """The command-line config fields that ``generate()`` names differently, each with its ``generate()`` name."""
 SENSITIVE_FIELDS: Final = frozenset({"http_headers", "http_query_parameters"})
 DELIMITED_FIELDS: Final = frozenset({"additional_imports", "class_decorators", "custom_formatters"})
-"""The config fields whose command-line option reads one comma-delimited text (``delimited_items``)."""
-_DELIMITED_TOKEN: Final = re.compile(r"""(['"])(?:\\.|(?!\1).)*\1|#[^,\n]*|[^'"#,()\[\]{}]+|.""", re.DOTALL)
-"""A token of delimited-list text: a quoted string, a comment up to a comma or line end, a run of plain text, a char."""
+"""The config fields whose command-line option reads one comma-delimited text (``delimited_text`` writes it).
+
+``--class-decorators`` reads Python expressions (``_python_decorator.python_source_items``), the others plain names
+(``delimited_items``).
+"""
 
 
 def option_flag(field: str, *, negative: bool = False) -> str:
@@ -139,33 +141,12 @@ def mapping_argument(field: str, value: Mapping[str, Any]) -> str:
 
 
 def delimited_items(text: str) -> list[str]:
-    """Return the items of a delimited-list option's text: its parts between commas, stripped, without empty ones.
-
-    A comma inside brackets or a quoted string is part of its item (``@deprecated('old, use New')``). A ``#`` outside
-    a string starts a comment, where quotes and brackets open nothing: outside brackets up to the next comma or line
-    end, inside them up to the line end, as in Python.
-    """
-    items: list[str] = []
-    start = position = depth = 0
-    while (match := _DELIMITED_TOKEN.match(text, position)) is not None:
-        part = match.group()
-        if depth and part.startswith("#"):
-            part = text[position:].partition("\n")[0]
-        match part:
-            case "," if not depth:
-                items.append(text[start:position])
-                start = position + 1
-            case "(" | "[" | "{":
-                depth += 1
-            case ")" | "]" | "}":
-                depth = max(depth - 1, 0)
-        position += len(part)
-    items.append(text[start:])
-    return [stripped for item in items if (stripped := item.strip())]
+    """Return the items of a delimited-list option of plain names: its parts between commas, stripped, not empty."""
+    return [stripped for item in text.split(",") if (stripped := item.strip())]
 
 
 def delimited_text(items: Iterable[object]) -> str:
-    """Return the text of a delimited-list option that ``delimited_items`` reads as the items."""
+    """Return the text of a delimited-list option that reads as the items: their texts joined by commas."""
     return ",".join(map(str, items))
 
 
