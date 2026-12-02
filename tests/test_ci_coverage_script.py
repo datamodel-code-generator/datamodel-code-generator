@@ -358,6 +358,9 @@ def test_collect_combines_the_files_written_after_the_tests(
 class _ArtifactServer(ThreadingHTTPServer):
     """GitHub's artifact API for one run: paged listing, a zip URL that redirects, blob storage refusing a token."""
 
+    # The script opens DOWNLOAD_WORKERS connections at once; macOS resets the ones a smaller listen backlog cannot hold.
+    request_queue_size = ci_coverage.DOWNLOAD_WORKERS
+
     def __init__(self, artifacts: list[dict[str, object]], blobs: dict[int, bytes], failures: dict[int, int]) -> None:
         super().__init__(("127.0.0.1", 0), _ArtifactHandler)
         self.artifacts, self.blobs, self.failures = artifacts, blobs, failures
