@@ -1,0 +1,5 @@
+{"kind": 1} (invalid): rejected/rejected
+{"kind": 1, "a": "x"} (valid): accepted/accepted
+{"kind": true} (invalid): rejected/rejected
+{"kind": true, "a": "x"} (valid): accepted/accepted
+{"kind": 2} (valid): accepted/accepted

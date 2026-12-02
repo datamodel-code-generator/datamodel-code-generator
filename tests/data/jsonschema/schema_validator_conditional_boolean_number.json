@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Switch",
+  "type": "object",
+  "properties": {
+    "kind": {},
+    "a": {"type": "string"}
+  },
+  "allOf": [
+    {"if": {"properties": {"kind": {"const": true}}, "required": ["kind"]}, "then": {"required": ["a"]}},
+    {"if": {"properties": {"kind": {"const": 1}}, "required": ["kind"]}, "then": {"required": ["a"]}}
+  ]
+}

@@ -29,6 +29,7 @@ READ_ONLY_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_required_groups_read_
 SITES_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_required_groups_sites.json"
 SITES_DRAFT_7_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_required_groups_sites_draft7.json"
 ISSUE_7702_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_required_groups_issue_7702.json"
+BOOLEAN_NUMBER_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_conditional_boolean_number.json"
 MAPPED_SITE_PATH = JSON_SCHEMA_DATA_PATH / "mapped_ref_schema_validators/order_site_rules.json"
 DOCUMENTS = (
     {"partition": {"partitioning": True, "schemes": [1]}},
@@ -318,6 +319,31 @@ def test_schema_validator_required_groups_read_only(output_file: Path) -> None:
                 ),
             ),
             name="request_payloads",
+        )
+
+
+def test_schema_validator_conditional_boolean_and_number_conditions(output_file: Path) -> None:
+    """Two if/then/else whose conditions differ only as ``true`` and ``1`` write a rule each.
+
+    0.106.0 merged them into one rule, since ``True == 1`` in Python, and accepted ``{"kind": 1}``.
+    """
+    run_main_and_assert(
+        input_path=BOOLEAN_NUMBER_PATH,
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            *("--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", "--disable-timestamp"),
+            "--generate-schema-validators",
+        ],
+    )
+    with _generated_model(output_file, BOOLEAN_NUMBER_PATH.stem, "Switch") as model:
+        assert_output(
+            _verdicts(
+                BOOLEAN_NUMBER_PATH,
+                model,
+                ({"kind": 1}, {"kind": 1, "a": "x"}, {"kind": True}, {"kind": True, "a": "x"}, {"kind": 2}),
+            ),
+            name="payloads",
         )
 
 
