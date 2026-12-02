@@ -1,9 +1,0 @@
-[[change]]
-id = "cross-module-evaluated-alias-input-count"
-category = "docs-text"
-title = "Payload validation counts the cross-module evaluated alias inputs"
-summary = "The payload validation discovery listing counts the two new OpenAPI inputs of the cross-module evaluated alias tests."
-refs = ["#7675"]
-covers = [
-    "main/payload_validation/cases_cover_discovered_schema_files.txt",
-]
