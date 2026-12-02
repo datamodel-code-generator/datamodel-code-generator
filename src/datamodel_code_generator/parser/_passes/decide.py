@@ -17,15 +17,16 @@ from datamodel_code_generator.parser._passes._shared import (
     run_unused_models,
 )
 from datamodel_code_generator.parser._phases import DecisionOptions, _DecisionWriter
-from datamodel_code_generator.types import _copy_data_type
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from datamodel_code_generator.config import ParserConfig
     from datamodel_code_generator.enums import TargetPydanticVersion
     from datamodel_code_generator.parser._passes._state import FinishRun
     from datamodel_code_generator.parser._phases import DecisionPass
     from datamodel_code_generator.parser._pipeline import Runner
-    from datamodel_code_generator.types import DataTypeManager
+    from datamodel_code_generator.types import DataType, DataTypeManager
 
 __all__ = ["DecideHost", "decide"]
 
@@ -36,6 +37,10 @@ class DecideHost(ReplacedRootsHost, GenerationStoreHost, TargetPythonVersionHost
     @property
     def _DECISION_PASSES(self) -> tuple[DecisionPass, ...]:  # noqa: N802
         """The decision passes of the parser class, in registry order."""
+
+    @property
+    def _copy_model_type(self) -> Callable[[DataType], DataType]:
+        """The function that copies a data type tree; every decision copies through it."""
 
     @property
     def data_type_manager(self) -> DataTypeManager:
@@ -80,7 +85,7 @@ def decide(parser: DecideHost, runner: Runner, run: FinishRun[Any, Any, Any]) ->
         ),
         lambda member, member_keywords: manager.constrained_string_member(member, member_keywords, **member_options),
     )
-    writer = _DecisionWriter(parser._graph_builder, _copy_data_type)
+    writer = _DecisionWriter(parser._graph_builder, parser._copy_model_type)
     for decision in decisions:
         runner.run_decision(decision, facts, writer)
     run.decisions = writer.outcome(model for _, models in modules for model in models)

@@ -3,9 +3,14 @@ id = "order-bool-before-float-union-members"
 category = "new-surface"
 title = "Write bool before float in a union under an option"
 summary = "--order-bool-before-float-union-members writes the bool members of a union before its first float member, so Pydantic before 2.9, whose union serializer dumps a bool of a float | bool field as 1.0 or 0.0, dumps every value as it was read. The models, the client and the server read the same order. Under --union-mode left_to_right the written order stays, since validation tries the members in that order. The option is in no dated preset, and without it the default output is unchanged."
-refs = ["#1"]
+refs = ["#7740"]
 surface = ["--order-bool-before-float-union-members"]
 covers = [
+    "api_generation/client_generation/client_render[bool-before-float-union-discriminator].dataclasses_dataclass/",
+    "api_generation/client_generation/client_render[bool-before-float-union-discriminator].msgspec_Struct/",
+    "api_generation/client_generation/client_render[bool-before-float-union-discriminator].pydantic_v2_BaseModel/",
+    "api_generation/client_generation/client_render[bool-before-float-union-discriminator].txt",
+    "api_generation/client_generation/client_render[bool-before-float-union-discriminator].typing_TypedDict/",
     "api_generation/client_generation/client_render[bool-before-float-union-left-to-right].pydantic_v2_BaseModel/",
     "api_generation/client_generation/client_render[bool-before-float-union-left-to-right].txt",
     "api_generation/client_generation/client_render[bool-before-float-union].msgspec_Struct/",
