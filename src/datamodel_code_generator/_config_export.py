@@ -23,9 +23,9 @@ from datamodel_code_generator._option_names import (
     delimited_text,
     field_name,
     hyphenated,
+    config_command_word,
     mapping_words,
     option_flag,
-    shell_command,
     toml_table,
     toml_text,
 )
@@ -110,7 +110,9 @@ def _value_words(flag: str, field: str, items: Sequence[object]) -> list[str]:
 
 
 def _cli_command_words(config: Mapping[str, TomlValue]) -> list[str]:
-    """Return the arguments of the command that a pyproject.toml configuration sets, option by option in key order."""
+    """Return the shell words of the command that a pyproject.toml configuration sets, option by option in key order."""
+    import shlex  # noqa: PLC0415
+
     from datamodel_code_generator.cli_options import _option_arguments  # noqa: PLC0415
 
     words: list[str] = []
@@ -119,19 +121,19 @@ def _cli_command_words(config: Mapping[str, TomlValue]) -> list[str]:
             continue
         if isinstance(value, Mapping):
             if mapping := mapping_words(field_name(key), value):
-                words.extend((option_flag(key), *mapping))
+                words.extend((option_flag(key), *map(shlex.quote, mapping)))
             continue
         match _option_arguments(key, value):
             case [flag]:
                 words.append(flag)
             case [flag, *items]:
-                words.extend(_value_words(flag, field_name(key), items))
+                words.extend(map(config_command_word, _value_words(flag, field_name(key), items)))
     return words
 
 
 def generate_cli_command(config: dict[str, TomlValue]) -> str:
     """Generate CLI command from pyproject.toml configuration."""
-    return shell_command(_cli_command_words(config))
+    return " ".join(("datamodel-codegen", *_cli_command_words(config)))
 
 
 def _shareable_values(values: Mapping[str, TomlValue]) -> tuple[dict[str, TomlValue], list[str]]:
