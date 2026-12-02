@@ -1,9 +1,0 @@
-[[change]]
-id = "hash-split-check-listing"
-category = "harness"
-title = "List the checks without the hash-split source rule"
-summary = "The list of checks and where each runs no longer names the hash-split source rule, which heki's hash-split contract replaces; the package writes the same output."
-refs = ["#7685"]
-covers = [
-    "checks_are_run/every_check_runs_on_the_tree.txt",
-]

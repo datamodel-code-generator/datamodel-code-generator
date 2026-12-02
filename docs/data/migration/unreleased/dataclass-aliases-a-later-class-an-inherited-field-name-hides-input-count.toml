@@ -1,9 +1,0 @@
-[[change]]
-id = "dataclass-aliases-a-later-class-an-inherited-field-name-hides-input-count"
-category = "docs-text"
-title = "Payload validation counts the later class inputs of the inherited field name cases"
-summary = "The payload validation discovery listing counts the new schema file of the later class field name cases; the package writes the same output."
-refs = ["#7690"]
-covers = [
-    "main/payload_validation/cases_cover_discovered_schema_files.txt",
-]
