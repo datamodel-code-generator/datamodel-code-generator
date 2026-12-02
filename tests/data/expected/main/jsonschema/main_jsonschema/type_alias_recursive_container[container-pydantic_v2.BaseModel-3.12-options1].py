@@ -8,7 +8,7 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
-type JsonValue = str | float | bool | list[JsonValue] | dict[str, JsonValue] | None
+type JsonValue = str | bool | float | list[JsonValue] | dict[str, JsonValue] | None
 
 
 class Leaf(BaseModel):

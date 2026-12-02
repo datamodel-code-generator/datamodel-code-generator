@@ -41,6 +41,7 @@ covers = [
     "main/jsonschema/main_jsonschema/type_alias_recursive_container[container-pydantic_v2.BaseModel-3.11-options2].py",
     "main/jsonschema/main_jsonschema/type_alias_recursive_container[container-pydantic_v2.BaseModel-3.11-options3].py",
     "main/jsonschema/main_jsonschema/type_alias_recursive_container[container-pydantic_v2.BaseModel-3.11-options4].py",
+    "main/jsonschema/main_jsonschema/type_alias_recursive_container[container-pydantic_v2.BaseModel-3.12-options1].py",
     "main/jsonschema/main_jsonschema/type_alias_recursive_container[container-pydantic_v2.dataclass-3.11-options5].py",
     "main/jsonschema/main_jsonschema/type_alias_recursive_container[container-typing.TypedDict-3.11-options7].py",
     "main/main_general/all_exports_scope_children/",
