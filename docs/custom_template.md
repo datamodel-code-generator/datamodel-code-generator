@@ -80,8 +80,8 @@ The other values, such as `class_name`, `fields` and `path`, are what other mode
 template data of the same name is refused; rename a model with `--model-name-map` or `--class-name`.
 
 An `additional_imports` entry of the template data (one import or a list) is read as `--additional-imports` by
-`generate()` and by the command line alike, and model templates no longer get the key. The custom templates of the
-client and server targets get the `#all#` entry as it was given, so they see the `additional_imports` key on both paths.
+`generate()`, `load_pyproject_config()` and the command line alike, and no template gets the key: neither the model
+templates nor the custom templates of the client and server targets.
 
 ---
 

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import shutil
 import warnings
@@ -35,7 +36,7 @@ from tests.conftest import (
     assert_output,
     write_generated_modules,
 )
-from tests.main.conftest import run_generate_and_assert, run_generate_file_and_assert
+from tests.main.conftest import run_generate_and_assert, run_generate_file_and_assert, run_main_and_assert
 
 DATA = Path(__file__).parents[1] / "data"
 SERVER_SOURCE = DATA / "generation_platform" / "fastapi"
@@ -163,22 +164,56 @@ def test_generate_client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     )
 
 
+@pytest.mark.parametrize("form", ["options", "loaded-overrides", "loaded-pyproject", "command-line"])
 def test_generate_client_reads_additional_imports_of_extra_template_data(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    form: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Import what the extra template data declares in the models of a client run, as the command line does."""
+    """Import what the extra template data declares in the models of a client run, on every path alike.
+
+    The custom client templates get the rest of the `#all#` data without the imports, as the model templates do.
+    """
     monkeypatch.chdir(tmp_path)
-    extra_template_data = {"#all#": {"additional_imports": ["typing.final"]}}
-    with assert_inputs_not_mutated({"extra_template_data": extra_template_data}):
-        generate(
-            _client(tmp_path),
-            **MODELS,
-            **CLIENT,
-            output=Path("models.py"),
-            client_output=Path("client"),
-            extra_template_data=extra_template_data,
-        )
+    source = _client(tmp_path)
+    (templates := tmp_path / "templates" / "client").mkdir(parents=True)
+    (templates / "readme.jinja2").write_text(
+        "additional_imports: {{ additional_imports | default('none') }}, note: {{ note }}\n", encoding="utf-8"
+    )
+    extra_template_data = {"#all#": {"additional_imports": ["typing.final"], "note": "kept"}}
+    (tmp_path / "data.json").write_text(json.dumps(extra_template_data), encoding="utf-8")
+    options: dict[str, Any] = {
+        **MODELS,
+        **CLIENT,
+        "output": Path("models.py"),
+        "client_output": Path("client"),
+        "custom_template_dir": Path("templates"),
+    }
+    match form:
+        case "options":
+            with assert_inputs_not_mutated({"extra_template_data": extra_template_data}):
+                generate(source, **options, extra_template_data=extra_template_data)
+        case "loaded-overrides":
+            (tmp_path / "pyproject.toml").write_text('[tool.datamodel-codegen]\nclient-output = "client"\n')
+            overrides = {**options, "extra_template_data": extra_template_data}
+            generate(source, config=load_pyproject_config(tmp_path, overrides=overrides))
+        case "loaded-pyproject":
+            (tmp_path / "pyproject.toml").write_text('[tool.datamodel-codegen]\nextra-template-data = "data.json"\n')
+            generate(source, config=load_pyproject_config(tmp_path, overrides=options))
+        case _:
+            run_main_and_assert(
+                input_path=source,
+                output_path=Path("models.py"),
+                input_file_type="openapi",
+                extra_args=[
+                    *("--target-python-version", "3.11", "--openapi-scopes", "schemas", "api"),
+                    *("--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin"),
+                    *("--generate-client", "httpx2", "--client-package", "client", "--client-model-package", "models"),
+                    *("--client-output", "client", "--custom-template-dir", "templates"),
+                    *("--extra-template-data", "data.json", "--disable-timestamp"),
+                ],
+                name="model",
+            )
     assert_output((tmp_path / "models.py").read_text(encoding="utf-8"), name="model", suffix=".py")
+    assert_output((tmp_path / "client" / "README.md").read_text(encoding="utf-8"), name="readme")
 
 
 def test_generate_server_options_without_selector(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

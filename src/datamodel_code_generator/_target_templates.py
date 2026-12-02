@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING, ClassVar, TypeAlias
 
 from datamodel_code_generator._api_types import APIGenerationError, Diagnostic
 from datamodel_code_generator._generation import _absolute_generation_path
+from datamodel_code_generator._template_data import lift_template_data_imports
 from datamodel_code_generator.model._compiled_template_runtime import render as render_compiled
 from datamodel_code_generator.model.base import (
     ALL_MODEL,
@@ -82,12 +83,13 @@ class TemplateOverlay:
         """Return the overrides of the model configuration's custom template directory, if it sets one.
 
         A relative directory resolves against the caller's working directory, as for the models, and overrides receive
-        the `#all#` extra template data, as custom model templates do.
+        the `#all#` extra template data as custom model templates do: without the ``additional_imports`` it declares,
+        which ``lift_template_data_imports`` moves into the option on every path.
         """
         if (directory := _absolute_generation_path(model_config.custom_template_dir, cwd)) is None:
             return None
 
-        return cls(directory, (model_config.extra_template_data or {}).get(ALL_MODEL, {}))
+        return cls(directory, (lift_template_data_imports(model_config).extra_template_data or {}).get(ALL_MODEL, {}))
 
     @cached_property
     def environment(self) -> Environment:
