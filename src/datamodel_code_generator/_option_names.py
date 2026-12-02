@@ -141,15 +141,16 @@ def mapping_argument(field: str, value: Mapping[str, Any]) -> str:
 def delimited_items(text: str) -> list[str]:
     """Return the items of a delimited-list option's text: its parts between commas, stripped, without empty ones.
 
-    A comma inside brackets or a quoted string is part of its item (``@deprecated('old, use New')``); a ``#`` outside
-    them starts a comment up to the next comma or line end, where quotes and brackets open nothing.
+    A comma inside brackets or a quoted string is part of its item (``@deprecated('old, use New')``). A ``#`` outside
+    a string starts a comment, where quotes and brackets open nothing: outside brackets up to the next comma or line
+    end, inside them up to the line end, as in Python.
     """
     items: list[str] = []
     start = position = depth = 0
     while (match := _DELIMITED_TOKEN.match(text, position)) is not None:
         part = match.group()
         if depth and part.startswith("#"):
-            part = "#"
+            part = text[position:].partition("\n")[0]
         match part:
             case "," if not depth:
                 items.append(text[start:position])

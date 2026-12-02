@@ -709,9 +709,11 @@ msgspec	main/main_general/class_decorators_all_output_types[msgspec].py
 pydantic_v2	main/main_general/class_decorators_all_output_types[pydantic_v2].py
 pydantic_v2_dataclass	main/main_general/class_decorators_all_output_types[pydantic_v2_dataclass].py
 [test_class_decorators_comma_inside_arguments]
+bracket-in-comment-in-brackets	main/main_general/class_decorators_comma_inside_arguments[bracket-in-comment-in-brackets].py
 bracketed-comma	main/main_general/class_decorators_comma_inside_arguments[bracketed-comma].py
 comment	main/main_general/class_decorators_comma_inside_arguments[comment].py
 comment-in-brackets	main/main_general/class_decorators_comma_inside_arguments[comment-in-brackets].py
+quote-in-comment-in-brackets	main/main_general/class_decorators_comma_inside_arguments[quote-in-comment-in-brackets].py
 quoted-comma	main/main_general/class_decorators_comma_inside_arguments[quoted-comma].py
 [test_class_decorators_command_line]
 	main/main_general/class_decorators_command_line.py	= main/main_general/class_decorators.py

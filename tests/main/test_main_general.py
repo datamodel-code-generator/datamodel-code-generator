@@ -2749,6 +2749,8 @@ def test_class_decorators_with_empty_entries(output_file: Path) -> None:
         ),
         pytest.param("@final  # it's final,@deprecated('old')", id="comment"),
         pytest.param("@deprecated(\n    'old'  # not, a split\n),final", id="comment-in-brackets"),
+        pytest.param("@deprecated(\n    'old'  # see (New\n),final", id="bracket-in-comment-in-brackets"),
+        pytest.param("@deprecated(\n    'old'  # don't\n),deprecated('a, b')", id="quote-in-comment-in-brackets"),
     ],
 )
 def test_class_decorators_comma_inside_arguments(output_file: Path, class_decorators: str) -> None:
