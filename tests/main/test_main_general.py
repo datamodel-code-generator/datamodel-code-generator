@@ -4138,6 +4138,23 @@ def test_load_pyproject_config_reads_additional_imports_of_extra_template_data(
     assert_output(f"{config.additional_imports}\n{dict(config.extra_template_data or {})}\n", name="loaded")
 
 
+@pytest.mark.parametrize("in_pyproject", [True, False], ids=["pyproject-file", "overrides-only"])
+def test_load_pyproject_config_rejects_invalid_additional_imports_of_extra_template_data(
+    in_pyproject: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Reject an import the template data declares when the config is loaded, as ``additional_imports`` is."""
+    invalid_import_path = (DATA_PATH / "config" / "additional_imports_invalid.txt").read_text(encoding="utf-8").strip()
+    template_data = {"Person": {"additional_imports": [invalid_import_path]}}
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "template_data.json").write_text(json.dumps(template_data), encoding="utf-8")
+    (tmp_path / "pyproject.toml").write_text(
+        '[tool.datamodel-codegen]\nextra-template-data = "template_data.json"\n' if in_pyproject else "",
+        encoding="utf-8",
+    )
+    with pytest.raises(Error, match="additional_imports must be a Python import path composed of identifiers"):
+        load_pyproject_config(tmp_path, overrides=None if in_pyproject else {"extra_template_data": template_data})
+
+
 def test_main_rejects_additional_import_injection(output_file: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Reject CLI import values that would otherwise escape the generated import block."""
     invalid_import_path = (DATA_PATH / "config" / "additional_imports_invalid.txt").read_text(encoding="utf-8").strip()

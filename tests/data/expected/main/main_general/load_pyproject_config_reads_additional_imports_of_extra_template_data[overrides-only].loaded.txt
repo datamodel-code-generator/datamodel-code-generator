@@ -1,2 +1,2 @@
-None
-{'Person': {'additional_imports': ['typing.final']}}
+['typing.final']
+{'Person': {}}

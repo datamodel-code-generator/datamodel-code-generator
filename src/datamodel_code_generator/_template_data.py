@@ -5,6 +5,9 @@ from __future__ import annotations
 from collections import defaultdict
 from typing import TYPE_CHECKING, Any, Protocol, Self, TypeAlias, TypeVar
 
+from datamodel_code_generator._format_types import NEWEST_TARGET
+from datamodel_code_generator.base_config import _validate_additional_import_paths
+
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
@@ -82,13 +85,16 @@ ConfigT = TypeVar("ConfigT", bound=TemplateDataConfig)
 def lift_template_data_imports(config: ConfigT) -> ConfigT:
     """Return the config with the imports its template data declares moved after its own ``additional_imports``.
 
-    The template data loses its ``additional_imports`` entries (``split_template_data_imports``); the parser checks the
-    imports as it checks ``additional_imports``, and the config given is left as it is.
+    The template data loses its ``additional_imports`` entries (``split_template_data_imports``), the imports are
+    checked as the configs check ``additional_imports`` (raising ``Error``), and the config given is left as it is.
     """
     if (data := config.extra_template_data) is None or (split := split_template_data_imports(data))[0] is data:
         return config
     detached, imports = split
     update: dict[str, object] = {"extra_template_data": detached}
     if imports:
-        update["additional_imports"] = [*(config.additional_imports or ()), *imports]
+        update["additional_imports"] = [
+            *(config.additional_imports or ()),
+            *(_validate_additional_import_paths(imports, NEWEST_TARGET) or ()),
+        ]
     return config.model_copy(update=update)

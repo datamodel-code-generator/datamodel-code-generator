@@ -225,7 +225,7 @@ def load_pyproject_config(
         and (field != "parent_scoped_naming" or "naming_strategy" not in explicit)
     }
     if not options:
-        return _loaded_from(GenerateConfig.model_validate(explicit), pyproject_path)
+        return _loaded_from(_lift_template_data_imports(GenerateConfig.model_validate(explicit)), pyproject_path)
 
     from datamodel_code_generator._cli_config import _get_config_class  # ruff: ignore[import-outside-top-level]
     from datamodel_code_generator._run_record import RunOptions  # ruff: ignore[import-outside-top-level]
