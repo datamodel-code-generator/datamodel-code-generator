@@ -4305,6 +4305,25 @@ def test_main_refuses_named_path_with_non_identifier_part(
     )
 
 
+def test_main_refuses_unterminated_class_decorator_of_a_pyproject_list(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Refuse a pyproject list decorator that does not tokenize: list items are taken as given, not split."""
+    shutil.copy(JSON_SCHEMA_DATA_PATH / "person.json", tmp_path / "person.json")
+    (tmp_path / "pyproject.toml").write_text(
+        '[tool.datamodel-codegen]\ninput = "person.json"\nclass-decorators = [\'@mypkg."""deco\']\n', encoding="utf-8"
+    )
+    with chdir(tmp_path):
+        run_main_with_args(
+            [],
+            expected_exit=Exit.ERROR,
+            capsys=capsys,
+            expected_stderr_contains=(
+                'class_decorators must be a Python import path composed of identifiers: \'@mypkg."""deco\''
+            ),
+        )
+
+
 @pytest.mark.parametrize("output_model_type", ["msgspec.Struct", "pydantic_v2.BaseModel"])
 def test_main_relative_base_class_and_type_override_paths(output_dir: Path, output_model_type: str) -> None:
     """Import a relative ``--base-class``, ``--base-class-map`` and ``--type-overrides`` path as given (#6224).
