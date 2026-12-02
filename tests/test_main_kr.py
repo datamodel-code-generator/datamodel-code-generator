@@ -1296,7 +1296,7 @@ additional-imports = ["typing.final", "typing_extensions.deprecated"]
 class-decorators = ["@deprecated('old, use New')", "final"]
 custom-formatters = [
     "tests.data.python.custom_formatters.add_comment",
-    "tests.data.python.custom_formatters.add_docstring",
+    "tests.data.python.custom_formatters.replace_text",
 ]
 """,
             id="delimited-lists",
