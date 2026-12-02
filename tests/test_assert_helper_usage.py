@@ -49,6 +49,8 @@ if TYPE_CHECKING:
 
     from scripts._source_model import Binding, Import, Resolution, Scope
 
+pytestmark = pytest.mark.xdist_group("test-sources")
+"""The guards parse every test module."""
 TESTS_ROOT = Path(__file__).parent
 DIRECT_ASSERT_EXEMPT_FILES_INI = "assert_helper_direct_assert_exempt_files"
 DATA_MODULES = Path("data", "python")

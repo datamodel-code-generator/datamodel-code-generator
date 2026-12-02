@@ -1,0 +1,9 @@
+[[change]]
+id = "xdist-groups-share-a-chunk"
+refs = ["#7739"]
+category = "harness"
+title = "Run the tests that share a whole-package parse in one xdist worker"
+summary = "Only the collection order of the test suite changes; the package writes the same output."
+covers = [
+    "conftest_helpers/collection_runs_measured_slow_tests_first.txt",
+]

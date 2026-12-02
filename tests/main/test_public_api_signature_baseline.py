@@ -869,6 +869,7 @@ def _public_api() -> public_api_record.PublicApi:
     return public_api_record.read(Path(__file__).parents[2] / "src")
 
 
+@pytest.mark.xdist_group("public-api-record")
 def test_public_api_record_matches_stored_output() -> None:
     """Pin the public API: each public module's names, followed to their definitions and written from source.
 
@@ -1002,6 +1003,7 @@ def _runtime_problems(module: types.ModuleType, facts: public_api_record.ModuleF
 
 
 @pytest.mark.allow_direct_assert("the run-time check of the record fails on its own, never through a stored output")
+@pytest.mark.xdist_group("public-api-record")
 def test_public_api_record_matches_runtime_namespaces(monkeypatch: pytest.MonkeyPatch) -> None:
     """Check the record's reading of every public module against the imported module (it writes nothing).
 

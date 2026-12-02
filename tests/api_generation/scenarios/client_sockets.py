@@ -39,7 +39,8 @@ _UPGRADE: Final = (
     b"HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\n"
     b"Sec-WebSocket-Accept: {accept}\r\n\r\n"
 )
-_LARGE: Final = "x" * (32 * 1024 * 1024)
+_LARGE_SIZE: Final = 32 * 1024 * 1024
+"""The length of a message too large for one send: built where it is sent, not by every process that imports this."""
 _OVER_DEFAULT: Final = json.dumps({"kind": "said", "text": "x" * (128 * 1024)})
 _RAISED: Final = 1024 * 1024
 _PROBLEM: Final = (("Content-Type", "application/json"),)
@@ -876,7 +877,7 @@ def _peers(harness: _Harness) -> None:
             session = api.protocols.feed.text.connect(ws_options=harness.ws(ping_interval=None, pong_timeout=0.1))
             record(lines, "peer hanging up during a ping", session.ping)
             session = api.protocols.feed.text.connect(ws_options=harness.ws(ping_interval=None))
-            record(lines, "peer hanging up during a whole send", lambda: session.send(_LARGE))
+            record(lines, "peer hanging up during a whole send", lambda: session.send("x" * _LARGE_SIZE))
         with harness.api(peer.url) as api:
             feed = api.protocols.feed.text
             session = feed.connect(ws_options=harness.ws(pong_timeout=0.1, ping_interval=None))
@@ -1107,7 +1108,7 @@ async def _async_peers(harness: _Harness) -> None:
                 cancelled = (await asyncio.gather(pinging, return_exceptions=True))[0]
                 lines.append(f"  async ping cancelled by its task {type(cancelled).__name__} {session!r}")
             async with api.protocols.feed.text.connect(ws_options=harness.ws(ping_interval=None)) as session:
-                sending = asyncio.create_task(session.send(_LARGE))
+                sending = asyncio.create_task(session.send("x" * _LARGE_SIZE))
                 await asyncio.sleep(0)
                 sending.cancel()
                 cancelled = (await asyncio.gather(sending, return_exceptions=True))[0]

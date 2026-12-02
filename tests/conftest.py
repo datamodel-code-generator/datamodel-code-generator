@@ -11,7 +11,7 @@ import shlex
 import socket
 import sys
 import time
-from collections import Counter
+from collections import Counter, deque
 from collections.abc import Callable, Generator, Mapping, Sequence
 from contextlib import contextmanager
 from copy import deepcopy
@@ -575,24 +575,55 @@ def worksteal_chunk_sizes(total: int, workers: int) -> list[int]:
     return sizes
 
 
+def xdist_group(item: pytest.Item) -> str | None:
+    """Return the group of a test's ``xdist_group`` marks as ``--dist=loadgroup`` names it, or None without one."""
+    names = {
+        str(mark.args[0] if mark.args else mark.kwargs.get("name", "default"))
+        for mark in item.iter_markers("xdist_group")
+    }
+    return "_".join(sorted(names)) if names else None
+
+
 def order_slow_tests_first(items: list[pytest.Item], durations: dict[str, int], workers: int) -> list[pytest.Item]:
-    """Start every worker chunk with a balanced share of the measured slow tests, longest first."""
-    slow = sorted(
-        (item for item in items if item.nodeid in durations),
-        key=lambda item: (-durations[item.nodeid], item.nodeid),
-    )
-    light = iter(item for item in items if item.nodeid not in durations)
-    groups: list[list[pytest.Item]] = [[] for _ in range(workers)]
+    """Start every worker chunk with a balanced share of the measured slow tests, longest first.
+
+    The tests of one ``xdist_group`` share a chunk, right after its slow tests: they read what one process builds once
+    and keeps (a parse of the whole package), so only the worker that runs them builds it, and the chunk's head runs
+    before another worker steals from its tail. Groups are placed first, each in the least loaded chunk with room for
+    it; a group no chunk has room for fills the least loaded one and leaves its other tests to be placed one by one.
+    """
+    units: dict[tuple[bool, str], list[pytest.Item]] = {}
+    for item in items:
+        if (group := xdist_group(item)) is not None:
+            units.setdefault((False, group), []).append(item)
+        elif item.nodeid in durations:
+            units[True, item.nodeid] = [item]
+    placed = {id(item) for unit in units.values() for item in unit}
+    light = iter(item for item in items if id(item) not in placed)
+
+    def weight(unit: list[pytest.Item]) -> int:
+        return sum(durations.get(item.nodeid, 0) for item in unit)
+
+    def slow_first(item: pytest.Item) -> tuple[int, str]:
+        return (-durations[item.nodeid], item.nodeid) if item.nodeid in durations else (0, "")
+
+    chunks: list[list[pytest.Item]] = [[] for _ in range(workers)]
     loads = [0] * workers
-    for item in slow:
-        target = loads.index(min(loads))
-        groups[target].append(item)
-        loads[target] += durations[item.nodeid]
+    rooms = worksteal_chunk_sizes(len(items), workers)
+    ranked = sorted(units.items(), key=lambda entry: (entry[0][0], -weight(entry[1]), entry[1][0].nodeid))
+    pending = deque(unit for _, unit in ranked)
+    while pending:
+        unit = pending.popleft()
+        target = min((rooms[index] < len(unit), loads[index], index) for index in range(workers))[2]
+        kept = unit[: rooms[target]]
+        pending.extendleft([item] for item in reversed(unit[len(kept) :]))
+        chunks[target] += kept
+        rooms[target] -= len(kept)
+        loads[target] += weight(kept)
     ordered: list[pytest.Item] = []
-    for group, size in zip(groups, worksteal_chunk_sizes(len(items), workers), strict=True):
-        ordered.extend(group)
-        ordered.extend(islice(light, max(0, size - len(group))))
-    ordered.extend(light)
+    for chunk, room in zip(chunks, rooms, strict=True):
+        ordered.extend(sorted(chunk, key=slow_first))
+        ordered.extend(islice(light, room))
     return ordered
 
 
