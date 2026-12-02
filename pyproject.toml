@@ -569,6 +569,9 @@ run.parallel = true
 run.plugins = [
   "covdefaults",
 ]
+# sys.monitoring, the default core on Python 3.14, keeps every code object that ever ran until the process ends;
+# the tests execute new code in every test, so each xdist worker grew by 0.3-0.4 GB more than with ctrace.
+run.core = "ctrace"
 run.patch = [ "subprocess" ]
 paths.other = [
   ".",
