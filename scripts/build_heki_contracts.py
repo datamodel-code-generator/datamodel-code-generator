@@ -936,6 +936,16 @@ def _mark_targets(mark: Mark, protocols: _Protocols) -> list[str]:
     return protocols.targets(mark.callee, f"({mark.keyword}={value})" if mark.keyword else "")
 
 
+def _table_scopes(table: Home) -> list[str]:
+    """Return the scopes that run the definition of a dispatch table.
+
+    The class whose body defines the table owns that code from heki 0.15 on; under heki 0.14 the module body does.
+    """
+    holder, _, _ = table.name.rpartition(".")
+    module = _module(table.path)
+    return [f"{module}:<module>", *([f"{module}:{holder}"] if holder else [])]
+
+
 def builder_contracts(repo: Repo, records: Iterable[BuilderHome] = BUILDER_HOMES) -> list[str]:
     """Return the contracts of the builder records: tables read by their builders, held parse methods, marked outputs.
 
@@ -948,7 +958,7 @@ def builder_contracts(repo: Repo, records: Iterable[BuilderHome] = BUILDER_HOMES
     contracts: list[str] = []
     protocols = _Protocols(repo)
     records = list(records)
-    tables = sorted({_module(record.table.path) for record in records if record.table})
+    table_scopes = sorted({scope for record in records if record.table for scope in _table_scopes(record.table)})
     for record in records:
         builder = _scope(_module(record.builder.path), record.builder.name)
         if record.table:
@@ -980,7 +990,7 @@ def builder_contracts(repo: Repo, records: Iterable[BuilderHome] = BUILDER_HOMES
             "call-owners",
             name=f"held:{method.path}:{method.name}",
             targets=protocols.targets(f"{_module(method.path)}.{method.name}"),
-            allowed_callers=[f"{table}:<module>" for table in tables],
+            allowed_callers=table_scopes,
             references="calls",
             attribution="lexical",
         )
@@ -1441,6 +1451,11 @@ functions of the configuration read none, and the module imports only this backe
 The narrowing (owner 2026-11-26): the contract allows any module-body read of this backend, not exactly the four
 defaults the checker allowed, until heki attributes the body of a class to the class; the contract then names the
 defaults of ``ParserConfig`` alone (a heki request follows)."""
+CONFIG_DEFAULTS_HOLDER: Final = f"{PACKAGE}.config:ParserConfig"
+"""The class whose body holds the defaults of `CONFIG_DEFAULTS_BACKEND`. heki 0.15 owns the code of a class body by
+the class, not by the module body: the contract that keeps the configuration's functions off every backend leaves this
+scope out, and the contract of the module body, which keeps the others, names it too. Under heki 0.14 the scope holds
+nothing and the module body holds the defaults."""
 ENTRYPOINT_PRIVATE_READERS: Final = (
     "_generation:_build_parser",
     "_generation:_parse_run",
@@ -1474,6 +1489,8 @@ def architecture_contracts(repo: Repo, *, partial: bool = False) -> list[str]:
     parsers = [*layers["parser"], *layers["parser-passes"]]
     backends = f"{PACKAGE}.model.{{{','.join(sorted(CONCRETE_BACKEND_ROOTS))}}}"
     parser_private = [f"{PACKAGE}.parser.base.Parser._[!_]*"]
+    # A seeded package without the configuration module has no holder to name (``partial``).
+    defaults_holder = [CONFIG_DEFAULTS_HOLDER] if CONFIG_DEFAULTS_HOLDER.partition(":")[0] in layers["config"] else []
     entry_allowed = [f"{PACKAGE}.{scope}{{,.*}}" for scope in ENTRYPOINT_PRIVATE_READERS]
     output_policy = "parser code must query output capabilities instead of selecting concrete backend policy"
     config = "configuration must receive output implementations through a neutral registry or injection"
@@ -1554,14 +1571,14 @@ def architecture_contracts(repo: Repo, *, partial: bool = False) -> list[str]:
                 "call-owners",
                 "config-backend-reference",
                 [f"{PACKAGE}.model.{{{','.join(found)}}}{{,.*}}:*"],
-                [f"{module}:{scope}" for module in layers["config"]],
-                [],
+                [*(f"{module}:{scope}" for module in layers["config"]), *holders],
+                exempt,
                 {**reads, "subclasses": False},
                 config,
             )
-            for scope, found in (
-                ("[!<]*", sorted(CONCRETE_BACKEND_ROOTS)),
-                ("<module>", sorted(CONCRETE_BACKEND_ROOTS - {CONFIG_DEFAULTS_BACKEND})),
+            for scope, found, exempt, holders in (
+                ("[!<]*", sorted(CONCRETE_BACKEND_ROOTS), defaults_holder, []),
+                ("<module>", sorted(CONCRETE_BACKEND_ROOTS - {CONFIG_DEFAULTS_BACKEND}), [], defaults_holder),
             )
         ),
         *(
