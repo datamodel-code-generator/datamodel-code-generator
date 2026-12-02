@@ -3,3 +3,5 @@
 {"kind": "X", "a": 1, "d": 1} (invalid): accepted/accepted
 {"kind": "X", "b": 1} (valid): rejected/rejected
 {"kind": "y", "b": 1} (valid): accepted/accepted
+{"kind": "y", "b": 1, "c": 1} (invalid): accepted/accepted
+{"kind": "y", "b": 1, "e": {}} (invalid): accepted/accepted

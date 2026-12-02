@@ -89,13 +89,10 @@ from datamodel_code_generator.model.base import (
     _library_base_class,
     _model_written,
     _ModelKeys,
+    _overrides_runtime_validation_helper,
     _uses_original_template_loader,
     _written_name,
     get_effective_fields,
-    overrides_runtime_validation_helper,
-)
-from datamodel_code_generator.model.base import (
-    SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH as _HELPERS_TEMPLATE_FILE_PATH,
 )
 from datamodel_code_generator.model.field_name import PYDANTIC_BASE_MODEL_ATTRIBUTES, PydanticFieldNameResolver
 from datamodel_code_generator.model.imports import IMPORT_CLASSVAR
@@ -2605,7 +2602,9 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
     """Pydantic v2 BaseModel with ConfigDict and pattern-based regex_engine support."""
 
     TEMPLATE_FILE_PATH: ClassVar[str] = "pydantic_v2/BaseModel.jinja2"
-    SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH: ClassVar[str] = _HELPERS_TEMPLATE_FILE_PATH
+    SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH: ClassVar[str] = (
+        "pydantic_v2/schema_runtime_validation_helpers.jinja2"
+    )
     SCHEMA_RUNTIME_VALIDATION_BASE_CLASS_NAME: ClassVar[str] = "_JsonSchemaRuntimeValidationBase"
     _SCHEMA_RUNTIME_VALIDATION_MODULE_PLAN_CACHE_KEY: ClassVar[str] = "_schema_runtime_validation_module_plan"
     _CORE_VALIDATION_BASE_MARKER: ClassVar[str] = "_core_validation_base"
@@ -2944,7 +2943,7 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
         additional_imports = model._additional_imports  # noqa: SLF001
         helper_imports = (IMPORT_MODEL_VALIDATOR, IMPORT_ANY, IMPORT_CLASSVAR)
         facts = _helper_template_facts(runtime_validations)
-        if any(local_helpers[1:]) or not overrides_runtime_validation_helper(model.custom_template_dir):
+        if any(local_helpers[1:]) or not _overrides_runtime_validation_helper(model.custom_template_dir):
             helper_imports += (
                 Import(from_="collections.abc", import_="Mapping", alias="_Mapping", keep_unaliased=True),
             )
@@ -3144,7 +3143,7 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
             render_required_group_paths_validation_base,
         )
 
-        released_condition = overrides_runtime_validation_helper(
+        released_condition = _overrides_runtime_validation_helper(
             next((model.custom_template_dir for model in models if model.custom_template_dir is not None), None)
         )
         layer_renderers = (
@@ -3200,7 +3199,7 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
             (model.custom_template_dir for model in models if model.custom_template_dir is not None),
             None,
         )
-        custom_helper = overrides_runtime_validation_helper(custom_template_dir)
+        custom_helper = _overrides_runtime_validation_helper(custom_template_dir)
         template_facts, rule_facts = _core_helper_facts(runtime_validations, custom_helper=custom_helper)
         context: dict[str, Any] = {"schema_runtime_validation_base_class_name": base_class_name, **template_facts}
         rule_helpers = render_core_rule_helpers(rule_facts)

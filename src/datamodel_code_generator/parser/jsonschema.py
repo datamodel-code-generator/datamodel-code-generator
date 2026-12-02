@@ -1324,8 +1324,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         }
         self._circular_ref_cache: dict[str, bool] = {}
         self._unsatisfiable_const_locations: set[str] = set()
-        self.dropped_group_rules_reported: set[str] = set()
-        """The keys of the warning that a custom helper template leaves out group checks (``_custom_helper_drops``)."""
 
         if self.data_model_field_type.can_have_extra_keys:
             self.get_field_extra_key: Callable[[str], str] = lambda key: (

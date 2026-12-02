@@ -44,6 +44,10 @@ class _JsonSchemaRuntimeValidationBase(BaseModel):
         return any(str(value).lower() == str(item).lower() for item in expected)
 
 
+class Step(BaseModel):
+    size: int | None = None
+
+
 class Pick(_JsonSchemaRuntimeValidationBase):
     __json_schema_conditional_required__: ClassVar[tuple[Any, ...]] = (
         {
@@ -58,3 +62,4 @@ class Pick(_JsonSchemaRuntimeValidationBase):
     b: int | None = None
     c: int | None = None
     d: int | None = None
+    e: Step | None = None

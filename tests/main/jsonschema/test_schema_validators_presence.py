@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from datamodel_code_generator import DataModelType, Formatter, InputFileType
+from datamodel_code_generator import DataModelType, Error, Formatter, InputFileType
 from datamodel_code_generator.model.base import TEMPLATE_DIR
 from tests.main.conftest import (
     DATA_PATH,
@@ -66,32 +66,15 @@ def test_schema_validators_presence(output_file: Path, tmp_path: Path, case_name
 
 @pytest.mark.parametrize("case_name", ["schema_validators_presence_else", "schema_validators_not_required"])
 def test_schema_validators_presence_custom_helper(output_file: Path, case_name: str) -> None:
-    """A custom core helper written for an earlier template still gets the group checks, written once."""
-    case = _CASES[case_name]
+    """Reject incompatible custom helpers before producing incorrect runtime rules."""
     run_generate_and_assert(
         input_=JSON_SCHEMA_DATA_PATH / f"{case_name}.json",
         input_file_type=InputFileType.JsonSchema,
         output=output_file,
+        expected_error=Error,
         output_model_type=DataModelType.PydanticV2BaseModel,
         generate_schema_validators=True,
         disable_timestamp=True,
         formatters=[Formatter.BUILTIN],
         custom_template_dir=DATA_PATH / "templates/schema_validators_presence",
     )
-    for valid in case["valid"]:
-        assert_generated_model_json_validation(
-            output_file,
-            module_name=f"custom_{case_name}",
-            model_name=case["model"],
-            valid_json=json.dumps(valid),
-            invalid_json=json.dumps(case["invalid"][0]),
-            expected_error_type=case["error"],
-        )
-    for invalid in case["invalid"]:
-        assert_generated_model_json_invalid(
-            output_file,
-            module_name=f"custom_{case_name}",
-            model_name=case["model"],
-            invalid_json=json.dumps(invalid),
-            expected_error_type=case["error"],
-        )

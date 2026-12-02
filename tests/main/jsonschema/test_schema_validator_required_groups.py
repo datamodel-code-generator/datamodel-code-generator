@@ -195,7 +195,8 @@ def test_schema_validator_required_groups_custom_helper(
     """A helper override gets what 0.106.0 wrote, and a warning that the group checks of this release are left out.
 
     The override compares condition values without case, so ``"X"`` selects ``then`` for both rules (the schema says
-    ``else``); the ``anyOf`` of ``then`` is not checked, and the condition lists a list and an object, which the
+    ``else``); the ``anyOf`` of ``then``, the ``not`` of an ``anyOf`` and the ``required`` beside the ``$ref`` of ``e``
+    are not checked, with one warning for the three, and the condition lists a list and an object, which the
     override's comparison gets as 0.106.0 gave it.
     """
     custom_dir = tmp_path / "templates"
@@ -223,6 +224,8 @@ def test_schema_validator_required_groups_custom_helper(
                     {"kind": "X", "a": 1, "d": 1},
                     {"kind": "X", "b": 1},
                     {"kind": "y", "b": 1},
+                    {"kind": "y", "b": 1, "c": 1},
+                    {"kind": "y", "b": 1, "e": {}},
                 ),
             ),
             name="payloads",

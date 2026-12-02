@@ -30,13 +30,12 @@ from datamodel_code_generator._json_schema import (
     schema_positions,
 )
 from datamodel_code_generator._regex_syntax import python_rejects
-from datamodel_code_generator._warning_control import first_report
 from datamodel_code_generator.enums import AliasGenerator
 from datamodel_code_generator.model import DataModel
 from datamodel_code_generator.model.base import (
-    SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH,
+    _SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH,
     _field_source_name,
-    overrides_runtime_validation_helper,
+    _overrides_runtime_validation_helper,
 )
 from datamodel_code_generator.model.runtime_validation import (
     UNIQUE_ITEMS_ARRAY_TAIL_PATH_STEP,
@@ -172,7 +171,6 @@ class SchemaValidatorsHost(
     _pattern_validation_document_root: JsonSchemaObject | None
     ignore_enum_constraints: bool
     custom_template_dir: Path | None
-    dropped_group_rules_reported: set[str]
     _ref_constant_values_cache: dict[int, tuple[JsonSchemaObject, tuple[object, ...] | None]]
     _root_pattern_string_constraints: JsonSchemaObject | None
 
@@ -520,22 +518,21 @@ def get_not_required_groups(parser: SchemaValidatorsHost, obj: JsonSchemaObject)
 
 
 def _custom_helper_drops(parser: SchemaValidatorsHost, rule: object) -> bool:
-    """Return whether ``rule``, a required-group check this release adds, is left out of the run, which warns once.
+    """Return whether ``rule``, a required-group check this release adds, is left out of the run, which warns.
 
     A run that writes its own schema runtime validation helper template (``--custom-template-dir``) gets what 0.106.0
-    wrote: the template is written for those checks, which the generated part of the built-in helper cannot join.
+    wrote: the template is written for those checks, which the generated part of the built-in helper cannot join. The
+    warning names this line for every rule, so the parse shows it once (``parse_warnings_shown_once``).
     """
-    if not rule or not overrides_runtime_validation_helper(parser.custom_template_dir):
+    if not rule or not _overrides_runtime_validation_helper(parser.custom_template_dir):
         return False
-    with first_report(parser.dropped_group_rules_reported, "") as first:
-        if first:
-            warn(
-                "The required-group checks of oneOf, anyOf and not inside if/then/else, of properties typed as a "
-                "referenced class and of not with anyOf are not generated with a custom schema runtime validation "
-                f"helper template ({SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH} in --custom-template-dir): "
-                "the template writes the checks of 0.106.0. Remove it to generate them.",
-                stacklevel=2,
-            )
+    warn(
+        "The required-group checks of oneOf, anyOf and not inside if/then/else, of properties typed as a referenced "
+        "class and of not with anyOf are not generated with a custom schema runtime validation helper template "
+        f"({_SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH} in --custom-template-dir): the template writes the "
+        "checks of 0.106.0. Remove it to generate them.",
+        stacklevel=1,
+    )
     return True
 
 
@@ -2142,7 +2139,7 @@ def _add_rule(
     A run that writes its own schema runtime validation helper template keeps the rows of 0.106.0, which told rules
     apart by ``released_key`` (the rule itself, or what it writes).
     """
-    key = released_key if overrides_runtime_validation_helper(parser.custom_template_dir) else _rule_key
+    key = released_key if _overrides_runtime_validation_helper(parser.custom_template_dir) else _rule_key
     if all(key(rule) != key(existing) for existing in rules):
         rules.append(rule)
 
