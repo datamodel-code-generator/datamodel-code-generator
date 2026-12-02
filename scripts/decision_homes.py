@@ -4780,7 +4780,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
         ),
         homes=(Home("_warning_control.py", "first_report"),),
         core="`_warning_control.py:first_report`",
-        callers=(Caller("parser/jsonschema.py"),),
+        callers=(Caller("parser/_schema_validators.py"), Caller("parser/jsonschema.py")),
     ),
     DecisionHome(
         decision=(

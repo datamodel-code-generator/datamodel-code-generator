@@ -9,21 +9,20 @@ import pydantic
 import pytest
 from jsonschema.validators import validator_for
 
-from datamodel_code_generator import DataModelType, Error, Formatter, InputFileType
 from datamodel_code_generator.model.base import TEMPLATE_DIR
 from tests.conftest import assert_output
 from tests.main.conftest import (
-    DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
     _generated_model,
     _generated_package_module,
-    run_generate_and_assert,
     run_main_and_assert,
 )
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
+
+    from _pytest.recwarn import WarningsRecorder
 
 INPUT_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_required_groups.json"
 READ_ONLY_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_required_groups_read_only.json"
@@ -129,13 +128,12 @@ def test_schema_validator_required_groups(output_file: Path, option: tuple[str, 
         assert_output(_verdicts(INPUT_PATH, model, DOCUMENTS), name="payloads")
 
 
-@pytest.mark.parametrize("template", ["builtin_jinja", "custom_directory", "custom_helper"])
+@pytest.mark.parametrize("template", ["builtin_jinja", "custom_directory"])
 def test_schema_validator_required_groups_templates(output_file: Path, tmp_path: Path, template: str) -> None:
-    """Check the branch group rules through the built-in templates, an empty template folder and a custom helper."""
+    """Check the branch group rules through the built-in templates and an empty template folder."""
     custom_dirs = {
         "builtin_jinja": TEMPLATE_DIR,
         "custom_directory": tmp_path,
-        "custom_helper": DATA_PATH / "templates/schema_validators_presence",
     }
     run_main_and_assert(
         input_path=INPUT_PATH,
@@ -188,18 +186,17 @@ CASE_INSENSITIVE_HELPER = """class {{ schema_runtime_validation_base_class_name 
     def _json_schema_conditional_any(cls, value: Any, expected: Any) -> bool:
         return any(str(value).lower() == str(item).lower() for item in expected)
 {%- endif %}
-
-
-HELPER_VERSION = 1
 """
 
 
-def test_schema_validator_required_groups_custom_helper(output_file: Path, tmp_path: Path) -> None:
-    """A helper override written for 0.106.0 keeps writing the if/then required check and the value comparison.
+def test_schema_validator_required_groups_custom_helper(
+    output_file: Path, tmp_path: Path, recwarn: WarningsRecorder
+) -> None:
+    """A helper override gets what 0.106.0 wrote, and a warning that the group checks of this release are left out.
 
-    The override compares condition values without case and ends with a module-level statement: the branch's ``anyOf``
-    is checked by the generated group evaluator, which the class opens with, and reads the condition with the
-    override's comparison, so ``"X"`` selects ``then`` for both rules (the schema says ``else``).
+    The override compares condition values without case, so ``"X"`` selects ``then`` for both rules (the schema says
+    ``else``); the ``anyOf`` of ``then`` is not checked, and the condition lists a list and an object, which the
+    override's comparison gets as 0.106.0 gave it.
     """
     custom_dir = tmp_path / "templates"
     (custom_dir / "pydantic_v2").mkdir(parents=True)
@@ -230,155 +227,9 @@ def test_schema_validator_required_groups_custom_helper(output_file: Path, tmp_p
             ),
             name="payloads",
         )
-
-
-HELPER_HEADER = "class {{ schema_runtime_validation_base_class_name }}(BaseModel):\n"
-HELPER_HEADER_SHAPES = {
-    "multiline_bases": (HELPER_HEADER, "class {{ schema_runtime_validation_base_class_name }}(\n    BaseModel,\n):\n"),
-    "comment_after_colon": (HELPER_HEADER, HELPER_HEADER.replace("\n", "  # Runtime validators\n")),
-    "decorator": (
-        HELPER_HEADER,
-        "def _keep(cls):\n    return cls\n\n\n@_keep\n" + HELPER_HEADER,
-    ),
-    "docstring": (HELPER_HEADER, HELPER_HEADER + '    """Runtime validators."""\n\n'),
-    "comment_between": (HELPER_HEADER, HELPER_HEADER + "\n    # Runtime validators\n\n"),
-    "docstring_and_comment": (HELPER_HEADER, HELPER_HEADER + '    """Runtime validators."""\n    # Members\n'),
-}
-
-
-@pytest.mark.parametrize("shape", HELPER_HEADER_SHAPES)
-def test_schema_validator_required_groups_custom_helper_header_shapes(
-    shape: str, output_file: Path, tmp_path: Path
-) -> None:
-    """A helper override takes the generated group checks whatever its class statement looks like.
-
-    The override compares condition values without case and ends with a module-level statement: the branch's ``anyOf``
-    is checked by the generated group evaluator, which the class opens with, and reads the condition with the
-    override's comparison, so ``"X"`` selects ``then`` for both rules (the schema says ``else``); every shape of the
-    class header has the verdicts of the one-line header.
-    """
-    old, new = HELPER_HEADER_SHAPES[shape]
-    custom_dir = tmp_path / "templates"
-    (custom_dir / "pydantic_v2").mkdir(parents=True)
-    (custom_dir / "pydantic_v2/schema_runtime_validation_helpers.jinja2").write_text(
-        CASE_INSENSITIVE_HELPER.replace(old, new, 1), encoding="utf-8"
-    )
-    run_main_and_assert(
-        input_path=CUSTOM_HELPER_PATH,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
-            *("--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", "--disable-timestamp"),
-            *("--generate-schema-validators", "--custom-template-dir", str(custom_dir)),
-        ],
-    )
-    with _generated_model(output_file, CUSTOM_HELPER_PATH.stem, "Pick") as model:
-        assert_output(
-            _verdicts(
-                CUSTOM_HELPER_PATH,
-                model,
-                (
-                    {"kind": "x", "a": 1, "c": 1},
-                    {"kind": "x", "a": 1},
-                    {"kind": "X", "a": 1, "d": 1},
-                    {"kind": "X", "b": 1},
-                    {"kind": "y", "b": 1},
-                ),
-            ),
-            name="payloads",
-        )
-
-
-def test_schema_validator_required_groups_custom_helper_body_on_header_line(output_file: Path, tmp_path: Path) -> None:
-    """A helper override whose class body is on the line of its header takes the generated group checks."""
-    custom_dir = tmp_path / "templates"
-    (custom_dir / "pydantic_v2").mkdir(parents=True)
-    (custom_dir / "pydantic_v2/schema_runtime_validation_helpers.jinja2").write_text(
-        "class {{ schema_runtime_validation_base_class_name }}(BaseModel): pass\n", encoding="utf-8"
-    )
-    run_main_and_assert(
-        input_path=INPUT_PATH,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
-            *("--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", "--disable-timestamp"),
-            *("--generate-schema-validators", "--custom-template-dir", str(custom_dir)),
-        ],
-    )
-    with _generated_model(output_file, INPUT_PATH.stem, "Groups") as model:
-        assert_output(_verdicts(INPUT_PATH, model, DOCUMENTS), name="payloads")
-
-
-JSON_VALUES_HELPER_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_required_groups_custom_helper_json_values.json"
-
-
-def test_schema_validator_required_groups_custom_helper_json_values(output_file: Path, tmp_path: Path) -> None:
-    """A helper override compares condition values that are a list or an object holding a boolean.
-
-    The condition ``enum`` is ``[["a"], {"k": true}]``: the override's comparison, written for the list and the
-    object that hold a value Python conflates with a number, selects ``then`` for ``{"K": true}`` and ``else`` for
-    ``{"k": 1}``.
-    """
-    custom_dir = tmp_path / "templates"
-    (custom_dir / "pydantic_v2").mkdir(parents=True)
-    (custom_dir / "pydantic_v2/schema_runtime_validation_helpers.jinja2").write_text(
-        CASE_INSENSITIVE_HELPER, encoding="utf-8"
-    )
-    run_main_and_assert(
-        input_path=JSON_VALUES_HELPER_PATH,
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
-            *("--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", "--disable-timestamp"),
-            *("--generate-schema-validators", "--custom-template-dir", str(custom_dir)),
-        ],
-    )
-    with _generated_model(output_file, JSON_VALUES_HELPER_PATH.stem, "Pick") as model:
-        assert_output(
-            _verdicts(
-                JSON_VALUES_HELPER_PATH,
-                model,
-                (
-                    {"kind": ["a"], "a": 1},
-                    {"kind": ["a"], "b": 1},
-                    {"kind": {"K": True}, "a": 1},
-                    {"kind": {"K": True}, "b": 1},
-                    {"kind": {"k": 1}, "b": 1},
-                    {"kind": {"k": 1}, "a": 1},
-                ),
-            ),
-            name="payloads",
-        )
-
-
-@pytest.mark.parametrize(
-    "template",
-    [
-        (
-            "{% if has_required_groups %}class {{ schema_runtime_validation_base_class_name }}(BaseModel):\n"
-            "    pass\n{% endif %}"
-        ),
-        "class {{ schema_runtime_validation_base_class_name }}(BaseModel:\n    pass\n",
-    ],
-    ids=["no_class", "not_python"],
-)
-def test_schema_validator_required_groups_custom_helper_without_class(
-    template: str, output_file: Path, tmp_path: Path
-) -> None:
-    """A helper override that writes no class for the generated group checks to go into is refused."""
-    custom_dir = tmp_path / "templates"
-    (custom_dir / "pydantic_v2").mkdir(parents=True)
-    (custom_dir / "pydantic_v2/schema_runtime_validation_helpers.jinja2").write_text(template, encoding="utf-8")
-    run_generate_and_assert(
-        input_=INPUT_PATH,
-        input_file_type=InputFileType.JsonSchema,
-        output=output_file,
-        expected_error=Error,
-        output_model_type=DataModelType.PydanticV2BaseModel,
-        generate_schema_validators=True,
-        disable_timestamp=True,
-        formatters=[Formatter.BUILTIN],
-        custom_template_dir=custom_dir,
+    assert_output(
+        "".join(f"{warning.message}\n" for warning in recwarn if issubclass(warning.category, UserWarning)),
+        name="warnings",
     )
 
 

@@ -187,6 +187,18 @@ def overrides_builtin_templates(directory: Path) -> bool:
     return directory.resolve() != TEMPLATE_DIR.resolve()
 
 
+SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH = "pydantic_v2/schema_runtime_validation_helpers.jinja2"
+
+
+def overrides_runtime_validation_helper(directory: Path | None) -> bool:
+    """Return whether a custom template directory writes its own schema runtime validation helper template."""
+    return (
+        directory is not None
+        and overrides_builtin_templates(directory)
+        and (directory / SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH).is_file()
+    )
+
+
 _ADDITIONAL_PROPERTIES_REFERENCE_CLASSES_TEMPLATE_DATA_KEY = "additionalPropertiesReferenceClasses"
 _ADDITIONAL_PROPERTIES_TEMPLATE_DATA_KEY = "additionalProperties"
 _ADDITIONAL_PROPERTIES_TYPE_TEMPLATE_DATA_KEY = "additionalPropertiesType"

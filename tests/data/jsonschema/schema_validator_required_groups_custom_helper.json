@@ -3,13 +3,13 @@
   "title": "Pick",
   "type": "object",
   "properties": {
-    "kind": {"type": "string"},
+    "kind": {},
     "a": {"type": "integer"},
     "b": {"type": "integer"},
     "c": {"type": "integer"},
     "d": {"type": "integer"}
   },
-  "if": {"properties": {"kind": {"const": "x"}}, "required": ["kind"]},
+  "if": {"properties": {"kind": {"enum": ["x", ["a"], {"k": true}]}}, "required": ["kind"]},
   "then": {"required": ["a"], "anyOf": [{"required": ["c"]}, {"required": ["d"]}]},
   "else": {"required": ["b"]}
 }

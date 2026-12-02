@@ -602,13 +602,35 @@ def render_required_group_paths_validation_base(class_name: str, base_class_name
     )
 
 
-def render_conditional_bounds_validation_base(class_name: str, base_class_name: str) -> str:
+_RELEASED_CONDITION_MATCHES = """all(
+                next(
+                    (
+                        not expected
+                        or cls._json_schema_conditional_any(data[name], expected)
+                        for name in names
+                        if name in data
+                    ),
+                    False,
+                )
+                for names, expected in condition
+            )"""
+"""The condition check of 0.106.0, which reads the condition with the ``_json_schema_conditional_any`` of the core
+helper a user's template writes."""
+
+
+def render_conditional_bounds_validation_base(
+    class_name: str, base_class_name: str, *, released_condition: bool = False
+) -> str:
     """Render the shared validator base that checks the numeric bounds of the branch an if/then/else selects.
 
     The condition is read by the condition evaluator of the core helper this layer is rendered on
-    (``_json_schema_condition_matches``); a bound reads a property by the first of its input names the input holds,
-    the one the field's value comes from. A bound applies to a JSON number only.
+    (``_json_schema_condition_matches``), or, with ``released_condition``, by the check 0.106.0 wrote, which the core
+    helper a user's template overrides serves; a bound reads a property by the first of its input names the input
+    holds, the one the field's value comes from. A bound applies to a JSON number only.
     """
+    condition_matches = (
+        _RELEASED_CONDITION_MATCHES if released_condition else "cls._json_schema_condition_matches(data, condition)"
+    )
     return f"""class {class_name}({base_class_name}):
     __json_schema_conditional_bounds__: ClassVar[tuple[tuple[object, ...], ...]] = ()
 
@@ -618,7 +640,7 @@ def render_conditional_bounds_validation_base(class_name: str, base_class_name: 
         if not (isinstance(data, dict) or isinstance(data, _Mapping)):
             return data
         for condition, then_bounds, else_bounds in cls.__json_schema_conditional_bounds__:
-            condition_matches = cls._json_schema_condition_matches(data, condition)
+            condition_matches = {condition_matches}
             for names, keyword, limit in then_bounds if condition_matches else else_bounds:
                 value = cls._json_schema_json_value(next((data[name] for name in names if name in data), None))
                 if isinstance(value, bool) or not isinstance(value, (int, float)):

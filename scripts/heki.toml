@@ -1140,7 +1140,7 @@ allowed-callers = ["datamodel_code_generator._generation:*", "datamodel_code_gen
 [[call-owners]]
 name = "home:_warning_control.py:first_report"
 targets = ["datamodel_code_generator._warning_control.first_report"]
-allowed-callers = ["datamodel_code_generator._warning_control:*", "datamodel_code_generator.parser.jsonschema:*"]
+allowed-callers = ["datamodel_code_generator._warning_control:*", "datamodel_code_generator.parser._schema_validators:*", "datamodel_code_generator.parser.jsonschema:*"]
 targets-call-each-other = "allow"
 
 [[call-owners]]

@@ -1,6 +1,0 @@
-{"kind": ["a"], "a": 1} (valid): accepted/accepted
-{"kind": ["a"], "b": 1} (invalid): rejected/rejected
-{"kind": {"K": true}, "a": 1} (invalid): accepted/accepted
-{"kind": {"K": true}, "b": 1} (valid): rejected/rejected
-{"kind": {"k": 1}, "b": 1} (valid): accepted/accepted
-{"kind": {"k": 1}, "a": 1} (invalid): rejected/rejected
