@@ -3116,9 +3116,14 @@ patterns. `--force-optional` retains its existing behavior. Custom base classes,
 custom templates, and extra template data retain their previous handling of
 undeclared required names.
 
-When generating uniqueItems validation, do not override
+When generating uniqueItems validation, presence-only conditions or
+not-required groups, do not override
 `pydantic_v2/schema_runtime_validation_helpers.jinja2`; custom helper overrides
-are unsupported and generation fails fast.
+are unsupported there and generation fails fast.
+For other schemas, a `--custom-template-dir` that overrides that file gets the
+checks 0.106.0 wrote, and generation warns that the oneOf, anyOf and `not`
+groups inside a then or else branch, the checks of a site typed as a referenced
+class and the groups of a `not` of an anyOf are not generated.
 
 !!! tip "Usage"
 

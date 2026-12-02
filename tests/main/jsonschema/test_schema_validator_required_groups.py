@@ -304,6 +304,21 @@ def test_schema_validator_required_groups_read_only(output_file: Path) -> None:
             ),
             name="payloads",
         )
+    with _generated_model(output_file, READ_ONLY_PATH.stem, "OrderRequest") as model:
+        assert_output(
+            _verdicts(
+                READ_ONLY_PATH,
+                model,
+                (
+                    {"kind": "a", "note": "n"},
+                    {"kind": "a"},
+                    {"range": {"start": 1}},
+                    {"range": {"start": 1, "end": 2}},
+                    {"frozen": {"start": 1}},
+                ),
+            ),
+            name="request_payloads",
+        )
 
 
 SITE_DOCUMENTS = (

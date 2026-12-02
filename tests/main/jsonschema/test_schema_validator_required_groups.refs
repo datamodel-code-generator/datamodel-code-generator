@@ -25,6 +25,7 @@ population_by_field_name	main/jsonschema/schema_validator_required_groups/mapped
 [test_schema_validator_required_groups_read_only]
 	main/jsonschema/schema_validator_required_groups/read_only.payloads.txt
 	main/jsonschema/schema_validator_required_groups/read_only.py
+	main/jsonschema/schema_validator_required_groups/read_only.request_payloads.txt
 [test_schema_validator_required_groups_sites]
 default	main/jsonschema/schema_validator_required_groups/sites[default].payloads.txt
 default	main/jsonschema/schema_validator_required_groups/sites[default].py

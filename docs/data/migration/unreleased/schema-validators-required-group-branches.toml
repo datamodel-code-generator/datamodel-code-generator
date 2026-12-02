@@ -186,6 +186,7 @@ covers = [
     "main/jsonschema/schema_validator_required_groups/modules/",
     "main/jsonschema/schema_validator_required_groups/read_only.payloads.txt",
     "main/jsonschema/schema_validator_required_groups/read_only.py",
+    "main/jsonschema/schema_validator_required_groups/read_only.request_payloads.txt",
     "main/jsonschema/schema_validator_required_groups/schema_validator_required_groups[default].payloads.txt",
     "main/jsonschema/schema_validator_required_groups/schema_validator_required_groups[default].py",
     "main/jsonschema/schema_validator_required_groups/schema_validator_required_groups[population_by_field_name].payloads.txt",
