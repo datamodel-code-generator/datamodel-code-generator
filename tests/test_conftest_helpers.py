@@ -534,13 +534,17 @@ def test_collection_runs_measured_slow_tests_first(request: pytest.FixtureReques
             chunks_of_group.setdefault(xdist_group(item), set()).add(index)
         start += size
     groups = Counter(group for item in items if (group := xdist_group(item)) is not None)
-    fits = min(worksteal_chunk_sizes(len(items), workers)) // max(1, len(groups))
+    # The groups are placed before every other test, so when one is placed the others have taken at most their own
+    # size: some chunk still has an even share of the rest, and a group no larger than that share gets one chunk.
+    others = sum(groups.values())
     assert_output(
         json.dumps(
             {
                 "chunks_cover_session": start == len(items),
                 "groups_that_fit_share_a_chunk": all(
-                    len(indexes) == 1 for group, indexes in chunks_of_group.items() if group and groups[group] <= fits
+                    len(indexes) == 1
+                    for group, indexes in chunks_of_group.items()
+                    if group and groups[group] <= (len(items) - others + groups[group]) // workers
                 ),
                 "measured_files_exist": all(Path(nodeid.partition("::")[0]).is_file() for nodeid in durations),
                 "parity_measured": SLOWEST_NODEID in durations,
