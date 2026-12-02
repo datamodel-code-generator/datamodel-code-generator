@@ -88,7 +88,7 @@ def shell_command(arguments: Iterable[str]) -> str:
 
 
 def config_command_word(word: str) -> str:
-    """Return a word of a command printed from a configuration, as a POSIX shell reads it back unchanged.
+    r"""Return a word of a command printed from a configuration, as a POSIX shell reads it back unchanged.
 
     The command always double-quoted a word holding a space and left any other bare. A word whose double-quoted or bare
     form the shell reads unchanged keeps that spelling; any other word (a quote, ``\\``, ``$`` or backtick in it, or
