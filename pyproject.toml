@@ -420,6 +420,10 @@ ini_options.markers = [
   """,
   "isolate_builtin_formatter_config: marks tests that must not inherit repository formatter config",
   "perf: marks tests as performance tests (excluded from CI benchmarks)",
+  """\
+  xdist_group(name): marks tests that share what one process builds once; the collection order puts each group in one \
+  xdist worker's chunk\
+  """,
 ]
 ini_options.filterwarnings = [
   "error",

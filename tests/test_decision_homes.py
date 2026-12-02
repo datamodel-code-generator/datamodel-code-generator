@@ -47,6 +47,8 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 
 
+pytestmark = pytest.mark.xdist_group("where-repo")
+"""`scripts/where.py` parses the package and the scripts once per process (`Repo`)."""
 ROOT = Path(__file__).parents[1]
 PACKAGE = "datamodel_code_generator"
 

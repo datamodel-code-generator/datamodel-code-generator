@@ -24,6 +24,8 @@ from tests.capabilities import needs
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
+pytestmark = pytest.mark.xdist_group("legacy-row-reads")
+"""`reading_sites` parses the package once per process."""
 ROOT = Path(__file__).parents[1]
 FLAGS = get_all_argparse_options()
 WITNESSES = tuple(dict.fromkeys(row.witness for row in LEGACY_ROWS))

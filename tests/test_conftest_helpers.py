@@ -9,6 +9,7 @@ import subprocess
 import sys
 import textwrap
 import zlib
+from collections import Counter
 from dataclasses import dataclass, replace
 from itertools import combinations, permutations, product, starmap
 from pathlib import Path
@@ -31,6 +32,7 @@ from tests.conftest import (
     home_directory_in,
     slow_test_durations,
     worksteal_chunk_sizes,
+    xdist_group,
 )
 from tests.main import _builtin_parity
 from tests.main import conftest as main_conftest
@@ -524,14 +526,26 @@ def test_collection_runs_measured_slow_tests_first(request: pytest.FixtureReques
     items = request.session.items
     workers = getattr(request.config, "workerinput", {}).get("workercount", 1)
     chunks: list[list[int]] = []
+    chunks_of_group: dict[str | None, set[int]] = {}
     start = 0
-    for size in worksteal_chunk_sizes(len(items), workers):
+    for index, size in enumerate(worksteal_chunk_sizes(len(items), workers)):
         chunks.append([durations.get(item.nodeid, 0) for item in items[start : start + size]])
+        for item in items[start : start + size]:
+            chunks_of_group.setdefault(xdist_group(item), set()).add(index)
         start += size
+    groups = Counter(group for item in items if (group := xdist_group(item)) is not None)
+    # The groups are placed before every other test, so when one is placed the others have taken at most their own
+    # size: some chunk still has an even share of the rest, and a group no larger than that share gets one chunk.
+    others = sum(groups.values())
     assert_output(
         json.dumps(
             {
                 "chunks_cover_session": start == len(items),
+                "groups_that_fit_share_a_chunk": all(
+                    len(indexes) == 1
+                    for group, indexes in chunks_of_group.items()
+                    if group and groups[group] <= (len(items) - others + groups[group]) // workers
+                ),
                 "measured_files_exist": all(Path(nodeid.partition("::")[0]).is_file() for nodeid in durations),
                 "parity_measured": SLOWEST_NODEID in durations,
                 "slow_first_per_chunk": all(chunk == sorted(chunk, reverse=True) for chunk in chunks),

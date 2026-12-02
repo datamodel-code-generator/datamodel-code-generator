@@ -14,6 +14,8 @@ from scripts.fact_tables import Fact, RenderFact
 from scripts.pass_decls import DECISION_DECLS, PASS_DECLS
 from tests.conftest import assert_output
 
+pytestmark = pytest.mark.xdist_group("where-repo")
+"""`scripts/where.py` parses the package and the scripts once per process (`Repo`)."""
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "where.py"
 LINE_NUMBER = re.compile(r"(\.py):\d+|line \d+")
