@@ -6,6 +6,7 @@ With `--write-pyproject-config`, the table is merged into the project's pyprojec
 from __future__ import annotations
 
 import codecs
+import shlex
 from collections.abc import Mapping
 from functools import partial
 from pathlib import Path
@@ -20,7 +21,6 @@ from datamodel_code_generator._option_names import (
     DELIMITED_FIELDS,
     SENSITIVE_FIELDS,
     compact_json,
-    config_command_word,
     delimited_text,
     field_name,
     hyphenated,
@@ -91,6 +91,18 @@ def generate_pyproject_config(args: Namespace) -> str:
     return _format_pyproject_config(_pyproject_config_data(args))
 
 
+def config_command_word(word: str) -> str:
+    r"""Return a word of a command printed from a configuration, as a POSIX shell reads it back unchanged.
+
+    The command always double-quoted a word holding a space and left any other bare. A word whose double-quoted or bare
+    form the shell reads unchanged keeps that spelling; any other word (a quote, ``\``, ``$`` or backtick in it, or
+    an unsafe bare character) is shell-escaped.
+    """
+    if " " in word and not any(character in word for character in '"\\$`'):
+        return f'"{word}"'
+    return shlex.quote(word)
+
+
 def _option_value_words(flag: str, value: str) -> list[str]:
     """Return the words that give an option one value, joined by ``=`` when it starts with ``-`` like an option."""
     return [f"{flag}={value}"] if value.startswith("-") else [flag, value]
@@ -111,8 +123,6 @@ def _value_words(flag: str, field: str, items: Sequence[object]) -> list[str]:
 
 def _cli_command_words(config: Mapping[str, TomlValue]) -> list[str]:
     """Return the shell words of the command that a pyproject.toml configuration sets, option by option in key order."""
-    import shlex  # noqa: PLC0415
-
     from datamodel_code_generator.cli_options import _option_arguments  # noqa: PLC0415
 
     words: list[str] = []

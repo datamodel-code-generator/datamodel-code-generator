@@ -87,20 +87,6 @@ def shell_command(arguments: Iterable[str]) -> str:
     return shlex.join(("datamodel-codegen", *arguments))
 
 
-def config_command_word(word: str) -> str:
-    r"""Return a word of a command printed from a configuration, as a POSIX shell reads it back unchanged.
-
-    The command always double-quoted a word holding a space and left any other bare. A word whose double-quoted or bare
-    form the shell reads unchanged keeps that spelling; any other word (a quote, ``\\``, ``$`` or backtick in it, or
-    an unsafe bare character) is shell-escaped.
-    """
-    import shlex  # noqa: PLC0415
-
-    if " " in word and not any(character in word for character in '"\\$`'):
-        return f'"{word}"'
-    return shlex.quote(word)
-
-
 def hyphenated(config: Mapping[str, Any], *, ordered: bool = False) -> dict[str, Any]:
     """Return config values keyed by their hyphenated names, sorted by field name when ordered."""
     return {key.replace("_", "-"): value for key, value in (sorted(config.items()) if ordered else config.items())}

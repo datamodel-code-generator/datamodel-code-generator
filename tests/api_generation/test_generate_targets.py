@@ -180,7 +180,7 @@ def test_generate_client_reads_additional_imports_of_extra_template_data(
     )
     extra_template_data = {"#all#": {"additional_imports": ["typing.final"], "note": "kept"}}
     (tmp_path / "data.json").write_text(json.dumps(extra_template_data), encoding="utf-8")
-    options: dict[str, Any] = {
+    options = {
         **MODELS,
         **CLIENT,
         "output": Path("models.py"),
