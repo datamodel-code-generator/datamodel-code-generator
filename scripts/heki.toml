@@ -1685,7 +1685,7 @@ subclasses = true
 [[call-owners]]
 name = "held:parser/jsonschema.py:JsonSchemaParser._build_definition_array +31"
 targets = ["datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_definition_array", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_definition_enum", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_definition_ref", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_array", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_constrained_type_union", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_data_type", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_dynamic_ref", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_python_type", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_ref_site", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_schema_validator_object", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_field_shared_numeric_constraints", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._build_object_kind_object", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_all_of_field_item", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_constrained_item", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_custom_type_item", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_definition_in_scope", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_enum_item", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_item_counts_alias", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_object_item", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_ref_nullable_only_item", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._parse_typed_nullable_map_item", "datamodel_code_generator.parser.jsonschema._get_ref_data_type_site", "datamodel_code_generator.parser.jsonschema._parse_all_of_site", "datamodel_code_generator.parser.jsonschema._parse_combined_root", "datamodel_code_generator.parser.jsonschema._parse_no_object_kind", "datamodel_code_generator.parser.jsonschema._parse_object_model_site", "datamodel_code_generator.parser.jsonschema._parse_root_type_site", "datamodel_code_generator.parser.openapi.OpenAPIParser._build_operation_array", "datamodel_code_generator.parser.openapi.OpenAPIParser._build_operation_enum", "datamodel_code_generator.parser.openapi.OpenAPIParser._build_operation_inline_object_body", "datamodel_code_generator.parser.openapi.OpenAPIParser._build_operation_object", "datamodel_code_generator.parser.openapi.OpenAPIParser._parse_unmodeled_operation_schema"]
-allowed-callers = ["datamodel_code_generator.parser.jsonschema:<module>", "datamodel_code_generator.parser.openapi:<module>"]
+allowed-callers = ["datamodel_code_generator.parser.jsonschema:<module>", "datamodel_code_generator.parser.jsonschema:JsonSchemaParser", "datamodel_code_generator.parser.openapi:<module>", "datamodel_code_generator.parser.openapi:OpenAPIParser"]
 references = "calls"
 subclasses = true
 
@@ -1980,13 +1980,14 @@ message = "shared model code must not inspect a concrete backend through sys.mod
 name = "config-backend-reference"
 targets = ["datamodel_code_generator.model.{dataclass,field_name,msgspec,pydantic_base,pydantic_v2,typed_dict}{,.*}:*"]
 forbidden-callers = ["datamodel_code_generator.config:[!<]*"]
+allowed-callers = ["datamodel_code_generator.config:ParserConfig"]
 message = "configuration must receive output implementations through a neutral registry or injection"
 targets-call-each-other = "allow"
 
 [[call-owners]]
 name = "config-backend-reference"
 targets = ["datamodel_code_generator.model.{dataclass,field_name,msgspec,pydantic_base,typed_dict}{,.*}:*"]
-forbidden-callers = ["datamodel_code_generator.config:<module>"]
+forbidden-callers = ["datamodel_code_generator.config:<module>", "datamodel_code_generator.config:ParserConfig"]
 message = "configuration must receive output implementations through a neutral registry or injection"
 targets-call-each-other = "allow"
 
