@@ -83,6 +83,16 @@ becomes final and where a decision belongs.
 - For a fix that spans passes, write the design (the facts it reads, where each becomes final, the outputs it changes,
   and since which release) and have it reviewed before implementing.
 
+## Opening several pull requests
+
+- Before you open a pull request while others of yours are open, merge them one after another onto `main` in a
+  scratch clone, then run `tox run -e generated-docs-check` and `python -m scripts.verify` on the result. Two pull
+  requests that merge cleanly with `main` can still conflict with each other, or only once a third one is in.
+- `merge=union` in `.gitattributes` does not apply on GitHub: turn it off in the clone (`*.refs merge=text` in
+  `.git/info/attributes`) so a merge fails where GitHub's would.
+- If they conflict, or one needs another, open them as a stack with `gh stack` (the `github/gh-stack` extension),
+  the pull request the others need at the bottom.
+
 ## Opening issues and pull requests
 
 These rules are for agents working for someone who is not a maintainer of this repository (policy:
