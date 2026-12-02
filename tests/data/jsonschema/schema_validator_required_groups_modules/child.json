@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Child",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "parent.json"
+    }
+  ],
+  "properties": {
+    "mode": {
+      "type": "string"
+    },
+    "a": {
+      "type": "string"
+    },
+    "b": {
+      "type": "string"
+    },
+    "other": {
+      "$ref": "#/$defs/Other"
+    }
+  },
+  "if": {
+    "properties": {
+      "mode": {
+        "const": "x"
+      }
+    },
+    "required": [
+      "mode"
+    ]
+  },
+  "then": {
+    "anyOf": [
+      {
+        "required": [
+          "a"
+        ]
+      },
+      {
+        "required": [
+          "b"
+        ]
+      }
+    ]
+  },
+  "$defs": {
+    "Other": {
+      "type": "object",
+      "properties": {
+        "k": {
+          "type": "string"
+        },
+        "v": {
+          "type": "string"
+        }
+      },
+      "if": {
+        "properties": {
+          "k": {
+            "const": "v"
+          }
+        },
+        "required": [
+          "k"
+        ]
+      },
+      "then": {
+        "required": [
+          "v"
+        ]
+      }
+    }
+  }
+}

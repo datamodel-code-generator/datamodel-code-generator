@@ -12,12 +12,6 @@ from pydantic import BaseModel, Field, RootModel, model_validator
 
 
 class _JsonSchemaRuntimeValidationBaseCore(BaseModel):
-
-    @model_validator(mode='before')
-    @classmethod
-    def _validate_json_schema_runtime_rules(cls, data: Any) -> Any:
-        return data
-
     @classmethod
     def _json_schema_json_value(cls, value: Any) -> Any:
         if isinstance(value, _Enum):

@@ -1,0 +1,28 @@
+{"direct": {"start": 1, "endValue": 2}} (valid): accepted/accepted
+{"open": {"start": 1}} (valid): accepted/accepted
+{"open": {"start": 1, "endValue": 2}} (invalid): accepted/accepted
+{"sibling": {"start": 1, "endValue": 2}} (invalid): accepted/accepted
+{"needs": {"start": 1}} (invalid): accepted/accepted
+{"needs": {"start": 1, "endValue": 2}} (valid): accepted/accepted
+{"either": {"start": 1}} (invalid): accepted/accepted
+{"either": {"start": 1, "step": 1}} (valid): accepted/accepted
+{"switch": {"start": 0}} (valid): accepted/accepted
+{"switch": {"start": 0, "endValue": 1}} (invalid): accepted/accepted
+{"switch": {"start": 1}} (invalid): accepted/accepted
+{"switch": {"start": 1, "endValue": 1}} (valid): accepted/accepted
+{"list": [{"start": 1}]} (valid): accepted/accepted
+{"list": [{"start": 1}, {"start": 1, "endValue": 2}]} (invalid): accepted/accepted
+{"map": {"a": {"start": 1}}} (valid): accepted/accepted
+{"map": {"a": {"start": 1, "endValue": 2}}} (invalid): accepted/accepted
+{"nested": {"inner": {"start": 1, "endValue": 2}}} (invalid): accepted/accepted
+{"union": null} (valid): accepted/accepted
+{"union": {"start": 1, "endValue": 2}} (invalid): accepted/accepted
+{"mixed": {"name": "n"}} (valid): accepted/accepted
+{"mixed": {"start": 1, "endValue": 2}} (invalid): accepted/accepted
+{"kept": {"start": 1, "endValue": 2}} (invalid): rejected/rejected
+{"extended": {"start": 1}} (valid): accepted/accepted
+{"extended": {"start": 1, "endValue": 2}} (invalid): rejected/rejected
+{"named": {"start": 1, "endValue": 2}} (invalid): rejected/rejected
+{"restated": {"start": 1}} (valid): accepted/accepted
+{"probe": {"scheme": {"start": 1}}} (valid): accepted/accepted
+{"probe": {"scheme": {"start": 1, "endValue": 2}}} (invalid): rejected/rejected

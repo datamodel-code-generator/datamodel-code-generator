@@ -1,0 +1,5 @@
+{"kind": "metric"}: rejected
+{"kind": "metric", "metric": "m"}: accepted
+{"mode": "x"}: rejected
+{"mode": "x", "a": "a"}: accepted
+{"other": {"k": "v"}}: rejected

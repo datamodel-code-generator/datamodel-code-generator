@@ -517,6 +517,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator.config import JSONSchemaParserConfig
     from datamodel_code_generator.model._decisions.extra_keys import ConfigExtra
     from datamodel_code_generator.model._decisions.tag_value import MappingPath
+    from datamodel_code_generator.model.runtime_validation import GroupRules, RequiredGroups, RequiredGroupsPathRule
     from datamodel_code_generator.parser._inherited_schemas import (
         InheritedOrderRow,
         InheritedParentRow,
@@ -2216,15 +2217,21 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             for rule in source.pattern_properties
         ]
 
-        required_groups: list[RequiredGroupsRule] = []
-        for rule in source.required_groups:
-            groups = (
-                tuple(group for group in rule.groups if all(keep_names(input_names) for input_names in group))
-                if rule.keyword == "not"
-                else filter_groups(rule.groups)
+        def filter_keyword_groups(keyword: str, groups: RequiredGroups) -> RequiredGroups:
+            if keyword == "not":
+                return tuple(group for group in groups if all(keep_names(input_names) for input_names in group))
+            return filter_groups(groups)
+
+        def filter_group_rules(rules: GroupRules) -> GroupRules:
+            return tuple(
+                (keyword, kept) for keyword, groups in rules if (kept := filter_keyword_groups(keyword, groups))
             )
-            if groups:
-                required_groups.append(RequiredGroupsRule(keyword=rule.keyword, groups=groups))
+
+        required_groups = [
+            RequiredGroupsRule(keyword=rule.keyword, groups=groups)
+            for rule in source.required_groups
+            if (groups := filter_keyword_groups(rule.keyword, rule.groups))
+        ]
         conditional_required = [
             ConditionalRequiredRule(
                 condition=rule.condition,
@@ -2254,6 +2261,22 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 )
             ).then_bounds
             + bounds_rule.else_bounds
+        ]
+        target.required_group_paths = [
+            replace(rule, conditional_rules=conditional_rules)
+            for rule in source.required_group_paths
+            if not rule.path
+            and (
+                conditional_rules := tuple(
+                    replace(
+                        conditional,
+                        then_rules=filter_group_rules(conditional.then_rules),
+                        else_rules=filter_group_rules(conditional.else_rules),
+                    )
+                    for conditional in rule.conditional_rules
+                    if all(keep_names(input_names) for input_names, _ in conditional.condition)
+                )
+            )
         ]
         if target:
             self.extra_template_data[target_path]["schema_runtime_validation"] = target
@@ -4398,10 +4421,17 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         visited_refs: frozenset[_TargetNode],
         property_input_names: Mapping[str, tuple[str, ...]] | None,
     ) -> tuple[
-        list[tuple[JsonSchemaObject | bool, tuple[UniqueItemsRule | ConstantTypesRule | ContainsRule, ...]]],
-        list[UniqueItemsRule | ConstantTypesRule | ContainsRule],
+        list[
+            tuple[
+                JsonSchemaObject | bool,
+                tuple[UniqueItemsRule | ConstantTypesRule | ContainsRule | RequiredGroupsPathRule, ...],
+            ]
+        ],
+        list[UniqueItemsRule | ConstantTypesRule | ContainsRule | RequiredGroupsPathRule],
     ]:
-        return _schema_validators.get_union_path_branch_rules(self, items, path, visited_refs, property_input_names)
+        return _schema_validators.get_union_path_branch_rules(
+            self, items, path, visited_refs, _schema_validators.RuleScope(property_input_names)
+        )
 
     def _iter_union_unique_items_rules(
         self,
@@ -4410,9 +4440,9 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         visited_refs: frozenset[_TargetNode],
         *,
         property_input_names: Mapping[str, tuple[str, ...]] | None = None,
-    ) -> Iterator[UniqueItemsRule | ConstantTypesRule | ContainsRule]:
+    ) -> Iterator[UniqueItemsRule | ConstantTypesRule | ContainsRule | RequiredGroupsPathRule]:
         return _schema_validators.iter_union_path_rules(
-            self, items, path, visited_refs, property_input_names=property_input_names
+            self, items, path, visited_refs, _schema_validators.RuleScope(property_input_names)
         )
 
     def _get_common_executable_unique_items_paths(
@@ -4450,9 +4480,14 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         property_input_names: Mapping[str, tuple[str, ...]] | None = None,
         *,
         include_properties: bool = False,
-    ) -> Iterator[UniqueItemsRule | ConstantTypesRule | ContainsRule]:
+    ) -> Iterator[UniqueItemsRule | ConstantTypesRule | ContainsRule | RequiredGroupsPathRule]:
         return _schema_validators.iter_path_rules(
-            self, obj, path, visited_refs, property_input_names, include_properties=include_properties
+            self,
+            obj,
+            path,
+            visited_refs,
+            _schema_validators.RuleScope(property_input_names),
+            include_properties=include_properties,
         )
 
     def _add_path_rules_validator(

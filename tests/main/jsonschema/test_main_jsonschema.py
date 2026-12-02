@@ -30637,6 +30637,21 @@ exclusiveMinimum and exclusiveMaximum that their then/else branches put on
 properties, uniqueItems array validation, and the JSON type of const and enum
 values: a boolean for a numeric value and a number for a boolean one, which
 Python's `True == 1` lets through, are rejected.
+The oneOf, anyOf and `not` groups of required names that a then or else branch
+holds, directly or through its allOf members and a `$ref` within the same
+document, are checked for the branch the condition selects, as are the required
+names of the branch. A `not` of an anyOf of required-only schemas forbids each
+group. A branch with any other form of these keywords, a conditional inside a
+branch and a `false` branch get no group check.
+A property, array item or map value typed as a class through a `$ref` whose
+siblings the draft applies, or through an allOf with a `$ref` member and no model
+of its own, is checked for the required names, oneOf, anyOf and `not` groups and
+if/then/else branches that sit beside the `$ref`, where the referenced schema
+does not hold them itself. The names are the input names of the referenced class
+once it is generated, else the names of the schema; with
+`--allow-population-by-field-name`, `--alias-generator` or
+`--use-serialization-alias` such a site gets no check. A site in a union that
+has another object branch is not checked either.
 The minContains (1 when absent) and maxContains of a contains are checked by
 counting the items the contains schema accepts, read as JSON Schema reads it,
 where that schema, its subschemas and the schemas it references hold only type,
@@ -30657,9 +30672,14 @@ patterns. `--force-optional` retains its existing behavior. Custom base classes,
 custom templates, and extra template data retain their previous handling of
 undeclared required names.
 
-When generating uniqueItems validation, do not override
+When generating uniqueItems validation, presence-only conditions or
+not-required groups, do not override
 `pydantic_v2/schema_runtime_validation_helpers.jinja2`; custom helper overrides
-are unsupported and generation fails fast.""",
+are unsupported there and generation fails fast.
+For other schemas, a `--custom-template-dir` that overrides that file gets the
+checks 0.106.0 wrote, and generation warns that the oneOf, anyOf and `not`
+groups inside a then or else branch, the checks of a site typed as a referenced
+class and the groups of a `not` of an anyOf are not generated.""",
     input_schema="jsonschema/schema_validators.json",
     cli_args=[
         "--generate-schema-validators",

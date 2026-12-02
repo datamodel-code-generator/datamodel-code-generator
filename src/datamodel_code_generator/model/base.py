@@ -187,6 +187,19 @@ def overrides_builtin_templates(directory: Path) -> bool:
     return directory.resolve() != TEMPLATE_DIR.resolve()
 
 
+_SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH = "pydantic_v2/schema_runtime_validation_helpers.jinja2"
+"""The helper template of ``BaseModel.SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH``, which the parser reads."""
+
+
+def _overrides_runtime_validation_helper(directory: Path | None) -> bool:
+    """Return whether a custom template directory writes its own schema runtime validation helper template."""
+    return (
+        directory is not None
+        and overrides_builtin_templates(directory)
+        and (directory / _SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH).is_file()
+    )
+
+
 _ADDITIONAL_PROPERTIES_REFERENCE_CLASSES_TEMPLATE_DATA_KEY = "additionalPropertiesReferenceClasses"
 _ADDITIONAL_PROPERTIES_TEMPLATE_DATA_KEY = "additionalProperties"
 _ADDITIONAL_PROPERTIES_TYPE_TEMPLATE_DATA_KEY = "additionalPropertiesType"
@@ -3985,7 +3998,13 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
             rules
             and any(
                 getattr(rules, name, None)
-                for name in ("pattern_properties", "required_groups", "conditional_required", "conditional_bounds")
+                for name in (
+                    "pattern_properties",
+                    "required_groups",
+                    "conditional_required",
+                    "conditional_bounds",
+                    "required_group_paths",
+                )
             )
         )
 

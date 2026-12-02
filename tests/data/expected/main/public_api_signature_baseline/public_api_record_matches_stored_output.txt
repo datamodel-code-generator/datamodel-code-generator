@@ -2969,6 +2969,11 @@ class ConditionalBoundsRule
     then_bounds: ConditionalBounds
     else_bounds: ConditionalBounds
 @record(slots=False)
+class ConditionalGroupRules
+    condition: Condition
+    then_rules: GroupRules
+    else_rules: GroupRules
+@record(slots=False)
 class ConditionalRequiredRule
     condition: Condition
     then_groups: RequiredGroups
@@ -2991,6 +2996,8 @@ class ContainsRule
     def __post_init__(self) -> None
     @property
     def uses_json_equality(self) -> bool
+GroupKeyword: TypeAlias = Literal['anyOf', 'oneOf', 'not', 'required']
+GroupRules: TypeAlias = tuple[tuple[GroupKeyword, RequiredGroups], ...]
 class IndependentDeclaredPatternPropertiesRule(PatternPropertiesRule)
 class IndependentModelPatternPropertiesRule(PatternPropertiesRule)
 InputNameGroups: TypeAlias = tuple[InputNames, ...]
@@ -3013,6 +3020,11 @@ class PropertyCountRule
 RequiredGroup: TypeAlias = tuple[InputNames, ...]
 RequiredGroups: TypeAlias = tuple[RequiredGroup, ...]
 @record(slots=False)
+class RequiredGroupsPathRule
+    path: UniqueItemsPath
+    group_rules: GroupRules
+    conditional_rules: tuple[ConditionalGroupRules, ...]
+@record(slots=False)
 class RequiredGroupsRule
     keyword: Literal['anyOf', 'oneOf', 'not']
     groups: RequiredGroups
@@ -3029,6 +3041,7 @@ class SchemaRuntimeValidation
     conditional_bounds: list[ConditionalBoundsRule] = field(default_factory=list, init=False)
     contains: list[ContainsRule] = field(default_factory=list, init=False)
     replace_contains: bool = field(default=False, init=False)
+    required_group_paths: list[RequiredGroupsPathRule] = field(default_factory=list, init=False)
     def __bool__(self) -> bool
     @property
     def data_types(self) -> tuple[DataType, ...]

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "properties": {
+    "id": {"type": "integer", "readOnly": true},
+    "kind": {"type": "string"},
+    "note": {"type": "string"},
+    "tag": {"type": "string"},
+    "range": {"allOf": [{"$ref": "#/$defs/Range"}, {"not": {"required": ["end"]}}]},
+    "frozen": {"readOnly": true, "allOf": [{"$ref": "#/$defs/Range"}, {"required": ["end"]}]}
+  },
+  "$defs": {
+    "Range": {"type": "object", "required": ["start"], "properties": {"start": {"type": "integer"}, "end": {"type": "integer"}}}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"kind": {"const": "a"}}, "required": ["kind"]},
+      "then": {"not": {"required": ["id"]}, "anyOf": [{"required": ["note"]}, {"required": ["tag"]}]}
+    },
+    {"if": {"required": ["id"]}, "then": {"not": {"required": ["tag"]}}}
+  ]
+}

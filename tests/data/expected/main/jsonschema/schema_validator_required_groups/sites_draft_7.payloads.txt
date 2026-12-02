@@ -1,0 +1,3 @@
+{"sibling": {"start": 1, "end": 2}} (valid): accepted/accepted
+{"open": {"start": 1}} (valid): accepted/accepted
+{"open": {"start": 1, "end": 2}} (invalid): rejected/rejected

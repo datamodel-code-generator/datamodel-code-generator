@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Probe",
+  "type": "object",
+  "required": [
+    "scheme"
+  ],
+  "properties": {
+    "scheme": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Ladder"
+        },
+        {
+          "not": {
+            "required": [
+              "end"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "Ladder": {
+      "title": "Ladder",
+      "type": "object",
+      "required": [
+        "start"
+      ],
+      "properties": {
+        "start": {
+          "type": "integer"
+        },
+        "end": {
+          "type": "integer"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

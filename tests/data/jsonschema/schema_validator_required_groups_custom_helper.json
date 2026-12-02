@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pick",
+  "type": "object",
+  "properties": {
+    "kind": {},
+    "a": {"type": "integer"},
+    "b": {"type": "integer"},
+    "c": {"type": "integer"},
+    "d": {"type": "integer"},
+    "e": {"allOf": [{"$ref": "#/$defs/Step"}, {"required": ["size"]}]}
+  },
+  "$defs": {"Step": {"type": "object", "properties": {"size": {"type": "integer"}}}},
+  "if": {"properties": {"kind": {"enum": ["x", ["a"], {"k": true}]}}, "required": ["kind"]},
+  "then": {"required": ["a"], "anyOf": [{"required": ["c"]}, {"required": ["d"]}]},
+  "else": {"required": ["b"]},
+  "not": {"anyOf": [{"required": ["b", "c"]}, {"required": ["b", "d"]}]}
+}

@@ -1,0 +1,5 @@
+{"kind": "a", "note": "n"} (valid): accepted/accepted
+{"kind": "a"} (invalid): rejected/rejected
+{"range": {"start": 1}} (valid): accepted/accepted
+{"range": {"start": 1, "end": 2}} (invalid): rejected/rejected
+{"frozen": {"start": 1}} (invalid): accepted/accepted

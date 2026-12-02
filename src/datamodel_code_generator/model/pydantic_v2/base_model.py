@@ -11,6 +11,7 @@ import re
 from abc import abstractmethod
 from collections import defaultdict
 from dataclasses import replace
+from functools import partial
 from itertools import chain
 from pathlib import Path
 from types import MappingProxyType
@@ -88,10 +89,10 @@ from datamodel_code_generator.model.base import (
     _library_base_class,
     _model_written,
     _ModelKeys,
+    _overrides_runtime_validation_helper,
     _uses_original_template_loader,
     _written_name,
     get_effective_fields,
-    overrides_builtin_templates,
 )
 from datamodel_code_generator.model.field_name import PYDANTIC_BASE_MODEL_ATTRIBUTES, PydanticFieldNameResolver
 from datamodel_code_generator.model.imports import IMPORT_CLASSVAR
@@ -117,6 +118,7 @@ from datamodel_code_generator.model.pydantic_v2._config import (
 from datamodel_code_generator.model.pydantic_v2._output_context import (
     ANNOTATED_CONSTRAINTS_CONTEXT as _ANNOTATED_CONSTRAINTS_CONTEXT,
 )
+from datamodel_code_generator.model.pydantic_v2._schema_runtime_validation import render_core_rule_helpers
 from datamodel_code_generator.model.pydantic_v2.imports import (
     IMPORT_ALIAS_CHOICES,
     IMPORT_ALIAS_GENERATOR_TO_CAMEL,
@@ -1610,7 +1612,14 @@ def _inherits_schema_runtime_validation_base(model: DataModel, local_model_ids: 
     )
 
 
-_HELPER_LAYER_NAMES: tuple[str, ...] = ("Core", "PropertyCount", "ConstantTypes", "ConditionalBounds", "Contains")
+_HELPER_LAYER_NAMES: tuple[str, ...] = (
+    "Core",
+    "PropertyCount",
+    "ConstantTypes",
+    "ConditionalBounds",
+    "Contains",
+    "RequiredGroupPaths",
+)
 """The helper layers, innermost first: the core helper template, then the Python-rendered layers."""
 _HELPER_PREFIXES: dict[tuple[bool, ...], str] = {
     (True, False): "Core",
@@ -1674,7 +1683,82 @@ def _python_layer_rules(runtime_validation: SchemaRuntimeValidation) -> tuple[bo
         bool(runtime_validation.constant_types),
         bool(runtime_validation.conditional_bounds),
         bool(runtime_validation.contains),
+        bool(runtime_validation.required_group_paths),
     )
+
+
+def _join_core_helper(template_text: str, rule_helpers: str) -> str:
+    """Return the built-in core helper with the part ``render_core_rule_helpers`` writes first in its class.
+
+    The part goes right after the class header: Pydantic runs the before validators of a class from the last one
+    written, so its group checks read the values the template's patternProperties rules coerce.
+    """
+    text = template_text.rstrip()
+    if not rule_helpers:
+        return text
+    header, _, body = text.partition("\n")
+    return f"{header}\n{rule_helpers}" + (f"\n\n{body.strip(chr(10))}" if body.strip() else "")
+
+
+_CORE_RULE_GROUP_FACTS: tuple[str, ...] = (
+    "has_required_groups",
+    "has_not_required_groups",
+    "has_conditional_required",
+    "has_required_group_paths",
+)
+"""The facts of ``_helper_template_facts`` whose rows the one group evaluator of the core helper reads."""
+
+
+def _has_conditions(runtime_validation: SchemaRuntimeValidation) -> bool:
+    """Return whether a model has a rule that reads an if condition, which the condition evaluator checks."""
+    return bool(
+        runtime_validation.conditional_required
+        or runtime_validation.conditional_bounds
+        or any(rule.conditional_rules for rule in runtime_validation.required_group_paths)
+    )
+
+
+_CORE_RULE_FACTS: frozenset[str] = frozenset({
+    *_CORE_RULE_GROUP_FACTS,
+    "has_conditions",
+    "has_json_value",
+    "has_conditional_json_equality",
+})
+"""The facts ``render_core_rule_helpers`` reads, which the core helper template, also one a user overrides, never
+sees, so that a copy of an earlier template writes no second group check."""
+
+
+def _core_helper_facts(
+    runtime_validations: list[SchemaRuntimeValidation], *, custom_helper: bool
+) -> tuple[dict[str, bool], dict[str, bool]]:
+    """Return the facts the core helper template reads and those ``render_core_rule_helpers`` reads for a module.
+
+    A helper template a user overrides gets the facts of 0.106.0 and nothing is written beside it: the checks this
+    release adds go into the built-in template only (the parser makes no rule for them under an override).
+    """
+    facts = _helper_template_facts(runtime_validations)
+    if not custom_helper:
+        return {fact: value for fact, value in facts.items() if fact not in _CORE_RULE_FACTS}, facts
+    return {
+        **{fact: value for fact, value in facts.items() if fact not in {"has_required_group_paths", "has_conditions"}},
+        "has_conditional_presence": any(
+            not expected
+            for runtime_validation in runtime_validations
+            for rule in runtime_validation.conditional_required
+            for _names, expected in rule.condition
+        ),
+        "has_conditional_json_equality": any(
+            runtime_validation.conditional_bounds
+            or any(rule.uses_json_equality for rule in runtime_validation.contains)
+            or any(
+                conditional_value_uses_json_equality(value)
+                for rule in runtime_validation.conditional_required
+                for _names, expected in rule.condition
+                for value in expected
+            )
+            for runtime_validation in runtime_validations
+        ),
+    }, {}
 
 
 def _helper_template_facts(runtime_validations: list[SchemaRuntimeValidation]) -> dict[str, bool]:
@@ -1696,27 +1780,16 @@ def _helper_template_facts(runtime_validations: list[SchemaRuntimeValidation]) -
         "has_conditional_required": any(
             runtime_validation.conditional_required for runtime_validation in runtime_validations
         ),
-        "has_conditional_presence": any(
-            not expected
-            for runtime_validation in runtime_validations
-            for rule in runtime_validation.conditional_required
-            for _names, expected in rule.condition
+        "has_required_group_paths": any(
+            runtime_validation.required_group_paths for runtime_validation in runtime_validations
         ),
+        "has_conditions": any(map(_has_conditions, runtime_validations)),
         "has_json_value": any(
-            runtime_validation.conditional_required
-            or runtime_validation.conditional_bounds
-            or runtime_validation.contains
+            _has_conditions(runtime_validation) or runtime_validation.contains
             for runtime_validation in runtime_validations
         ),
         "has_conditional_json_equality": any(
-            runtime_validation.conditional_bounds
-            or any(rule.uses_json_equality for rule in runtime_validation.contains)
-            or any(
-                conditional_value_uses_json_equality(value)
-                for rule in runtime_validation.conditional_required
-                for _names, expected in rule.condition
-                for value in expected
-            )
+            _has_conditions(runtime_validation) or any(rule.uses_json_equality for rule in runtime_validation.contains)
             for runtime_validation in runtime_validations
         ),
         "has_unique_items": any(runtime_validation.unique_items for runtime_validation in runtime_validations),
@@ -2539,6 +2612,7 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
     _CONSTANT_TYPES_VALIDATION_BASE_MARKER: ClassVar[str] = "_constant_types_validation_base"
     _CONDITIONAL_BOUNDS_VALIDATION_BASE_MARKER: ClassVar[str] = "_conditional_bounds_validation_base"
     _CONTAINS_VALIDATION_BASE_MARKER: ClassVar[str] = "_contains_validation_base"
+    _REQUIRED_GROUP_PATHS_VALIDATION_BASE_MARKER: ClassVar[str] = "_required_group_paths_validation_base"
     BASE_CLASS: ClassVar[str] = "pydantic.BaseModel"
     BASE_CLASS_NAME: ClassVar[str] = "BaseModel"
     _READ_BY_PYDANTIC: ClassVar[bool] = True
@@ -2865,23 +2939,19 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
 
         ``local_helpers`` says whether the module renders each helper layer (``_HELPER_LAYER_NAMES``).
         """
-        has_local_core_helper, _, has_local_constant_types_helper, _, has_local_contains_helper = local_helpers
+        has_local_core_helper, _, has_local_constant_types_helper, _, *has_local_path_helpers = local_helpers
         additional_imports = model._additional_imports  # noqa: SLF001
         helper_imports = (IMPORT_MODEL_VALIDATOR, IMPORT_ANY, IMPORT_CLASSVAR)
-        if (
-            any(local_helpers[1:])
-            or not cls._has_custom_schema_runtime_validation_helper(model)
-            or (model.custom_template_dir is not None and not overrides_builtin_templates(model.custom_template_dir))
-        ):
+        facts = _helper_template_facts(runtime_validations)
+        if any(local_helpers[1:]) or not _overrides_runtime_validation_helper(model.custom_template_dir):
             helper_imports += (
                 Import(from_="collections.abc", import_="Mapping", alias="_Mapping", keep_unaliased=True),
             )
         if not uses_generated_generic_base_class:
             helper_imports += (IMPORT_BASE_MODEL,)
-        facts = _helper_template_facts(runtime_validations)
         if (
             has_local_constant_types_helper
-            or has_local_contains_helper
+            or any(has_local_path_helpers)
             or (has_local_core_helper and (facts["has_pattern_properties"] or facts["has_unique_items_regex_paths"]))
         ):
             helper_imports += (Import(import_="re"),)
@@ -2928,7 +2998,8 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
 
         A conditional bounds rule and a contains rule need it for the JSON value of a Python value
         (``_json_schema_json_value``) and the JSON equality of a condition or a matcher
-        (``_json_schema_conditional_equal``), which their layers call on the core helper they are rendered on.
+        (``_json_schema_conditional_equal``), which their layers call on the core helper they are rendered on; a group
+        rule set on a raw path needs its group evaluator (``_validate_json_schema_group_rules``).
         """
         return bool(
             runtime_validation.pattern_properties
@@ -2937,6 +3008,7 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
             or runtime_validation.unique_items
             or runtime_validation.conditional_bounds
             or runtime_validation.contains
+            or runtime_validation.required_group_paths
         )
 
     @classmethod
@@ -2967,6 +3039,7 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
             cls._CONSTANT_TYPES_VALIDATION_BASE_MARKER,
             cls._CONDITIONAL_BOUNDS_VALIDATION_BASE_MARKER,
             cls._CONTAINS_VALIDATION_BASE_MARKER,
+            cls._REQUIRED_GROUP_PATHS_VALIDATION_BASE_MARKER,
         )
 
     @classmethod
@@ -3067,13 +3140,18 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
             render_constant_types_validation_base,
             render_contains_validation_base,
             render_property_count_validation_base,
+            render_required_group_paths_validation_base,
         )
 
+        released_condition = _overrides_runtime_validation_helper(
+            next((model.custom_template_dir for model in models if model.custom_template_dir is not None), None)
+        )
         layer_renderers = (
             render_property_count_validation_base,
             render_constant_types_validation_base,
-            render_conditional_bounds_validation_base,
+            partial(render_conditional_bounds_validation_base, released_condition=released_condition),
             render_contains_validation_base,
+            render_required_group_paths_validation_base,
         )
 
         names = dict(helper_base_class_names)
@@ -3113,26 +3191,24 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
         runtime_validations: list[SchemaRuntimeValidation],
         models: list[DataModel],
     ) -> str:
-        """Render the unchanged core runtime-validation helper template."""
+        """Render the core helper: the built-in template, then the part of ``render_core_rule_helpers``.
+
+        A helper template a user overrides is rendered as 0.106.0 rendered it, with nothing written beside it.
+        """
         custom_template_dir = next(
             (model.custom_template_dir for model in models if model.custom_template_dir is not None),
             None,
         )
-        context: dict[str, Any] = {
-            "schema_runtime_validation_base_class_name": base_class_name,
-            **_helper_template_facts(runtime_validations),
-        }
+        custom_helper = _overrides_runtime_validation_helper(custom_template_dir)
+        template_facts, rule_facts = _core_helper_facts(runtime_validations, custom_helper=custom_helper)
+        context: dict[str, Any] = {"schema_runtime_validation_base_class_name": base_class_name, **template_facts}
+        rule_helpers = render_core_rule_helpers(rule_facts)
         if renderer := _builtin_renderer(
             cls, cls.SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH, custom_template_dir
         ):
-            return renderer(**context)
+            return _join_core_helper(renderer(**context), rule_helpers)
 
-        custom_template_path = (
-            custom_template_dir / cls.SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH
-            if custom_template_dir is not None and overrides_builtin_templates(custom_template_dir)
-            else None
-        )
-        if custom_template_path is not None and custom_template_path.is_file():
+        if custom_template_dir is not None and custom_helper:
             if context["has_conditional_presence"] or context["has_not_required_groups"]:
                 msg = (
                     "Custom schema runtime validation helper overrides do not yet support generated presence-only "
@@ -3141,15 +3217,17 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
                 raise Error(msg)
             if context["has_unique_items"]:
                 msg = (
-                    f"Custom schema runtime validation helper {custom_template_path} overrides do not yet support "
-                    "generated uniqueItems validation. Remove the helper override or disable schema validators."
+                    "Custom schema runtime validation helper "
+                    f"{custom_template_dir / cls.SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH} overrides do "
+                    "not yet support generated uniqueItems validation. Remove the helper override or disable schema "
+                    "validators."
                 )
                 raise Error(msg)
         template = _get_template_with_custom_dir(
             Path(cls.SCHEMA_RUNTIME_VALIDATION_HELPERS_TEMPLATE_FILE_PATH),
             custom_template_dir,
         )
-        return template.render(**context)
+        return _join_core_helper(template.render(**context), rule_helpers)
 
     @classmethod
     @override
@@ -3279,6 +3357,7 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
             render_conditional_bounds_rules,
             render_constant_types_rules,
             render_contains_rules,
+            render_required_group_paths_rules,
             render_unique_items_rules,
         )
 
@@ -3294,6 +3373,9 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
             else (),
             render_contains_rules(runtime_validation.contains)
             if runtime_validation.contains or runtime_validation.replace_contains
+            else (),
+            render_required_group_paths_rules(runtime_validation.required_group_paths)
+            if runtime_validation.required_group_paths
             else (),
         )
         for rule_lines in rule_lines_by_kind:
