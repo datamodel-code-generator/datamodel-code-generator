@@ -858,6 +858,9 @@ jobs:
       EXCLUDE_TESTS: ${{ matrix.exclude_tests }}
       SHARD_PROFILE: ${{ matrix.profile }}
       OS_SELECTION: ${{ matrix.os_selection }}
+      # tox-uv runs the uv Python package, not the setup-uv binary (WINDOWS_UV_VERSION). uv 0.13.11 and 0.13.12
+      # replace the managed Python's minor version link while the tests run; subprocesses then miss python.exe.
+      WINDOWS_TOX_UV_UV_VERSION: "0.13.10"
       WINDOWS_TOX_UV_VERSION: "1.35.2"
       WINDOWS_TOX_VERSION: "4.56.1"
       WINDOWS_UV_VERSION: "0.13.4"
@@ -894,7 +897,7 @@ jobs:
         save-cache: ${{ matrix.shard == 1 }}
     - name: Install tox (Windows)
       if: matrix.os == 'windows-latest'
-      run: uv tool install --python-preference only-managed --python 3.13 "tox==${{ env.WINDOWS_TOX_VERSION }}" --with "tox-uv==${{ env.WINDOWS_TOX_UV_VERSION }}"
+      run: uv tool install --python-preference only-managed --python 3.13 "tox==${{ env.WINDOWS_TOX_VERSION }}" --with "tox-uv==${{ env.WINDOWS_TOX_UV_VERSION }}" --with "uv==${{ env.WINDOWS_TOX_UV_UV_VERSION }}"
     - name: Install tox
       if: matrix.os != 'windows-latest'
       run: uv tool install --python-preference only-managed --python 3.13 tox --with tox-uv
