@@ -106,7 +106,7 @@ input_file_type = "jsonschema"
 [[change.cells]]
 input = ["payload:openapi/modular.yaml::components.schemas.Result"]
 backends = ["dataclasses.dataclass", "msgspec.Struct", "pydantic_v2.BaseModel", "pydantic_v2.dataclass", "typing.TypedDict"]
-options = [["--target-python-version", "3.15", "--class-name", "Payload", "--disable-timestamp", "--openapi-scopes", "schemas", "--strict-nullable"]]
+options = "*"
 aspects = ["type"]
 input_file_type = "openapi"
 
@@ -138,14 +138,14 @@ aspects = ["type"]
 [[change.cells]]
 input = ["payload:jsonschema/bool_before_float_union.json"]
 backends = ["dataclasses.dataclass", "msgspec.Struct", "pydantic_v2.BaseModel", "pydantic_v2.dataclass", "typing.TypedDict"]
-options = [["--target-python-version", "3.15", "--class-name", "Payload", "--disable-timestamp"]]
+options = "*"
 aspects = ["type"]
 input_file_type = "jsonschema"
 
 [[change.cells]]
 input = ["payload:openapi/alias.yaml::components.schemas.Result"]
 backends = ["dataclasses.dataclass", "msgspec.Struct", "pydantic_v2.BaseModel", "pydantic_v2.dataclass", "typing.TypedDict"]
-options = [["--target-python-version", "3.15", "--class-name", "Payload", "--disable-timestamp", "--openapi-scopes", "schemas", "--strict-nullable"]]
+options = "*"
 aspects = ["type"]
 input_file_type = "openapi"
 
@@ -189,7 +189,7 @@ input_file_type = "jsonschema"
 [[change.cells]]
 input = ["payload:jsonschema/collapse_root_models_tuple_items.json"]
 backends = ["dataclasses.dataclass", "msgspec.Struct", "pydantic_v2.BaseModel", "pydantic_v2.dataclass", "typing.TypedDict"]
-options = [["--target-python-version", "3.15", "--class-name", "Payload", "--disable-timestamp"]]
+options = "*"
 aspects = ["type"]
 input_file_type = "jsonschema"
 
@@ -216,27 +216,28 @@ aspects = ["type"]
 [[change.cells]]
 input = ["payload:jsonschema/additional_properties_oneof_schema_with_required_property.json"]
 backends = ["pydantic_v2.BaseModel", "typing.TypedDict"]
-options = [["--target-python-version", "3.15", "--class-name", "Payload", "--disable-timestamp"]]
+options = "*"
 aspects = ["type"]
 input_file_type = "jsonschema"
 
 [[change.cells]]
 input = ["payload:openapi/alias.yaml::components.schemas.model-s.Even-t"]
 backends = ["dataclasses.dataclass", "msgspec.Struct", "pydantic_v2.BaseModel", "pydantic_v2.dataclass", "typing.TypedDict"]
-options = [["--target-python-version", "3.15", "--class-name", "Payload", "--disable-timestamp", "--openapi-scopes", "schemas", "--strict-nullable"]]
+options = "*"
 aspects = ["type"]
 input_file_type = "openapi"
 
 [[change.cells]]
 input = ["payload:openapi/modular.yaml::components.schemas.models.Event"]
 backends = ["dataclasses.dataclass", "msgspec.Struct", "pydantic_v2.BaseModel", "pydantic_v2.dataclass", "typing.TypedDict"]
-options = [["--target-python-version", "3.15", "--class-name", "Payload", "--disable-timestamp", "--openapi-scopes", "schemas", "--strict-nullable"]]
+options = "*"
 aspects = ["type"]
 input_file_type = "openapi"
+
 [[change.cells]]
 input = ["payload:jsonschema/collapse_root_models_tuple_prefix_items.json"]
 backends = ["dataclasses.dataclass", "msgspec.Struct", "pydantic_v2.BaseModel", "pydantic_v2.dataclass", "typing.TypedDict"]
-options = [["--target-python-version", "3.15", "--class-name", "Payload", "--disable-timestamp"]]
+options = "*"
 aspects = ["type"]
 input_file_type = "jsonschema"
 
