@@ -21,6 +21,8 @@ binary-text	api_generation/fastapi_generation/fastapi_render[binary-text].packag
 binary-text	api_generation/fastapi_generation/fastapi_render[binary-text].report.txt
 bodies	api_generation/fastapi_generation/fastapi_render[bodies].package/
 bodies	api_generation/fastapi_generation/fastapi_render[bodies].report.txt
+bool-before-float-union	api_generation/fastapi_generation/fastapi_render[bool-before-float-union].package/
+bool-before-float-union	api_generation/fastapi_generation/fastapi_render[bool-before-float-union].report.txt
 callbacks	api_generation/fastapi_generation/fastapi_render[callbacks].package/
 callbacks	api_generation/fastapi_generation/fastapi_render[callbacks].report.txt
 codec-errors	api_generation/fastapi_generation/fastapi_render[codec-errors].package/	= main/generation_platform/client/bindings/api-traversal//*.py

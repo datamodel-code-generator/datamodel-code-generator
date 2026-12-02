@@ -1,0 +1,39 @@
+[[change]]
+id = "order-bool-before-float-union-members"
+category = "new-surface"
+title = "Write bool before float in a union under an option"
+summary = "--order-bool-before-float-union-members writes the bool members of a union before its first float member, so Pydantic before 2.9, whose union serializer dumps a bool of a float | bool field as 1.0 or 0.0, dumps every value as it was read. The models, the client and the server read the same order. Under --union-mode left_to_right the written order stays, since validation tries the members in that order. The option is in no dated preset, and without it the default output is unchanged."
+refs = ["#1"]
+surface = ["--order-bool-before-float-union-members"]
+covers = [
+    "api_generation/client_generation/client_render[bool-before-float-union-left-to-right].pydantic_v2_BaseModel/",
+    "api_generation/client_generation/client_render[bool-before-float-union-left-to-right].txt",
+    "api_generation/client_generation/client_render[bool-before-float-union].msgspec_Struct/",
+    "api_generation/client_generation/client_render[bool-before-float-union].pydantic_v2_BaseModel/",
+    "api_generation/client_generation/client_render[bool-before-float-union].txt",
+    "api_generation/fastapi_generation/fastapi_render[bool-before-float-union].package/",
+    "api_generation/fastapi_generation/fastapi_render[bool-before-float-union].report.txt",
+    "main/jsonschema/main_jsonschema/bool_before_float_union[dataclasses.dataclass-options8].py",
+    "main/jsonschema/main_jsonschema/bool_before_float_union[msgspec.Struct-options10].py",
+    "main/jsonschema/main_jsonschema/bool_before_float_union[pydantic_v2.BaseModel-options0].py",
+    "main/jsonschema/main_jsonschema/bool_before_float_union[pydantic_v2.BaseModel-options11].py",
+    "main/jsonschema/main_jsonschema/bool_before_float_union[pydantic_v2.BaseModel-options1].py",
+    "main/jsonschema/main_jsonschema/bool_before_float_union[pydantic_v2.BaseModel-options2].py",
+    "main/jsonschema/main_jsonschema/bool_before_float_union[pydantic_v2.BaseModel-options3].py",
+    "main/jsonschema/main_jsonschema/bool_before_float_union[pydantic_v2.BaseModel-options4].py",
+    "main/jsonschema/main_jsonschema/bool_before_float_union[pydantic_v2.BaseModel-options5].py",
+    "main/jsonschema/main_jsonschema/bool_before_float_union[pydantic_v2.BaseModel-options6].py",
+    "main/jsonschema/main_jsonschema/bool_before_float_union[pydantic_v2.dataclass-options7].py",
+    "main/jsonschema/main_jsonschema/bool_before_float_union[typing.TypedDict-options9].py",
+    "main/jsonschema/main_jsonschema/bool_before_float_union_mode[left_to_right].py",
+    "main/jsonschema/main_jsonschema/bool_before_float_union_mode[smart].py",
+    "main/openapi/main_openapi/bool_before_float_nullable_nested[default].py",
+    "main/openapi/main_openapi/bool_before_float_nullable_nested[strict].py",
+    "main/openapi/main_openapi/bool_before_float_nullable_nested[strict_msgspec].py",
+    "main/openapi/main_openapi/bool_before_float_nullable_nested[strict_union].py",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_bool_before_~114f8e93.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_bool_before_~9d449172.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_bool_before_floa~45d1a4dd.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_bool_before_floa~955298e5.errors.txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_bool_before_float_nullable_nested.yaml].txt",
+]

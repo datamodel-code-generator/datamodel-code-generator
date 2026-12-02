@@ -1,0 +1,41 @@
+openapi: 3.0.3
+info:
+  title: Readings
+  version: "1"
+paths: {}
+components:
+  schemas:
+    Setting:
+      anyOf:
+        - type: boolean
+        - type: string
+      nullable: true
+    Reading:
+      type: object
+      required:
+        - level
+        - setting
+      properties:
+        level:
+          anyOf:
+            - type: number
+            - anyOf:
+                - type: boolean
+                - type: string
+              nullable: true
+        setting:
+          anyOf:
+            - type: number
+            - $ref: "#/components/schemas/Setting"
+        optional_level:
+          anyOf:
+            - type: number
+            - anyOf:
+                - type: boolean
+                - type: string
+              nullable: true
+        flag:
+          anyOf:
+            - type: number
+            - type: boolean
+              nullable: true

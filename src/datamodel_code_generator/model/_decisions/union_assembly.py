@@ -4,7 +4,8 @@ Every input is an immutable fact, so the functions read nothing else. ``assemble
 built or rewritten: each builder passes the row of ``UnionRow`` it follows and a ``MemberFacts`` per member. The
 adapters that apply the plan are listed in ``docs/architecture.md``. ``merge_members`` decides which
 written members a union keeps and whether it takes over their None, by rendered text or by projected type.
-``join_union`` writes the members, for type hints and
+``bool_before_float`` decides which members a union of float and bool members moves (#7657); the decision of
+``parser/_union_member_order.py`` applies it to the model graph. ``join_union`` writes the members, for type hints and
 for the ``MISSING`` sentinel of Pydantic fields, which it writes after the hint as rendered, so a union in the hint
 stays nested (``legacy-missing-appended``: ``Union[Optional[Union[str, int]], MISSING]``, where msgspec writes
 ``Union[str, int, None, UnsetType]``).
@@ -15,7 +16,7 @@ the None; the fix of each deletes its row.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Generic, Literal, TypeAlias, TypeVar, final
+from typing import TYPE_CHECKING, Final, Generic, Literal, TypeAlias, TypeVar, final
 
 from datamodel_code_generator._python_syntax import subscript_text
 from datamodel_code_generator._records import record
@@ -30,17 +31,40 @@ __all__ = [
     "MemberFacts",
     "MemberRole",
     "MergedMembers",
+    "OrderKind",
     "UnionPlan",
     "UnionPolicy",
     "UnionRow",
     "UnionRule",
     "WrittenMember",
     "assemble_union",
+    "bool_before_float",
     "join_union",
     "merge_members",
+    "named_order_kind",
 ]
 
 _T = TypeVar("_T")
+
+OrderKind: TypeAlias = Literal["float", "bool"]
+"""What a written member of a union is to ``bool_before_float``: a float or a bool type."""
+
+_FLOAT_NAMES: Final = (
+    "StrictFloat",
+    "confloat",
+    "PositiveFloat",
+    "NegativeFloat",
+    "NonNegativeFloat",
+    "NonPositiveFloat",
+)
+
+_ORDER_KINDS: Final[dict[tuple[str | None, str], OrderKind]] = {
+    (None, "float"): "float",
+    **{("pydantic", name): "float" for name in _FLOAT_NAMES},
+    (None, "bool"): "bool",
+    ("pydantic", "StrictBool"): "bool",
+}
+"""The float and bool types by the module they are imported from (None for a builtin) and their name."""
 
 UnionRow: TypeAlias = Literal[
     "declared",
@@ -227,3 +251,25 @@ def merge_members(members: Iterable[WrittenMember[_T]], /) -> MergedMembers[_T]:
 def join_union(members: Sequence[str], /, *, union_operator: bool) -> str:
     """Write a union of member hints, with ``|`` or as ``Union[...]``."""
     return " | ".join(members) if union_operator else subscript_text("Union", members)
+
+
+def named_order_kind(module: str | None, name: str, /) -> OrderKind | None:
+    """Return whether the type ``name``, imported from ``module`` (None for a builtin), is a float or a bool type."""
+    return _ORDER_KINDS.get((None if module == "builtins" else module, name))
+
+
+def bool_before_float(kinds: Sequence[OrderKind | None], /) -> tuple[int, tuple[int, ...]] | None:
+    """Return the position of a union's first float member and those of the bool members after it, or None.
+
+    ``kinds`` holds what each written member of the union is, in the order the union is written. The bool members
+    after the first float member move, in their order, to just before it; every other member keeps its place, so
+    ``float | str | bool`` is written ``bool | float | str``. The union serializer of Pydantic before 2.9 takes the
+    first member whose serializer accepts a value, and a float's accepts a bool, which it writes as ``1.0``; with every
+    bool member before the float ones each valid payload keeps its value. Nothing moves (None) when no bool member
+    follows a float member.
+    """
+    if (first_float := next((index for index, kind in enumerate(kinds) if kind == "float"), None)) is None:
+        return None
+    if not (moved := tuple(index for index in range(first_float + 1, len(kinds)) if kinds[index] == "bool")):
+        return None
+    return first_float, moved

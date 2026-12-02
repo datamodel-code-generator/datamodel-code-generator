@@ -101,10 +101,14 @@ NotCondition.model_rebuild()
 
 
 class AppliesTo(_Data):
-    """Input and output model types a rule applies to; an empty list means all."""
+    """Input and output model types, and the ``--target-pydantic-version`` values, a rule applies to.
+
+    An empty list means all; a rule that lists target Pydantic versions applies only when the run sets one of them.
+    """
 
     input_file_types: tuple[Literal["openapi", "jsonschema", "asyncapi"], ...] = ()
     output_model_types: tuple[OutputModelTypeName, ...] = ()
+    target_pydantic_versions: tuple[Literal["2", "2.11", "2.12", "2.14"], ...] = ()
 
 
 class Rule(_Data):
@@ -161,6 +165,27 @@ class LoadedRules:
 
     data: RulesData
     values: Mapping[str, Mapping[str, OptionValue]]
+
+
+@dataclass(frozen=True, slots=True)
+class RunScope:
+    """The input file type, output model type and ``--target-pydantic-version`` of a run, which a rule may require."""
+
+    input_file_type: str
+    output_model_type: str
+    target_pydantic_version: str | None
+
+    def admits(self, rule: Rule) -> bool:
+        """Return whether ``rule`` applies to the run: each list of its ``applies_to`` is empty or names the run's."""
+        applies_to = rule.applies_to
+        return (
+            (not applies_to.input_file_types or self.input_file_type in applies_to.input_file_types)
+            and (not applies_to.output_model_types or self.output_model_type in applies_to.output_model_types)
+            and (
+                not applies_to.target_pydantic_versions
+                or self.target_pydantic_version in applies_to.target_pydantic_versions
+            )
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -224,30 +249,12 @@ def format_text(template: str, signals: Signals) -> str:
     return template.format_map({**signals.counts, **{name: value or "none" for name, value in signals.facts.items()}})
 
 
-def _applies(rule: Rule, input_file_type: str, output_model_type: str) -> bool:
-    applies_to = rule.applies_to
-    return (not applies_to.input_file_types or input_file_type in applies_to.input_file_types) and (
-        not applies_to.output_model_types or output_model_type in applies_to.output_model_types
-    )
-
-
-def decide(
-    rules: LoadedRules,
-    signals: Signals,
-    *,
-    input_file_type: str,
-    output_model_type: str,
-    input_stem: str | None,
-) -> list[Decision]:
+def decide(rules: LoadedRules, signals: Signals, *, scope: RunScope, input_stem: str | None) -> list[Decision]:
     """Return one decision per decision group: the first of its rules that applies, fires, and has its values."""
     decided: set[str] = set()
     decisions: list[Decision] = []
     for rule in rules.data.rules:
-        if (
-            rule.decision in decided
-            or not _applies(rule, input_file_type, output_model_type)
-            or not matches(rule.when, signals.counts)
-        ):
+        if rule.decision in decided or not scope.admits(rule) or not matches(rule.when, signals.counts):
             continue
         if (name := pascal_case_input_stem(input_stem, signals.component_names) if rule.value_from else "") is None:
             continue

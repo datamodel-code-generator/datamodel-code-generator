@@ -653,6 +653,16 @@
       "pydantic_v2.BaseModel"
     ]
   },
+  "bool-before-float-union": {
+    "input": "../client/bool-before-float-union.yaml",
+    "model": {
+      "strict_nullable": true,
+      "order_bool_before_float_union_members": true
+    },
+    "package_snapshots": [
+      "pydantic_v2.BaseModel"
+    ]
+  },
   "container-item-nulls": {
     "input": "container-item-nulls.yaml",
     "package_snapshots": [

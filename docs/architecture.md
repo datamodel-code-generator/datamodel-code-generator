@@ -173,16 +173,16 @@ classDiagram
 
 | Config model | Field count | Purpose |
 | --- | ---: | --- |
-| `BaseGenerateConfig` | 292 | Shared generation options. |
-| `GenerateConfig` | 307 | Public `generate()` configuration. |
-| `ParserConfig` | 244 | Base parser dependency injection and parser options. |
-| `JSONSchemaParserConfig` | 246 | JSON Schema parser options. |
-| `OpenAPIParserConfig` | 257 | OpenAPI-specific parser options. |
-| `AsyncAPIParserConfig` | 260 | AsyncAPI-specific parser options. |
-| `XMLSchemaParserConfig` | 247 | XML Schema-specific parser options. |
-| `ProtobufParserConfig` | 247 | Protocol Buffers-specific parser options. |
-| `AvroParserConfig` | 246 | Avro-specific parser options. |
-| `GraphQLParserConfig` | 247 | GraphQL-specific parser options. |
+| `BaseGenerateConfig` | 293 | Shared generation options. |
+| `GenerateConfig` | 308 | Public `generate()` configuration. |
+| `ParserConfig` | 245 | Base parser dependency injection and parser options. |
+| `JSONSchemaParserConfig` | 247 | JSON Schema parser options. |
+| `OpenAPIParserConfig` | 258 | OpenAPI-specific parser options. |
+| `AsyncAPIParserConfig` | 261 | AsyncAPI-specific parser options. |
+| `XMLSchemaParserConfig` | 248 | XML Schema-specific parser options. |
+| `ProtobufParserConfig` | 248 | Protocol Buffers-specific parser options. |
+| `AvroParserConfig` | 247 | Avro-specific parser options. |
+| `GraphQLParserConfig` | 248 | GraphQL-specific parser options. |
 
 ### Formatter Names
 

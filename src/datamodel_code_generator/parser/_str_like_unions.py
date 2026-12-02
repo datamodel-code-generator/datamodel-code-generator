@@ -27,16 +27,17 @@ from typing import TYPE_CHECKING, Final, TypeAlias
 from datamodel_code_generator._container_kinds import CONTAINERS
 from datamodel_code_generator.model._decisions.enum_kind import literal_value_kind
 from datamodel_code_generator.model._decisions.msgspec_str_like import STR, msgspec_str_like_leaf
-from datamodel_code_generator.parser._passes._shared import msgspec_union_members
+from datamodel_code_generator.parser._passes._shared import rewrite_written_members, union_root_members, union_roots
 from datamodel_code_generator.parser._passes.imports import _msgspec_enum_kinds
 from datamodel_code_generator.parser._phases import DecisionPass, live_model_of
 from datamodel_code_generator.reference import _json_number_of
-from datamodel_code_generator.types import _union_members, _written_member, _written_union_members
+from datamodel_code_generator.types import _written_member, _written_union_members
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator, Sequence
+    from collections.abc import Callable, Sequence
 
     from datamodel_code_generator.model.base import DataModel
+    from datamodel_code_generator.parser._passes._shared import MemberRewrite, RewrittenMember
     from datamodel_code_generator.parser._phases import FinalFacts, _DecisionWriter
     from datamodel_code_generator.reference import Reference
     from datamodel_code_generator.types import DataType
@@ -52,29 +53,6 @@ class _UnmergeableError(Exception):
 
 
 _NONE: Final = "None"
-
-_Member: TypeAlias = "DataType | str | tuple[bool | int | str, ...]"
-"""A member a union is written with: a member it holds, a new plain type by name (``str`` or ``None``), or a new
-``Literal`` of the values a merged ``Literal`` holds besides its str values."""
-
-_Rewrite: TypeAlias = "tuple[DataType, tuple[_Member, ...]]"
-"""A union of a field's type tree and the members it is written with."""
-
-
-def _union_roots(data_type: DataType, *, spread: bool = False) -> Iterator[DataType]:
-    """Yield each union of a type tree that no enclosing union spreads, inner ones first.
-
-    A union member that is a union of its own is written as members of the enclosing union, so only the enclosing one
-    is a root; a container member, such as a list of several item types, is a root of its own. The unions are those
-    of the msgspec decoding warnings (``msgspec_union_members``).
-    """
-    members = msgspec_union_members(data_type)
-    for member in data_type.data_types:
-        yield from _union_roots(member, spread=bool(members) and bool(_union_members(member)))
-    if (dict_key := data_type.dict_key) is not None:
-        yield from _union_roots(dict_key)
-    if members and not spread:
-        yield data_type
 
 
 class _Classifier:
@@ -112,7 +90,7 @@ class _Classifier:
                 value = _written_member(model.fields[0].data_type)
                 if value in CONTAINERS:
                     return None
-                if not msgspec_union_members(value):
+                if not union_root_members(value):
                     return self.slot(value, seen | {id(reference)})
                 slots = self._slots(value, seen | {id(reference)})
                 if all(counted is not None for _, counted in slots):
@@ -123,7 +101,7 @@ class _Classifier:
 
     def _slots(self, union: DataType, seen: frozenset[int] = frozenset()) -> list[_Slot]:
         """Return each written member of ``union`` with the str-like member it counts as."""
-        return [(member, self.slot(member, seen)) for member in _written_union_members(msgspec_union_members(union))]
+        return [(member, self.slot(member, seen)) for member in _written_union_members(union_root_members(union))]
 
     def merge(self, union: DataType) -> Sequence[DataType]:
         """Return the written members of ``union`` that one ``str`` replaces, or nothing when it is left as it is.
@@ -147,43 +125,25 @@ def _other_literals(leaf: DataType) -> tuple[bool | int | str, ...]:
     return tuple(value for value in leaf.literals if literal_value_kind(value) not in {STR, "none"})
 
 
-def _rewrites(union: DataType, merged: Sequence[DataType]) -> list[_Rewrite]:
+def _rewrites(union: DataType, merged: Sequence[DataType]) -> list[MemberRewrite]:
     """Return the member lists that write ``union`` with one ``str`` in place of ``merged``, inner unions first.
 
     The ``str`` takes the place of the first merged member as the union is written, followed by ``None`` when a
     merged member admits null and the union writes no ``None`` of its own; a merged ``Literal`` keeps its values
     besides its str values, which ``str`` does not take. A union of its own among the members that loses every member
-    leaves the enclosing union.
+    leaves the enclosing union (``rewrite_written_members``).
     """
     lost = {id(member) for member in merged}
     keeps_null = any(member.admits_none for member in merged) and not any(
-        member.type == _NONE
-        for member in _written_union_members(msgspec_union_members(union))
-        if id(member) not in lost
+        member.type == _NONE for member in _written_union_members(union_root_members(union)) if id(member) not in lost
     )
-    rewrites: list[_Rewrite] = []
-    placed = False
 
-    def rewrite(owner: DataType) -> tuple[_Member, ...]:
-        nonlocal placed
-        members: list[_Member] = []
-        for member in owner.data_types:
-            if id(member) in lost:
-                if not placed:
-                    placed = True
-                    members.extend((STR, _NONE) if keeps_null else (STR,))
-                if member.reference is None and (others := _other_literals(_written_member(member))):
-                    members.append(others)
-            elif _union_members(member) and any(id(leaf) in lost for leaf in _written_union_members(member.data_types)):
-                if inner := rewrite(member):
-                    rewrites.append((member, inner))
-                    members.append(member)
-            else:
-                members.append(member)
-        return tuple(members)
+    def left(member: DataType) -> tuple[RewrittenMember, ...]:
+        if member.reference is None and (others := _other_literals(_written_member(member))):
+            return (others,)
+        return ()
 
-    rewrites.append((union, rewrite(union)))
-    return rewrites
+    return rewrite_written_members(union, lost, merged[0], (STR, _NONE) if keeps_null else (STR,), left)
 
 
 def _merge_msgspec_str_like_union_members(facts: FinalFacts, writer: _DecisionWriter) -> None:
@@ -198,9 +158,7 @@ def _merge_msgspec_str_like_union_members(facts: FinalFacts, writer: _DecisionWr
         for model in facts.live_models
         for field in model.fields
         if (
-            merges := [
-                (union, merged) for union in _union_roots(field.data_type) if (merged := classifier.merge(union))
-            ]
+            merges := [(union, merged) for union in union_roots(field.data_type) if (merged := classifier.merge(union))]
         )
     ]
     for model, field, merges in planned:

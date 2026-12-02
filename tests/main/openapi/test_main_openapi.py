@@ -18723,3 +18723,36 @@ def test_x_python_type_object_component_allof_discriminator_variant(extra_args: 
         input_file_type="openapi",
         extra_args=extra_args,
     )
+
+
+@pytest.mark.parametrize(
+    "options",
+    [
+        pytest.param((), id="default"),
+        pytest.param(("--strict-nullable",), id="strict"),
+        pytest.param(("--strict-nullable", "--no-use-union-operator"), id="strict_union"),
+        pytest.param(("--strict-nullable", "--output-model-type", "msgspec.Struct"), id="strict_msgspec"),
+    ],
+)
+def test_main_openapi_bool_before_float_nullable_nested(options: tuple[str, ...], output_file: Path) -> None:
+    """Write the bool of a nullable member before the float of its union, leaving the None the member held (#7657).
+
+    The bool moves out of the nested ``nullable`` anyOf, which keeps its own None under ``--strict-nullable``; a
+    nullable bool member leaves a None where it was when nothing else in the union admits null. A ``$ref`` to a root
+    model of a nullable union is no bool member and stays.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "bool_before_float_nullable_nested.yaml",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[
+            "--order-bool-before-float-union-members",
+            *options,
+            "--target-python-version",
+            "3.11",
+            "--formatters",
+            "builtin",
+            "--disable-timestamp",
+        ],
+        force_exec_validation=True,
+    )

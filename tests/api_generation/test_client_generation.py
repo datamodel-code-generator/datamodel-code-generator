@@ -293,6 +293,8 @@ def test_client_input(case: str, tmp_path: Path) -> None:
         "asyncapi-server-schemes-v2",
         "fields-strip",
         "fields-strip-nullable",
+        "bool-before-float-union",
+        "bool-before-float-union-left-to-right",
         "asyncapi-optional-tags",
         "asyncapi-events-both-v2",
         "asyncapi-schema-version-v2",

@@ -129,10 +129,10 @@ from datamodel_code_generator.parser._passes._shared import (
     _string_or_identifier_pattern,
     definition_reads,
     get_special_path,
-    msgspec_union_members,
     site_display_name,
     tagged_structs,
     unimported_model_keys,
+    union_root_members,
     union_structs,
     unique_items_plan,
     unused_model_lists,
@@ -934,7 +934,7 @@ def _iter_union_alias_roots(data_type: DataType) -> Iterator[DataType]:
 def _msgspec_refused_union_structs(data_type: DataType) -> _MsgspecRefusal:
     """Return the Struct types of a union msgspec refuses, unless an alias it names is refused on its own."""
     if (
-        not (members := msgspec_union_members(data_type))
+        not (members := union_root_members(data_type))
         or not (refusal := _msgspec_refused_member_structs(members))[0]
         or any(_msgspec_refused_member_structs((root,))[0] for root in _iter_union_alias_roots(data_type))
     ):
@@ -1020,7 +1020,7 @@ def _refused_union_clashes(
     The kinds of an Enum (``_msgspec_enum_clashes``) come first, then those of more than one member
     (``_msgspec_kind_clashes``), which leave the kinds of an Enum to them.
     """
-    if not (members := msgspec_union_members(data_type)):
+    if not (members := union_root_members(data_type)):
         return (), ()
     enum_clashes = _msgspec_enum_clashes(members, literal_enum_ids)
     kind_clashes = _msgspec_kind_clashes(members, enum_clashes)

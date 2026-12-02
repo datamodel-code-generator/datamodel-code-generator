@@ -104,6 +104,7 @@ from datamodel_code_generator.types import (
     DefaultValueRecipe,
     _sole_member,
     _union_members,
+    _written_union_members,
     union_members,
 )
 
@@ -1499,18 +1500,83 @@ def _is_discriminator_wrapper(model: DataModel) -> bool:
     return model.IS_ALIAS or model.IS_ROOT_MODEL
 
 
-def msgspec_union_members(data_type: DataType) -> Sequence[DataType]:
+RewrittenMember: TypeAlias = "DataType | str | tuple[bool | int | str, ...]"
+"""A member a decision writes a union with: a member it holds, a new plain type by name (``str`` or ``None``), or a new
+``Literal`` of values."""
+
+MemberRewrite: TypeAlias = "tuple[DataType, tuple[RewrittenMember, ...]]"
+"""A union of a type tree and the members a decision writes it with (``_DecisionWriter``)."""
+
+
+def union_root_members(data_type: DataType) -> Sequence[DataType]:
     """Return the members of the union a type writes: its own, or the items of a list, set or map of several types.
 
     Such a container writes its items as a union inside it; the items of a tuple are its positions instead. The msgspec
-    decoding warnings (``imports.py:warn_about_msgspec_decoding``) and the decision of
-    ``--merge-msgspec-str-like-union-members`` (``parser/_str_like_unions.py``) read it.
+    decoding warnings (``imports.py:warn_about_msgspec_decoding``) and the decisions that rewrite union members
+    (``parser/_str_like_unions.py``, ``parser/_union_member_order.py``) read it.
     """
     if members := _union_members(data_type):
         return members
     if len(data_type.data_types) > 1 and (data_type in ITEM_CONTAINERS or data_type in MAPPINGS):
         return data_type.data_types
     return ()
+
+
+def union_roots(data_type: DataType, *, spread: bool = False) -> Iterator[DataType]:
+    """Yield each union of a type tree that no enclosing union spreads, inner ones first.
+
+    A union member that is a union of its own is written as members of the enclosing union, so only the enclosing one
+    is a root; a container member, such as a list of several item types, is a root of its own. The unions are those
+    of ``union_root_members``.
+    """
+    members = union_root_members(data_type)
+    for member in data_type.data_types:
+        yield from union_roots(member, spread=bool(members) and bool(_union_members(member)))
+    if (dict_key := data_type.dict_key) is not None:
+        yield from union_roots(dict_key)
+    if members and not spread:
+        yield data_type
+
+
+def rewrite_written_members(
+    union: DataType,
+    removed: Collection[int],
+    before: DataType,
+    inserted: Sequence[RewrittenMember],
+    left: Callable[[DataType], Sequence[RewrittenMember]] = lambda _member: (),
+) -> list[MemberRewrite]:
+    """Return the member lists that write ``union`` without ``removed`` and with ``inserted``, inner unions first.
+
+    ``removed`` names written members of the union by id, each of which leaves the union (or the union of its own
+    among the members) that holds it, writing what ``left`` gives in its place; ``inserted`` goes just before
+    ``before``, a written member too (once, where the union first holds it), into the union that holds it. A union of
+    its own among the members that loses every member leaves the enclosing union.
+    """
+    targets = {*removed, id(before)}
+    rewrites: list[MemberRewrite] = []
+    placed = False
+
+    def rewrite(owner: DataType) -> tuple[RewrittenMember, ...]:
+        nonlocal placed
+        members: list[RewrittenMember] = []
+        for member in owner.data_types:
+            if member is before and not placed:
+                placed = True
+                members.extend(inserted)
+            if id(member) in removed:
+                members.extend(left(member))
+            elif _union_members(member) and any(
+                id(leaf) in targets for leaf in _written_union_members(member.data_types)
+            ):
+                if inner := rewrite(member):
+                    rewrites.append((member, inner))
+                    members.append(member)
+            else:
+                members.append(member)
+        return tuple(members)
+
+    rewrites.append((union, rewrite(union)))
+    return rewrites
 
 
 def _iter_discriminator_data_types(

@@ -1419,6 +1419,20 @@ Model customization:
                         name (Customer, not ModelCustomer); unlike 'full-
                         path', which prefixes with the closest model
                         registered above, as in 0.89.0.
+  --order-bool-before-float-union-members, --no-order-bool-before-float-union-members
+                        Write the bool members of a union before its first
+                        float member, keeping the order of the others (float |
+                        str | bool becomes bool | float | str). The union
+                        serializer of Pydantic before 2.9 takes the first
+                        member that accepts a value, and float accepts a bool,
+                        so a float-first union dumps True and False as 1.0 and
+                        0.0. A strict or constrained float, a type alias of a
+                        float or a bool, and an x-python-type of float or bool
+                        count; a root model, a Literal and an alias of a union
+                        do not. Under --union-mode left_to_right the members
+                        keep the written order, as validation tries them in
+                        that order. Without the option a union keeps the order
+                        the schema gives.
   --order-constructor-fields-by {final-names,written-defaults} [{final-names,written-defaults} ...]
                         Decide the order of constructor fields by each given
                         value. final-names: order the constructor fields of

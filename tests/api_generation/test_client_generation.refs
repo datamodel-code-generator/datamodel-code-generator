@@ -265,6 +265,11 @@ binary-mapped	api_generation/client_generation/client_render[binary-mapped].txt
 binary-text	api_generation/client_generation/client_render[binary-text].dataclasses_dataclass/
 binary-text	api_generation/client_generation/client_render[binary-text].pydantic_v2_BaseModel/
 binary-text	api_generation/client_generation/client_render[binary-text].txt
+bool-before-float-union	api_generation/client_generation/client_render[bool-before-float-union].msgspec_Struct/
+bool-before-float-union	api_generation/client_generation/client_render[bool-before-float-union].pydantic_v2_BaseModel/
+bool-before-float-union	api_generation/client_generation/client_render[bool-before-float-union].txt
+bool-before-float-union-left-to-right	api_generation/client_generation/client_render[bool-before-float-union-left-to-right].pydantic_v2_BaseModel/
+bool-before-float-union-left-to-right	api_generation/client_generation/client_render[bool-before-float-union-left-to-right].txt
 caching	api_generation/client_generation/client_render[caching].pydantic_v2_BaseModel/	= main/generation_platform/client/packages/caching/pydantic_v2_BaseModel//*.py
 caching	api_generation/client_generation/client_render[caching].txt	= main/generation_platform/client/caching.txt
 child-collision	api_generation/client_generation/client_render[child-collision].txt

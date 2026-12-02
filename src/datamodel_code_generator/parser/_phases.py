@@ -274,11 +274,54 @@ class _DecisionWriter:
         for member in merged:
             if (target := copies[id(member)]).reference is not None:
                 self._store.detach_data_type_ref(target)
+        self._set_members(rewrites, copies)
+        self._merged_str_like_unions.append((model, field, tuple(merged)))
+        self._mark_changed(model)
+
+    def order_union_members(
+        self,
+        model: DataModel,
+        field: DataModelFieldBase,
+        rewrites: Sequence[tuple[DataType, Sequence[DataType | str | tuple[bool | int | str, ...]]]],
+    ) -> None:
+        """Write each union of ``rewrites``, a type of ``field`` of ``model``, with its members in their new order.
+
+        Fields share type nodes, so the field gets a copy of its type tree, whose copies of the unions take the copies
+        of their members (``_union_member_order.py``); the nodes stay as the other fields see them.
+        """
+        copied, copies = self._copied_type(field)
+        self._store.replace_field_type(field, copied)
+        self._set_members(rewrites, copies)
+        self._mark_changed(model)
+
+    def order_additional_properties_members(
+        self,
+        model: DataModel,
+        original: DataType,
+        rewrites: Sequence[tuple[DataType, Sequence[DataType | str | tuple[bool | int | str, ...]]]],
+    ) -> None:
+        """Write each union of ``rewrites``, in ``original``, the type of the additional properties of ``model``.
+
+        The model takes a copy of the type tree whose copies of the unions take the copies of their members in their
+        new order (``_union_member_order.py``); the nodes stay as they are.
+        """
+        copied: DataType = self._copy(original)
+        self._set_members(
+            rewrites,
+            {id(source): target for source, target in zip(original.all_data_types, copied.all_data_types, strict=True)},
+        )
+        self._store.replace_additional_properties_type(model, copied)
+        self._mark_changed(model)
+
+    def _set_members(
+        self,
+        rewrites: Sequence[tuple[DataType, Sequence[DataType | str | tuple[bool | int | str, ...]]]],
+        copies: Mapping[int, DataType],
+    ) -> None:
+        """Give the copy of each union of ``rewrites`` the members it is written with (``_rewritten_member``)."""
         for union, members in rewrites:
             target = copies[id(union)]
             self._store.set_nested_data_types(target, [_rewritten_member(target, member, copies) for member in members])
-        self._merged_str_like_unions.append((model, field, tuple(merged)))
-        self._mark_changed(model)
 
     def _copied_type(self, field: DataModelFieldBase) -> tuple[DataType, dict[int, DataType]]:
         """Return a copy of the type tree of ``field``, and the copy of each of its nodes by the id of the node.

@@ -1,0 +1,14 @@
+[[change]]
+id = "order-bool-before-float-union-members-api"
+category = "api"
+title = "Config field for --order-bool-before-float-union-members"
+summary = "The option adds its config field order_bool_before_float_union_members (default False) to the generate and parser configs and the config TypedDicts. Nothing is removed or changed."
+refs = ["#1"]
+decision = ["#1"]
+source = "release-note"
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.config.GenerateConfig"] }
+covers = [
+    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
+]

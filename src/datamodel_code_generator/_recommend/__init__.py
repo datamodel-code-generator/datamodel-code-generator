@@ -24,7 +24,7 @@ from datamodel_code_generator._generation import _infer_input
 from datamodel_code_generator._message_text import for_count
 from datamodel_code_generator._option_names import CONFIG_TABLE, configured_value, option_flag
 from datamodel_code_generator._option_stages import _resolve_preset
-from datamodel_code_generator._recommend._rules import Decision, decide, load_rules
+from datamodel_code_generator._recommend._rules import Decision, RunScope, decide, load_rules
 from datamodel_code_generator._shared_types import DefaultPutDict, Error
 from datamodel_code_generator._source import decoding_from, is_swagger_2, load_data
 from datamodel_code_generator.base_config import BaseGenerateConfig
@@ -764,8 +764,11 @@ def recommend_options(request: RecommendRequest) -> Recommendation:
         decide(
             rules,
             signals,
-            input_file_type=analysed.file_type or "",
-            output_model_type=output_model_type,
+            scope=RunScope(
+                analysed.file_type or "",
+                output_model_type,
+                None if (target := config.target_pydantic_version) is None else target.value,
+            ),
             input_stem=analysed.stem,
         )
         if signals is not None

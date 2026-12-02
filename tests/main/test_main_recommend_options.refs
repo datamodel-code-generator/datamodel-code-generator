@@ -92,6 +92,8 @@ integer-definition-keys	main/main_recommend_options/recommend_options_for_schema
 json	main/main_recommend_options/recommend_options_for_schemas[json].stdout.txt
 jsonschema	main/main_recommend_options/recommend_options_for_schemas[jsonschema].stdout.txt
 jsonschema-naming-strategy-set	main/main_recommend_options/recommend_options_for_schemas[jsonschema-naming-strategy-set].stdout.txt
+number-or-boolean	main/main_recommend_options/recommend_options_for_schemas[number-or-boolean].stdout.txt
+number-or-boolean-pydantic-2-8	main/main_recommend_options/recommend_options_for_schemas[number-or-boolean-pydantic-2-8].stdout.txt
 older-preset	main/main_recommend_options/recommend_options_for_schemas[older-preset].stdout.txt
 openapi-schema-key-component	main/main_recommend_options/recommend_options_for_schemas[openapi-schema-key-component].stdout.txt
 openapi-scopes	main/main_recommend_options/recommend_options_for_schemas[openapi-scopes].stdout.txt

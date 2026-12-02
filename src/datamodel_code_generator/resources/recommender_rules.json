@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "rules_revision": "2026-11-19",
+  "rules_revision": "2026-12-02",
   "calibrated_presets": "20261017",
   "families": [
     "standard",
@@ -362,6 +362,31 @@
       "evidence": [
         "Cat listed by ByName (tag Cat) and ByKey (mapping key cat); without the option ByKey rejected {\"kind\": \"cat\"}, with it Cat takes Literal['Cat', 'cat'] and both unions decode their documents",
         "A variant two discriminator mappings tag differently; with the option each union decodes its own tag"
+      ]
+    },
+    {
+      "id": "unions.bool-before-float",
+      "decision": "bool-before-float-union-members",
+      "applies_to": {
+        "output_model_types": [
+          "pydantic_v2.BaseModel",
+          "pydantic_v2.dataclass"
+        ],
+        "target_pydantic_versions": [
+          "2"
+        ]
+      },
+      "when": {
+        "signal": "number_or_boolean_unions",
+        "op": ">=",
+        "value": 1
+      },
+      "set": {
+        "order_bool_before_float_union_members": true
+      },
+      "reason": "{number_or_boolean_unions} schemas are unions of a number and a boolean, and --target-pydantic-version 2 reaches Pydantic 2.8, whose union serializer dumps a bool of a float-first union as 1.0 or 0.0. With the bool members written first every valid document dumps the values it was read with.",
+      "evidence": [
+        "type [number, boolean] on Pydantic 2.8.2: float | bool dumped true as 1.0, bool | float dumped true; JSON 0, 1 and 1.0 read as floats in both orders"
       ]
     },
     {
@@ -1103,6 +1128,11 @@
     "openapi_scopes": {
       "not_recommended": "style",
       "reason": "Which OpenAPI sections generate models; the project decides which models it needs."
+    },
+    "order_bool_before_float_union_members": {
+      "rules": [
+        "unions.bool-before-float"
+      ]
     },
     "order_constructor_fields_by": {
       "not_recommended": "preset",

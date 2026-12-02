@@ -44405,3 +44405,112 @@ def test_directory_input_same_named_files_order(
                 extra_args=["--disable-timestamp", "--formatters", "builtin"],
                 name="model",
             )
+
+
+@pytest.mark.parametrize(
+    ("output_model_type", "options"),
+    [
+        ("pydantic_v2.BaseModel", ()),
+        ("pydantic_v2.BaseModel", ("--no-use-union-operator",)),
+        ("pydantic_v2.BaseModel", ("--strict-types", "float", "bool", "--field-constraints")),
+        ("pydantic_v2.BaseModel", ("--use-type-alias", "--use-decimal-for-multiple-of", "--field-constraints")),
+        ("pydantic_v2.BaseModel", ("--use-type-alias", "--reuse-model")),
+        (
+            "pydantic_v2.BaseModel",
+            ("--use-type-alias-type", "--use-annotated", "--field-constraints", "--no-use-union-operator"),
+        ),
+        ("pydantic_v2.BaseModel", ("--collapse-root-models",)),
+        ("pydantic_v2.dataclass", ()),
+        ("dataclasses.dataclass", ()),
+        ("typing.TypedDict", ()),
+        ("msgspec.Struct", ()),
+        ("pydantic_v2.BaseModel", ("--no-order-bool-before-float-union-members",)),
+    ],
+)
+def test_main_jsonschema_bool_before_float_union(
+    output_file: Path, output_model_type: str, options: tuple[str, ...]
+) -> None:
+    """Write a bool member of a union before its first float member, which Pydantic before 2.9 dumps as ``1.0`` (#7657).
+
+    With ``--order-bool-before-float-union-members`` the other members keep their order: ``int | bool | float`` and
+    ``bool | float | str``. A constrained number, a strict one, an ``x-python-type`` and a type alias of a number
+    (nullable or reused) are float members, a type alias of a boolean and an ``x-python-type`` of ``bool`` or
+    ``builtins.bool`` a bool member; an integer, a ``Decimal`` (also one an ``x-python-type`` names), a model,
+    a root model, a list of booleans, ``Literal[True]`` and an alias of a union are neither, so ``Gauge | bool``,
+    ``int | bool``, ``float | list[bool]``, ``float | Literal[True]`` and ``NumOrText | bool`` stay. A bool in a union
+    nested in the union moves out of it, so a nested union keeps the None it holds; the types of additional properties
+    are ordered too. Without the option every union keeps the order the schema gives.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "bool_before_float_union.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--order-bool-before-float-union-members",
+            *options,
+            "--output-model-type",
+            output_model_type,
+            "--target-python-version",
+            "3.11",
+            "--formatters",
+            "builtin",
+            "--disable-timestamp",
+        ],
+        force_exec_validation=True,
+    )
+
+
+BOOL_BEFORE_FLOAT_PAYLOADS = ("0", "1", "1.0", "true", "false")
+"""The JSON values of a number-or-boolean field, the numbers 0 and 1 included, which a boolean member also reads."""
+
+
+@pytest.mark.cli_doc(
+    options=["--order-bool-before-float-union-members"],
+    option_description="""Write the bool members of a union before its first float member.
+
+Pydantic before 2.9 dumps a bool of a `float | bool` union as `1.0` or `0.0`, because its union serializer takes the
+first member that accepts the value. With `--order-bool-before-float-union-members` the union is written
+`bool | float`, and every value dumps as it was read. Under `--union-mode left_to_right` the written order stays,
+since validation tries the members in that order.""",
+    input_schema="jsonschema/bool_before_float_union.json",
+    cli_args=["--order-bool-before-float-union-members", "--union-mode", "smart"],
+    golden_output="jsonschema/main_jsonschema/bool_before_float_union_mode[smart].py",
+)
+@pytest.mark.allow_direct_assert("the generated model's values are the payload facts under test")
+@pytest.mark.parametrize(
+    ("union_mode", "decoded"),
+    [
+        pytest.param("left_to_right", (0.0, 1.0, 1.0, 1.0, 0.0), id="left_to_right"),
+        pytest.param("smart", (0.0, 1.0, 1.0, True, False), id="smart"),
+    ],
+)
+def test_main_jsonschema_bool_before_float_union_mode(
+    output_file: Path, union_mode: str, decoded: tuple[float | bool, ...]
+) -> None:
+    """Write the bool members of a union before its first float member, which Pydantic before 2.9 dumps as ``1.0``.
+
+    The union serializer of Pydantic before 2.9 takes the first member that accepts a value, and float accepts a bool,
+    so a ``float | bool`` field dumps ``True`` as ``1.0``. With ``--order-bool-before-float-union-members`` the union is
+    written ``bool | float``, and each JSON value keeps its own type: ``0``, ``1`` and ``1.0`` are floats, ``true`` and
+    ``false`` booleans. Under ``--union-mode left_to_right`` Pydantic takes the first member that accepts a value, so
+    every union keeps the written order even with the option, and with it the values it read without the option: every
+    JSON value of ``value`` is a float, ``true`` included.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "bool_before_float_union.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--order-bool-before-float-union-members",
+            "--union-mode",
+            union_mode,
+            "--target-python-version",
+            "3.11",
+            "--formatters",
+            "builtin",
+            "--disable-timestamp",
+        ],
+    )
+    with _generated_model(output_file, f"bool_before_float_union_{union_mode}", "Reading") as reading:
+        values = tuple(reading.model_validate_json(f'{{"value": {raw}}}').value for raw in BOOL_BEFORE_FLOAT_PAYLOADS)
+        assert [(value, type(value)) for value in values] == [(value, type(value)) for value in decoded]
