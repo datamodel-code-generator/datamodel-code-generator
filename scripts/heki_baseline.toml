@@ -1,6 +1,6 @@
 # heki Ratchet baseline: counts may only shrink (`heki check --update-baseline`).
 version = 7
-written-by = "0.16.0"
+written-by = "0.17.0"
 entries = [
   { rule_code = "IMP101", target = "datamodel_code_generator._python_type_annotation, datamodel_code_generator._python_type_annotation_codec", heuristic = 1 },
   { rule_code = "IMP101", target = "datamodel_code_generator.model, datamodel_code_generator.model._constraints, datamodel_code_generator.model.base, datamodel_code_generator.model.dataclass, datamodel_code_generator.model.field_name, datamodel_code_generator.model.msgspec, datamodel_code_generator.model.pydantic_base, datamodel_code_generator.model.pydantic_v2, datamodel_code_generator.model.pydantic_v2._config, datamodel_code_generator.model.pydantic_v2._schema_runtime_validation, datamodel_code_generator.model.pydantic_v2.base_model, datamodel_code_generator.model.pydantic_v2.dataclass, datamodel_code_generator.model.pydantic_v2.root_model, datamodel_code_generator.model.pydantic_v2.root_model_type_alias, datamodel_code_generator.model.pydantic_v2.type_alias, datamodel_code_generator.model.pydantic_v2.types, datamodel_code_generator.model.pydantic_v2.version, datamodel_code_generator.model.runtime_validation, datamodel_code_generator.model.scalar, datamodel_code_generator.model.type_alias, datamodel_code_generator.model.typed_dict, datamodel_code_generator.model.types, datamodel_code_generator.model.union, datamodel_code_generator.reference, datamodel_code_generator.types", heuristic = 1 },
