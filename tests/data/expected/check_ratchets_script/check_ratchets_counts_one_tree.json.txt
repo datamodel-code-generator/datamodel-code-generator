@@ -34,7 +34,7 @@ exit status 0
   "src/pkg/d.py": 2
  },
  "heki-ignore:MUT201@src": {
-  "src/pkg/d.py": 2
+  "src/pkg/d.py": 1
  },
  "heki-ignore:OPT103@src": {
   "src/pkg/d.py": 1

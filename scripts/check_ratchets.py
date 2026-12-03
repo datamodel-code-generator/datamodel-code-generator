@@ -114,6 +114,7 @@ import argparse
 import ast
 import datetime as dt
 import io
+import itertools
 import json
 import os
 import re
@@ -337,6 +338,7 @@ HEKI_RULES = {
 }
 """The rules of the pinned heki by name (``heki rule --all``): a suppression may name a rule by its code or its name."""
 HEKI_CODE = re.compile(r"(?:EFF|MUT|DATA|OPT|IMP)\d{3}", re.IGNORECASE)
+NOQA_CODE = re.compile(r"[A-Z]+[0-9]+", re.IGNORECASE)
 COMMENT_HINT = re.compile(r"pragma:|ignore|noqa", re.IGNORECASE)
 CALL_HINT = re.compile(
     r"cast|attr\(|attrgetter|__getattribute__|import_module|__import__|filterwarnings|simplefilter|catch_warnings"
@@ -833,7 +835,10 @@ def _comment_keys(text: str) -> list[str]:
         heki += ["heki-ignore:BARE"] if listed is None else [f"heki-ignore:{_heki_rule(rule)}" for rule in listed]
     for match in HEKI_NOQA.finditer(text):
         words = re.findall(r"[\w-]+", match[1] or "")
-        rules = [rule for word in words if HEKI_CODE.fullmatch(rule := _heki_rule(word))]
+        # heki 0.16.0 ends the list at the first word that is not a code or a rule name, so a code in a note after
+        # the list (`E501 see EFF201`) suppresses nothing.
+        listed = itertools.takewhile(lambda word: NOQA_CODE.fullmatch(word) or word.lower() in HEKI_RULES, words)
+        rules = [rule for word in listed if HEKI_CODE.fullmatch(rule := _heki_rule(word))]
         heki += [f"heki-ignore:{rule}" for rule in rules] if words else ["heki-ignore:BARE"]
     return [*pragmas, *ignores, *heki]
 

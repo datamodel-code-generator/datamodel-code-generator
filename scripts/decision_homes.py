@@ -1766,6 +1766,9 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
         ),
         core="`types.py`: `_copied_node`, `_copy_data_type`, `DataType.__deepcopy__`",
         callers=(
+            Caller(
+                "parser/base.py", "Parser", "its body binds the copy as the hook parsers override (`_copy_model_type`)"
+            ),
             Caller("model/base.py"),
             Caller("model/msgspec.py"),
             Caller("model/pydantic_base.py"),
@@ -1795,7 +1798,12 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "`model/base.py:DataModelFieldBase.copy_owning`; `parser/_field_copies.py:_copy_data_model_field` (its "
             "typed form); `parser/_field_rows.py`: `FieldIdentity`, `FieldCopyFacts`"
         ),
-        callers=(Caller("parser/graphql.py"),),
+        callers=(
+            Caller(
+                "parser/base.py", "Parser", "its body binds the copy as the hook parsers override (`_copy_model_field`)"
+            ),
+            Caller("parser/graphql.py"),
+        ),
         unrouted=(
             Caller("model/typed_dict.py", "TypedDict.all_fields"),
             Caller(
@@ -3146,6 +3154,16 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_runtime/model_codecs/shared.py", "ValidatingCodec"),
         ),
         core="`_runtime/model_codecs/shared.py`: `ModelCodec`, `ValidatingCodec` (copied into every client package)",
+        callers=(
+            Caller("_runtime/model_codecs/msgspec_structs.py", "MsgspecCodec"),
+            Caller("_runtime/model_codecs/pydantic_adapters.py", "AdapterCodec"),
+            Caller("_runtime/model_codecs/stdlib_dataclasses.py", "DataclassCodec"),
+            Caller(
+                "_runtime/model_codecs/stdlib_typeddicts.py",
+                "TypedDictCodec",
+                "each backend's codec class derives from the shared one",
+            ),
+        ),
     ),
     DecisionHome(
         decision=(
@@ -5331,6 +5349,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
         homes=(Home("enums.py", "_ExitCode"),),
         core="`enums.py`: `_ExitCode` (`OK`, `DIFF`, `ERROR`, `INTERRUPTED`)",
         callers=(
+            Caller("_shared_types.py", "Exit", "the public enum of the exit codes takes its members from the home"),
             Caller("__main__.py", "_print_json_schema"),
             Caller("_agent_skill_cli.py"),
             Caller("_target_cli.py"),
