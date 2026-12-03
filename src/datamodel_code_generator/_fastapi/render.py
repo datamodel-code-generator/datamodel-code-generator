@@ -1103,8 +1103,7 @@ class ServerRenderer:  # ruff: ignore[too-many-public-methods]
             case "request":
                 return module.name("fastapi", "Request")
             case "principal":
-                anonymous = spec.security is not None and spec.security.anonymous
-                return module.optional(principal) if anonymous else principal
+                return _optional_principal(module, spec, principal)
             case "native" | "adapter" if argument.parameter is not None:
                 return _parameter_type(module, argument.parameter)
             case "media_type":
@@ -1510,7 +1509,11 @@ def _wiring(module: Module, services: str, *, secured: bool) -> str:
 
 def _principal_type(module: Module, spec: OperationSpec) -> str:
     """Return the type of the principal an operation's handler receives, with None when it accepts no credentials."""
-    principal = module.local("_runtime.server.security", "PrincipalT")
+    return _optional_principal(module, spec, module.local("_runtime.server.security", "PrincipalT"))
+
+
+def _optional_principal(module: Module, spec: OperationSpec, principal: str) -> str:
+    """Return the principal type with None added when the operation accepts no credentials (the one decision)."""
     return module.optional(principal) if spec.security is not None and spec.security.anonymous else principal
 
 
