@@ -40,6 +40,7 @@ from scripts.fact_tables import (
 from scripts.pass_decls import DECISION_DECLS, PASS_DECLS, PassDecl, PassKind, Scope
 from tests.capabilities import needs
 from tests.conftest import assert_output
+from tests.test_check_ratchets_script import _repository, _stable
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
@@ -125,6 +126,72 @@ def test_the_package_has_no_heki_finding_beyond_the_baseline(tmp_path: Path) -> 
         "baseline entries the code no longer reaches: run heki check --config scripts/heki.toml --baseline "
         "scripts/heki_baseline.toml --update-baseline src\n" + result.stderr
     )
+
+
+RUN = ("MUT201", "Model.fields", "fields")
+ENVIRONMENT = ("EFF201", "no-environment-reads:reads-environment", "no-environment-reads")
+PASS = ("EFF201", "pass:run:Model.fields", "pass:run")
+GLUE = ("EFF201", "pass-glue:Parser.state", "pass-glue")
+HASH_SPLIT = ("MUT204", '<any>.partition("#")', "hash-split")
+UNKNOWN_KIND = ("EFF201", "new-boundary:Model.fields", "new-boundary")
+"""Baseline entries as (rule, target, contract): a write, a read of the environment, a write of a pass, a write between
+the passes, a cut at ``#`` and a boundary of a kind the counter has no key and no help for."""
+
+
+def _baseline(sites: dict[tuple[str, str, str], int]) -> str:
+    """Return a baseline of version 7 with an entry of each (rule, target, contract) and its count of sites."""
+    entries = "".join(
+        f'  {{ path = "src/pkg/a.py", qualname = "run", rule_code = "{rule}", target = \'{target}\', count = {count}, '
+        f'contracts = ["{contract}"] }},\n'
+        for (rule, target, contract), count in sites.items()
+    )
+    return f'version = 7\nwritten-by = "0.16.0"\nentries = [\n{entries}]\n'
+
+
+RATCHET_CASES: dict[str, tuple[str | None, str]] = {
+    "grows": (_baseline({RUN: 1}), _baseline({RUN: 3})),
+    "shrinks": (_baseline({RUN: 3}), _baseline({RUN: 1})),
+    "environment-swap": (_baseline({RUN: 2, ENVIRONMENT: 1}), _baseline({RUN: 1, ENVIRONMENT: 2})),
+    "hash-split-swap": (_baseline({RUN: 2, HASH_SPLIT: 1}), _baseline({RUN: 1, HASH_SPLIT: 2})),
+    "pass-boundaries": (_baseline({RUN: 1, ENVIRONMENT: 1}), _baseline({RUN: 1, ENVIRONMENT: 1, PASS: 1, GLUE: 1})),
+    "kind-swap": (_baseline({RUN: 1, ENVIRONMENT: 1, PASS: 1}), _baseline({RUN: 1, ENVIRONMENT: 2})),
+    "kind-moves": (_baseline({RUN: 1, ENVIRONMENT: 1, PASS: 1, GLUE: 1}), _baseline({RUN: 1, PASS: 2, GLUE: 1})),
+    "effect-boundaries-shrink": (
+        _baseline({RUN: 1, ENVIRONMENT: 1, PASS: 1, GLUE: 1}),
+        _baseline({RUN: 1, PASS: 1, GLUE: 1}),
+    ),
+    "unknown-boundary-kind": (_baseline({RUN: 1, ENVIRONMENT: 1}), _baseline({RUN: 1, UNKNOWN_KIND: 1})),
+    "unreadable": (None, "version = 7\n[[entries]\n"),
+    "no-contracts": (
+        None,
+        _baseline({RUN: 1}).replace("version = 7", "version = 5").replace(', contracts = ["fields"]', ""),
+    ),
+}
+"""Baselines of the base and the head revision (``None``: the base has none) whose counts the ratchet compares."""
+
+
+@needs("heki")
+@pytest.mark.parametrize("case", RATCHET_CASES)
+def test_the_ratchet_counts_the_baseline_per_contract(
+    case: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """scripts/check_ratchets.py counts the sites ``heki baseline summary`` gives per contract.
+
+    The sites of each kind of effect boundary count under a key of their own, those of the hash-split contract under
+    its source rule and the rest under one key, so a site of one kind cannot pay for another. A baseline the summary
+    refuses, or whose entries name no contract (a version before 7), is unreadable, and so is a boundary of a kind the
+    counter has no help for: both fail.
+    """
+    base, head = RATCHET_CASES[case]
+    for name in ("GITHUB_EVENT_NAME", "GITHUB_REF"):
+        monkeypatch.delenv(name, raising=False)
+    baseline = check_ratchets.HEKI_BASELINE
+    repository = _repository(tmp_path, {baseline: base} if base else {}, {baseline: head})
+    monkeypatch.chdir(repository)
+
+    code = check_ratchets.main(["--base", "base", "--enforce"])
+
+    assert_output(f"exit status {code}\n{_stable(capsys.readouterr().out)}")
 
 
 MODULE_LEVEL_CYCLES = """\

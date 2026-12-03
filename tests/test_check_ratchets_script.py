@@ -122,74 +122,6 @@ JUSTIFIED_VIOLATIONS: dict[str, tuple[str, ...]] = {"group": ("rule:tests/test_d
 FROZEN_EXEMPT_FILES = frozenset({Path("test_d.py")})
 """,
 }
-HEKI_BASELINE = """version = 2
-
-[[entries]]
-path = "src/pkg/a.py"
-qualname = "run"
-rule_code = "MUT201"
-target = "Model.fields"
-count = 1
-"""
-HEKI_ENVIRONMENT = """
-[[entries]]
-path = "src/pkg/a.py"
-qualname = "<module>"
-rule_code = "EFF201"
-target = "no-environment-reads:reads-environment"
-count = 1
-"""
-"""A baseline entry of the environment boundary, whose sites count under their own key."""
-HEKI_PASS = """
-[[entries]]
-path = "src/pkg/a.py"
-qualname = "run"
-rule_code = "EFF201"
-target = "pass:run:Model.fields"
-count = 1
-"""
-"""A baseline entry of a pass boundary, which counts under the key of its own kind."""
-HEKI_GLUE = """
-[[entries]]
-path = "src/pkg/a.py"
-qualname = "loop"
-rule_code = "EFF201"
-target = "pass-glue:Parser.state"
-count = 1
-"""
-"""A baseline entry of the glue between the passes, which counts under the key of its own kind."""
-HEKI_HASH_SPLIT = """
-[[entries]]
-path = "src/pkg/a.py"
-qualname = "cut"
-rule_code = "MUT204"
-target = '<any>.partition("#")'
-count = 1
-"""
-"""A baseline entry of the hash-split contract, which counts under the source rule's key in the file it names."""
-HEKI_UNKNOWN_KIND = """
-[[entries]]
-path = "src/pkg/a.py"
-qualname = "run"
-rule_code = "EFF201"
-target = "new-boundary:Model.fields"
-count = 1
-"""
-"""A baseline entry of a boundary kind the counter has no key and no help for."""
-HEKI_V5_START = "version = 5\nentries = [\n"
-HEKI_V5_RUN = '  { path = "src/pkg/a.py", qualname = "run", rule_code = "MUT201", target = "Model.fields" },\n'
-HEKI_V5_STOP = HEKI_V5_RUN.replace('"run"', '"stop"')
-HEKI_V5_ENVIRONMENT = (
-    '  { path = "src/pkg/a.py", qualname = "<module>", rule_code = "EFF201", '
-    'target = "no-environment-reads:reads-environment", heuristic = 1 },\n'
-)
-HEKI_V5_END = "]\n"
-"""The entries of a baseline of version 5, which leaves out ``count = 1`` and ``heuristic = 0``: an entry without a
-count counts once."""
-HEKI_V7_START = 'version = 7\nwritten-by = "0.16.0"\nentries = [\n'
-HEKI_V7_RUN = HEKI_V5_RUN.replace(" },", ', contracts = ["fields"] },')
-HEKI_V7_ENVIRONMENT = HEKI_V5_ENVIRONMENT.replace(" },", ', contracts = ["no-environment-reads"] },')
-"""The entries of a baseline of version 7, which names the contracts of an entry beside the fields of version 5."""
 ALLOWLIST = 'FROZEN_EXEMPT_FILES = frozenset({"a.py"})\n'
 HOOK_START = """repos:
 - repo: https://github.com/astral-sh/ruff-pre-commit
@@ -716,121 +648,6 @@ def show(flag: bool) -> None:
         },
         "args": ["--enforce"],
     },
-    "heki-baseline-grows": {
-        "base": {"scripts/heki_baseline.toml": HEKI_BASELINE},
-        "head": {
-            "scripts/heki_baseline.toml": HEKI_BASELINE.replace("count = 1", "count = 2")
-            + HEKI_BASELINE.removeprefix("version = 2\n").replace('"run"', '"stop"')
-        },
-        "args": ["--enforce"],
-    },
-    "heki-baseline-environment-swap": {
-        "base": {"scripts/heki_baseline.toml": HEKI_BASELINE.replace("count = 1", "count = 2") + HEKI_ENVIRONMENT},
-        "head": {"scripts/heki_baseline.toml": HEKI_BASELINE + HEKI_ENVIRONMENT.replace("count = 1", "count = 2")},
-        "args": ["--enforce"],
-    },
-    "heki-baseline-hash-split-swap": {
-        "base": {"scripts/heki_baseline.toml": HEKI_BASELINE.replace("count = 1", "count = 2") + HEKI_HASH_SPLIT},
-        "head": {
-            "scripts/heki_baseline.toml": HEKI_BASELINE
-            + HEKI_HASH_SPLIT
-            + HEKI_HASH_SPLIT.replace("a.py", "b.py").replace("partition", "split")
-        },
-        "args": ["--enforce"],
-    },
-    "heki-baseline-pass-boundaries": {
-        "base": {"scripts/heki_baseline.toml": HEKI_BASELINE + HEKI_ENVIRONMENT},
-        "head": {"scripts/heki_baseline.toml": HEKI_BASELINE + HEKI_ENVIRONMENT + HEKI_PASS + HEKI_GLUE},
-        "args": ["--enforce"],
-    },
-    "heki-baseline-kind-swap": {
-        "base": {"scripts/heki_baseline.toml": HEKI_BASELINE + HEKI_ENVIRONMENT + HEKI_PASS},
-        "head": {"scripts/heki_baseline.toml": HEKI_BASELINE + HEKI_ENVIRONMENT.replace("count = 1", "count = 2")},
-        "args": ["--enforce"],
-    },
-    "heki-baseline-kind-moves": {
-        "base": {"scripts/heki_baseline.toml": HEKI_BASELINE + HEKI_ENVIRONMENT + HEKI_PASS + HEKI_GLUE},
-        "head": {"scripts/heki_baseline.toml": HEKI_BASELINE + HEKI_PASS.replace("count = 1", "count = 2") + HEKI_GLUE},
-        "args": ["--enforce"],
-    },
-    "heki-baseline-effect-boundaries-shrink": {
-        "base": {"scripts/heki_baseline.toml": HEKI_BASELINE + HEKI_ENVIRONMENT + HEKI_PASS + HEKI_GLUE},
-        "head": {"scripts/heki_baseline.toml": HEKI_BASELINE + HEKI_PASS + HEKI_GLUE},
-        "args": ["--enforce"],
-    },
-    "heki-baseline-unknown-boundary-kind": {
-        "base": {"scripts/heki_baseline.toml": HEKI_BASELINE + HEKI_ENVIRONMENT},
-        "head": {"scripts/heki_baseline.toml": HEKI_BASELINE + HEKI_UNKNOWN_KIND},
-        "args": ["--enforce"],
-    },
-    "heki-baseline-shrinks": {
-        "base": {"scripts/heki_baseline.toml": HEKI_BASELINE.replace("count = 1", "count = 3")},
-        "head": {"scripts/heki_baseline.toml": HEKI_BASELINE},
-        "args": ["--enforce"],
-    },
-    "heki-baseline-version-5-grows": {
-        "base": {"scripts/heki_baseline.toml": HEKI_V5_START + HEKI_V5_RUN + HEKI_V5_ENVIRONMENT + HEKI_V5_END},
-        "head": {
-            "scripts/heki_baseline.toml": HEKI_V5_START
-            + HEKI_V5_RUN
-            + HEKI_V5_STOP
-            + HEKI_V5_ENVIRONMENT
-            + HEKI_V5_ENVIRONMENT.replace("<module>", "other")
-            + HEKI_V5_END
-        },
-        "args": ["--enforce"],
-    },
-    "heki-baseline-version-5-mixed-counts-shrink": {
-        "base": {
-            "scripts/heki_baseline.toml": HEKI_V5_START
-            + HEKI_V5_RUN.replace(" },", ", count = 2 },")
-            + HEKI_V5_STOP
-            + HEKI_V5_END
-        },
-        "head": {"scripts/heki_baseline.toml": HEKI_V5_START + HEKI_V5_RUN + HEKI_V5_STOP + HEKI_V5_END},
-        "args": ["--enforce"],
-    },
-    "heki-baseline-version-5-rewrite-of-older-version": {
-        "base": {
-            "scripts/heki_baseline.toml": HEKI_BASELINE.replace("version = 2", "version = 4")
-            + HEKI_ENVIRONMENT.replace("count = 1", "count = 1\nheuristic = 0")
-        },
-        "head": {"scripts/heki_baseline.toml": HEKI_V5_START + HEKI_V5_RUN + HEKI_V5_ENVIRONMENT + HEKI_V5_END},
-        "args": ["--enforce"],
-    },
-    "heki-baseline-version-7-rewrite-of-version-5": {
-        "base": {"scripts/heki_baseline.toml": HEKI_V5_START + HEKI_V5_RUN + HEKI_V5_ENVIRONMENT + HEKI_V5_END},
-        "head": {"scripts/heki_baseline.toml": HEKI_V7_START + HEKI_V7_RUN + HEKI_V7_ENVIRONMENT + HEKI_V5_END},
-        "args": ["--enforce"],
-    },
-    "heki-baseline-unknown-version-omitted-count": {
-        "head": {"scripts/heki_baseline.toml": "version = 8\nentries = [\n" + HEKI_V7_RUN + HEKI_V5_END},
-        "args": ["--enforce"],
-    },
-    "heki-baseline-version-4-omitted-count": {
-        "head": {
-            "scripts/heki_baseline.toml": HEKI_BASELINE.replace("version = 2", "version = 4").replace("count = 1\n", "")
-        },
-        "args": ["--enforce"],
-    },
-    "heki-baseline-version-5-unreadable-count": {
-        "head": {
-            "scripts/heki_baseline.toml": HEKI_V5_START + HEKI_V5_RUN.replace(" },", ', count = "one" },') + HEKI_V5_END
-        },
-        "args": ["--enforce"],
-    },
-    "heki-baseline-unreadable": {
-        "head": {"scripts/heki_baseline.toml": "version = 2\n[[entries]\n"},
-        "args": ["--enforce"],
-    },
-    "heki-baseline-unreadable-count": {
-        "head": {"scripts/heki_baseline.toml": HEKI_BASELINE.replace("count = 1", 'count = "one"')},
-        "args": ["--enforce"],
-    },
-    "heki-baseline-unreadable-shape": {
-        "head": {"scripts/heki_baseline.toml": "version = 2\nentries = 3\n"},
-        "args": ["--enforce"],
-    },
     "allowlist-unreadable": {
         "base": {"tests/assert_helper_allowlists.py": ALLOWLIST},
         "head": {
@@ -1230,7 +1047,10 @@ def test_check_ratchets_reports_a_failing_base_copy(
 def test_check_ratchets_counts_one_tree(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Without a base the script prints each key's count; --count prints them per file; --ruff-pin the hook's pin."""
+    """Without a base the script prints each key's count; --count prints them per file; --ruff-pin the hook's pin.
+
+    --heki-pin prints the version the ``heki`` dependency group pins.
+    """
     repository = _repository(tmp_path, {}, OTHER_KINDS)
     monkeypatch.chdir(repository / "src")
     code = check_ratchets.main([])
@@ -1239,3 +1059,8 @@ def test_check_ratchets_counts_one_tree(
     assert_output(f"exit status {code}\n{capsys.readouterr().out}", name="json")
     code = check_ratchets.main(["--ruff-pin"])
     assert_output(f"exit status {code}\n{capsys.readouterr().out}", name="ruff-pin")
+    pyproject = repository / "pyproject.toml"
+    groups = '\n[dependency-groups]\nheki = ["heki-other", "heki==1.2"]\n'
+    pyproject.write_text(pyproject.read_text(encoding="utf-8") + groups, encoding="utf-8")
+    code = check_ratchets.main(["--heki-pin"])
+    assert_output(f"exit status {code}\n{capsys.readouterr().out}", name="heki-pin")

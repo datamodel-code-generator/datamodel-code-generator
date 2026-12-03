@@ -35,7 +35,7 @@ the area is ``src``, ``tests``, ``scripts`` or ``other``; keys of configuration 
   on any site, whatever the base holds. The base-relative rules (``lost-last-caller``) report candidates that need
   coverage data to decide: a run with ``--base`` prints them and never fails on them. ``source-rule:hash-split``
   counts the cuts of a string at ``#`` outside the reference home, which heki's ``hash-split`` contract reports: the
-  sites of its baseline entries, per file (`HASH_SPLIT_TARGETS`).
+  sites of its baseline entries (`HASH_SPLIT_CONTRACT`).
 - ``private-scope-walk``, in ``scripts`` and ``tests``: a check that reads bindings, scopes, imports or comments with
   ``ast``, ``symtable`` or ``tokenize`` itself instead of through ``scripts/_source_model.py`` (`scope_walk_sites`),
   read by origin with the model; the model and its test are not counted.
@@ -58,12 +58,14 @@ the area is ``src``, ``tests``, ``scripts`` or ``other``; keys of configuration 
 - ``expected:env-override`` and ``expected:conditional``: the ``.refs`` lines that carry an environment predicate
   (``@...``) and those marked conditional (``?``), per sidecar. They are reported in the table and never fail.
 - Entries: ty rules below error, coverage ``omit`` and ``exclude`` lists (by text), pytest ``ignore`` warning filters
-  and the direct-assert exemption list, heki's baseline (the sum of the site counts of its entries:
-  ``allowlist:heki-baseline:EFF201:<kind>`` for the effect boundaries, the reads of the environment the package runs
-  in, the fact writes of the passes and the facts a decision reads, one key per kind of boundary (`BOUNDARY_ADVICE`),
-  so that no other key and no other kind budgets a site and a rise prints the help of its kind;
+  and the direct-assert exemption list, heki's baseline (its sites per contract as ``heki baseline summary`` counts
+  them, so heki of the version the ``heki`` dependency group pins runs: ``allowlist:heki-baseline:EFF201:<kind>`` for
+  the effect boundaries, the reads of the environment the package runs in, the fact writes of the passes and the facts
+  a decision reads, one key per kind of boundary (`BOUNDARY_ADVICE`), so that no other key and no other kind budgets a
+  site and a rise prints the help of its kind;
   ``source-rule:hash-split`` for the sites of the ``hash-split`` contract; ``allowlist:heki-baseline`` for the rest;
-  an entry of no known kind counts under ``allowlist:heki-baseline:EFF201:unreadable``, which always fails), and the
+  a site of no known kind counts under ``allowlist:heki-baseline:EFF201:unreadable``, and a baseline the summary
+  refuses or whose entries name no contract under ``allowlist:heki-baseline:unreadable``, which always fail), and the
   allowlists of the test style and architecture checks (``allowlist:<NAME>:unreadable`` when one is written in a form
   this script cannot read).
 - ``stored-list:<test>:items``, ``stored-list:<test>:lines`` and ``stored-list:<test>:blind``: the lists that a test
@@ -118,8 +120,10 @@ import itertools
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
+import sysconfig
 import tarfile
 import tempfile
 import tokenize
@@ -153,10 +157,9 @@ if TYPE_CHECKING:
 
 SCRIPT = "scripts/check_ratchets.py"
 HEKI_BASELINE = "scripts/heki_baseline.toml"
-HEKI_BASELINE_OMITTING_DEFAULTS = (5, 6, 7)
-"""The versions of heki's baseline format whose entries leave out ``count = 1`` (and ``heuristic = 0``, which no tally
-reads): an entry of these versions without a ``count`` counts once; in older versions, and in a newer one until it is
-listed here, it is unreadable. Version 7 adds the ``contracts`` of an entry, which no tally reads either."""
+HEKI_UNREADABLE_KEY = "allowlist:heki-baseline:unreadable"
+"""The key of a baseline that ``heki baseline summary`` refuses or whose entries name no contract (versions before 7,
+which heki reads without their contracts): the counter cannot budget its sites per contract."""
 HEKI_OWN_KEY_RULES = frozenset({"EFF201"})
 """The heki rules whose baseline sites count under a key per kind of boundary (`heki_boundary_key`): no other key
 budgets them, so a new site cannot be paid for by a site of another rule or of another kind."""
@@ -195,6 +198,9 @@ each with the help its key prints on a rise."""
 
 
 HASH_SPLIT_KEY = "source-rule:hash-split"
+HASH_SPLIT_CONTRACT = "hash-split"
+"""The name of heki's contract of the cuts at ``#`` (scripts/build_heki_contracts.py), whose baseline sites count under
+``HASH_SPLIT_KEY``."""
 HASH_SPLIT_TARGETS = (
     '<any>.split("#")',
     '<any>.rsplit("#")',
@@ -207,9 +213,8 @@ HASH_SPLIT_TARGETS = (
     '<any>.split(sep="#")',
     '<any>.rsplit(sep="#")',
 )
-"""The calls that cut a string at ``#`` or find ``#`` in it, which heki's ``hash-split`` contract allows only in the
-reference home (scripts/build_heki_contracts.py): the baseline sites of these targets count under ``HASH_SPLIT_KEY``,
-per file, as the source rule that checked them before counted them, and under no other key."""
+"""The calls that cut a string at ``#`` or find ``#`` in it, which heki's `HASH_SPLIT_CONTRACT` allows only in the
+reference home (scripts/build_heki_contracts.py)."""
 HASH_SPLIT_ADVICE = (
     "Cut references through the reference home `_json_pointer.py` (`document_part`, `fragment_part`, "
     "`reference_tokens`, ...); add a function there when none fits"
@@ -508,6 +513,10 @@ ADVICE = {
     "unreadable-source-rule": (
         "The source model refuses the file (the error is named), so no source rule can read its sites. Fix the file, "
         "or give the model a rule and a form for it (scripts/_source_model.py, tests/data/source_forms/)."
+    ),
+    f"unreadable-{HEKI_UNREADABLE_KEY}": (
+        "`heki baseline summary` refuses the baseline, or its entries name no contract (a version before 7): rewrite "
+        "it with `heki baseline upgrade` or `heki check --update-baseline`, so that the counter can read it."
     ),
     f"unreadable-{heki_boundary_key('EFF201', 'unreadable')}": (
         "The baseline holds an effect-boundary entry of a kind this script has no help for: add the kind and its help "
@@ -1116,45 +1125,57 @@ def _method_owner(statement: ast.stmt, names: frozenset[str]) -> str:
     return _listed_name(owner, names)
 
 
-def _heki_baseline_tally(tally: Tally, root: Path) -> None:
-    """Count the sites of heki's baseline, those of `HEKI_OWN_KEY_RULES` under a key per rule and kind of boundary.
+def heki_pin(root: Path) -> str:
+    """Return the heki version that the ``heki`` dependency group of the tree at ``root`` pins (``heki==<version>``)."""
+    group = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))["dependency-groups"]["heki"]
+    return next(pin.removeprefix("heki==") for pin in group if pin.startswith("heki=="))
 
-    The kind is the one the entry's target names (`boundary_kind`), so each kind is budgeted on its own
-    (`heki_boundary_key`). The sites of the ``hash-split`` contract (`HASH_SPLIT_TARGETS`) count under
-    ``HASH_SPLIT_KEY`` in the file the entry names. A file that is not entries with integer counts is unreadable, and
-    so is an entry of those rules whose kind `BOUNDARY_ADVICE` does not know: no help could say how to fix it. An entry
-    of a baseline of a version among `HEKI_BASELINE_OMITTING_DEFAULTS` without a ``count`` has the count 1.
+
+def _heki() -> str:
+    """Return the heki of this interpreter's environment, else the one on the ``PATH``."""
+    return shutil.which("heki", path=sysconfig.get_path("scripts")) or "heki"
+
+
+def _heki_baseline_tally(tally: Tally, root: Path) -> None:
+    """Count the sites of heki's baseline as ``heki baseline summary`` counts them, per contract.
+
+    The sites of `HEKI_OWN_KEY_RULES` in an effect boundary count under a key per rule and kind of boundary (the kind
+    its contract's name says, `boundary_kind`), so each kind is budgeted on its own (`heki_boundary_key`); those of the
+    ``MUT204`` rule in the `HASH_SPLIT_CONTRACT` under ``HASH_SPLIT_KEY``; the rest under ``allowlist:heki-baseline``.
+    A baseline the summary refuses, or one with entries that name no contract (versions before 7), is unreadable, and
+    so is an effect-boundary site of a kind `BOUNDARY_ADVICE` does not know: no help could say how to fix it.
     """
     file = root / HEKI_BASELINE
+    if not file.is_file():
+        return
+    command = [_heki(), "baseline", "summary", "--output-format", "json", str(file)]
+    summary = subprocess.run(command, capture_output=True, text=True, check=False)
     try:
-        document = tomllib.loads(file.read_text(encoding="utf-8")) if file.is_file() else {}
-        count_default = 1 if document.get("version") in HEKI_BASELINE_OMITTING_DEFAULTS else None
+        document = json.loads(summary.stdout) if summary.returncode == 0 else {}
+        rest = document["total"]["sites"]
         counted = [
-            (
-                entry.get("count", count_default),
-                entry.get("rule_code"),
-                entry.get("target", ""),
-                entry.get("path", HEKI_BASELINE),
-            )
-            for entry in document.get("entries", [])
+            (contract["kind"], contract["name"], rule["rule_code"], rule["sites"])
+            for contract in document["contracts"]
+            for rule in contract["rules"]
         ]
-    except (tomllib.TOMLDecodeError, AttributeError, TypeError):
-        counted = [(None, None, "", HEKI_BASELINE)]
-    for count, rule, target, path in counted:
-        kind = boundary_kind(str(target))
-        key, site = "allowlist:heki-baseline", HEKI_BASELINE
-        if type(count) is not int:
-            key += ":unreadable"
-        elif rule == "MUT204" and target in HASH_SPLIT_TARGETS:
-            key, site = HASH_SPLIT_KEY, str(path)
-        elif rule not in HEKI_OWN_KEY_RULES:
-            pass
-        elif kind in BOUNDARY_ADVICE:
-            key = heki_boundary_key(rule, kind)
+    except (json.JSONDecodeError, KeyError, TypeError):
+        tally.add(HEKI_UNREADABLE_KEY, HEKI_BASELINE)
+        return
+    for kind, name, rule, sites in counted:
+        boundary = boundary_kind(name)
+        if kind == "call-owners" and name == HASH_SPLIT_CONTRACT and rule == "MUT204":
+            key, site = HASH_SPLIT_KEY, HEKI_BASELINE
+        elif kind != "effect-boundaries" or rule not in HEKI_OWN_KEY_RULES:
+            continue
+        elif boundary in BOUNDARY_ADVICE:
+            key, site = heki_boundary_key(rule, boundary), HEKI_BASELINE
         else:
-            key, site = heki_boundary_key(rule, "unreadable"), f"{HEKI_BASELINE} (no boundary kind {kind!r})"
-        for _ in range(count if type(count) is int else 1):
+            key, site = heki_boundary_key(rule, "unreadable"), f"{HEKI_BASELINE} (no boundary kind {boundary!r})"
+        rest -= sites
+        for _ in range(sites):
             tally.add(key, site)
+    for _ in range(rest):
+        tally.add("allowlist:heki-baseline", HEKI_BASELINE)
 
 
 def boundary_kind(name: str) -> str:
@@ -1841,6 +1862,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--count", type=Path, help="print the counts of this tree as JSON")
     parser.add_argument("--ruff", help="ruff executable (default: this interpreter's ruff module)")
     parser.add_argument("--ruff-pin", action="store_true", help="print the ruff version the pre-commit hook pins")
+    parser.add_argument("--heki-pin", action="store_true", help="print the heki version the heki dependency group pins")
     args = parser.parse_args(argv)
     ruff = [args.ruff] if args.ruff else [sys.executable, "-m", "ruff"]
     if args.count:
@@ -1850,6 +1872,9 @@ def main(argv: list[str] | None = None) -> int:
     head_root = Path(top.stdout.decode().strip()) if top.returncode == 0 else Path.cwd()
     if args.ruff_pin:
         print(_ruff_hook(head_root).rev.removeprefix("v"))
+        return 0
+    if args.heki_pin:
+        print(heki_pin(head_root))
         return 0
     sys.stderr.write(_pin_note(head_root, ruff))
     if not args.base:

@@ -170,9 +170,11 @@ from scripts.check_ratchets import (
     ENVIRONMENT_ADVICE,
     GLUE_ADVICE,
     HASH_SPLIT_ADVICE,
+    HASH_SPLIT_CONTRACT,
     HASH_SPLIT_TARGETS,
     PASS_ADVICE,
     WHEN_ADVICE,
+    heki_pin,
 )
 from scripts.decision_homes import BUILDER_HOMES, DECISION_HOMES, LAYER, Caller, Home, Mark
 from scripts.fact_tables import (
@@ -1721,7 +1723,7 @@ def hash_split_contracts() -> list[str]:
     return [
         _table(
             "call-owners",
-            name="hash-split",
+            name=HASH_SPLIT_CONTRACT,
             targets=list(HASH_SPLIT_TARGETS),
             allowed_callers=[f"{REFERENCE_HOME}:*"],
             references="calls",
@@ -2168,8 +2170,7 @@ def when_contracts(repo: Repo, options: Iterable[str] = WHEN_OPTIONS) -> list[st
 
 def required_version() -> str:
     """Return the ``required-version`` of the contracts: at least the heki that the ``heki`` dependency group pins."""
-    group = tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))["dependency-groups"]["heki"]
-    return f">={next(pin.removeprefix('heki==') for pin in group if pin.startswith('heki=='))}"
+    return f">={heki_pin(ROOT)}"
 
 
 def generate() -> str:
