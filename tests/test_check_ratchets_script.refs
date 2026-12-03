@@ -39,6 +39,7 @@ heki-baseline-kind-swap	check_ratchets_script/check_ratchets_against_base[heki-b
 heki-baseline-pass-boundaries	check_ratchets_script/check_ratchets_against_base[heki-baseline-pass-boundaries].txt
 heki-baseline-shrinks	check_ratchets_script/check_ratchets_against_base[heki-baseline-shrinks].txt
 heki-baseline-unknown-boundary-kind	check_ratchets_script/check_ratchets_against_base[heki-baseline-unknown-boundary-kind].txt
+heki-baseline-unknown-version-omitted-count	check_ratchets_script/check_ratchets_against_base[heki-baseline-unknown-version-omitted-count].txt	= check_ratchets_script/check_ratchets_against_base[heki-baseline-unreadable].txt
 heki-baseline-unreadable	check_ratchets_script/check_ratchets_against_base[heki-baseline-unreadable].txt
 heki-baseline-unreadable-count	check_ratchets_script/check_ratchets_against_base[heki-baseline-unreadable-count].txt	= check_ratchets_script/check_ratchets_against_base[heki-baseline-unreadable].txt
 heki-baseline-unreadable-shape	check_ratchets_script/check_ratchets_against_base[heki-baseline-unreadable-shape].txt	= check_ratchets_script/check_ratchets_against_base[heki-baseline-unreadable].txt
@@ -47,6 +48,7 @@ heki-baseline-version-5-grows	check_ratchets_script/check_ratchets_against_base[
 heki-baseline-version-5-mixed-counts-shrink	check_ratchets_script/check_ratchets_against_base[heki-baseline-version-5-mixed-counts-shrink].txt
 heki-baseline-version-5-rewrite-of-older-version	check_ratchets_script/check_ratchets_against_base[heki-baseline-version-5-rewrite-of-older-version].txt
 heki-baseline-version-5-unreadable-count	check_ratchets_script/check_ratchets_against_base[heki-baseline-version-5-unreadable-count].txt	= check_ratchets_script/check_ratchets_against_base[heki-baseline-unreadable].txt
+heki-baseline-version-7-rewrite-of-version-5	check_ratchets_script/check_ratchets_against_base[heki-baseline-version-7-rewrite-of-version-5].txt	= check_ratchets_script/check_ratchets_against_base[heki-baseline-version-5-rewrite-of-older-version].txt
 hidden-by-config	check_ratchets_script/check_ratchets_against_base[hidden-by-config].txt
 hook-exclude-widened	check_ratchets_script/check_ratchets_against_base[hook-exclude-widened].txt
 import-cycles	check_ratchets_script/check_ratchets_against_base[import-cycles].txt

@@ -152,9 +152,10 @@ if TYPE_CHECKING:
 
 SCRIPT = "scripts/check_ratchets.py"
 HEKI_BASELINE = "scripts/heki_baseline.toml"
-HEKI_BASELINE_OMITTING_DEFAULTS = 5
-"""The version of heki's baseline format whose entries leave out ``count = 1`` (and ``heuristic = 0``, which no tally
-reads): an entry of that version without a ``count`` counts once, in older versions it is unreadable."""
+HEKI_BASELINE_OMITTING_DEFAULTS = (5, 6, 7)
+"""The versions of heki's baseline format whose entries leave out ``count = 1`` (and ``heuristic = 0``, which no tally
+reads): an entry of these versions without a ``count`` counts once; in older versions, and in a newer one until it is
+listed here, it is unreadable. Version 7 adds the ``contracts`` of an entry, which no tally reads either."""
 HEKI_OWN_KEY_RULES = frozenset({"EFF201"})
 """The heki rules whose baseline sites count under a key per kind of boundary (`heki_boundary_key`): no other key
 budgets them, so a new site cannot be paid for by a site of another rule or of another kind."""
@@ -1117,12 +1118,12 @@ def _heki_baseline_tally(tally: Tally, root: Path) -> None:
     (`heki_boundary_key`). The sites of the ``hash-split`` contract (`HASH_SPLIT_TARGETS`) count under
     ``HASH_SPLIT_KEY`` in the file the entry names. A file that is not entries with integer counts is unreadable, and
     so is an entry of those rules whose kind `BOUNDARY_ADVICE` does not know: no help could say how to fix it. An entry
-    of a baseline of version `HEKI_BASELINE_OMITTING_DEFAULTS` without a ``count`` has the count 1.
+    of a baseline of a version among `HEKI_BASELINE_OMITTING_DEFAULTS` without a ``count`` has the count 1.
     """
     file = root / HEKI_BASELINE
     try:
         document = tomllib.loads(file.read_text(encoding="utf-8")) if file.is_file() else {}
-        count_default = 1 if document.get("version") == HEKI_BASELINE_OMITTING_DEFAULTS else None
+        count_default = 1 if document.get("version") in HEKI_BASELINE_OMITTING_DEFAULTS else None
         counted = [
             (
                 entry.get("count", count_default),
