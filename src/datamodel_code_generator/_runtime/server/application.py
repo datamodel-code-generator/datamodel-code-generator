@@ -7,7 +7,7 @@ import sys
 from collections.abc import Awaitable, Callable, Coroutine, Iterable, Mapping, MutableMapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Final, NoReturn, TypeAlias, TypeGuard, TypeVar, cast
+from typing import TYPE_CHECKING, Any, Final, Generic, NoReturn, TypeAlias, TypeVar, cast
 from urllib.parse import unquote_to_bytes
 
 from fastapi import APIRouter
@@ -26,6 +26,11 @@ if TYPE_CHECKING:
     from starlette.types import Receive, Scope, Send
 
 MethodT = TypeVar("MethodT")
+T = TypeVar("T")
+PrincipalT = TypeVar("PrincipalT")
+PrincipalT_co = TypeVar("PrincipalT_co", covariant=True)
+ServicesT = TypeVar("ServicesT")
+ServicesT_co = TypeVar("ServicesT_co", covariant=True)
 _REQUEST_VALUES: Final = frozenset({"input", "ctx", "url"})
 _LOCATIONS: Final = {"path": 0, "query": 1, "header": 2, "cookie": 3}
 """The order of FastAPI's records by location; a body comes after every parameter."""
@@ -243,35 +248,46 @@ def _segmented(scope: Scope) -> str | None:
     return path[:start] + tail
 
 
-def _coroutine_function(value: object) -> TypeGuard[Callable[..., Awaitable[object]]]:
+def _coroutine_function(value: object) -> bool:
     """Return whether calling a value, a function or an object with an async __call__, returns a coroutine."""
     return inspect.iscoroutinefunction(value) or inspect.iscoroutinefunction(getattr(value, "__call__", None))  # noqa: B004
 
 
-def _awaitable(authorize: Callable[..., object]) -> Callable[..., Awaitable[object]]:
-    """Return an authorize callback to await: a coroutine function as it is, any other run in the threadpool.
+def _is_awaitable(value: Awaitable[T] | T) -> TypeIs[Awaitable[T]]:
+    return inspect.isawaitable(value)
+
+
+def _awaitable(authorize: Callable[..., PrincipalT | Awaitable[PrincipalT]]) -> Callable[..., Awaitable[PrincipalT]]:
+    """Return an authorize callback to await: a coroutine function called where it runs, any other in the threadpool.
 
     An awaitable that the other returns is awaited too, so its result or its rejection is the callback's.
     """
-    if _coroutine_function(authorize):
-        return authorize
+    direct = _coroutine_function(authorize)
 
-    async def threaded(requirements: object, credentials: object) -> object:
-        result = await run_in_threadpool(authorize, requirements, credentials)
-        return await result if inspect.isawaitable(result) else result
+    async def awaited(requirements: object, credentials: object) -> PrincipalT:
+        result: PrincipalT | Awaitable[PrincipalT] = (
+            authorize(requirements, credentials)
+            if direct
+            else await run_in_threadpool(authorize, requirements, credentials)
+        )
+        return await result if _is_awaitable(result) else result
 
-    return threaded
+    return awaited
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
-class Wiring:
-    """What route adders connect: the services by group, the authorize callback, and operation dependencies."""
+class Wiring(Generic[ServicesT_co, PrincipalT_co]):
+    """What route adders connect: the services by group, the authorize callback, and operation dependencies.
 
-    services: Mapping[str, Any]
-    authorize: object
+    `services` is the generated TypedDict of the router's groups, so each adder reads its group's service with its
+    Protocol type, and the principal the authorize callback returns has the type that service takes.
+    """
+
+    services: ServicesT_co
+    authorize: Callable[..., PrincipalT_co | Awaitable[PrincipalT_co]] | None
     dependencies: Mapping[str, Sequence[Depends]]
 
-    def authorizer(self) -> Callable[..., Awaitable[object]]:
+    def authorizer(self) -> Callable[..., Awaitable[PrincipalT_co]]:
         """Return the authorize callback to await, which a secured operation needs before it is registered."""
         if not callable(authorize := self.authorize):
             msg = "An authorize callback is required because the selected operations use security"
@@ -279,7 +295,7 @@ class Wiring:
         return _awaitable(authorize)
 
 
-Route: TypeAlias = tuple[str, Callable[[APIRouter, Wiring], None]]
+Route: TypeAlias = tuple[str, Callable[[APIRouter, Wiring[ServicesT, PrincipalT]], None]]
 
 
 async def validation_error_handler(  # noqa: RUF029 - Starlette runs a synchronous handler in the threadpool.
@@ -391,10 +407,10 @@ def _is_sequence(value: object) -> TypeIs[Sequence[object]]:
 
 
 def build(  # noqa: PLR0913
-    routes: tuple[Route, ...],
+    routes: tuple[Route[ServicesT, PrincipalT], ...],
     *,
-    services: Mapping[str, Any],
-    authorize: object = None,
+    services: ServicesT,
+    authorize: Callable[..., PrincipalT | Awaitable[PrincipalT]] | None = None,
     dependencies: Sequence[Depends],
     operation_dependencies: Mapping[str, Any] | None,
     prefix: str,
@@ -415,7 +431,7 @@ def build(  # noqa: PLR0913
         if not (_is_sequence(items) and all(isinstance(item, Depends) for item in items)):
             msg = f"operation_dependencies[{name!r}] must be a sequence of Depends(...) values"
             raise TypeError(msg)
-    wiring = Wiring(services=services, authorize=authorize, dependencies=own)
+    wiring = Wiring[ServicesT, PrincipalT](services=services, authorize=authorize, dependencies=own)
     router = RawPathRouter(prefix=prefix, dependencies=dependencies, route_class=RawPathRoute)
     for _, add in routes:
         add(router, wiring)

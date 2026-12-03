@@ -10,6 +10,14 @@ def {{ builder.name }}(
 
 {{ imports }}
 
+
+class {{ services_name }}({{ services_bases }}):
+    """The service of each router group, as the route adders read it."""
+{%- for field in services_fields %}
+    {{ field.name }}: {{ field.annotation }}
+{%- endfor %}
+
+
 {% if routes -%}
 ROUTES: {{ final }} = (
 {%- for route in routes %}

@@ -4,7 +4,7 @@
 """Endpoints of the router operations; regenerate them instead of editing."""
 
 from collections.abc import Sequence
-from typing import Annotated, Final
+from typing import Annotated, Final, TypedDict
 
 from fastapi import APIRouter, Cookie, Query, params
 from fastapi.responses import Response
@@ -17,9 +17,15 @@ from .._runtime.server.responses import dispatch as dispatch_1
 from ..services import RouterService
 
 
+class Services(TypedDict):
+    """The service of each router group, as the route adders read it."""
+
+    router: RouterService
+
+
 def _add_wiring(
     router_1: APIRouter,
-    wiring_1: Wiring,
+    wiring_1: Wiring[Services, object],
 ) -> None:
     router_2: RouterService = wiring_1.services['router']
     wiring_handler_1 = checked_1(
@@ -75,7 +81,7 @@ def build_router(
     """Register the router operations on a new router, literal paths first."""
     return build(
         (*LITERAL_ROUTES, *TEMPLATED_ROUTES),
-        services={'router': router},
+        services=Services(router=router),
         dependencies=dependencies,
         operation_dependencies=operation_dependencies,
         prefix=prefix,

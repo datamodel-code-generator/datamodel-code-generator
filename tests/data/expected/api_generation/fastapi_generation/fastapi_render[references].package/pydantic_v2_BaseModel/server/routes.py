@@ -4,7 +4,7 @@
 """Endpoints of every operation; regenerate them instead of editing."""
 
 from collections.abc import Sequence
-from typing import Annotated, Final
+from typing import Annotated, Final, Generic, TypedDict
 
 import models
 from fastapi import APIRouter, Body, Depends, Header, Query, Security, params
@@ -25,11 +25,17 @@ from ._runtime.server.security import (
 from .services import Service
 
 
+class Services(TypedDict, Generic[PrincipalT]):
+    """The service of each router group, as the route adders read it."""
+
+    service: Service[PrincipalT]
+
+
 def _add_list_pets(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services[PrincipalT], PrincipalT],
 ) -> None:
-    service: Service[object] = wiring.services['service']
+    service: Service[PrincipalT] = wiring.services['service']
     list_pets_handler = checked(
         service.list_pets,
         'The service.list_pets method of GET /pets',
@@ -43,7 +49,7 @@ def _add_list_pets(
         bearer_alias: Annotated[
             HTTPAuthorizationCredentials | None, Security(security.bearer_alias)
         ],
-    ) -> object:
+    ) -> PrincipalT:
         return await authenticate(
             ((('bearer_alias', ()),),),
             {'bearer_alias': bearer_alias},
@@ -53,7 +59,7 @@ def _add_list_pets(
 
     def list_pets(
         *,
-        principal: Annotated[object, Depends(list_pets_principal)],
+        principal: Annotated[PrincipalT, Depends(list_pets_principal)],
         limit: Annotated[
             Annotated[int, Field(ge=1)] | None, Query(alias='limit')
         ] = None,
@@ -88,9 +94,9 @@ def _add_list_pets(
 
 def _add_create_pet(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services[PrincipalT], PrincipalT],
 ) -> None:
-    service: Service[object] = wiring.services['service']
+    service: Service[PrincipalT] = wiring.services['service']
     create_pet_handler = checked(
         service.create_pet,
         'The service.create_pet method of POST /pets',
@@ -102,7 +108,7 @@ def _add_create_pet(
     async def create_pet_principal(
         *,
         library_key: Annotated[str | None, Security(security.library_key)],
-    ) -> object:
+    ) -> PrincipalT:
         return await authenticate(
             ((('library_key', ()),),),
             {'library_key': library_key},
@@ -112,7 +118,7 @@ def _add_create_pet(
 
     def create_pet(
         *,
-        principal: Annotated[object, Depends(create_pet_principal)],
+        principal: Annotated[PrincipalT, Depends(create_pet_principal)],
         X_Trace: Annotated[
             str | None, Header(alias='X-Trace', convert_underscores=False)
         ] = None,
@@ -143,9 +149,9 @@ def _add_create_pet(
 
 def _add_list_owners(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services[PrincipalT], PrincipalT],
 ) -> None:
-    service: Service[object] = wiring.services['service']
+    service: Service[PrincipalT] = wiring.services['service']
     list_owners_handler = checked(
         service.list_owners,
         'The service.list_owners method of GET /owners',
@@ -157,7 +163,7 @@ def _add_list_owners(
     async def list_owners_principal(
         *,
         metadata_key: Annotated[str | None, Security(security.metadata_key)],
-    ) -> object:
+    ) -> PrincipalT:
         return await authenticate(
             ((('metadata_key', ()),),),
             {'metadata_key': metadata_key},
@@ -167,7 +173,7 @@ def _add_list_owners(
 
     def list_owners(
         *,
-        principal: Annotated[object, Depends(list_owners_principal)],
+        principal: Annotated[PrincipalT, Depends(list_owners_principal)],
         limit: Annotated[
             Annotated[int, Field(ge=1)] | None, Query(alias='limit')
         ] = None,
@@ -213,7 +219,7 @@ def build_router(
     """Register every operation on a new router, literal paths first."""
     return build(
         (*LITERAL_ROUTES, *TEMPLATED_ROUTES),
-        services={'service': service},
+        services=Services(service=service),
         authorize=authorize,
         dependencies=dependencies,
         operation_dependencies=operation_dependencies,

@@ -4,7 +4,7 @@
 """Build the router and the application of every selected operation from the services that implement them."""
 
 from collections.abc import Sequence
-from typing import Any, Final
+from typing import Any, Final, Generic, TypedDict
 
 from fastapi import APIRouter, FastAPI, params
 
@@ -20,6 +20,15 @@ from ._runtime.server.security import (
 )
 from .routers import router, security, wiring
 from .services import RouterService, SecurityService, WiringService
+
+
+class Services(TypedDict, Generic[PrincipalT]):
+    """The service of each router group, as the route adders read it."""
+
+    wiring: WiringService[PrincipalT]
+    router: RouterService
+    security: SecurityService[PrincipalT]
+
 
 ROUTES: Final = (
     *wiring.LITERAL_ROUTES,
@@ -45,7 +54,7 @@ def build_router(
     """Register every operation on a new router, literal paths first."""
     return build(
         ROUTES,
-        services={'wiring': wiring, 'router': router, 'security': security},
+        services=Services(wiring=wiring, router=router, security=security),
         authorize=authorize,
         dependencies=dependencies,
         operation_dependencies=operation_dependencies,

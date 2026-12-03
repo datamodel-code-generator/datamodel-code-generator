@@ -4,7 +4,7 @@
 """Endpoints of the default operations; regenerate them instead of editing."""
 
 from collections.abc import Sequence
-from typing import Annotated, Final
+from typing import Annotated, Final, TypedDict
 
 import nullable_results_basemodel_models
 from fastapi import APIRouter, Body, Depends, Query, params
@@ -17,9 +17,15 @@ from .._runtime.server.responses import dispatch
 from ..services import DefaultService
 
 
+class Services(TypedDict):
+    """The service of each router group, as the route adders read it."""
+
+    default: DefaultService
+
+
 def _add_get_text(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_text_handler = checked(
@@ -55,7 +61,7 @@ def _add_get_text(
 
 def _add_head_text(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     head_text_handler = checked(
@@ -90,7 +96,7 @@ def _add_head_text(
 
 def _add_get_list(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_list_handler = checked(
@@ -127,7 +133,7 @@ def _add_get_list(
 
 def _add_get_name(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_name_handler = checked(
@@ -163,7 +169,7 @@ def _add_get_name(
 
 def _add_get_value(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_value_handler = checked(
@@ -199,7 +205,7 @@ def _add_get_value(
 
 def _add_get_anything(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_anything_handler = checked(
@@ -234,7 +240,7 @@ def _add_get_anything(
 
 def _add_get_pet(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_pet_handler = checked(
@@ -269,7 +275,7 @@ def _add_get_pet(
 
 def _add_get_thing(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_thing_handler = checked(
@@ -305,7 +311,7 @@ def _add_get_thing(
 
 def _add_get_note(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_note_handler = checked(
@@ -340,7 +346,7 @@ def _add_get_note(
 
 def _add_post_memo(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_memo_handler = checked(
@@ -381,7 +387,7 @@ def _add_post_memo(
 
 def _add_get_range(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_range_handler = checked(
@@ -417,7 +423,7 @@ def _add_get_range(
 
 def _add_get_accepted(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_accepted_handler = checked(
@@ -453,7 +459,7 @@ def _add_get_accepted(
 
 def _add_get_default(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_default_handler = checked(
@@ -489,7 +495,7 @@ def _add_get_default(
 
 def _add_get_error(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_error_handler = checked(
@@ -524,7 +530,7 @@ def _add_get_error(
 
 def _add_get_ok(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_ok_handler = checked(
@@ -560,7 +566,7 @@ def _add_get_ok(
 
 def _add_post_ok(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_ok_handler = checked(
@@ -601,7 +607,7 @@ def _add_post_ok(
 
 def _add_get_any_alias(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_any_alias_handler = checked(
@@ -637,7 +643,7 @@ def _add_get_any_alias(
 
 def _add_post_any_alias(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_any_alias_handler = checked(
@@ -678,7 +684,7 @@ def _add_post_any_alias(
 
 def _add_post_count(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_count_handler = checked(
@@ -750,7 +756,7 @@ def build_router(
     """Register the default operations on a new router, literal paths first."""
     return build(
         (*LITERAL_ROUTES, *TEMPLATED_ROUTES),
-        services={'default': default},
+        services=Services(default=default),
         dependencies=dependencies,
         operation_dependencies=operation_dependencies,
         prefix=prefix,

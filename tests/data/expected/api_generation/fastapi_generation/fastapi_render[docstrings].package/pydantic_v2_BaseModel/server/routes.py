@@ -4,7 +4,7 @@
 """Endpoints of every operation; regenerate them instead of editing."""
 
 from collections.abc import Sequence
-from typing import Annotated, Final
+from typing import Annotated, Final, TypedDict
 
 from fastapi import APIRouter, Path, params
 from fastapi.responses import Response
@@ -16,9 +16,15 @@ from ._runtime.server.responses import dispatch
 from .services import Service
 
 
+class Services(TypedDict):
+    """The service of each router group, as the route adders read it."""
+
+    service: Service
+
+
 def _add_list_notes(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     service: Service = wiring.services['service']
     list_notes_handler = checked(
@@ -50,7 +56,7 @@ def _add_list_notes(
 
 def _add_create_note(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     service: Service = wiring.services['service']
     create_note_handler = checked(
@@ -81,7 +87,7 @@ def _add_create_note(
 
 def _add_delete_note(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     service: Service = wiring.services['service']
     delete_note_handler = checked(
@@ -131,7 +137,7 @@ def build_router(
     """Register every operation on a new router, literal paths first."""
     return build(
         (*LITERAL_ROUTES, *TEMPLATED_ROUTES),
-        services={'service': service},
+        services=Services(service=service),
         dependencies=dependencies,
         operation_dependencies=operation_dependencies,
         prefix=prefix,

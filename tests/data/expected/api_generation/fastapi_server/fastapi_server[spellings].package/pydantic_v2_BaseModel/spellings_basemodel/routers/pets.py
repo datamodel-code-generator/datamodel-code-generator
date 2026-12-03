@@ -5,7 +5,7 @@
 
 from collections.abc import Sequence
 from re import compile
-from typing import Annotated, Final
+from typing import Annotated, Final, TypedDict
 
 import spellings_basemodel_models
 from fastapi import APIRouter, Depends, Path, Query, params
@@ -20,9 +20,15 @@ from .._runtime.server.responses import dispatch
 from ..services import PetsService
 
 
+class Services(TypedDict):
+    """The service of each router group, as the route adders read it."""
+
+    pets: PetsService
+
+
 def _add_list_pets(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     pets: PetsService = wiring.services['pets']
     list_pets_handler = checked(
@@ -59,7 +65,7 @@ def _add_list_pets(
 
 def _add_list_counts(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     pets: PetsService = wiring.services['pets']
     list_counts_handler = checked(
@@ -96,7 +102,7 @@ def _add_list_counts(
 
 def _add_get_code(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     pets: PetsService = wiring.services['pets']
     get_code_handler = checked(
@@ -133,7 +139,7 @@ def _add_get_code(
 
 def _add_literal(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     pets: PetsService = wiring.services['pets']
     literal_handler = checked(
@@ -175,7 +181,7 @@ def _add_literal(
 
 def _add_literal_model(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     pets: PetsService = wiring.services['pets']
     literal_model_handler = checked(
@@ -214,7 +220,7 @@ def _add_literal_model(
 
 def _add_get_pet(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     pets: PetsService = wiring.services['pets']
     get_pet_handler = checked(
@@ -310,7 +316,7 @@ def build_router(
     """Register the pets operations on a new router, literal paths first."""
     return build(
         (*LITERAL_ROUTES, *TEMPLATED_ROUTES),
-        services={'pets': pets},
+        services=Services(pets=pets),
         dependencies=dependencies,
         operation_dependencies=operation_dependencies,
         prefix=prefix,

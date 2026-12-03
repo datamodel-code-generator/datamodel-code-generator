@@ -171,6 +171,8 @@ def _ty(root: Path, targets: list[str], python: str | Path = sys.executable) -> 
             "--error",
             "unused-ignore-comment",
             "--error",
+            "unsound-assignment",
+            "--error",
             "unsound-return-statement",
             "--error",
             "disjoint-cast",
