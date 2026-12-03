@@ -1,10 +1,10 @@
 [[change]]
 id = "comma-delimited-option-text-keeps-bracketed-commas"
 category = "default-fix"
-decision = ["#1"]
+decision = ["#7746"]
 title = "A comma inside a decorator's arguments stays in the decorator"
 summary = "The comma-delimited text of --class-decorators is cut only at commas that Python's tokenizer reads outside the brackets and strings of a decorator, so --class-decorators \"@dataclass_json(letter_case=LetterCase.CAMEL, undefined=Undefined.EXCLUDE)\" or \"@deprecated('old, use New'),final\" gives whole decorators (it failed with exit status 2, and before 0.90.0 wrote code that did not parse). Strings of any quoting count, triple-quoted and prefixed ones too. A # outside brackets still starts a comment up to the next comma, and inside brackets up to the line end, as in Python. Text that leaves a bracket or quote open is refused with exit status 2 (it wrote code that did not parse, or was refused with another message). --additional-imports and --custom-formatters are still split at every comma; --custom-formatters strips each module name and drops empty items as --additional-imports does (\"a, b\" and \"a,,b\" failed). Only text that failed changes outcome."
-refs = ["#1", "#7708"]
+refs = ["#7746", "#7708"]
 kind = "default-output"
 action = "review"
 source = "release-note"
