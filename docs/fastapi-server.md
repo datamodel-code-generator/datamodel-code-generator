@@ -1767,7 +1767,7 @@ module's import block:
 
 | Role | Values |
 | --- | --- |
-| `application.jinja2` | `imports`, `exports`, `final`, `options`, `routes`, `info`, `build_router`, `build`, `services`, `settings`, `create_app`, `arguments`, `fastapi`, `error_handlers`, `serve_source_openapi` |
+| `application.jinja2` | `imports`, `exports`, `final`, `options`, `routes`, `info`, `build_router`, `build`, `services_name`, `services_bases`, `services_fields`, `services`, `settings`, `create_app`, `arguments`, `fastapi`, `error_handlers`, `serve_source_openapi` |
 | `authorize.jinja2` | `imports`, `package`, `entrypoint`, `requirement_sets`, `credentials` |
 | `contract.jinja2` | `imports`, `typed_dict`, `dependencies`, `plans`, `final`, `dataclass`, `parameter_adapter`, `body_adapter`, `operation_responses` |
 | `facade.jinja2` | `module`, `docstring`, `imports`, `exports` |
@@ -1775,13 +1775,13 @@ module's import block:
 | `main.jinja2` | `imports`, `app`, `services`, `implementations`, `missing`, `table`, `create_app`, `arguments` |
 | `openapi.jinja2` | none |
 | `readme.jinja2` | `title`, `package`, `model_package`, `backend`, `operations`, `services`, `services_package`, `owned`, `app`, `top_level`, `arguments`, `fakes`, `dependencies`, `schemes`, `forms`, `raw_request` |
-| `router.jinja2` | `imports`, `docstring`, `routes`, `api_router`, `wiring`, `final`, `literal`, `templated`, `builder`, `group`, `build`, `services`, `settings` |
+| `router.jinja2` | `imports`, `docstring`, `routes`, `api_router`, `wiring`, `final`, `literal`, `templated`, `builder`, `group`, `build`, `services_name`, `services_bases`, `services_fields`, `services`, `settings` |
 | `security.jinja2` | `imports`, `schemes`, `exports` |
 | `services.jinja2` | `imports`, `typevar`, `abstract`, `protocol_type`, `protocols` |
 
 `router.jinja2` receives one `route` for each operation, with its local names (`adder`, `router`, `wiring`,
 `service`, `handler`), its `lookup` of the service method, whose `keywords` name the arguments the route passes for
-the startup check, which an override without them leaves out, its `principal` dependency or none, its `endpoint` with
+the startup check, which an override without them leaves out, its `principal` dependency or none (its `returns` holds the type the dependency returns and the handler receives, `PrincipalT` with `None` added for an operation that also accepts no credentials, and its `challenge` is empty for such an operation), its `endpoint` with
 the endpoint's `parameters` (`name`, `annotation`, `default`) and, for an operation with adapter parameters, the
 `accepted` call that the endpoint passes its `record` of them through before it calls the method, the service method
 `call` with its `arguments`, and its `registration`, whose `keywords` hold the optional `add_api_route` arguments. An
