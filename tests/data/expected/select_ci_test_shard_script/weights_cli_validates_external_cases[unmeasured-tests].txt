@@ -1,23 +1,23 @@
 {
   "items": [
     {
-      "nodeid": "tests/main/test_payload_validation.py::TestNew::test_async_method",
+      "nodeid": "tests/main/test_shape_families.py::TestNew::test_async_method",
       "weight": 1
     },
     {
-      "nodeid": "tests/main/test_payload_validation.py::TestNew::test_method",
+      "nodeid": "tests/main/test_shape_families.py::TestNew::test_method",
       "weight": 1
     },
     {
-      "nodeid": "tests/main/test_payload_validation.py::test_async",
+      "nodeid": "tests/main/test_shape_families.py::test_async",
       "weight": 1
     },
     {
-      "nodeid": "tests/main/test_payload_validation.py::test_generated_pydantic_v2_model_accepts_schema_derived_payloads",
+      "nodeid": "tests/main/test_shape_families.py::test_default_output_differences_are_frozen",
       "weight": 1
     },
     {
-      "nodeid": "tests/main/test_payload_validation.py::test_new",
+      "nodeid": "tests/main/test_shape_families.py::test_new",
       "weight": 1
     },
     {

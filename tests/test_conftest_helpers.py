@@ -30,6 +30,7 @@ from tests.conftest import (
     assert_inputs_not_mutated,
     assert_output,
     home_directory_in,
+    shard_units,
     slow_test_durations,
     worksteal_chunk_sizes,
     xdist_group,
@@ -518,6 +519,32 @@ def test_builtin_generate_formatter_parity_preserves_warnings(monkeypatch: pytes
     )
 
     assert not (tmp_path / "output.builtin-parity.py").exists()
+
+
+@pytest.mark.parametrize(
+    ("tests", "estimates", "total"),
+    [
+        pytest.param([("a", None), ("b", None), ("c", None)], {"a": 1, "b": 1, "c": 1}, 2, id="ungrouped"),
+        pytest.param(
+            [("a", "g"), ("b", "g"), ("c", None), ("d", None)],
+            {"a": 1, "b": 1, "c": 1, "d": 1},
+            2,
+            id="group-of-a-share",
+        ),
+        pytest.param(
+            [("a", "g"), ("b", "g"), ("c", None), ("d", None)],
+            {"a": 3, "b": 3, "c": 1, "d": 1},
+            2,
+            id="group-heavier-than-a-share",
+        ),
+        pytest.param([("a", None), ("b", "g"), ("c", "g")], {"a": 10, "b": 1, "c": 1}, 3, id="fewer-units-than-parts"),
+    ],
+)
+def test_shard_units_keep_a_group_of_at_most_a_share(
+    tests: list[tuple[str, str | None]], estimates: dict[str, int], total: int
+) -> None:
+    """A group up to a part's share is one unit; a heavier group, or one that would leave a part empty, goes by test."""
+    assert_output(json.dumps(shard_units(tests, estimates, total)) + "\n")
 
 
 def test_collection_runs_measured_slow_tests_first(request: pytest.FixtureRequest) -> None:

@@ -20,6 +20,7 @@ SHARDED_TESTS = "tests/api_generation/test_client_typing.py"
 SELECTIONS = {"all": (), "keyword": ("-k", "pagination or streams")}
 DATA = Path(__file__).parent / "data/ci_shards"
 PAYLOAD_VALIDATION_FILE = "tests/main/test_payload_validation.py"
+SHAPE_FAMILIES_FILE = "tests/main/test_shape_families.py"
 
 
 def _run_script(*args: str) -> subprocess.CompletedProcess[str]:
@@ -32,27 +33,25 @@ def _run_script(*args: str) -> subprocess.CompletedProcess[str]:
 
 
 def test_recipe_discovers_split_nodeids(tmp_path: Path) -> None:
-    """Split-file nodeids are generated from source instead of hand-written lists."""
+    """Split-file nodeids are generated from source instead of hand-written lists; a case-grouped file is one item."""
     recipe_path = tmp_path / "recipe.json"
     _run_script("--write-recipe", str(recipe_path))
 
     recipe = json.loads(recipe_path.read_text(encoding="utf-8"))
     nodeids = {item["nodeid"] for item in recipe["items"]}
-    payload_nodeids = {nodeid for nodeid in nodeids if nodeid.startswith(f"{PAYLOAD_VALIDATION_FILE}::")}
+    shape_nodeids = {nodeid for nodeid in nodeids if nodeid.startswith(f"{SHAPE_FAMILIES_FILE}::")}
 
     assert_output(
         json.dumps(
             {
-                "split_file_excluded": PAYLOAD_VALIDATION_FILE not in nodeids,
-                "accepts_payload": (
-                    f"{PAYLOAD_VALIDATION_FILE}::test_generated_pydantic_v2_model_accepts_schema_derived_payloads"
-                )
-                in nodeids,
-                "discovered_payloads": (
-                    f"{PAYLOAD_VALIDATION_FILE}::test_payload_validation_cases_cover_discovered_schema_files"
-                )
-                in nodeids,
-                "multiple_functions": len(payload_nodeids) >= 10,
+                "split_file_excluded": SHAPE_FAMILIES_FILE not in nodeids,
+                "first_function": f"{SHAPE_FAMILIES_FILE}::test_families_enumerate_their_stated_bound" in nodeids,
+                "last_function": f"{SHAPE_FAMILIES_FILE}::test_presentation_options_keep_the_verdicts" in nodeids,
+                "multiple_functions": len(shape_nodeids) >= 10,
+                "case_grouped_file_is_one_item": {
+                    nodeid for nodeid in nodeids if nodeid.startswith(PAYLOAD_VALIDATION_FILE)
+                }
+                == {PAYLOAD_VALIDATION_FILE},
             },
             sort_keys=True,
         )
@@ -226,7 +225,7 @@ def test_discovery_includes_new_files_and_methods(tmp_path: Path, profile: str) 
                 "measured_weight": next(
                     item["weight"]
                     for item in items
-                    if item["nodeid"].endswith("::test_generated_pydantic_v2_model_accepts_schema_derived_payloads")
+                    if item["nodeid"].endswith("::test_default_output_differences_are_frozen")
                 ),
                 "source_size_independent": items == padded_items,
                 "order_independent": out.getvalue() == reversed_out.getvalue(),

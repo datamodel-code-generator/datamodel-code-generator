@@ -26,6 +26,12 @@ SPLIT_NODE_FILES = frozenset({
     "tests/main/test_shape_families.py",
     "tests/main/test_shape_family_invariants.py",
 })
+CASE_GROUPED_FILES = frozenset({PAYLOAD_VALIDATION_FILE})
+"""Split files whose test functions share what one process builds for each case, an ``xdist_group`` per case.
+
+They are measured per function like the other split files, but a recipe lists each as one item, whose ``--test-part``
+parts keep the tests of a case together.
+"""
 PART_PATTERN = re.compile(r"(?P<base>.+)@[1-9][0-9]*/[1-9][0-9]*")
 RECIPE_VERSION = 1
 WEIGHTS_VERSION = 4
@@ -77,11 +83,12 @@ def _collect_test_files(root: Path = TESTS_ROOT) -> list[str]:
 
 def _collect_test_items(root: Path = TESTS_ROOT) -> list[str]:
     files = _collect_test_files(root)
-    file_items = [file for file in files if file not in SPLIT_NODE_FILES]
+    function_item_files = SPLIT_NODE_FILES - CASE_GROUPED_FILES
+    file_items = [file for file in files if file not in function_item_files]
     split_node_items = (
         nodeid
         for split_file in files
-        if split_file in SPLIT_NODE_FILES
+        if split_file in function_item_files
         for nodeid in _collect_split_nodeids(Path(split_file))
     )
     file_items.extend(split_node_items)
@@ -156,19 +163,30 @@ def _is_excluded(item: str, excluded: tuple[str, ...]) -> bool:
     return any(item == path or item.startswith((f"{path}::", f"{path}/")) for path in excluded)
 
 
+def _measured_items(item: str) -> list[str]:
+    """Return the measured items a recipe item stands for: the test functions of a case-grouped file, else itself."""
+    return _collect_split_nodeids(Path(item)) if item in CASE_GROUPED_FILES else [item]
+
+
 def _build_recipe_items(
     weights: Profile, excluded: tuple[str, ...] = (), tests: Mapping[str, int] | None = None
 ) -> list[dict[str, int | str]]:
-    """Return each collected item with its weight and, when measured, its number of tests."""
+    """Return each collected item with its weight and, when measured, its number of tests.
+
+    A case-grouped file weighs, and counts, what its test functions would as items of their own.
+    """
     fallback = (median_weight(weights[0]), median_weight(weights[1]))
     node_means = _file_node_means(weights[1])
     counts = tests or {}
-    return [
-        {"nodeid": item, "weight": _item_weight(item, weights, fallback, node_means)}
-        | ({"tests": count} if (count := counts.get(item)) else {})
-        for item in _collect_test_items()
-        if not _is_excluded(item, excluded)
-    ]
+
+    def recipe_item(item: str) -> dict[str, int | str]:
+        measured = _measured_items(item)
+        weight = sum(_item_weight(part, weights, fallback, node_means) for part in measured)
+        return {"nodeid": item, "weight": weight} | (
+            {"tests": count} if (count := sum(counts.get(part, 0) for part in measured)) else {}
+        )
+
+    return [recipe_item(item) for item in _collect_test_items() if not _is_excluded(item, excluded)]
 
 
 def test_item(nodeid: str) -> str:

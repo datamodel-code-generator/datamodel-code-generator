@@ -590,7 +590,9 @@ def order_slow_tests_first(items: list[pytest.Item], durations: dict[str, int], 
     The tests of one ``xdist_group`` share a chunk, right after its slow tests: they read what one process builds once
     and keeps (a parse of the whole package), so only the worker that runs them builds it, and the chunk's head runs
     before another worker steals from its tail. Groups are placed first, each in the least loaded chunk with room for
-    it; a group no chunk has room for fills the least loaded one and leaves its other tests to be placed one by one.
+    it, or a group without measured slow tests in the chunk with the most room, so that every chunk keeps room for the
+    slow tests placed after the groups; a group no chunk has room for fills the least loaded one and leaves its other
+    tests to be placed one by one.
     """
     units: dict[tuple[bool, str], list[pytest.Item]] = {}
     for item in items:
@@ -614,7 +616,8 @@ def order_slow_tests_first(items: list[pytest.Item], durations: dict[str, int], 
     pending = deque(unit for _, unit in ranked)
     while pending:
         unit = pending.popleft()
-        target = min((rooms[index] < len(unit), loads[index], index) for index in range(workers))[2]
+        balance = loads if weight(unit) else [-room for room in rooms]
+        target = min((rooms[index] < len(unit), balance[index], index) for index in range(workers))[2]
         kept = unit[: rooms[target]]
         pending.extendleft([item] for item in reversed(unit[len(kept) :]))
         chunks[target] += kept
@@ -627,11 +630,37 @@ def order_slow_tests_first(items: list[pytest.Item], durations: dict[str, int], 
     return ordered
 
 
+def shard_units(tests: list[tuple[str, str | None]], estimates: dict[str, int], total: int) -> list[list[str]]:
+    """Return the node ids a split into ``total`` parts assigns together: a group's, or each test's on its own.
+
+    ``tests`` pairs each node id with its ``xdist_group`` or None. The tests of a group that weighs at most one part's
+    share stay together, as they stay in one xdist worker's chunk; a heavier group's tests go one by one. Groups stay
+    together only while that leaves at least ``total`` units, so that every part gets one.
+    """
+    share = sum(estimates.values()) / total
+    groups: dict[str, list[str]] = {}
+    units: list[list[str]] = []
+    for nodeid, group in tests:
+        if group is None:
+            units.append([nodeid])
+        else:
+            groups.setdefault(group, []).append(nodeid)
+    for nodeids in groups.values():
+        if sum(estimates[nodeid] for nodeid in nodeids) <= share:
+            units.append(nodeids)
+        else:
+            units.extend([nodeid] for nodeid in nodeids)
+    return units if len(units) >= total else [[nodeid] for nodeid, _ in tests]
+
+
 def _shard_nodeids(items: list[pytest.Item], durations: dict[str, int], index: int, total: int) -> set[str]:
     from scripts.select_ci_test_shard import estimate_test_durations, select_shard
 
     estimates = estimate_test_durations((item.nodeid for item in items), durations, fast_test_durations())
-    return set(select_shard(estimates, index, total))
+    tests = [(item.nodeid, xdist_group(item)) for item in items]
+    units = {unit[0]: unit for unit in shard_units(tests, estimates, total)}
+    weights = {key: sum(estimates[nodeid] for nodeid in unit) for key, unit in units.items()}
+    return {nodeid for key in select_shard(weights, index, total) for nodeid in units[key]}
 
 
 def _keep_selected(config: pytest.Config, items: list[pytest.Item], selected: set[str]) -> list[pytest.Item]:
@@ -644,7 +673,8 @@ def select_test_shard(
 ) -> list[pytest.Item]:
     """Keep one ``INDEX/TOTAL`` shard of the items, split heaviest-first like the CI file shards.
 
-    Tests without a measured slow duration weigh the mean of their item's fast tests, and the rest are deselected.
+    Tests without a measured slow duration weigh the mean of their item's fast tests, and the rest are deselected. The
+    tests of a group up to a shard's share stay in one shard (``shard_units``).
     """
     index, total = map(int, shard.split("/"))
     return _keep_selected(config, items, _shard_nodeids(items, durations, index, total))

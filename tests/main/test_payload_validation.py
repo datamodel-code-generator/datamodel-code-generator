@@ -23,6 +23,7 @@ from pydantic import AfterValidator, TypeAdapter, ValidationError
 
 from datamodel_code_generator.format import PythonVersion
 from scripts.check_ratchets import NO_SEED_LINE
+from scripts.select_ci_test_shard import CASE_GROUPED_FILES
 from tests.conftest import assert_inputs_not_mutated, assert_output
 from tests.main.conftest import (
     DATA_PATH,
@@ -322,11 +323,23 @@ def _pydantic_v2_legacy_runtime_skip_marks(
     return _skip_marks(_pydantic_v2_legacy_runtime_exclusion_reason(case, backend, runtime_version, exclusion_groups))
 
 
+def _shares_generation(case: SchemaCase) -> pytest.MarkDecorator:
+    """Group the tests that load a case's generated models, so that one process of a run generates them once.
+
+    The parts of a CI shard and the chunks of the xdist workers keep the tests of a group together (tests/conftest.py).
+    """
+    return pytest.mark.xdist_group(f"payload-case:{case.id}")
+
+
 def _pydantic_v2_case_param(case: SchemaCase) -> pytest.ParameterSet:
     return pytest.param(
         case,
         id=case.id,
-        marks=(*_outside_reach_marks(case), *_pydantic_v2_legacy_runtime_skip_marks(case, PayloadBackend.PYDANTIC_V2)),
+        marks=(
+            _shares_generation(case),
+            *_outside_reach_marks(case),
+            *_pydantic_v2_legacy_runtime_skip_marks(case, PayloadBackend.PYDANTIC_V2),
+        ),
     )
 
 
@@ -335,6 +348,7 @@ def _pydantic_v2_round_trip_case_param(case: SchemaCase) -> pytest.ParameterSet:
         case,
         id=case.id,
         marks=(
+            _shares_generation(case),
             *_outside_reach_marks(case),
             *_pydantic_v2_legacy_runtime_skip_marks(
                 case,
@@ -373,6 +387,12 @@ BACKEND_REJECTION_CASES = [
 def generated_model_cache(tmp_path_factory: pytest.TempPathFactory) -> GeneratedModelCache:
     """Cache generated Payload adapters across Hypothesis examples."""
     return GeneratedModelCache({"base": tmp_path_factory.mktemp("payload_validation"), "adapters": {}})
+
+
+@pytest.mark.allow_direct_assert("a fact of the suite's layout, with no output to store")
+def test_payload_case_groups_shard_with_their_file() -> None:
+    """The groups of ``_shares_generation`` span the file's test functions: the CI recipe lists the file as one item."""
+    assert Path(__file__).relative_to(REPOSITORY).as_posix() in CASE_GROUPED_FILES
 
 
 def test_numeric_payload_sampling_preserves_source_schemas() -> None:
@@ -1246,7 +1266,11 @@ def _value_neighbour_param(
         case,
         schema_validators,
         id=f"{variant}:{case.id}",
-        marks=(*_outside_reach_marks(case), *_pydantic_v2_legacy_runtime_skip_marks(case, backend)),
+        marks=(
+            _shares_generation(case),
+            *_outside_reach_marks(case),
+            *_pydantic_v2_legacy_runtime_skip_marks(case, backend),
+        ),
     )
 
 

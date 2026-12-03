@@ -25,5 +25,5 @@ class Other:
     pass
 
 
-def test_generated_pydantic_v2_model_accepts_schema_derived_payloads():
+def test_default_output_differences_are_frozen():
     pass
