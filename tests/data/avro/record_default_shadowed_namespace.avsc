@@ -1,0 +1,25 @@
+[
+  {
+    "type": "record",
+    "name": "Outer",
+    "namespace": "alpha",
+    "fields": [
+      {
+        "name": "leaf_definition",
+        "type": {"type": "record", "name": "Leaf", "fields": [{"name": "raw", "type": "bytes"}]}
+      },
+      {
+        "name": "child",
+        "type": {"type": "record", "name": "Child", "fields": [{"name": "leaf", "type": "Leaf"}]}
+      }
+    ]
+  },
+  {"type": "record", "name": "Leaf", "namespace": "beta", "fields": [{"name": "raw", "type": "string"}]},
+  {"type": "record", "name": "Child", "namespace": "beta", "fields": [{"name": "leaf", "type": "Leaf"}]},
+  {
+    "type": "record",
+    "name": "Consumer",
+    "namespace": "beta",
+    "fields": [{"name": "field", "type": "alpha.Child", "default": {"leaf": {"raw": "D"}}}]
+  }
+]

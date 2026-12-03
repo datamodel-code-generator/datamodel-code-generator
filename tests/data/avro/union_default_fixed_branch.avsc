@@ -1,0 +1,11 @@
+{
+  "type": "record",
+  "name": "R",
+  "fields": [
+    {
+      "name": "hash_or_string",
+      "type": [{"type": "fixed", "name": "Hash", "size": 2}, "string"],
+      "default": "ABC"
+    }
+  ]
+}

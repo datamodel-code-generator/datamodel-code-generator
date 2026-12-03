@@ -1,0 +1,1 @@
+Consumer(field=Child(n=1, leaf={'raw': b'D'}, b=b'C'), items=[{'n': 2, 'b': b'E', 'leaf': {'raw': b'F'}}], values={'k': {'n': 3, 'b': b'G', 'leaf': {'raw': b'H'}}}, union=Child(n=4, leaf={'raw': b'J'}, b=b'I'), wrapped=Child(n=5, leaf={'raw': b'L'}, b=b'K'), money=Decimal('1.00'), plain=Plain(b=b'Z'))

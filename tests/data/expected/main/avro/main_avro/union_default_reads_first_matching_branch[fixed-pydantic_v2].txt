@@ -1,0 +1,1 @@
+R(hash_or_string='ABC')

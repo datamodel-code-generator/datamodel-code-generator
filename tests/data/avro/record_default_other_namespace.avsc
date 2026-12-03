@@ -1,0 +1,52 @@
+[
+  {
+    "type": "record",
+    "name": "Outer",
+    "namespace": "alpha",
+    "fields": [
+      {
+        "name": "leaf_definition",
+        "type": {"type": "record", "name": "Leaf", "fields": [{"name": "raw", "type": "bytes"}]}
+      },
+      {
+        "name": "child",
+        "type": {
+          "type": "record",
+          "name": "Child",
+          "fields": [
+            {"name": "n", "type": "int"},
+            {"name": "b", "type": "bytes", "default": "A"},
+            {"name": "leaf", "type": "Leaf"}
+          ]
+        }
+      },
+      {
+        "name": "money",
+        "type": {"type": "fixed", "name": "Money", "size": 2, "logicalType": "decimal", "precision": 4, "scale": 2}
+      }
+    ]
+  },
+  {"type": "record", "name": "Plain", "fields": [{"name": "b", "type": "bytes"}]},
+  {
+    "type": "record",
+    "name": "Consumer",
+    "namespace": "beta",
+    "fields": [
+      {"name": "field", "type": "alpha.Child", "default": {"n": 1, "b": "C", "leaf": {"raw": "D"}}},
+      {
+        "name": "items",
+        "type": {"type": "array", "items": "alpha.Child"},
+        "default": [{"n": 2, "b": "E", "leaf": {"raw": "F"}}]
+      },
+      {
+        "name": "values",
+        "type": {"type": "map", "values": "alpha.Child"},
+        "default": {"k": {"n": 3, "b": "G", "leaf": {"raw": "H"}}}
+      },
+      {"name": "union", "type": ["alpha.Child", "null"], "default": {"n": 4, "b": "I", "leaf": {"raw": "J"}}},
+      {"name": "wrapped", "type": {"type": "alpha.Child"}, "default": {"n": 5, "b": "K", "leaf": {"raw": "L"}}},
+      {"name": "money", "type": "alpha.Money", "default": "\u0000d"},
+      {"name": "plain", "type": "Plain", "default": {"b": "Z"}}
+    ]
+  }
+]

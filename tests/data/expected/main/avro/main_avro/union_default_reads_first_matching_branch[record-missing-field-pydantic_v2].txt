@@ -1,0 +1,1 @@
+R(one_or_other=Other(other=b'A'))

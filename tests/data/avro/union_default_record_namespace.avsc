@@ -1,0 +1,22 @@
+[
+  {"type": "enum", "name": "Level", "namespace": "alpha", "symbols": ["LOW"]},
+  {"type": "enum", "name": "Level", "namespace": "beta", "symbols": ["HIGH"]},
+  {
+    "type": "record",
+    "name": "Text",
+    "namespace": "alpha",
+    "fields": [{"name": "level", "type": "Level"}, {"name": "raw", "type": "string"}]
+  },
+  {
+    "type": "record",
+    "name": "Binary",
+    "namespace": "alpha",
+    "fields": [{"name": "level", "type": "string"}, {"name": "raw", "type": "bytes"}]
+  },
+  {
+    "type": "record",
+    "name": "R",
+    "namespace": "beta",
+    "fields": [{"name": "text_or_binary", "type": ["alpha.Text", "alpha.Binary"], "default": {"level": "HIGH", "raw": "A"}}]
+  }
+]

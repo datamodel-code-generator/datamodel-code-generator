@@ -1,0 +1,14 @@
+{
+  "type": "record",
+  "name": "R",
+  "fields": [
+    {
+      "name": "count_or_raw",
+      "type": [
+        {"type": "record", "name": "Count", "fields": [{"name": "value", "type": "int"}]},
+        {"type": "record", "name": "Raw", "fields": [{"name": "value", "type": {"type": ["null", "bytes"]}}]}
+      ],
+      "default": {"value": "A"}
+    }
+  ]
+}

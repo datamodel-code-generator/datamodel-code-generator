@@ -877,6 +877,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Caller("parser/_schema_reading.py"),
             Caller("parser/_str_like_unions.py"),
             Caller("parser/_value_keywords.py"),
+            Caller("parser/avro.py"),
             Caller("parser/jsonschema.py"),
         ),
     ),

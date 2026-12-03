@@ -1,0 +1,11 @@
+{
+  "type": "record",
+  "name": "R",
+  "fields": [
+    {
+      "name": "int_or_timestamp",
+      "type": ["int", {"type": "long", "logicalType": "timestamp-millis"}],
+      "default": 3000000000
+    }
+  ]
+}

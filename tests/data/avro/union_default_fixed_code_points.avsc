@@ -1,0 +1,12 @@
+{
+  "type": "record",
+  "name": "R",
+  "fields": [
+    {
+      "name": "hash_or_string",
+      "type": [{"type": "fixed", "name": "Hash", "size": 2}, "string"],
+      "default": "日本"
+    },
+    {"name": "latin1_hash_or_string", "type": ["Hash", "string"], "default": "ÿÿ"}
+  ]
+}

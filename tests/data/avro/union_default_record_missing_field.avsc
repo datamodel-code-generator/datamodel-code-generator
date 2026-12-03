@@ -1,0 +1,14 @@
+{
+  "type": "record",
+  "name": "R",
+  "fields": [
+    {
+      "name": "one_or_other",
+      "type": [
+        {"type": "record", "name": "One", "fields": [{"name": "one", "type": "bytes"}]},
+        {"type": "record", "name": "Other", "fields": [{"name": "other", "type": "bytes"}]}
+      ],
+      "default": {"other": "A"}
+    }
+  ]
+}
