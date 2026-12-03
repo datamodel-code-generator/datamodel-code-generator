@@ -1,0 +1,9 @@
+[[change]]
+id = "client-default-outputs-row"
+category = "harness"
+title = "The where script names the new client output rule"
+summary = "A new related-tests row shows in the answers of the where script; the package writes the same output."
+covers = [
+    "where_script/where_grammar[ambiguous-name].txt",
+    "where_script/where_grammar[kind-symbol].txt",
+]
