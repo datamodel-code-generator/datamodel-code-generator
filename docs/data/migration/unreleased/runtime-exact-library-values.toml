@@ -10,6 +10,7 @@ action = "review"
 source = "release-note"
 affects = { experimental = ["cli-option.generate-client", "cli-option.generate-server"] }
 covers = [
+    "api_generation/client_publication/client_capabilities[minimal].txt",
     "api_generation/fastapi_cli/check_outputs[json-package-in-models-changed].model/",
     "api_generation/fastapi_cli/check_outputs[json-package-in-models-services].model/",
     "api_generation/fastapi_cli/check_outputs[json-package-in-models-services]/",
