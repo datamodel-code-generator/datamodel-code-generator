@@ -322,11 +322,23 @@ def _pydantic_v2_legacy_runtime_skip_marks(
     return _skip_marks(_pydantic_v2_legacy_runtime_exclusion_reason(case, backend, runtime_version, exclusion_groups))
 
 
+def _shares_generation(case: SchemaCase) -> pytest.MarkDecorator:
+    """Group the tests that load a case's generated models, so that one process of a run generates them once.
+
+    The parts of a CI shard and the chunks of the xdist workers keep the tests of a group together (tests/conftest.py).
+    """
+    return pytest.mark.xdist_group(f"payload-case:{case.id}")
+
+
 def _pydantic_v2_case_param(case: SchemaCase) -> pytest.ParameterSet:
     return pytest.param(
         case,
         id=case.id,
-        marks=(*_outside_reach_marks(case), *_pydantic_v2_legacy_runtime_skip_marks(case, PayloadBackend.PYDANTIC_V2)),
+        marks=(
+            _shares_generation(case),
+            *_outside_reach_marks(case),
+            *_pydantic_v2_legacy_runtime_skip_marks(case, PayloadBackend.PYDANTIC_V2),
+        ),
     )
 
 
@@ -335,6 +347,7 @@ def _pydantic_v2_round_trip_case_param(case: SchemaCase) -> pytest.ParameterSet:
         case,
         id=case.id,
         marks=(
+            _shares_generation(case),
             *_outside_reach_marks(case),
             *_pydantic_v2_legacy_runtime_skip_marks(
                 case,
@@ -1246,7 +1259,11 @@ def _value_neighbour_param(
         case,
         schema_validators,
         id=f"{variant}:{case.id}",
-        marks=(*_outside_reach_marks(case), *_pydantic_v2_legacy_runtime_skip_marks(case, backend)),
+        marks=(
+            _shares_generation(case),
+            *_outside_reach_marks(case),
+            *_pydantic_v2_legacy_runtime_skip_marks(case, backend),
+        ),
     )
 
 

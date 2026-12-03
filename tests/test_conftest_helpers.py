@@ -30,6 +30,7 @@ from tests.conftest import (
     assert_inputs_not_mutated,
     assert_output,
     home_directory_in,
+    shard_units,
     slow_test_durations,
     worksteal_chunk_sizes,
     xdist_group,
@@ -520,6 +521,32 @@ def test_builtin_generate_formatter_parity_preserves_warnings(monkeypatch: pytes
     assert not (tmp_path / "output.builtin-parity.py").exists()
 
 
+@pytest.mark.parametrize(
+    ("tests", "estimates", "total"),
+    [
+        pytest.param([("a", None), ("b", None), ("c", None)], {"a": 1, "b": 1, "c": 1}, 2, id="ungrouped"),
+        pytest.param(
+            [("a", "g"), ("b", "g"), ("c", None), ("d", None)],
+            {"a": 1, "b": 1, "c": 1, "d": 1},
+            2,
+            id="group-of-a-share",
+        ),
+        pytest.param(
+            [("a", "g"), ("b", "g"), ("c", None), ("d", None)],
+            {"a": 3, "b": 3, "c": 1, "d": 1},
+            2,
+            id="group-heavier-than-a-share",
+        ),
+        pytest.param([("a", None), ("b", "g"), ("c", "g")], {"a": 10, "b": 1, "c": 1}, 3, id="fewer-units-than-parts"),
+    ],
+)
+def test_shard_units_keep_a_group_of_at_most_a_share(
+    tests: list[tuple[str, str | None]], estimates: dict[str, int], total: int
+) -> None:
+    """A group up to a part's share is one unit; a heavier group, or one that would leave a part empty, goes by test."""
+    assert_output(json.dumps(shard_units(tests, estimates, total)) + "\n")
+
+
 def test_collection_runs_measured_slow_tests_first(request: pytest.FixtureRequest) -> None:
     """Every initial xdist chunk of the session starts with its measured slow tests, longest first."""
     durations = slow_test_durations()
@@ -776,6 +803,52 @@ def test_test_part_and_shard_options_partition_collection(ledger: LedgerProject)
     )
     assert all(len(part) == 4 for part in parts)
     assert sorted(nodeid for shard in shards for nodeid in shard) == sorted(every)
+
+
+def test_test_part_and_shard_options_keep_a_group_in_one_part(ledger: LedgerProject) -> None:
+    """Parts and shards keep each xdist_group up to a part's share in one part and still select every test once.
+
+    Each test weighs the same: the three groups of four tests fit a part's share of 13, the group of 14 does not.
+    """
+    ledger.write(
+        "test_m.py",
+        """
+        import pytest
+
+        CASES = [pytest.param(case, marks=pytest.mark.xdist_group(f"case-{case % 3}")) for case in range(6)]
+        HEAVY = [pytest.param(case, marks=pytest.mark.xdist_group("heavy")) for case in range(14)]
+
+
+        @pytest.mark.parametrize("case", CASES[::2] + CASES[1::2])
+        def test_accepts(case):
+            pass
+
+
+        @pytest.mark.parametrize("case", CASES)
+        def test_dumps(case):
+            pass
+
+
+        @pytest.mark.parametrize("case", HEAVY)
+        def test_heavy(case):
+            pass
+        """,
+    )
+
+    def collected(*args: str) -> list[str]:
+        result = ledger.run("--collect-only", "-q", "suite", *args)
+        return [line for line in result.stdout.lines if "::" in line]
+
+    every = collected()
+    for selections in (
+        [collected(f"--test-part=suite/test_m.py@{index}/2") for index in (1, 2)],
+        [collected(f"--test-shard={index}/2") for index in (1, 2)],
+    ):
+        assert sorted(nodeid for selection in selections for nodeid in selection) == sorted(every)
+        for case in range(3):
+            members = {nodeid for nodeid in every if "::test_heavy" not in nodeid and int(nodeid[-2]) % 3 == case}
+            assert sum(bool(members & set(selection)) for selection in selections) == 1
+        assert all(any("::test_heavy" in nodeid for nodeid in selection) for selection in selections)
 
 
 @pytest.mark.parametrize("narrow_first", [True, False])

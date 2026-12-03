@@ -2,3 +2,8 @@
 # Each line records the expected output a test compares; to accept changed output add --inline-snapshot=fix (see AGENTS.md).
 [test_collection_runs_measured_slow_tests_first]
 	conftest_helpers/collection_runs_measured_slow_tests_first.txt
+[test_shard_units_keep_a_group_of_at_most_a_share]
+fewer-units-than-parts	conftest_helpers/shard_units_keep_a_group_of_at_most_a_share[fewer-units-than-parts].txt
+group-heavier-than-a-share	conftest_helpers/shard_units_keep_a_group_of_at_most_a_share[group-heavier-than-a-share].txt
+group-of-a-share	conftest_helpers/shard_units_keep_a_group_of_at_most_a_share[group-of-a-share].txt
+ungrouped	conftest_helpers/shard_units_keep_a_group_of_at_most_a_share[ungrouped].txt	= conftest_helpers/shard_units_keep_a_group_of_at_most_a_share[fewer-units-than-parts].txt

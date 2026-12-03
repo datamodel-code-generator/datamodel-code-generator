@@ -422,7 +422,7 @@ ini_options.markers = [
   "perf: marks tests as performance tests (excluded from CI benchmarks)",
   """\
   xdist_group(name): marks tests that share what one process builds once; the collection order puts each group in one \
-  xdist worker's chunk\
+  xdist worker's chunk, and --test-part and --test-shard keep a group that weighs up to one part's share in one part\
   """,
 ]
 ini_options.filterwarnings = [

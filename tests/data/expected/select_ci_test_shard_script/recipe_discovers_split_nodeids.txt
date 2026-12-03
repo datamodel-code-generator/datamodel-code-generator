@@ -1,1 +1,1 @@
-{"accepts_payload": true, "discovered_payloads": true, "multiple_functions": true, "split_file_excluded": true}
+{"case_grouped_file_is_one_item": true, "first_function": true, "last_function": true, "multiple_functions": true, "split_file_excluded": true}
