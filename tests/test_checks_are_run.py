@@ -99,7 +99,11 @@ SKIPS = frozenset({
 })
 TREE_RUNS: dict[str, RunRule] = {
     "scripts/check_ratchets.py": lambda args: (
-        bool(args["base"]) and args["enforce"] is True and not args["ruff_pin"] and args["count"] is None
+        bool(args["base"])
+        and args["enforce"] is True
+        and not args["ruff_pin"]
+        and not args["heki_pin"]
+        and args["count"] is None
     ),
     "scripts/check_sdist_test_support.py": lambda args: args["dist_dir"] == Path("{env_tmp_dir}"),
 }
@@ -483,6 +487,7 @@ FIXTURE_RATCHET = """
         parser.add_argument("--count")
         parser.add_argument("--ruff")
         parser.add_argument("--ruff-pin", action="store_true")
+        parser.add_argument("--heki-pin", action="store_true")
         return parser.parse_args(argv)
 """
 """A ratchet with the options of the real one, which `TREE_RUNS` judges."""

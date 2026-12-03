@@ -18,7 +18,8 @@ that holds it (``attribution = "lexical"``), as the guards of those records do:
   cached property writes its own name into ``__dict__``: the baseline keeps today's, which cache rows name. Each of
   these contracts reports a write of a ``__dict__`` key that no row names (``unlisted-dict-keys``), so a new key
   needs its row first; the ``bookkeeping`` contract names the bookkeeping rows, which any function may write. A row
-  whose attribute or key the package no longer has is an error (``unmatched-contract-entries``).
+  whose attribute or key the package no longer has is an error (``unmatched-contract-entries``), and so is one whose
+  owner only inherits the attribute from a base class (``inherited-contract-entries``).
 - ``call-owners`` (``MUT204``, ``MUT207``) of the store operations: each operation that
   ``GENERATION_STORE_MUTATION_METHODS`` names is called only in the store module, where ``GraphBuilder`` calls it for
   the passes, and only the store module makes a ``GraphBuilder``.
@@ -169,9 +170,11 @@ from scripts.check_ratchets import (
     ENVIRONMENT_ADVICE,
     GLUE_ADVICE,
     HASH_SPLIT_ADVICE,
+    HASH_SPLIT_CONTRACT,
     HASH_SPLIT_TARGETS,
     PASS_ADVICE,
     WHEN_ADVICE,
+    heki_pin,
 )
 from scripts.decision_homes import BUILDER_HOMES, DECISION_HOMES, LAYER, Caller, Home, Mark
 from scripts.fact_tables import (
@@ -246,6 +249,10 @@ warning, and the contracts fail through their own ``fail = true`` (`failing`).""
 UNMATCHED_ENTRIES = "error"
 """What heki does with a contract entry that names nothing in src: an error, so a row whose attribute or key the code no
 longer has fails the check, in every run, also one over part of the package."""
+ENTRY_SETTINGS = (f'unmatched-contract-entries = "{UNMATCHED_ENTRIES}"', "inherited-contract-entries = true")
+"""The ``[lint]`` settings of the contract entries: an entry that names nothing is `UNMATCHED_ENTRIES`, and so is a
+``Class.attr`` entry whose class declares nothing named ``attr`` where only a base class does, so that a row names the
+class that declares its attribute."""
 SHARED_PRODUCERS = (
     ("parser/_schema_graph.py", "SchemaGraphBuilder.schema"),
     ("parser/_schema_graph.py", "SchemaGraphBuilder.pointer_value"),
@@ -1716,7 +1723,7 @@ def hash_split_contracts() -> list[str]:
     return [
         _table(
             "call-owners",
-            name="hash-split",
+            name=HASH_SPLIT_CONTRACT,
             targets=list(HASH_SPLIT_TARGETS),
             allowed_callers=[f"{REFERENCE_HOME}:*"],
             references="calls",
@@ -2163,8 +2170,7 @@ def when_contracts(repo: Repo, options: Iterable[str] = WHEN_OPTIONS) -> list[st
 
 def required_version() -> str:
     """Return the ``required-version`` of the contracts: at least the heki that the ``heki`` dependency group pins."""
-    group = tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))["dependency-groups"]["heki"]
-    return f">={next(pin.removeprefix('heki==') for pin in group if pin.startswith('heki=='))}"
+    return f">={heki_pin(ROOT)}"
 
 
 def generate() -> str:
@@ -2201,7 +2207,7 @@ def generate() -> str:
         "[lint]",
         f"select = {_array(RULES)}",
         f"fail = {_array(FAIL)}",
-        f"unmatched-contract-entries = {_quote(UNMATCHED_ENTRIES)}",
+        *ENTRY_SETTINGS,
         "",
         "[imports]",
         f"cycle-edges = {_array(IMPORT_EDGES)}",
