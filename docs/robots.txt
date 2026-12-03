@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://datamodel-code-generator.koxudaxi.dev/sitemap.xml
