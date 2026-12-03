@@ -341,18 +341,24 @@ async def _read(media: BodyMedia, media_type: str, body: bytes, request: Request
                 raise RequestValidationError([media_invalid(("body",))]) from error
             return _validated(adapter, text)
         case "form" if media.encoded:
-            return _validated(adapter, _checked(media, plain(_styled_form(media, body))))
+            return _validated(adapter, _checked(media, _plain_form(_styled_form(media, body))))
         case "form":
-            return _validated(adapter, _checked(media, plain(decode_form(body, media.fields, media.other))))
+            return _validated(adapter, _checked(media, _plain_form(decode_form(body, media.fields, media.other))))
         case "multipart":
             return _validated(
-                adapter, _checked(media, plain(await _parts(request, media.members, media.additional, media.encoded)))
+                adapter,
+                _checked(media, _plain_form(await _parts(request, media.members, media.additional, media.encoded))),
             )
         case "binary" if adapter is not None:
             adapter.validate_python(body)
         case _:
             pass
     return body
+
+
+def _plain_form(members: Mapping[str, object]) -> dict[str, JSONValue]:
+    """Return the members of a form as builtins, as `plain` does for each."""
+    return {name: plain(value) for name, value in members.items()}
 
 
 def _checked(media: BodyMedia, values: dict[str, JSONValue]) -> object:
