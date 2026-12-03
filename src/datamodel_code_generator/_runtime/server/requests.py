@@ -46,6 +46,8 @@ from .errors import invalid, media_invalid, missing, model_records, unsupported_
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
+    from pydantic.fields import FieldInfo
+
     from ..model_codecs.media import JSONValue
     from ..model_codecs.parameters import ParameterPlan
     from .errors import Record
@@ -210,7 +212,7 @@ def field_adapter(model: type[Any], name: str) -> TypeAdapter[object]:
 
     The field's constraints and its discriminator apply, so a tagged union rejects a value by its tag.
     """
-    found = model.__pydantic_fields__[name]
+    found: FieldInfo = model.__pydantic_fields__[name]
     annotated: Any = Annotated
     return TypeAdapter[object](annotated[(found.annotation, *found.metadata, Field(discriminator=found.discriminator))])
 
@@ -477,7 +479,7 @@ async def _form(request: Request) -> tuple[FormData, str]:
     file part keeps its octets. A body of another media type has no parts, and one the parser refuses is a bad
     request, as `Request.form` does.
     """
-    from python_multipart.multipart import parse_options_header  # noqa: PLC0415 - only form-data bodies need it.
+    from python_multipart.multipart import parse_options_header  # ruff: ignore[import-outside-top-level] - only form-data bodies need it.
 
     media_type, options = parse_options_header(request.headers.get("content-type"))
     if media_type != _FORM_DATA:
