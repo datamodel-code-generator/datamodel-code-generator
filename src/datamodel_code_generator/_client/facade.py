@@ -32,7 +32,7 @@ class Lazy:
 
 @dataclass(frozen=True, slots=True)
 class Attribute:
-    """One class attribute: its name, value expression, and the annotation of a value narrower than its base's type.
+    """One class attribute: its name, value expression, and the annotation of the attribute it overrides.
 
     A class attribute of a base is writable, so an override whose value would make a type checker infer a narrower
     type repeats the base's annotation.
@@ -40,7 +40,7 @@ class Attribute:
 
     name: str
     value: str
-    annotation: str = ""
+    annotation: str
 
 
 @dataclass(frozen=True, slots=True)

@@ -24,7 +24,7 @@ if TYPE_CHECKING:
 class {{ item.name }}({{ item.base }}):
     """{{ item.docstring }}"""
 {% for attribute in item.attributes %}
-    {{ attribute.name }}{% if attribute.annotation %}: {{ attribute.annotation }}{% endif %} = {{ attribute.value }}
+    {{ attribute.name }}: {{ attribute.annotation }} = {{ attribute.value }}
 {%- endfor %}
 {%- endfor %}
 {%- if exports %}
