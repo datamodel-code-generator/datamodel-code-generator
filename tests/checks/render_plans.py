@@ -29,18 +29,12 @@ class _CheckedPlannedField(Protocol):
         """Return what the field writes from ``plan``."""
 
 
-def _violation(plans_mode: Mode, message: str) -> None:
-
-    plans_mode.violation(message)
-
-
 def _check_accounting(plans_mode: Mode, model: Any, field: Any, plan: Any) -> None:
     """Report a frozen or rebuilt plan that drops a declared item without a reason or writes an undeclared one."""
     declared = field._declared_render_items()
     accounted = plan.written_items() | {omitted.item for omitted in plan.omitted}
     if (missing := declared - accounted) | (extra := accounted - declared):
-        _violation(
-            plans_mode,
+        plans_mode.violation(
             f"the render plan of {model.class_name}.{field.name} leaves {sorted(missing)} unaccounted and accounts for "
             f"undeclared {sorted(extra)}",
         )
@@ -112,16 +106,13 @@ def check_frozen_render_plans() -> None:
             hint = field.data_type.type_hint
             frozen_hint = render_type_expr(entry.hint)
         if frozen_hint != hint:
-            _violation(
-                plans_mode, f"the type expression frozen for field {field.name} renders {frozen_hint}, now {hint}"
-            )
+            plans_mode.violation(f"the type expression frozen for field {field.name} renders {frozen_hint}, now {hint}")
         assert isinstance(field, _CheckedPlannedField), "every field the parse freezes a plan for renders from it"
         with ready.rebuilding():
             rebuilt_plan = field._build_frozen_render_plan()
             assert rebuilt_plan is not None, "the field froze a plan, so its facts still give one"
             rebuilt_text = field._render_plan_text(rebuilt_plan)
         if (frozen_text := field._render_plan_text(entry.plan)) != rebuilt_text:
-            _violation(
-                plans_mode,
+            plans_mode.violation(
                 f"the render plan frozen for field {field.name} renders {frozen_text}, rebuilt {rebuilt_text}",
             )

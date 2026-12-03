@@ -173,6 +173,15 @@ def _seeded(case: str, path: Path) -> Path:
     return path
 
 
+def _write_seeded_files(path: Path, files: dict[str, str]) -> None:
+    """Write an inline seeded package and its scripts directory."""
+    for name, text in files.items():
+        target = path / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8")
+    (path / "scripts").mkdir()
+
+
 def _reports(result: subprocess.CompletedProcess[str]) -> str:
     """Return the exit code and the reports of a heki run with JSON output as stored text, with each site count."""
     found = sorted(
@@ -792,7 +801,7 @@ def test_decision_writes_name_a_method_of_the_writer(changes: dict[str, Any], me
 
 
 SEEDED_DECISION_READS = {
-    "pyproject.toml": '[project]\nname = "seeded"\nrequires-python = ">=3.11"\n',
+    "pyproject.toml": SEEDED_PYPROJECT,
     f"{PACKAGE}/__init__.py": "",
     f"{PACKAGE}/types.py": (
         "class DataType:\n    def __init__(self) -> None:\n"
@@ -856,10 +865,7 @@ def test_heki_reports_a_decision_that_reads_a_render_fact(tmp_path: Path) -> Non
     fact's attribute on an untyped value is one heki cannot tell, which it reports. An entry that holds a render fact
     makes its whole dict attribute one, as heki reads an entry as the attribute.
     """
-    for name, text in SEEDED_DECISION_READS.items():
-        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
-        (tmp_path / name).write_text(text, encoding="utf-8")
-    (tmp_path / "scripts").mkdir()
+    _write_seeded_files(tmp_path, SEEDED_DECISION_READS)
     repo = build_heki_contracts.Repo(tmp_path, build_heki_contracts.Page([], [], [], []))
     contracts = tmp_path / "contracts.toml"
     accessors = [
@@ -869,15 +875,7 @@ def test_heki_reports_a_decision_that_reads_a_render_fact(tmp_path: Path) -> Non
     _contracts_file(
         contracts, build_heki_contracts.decision_contracts(repo, SEEDED_DECISION_DECLS, accessors, SEEDED_DECISION_ROWS)
     )
-    heki = shutil.which("heki", path=sysconfig.get_path("scripts")) or "heki"
-
-    result = subprocess.run(
-        [heki, "check", "--config", str(contracts), "--output-format", "json", "src"],
-        cwd=tmp_path,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    result = _heki("--output-format", "json", cwd=tmp_path, config=contracts)
 
     found = sorted(
         (Path(item["path"]).name, item["qualname"], item["rule_code"], item["target"])
@@ -904,7 +902,7 @@ def test_heki_reports_a_decision_that_reads_a_render_fact(tmp_path: Path) -> Non
 
 
 SEEDED_IMPORT_WRITES = {
-    "pyproject.toml": '[project]\nname = "seeded"\nrequires-python = ">=3.11"\n',
+    "pyproject.toml": SEEDED_PYPROJECT,
     f"{PACKAGE}/__init__.py": "",
     f"{PACKAGE}/imports.py": (
         "class Imports:\n    def __init__(self) -> None:\n        self.names: list[str] = []\n\n"
@@ -947,23 +945,12 @@ def test_heki_reports_imports_written_outside_the_ledger(tmp_path: Path) -> None
     a ``cast`` keeps the class heki knows; one on a value only ``Any`` types is not seen (a gap of heki, which a
     write-owners form would close).
     """
-    for name, text in SEEDED_IMPORT_WRITES.items():
-        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
-        (tmp_path / name).write_text(text, encoding="utf-8")
-    (tmp_path / "scripts").mkdir()
+    _write_seeded_files(tmp_path, SEEDED_IMPORT_WRITES)
     repo = build_heki_contracts.Repo(tmp_path, build_heki_contracts.Page([], [], [], []))
     contracts = tmp_path / "contracts.toml"
     writers = [LedgerWriter("parser/_init_exports.py", "build_all_exports_code", "re-exports")]
     _contracts_file(contracts, build_heki_contracts.import_ledger_contracts(repo, ("append",), writers))
-    heki = shutil.which("heki", path=sysconfig.get_path("scripts")) or "heki"
-
-    result = subprocess.run(
-        [heki, "check", "--config", str(contracts), "--output-format", "json", "src"],
-        cwd=tmp_path,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    result = _heki("--output-format", "json", cwd=tmp_path, config=contracts)
 
     found = sorted(
         (Path(item["path"]).name, item["qualname"], item["rule_code"], item["target"].rpartition(".")[2])
@@ -993,7 +980,7 @@ def test_import_ledger_rows_name_defined_methods() -> None:
 
 
 SEEDED_STORE_CALLS = {
-    "pyproject.toml": '[project]\nname = "seeded"\nrequires-python = ">=3.11"\n',
+    "pyproject.toml": SEEDED_PYPROJECT,
     f"{PACKAGE}/__init__.py": "",
     f"{PACKAGE}/parser/__init__.py": "",
     f"{PACKAGE}/parser/generation.py": (
@@ -1026,21 +1013,10 @@ def test_heki_reports_store_operations_called_outside_the_builder(tmp_path: Path
 
     A call elsewhere, a helper's in the helper, is a finding, and so is one on a value heki cannot tie to a class.
     """
-    for name, text in SEEDED_STORE_CALLS.items():
-        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
-        (tmp_path / name).write_text(text, encoding="utf-8")
-    (tmp_path / "scripts").mkdir()
+    _write_seeded_files(tmp_path, SEEDED_STORE_CALLS)
     contracts = tmp_path / "contracts.toml"
     _contracts_file(contracts, build_heki_contracts.store_operation_contracts(("omit_field_default",)))
-    heki = shutil.which("heki", path=sysconfig.get_path("scripts")) or "heki"
-
-    result = subprocess.run(
-        [heki, "check", "--config", str(contracts), "--output-format", "json", "src"],
-        cwd=tmp_path,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
+    result = _heki("--output-format", "json", cwd=tmp_path, config=contracts)
 
     found = sorted(
         (Path(item["path"]).name, item["qualname"], item["rule_code"], item["target"].rpartition(".")[2])

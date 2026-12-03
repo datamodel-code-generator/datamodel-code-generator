@@ -350,8 +350,10 @@ def group_contracts(contracts: Iterable[str]) -> list[str]:
             members[0][1],
             name=f"{members[0][2]['name']} +{len(members) - 1}",
             targets=list(dict.fromkeys(target for *_, targets in members for target in targets)),
-            **{key: value for key, value in members[0][2].items() if key not in _IDENTITY},
-            **({"targets_call_each_other": "report"} if members[0][1] == "call-owners" else {}),
+            **(
+                {key: value for key, value in members[0][2].items() if key not in _IDENTITY}
+                | ({"targets-call-each-other": "report"} if members[0][1] == "call-owners" else {})
+            ),
         )
         for members in groups.values()
     ]
@@ -364,6 +366,7 @@ def _hashable(value: object) -> object:
 
 HEKI_KEY_DEFAULTS: Mapping[str, Mapping[str, object]] = {
     "write-owners": {
+        "unlisted-dict-keys": "ignore",
         "fresh-objects": "allow",
         "unresolved": "ignore",
         "attribution": "call-graph",
@@ -379,6 +382,7 @@ HEKI_KEY_DEFAULTS: Mapping[str, Mapping[str, object]] = {
         "targets-call-each-other": "allow",
     },
     "effect-boundaries": {
+        "allowed-callees": [],
         "write-universe": [],
         "allow-writes": [],
         "fresh-objects": "allow",
@@ -389,10 +393,10 @@ HEKI_KEY_DEFAULTS: Mapping[str, Mapping[str, object]] = {
     "import-boundaries": {"type-checking": "ignore", "reach": "statement", "unresolved": "ignore"},
 }
 """The value heki takes for a key a table of a kind leaves out, for the keys whose default is a value and not a choice
-of what to judge (heki 0.9.0, the "Default" column of the key tables of each kind on
+of what to judge (the "Default" column for each kind in the pinned release of heki, documented on
 https://heki.koxudaxi.dev/configuration/: write-owners, read-owners, call-owners, effect-boundaries, import-boundaries).
 The installed package carries no configuration text, so the page is the one source; ``message``, ``fail`` and the keys
-that select what a table judges (targets, scopes, importers, allowed-*, forbidden-*, forbid, read-targets, ...) are not
+that select what a table judges (targets, scopes, importers, forbidden-*, forbid, read-targets, ...) are not
 listed, since leaving one out is not a value another table could share. ``kind_defaults`` writes a key a table leaves
 out as heki's value where the kind's defaults table gives the key another one."""
 
@@ -751,6 +755,7 @@ def decision_home_contracts(repo: Repo, records: Iterable[DecisionHome] = DECISI
             "call-owners",
             name=f"home:{home.path}:{home.name}",
             targets=[f"{_module(home.path)}.{home.name}"],
+            targets_call_each_other="report",
             allowed_callers=sorted(allowed),
             references="reads",
             subclasses=False,

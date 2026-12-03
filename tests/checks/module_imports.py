@@ -271,11 +271,6 @@ def get_module_future_imports(original: Callable[..., str]) -> Callable[..., str
     return get_module_future_imports
 
 
-def _violation(imports_mode: Mode, message: str, **details: object) -> None:
-
-    imports_mode.violation(message, **details)
-
-
 def _replay(ledger: Any, imports: Imports, *, without: str | None = None) -> Imports:
     """Return the imports that the ledger's entries for ``imports`` write, without those of the pass ``without``."""
     from datamodel_code_generator.parser._imports_plan import replay
@@ -315,16 +310,14 @@ def _check_module_imports(imports_mode: Mode, parser: Any, ctx: Any) -> None:
     ledger = parser._import_ledger
     for label, imports in (("shared imports", parser.imports), (f"imports of {'/'.join(ctx.module)}", ctx.imports)):
         if differences := _differences(imports, _replay(ledger, imports)):
-            _violation(
-                imports_mode,
+            imports_mode.violation(
                 f"{label} differ from the replay of their ledger in {', '.join(differences)}",
                 imports=label,
                 parts=list(differences),
             )
     module, plan = "/".join(ctx.module), imports_mode.state[_PLANS, id(ctx.imports)][1]
     if differences := plan.differences(_replay(ledger, ctx.imports, without="field-name-bindings")):
-        _violation(
-            imports_mode,
+        imports_mode.violation(
             f"the models {module} names differ from its import plan: {'; '.join(differences)}",
             imports=module,
             parts=list(differences),
