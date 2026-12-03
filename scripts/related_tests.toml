@@ -258,6 +258,17 @@ paths = [
 tests = ["tests/test_source_model.py::test_every_rule_states_its_verdicts"]
 
 [[rule]]
+id = "client-default-outputs"
+prs = [7757]
+incident = "runtime and facade changes moved the stored client capability counts and the tools facade, which only default-environment client tests store; no selected test ran them"
+paths = ["src/datamodel_code_generator/_runtime/*", "src/datamodel_code_generator/_client/*"]
+tests = [
+  "tests/api_generation/test_client_cli.py",
+  "tests/api_generation/test_client_generation.py",
+  "tests/api_generation/test_client_publication.py",
+]
+
+[[rule]]
 id = "client-runtime-e2e"
 prs = [6600, 6636]
 incident = "the client runtime and plans ran only in client-e2e: a changed websocket line and new scenario calls were missed by the full suite"
