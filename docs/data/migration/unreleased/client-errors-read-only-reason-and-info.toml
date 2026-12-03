@@ -10,6 +10,7 @@ action = "review"
 source = "release-note"
 affects = { experimental = ["cli-option.generate-client"] }
 covers = [
+    "api_generation/client_cli/tools.table.py",
     "api_generation/client_generation/client_helper_spellings[pagination-root-pagination-documents-helper-documents].client/",
     "api_generation/client_generation/client_helper_spellings[references-self-references-reference-spellings].client/",
     "api_generation/client_generation/client_render[asyncapi-events].pydantic_v2_BaseModel/",
@@ -31,6 +32,7 @@ covers = [
     "api_generation/client_generation/client_render[tools-mcp-patterns].pydantic_v2_BaseModel/",
     "api_generation/client_generation/client_render[tools-untrusted].pydantic_v2_BaseModel/",
     "api_generation/client_generation/client_render[tools].pydantic_v2_BaseModel/",
+    "api_generation/client_publication/client_capabilities[minimal].txt",
     "api_generation/client_runtime/client_runtime[auth-errors].txt",
     "api_generation/client_runtime/client_runtime[protocol-errors].txt",
     "api_generation/client_runtime/client_runtime[webhook-errors].txt",
