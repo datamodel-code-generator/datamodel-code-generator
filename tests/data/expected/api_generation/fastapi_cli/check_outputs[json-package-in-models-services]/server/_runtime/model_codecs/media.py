@@ -12,7 +12,7 @@ from collections.abc import Callable, Container, Iterable, Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from math import isfinite
-from typing import Final, Literal, TypeVar, cast
+from typing import Any, Final, Literal, TypeVar, cast, overload
 from urllib.parse import quote, unquote_to_bytes
 
 from typing_extensions import Self, TypeAliasType, TypeIs
@@ -232,6 +232,10 @@ class Unparsed(str):  # ruff: ignore[subclass-builtin] - Validating backends rec
         return unparsed
 
 
+@overload
+def plain(value: Mapping[Any, Any], *, strict: bool = False) -> dict[str, JSONValue]: ...
+@overload
+def plain(value: object, *, strict: bool = False) -> JSONValue: ...
 def plain(value: object, *, strict: bool = False) -> JSONValue:
     """Turn parsed form and header containers into builtins a native backend accepts.
 
