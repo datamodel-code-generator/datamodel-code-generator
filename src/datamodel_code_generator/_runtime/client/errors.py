@@ -15,7 +15,7 @@ if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
 
 T = TypeVar("T")
-ReasonT = TypeVar("ReasonT", bound=str)
+ReasonT = TypeVar("ReasonT", bound=str, covariant=True)
 
 MAX_ERROR_BODY_BYTES: Final = 64 * 1024
 _SERVER_ERROR: Final = 500
@@ -59,7 +59,10 @@ class SDKError(Exception):
         return self._info
 
     def with_info(self, info: ResponseInfo) -> Self:
-        """Give the error the metadata of the response it belongs to, and return it."""
+        """Give the error the metadata of the response it belongs to, and return it.
+
+        `attempt_count` and `elapsed` keep the values the error was made with, which the constructor takes from `info`.
+        """
         self._info = info
         return self
 

@@ -166,6 +166,7 @@ _ERROR_NAMES: Final = (
     "ConflictError",
     "DecodeError",
     "InternalServerError",
+    "KnownReasonError",
     "NotFoundError",
     "PermissionDeniedError",
     "RateLimitError",
@@ -432,19 +433,28 @@ class _Facades:
         of.
         """
         attributes = (
-            Attribute("plans", "TOOLS"),
-            *(() if prose else (Attribute("prose", "False"),)),
-            *((Attribute("rejected_patterns", f"frozenset({name_set(sorted(rejected))})"),) if rejected else ()),
+            Attribute("plans", "TOOLS", "ClassVar[tuple[ToolPlan, ...]]"),
+            *(() if prose else (Attribute("prose", "False", "ClassVar[bool]"),)),
+            *(
+                (
+                    Attribute(
+                        "rejected_patterns", f"frozenset({name_set(sorted(rejected))})", "ClassVar[frozenset[str]]"
+                    ),
+                )
+                if rejected
+                else ()
+            ),
         )
         return facade_module(
             "tools",
             "Tools over this package's operations, for agents: search them, read their JSON schemas, and call them.",
             future=True,
             imports=(
+                f"{from_import('typing', ('ClassVar',))}\n",
                 from_import("._async_client", ("AsyncClient",)),
                 from_import("._client", ("Client",)),
                 from_import("._generated.tools", ("TOOLS",)),
-                from_import("._runtime.client.tools", ("AsyncToolTable", "ToolTable", "UnknownToolError")),
+                from_import("._runtime.client.tools", ("AsyncToolTable", "ToolPlan", "ToolTable", "UnknownToolError")),
             ),
             classes=(
                 Subclass(

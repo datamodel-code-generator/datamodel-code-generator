@@ -51,7 +51,7 @@ def protocol_errors(package: ModuleType, lines: list[str]) -> None:
         }
         lines.extend((
             f"  {type(error).__name__} {error} secret={secret in str(error) or secret in repr(error)}",
-            f"    fields={fields!r}",
+            f"    reason={error.reason!r} fields={fields!r}",
             (
                 f"    context={all(getattr(error, name) is value for name, value in context.items())} "
                 f"measurements={(error.attempt_count, error.elapsed, error.request_id)}"

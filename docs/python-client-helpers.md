@@ -2345,6 +2345,9 @@ booleans. Durations are finite numbers of seconds, excluding booleans; integers 
 
 ### Protocol exceptions
 
+`with_info(info)` sets only `info`: `attempt_count` and `elapsed` keep the values of the error being given the
+metadata, where an error made with `info=` takes both from it.
+
 Four classes cover what a helper reports beyond the core errors. Each derives from `SDKError`, comes from `client.errors`
 only when the package declares a helper that raises it, and has a keyword-only constructor that does not validate field
 values. Besides the fields below, each accepts `helper_id`, `operation`, `operation_id`, `info`, and `cause`.

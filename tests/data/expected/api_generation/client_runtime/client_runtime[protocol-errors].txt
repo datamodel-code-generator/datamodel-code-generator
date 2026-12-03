@@ -8,6 +8,7 @@
   ConflictError: ConflictError < APIStatusError < SDKError
   DecodeError: DecodeError < KnownReasonError < SDKError
   InternalServerError: InternalServerError < APIStatusError < SDKError
+  KnownReasonError: KnownReasonError < SDKError
   NotFoundError: NotFoundError < APIStatusError < SDKError
   PermissionDeniedError: PermissionDeniedError < APIStatusError < SDKError
   ProtocolDataError: ProtocolDataError < KnownReasonError < SDKError
@@ -18,16 +19,16 @@
   UnprocessableEntityError: UnprocessableEntityError < APIStatusError < SDKError
   WebSocketClosedError: WebSocketClosedError < KnownReasonError < SDKError
   ProtocolDataError ProtocolDataError(operation_id='protocol', reason='operation_failed') secret=False
-    fields={'location': BodySelector(pointer='/private-protocol-marker'), 'data': {'private-protocol-marker': 1}}
+    reason='operation_failed' fields={'location': BodySelector(pointer='/private-protocol-marker'), 'data': {'private-protocol-marker': 1}}
     context=True measurements=(1, 0.25, None)
   SessionLimitError SessionLimitError(operation_id='protocol', reason='pages', limit=3) secret=False
-    fields={'limit': 3, 'progress': mappingproxy({'pages': 3, 'items': 30}), 'required_wait': None}
+    reason='pages' fields={'limit': 3, 'progress': mappingproxy({'pages': 3, 'items': 30}), 'required_wait': None}
     context=True measurements=(1, 0.25, None)
   StreamInterruptedError StreamInterruptedError(operation_id='protocol', reason='transport', sequence=7) secret=False
-    fields={'sequence': 7}
+    reason='transport' fields={'sequence': 7}
     context=True measurements=(1, 0.25, None)
   WebSocketClosedError WebSocketClosedError(operation_id='protocol', code=4001, clean=False) secret=False
-    fields={'code': 4001, 'clean': False}
+    reason='private-protocol-marker' fields={'code': 4001, 'clean': False}
     context=True measurements=(1, 0.25, None)
   progress copy={'pages': 1} type=mappingproxy
   defaults=ProtocolDataError(reason='value') value

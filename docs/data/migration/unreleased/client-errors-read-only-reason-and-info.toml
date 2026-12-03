@@ -2,7 +2,7 @@
 id = "client-errors-read-only-reason-and-info"
 category = "experimental"
 title = "Client errors keep reason and info read-only, so subclasses narrow them soundly"
-summary = "A generated client's AuthError, ConfigurationError, DecodeError, APIStatusError and protocol errors narrowed the writable reason or info of SDKError, which a strict type checker rejects: code holding an SDKError could assign a value the subclass type excludes. reason and info are now read-only properties: AuthError.reason stays an AuthReason, APIStatusError.info stays a ResponseInfo, and the errors that always name a cause derive from the new KnownReasonError. Assigning error.reason or error.info raises AttributeError; error.with_info(info) gives an error the metadata of its response and returns it. The generated OAuth providers declare token_url with the base's type, ClassVar[str | None]."
+summary = "A generated client's AuthError, ConfigurationError, DecodeError, APIStatusError and protocol errors narrowed the writable reason or info of SDKError, which a strict type checker rejects: code holding an SDKError could assign a value the subclass type excludes. reason and info are now read-only properties: AuthError.reason stays an AuthReason, APIStatusError.info stays a ResponseInfo, and the errors that always name a cause derive from the new KnownReasonError, which client.errors exports and whose reason type is covariant. Assigning error.reason or error.info raises AttributeError, in a subclass's __init__ too; a class attribute reason = \"...\" in a user subclass now overrides the property, so reason and str(error) show it; vars(error) lists _reason and _info (and _known_reason) where it listed reason and info; error.with_info(info) gives an error the metadata of its response and returns it. The generated OAuth providers declare token_url with the base's type, ClassVar[str | None]."
 refs = ["#1", "#7743"]
 decision = ["#1"]
 kind = "experimental"
@@ -11,8 +11,28 @@ source = "release-note"
 affects = { experimental = ["cli-option.generate-client"] }
 covers = [
     "api_generation/client_generation/client_helper_spellings[pagination-root-pagination-documents-helper-documents].client/",
+    "api_generation/client_generation/client_helper_spellings[references-self-references-reference-spellings].client/",
+    "api_generation/client_generation/client_render[asyncapi-events].pydantic_v2_BaseModel/",
+    "api_generation/client_generation/client_render[asyncapi-foreign-operations].pydantic_v2_BaseModel/",
+    "api_generation/client_generation/client_render[asyncapi-market-v3].pydantic_v2_BaseModel/",
+    "api_generation/client_generation/client_render[asyncapi-missing-messages-external].pydantic_v2_BaseModel/",
+    "api_generation/client_generation/client_render[binary-text].dataclasses_dataclass/",
+    "api_generation/client_generation/client_render[binary-text].pydantic_v2_BaseModel/",
     "api_generation/client_generation/client_render[credential-name-errors].pydantic_v2_BaseModel/",
+    "api_generation/client_generation/client_render[item-streams].dataclasses_dataclass/",
+    "api_generation/client_generation/client_render[item-streams].pydantic_v2_BaseModel/",
+    "api_generation/client_generation/client_render[media-errors].pydantic_v2_BaseModel/",
+    "api_generation/client_generation/client_render[nullable-required-parameters-31].pydantic_v2_BaseModel/",
+    "api_generation/client_generation/client_render[nullable-required-parameters].pydantic_v2_BaseModel/",
+    "api_generation/client_generation/client_render[pets].pydantic_v2_BaseModel/",
+    "api_generation/client_generation/client_render[skip-operations-helper-disabled].pydantic_v2_BaseModel/",
+    "api_generation/client_generation/client_render[skip-operations].pydantic_v2_BaseModel/",
+    "api_generation/client_generation/client_render[tools-mcp-patterns-fields].pydantic_v2_BaseModel/",
+    "api_generation/client_generation/client_render[tools-mcp-patterns].pydantic_v2_BaseModel/",
+    "api_generation/client_generation/client_render[tools-untrusted].pydantic_v2_BaseModel/",
+    "api_generation/client_generation/client_render[tools].pydantic_v2_BaseModel/",
     "api_generation/client_runtime/client_runtime[auth-errors].txt",
     "api_generation/client_runtime/client_runtime[protocol-errors].txt",
     "api_generation/client_runtime/client_runtime[webhook-errors].txt",
+    "api_generation/generate_targets/generate_client_without_output.python/",
 ]
