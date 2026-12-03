@@ -596,7 +596,7 @@ class _Events(Generic[T]):
         if not self._plan.fields:
             return _Frame(event.data, event.event, event_id, self._retry)
         item: dict[str, object] = {"data": event.data, "event": event.event}
-        if event_id:
+        if event_id is not None and event_id:
             item["id"] = event_id
         if retried:
             item["retry"] = retry

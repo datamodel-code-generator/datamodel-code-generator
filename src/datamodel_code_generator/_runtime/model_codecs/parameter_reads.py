@@ -187,7 +187,7 @@ def _decode_cookie(plan: ParameterPlan, pairs: list[tuple[str, str]]) -> JSONVal
 
 
 def _decode_querystring(plan: ParameterPlan, raw: bytes | None) -> JSONValue | UNSET:
-    if not raw:
+    if raw is None or not raw:
         return UNSET
     if media_kind(plan.content_media_type or "") == "form":
         return decode_form(raw, plan.fields, plan.additional)

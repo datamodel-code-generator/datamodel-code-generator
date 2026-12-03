@@ -170,7 +170,7 @@ def _written(plan: ParameterPlan, value: JSONValue) -> ParameterPlan:
 _Entry: TypeAlias = tuple[str | None, str]
 
 
-def _entries(plan: ParameterPlan, value: JSONValue) -> list[_Entry]:
+def _entries(plan: ParameterPlan, value: JSONValue | tuple[JSONValue, ...]) -> list[_Entry]:
     match plan.shape, value:
         case _, None:
             msg = "JSON null cannot be written by a style-based parameter"

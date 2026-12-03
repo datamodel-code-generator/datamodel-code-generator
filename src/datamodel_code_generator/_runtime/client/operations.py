@@ -59,6 +59,7 @@ ReadKind: TypeAlias = Literal["json", "text", "form"]
 CodecCondition: TypeAlias = Literal["malformed", "value"]
 
 _PAIR: Final = 2
+_NO_STATUSES: Final[frozenset[int]] = frozenset()
 PARSE_ERRORS: Final = (CodecError,)
 
 
@@ -601,7 +602,11 @@ def _grouped(branches: tuple[Branch[T], ...]) -> dict[str, tuple[Branch[T], ...]
 
 def _matching(received: str, branches: Sequence[Branch[T]]) -> Branch[T] | None:
     """Return the branch of a received media type: exact type, then parameters ignored, then type/*, then */*."""
-    if (winner := most_specific(received, (item.media_type for item in branches if item.media_type))) is None:
+    if (
+        winner := most_specific(
+            received, (item.media_type for item in branches if item.media_type is not None and item.media_type)
+        )
+    ) is None:
         return None
     return next(branch for branch in branches if branch.media_type == winner)
 
@@ -627,7 +632,7 @@ class ResponseDecoder(Generic[T_co]):
         success: tuple[Branch[T_co], ...],
         errors: tuple[Branch[object], ...],
         *,
-        success_statuses: frozenset[int] = frozenset(),
+        success_statuses: frozenset[int] = _NO_STATUSES,
         head: bool = False,
         keys: frozenset[str] | None = None,
         permitted: str | None = None,

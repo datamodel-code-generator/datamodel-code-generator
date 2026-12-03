@@ -15,12 +15,12 @@ from contextlib import (
 )
 from dataclasses import dataclass
 from functools import partial
-from typing import TYPE_CHECKING, Any, ClassVar, Final, Generic, TypedDict, TypeVar, cast
+from typing import TYPE_CHECKING, ClassVar, Final, Generic, TypeVar, cast
 from urllib.parse import quote
 from uuid import uuid4
 
 import httpx2
-from typing_extensions import Self, override
+from typing_extensions import Self, TypedDict, override
 
 from ..model_codecs.errors import ParameterEncodingError
 from ..model_codecs.media import ERROR_STATUSES, SWITCHING_PROTOCOLS, fields_without, is_token, normalized
@@ -86,6 +86,7 @@ if TYPE_CHECKING:
         Iterable,
         Iterator,
         Mapping,
+        Sequence,
     )
 
     from typing_extensions import Unpack
@@ -93,7 +94,7 @@ if TYPE_CHECKING:
     from ..model_codecs.parameters import ParameterPlan
     from .content import AsyncContent, BodyBinder, BodyEntry, BodySource, RequestCoding, SyncContent
     from .operations import OperationPlan, ServerPlan
-    from .options import NativeAuth, Pairs, RetryOptions, ServerSelection
+    from .options import NativeAuth, NativeTimeout, Pairs, RetryOptions, ServerSelection
     from .positions import AsyncSend, CredentialPosition, Credentials, Placement, Send
     from .raw import AnyRaw
     from .retry import RetryDelay
@@ -105,6 +106,34 @@ if TYPE_CHECKING:
 
         def check_helpers(self, helpers: tuple[tuple[str, str], ...], *, asynchronous: bool) -> None:
             """Check the settings against the package's helpers before the native client is created."""
+
+    class _ViewKeywords(TypedDict, total=False, closed=True):
+        """The settings a view layers over its client's besides its default headers and query, as call options."""
+
+        base_url: str | None
+        server: ServerSelection | None
+        timeout: float | NativeTimeout | UNSET | None
+        total_timeout: float | UNSET | None
+        max_retries: int | None
+        retry: RetryOptions | None
+        follow_redirects: bool | None
+        auth: NativeAuth | UNSET | None
+
+    class _RootKeywords(TypedDict, total=False, closed=True):
+        """The settings a root client gives over the generated defaults."""
+
+        base_url: str | None
+        server: ServerSelection | None
+        timeout: float | httpx2.Timeout | UNSET | None
+        total_timeout: float | None
+        max_retries: int
+        retry: RetryOptions | None
+        default_headers: Mapping[str, str | None] | None
+        default_query: Mapping[str, str | None] | None
+        follow_redirects: bool | None
+        auth: httpx2.Auth | UNSET | None
+        compression: str | None
+        clock: Clock | None
 
 
 T = TypeVar("T")
@@ -247,7 +276,7 @@ def _query(lower: Pairs, explicit: list[str], call: Mapping[str, str | None] | N
     `&`, compare by their names decoded as forms decode them, a plus sign being a space. Without layers the explicit
     pairs are the query as they are.
     """
-    if not lower and not call:
+    if not lower and (call is None or not call):
         return "&".join(explicit)
     named: list[tuple[str, str | None]] = [
         (query_field(pair)[0], pair) for item in explicit for pair in item.split("&") if pair
@@ -544,13 +573,13 @@ def _status_plan(info: ResponseInfo, source: BodySource | None, call: Call) -> R
     return call.retry(info, None, replayable=source is None or source.replayable)
 
 
-def _hook_code(hook: Callable[..., object]) -> object:
+def _hook_code(hook: object) -> object:
     """Return the code a hook runs, a partial's or a callable object's `__call__` included."""
     target = hook.func if isinstance(hook, partial) else hook
     return getattr(target, "__code__", None) or getattr(type(target).__call__, "__code__", None)
 
 
-def _in_hook(error: Exception, hooks: list[Callable[..., object]]) -> bool:
+def _in_hook(error: Exception, hooks: Iterable[object]) -> bool:
     """Return whether a failure was raised while one of the hooks ran."""
     codes = {_hook_code(hook) for hook in hooks}
     trace = error.__traceback__
@@ -561,7 +590,7 @@ def _in_hook(error: Exception, hooks: list[Callable[..., object]]) -> bool:
     return False
 
 
-def _answered(error: Exception, outgoing: httpx2.Request, hooks: list[Callable[..., object]]) -> bool:
+def _answered(error: Exception, outgoing: httpx2.Request, hooks: Sequence[object]) -> bool:
     """Return whether a native failure came from a later request, a redirect or an Auth flow's, so one was answered.
 
     A one-shot body asked for again can only follow a redirect, so its StreamConsumed also means one was answered, as
@@ -577,7 +606,7 @@ def _answered(error: Exception, outgoing: httpx2.Request, hooks: list[Callable[.
 
 
 def _failed_send(
-    error: Exception, outgoing: httpx2.Request, call: Call, hooks: dict[str, list[Callable[..., object]]]
+    error: Exception, outgoing: httpx2.Request, call: Call, hooks: Mapping[str, Sequence[object]]
 ) -> APIConnectionError:
     """Record how far a failed native send got and convert it; a failure a request hook raised is never sent again."""
     if (request_hooks := hooks["request"]) and _in_hook(error, request_hooks):
@@ -646,6 +675,12 @@ class Call(LogicalCallContext):
         self.method = ""
         self.received_at = self.started
         self.received_wall_time = 0.0
+        self.response_transferred = False
+
+    @override
+    def next_send(self) -> None:
+        """Begin another attempt, whose response no handle holds yet."""
+        super().next_send()
         self.response_transferred = False
 
     def bind(self) -> None:
@@ -857,7 +892,7 @@ class Core(Generic[AdapterT, HandleT]):
         *,
         default_headers: Mapping[str, str | None] | None = None,
         default_query: Mapping[str, str | None] | None = None,
-        **keywords: Any,
+        **keywords: Unpack[_ViewKeywords],
     ) -> Self:
         """Layer a view's settings while sharing the native client with the root."""
         layer = RequestOptions(extra_headers=default_headers, extra_query=default_query, **keywords)
@@ -893,7 +928,9 @@ class Core(Generic[AdapterT, HandleT]):
         Bytes are the request's attempt; any other body is returned beside it, to build its own attempt.
         """
         verb, target = _checked_raw(method, url)
-        if self._settings.query or (options is not None and options.extra_query):
+        if self._settings.query or (
+            options is not None and options.extra_query is not None and bool(options.extra_query)
+        ):
             base, _, explicit = target.partition("?")
             query = _query(self._settings.query, [explicit], None if options is None else options.extra_query)
             target = f"{base}?{query}" if query else base
@@ -1036,7 +1073,7 @@ class Core(Generic[AdapterT, HandleT]):
         http_client: object = None,
         credentials: Credentials | None = None,
         protocols: object = None,
-        **keywords: Any,
+        **keywords: Unpack[_RootKeywords],
     ) -> Self:
         """Borrow a mode-correct native client, or create and own one, with the root's settings.
 
@@ -1206,7 +1243,7 @@ class Core(Generic[AdapterT, HandleT]):
             raise
         return result
 
-    async def _exchange(  # noqa: PLR0915
+    async def _exchange(
         self,
         original: httpx2.Request,
         source: BodySource | None,
@@ -1224,7 +1261,6 @@ class Core(Generic[AdapterT, HandleT]):
             info: ResponseInfo | None = None
             failure: BaseException | None = None
             sends_before = call.sends
-            call.response_transferred = False
             try:
                 encoded = request_body(original)
                 attempt: SyncContent | AsyncContent | EncodedAttempt | None = encoded

@@ -119,9 +119,9 @@ app: FastAPI = create_app(
     strict_content_type=False,
 )
 router: APIRouter = build_router(
-    pets=Pets(),  # ty: ignore[invalid-argument-type]
+    pets=Pets(),
     public=Public(),
-    default=Default(),  # ty: ignore[invalid-argument-type]
+    default=Default(),
     authorize=async_authorizer,
 )
 pets_router: APIRouter = pets.build_router(pets=Pets(), authorize=authorizer)

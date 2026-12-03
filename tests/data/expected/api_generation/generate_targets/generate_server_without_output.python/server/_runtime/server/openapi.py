@@ -60,7 +60,7 @@ def serve_openapi(
     given = metadata or {}
 
     def openapi() -> dict[str, Any]:
-        if not app.openapi_schema:
+        if app.openapi_schema is None or not app.openapi_schema:
             document = load()
             if prefix:
                 document = cast("dict[str, Any]", _prefixed(document, prefix))

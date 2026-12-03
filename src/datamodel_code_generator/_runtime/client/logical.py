@@ -9,6 +9,8 @@ from __future__ import annotations
 from functools import partial
 from typing import TYPE_CHECKING, Final, Generic, TypeVar
 
+from typing_extensions import TypeVarTuple, Unpack
+
 from .errors import APITimeoutError, SDKError, add_secondary, kept_primary
 from .retry import Delivery
 from .timing import ResolvedTimeoutOptions, total_deadline
@@ -21,6 +23,7 @@ if TYPE_CHECKING:
 
 ErrorT = TypeVar("ErrorT", bound=SDKError)
 T = TypeVar("T")
+Ts = TypeVarTuple("Ts")
 
 
 _REACHED: Final = (Delivery.NOT_SENT, Delivery.MAYBE_SENT, Delivery.RESPONSE_STARTED)
@@ -63,7 +66,7 @@ class Ready(Generic[T]):
         self._items.close()
 
 
-async def in_thread(function: Callable[..., T], *arguments: object) -> T:
+async def in_thread(function: Callable[[Unpack[Ts]], T], *arguments: Unpack[Ts]) -> T:
     """Run a blocking file call in a thread and return or raise only once it has finished.
 
     A cancelled caller still waits for the running call, so a file is never closed, moved or removed under it; the

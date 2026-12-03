@@ -11,17 +11,18 @@ from collections.abc import Awaitable, Callable, Mapping
 from typing import TypeAlias
 
 from fastapi import HTTPException, Request
+from fastapi.openapi.models import HTTPBase as HTTPBaseModel
 from fastapi.security import (
     APIKeyCookie,
     APIKeyHeader,
     HTTPAuthorizationCredentials,
-    HTTPBasic,
     HTTPBasicCredentials,
     HTTPBearer,
     HTTPDigest,
     OAuth2,
     OpenIdConnect,
 )
+from fastapi.security.base import SecurityBase
 from fastapi.security.http import HTTPBase
 from fastapi.security.utils import get_authorization_scheme_param
 from typing_extensions import TypeVar, override
@@ -78,14 +79,22 @@ class ASCIIHTTPDigest(_ASCIIAuthorization, HTTPDigest):
     """FastAPI's `HTTPDigest`, reading credentials that are not ASCII as none."""
 
 
-class OptionalHTTPBasic(HTTPBasic):
-    """FastAPI's `HTTPBasic`, reading a malformed Basic credential as none, as it reads a missing one.
+class OptionalHTTPBasic(SecurityBase):
+    """The HTTP Basic scheme of FastAPI's `HTTPBasic`, reading a malformed Basic credential as none, as a missing one.
 
-    The credential is UTF-8 (RFC 7617), as the generated client sends it, where `HTTPBasic` reads ASCII only.
+    The credential is UTF-8 (RFC 7617), as the generated client sends it, where `HTTPBasic` reads ASCII only. The class
+    derives from `SecurityBase`, as `HTTPBasic` does through `HTTPBase`, whose call returns another credential type.
     """
 
-    @override
-    async def __call__(self, request: Request) -> HTTPBasicCredentials | None:  # type: ignore[override]
+    def __init__(
+        self, *, scheme_name: str | None = None, description: str | None = None, auto_error: bool = True
+    ) -> None:
+        """Declare the `basic` scheme under a name, the class's own without one, as `HTTPBasic` does."""
+        self.model = HTTPBaseModel(scheme="basic", description=description)
+        self.scheme_name = scheme_name or type(self).__name__
+        self.auto_error = auto_error
+
+    async def __call__(self, request: Request) -> HTTPBasicCredentials | None:
         """Return the credentials of a `Basic` `Authorization` header, or None without a well-formed one."""
         scheme, credential = get_authorization_scheme_param(request.headers.get("authorization"))
         if scheme.lower() != "basic":

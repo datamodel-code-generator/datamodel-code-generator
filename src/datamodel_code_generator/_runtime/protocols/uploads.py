@@ -188,6 +188,7 @@ class _Limits(HelperLimits):
 
 
 _DEFAULTS: Final = _Limits()
+_NO_CHUNK: Final[int | None] = None
 
 
 def _limits(
@@ -208,7 +209,10 @@ def _limits(
 
     core.refuse_patched(plan.helper_id, request, operations, written_fields(plan.writers))
     chunk_path = _DEFAULTS.chunk_path
-    if layered(kinds[:1], "chunk_bytes", None) is None and layered(kinds[1:], "chunk_bytes", None) is not None:
+    if (
+        layered(kinds[:1], "chunk_bytes", _NO_CHUNK) is None
+        and layered(kinds[1:], "chunk_bytes", _NO_CHUNK) is not None
+    ):
         chunk_path = ("helper_defaults", plan.helper_id, "chunk_bytes")
     return _Limits(
         chunk_bytes=layered(kinds, "chunk_bytes", _DEFAULTS.chunk_bytes),

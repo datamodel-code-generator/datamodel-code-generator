@@ -24,6 +24,7 @@ MYPY_OPTIONS: Final = (
     "--disallow-any-decorated",
     "--disallow-any-unimported",
     "--strict-equality-for-none",
+    "--warn-unreachable",
     *(
         f"--enable-error-code={code}"
         for code in (
@@ -33,6 +34,7 @@ MYPY_OPTIONS: Final = (
             "ignore-without-code",
             "mutable-override",
             "possibly-undefined",
+            "redundant-expr",
             "redundant-self",
             "truthy-bool",
             "truthy-iterable",
@@ -45,8 +47,11 @@ MYPY_OPTIONS: Final = (
 PYRIGHT: Final = ("uvx", "--quiet", "pyright@1.1.414")
 PYRIGHT_RULES: Final = (
     "reportImplicitOverride",
+    "reportImplicitStringConcatenation",
     "reportMissingModuleSource",
     "reportPropertyTypeMismatch",
+    "reportUnnecessaryTypeIgnoreComment",
+    "reportUnreachable",
 )
 """The rules Pyright's strict mode leaves off that the runs report as errors."""
 PYREFLY: Final = ("uvx", "--quiet", "pyrefly@1.5.2")
@@ -128,6 +133,7 @@ def _pyright(root: Path, targets: list[str], python: str | Path = sys.executable
     (root / "pyrightconfig.json").write_text(
         json.dumps({
             "typeCheckingMode": "strict",
+            "enableTypeIgnoreComments": False,
             **dict.fromkeys(PYRIGHT_RULES, "error"),
             "pythonVersion": PYTHON_VERSION,
             "include": targets,
@@ -151,15 +157,21 @@ def _pyright(root: Path, targets: list[str], python: str | Path = sys.executable
 
 
 def _ty(root: Path, targets: list[str], python: str | Path = sys.executable) -> Found:
-    """Report ty's errors; an ignore that the installed ty no longer needs is not one, as the lanes run different ty."""
+    """Report ty's errors, the rules it leaves off that it can meet included, reading `# type: ignore` as no comment."""
     completed = _run(
         [
             BIN / "ty",
             "check",
-            "--ignore",
-            "unused-ignore-comment",
             "--error",
             "missing-override-decorator",
+            "--error",
+            "redundant-condition-strict",
+            "--error",
+            "truthiness-test-of-none-union",
+            "--error",
+            "unused-ignore-comment",
+            "--config",
+            "analysis.respect-type-ignore-comments=false",
             "--python",
             python,
             "--python-version",

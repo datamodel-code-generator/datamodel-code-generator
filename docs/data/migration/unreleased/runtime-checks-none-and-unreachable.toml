@@ -1,0 +1,62 @@
+[[change]]
+id = "runtime-checks-none-and-unreachable"
+category = "experimental"
+title = "The copied runtime passes stricter type checks of None tests and unreachable code"
+summary = "The runtime copied into generated client and server packages tests optional values against None explicitly, keeps no code its own types call unreachable, and declares the FastAPI Basic scheme class without a type-ignore comment, so mypy's unreachable and redundant-expression checks, Pyright's unreachable, string-concatenation and unnecessary-ignore rules and ty's None-truthiness and redundant-condition rules accept the package. Generated code behaves as before. OptionalHTTPBasic now derives from FastAPI's SecurityBase instead of HTTPBasic, so code that treats it as an HTTPBasic (isinstance checks, the realm argument, its authenticate-header helpers) has to change."
+refs = ["#7760"]
+decision = ["#7760"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-client", "cli-option.generate-server"] }
+covers = [
+    "api_generation/client_publication/client_capabilities[minimal].txt",
+    "api_generation/fastapi_cli/check_outputs[json-package-in-models-changed].model/",
+    "api_generation/fastapi_cli/check_outputs[json-package-in-models-services].model/",
+    "api_generation/fastapi_cli/check_outputs[json-package-in-models-services]/",
+    "api_generation/fastapi_cli/check_outputs[json-package-in-models].model/",
+    "api_generation/fastapi_cli/check_outputs[json-package-in-models]/",
+    "api_generation/fastapi_cli/check_outputs[text-package-in-models-changed].model/",
+    "api_generation/fastapi_cli/check_outputs[text-package-in-models-services].model/",
+    "api_generation/fastapi_cli/check_outputs[text-package-in-models-services]/",
+    "api_generation/fastapi_cli/check_outputs[text-package-in-models].model/",
+    "api_generation/fastapi_cli/check_outputs[text-package-in-models]/",
+    "api_generation/fastapi_cli/check_read_only[json-package-in-models].model/",
+    "api_generation/fastapi_cli/check_read_only[text-package-in-models].model/",
+    "api_generation/fastapi_cli/generate.server/",
+    "api_generation/fastapi_cli/generation_json[absolute].payload.txt",
+    "api_generation/fastapi_cli/generation_json[carriage-return-header].payload.txt",
+    "api_generation/fastapi_cli/generation_json[default].server/",
+    "api_generation/fastapi_cli/generation_json[foreign].server/",
+    "api_generation/fastapi_cli/generation_json[latin-1].payload.txt",
+    "api_generation/fastapi_cli/generation_json[leftover-manifest].payload.txt",
+    "api_generation/fastapi_cli/generation_json[metadata-lock].payload.txt",
+    "api_generation/fastapi_cli/generation_json[mixed-paths].payload.txt",
+    "api_generation/fastapi_cli/generation_json[models-in-package].payload.txt",
+    "api_generation/fastapi_cli/generation_json[modular].payload.txt",
+    "api_generation/fastapi_cli/generation_json[nested-output].server/",
+    "api_generation/fastapi_cli/generation_json[package-in-models].model/",
+    "api_generation/fastapi_cli/generation_json[package-in-models].payload.txt",
+    "api_generation/fastapi_cli/generation_json[separate-parents].server/",
+    "api_generation/fastapi_cli/generation_json[suffixless-model].server/",
+    "api_generation/fastapi_cli/job/",
+    "api_generation/fastapi_cli/mixed_jobs.server/",
+    "api_generation/fastapi_cli/model_option_warning.server/",
+    "api_generation/fastapi_cli/pyproject/",
+    "api_generation/fastapi_cli/shared_models_jobs/",
+    "api_generation/fastapi_generation/fastapi_render[pets].package/",
+    "api_generation/fastapi_generation/fastapi_template_fallback[pets-True].package/",
+    "api_generation/fastapi_generation/fastapi_template_fallback[template-missing-False].package/",
+    "api_generation/generate_targets/generate_server[config]/",
+    "api_generation/generate_targets/generate_server[enums]/",
+    "api_generation/generate_targets/generate_server[loaded]/",
+    "api_generation/generate_targets/generate_server[strings]/",
+    "api_generation/generate_targets/generate_server_without_output.python/",
+    "api_generation/generate_targets/generate_server_without_output_layouts[dotted].python/",
+    "api_generation/generate_targets/generate_server_without_output_layouts[models-inside].python/",
+    "api_generation/generate_targets/generate_server_without_output_modular.python/",
+    "api_generation/generate_targets/generate_server_without_output_settings[keywords].python/",
+    "api_generation/generate_targets/generate_server_without_output_settings[loaded].python/",
+    "api_generation/generate_targets/generate_server_without_output_settings[settings-path].python/",
+    "model_codecs/wire_values/runtime_imports_stay_embeddable.txt",
+]
