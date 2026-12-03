@@ -449,7 +449,7 @@ tests = ["tests/test_build_docs_examples_script.py"]
 id = "where-reads-scripts"
 prs = [7221]
 incident = "a new module under scripts/ changed what `python -m scripts.where` prints; the stored answers failed only on hosted CI"
-paths = ["scripts/*.py"]
+paths = ["scripts/*.py", "scripts/related_tests.toml"]
 tests = ["tests/test_where_script.py"]
 
 [[rule]]

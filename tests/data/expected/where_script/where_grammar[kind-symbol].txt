@@ -15,8 +15,9 @@ symbol plans
     site: the tag plan: which fields are union sites (a discriminator object naming a property), ... [Placement Guide] (home `parser/_tag_plan.py`: `UnionSit...
     site: which model or field an option keyed by a class name, `<class>.<field>` or a field name... [Placement Guide] (home `_user_keys.py`: `field_keys`, `...
     ... 43 more (--all)
-  tests (5):
+  tests (6):
     mirror: none
+    row client-default-outputs: tests/api_generation/test_client_cli.py, tests/api_generation/test_client_generation.py, tests/api_generation/test_client_pub...
     row client-runtime-e2e: envs client-e2e
     row generated-package-typing: envs typing-nocov-e2e, typing-pydantic214-nocov-e2e
     row generated-layout-install-e2e: envs client-e2e, fastapi-e2e, client-install-nocov-e2e, fastapi-install-nocov-e2e
