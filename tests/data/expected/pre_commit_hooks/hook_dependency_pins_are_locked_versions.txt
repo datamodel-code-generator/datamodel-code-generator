@@ -1,2 +1,2 @@
-heki: heki==0.14.2
+heki: heki==0.16.0
 zizmor: zizmor==1.32.0
