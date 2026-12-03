@@ -269,7 +269,7 @@ class Settings:
 
 def merged(lower: Pairs, layer: Mapping[str, str | None] | None, *, fold: bool) -> Pairs:
     """Return names and values with a layer's replacing the lower ones of the same name, each where it first came."""
-    if not layer:
+    if layer is None or not layer:
         return lower
     key = str.lower if fold else str
     pairs = {key(name): (name, value) for name, value in lower}

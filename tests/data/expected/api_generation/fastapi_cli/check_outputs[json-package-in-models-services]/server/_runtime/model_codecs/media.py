@@ -173,24 +173,37 @@ def json_bytes(value: object, *, ascii_only: bool = False, sort_keys: bool = Fal
         raise ValueError(_SURROGATES) from None
 
 
+class ExactNumber(float):
+    """A JSON number with a fraction or an exponent, read as a float keeping the Decimal its text spells as `exact`."""
+
+    __slots__ = ("exact",)
+    exact: Decimal
+
+    def __new__(cls, text: str) -> Self:
+        """Read the number's text as a float and as the Decimal a float may have rounded."""
+        number = super().__new__(cls, text)
+        number.exact = Decimal(text)
+        return number
+
+
 def json_value(
     content: str | bytes,
     *,
     constants: Literal["accept", "refuse"] = "accept",
-    floats: Literal["float", "decimal"] = "float",
+    floats: Literal["float", "exact"] = "float",
 ) -> JSONValue:
     """Parse ordinary JSON into its builtin values without model validation.
 
     `constants="refuse"` raises ValueError for NaN and the infinities, which a saved value could not hold (`int` of
-    their names refuses them); `floats="decimal"` reads a number with a fraction or an exponent as the Decimal its
-    text spells, where a float may have rounded it.
+    their names refuses them); `floats="exact"` reads a number with a fraction or an exponent as an ExactNumber, which
+    keeps the Decimal its text spells, where a float may have rounded it.
     """
     return cast(
         "JSONValue",
         json.loads(
             content,
             parse_constant=int if constants == "refuse" else None,
-            parse_float=Decimal if floats == "decimal" else None,
+            parse_float=ExactNumber if floats == "exact" else None,
         ),
     )
 
@@ -500,12 +513,13 @@ def encode_form(
         msg = "A URL-encoded form value must be an object"
         raise ParameterEncodingError(msg)
     declared = {field.name: field for field in fields}
+    styles: Mapping[str, Callable[[JSONValue], Iterable[str]]] = {} if styled is None else styled
     pairs: list[str] = []
     owners: dict[str, str] = {}
     for name, item in cast("Mapping[str, JSONValue]", value).items():
         if item is None:
             continue
-        if styled and (style := styled.get(name)) is not None:
+        if styles and (style := styles.get(name)) is not None:
             written = list(style(item))
             keys = [percent_decode(pair.partition("=")[0].encode("ascii"), plus=True) for pair in written]
         else:
@@ -513,7 +527,7 @@ def encode_form(
             kind = "string" if field is None else field.kind
             written = [f"{form_encode(name)}={form_encode(lexical(member, kind))}" for member in _members(item)]
             keys = [name]
-        if styled and any(owners.setdefault(key, name) != name for key in keys):
+        if styles and any(owners.setdefault(key, name) != name for key in keys):
             msg = "Two URL-encoded form members write the same name"
             raise ParameterEncodingError(msg)
         pairs.extend(written)

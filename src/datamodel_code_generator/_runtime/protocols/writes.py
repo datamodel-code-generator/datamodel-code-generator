@@ -237,7 +237,7 @@ def _field_written(plan: ParameterPlan, pointer: str | None, name: str) -> bool:
         case "query":
             written = name == plan.name
         case "querystring" if media_kind(plan.content_media_type or "") == "form":
-            written = pointer_tokens(pointer)[0] == name if pointer else _owned(plan, name)
+            written = pointer_tokens(pointer)[0] == name if pointer is not None and pointer else _owned(plan, name)
         case _:
             pass
     return written

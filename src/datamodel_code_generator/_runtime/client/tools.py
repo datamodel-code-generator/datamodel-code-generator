@@ -453,7 +453,7 @@ class _Table(Generic[ClientT]):
             raise UnknownToolError(name)
         return plan
 
-    def _prepared(self, name: str, arguments: Mapping[str, object]) -> tuple[ToolPlan, object, dict[str, object]]:
+    def _prepared(self, name: str, arguments: object) -> tuple[ToolPlan, object, dict[str, object]]:
         """Return a tool, the client resource that has its method, and its keywords, or raise the refusal of them.
 
         Each argument is written as JSON and validated in JSON mode through the codec of its type, as the schemas
@@ -461,10 +461,9 @@ class _Table(Generic[ClientT]):
         each value its type refuses is a problem, all reported together.
         """
         plan = self._plan(name)
-        given: object = arguments
-        if not _is_mapping(given):
+        if not _is_mapping(arguments):
             raise _RefusalError(refused([problem(None, "Arguments must be a JSON object", "dict_type")]))
-        values, problems = checked_arguments(given, plan.arguments)
+        values, problems = checked_arguments(arguments, plan.arguments)
         if problems:
             raise _RefusalError(refused(problems))
         if plan.media_type is not None and "body" in values:

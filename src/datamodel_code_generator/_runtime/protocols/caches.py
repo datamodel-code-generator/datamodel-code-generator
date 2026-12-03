@@ -51,6 +51,10 @@ def string_tuple(value: object) -> TypeIs[tuple[str, ...]]:
     return _tuple(value) and all(isinstance(item, str) for item in value)
 
 
+def _string_tuples(value: object) -> TypeIs[tuple[tuple[str, ...], ...]]:
+    return _tuple(value) and all(string_tuple(item) for item in value)
+
+
 def _range(valid: bool, message: str) -> None:  # noqa: FBT001
     if not valid:
         raise ValueError(message)
@@ -80,7 +84,7 @@ class CacheEntry:
         """Refuse wrong types with TypeError, and a status, time, duration, or Vary value count out of range."""
         _typed(self.schema_fingerprint, str, "schema_fingerprint")
         _kind(string_tuple(self.vary), "vary")
-        _kind(_tuple(self.vary_values) and all(string_tuple(item) for item in self.vary_values), "vary_values")
+        _kind(_string_tuples(self.vary_values), "vary_values")
         _kind(json_integer(self.status_code), "status_code")
         _typed(self.headers, HeadersView, "headers")
         _typed(self.body, bytes, "body")

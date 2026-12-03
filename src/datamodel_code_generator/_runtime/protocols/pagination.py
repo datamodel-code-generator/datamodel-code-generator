@@ -8,14 +8,13 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass, field, replace
-from decimal import Decimal
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Generic, Literal, cast, final
 
 from typing_extensions import Self, TypeVar, override
 
 from ..client.responses import ResponseInfo
-from ..model_codecs.media import JSONValue, ascii_digits, json_integer, json_value, typed
+from ..model_codecs.media import ExactNumber, JSONValue, ascii_digits, json_integer, json_value, typed
 from ..model_codecs.unset import UNSET
 from .errors import ProtocolDataError, SessionLimitError, configuration_error, data_error, data_refusal
 from .options import AsyncStepHandle, HelperLimits, PaginationOptions, StepHandle, StepLock, layered, new_session
@@ -78,10 +77,9 @@ T_co = TypeVar("T_co", covariant=True, default=object)
 P_co = TypeVar("P_co", covariant=True, default=object)
 
 _BOOLEANS: Final = MappingProxyType({"true": True, "false": False})
-_REFERENCE: Final = re.compile(
-    r"(?:(?:[A-Za-z][A-Za-z0-9+.\-]*:)?//\[[0-9A-Fa-f:.]+\](?::[0-9]*)?)?"
-    r"(?:[A-Za-z0-9\-._~:/?@!$&'()*+,;=]|%[0-9A-Fa-f]{2})*"
-)
+_AUTHORITY: Final = r"(?:(?:[A-Za-z][A-Za-z0-9+.\-]*:)?//\[[0-9A-Fa-f:.]+\](?::[0-9]*)?)?"
+_REFERENCE_CHARACTERS: Final = r"(?:[A-Za-z0-9\-._~:/?@!$&'()*+,;=]|%[0-9A-Fa-f]{2})*"
+_REFERENCE: Final = re.compile(_AUTHORITY + _REFERENCE_CHARACTERS)
 _USERINFO: Final = re.compile(r"(?:[A-Za-z][A-Za-z0-9+.\-]*:)?//[^/?#]*@")
 
 
@@ -565,10 +563,12 @@ def _integer(value: object) -> int | None:
 def _exact(plan: PaginationPlan[T, P], read: Selector, content: bytes, info: ResponseInfo) -> int | None:
     """Return the integer a page's JSON number spells, read again from the body's text, or None for a fraction.
 
-    The parsed page holds the number as a float, which may have rounded it, so it is read once more as a Decimal.
+    The parsed page holds the number as a float, which may have rounded it, so it is read once more as an exact number.
     """
-    number = _selected(plan, read, json_value(content, floats="decimal"), info)
-    return int(number) if isinstance(number, Decimal) and number == number.to_integral_value() else None
+    number = _selected(plan, read, json_value(content, floats="exact"), info)
+    return (
+        int(exact) if isinstance(number, ExactNumber) and (exact := number.exact) == exact.to_integral_value() else None
+    )
 
 
 def _total(plan: PaginationPlan[T, P], read: Selector, wire: JSONValue, content: bytes, info: ResponseInfo) -> int:

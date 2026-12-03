@@ -123,7 +123,7 @@ def _respond(
 
     Starlette labels every `text/*` body without a charset UTF-8, which only text the response encodes itself is.
     """
-    if headers:
+    if headers is not None:
         _check_headers(headers.items())
     declared = chosen or plan.find(status) or _UNDECLARED
     if (body is None and not declared.sends_none(status)) or bodyless(status, head=plan.head):
