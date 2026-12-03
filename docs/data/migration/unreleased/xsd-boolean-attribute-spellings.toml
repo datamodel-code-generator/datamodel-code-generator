@@ -19,3 +19,12 @@ covers = [
     "main/xmlschema/main_xmlschema/boolean_attribute_spellings[cli-boolean_attribute_whitespace].py",
     "main/xmlschema/main_xmlschema/default_open_content_applies_to_empty_whitespace.py",
 ]
+
+[[change.cells]]
+input = [
+    "tests/data/xmlschema/boolean_attribute_spellings.xsd",
+    "tests/data/xmlschema/boolean_attribute_whitespace.xsd",
+    "tests/data/xmlschema/default_open_content_applies_to_empty_whitespace.xsd",
+]
+backends = "*"
+options = "*"

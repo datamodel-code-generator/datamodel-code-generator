@@ -19,3 +19,13 @@ covers = [
     "main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-sequence_2_2_optional-api].py",
     "main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-sequence_2_2_optional-cli].py",
 ]
+
+[[change.cells]]
+input = [
+    "tests/data/xmlschema/occurrence_bounds",
+    "tests/data/xmlschema/occurrence_bounds/group_2_2_optional.xsd",
+    "tests/data/xmlschema/occurrence_bounds/nested_2_2_optional.xsd",
+    "tests/data/xmlschema/occurrence_bounds/sequence_2_2_optional.xsd",
+]
+backends = "*"
+options = "*"

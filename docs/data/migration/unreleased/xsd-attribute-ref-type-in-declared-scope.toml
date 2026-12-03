@@ -20,3 +20,11 @@ covers = [
     "main/xmlschema/main_xmlschema/attribute_ref_type_scope[root].py",
     "main/xmlschema/main_xmlschema/attribute_ref_type_scope[root].warnings.txt",
 ]
+
+[[change.cells]]
+input = [
+    "tests/data/xmlschema/attribute_ref_scope",
+    "tests/data/xmlschema/attribute_ref_scope/*",
+]
+backends = "*"
+options = "*"
