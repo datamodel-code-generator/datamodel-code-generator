@@ -1,5 +1,5 @@
 exit: 1
-error: `allowed-callers` entry `datamodel_code_generator.parser.warns:stale` of call-owners `deep-warnings` (from group `deep-warning-2` at contracts.toml:6, reason "a record whose function no longer warns deep"; contract at contracts.toml:11) allowed no access in the analyzed files
+error: `allowed-callers` entry `datamodel_code_generator.parser.warns:stale` of call-owners `deep-warnings` (from group `deep-warning-2` at contracts.toml:6, reason "a record whose function no longer warns deep"; contract at contracts.toml:12) allowed no access in the analyzed files
 src/datamodel_code_generator/model/render.py:11: MUT204 forwarded *(stacklevel=<dynamic>)
 src/datamodel_code_generator/parser/warns.py:17: MUT204 constant *(stacklevel>2)
 src/datamodel_code_generator/parser/warns.py:21: MUT204 four *(stacklevel>2)

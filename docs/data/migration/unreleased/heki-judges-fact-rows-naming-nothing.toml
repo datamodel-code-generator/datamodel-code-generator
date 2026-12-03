@@ -1,0 +1,10 @@
+[[change]]
+id = "heki-judges-fact-rows-naming-nothing"
+category = "harness"
+title = "Leave fact-table rows that name nothing their owner declares to heki"
+summary = "heki reports a fact-table row whose owner only inherits its attribute from a base class (inherited-contract-entries), so the seeded report gains such a row's error and the contracts of the seeded deep warnings move by the added setting's line; the package writes the same output."
+refs = ["#1"]
+covers = [
+    "build_heki_contracts_script/heki_reports_deep_warnings_the_records_do_not_list.txt",
+    "build_heki_contracts_script/heki_reports_unlisted_dict_keys_and_rows_that_name_nothing.txt",
+]

@@ -7,6 +7,7 @@ required-version = ">=0.16"
 select = ["EFF109", "EFF116", "EFF201", "IMP101", "IMP201", "IMP202", "MUT201", "MUT202", "MUT203", "MUT204", "MUT205", "MUT206", "MUT207"]
 fail = ["IMP101"]
 unmatched-contract-entries = "error"
+inherited-contract-entries = true
 
 [imports]
 cycle-edges = ["body", "lazy", "function", "type-checking"]

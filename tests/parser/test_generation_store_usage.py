@@ -110,21 +110,19 @@ def test_generation_sources_match_the_table() -> None:
 
 
 def test_cli_reports_table_problems(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
-    """A row naming an attribute no class declares fails the command line run, which prints each problem."""
+    """An attribute the model graph declares without a row fails the command line run, which prints each problem."""
     checker = _load_checker()
-    row = checker.FactRow("DataModel", "never_declared", (), "ATTRIBUTE")
-    monkeypatch.setattr(checker, "ATTRIBUTE_FACTS", (*checker.ATTRIBUTE_FACTS, row))
+    rows = tuple(row for row in checker.ATTRIBUTE_FACTS if (row.owner, row.attribute) != ("Reference", "loaded"))
+    monkeypatch.setattr(checker, "ATTRIBUTE_FACTS", rows)
 
     failing = checker.main([])
 
-    assert (failing, capsys.readouterr().err.splitlines()) == snapshot((
+    messages = [line.rpartition(": ")[2] for line in capsys.readouterr().err.splitlines()]
+    assert (failing, messages) == snapshot((
         1,
         [
             "ATTRIBUTE_FACTS problems found:",
-            (
-                "scripts/fact_tables.py:0:0: ATTRIBUTE_FACTS row DataModel.never_declared names nothing the "
-                "sources declare or write (in ATTRIBUTE_FACTS)"
-            ),
+            "Reference.loaded has no ATTRIBUTE_FACTS row in scripts/fact_tables.py (in Reference)",
         ],
     ))
 
@@ -470,10 +468,10 @@ def test_attribute_facts_module_needs_the_row_class(tmp_path: Path) -> None:
     assert str(error.value) == snapshot("AttributeFact was not found")
 
 
-def test_table_problems_report_unclassified_attributes_and_stale_rows(tmp_path: Path) -> None:
-    """Every declared attribute of the model graph needs a row; every attribute row names something.
+def test_table_problems_report_unclassified_attributes(tmp_path: Path) -> None:
+    """Every declared attribute of the model graph needs a row.
 
-    A ``__dict__`` key row is heki's to judge (``unmatched-contract-entries``), and so is a key written without a row.
+    A row that names nothing is heki's to judge (``unmatched-contract-entries``), and so is a key written without a row.
     """
     checker = _load_checker()
     declarations = tmp_path / "declarations.py"
@@ -530,14 +528,7 @@ class Derived(Base):
     def row(owner: str, attribute: str, access: str = "ATTRIBUTE") -> object:
         return checker.FactRow(owner, attribute, (), access)
 
-    rows = (
-        row("DataModel", "covered"),
-        row("DataModel", "method"),
-        row("DataModel", 'covered["key"]', "ITEM"),
-        row("DataModel", "gone"),
-        row("DataModel", "_UNWRITTEN_KEY", "DICT_KEY"),
-        row("Parser", "results"),
-    )
+    rows = (row("DataModel", 'covered["key"]', "ITEM"),)
 
     problems = checker.table_problems(rows=rows, declaration_paths=[declarations])
 
@@ -601,12 +592,6 @@ class Derived(Base):
             "Derived",
             "shadowed",
             "Derived.shadowed has no ATTRIBUTE_FACTS row in scripts/fact_tables.py",
-        ),
-        (
-            0,
-            "ATTRIBUTE_FACTS",
-            "gone",
-            "ATTRIBUTE_FACTS row DataModel.gone names nothing the sources declare or write",
         ),
     ])
 

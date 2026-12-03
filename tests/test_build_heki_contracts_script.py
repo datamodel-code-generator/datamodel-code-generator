@@ -61,11 +61,10 @@ HEKI_SEEDED = Path(__file__).parent / "data" / "heki_seeded"
 def _contracts_file(path: Path, contracts: Iterable[str], *, unmatched: bool = False) -> None:
     """Write ``contracts`` failing as scripts/heki.toml writes them, so their findings fail the run as they do there.
 
-    With ``unmatched``, an entry that names nothing is what scripts/heki.toml makes it too.
+    With ``unmatched``, an entry that names nothing, or only what a base class declares, is what scripts/heki.toml makes
+    it too.
     """
-    lint = (
-        ["[lint]", f'unmatched-contract-entries = "{build_heki_contracts.UNMATCHED_ENTRIES}"', ""] if unmatched else []
-    )
+    lint = ["[lint]", *build_heki_contracts.ENTRY_SETTINGS, ""] if unmatched else []
     path.write_text("\n".join([*lint, *build_heki_contracts.failing(contracts)]), encoding="utf-8")
 
 
@@ -471,21 +470,23 @@ SEEDED_KEY_ROWS = [
     _key_row("DataType", "_READ_ONLY_KEY", FactKind.CACHE),
     _key_row("DataModel", "gone_cached", FactKind.CACHE, Access.CACHED_PROPERTY),
     _key_row("DataType", "gone_attribute", FactKind.PRESENTATION, Access.ATTRIBUTE),
+    _key_row("Enum", "fields", FactKind.FACT, Access.ATTRIBUTE),
 ]
 """Rows for the seeded package: one attribute of each owner, a presentation and a bookkeeping key that a pass writes,
-and five rows that name nothing the package has: a presentation key and a bookkeeping key no code writes, a cache
-key only read, a cached property no class declares and an attribute no class declares."""
+and six rows that name nothing their owner has: a presentation key and a bookkeeping key no code writes, a cache key
+only read, a cached property no class declares, an attribute no class declares and one only a base class declares."""
 
 
 @needs("heki")
 def test_heki_reports_unlisted_dict_keys_and_rows_that_name_nothing(tmp_path: Path) -> None:
-    """A write of a ``__dict__`` key no row names is a finding, in every form; a row naming nothing is an error.
+    """A write of a ``__dict__`` key no row names is a finding; a row naming nothing its owner declares is an error.
 
-    On an owner of a row or a subclass of one the write is ``MUT201``, on a value heki cannot tie to a class
-    ``MUT205``; a key a fact row names is judged by that row's contract, a bookkeeping key any function may write, and
-    the store module any key. A write whose key heki cannot read, or a call on the namespace that may write one, is
-    ``MUT205`` on the class. A mutation of an entry writes no key: the entry exists only after a write of its key, which
-    is judged. The namespaces of a callable, a schema object and a class no row describes are none of the contracts'.
+    The write is a finding in every form. On an owner of a row or a subclass of one the write is ``MUT201``, on a value
+    heki cannot tie to a class ``MUT205``; a key a fact row names is judged by that row's contract, a bookkeeping key
+    any function may write, and the store module any key. A write whose key heki cannot read, or a call on the
+    namespace that may write one, is ``MUT205`` on the class. A mutation of an entry writes no key: the entry exists
+    only after a write of its key, which is judged. The namespaces of a callable, a schema object and a class no row
+    describes are none of the contracts'.
     """
     assert_output(
         _record_reports(

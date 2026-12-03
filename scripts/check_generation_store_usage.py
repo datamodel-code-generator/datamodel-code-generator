@@ -5,17 +5,17 @@ the store mutation API
 (``GENERATION_STORE_MUTATION_METHODS``, the names of ``SITE_EFFECTS`` and ``NO_SITE_EFFECT`` in
 ``parser/generation.py``) and the attribute-to-fact table (``ATTRIBUTE_FACTS`` in ``scripts/fact_tables.py``, whose rows
 name the ``Phase`` members of ``parser/_facts.py``). It reports a row that names a store operation the store does not
-have, an attribute a model-graph class declares without a row, and an attribute or cached property row that names
-nothing the classes declare: heki can judge a write only of an attribute some row names. A row whose kind, facts or
-access contradict each other is refused when ``scripts/fact_tables.py`` builds it, and its freeze point is derived
-there.
+have, and an attribute a model-graph class declares without a row: heki can judge a write only of an attribute some
+row names. A row whose kind, facts or access contradict each other is refused when ``scripts/fact_tables.py`` builds
+it, and its freeze point is derived there.
 
 heki checks the writes themselves: ``scripts/build_heki_contracts.py`` turns the rows into the ``write-owners``
 contracts of ``scripts/heki.toml``, and ``scripts/heki_baseline.toml`` records the writes outside store operations that
-exist today. The ``__dict__`` keys are heki's alone: a write of a key no row names is a finding
-(``unlisted-dict-keys``), and so is a row whose key nothing writes (``unmatched-contract-entries``). A
-``cached_property``, which writes its own name into ``__dict__``, is heki's too: the cache contract forbids one on every
-class the table describes and the classes deriving from them.
+exist today. A row that names nothing its owner declares, an attribute only a base class declares included, is heki's
+(``unmatched-contract-entries`` with ``inherited-contract-entries``). The ``__dict__`` keys are heki's alone: a write of
+a key no row names is a finding (``unlisted-dict-keys``). A ``cached_property``, which writes its own name into
+``__dict__``, is heki's too: the cache contract forbids one on every class the table describes and the classes deriving
+from them.
 """
 
 from __future__ import annotations
@@ -457,9 +457,9 @@ def _self_attribute_writes(model: SourceModule, function: ast.AST) -> Iterator[t
 def table_problems(
     *, rows: tuple[FactRow, ...] | None = None, declaration_paths: Iterable[Path] | None = None
 ) -> list[Violation]:
-    """Report model-graph attributes without a row, and attribute and cached property rows the classes do not declare.
+    """Report model-graph attributes without a row.
 
-    A ``__dict__`` key row is heki's: ``unmatched-contract-entries`` reports one whose key nothing writes.
+    A row that names nothing its owner declares is heki's: ``unmatched-contract-entries`` reports it.
     """
     table = ATTRIBUTE_FACTS if rows is None else rows
     paths = [ROOT / path for path in DECLARATION_MODULES] if declaration_paths is None else declaration_paths
@@ -469,14 +469,10 @@ def table_problems(
     rows_by_owner: dict[str, set[str]] = {}
     for row in table:
         rows_by_owner.setdefault(row.owner, set()).add(row.declared_name)
-    declared_by_owner: dict[str, set[str]] = {}
     for name, entries in sorted(declarations.items()):
         ancestry = _graph_ancestry(name, declarations)
-        declared = declared_by_owner.setdefault(name, set())
         for declaration in entries:
-            declared.update(declaration.model.class_members(declaration.scope, spelled=True))
             for attribute, node in _declared_attributes(declaration):
-                declared.add(attribute)
                 if ancestry and not any(attribute in rows_by_owner.get(owner, ()) for owner in ancestry):
                     problems.append(
                         Violation(
@@ -488,21 +484,6 @@ def table_problems(
                             target=attribute,
                         )
                     )
-    for row in table:
-        if row.owner in PARSER_STATE_OWNERS or row.access == "DICT_KEY":
-            continue
-        if row.declared_name not in declared_by_owner.get(row.owner, ()):
-            problems.append(
-                Violation(
-                    path=FACTS_MODULE,
-                    line=0,
-                    column=0,
-                    message=f"ATTRIBUTE_FACTS row {row.owner}.{row.attribute} names nothing the sources declare "
-                    "or write",
-                    function="ATTRIBUTE_FACTS",
-                    target=row.attribute,
-                )
-            )
     return problems
 
 
