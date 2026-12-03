@@ -15,7 +15,7 @@ if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
 
 T = TypeVar("T")
-ReasonT = TypeVar("ReasonT", bound=str, covariant=True)
+ReasonT_co = TypeVar("ReasonT_co", bound=str, covariant=True)
 
 MAX_ERROR_BODY_BYTES: Final = 64 * 1024
 _SERVER_ERROR: Final = 500
@@ -81,13 +81,13 @@ class SDKError(Exception):
         return f"{type(self).__name__}({details})"
 
 
-class KnownReasonError(SDKError, Generic[ReasonT]):
+class KnownReasonError(SDKError, Generic[ReasonT_co]):
     """Base of the errors that always name their cause: `reason` has the type the subclass gives."""
 
     def __init__(
         self,
         *,
-        reason: ReasonT,
+        reason: ReasonT_co,
         operation_id: str | None = None,
         info: ResponseInfo | None = None,
         cause: BaseException | None = None,
@@ -98,7 +98,7 @@ class KnownReasonError(SDKError, Generic[ReasonT]):
 
     @property
     @override
-    def reason(self) -> ReasonT:
+    def reason(self) -> ReasonT_co:
         """Return the short snake_case symbol of the cause."""
         return self._known_reason
 
