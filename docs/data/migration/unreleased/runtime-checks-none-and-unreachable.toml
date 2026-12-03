@@ -2,14 +2,15 @@
 id = "runtime-checks-none-and-unreachable"
 category = "experimental"
 title = "The copied runtime passes stricter type checks of None tests and unreachable code"
-summary = "The runtime copied into generated client and server packages tests optional values against None explicitly, keeps no code its own types call unreachable, and declares the FastAPI Basic scheme class without a type-ignore comment, so mypy's unreachable and redundant-expression checks, Pyright's unreachable, string-concatenation and unnecessary-ignore rules and ty's None-truthiness and redundant-condition rules accept the package. Behaviour is unchanged."
-refs = ["#1"]
-decision = ["#1"]
+summary = "The runtime copied into generated client and server packages tests optional values against None explicitly, keeps no code its own types call unreachable, and declares the FastAPI Basic scheme class without a type-ignore comment, so mypy's unreachable and redundant-expression checks, Pyright's unreachable, string-concatenation and unnecessary-ignore rules and ty's None-truthiness and redundant-condition rules accept the package. Generated code behaves as before. OptionalHTTPBasic now derives from FastAPI's SecurityBase instead of HTTPBasic, so code that treats it as an HTTPBasic (isinstance checks, the realm argument, its authenticate-header helpers) has to change."
+refs = ["#7760"]
+decision = ["#7760"]
 kind = "experimental"
 action = "review"
 source = "release-note"
 affects = { experimental = ["cli-option.generate-client", "cli-option.generate-server"] }
 covers = [
+    "api_generation/client_publication/client_capabilities[minimal].txt",
     "api_generation/fastapi_cli/check_outputs[json-package-in-models-changed].model/",
     "api_generation/fastapi_cli/check_outputs[json-package-in-models-services].model/",
     "api_generation/fastapi_cli/check_outputs[json-package-in-models-services]/",
