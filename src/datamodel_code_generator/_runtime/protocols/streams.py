@@ -754,7 +754,7 @@ class _Events(Generic[T]):
         if isinstance(error, HELPER_ERRORS):
             error.helper_id = self._plan.helper_id
             error.operation = self._operation
-        error.info = info
+        error.with_info(info)
         error.operation_id = self._operation_id
         error.attempt_count, error.elapsed = info.attempt_count, info.elapsed
         return error

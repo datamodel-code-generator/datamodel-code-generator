@@ -15,7 +15,7 @@ import httpx2
 
 from ..model_codecs.media import TCHARS
 from ..model_codecs.parameters import cookie_octets, header_text
-from .errors import ConfigurationError, SDKError, called
+from .errors import ConfigurationError, KnownReasonError, called
 from .positions import cookie_name, note_placed
 from .security import Credentials
 from .timing import checked_instance
@@ -67,14 +67,12 @@ _INVALID_TOKEN: Final = re.compile(r'error[ \t]*=[ \t]*(?:invalid_token|"invalid
 _SURROGATE: Final = re.compile(r"[\ud800-\udfff]")
 
 
-class AuthError(SDKError):
+class AuthError(KnownReasonError[AuthReason]):
     """Credential acquisition or a token exchange failed; the error itself keeps no credential material.
 
     A `provider_failed` error's cause is the application's own exception from its credential callable or callback. An
     OAuth rejection keeps the token endpoint's status and its standard error code.
     """
-
-    reason: AuthReason
 
     def __init__(
         self,

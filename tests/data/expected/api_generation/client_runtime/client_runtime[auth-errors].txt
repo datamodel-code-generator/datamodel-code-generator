@@ -1,5 +1,5 @@
 # auth pydantic_v2.BaseModel
-  family AuthError bases=('SDKError',)
+  family AuthError bases=('KnownReasonError',)
   signature AuthError keyword-only=True required=('reason',)
   hints AuthError ('reason', 'status_code', 'oauth_error', 'operation_id', 'cause', 'return')
   defaults AuthError fields=(('reason', 'provider_failed'), ('status_code', None), ('oauth_error', None)) common=(None, None, None, 0, 0.0, None)
@@ -7,7 +7,7 @@
   supplied AuthError (('reason', 'provider_failed'), ('status_code', 400), ('oauth_error', None))
   safe AuthError True text="AuthError(operation_id='auth_operation', reason='provider_failed', status_code=400)"
   positional AuthError TypeError notes []
-  family ConfigurationError bases=('SDKError',)
+  family ConfigurationError bases=('KnownReasonError',)
   signature ConfigurationError keyword-only=True required=()
   hints ConfigurationError ('field_path', 'reason', 'helper_id', 'operation_id', 'info', 'cause', 'return')
   defaults ConfigurationError fields=(('reason', 'invalid_value'), ('field_path', ()), ('helper_id', None)) common=(None, None, None, 0, 0.0, None)

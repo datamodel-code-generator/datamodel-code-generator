@@ -1267,7 +1267,7 @@ class Core(Generic[AdapterT, HandleT]):
             except BaseException as error:  # noqa: BLE001
                 failure = self._failure(error, call)
                 if isinstance(failure, SDKError) and info is not None:
-                    failure.info = info
+                    failure.with_info(info)
                 if response is not None and not call.response_transferred:
                     await self._close_response(response, call, failure)
                 if not is_transport(failure) or call.sends == sends_before:

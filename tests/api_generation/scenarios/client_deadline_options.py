@@ -71,7 +71,7 @@ def _errors(errors: ModuleType, responses: ModuleType, lines: list[str]) -> None
             f"  error {error} reason={error.reason} attempts={error.attempt_count} elapsed={error.elapsed}"
             f" request={error.request_id}"
         )
-        error.info = info
+        error.with_info(info)
         error.cause = RuntimeError("private-secret")
         lines.append(f"  with response {error} safe={'private-secret' not in repr(error) + str(error)}")
     answered = errors.SDKError(info=info, attempt_count=9, elapsed=9)

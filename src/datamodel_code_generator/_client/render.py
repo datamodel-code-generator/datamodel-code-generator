@@ -347,7 +347,7 @@ class _Facades:
                 f"{credential.prefix}{base}",
                 base,
                 f"The {label} provider of the `{credential.name}` credential, at its declared token URL by default.",
-                (Attribute("token_url", stable_repr(url)),),
+                (Attribute("token_url", stable_repr(url), "ClassVar[str | None]"),),
             )
             for credential in credentials
             for flow, url in credential.flows
@@ -357,7 +357,10 @@ class _Facades:
         return facade_module(
             "auth",
             "The OAuth token providers of this package's declared flows.",
-            imports=(from_import("._runtime.client.oauth", ("ClientCredentials", "RefreshToken", "TokenSet")),),
+            imports=(
+                *((f"{from_import('typing', ('ClassVar',))}\n",) if classes else ()),
+                from_import("._runtime.client.oauth", ("ClientCredentials", "RefreshToken", "TokenSet")),
+            ),
             classes=classes,
             exports=sorted({"ClientCredentials", "RefreshToken", "TokenSet", *(item.name for item in classes)}),
         )

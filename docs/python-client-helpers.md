@@ -2240,8 +2240,8 @@ Webhook exceptions have keyword-only constructors and the following additional f
 <!-- BEGIN AUTO-GENERATED DOC EXAMPLE: python-client.webhooks.error-fields -->
 | Exception | Direct base | Fields |
 |---|---|---|
-| `ConfigurationError` | `SDKError` | `field_path: tuple[str \| int, ...] = ()`, `reason: str = 'invalid_value'` |
-| `ProtocolDataError` | `SDKError` | `reason: str = 'value'` |
+| `ConfigurationError` | `KnownReasonError` | `field_path: tuple[str \| int, ...] = ()`, `reason: str = 'invalid_value'` |
+| `ProtocolDataError` | `KnownReasonError` | `reason: str = 'value'` |
 <!-- END AUTO-GENERATED DOC EXAMPLE: python-client.webhooks.error-fields -->
 
 All fields without a displayed default are required. They also accept the shared context fields

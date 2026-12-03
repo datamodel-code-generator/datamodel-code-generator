@@ -408,9 +408,7 @@ class _Sockets(Generic[SendT, RecvT]):
         if isinstance(error, HELPER_ERRORS):
             error.helper_id = self._plan.helper_id
             error.operation = self._plan.operation
-        failure = self._call.snapshot_error(error)
-        failure.info = self._info
-        return failure
+        return self._call.snapshot_error(error).with_info(self._info)
 
     def _lost(self, error: BaseException) -> APIConnectionError:
         """Return a failure of the HTTPX2 session, such as its network error, as the session's lost connection."""

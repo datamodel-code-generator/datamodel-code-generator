@@ -19,6 +19,28 @@ from typing import Final
 
 PYTHON_VERSION = "3.11"
 MYPY: Final = ("uvx", "--quiet", "mypy@2.4.0")
+MYPY_OPTIONS: Final = (
+    "--strict",
+    "--disallow-any-decorated",
+    "--disallow-any-unimported",
+    "--strict-equality-for-none",
+    *(
+        f"--enable-error-code={code}"
+        for code in (
+            "deprecated",
+            "exhaustive-match",
+            "ignore-without-code",
+            "mutable-override",
+            "possibly-undefined",
+            "redundant-self",
+            "truthy-bool",
+            "truthy-iterable",
+            "unimported-reveal",
+            "unused-awaitable",
+        )
+    ),
+)
+"""The options of mypy's runs: its strict mode and the stricter flags and error codes it leaves off."""
 PYRIGHT: Final = ("uvx", "--quiet", "pyright@1.1.414")
 TIMEOUT: Final = 600
 BIN = Path(sys.executable).parent
@@ -76,7 +98,7 @@ def _mypy(root: Path, targets: list[str], python: str | Path = sys.executable) -
         completed = _run(
             [
                 *MYPY,
-                "--strict",
+                *MYPY_OPTIONS,
                 "--follow-imports=silent",
                 "--cache-dir",
                 cache_dir,

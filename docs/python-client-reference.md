@@ -1098,7 +1098,9 @@ exceptions pass through unchanged: `TypeError` for keywords a method cannot bind
 download target without `overwrite=True`, and the native cancellation exception of a cancelled task. Each `SDKError`
 constructor is keyword-only and does not validate field values. Each carries `reason`, a stable snake_case symbol or
 `None`, `operation_id`, `info`, the response metadata when one arrived, `cause`, and the measurements `attempt_count`,
-`elapsed`, and `request_id`. Messages name safe call metadata (the class, `operation_id`, `reason`, and a few
+`elapsed`, and `request_id`. `reason` and `info` are read-only, so a subclass can give them a narrower type
+(`AuthError.reason` is an `AuthReason`, `APIStatusError.info` is never `None`); `with_info(info)` gives an error the
+metadata of its response and returns the error. Messages name safe call metadata (the class, `operation_id`, `reason`, and a few
 class-specific details), never headers or credentials. The one payload a message carries is the start of the response
 body in an `APIStatusError` message, described below; treat that message as response data before you log it. A
 secondary failure beside the primary error, such as a cleanup or invalidation failure, is named in the primary error's

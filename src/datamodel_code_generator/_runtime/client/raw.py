@@ -287,9 +287,7 @@ class _Raw(Generic[SourceT, HandleT]):
         self._state = "streaming"
 
     def _failure(self, error: Exception) -> BaseException:
-        failure = self._classify(error)
-        failure.info = self._info
-        return failure
+        return self._classify(error).with_info(self._info)
 
     def _downloadable(self) -> None:
         """Refuse a download to a path once the body is being read or is gone, before any disk work."""
@@ -303,7 +301,7 @@ class _Raw(Generic[SourceT, HandleT]):
         try:
             self._call.check()
         except SDKError as error:
-            error.info = self._info
+            error.with_info(self._info)
             raise
 
     def _text(self, body: bytes) -> str:
@@ -420,8 +418,7 @@ class _Raw(Generic[SourceT, HandleT]):
             await close()
         except Exception as failure:  # noqa: BLE001
             if error is None:
-                failed = self._call.snapshot_error(_cleanup_failure(failure))
-                failed.info = self._info
+                failed = self._call.snapshot_error(_cleanup_failure(failure)).with_info(self._info)
             else:
                 self._call.retry_blocked = True
                 add_secondary(error, failure)
