@@ -1054,6 +1054,13 @@ class AsyncEventStream(_Events[T], AsyncClosing):
 
     async def __anext__(self) -> StreamEvent[T]:
         """Return the next event, reading only the bytes it needs."""
+        return await self._next()
+
+    def data(self) -> AsyncIterator[T]:
+        """Return an asyncio iterator over the data of the same events, which advances this stream."""
+        return AsyncSteps(self._datum)
+
+    async def _next(self) -> StreamEvent[T]:
         if not self._enter("anext"):
             raise StopAsyncIteration
         try:
@@ -1061,13 +1068,9 @@ class AsyncEventStream(_Events[T], AsyncClosing):
         finally:
             self._lock.release()
 
-    def data(self) -> AsyncIterator[T]:
-        """Return an asyncio iterator over the data of the same events, which advances this stream."""
-        return AsyncSteps(self._datum)
-
     async def _datum(self) -> T:
         """Return the data of the next event."""
-        return (await anext(self)).data
+        return (await self._next()).data
 
     async def _step(self) -> StreamEvent[T]:
         """Return the next event, releasing the response once the stream ends or fails.

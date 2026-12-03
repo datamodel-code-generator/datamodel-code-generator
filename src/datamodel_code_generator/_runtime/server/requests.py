@@ -9,7 +9,8 @@ from typing import TYPE_CHECKING, Annotated, Any, Final, Literal, TypeAlias, cas
 from urllib.parse import quote, unquote_to_bytes
 
 from fastapi.exceptions import RequestValidationError
-from pydantic import Field, TypeAdapter, ValidationError
+from pydantic import BaseModel, Field, TypeAdapter, ValidationError
+from pydantic.dataclasses import is_pydantic_dataclass
 from starlette.datastructures import FormData, Headers, UploadFile
 from starlette.exceptions import HTTPException
 from starlette.formparsers import MultiPartException, MultiPartParser
@@ -45,8 +46,6 @@ from .errors import invalid, media_invalid, missing, model_records, unsupported_
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
-
-    from pydantic.fields import FieldInfo
 
     from ..model_codecs.media import JSONValue
     from ..model_codecs.parameters import ParameterPlan
@@ -212,8 +211,8 @@ def field_adapter(model: type[object], name: str) -> TypeAdapter[object]:
 
     The field's constraints and its discriminator apply, so a tagged union rejects a value by its tag.
     """
-    owner: Any = model
-    found: FieldInfo = owner.__pydantic_fields__[name]
+    fields = model.__pydantic_fields__ if issubclass(model, BaseModel) or is_pydantic_dataclass(model) else {}
+    found = fields[name]
     annotated: Any = Annotated
     return TypeAdapter[object](annotated[(found.annotation, *found.metadata, Field(discriminator=found.discriminator))])
 
@@ -358,15 +357,15 @@ async def _read(media: BodyMedia, media_type: str, body: bytes, request: Request
     return body
 
 
-def _checked(media: BodyMedia, values: JSONValue) -> JSONValue:
+def _checked(media: BodyMedia, values: JSONValue) -> object:
     """Return a form's members with those no plan names validated by `checked`, refusing the values it rejects."""
-    if (checked := media.checked) is None:
+    if (checked := media.checked) is None or not isinstance(values, dict):
         return values
-    members = cast("dict[str, object]", values)
     encoded = {plan.name for plan in media.encoded}
-    others = {name: value for name, value in members.items() if name not in media.members and name not in encoded}
+    others = {name: value for name, value in values.items() if name not in media.members and name not in encoded}
+    members: dict[str, object] = dict(values)
     members.update(cast("dict[str, object]", checked.validate_python(others)))
-    return values
+    return members
 
 
 def _styled_form(media: BodyMedia, body: bytes) -> dict[str, object]:
@@ -376,7 +375,7 @@ def _styled_form(media: BodyMedia, body: bytes) -> dict[str, object]:
     member's adapter; the other pairs are read as a form without such members is. The request is refused with the
     records of every JSON content the adapter rejects.
     """
-    form = cast("dict[str, object]", decode_form(body, media.fields, media.other))
+    form: dict[str, object] = dict(decode_form(body, media.fields, media.other))
     for name in [name for name in form if any(_claims(plan, name) for plan in media.encoded)]:
         del form[name]
     view = RawParameter(location="query", fragments=split_query(body))

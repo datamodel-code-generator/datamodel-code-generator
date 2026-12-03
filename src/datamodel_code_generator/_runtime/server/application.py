@@ -225,17 +225,17 @@ def _location(record: Mapping[str, Any]) -> int:
 
 def _segmented(scope: Scope) -> str | None:
     """Return the path with the slashes its raw path encodes after the root path marked, or None without any."""
-    raw: bytes = scope.get("raw_path") or b""
-    if raw.find(b"%2F") < 0 and raw.find(b"%2f") < 0:
+    raw = scope.get("raw_path")
+    if not isinstance(raw, bytes) or (raw.find(b"%2F") < 0 and raw.find(b"%2f") < 0):
         return None
-    path: str = scope["path"]
+    path = str(scope["path"])
     segments = (unquote_to_bytes(segment).decode(errors="replace") for segment in raw.split(b"/"))
     marked = "/".join(segment.replace("/", _SLASH) for segment in segments)
     plain = marked.replace(_SLASH, "/")
     if not path.endswith(plain):
         return None
     offset = len(path) - len(plain)
-    root = scope.get("root_path", "")
+    root = str(scope.get("root_path", ""))
     start = max(offset, len(root) if path.startswith(root) else 0)
     tail = marked[start - offset :]
     if _SLASH not in tail:
