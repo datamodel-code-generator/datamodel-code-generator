@@ -227,6 +227,7 @@ def test_discovery_includes_new_files_and_methods(tmp_path: Path, profile: str) 
                     for item in items
                     if item["nodeid"].endswith("::test_default_output_differences_are_frozen")
                 ),
+                "case_grouped_item": next(item for item in items if item["nodeid"] == PAYLOAD_VALIDATION_FILE),
                 "source_size_independent": items == padded_items,
                 "order_independent": out.getvalue() == reversed_out.getvalue(),
             },

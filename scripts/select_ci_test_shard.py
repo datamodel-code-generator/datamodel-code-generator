@@ -30,7 +30,7 @@ CASE_GROUPED_FILES = frozenset({PAYLOAD_VALIDATION_FILE})
 """Split files whose test functions share what one process builds for each case, an ``xdist_group`` per case.
 
 They are measured per function like the other split files, but a recipe lists each as one item, whose ``--test-part``
-parts keep the tests of a case together.
+parts keep the tests of a case together; ``--exclude`` takes such a file whole, not one of its test functions.
 """
 PART_PATTERN = re.compile(r"(?P<base>.+)@[1-9][0-9]*/[1-9][0-9]*")
 RECIPE_VERSION = 1

@@ -10,6 +10,9 @@
     <testcase classname="tests.main.test_shape_families" name="test_default_output_differences_are_frozen[jsonschema/b.json]" time="0.25" />
     <testcase classname="tests.main.test_shape_families" name="test_new" time="0.002" />
     <testcase classname="tests.main.test_shape_families.TestNew" name="test_method" time="0.0" />
+    <testcase classname="tests.main.test_payload_validation" name="test_accepts[jsonschema/a.json]" time="1.2" />
+    <testcase classname="tests.main.test_payload_validation" name="test_dumps[jsonschema/a.json]" time="0.5" />
+    <testcase classname="tests.main.test_payload_validation" name="test_dumps[jsonschema/b.json]" time="0.3" />
     <testcase classname="tests.cli_doc.test_ignored" name="test_ignored" time="5.0" />
     <testcase classname="tests.helper" name="test_helper" time="0.01" />
   </testsuite>

@@ -23,7 +23,6 @@ from pydantic import AfterValidator, TypeAdapter, ValidationError
 
 from datamodel_code_generator.format import PythonVersion
 from scripts.check_ratchets import NO_SEED_LINE
-from scripts.select_ci_test_shard import CASE_GROUPED_FILES
 from tests.conftest import assert_inputs_not_mutated, assert_output
 from tests.main.conftest import (
     DATA_PATH,
@@ -387,12 +386,6 @@ BACKEND_REJECTION_CASES = [
 def generated_model_cache(tmp_path_factory: pytest.TempPathFactory) -> GeneratedModelCache:
     """Cache generated Payload adapters across Hypothesis examples."""
     return GeneratedModelCache({"base": tmp_path_factory.mktemp("payload_validation"), "adapters": {}})
-
-
-@pytest.mark.allow_direct_assert("a fact of the suite's layout, with no output to store")
-def test_payload_case_groups_shard_with_their_file() -> None:
-    """The groups of ``_shares_generation`` span the file's test functions: the CI recipe lists the file as one item."""
-    assert Path(__file__).relative_to(REPOSITORY).as_posix() in CASE_GROUPED_FILES
 
 
 def test_numeric_payload_sampling_preserves_source_schemas() -> None:

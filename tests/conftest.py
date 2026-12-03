@@ -590,9 +590,9 @@ def order_slow_tests_first(items: list[pytest.Item], durations: dict[str, int], 
     The tests of one ``xdist_group`` share a chunk, right after its slow tests: they read what one process builds once
     and keeps (a parse of the whole package), so only the worker that runs them builds it, and the chunk's head runs
     before another worker steals from its tail. Groups are placed first, each in the least loaded chunk with room for
-    it, or a group without measured slow tests in the chunk with the most room, so that every chunk keeps room for the
-    slow tests placed after the groups; a group no chunk has room for fills the least loaded one and leaves its other
-    tests to be placed one by one.
+    it. A group without measured slow tests goes to the chunk with the most room, so that every chunk keeps room for
+    the slow tests placed after the groups. A group no chunk has room for fills the least loaded one and leaves its
+    other tests to be placed one by one.
     """
     units: dict[tuple[bool, str], list[pytest.Item]] = {}
     for item in items:
@@ -634,8 +634,8 @@ def shard_units(tests: list[tuple[str, str | None]], estimates: dict[str, int], 
     """Return the node ids a split into ``total`` parts assigns together: a group's, or each test's on its own.
 
     ``tests`` pairs each node id with its ``xdist_group`` or None. The tests of a group that weighs at most one part's
-    share stay together, as they stay in one xdist worker's chunk; a heavier group's tests go one by one. Groups stay
-    together only while that leaves at least ``total`` units, so that every part gets one.
+    share stay together, as they stay in one xdist worker's chunk; a heavier group's tests go one by one. If keeping
+    the groups leaves fewer than ``total`` units, every test is its own unit, so that every part gets one.
     """
     share = sum(estimates.values()) / total
     groups: dict[str, list[str]] = {}

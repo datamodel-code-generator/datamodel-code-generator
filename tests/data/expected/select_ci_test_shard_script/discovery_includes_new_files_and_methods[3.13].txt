@@ -1,6 +1,11 @@
 {
+  "case_grouped_item": {
+    "nodeid": "tests/main/test_payload_validation.py",
+    "weight": 19284
+  },
   "measured_weight": 96791,
   "nodeids": [
+    "tests/main/test_payload_validation.py",
     "tests/main/test_shape_families.py::TestNew::test_async_method",
     "tests/main/test_shape_families.py::TestNew::test_method",
     "tests/main/test_shape_families.py::test_async",

@@ -1,3 +1,4 @@
+tests/main/test_payload_validation.py
 tests/main/test_shape_families.py::test_default_output_differences_are_frozen
 tests/main/test_shape_families.py::TestNew::test_async_method
 tests/main/test_shape_families.py::test_async
@@ -6,6 +7,7 @@ tests/main/test_shape_families.py::test_new
 tests/main/test_shape_families.py::TestNew::test_method
 {
   "fast": {
+    "tests/main/test_payload_validation.py::test_dumps": 400,
     "tests/main/test_shape_families.py::TestNew::test_method": 1,
     "tests/main/test_shape_families.py::test_default_output_differences_are_frozen": 250,
     "tests/main/test_shape_families.py::test_new": 2,
@@ -15,6 +17,8 @@ tests/main/test_shape_families.py::TestNew::test_method
     "tests/test_new.py": 31
   },
   "nodes": {
+    "tests/main/test_payload_validation.py::test_accepts": 1200,
+    "tests/main/test_payload_validation.py::test_dumps": 800,
     "tests/main/test_shape_families.py::TestNew::test_method": 1,
     "tests/main/test_shape_families.py::test_default_output_differences_are_frozen": 1750,
     "tests/main/test_shape_families.py::test_new": 2
@@ -24,11 +28,17 @@ tests/main/test_shape_families.py::TestNew::test_method
     "sha": "abc123"
   },
   "slow": {
+    "tests/main/test_payload_validation.py::test_accepts[jsonschema/a.json]": 1200,
     "tests/main/test_shape_families.py::test_default_output_differences_are_frozen[jsonschema/a.json]": 1500
   }
 }
 {
   "items": [
+    {
+      "nodeid": "tests/main/test_payload_validation.py",
+      "tests": 3,
+      "weight": 2000
+    },
     {
       "nodeid": "tests/main/test_shape_families.py::TestNew::test_async_method",
       "weight": 584
