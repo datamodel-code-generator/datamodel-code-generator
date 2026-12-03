@@ -16,6 +16,7 @@ from functools import cache, partial, partialmethod
 from itertools import starmap
 from typing import TYPE_CHECKING, Any, Final
 
+import hypothesis_jsonschema._from_schema as _jsonschema_strategies
 from attrs import fields
 from hypothesis import HealthCheck, find, settings
 from hypothesis import strategies as st
@@ -40,6 +41,37 @@ if TYPE_CHECKING:
     from jsonschema.protocols import Validator
 
     from .models import PayloadBackend, SchemaCase
+
+
+def _build_each_subschema_strategy_once() -> None:
+    """Make hypothesis-jsonschema build the strategy of each subschema, alphabet and formats once.
+
+    hypothesis-jsonschema builds the strategies of an object's properties inside each draw of the object, so every
+    drawn payload resolved, canonicalised and checked each property schema again: most of the time of the payload
+    tests. A strategy only describes its arguments, so the tests draw the same payloads with the one built first,
+    except where a choice holds two equal subschemas (``contains`` equal to ``items``): Hypothesis keeps one branch of
+    the same strategy object, which changes the draws but not their validity; no case has such a choice today. The
+    function is private to the library: an upgrade that renames it fails here with a KeyError, not silently slower.
+    """
+    library = vars(_jsonschema_strategies)
+    build = library["__from_schema"]
+    built: dict[tuple[str, int, int], tuple[object, object, object]] = {}
+
+    def build_once(schema: object, *, alphabet: object, custom_formats: object) -> object:
+        key = (json.dumps(schema, sort_keys=True), id(alphabet), id(custom_formats))
+        if (entry := built.get(key)) is None:
+            # The entry keeps alphabet and custom_formats alive, so their ids stay theirs while the key exists.
+            entry = built[key] = (
+                build(schema, alphabet=alphabet, custom_formats=custom_formats),
+                alphabet,
+                custom_formats,
+            )
+        return entry[0]
+
+    library["__from_schema"] = build_once
+
+
+_build_each_subschema_strategy_once()
 
 
 _REGEX_CLASS_ESCAPE = re.compile(r"(?<!\\)(?:\\\\)*\\([dDsSwWbB])")
