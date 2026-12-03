@@ -115,10 +115,10 @@ import tempfile
 
 from datamodel_code_generator._cli_config import (
     _explicit_config_args,
+    _extra_template_data,
     _get_config_class,
     _prepare_cli_config_args,
     _RawConfigValue,
-    _template_data,
 )
 from datamodel_code_generator._cli_messages import (
     _first_conflict,
@@ -1030,7 +1030,7 @@ def _recommend_generation_config(config: Config, namespace: Namespace) -> Callab
         if not prepared:
             base = config.model_copy()
             _imply_remote_refs(base)
-            prepared.append((base, _template_data(base)))
+            prepared.append((base, _extra_template_data(base)))
         base, extra_template_data = prepared[0]
         run_config = base.model_copy()
         for name, value in updates.items():
@@ -1335,7 +1335,7 @@ def _target_settings(config: Config, args: Sequence[str], lockfile: Path | None)
     settings = _generation_config(
         config,
         output=config.output,
-        extra_template_data=_template_data(config),
+        extra_template_data=_extra_template_data(config),
         settings_path=config.output,
         **_run_values(config, args),
     )
@@ -2420,11 +2420,7 @@ def _run_config(  # noqa: PLR0911, PLR0912, PLR0914, PLR0915
     if (refusal := _apply_model_run_options(config)) is not None:
         return refusal
 
-    try:
-        extra_template_data = _template_data(config)
-    except Error as e:
-        print(str(e), file=sys.stderr)
-        return finish_watch_remote_lock_intent(Exit.ERROR)
+    extra_template_data = _extra_template_data(config)
 
     writes_json_output_file = (
         namespace.output_format == "json"

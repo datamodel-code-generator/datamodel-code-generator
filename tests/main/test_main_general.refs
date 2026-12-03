@@ -708,8 +708,20 @@ dataclasses	main/main_general/class_decorators_all_output_types[dataclasses].py
 msgspec	main/main_general/class_decorators_all_output_types[msgspec].py
 pydantic_v2	main/main_general/class_decorators_all_output_types[pydantic_v2].py
 pydantic_v2_dataclass	main/main_general/class_decorators_all_output_types[pydantic_v2_dataclass].py
+[test_class_decorators_comma_inside_arguments]
+bracket-in-comment-in-brackets	main/main_general/class_decorators_comma_inside_arguments[bracket-in-comment-in-brackets].py
+bracketed-comma	main/main_general/class_decorators_comma_inside_arguments[bracketed-comma].py
+comment	main/main_general/class_decorators_comma_inside_arguments[comment].py
+comment-in-brackets	main/main_general/class_decorators_comma_inside_arguments[comment-in-brackets].py
+quote-in-comment-in-brackets	main/main_general/class_decorators_comma_inside_arguments[quote-in-comment-in-brackets].py
+quoted-comma	main/main_general/class_decorators_comma_inside_arguments[quoted-comma].py
+triple-quoted	main/main_general/class_decorators_comma_inside_arguments[triple-quoted].py
 [test_class_decorators_command_line]
 	main/main_general/class_decorators_command_line.py	= main/main_general/class_decorators.py
+[test_class_decorators_rejects_open_text]
+unclosed-bracket	main/main_general/class_decorators_rejects_open_text[unclosed-bracket].txt
+unmatched-bracket	main/main_general/class_decorators_rejects_open_text[unmatched-bracket].txt
+unterminated-quote	main/main_general/class_decorators_rejects_open_text[unterminated-quote].txt
 [test_class_decorators_with_empty_entries]
 	main/main_general/class_decorators_with_empty_entries.py	= main/main_general/class_decorators.py
 [test_class_decorators_without_at_prefix]
@@ -762,6 +774,8 @@ same	main/main_general/custom_file_header_path_prepend_jsonschema_multi_file[sam
 sibling	main/main_general/custom_file_header_path_prepend_jsonschema_multi_file[sibling].tree/	= main/jsonschema/custom_file_header_path_prepend_multi_file//*.py
 [test_custom_file_header_prepend_preserves_future_import_text]
 	main/main_general/custom_file_header_prepend_preserves_future_import_text.py
+[test_custom_formatters_text_with_spaces_and_empty_items]
+	main/main_general/custom_formatters_text_with_spaces_and_empty_items.py
 [test_dataclass_field_type_imports_follow_its_field]
 field	main/main_general/dataclass_field_type_imports_follow_its_field[field].txt
 none	main/main_general/dataclass_field_type_imports_follow_its_field[none].txt
@@ -857,6 +871,8 @@ utf-8-\n-True	main/main_general/generate_auto_path_list_reuses_detected_first_fi
 	main/main_general/generate_cli_command_with_true_boolean.stdout.txt
 [test_generate_config_accepts_additional_imports]
 	main/main_general/generate_config_accepts_additional_imports.py
+[test_generate_config_reads_additional_imports_of_extra_template_data]
+	main/main_general/generate_config_reads_additional_imports_of_extra_template_data.py
 [test_generate_config_with_union_mode]
 	main/main_general/generate_config_with_union_mode.py
 [test_generate_custom_comment_header_keeps_formatter_docstring_first]
@@ -891,6 +907,8 @@ replace	main/main_general/generate_custom_file_header_line_breaks_end_as_file_li
 	main/main_general/generate_does_not_capture_legacy_output_cwd.model.py	= main/generate_with_empty_formatters.py
 [test_generate_does_not_mutate_extra_template_data]
 	main/main_general/generate_does_not_mutate_extra_template_data.txt
+[test_generate_ignores_extra_template_data_imports_that_name_none]
+	main/main_general/generate_ignores_extra_template_data_imports_that_name_none.model.py	= main/person.py
 [test_generate_import_overrides]
 	main/main_general/generate_import_overrides.py	= main/import_overrides.py
 [test_generate_in_overlapping_threads_keeps_the_warning_hook]
@@ -915,6 +933,14 @@ replace	main/main_general/generate_custom_file_header_line_breaks_end_as_file_li
 	main/main_general/generate_path_lists_keep_caller_or_common_base.single/
 [test_generate_pyproject_config_json_mapping_option_preserves_value]
 	main/main_general/generate_pyproject_config_json_mapping_option_preserves_value.stdout.txt
+[test_generate_reads_additional_imports_of_extra_template_data]
+all-models	main/main_general/generate_reads_additional_imports_of_extra_template_data[all-models].model.py
+dataclasses	main/main_general/generate_reads_additional_imports_of_extra_template_data[dataclasses].model.py
+entry-list	main/main_general/generate_reads_additional_imports_of_extra_template_data[entry-list].model.py	= main/main_general/generate_reads_additional_imports_of_extra_template_data[all-models].model.py
+entry-text	main/main_general/generate_reads_additional_imports_of_extra_template_data[entry-text].model.py	= main/main_general/generate_reads_additional_imports_of_extra_template_data[all-models].model.py
+msgspec	main/main_general/generate_reads_additional_imports_of_extra_template_data[msgspec].model.py
+pydantic-dc	main/main_general/generate_reads_additional_imports_of_extra_template_data[pydantic-dc].model.py
+typeddict	main/main_general/generate_reads_additional_imports_of_extra_template_data[typeddict].model.py
 [test_generate_resolves_relative_custom_template_dir_from_caller_cwd]
 	main/main_general/generate_resolves_relative_custom_template_dir_from_caller_cwd.api.py
 	main/main_general/generate_resolves_relative_custom_template_dir_from_caller_cwd.model.py
@@ -1006,6 +1032,11 @@ positional	main/main_general/invalid_cli_option_suggestions[positional].txt
 json	main/main_general/list_scheduled_deprecations[json].stdout.txt
 markdown	main/main_general/list_scheduled_deprecations[markdown].stdout.txt
 table	main/main_general/list_scheduled_deprecations[table].stdout.txt
+[test_load_pyproject_config_reads_additional_imports_of_extra_template_data]
+overrides-only	main/main_general/load_pyproject_config_reads_additional_imports_of_extra_template_data[overrides-only].loaded.txt
+overrides-only	main/main_general/load_pyproject_config_reads_additional_imports_of_extra_template_data[overrides-only].py	= main/main_general/generate_reads_additional_imports_of_extra_template_data[all-models].model.py
+pyproject-options	main/main_general/load_pyproject_config_reads_additional_imports_of_extra_template_data[pyproject-options].loaded.txt
+pyproject-options	main/main_general/load_pyproject_config_reads_additional_imports_of_extra_template_data[pyproject-options].py	= main/main_general/generate_config_reads_additional_imports_of_extra_template_data.py
 [test_main_builtin_template_data_is_non_executing]
 msgspec-base-class-kwargs	main/main_general/main_builtin_template_data_is_non_executing[msgspec-base-class-kwargs].py
 pydantic-config	main/main_general/main_builtin_template_data_is_non_executing[pydantic-config].py

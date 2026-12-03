@@ -1,0 +1,1 @@
+datamodel-codegen --disable-timestamp --field-extra-keys=-x --input 'O'"'"'Brien $HOME.json' --output=-models.py

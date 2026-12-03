@@ -16,7 +16,7 @@ from datamodel_code_generator._config_fields import (
     option_path,
 )
 from datamodel_code_generator._json_config_fields import JSON_CONFIG_FIELDS
-from datamodel_code_generator._option_names import split_external_ref_mapping
+from datamodel_code_generator._option_names import delimited_items, split_external_ref_mapping
 from datamodel_code_generator._paths import resolved
 from datamodel_code_generator._shared_types import Error
 from datamodel_code_generator._url_redaction import is_url, redact_url
@@ -35,6 +35,7 @@ from datamodel_code_generator.enums import (
 if TYPE_CHECKING:
     from argparse import Namespace
     from collections import defaultdict
+    from collections.abc import Callable
 
     from datamodel_code_generator.json_config import JsonConfigFieldName, JsonConfigSource
     from datamodel_code_generator.validators import ModelValidators
@@ -69,38 +70,29 @@ _RawConfigValue: TypeAlias = (
 )
 
 
-def _delimited_items(value: object) -> list[str] | None:
-    """Return the items of a delimited-list option, which the command line writes as one comma-separated string.
+def _delimited_items(value: object, read: Callable[[str], list[str]] = delimited_items) -> list[str] | None:
+    """Return the items of a delimited-list option, which the command line writes as one comma-delimited string.
 
-    A string is split at its commas and a list of strings, how pyproject.toml writes the option, is its items; any other
-    value has none here, and validation of the field reports it.
+    A string has the items ``read`` reads in it and a list of strings, how pyproject.toml and ``generate()`` write the
+    option, is its items; any other value has none here, and validation of the field reports it.
     """
     match value:
         case str():
-            return value.split(",")
+            return read(value)
         case [*items] if all(isinstance(item, str) for item in items):
             return cast("list[str]", items)
     return None
 
 
-def _extract_additional_imports(extra_template_data: defaultdict[str, dict[str, Any]]) -> list[str]:
-    """Extract additional_imports from extra_template_data entries."""
-    additional_imports: list[str] = []
-    for type_data in extra_template_data.values():
-        if "additional_imports" in type_data:
-            imports = type_data.pop("additional_imports")
-            if isinstance(imports, str):
-                if imports.strip():  # pragma: no branch
-                    additional_imports.append(imports.strip())
-            elif isinstance(imports, list):  # pragma: no branch
-                additional_imports.extend(item.strip() for item in imports if isinstance(item, str) and item.strip())
-    if not additional_imports:
-        return additional_imports
+def _decorator_items(text: str) -> list[str]:
+    """Return the decorators of a ``--class-decorators`` text, Python expressions (``python_source_items``)."""
+    from datamodel_code_generator._python_decorator import python_source_items  # noqa: PLC0415
 
-    from datamodel_code_generator._format_types import NEWEST_TARGET  # noqa: PLC0415
-    from datamodel_code_generator.base_config import _validate_additional_import_paths  # noqa: PLC0415
-
-    return _validate_additional_import_paths(additional_imports, NEWEST_TARGET) or []
+    try:
+        return python_source_items(text)
+    except ValueError as error:
+        msg = f"Invalid --class-decorators: {error}"
+        raise Error(msg) from None
 
 
 def _validate_http_key_value_options(
@@ -245,11 +237,8 @@ def _get_config_class() -> type[Config]:
         @classmethod
         def split_additional_imports(cls, values: dict[str, Any]) -> dict[str, Any]:
             """Validate and split additional imports."""
-            match values.get("additional_imports"):
-                case str() as additional_imports:
-                    values["additional_imports"] = [
-                        import_path for item in additional_imports.split(",") if (import_path := item.strip())
-                    ]
+            if (additional_imports := _delimited_items(values.get("additional_imports"))) is not None:
+                values["additional_imports"] = additional_imports
             return values
 
         @model_validator(mode="before")
@@ -282,7 +271,7 @@ def _get_config_class() -> type[Config]:
         @classmethod
         def validate_class_decorators(cls, values: dict[str, Any]) -> dict[str, Any]:
             """Validate and split class decorators, adding @ prefix if missing."""
-            if (class_decorators := _delimited_items(values.get("class_decorators"))) is not None:
+            if (class_decorators := _delimited_items(values.get("class_decorators"), _decorator_items)) is not None:
                 values["class_decorators"] = [
                     stripped if stripped.startswith("@") else f"@{stripped}"
                     for decorator in class_decorators
@@ -441,11 +430,6 @@ def _prepare_cli_config_args(set_args: Mapping[str, _RawConfigValue]) -> dict[st
     return {**set_args, **implied_options(set_args)}
 
 
-def _template_data(config: Config) -> defaultdict[str, dict[str, Any]] | None:
-    """Return the extra template data, moving the additional imports it declares into the config."""
-    if config.extra_template_data is None:
-        return None
-    extra_template_data = cast("defaultdict[str, dict[str, Any]]", config.extra_template_data)
-    if additional_imports := _extract_additional_imports(extra_template_data):
-        config.additional_imports = [*(config.additional_imports or ()), *additional_imports]
-    return extra_template_data
+def _extra_template_data(config: Config) -> defaultdict[str, dict[str, Any]] | None:
+    """Return the template data of the config as the generation takes it; ``generate()`` lifts the imports in it."""
+    return cast("defaultdict[str, dict[str, Any]] | None", config.extra_template_data)

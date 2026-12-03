@@ -49,6 +49,15 @@ person.json-pydantic_v2.BaseModel	main_kr/generate_cli_command_reconstructs_fals
 typed_dict_closed.json-typing.TypedDict	main_kr/generate_cli_command_reconstructs_false_boolean_optional_actions[typed_dict_closed.json-typing.TypedDict].model.py
 [test_generate_cli_command_reconstructs_mapping_options]
 	main_kr/generate_cli_command_reconstructs_mapping_options.model.py
+[test_generate_cli_command_reruns]
+dash-leading-values	main_kr/generate_cli_command_reruns[dash-leading-values].model.py
+dash-leading-values	main_kr/generate_cli_command_reruns[dash-leading-values].stdout.txt
+delimited-lists	main_kr/generate_cli_command_reruns[delimited-lists].model.py
+delimited-lists	main_kr/generate_cli_command_reruns[delimited-lists].stdout.txt
+mapping-text	main_kr/generate_cli_command_reruns[mapping-text].model.py
+mapping-text	main_kr/generate_cli_command_reruns[mapping-text].stdout.txt
+repeated-option	main_kr/generate_cli_command_reruns[repeated-option].model.py
+repeated-option	main_kr/generate_cli_command_reruns[repeated-option].stdout.txt
 [test_generate_cli_command_skips_empty_external_ref_mapping]
 	main_kr/generate_cli_command_skips_empty_external_ref_mapping.stdout.txt	= main/main_general/generate_cli_command_with_false_boolean.stdout.txt
 [test_generate_cli_command_with_boolean_options]

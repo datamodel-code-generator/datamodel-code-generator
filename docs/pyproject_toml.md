@@ -223,6 +223,10 @@ With a specific profile:
 datamodel-codegen --profile api --generate-cli-command
 ```
 
+The printed command quotes each value as a POSIX shell reads it, so it runs again as printed: a list of
+`additional-imports`, `class-decorators` or `custom-formatters` is one comma-delimited value, `input-model` repeats
+its option per item, and a value that starts with `-` is joined to its option by `=`.
+
 ---
 
 ## 📖 See Also

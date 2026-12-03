@@ -196,7 +196,11 @@ def load_pyproject_config(
         source = source.parent
     options, pyproject_path = _get_pyproject_toml_config_with_path(source, profile)
 
-    from datamodel_code_generator.config import GenerateConfig, _rebuild_generate_config  # ruff: ignore[import-outside-top-level]
+    from datamodel_code_generator.config import (  # ruff: ignore[import-outside-top-level]
+        GenerateConfig,
+        _lift_template_data_imports,
+        _rebuild_generate_config,
+    )
 
     _rebuild_generate_config()
     match overrides:
@@ -221,12 +225,9 @@ def load_pyproject_config(
         and (field != "parent_scoped_naming" or "naming_strategy" not in explicit)
     }
     if not options:
-        return _loaded_from(GenerateConfig.model_validate(explicit), pyproject_path)
+        return _loaded_from(_lift_template_data_imports(GenerateConfig.model_validate(explicit)), pyproject_path)
 
-    from datamodel_code_generator._cli_config import (  # ruff: ignore[import-outside-top-level]
-        _get_config_class,
-        _template_data,
-    )
+    from datamodel_code_generator._cli_config import _get_config_class  # ruff: ignore[import-outside-top-level]
     from datamodel_code_generator._run_record import RunOptions  # ruff: ignore[import-outside-top-level]
 
     options = _resolve_pyproject_relative_paths(options, pyproject_path, PYPROJECT_API_PATH_FIELDS)
@@ -239,14 +240,13 @@ def load_pyproject_config(
     # The loader's row of `_run_option_stages`: the implied model settings alone, before any preset. Every setting
     # the stage gave counts as set on the config that comes back, also one that kept its value.
     config, record = _run_option_stages(config, RunOptions(pyproject=options, arguments=explicit), ("implied-model",))
-    _template_data(config)
     values = {
         name: getattr(config, field)
         for field in config.model_fields_set.union(record.staged)
         if (name := GENERATE_FIELD_NAMES.get(field, field)) in fields
     }
     values.update(explicit)
-    loaded = GenerateConfig.model_validate(values)
+    loaded = _lift_template_data_imports(GenerateConfig.model_validate(values))
     from datamodel_code_generator.json_config import document_base  # noqa: PLC0415
 
     directory = cast("Path", pyproject_path).parent

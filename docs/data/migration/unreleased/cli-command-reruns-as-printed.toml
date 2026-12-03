@@ -1,0 +1,21 @@
+[[change]]
+id = "cli-command-reruns-as-printed"
+category = "decided-change"
+decision = ["#7746"]
+title = "--generate-cli-command prints a command that runs again"
+summary = "The command --generate-cli-command prints now runs again as printed and generates what the pyproject.toml table generates: a list of additional-imports, class-decorators or custom-formatters is written as one comma-delimited value (it was written as separate words the option refused), input-model repeats its option per item, a value that starts with - is joined to its option by =, and every value is quoted as a POSIX shell reads it (an inline JSON value, a quote or a $ in a path broke the command or let the shell expand it, and --output-format json failed on an unbalanced quote). A value that held a space and nothing the shell reads inside double quotes still prints in double quotes."
+refs = ["#7746", "#7710", "#7708"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+keep = { note = "Nothing restores the old text: commands with list values did not run, and a command that ran keeps its text." }
+covers = [
+    "main_kr/generate_cli_command_reruns[dash-leading-values].model.py",
+    "main_kr/generate_cli_command_reruns[dash-leading-values].stdout.txt",
+    "main_kr/generate_cli_command_reruns[delimited-lists].model.py",
+    "main_kr/generate_cli_command_reruns[delimited-lists].stdout.txt",
+    "main_kr/generate_cli_command_reruns[mapping-text].model.py",
+    "main_kr/generate_cli_command_reruns[mapping-text].stdout.txt",
+    "main_kr/generate_cli_command_reruns[repeated-option].model.py",
+    "main_kr/generate_cli_command_reruns[repeated-option].stdout.txt",
+]

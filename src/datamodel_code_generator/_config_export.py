@@ -6,6 +6,7 @@ With `--write-pyproject-config`, the table is merged into the project's pyprojec
 from __future__ import annotations
 
 import codecs
+import shlex
 from collections.abc import Mapping
 from functools import partial
 from pathlib import Path
@@ -17,16 +18,18 @@ from datamodel_code_generator._config_fields import PYPROJECT_PATH_FIELDS
 from datamodel_code_generator._message_text import wrapped_lines
 from datamodel_code_generator._option_names import (
     CONFIG_TABLE,
+    DELIMITED_FIELDS,
     SENSITIVE_FIELDS,
     compact_json,
+    delimited_text,
     field_name,
     hyphenated,
-    mapping_argument,
+    mapping_words,
     option_flag,
     toml_table,
     toml_text,
 )
-from datamodel_code_generator._option_table import COMMAND_DESTS
+from datamodel_code_generator._option_table import COMMAND_DESTS, REPEATED_DESTS
 from datamodel_code_generator._paths import relative_spelling, working_directory
 from datamodel_code_generator._url_redaction import redact_url
 
@@ -88,33 +91,59 @@ def generate_pyproject_config(args: Namespace) -> str:
     return _format_pyproject_config(_pyproject_config_data(args))
 
 
-def _format_cli_value(value: str | list[str]) -> str:
-    """Format a value for CLI argument."""
-    if isinstance(value, list):
-        return " ".join(f'"{v}"' if " " in v else v for v in value)
-    return f'"{value}"' if " " in value else value
+def config_command_word(word: str) -> str:
+    r"""Return a word of a command printed from a configuration, as a POSIX shell reads it back unchanged.
+
+    The command always double-quoted a word holding a space and left any other bare. A word whose double-quoted or bare
+    form the shell reads unchanged keeps that spelling; any other word (a quote, ``\``, ``$`` or backtick in it, or
+    an unsafe bare character) is shell-escaped.
+    """
+    if " " in word and not any(character in word for character in '"\\$`'):
+        return f'"{word}"'
+    return shlex.quote(word)
 
 
-def generate_cli_command(config: dict[str, TomlValue]) -> str:
-    """Generate CLI command from pyproject.toml configuration."""
+def _option_value_words(flag: str, value: str) -> list[str]:
+    """Return the words that give an option one value, joined by ``=`` when it starts with ``-`` like an option."""
+    return [f"{flag}={value}"] if value.startswith("-") else [flag, value]
+
+
+def _value_words(flag: str, field: str, items: Sequence[object]) -> list[str]:
+    """Return the words that give the option of a config field its items, which the option reads back as given.
+
+    A delimited-list option takes them as one text (``delimited_text``), a repeated option once per item, and any other
+    option after it.
+    """
+    if field in DELIMITED_FIELDS:
+        return _option_value_words(flag, delimited_text(items))
+    if field in REPEATED_DESTS or len(items) == 1:
+        return [word for item in items for word in _option_value_words(flag, str(item))]
+    return [flag, *map(str, items)]
+
+
+def _cli_command_words(config: Mapping[str, TomlValue]) -> list[str]:
+    """Return the shell words of the command that a pyproject.toml configuration sets, option by option in key order."""
     from datamodel_code_generator.cli_options import _option_arguments  # noqa: PLC0415
 
-    parts: list[str] = ["datamodel-codegen"]
-
+    words: list[str] = []
     for key, value in sorted(config.items()):
         if key in EXCLUDED_CONFIG_OPTIONS:
             continue
         if isinstance(value, Mapping):
-            if argument := mapping_argument(key, value):
-                parts.extend((option_flag(key), argument))
+            if mapping := mapping_words(field_name(key), value):
+                words.extend((option_flag(key), *map(shlex.quote, mapping)))
             continue
         match _option_arguments(key, value):
-            case [option, *items] if items and isinstance(value, list | tuple):
-                parts.extend((option, _format_cli_value(items)))
-            case [option, *items]:
-                parts.extend((option, *(_format_cli_value(str(item)) for item in items)))
+            case [flag]:
+                words.append(flag)
+            case [flag, *items]:
+                words.extend(map(config_command_word, _value_words(flag, field_name(key), items)))
+    return words
 
-    return " ".join(parts)
+
+def generate_cli_command(config: dict[str, TomlValue]) -> str:
+    """Generate CLI command from pyproject.toml configuration."""
+    return " ".join(("datamodel-codegen", *_cli_command_words(config)))
 
 
 def _shareable_values(values: Mapping[str, TomlValue]) -> tuple[dict[str, TomlValue], list[str]]:

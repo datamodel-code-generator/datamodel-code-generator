@@ -1,0 +1,2 @@
+['collections', 'typing.final']
+{'Person': {}}

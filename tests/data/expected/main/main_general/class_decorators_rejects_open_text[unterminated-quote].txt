@@ -1,0 +1,1 @@
+Invalid --class-decorators: "@deprecated('old\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\,final" has a bracket or quote without its pair

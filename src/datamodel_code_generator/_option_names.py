@@ -30,6 +30,12 @@ GENERATE_FIELD_NAMES: Final = {
 }
 """The command-line config fields that ``generate()`` names differently, each with its ``generate()`` name."""
 SENSITIVE_FIELDS: Final = frozenset({"http_headers", "http_query_parameters"})
+DELIMITED_FIELDS: Final = frozenset({"additional_imports", "class_decorators", "custom_formatters"})
+"""The config fields whose command-line option reads one comma-delimited text (``delimited_text`` writes it).
+
+``--class-decorators`` reads Python expressions (``_python_decorator.python_source_items``), the others plain names
+(``delimited_items``).
+"""
 
 
 def option_flag(field: str, *, negative: bool = False) -> str:
@@ -117,16 +123,31 @@ def compact_json(value: Mapping[str, Any]) -> str:
     return json.dumps(json_ready(value), ensure_ascii=False, separators=(",", ":"))
 
 
-def mapping_argument(field: str, value: Mapping[str, Any]) -> str:
-    """Return the shell words that give a mapping to the option of a config field: its compact JSON, quoted.
+def mapping_words(field: str, value: Mapping[str, object]) -> list[str]:
+    """Return the words that give a mapping to the option of a config field: its compact JSON.
 
-    ``--external-ref-mapping`` reads ``FILE_PATH=PYTHON_PACKAGE`` words instead.
+    ``--external-ref-mapping`` reads ``FILE_PATH=PYTHON_PACKAGE`` words instead, one per entry.
     """
+    if field == "external_ref_mapping":
+        return [f"{path}={package}" for path, package in value.items()]
+    return [compact_json(value)]
+
+
+def mapping_argument(field: str, value: Mapping[str, Any]) -> str:
+    """Return the shell words that give a mapping to the option of a config field (``mapping_words``), quoted."""
     import shlex  # noqa: PLC0415
 
-    if field == "external_ref_mapping":
-        return " ".join(shlex.quote(f"{path}={package}") for path, package in value.items())
-    return shlex.quote(compact_json(value))
+    return " ".join(shlex.quote(word) for word in mapping_words(field, value))
+
+
+def delimited_items(text: str) -> list[str]:
+    """Return the items of a delimited-list option of plain names: its parts between commas, stripped, not empty."""
+    return [stripped for item in text.split(",") if (stripped := item.strip())]
+
+
+def delimited_text(items: Iterable[object]) -> str:
+    """Return the text of a delimited-list option that reads as the items: their texts joined by commas."""
+    return ",".join(map(str, items))
 
 
 def toml_text(value: TomlValue) -> str:

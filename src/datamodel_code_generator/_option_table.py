@@ -2893,3 +2893,5 @@ OPTIONS: Final[tuple[Option, ...]] = (
 )
 COMMAND_DESTS: Final = frozenset(option.dest for option in OPTIONS if not option.config)
 """The names argparse stores the options of a command under, which no config carries."""
+REPEATED_DESTS: Final = frozenset(option.dest for option in OPTIONS if option.arguments.get("action") == "append")
+"""The names argparse stores the options under that a command line repeats, once per item of the value."""

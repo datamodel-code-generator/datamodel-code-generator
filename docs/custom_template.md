@@ -79,6 +79,10 @@ over the arguments the options give it, and `base_class` replaces the text of th
 The other values, such as `class_name`, `fields` and `path`, are what other models reference and the parser decided, so
 template data of the same name is refused; rename a model with `--model-name-map` or `--class-name`.
 
+An `additional_imports` entry of the template data (one import or a list) is read as `--additional-imports` by
+`generate()`, `load_pyproject_config()` and the command line alike, and no template gets the key: neither the model
+templates nor the custom templates of the client and server targets.
+
 ---
 
 ## 🔧 Schema Extensions

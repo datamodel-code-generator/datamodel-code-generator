@@ -1467,8 +1467,9 @@ def _prepare_generation_config(config: GenerateConfig, caller_cwd: Path) -> tupl
         _validate_alias_generator,
         _validate_output_datetime_class,
     )
+    from datamodel_code_generator._template_data import lift_template_data_imports  # noqa: PLC0415
 
-    config = _absolute_config_paths(config, CALLER_RELATIVE_PATH_FIELDS, caller_cwd)
+    config = _absolute_config_paths(lift_template_data_imports(config), CALLER_RELATIVE_PATH_FIELDS, caller_cwd)
     logical_output = _absolute_generation_path(config._logical_output, caller_cwd)  # noqa: SLF001
     output_context_path = _output_context_path(logical_output or config.output, caller_cwd)
     if (http_local_ref_path := _absolute_generation_path(config.http_local_ref_path, output_context_path)) is not (
