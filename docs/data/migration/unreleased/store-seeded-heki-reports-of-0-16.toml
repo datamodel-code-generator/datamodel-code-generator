@@ -3,7 +3,7 @@ id = "store-seeded-heki-reports-of-0-16"
 category = "docs-text"
 title = "Store the seeded heki reports of 0.16.0"
 summary = "heki 0.16.0 runs the code of a class body as the class, so the seeded configuration's read of a backend in a class body is judged by the contract of the configuration's functions, which names every backend; the package writes the same output."
-refs = ["#1"]
+refs = ["#7753"]
 covers = [
     "build_heki_contracts_script/heki_reports_the_imports_that_cross_a_layer.txt",
 ]
