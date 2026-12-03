@@ -309,11 +309,13 @@
               "attributes": [
                 {
                   "name": "token_url",
-                  "value": "'https://auth.example.com/token'"
+                  "value": "'https://auth.example.com/token'",
+                  "annotation": "ClassVar[str | None]"
                 },
                 {
                   "name": "scopes",
-                  "value": "('read',)"
+                  "value": "('read',)",
+                  "annotation": "ClassVar[tuple[str, ...]]"
                 }
               ]
             }

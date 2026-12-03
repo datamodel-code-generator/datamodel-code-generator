@@ -17,7 +17,7 @@ from os import SEEK_END, SEEK_SET, urandom
 from typing import TYPE_CHECKING, Final, Generic, Literal, NoReturn, TypeAlias, TypeVar, cast
 
 import httpx2
-from typing_extensions import TypeAliasType, TypeIs
+from typing_extensions import TypeAliasType, TypeIs, override
 
 from ..model_codecs.errors import CodecError, ParameterEncodingError
 from ..model_codecs.media import JSON_MEDIA_TYPE, media_kind
@@ -219,7 +219,7 @@ def multipart_member(value: JSONValue, media_type: str | None = None) -> tuple[b
                 return _json_bytes(value), None
     if media_kind(media_type) == "json":
         return _json_bytes(value), media_type
-    if isinstance(value, Mapping | list):
+    if isinstance(value, (Mapping, list)):
         raise ParameterEncodingError(_TEXT)
     return encode_text(value if isinstance(value, str) else _json_bytes(value).decode(), media_type), media_type
 
@@ -390,7 +390,7 @@ def _file(part: FilePart[SyncBinaryBody | AsyncBinaryBody], plan: PartPlan) -> E
 
 
 def _named(part: object) -> bool:
-    return isinstance(getattr(part, "name", None), str) and isinstance(part, FieldPart | FilePart)
+    return isinstance(getattr(part, "name", None), str) and isinstance(part, (FieldPart, FilePart))
 
 
 def is_file_part(value: object) -> TypeIs[FilePart[SyncBinaryBody | AsyncBinaryBody]]:
@@ -528,6 +528,7 @@ class BoundParts(BoundBody):
         super().__init__(pieces, bindings)
         self._parts = parts
 
+    @override
     def attempt(self) -> SyncContent:
         """Encode the parts for one synchronous attempt, each file part opened from its captured position."""
         parts = self._parts
@@ -537,6 +538,7 @@ class BoundParts(BoundBody):
             parts.media_type,
         )
 
+    @override
     async def aattempt(self) -> AsyncContent:
         """Encode the parts for one asynchronous attempt, read in a thread when the call opened a path."""
         parts = self._parts
@@ -554,6 +556,7 @@ class MultipartBodies(BinaryBodies):
     __slots__ = ()
 
     @staticmethod
+    @override
     def inputs(body: object) -> Iterable[object]:
         """Return a body's native input, or the file inputs of a multipart body's parts."""
         if is_multipart(body):
@@ -561,6 +564,7 @@ class MultipartBodies(BinaryBodies):
         return (body,)
 
     @staticmethod
+    @override
     def bind(content: object, entry: BodyEntry | None, *, asynchronous: bool) -> BoundBody:
         """Bind a native input, or each file input of a multipart body's parts, without buffering native streams."""
         if not isinstance(content, FormParts):
@@ -573,6 +577,7 @@ class MultipartBodies(BinaryBodies):
         return BoundParts(pieces, bindings, content)
 
     @staticmethod
+    @override
     def raw(body: object) -> tuple[object, str | None]:
         """Return a raw call's body as it is sent: a multipart body's parts encoded, any other body as it is given."""
         return encode_parts(body) if is_multipart(body) else (body, None)

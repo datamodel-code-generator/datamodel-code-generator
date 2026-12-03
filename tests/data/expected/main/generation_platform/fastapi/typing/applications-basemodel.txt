@@ -2,45 +2,60 @@
 mypy secured, services, and applications.py: clean
 pyright secured, services, and applications.py: clean
 ty secured, services, and applications.py: clean
+pyrefly secured, services, and applications.py: clean
 mypy applications_negative.py: 13/13 marked lines with one error, 0 elsewhere, 0 in other files
-  18 override
-  23 override
-  28 override
-  33 override
+  20 override
+  26 override
+  32 override
   38 override
-  56 typeddict-unknown-key
-  57 typeddict-unknown-key
-  58 assignment
-  59 abstract
-  60 assignment
-  61 arg-type
-  62 call-arg
-  63 call-arg
+  44 override
+  63 typeddict-unknown-key
+  64 typeddict-unknown-key
+  65 assignment
+  66 abstract
+  67 assignment
+  68 arg-type
+  69 call-arg
+  70 call-arg
 pyright applications_negative.py: 13/13 marked lines with one error, 0 elsewhere, 0 in other files
-  18 reportIncompatibleMethodOverride
-  23 reportIncompatibleMethodOverride
-  28 reportIncompatibleMethodOverride
-  33 reportIncompatibleMethodOverride
+  20 reportIncompatibleMethodOverride
+  26 reportIncompatibleMethodOverride
+  32 reportIncompatibleMethodOverride
   38 reportIncompatibleMethodOverride
-  56 reportAssignmentType
-  57 reportAssignmentType
-  58 reportAssignmentType
-  59 reportAbstractUsage
-  60 reportAssignmentType
-  61 reportArgumentType
-  62 reportCallIssue
-  63 reportCallIssue
+  44 reportIncompatibleMethodOverride
+  63 reportAssignmentType
+  64 reportAssignmentType
+  65 reportAssignmentType
+  66 reportAbstractUsage
+  67 reportAssignmentType
+  68 reportArgumentType
+  69 reportCallIssue
+  70 reportCallIssue
 ty applications_negative.py: 13/13 marked lines with one error, 0 elsewhere, 0 in other files
-  18 invalid-method-override
-  23 invalid-method-override
-  28 invalid-method-override
-  33 invalid-method-override
+  20 invalid-method-override
+  26 invalid-method-override
+  32 invalid-method-override
   38 invalid-method-override
-  56 invalid-key
-  57 invalid-key
-  58 invalid-assignment
-  59 call-non-callable
-  60 invalid-assignment
-  61 invalid-argument-type
-  62 missing-argument
-  63 missing-argument
+  44 invalid-method-override
+  63 invalid-key
+  64 invalid-key
+  65 invalid-assignment
+  66 call-non-callable
+  67 invalid-assignment
+  68 invalid-argument-type
+  69 missing-argument
+  70 missing-argument
+pyrefly applications_negative.py: 13/13 marked lines with one error, 0 elsewhere, 0 in other files
+  20 bad-override
+  26 bad-override
+  32 bad-override
+  38 bad-override
+  44 bad-override
+  63 bad-typed-dict-key
+  64 bad-typed-dict-key
+  65 bad-assignment
+  66 bad-instantiation
+  67 bad-assignment
+  68 bad-argument-type
+  69 missing-argument
+  70 missing-argument

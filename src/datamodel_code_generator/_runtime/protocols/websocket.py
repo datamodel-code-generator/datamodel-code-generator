@@ -25,7 +25,7 @@ import anyio
 from httpx2.websockets import AsyncWebSocketSession as _AsyncNative
 from httpx2.websockets import WebSocketDisconnect
 from httpx2.websockets import WebSocketSession as _Native
-from typing_extensions import Self, TypeVar
+from typing_extensions import Self, TypeVar, override
 from wsproto.connection import ConnectionState
 from wsproto.events import TextMessage
 from wsproto.utilities import LocalProtocolError
@@ -56,6 +56,7 @@ from .records import SessionState
 from .routes import Unrouted, route
 
 if TYPE_CHECKING:
+    import builtins
     from collections.abc import AsyncGenerator, Callable
 
     import httpx2
@@ -123,7 +124,7 @@ class MessageRoute:
     encoder: OutboundModelCodec | None = None
     decoder: InboundModelCodec[object] | None = None
     tag: str | None = None
-    type: type | None = None
+    type: builtins.type | None = None
     key: str | None = None
 
 
@@ -381,6 +382,7 @@ class _Sockets(Generic[SendT, RecvT]):
         self._sent = 0
         self._received = 0
 
+    @override
     def __repr__(self) -> str:
         """Name the helper, the state, and the selected subprotocol, never a message or a URL."""
         return (
@@ -408,9 +410,7 @@ class _Sockets(Generic[SendT, RecvT]):
         if isinstance(error, HELPER_ERRORS):
             error.helper_id = self._plan.helper_id
             error.operation = self._plan.operation
-        failure = self._call.snapshot_error(error)
-        failure.info = self._info
-        return failure
+        return self._call.snapshot_error(error).with_info(self._info)
 
     def _lost(self, error: BaseException) -> APIConnectionError:
         """Return a failure of the HTTPX2 session, such as its network error, as the session's lost connection."""
@@ -743,6 +743,7 @@ class WebSocketSession(_Sockets[SendT, RecvT], Closing):
             raise self._end(self._phase_timeout(timeout), "ping")
         return PingReceipt(latency=time.monotonic() - started)
 
+    @override
     def close(self, code: int = 1000, reason: str = "") -> None:
         """Close with a code and a reason; closing again does nothing."""
         self._checked_close(code, reason)

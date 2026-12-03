@@ -9,11 +9,13 @@ from __future__ import annotations
 from fastapi.responses import Response
 from secured import HTTPResult
 from secured.services import OperationsService
+from typing_extensions import override
 
 
 class Operations(OperationsService[object]):
     """Implement the operations operations."""
 
+    @override
     def get_maybe(
         self,
         *,
@@ -25,6 +27,7 @@ class Operations(OperationsService[object]):
         """
         raise NotImplementedError
 
+    @override
     def put_pet(
         self,
         *,
@@ -36,6 +39,7 @@ class Operations(OperationsService[object]):
         """
         raise NotImplementedError
 
+    @override
     def get_session(
         self,
         *,
@@ -46,6 +50,7 @@ class Operations(OperationsService[object]):
         """
         raise NotImplementedError
 
+    @override
     def get_custom(
         self,
         *,

@@ -1,6 +1,7 @@
 mypy pets and uploads.py: clean
 pyright pets and uploads.py: clean
 ty pets and uploads.py: clean
+pyrefly pets and uploads.py: clean
 uploads_negative.py 12 marked lines
 mypy uploads_negative.py: 12/12 marked lines with one error, 0 elsewhere, 0 in other files
   20 assignment
@@ -41,3 +42,16 @@ ty uploads_negative.py: 12/12 marked lines with one error, 0 elsewhere, 0 in oth
   29 invalid-argument-type
   30 too-many-positional-arguments
   31 invalid-assignment
+pyrefly uploads_negative.py: 12/12 marked lines with one error, 0 elsewhere, 0 in other files
+  20 bad-assignment
+  21 bad-argument-type
+  22 bad-argument-type
+  23 bad-argument-type
+  24 missing-argument
+  25 bad-argument-type
+  26 unexpected-keyword
+  27 bad-assignment
+  28 bad-assignment
+  29 bad-argument-type
+  30 bad-argument-count
+  31 read-only

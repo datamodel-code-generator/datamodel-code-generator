@@ -5,24 +5,26 @@
 
 from __future__ import annotations
 
+from typing import ClassVar
+
 from ._async_client import AsyncClient
 from ._client import Client
 from ._generated.tools import TOOLS
-from ._runtime.client.tools import AsyncToolTable, ToolTable, UnknownToolError
+from ._runtime.client.tools import AsyncToolTable, ToolPlan, ToolTable, UnknownToolError
 
 
 class Toolset(ToolTable[Client]):
     """The tools of the synchronous client."""
 
-    plans = TOOLS
-    prose = False
+    plans: ClassVar[tuple[ToolPlan, ...]] = TOOLS
+    prose: ClassVar[bool] = False
 
 
 class AsyncToolset(AsyncToolTable[AsyncClient]):
     """The tools of the asyncio client."""
 
-    plans = TOOLS
-    prose = False
+    plans: ClassVar[tuple[ToolPlan, ...]] = TOOLS
+    prose: ClassVar[bool] = False
 
 
 __all__ = [

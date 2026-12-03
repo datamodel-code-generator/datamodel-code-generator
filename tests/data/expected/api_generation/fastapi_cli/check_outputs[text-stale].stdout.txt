@@ -471,11 +471,12 @@ EXTRA: server/routers/store.py (no longer generated)
  
  The file paths are relative to this README.
  Replace each stub with your code, then run the application with an ASGI server, from the directory that holds the top-level package (add `--app-dir src` for a `src` layout):
-@@ -79,67 +78,6 @@
+@@ -82,72 +81,6 @@
          Handle POST /pets.
          """
          raise NotImplementedError
 -
+-    @override
 -    def list_my_pets(
 -        self,
 -    ) -> models.PetsMineGetResponse | HTTPResult[models.PetsMineGetResponse] | Response:
@@ -484,6 +485,7 @@ EXTRA: server/routers/store.py (no longer generated)
 -        """
 -        raise NotImplementedError
 -
+-    @override
 -    def get_pet(
 -        self,
 -        *,
@@ -494,6 +496,7 @@ EXTRA: server/routers/store.py (no longer generated)
 -        """
 -        raise NotImplementedError
 -
+-    @override
 -    def delete_pet(
 -        self,
 -        *,
@@ -520,11 +523,13 @@ EXTRA: server/routers/store.py (no longer generated)
 -from fastapi.responses import Response
 -from server import HTTPResult
 -from server.services import StoreService
+-from typing_extensions import override
 -
 -
 -class Store(StoreService):
 -    """Implement the store operations."""
 -
+-    @override
 -    def get_inventory(
 -        self,
 -    ) -> (
@@ -539,7 +544,7 @@ EXTRA: server/routers/store.py (no longer generated)
  ```
  
  ## Dependencies
-@@ -164,10 +102,6 @@
+@@ -172,10 +105,6 @@
  | --- | --- | --- | --- | --- |
  | `PetsService` | `list_pets` | GET | `/pets` | `/paths/~1pets/get` |
  | `PetsService` | `create_pet` | POST | `/pets` | `/paths/~1pets/post` |
@@ -550,7 +555,7 @@ EXTRA: server/routers/store.py (no longer generated)
  
  `operation_dependencies` takes the method names, the keys of `OperationDependencies`; the per-operation generation settings, such as `--server-handler-modes`, take the operation references.
  
-@@ -188,19 +122,14 @@
+@@ -196,19 +125,14 @@
  
  from server import create_app
  from services.pets import Pets
@@ -571,7 +576,7 @@ EXTRA: server/routers/store.py (no longer generated)
          ...
  ```
  
-@@ -212,10 +141,9 @@
+@@ -220,10 +144,9 @@
  
  from server import build_router
  from services.pets import Pets

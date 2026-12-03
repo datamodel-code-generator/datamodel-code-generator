@@ -1,6 +1,7 @@
 mypy pets and clients.py and signatures.py and webhooks.py and protocols.py: clean
 pyright pets and clients.py and signatures.py and webhooks.py and protocols.py: clean
 ty pets and clients.py and signatures.py and webhooks.py and protocols.py: clean
+pyrefly pets and clients.py and signatures.py and webhooks.py and protocols.py: clean
 clients_negative.py 63 marked lines
 mypy clients_negative.py: 63/63 marked lines with one error, 0 elsewhere, 0 in other files
   44 call-arg
@@ -197,6 +198,70 @@ ty clients_negative.py: 63/63 marked lines with one error, 0 elsewhere, 0 in oth
   164 unknown-argument
   165 invalid-assignment
   169 invalid-return-type
+pyrefly clients_negative.py: 63/63 marked lines with one error, 0 elsewhere, 0 in other files
+  44 missing-argument
+  45 bad-argument-type
+  46 no-matching-overload
+  47 no-matching-overload
+  49 no-matching-overload
+  50 bad-argument-type
+  51 bad-argument-type
+  57 bad-argument-type
+  58 bad-argument-type
+  59 bad-argument-count
+  64 bad-argument-type
+  65 bad-assignment
+  67 bad-argument-type
+  68 missing-argument
+  72 not-async
+  74 bad-assignment
+  84 bad-argument-type
+  85 bad-argument-type
+  86 bad-argument-type
+  100 bad-argument-type
+  101 bad-specialization
+  102 bad-argument-type
+  103 bad-argument-type
+  104 bad-assignment
+  106 bad-argument-type
+  107 bad-argument-type
+  108 bad-assignment
+  115 bad-assignment
+  120 bad-argument-type
+  121 bad-argument-type
+  122 bad-argument-type
+  123 unexpected-keyword
+  124 unexpected-keyword
+  125 bad-argument-type
+  126 bad-argument-type
+  127 unexpected-keyword
+  128 unexpected-keyword
+  129 read-only
+  133 bad-argument-type
+  134 missing-argument
+  135 missing-argument
+  136 bad-argument-type
+  137 bad-assignment
+  141 unexpected-keyword
+  142 bad-argument-type
+  143 bad-argument-type
+  144 bad-argument-type
+  145 bad-argument-type
+  146 bad-argument-type
+  147 bad-argument-type
+  148 bad-argument-type
+  149 bad-assignment
+  150 unexpected-keyword
+  151 unexpected-keyword
+  152 bad-argument-type
+  153 bad-argument-type
+  154 unexpected-keyword
+  155 unexpected-keyword
+  161 bad-argument-type
+  163 read-only
+  164 unexpected-keyword
+  165 bad-assignment
+  169 bad-return
 signatures_negative.py 2 marked lines
 mypy signatures_negative.py: 2/2 marked lines with one error, 0 elsewhere, 0 in other files
   41 misc
@@ -205,6 +270,12 @@ pyright signatures_negative.py: 1/2 marked lines with one error, 0 elsewhere, 0 
   42 reportAssignmentType
 ty signatures_negative.py: 1/2 marked lines with one error, 0 elsewhere, 0 in other files
   42 invalid-assignment
+pyrefly signatures_negative.py: 1/2 marked lines with one error, 0 elsewhere, 0 in other files
+  41 open-unpacking
+  41 open-unpacking
+  41 open-unpacking
+  41 open-unpacking
+  42 bad-assignment
 webhooks_negative.py 13 marked lines
 mypy webhooks_negative.py: 13/13 marked lines with one error, 0 elsewhere, 0 in other files
   18 assignment
@@ -248,6 +319,20 @@ ty webhooks_negative.py: 13/13 marked lines with one error, 0 elsewhere, 0 in ot
   33 unknown-argument
   34 unknown-argument
   35 unknown-argument
+pyrefly webhooks_negative.py: 13/13 marked lines with one error, 0 elsewhere, 0 in other files
+  18 bad-assignment
+  19 bad-assignment
+  20 bad-argument-type
+  21 read-only
+  27 read-only
+  28 read-only
+  29 bad-assignment
+  30 bad-argument-type
+  31 bad-argument-type
+  32 bad-argument-count
+  33 unexpected-keyword
+  34 unexpected-keyword
+  35 unexpected-keyword
 protocols_negative.py 25 marked lines
 mypy protocols_negative.py: 25/25 marked lines with one error, 0 elsewhere, 0 in other files
   27 assignment
@@ -327,3 +412,29 @@ ty protocols_negative.py: 25/25 marked lines with one error, 0 elsewhere, 0 in o
   58 invalid-argument-type
   60 invalid-assignment
   61 invalid-assignment
+pyrefly protocols_negative.py: 25/25 marked lines with one error, 0 elsewhere, 0 in other files
+  27 bad-assignment
+  28 read-only
+  29 read-only
+  30 bad-argument-type
+  31 bad-argument-type
+  32 bad-argument-count
+  33 bad-argument-type
+  34 bad-assignment
+  35 bad-assignment
+  41 bad-argument-type
+  42 unexpected-keyword
+  43 bad-argument-type
+  44 bad-argument-type
+  45 bad-argument-type
+  46 bad-assignment
+  47 bad-assignment
+  48 unexpected-keyword
+  49 unexpected-keyword
+  50 unexpected-keyword
+  55 missing-argument
+  56 bad-assignment
+  57 missing-argument
+  58 bad-argument-type
+  60 unsupported-operation
+  61 bad-assignment

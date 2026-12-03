@@ -44,11 +44,13 @@ import models
 from fastapi.responses import Response
 from server import HTTPResult
 from server.services import UsersService
+from typing_extensions import override
 
 
 class Users(UsersService):
     """Implement the users operations."""
 
+    @override
     def get_users_me(
         self,
     ) -> None | HTTPResult[None] | Response:
@@ -57,6 +59,7 @@ class Users(UsersService):
         """
         raise NotImplementedError
 
+    @override
     def get_user_by_id(
         self,
         *,
@@ -75,6 +78,7 @@ class Users(UsersService):
         """
         raise NotImplementedError
 
+    @override
     def class_(
         self,
         *,
@@ -102,11 +106,13 @@ from __future__ import annotations
 from fastapi.responses import Response
 from server import HTTPResult
 from server.services import Field2024FilesService
+from typing_extensions import override
 
 
 class Field2024Files(Field2024FilesService):
     """Implement the field_2024_files operations."""
 
+    @override
     def get_file(
         self,
         *,
@@ -134,11 +140,13 @@ from __future__ import annotations
 from fastapi.responses import Response
 from server import HTTPResult
 from server.services import MiscService
+from typing_extensions import override
 
 
 class Misc(MiscService):
     """Implement the misc operations."""
 
+    @override
     def health_check(
         self,
     ) -> None | HTTPResult[None] | Response:

@@ -15,7 +15,7 @@ from os import PathLike
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, BinaryIO, Final, Generic, Literal, TypeAlias
 
-from typing_extensions import Self, TypeIs, TypeVar
+from typing_extensions import Self, TypeIs, TypeVar, override
 
 from ..model_codecs.media import json_value
 from .content import CHUNK, pieces
@@ -162,7 +162,8 @@ class _Download:
         if self.size < CHUNK:
             return None
         data = b"".join(self.parts)
-        self.parts, self.size = [], 0
+        self.parts = []
+        self.size = 0
         return data
 
     async def discard(self) -> None:
@@ -287,9 +288,7 @@ class _Raw(Generic[SourceT, HandleT]):
         self._state = "streaming"
 
     def _failure(self, error: Exception) -> BaseException:
-        failure = self._classify(error)
-        failure.info = self._info
-        return failure
+        return self._classify(error).with_info(self._info)
 
     def _downloadable(self) -> None:
         """Refuse a download to a path once the body is being read or is gone, before any disk work."""
@@ -303,7 +302,7 @@ class _Raw(Generic[SourceT, HandleT]):
         try:
             self._call.check()
         except SDKError as error:
-            error.info = self._info
+            error.with_info(self._info)
             raise
 
     def _text(self, body: bytes) -> str:
@@ -420,8 +419,7 @@ class _Raw(Generic[SourceT, HandleT]):
             await close()
         except Exception as failure:  # noqa: BLE001
             if error is None:
-                failed = self._call.snapshot_error(_cleanup_failure(failure))
-                failed.info = self._info
+                failed = self._call.snapshot_error(_cleanup_failure(failure)).with_info(self._info)
             else:
                 self._call.retry_blocked = True
                 add_secondary(error, failure)
@@ -566,6 +564,7 @@ class RawResponse(_Raw["Callable[[], Iterator[bytes]]", "RawResponse"], Closing)
         """Return for a success; close and raise the typed failure of any other status from its error prefix."""
         run_sync(self._raise_for_status())
 
+    @override
     def close(self) -> None:
         """Release a streaming handle's connection; saved bytes stay readable, and closing twice does nothing."""
         run_sync(self._release())
@@ -574,6 +573,7 @@ class RawResponse(_Raw["Callable[[], Iterator[bytes]]", "RawResponse"], Closing)
         """Close the handle while an error propagates, keeping a close failure beside that error."""
         run_sync(self._release(error))
 
+    @override
     def _chunks(self, *, decoded: bool = True) -> AsyncIterator[bytes]:
         return Ready(self._blocking(decoded=decoded))
 
@@ -683,6 +683,7 @@ class AsyncRawResponse(_Raw["Callable[[], AsyncIterator[bytes]]", "AsyncRawRespo
         """Return for a success; close and raise the typed failure of any other status from its error prefix."""
         await self._raise_for_status()
 
+    @override
     async def aclose(self) -> None:
         """Release a streaming handle's connection; saved bytes stay readable, and closing twice does nothing."""
         await self._release()
@@ -691,6 +692,7 @@ class AsyncRawResponse(_Raw["Callable[[], AsyncIterator[bytes]]", "AsyncRawRespo
         """Close the handle while an error propagates, keeping a close failure beside that error."""
         await self._release(error)
 
+    @override
     async def _chunks(self, *, decoded: bool = True) -> AsyncIterator[bytes]:
         """Read decoded or raw bytes, bounding each native read by its active call or stream limits."""
         self._check()

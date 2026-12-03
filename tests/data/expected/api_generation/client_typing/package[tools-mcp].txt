@@ -4,6 +4,7 @@ warning UserWarning: <root>/pets: Leaving GET /pets/{petId}/events (client.pets.
 mypy pets and tools.py and mcp_server.py: clean
 pyright pets and tools.py and mcp_server.py: clean
 ty pets and tools.py and mcp_server.py: clean
+pyrefly pets and tools.py and mcp_server.py: clean
 tools_negative.py 7 marked lines
 mypy tools_negative.py: 7/7 marked lines with one error, 0 elsewhere, 0 in other files
   11 arg-type
@@ -29,6 +30,14 @@ ty tools_negative.py: 7/7 marked lines with one error, 0 elsewhere, 0 in other f
   15 invalid-argument-type
   16 invalid-argument-type
   17 too-many-positional-arguments
+pyrefly tools_negative.py: 7/7 marked lines with one error, 0 elsewhere, 0 in other files
+  11 bad-argument-type
+  12 bad-argument-type
+  13 bad-argument-type
+  14 bad-argument-type
+  15 bad-argument-type
+  16 bad-argument-type
+  17 bad-argument-count
 mcp_server_negative.py 6 marked lines
 mypy mcp_server_negative.py: 6/6 marked lines with one error, 0 elsewhere, 0 in other files
   11 arg-type
@@ -51,3 +60,10 @@ ty mcp_server_negative.py: 6/6 marked lines with one error, 0 elsewhere, 0 in ot
   14 invalid-argument-type
   15 invalid-argument-type
   16 invalid-argument-type
+pyrefly mcp_server_negative.py: 6/6 marked lines with one error, 0 elsewhere, 0 in other files
+  11 bad-argument-type
+  12 bad-argument-type
+  13 bad-argument-type
+  14 bad-argument-type
+  15 bad-argument-type
+  16 bad-argument-type

@@ -46,11 +46,13 @@ from pkg import models
 from pkg.server import HTTPResult
 from pkg.server.services import PetsService
 from pydantic import AwareDatetime
+from typing_extensions import override
 
 
 class Pets(PetsService):
     """Implement the pets operations."""
 
+    @override
     def list_pets(
         self,
         *,
@@ -70,6 +72,7 @@ class Pets(PetsService):
         """
         raise NotImplementedError
 
+    @override
     def create_pet(
         self,
         *,
@@ -80,6 +83,7 @@ class Pets(PetsService):
         """
         raise NotImplementedError
 
+    @override
     def list_my_pets(
         self,
     ) -> models.PetsMineGetResponse | HTTPResult[models.PetsMineGetResponse] | Response:
@@ -88,6 +92,7 @@ class Pets(PetsService):
         """
         raise NotImplementedError
 
+    @override
     def get_pet(
         self,
         *,
@@ -98,6 +103,7 @@ class Pets(PetsService):
         """
         raise NotImplementedError
 
+    @override
     def delete_pet(
         self,
         *,
@@ -124,11 +130,13 @@ from fastapi.responses import Response
 from pkg import models
 from pkg.server import HTTPResult
 from pkg.server.services import StoreService
+from typing_extensions import override
 
 
 class Store(StoreService):
     """Implement the store operations."""
 
+    @override
     def get_inventory(
         self,
     ) -> (

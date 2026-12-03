@@ -1,6 +1,7 @@
 mypy pets and public_key_helpers.py: clean
 pyright pets and public_key_helpers.py: clean
 ty pets and public_key_helpers.py: clean
+pyrefly pets and public_key_helpers.py: clean
 public_key_helpers_negative.py 12 marked lines
 mypy public_key_helpers_negative.py: 12/12 marked lines with one error, 0 elsewhere, 0 in other files
   32 arg-type
@@ -42,3 +43,17 @@ ty public_key_helpers_negative.py: 11/12 marked lines with one error, 0 elsewher
   42 missing-argument
   42 too-many-positional-arguments
   43 invalid-argument-type
+pyrefly public_key_helpers_negative.py: 11/12 marked lines with one error, 0 elsewhere, 0 in other files
+  32 bad-argument-type
+  33 bad-argument-type
+  34 bad-argument-type
+  35 bad-argument-type
+  36 bad-argument-type
+  37 bad-argument-type
+  38 bad-argument-type
+  39 bad-argument-type
+  40 bad-argument-type
+  41 bad-argument-type
+  42 unexpected-positional-argument
+  42 unexpected-positional-argument
+  43 bad-argument-type

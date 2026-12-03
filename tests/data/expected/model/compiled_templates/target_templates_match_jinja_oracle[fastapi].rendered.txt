@@ -229,6 +229,7 @@ from fastapi.responses import Response
 class Pets(PetsService):
     """Implement the pets operations."""
 
+    @
     async def list_pets(
         self,
         *,
@@ -239,6 +240,7 @@ class Pets(PetsService):
         """
         raise NotImplementedError
 
+    @
     async def create_pets(
         self,
     ) -> None | HTTPResult[models.PetsPostResponse] | Response:
@@ -247,6 +249,7 @@ class Pets(PetsService):
         """
         raise NotImplementedError
 
+    @
     async def show_pet_by_id(
         self,
         *,
@@ -274,6 +277,7 @@ from fastapi.responses import Response
 class Default(DefaultService[object]):
     """Implement the default operations."""
 
+    @
     def get_keys(
         self,
         *,

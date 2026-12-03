@@ -1,6 +1,7 @@
 mypy pets and stream_resume.py: clean
 pyright pets and stream_resume.py: clean
 ty pets and stream_resume.py: clean
+pyrefly pets and stream_resume.py: clean
 stream_resume_negative.py 7 marked lines
 mypy stream_resume_negative.py: 7/7 marked lines with one error, 0 elsewhere, 0 in other files
   13 attr-defined
@@ -28,3 +29,11 @@ ty stream_resume_negative.py: 7/7 marked lines with one error, 0 elsewhere, 0 in
   17 unknown-argument
   18 invalid-assignment
   19 unresolved-attribute
+pyrefly stream_resume_negative.py: 7/7 marked lines with one error, 0 elsewhere, 0 in other files
+  13 missing-attribute
+  14 not-async
+  15 bad-argument-type
+  16 bad-argument-type
+  17 unexpected-keyword
+  18 bad-assignment
+  19 missing-attribute

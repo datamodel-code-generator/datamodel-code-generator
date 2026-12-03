@@ -1,10 +1,13 @@
-"""Public exceptions of a generated client: a small hierarchy under SDKError with ordinary attributes."""
+"""Public exceptions of a generated client: a small hierarchy under SDKError.
+
+An error's `reason` and `info` are read-only: a subclass narrows them, and `with_info` gives an error its response.
+"""
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Final, Literal, TypeGuard, TypeVar
+from typing import TYPE_CHECKING, Final, Generic, Literal, Self, TypeGuard, TypeVar
 
-from typing_extensions import TypeIs
+from typing_extensions import TypeIs, override
 
 from .responses import HeadersView, ResponseInfo  # noqa: TC001 - Public annotations support get_type_hints().
 
@@ -12,6 +15,7 @@ if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable
 
 T = TypeVar("T")
+ReasonT_co = TypeVar("ReasonT_co", bound=str, covariant=True)
 
 MAX_ERROR_BODY_BYTES: Final = 64 * 1024
 _SERVER_ERROR: Final = 500
@@ -37,12 +41,30 @@ class SDKError(Exception):
     ) -> None:
         """Keep the operation, the response metadata when one arrived, and the original cause."""
         super().__init__()
-        self.reason = reason
+        self._reason = reason
         self.operation_id = operation_id
-        self.info = info
+        self._info = info
         self.cause = cause
         self.attempt_count = attempt_count if info is None else info.attempt_count
         self.elapsed = elapsed if info is None else info.elapsed
+
+    @property
+    def reason(self) -> str | None:
+        """Return the short snake_case symbol of the cause, or None where the class has one cause."""
+        return self._reason
+
+    @property
+    def info(self) -> ResponseInfo | None:
+        """Return the metadata of the response the error belongs to, or None before one arrived."""
+        return self._info
+
+    def with_info(self, info: ResponseInfo) -> Self:
+        """Give the error the metadata of the response it belongs to, and return it.
+
+        `attempt_count` and `elapsed` keep the values the error was made with, which the constructor takes from `info`.
+        """
+        self._info = info
+        return self
 
     @property
     def request_id(self) -> str | None:
@@ -52,10 +74,33 @@ class SDKError(Exception):
     def _details(self) -> tuple[tuple[str, object], ...]:
         return (("operation_id", self.operation_id), ("reason", self.reason))
 
+    @override
     def __str__(self) -> str:
         """Name the class and its safe metadata."""
         details = ", ".join(f"{name}={value!r}" for name, value in self._details() if value is not None)
         return f"{type(self).__name__}({details})"
+
+
+class KnownReasonError(SDKError, Generic[ReasonT_co]):
+    """Base of the errors that always name their cause: `reason` has the type the subclass gives."""
+
+    def __init__(
+        self,
+        *,
+        reason: ReasonT_co,
+        operation_id: str | None = None,
+        info: ResponseInfo | None = None,
+        cause: BaseException | None = None,
+    ) -> None:
+        """Keep the cause's symbol with its type, then what every error keeps."""
+        super().__init__(reason=reason, operation_id=operation_id, info=info, cause=cause)
+        self._known_reason = reason
+
+    @property
+    @override
+    def reason(self) -> ReasonT_co:
+        """Return the short snake_case symbol of the cause."""
+        return self._known_reason
 
 
 def add_secondary(error: BaseException, *failures: BaseException) -> None:
@@ -117,10 +162,8 @@ def is_sequence(value: object) -> TypeIs[tuple[object, ...] | list[object]]:
     return isinstance(value, (tuple, list))
 
 
-class ConfigurationError(SDKError):
+class ConfigurationError(KnownReasonError[str]):
     """A setting, argument, or call the client refused: invalid options, a closed client, or a consumed response."""
-
-    reason: str
 
     def __init__(  # noqa: PLR0913
         self,
@@ -137,6 +180,7 @@ class ConfigurationError(SDKError):
         self.field_path = tuple(field_path)
         self.helper_id = helper_id
 
+    @override
     def _details(self) -> tuple[tuple[str, object], ...]:
         return (*super()._details(), ("field_path", ".".join(map(str, self.field_path)) or None))
 
@@ -144,6 +188,7 @@ class ConfigurationError(SDKError):
 class APIConnectionError(SDKError):
     """The HTTP transport failed before a complete response: the original failure is the cause."""
 
+    @override
     def _details(self) -> tuple[tuple[str, object], ...]:
         cause = self.cause
         return (*super()._details(), ("cause", None if cause is None else type(cause).__name__))
@@ -198,8 +243,6 @@ class APIStatusError(SDKError):
     the start of the body.
     """
 
-    info: ResponseInfo
-
     def __init__(  # noqa: PLR0913
         self,
         *,
@@ -213,9 +256,22 @@ class APIStatusError(SDKError):
     ) -> None:
         """Keep the response metadata, the decoded or raw body, and the bounded body bytes."""
         super().__init__(info=info, reason=reason, operation_id=operation_id, cause=cause)
+        self._status_info = info
         self.body = body
         self.body_bytes = body_bytes
         self.truncated = truncated
+
+    @property
+    @override
+    def info(self) -> ResponseInfo:
+        """Return the metadata of the final response."""
+        return self._status_info
+
+    @override
+    def with_info(self, info: ResponseInfo) -> Self:
+        """Give the error the metadata of the response it belongs to, and return it."""
+        self._status_info = info
+        return super().with_info(info)
 
     @property
     def status_code(self) -> int:
@@ -227,6 +283,7 @@ class APIStatusError(SDKError):
         """Return the final response headers."""
         return self.info.headers
 
+    @override
     def __str__(self) -> str:
         """Give the status and the start of the response body."""
         message = _message(self.body_bytes, self.truncated)
@@ -281,13 +338,11 @@ def status_error(status: int) -> type[APIStatusError]:
     return InternalServerError if status >= _SERVER_ERROR else _STATUS_ERRORS.get(status, APIStatusError)
 
 
-class DecodeError(SDKError):
+class DecodeError(KnownReasonError[str]):
     """A request argument its declared wire form cannot carry, or a response that cannot become its declared value.
 
     `location` names the failing argument path or header, never its value; a response keeps its bounded body.
     """
-
-    reason: str
 
     def __init__(  # noqa: PLR0913
         self,
@@ -310,6 +365,7 @@ class DecodeError(SDKError):
         self.truncated = truncated
         self.media_type = media_type
 
+    @override
     def _details(self) -> tuple[tuple[str, object], ...]:
         located = ("location", ".".join(map(str, self.location)) or None)
         if (info := self.info) is None:

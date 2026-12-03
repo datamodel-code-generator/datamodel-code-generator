@@ -1,6 +1,7 @@
 mypy pets and ndjson.py: clean
 pyright pets and ndjson.py: clean
 ty pets and ndjson.py: clean
+pyrefly pets and ndjson.py: clean
 ndjson_negative.py 7 marked lines
 mypy ndjson_negative.py: 7/7 marked lines with one error, 0 elsewhere, 0 in other files
   13 call-overload
@@ -26,3 +27,11 @@ ty ndjson_negative.py: 7/7 marked lines with one error, 0 elsewhere, 0 in other 
   17 invalid-argument-type
   18 missing-argument
   19 unknown-argument
+pyrefly ndjson_negative.py: 7/7 marked lines with one error, 0 elsewhere, 0 in other files
+  13 bad-argument-type
+  14 not-async
+  15 bad-assignment
+  16 bad-assignment
+  17 bad-argument-type
+  18 missing-argument
+  19 unexpected-keyword

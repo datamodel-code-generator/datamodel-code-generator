@@ -45,11 +45,13 @@ import models
 from fastapi.responses import Response
 from server import HTTPResult
 from server.services import PetsService
+from typing_extensions import override
 
 
 class Pets(PetsService[object]):
     """Implement the pets operations."""
 
+    @override
     def list_pets(
         self,
         *,
@@ -75,11 +77,13 @@ from __future__ import annotations
 from fastapi.responses import Response
 from server import HTTPResult
 from server.services import PublicService
+from typing_extensions import override
 
 
 class Public(PublicService):
     """Implement the public operations."""
 
+    @override
     def get_public(
         self,
     ) -> None | HTTPResult[None] | Response:
@@ -103,11 +107,13 @@ from __future__ import annotations
 from fastapi.responses import Response
 from server import HTTPResult
 from server.services import DefaultService
+from typing_extensions import override
 
 
 class Default(DefaultService[object]):
     """Implement the default operations."""
 
+    @override
     async def get_maybe(
         self,
         *,
@@ -119,6 +125,7 @@ class Default(DefaultService[object]):
         """
         raise NotImplementedError
 
+    @override
     def put_pet(
         self,
         *,
@@ -130,6 +137,7 @@ class Default(DefaultService[object]):
         """
         raise NotImplementedError
 
+    @override
     def get_session(
         self,
         *,
@@ -140,6 +148,7 @@ class Default(DefaultService[object]):
         """
         raise NotImplementedError
 
+    @override
     async def get_custom(
         self,
         *,

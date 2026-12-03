@@ -44,11 +44,13 @@ from fastapi import Request
 from fastapi.responses import Response
 from server import HTTPResult
 from server.services import JsonService
+from typing_extensions import override
 
 
 class Json(JsonService):
     """Implement the json operations."""
 
+    @override
     def post_json(
         self,
         *,
@@ -76,11 +78,13 @@ from fastapi import Request
 from fastapi.responses import Response
 from server import HTTPResult
 from server.services import RawService
+from typing_extensions import override
 
 
 class Raw(RawService):
     """Implement the raw operations."""
 
+    @override
     def post_text(
         self,
         *,

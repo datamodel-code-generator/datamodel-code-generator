@@ -3,3 +3,4 @@ installed model libraries pydantic
 mypy publication_client and publication_client_models.py: clean
 pyright publication_client and publication_client_models.py: clean
 ty publication_client and publication_client_models.py: clean
+pyrefly publication_client and publication_client_models.py: clean

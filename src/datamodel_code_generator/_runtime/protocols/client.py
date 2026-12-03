@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Final, TypeAlias, cast
 from urllib.parse import urlsplit
 
 import httpx2
+from typing_extensions import override
 
 from ..client.client import (
     AdapterT,
@@ -203,6 +204,7 @@ class _SessionCall(Call):
         self.url = ""
         self.deadline = earliest(self.deadline, session.deadline, bound)
 
+    @override
     def prepared(self, request: httpx2.Request) -> httpx2.Request:
         """Prepare the request as an ordinary call does, keeping its URL."""
         request = super().prepared(request)
@@ -232,6 +234,7 @@ class _SocketCall(_SessionCall):
         super().__init__(settings, operation, session)
         self.open_timeout = open_timeout
 
+    @override
     def timeout(self) -> ResolvedTimeoutOptions:
         configured = self.settings.timeout
         limits = [
@@ -248,10 +251,12 @@ class _SocketCall(_SessionCall):
         ]
         return every_phase(min(limits) if limits else None)
 
-    def follow(self, outgoing: httpx2.Request, schemes: tuple[CredentialPosition, ...]) -> bool:  # noqa: ARG002, PLR6301
+    @override
+    def follow(self, outgoing: httpx2.Request, schemes: tuple[CredentialPosition, ...]) -> bool:
         """Never follow a redirect of the handshake: a refused upgrade is terminal."""
         return False
 
+    @override
     def retry(
         self,
         info: ResponseInfo | None,

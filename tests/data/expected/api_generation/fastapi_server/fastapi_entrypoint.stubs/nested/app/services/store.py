@@ -10,11 +10,13 @@ from app import models
 from app.server import HTTPResult
 from app.server.services import StoreService
 from fastapi.responses import Response
+from typing_extensions import override
 
 
 class Store(StoreService):
     """Implement the store operations."""
 
+    @override
     def get_inventory(
         self,
     ) -> (

@@ -10,11 +10,13 @@ import secured_models
 from fastapi.responses import Response
 from secured import HTTPResult
 from secured.services import PetsService
+from typing_extensions import override
 
 
 class Pets(PetsService[object]):
     """Implement the pets operations."""
 
+    @override
     def list_pets(
         self,
         *,

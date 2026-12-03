@@ -16,7 +16,7 @@ from io import SEEK_END
 from types import CoroutineType, MappingProxyType
 from typing import TYPE_CHECKING, Any, BinaryIO, Final, Generic, Literal, cast, final
 
-from typing_extensions import TypeVar
+from typing_extensions import TypeVar, override
 
 from ..client.content import CHUNK
 from ..client.errors import (
@@ -349,6 +349,7 @@ class _Upload(StepLock, Generic[T]):
         self._expires_at: datetime | None = None
         self._result: T | None = None
 
+    @override
     def __repr__(self) -> str:
         """Name the handle's phase and its confirmed and total bytes only, never its data."""
         return (
@@ -363,6 +364,7 @@ class _Upload(StepLock, Generic[T]):
             complete=self._phase is _Phase.COMPLETE,
         )
 
+    @override
     def _refused(self) -> str | None:
         """Return the state that refuses every step: closed, or a changed source."""
         return "closed" if self._closed else "source_changed" if self._changed else None

@@ -3,19 +3,21 @@
 
 """The OAuth token providers of this package's declared flows."""
 
+from typing import ClassVar
+
 from ._runtime.client.oauth import ClientCredentials, RefreshToken, TokenSet
 
 
 class N1ClientCredentials(ClientCredentials):
     """The client credentials provider of the `n1` credential, at its declared token URL by default."""
 
-    token_url = 'https://auth.example.com/token'
+    token_url: ClassVar[str | None] = 'https://auth.example.com/token'
 
 
 class N11ClientCredentials(ClientCredentials):
     """The client credentials provider of the `n_1` credential, at its declared token URL by default."""
 
-    token_url = 'https://other.example.com/token'
+    token_url: ClassVar[str | None] = 'https://other.example.com/token'
 
 
 __all__ = [

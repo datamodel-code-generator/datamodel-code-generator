@@ -2098,7 +2098,7 @@ class StripeVerifier:
         try:
             signatures = [bytes.fromhex(value) for value in encoded if value.isascii()]
         except ValueError:
-            signatures = []
+            signatures = list[bytes]()
         if len(signatures) != count:
             raise ProtocolDataError(reason="malformed_signature")
         signed = stamps[0].encode() + b"." + raw_body
@@ -2240,8 +2240,8 @@ Webhook exceptions have keyword-only constructors and the following additional f
 <!-- BEGIN AUTO-GENERATED DOC EXAMPLE: python-client.webhooks.error-fields -->
 | Exception | Direct base | Fields |
 |---|---|---|
-| `ConfigurationError` | `SDKError` | `field_path: tuple[str \| int, ...] = ()`, `reason: str = 'invalid_value'` |
-| `ProtocolDataError` | `SDKError` | `reason: str = 'value'` |
+| `ConfigurationError` | `KnownReasonError` | `field_path: tuple[str \| int, ...] = ()`, `reason: str = 'invalid_value'` |
+| `ProtocolDataError` | `KnownReasonError` | `reason: str = 'value'` |
 <!-- END AUTO-GENERATED DOC EXAMPLE: python-client.webhooks.error-fields -->
 
 All fields without a displayed default are required. They also accept the shared context fields
@@ -2344,6 +2344,9 @@ booleans. Durations are finite numbers of seconds, excluding booleans; integers 
 | Every type but `CacheOptions` | `total_timeout` | `600` seconds for polling, no limit otherwise | Nonnegative duration or `None`: the helper session's budget from its start |
 
 ### Protocol exceptions
+
+`with_info(info)` sets only `info`: `attempt_count` and `elapsed` keep the values of the error being given the
+metadata, where an error made with `info=` takes both from it.
 
 Four classes cover what a helper reports beyond the core errors. Each derives from `SDKError`, comes from `client.errors`
 only when the package declares a helper that raises it, and has a keyword-only constructor that does not validate field

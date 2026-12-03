@@ -47,11 +47,11 @@ def protocol_errors(package: ModuleType, lines: list[str]) -> None:
         fields = {
             name: value
             for name, value in vars(error).items()
-            if name not in context and name not in {"attempt_count", "elapsed"}
+            if name not in context and name not in {"attempt_count", "elapsed"} and not name.startswith("_")
         }
         lines.extend((
             f"  {type(error).__name__} {error} secret={secret in str(error) or secret in repr(error)}",
-            f"    fields={fields!r}",
+            f"    reason={error.reason!r} fields={fields!r}",
             (
                 f"    context={all(getattr(error, name) is value for name, value in context.items())} "
                 f"measurements={(error.attempt_count, error.elapsed, error.request_id)}"

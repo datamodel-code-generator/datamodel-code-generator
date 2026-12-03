@@ -153,6 +153,20 @@ def fastapi_entrypoint_report(root: Path) -> tuple[str, dict[tuple[str, ...], st
         lines.extend(("serve the stubs", *_serve(secured, "secured", ("GET", "/public", {}), ("GET", "/pets", key))))
     finally:
         sys.path.remove(str(secured))
+    lines.append("# top-level server package flags, whose operation override is followed by another")
+    flags = root / "flags"
+    flags.mkdir()
+    _generate(flags, "override-operation.yaml", "flags", "flags_models")
+    lines.append(f"stubs: {_tree(flags / 'services', flags)}")
+    stubs.update(
+        (path.relative_to(root).parts, path.read_text(encoding="utf-8"))
+        for path in sorted((flags / "services").rglob("*.py"))
+    )
+    sys.path.insert(0, str(flags))
+    try:
+        lines.extend(("serve the stubs", *_serve(flags, "flags", ("GET", "/flags", {}))))
+    finally:
+        sys.path.remove(str(flags))
     return "\n".join(lines) + "\n", stubs
 
 

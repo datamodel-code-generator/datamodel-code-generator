@@ -9,8 +9,10 @@ from __future__ import annotations
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Literal, TypeAlias
 
+from typing_extensions import override
+
 from ..client.errors import MAX_ERROR_BODY_BYTES as MAX_RAW_PREFIX
-from ..client.errors import ConfigurationError, SDKError
+from ..client.errors import ConfigurationError, KnownReasonError
 from ..client.responses import ResponseInfo  # noqa: TC001 - Public annotations support get_type_hints().
 from .records import ProtocolProgress, RequestTarget, Selector  # noqa: TC001 - Public annotations support get_type_hints().
 from .references import OperationRef  # noqa: TC001 - Public annotations support get_type_hints().
@@ -48,7 +50,7 @@ _Refusal: TypeAlias = Literal[
 ]
 
 
-class ProtocolDataError(SDKError):
+class ProtocolDataError(KnownReasonError[str]):
     """Received protocol data a helper cannot use, or a failure the server reports through it.
 
     `reason` is `missing`, `null`, `type`, `value`, `malformed`, `inconsistent` or `too_large` for data that breaks
@@ -58,8 +60,6 @@ class ProtocolDataError(SDKError):
     webhook that failed verification. `data` is the value the server sent with it: the final poll's data or the
     event's, decoded as declared.
     """
-
-    reason: str
 
     def __init__(  # noqa: PLR0913
         self,
@@ -81,15 +81,13 @@ class ProtocolDataError(SDKError):
         self.data = data
 
 
-class SessionLimitError(SDKError):
+class SessionLimitError(KnownReasonError[str]):
     """A finite cap of a helper session reached while the operation goes on; partial progress is never a success.
 
     `reason` names the cap: `pages`, `items`, `polls`, `reconnects` or `parts`, or `wait` or `deadline` for a
     server-required wait, kept in `required_wait`, longer than the allowed wait or the remaining deadline. The handle's
     checkpoint continues it.
     """
-
-    reason: str
 
     def __init__(  # noqa: PLR0913
         self,
@@ -112,17 +110,16 @@ class SessionLimitError(SDKError):
         self.progress: ProtocolProgress = MappingProxyType(dict(progress or {}))
         self.required_wait = required_wait
 
+    @override
     def _details(self) -> tuple[tuple[str, object], ...]:
         return (*super()._details(), ("limit", self.limit))
 
 
-class StreamInterruptedError(SDKError):
+class StreamInterruptedError(KnownReasonError[str]):
     """A stream that ended (`eof`) or failed (`transport`) before its declared termination.
 
     `sequence` is the last record delivered.
     """
-
-    reason: str
 
     def __init__(  # noqa: PLR0913
         self,
@@ -141,18 +138,17 @@ class StreamInterruptedError(SDKError):
         self.operation = operation
         self.sequence = sequence
 
+    @override
     def _details(self) -> tuple[tuple[str, object], ...]:
         return (*super()._details(), ("sequence", self.sequence))
 
 
-class WebSocketClosedError(SDKError):
+class WebSocketClosedError(KnownReasonError[str]):
     """A WebSocket connection that closed: the close code and reason received, and whether the closure was normal.
 
     A normal closure ends a session's iteration; receive raises this class either way. The reason never appears in
     messages.
     """
-
-    reason: str
 
     def __init__(  # noqa: PLR0913
         self,
@@ -173,6 +169,7 @@ class WebSocketClosedError(SDKError):
         self.code = code
         self.clean = clean
 
+    @override
     def _details(self) -> tuple[tuple[str, object], ...]:
         return (("operation_id", self.operation_id), ("code", self.code), ("clean", self.clean))
 

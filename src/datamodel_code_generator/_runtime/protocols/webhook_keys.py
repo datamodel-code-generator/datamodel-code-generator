@@ -5,6 +5,8 @@ from __future__ import annotations
 import re
 from typing import Final, final
 
+from typing_extensions import override
+
 from ..client.errors import ConfigurationError
 from .records import Sealed
 
@@ -35,6 +37,7 @@ class SealedKey(Sealed):
         """Return the id that key-id headers and matched_key_id name."""
         return self._id
 
+    @override
     def __repr__(self) -> str:
         """Name the id only, never the key."""
         return f"{type(self).__name__}(id={self._id!r})"

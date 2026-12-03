@@ -1,6 +1,7 @@
 mypy pets and cache_helpers.py: clean
 pyright pets and cache_helpers.py: clean
 ty pets and cache_helpers.py: clean
+pyrefly pets and cache_helpers.py: clean
 cache_helpers_negative.py 7 marked lines
 mypy cache_helpers_negative.py: 7/7 marked lines with one error, 0 elsewhere, 0 in other files
   20 assignment
@@ -26,3 +27,11 @@ ty cache_helpers_negative.py: 7/7 marked lines with one error, 0 elsewhere, 0 in
   24 missing-argument
   25 invalid-assignment
   26 invalid-assignment
+pyrefly cache_helpers_negative.py: 7/7 marked lines with one error, 0 elsewhere, 0 in other files
+  20 bad-assignment
+  21 bad-argument-type
+  22 bad-argument-type
+  23 unexpected-keyword
+  24 missing-argument
+  25 bad-assignment
+  26 read-only

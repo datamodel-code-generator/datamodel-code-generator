@@ -1,6 +1,7 @@
 mypy pets and pagination.py: clean
 pyright pets and pagination.py: clean
 ty pets and pagination.py: clean
+pyrefly pets and pagination.py: clean
 pagination_negative.py 18 marked lines
 mypy pagination_negative.py: 18/18 marked lines with one error, 0 elsewhere, 0 in other files
   17 call-overload
@@ -59,3 +60,22 @@ ty pagination_negative.py: 18/18 marked lines with one error, 0 elsewhere, 0 in 
   32 invalid-assignment
   33 invalid-argument-type
   39 invalid-argument-type
+pyrefly pagination_negative.py: 18/18 marked lines with one error, 0 elsewhere, 0 in other files
+  17 bad-argument-type
+  18 not-async
+  19 bad-assignment
+  20 bad-assignment
+  21 bad-argument-type
+  22 unexpected-keyword
+  23 bad-argument-type
+  24 bad-argument-type
+  25 read-only
+  26 missing-attribute
+  27 not-async
+  28 bad-assignment
+  29 bad-argument-type
+  30 bad-argument-type
+  31 bad-argument-type
+  32 bad-assignment
+  33 bad-argument-type
+  39 bad-argument-type

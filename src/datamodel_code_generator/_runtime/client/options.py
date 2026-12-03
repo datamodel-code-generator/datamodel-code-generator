@@ -50,7 +50,7 @@ class ServerSelection:
     """Choose one of the operation's declared servers by position and supply its variables."""
 
     index: int = 0
-    variables: Mapping[str, str] = field(default_factory=lambda: MappingProxyType({}))
+    variables: Mapping[str, str] = field(default_factory=lambda: MappingProxyType(dict[str, str]()))
 
     def __post_init__(self) -> None:
         """Freeze the variables and reject a negative position or non-string values."""

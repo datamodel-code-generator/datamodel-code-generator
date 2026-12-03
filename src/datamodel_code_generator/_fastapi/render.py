@@ -604,7 +604,8 @@ class ServerRenderer:  # ruff: ignore[too-many-public-methods]
         Each method has the signature of the Protocol's, with `object` for the principal a secured group receives.
         """
         package = self.config.package
-        reserved = {name, *(argument.name for spec in group.operations for argument in spec.arguments)}
+        reserved = {name, *(spec.python_name for spec in group.operations)}
+        reserved.update(argument.name for spec in group.operations for argument in spec.arguments)
         module = UserModule(self.types, reserved, package)
         protocol = module.name(f"{package}.services", group.service)
         return templated(
@@ -617,6 +618,7 @@ class ServerRenderer:  # ruff: ignore[too-many-public-methods]
             base=subscript_text(protocol, ("object",)) if group.secured else protocol,
             methods="every operation" if self.config.layout == "single" else f"the {group.stem} operations",
             protocol_methods=[self.method(module, spec, "object") for spec in group.operations],
+            override=module.name("typing_extensions", "override"),
             imports=module.imports(),
         )
 

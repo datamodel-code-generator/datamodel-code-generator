@@ -37,7 +37,7 @@ def retry_errors(package: ModuleType, lines: list[str]) -> None:
         lines,
         "redirect metadata",
         lambda: (
-            type(error).__bases__ == (errors.SDKError,),
+            isinstance(error, errors.SDKError),
             isinstance(error, errors.APIConnectionError),
             error.info is info,
             error.cause is cause,

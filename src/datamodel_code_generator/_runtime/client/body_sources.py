@@ -29,7 +29,8 @@ class BodyBindings:
 
     def close(self) -> list[OSError]:
         """Close every file this call opened from a path and return the failures."""
-        entries, self._entries = self._entries, {}
+        entries = self._entries
+        self._entries = {}
         return [failure for _, source in entries.values() if (failure := source.close()) is not None]
 
     async def aclose(self) -> list[OSError]:

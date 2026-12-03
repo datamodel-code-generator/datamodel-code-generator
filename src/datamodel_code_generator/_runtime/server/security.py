@@ -24,7 +24,7 @@ from fastapi.security import (
 )
 from fastapi.security.http import HTTPBase
 from fastapi.security.utils import get_authorization_scheme_param
-from typing_extensions import TypeVar
+from typing_extensions import TypeVar, override
 
 PrincipalT = TypeVar("PrincipalT")
 Requirement: TypeAlias = tuple[tuple[str, tuple[str, ...]], ...]
@@ -47,6 +47,7 @@ def _text(credential: str | None) -> str | None:
 class ASCIIAPIKeyHeader(APIKeyHeader):
     """FastAPI's `APIKeyHeader`, reading a key that is not ASCII as none."""
 
+    @override
     async def __call__(self, request: Request) -> str | None:
         """Return the API key of the header, or None without an ASCII one."""
         return _text(await super().__call__(request))
@@ -55,12 +56,14 @@ class ASCIIAPIKeyHeader(APIKeyHeader):
 class ASCIIAPIKeyCookie(APIKeyCookie):
     """FastAPI's `APIKeyCookie`, reading a key that is not ASCII as none."""
 
+    @override
     async def __call__(self, request: Request) -> str | None:
         """Return the API key of the cookie, or None without an ASCII one."""
         return _text(await super().__call__(request))
 
 
 class _ASCIIAuthorization(HTTPBase):
+    @override
     async def __call__(self, request: Request) -> HTTPAuthorizationCredentials | None:
         """Return the credentials of the scheme's `Authorization` header, or None without ASCII ones."""
         credentials = await super().__call__(request)
@@ -81,6 +84,7 @@ class OptionalHTTPBasic(HTTPBasic):
     The credential is UTF-8 (RFC 7617), as the generated client sends it, where `HTTPBasic` reads ASCII only.
     """
 
+    @override
     async def __call__(self, request: Request) -> HTTPBasicCredentials | None:  # type: ignore[override]
         """Return the credentials of a `Basic` `Authorization` header, or None without a well-formed one."""
         scheme, credential = get_authorization_scheme_param(request.headers.get("authorization"))
@@ -96,6 +100,7 @@ class OptionalHTTPBasic(HTTPBasic):
 class OAuth2Bearer(OAuth2):
     """FastAPI's `OAuth2` with the declared flows, reading only a bearer token as `OAuth2PasswordBearer` does."""
 
+    @override
     async def __call__(self, request: Request) -> str | None:
         """Return the bearer token of the `Authorization` header, or None for another scheme or no header."""
         return bearer_token(await super().__call__(request))
@@ -104,6 +109,7 @@ class OAuth2Bearer(OAuth2):
 class OpenIdConnectBearer(OpenIdConnect):
     """FastAPI's `OpenIdConnect`, reading only a bearer token from the `Authorization` header."""
 
+    @override
     async def __call__(self, request: Request) -> str | None:
         """Return the bearer token of the `Authorization` header, or None for another scheme or no header."""
         return bearer_token(await super().__call__(request))

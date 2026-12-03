@@ -5,24 +5,26 @@
 
 from __future__ import annotations
 
+from typing import ClassVar
+
 from ._async_client import AsyncClient
 from ._client import Client
 from ._generated.tools import TOOLS
-from ._runtime.client.tools import AsyncToolTable, ToolTable, UnknownToolError
+from ._runtime.client.tools import AsyncToolTable, ToolPlan, ToolTable, UnknownToolError
 
 
 class Toolset(ToolTable[Client]):
     """The tools of the synchronous client."""
 
-    plans = TOOLS
-    rejected_patterns = frozenset({'^\\p{Lu}', '^\\p{L}+$'})
+    plans: ClassVar[tuple[ToolPlan, ...]] = TOOLS
+    rejected_patterns: ClassVar[frozenset[str]] = frozenset({'^\\p{Lu}', '^\\p{L}+$'})
 
 
 class AsyncToolset(AsyncToolTable[AsyncClient]):
     """The tools of the asyncio client."""
 
-    plans = TOOLS
-    rejected_patterns = frozenset({'^\\p{Lu}', '^\\p{L}+$'})
+    plans: ClassVar[tuple[ToolPlan, ...]] = TOOLS
+    rejected_patterns: ClassVar[frozenset[str]] = frozenset({'^\\p{Lu}', '^\\p{L}+$'})
 
 
 __all__ = [

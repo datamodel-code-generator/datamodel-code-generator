@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING, ClassVar, Final, Literal, cast
 from urllib.parse import quote_plus, urlencode
 
 import httpx2
-from typing_extensions import TypeIs
+from typing_extensions import TypeIs, override
 
 from ..model_codecs.media import JSON_MEDIA_TYPE, SUCCESS_STATUSES
 from .auth import (
@@ -276,6 +276,7 @@ class _Provider(TokenSource):
         reason = "missing_value" if self._http_client is None else "invalid_mode"
         return ConfigurationError(field_path=("http_client",), reason=reason)
 
+    @override
     def token(self, send: Send | None, stale: str | None = None) -> str:
         """Return a usable token, requesting one under the provider's lock when none is.
 
@@ -300,6 +301,7 @@ class _Provider(TokenSource):
                 raise ConfigurationError(field_path=("on_token_refreshed",), reason="invalid_mode")
             return tokens.access_token
 
+    @override
     async def atoken(self, send: AsyncSend | None, stale: str | None = None) -> str:
         """Return a usable token as `token` does, under an asyncio lock of the running event loop.
 
@@ -331,10 +333,12 @@ class _Provider(TokenSource):
     def _auth(self) -> SchemeAuth:
         return SchemeAuth(((_BEARER, self),), origin=None, replayable=_byte_stream, challenge_less=False)
 
+    @override
     def sync_auth_flow(self, request: httpx2.Request) -> Generator[httpx2.Request, httpx2.Response, None]:
         """Place the token on a request of any HTTPX2 client, requesting tokens through the provider's own client."""
         return self._auth().sync_auth_flow(request)
 
+    @override
     def async_auth_flow(self, request: httpx2.Request) -> AsyncGenerator[httpx2.Request, httpx2.Response]:
         """Place the token on a request of any asyncio HTTPX2 client, as the synchronous flow does."""
         return self._auth().async_auth_flow(request)
@@ -400,6 +404,7 @@ class ClientCredentials(_Provider):
         self._scopes = requested
         self._audience = audience
 
+    @override
     def _form(self) -> list[tuple[str, str]]:
         form = [("grant_type", "client_credentials")]
         if self._scopes:
@@ -408,6 +413,7 @@ class ClientCredentials(_Provider):
             form.append(("audience", self._audience))
         return form
 
+    @override
     def _adopt(self, fields: dict[str, object], received: float) -> TokenSet:
         expires_at = _expiry(fields, received)
         tokens = TokenSet(str(fields["access_token"]))
@@ -463,11 +469,13 @@ class RefreshToken(_Provider):
         )
         self._hold(token_set, now, expires_at, renewable=token_set.refresh_token is not None)
 
+    @override
     def _form(self) -> list[tuple[str, str]]:
         if (refresh_token := self._tokens.refresh_token) is None:
             raise AuthError(reason="reauthorization_required")
         return [("grant_type", "refresh_token"), ("refresh_token", refresh_token)]
 
+    @override
     def _adopt(self, fields: dict[str, object], received: float) -> TokenSet:
         expires_at = _expiry(fields, received)
         issued = fields.get("refresh_token")

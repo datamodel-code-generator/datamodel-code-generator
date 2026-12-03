@@ -1,34 +1,57 @@
 mypy pets and auth.py: clean
 pyright pets and auth.py: clean
 ty pets and auth.py: clean
-auth_negative.py 9 marked lines
-mypy auth_negative.py: 9/9 marked lines with one error, 0 elsewhere, 0 in other files
-  12 arg-type
-  13 arg-type
+pyrefly pets and auth.py: clean
+auth_negative.py 12 marked lines
+mypy auth_negative.py: 12/12 marked lines with one error, 0 elsewhere, 0 in other files
   14 arg-type
-  15 call-arg
+  15 arg-type
   16 arg-type
-  17 arg-type
-  18 call-arg
+  17 call-arg
+  18 arg-type
   19 arg-type
-  20 arg-type
-pyright auth_negative.py: 9/9 marked lines with one error, 0 elsewhere, 0 in other files
-  12 reportArgumentType
-  13 reportArgumentType
+  20 call-arg
+  21 arg-type
+  22 arg-type
+  28 explicit-override
+  41 mutable-override
+  46 misc
+pyright auth_negative.py: 12/12 marked lines with one error, 0 elsewhere, 0 in other files
   14 reportArgumentType
-  15 reportCallIssue
+  15 reportArgumentType
   16 reportArgumentType
-  17 reportArgumentType
-  18 reportCallIssue
+  17 reportCallIssue
+  18 reportArgumentType
   19 reportArgumentType
-  20 reportArgumentType
-ty auth_negative.py: 9/9 marked lines with one error, 0 elsewhere, 0 in other files
-  12 invalid-argument-type
-  13 invalid-argument-type
+  20 reportCallIssue
+  21 reportArgumentType
+  22 reportArgumentType
+  28 reportImplicitOverride
+  41 reportIncompatibleVariableOverride
+  46 reportAttributeAccessIssue
+ty auth_negative.py: 12/12 marked lines with one error, 0 elsewhere, 0 in other files
   14 invalid-argument-type
-  15 unknown-argument
+  15 invalid-argument-type
   16 invalid-argument-type
-  17 invalid-argument-type
-  18 missing-argument
+  17 unknown-argument
+  18 invalid-argument-type
   19 invalid-argument-type
-  20 invalid-argument-type
+  20 missing-argument
+  21 invalid-argument-type
+  22 invalid-argument-type
+  28 missing-override-decorator
+  41 invalid-mutable-override
+  46 invalid-assignment
+pyrefly auth_negative.py: 12/12 marked lines with one error, 0 elsewhere, 0 in other files
+  14 bad-argument-type
+  15 bad-argument-type
+  16 bad-argument-type
+  17 unexpected-keyword
+  18 bad-argument-type
+  19 bad-argument-type
+  20 missing-argument
+  21 bad-argument-type
+  22 bad-argument-type
+  28 missing-override-decorator
+  41 bad-override-mutable-attribute
+  46 read-only

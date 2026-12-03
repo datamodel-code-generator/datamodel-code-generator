@@ -6,18 +6,18 @@ other third-party imports anyio pydantic_core
 copied runtime
   __init__.py: 2
   client/__init__.py: 4
-  client/client.py: 1688
+  client/client.py: 1711
   client/content.py: 108
-  client/errors.py: 349
+  client/errors.py: 405
   client/logical.py: 224
   client/media.py: 39
-  client/native.py: 187
+  client/native.py: 190
   client/operations.py: 863
   client/options.py: 309
   client/paths.py: 47
   client/positions.py: 194
-  client/raw.py: 733
-  client/responses.py: 87
+  client/raw.py: 735
+  client/responses.py: 90
   client/retry.py: 321
   client/timing.py: 173
   client/urls.py: 88
@@ -25,11 +25,11 @@ copied runtime
   model_codecs/errors.py: 18
   model_codecs/media.py: 551
   model_codecs/parameters.py: 451
-  model_codecs/pydantic_adapters.py: 51
+  model_codecs/pydantic_adapters.py: 52
   model_codecs/pydantic_models.py: 31
   model_codecs/shared.py: 70
   model_codecs/unset.py: 11
-total 25 modules, 6601 lines
+total 25 modules, 6689 lines
 public files
   publication_client/__init__.py
   publication_client/errors.py
