@@ -1,6 +1,7 @@
 mypy pets and missing.py: clean
 pyright pets and missing.py: clean
 ty pets and missing.py: clean
+pyrefly pets and missing.py: clean
 missing_negative.py 3 marked lines
 mypy missing_negative.py: 3/3 marked lines with one error, 0 elsewhere, 0 in other files
   9 arg-type
@@ -14,3 +15,5 @@ ty missing_negative.py: 3/3 marked lines with one error, 0 elsewhere, 0 in other
   9 invalid-argument-type
   10 invalid-argument-type
   11 invalid-assignment
+pyrefly missing_negative.py: 1/3 marked lines with one error, 0 elsewhere, 0 in other files
+  11 bad-assignment

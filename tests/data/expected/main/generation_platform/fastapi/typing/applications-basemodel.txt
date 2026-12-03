@@ -2,6 +2,7 @@
 mypy secured, services, and applications.py: clean
 pyright secured, services, and applications.py: clean
 ty secured, services, and applications.py: clean
+pyrefly secured, services, and applications.py: clean
 mypy applications_negative.py: 13/13 marked lines with one error, 0 elsewhere, 0 in other files
   20 override
   26 override
@@ -42,5 +43,19 @@ ty applications_negative.py: 13/13 marked lines with one error, 0 elsewhere, 0 i
   66 call-non-callable
   67 invalid-assignment
   68 invalid-argument-type
+  69 missing-argument
+  70 missing-argument
+pyrefly applications_negative.py: 13/13 marked lines with one error, 0 elsewhere, 0 in other files
+  20 bad-override
+  26 bad-override
+  32 bad-override
+  38 bad-override
+  44 bad-override
+  63 bad-typed-dict-key
+  64 bad-typed-dict-key
+  65 bad-assignment
+  66 bad-instantiation
+  67 bad-assignment
+  68 bad-argument-type
   69 missing-argument
   70 missing-argument

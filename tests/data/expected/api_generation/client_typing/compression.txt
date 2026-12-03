@@ -1,6 +1,7 @@
 mypy pets and compression.py: clean
 pyright pets and compression.py: clean
 ty pets and compression.py: clean
+pyrefly pets and compression.py: clean
 compression_negative.py 4 marked lines
 mypy compression_negative.py: 4/4 marked lines with one error, 0 elsewhere, 0 in other files
   11 arg-type
@@ -17,3 +18,8 @@ ty compression_negative.py: 4/4 marked lines with one error, 0 elsewhere, 0 in o
   12 invalid-argument-type
   13 unknown-argument
   14 unknown-argument
+pyrefly compression_negative.py: 4/4 marked lines with one error, 0 elsewhere, 0 in other files
+  11 bad-argument-type
+  12 bad-argument-type
+  13 unexpected-keyword
+  14 unexpected-keyword

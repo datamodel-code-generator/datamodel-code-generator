@@ -219,7 +219,7 @@ def multipart_member(value: JSONValue, media_type: str | None = None) -> tuple[b
                 return _json_bytes(value), None
     if media_kind(media_type) == "json":
         return _json_bytes(value), media_type
-    if isinstance(value, Mapping | list):
+    if isinstance(value, (Mapping, list)):
         raise ParameterEncodingError(_TEXT)
     return encode_text(value if isinstance(value, str) else _json_bytes(value).decode(), media_type), media_type
 
@@ -390,7 +390,7 @@ def _file(part: FilePart[SyncBinaryBody | AsyncBinaryBody], plan: PartPlan) -> E
 
 
 def _named(part: object) -> bool:
-    return isinstance(getattr(part, "name", None), str) and isinstance(part, FieldPart | FilePart)
+    return isinstance(getattr(part, "name", None), str) and isinstance(part, (FieldPart, FilePart))
 
 
 def is_file_part(value: object) -> TypeIs[FilePart[SyncBinaryBody | AsyncBinaryBody]]:

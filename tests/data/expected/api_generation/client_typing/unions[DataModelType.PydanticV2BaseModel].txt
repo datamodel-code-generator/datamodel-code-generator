@@ -1,6 +1,7 @@
 mypy pets and unions.py: clean
 pyright pets and unions.py: clean
 ty pets and unions.py: clean
+pyrefly pets and unions.py: clean
 unions_negative.py 2 marked lines
 mypy unions_negative.py: 2/2 marked lines with one error, 0 elsewhere, 0 in other files
   10 assignment
@@ -11,3 +12,6 @@ pyright unions_negative.py: 2/2 marked lines with one error, 0 elsewhere, 0 in o
 ty unions_negative.py: 2/2 marked lines with one error, 0 elsewhere, 0 in other files
   10 invalid-assignment
   11 invalid-assignment
+pyrefly unions_negative.py: 2/2 marked lines with one error, 0 elsewhere, 0 in other files
+  10 bad-assignment
+  11 bad-assignment

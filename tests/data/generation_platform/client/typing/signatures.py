@@ -11,7 +11,7 @@ from pets.types.pets import ListPetsResponse
 from pets_models import PetsGetHeaderXTraceParameter
 
 
-class ListArguments(TypedDict):
+class ListArguments(TypedDict, closed=True):
     """Keywords of list_pets that a caller declares for itself."""
 
     X_Trace: PetsGetHeaderXTraceParameter

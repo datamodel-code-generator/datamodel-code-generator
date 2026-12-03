@@ -2098,7 +2098,7 @@ class StripeVerifier:
         try:
             signatures = [bytes.fromhex(value) for value in encoded if value.isascii()]
         except ValueError:
-            signatures = []
+            signatures = list[bytes]()
         if len(signatures) != count:
             raise ProtocolDataError(reason="malformed_signature")
         signed = stamps[0].encode() + b"." + raw_body

@@ -173,7 +173,8 @@ KEYWORDS_2: Final = Keywords(
 
 ### What differs between the styles
 
-Both styles accept the same direct calls, and forwarding a mapping whose type declares known keys:
+Both styles accept the same direct calls, and forwarding a mapping whose type declares known keys. Declare it
+`closed=True` (PEP 728), so strict type checkers know it holds no other keys:
 
 ```python
 from typing_extensions import NotRequired, TypedDict
@@ -182,7 +183,7 @@ from app.client import Client
 from app.client.options import RequestOptions
 
 
-class GetArguments(TypedDict):
+class GetArguments(TypedDict, closed=True):
     petId: int
     options: NotRequired[RequestOptions | None]
 

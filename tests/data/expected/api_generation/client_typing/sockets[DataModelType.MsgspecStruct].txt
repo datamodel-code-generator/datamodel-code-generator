@@ -1,6 +1,7 @@
 mypy pets and sockets.py: clean
 pyright pets and sockets.py: clean
 ty pets and sockets.py: clean
+pyrefly pets and sockets.py: clean
 sockets_negative.py 9 marked lines
 mypy sockets_negative.py: 9/9 marked lines with one error, 0 elsewhere, 0 in other files
   18 misc
@@ -32,3 +33,13 @@ ty sockets_negative.py: 9/9 marked lines with one error, 0 elsewhere, 0 in other
   24 invalid-argument-type
   25 invalid-assignment
   26 invalid-assignment
+pyrefly sockets_negative.py: 9/9 marked lines with one error, 0 elsewhere, 0 in other files
+  18 not-async
+  19 not-async
+  20 missing-argument
+  21 bad-argument-type
+  22 bad-argument-type
+  23 bad-argument-type
+  24 bad-argument-type
+  25 bad-assignment
+  26 read-only

@@ -1,6 +1,7 @@
 mypy pets and adapter_helpers.py: clean
 pyright pets and adapter_helpers.py: clean
 ty pets and adapter_helpers.py: clean
+pyrefly pets and adapter_helpers.py: clean
 adapter_helpers_negative.py 10 marked lines
 mypy adapter_helpers_negative.py: 10/10 marked lines with one error, 0 elsewhere, 0 in other files
   56 misc
@@ -39,3 +40,14 @@ ty adapter_helpers_negative.py: 7/10 marked lines with one error, 0 elsewhere, 0
   63 unresolved-attribute
   64 too-many-positional-arguments
   65 invalid-argument-type
+pyrefly adapter_helpers_negative.py: 10/10 marked lines with one error, 0 elsewhere, 0 in other files
+  56 bad-argument-type
+  57 bad-argument-type
+  58 bad-argument-type
+  59 missing-argument
+  60 unexpected-positional-argument
+  61 bad-argument-type
+  62 bad-argument-type
+  63 missing-attribute
+  64 bad-argument-count
+  65 bad-argument-type

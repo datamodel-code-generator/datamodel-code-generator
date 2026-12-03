@@ -1,6 +1,7 @@
 mypy pets and auth.py: clean
 pyright pets and auth.py: clean
 ty pets and auth.py: clean
+pyrefly pets and auth.py: clean
 auth_negative.py 9 marked lines
 mypy auth_negative.py: 9/9 marked lines with one error, 0 elsewhere, 0 in other files
   12 arg-type
@@ -32,3 +33,13 @@ ty auth_negative.py: 9/9 marked lines with one error, 0 elsewhere, 0 in other fi
   18 missing-argument
   19 invalid-argument-type
   20 invalid-argument-type
+pyrefly auth_negative.py: 9/9 marked lines with one error, 0 elsewhere, 0 in other files
+  12 bad-argument-type
+  13 bad-argument-type
+  14 bad-argument-type
+  15 unexpected-keyword
+  16 bad-argument-type
+  17 bad-argument-type
+  18 missing-argument
+  19 bad-argument-type
+  20 bad-argument-type

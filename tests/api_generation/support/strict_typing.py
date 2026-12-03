@@ -1,4 +1,4 @@
-"""Run mypy, Pyright, and ty in strict modes over a directory, and report their errors by file, line, and rule.
+"""Run mypy, Pyright, ty, and Pyrefly in strict modes over a directory, and report their errors by file, line, and rule.
 
 The checkers resolve imports with the test interpreter, or with another interpreter a caller names.
 """
@@ -43,8 +43,13 @@ MYPY_OPTIONS: Final = (
 )
 """The options of mypy's runs: its strict mode and the stricter flags and error codes it leaves off."""
 PYRIGHT: Final = ("uvx", "--quiet", "pyright@1.1.414")
-PYRIGHT_RULES: Final = ("reportImplicitOverride", "reportMissingModuleSource", "reportPropertyTypeMismatch")
+PYRIGHT_RULES: Final = (
+    "reportImplicitOverride",
+    "reportMissingModuleSource",
+    "reportPropertyTypeMismatch",
+)
 """The rules Pyright's strict mode leaves off that the runs report as errors."""
+PYREFLY: Final = ("uvx", "--quiet", "pyrefly@1.5.2")
 TIMEOUT: Final = 600
 BIN = Path(sys.executable).parent
 _MYPY = re.compile(r"^(\S+?):(\d+): error: .*\[([\w-]+)\]$", re.MULTILINE)
@@ -170,7 +175,31 @@ def _ty(root: Path, targets: list[str], python: str | Path = sys.executable) -> 
     return _diagnostics(completed, [(match[1], int(match[2]), match[3]) for match in _TY.finditer(completed.stdout)])
 
 
-CHECKERS = (("mypy", _mypy), ("pyright", _pyright), ("ty", _ty))
+def _pyrefly(root: Path, targets: list[str], python: str | Path = sys.executable) -> Found:
+    """Report Pyrefly's errors under its strict preset, which also checks the modules marked as generated."""
+    (root / "pyrefly.toml").write_text(
+        "\n".join((
+            'preset = "strict"',
+            f'python-version = "{PYTHON_VERSION}"',
+            f"python-interpreter-path = {json.dumps(str(python))}",
+            'search-path = ["."]',
+            "ignore-errors-in-generated-code = false",
+            "",
+        )),
+        encoding="utf-8",
+    )
+    completed = _run([*PYREFLY, "check", "--config", "pyrefly.toml", "--output-format", "json", *targets], root)
+    return _diagnostics(
+        completed,
+        [
+            (Path(item["path"]).as_posix(), item["line"], item["name"])
+            for item in json.loads(completed.stdout)["errors"]
+            if item["severity"] == "error"
+        ],
+    )
+
+
+CHECKERS = (("mypy", _mypy), ("pyright", _pyright), ("ty", _ty), ("pyrefly", _pyrefly))
 
 
 def checked(root: Path, targets: list[str], label: str, python: str | Path = sys.executable) -> list[str]:

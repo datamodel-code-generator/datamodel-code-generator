@@ -2,6 +2,7 @@
 mypy updates_service.py: clean
 pyright updates_service.py: clean
 ty updates_service.py: clean
+pyrefly updates_service.py: clean
 == updates-changed.yaml
 mypy updates_service.py:
   updates_service.py:14 override
@@ -18,3 +19,8 @@ ty updates_service.py:
   updates_service.py:19 invalid-method-override
   updates_service.py:23 invalid-explicit-override
   updates_service.py:27 call-non-callable
+pyrefly updates_service.py:
+  updates_service.py:14 bad-override
+  updates_service.py:19 bad-override
+  updates_service.py:23 bad-override
+  updates_service.py:27 bad-instantiation

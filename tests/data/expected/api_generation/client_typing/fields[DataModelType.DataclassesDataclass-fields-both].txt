@@ -1,6 +1,7 @@
 mypy pets and fields.py: clean
 pyright pets and fields.py: clean
 ty pets and fields.py: clean
+pyrefly pets and fields.py: clean
 fields_negative.py 11 marked lines
 mypy fields_negative.py: 11/11 marked lines with one error, 0 elsewhere, 0 in other files
   24 call-overload
@@ -41,5 +42,17 @@ ty fields_negative.py: 11/11 marked lines with one error, 0 elsewhere, 0 in othe
   30 no-matching-overload
   31 invalid-argument-type
   32 unknown-argument
+  33 no-matching-overload
+  37 no-matching-overload
+pyrefly fields_negative.py: 11/11 marked lines with one error, 0 elsewhere, 0 in other files
+  24 no-matching-overload
+  25 no-matching-overload
+  26 no-matching-overload
+  27 no-matching-overload
+  28 no-matching-overload
+  29 no-matching-overload
+  30 no-matching-overload
+  31 no-matching-overload
+  32 unexpected-keyword
   33 no-matching-overload
   37 no-matching-overload

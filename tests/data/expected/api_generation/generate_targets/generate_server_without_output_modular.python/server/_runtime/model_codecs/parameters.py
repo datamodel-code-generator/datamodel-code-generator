@@ -167,7 +167,7 @@ def _item(plan: ParameterPlan) -> ParameterPlan:
 
 def _written(plan: ParameterPlan, value: JSONValue) -> ParameterPlan:
     """Return the plan that writes a value: a single plan's item plan for a value that is no array."""
-    return _item(plan) if plan.single and not isinstance(value, tuple | list) else plan
+    return _item(plan) if plan.single and not isinstance(value, (tuple, list)) else plan
 
 
 _Entry: TypeAlias = tuple[str | None, str]

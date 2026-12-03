@@ -1107,20 +1107,17 @@ class Core(Generic[AdapterT, HandleT]):
         else:
             return result
 
-    async def _execute_raw(  # noqa: PLR0913
-        self,
-        operation: OperationPlan[object],
-        arguments: tuple[object, ...],
-        *,
-        body: object = UNSET,
-        fields: tuple[object, ...] = (),
-        media_type: str | None = None,
-        options: RequestOptions | None = None,
-        response_media_type: str | None = None,
-        stream: bool = False,
-        _call: Call | None = None,
+    async def _execute_raw(
+        self, operation: OperationPlan[object], arguments: tuple[object, ...], keywords: RawCallKeywords
     ) -> HandleT:
-        call = self._raw_call(operation, options, _call)
+        """Execute a raw call with the keywords it was given, reading each one it lacks as its default.
+
+        The keywords stay a mapping: an extra item a wider mapping type allows is never passed on as a keyword.
+        """
+        body, fields, media_type = keywords.get("body", UNSET), keywords.get("fields", ()), keywords.get("media_type")
+        options, response_media_type = keywords.get("options"), keywords.get("response_media_type")
+        stream, prepared = keywords.get("stream", False), keywords.get("_call")
+        call = self._raw_call(operation, options, prepared)
         self._admitted(call)
         result: HandleT | None = None
 
@@ -1135,7 +1132,7 @@ class Core(Generic[AdapterT, HandleT]):
             )
             result = await self._run(call, body, prepare, receive)
 
-            if _call is not None:
+            if prepared is not None:
                 await settled(result)
                 call.decoder.streamed(result.info)
 
@@ -1345,11 +1342,21 @@ def _credentials(credentials: Credentials | None, settings: Settings, http_clien
     return credentials
 
 
-def _bound_fields(operation: OperationPlan[object], call: CallKeywords) -> CallKeywords:
-    """Bind a call's body fields into its body now, before a block sends it."""
-    if fields := call.pop("fields", ()):
-        call["body"] = operation.bound(call.get("body", UNSET), fields, call.get("media_type"))
-    return call
+def _streaming(operation: OperationPlan[object], call: CallKeywords) -> RawCallKeywords:
+    """Return the keywords of a streaming raw call, binding the call's body fields into its body now.
+
+    The block a call makes sends it later; its arguments bind before that, so a binding error raises at once.
+    """
+    body, media_type = call.get("body", UNSET), call.get("media_type")
+    if fields := call.get("fields", ()):
+        body = operation.bound(body, fields, media_type)
+    return {
+        "body": body,
+        "media_type": media_type,
+        "options": call.get("options"),
+        "response_media_type": call.get("response_media_type"),
+        "stream": True,
+    }
 
 
 @contextmanager
@@ -1406,7 +1413,7 @@ class ClientCore(Core["httpx2.Client", "RawResponse"]):
         A helper supplies its prepared call. A response other than a declared success of the response media type
         raises the call's typed failure before the stream is handed over.
         """
-        return run_sync(self._execute_raw(operation, arguments, **call))
+        return run_sync(self._execute_raw(operation, arguments, call))
 
     def stream(
         self, operation: OperationPlan[object], arguments: tuple[object, ...], **call: Unpack[CallKeywords]
@@ -1415,7 +1422,8 @@ class ClientCore(Core["httpx2.Client", "RawResponse"]):
 
         The call's arguments bind when the block is made, before it sends anything.
         """
-        return _streamed(partial(self.execute_raw, operation, arguments, **_bound_fields(operation, call), stream=True))
+        keywords = _streaming(operation, call)
+        return _streamed(lambda: run_sync(self._execute_raw(operation, arguments, keywords)))
 
     def request_raw(
         self,
@@ -1569,7 +1577,7 @@ class AsyncClientCore(Core["httpx2.AsyncClient", "AsyncRawResponse"]):
         A helper supplies its prepared call. A response other than a declared success of the response media type
         raises the call's typed failure before the stream is handed over.
         """
-        return await self._execute_raw(operation, arguments, **call)
+        return await self._execute_raw(operation, arguments, call)
 
     def stream(
         self, operation: OperationPlan[object], arguments: tuple[object, ...], **call: Unpack[CallKeywords]
@@ -1578,9 +1586,8 @@ class AsyncClientCore(Core["httpx2.AsyncClient", "AsyncRawResponse"]):
 
         The call's arguments bind when the block is made, before it sends anything.
         """
-        return _astreamed(
-            partial(self.execute_raw, operation, arguments, **_bound_fields(operation, call), stream=True)
-        )
+        keywords = _streaming(operation, call)
+        return _astreamed(lambda: self._execute_raw(operation, arguments, keywords))
 
     async def request_raw(
         self,

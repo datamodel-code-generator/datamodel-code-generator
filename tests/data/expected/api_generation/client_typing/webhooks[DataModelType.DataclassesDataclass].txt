@@ -1,6 +1,7 @@
 mypy pets and webhook_helpers.py: clean
 pyright pets and webhook_helpers.py: clean
 ty pets and webhook_helpers.py: clean
+pyrefly pets and webhook_helpers.py: clean
 webhook_helpers_negative.py 9 marked lines
 mypy webhook_helpers_negative.py: 9/9 marked lines with one error, 0 elsewhere, 0 in other files
   19 arg-type
@@ -35,3 +36,13 @@ ty webhook_helpers_negative.py: 8/9 marked lines with one error, 0 elsewhere, 0 
   25 invalid-await
   26 invalid-assignment
   27 unresolved-attribute
+pyrefly webhook_helpers_negative.py: 9/9 marked lines with one error, 0 elsewhere, 0 in other files
+  19 bad-argument-type
+  20 unexpected-positional-argument
+  21 missing-argument
+  22 unexpected-keyword
+  23 bad-argument-type
+  24 bad-argument-type
+  25 not-async
+  26 bad-assignment
+  27 missing-attribute

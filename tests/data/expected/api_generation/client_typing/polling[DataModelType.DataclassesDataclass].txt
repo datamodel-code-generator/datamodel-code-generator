@@ -1,6 +1,7 @@
 mypy pets and polling.py: clean
 pyright pets and polling.py: clean
 ty pets and polling.py: clean
+pyrefly pets and polling.py: clean
 polling_negative.py 13 marked lines
 mypy polling_negative.py: 13/13 marked lines with one error, 0 elsewhere, 0 in other files
   16 assignment
@@ -45,3 +46,17 @@ ty polling_negative.py: 13/13 marked lines with one error, 0 elsewhere, 0 in oth
   26 invalid-argument-type
   27 unknown-argument
   28 invalid-assignment
+pyrefly polling_negative.py: 13/13 marked lines with one error, 0 elsewhere, 0 in other files
+  16 bad-assignment
+  17 missing-argument
+  18 bad-argument-type
+  19 not-async
+  20 bad-assignment
+  21 bad-assignment
+  22 read-only
+  23 unexpected-keyword
+  24 missing-attribute
+  25 not-async
+  26 bad-argument-type
+  27 unexpected-keyword
+  28 bad-assignment

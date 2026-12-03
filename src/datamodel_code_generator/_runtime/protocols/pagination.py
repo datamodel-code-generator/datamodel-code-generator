@@ -582,7 +582,9 @@ def _total(plan: PaginationPlan[T, P], read: Selector, wire: JSONValue, content:
             value = int(value)
         except ValueError:
             raise _data_error(plan, info, "value", read) from None
-    count = _exact(plan, read, content, info) if isinstance(value, float) and value.is_integer() else _integer(value)
+    count = (
+        _exact(plan, read, content, info) if isinstance(value, float) and float.is_integer(value) else _integer(value)
+    )
     if count is None:
         raise _data_error(plan, info, unfit(value), read)
     if count < 0:

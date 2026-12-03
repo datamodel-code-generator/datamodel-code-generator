@@ -56,6 +56,7 @@ from .records import SessionState
 from .routes import Unrouted, route
 
 if TYPE_CHECKING:
+    import builtins
     from collections.abc import AsyncGenerator, Callable
 
     import httpx2
@@ -123,7 +124,7 @@ class MessageRoute:
     encoder: OutboundModelCodec | None = None
     decoder: InboundModelCodec[object] | None = None
     tag: str | None = None
-    type: type | None = None
+    type: builtins.type | None = None
     key: str | None = None
 
 

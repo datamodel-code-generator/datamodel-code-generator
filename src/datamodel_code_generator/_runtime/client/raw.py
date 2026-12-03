@@ -162,7 +162,8 @@ class _Download:
         if self.size < CHUNK:
             return None
         data = b"".join(self.parts)
-        self.parts, self.size = [], 0
+        self.parts = []
+        self.size = 0
         return data
 
     async def discard(self) -> None:
