@@ -3,8 +3,8 @@ id = "client-errors-read-only-reason-and-info"
 category = "experimental"
 title = "Client errors keep reason and info read-only, so subclasses narrow them soundly"
 summary = "A generated client's AuthError, ConfigurationError, DecodeError, APIStatusError and protocol errors narrowed the writable reason or info of SDKError, which a strict type checker rejects: code holding an SDKError could assign a value the subclass type excludes. reason and info are now read-only properties: AuthError.reason stays an AuthReason, APIStatusError.info stays a ResponseInfo, and the errors that always name a cause derive from the new KnownReasonError, which client.errors exports and whose reason type is covariant. Assigning error.reason or error.info raises AttributeError, in a subclass's __init__ too; a class attribute reason = \"...\" in a user subclass now overrides the property, so reason and str(error) show it; vars(error) lists _reason and _info (and _known_reason) where it listed reason and info; error.with_info(info) gives an error the metadata of its response and returns it. The generated OAuth providers declare token_url with the base's type, ClassVar[str | None]."
-refs = ["#1", "#7743"]
-decision = ["#1"]
+refs = ["#7757", "#7743"]
+decision = ["#7757"]
 kind = "experimental"
 action = "review"
 source = "release-note"
@@ -37,4 +37,5 @@ covers = [
     "api_generation/client_runtime/client_runtime[protocol-errors].txt",
     "api_generation/client_runtime/client_runtime[webhook-errors].txt",
     "api_generation/generate_targets/generate_client_without_output.python/",
+    "model/compiled_templates/target_templates_match_jinja_oracle[client].rendered.txt",
 ]

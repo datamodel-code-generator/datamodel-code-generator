@@ -307,8 +307,8 @@ if TYPE_CHECKING:
 class PetsClientCredentials(ClientCredentials):
     """The client credentials 日本 provider."""
 
-    token_url = 'https://auth.example.com/token'
-    scopes = ('read',)
+    token_url: ClassVar[str | None] = 'https://auth.example.com/token'
+    scopes: ClassVar[tuple[str, ...]] = ('read',)
 
 
 __all__ = [
