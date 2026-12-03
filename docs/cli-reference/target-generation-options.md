@@ -3573,22 +3573,24 @@ is a result marked as an error, and an unknown tool name is a protocol error.
 
     from __future__ import annotations
 
+    from typing import ClassVar
+
     from ._async_client import AsyncClient
     from ._client import Client
     from ._generated.tools import TOOLS
-    from ._runtime.client.tools import AsyncToolTable, ToolTable, UnknownToolError
+    from ._runtime.client.tools import AsyncToolTable, ToolPlan, ToolTable, UnknownToolError
 
 
     class Toolset(ToolTable[Client]):
         """The tools of the synchronous client."""
 
-        plans = TOOLS
+        plans: ClassVar[tuple[ToolPlan, ...]] = TOOLS
 
 
     class AsyncToolset(AsyncToolTable[AsyncClient]):
         """The tools of the asyncio client."""
 
-        plans = TOOLS
+        plans: ClassVar[tuple[ToolPlan, ...]] = TOOLS
 
 
     __all__ = [
