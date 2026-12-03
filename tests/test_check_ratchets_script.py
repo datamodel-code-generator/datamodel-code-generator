@@ -185,6 +185,10 @@ HEKI_V5_ENVIRONMENT = (
 HEKI_V5_END = "]\n"
 """The entries of a baseline of version 5, which leaves out ``count = 1`` and ``heuristic = 0``: an entry without a
 count counts once."""
+HEKI_V7_START = 'version = 7\nwritten-by = "0.16.0"\nentries = [\n'
+HEKI_V7_RUN = HEKI_V5_RUN.replace(" },", ', contracts = ["fields"] },')
+HEKI_V7_ENVIRONMENT = HEKI_V5_ENVIRONMENT.replace(" },", ', contracts = ["no-environment-reads"] },')
+"""The entries of a baseline of version 7, which names the contracts of an entry beside the fields of version 5."""
 ALLOWLIST = 'FROZEN_EXEMPT_FILES = frozenset({"a.py"})\n'
 HOOK_START = """repos:
 - repo: https://github.com/astral-sh/ruff-pre-commit
@@ -791,6 +795,15 @@ def show(flag: bool) -> None:
             + HEKI_ENVIRONMENT.replace("count = 1", "count = 1\nheuristic = 0")
         },
         "head": {"scripts/heki_baseline.toml": HEKI_V5_START + HEKI_V5_RUN + HEKI_V5_ENVIRONMENT + HEKI_V5_END},
+        "args": ["--enforce"],
+    },
+    "heki-baseline-version-7-rewrite-of-version-5": {
+        "base": {"scripts/heki_baseline.toml": HEKI_V5_START + HEKI_V5_RUN + HEKI_V5_ENVIRONMENT + HEKI_V5_END},
+        "head": {"scripts/heki_baseline.toml": HEKI_V7_START + HEKI_V7_RUN + HEKI_V7_ENVIRONMENT + HEKI_V5_END},
+        "args": ["--enforce"],
+    },
+    "heki-baseline-unknown-version-omitted-count": {
+        "head": {"scripts/heki_baseline.toml": "version = 8\nentries = [\n" + HEKI_V7_RUN + HEKI_V5_END},
         "args": ["--enforce"],
     },
     "heki-baseline-version-4-omitted-count": {
