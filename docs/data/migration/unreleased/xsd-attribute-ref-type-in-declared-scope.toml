@@ -1,0 +1,30 @@
+[[change]]
+id = "xsd-attribute-ref-type-in-declared-scope"
+category = "experimental"
+kind = "experimental"
+action = "review"
+title = "An XML Schema attribute reference takes the type of the attribute it names"
+summary = "An attribute reference (ref=\"a:cost\") read the type name of the attribute it names (type=\"tns:Cost\") in the prefix scope of the referring element. Where the referring schema binds the prefix to another namespace (or the complex type rebinds it), the type did not resolve and the field was Any. The name is now read where it is written, so the field is the declared type (cost: Cost | None) and the duration default warning of that type applies. A string \"5\" of an integer type now parses to 5."
+affects = { experimental = ["input-format.xmlschema"] }
+before = "cost: Any | None = None"
+after = "cost: Cost | None = None"
+keep = { note = "Nothing restores the old type: it ignored the declared type of the attribute." }
+refs = ["#7718"]
+decision = ["#7718"]
+source = "release-note"
+covers = [
+    "main/xmlschema/main_xmlschema/attribute_ref_type_scope[rebound_prefix].payload.txt",
+    "main/xmlschema/main_xmlschema/attribute_ref_type_scope[rebound_prefix].py",
+    "main/xmlschema/main_xmlschema/attribute_ref_type_scope[rebound_prefix].warnings.txt",
+    "main/xmlschema/main_xmlschema/attribute_ref_type_scope[root].payload.txt",
+    "main/xmlschema/main_xmlschema/attribute_ref_type_scope[root].py",
+    "main/xmlschema/main_xmlschema/attribute_ref_type_scope[root].warnings.txt",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/xmlschema/attribute_ref_scope",
+    "tests/data/xmlschema/attribute_ref_scope/*",
+]
+backends = "*"
+options = "*"

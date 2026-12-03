@@ -317,6 +317,28 @@ def test_main_xmlschema_nillable_boolean(output_file: Path) -> None:
     )
 
 
+@pytest.mark.parametrize("name", ["boolean_attribute_spellings", "boolean_attribute_whitespace"])
+@pytest.mark.parametrize("entrypoint", ["cli", "api"])
+def test_main_xmlschema_boolean_attribute_spellings(output_file: Path, name: str, entrypoint: str) -> None:
+    """Read every xs:boolean attribute of the converter through one reader (#7719).
+
+    ``abstract`` (of a substitution head and of a root element), ``mixed`` (of a complex type and of complex
+    content) and ``nillable`` take ``1`` and ``0`` as ``true`` and ``false`` do, and the whitespace of the lexical
+    value is collapsed (XML Schema Part 2, ``boolean`` has ``whiteSpace`` ``collapse``). ``boolean_attribute_spellings``
+    is a schema a validating XSD library loads; the whitespace spellings of ``boolean_attribute_whitespace`` are
+    valid by the specification, but libxml2 rejects them, so that schema has no native check.
+    """
+    source = XML_SCHEMA_DATA_PATH / f"{name}.xsd"
+    if entrypoint == "cli":
+        run_main_and_assert(input_path=source, output_path=output_file, input_file_type="xmlschema")
+    else:
+        run_generate_file_and_assert(
+            input_path=source, output_path=output_file, input_file_type=InputFileType.XMLSchema
+        )
+    if name == "boolean_attribute_spellings":
+        etree.XMLSchema(etree.parse(str(source)))
+
+
 def test_main_xmlschema_temporal_defaults(output_file: Path) -> None:
     """Generate typed defaults for XML Schema temporal lexical values."""
     run_main_and_assert(
@@ -765,6 +787,15 @@ def test_main_xmlschema_default_open_content_applies_to_empty(output_file: Path)
     """Apply defaultOpenContent to empty complex content only when requested."""
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "default_open_content_applies_to_empty.xsd",
+        output_path=output_file,
+        input_file_type="xmlschema",
+    )
+
+
+def test_main_xmlschema_default_open_content_applies_to_empty_whitespace(output_file: Path) -> None:
+    """Read the whitespace of an xs:boolean appliesToEmpty value as the specification collapses it (#7719)."""
+    run_main_and_assert(
+        input_path=XML_SCHEMA_DATA_PATH / "default_open_content_applies_to_empty_whitespace.xsd",
         output_path=output_file,
         input_file_type="xmlschema",
     )
@@ -1344,6 +1375,41 @@ def test_xmlschema_composed_content(output_file: Path, entrypoint: str, schema_g
             assert_output(
                 json.dumps(results, indent=2) + "\n",
             )
+
+
+@pytest.mark.parametrize("name", ["root", "rebound_prefix"])
+def test_main_xmlschema_attribute_ref_type_scope(output_file: Path, name: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Resolve the type of a referenced attribute in the scope of the declaration that names it (#7718).
+
+    ``root`` refers to attributes of another schema document, where the referrer binds ``tns`` to its own namespace;
+    ``rebound_prefix`` rebinds ``t`` on the complex type that holds the references. The default of ``wait`` is no
+    lexical duration, so no validating XSD library loads these schemas. ``cost`` is a ``Cost`` and ``wait`` a ``Wait``
+    where the type name is read in the scope of the declared attribute, as it is where the referrer binds no prefix
+    of that name.
+    """
+    monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", raising=False)
+    with warnings.catch_warnings(record=True) as recorded:
+        warnings.simplefilter("always")
+        run_main_and_assert(
+            input_path=XML_SCHEMA_DATA_PATH / "attribute_ref_scope" / f"{name}.xsd",
+            output_path=output_file,
+            input_file_type="xmlschema",
+            extra_args=["--disable-timestamp", "--target-python-version", "3.10"],
+        )
+    assert_output(
+        "".join(
+            f"{message}\n"
+            for message in dict.fromkeys(str(record.message) for record in recorded if record.category is UserWarning)
+        ),
+        name="warnings",
+    )
+    with _generated_model(output_file, f"generated_attribute_ref_scope_{name}", "Root") as model:
+        assert_output(
+            json.dumps({"cost": model.model_validate({"cost": "5"}).model_dump(mode="json")["cost"]}) + "\n",
+            name="payload",
+        )
+        with pytest.raises(ValidationError):
+            model.model_validate({"cost": "never"})
 
 
 def test_main_xmlschema_warn_invalid_duration_defaults(output_file: Path) -> None:

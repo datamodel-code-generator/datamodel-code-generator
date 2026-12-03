@@ -1,0 +1,9 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:a="urn:types" xmlns:tns="urn:root" targetNamespace="urn:root">
+  <xs:import namespace="urn:types" schemaLocation="types.xsd"/>
+  <xs:element name="root">
+    <xs:complexType><xs:attribute ref="a:cost"/><xs:attribute ref="a:wait"/><xs:attribute ref="a:kind"/></xs:complexType>
+  </xs:element>
+  <xs:element name="grouped">
+    <xs:complexType><xs:attributeGroup ref="a:common"/></xs:complexType>
+  </xs:element>
+</xs:schema>

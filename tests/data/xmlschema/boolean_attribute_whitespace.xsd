@@ -1,0 +1,31 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="shape" abstract=" true " type="xs:decimal"/>
+  <xs:element name="circle" type="xs:integer" substitutionGroup="shape"/>
+  <xs:element name="solid" abstract=" false " type="xs:decimal"/>
+  <xs:element name="cube" type="xs:integer" substitutionGroup="solid"/>
+  <xs:element name="base" abstract=" true " type="xs:string"/>
+  <xs:complexType name="Empty"/>
+  <xs:element name="note">
+    <xs:complexType mixed=" 1 "><xs:sequence><xs:element name="b" type="xs:string" minOccurs="0"/></xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="plain">
+    <xs:complexType mixed=" 0 "><xs:sequence><xs:element name="b" type="xs:string" minOccurs="0"/></xs:sequence></xs:complexType>
+  </xs:element>
+  <xs:element name="extended">
+    <xs:complexType>
+      <xs:complexContent mixed=" 1 ">
+        <xs:extension base="Empty"><xs:sequence><xs:element name="i" type="xs:string" minOccurs="0"/></xs:sequence></xs:extension>
+      </xs:complexContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="root">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="shape"/>
+        <xs:element ref="solid"/>
+        <xs:element name="a" type="xs:string" nillable=" true "/>
+        <xs:element name="z" type="xs:string" nillable=" 0 "/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
