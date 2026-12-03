@@ -66,6 +66,7 @@ covers = [
     "api_generation/fastapi_generation/fastapi_template_fallback[pets-True].package/",
     "api_generation/fastapi_generation/fastapi_template_fallback[security-True].package/",
     "api_generation/fastapi_generation/fastapi_template_fallback[template-missing-False].package/",
+    "api_generation/fastapi_server/fastapi_entrypoint.report.txt",
     "api_generation/fastapi_server/fastapi_entrypoint.stubs/",
     "api_generation/fastapi_typing/applications[applications-basemodel].txt",
     "api_generation/fastapi_typing/applications[applications-dataclass].txt",

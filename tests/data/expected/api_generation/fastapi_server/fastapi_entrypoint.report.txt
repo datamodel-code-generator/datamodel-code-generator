@@ -40,3 +40,7 @@ stubs: services/__init__.py, services/authorize.py, services/operations.py, serv
 serve the stubs
   GET /public: 500 Internal Server Error
   GET /pets: 500 Internal Server Error
+# top-level server package flags, whose operation override is followed by another
+stubs: services/__init__.py, services/default.py
+serve the stubs
+  GET /flags: 500 Internal Server Error

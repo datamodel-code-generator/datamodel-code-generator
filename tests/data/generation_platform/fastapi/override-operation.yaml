@@ -1,0 +1,29 @@
+openapi: 3.1.0
+info:
+  title: Flags
+  version: 1.0.0
+paths:
+  /flags/{id}/override:
+    post:
+      operationId: override
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: overridden
+  /flags:
+    get:
+      operationId: list_flags
+      responses:
+        "200":
+          description: flags
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
