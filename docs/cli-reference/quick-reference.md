@@ -220,6 +220,7 @@ datamodel-codegen [OPTIONS]
 | [`--omit-incomplete-model-defaults`](model-customization.md#omit-incomplete-model-defaults) | Write a property whose object default lacks required fields of its model without... |
 | [`--omit-redundant-reference-null`](model-customization.md#omit-redundant-reference-null) | Do not write None again at a reference to a model that holds null itself. |
 | [`--open-enum-base-class-map`](model-customization.md#open-enum-base-class-map) | Open the Enum classes of open enums on your own base classes. |
+| [`--order-bool-before-float-union-members`](model-customization.md#order-bool-before-float-union-members) | Write the bool members of a union before its first float member. |
 | [`--order-constructor-fields-by`](model-customization.md#order-constructor-fields-by) | Order constructor fields by final names or by written defaults. |
 | [`--output-model-type`](model-customization.md#output-model-type) | Select the output model type (Pydantic v2, Pydantic v2 dataclass, dataclasses, T... |
 | [`--parent-scoped-naming`](model-customization.md#parent-scoped-naming) | Namespace models by their parent scope to avoid naming conflicts. |
@@ -578,6 +579,7 @@ All options sorted alphabetically:
 - [`--openapi-include-info-version`](openapi-only-options.md#openapi-include-info-version) - Emit OpenAPI info.version as a generated constant.
 - [`--openapi-include-paths`](openapi-only-options.md#openapi-include-paths) - Filter OpenAPI paths to include in model generation.
 - [`--openapi-scopes`](openapi-only-options.md#openapi-scopes) - Specify OpenAPI scopes to generate (schemas, paths, paramete...
+- [`--order-bool-before-float-union-members`](model-customization.md#order-bool-before-float-union-members) - Write the bool members of a union before its first float mem...
 - [`--order-constructor-fields-by`](model-customization.md#order-constructor-fields-by) - Order constructor fields by final names or by written defaul...
 - [`--original-field-name-delimiter`](field-customization.md#original-field-name-delimiter) - Specify delimiter for original field names when using snake-...
 - [`--output`](base-options.md#output) - Specify the destination path for generated Python code.

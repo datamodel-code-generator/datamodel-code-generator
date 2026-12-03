@@ -6985,6 +6985,27 @@
     "config": {"body_arguments": "both"},
     "modules": [["client", "_operations.py"], ["models.py"]]
   },
+  "bool-before-float-union": {
+    "input": "bool-before-float-union.yaml",
+    "backends": ["pydantic_v2.BaseModel", "msgspec.Struct"],
+    "model": {"strict_nullable": true, "order_bool_before_float_union_members": true},
+    "config": {"body_arguments": "both"},
+    "modules": [["client", "resources", "default", "_sync.py"], ["models.py"]]
+  },
+  "bool-before-float-union-discriminator": {
+    "input": "bool-before-float-union-discriminator.yaml",
+    "backends": ["pydantic_v2.BaseModel", "dataclasses.dataclass", "typing.TypedDict", "msgspec.Struct"],
+    "model": {"strict_nullable": true, "order_bool_before_float_union_members": true},
+    "config": {"body_arguments": "both"},
+    "modules": [["client", "resources", "default", "_sync.py"], ["models.py"]]
+  },
+  "bool-before-float-union-left-to-right": {
+    "input": "bool-before-float-union.yaml",
+    "backends": ["pydantic_v2.BaseModel"],
+    "model": {"strict_nullable": true, "order_bool_before_float_union_members": true, "union_mode": "left_to_right"},
+    "config": {"body_arguments": "both"},
+    "modules": [["client", "resources", "default", "_sync.py"], ["models.py"]]
+  },
   "asyncapi-optional-tags": {
     "input": "asyncapi-optional-tags.yaml",
     "model": {"input_file_type": "asyncapi", "openapi_scopes": ["schemas"], "strip_default_none": true},

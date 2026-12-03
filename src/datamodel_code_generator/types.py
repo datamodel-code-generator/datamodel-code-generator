@@ -679,11 +679,39 @@ def _written_union_members(data_types: Iterable[DataType]) -> Iterator[DataType]
             yield data_type
 
 
+def _writes_nothing(data_type: DataType) -> bool:
+    """Return whether the type writes no text, names no model and is no container, so only its members write."""
+    return data_type._writes_nothing_of_its_own  # noqa: SLF001
+
+
 def _written_member(data_type: DataType) -> DataType:
     """Return the member a type is written as: the type, or the member of a type that only holds one member."""
-    while data_type._writes_nothing_of_its_own and len(data_type.data_types) == 1:  # noqa: SLF001
+    while _writes_nothing(data_type) and len(data_type.data_types) == 1:
         data_type = data_type.data_types[0]
     return data_type
+
+
+def _groups_members(data_type: DataType) -> bool:
+    """Return whether the type groups its members and writes nothing else, by the facts final at B1.
+
+    The decision of ``parser/_union_member_order.py`` spreads such a member of a union; render preparation spreads it
+    when it is no forward reference either (``render_prep._only_groups_members``).
+    """
+    return (
+        bool(data_type.data_types)
+        and _writes_nothing(data_type)
+        and not (
+            data_type.is_func
+            or data_type.kwargs
+            or data_type.python_type
+            or data_type.literals
+            or data_type.enum_member_literals
+            or data_type.dict_key
+            or data_type.discriminator
+            or data_type.use_serialize_as_any
+            or data_type.is_custom_type
+        )
+    )
 
 
 def union_members(data_type: DataType) -> Sequence[DataType]:

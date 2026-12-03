@@ -94,6 +94,7 @@ from datamodel_code_generator.types import (
     DataType,
     DefaultValueRecipe,
     _copy_data_type,
+    _groups_members,
     _sole_member,
     _written_alias_values,
     type_expr_of,
@@ -337,22 +338,7 @@ def _iter_outermost_containers(
 
 def _only_groups_members(data_type: DataType) -> bool:
     """Return whether the type only groups its members, so an enclosing union can hold them directly."""
-    return (
-        bool(data_type.data_types)
-        and data_type._writes_nothing_of_its_own
-        and not (
-            data_type.is_func
-            or data_type.kwargs
-            or data_type.python_type
-            or data_type.literals
-            or data_type.enum_member_literals
-            or data_type.dict_key
-            or data_type.discriminator
-            or data_type.use_serialize_as_any
-            or data_type.is_custom_type
-            or data_type._is_forward_reference
-        )
-    )
+    return _groups_members(data_type) and not data_type._is_forward_reference
 
 
 def _flatten_union_members(data_type: DataType, graph_builder: GraphBuilder) -> None:

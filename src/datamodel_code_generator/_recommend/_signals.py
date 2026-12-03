@@ -106,6 +106,7 @@ SignalName: TypeAlias = Literal[
     "nullable_keywords",
     "boolean_exclusive_bounds",
     "coercible_scalars",
+    "number_or_boolean_unions",
     "formats",
     "formats_needing_extras",
     "integer_range_formats",
@@ -139,6 +140,7 @@ _REF_ANNOTATION_KEYWORDS = _SHAPE_IGNORED_KEYWORDS | {
 }
 _CONSTRAINT_ONLY_KEYWORDS = frozenset({"type", "properties", "required", "description", "title", "$comment"})
 _COERCIBLE_TYPES = frozenset({"integer", "number", "boolean"})
+_NUMBER_OR_BOOLEAN = frozenset({"number", "boolean"})
 _PROPERTY_COUNTS = frozenset({"minProperties", "maxProperties"})
 _INTEGER_RANGE_FORMATS = ("int32", "int64")
 _FORMATS_NEEDING_EXTRAS = ("email", "idn-email", "ulid", "password")
@@ -220,6 +222,18 @@ def _unmodeled_pattern_properties(node: Mapping[str, Any]) -> bool:
 def _types(node: Mapping[str, Any]) -> frozenset[str]:
     """Return the JSON types a schema declares, from a type name or a list of them."""
     return frozenset(declared_types(node.get("type")))
+
+
+def _member_types(node: Mapping[str, object]) -> frozenset[str]:
+    """Return the JSON types the anyOf and oneOf members of a schema declare."""
+    return frozenset(
+        name
+        for keyword in ("anyOf", "oneOf")
+        if isinstance(members := node.get(keyword), list)
+        for member in members
+        if isinstance(member, dict)
+        for name in _types(member)
+    )
 
 
 def _title(node: Mapping[str, Any]) -> str:
@@ -658,6 +672,7 @@ class _Walker:
         )
         types = _types(node)
         counts["coercible_scalars"] += not types.isdisjoint(_COERCIBLE_TYPES)
+        counts["number_or_boolean_unions"] += types | _member_types(node) >= _NUMBER_OR_BOOLEAN
         if isinstance(format_ := node.get("format"), str) and any(
             format_ in self.dialect.data_formats.get(name, ()) for name in types
         ):

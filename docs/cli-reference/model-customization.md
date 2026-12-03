@@ -52,6 +52,7 @@
 | [`--omit-incomplete-model-defaults`](#omit-incomplete-model-defaults) | Write a property whose object default lacks required fields ... |
 | [`--omit-redundant-reference-null`](#omit-redundant-reference-null) | Do not write None again at a reference to a model that holds... |
 | [`--open-enum-base-class-map`](#open-enum-base-class-map) | Open the Enum classes of open enums on your own base classes... |
+| [`--order-bool-before-float-union-members`](#order-bool-before-float-union-members) | Write the bool members of a union before its first float mem... |
 | [`--order-constructor-fields-by`](#order-constructor-fields-by) | Order constructor fields by final names or by written defaul... |
 | [`--output-model-type`](#output-model-type) | Select the output model type (Pydantic v2, Pydantic v2 datac... |
 | [`--parent-scoped-naming`](#parent-scoped-naming) | Namespace models by their parent scope to avoid naming confl... |
@@ -9188,6 +9189,190 @@ values.
         stage: Stage | None = None
         color: Color | None = None
         pet: Pet | None = None
+    ```
+
+    <!-- fmt: on -->
+
+---
+
+## `--order-bool-before-float-union-members` {#order-bool-before-float-union-members}
+
+Write the bool members of a union before its first float member.
+
+Pydantic before 2.9 dumps a bool of a `float | bool` union as `1.0` or `0.0`, because its union serializer takes the
+first member that accepts the value. With `--order-bool-before-float-union-members` the union is written
+`bool | float`, and every value dumps as it was read. Under `--union-mode left_to_right` the written order stays,
+since validation tries the members in that order.
+
+!!! tip "Usage"
+
+    ```bash
+    datamodel-codegen --input bool_before_float_union.json --order-bool-before-float-union-members --union-mode smart # (1)!
+    ```
+
+    1. :material-arrow-left: `--order-bool-before-float-union-members` - the option documented here
+
+??? example "Examples"
+
+    **Input Schema:**
+
+    ```json
+    {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "Reading",
+      "type": "object",
+      "$defs": {
+        "Gauge": {"type": "number"},
+        "Meter": {"type": "number"},
+        "NullableGauge": {"type": ["number", "null"]},
+        "NumOrText": {"anyOf": [{"type": "number"}, {"type": "string"}]},
+        "Flag": {"type": "boolean"},
+        "BoundedOrFlag": {"anyOf": [{"type": "number", "minimum": 0}, {"type": "boolean"}]},
+        "Setting": {"anyOf": [{"type": "boolean"}, {"type": "string"}, {"type": "null"}]},
+        "Probe": {"type": "object", "properties": {"id": {"type": "integer"}}},
+        "Tag": {"type": "string"}
+      },
+      "properties": {
+        "value": {"type": ["number", "boolean"]},
+        "flag_first": {"type": ["boolean", "number"]},
+        "nullable_value": {"type": ["number", "boolean", "null"]},
+        "any_value": {"anyOf": [{"type": "number"}, {"type": "boolean"}]},
+        "one_value": {"oneOf": [{"type": "number"}, {"type": "boolean"}, {"type": "null"}]},
+        "count_or_flag": {"type": ["integer", "boolean"]},
+        "count_value_or_flag": {"type": ["integer", "number", "boolean"]},
+        "text_value_or_flag": {"type": ["number", "string", "boolean"]},
+        "probe_value_or_flag": {"anyOf": [{"type": "number"}, {"$ref": "#/$defs/Probe"}, {"type": "boolean"}]},
+        "gauge_or_flag": {"anyOf": [{"$ref": "#/$defs/Gauge"}, {"type": "boolean"}]},
+        "meter_or_flag": {"anyOf": [{"$ref": "#/$defs/Meter"}, {"type": "boolean"}]},
+        "nullable_gauge_or_flag": {"anyOf": [{"$ref": "#/$defs/NullableGauge"}, {"type": "boolean"}]},
+        "number_or_text_or_flag": {"anyOf": [{"$ref": "#/$defs/NumOrText"}, {"type": "boolean"}]},
+        "value_or_alias_flag": {"anyOf": [{"type": "number"}, {"$ref": "#/$defs/Flag"}]},
+        "bounded_or_flag": {"anyOf": [{"type": "number", "minimum": 0}, {"type": "boolean"}]},
+        "bounded_alias": {"$ref": "#/$defs/BoundedOrFlag"},
+        "step_or_flag": {"anyOf": [{"type": "number", "multipleOf": 0.5}, {"type": "boolean"}]},
+        "value_or_true": {"anyOf": [{"type": "number"}, {"const": true}]},
+        "nested_value_or_flag": {"anyOf": [{"anyOf": [{"type": "number"}, {"type": "string"}]}, {"type": "boolean"}]},
+        "value_or_nested_flag": {"anyOf": [{"type": "number"}, {"type": ["string", "boolean"]}]},
+        "value_or_nullable_nested_flag": {"anyOf": [{"type": "number"}, {"type": ["string", "boolean", "null"]}]},
+        "value_or_setting": {"anyOf": [{"type": "number"}, {"$ref": "#/$defs/Setting"}]},
+        "value_or_python_bool": {"anyOf": [{"type": "number"}, {"type": "string", "x-python-type": "bool"}]},
+        "value_or_builtins_bool": {"anyOf": [{"type": "number"}, {"type": "string", "x-python-type": "builtins.bool"}]},
+        "decimal_or_flag": {"anyOf": [{"type": "number", "x-python-type": "decimal.Decimal"}, {"type": "boolean"}]},
+        "value_or_flags": {"anyOf": [{"type": "number"}, {"type": "array", "items": {"type": "boolean"}}]},
+        "values": {"type": "array", "items": {"type": ["number", "boolean"]}},
+        "row": {
+          "type": "array",
+          "prefixItems": [{"type": "number"}, {"$ref": "#/$defs/Tag"}, {"type": "boolean"}],
+          "items": false
+        },
+        "by_name": {"type": "object", "additionalProperties": {"type": ["number", "boolean"]}},
+        "nested_by_name": {
+          "type": "object",
+          "additionalProperties": {"anyOf": [{"type": "number"}, {"type": ["string", "boolean"]}]}
+        }
+      },
+      "additionalProperties": {"type": ["number", "boolean"]}
+    }
+    ```
+
+    **Output:**
+
+    <!-- fmt: off -->
+
+    ```python
+    # generated by datamodel-codegen:
+    #   filename:  bool_before_float_union.json
+
+    from __future__ import annotations
+
+    from builtins import bool as bool_aliased
+    from decimal import Decimal
+    from typing import Dict, Literal
+
+    from pydantic import BaseModel, ConfigDict, Field, RootModel, confloat
+
+
+    class Gauge(RootModel[float]):
+        root: float
+
+
+    class Meter(RootModel[float]):
+        root: float
+
+
+    class NullableGauge(RootModel[float | None]):
+        root: float | None
+
+
+    class NumOrText(RootModel[float | str]):
+        root: float | str = Field(..., union_mode='smart')
+
+
+    class Flag(RootModel[bool]):
+        root: bool
+
+
+    class BoundedOrFlag(RootModel[bool | confloat(ge=0.0)]):
+        root: bool | confloat(ge=0.0) = Field(..., union_mode='smart')
+
+
+    class Setting(RootModel[bool | str | None]):
+        root: bool | str | None = Field(..., union_mode='smart')
+
+
+    class Probe(BaseModel):
+        id: int | None = None
+
+
+    class Tag(RootModel[str]):
+        root: str
+
+
+    class Reading(BaseModel):
+        model_config = ConfigDict(
+            extra='allow',
+        )
+        __annotations__ = {
+            '__pydantic_extra__': Dict[str, bool | float],
+        }
+        value: bool | float | None = Field(None, union_mode='smart')
+        flag_first: bool | float | None = Field(None, union_mode='smart')
+        nullable_value: bool | float | None = Field(None, union_mode='smart')
+        any_value: bool | float | None = Field(None, union_mode='smart')
+        one_value: bool | float | None = Field(None, union_mode='smart')
+        count_or_flag: int | bool | None = Field(None, union_mode='smart')
+        count_value_or_flag: int | bool | float | None = Field(None, union_mode='smart')
+        text_value_or_flag: bool | float | str | None = Field(None, union_mode='smart')
+        probe_value_or_flag: bool | float | Probe | None = Field(None, union_mode='smart')
+        gauge_or_flag: Gauge | bool | None = Field(None, union_mode='smart')
+        meter_or_flag: Meter | bool | None = Field(None, union_mode='smart')
+        nullable_gauge_or_flag: NullableGauge | bool | None = Field(
+            None, union_mode='smart'
+        )
+        number_or_text_or_flag: NumOrText | bool | None = Field(None, union_mode='smart')
+        value_or_alias_flag: float | Flag | None = Field(None, union_mode='smart')
+        bounded_or_flag: bool | confloat(ge=0.0) | None = Field(None, union_mode='smart')
+        bounded_alias: BoundedOrFlag | None = None
+        step_or_flag: bool | confloat(multiple_of=0.5) | None = Field(
+            None, union_mode='smart'
+        )
+        value_or_true: float | Literal[True] | None = Field(None, union_mode='smart')
+        nested_value_or_flag: bool | float | str | None = None
+        value_or_nested_flag: bool | float | str | None = Field(None, union_mode='smart')
+        value_or_nullable_nested_flag: bool | float | str | None = Field(
+            None, union_mode='smart'
+        )
+        value_or_setting: float | Setting | None = Field(None, union_mode='smart')
+        value_or_python_bool: bool | float | None = Field(None, union_mode='smart')
+        value_or_builtins_bool: bool_aliased | float | None = Field(
+            None, union_mode='smart'
+        )
+        decimal_or_flag: Decimal | bool | None = Field(None, union_mode='smart')
+        value_or_flags: float | list[bool] | None = Field(None, union_mode='smart')
+        values: list[bool | float] | None = None
+        row: list[bool | float | Tag] | None = Field(None, max_length=3)
+        by_name: dict[str, bool | float] | None = None
+        nested_by_name: dict[str, bool | float | str] | None = None
     ```
 
     <!-- fmt: on -->

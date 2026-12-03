@@ -169,6 +169,7 @@ OPTION_DESCRIPTIONS: dict[str, str] = {
     "--openapi-include-info-version": "Emit OpenAPI info.version as a generated constant.",
     "--openapi-include-paths": "Filter OpenAPI paths to include in model generation.",
     "--openapi-scopes": "Specify OpenAPI scopes to generate (schemas, paths, parameters).",
+    "--order-bool-before-float-union-members": "Write the bool members of a union before its first float member.",
     "--order-constructor-fields-by": "Order constructor fields by final names or by written defaults.",
     "--original-field-name-delimiter": "Specify delimiter for original field names when using snake-case conversion.",
     "--output": "Specify the destination path for generated Python code.",

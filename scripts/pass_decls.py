@@ -2381,5 +2381,27 @@ DECISION_DECLS: Final[dict[str, PassDecl]] = {
         module="parser/_str_like_unions.py",
         writer_methods=("merge_str_like_members",),
     ),
+    "order_bool_before_float_union_members": PassDecl(
+        "order_bool_before_float_union_members",
+        Phase.DECIDE,
+        Scope.GLOBAL,
+        PassKind.TRANSFORM,
+        reads=frozenset({Fact.FIELD_TYPES, Fact.MODEL_KIND}),
+        writes=frozenset({Fact.FIELD_TYPES}),
+        summary=(
+            "Writes the bool members of each union before its first float member, which the union serializer of"
+            " Pydantic before 2.9 would take a bool for."
+        ),
+        after=(
+            After("omit_held_null", "reads the union members after the None omission rewrote them"),
+            After("serialize_as_any_for_every_subclass", "copies the field types after the SerializeAsAny marks"),
+            After("merge_msgspec_str_like_union_members", "reads the union members after str-like members merged"),
+            After("omit_untaken_union_constraints", "copies the field types after the union constraints were written"),
+            After("write_unique_items_as_sets", "copies the field types after lists became sets"),
+        ),
+        condition="--order-bool-before-float-union-members, without --union-mode left_to_right",
+        module="parser/_union_member_order.py",
+        writer_methods=("order_union_members", "order_additional_properties_members"),
+    ),
 }
 """The declaration of each decision of the decision registries (``parser/_phases.py``), by the name its spec gives."""

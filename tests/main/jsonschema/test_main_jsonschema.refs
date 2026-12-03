@@ -6599,6 +6599,22 @@ released	main/jsonschema/main_jsonschema/anchor_declared_twice_in_document_with_
 	main/jsonschema/main_jsonschema/base_class_map_list.py
 [test_main_jsonschema_base_class_map_long_json]
 	main/jsonschema/main_jsonschema/base_class_map_long_json.py	= main/jsonschema/main_jsonschema/base_class_map_empty_list.py
+[test_main_jsonschema_bool_before_float_union]
+dataclasses.dataclass-options8	main/jsonschema/main_jsonschema/bool_before_float_union[dataclasses.dataclass-options8].py
+msgspec.Struct-options10	main/jsonschema/main_jsonschema/bool_before_float_union[msgspec.Struct-options10].py
+pydantic_v2.BaseModel-options0	main/jsonschema/main_jsonschema/bool_before_float_union[pydantic_v2.BaseModel-options0].py
+pydantic_v2.BaseModel-options1	main/jsonschema/main_jsonschema/bool_before_float_union[pydantic_v2.BaseModel-options1].py
+pydantic_v2.BaseModel-options11	main/jsonschema/main_jsonschema/bool_before_float_union[pydantic_v2.BaseModel-options11].py
+pydantic_v2.BaseModel-options2	main/jsonschema/main_jsonschema/bool_before_float_union[pydantic_v2.BaseModel-options2].py
+pydantic_v2.BaseModel-options3	main/jsonschema/main_jsonschema/bool_before_float_union[pydantic_v2.BaseModel-options3].py
+pydantic_v2.BaseModel-options4	main/jsonschema/main_jsonschema/bool_before_float_union[pydantic_v2.BaseModel-options4].py
+pydantic_v2.BaseModel-options5	main/jsonschema/main_jsonschema/bool_before_float_union[pydantic_v2.BaseModel-options5].py
+pydantic_v2.BaseModel-options6	main/jsonschema/main_jsonschema/bool_before_float_union[pydantic_v2.BaseModel-options6].py
+pydantic_v2.dataclass-options7	main/jsonschema/main_jsonschema/bool_before_float_union[pydantic_v2.dataclass-options7].py
+typing.TypedDict-options9	main/jsonschema/main_jsonschema/bool_before_float_union[typing.TypedDict-options9].py
+[test_main_jsonschema_bool_before_float_union_mode]
+left_to_right	main/jsonschema/main_jsonschema/bool_before_float_union_mode[left_to_right].py
+smart	main/jsonschema/main_jsonschema/bool_before_float_union_mode[smart].py
 [test_main_jsonschema_boolean_property]
 dataclass	main/jsonschema/main_jsonschema/boolean_property[dataclass].py
 msgspec	main/jsonschema/main_jsonschema/boolean_property[msgspec].py

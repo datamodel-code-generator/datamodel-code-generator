@@ -23,7 +23,7 @@ wrote report.md, scores.json, calibration.json, rules.diff
       "title-source"
     ]
   },
-  "rules_revision": "2026-11-19",
+  "rules_revision": "2026-12-02",
   "schemas": {
     "config": {
       "best": {
@@ -119,7 +119,7 @@ wrote report.md, scores.json, calibration.json, rules.diff
 --- report.md
 # Recommender calibration
 
-- Rules: revision 2026-11-19, calibrated on 20261017 presets
+- Rules: revision 2026-12-02, calibrated on 20261017 presets
 - Settings: pydantic_v2.BaseModel, target Python 3.10
 - Grid: 8 configurations over naming-strategy, enum-shape, title-source, each on top of standard-py310-20261128
 - Schemas: 4 (2 calibration, 2 holdout)
@@ -154,6 +154,7 @@ A rule should fire on a schema when the grid's best configuration with its value
 - Not covered: dotted-keys.flat-when-namespaces-cycle (decision dotted-keys has no grid axis)
 - Not covered: unions.name-variants-after-tags (decision union-variant-names has no grid axis)
 - Not covered: unions.merge-shared-variant-tags (decision shared-variant-tags has no grid axis)
+- Not covered: unions.bool-before-float (decision bool-before-float-union-members has no grid axis)
 - Not covered: versions.read-per-document (decision schema-version-scope has no grid axis)
 - Optional, not calibrated: validation.check-unique-items-and-pattern-properties (listed for the user to decide, never in the command)
 - Optional, not calibrated: policy.strict-scalar-types (listed for the user to decide, never in the command)
@@ -211,7 +212,7 @@ Schemas whose source repository's HEAD (git ls-remote) is not the newest pinned 
 ## Changes since the last calibration
 
 - calibrated_presets 20261015 -> 20261017
-- rules_revision 2026-10-15 -> 2026-11-19
+- rules_revision 2026-10-15 -> 2026-12-02
 - settings.preset None -> standard-py310-20261128
 - settings.target_python_version 3.14 -> 3.10
 - config: new
@@ -254,7 +255,7 @@ Schemas whose source repository's HEAD (git ls-remote) is not the newest pinned 
         "title-source"
       ]
     },
-    "rules_revision": "2026-11-19",
+    "rules_revision": "2026-12-02",
     "schemas": {
       "config": {
         "best": {
@@ -1125,7 +1126,7 @@ Schemas whose source repository's HEAD (git ls-remote) is not the newest pinned 
             }
           }
         ],
-        "rules_revision": "2026-11-19",
+        "rules_revision": "2026-12-02",
         "signals": {
           "all_enums": 2,
           "boolean_exclusive_bounds": 0,
@@ -1164,6 +1165,7 @@ Schemas whose source repository's HEAD (git ls-remote) is not the newest pinned 
           "max_inline_depth": 1,
           "multiple_of": 0,
           "nullable_keywords": 0,
+          "number_or_boolean_unions": 0,
           "operations": 0,
           "parent_copy_union_branches": 0,
           "pattern_properties": 0,
@@ -1801,7 +1803,7 @@ Schemas whose source repository's HEAD (git ls-remote) is not the newest pinned 
             }
           }
         ],
-        "rules_revision": "2026-11-19",
+        "rules_revision": "2026-12-02",
         "signals": {
           "all_enums": 4,
           "boolean_exclusive_bounds": 0,
@@ -1840,6 +1842,7 @@ Schemas whose source repository's HEAD (git ls-remote) is not the newest pinned 
           "max_inline_depth": 1,
           "multiple_of": 0,
           "nullable_keywords": 0,
+          "number_or_boolean_unions": 0,
           "operations": 0,
           "parent_copy_union_branches": 0,
           "pattern_properties": 0,
@@ -2456,7 +2459,7 @@ Schemas whose source repository's HEAD (git ls-remote) is not the newest pinned 
             }
           }
         ],
-        "rules_revision": "2026-11-19",
+        "rules_revision": "2026-12-02",
         "signals": {
           "all_enums": 2,
           "boolean_exclusive_bounds": 0,
@@ -2495,6 +2498,7 @@ Schemas whose source repository's HEAD (git ls-remote) is not the newest pinned 
           "max_inline_depth": 1,
           "multiple_of": 0,
           "nullable_keywords": 0,
+          "number_or_boolean_unions": 0,
           "operations": 0,
           "parent_copy_union_branches": 0,
           "pattern_properties": 0,
@@ -2755,6 +2759,11 @@ Schemas whose source repository's HEAD (git ls-remote) is not the newest pinned 
       "covered": "decision shared-variant-tags has no grid axis",
       "decision": "shared-variant-tags",
       "rule": "unions.merge-shared-variant-tags"
+    },
+    {
+      "covered": "decision bool-before-float-union-members has no grid axis",
+      "decision": "bool-before-float-union-members",
+      "rule": "unions.bool-before-float"
     },
     {
       "covered": "optional, not calibrated",

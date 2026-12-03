@@ -1,0 +1,56 @@
+openapi: 3.0.3
+info:
+  title: Readings
+  version: "1"
+servers:
+  - url: https://readings.invalid
+paths:
+  /readings:
+    post:
+      operationId: postReading
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Reading"
+      responses:
+        "200":
+          description: The stored reading.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reading"
+components:
+  schemas:
+    Cat:
+      type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          enum:
+            - cat
+    Dog:
+      type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          enum:
+            - dog
+    Reading:
+      type: object
+      properties:
+        value:
+          anyOf:
+            - type: number
+            - type: object
+              additionalProperties:
+                oneOf:
+                  - $ref: "#/components/schemas/Cat"
+                  - $ref: "#/components/schemas/Dog"
+                discriminator:
+                  propertyName: kind
+            - type: boolean

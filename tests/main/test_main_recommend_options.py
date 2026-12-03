@@ -272,6 +272,8 @@ def test_recommend_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
             id="paths-scope-integer-schema-key",
         ),
         pytest.param("blank_union_titles.json", [], id="blank-union-titles"),
+        pytest.param("number_or_boolean.json", ["--target-pydantic-version", "2"], id="number-or-boolean-pydantic-2-8"),
+        pytest.param("number_or_boolean.json", [], id="number-or-boolean"),
         pytest.param("multi_format_extension.yaml", [], id="asyncapi-multi-format-extension"),
         pytest.param("avro_payload.yaml", [], id="asyncapi-avro-payload"),
         pytest.param("avro_messages.yaml", [], id="asyncapi-avro-messages"),
@@ -302,7 +304,10 @@ def test_recommend_options_for_schemas(
     an object. The api scope counts only the operations of the paths ``--openapi-include-paths`` selects, so an excluded
     path whose operations generation never reads is no error. A discriminator mapping value that names a schema of
     another document tags no variant, and the values after it still tag theirs. Formats whose Pydantic types need an
-    extra package or dump a mask suggest reading formats as annotations for Pydantic output only.
+    extra package or dump a mask suggest reading formats as annotations for Pydantic output only. A union of a number
+    and a boolean, by a type list or by anyOf members, suggests writing bool before float only for
+    ``--target-pydantic-version 2``, which reaches the Pydantic releases whose union serializer dumps such a bool as a
+    float.
     """
     extra = [] if "--preset" in args else ["--target-python-version", "3.14"]
     _recommend(tmp_path, capsys, ["--input", source, *extra, *args], inputs=_inputs(INPUT_PATH / source))

@@ -250,6 +250,7 @@ from datamodel_code_generator.parser._tag_plan import (
     writes_member_values,
 )
 from datamodel_code_generator.parser._union_constraints import OMIT_UNTAKEN_UNION_CONSTRAINTS
+from datamodel_code_generator.parser._union_member_order import ORDER_BOOL_BEFORE_FLOAT_UNION_MEMBERS
 from datamodel_code_generator.parser._unique_sets import WRITE_UNIQUE_ITEMS_AS_SETS
 from datamodel_code_generator.parser.generation import GenerationStore
 from datamodel_code_generator.parser.schema_version import SchemaFeaturesT
@@ -729,6 +730,7 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
         MERGE_MSGSPEC_STR_LIKE_UNION_MEMBERS,
         OMIT_UNTAKEN_UNION_CONSTRAINTS,
         WRITE_UNIQUE_ITEMS_AS_SETS,
+        ORDER_BOOL_BEFORE_FLOAT_UNION_MEMBERS,
         OMIT_INCOMPLETE_MODEL_DEFAULTS,
     )
     """The decisions of the decision phase, in registration order; ``parser/_phases.py`` says how they run."""

@@ -512,6 +512,19 @@ class _TargetRecording(OpenAPIParser):
         self.unions.update((id(member), union) for member in members)
         return members
 
+    def _copy_model_type(self, data_type: DataType) -> DataType:
+        """Record each copy of a union's member as a member of the union its source is a member of.
+
+        Every decision copies a field's type tree through here, so a copied union keeps the discriminator the parse
+        declared for it (``_Projector.parsed``).
+        """
+        copied = super()._copy_model_type(data_type)
+        unions = self.unions
+        for source, target in zip(data_type.all_data_types, copied.all_data_types, strict=True):
+            if (union := unions.get(id(source))) is not None:
+                unions[id(target)] = union
+        return copied
+
     def variant_tags(
         self, property_name: str, mapping: dict[str, str], members: Sequence[DataType]
     ) -> Iterator[tuple[DataModel, list[str | int | bool]]]:

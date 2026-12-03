@@ -69,6 +69,15 @@ class BoundPythonType:
 
         return not all(known(leaf) for leaf in iter_python_type_expr_built_leaves(self.expression))
 
+    def builtin_name(self) -> str | None:
+        """Return the name of the builtin the annotation is, written bare (``float``) or bound (``builtins.float``)."""
+        expression = self.expression
+        if isinstance(expression, PythonTypeName):
+            return expression.value
+        if isinstance(expression, PythonTypeBoundName) and expression.import_from == "builtins":
+            return expression.import_name
+        return None
+
 
 def alias_bound_python_type(
     bound_type: BoundPythonType,

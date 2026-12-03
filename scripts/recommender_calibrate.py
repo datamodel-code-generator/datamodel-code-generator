@@ -887,8 +887,11 @@ def _matching_value(
 
 def _applies(rule: Mapping[str, Any], subject: Subject, settings: Settings) -> bool:
     applies = rule.get("applies_to") or {}
-    return subject.schema.kind in (applies.get("input_file_types") or [subject.schema.kind]) and (
-        settings.output_model_type in (applies.get("output_model_types") or [settings.output_model_type])
+    # The grid leaves --target-pydantic-version unset, which no `target_pydantic_versions` scope names.
+    return (
+        subject.schema.kind in (applies.get("input_file_types") or [subject.schema.kind])
+        and settings.output_model_type in (applies.get("output_model_types") or [settings.output_model_type])
+        and not applies.get("target_pydantic_versions")
     )
 
 

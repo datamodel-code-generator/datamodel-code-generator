@@ -1,0 +1,107 @@
+openapi: 3.0.3
+info:
+  title: Readings
+  version: "1"
+servers:
+  - url: https://readings.invalid
+paths:
+  /readings:
+    post:
+      operationId: postReading
+      parameters:
+        - name: level
+          in: query
+          schema:
+            anyOf:
+              - anyOf:
+                  - type: number
+                  - type: string
+              - type: boolean
+        - name: scale
+          in: query
+          schema:
+            anyOf:
+              - type: number
+              - type: string
+                x-python-type: bool
+        - name: setting
+          in: query
+          schema:
+            anyOf:
+              - type: number
+              - anyOf:
+                  - type: boolean
+                  - type: string
+                nullable: true
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Reading"
+      responses:
+        "200":
+          description: The stored reading.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Reading"
+components:
+  schemas:
+    Cat:
+      type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          enum:
+            - cat
+    Dog:
+      type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          enum:
+            - dog
+    Reading:
+      type: object
+      required:
+        - value
+      properties:
+        value:
+          anyOf:
+            - type: number
+            - type: boolean
+        level:
+          anyOf:
+            - anyOf:
+                - type: number
+                - type: string
+            - type: boolean
+        scale:
+          anyOf:
+            - type: number
+            - type: string
+              x-python-type: bool
+        setting:
+          anyOf:
+            - type: number
+            - anyOf:
+                - type: boolean
+                - type: string
+              nullable: true
+        pet:
+          anyOf:
+            - oneOf:
+                - $ref: "#/components/schemas/Cat"
+                - $ref: "#/components/schemas/Dog"
+              discriminator:
+                propertyName: kind
+            - type: number
+            - type: boolean
+      additionalProperties:
+        anyOf:
+          - type: number
+          - type: boolean

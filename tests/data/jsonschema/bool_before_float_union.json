@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reading",
+  "type": "object",
+  "$defs": {
+    "Gauge": {"type": "number"},
+    "Meter": {"type": "number"},
+    "NullableGauge": {"type": ["number", "null"]},
+    "NumOrText": {"anyOf": [{"type": "number"}, {"type": "string"}]},
+    "Flag": {"type": "boolean"},
+    "BoundedOrFlag": {"anyOf": [{"type": "number", "minimum": 0}, {"type": "boolean"}]},
+    "Setting": {"anyOf": [{"type": "boolean"}, {"type": "string"}, {"type": "null"}]},
+    "Probe": {"type": "object", "properties": {"id": {"type": "integer"}}},
+    "Tag": {"type": "string"}
+  },
+  "properties": {
+    "value": {"type": ["number", "boolean"]},
+    "flag_first": {"type": ["boolean", "number"]},
+    "nullable_value": {"type": ["number", "boolean", "null"]},
+    "any_value": {"anyOf": [{"type": "number"}, {"type": "boolean"}]},
+    "one_value": {"oneOf": [{"type": "number"}, {"type": "boolean"}, {"type": "null"}]},
+    "count_or_flag": {"type": ["integer", "boolean"]},
+    "count_value_or_flag": {"type": ["integer", "number", "boolean"]},
+    "text_value_or_flag": {"type": ["number", "string", "boolean"]},
+    "probe_value_or_flag": {"anyOf": [{"type": "number"}, {"$ref": "#/$defs/Probe"}, {"type": "boolean"}]},
+    "gauge_or_flag": {"anyOf": [{"$ref": "#/$defs/Gauge"}, {"type": "boolean"}]},
+    "meter_or_flag": {"anyOf": [{"$ref": "#/$defs/Meter"}, {"type": "boolean"}]},
+    "nullable_gauge_or_flag": {"anyOf": [{"$ref": "#/$defs/NullableGauge"}, {"type": "boolean"}]},
+    "number_or_text_or_flag": {"anyOf": [{"$ref": "#/$defs/NumOrText"}, {"type": "boolean"}]},
+    "value_or_alias_flag": {"anyOf": [{"type": "number"}, {"$ref": "#/$defs/Flag"}]},
+    "bounded_or_flag": {"anyOf": [{"type": "number", "minimum": 0}, {"type": "boolean"}]},
+    "bounded_alias": {"$ref": "#/$defs/BoundedOrFlag"},
+    "step_or_flag": {"anyOf": [{"type": "number", "multipleOf": 0.5}, {"type": "boolean"}]},
+    "value_or_true": {"anyOf": [{"type": "number"}, {"const": true}]},
+    "nested_value_or_flag": {"anyOf": [{"anyOf": [{"type": "number"}, {"type": "string"}]}, {"type": "boolean"}]},
+    "value_or_nested_flag": {"anyOf": [{"type": "number"}, {"type": ["string", "boolean"]}]},
+    "value_or_nullable_nested_flag": {"anyOf": [{"type": "number"}, {"type": ["string", "boolean", "null"]}]},
+    "value_or_setting": {"anyOf": [{"type": "number"}, {"$ref": "#/$defs/Setting"}]},
+    "value_or_python_bool": {"anyOf": [{"type": "number"}, {"type": "string", "x-python-type": "bool"}]},
+    "value_or_builtins_bool": {"anyOf": [{"type": "number"}, {"type": "string", "x-python-type": "builtins.bool"}]},
+    "decimal_or_flag": {"anyOf": [{"type": "number", "x-python-type": "decimal.Decimal"}, {"type": "boolean"}]},
+    "value_or_flags": {"anyOf": [{"type": "number"}, {"type": "array", "items": {"type": "boolean"}}]},
+    "values": {"type": "array", "items": {"type": ["number", "boolean"]}},
+    "row": {
+      "type": "array",
+      "prefixItems": [{"type": "number"}, {"$ref": "#/$defs/Tag"}, {"type": "boolean"}],
+      "items": false
+    },
+    "by_name": {"type": "object", "additionalProperties": {"type": ["number", "boolean"]}},
+    "nested_by_name": {
+      "type": "object",
+      "additionalProperties": {"anyOf": [{"type": "number"}, {"type": ["string", "boolean"]}]}
+    }
+  },
+  "additionalProperties": {"type": ["number", "boolean"]}
+}

@@ -11,7 +11,7 @@ This documentation is auto-generated from test cases.
 | 📁 [Base Options](base-options.md) | 25 | Input/output configuration |
 | 🔧 [Typing Customization](typing-customization.md) | 69 | Type annotation and import behavior |
 | 🏷️ [Field Customization](field-customization.md) | 47 | Field naming and docstring behavior |
-| 🏗️ [Model Customization](model-customization.md) | 81 | Model generation behavior |
+| 🏗️ [Model Customization](model-customization.md) | 82 | Model generation behavior |
 | 🎨 [Template Customization](template-customization.md) | 30 | Output formatting and custom rendering |
 | 📘 [OpenAPI-only Options](openapi-only-options.md) | 15 | OpenAPI-specific features |
 | 📋 [GraphQL-only Options](graphql-only-options.md) | 1 |  |
@@ -329,6 +329,7 @@ These links are generated from CLI option metadata and summarize options that im
 - [`--openapi-include-info-version`](openapi-only-options.md#openapi-include-info-version)
 - [`--openapi-include-paths`](openapi-only-options.md#openapi-include-paths)
 - [`--openapi-scopes`](openapi-only-options.md#openapi-scopes)
+- [`--order-bool-before-float-union-members`](model-customization.md#order-bool-before-float-union-members)
 - [`--order-constructor-fields-by`](model-customization.md#order-constructor-fields-by)
 - [`--original-field-name-delimiter`](field-customization.md#original-field-name-delimiter)
 - [`--output`](base-options.md#output)

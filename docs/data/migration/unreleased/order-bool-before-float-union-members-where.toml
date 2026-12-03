@@ -1,0 +1,9 @@
+[[change]]
+id = "order-bool-before-float-union-members-where"
+category = "internal"
+title = "scripts.where counts the decision that orders bool before float among the readers of a fact"
+refs = ["#7740"]
+covers = [
+    "where_script/where_grammar[fact-without-attribute-rows].txt",
+    "where_script/where_runs_only_the_lookups_of_the_kind.txt",
+]
