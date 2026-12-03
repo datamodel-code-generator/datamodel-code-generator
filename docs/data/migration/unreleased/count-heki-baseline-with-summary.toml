@@ -3,7 +3,7 @@ id = "count-heki-baseline-with-summary"
 category = "harness"
 title = "Count the heki baseline with heki baseline summary"
 summary = "The ratchet reads the sites of each contract from heki baseline summary instead of the entries of the baseline: the keys and the counts of a version 7 baseline stay, a hash-split rise names the baseline file instead of the source file, and a baseline whose entries name no contract is unreadable; the package writes the same output."
-refs = ["#1"]
+refs = ["#7755"]
 covers = [
     "check_ratchets_script/check_ratchets_against_base[heki-baseline-hash-split-swap].txt",
     "check_ratchets_script/check_ratchets_against_base[heki-baseline-unreadable-count].txt",

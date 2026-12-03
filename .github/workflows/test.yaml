@@ -2533,7 +2533,10 @@ jobs:
         run: |
           set -euo pipefail
           pin="$(uv run --no-project --python 3.13 python scripts/check_ratchets.py --ruff-pin)"
+          # A head whose ratchet has no --heki-pin (opened before it) does not run heki, so any heki does there.
+          heki="$(uv run --no-project --python 3.13 python scripts/check_ratchets.py --heki-pin 2>/dev/null || true)"
           uv run --no-project --python 3.13 --with "ruff==${pin}" --exclude-newer-package ruff=false \
+            --with "heki${heki:+==${heki}}" --exclude-newer-package heki=false \
             python scripts/check_ratchets.py --base "$BASE" --enforce
 
   behaviour-gate:
