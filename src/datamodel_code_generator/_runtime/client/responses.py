@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Generic
 
-from typing_extensions import TypeVar
+from typing_extensions import TypeVar, override
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
@@ -51,14 +51,17 @@ class HeadersView:
         """Return the number of header lines."""
         return len(self._items)
 
+    @override
     def __eq__(self, other: object) -> bool:
         """Compare the ordered pairs."""
         return isinstance(other, HeadersView) and self._items == other._items
 
+    @override
     def __hash__(self) -> int:
         """Hash the ordered pairs."""
         return hash(self._items)
 
+    @override
     def __repr__(self) -> str:
         """Name the number of header lines only."""
         return f"HeadersView(<{len(self._items)} headers>)"

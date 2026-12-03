@@ -25,7 +25,7 @@ import anyio
 from httpx2.websockets import AsyncWebSocketSession as _AsyncNative
 from httpx2.websockets import WebSocketDisconnect
 from httpx2.websockets import WebSocketSession as _Native
-from typing_extensions import Self, TypeVar
+from typing_extensions import Self, TypeVar, override
 from wsproto.connection import ConnectionState
 from wsproto.events import TextMessage
 from wsproto.utilities import LocalProtocolError
@@ -381,6 +381,7 @@ class _Sockets(Generic[SendT, RecvT]):
         self._sent = 0
         self._received = 0
 
+    @override
     def __repr__(self) -> str:
         """Name the helper, the state, and the selected subprotocol, never a message or a URL."""
         return (
@@ -741,6 +742,7 @@ class WebSocketSession(_Sockets[SendT, RecvT], Closing):
             raise self._end(self._phase_timeout(timeout), "ping")
         return PingReceipt(latency=time.monotonic() - started)
 
+    @override
     def close(self, code: int = 1000, reason: str = "") -> None:
         """Close with a code and a reason; closing again does nothing."""
         self._checked_close(code, reason)

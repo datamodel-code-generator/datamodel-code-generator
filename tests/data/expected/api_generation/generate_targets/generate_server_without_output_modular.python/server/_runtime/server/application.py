@@ -21,7 +21,7 @@ from fastapi.routing import APIRoute
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import JSONResponse
 from starlette.routing import Match
-from typing_extensions import TypeIs
+from typing_extensions import TypeIs, override
 
 if TYPE_CHECKING:
     from starlette.requests import Request
@@ -45,6 +45,7 @@ class RawPathRouter(APIRouter):
     router's user added, such as a mount or a Starlette route, which receives the decoded path as FastAPI routes it.
     """
 
+    @override
     def matches(self, scope: Scope) -> tuple[Match, Scope]:
         """Match the routes against the path with its encoded slashes marked."""
         if (marked := self._marked(scope)) is None:
@@ -52,6 +53,7 @@ class RawPathRouter(APIRouter):
         _, match, child_scope = marked
         return match, child_scope
 
+    @override
     async def handle(self, scope: Scope, receive: Receive, send: Send) -> None:
         """Select the route by the path with its encoded slashes marked; the route puts the slashes back."""
         if (marked := self._marked(scope)) is None:
@@ -129,6 +131,7 @@ class RawPathRoute(APIRoute):
     as a reader answers for the headers and cookies it reads.
     """
 
+    @override
     def get_route_handler(self) -> Callable[[Request], Coroutine[Any, Any, Response]]:
         """Return FastAPI's handler, which checks the text of its headers and raises a reader's records with its own."""
         handler = super().get_route_handler()
@@ -152,6 +155,7 @@ class RawPathRoute(APIRoute):
 
         return reported
 
+    @override
     async def handle(self, scope: Scope, receive: Receive, send: Send) -> None:
         """Restore the decoded path and the path parameter values, then handle the request."""
         if _SLASH in (path := scope["path"]):
@@ -172,6 +176,7 @@ def wire_named(names: Mapping[str, str]) -> type[RawPathRoute]:
     """
 
     class WireNamedRoute(RawPathRoute):
+        @override
         def get_route_handler(self) -> Callable[[Request], Coroutine[Any, Any, Response]]:
             handler = super().get_route_handler()
 

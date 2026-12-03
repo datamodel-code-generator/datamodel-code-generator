@@ -15,7 +15,7 @@ from os import PathLike
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, BinaryIO, Final, Generic, Literal, TypeAlias
 
-from typing_extensions import Self, TypeIs, TypeVar
+from typing_extensions import Self, TypeIs, TypeVar, override
 
 from ..model_codecs.media import json_value
 from .content import CHUNK, pieces
@@ -563,6 +563,7 @@ class RawResponse(_Raw["Callable[[], Iterator[bytes]]", "RawResponse"], Closing)
         """Return for a success; close and raise the typed failure of any other status from its error prefix."""
         run_sync(self._raise_for_status())
 
+    @override
     def close(self) -> None:
         """Release a streaming handle's connection; saved bytes stay readable, and closing twice does nothing."""
         run_sync(self._release())
@@ -571,6 +572,7 @@ class RawResponse(_Raw["Callable[[], Iterator[bytes]]", "RawResponse"], Closing)
         """Close the handle while an error propagates, keeping a close failure beside that error."""
         run_sync(self._release(error))
 
+    @override
     def _chunks(self, *, decoded: bool = True) -> AsyncIterator[bytes]:
         return Ready(self._blocking(decoded=decoded))
 
@@ -680,6 +682,7 @@ class AsyncRawResponse(_Raw["Callable[[], AsyncIterator[bytes]]", "AsyncRawRespo
         """Return for a success; close and raise the typed failure of any other status from its error prefix."""
         await self._raise_for_status()
 
+    @override
     async def aclose(self) -> None:
         """Release a streaming handle's connection; saved bytes stay readable, and closing twice does nothing."""
         await self._release()
@@ -688,6 +691,7 @@ class AsyncRawResponse(_Raw["Callable[[], AsyncIterator[bytes]]", "AsyncRawRespo
         """Close the handle while an error propagates, keeping a close failure beside that error."""
         await self._release(error)
 
+    @override
     async def _chunks(self, *, decoded: bool = True) -> AsyncIterator[bytes]:
         """Read decoded or raw bytes, bounding each native read by its active call or stream limits."""
         self._check()

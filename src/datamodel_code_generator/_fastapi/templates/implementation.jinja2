@@ -13,6 +13,7 @@ class {{ name }}({{ base }}):
     """Implement {{ methods }}."""
 {%- for method in protocol_methods %}
 
+    @{{ override }}
     {% if method.asynchronous %}async {% endif %}def {{ method.name }}(
         self,
 {%- if method.parameters %}

@@ -42,11 +42,13 @@ import models
 from fastapi.responses import Response
 from server import HTTPResult
 from server.services import StoreService
+from typing_extensions import override
 
 
 class Store(StoreService):
     """Implement the store operations."""
 
+    @override
     def list_orders(
         self,
     ) -> models.OrdersGetResponse | HTTPResult[models.OrdersGetResponse] | Response:

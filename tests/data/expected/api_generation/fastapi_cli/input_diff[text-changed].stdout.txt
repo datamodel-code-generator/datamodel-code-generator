@@ -231,7 +231,7 @@ REMOVED: server/routers/owners.py (generated only from baseline input)
  
  The file paths are relative to this README.
  Replace each stub with your code, then run the application with an ASGI server, from the directory that holds the top-level package (add `--app-dir src` for a `src` layout):
-@@ -109,10 +109,10 @@
+@@ -115,10 +115,10 @@
          raise NotImplementedError
  ```
  
@@ -246,27 +246,28 @@ REMOVED: server/routers/owners.py (generated only from baseline input)
  
  datamodel-code-generator wrote this module once, with a stub for each method, and never overwrites it. Generating the
  server again updates the Protocol, so type checkers point at the methods to change.
-@@ -123,17 +123,21 @@
+@@ -129,19 +129,23 @@
  import models
  from fastapi.responses import Response
  from server import HTTPResult
 -from server.services import OwnersService
--
--
++from server.services import StoreService
+ from typing_extensions import override
+ 
+ 
 -class Owners(OwnersService):
 -    """Implement the owners operations."""
 -
+-    @override
 -    def list_owners(
 -        self,
 -    ) -> models.OwnersGetResponse | HTTPResult[models.OwnersGetResponse] | Response:
 -        """
 -        Handle GET /owners.
-+from server.services import StoreService
-+
-+
 +class Store(StoreService):
 +    """Implement the store operations."""
 +
++    @override
 +    def get_inventory(
 +        self,
 +    ) -> (
@@ -279,7 +280,7 @@ REMOVED: server/routers/owners.py (generated only from baseline input)
          """
          raise NotImplementedError
  ```
-@@ -163,7 +167,7 @@
+@@ -171,7 +175,7 @@
  | `PetsService` | `list_my_pets` | GET | `/pets/mine` | `/paths/~1pets~1mine/get` |
  | `PetsService` | `get_pet` | GET | `/pets/{petId}` | `/paths/~1pets~1{petId}/get` |
  | `PetsService` | `delete_pet` | DELETE | `/pets/{petId}` | `/paths/~1pets~1{petId}/delete` |
@@ -288,7 +289,7 @@ REMOVED: server/routers/owners.py (generated only from baseline input)
  
  `operation_dependencies` takes the method names, the keys of `OperationDependencies`; the per-operation generation settings, such as `--server-handler-modes`, take the operation references.
  
-@@ -184,19 +188,19 @@
+@@ -192,19 +196,19 @@
  
  from server import create_app
  from services.pets import Pets
@@ -312,7 +313,7 @@ REMOVED: server/routers/owners.py (generated only from baseline input)
          ...
  ```
  
-@@ -208,10 +212,10 @@
+@@ -216,10 +220,10 @@
  
  from server import build_router
  from services.pets import Pets

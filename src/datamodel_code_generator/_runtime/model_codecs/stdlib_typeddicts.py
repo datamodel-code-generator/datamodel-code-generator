@@ -13,7 +13,7 @@ from enum import Enum
 from typing import TYPE_CHECKING, Final, Literal, TypeAlias, cast
 from uuid import UUID
 
-from typing_extensions import TypeVar
+from typing_extensions import TypeVar, override
 
 from .media import JSONKind, json_bytes, json_value
 from .shared import ModelCodec
@@ -124,6 +124,7 @@ class TypedDictCodec(ModelCodec[T]):
         """Parse ordinary JSON, then construct its native containers and leaves."""
         return self.convert(json_value(content))
 
+    @override
     def convert(self, value: object) -> T:
         """Apply construction and leaf conversion without checking schema or field constraints."""
         return cast("T", self._load(value, self.shape))

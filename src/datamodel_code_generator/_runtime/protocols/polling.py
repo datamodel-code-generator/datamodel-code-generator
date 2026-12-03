@@ -15,7 +15,7 @@ from enum import Enum
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Final, Generic, Literal, cast, final, overload
 
-from typing_extensions import TypeVar
+from typing_extensions import TypeVar, override
 
 from ..client.responses import ResponseInfo
 from ..model_codecs.unset import UNSET
@@ -307,6 +307,7 @@ class _Operation(StepLock, Generic[T, P]):
         self._not_before = 0.0
         self._polls = 0
 
+    @override
     def __repr__(self) -> str:
         """Name the handle's phase and its poll count only, never its data."""
         phase = "closed" if self._closed else self._phase.value

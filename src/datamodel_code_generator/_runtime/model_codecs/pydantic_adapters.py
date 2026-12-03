@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, Any, Final, cast
 
 from pydantic import TypeAdapter, ValidationError
 from pydantic_core import PydanticSerializationError
-from typing_extensions import TypeVar
+from typing_extensions import TypeVar, override
 
 from .shared import ValidatingCodec, identity_cached
 
@@ -33,6 +33,7 @@ class AdapterCodec(ValidatingCodec[T]):
         """Validate JSON directly with the acquired model type."""
         return cast("T", adapter(self.type).validate_json(content))
 
+    @override
     def convert(self, value: object) -> T:
         """Construct from a parsed parameter or non-JSON body through Pydantic."""
         return cast("T", adapter(self.type).validate_python(value))

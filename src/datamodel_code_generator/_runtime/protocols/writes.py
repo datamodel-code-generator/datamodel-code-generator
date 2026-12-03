@@ -10,7 +10,7 @@ from dataclasses import dataclass, replace
 from functools import partial
 from typing import TYPE_CHECKING, Any, Generic, TypeAlias
 
-from typing_extensions import TypeVar
+from typing_extensions import TypeVar, override
 
 from ..client.operations import BodyMedia, ParameterSpec
 from ..client.paths import dot_segment, path_segments
@@ -81,6 +81,7 @@ ReadPaths: TypeAlias = "tuple[tuple[str, tuple[PathPart, ...]], ...]"
 class PatchedParameter(ParameterSpec):
     """A parameter whose argument is always a Patch of the caller's argument, such as a querystring's properties."""
 
+    @override
     def dump(self, value: object) -> JSONValue:
         """Return the wire value of the caller's argument with the patch's writes."""
         assert isinstance(value, Patch)
@@ -91,10 +92,12 @@ class PatchedParameter(ParameterSpec):
 class PatchedMedia(BodyMedia):
     """A JSON request media whose body is always a Patch of the caller's body."""
 
+    @override
     def json(self, value: object) -> bytes:
         """Return the JSON bytes of the caller's body with the patch's writes."""
         return _json_bytes(self.dump(value))
 
+    @override
     def dump(self, value: object) -> JSONValue:
         """Return the wire value of the caller's body with the patch's writes."""
         assert isinstance(value, Patch)
@@ -107,6 +110,7 @@ class ReadParameter(ParameterSpec):
 
     read: Callable[[JSONValue], None]
 
+    @override
     def dump(self, value: object) -> JSONValue:
         """Return the wire value of the caller's argument once the helper has read it."""
         wire = ParameterSpec.dump(self, value)
@@ -120,10 +124,12 @@ class ReadMedia(BodyMedia):
 
     read: Callable[[JSONValue], None]
 
+    @override
     def json(self, value: object) -> bytes:
         """Return the JSON bytes of the caller's body once the helper has read it."""
         return _json_bytes(self.dump(value))
 
+    @override
     def dump(self, value: object) -> JSONValue:
         """Return the wire value of the caller's body once the helper has read it."""
         wire = BodyMedia.dump(self, value)

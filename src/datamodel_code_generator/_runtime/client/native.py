@@ -6,6 +6,7 @@ from contextlib import suppress
 from typing import TYPE_CHECKING, Literal, TypeAlias, cast
 
 import httpx2
+from typing_extensions import override
 
 from .errors import APIConnectionError, APITimeoutError, ConfigurationError, response_failure
 from .options import DEFAULT_TIMEOUT
@@ -92,6 +93,7 @@ class _Held(httpx2.SyncByteStream):
     def __init__(self, chunks: Iterator[bytes]) -> None:
         self._chunks = chunks
 
+    @override
     def __iter__(self) -> Iterator[bytes]:
         return self._chunks
 
@@ -102,6 +104,7 @@ class _AsyncHeld(httpx2.AsyncByteStream):
     def __init__(self, chunks: AsyncIterator[bytes]) -> None:
         self._chunks = chunks
 
+    @override
     def __aiter__(self) -> AsyncIterator[bytes]:
         return self._chunks
 

@@ -20,7 +20,7 @@ from urllib.parse import quote
 from uuid import uuid4
 
 import httpx2
-from typing_extensions import Self
+from typing_extensions import Self, override
 
 from ..model_codecs.errors import ParameterEncodingError
 from ..model_codecs.media import ERROR_STATUSES, SWITCHING_PROTOCOLS, fields_without, is_token, normalized
@@ -1460,16 +1460,19 @@ class ClientCore(Core["httpx2.Client", "RawResponse"]):
                 raise SDKError(reason="close_failed", cause=error) from None
 
     @classmethod
+    @override
     def _native(cls, http_client: object) -> httpx2.Client | None:
         if http_client is None:
             return native_client()
         return http_client if isinstance(http_client, httpx2.Client) else None
 
     @staticmethod
+    @override
     async def _opened(source: BodySource) -> tuple[SyncContent, _Replayed]:
         attempt = source.open()
         return attempt, _Replayed(attempt, source)
 
+    @override
     async def _sent(
         self, outgoing: httpx2.Request, call: Call, source: BodySource | None, *, follow: bool | None
     ) -> httpx2.Response:
@@ -1487,6 +1490,7 @@ class ClientCore(Core["httpx2.Client", "RawResponse"]):
         )
 
     @staticmethod
+    @override
     async def _read(
         response: httpx2.Response, info: ResponseInfo, decoder: ResponseDecoder[object], call: LogicalCallContext
     ) -> ReceivedBody:
@@ -1501,6 +1505,7 @@ class ClientCore(Core["httpx2.Client", "RawResponse"]):
         return received
 
     @staticmethod
+    @override
     async def _close_response(response: httpx2.Response, call: Call, error: BaseException | None = None) -> None:
         raised = None
         try:
@@ -1511,13 +1516,16 @@ class ClientCore(Core["httpx2.Client", "RawResponse"]):
             raise raised
 
     @staticmethod
+    @override
     async def _close_body(owner: BodyEntry, call: Call, error: BaseException | None = None) -> None:
         _close_failed(owner.close(), call, error)
 
     @staticmethod
+    @override
     async def _sleep_until(call: Call, not_before: float) -> None:
         call.sleep_until(not_before)
 
+    @override
     def _handle(self, response: httpx2.Response, info: ResponseInfo, call: Call) -> RawResponse:
         return RawResponse(
             info,
@@ -1610,16 +1618,19 @@ class AsyncClientCore(Core["httpx2.AsyncClient", "AsyncRawResponse"]):
                 raise SDKError(reason="close_failed", cause=error) from None
 
     @classmethod
+    @override
     def _native(cls, http_client: object) -> httpx2.AsyncClient | None:
         if http_client is None:
             return native_async_client()
         return http_client if isinstance(http_client, httpx2.AsyncClient) else None
 
     @staticmethod
+    @override
     async def _opened(source: BodySource) -> tuple[AsyncContent, _AsyncReplayed]:
         attempt = await source.aopen()
         return attempt, _AsyncReplayed(attempt, source)
 
+    @override
     async def _sent(
         self, outgoing: httpx2.Request, call: Call, source: BodySource | None, *, follow: bool | None
     ) -> httpx2.Response:
@@ -1637,6 +1648,7 @@ class AsyncClientCore(Core["httpx2.AsyncClient", "AsyncRawResponse"]):
         )
 
     @staticmethod
+    @override
     async def _read(
         response: httpx2.Response, info: ResponseInfo, decoder: ResponseDecoder[object], call: LogicalCallContext
     ) -> ReceivedBody:
@@ -1651,6 +1663,7 @@ class AsyncClientCore(Core["httpx2.AsyncClient", "AsyncRawResponse"]):
         return received
 
     @staticmethod
+    @override
     async def _close_response(response: httpx2.Response, call: Call, error: BaseException | None = None) -> None:
         raised = None
         try:
@@ -1661,6 +1674,7 @@ class AsyncClientCore(Core["httpx2.AsyncClient", "AsyncRawResponse"]):
             raise raised
 
     @staticmethod
+    @override
     async def _close_body(owner: BodyEntry, call: Call, error: BaseException | None = None) -> None:
         async def close() -> None:
             _close_failed(await owner.aclose(), call, error)
@@ -1668,9 +1682,11 @@ class AsyncClientCore(Core["httpx2.AsyncClient", "AsyncRawResponse"]):
         await call.cleanup(close, error=error)
 
     @staticmethod
+    @override
     async def _sleep_until(call: Call, not_before: float) -> None:
         await call.asleep_until(not_before)
 
+    @override
     def _handle(self, response: httpx2.Response, info: ResponseInfo, call: Call) -> AsyncRawResponse:
         return AsyncRawResponse(
             info,

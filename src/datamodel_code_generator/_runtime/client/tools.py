@@ -76,6 +76,7 @@ class UnknownToolError(LookupError):
         super().__init__(name)
         self.name = name
 
+    @override
     def __str__(self) -> str:
         """Name the unknown tool."""
         return f"No tool is named {self.name!r}"

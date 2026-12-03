@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any, Final, cast
 from msgspec import DecodeError, EncodeError, ValidationError, convert, to_builtins
 from msgspec.json import Decoder
 from msgspec.json import encode as encode_json
-from typing_extensions import TypeVar
+from typing_extensions import TypeVar, override
 
 from .shared import ValidatingCodec, identity_cached
 
@@ -34,6 +34,7 @@ class MsgspecCodec(ValidatingCodec[T]):
         """Decode JSON through the cached msgspec decoder of the type."""
         return cast("T", _decoder(self.type).decode(content))
 
+    @override
     def convert(self, value: object) -> T:
         """Construct from a parsed parameter or non-JSON body with native lax conversion."""
         return cast("T", convert(value, type=self.type, strict=False))

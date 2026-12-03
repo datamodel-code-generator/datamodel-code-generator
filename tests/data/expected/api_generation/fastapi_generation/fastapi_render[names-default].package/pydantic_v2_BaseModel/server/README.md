@@ -44,11 +44,13 @@ from __future__ import annotations
 from fastapi.responses import Response
 from server import HTTPResult
 from server.services import DefaultService
+from typing_extensions import override
 
 
 class Default(DefaultService):
     """Implement the default operations."""
 
+    @override
     def list_defaults(
         self,
     ) -> None | HTTPResult[None] | Response:
@@ -72,11 +74,13 @@ from __future__ import annotations
 from fastapi.responses import Response
 from server import HTTPResult
 from server.services import Default1Service
+from typing_extensions import override
 
 
 class Default1(Default1Service):
     """Implement the default_1 operations."""
 
+    @override
     def ping(
         self,
     ) -> None | HTTPResult[None] | Response:
@@ -100,11 +104,13 @@ from __future__ import annotations
 from fastapi.responses import Response
 from server import HTTPResult
 from server.services import Default2Service
+from typing_extensions import override
 
 
 class Default2(Default2Service):
     """Implement the default_2 operations."""
 
+    @override
     def list_upper_defaults(
         self,
     ) -> None | HTTPResult[None] | Response:
@@ -128,11 +134,13 @@ from __future__ import annotations
 from fastapi.responses import Response
 from server import HTTPResult
 from server.services import UntaggedService
+from typing_extensions import override
 
 
 class Untagged(UntaggedService):
     """Implement the untagged operations."""
 
+    @override
     def list_untagged(
         self,
     ) -> None | HTTPResult[None] | Response:

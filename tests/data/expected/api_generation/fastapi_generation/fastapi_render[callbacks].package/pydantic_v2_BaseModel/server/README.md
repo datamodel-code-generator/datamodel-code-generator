@@ -45,11 +45,13 @@ import models
 from fastapi.responses import Response
 from server import HTTPResult
 from server.services import DefaultService
+from typing_extensions import override
 
 
 class Default(DefaultService[object]):
     """Implement the default operations."""
 
+    @override
     def subscribe(
         self,
         *,
@@ -60,6 +62,7 @@ class Default(DefaultService[object]):
         """
         raise NotImplementedError
 
+    @override
     def list_events(
         self,
     ) -> (
@@ -72,6 +75,7 @@ class Default(DefaultService[object]):
         """
         raise NotImplementedError
 
+    @override
     def get_secure(
         self,
         *,
@@ -87,6 +91,7 @@ class Default(DefaultService[object]):
         """
         raise NotImplementedError
 
+    @override
     def ping(
         self,
     ) -> HTTPResult[None] | Response:
@@ -95,6 +100,7 @@ class Default(DefaultService[object]):
         """
         raise NotImplementedError
 
+    @override
     def echo(
         self,
     ) -> models.EventsGetResponse | HTTPResult[models.EventsGetResponse] | Response:

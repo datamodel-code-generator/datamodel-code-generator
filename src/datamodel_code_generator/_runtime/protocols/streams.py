@@ -19,7 +19,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Generic, Literal, TypeAlias, cast, final
 
 import httpx2
-from typing_extensions import Self, TypeVar
+from typing_extensions import Self, TypeVar, override
 
 from ..client.errors import (
     APIConnectionError,
@@ -982,6 +982,7 @@ class EventStream(_Events[T], Closing):
             raise self._oversized(error) from None
         return self._ended() if frame is None else self._event(frame)
 
+    @override
     def close(self) -> None:
         """Release the response; later steps raise ConfigurationError, and closing again does nothing."""
         if self._closing("close"):
@@ -1123,6 +1124,7 @@ class AsyncEventStream(_Events[T], AsyncClosing):
             raise self._oversized(error) from None
         return self._ended() if frame is None else self._event(frame)
 
+    @override
     async def aclose(self) -> None:
         """Release the response; later steps raise ConfigurationError, and closing again does nothing."""
         if self._closing("aclose"):

@@ -9,6 +9,8 @@ from __future__ import annotations
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Literal, TypeAlias
 
+from typing_extensions import override
+
 from ..client.errors import MAX_ERROR_BODY_BYTES as MAX_RAW_PREFIX
 from ..client.errors import ConfigurationError, KnownReasonError
 from ..client.responses import ResponseInfo  # noqa: TC001 - Public annotations support get_type_hints().
@@ -108,6 +110,7 @@ class SessionLimitError(KnownReasonError[str]):
         self.progress: ProtocolProgress = MappingProxyType(dict(progress or {}))
         self.required_wait = required_wait
 
+    @override
     def _details(self) -> tuple[tuple[str, object], ...]:
         return (*super()._details(), ("limit", self.limit))
 
@@ -135,6 +138,7 @@ class StreamInterruptedError(KnownReasonError[str]):
         self.operation = operation
         self.sequence = sequence
 
+    @override
     def _details(self) -> tuple[tuple[str, object], ...]:
         return (*super()._details(), ("sequence", self.sequence))
 
@@ -165,6 +169,7 @@ class WebSocketClosedError(KnownReasonError[str]):
         self.code = code
         self.clean = clean
 
+    @override
     def _details(self) -> tuple[tuple[str, object], ...]:
         return (("operation_id", self.operation_id), ("code", self.code), ("clean", self.clean))
 

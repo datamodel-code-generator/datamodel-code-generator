@@ -12,6 +12,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Final, Literal, TypeAlias, cast, get_args
 
 import httpx2
+from typing_extensions import override
 
 from ..model_codecs.media import TCHARS
 from ..model_codecs.parameters import cookie_octets, header_text
@@ -88,6 +89,7 @@ class AuthError(KnownReasonError[AuthReason]):
         self.status_code = status_code
         self.oauth_error: OAuthErrorCode | None = oauth_error
 
+    @override
     def _details(self) -> tuple[tuple[str, object], ...]:
         return (*super()._details(), ("status_code", self.status_code), ("oauth_error", self.oauth_error))
 
@@ -113,7 +115,8 @@ class SchemeCredentials(Credentials):
         for name, value in self.values.items():
             checked_instance(value, (str, tuple, TokenSource), (name,), callables=True)
 
-    def auth(  # noqa: PLR0913, PLR6301
+    @override
+    def auth(
         self,
         placements: tuple[Placement, ...],
         *,
@@ -312,6 +315,7 @@ class SchemeAuth(httpx2.Auth):
             values.append(_called(value))
         return values, tokens
 
+    @override
     def sync_auth_flow(self, request: httpx2.Request) -> Generator[httpx2.Request, httpx2.Response, None]:
         """Send the request with its credentials, and once more with a renewed token after a rejection."""
         if self._skipped(request):
@@ -326,6 +330,7 @@ class SchemeAuth(httpx2.Auth):
             self._applied(request, values)
             yield request
 
+    @override
     async def async_auth_flow(self, request: httpx2.Request) -> AsyncGenerator[httpx2.Request, httpx2.Response]:
         """Send the request with its credentials, and once more with a renewed token after a rejection."""
         if self._skipped(request):

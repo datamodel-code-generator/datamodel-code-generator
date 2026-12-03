@@ -8,7 +8,7 @@ from dataclasses import FrozenInstanceError, dataclass, field
 from enum import Enum
 from typing import TYPE_CHECKING, Final, Generic, Literal, NoReturn, TypeAlias, final, get_args
 
-from typing_extensions import Self, TypeVar
+from typing_extensions import Self, TypeVar, override
 
 from ..client.responses import ResponseInfo
 from ..model_codecs.media import (
@@ -197,11 +197,13 @@ class Sealed:
 
     __slots__ = ()
 
+    @override
     def __setattr__(self, name: str, value: object) -> NoReturn:
         """Refuse assignment, because the value is immutable."""
         msg = f"{type(self).__name__} is immutable"
         raise FrozenInstanceError(msg)
 
+    @override
     def __delattr__(self, name: str) -> NoReturn:
         """Refuse deletion, because the value is immutable."""
         msg = f"{type(self).__name__} is immutable"
@@ -215,6 +217,7 @@ class Sealed:
         """Return the value itself, since it never changes."""
         return self
 
+    @override
     def __reduce__(self) -> NoReturn:
         """Refuse pickling, because the value is bound to this process's helpers."""
         msg = f"{type(self).__name__} cannot be pickled"

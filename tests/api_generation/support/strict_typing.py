@@ -29,6 +29,7 @@ MYPY_OPTIONS: Final = (
         for code in (
             "deprecated",
             "exhaustive-match",
+            "explicit-override",
             "ignore-without-code",
             "mutable-override",
             "possibly-undefined",
@@ -42,6 +43,8 @@ MYPY_OPTIONS: Final = (
 )
 """The options of mypy's runs: its strict mode and the stricter flags and error codes it leaves off."""
 PYRIGHT: Final = ("uvx", "--quiet", "pyright@1.1.414")
+PYRIGHT_RULES: Final = ("reportImplicitOverride", "reportMissingModuleSource", "reportPropertyTypeMismatch")
+"""The rules Pyright's strict mode leaves off that the runs report as errors."""
 TIMEOUT: Final = 600
 BIN = Path(sys.executable).parent
 _MYPY = re.compile(r"^(\S+?):(\d+): error: .*\[([\w-]+)\]$", re.MULTILINE)
@@ -120,6 +123,7 @@ def _pyright(root: Path, targets: list[str], python: str | Path = sys.executable
     (root / "pyrightconfig.json").write_text(
         json.dumps({
             "typeCheckingMode": "strict",
+            **dict.fromkeys(PYRIGHT_RULES, "error"),
             "pythonVersion": PYTHON_VERSION,
             "include": targets,
             "extraPaths": ["."],
@@ -149,6 +153,8 @@ def _ty(root: Path, targets: list[str], python: str | Path = sys.executable) -> 
             "check",
             "--ignore",
             "unused-ignore-comment",
+            "--error",
+            "missing-override-decorator",
             "--python",
             python,
             "--python-version",

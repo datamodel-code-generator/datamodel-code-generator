@@ -12,7 +12,7 @@ from email.policy import compat32
 from functools import partial
 from typing import TYPE_CHECKING, Final, Generic, cast
 
-from typing_extensions import TypeIs, TypeVar
+from typing_extensions import TypeIs, TypeVar, override
 
 from ..model_codecs.errors import CodecError, MalformedError
 from ..model_codecs.media import LENIENT_QUOTED, essence, json_value, media_kind, typed, unquoted
@@ -79,14 +79,17 @@ class DecodedPart(Generic[T_co]):
         """Return the part's headers in their order, duplicates included."""
         return self._headers
 
+    @override
     def __eq__(self, other: object) -> bool:
         """Compare the parts field by field."""
         return _is_part(other) and self._fields() == other._fields()
 
+    @override
     def __hash__(self) -> int:
         """Hash the part's fields."""
         return hash(self._fields())
 
+    @override
     def __repr__(self) -> str:
         """Name the part and its media type only."""
         return f"DecodedPart(name={self._name!r}, content_type={self._content_type!r})"
@@ -109,14 +112,17 @@ class MultipartData(Generic[T_co]):
         """Return the parts in their order."""
         return self._parts
 
+    @override
     def __eq__(self, other: object) -> bool:
         """Compare the parts in their order."""
         return _is_data(other) and self._parts == other._parts
 
+    @override
     def __hash__(self) -> int:
         """Hash the parts in their order."""
         return hash(self._parts)
 
+    @override
     def __repr__(self) -> str:
         """Count the parts."""
         return f"MultipartData(<{len(self._parts)} parts>)"

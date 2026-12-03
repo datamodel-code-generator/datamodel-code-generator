@@ -617,6 +617,7 @@ class ServerRenderer:  # ruff: ignore[too-many-public-methods]
             base=subscript_text(protocol, ("object",)) if group.secured else protocol,
             methods="every operation" if self.config.layout == "single" else f"the {group.stem} operations",
             protocol_methods=[self.method(module, spec, "object") for spec in group.operations],
+            override=module.name("typing_extensions", "override"),
             imports=module.imports(),
         )
 

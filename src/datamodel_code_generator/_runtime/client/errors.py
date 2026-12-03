@@ -71,6 +71,7 @@ class SDKError(Exception):
     def _details(self) -> tuple[tuple[str, object], ...]:
         return (("operation_id", self.operation_id), ("reason", self.reason))
 
+    @override
     def __str__(self) -> str:
         """Name the class and its safe metadata."""
         details = ", ".join(f"{name}={value!r}" for name, value in self._details() if value is not None)
@@ -176,6 +177,7 @@ class ConfigurationError(KnownReasonError[str]):
         self.field_path = tuple(field_path)
         self.helper_id = helper_id
 
+    @override
     def _details(self) -> tuple[tuple[str, object], ...]:
         return (*super()._details(), ("field_path", ".".join(map(str, self.field_path)) or None))
 
@@ -183,6 +185,7 @@ class ConfigurationError(KnownReasonError[str]):
 class APIConnectionError(SDKError):
     """The HTTP transport failed before a complete response: the original failure is the cause."""
 
+    @override
     def _details(self) -> tuple[tuple[str, object], ...]:
         cause = self.cause
         return (*super()._details(), ("cause", None if cause is None else type(cause).__name__))
@@ -277,6 +280,7 @@ class APIStatusError(SDKError):
         """Return the final response headers."""
         return self.info.headers
 
+    @override
     def __str__(self) -> str:
         """Give the status and the start of the response body."""
         message = _message(self.body_bytes, self.truncated)
@@ -358,6 +362,7 @@ class DecodeError(KnownReasonError[str]):
         self.truncated = truncated
         self.media_type = media_type
 
+    @override
     def _details(self) -> tuple[tuple[str, object], ...]:
         located = ("location", ".".join(map(str, self.location)) or None)
         if (info := self.info) is None:
