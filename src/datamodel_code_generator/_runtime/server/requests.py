@@ -9,8 +9,7 @@ from typing import TYPE_CHECKING, Annotated, Any, Final, Literal, TypeAlias, cas
 from urllib.parse import quote, unquote_to_bytes
 
 from fastapi.exceptions import RequestValidationError
-from pydantic import BaseModel, Field, TypeAdapter, ValidationError
-from pydantic.dataclasses import is_pydantic_dataclass
+from pydantic import Field, TypeAdapter, ValidationError
 from starlette.datastructures import FormData, Headers, UploadFile
 from starlette.exceptions import HTTPException
 from starlette.formparsers import MultiPartException, MultiPartParser
@@ -206,13 +205,12 @@ def _validated(adapter: TypeAdapter[object] | None, value: object) -> object:
     return value if adapter is None else adapter.validate_python(value)
 
 
-def field_adapter(model: type[object], name: str) -> TypeAdapter[object]:
+def field_adapter(model: type[Any], name: str) -> TypeAdapter[object]:
     """Return the adapter of a field of a Pydantic model or dataclass, which validates a value as the field does.
 
     The field's constraints and its discriminator apply, so a tagged union rejects a value by its tag.
     """
-    fields = model.__pydantic_fields__ if issubclass(model, BaseModel) or is_pydantic_dataclass(model) else {}
-    found = fields[name]
+    found = model.__pydantic_fields__[name]
     annotated: Any = Annotated
     return TypeAdapter[object](annotated[(found.annotation, *found.metadata, Field(discriminator=found.discriminator))])
 
@@ -357,9 +355,9 @@ async def _read(media: BodyMedia, media_type: str, body: bytes, request: Request
     return body
 
 
-def _checked(media: BodyMedia, values: JSONValue) -> object:
+def _checked(media: BodyMedia, values: dict[str, JSONValue]) -> object:
     """Return a form's members with those no plan names validated by `checked`, refusing the values it rejects."""
-    if (checked := media.checked) is None or not isinstance(values, dict):
+    if (checked := media.checked) is None:
         return values
     encoded = {plan.name for plan in media.encoded}
     others = {name: value for name, value in values.items() if name not in media.members and name not in encoded}
