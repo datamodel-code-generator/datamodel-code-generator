@@ -208,6 +208,17 @@ def json_value(
     )
 
 
+def exact_integer(content: bytes, select: Callable[[JSONValue], object]) -> int | None:
+    """Return the integer a JSON number `select` reads from content spells exactly, or None for a fraction or no number.
+
+    Content is parsed with `floats="exact"`, so a number with a fraction or an exponent is compared by its text.
+    """
+    number = select(json_value(content, floats="exact"))
+    return (
+        int(exact) if isinstance(number, ExactNumber) and (exact := number.exact) == exact.to_integral_value() else None
+    )
+
+
 class Unparsed(str):  # ruff: ignore[subclass-builtin] - Validating backends receive it as ordinary text.
     """Text of a declared integer, number, or boolean that is not its canonical JSON literal."""
 

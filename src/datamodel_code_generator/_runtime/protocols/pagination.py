@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Final, Generic, Literal, cast, final
 from typing_extensions import Self, TypeVar, override
 
 from ..client.responses import ResponseInfo
-from ..model_codecs.media import ExactNumber, JSONValue, ascii_digits, json_integer, json_value, typed
+from ..model_codecs.media import JSONValue, ascii_digits, exact_integer, json_integer, typed
 from ..model_codecs.unset import UNSET
 from .errors import ProtocolDataError, SessionLimitError, configuration_error, data_error, data_refusal
 from .options import AsyncStepHandle, HelperLimits, PaginationOptions, StepHandle, StepLock, layered, new_session
@@ -565,10 +565,7 @@ def _exact(plan: PaginationPlan[T, P], read: Selector, content: bytes, info: Res
 
     The parsed page holds the number as a float, which may have rounded it, so it is read once more as an exact number.
     """
-    number = _selected(plan, read, json_value(content, floats="exact"), info)
-    return (
-        int(exact) if isinstance(number, ExactNumber) and (exact := number.exact) == exact.to_integral_value() else None
-    )
+    return exact_integer(content, lambda wire: _selected(plan, read, wire, info))
 
 
 def _total(plan: PaginationPlan[T, P], read: Selector, wire: JSONValue, content: bytes, info: ResponseInfo) -> int:
