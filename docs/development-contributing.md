@@ -636,6 +636,9 @@ the fact rows of `scripts/fact_tables.py`, the homes and builders of
 `scripts/decision_homes.py` and the concern modules above, and
 `tests/test_build_heki_contracts_script.py` runs
 `heki check --config scripts/heki.toml --baseline scripts/heki_baseline.toml src`.
+The file writes the keys most contracts of a kind share once, in the kind's
+`[<kind>-defaults]` table, and a run of entries that several lists of one key
+share once, as a named group of `[groups]` that the lists name as `@<group>`.
 Its effect boundary `no-environment-reads` keeps every function and module body
 of the package from reading the environment it runs in: the interpreter's
 version, the platform, a variable, or an installed package through a guarded
