@@ -111,9 +111,6 @@ guards of those records do:
 - ``effect-boundaries`` (``EFF201``) ``pass-when``: the ``when`` of every pass of the tables, a lambda or a function
   given by name, reads only the options of the run (`WHEN_OPTIONS`), through the helpers it calls too, so that nothing
   produced gates a pass; what it cannot judge is reported, and the baseline never holds one of its sites.
-- ``effect-boundaries`` (``EFF201``): no function or module body of the package reads the environment it runs in
-  (the interpreter's version, the platform, a variable, an installed package), guarded imports included: output that
-  depends on the environment cost review rounds.
 
 The rows of a generator that differ only in their ``targets`` share one table, named by the first row and ``+<n>``
 for the others (`_joined`): the file holds one table per distinct setting, not one per target. Each kind's defaults
@@ -121,21 +118,16 @@ table in scripts/heki.toml says what most of its tables say, and a table states 
 own defaults included (`_table`). A run of entries that several lists of one key share is written once as a named
 group (`shared_lists`).
 
-Each effect boundary's report carries the help of its kind, ``BOUNDARY_ADVICE`` of ``scripts/check_ratchets.py``
-(``ENVIRONMENT_ADVICE``, ``PASS_ADVICE``, ``GLUE_ADVICE``, ``DECISION_READ_ADVICE``, ``WHEN_ADVICE``): the ratchet key
-that counts the baseline sites of these boundaries, one key per kind (``allowlist:heki-baseline:EFF201:<kind>``), prints
-the same help for the kind whose sites rose.
+Each effect boundary's report carries the help of its kind (``GLUE_ADVICE``, ``DECISION_READ_ADVICE`` and
+``WHEN_ADVICE`` of ``scripts/check_ratchets.py`` for the boundaries written here): the ratchet key that counts the
+baseline sites of these boundaries, one key per kind (``allowlist:heki-baseline:EFF201:<kind>``), prints the message of
+the boundaries of the kind whose sites rose (``boundary_help``).
 
 - ``call-owners`` (``MUT204``) ``deep-warnings``: a call in the parser, model and type modules that passes a
   ``stacklevel`` above 2, or one heki cannot bound, is allowed only in the functions of `DEEP_WARNINGS`, each in a group
   whose reason is the frame the location names (``[groups]``); an entry that allows no call any more is an error
   (``unused-allowances``), so a warning the pipeline would attribute to its own frames shows. The baseline never holds
   one of its sites (``baseline = "never"``: ``--update-baseline`` leaves them out and an entry of them is an error).
-- ``call-owners`` (``MUT204``) ``hash-split``: a string is cut at ``#``, or searched for it, only in the reference home
-  ``_json_pointer.py`` (`HASH_SPLIT_TARGETS` of ``scripts/check_ratchets.py``: ``split``, ``partition``, ``find``,
-  ``index`` and their right-hand forms, the separator by position, by keyword or through the unbound ``str`` method,
-  also a constant that holds ``#``). Each call is judged in the scope that holds it. The baseline keeps today's sites,
-  which ``scripts/check_ratchets.py`` counts under ``source-rule:hash-split``.
 """
 
 from __future__ import annotations
@@ -167,11 +159,7 @@ from scripts._source_model import bases
 from scripts.check_generation_store_usage import GENERATION_STORE_MUTATION_METHODS, PARSER_STATE_OWNERS
 from scripts.check_ratchets import (
     DECISION_READ_ADVICE,
-    ENVIRONMENT_ADVICE,
     GLUE_ADVICE,
-    HASH_SPLIT_ADVICE,
-    HASH_SPLIT_CONTRACT,
-    HASH_SPLIT_TARGETS,
     HEKI_CONFIG,
     WHEN_ADVICE,
 )
@@ -1611,21 +1599,6 @@ def _scopes(scopes: list[str], every: Iterable[str]) -> tuple[list[str], list[st
     return [f"{pattern}:*" for pattern in patterns], [f"{module}:*" for module in exempt]
 
 
-def environment_contracts() -> list[str]:
-    """Return the effect boundary that keeps the package's functions and module bodies from reading the environment."""
-    return [
-        _table(
-            "effect-boundaries",
-            name="no-environment-reads",
-            scopes=[f"{PACKAGE}.*", f"{PACKAGE}:*", f"{PACKAGE}.*:<module>", f"{PACKAGE}:<module>"],
-            forbid=["reads-environment"],
-            import_probes="report",
-            allowed_callees=[],
-            message=ENVIRONMENT_ADVICE,
-        )
-    ]
-
-
 def _deep_warning_groups(records: Mapping[tuple[str, str], str]) -> dict[str, tuple[str, list[str]]]:
     """Return the groups of `DEEP_WARNINGS` by name: one per frame, with the functions that warn there."""
     frames: dict[str, list[str]] = defaultdict(list)
@@ -1667,30 +1640,6 @@ def deep_warning_contracts(records: Mapping[tuple[str, str], str] = DEEP_WARNING
             unused_allowances="error",
             baseline="never",
             message=DEEP_WARNING_ADVICE,
-        )
-    ]
-
-
-REFERENCE_HOME = f"{PACKAGE}._json_pointer"
-"""The module that cuts reference keys, locations and URIs at ``#`` for the package (RFC 6901 JSON pointers)."""
-
-
-def hash_split_contracts() -> list[str]:
-    """Return the contract that keeps every cut of a string at ``#`` (`HASH_SPLIT_TARGETS`) in the reference home.
-
-    Each call is judged in the scope that holds it, so the report names the function that cuts, not its callers.
-    """
-    return [
-        _table(
-            "call-owners",
-            name=HASH_SPLIT_CONTRACT,
-            targets=list(HASH_SPLIT_TARGETS),
-            allowed_callers=[f"{REFERENCE_HOME}:*"],
-            references="calls",
-            attribution="lexical",
-            subclasses=False,
-            targets_call_each_other="allow",
-            message=HASH_SPLIT_ADVICE,
         )
     ]
 
@@ -2136,9 +2085,7 @@ def generate() -> str:
         *architecture_contracts(repo),
         *pipeline_contracts(repo),
         *shared_object_contracts(repo),
-        *environment_contracts(),
         *deep_warning_contracts(),
-        *hash_split_contracts(),
         *finality_contracts(repo),
         *when_contracts(repo),
     ]

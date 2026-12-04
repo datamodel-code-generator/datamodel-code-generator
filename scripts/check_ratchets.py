@@ -163,12 +163,6 @@ which heki reads without their contracts): the counter cannot budget its sites p
 HEKI_OWN_KEY_RULES = frozenset({"EFF201"})
 """The heki rules whose baseline sites count under a key per kind of boundary (`heki_boundary_key`): no other key
 budgets them, so a new site cannot be paid for by a site of another rule or of another kind."""
-ENVIRONMENT_ADVICE = (
-    "Output must not depend on the environment the generator runs in: key the decision on an option or a static rule, "
-    "not on the interpreter, the platform, a variable or an installed package. A read that belongs to the runtime "
-    "itself (an optional dependency) is paid for by removing another one."
-)
-"""How to fix a read of the environment: the help of heki's environment boundary."""
 HEKI_CONFIG = "scripts/heki.toml"
 """heki's configuration: the main file, written by hand, and the files of contracts it includes."""
 HEKI_ROOT = Path(__file__).resolve().parents[1]
@@ -228,27 +222,8 @@ prints the message of its boundaries in scripts/heki.toml (`boundary_help`)."""
 
 HASH_SPLIT_KEY = "source-rule:hash-split"
 HASH_SPLIT_CONTRACT = "hash-split"
-"""The name of heki's contract of the cuts at ``#`` (scripts/build_heki_contracts.py), whose baseline sites count under
-``HASH_SPLIT_KEY``."""
-HASH_SPLIT_TARGETS = (
-    '<any>.split("#")',
-    '<any>.rsplit("#")',
-    '<any>.partition("#")',
-    '<any>.rpartition("#")',
-    '<any>.find("#")',
-    '<any>.rfind("#")',
-    '<any>.index("#")',
-    '<any>.rindex("#")',
-    '<any>.split(sep="#")',
-    '<any>.rsplit(sep="#")',
-)
-"""The calls that cut a string at ``#`` or find ``#`` in it, which heki's `HASH_SPLIT_CONTRACT` allows only in the
-reference home (scripts/build_heki_contracts.py)."""
-HASH_SPLIT_ADVICE = (
-    "Cut references through the reference home `_json_pointer.py` (`document_part`, `fragment_part`, "
-    "`reference_tokens`, ...); add a function there when none fits"
-)
-"""How to fix a cut at ``#`` outside the reference home: the help of the ``hash-split`` contract and of its key."""
+"""The name of heki's contract of the cuts at ``#`` (scripts/heki_contracts/hash_split.toml), whose baseline sites count
+under ``HASH_SPLIT_KEY`` and whose message is the help of that key."""
 
 
 def heki_boundary_key(rule: str, kind: str) -> str:
@@ -525,10 +500,6 @@ ADVICE = {
         )
         for rule in SOURCE_RULES
     },
-    HASH_SPLIT_KEY: (
-        f"{HASH_SPLIT_ADVICE}; `heki check --config scripts/heki.toml --baseline {HEKI_BASELINE} src` prints each new "
-        "site of the hash-split contract."
-    ),
     "unreadable": (
         "Write the ruff hook's `args:` and `exclude:` as inline values or a block list, without --select or --config "
         "(put those in pyproject.toml), so that the counter can read them."
@@ -1657,6 +1628,10 @@ def _advice(key: str) -> str:
     prefix = heki_boundary_key("EFF201", "")
     if key.startswith(prefix) and (kind := key.removeprefix(prefix)) in BOUNDARY_KINDS:
         return boundary_help(kind)
+    if key == HASH_SPLIT_KEY:
+        (message,) = heki_messages("call-owners", lambda name: name == HASH_SPLIT_CONTRACT)
+        command = f"heki check --config {HEKI_CONFIG} --baseline {HEKI_BASELINE} src"
+        return f"{message}; `{command}` prints each new site of the hash-split contract."
     return ADVICE.get(key, ADVICE.get(_kind(key), ""))
 
 

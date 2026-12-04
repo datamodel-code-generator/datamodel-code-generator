@@ -1941,14 +1941,6 @@ producers = ["SchemaGraphBuilder.schema", "SchemaGraphBuilder.pointer_value", "d
 deep = true
 fail = true
 
-[[effect-boundaries]]
-name = "no-environment-reads"
-scopes = ["datamodel_code_generator.*", "datamodel_code_generator:*", "datamodel_code_generator.*:<module>", "datamodel_code_generator:<module>"]
-forbid = ["reads-environment"]
-import-probes = "report"
-allowed-callees = []
-message = "Output must not depend on the environment the generator runs in: key the decision on an option or a static rule, not on the interpreter, the platform, a variable or an installed package. A read that belongs to the runtime itself (an optional dependency) is paid for by removing another one."
-
 [[call-owners]]
 name = "deep-warnings"
 targets = ["*(stacklevel>2)", "*(stacklevel=<dynamic>)"]
@@ -1959,14 +1951,6 @@ targets-call-each-other = "allow"
 unused-allowances = "error"
 baseline = "never"
 message = "A warning of the parser, model and type modules names its caller's frame (stacklevel=2): list a deeper frame in DEEP_WARNINGS of scripts/build_heki_contracts.py with the frame it names."
-
-[[call-owners]]
-name = "hash-split"
-targets = ['<any>.split("#")', '<any>.rsplit("#")', '<any>.partition("#")', '<any>.rpartition("#")', '<any>.find("#")', '<any>.rfind("#")', '<any>.index("#")', '<any>.rindex("#")', '<any>.split(sep="#")', '<any>.rsplit(sep="#")']
-allowed-callers = ["datamodel_code_generator._json_pointer:*"]
-references = "calls"
-targets-call-each-other = "allow"
-message = "Cut references through the reference home `_json_pointer.py` (`document_part`, `fragment_part`, `reference_tokens`, ...); add a function there when none fits"
 
 [[effect-boundaries]]
 name = "pass:settle_yielding_names"

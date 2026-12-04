@@ -642,7 +642,8 @@ writes from the fact rows of `scripts/fact_tables.py`, the homes and builders of
 `scripts/decision_homes.py` and the concern modules above; it writes a run of
 entries that several lists of one key share once, as a named group of
 `[groups]` that the lists name as `@<group>`.
-Its effect boundary `no-environment-reads` keeps every function and module body
+Its effect boundary `no-environment-reads` (`scripts/heki_contracts/environment.toml`)
+keeps every function and module body
 of the package from reading the environment it runs in: the interpreter's
 version, the platform, a variable, or an installed package through a guarded
 import, `import_module` or `find_spec`. Output that depends on the environment
