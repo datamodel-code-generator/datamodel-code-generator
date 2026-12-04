@@ -1,6 +1,0 @@
-[[change]]
-id = "read-heki-baselines-of-version-7"
-category = "internal"
-title = "Read heki baselines of version 7 in the ratchet"
-summary = "The ratchet counts an entry without a count once in heki baselines of versions 5 to 7, and reads such an entry of another version as unreadable; the package writes the same output."
-refs = ["#7752"]
