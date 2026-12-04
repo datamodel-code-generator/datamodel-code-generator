@@ -962,24 +962,23 @@ def builder_contracts(repo: Repo, records: Iterable[BuilderHome] = BUILDER_HOMES
                     targets_call_each_other="allow",
                 )
             )
-    if held := held_parse_methods(repo, records):
-        contracts.append(
-            _table(
-                "call-owners",
-                name=_joined([f"held:{method.path}:{method.name}" for method in held]),
-                targets=list(
-                    dict.fromkeys(
-                        target
-                        for method in held
-                        for target in protocols.targets(f"{_module(method.path)}.{method.name}")
-                    )
-                ),
-                allowed_callers=table_scopes,
-                references="calls",
-                attribution="lexical",
-                subclasses=True,
-            )
+    contracts += [
+        _table(
+            "call-owners",
+            name=_joined([f"held:{method.path}:{method.name}" for method in held]),
+            targets=list(
+                dict.fromkeys(
+                    target for method in held for target in protocols.targets(f"{_module(method.path)}.{method.name}")
+                )
+            ),
+            allowed_callers=table_scopes,
+            references="calls",
+            attribution="lexical",
+            subclasses=True,
         )
+        for held in [held_parse_methods(repo, records)]
+        if held
+    ]
     return contracts
 
 
