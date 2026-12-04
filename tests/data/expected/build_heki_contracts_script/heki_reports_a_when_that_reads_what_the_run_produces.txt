@@ -10,8 +10,8 @@ src/datamodel_code_generator/parser/_passes/_tables.py:56: EFF201 <module>.<loca
 src/datamodel_code_generator/parser/_passes/_tables.py:56: EFF201 <module>.<locals>.<lambda> pass-when:unresolved-reads:*
 src/datamodel_code_generator/parser/_passes/_tables.py:59: EFF201 <module>.<locals>.<lambda> pass-when:reads:datamodel_code_generator.parser._passes._tables.REGISTRY
 src/datamodel_code_generator/parser/_passes/_tables.py:60: EFF201 <module>.<locals>.<lambda> pass-when:reads:datamodel_code_generator.parser._passes._state._RUN_RECORD
-src/datamodel_code_generator/parser/_passes/_tables.py:62: EFF201 <module>.<locals>.<lambda> pass-when:reads:datamodel_code_generator.parser.base.Parser.through_a_helper
 src/datamodel_code_generator/parser/_passes/_tables.py:72: EFF201 <module>.<locals>.<lambda> pass-when:reads:datamodel_code_generator.parser.base.Parser.in_a_module_loop
 src/datamodel_code_generator/parser/_passes/_tables.py:75: EFF201 <module>.<locals>.<lambda> pass-when:reads:datamodel_code_generator.parser.base.Parser.in_a_segment
 src/datamodel_code_generator/parser/_passes/_tables.py:79: EFF201 <module>.<locals>.<lambda> pass-when:reads:datamodel_code_generator.parser._passes._state._FinalizeState.contexts
+src/datamodel_code_generator/parser/_passes/helpers.py:9: EFF201 reads_a_fact pass-when:reads:datamodel_code_generator.parser.base.Parser.through_a_helper
 src/datamodel_code_generator/parser/_passes/helpers.py:13: EFF201 a_gate_of_a_module pass-when:reads:datamodel_code_generator.parser.base.Parser.in_a_module_function
