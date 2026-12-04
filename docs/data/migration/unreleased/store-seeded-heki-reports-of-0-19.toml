@@ -1,0 +1,9 @@
+[[change]]
+id = "store-seeded-heki-reports-of-0-19"
+category = "docs-text"
+title = "Store the seeded heki reports of 0.19.0"
+summary = "heki 0.19.0 follows a lambda whose body is one call to a project function, so the stored heki report of a pass gate that reads a fact through a helper names the helper, not the lambda; the package writes the same output."
+refs = ["#7774"]
+covers = [
+    "build_heki_contracts_script/heki_reports_a_when_that_reads_what_the_run_produces.txt",
+]
