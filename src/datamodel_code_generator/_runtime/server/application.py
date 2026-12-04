@@ -431,7 +431,8 @@ def build(  # noqa: PLR0913
         if not (_is_sequence(items) and all(isinstance(item, Depends) for item in items)):
             msg = f"operation_dependencies[{name!r}] must be a sequence of Depends(...) values"
             raise TypeError(msg)
-    wiring = Wiring[ServicesT, PrincipalT](services=services, authorize=authorize, dependencies=own)
+    wiring_class: type[Wiring[ServicesT, PrincipalT]] = Wiring
+    wiring = wiring_class(services=services, authorize=authorize, dependencies=own)
     router = RawPathRouter(prefix=prefix, dependencies=dependencies, route_class=RawPathRoute)
     for _, add in routes:
         add(router, wiring)
