@@ -60,13 +60,13 @@ HEKI_SEEDED = Path(__file__).parent / "data" / "heki_seeded"
 
 
 def _contracts_file(path: Path, contracts: Iterable[str], *, unmatched: bool = False) -> None:
-    """Write ``contracts`` failing as scripts/heki.toml writes them, so their findings fail the run as they do there.
+    """Write ``contracts`` with the defaults tables of scripts/heki.toml, so their findings fail the run as there.
 
     With ``unmatched``, an entry that names nothing, or only what a base class declares, is what scripts/heki.toml makes
     it too.
     """
     lint = ["[lint]", *build_heki_contracts.ENTRY_SETTINGS, ""] if unmatched else []
-    path.write_text("\n".join([*lint, *build_heki_contracts.failing(contracts)]), encoding="utf-8")
+    path.write_text("\n".join([*lint, *contracts, *build_heki_contracts.defaults_tables()]), encoding="utf-8")
 
 
 def _seeded_contracts(path: Path) -> Path:

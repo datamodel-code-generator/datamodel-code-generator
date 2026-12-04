@@ -328,7 +328,7 @@ def _held_builds(reads: _Reads, holders: Iterable[tuple[str, SourceModule, list[
 def held_parse_methods(repo: Repo, records: Iterable[BuilderHome], package: str = PACKAGE_DIR) -> list[Home]:
     """Return the parse methods that the entries of the recorded tables hold, which run only through the tables.
 
-    `scripts/build_heki_contracts.py` writes a heki contract per method: only the modules of the tables call it.
+    `scripts/build_heki_contracts.py` writes one heki contract of them: only the modules of the tables call them.
     """
     return sorted(_held_builds(_Reads(repo, package), _holders(repo, records, package)))
 

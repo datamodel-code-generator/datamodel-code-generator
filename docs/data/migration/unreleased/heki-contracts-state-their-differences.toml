@@ -1,0 +1,9 @@
+[[change]]
+id = "heki-contracts-state-their-differences"
+category = "harness"
+title = "The heki contracts state only what differs from their kind"
+summary = "scripts/heki.toml writes static defaults tables and named groups, so the seeded contracts' tables are shorter and the line numbers heki reports move."
+refs = ["#1"]
+covers = [
+    "build_heki_contracts_script/heki_reports_unlisted_dict_keys_and_rows_that_name_nothing.txt",
+]

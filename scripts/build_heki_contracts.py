@@ -113,10 +113,11 @@ that holds it (``attribution = "lexical"``), as the guards of those records do:
   (the interpreter's version, the platform, a variable, an installed package), guarded imports included: output that
   depends on the environment cost review rounds.
 
-Tables of one kind and family that differ only in their ``targets`` are written as one table (`group_contracts`): the
-file holds one table per distinct setting, not one per target. A key with one value in most tables of a kind
-is written once in the kind's defaults table (`kind_defaults`); a table that leaves the key out counts with the value
-heki documents for it (`HEKI_KEY_DEFAULTS`).
+The rows of a generator that differ only in their ``targets`` share one table, named by the first row and ``+<n>``
+for the others (`_joined`): the file holds one table per distinct setting, not one per target. Each kind's defaults
+table (`KIND_DEFAULTS`) says what most of its tables say, and a table states only the keys where it differs, heki's
+own defaults included (`_table`). A run of entries that several lists of one key share is written once as a named
+group (`shared_lists`).
 
 Each effect boundary's report carries the help of its kind, ``BOUNDARY_ADVICE`` of ``scripts/check_ratchets.py``
 (``ENVIRONMENT_ADVICE``, ``PASS_ADVICE``, ``GLUE_ADVICE``, ``DECISION_READ_ADVICE``, ``WHEN_ADVICE``): the ratchet key
@@ -245,7 +246,7 @@ RULES = (
 )
 FAIL = ("IMP101",)
 """The rules whose reports fail the check whatever their tier (``[lint] fail``): ``IMP101`` reports a cycle as a
-warning, and the contracts fail through their own ``fail = true`` (`failing`)."""
+warning, and the contracts fail through ``fail = true`` of their defaults tables (`KIND_DEFAULTS`)."""
 UNMATCHED_ENTRIES = "error"
 """What heki does with a contract entry that names nothing in src: an error, so a row whose attribute or key the code no
 longer has fails the check, in every run, also one over part of the package."""
@@ -322,144 +323,25 @@ def _value(value: object) -> str:
 
 
 def _table(kind: str, **keys: object) -> str:
-    """Return one contract: an array-of-tables entry with its keys in the order given."""
-    return "\n".join([f"[[{kind}]]", *(f"{key.replace('_', '-')} = {_value(v)}" for key, v in keys.items())]) + "\n"
+    """Return one contract: an array-of-tables entry with its keys in the order given.
 
-
-_IDENTITY = frozenset({"name", "targets"})
-"""The keys of a table that name it and say what it judges: tables equal in every other key can share them."""
-
-
-def group_contracts(contracts: Iterable[str]) -> list[str]:
-    """Return the contracts with the tables that differ only in their targets written as one table.
-
-    A table with ``targets`` joins the tables of its kind and family (the name up to the first colon) that hold every
-    other key but ``name`` equal, in any key order, and so allows and forbids exactly what they did: heki checks each
-    target of a table by itself, and a group of ``call-owners`` tables sets ``targets-call-each-other = "report"``, so
-    a call of one of its targets by another is judged as the separate tables judged it. The group stands where its
-    first table stood and lists the targets of its tables in the order they were given, each once; its name is the
-    name of its first table and ``+<n>`` for the n tables that joined it, so the name stays unique and its family
-    stays the prefix a reader searches for. A table without ``targets`` and a table no other joins is written as it
-    was given.
+    A key whose value the defaults table of the kind (`KIND_DEFAULTS`) gives is left out, so a table states only where
+    it differs from its kind.
     """
-    groups: dict[object, list[tuple[str, str, Mapping[str, object], list[str]]]] = {}
-    for text in contracts:
-        ((kind, (table,)),) = tomllib.loads(text).items()
-        settings = tuple(
-            sorted((k, tuple(v) if isinstance(v, list) else v) for k, v in table.items() if k not in _IDENTITY)
-        )
-        key = (kind, table["name"].partition(":")[0], settings) if "targets" in table else object()
-        groups.setdefault(key, []).append((text, kind, table, table.get("targets", [])))
-    return [
-        members[0][0]
-        if len(members) == 1
-        else _table(
-            members[0][1],
-            name=f"{members[0][2]['name']} +{len(members) - 1}",
-            targets=list(dict.fromkeys(target for *_, targets in members for target in targets)),
-            **(
-                {key: value for key, value in members[0][2].items() if key not in _IDENTITY}
-                | ({"targets-call-each-other": "report"} if members[0][1] == "call-owners" else {})
-            ),
-        )
-        for members in groups.values()
-    ]
+    defaults = KIND_DEFAULTS.get(kind, {})
+    written = [(key.replace("_", "-"), value) for key, value in keys.items()]
+    return (
+        "\n".join([
+            f"[[{kind}]]",
+            *(f"{key} = {_value(value)}" for key, value in written if key not in defaults or defaults[key] != value),
+        ])
+        + "\n"
+    )
 
 
-def _hashable(value: object) -> object:
-    """Return the value of a table key in a form that can be counted and compared: a list as a tuple."""
-    return tuple(value) if isinstance(value, list) else value
-
-
-HEKI_KEY_DEFAULTS: Mapping[str, Mapping[str, object]] = {
-    "write-owners": {
-        "unlisted-dict-keys": "ignore",
-        "fresh-objects": "allow",
-        "unresolved": "ignore",
-        "attribution": "call-graph",
-        "own-receiver": "report",
-    },
-    "read-owners": {"unresolved": "ignore", "attribution": "call-graph", "own-receiver": "report"},
-    "call-owners": {
-        "subclasses": True,
-        "unresolved": "ignore",
-        "references": "ignore",
-        "attribution": "call-graph",
-        "own-receiver": "report",
-        "targets-call-each-other": "allow",
-    },
-    "effect-boundaries": {
-        "allowed-callees": [],
-        "write-universe": [],
-        "allow-writes": [],
-        "fresh-objects": "allow",
-        "references": "ignore",
-        "import-probes": "allow",
-        "unresolved": "ignore",
-    },
-    "import-boundaries": {"type-checking": "ignore", "reach": "statement", "unresolved": "ignore"},
-}
-"""The value heki takes for a key a table of a kind leaves out, for the keys whose default is a value and not a choice
-of what to judge (the "Default" column for each kind in the pinned release of heki, documented on
-https://heki.koxudaxi.dev/configuration/: write-owners, read-owners, call-owners, effect-boundaries, import-boundaries).
-The installed package carries no configuration text, so the page is the one source; ``message``, ``fail`` and the keys
-that select what a table judges (targets, scopes, importers, forbidden-*, forbid, read-targets, ...) are not
-listed, since leaving one out is not a value another table could share. ``kind_defaults`` writes a key a table leaves
-out as heki's value where the kind's defaults table gives the key another one."""
-
-
-_MISSING = object()
-"""The marker of a key without a default to compare with."""
-
-
-def _effective(kind: str, table: Mapping[str, object], key: str) -> object:
-    """Return the value heki reads for a key of a table: its own, else the documented default of the key."""
-    return table[key] if key in table else HEKI_KEY_DEFAULTS.get(kind, {}).get(key)
-
-
-def kind_defaults(contracts: Iterable[str]) -> tuple[list[str], list[str]]:
-    """Return the defaults table of each contract kind and the contracts written without the keys it sets.
-
-    A key goes into ``[<kind>-defaults]`` with the value more than half of the kind's tables give it, where the kind
-    has two tables or more, and every table of the kind sets the key or leaves it out for a value heki documents in
-    ``HEKI_KEY_DEFAULTS``; the tables that leave the key out count with heki's value, and name, targets and the keys
-    without a documented default stay out (heki refuses the first two in a defaults table). A table keeps a key only
-    where its value differs from the one it reads otherwise: its own key overrides the default and a list replaces it
-    whole, so a table that left the key out is written with heki's value where the defaults table gives another. Where
-    the common value is heki's own, the defaults table would say nothing, so it is left out and the tables drop the
-    keys that state heki's value.
-    """
-    tables = [next(iter(tomllib.loads(text).items())) for text in contracts]
-    members: dict[str, list[dict[str, object]]] = defaultdict(list)
-    for kind, (table,) in tables:
-        members[kind].append(table)
-    defaults: dict[str, dict[str, object]] = {}
-    for kind, kind_tables in members.items():
-        documented = HEKI_KEY_DEFAULTS.get(kind, {})
-        keys = dict.fromkeys(key for table in kind_tables for key in table if key not in _IDENTITY)
-        for key in [*keys, *(key for key in documented if key not in keys)]:
-            if not all(key in table or key in documented for table in kind_tables):
-                continue
-            ((value, count),) = Counter(_hashable(_effective(kind, table, key)) for table in kind_tables).most_common(1)
-            if 2 * count > len(kind_tables) > 1 and not (key in documented and value == _hashable(documented[key])):
-                defaults.setdefault(kind, {})[key] = next(
-                    _effective(kind, t, key) for t in kind_tables if _hashable(_effective(kind, t, key)) == value
-                )
-    written: list[str] = []
-    for kind, (table,) in tables:
-        kind_values = defaults.get(kind, {})
-        documented = HEKI_KEY_DEFAULTS.get(kind, {})
-        keys = {key: value for key, value in table.items() if not _same(kind_values, documented, key, value)}
-        keys.update({
-            key: documented[key]
-            for key in kind_values
-            if key not in table and key in documented and _hashable(documented[key]) != _hashable(kind_values[key])
-        })
-        written.append(_table(kind, **keys))
-    return [
-        "\n".join([f"[{kind}-defaults]", *(f"{key} = {_value(value)}" for key, value in keys.items())]) + "\n"
-        for kind, keys in defaults.items()
-    ], written
+def _joined(names: list[str]) -> str:
+    """Return the name of a table that holds the rows of ``names``: the first, and ``+<n>`` for the n others."""
+    return f"{names[0]} +{len(names) - 1}" if len(names) > 1 else names[0]
 
 
 _POSITIONAL = frozenset({"lambda-parameters"})
@@ -513,21 +395,6 @@ def shared_lists(tables: Iterable[str]) -> tuple[list[str], list[str]]:
         }
         written.append("\n".join([header, *(f"{key} = {_value(value)}" for key, value in values.items())]) + "\n")
     return (["\n".join(["[groups]", *groups]) + "\n"] if groups else []), written
-
-
-def failing(contracts: Iterable[str]) -> list[str]:
-    """Return the contracts, each with ``fail = true``.
-
-    heki reports every finding of the package as heuristic, which fails a run only where its contract sets ``fail``
-    (or ``[lint] fail`` names its rule): every contract here is a check the package keeps, so each one fails it.
-    """
-    return [contract.removesuffix("\n") + "\nfail = true\n" for contract in contracts]
-
-
-def _same(defaults: Mapping[str, object], documented: Mapping[str, object], key: str, value: object) -> bool:
-    """Return whether a table key states what its kind reads without it: the defaults table's value, else heki's."""
-    read = defaults[key] if key in defaults else documented.get(key, _MISSING)
-    return read is not _MISSING and _hashable(read) == _hashable(value)
 
 
 def _module(path: str) -> str:
@@ -722,7 +589,18 @@ def write_owner_contracts(
         for row in table
         if row.kind is FactKind.BOOKKEEPING
     }
-    contracts.append(_table("write-owners", name="bookkeeping", targets=sorted(bookkeeping), allowed_writers=["*"]))
+    contracts.append(
+        _table(
+            "write-owners",
+            name="bookkeeping",
+            targets=sorted(bookkeeping),
+            allowed_writers=["*"],
+            unresolved="ignore",
+            fresh_objects="allow",
+            attribution="call-graph",
+            unlisted_dict_keys="ignore",
+        )
+    )
     return contracts
 
 
@@ -731,39 +609,52 @@ def store_member_contracts(repo: Repo) -> list[str]:
     methods = _store_methods(repo)
     hooks = sorted({scope for scopes in methods.values() for scope in scopes})
     bookkeeping = {(row.owner, row.attribute) for row in ATTRIBUTE_FACTS if row.kind is FactKind.BOOKKEEPING}
-    contracts: list[str] = []
+    shared: dict[tuple[MemberUse, tuple[str, ...]], list[StoreMember]] = defaultdict(list)
     for member in STORE_MEMBERS:
-        module = _module(member.path)
+        if member.use is not MemberUse.CALL and (member.owner, member.name) not in bookkeeping:
+            message = f"STORE_MEMBERS: {member.owner}.{member.name} has no bookkeeping row in ATTRIBUTE_FACTS"
+            raise SystemExit(message)
         owners = sorted({
             *_scope(STORE_MODULE, ""),
-            *_scope(module, member.owner if member.use is MemberUse.CALL else ""),
+            *_scope(_module(member.path), member.owner if member.use is MemberUse.CALL else ""),
             *(pattern for home in member.homes for pattern in _scope(_module(home), "")),
             *hooks,
         })
-        name = f"store-{member.use.value}:{member.path}:{member.owner}.{member.name}"
-        if member.use is MemberUse.CALL:
+        shared[member.use, tuple(owners)].append(member)
+    contracts: list[str] = []
+    for (use, owners), members in shared.items():
+        name = _joined([f"store-{use.value}:{member.path}:{member.owner}.{member.name}" for member in members])
+        if use is MemberUse.CALL:
             contracts.append(
                 _table(
                     "call-owners",
                     name=name,
-                    targets=[f"{module}.{member.owner}.{member.name}"],
-                    allowed_callers=owners,
+                    targets=[f"{_module(member.path)}.{member.owner}.{member.name}" for member in members],
+                    allowed_callers=list(owners),
                     references="calls",
                     own_receiver="allow",
                     unresolved="report",
                     attribution="lexical",
+                    subclasses=True,
                 )
             )
             continue
-        if (member.owner, member.name) not in bookkeeping:
-            message = f"STORE_MEMBERS: {member.owner}.{member.name} has no bookkeeping row in ATTRIBUTE_FACTS"
-            raise SystemExit(message)
-        kind, allowed = (
-            ("read-owners", "allowed_readers") if member.use is MemberUse.READ else ("write-owners", "allowed_writers")
+        kind, keys = (
+            ("read-owners", {"allowed_readers": list(owners)})
+            if use is MemberUse.READ
+            else (
+                "write-owners",
+                {"allowed_writers": list(owners), "fresh_objects": "allow", "unlisted_dict_keys": "ignore"},
+            )
         )
         contracts.append(
             _table(
-                kind, name=name, targets=[f"{member.owner}.{member.name}"], **{allowed: owners}, attribution="lexical"
+                kind,
+                name=name,
+                targets=[f"{member.owner}.{member.name}" for member in members],
+                **keys,
+                unresolved="ignore",
+                attribution="lexical",
             )
         )
     return contracts
@@ -801,27 +692,34 @@ def _caller_patterns(repo: Repo, caller: Caller, layers: Mapping[str, list[str]]
 
 
 def decision_home_contracts(repo: Repo, records: Iterable[DecisionHome] = DECISION_HOMES) -> list[str]:
-    """Return a ``call-owners`` contract per def or class home of records that `checked_homes` returns.
+    """Return a ``call-owners`` contract per set of callers of the def and class homes that `checked_homes` returns.
 
     A run-time read of the home outside the home modules and the callers of every row that holds it is a finding, in
     the scope that makes it; an unrouted place is no caller.
     """
-    contracts: dict[Home, str] = {}
+    allowed: dict[Home, list[str]] = {}
     layers = import_layers(repo)
     for home, _, modules, callers in checked_homes(repo, records):
-        allowed = {f"{_module(module)}:*" for module in modules}
-        allowed.update(pattern for caller in callers for pattern in _caller_patterns(repo, caller, layers))
-        contracts[home] = _table(
+        allowed[home] = sorted({
+            *(f"{_module(module)}:*" for module in modules),
+            *(pattern for caller in callers for pattern in _caller_patterns(repo, caller, layers)),
+        })
+    shared: dict[tuple[str, ...], list[Home]] = defaultdict(list)
+    for home in sorted(allowed):
+        shared[tuple(allowed[home])].append(home)
+    return [
+        _table(
             "call-owners",
-            name=f"home:{home.path}:{home.name}",
-            targets=[f"{_module(home.path)}.{home.name}"],
+            name=_joined([f"home:{home.path}:{home.name}" for home in homes]),
+            targets=[f"{_module(home.path)}.{home.name}" for home in homes],
             targets_call_each_other="report",
-            allowed_callers=sorted(allowed),
+            allowed_callers=list(callers),
             references="reads",
             subclasses=False,
             attribution="lexical",
         )
-    return [contracts[home] for home in sorted(contracts)]
+        for callers, homes in shared.items()
+    ]
 
 
 def decision_writer_contracts(repo: Repo, decls: Mapping[str, PassDecl] = DECISION_DECLS) -> list[str]:
@@ -848,16 +746,21 @@ def decision_writer_contracts(repo: Repo, decls: Mapping[str, PassDecl] = DECISI
         for method in sorted(name.removeprefix(prefix) for name in _package_functions(repo) if name.startswith(prefix))
         if not method.startswith("_") and "." not in method and method not in claimed
     ]
+    methods: dict[str, list[str]] = defaultdict(list)
+    for method, path in callers:
+        methods[path].append(method)
     return [
         _table(
             "call-owners",
-            name=f"decision-writer:{method}",
-            targets=[f"{module}:{owner}.{method}"],
+            name=_joined([f"decision-writer:{method}" for method in names]),
+            targets=list(dict.fromkeys(f"{module}:{owner}.{method}" for method in names)),
             allowed_callers=_scope(_module(path), ""),
             attribution="call-graph",
             unresolved="report",
+            references="ignore",
+            subclasses=True,
         )
-        for method, path in callers
+        for path, names in methods.items()
     ]
 
 
@@ -933,6 +836,9 @@ def import_ledger_contracts(
             targets=targets,
             allowed_callers=allowed,
             attribution="lexical",
+            references="ignore",
+            subclasses=True,
+            targets_call_each_other="allow",
         )
     ]
 
@@ -945,17 +851,17 @@ def store_operation_contracts(operations: Iterable[str] = GENERATION_STORE_MUTAT
     cannot tie to a class (``store-op:``); only the store module makes a ``GraphBuilder`` (``graph-builder``).
     """
     builder_module, _, builder = GRAPH_BUILDER.rpartition(".")
+    names = sorted(operations)
     return [
-        *(
-            _table(
-                "call-owners",
-                name=f"store-op:{operation}",
-                targets=[f"{STORE_MODULE}:GenerationStore.{operation}"],
-                allowed_callers=_scope(STORE_MODULE, ""),
-                unresolved="report",
-                attribution="lexical",
-            )
-            for operation in sorted(operations)
+        _table(
+            "call-owners",
+            name=_joined([f"store-op:{operation}" for operation in names]),
+            targets=[f"{STORE_MODULE}:GenerationStore.{operation}" for operation in names],
+            allowed_callers=_scope(STORE_MODULE, ""),
+            unresolved="report",
+            attribution="lexical",
+            references="ignore",
+            subclasses=True,
         ),
         _table(
             "call-owners",
@@ -963,6 +869,8 @@ def store_operation_contracts(operations: Iterable[str] = GENERATION_STORE_MUTAT
             targets=[f"{builder_module}:{builder}"],
             allowed_callers=_scope(STORE_MODULE, ""),
             attribution="lexical",
+            references="ignore",
+            subclasses=True,
         ),
     ]
 
@@ -1017,8 +925,8 @@ def builder_contracts(repo: Repo, records: Iterable[BuilderHome] = BUILDER_HOMES
     A table is read only by its builder and the scopes that only ask it for ``typed_children``. A call with a mark of a
     record is made only by its builder and parts; under its ``within`` directory, by no other function of those
     modules. Constructing a subclass of a marked class builds the output too, and every target that is a member of a
-    class also names that member of each Protocol declaring it. Each parse method has a contract of its own: heki lets
-    the targets of one contract call each other.
+    class also names that member of each Protocol declaring it. The held parse methods share one contract, whose
+    targets may not call each other (``targets-call-each-other``), so each is judged as a contract of its own would.
     """
     contracts: list[str] = []
     protocols = _Protocols(repo)
@@ -1035,6 +943,7 @@ def builder_contracts(repo: Repo, records: Iterable[BuilderHome] = BUILDER_HOMES
                     targets=protocols.targets(f"{_module(record.table.path)}.{record.table.name}"),
                     allowed_readers=[*builder, *readers],
                     attribution="lexical",
+                    unresolved="ignore",
                 )
             )
         if record.marks:
@@ -1048,19 +957,29 @@ def builder_contracts(repo: Repo, records: Iterable[BuilderHome] = BUILDER_HOMES
                     allowed_callers=[*builder, *parts],
                     **({"forbidden_callers": within} if within else {}),
                     attribution="lexical",
+                    references="ignore",
+                    subclasses=True,
+                    targets_call_each_other="allow",
                 )
             )
-    contracts += [
-        _table(
-            "call-owners",
-            name=f"held:{method.path}:{method.name}",
-            targets=protocols.targets(f"{_module(method.path)}.{method.name}"),
-            allowed_callers=table_scopes,
-            references="calls",
-            attribution="lexical",
+    if held := held_parse_methods(repo, records):
+        contracts.append(
+            _table(
+                "call-owners",
+                name=_joined([f"held:{method.path}:{method.name}" for method in held]),
+                targets=list(
+                    dict.fromkeys(
+                        target
+                        for method in held
+                        for target in protocols.targets(f"{_module(method.path)}.{method.name}")
+                    )
+                ),
+                allowed_callers=table_scopes,
+                references="calls",
+                attribution="lexical",
+                subclasses=True,
+            )
         )
-        for method in held_parse_methods(repo, records)
-    ]
     return contracts
 
 
@@ -1091,6 +1010,7 @@ def pipeline_contracts(repo: Repo) -> list[str]:
             allowed_callers=_scope(_module(FINAL_FACTS_SITE.path), FINAL_FACTS_SITE.name),
             references="reads",
             attribution="lexical",
+            subclasses=True,
         ),
         _table(
             "call-owners",
@@ -1099,6 +1019,9 @@ def pipeline_contracts(repo: Repo) -> list[str]:
             allowed_callers=body,
             unresolved="report",
             attribution="lexical",
+            references="ignore",
+            subclasses=True,
+            targets_call_each_other="allow",
         ),
         _table(
             "read-owners",
@@ -1161,11 +1084,17 @@ def host_contracts(repo: Repo) -> list[str]:
             targets=targets,
             **{f"forbidden_{role}": concerns},
             **keys,
+            **own,
         )
-        for kind, use, role in (
-            ("read-owners", "read", "readers"),
-            ("call-owners", "call", "callers"),
-            ("write-owners", "write", "writers"),
+        for kind, use, role, own in (
+            ("read-owners", "read", "readers", {}),
+            (
+                "call-owners",
+                "call",
+                "callers",
+                {"references": "ignore", "subclasses": True, "targets_call_each_other": "allow"},
+            ),
+            ("write-owners", "write", "writers", {"fresh_objects": "allow", "unlisted_dict_keys": "ignore"}),
         )
     ]
 
@@ -1677,6 +1606,10 @@ def architecture_contracts(repo: Repo, *, partial: bool = False) -> list[str]:
         msg = f"architecture contracts allow functions the package does not define: {', '.join(missing)}"
         raise ValueError(msg)
     role = {"read-owners": "readers", "call-owners": "callers", "write-owners": "writers"}
+    unset: dict[str, dict[str, object]] = {
+        "call-owners": {"references": "ignore", "subclasses": True, "targets_call_each_other": "allow"},
+        "write-owners": {"unlisted_dict_keys": "ignore"},
+    }
     return [
         _table(
             kind,
@@ -1684,7 +1617,7 @@ def architecture_contracts(repo: Repo, *, partial: bool = False) -> list[str]:
             targets=targets,
             **{f"forbidden_{role[kind]}": forbidden},
             **({f"allowed_{role[kind]}": [*allowed, *exempt]} if allowed or exempt else {}),
-            **keys,
+            **{**unset.get(kind, {}), **keys},
             attribution="lexical",
             **({} if "references" in keys else {"unresolved": "report"}),
             message=message,
@@ -1715,6 +1648,7 @@ def environment_contracts() -> list[str]:
             scopes=[f"{PACKAGE}.*", f"{PACKAGE}:*", f"{PACKAGE}.*:<module>", f"{PACKAGE}:<module>"],
             forbid=["reads-environment"],
             import_probes="report",
+            allowed_callees=[],
             message=ENVIRONMENT_ADVICE,
         )
     ]
@@ -1757,6 +1691,7 @@ def deep_warning_contracts(records: Mapping[tuple[str, str], str] = DEEP_WARNING
             references="calls",
             attribution="lexical",
             subclasses=False,
+            targets_call_each_other="allow",
             unused_allowances="error",
             baseline="never",
             message=DEEP_WARNING_ADVICE,
@@ -1782,6 +1717,7 @@ def hash_split_contracts() -> list[str]:
             references="calls",
             attribution="lexical",
             subclasses=False,
+            targets_call_each_other="allow",
             message=HASH_SPLIT_ADVICE,
         )
     ]
@@ -1797,7 +1733,7 @@ def shared_object_contracts(repo: Repo, producers: Iterable[tuple[str, str]] = S
             message = f"SHARED_PRODUCERS: {path} defines no function {name}"
             raise SystemExit(message)
         names.append(name if "." in name else f"{module}.{name}")
-    return [_table("readonly-returns", name="schema-graph-shared-objects", producers=names, deep=True)]
+    return [_table("readonly-returns", name="schema-graph-shared-objects", producers=names, deep=True, fail=True)]
 
 
 TABLES = "parser/_passes/_tables.py"
@@ -1817,6 +1753,41 @@ FRAME_READERS: Final[Mapping[str, str]] = {
 heki models no frame object (``heki assumptions``: frame introspection), so a pass that warns reaches calls it cannot
 judge; they write no attribute of the graph, so each pass boundary and the glue allow them (``allowed-callees``).
 """
+KIND_DEFAULTS: Final[Mapping[str, Mapping[str, object]]] = {
+    "write-owners": {
+        "unresolved": "report",
+        "fresh-objects": "report",
+        "attribution": "lexical",
+        "unlisted-dict-keys": "report",
+        "fail": True,
+    },
+    "call-owners": {
+        "references": "reads",
+        "attribution": "lexical",
+        "targets-call-each-other": "report",
+        "fail": True,
+        "subclasses": False,
+    },
+    "read-owners": {"attribution": "lexical", "fail": True, "unresolved": "report"},
+    "effect-boundaries": {"allowed-callees": sorted(FRAME_READERS), "message": PASS_ADVICE, "fail": True},
+    "import-boundaries": {"type-checking": "report", "unresolved": "report", "fail": True},
+}
+"""The ``[<kind>-defaults]`` table of each contract kind: what most of its tables say, which `_table` leaves out.
+
+Every contract fails the run: heki reports each finding of the package as heuristic, which fails it only where its
+contract sets ``fail`` (or ``[lint] fail`` names its rule). A table that means another value states it, also heki's
+own default for a key the kind's defaults table sets (``attribution = "call-graph"``, ``subclasses = true``).
+"""
+
+
+def defaults_tables() -> list[str]:
+    """Return the ``[<kind>-defaults]`` tables of `KIND_DEFAULTS`."""
+    return [
+        "\n".join([f"[{kind}-defaults]", *(f"{key} = {_value(value)}" for key, value in keys.items())]) + "\n"
+        for kind, keys in KIND_DEFAULTS.items()
+    ]
+
+
 PARSER_CLASS = f"{PACKAGE}.parser.base.Parser"
 """The parser a table step's ``self`` is: a method it calls is any parser class's method of that name."""
 MODEL_CLASS = f"{PACKAGE}.model.base.DataModel"
@@ -2221,6 +2192,7 @@ def when_contracts(repo: Repo, options: Iterable[str] = WHEN_OPTIONS) -> list[st
             unresolved="report",
             unused_allowances="error",
             baseline="never",
+            allowed_callees=[],
             message=WHEN_ADVICE,
         )
     ]
@@ -2234,30 +2206,26 @@ def required_version() -> str:
 def generate() -> str:
     """Return the contents of scripts/heki.toml."""
     repo = Repo(ROOT, Page([], [], [], []))
-    defaults, contracts = kind_defaults(
-        failing(
-            group_contracts([
-                *write_owner_contracts(repo),
-                *store_member_contracts(repo),
-                *store_operation_contracts(),
-                *decision_home_contracts(repo),
-                *decision_writer_contracts(repo),
-                *decision_contracts(repo),
-                *import_ledger_contracts(repo),
-                *builder_contracts(repo),
-                *host_contracts(repo),
-                *import_boundary_contracts(repo),
-                *architecture_contracts(repo),
-                *pipeline_contracts(repo),
-                *shared_object_contracts(repo),
-                *environment_contracts(),
-                *deep_warning_contracts(),
-                *hash_split_contracts(),
-                *finality_contracts(repo),
-                *when_contracts(repo),
-            ])
-        )
-    )
+    contracts = [
+        *write_owner_contracts(repo),
+        *store_member_contracts(repo),
+        *store_operation_contracts(),
+        *decision_home_contracts(repo),
+        *decision_writer_contracts(repo),
+        *decision_contracts(repo),
+        *import_ledger_contracts(repo),
+        *builder_contracts(repo),
+        *host_contracts(repo),
+        *import_boundary_contracts(repo),
+        *architecture_contracts(repo),
+        *pipeline_contracts(repo),
+        *shared_object_contracts(repo),
+        *environment_contracts(),
+        *deep_warning_contracts(),
+        *hash_split_contracts(),
+        *finality_contracts(repo),
+        *when_contracts(repo),
+    ]
     head = "\n".join([
         HEADER,
         f"required-version = {_quote(required_version())}",
@@ -2271,7 +2239,7 @@ def generate() -> str:
         f"cycle-edges = {_array(IMPORT_EDGES)}",
         "",
     ])
-    groups, tables = shared_lists([*defaults, *contracts])
+    groups, tables = shared_lists([*defaults_tables(), *contracts])
     return "\n".join([head, *groups, *deep_warning_groups(), *tables])
 
 
