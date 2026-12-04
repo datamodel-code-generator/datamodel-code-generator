@@ -187,15 +187,15 @@ def heki_tables(key: str, root: Path = HEKI_ROOT) -> list[dict[str, object]]:
 def heki_messages(kind: str, named: Callable[[str], bool]) -> set[str]:
     """Return the messages of the contracts of a kind whose name ``named`` takes, each its own or its defaults table's.
 
-    The configuration is read when a help is printed, not when the script loads: the base revision's copy of this
-    script counts a tree without it.
+    A contract without either prints no help and adds none. The configuration is read when a help is printed, not
+    when the script loads: the base revision's copy of this script counts a tree without it.
     """
     default = next(iter(heki_tables(f"{kind}-defaults")), {}).get("message")
-    found = {table.get("message", default) for table in heki_tables(kind) if named(str(table["name"]))}
-    if not all(isinstance(message, str) for message in found):
-        msg = f"a {kind} contract of {HEKI_CONFIG} has no message"
-        raise TypeError(msg)
-    return {str(message) for message in found}
+    return {
+        message
+        for table in heki_tables(kind)
+        if named(str(table["name"])) and isinstance(message := table.get("message", default), str)
+    }
 
 
 def boundary_help(kind: str) -> str:

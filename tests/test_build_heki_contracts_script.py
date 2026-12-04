@@ -1319,7 +1319,14 @@ def test_each_effect_boundary_carries_the_help_its_ratchet_prints() -> None:
         )
         for kind in kinds
     }
+    default = check_ratchets.heki_tables("effect-boundaries-defaults")[0].get("message")
+    silent = [
+        boundary["name"]
+        for boundary in check_ratchets.heki_tables("effect-boundaries")
+        if not isinstance(boundary.get("message", default), str)
+    ]
 
+    assert silent == []
     assert {kind: found for kind, found in helps.items() if len(found) != 1} == {}
     assert kinds == check_ratchets.BOUNDARY_KINDS
     assert {check_ratchets.boundary_kind(target) for target in targets} <= kinds
