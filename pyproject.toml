@@ -252,6 +252,7 @@ lint.per-file-ignores."!src/datamodel_code_generator/{model/_field_imports,parse
   "banned-api", # The ban holds sys._getframe where private-member-access is off; elsewhere that rule reports it.
 ]
 lint.per-file-ignores."scripts/*.py" = [
+  "D1",                         # scripts are no public API: a docstring is written where it says more than the names
   "implicit-namespace-package", # no implicit namespace
   "print",                      # print is fine for CLI scripts
   "S",                          # subprocess security is fine for build scripts
@@ -340,6 +341,7 @@ lint.per-file-ignores."src/datamodel_code_generator/watch.py" = [
   "print", # A CLI module writes its output with print.
 ]
 lint.per-file-ignores."tests/**/*.py" = [
+  "D1",                                 # tests are no public API: a docstring is written where it says more than the names
   "FBT",                                # don't care about booleans as positional arguments in tests
   "implicit-namespace-package",         # no implicit namespace
   "import-outside-top-level",           # local imports in tests are fine
