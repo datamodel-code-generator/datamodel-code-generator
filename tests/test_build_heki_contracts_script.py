@@ -850,7 +850,7 @@ def test_store_members_name_a_method_or_a_bookkeeping_row(
 def test_shared_producers_name_a_function_the_package_defines() -> None:
     """Each producer of a ``readonly-returns`` contract names a function the package defines.
 
-    heki reports no producer that names nothing, as it does for the entries of the other kinds.
+    heki 0.18.0 reports a full name that names nothing, but not a short ``Class.method`` one.
     """
     repo = build_heki_contracts.Repo(ROOT, build_heki_contracts.Page([], [], [], []))
     producers = {
@@ -1327,6 +1327,11 @@ def test_each_effect_boundary_carries_the_help_its_ratchet_prints() -> None:
     ]
 
     assert silent == []
+    assert {
+        check_ratchets.boundary_kind(str(boundary["name"]))
+        for boundary in check_ratchets.heki_tables("effect-boundaries")
+        if "message" not in boundary
+    } <= {"pass"}
     assert {kind: found for kind, found in helps.items() if len(found) != 1} == {}
     assert kinds == check_ratchets.BOUNDARY_KINDS
     assert {check_ratchets.boundary_kind(target) for target in targets} <= kinds

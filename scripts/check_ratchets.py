@@ -1624,7 +1624,7 @@ def _advice(key: str) -> str:
     if key.startswith(prefix) and (kind := key.removeprefix(prefix)) in BOUNDARY_KINDS:
         return boundary_help(kind)
     if key == HASH_SPLIT_KEY:
-        (message,) = heki_messages("call-owners", lambda name: name == HASH_SPLIT_CONTRACT)
+        message = " ".join(sorted(heki_messages("call-owners", lambda name: name == HASH_SPLIT_CONTRACT)))
         command = f"heki check --config {HEKI_CONFIG} --baseline {HEKI_BASELINE} src"
         return f"{message}; `{command}` prints each new site of the hash-split contract."
     return ADVICE.get(key, ADVICE.get(_kind(key), ""))

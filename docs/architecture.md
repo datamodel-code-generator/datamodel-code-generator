@@ -1303,7 +1303,7 @@ whose import boundary in `scripts/heki.toml` holds that), so the checkers can re
 
 heki checks the writes against that table: `scripts/build_heki_contracts.py` turns the `fact`, `presentation` and
 `cache` rows of model-graph owners, and the model lists of the parser run state (`Parser.results`,
-`ModuleContext.models`), into `write-owners` contracts of `scripts/heki.toml` that only the store operations a row
+`ModuleContext.models`), into `write-owners` contracts of `scripts/heki_contracts/generated.toml` that only the store operations a row
 names, and the store module, may write. heki judges each write in the function that makes it (`attribution =
 "lexical"`): an assignment, `del`, augmented assignment, `setattr` with a literal name, an item write or a list, dict
 or set mutator, also through an alias, a `__dict__` entry whose key a row names, and a `cached_property` on a
@@ -2133,7 +2133,7 @@ paths:
   `types.py` exports, are views of its rows.
 
 heki holds the imports of these rules: `scripts/build_heki_contracts.py` writes one `[[import-boundaries]]` contract
-per rule into `scripts/heki.toml`, its importers the modules of a layer that `scripts/_package_layers.py`
+per rule into `scripts/heki_contracts/generated.toml`, its importers the modules of a layer that `scripts/_package_layers.py`
 classifies, and every import counts, lazy, by name and under `TYPE_CHECKING` too; an import heki cannot name is
 reported (`IMP202`), so the baseline counts the imports of modules only the run knows: a relative import that leaves
 the top-level package, and a call that may be `importlib.import_module` or `__import__` through another object or a

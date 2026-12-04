@@ -770,7 +770,7 @@ of using `Reference.children` as a reverse index.
 
 heki checks every write of a fact, presentation or cache attribute of the
 graph: `scripts/build_heki_contracts.py` writes a `write-owners` contract of
-`scripts/heki.toml` for the rows of `scripts/fact_tables.py` (and for the model
+`scripts/heki_contracts/generated.toml` for the rows of `scripts/fact_tables.py` (and for the model
 lists of the parser run state, `Parser.results` and `ModuleContext.models`)
 that only the store operations the rows name may write. Each write is judged in
 the function that makes it, whether a test reaches it or not; no run-time check
@@ -846,7 +846,7 @@ list only shrinks. A new pass is declared in `scripts/pass_decls.py` and gets an
 tables of `Parser`; the check runs it inside the scope of that declaration (`tests/checks/parse.py:run_pass`), building
 the declarations refuses a contradiction in them, `scripts/check_pass_pipeline.py` checks the tables and their order, and a test that fails with "... undeclared: ..."
 made a write its pass does not declare. heki checks the same declarations statically, only for the calls it resolves:
-the `pass:<name>` boundaries of `scripts/heki.toml`, which `scripts/build_heki_contracts.py` builds from the
+the `pass:<name>` boundaries of `scripts/heki_contracts/generated.toml`, which `scripts/build_heki_contracts.py` builds from the
 declarations and the fact tables, report a write of a row whose facts the pass does not declare, or after they are
 frozen, and the `pass-glue` boundary a fact write between the passes. Most passes also reach calls and writes heki
 cannot resolve (a `getattr` call, a method of a protocol or of an object of unknown class, a callable kept in a table),

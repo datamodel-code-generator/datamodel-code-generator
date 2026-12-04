@@ -1,7 +1,8 @@
 # The schema objects and loaded documents that the schema graph validates once and gives to every reader of a parse,
 # and the schema sites the OpenAPI parser keeps, deep: no function writes an object they return, or a part of it,
 # directly or through the functions that return it.
-# heki reports no producer that names nothing: tests/test_build_heki_contracts_script.py checks each names a function.
+# heki 0.18.0 reports a producer full name that names nothing, but not a short `Class.method` one:
+# tests/test_build_heki_contracts_script.py checks that each names a function.
 
 [[readonly-returns]]
 name = "schema-graph-shared-objects"

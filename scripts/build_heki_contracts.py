@@ -1771,7 +1771,7 @@ def when_state_group(repo: Repo) -> list[str]:
 
 
 def generate() -> str:
-    """Return the contents of scripts/heki.toml."""
+    """Return the contents of scripts/heki_contracts/generated.toml."""
     repo = Repo(ROOT, Page([], [], [], []))
     contracts = [
         *write_owner_contracts(repo),
@@ -1791,9 +1791,11 @@ def generate() -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Write scripts/heki.toml, or with ``--check`` report whether it is up to date."""
+    """Write scripts/heki_contracts/generated.toml, or with ``--check`` report whether it is up to date."""
     parser = argparse.ArgumentParser(description=__doc__.partition("\n")[0])
-    parser.add_argument("--check", action="store_true", help="exit 1 where scripts/heki.toml is not up to date")
+    parser.add_argument(
+        "--check", action="store_true", help="exit 1 where scripts/heki_contracts/generated.toml is not up to date"
+    )
     args = parser.parse_args(argv)
     text = generate()
     if args.check:
