@@ -314,7 +314,6 @@ class CallArguments:
         self.factory: Kwarg | None = None
 
     def __contains__(self, name: str) -> bool:
-        """Return whether the call has an argument ``name``."""
         return name in self._entries
 
     def get(self, name: str) -> Any:

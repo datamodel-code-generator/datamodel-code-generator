@@ -114,7 +114,6 @@ def _ranges(texts: Iterable[str]) -> list[tuple[int, int]]:
 
 
 def _without(ranges: Sequence[tuple[int, int]], code_points: Iterable[int]) -> list[tuple[int, int]]:
-    """Return ranges without the given code points."""
     points = sorted(code_points)
     result: list[tuple[int, int]] = []
     for start, end in ranges:

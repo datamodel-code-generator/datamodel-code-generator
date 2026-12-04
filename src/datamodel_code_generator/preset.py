@@ -476,7 +476,7 @@ class PresetOptionGroup:
         return tuple(_config_item_to_cli_option(item) for item in self.config.items())
 
     def applies_to(self, context: PresetContext) -> bool:
-        """Return whether this option group applies to a preset context."""
+        """Treat an empty list of input or output types as every type; the target Python version decides last."""
         if self.input_file_types and context.input_file_type not in self.input_file_types:
             return False
         if self.output_model_types and context.output_model_type not in self.output_model_types:

@@ -81,7 +81,7 @@ def _non_typename_names(fields: Iterable[DataModelFieldBase]) -> set[str]:
 
 
 def build_graphql_schema(schema_str: str, *, source: str | None = None) -> graphql.GraphQLSchema:
-    """Build a graphql schema from a string."""
+    """Raise `InvalidFileFormatError` on a syntax error; the schema comes back sorted by name, not in source order."""
     try:
         schema = graphql.build_schema(schema_str)
     except graphql.GraphQLSyntaxError as exc:

@@ -87,7 +87,6 @@ class RefSite:
 
 
 def site_of(key: SiteKey, occurrence: SiteOccurrence, provenance: Provenance) -> RefSite:
-    """Return the site ``key`` of ``occurrence``."""
     return RefSite(key, *occurrence, provenance)
 
 

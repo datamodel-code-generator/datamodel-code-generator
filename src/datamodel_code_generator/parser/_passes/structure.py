@@ -703,7 +703,6 @@ def compute_internal_module_path(
     *,
     base_name: str = "_internal",
 ) -> tuple[str, ...]:
-    """Compute the internal module path for an SCC."""
     directories = [get_module_directory(m) for m in sorted(scc_modules)]
 
     if not directories or any(not d for d in directories):
