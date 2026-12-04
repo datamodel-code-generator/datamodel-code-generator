@@ -1,0 +1,9 @@
+exit: 0
+tests/main/test_sites.py:8: output-name: name=backend
+tests/main/test_sites.py:9: output-name: name=f'{backend}_model'
+tests/main/test_sites.py:10: output-name: name='tree' if changed else 'model'
+tests/main/test_sites.py:11: output-name: suffix='.snapshot'
+tests/main/test_sites.py:14: output-name: name=name
+
+rule counts:
+  output-name: 5 (ratchet); fix: pass name= a literal saying what the output is (`stdout`, `model`) or the loop variable of a literal tuple, and let the test id carry the case; keep suffix= to `.py` or `.json`

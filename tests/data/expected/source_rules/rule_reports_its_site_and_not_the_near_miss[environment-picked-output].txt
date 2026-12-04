@@ -1,0 +1,7 @@
+exit: 1
+tests/test_sites.py:7: environment-picked-output: version:body@6
+tests/test_sites.py:9: environment-picked-output: version:else@6
+tests/test_sites.py:13: environment-picked-output: platform:body@12
+
+rule counts:
+  environment-picked-output: 3 (absolute); fix: compare the output unconditionally and name the deciding fact with varies_with= (an entry of tests/capabilities.py)

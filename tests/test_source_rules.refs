@@ -37,9 +37,11 @@ clone-bodies	source_rules/rule_reports_its_site_and_not_the_near_miss[clone-bodi
 dead-capability	source_rules/rule_reports_its_site_and_not_the_near_miss[dead-capability].txt
 doc-citations	source_rules/rule_reports_its_site_and_not_the_near_miss[doc-citations].txt
 ellipsis-statement	source_rules/rule_reports_its_site_and_not_the_near_miss[ellipsis-statement].txt
+environment-picked-output	source_rules/rule_reports_its_site_and_not_the_near_miss[environment-picked-output].txt
 flaky-test-workarounds	source_rules/rule_reports_its_site_and_not_the_near_miss[flaky-test-workarounds].txt
 globals-registry	source_rules/rule_reports_its_site_and_not_the_near_miss[globals-registry].txt
 never-run	source_rules/rule_reports_its_site_and_not_the_near_miss[never-run].txt
+output-name	source_rules/rule_reports_its_site_and_not_the_near_miss[output-name].txt
 portable-names	source_rules/rule_reports_its_site_and_not_the_near_miss[portable-names].txt
 posix-only-call	source_rules/rule_reports_its_site_and_not_the_near_miss[posix-only-call].txt
 private-reexport	source_rules/rule_reports_its_site_and_not_the_near_miss[private-reexport].txt

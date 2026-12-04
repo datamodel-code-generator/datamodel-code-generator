@@ -67,6 +67,26 @@ SLEEP_ALLOWLIST = "scripts/test_sleep_allowlist.toml"
 RERUN_MODULES = frozenset({"flaky", "pytest_rerunfailures", "rerunfailures"})
 TEST_DATA = "tests/data/"
 CAPABILITY_HOME = "tests/capabilities.py"
+STORED_OUTPUT_HELPERS = frozenset({
+    "assert_directory_content",
+    "assert_exact_directory_content",
+    "assert_generated_modules_output",
+    "assert_generated_runtime_package",
+    "assert_output",
+    "assert_parser_modules",
+    "assert_parser_results",
+    "run_generate_and_assert",
+    "run_generate_file_and_assert",
+    "run_main_and_assert",
+    "run_main_url_and_assert",
+})
+"""The helpers of the test harness that store an output under the running test's derived label, by name."""
+STORED_OUTPUT_HOMES = frozenset({"tests/conftest.py", "tests/main/conftest.py"})
+"""The modules that define the stored-output helpers and forward the names their callers pass."""
+OUTPUT_SUFFIXES = frozenset({".py", ".json"})
+"""The suffixes a test may give a stored output: the file types the docs and the tools read."""
+ENVIRONMENT_TESTS = frozenset({"version", "platform"})
+"""The kinds of condition (`Condition.kind`) that pick an environment."""
 CHECKOUT_INPUTS = ("pyproject.toml", CAPABILITY_HOME)
 """Files this script reads from its own checkout where a counted tree lacks them or they give no answer.
 
@@ -1842,6 +1862,94 @@ def portable_names(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
                 yield Finding(module.rel, line, "portable-names", f"key {key!r} names a file: {reason}")
 
 
+def _stored_output_calls(module: Module) -> Iterator[ast.Call]:
+    """Yield the calls of a stored-output helper of the test harness (`STORED_OUTPUT_HELPERS`), read by origin."""
+    model = module.model
+    for node in module.nodes:
+        if isinstance(node, ast.Call) and (origin := model.origin(node.func)) is not None:
+            package, _, name = origin.rpartition(".")
+            if package.split(".")[0] == TESTS and name in STORED_OUTPUT_HELPERS:
+                yield node
+
+
+def _loop_elements(names: _Names, iterable: ast.expr, position: tuple[int, ...]) -> list[ast.expr | None]:
+    """Return what a loop target at ``position`` takes from each item of a literal collection, ``zip`` of them too.
+
+    A starred item of the collection is replaced by the items of what it unpacks; None stands for a part that is not
+    an expression of the source.
+    """
+    if isinstance(iterable, ast.Call) and names.model.origin(iterable.func) == "builtins.zip":
+        if not position or not -len(iterable.args) <= position[0] < len(iterable.args):
+            return [None]
+        return _loop_elements(names, iterable.args[position[0]], position[1:])
+    elements: list[ast.expr | None] = []
+    for item in names.items(iterable):
+        if isinstance(item, ast.Starred):
+            elements += _loop_elements(names, item.value, position)
+        else:
+            elements.append(_element(item, position))
+    return elements
+
+
+def _role_literal(names: _Names, node: ast.expr) -> bool:
+    """Tell whether an output name is a string literal or the loop variable of a literal collection of strings."""
+    if isinstance(node, ast.Constant):
+        return isinstance(node.value, str)
+    if not isinstance(node, ast.Name) or (reference := names.heads.get(node)) is None:
+        return False
+    bindings = names.model.resolve(reference.node).bindings
+    elements: list[ast.expr | None] = []
+    for binding in bindings:
+        assigned = names.model.assignment(binding.node)
+        if binding.kind not in {"for", "comprehension"} or assigned is None:
+            return False
+        elements += _loop_elements(names, assigned.value, assigned.position)
+    return bool(elements) and all(
+        isinstance(element, ast.Constant) and isinstance(element.value, str) for element in elements
+    )
+
+
+def output_name(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
+    """Report a ``name=`` or ``suffix=`` of a stored-output helper call in a test that is not an output's role.
+
+    ``name=`` is a string literal or the loop variable of a literal collection of strings; a parameter, a case value,
+    an f-string or a conditional is a site. ``suffix=`` is ``.py`` or ``.json``. The harness's own modules
+    (`STORED_OUTPUT_HOMES`) forward the names their callers pass.
+
+    Review class: a stored output named by the case, which the test id already carries (AGENTS.md "Tests").
+    """
+    for module in _test_modules(tree):
+        if module.rel in STORED_OUTPUT_HOMES:
+            continue
+        names = _Names(module)
+        for call in _stored_output_calls(module):
+            for keyword in call.keywords:
+                if keyword.arg == "name" and not _role_literal(names, keyword.value):
+                    yield Finding(module.rel, keyword.value.lineno, "output-name", f"name={ast.unparse(keyword.value)}")
+                elif keyword.arg == "suffix" and not (
+                    isinstance(keyword.value, ast.Constant) and keyword.value.value in OUTPUT_SUFFIXES
+                ):
+                    yield Finding(
+                        module.rel, keyword.value.lineno, "output-name", f"suffix={ast.unparse(keyword.value)}"
+                    )
+
+
+def environment_picked_output(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
+    """Report a stored-output helper call in a test that runs only under a Python version or platform condition.
+
+    Review class: a test that picks its stored output by version or platform in code, where the harness stores one
+    line per environment fact the test names with ``varies_with=`` (AGENTS.md "Tests").
+    """
+    for module in _test_modules(tree):
+        heads = _heads(module)
+        for call in _stored_output_calls(module):
+            head = call.func.value if isinstance(call.func, ast.Attribute) else call.func
+            if (reference := heads.get(head)) is not None and (
+                conditions := [str(condition) for condition in reference.guard if condition.kind in ENVIRONMENT_TESTS]
+            ):
+                yield Finding(module.rel, call.lineno, "environment-picked-output", ", ".join(conditions))
+
+
 RULES: tuple[Rule, ...] = (
     Rule(
         "doc-citations",
@@ -1923,6 +2031,19 @@ RULES: tuple[Rule, ...] = (
         floor_syntax,
         "store the file as `<name>.py.txt` and copy it where a test reads it on a Python that parses it, or write it "
         "in the oldest supported grammar",
+        absolute=True,
+    ),
+    Rule(
+        "output-name",
+        output_name,
+        "pass name= a literal saying what the output is (`stdout`, `model`) or the loop variable of a literal tuple, "
+        "and let the test id carry the case; keep suffix= to `.py` or `.json`",
+    ),
+    Rule(
+        "environment-picked-output",
+        environment_picked_output,
+        "compare the output unconditionally and name the deciding fact with varies_with= (an entry of "
+        "tests/capabilities.py)",
         absolute=True,
     ),
     Rule(

@@ -765,6 +765,83 @@ TREES: dict[str, dict[str, str]] = {
             pytest.skip("the package holds no tests")
         """,
     },
+    "output-name": {
+        "tests/conftest.py": """
+            def assert_output(value, *, name=None, suffix=".txt"):
+                return value, name, suffix
+        """,
+        "tests/main/conftest.py": """
+            from tests.conftest import assert_output
+
+            def run_main_and_assert(*, name=None):
+                assert_output("", name=name)
+        """,
+        "tests/main/test_sites.py": """
+            import pytest
+
+            from tests.conftest import assert_output
+            from tests.main.conftest import run_main_and_assert
+
+            @pytest.mark.parametrize("backend", ["pydantic", "dataclasses"])
+            def test_case_value(backend, changed):
+                assert_output("", name=backend)
+                assert_output("", name=f"{backend}_model")
+                run_main_and_assert(name="tree" if changed else "model")
+                assert_output("", suffix=".snapshot")
+
+            def _helper(text, name):
+                assert_output(text, name=name, suffix=".py")
+        """,
+        "tests/main/test_near_miss.py": """
+            from tests import conftest
+            from tests.conftest import assert_output
+
+            ROLES = ("runtime", "auxiliary")
+
+            def test_roles(models):
+                assert_output("", name="stdout", suffix=".json")
+                for role in ROLES:
+                    conftest.assert_output("", name=role, suffix=".py")
+                for role, model in zip(("first", "second"), models, strict=True):
+                    assert_output(model, name=role)
+                for script in (*ROLES, "generate"):
+                    assert_output(script, name=script)
+
+            def test_unrelated(record):
+                record(name=f"{record}")
+        """,
+    },
+    "environment-picked-output": {
+        "tests/conftest.py": """
+            def assert_output(value, *, name=None, varies_with=()):
+                return value, name, varies_with
+        """,
+        "tests/test_sites.py": """
+            import sys
+
+            from tests.conftest import assert_output
+
+            def test_version(text):
+                if sys.version_info >= (3, 12):
+                    assert_output(text, name="model")
+                else:
+                    assert_output(text, name="legacy")
+
+            def test_platform(text):
+                if sys.platform != "win32":
+                    assert_output(text)
+        """,
+        "tests/test_near_miss.py": """
+            import sys
+
+            from tests.conftest import assert_output
+
+            def test_declared(text, flag):
+                if flag:
+                    assert_output(text, name="flagged")
+                assert_output(text.replace(sys.platform, "PLATFORM"), varies_with=("windows",))
+        """,
+    },
     "dead-capability": {
         **LANES,
         "tests/capabilities.py": """

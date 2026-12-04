@@ -1,0 +1,9 @@
+[[change]]
+id = "stored-output-name-source-rules"
+category = "harness"
+title = "Count the output-name and environment-picked-output source rules"
+summary = "The ratchet keys of the source rules gain the two rules that check name=, suffix= and environment-picked stored outputs in tests; the package writes the same output."
+refs = ["#1"]
+covers = [
+    "source_rules/counts_are_printed_as_ratchet_keys.txt",
+]
