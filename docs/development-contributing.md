@@ -678,7 +678,7 @@ The same script counts the sites of the source rules in
 rule fails on any site and cannot be approved. The rules marked
 `absolute=True` in `RULES` of that script are absolute (today `doc-citations`,
 `unused-private-global`, `flaky-test-workarounds`, `dead-capability`,
-`never-run`, `floor-syntax` and `portable-names`), and the summary of
+`never-run`, `floor-syntax`, `portable-names` and `environment-picked-output`), and the summary of
 `python scripts/check_source_rules.py` names the kind of each rule.
 `python scripts/check_source_rules.py --rule <rule>` prints each site and how to
 fix it. `lost-last-caller` compares the tree with the base and needs coverage
