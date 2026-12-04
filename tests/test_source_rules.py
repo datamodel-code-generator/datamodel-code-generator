@@ -791,6 +791,10 @@ TREES: dict[str, dict[str, str]] = {
 
             def _helper(text, name):
                 assert_output(text, name=name, suffix=".py")
+
+            def test_whole_pair(models):
+                for pair in zip(("first", "second"), models, strict=True):
+                    assert_output("", name=pair)
         """,
         "tests/main/test_near_miss.py": """
             from tests import conftest
@@ -813,6 +817,8 @@ TREES: dict[str, dict[str, str]] = {
     },
     "restating-docstring": {
         "tests/test_sites.py": '''
+            import pathlib
+
             import pytest
 
             class TestParseErrors:
@@ -830,6 +836,14 @@ TREES: dict[str, dict[str, str]] = {
             def holds(imports, import_) -> bool:
                 """Return whether ``imports`` holds ``import_``."""
                 return import_ in imports
+
+            def open_path(text) -> pathlib.Path:
+                """Open the path."""
+                return pathlib.Path(text)
+
+            def load(text) -> "models.Model":
+                """Load the model."""
+                return text
         ''',
         "tests/test_near_miss.py": '''
             from typing import Protocol
@@ -866,6 +880,10 @@ TREES: dict[str, dict[str, str]] = {
                 A second paragraph says more.
                 """
                 return text
+
+            def run(task):
+                """Return it."""
+                return task
 
             def find(names, default):
                 """Return the first of the names, or the default when there is none."""

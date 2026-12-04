@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import ast
 import hashlib
+import inspect
 import io
 import json
 import re
@@ -165,7 +166,6 @@ _CODE_SPAN = re.compile(r"``?([^`]+)``?")
 _IDENTIFIER_WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+")
 _STEM_SUFFIXES = (("ss", "ss"), ("ies", "y"), ("ing", ""), ("ed", ""), ("es", ""), ("s", ""), ("e", ""))
 _MIN_STEM = 3
-_MIN_BODY = 2
 CHECKOUT_INPUTS = ("pyproject.toml", CAPABILITY_HOME)
 """Files this script reads from its own checkout where a counted tree lacks them or they give no answer.
 
@@ -1974,7 +1974,7 @@ def _role_literal(names: _Names, node: ast.expr) -> bool:
     """Tell whether an output name is a string literal or the loop variable of a literal collection of strings."""
     if isinstance(node, ast.Constant):
         return isinstance(node.value, str)
-    if not isinstance(node, ast.Name) or (reference := names.heads.get(node)) is None:
+    if (reference := names.heads.get(node)) is None:
         return False
     bindings = names.model.resolve(reference.node).bindings
     elements: list[ast.expr | None] = []
@@ -2043,30 +2043,25 @@ def _stem(word: str) -> str:
     return word
 
 
-def _annotation_names(node: ast.expr | None) -> list[str]:
+def _annotation_names(node: ast.expr) -> list[str]:
     """Return the identifiers an annotation spells: names, attributes and the words of string annotations."""
-    if node is None:
-        return []
-    found: list[str] = []
+    found = [name.id for name in name_reads(node)]
     for child in ast.walk(node):
-        if isinstance(child, ast.Name):
-            found.append(child.id)
-        elif isinstance(child, ast.Attribute):
+        if isinstance(child, ast.Attribute):
             found.append(child.attr)
         elif isinstance(child, ast.Constant) and isinstance(child.value, str):
             found += _IDENTIFIER_WORD.findall(child.value)
     return found
 
 
-def _signature_names(scope: Scope) -> list[str]:
+def _signature_names(model: SourceModule, scope: Scope) -> list[str]:
     """Return the names a docstring may restate: of the definition, its parameters, return and enclosing classes."""
-    node = scope.node
     names = [scope.code_name]
-    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-        arguments = node.args
-        every = [*arguments.posonlyargs, *arguments.args, *arguments.kwonlyargs, arguments.vararg, arguments.kwarg]
-        names += [argument.arg for argument in every if argument is not None]
-        names += _annotation_names(node.returns)
+    names += [binding.name for binding in model.bindings(scope=scope) if binding.kind == "param"]
+    header = model.header(scope)
+    for written in model.annotations:
+        if written.target is None and written.line in header:
+            names += _annotation_names(written.node)
     parent = scope.parent
     while parent is not None:
         if parent.kind == "class":
@@ -2075,7 +2070,28 @@ def _signature_names(scope: Scope) -> list[str]:
     return names
 
 
-def docstring_coverage(scope: Scope) -> tuple[float, int, str] | None:
+def _docstring(model: SourceModule, scope: Scope) -> str | None:
+    """Return the docstring of a class or function scope, None without one or where it is the whole body."""
+    if (
+        scope.kind not in {"class", "function"}
+        or not (header := model.header(scope))
+        or (definition := model.statement_at(header[-1])) is None
+    ):
+        return None
+    extent = model.extent(definition)
+    first = next((line for line in range(header.stop, extent.stop) if line in model.code_lines), None)
+    statement = model.statement_at(first) if first is not None else None
+    if not (
+        isinstance(statement, ast.Expr)
+        and isinstance(statement.value, ast.Constant)
+        and isinstance(text := statement.value.value, str)
+        and (statement.end_lineno or statement.lineno) < extent.stop - 1
+    ):
+        return None
+    return inspect.cleandoc(text)
+
+
+def docstring_coverage(model: SourceModule, scope: Scope) -> tuple[float, int, str] | None:
     """Return how much of a one-paragraph docstring the signature already says: the share of its content words.
 
     The content words are the docstring's words but a few function words (`DOCSTRING_STOP_WORDS`); a word is covered
@@ -2083,12 +2099,9 @@ def docstring_coverage(scope: Scope) -> tuple[float, int, str] | None:
     spells one of those names (another function, a format or an expression says more). None for a definition without
     a docstring, a docstring of more than one paragraph, one with a doctest, or one that is the whole body.
     """
-    node = scope.node
-    if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) or len(node.body) < _MIN_BODY:
+    if (text := _docstring(model, scope)) is None or "\n\n" in text.strip() or ">>>" in text:
         return None
-    if (text := ast.get_docstring(node)) is None or "\n\n" in text.strip() or ">>>" in text:
-        return None
-    names = _signature_names(scope)
+    names = _signature_names(model, scope)
     spelled = {name.strip("_").lower() for name in names}
     spans = [span.strip("_").removesuffix("()").lower() for span in _CODE_SPAN.findall(text)]
     prose = _CODE_SPAN.sub(" ", text)
@@ -2114,10 +2127,10 @@ def _docstring_read(model: SourceModule, scope: Scope, *, package: bool) -> bool
     class with a base or a decorator anywhere; a function's is read where a decorator outside
     `DOCSTRING_BLIND_DECORATORS` wraps it (an endpoint, a tool, a command).
     """
-    node = scope.node
-    origins = model.decorator_origins(node) if isinstance(node, ast.stmt) else ()
-    if isinstance(node, ast.ClassDef):
-        return package or bool(node.bases or node.keywords or origins)
+    definition = model.statement_at(model.header(scope)[-1])
+    origins = model.decorator_origins(definition) if definition is not None else ()
+    if scope.kind == "class":
+        return package or bool(bases(scope) or origins)
     return not all(
         origin is not None and (origin in DOCSTRING_BLIND_DECORATORS or origin.startswith("pytest.mark."))
         for origin in origins
@@ -2137,7 +2150,7 @@ def restating_docstring(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
         model = module.model
         package = module.rel.startswith(PACKAGE)
         for scope in model.scopes:
-            if (found := docstring_coverage(scope)) is None or found[0] < RESTATING_SHARE:
+            if (found := docstring_coverage(model, scope)) is None or found[0] < RESTATING_SHARE:
                 continue
             if not _docstring_read(model, scope, package=package):
                 share, count, text = found
