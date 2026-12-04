@@ -42,7 +42,7 @@ if TYPE_CHECKING:
     from .operations import ResponseDecoder
     from .responses import ResponseInfo
 
-_BINARY: Final[int] = getattr(os, "O_BINARY", 0)
+_BINARY: Final = int(getattr(os, "O_BINARY", 0))
 _UMASK: Final = threading.Lock()
 Action: TypeAlias = Literal["read", "text", "json", "iter_bytes", "iter_raw_bytes", "stream_to"]
 State: TypeAlias = Literal["buffered", "open", "streaming", "consumed", "closed", "failed"]

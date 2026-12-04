@@ -346,6 +346,7 @@ class Principal:
     requirements: str
     credentials: str
     challenge: str
+    returns: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -782,7 +783,8 @@ class ServerRenderer:  # ruff: ignore[too-many-public-methods]
         single = self.config.layout == "single"
         groups = self.plan.groups
         services = [group.stem for group in groups]
-        module = Module(self.types, {*BUILDER_NAMES, *(services if single else ())}, level=1)
+        services_name = NameScope({*BUILDER_NAMES, *services}).claim("Services")
+        module = Module(self.types, {*BUILDER_NAMES, services_name, *(services if single else ())}, level=1)
         modules = [module.local("", "routes")] if single else [module.local("routers", stem) for stem in services]
         routes = [*(f"*{name}.LITERAL_ROUTES" for name in modules), *(f"*{name}.TEMPLATED_ROUTES" for name in modules)]
         secured = bool(self.plan.schemes)
@@ -806,7 +808,8 @@ class ServerRenderer:  # ruff: ignore[too-many-public-methods]
             info=info,
             build_router=_builder(module, "build_router", router, groups, secured=secured),
             build=module.local("_runtime.server.application", "build"),
-            services=_services(services),
+            **_services_type(module, services_name, groups),
+            services=call_text(services_name, (f"{stem}={stem}" for stem in services)),
             settings=_settings(secured=secured),
             create_app=_builder(
                 module,
@@ -851,6 +854,8 @@ class ServerRenderer:  # ruff: ignore[too-many-public-methods]
                 *(argument.name for argument in spec.arguments),
                 *locals_.values(),
             ))
+        services_name = NameScope(reserved).claim("Services")
+        reserved.add(services_name)
         module = Module(self.types, reserved, level=level)
         routes = (
             []
@@ -874,14 +879,15 @@ class ServerRenderer:  # ruff: ignore[too-many-public-methods]
             docstring=f"Endpoints of {name}; regenerate them instead of editing.",
             routes=routes,
             api_router=router,
-            wiring=module.local("_runtime.server.application", "Wiring"),
+            **_services_type(module, services_name, groups),
+            wiring=_wiring(module, services_name, secured=secured),
             final=final,
             literal=entries[False],
             templated=entries[True],
             builder=_builder(module, "build_router", router, groups, secured=secured),
             group=name,
             build=module.local("_runtime.server.application", "build"),
-            services=_services(services),
+            services=call_text(services_name, (f"{stem}={stem}" for stem in services)),
             settings=_settings(secured=secured),
             imports=module.imports(),
         )
@@ -889,7 +895,6 @@ class ServerRenderer:  # ruff: ignore[too-many-public-methods]
     def route(self, module: Module, spec: OperationSpec, group: GroupSpec, names: dict[str, str]) -> Route:
         """Return the records of one operation's route adder: method lookup, principal, endpoint, and registration."""
         plan = f"{module.local('_generated', 'contract')}.{self.classes[spec.key]}"
-        service = module.local("services", group.service)
         handler, record = names["handler"], names["record"]
         principal = "" if spec.security is None else names["principal"]
         asynchronous = spec.mode == "async"
@@ -923,7 +928,7 @@ class ServerRenderer:  # ruff: ignore[too-many-public-methods]
             router=names["router"],
             wiring=names["wiring"],
             service=names["service"],
-            protocol=subscript_text(service, ("object",)) if group.secured else service,
+            protocol=_service(module, group),
             group=stable_repr(group.stem),
             handler=handler,
             lookup=lookup,
@@ -947,7 +952,10 @@ class ServerRenderer:  # ruff: ignore[too-many-public-methods]
         schemes = {scheme.name: scheme for scheme in self.plan.schemes}
         security = module.local("", "security")
         annotated, depends = module.name("typing", "Annotated"), module.name("fastapi", "Security")
-        authenticate = module.local("_runtime.server.security", "authenticate")
+        anonymous = spec.security.anonymous
+        authenticate = module.local(
+            "_runtime.server.security", "authenticate_anonymous" if anonymous else "authenticate"
+        )
         authorize = locals_["authorize"]
         scope = NameScope((authorize, authenticate, *keyword.kwlist))
         names: dict[str, str] = {}
@@ -969,7 +977,8 @@ class ServerRenderer:  # ruff: ignore[too-many-public-methods]
             parameters=tuple(parameters),
             requirements=stable_repr(requirements),
             credentials=dict_display((stable_repr(scheme), names[scheme]) for scheme in scopes),
-            challenge=stable_repr(challenge),
+            challenge="" if anonymous else stable_repr(challenge),
+            returns=_principal_type(module, spec),
         )
 
     def security(self) -> Templated:
@@ -992,7 +1001,9 @@ class ServerRenderer:  # ruff: ignore[too-many-public-methods]
             return Parameter("request", module.name("fastapi", "Request"))
         if argument.kind == "principal":
             annotated, depends = module.name("typing", "Annotated"), module.name("fastapi", "Depends")
-            return Parameter("principal", subscript_text(annotated, ("object", f"{depends}({principal})")))
+            return Parameter(
+                "principal", subscript_text(annotated, (_principal_type(module, spec), f"{depends}({principal})"))
+            )
         if argument.native is not None:
             assert argument.parameter is not None
             return _native(module, argument.name, argument.native, argument.parameter.plan)
@@ -1092,8 +1103,7 @@ class ServerRenderer:  # ruff: ignore[too-many-public-methods]
             case "request":
                 return module.name("fastapi", "Request")
             case "principal":
-                anonymous = spec.security is not None and spec.security.anonymous
-                return module.optional(principal) if anonymous else principal
+                return _optional_principal(module, spec, principal)
             case "native" | "adapter" if argument.parameter is not None:
                 return _parameter_type(module, argument.parameter)
             case "media_type":
@@ -1473,8 +1483,38 @@ def _settings(*, secured: bool, dependencies: bool = True) -> tuple[str, ...]:
     return ("authorize", *settings) if secured else settings
 
 
-def _services(services: list[str]) -> str:
-    return dict_display((stable_repr(service), service) for service in services)
+def _services_type(module: Module, name: str, groups: Sequence[GroupSpec]) -> dict[str, object]:
+    """Return the template values of the TypedDict of a module's services: its name, bases, and fields.
+
+    A package with security makes it generic in the principal type, which the secured groups' Protocols take.
+    """
+    bases = module.name("typing", "TypedDict")
+    if any(group.secured for group in groups):
+        principal = module.local("_runtime.server.security", "PrincipalT")
+        bases = f"{bases}, {subscript_text(module.name('typing', 'Generic'), (principal,))}"
+    return {
+        "services_name": name,
+        "services_bases": bases,
+        "services_fields": [Parameter(group.stem, _service(module, group)) for group in groups],
+    }
+
+
+def _wiring(module: Module, services: str, *, secured: bool) -> str:
+    wiring = module.local("_runtime.server.application", "Wiring")
+    if not secured:
+        return subscript_text(wiring, (services, "object"))
+    principal = module.local("_runtime.server.security", "PrincipalT")
+    return subscript_text(wiring, (subscript_text(services, (principal,)), principal))
+
+
+def _principal_type(module: Module, spec: OperationSpec) -> str:
+    """Return the type of the principal an operation's handler receives, with None when it accepts no credentials."""
+    return _optional_principal(module, spec, module.local("_runtime.server.security", "PrincipalT"))
+
+
+def _optional_principal(module: Module, spec: OperationSpec, principal: str) -> str:
+    """Return the principal type with None added when the operation accepts no credentials (the one decision)."""
+    return module.optional(principal) if spec.security is not None and spec.security.anonymous else principal
 
 
 def _builder(

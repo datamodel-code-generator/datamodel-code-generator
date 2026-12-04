@@ -4,7 +4,7 @@
 """Endpoints of the security operations; regenerate them instead of editing."""
 
 from collections.abc import Sequence
-from typing import Annotated, Final
+from typing import Annotated, Final, Generic, TypedDict
 
 from fastapi import APIRouter, Depends, Query, Security, params
 from fastapi.responses import Response
@@ -19,11 +19,17 @@ from .._runtime.server.security import authenticate as authenticate_1
 from ..services import SecurityService
 
 
+class Services(TypedDict, Generic[PrincipalT]):
+    """The service of each router group, as the route adders read it."""
+
+    security: SecurityService[PrincipalT]
+
+
 def _add_authenticate(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services[PrincipalT], PrincipalT],
 ) -> None:
-    security_1: SecurityService[object] = wiring.services['security']
+    security_1: SecurityService[PrincipalT] = wiring.services['security']
     authenticate_handler_1 = checked(
         security_1.authenticate,
         'The security.authenticate method of GET /security',
@@ -35,7 +41,7 @@ def _add_authenticate(
     async def authenticate_principal(
         *,
         api_key: Annotated[str | None, Security(security_2.api_key)],
-    ) -> object:
+    ) -> PrincipalT:
         return await authenticate_1(
             ((('api_key', ()),),),
             {'api_key': api_key},
@@ -45,7 +51,7 @@ def _add_authenticate(
 
     def authenticate(
         *,
-        principal: Annotated[object, Depends(authenticate_principal)],
+        principal: Annotated[PrincipalT, Depends(authenticate_principal)],
         security: Annotated[str | None, Query(alias='security')] = None,
         authenticate_handler: Annotated[
             str | None, Query(alias='authenticate_handler')
@@ -89,7 +95,7 @@ def build_router(
     """Register the security operations on a new router, literal paths first."""
     return build(
         (*LITERAL_ROUTES, *TEMPLATED_ROUTES),
-        services={'security': security},
+        services=Services(security=security),
         authorize=authorize,
         dependencies=dependencies,
         operation_dependencies=operation_dependencies,

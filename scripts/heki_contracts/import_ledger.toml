@@ -1,0 +1,28 @@
+# The methods that change an `Imports` (imports.py) are called only by the import ledger
+# (parser/_imports_plan.py:ModuleImportLedger), the imports module itself and the writers below, so the live imports
+# of a module are what its ledger entries hold. Any other call, judged in the scope that makes it, is a finding.
+
+[[call-owners]]
+name = "imports-through-the-ledger"
+targets = [
+  "datamodel_code_generator.imports:Imports.append",
+  "datamodel_code_generator.imports:Imports.apply_alias",
+  "datamodel_code_generator.imports:Imports.extract_future",
+  "datamodel_code_generator.imports:Imports.remap_modules",
+  "datamodel_code_generator.imports:Imports.remove",
+  "datamodel_code_generator.imports:Imports.remove_referenced_imports",
+  "datamodel_code_generator.imports:Imports.remove_unused",
+]
+allowed-callers = [
+  "datamodel_code_generator.parser._imports_plan:*",
+  "datamodel_code_generator.imports:*",
+  # the output model's hook gets the live imports inside ModuleImportLedger.external, which records its changes
+  "datamodel_code_generator.model.pydantic_v2.base_model:BaseModel.resolve_module_import_conflicts{,.*}",
+  # the re-exports of a package __init__ module, built and written at once: no module imports
+  "datamodel_code_generator.parser._init_exports:build_all_exports_code{,.*}",
+  # the imports of a forwarder module, built and written at once: no module imports
+  "datamodel_code_generator.parser.base:Parser.__generate_forwarder_content{,.*}",
+]
+references = "ignore"
+subclasses = true
+targets-call-each-other = "allow"

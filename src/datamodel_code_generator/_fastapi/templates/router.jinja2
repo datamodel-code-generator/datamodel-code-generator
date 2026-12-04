@@ -9,6 +9,13 @@ def {{ builder.name }}(
 """{{ docstring }}"""
 
 {{ imports }}
+
+
+class {{ services_name }}({{ services_bases }}):
+    """The service of each router group, as the route adders read it."""
+{%- for field in services_fields %}
+    {{ field.name }}: {{ field.annotation }}
+{%- endfor %}
 {%- for route in routes %}
 
 
@@ -34,12 +41,14 @@ def {{ route.adder }}(
 {%- for parameter in route.principal.parameters %}
         {{ parameter.name }}: {{ parameter.annotation }},
 {%- endfor %}
-    ) -> object:
+    ) -> {{ route.principal.returns }}:
         return await {{ route.principal.authenticate }}(
             {{ route.principal.requirements }},
             {{ route.principal.credentials }},
             {{ route.principal.authorize }},
+{%- if route.principal.challenge %}
             {{ route.principal.challenge }},
+{%- endif %}
         )
 {%- endif %}
 

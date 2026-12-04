@@ -4877,7 +4877,7 @@ Choose how the server package lays out its routes (experimental).
     """Endpoints of every operation; regenerate them instead of editing."""
 
     from collections.abc import Sequence
-    from typing import Annotated, Final
+    from typing import Annotated, Final, TypedDict
 
     import models
     from fastapi import APIRouter, Body, Path, Query, params
@@ -4890,9 +4890,15 @@ Choose how the server package lays out its routes (experimental).
     from .services import Service
 
 
+    class Services(TypedDict):
+        """The service of each router group, as the route adders read it."""
+
+        service: Service
+
+
     def _add_list_pets(
         router: APIRouter,
-        wiring: Wiring,
+        wiring: Wiring[Services, object],
     ) -> None:
         service: Service = wiring.services['service']
         list_pets_handler = checked(
@@ -4929,7 +4935,7 @@ Choose how the server package lays out its routes (experimental).
 
     def _add_create_pet(
         router: APIRouter,
-        wiring: Wiring,
+        wiring: Wiring[Services, object],
     ) -> None:
         service: Service = wiring.services['service']
         create_pet_handler = checked(
@@ -4966,7 +4972,7 @@ Choose how the server package lays out its routes (experimental).
 
     def _add_replace_pet(
         router: APIRouter,
-        wiring: Wiring,
+        wiring: Wiring[Services, object],
     ) -> None:
         service: Service = wiring.services['service']
         replace_pet_handler = checked(
@@ -5019,7 +5025,7 @@ Choose how the server package lays out its routes (experimental).
         """Register every operation on a new router, literal paths first."""
         return build(
             (*LITERAL_ROUTES, *TEMPLATED_ROUTES),
-            services={'service': service},
+            services=Services(service=service),
             dependencies=dependencies,
             operation_dependencies=operation_dependencies,
             prefix=prefix,
@@ -5829,7 +5835,7 @@ without a file against the working directory, and against the pyproject.toml dir
     """Endpoints of the pets operations; regenerate them instead of editing."""
 
     from collections.abc import Sequence
-    from typing import Annotated, Final
+    from typing import Annotated, Final, TypedDict
 
     import models
     from fastapi import APIRouter, Body, Path, Query, params
@@ -5842,9 +5848,15 @@ without a file against the working directory, and against the pyproject.toml dir
     from ..services import PetsService
 
 
+    class Services(TypedDict):
+        """The service of each router group, as the route adders read it."""
+
+        pets: PetsService
+
+
     def _add_list_pets(
         router: APIRouter,
-        wiring: Wiring,
+        wiring: Wiring[Services, object],
     ) -> None:
         pets: PetsService = wiring.services['pets']
         list_pets_handler = checked(
@@ -5881,7 +5893,7 @@ without a file against the working directory, and against the pyproject.toml dir
 
     def _add_create_pet(
         router: APIRouter,
-        wiring: Wiring,
+        wiring: Wiring[Services, object],
     ) -> None:
         pets: PetsService = wiring.services['pets']
         create_pet_handler = checked(
@@ -5918,7 +5930,7 @@ without a file against the working directory, and against the pyproject.toml dir
 
     def _add_replace_pet(
         router: APIRouter,
-        wiring: Wiring,
+        wiring: Wiring[Services, object],
     ) -> None:
         pets: PetsService = wiring.services['pets']
         replace_pet_handler = checked(
@@ -5971,7 +5983,7 @@ without a file against the working directory, and against the pyproject.toml dir
         """Register the pets operations on a new router, literal paths first."""
         return build(
             (*LITERAL_ROUTES, *TEMPLATED_ROUTES),
-            services={'pets': pets},
+            services=Services(pets=pets),
             dependencies=dependencies,
             operation_dependencies=operation_dependencies,
             prefix=prefix,

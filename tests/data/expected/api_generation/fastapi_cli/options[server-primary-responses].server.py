@@ -4,7 +4,7 @@
 """Endpoints of the pets operations; regenerate them instead of editing."""
 
 from collections.abc import Sequence
-from typing import Annotated, Final
+from typing import Annotated, Final, TypedDict
 
 import models
 from fastapi import APIRouter, Body, Path, Query, params
@@ -17,9 +17,15 @@ from .._runtime.server.responses import dispatch
 from ..services import PetsService
 
 
+class Services(TypedDict):
+    """The service of each router group, as the route adders read it."""
+
+    pets: PetsService
+
+
 def _add_list_pets(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     pets: PetsService = wiring.services['pets']
     list_pets_handler = checked(
@@ -56,7 +62,7 @@ def _add_list_pets(
 
 def _add_create_pet(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     pets: PetsService = wiring.services['pets']
     create_pet_handler = checked(
@@ -93,7 +99,7 @@ def _add_create_pet(
 
 def _add_replace_pet(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     pets: PetsService = wiring.services['pets']
     replace_pet_handler = checked(
@@ -146,7 +152,7 @@ def build_router(
     """Register the pets operations on a new router, literal paths first."""
     return build(
         (*LITERAL_ROUTES, *TEMPLATED_ROUTES),
-        services={'pets': pets},
+        services=Services(pets=pets),
         dependencies=dependencies,
         operation_dependencies=operation_dependencies,
         prefix=prefix,

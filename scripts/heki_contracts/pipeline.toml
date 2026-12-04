@@ -1,0 +1,24 @@
+# The pass pipeline. `FinalFacts`, the facts final at B1, is built once per parse, only by
+# `GenerationStore.seal_facts` (a class attribute, a decorator or a default argument counts as a read). A
+# name-mangled member of `Parser` (`Parser._Parser__*`, which the pass tables call) is reached only inside the body of
+# `Parser`; a subclass reaches it through `self` too, and a receiver heki cannot tie to a class is reported.
+
+[[call-owners]]
+name = "final-facts-built-by-seal-facts"
+targets = ["datamodel_code_generator.parser._phases.FinalFacts"]
+allowed-callers = ["datamodel_code_generator.parser.generation:GenerationStore.seal_facts{,.*}"]
+subclasses = true
+
+[[call-owners]]
+name = "parser-mangled-call"
+targets = ["datamodel_code_generator.parser.base.Parser._Parser__*"]
+allowed-callers = ["datamodel_code_generator.parser.base:Parser{,.*}"]
+unresolved = "report"
+references = "ignore"
+subclasses = true
+targets-call-each-other = "allow"
+
+[[read-owners]]
+name = "parser-mangled-read"
+targets = ["datamodel_code_generator.parser.base.Parser._Parser__*"]
+allowed-readers = ["datamodel_code_generator.parser.base:Parser{,.*}"]

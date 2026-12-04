@@ -4,7 +4,7 @@
 """Endpoints of the default operations; regenerate them instead of editing."""
 
 from collections.abc import Sequence
-from typing import Annotated, Final
+from typing import Annotated, Final, TypedDict
 
 from fastapi import APIRouter, Cookie, Depends, Header, Path, Query, params
 from fastapi.responses import Response
@@ -17,9 +17,15 @@ from .._runtime.server.responses import dispatch
 from ..services import DefaultService
 
 
+class Services(TypedDict):
+    """The service of each router group, as the route adders read it."""
+
+    default: DefaultService
+
+
 def _add_get_item(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_item_handler = checked(
@@ -100,7 +106,7 @@ def build_router(
     """Register the default operations on a new router, literal paths first."""
     return build(
         (*LITERAL_ROUTES, *TEMPLATED_ROUTES),
-        services={'default': default},
+        services=Services(default=default),
         dependencies=dependencies,
         operation_dependencies=operation_dependencies,
         prefix=prefix,

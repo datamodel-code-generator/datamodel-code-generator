@@ -7,7 +7,7 @@ Ask the platform team before changing the API document; regenerate the package i
 """
 
 from collections.abc import Sequence
-from typing import Annotated, Final
+from typing import Annotated, Final, TypedDict
 from uuid import UUID
 
 import models
@@ -22,12 +22,18 @@ from .._runtime.server.responses import dispatch
 from ..services import PetsService
 
 
+class Services(TypedDict):
+    """The service of each router group, as the route adders read it."""
+
+    pets: PetsService
+
+
 def _registered(endpoint):
     """Return an endpoint unchanged: the decorator every endpoint of this template takes."""
     return endpoint
 
 
-def _add_list_pets(router: APIRouter, wiring: Wiring) -> None:
+def _add_list_pets(router: APIRouter, wiring: Wiring[Services, object]) -> None:
     pets: PetsService = wiring.services['pets']
     list_pets_handler = checked(
         pets.list_pets,
@@ -78,7 +84,7 @@ def _add_list_pets(router: APIRouter, wiring: Wiring) -> None:
     )
 
 
-def _add_create_pet(router: APIRouter, wiring: Wiring) -> None:
+def _add_create_pet(router: APIRouter, wiring: Wiring[Services, object]) -> None:
     pets: PetsService = wiring.services['pets']
     create_pet_handler = checked(
         pets.create_pet,
@@ -113,7 +119,7 @@ def _add_create_pet(router: APIRouter, wiring: Wiring) -> None:
     )
 
 
-def _add_list_my_pets(router: APIRouter, wiring: Wiring) -> None:
+def _add_list_my_pets(router: APIRouter, wiring: Wiring[Services, object]) -> None:
     pets: PetsService = wiring.services['pets']
     list_my_pets_handler = checked(
         pets.list_my_pets,
@@ -143,7 +149,7 @@ def _add_list_my_pets(router: APIRouter, wiring: Wiring) -> None:
     )
 
 
-def _add_get_pet(router: APIRouter, wiring: Wiring) -> None:
+def _add_get_pet(router: APIRouter, wiring: Wiring[Services, object]) -> None:
     pets: PetsService = wiring.services['pets']
     get_pet_handler = checked(
         pets.get_pet,
@@ -178,7 +184,7 @@ def _add_get_pet(router: APIRouter, wiring: Wiring) -> None:
     )
 
 
-def _add_delete_pet(router: APIRouter, wiring: Wiring) -> None:
+def _add_delete_pet(router: APIRouter, wiring: Wiring[Services, object]) -> None:
     pets: PetsService = wiring.services['pets']
     delete_pet_handler = checked(
         pets.delete_pet,
@@ -233,7 +239,7 @@ def build_router(
     """Check the service and settings, then register the pets operations on a new router, literal paths first."""
     return build(
         (*LITERAL_ROUTES, *TEMPLATED_ROUTES),
-        services={'pets': pets},
+        services=Services(pets=pets),
         dependencies=dependencies,
         operation_dependencies=operation_dependencies,
         prefix=prefix,

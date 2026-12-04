@@ -34,14 +34,20 @@ def run_sync(flow: Coroutine[object, None, T]) -> T:
 
     No await of the synchronous client suspends, so the flow ends in its first step, without an event loop.
     """
+    results: list[T] = []
+    driver = _kept(flow, results)
     try:
-        flow.send(None)
-    except StopIteration as finished:
-        result: T = finished.value
-        return result
-    flow.close()  # pragma: no cover
+        driver.send(None)
+    except StopIteration:
+        return results[0]
+    driver.close()  # pragma: no cover
     message = "a synchronous primitive suspended"  # pragma: no cover
     raise AssertionError(message)
+
+
+async def _kept(flow: Coroutine[object, None, T], results: list[T]) -> None:
+    """Await a flow and keep its result, which `run_sync` reads once the flow ends."""
+    results.append(await flow)
 
 
 class Ready(Generic[T]):

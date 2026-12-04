@@ -4,7 +4,7 @@
 """Endpoints of the default operations; regenerate them instead of editing."""
 
 from collections.abc import Sequence
-from typing import Annotated, Final
+from typing import Annotated, Final, TypedDict
 
 import models
 from fastapi import APIRouter, Body, params
@@ -17,9 +17,15 @@ from .._runtime.server.responses import dispatch
 from ..services import DefaultService
 
 
+class Services(TypedDict):
+    """The service of each router group, as the route adders read it."""
+
+    default: DefaultService
+
+
 def _add_post_discriminated(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_discriminated_handler = checked(
@@ -54,7 +60,7 @@ def _add_post_discriminated(
 
 def _add_post_ranges(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_ranges_handler = checked(
@@ -89,7 +95,7 @@ def _add_post_ranges(
 
 def _add_post_wide(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_wide_handler = checked(
@@ -124,7 +130,7 @@ def _add_post_wide(
 
 def _add_post_described(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_described_handler = checked(
@@ -159,7 +165,7 @@ def _add_post_described(
 
 def _add_post_patterned(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_patterned_handler = checked(
@@ -194,7 +200,7 @@ def _add_post_patterned(
 
 def _add_post_bounded(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_bounded_handler = checked(
@@ -229,7 +235,7 @@ def _add_post_bounded(
 
 def _add_post_painted(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_painted_handler = checked(
@@ -264,7 +270,7 @@ def _add_post_painted(
 
 def _add_post_holder(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_holder_handler = checked(
@@ -299,7 +305,7 @@ def _add_post_holder(
 
 def _add_post_wrapper(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_wrapper_handler = checked(
@@ -334,7 +340,7 @@ def _add_post_wrapper(
 
 def _add_post_extended(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_extended_handler = checked(
@@ -369,7 +375,7 @@ def _add_post_extended(
 
 def _add_post_defaulted(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_defaulted_handler = checked(
@@ -404,7 +410,7 @@ def _add_post_defaulted(
 
 def _add_post_listed(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_listed_handler = checked(
@@ -439,7 +445,7 @@ def _add_post_listed(
 
 def _add_post_mapped(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_mapped_handler = checked(
@@ -474,7 +480,7 @@ def _add_post_mapped(
 
 def _add_post_opaque(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_opaque_handler = checked(
@@ -509,7 +515,7 @@ def _add_post_opaque(
 
 def _add_post_anything(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_anything_handler = checked(
@@ -544,7 +550,7 @@ def _add_post_anything(
 
 def _add_post_constant(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_constant_handler = checked(
@@ -579,7 +585,7 @@ def _add_post_constant(
 
 def _add_post_stamped(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_stamped_handler = checked(
@@ -614,7 +620,7 @@ def _add_post_stamped(
 
 def _add_post_closed(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_closed_handler = checked(
@@ -649,7 +655,7 @@ def _add_post_closed(
 
 def _add_post_twice(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_twice_handler = checked(
@@ -684,7 +690,7 @@ def _add_post_twice(
 
 def _add_post_node(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_node_handler = checked(
@@ -719,7 +725,7 @@ def _add_post_node(
 
 def _add_post_extra(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_extra_handler = checked(
@@ -754,7 +760,7 @@ def _add_post_extra(
 
 def _add_post_nested(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_nested_handler = checked(
@@ -789,7 +795,7 @@ def _add_post_nested(
 
 def _add_post_box(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_box_handler = checked(
@@ -860,7 +866,7 @@ def build_router(
     """Register the default operations on a new router, literal paths first."""
     return build(
         (*LITERAL_ROUTES, *TEMPLATED_ROUTES),
-        services={'default': default},
+        services=Services(default=default),
         dependencies=dependencies,
         operation_dependencies=operation_dependencies,
         prefix=prefix,
