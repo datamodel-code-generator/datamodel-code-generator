@@ -76,10 +76,10 @@ becomes final and where a decision belongs.
   fact or move the write, then rebuild the contracts.
 - A pass that rewrites a fact some outputs lack returns early at the top of its body when its source is empty, and
   reads that source once. The early return reads the collection the body iterates, or a factor of the set it computes,
-  never a proxy fact such as the number of modules. A `when` reads only options (`WHEN_OPTIONS` of
-  `scripts/build_heki_contracts.py` lists them; heki's `pass-when` boundary checks it); nothing else skips a pass, so
-  there is no trigger, and a write the pass makes runs on every input where the stored outputs and the finality check
-  see it.
+  never a proxy fact such as the number of modules. A `when` reads only options (the `allow-reads` of heki's
+  `pass-when` boundary in `scripts/heki_contracts/pass_when.toml` list them, and it checks it); nothing else skips a
+  pass, so there is no trigger, and a write the pass makes runs on every input where the stored outputs and the
+  finality check see it.
 - For a fix that spans passes, write the design (the facts it reads, where each becomes final, the outputs it changes,
   and since which release) and have it reviewed before implementing.
 

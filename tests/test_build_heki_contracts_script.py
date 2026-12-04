@@ -1239,10 +1239,11 @@ def test_heki_reports_a_when_that_reads_what_the_run_produces(tmp_path: Path) ->
     through a subscripted ``PassSpec``, in a module loop or a segment, through a helper, or in a function given by name;
     the run of a pass and the modules of a loop are no gates.
     """
+    seeded = _hand_written_table(
+        "pass_when.toml", "effect-boundaries", "pass-when", allow_reads=sorted(SEEDED_WHEN_OPTIONS)
+    )
     assert_output(
-        _record_reports(
-            "when_gates", tmp_path, lambda repo: build_heki_contracts.when_contracts(repo, SEEDED_WHEN_OPTIONS)
-        )
+        _record_reports("when_gates", tmp_path, lambda repo: [*build_heki_contracts.when_state_group(repo), seeded])
     )
 
 

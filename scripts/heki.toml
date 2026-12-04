@@ -4,7 +4,7 @@
 # scripts/build_heki_contracts.py writes from the records of the repository (do not edit it by hand). A table there
 # takes the keys of the defaults tables below that it does not set.
 
-include = ["heki_contracts/environment.toml", "heki_contracts/hash_split.toml", "heki_contracts/import_ledger.toml", "heki_contracts/pipeline.toml", "heki_contracts/shared_objects.toml", "heki_contracts/deep_warnings.toml", "heki_contracts/generated.toml"]
+include = ["heki_contracts/environment.toml", "heki_contracts/pass_when.toml", "heki_contracts/hash_split.toml", "heki_contracts/import_ledger.toml", "heki_contracts/pipeline.toml", "heki_contracts/shared_objects.toml", "heki_contracts/deep_warnings.toml", "heki_contracts/generated.toml"]
 
 # At least the heki that the heki dependency group of pyproject.toml pins (tests/test_build_heki_contracts_script.py
 # checks it), so an older heki stops with a clear error instead of failing on a key it does not know.
