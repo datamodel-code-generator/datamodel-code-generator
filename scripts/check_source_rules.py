@@ -2112,8 +2112,9 @@ def docstring_coverage(model: SourceModule, scope: Scope) -> tuple[float, int, s
     """Return how much of a one-paragraph docstring the signature already says: the share of its content words.
 
     The content words are the docstring's words but a few function words (`DOCSTRING_STOP_WORDS`); a word is covered
-    when its stem is the stem of a word of `_signature_names`. A numeric condition (``>= 0``) is one word that no name covers. A span in backticks is one word, covered only when it
-    spells one of those names (another function, a format or an expression says more). None for a definition without
+    when its stem is the stem of a word of `_signature_names`. A numeric condition (``>= 0``) is one word that no name
+    covers. A span in backticks is one word, covered only when it spells one of those names (another function, a
+    format or an expression says more). None for a definition without
     a docstring, a docstring of more than one paragraph, one with a doctest, or one that is the whole body.
     """
     if (text := _docstring(model, scope)) is None or "\n\n" in text.strip() or ">>>" in text:
