@@ -129,7 +129,6 @@ def test_detect_xmlschema_version_11_from_construct() -> None:
 
 
 def test_jsonschema_features_draft4() -> None:
-    """Test Draft 4 features."""
     assert JsonSchemaFeatures.from_version(JsonSchemaVersion.Draft4) == snapshot(
         JsonSchemaFeatures(
             null_in_type_array=True,
@@ -149,7 +148,6 @@ def test_jsonschema_features_draft4() -> None:
 
 
 def test_jsonschema_features_draft6() -> None:
-    """Test Draft 6 features."""
     assert JsonSchemaFeatures.from_version(JsonSchemaVersion.Draft6) == snapshot(
         JsonSchemaFeatures(
             null_in_type_array=True,
@@ -167,7 +165,6 @@ def test_jsonschema_features_draft6() -> None:
 
 
 def test_jsonschema_features_draft7() -> None:
-    """Test Draft 7 features."""
     assert JsonSchemaFeatures.from_version(JsonSchemaVersion.Draft7) == snapshot(
         JsonSchemaFeatures(
             null_in_type_array=True,

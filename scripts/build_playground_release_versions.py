@@ -15,7 +15,6 @@ LEGACY_RUNTIME_PACKAGES = ("jinja2>=2.10.1,<4",)
 
 
 def run_gh(args: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
-    """Run gh and return the completed process."""
     return subprocess.run(
         ["gh", *args],
         capture_output=True,

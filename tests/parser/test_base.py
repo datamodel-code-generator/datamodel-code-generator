@@ -192,7 +192,6 @@ def test_local_source_cache_yields_fresh_source_objects(tmp_path: Path) -> None:
 
 
 def test_local_source_cache_reset_clears_state(tmp_path: Path) -> None:
-    """Test local source cache reset clears cached source state."""
     source_path = tmp_path / "schema.json"
     source_path.write_text("{}", encoding="utf-8")
     parser = C(
@@ -958,7 +957,6 @@ def test_collect_used_names_retains_qualified_python_type_module() -> None:
     ],
 )
 def test_postprocess_result_modules(input_data: Any, expected: Any) -> None:
-    """Test postprocessing of result modules."""
     result = Parser._Parser__postprocess_result_modules(input_data)
     assert result == expected
 
@@ -1250,7 +1248,6 @@ def test_use_non_positive_negative_number_constrained_types(flag: bool) -> None:
 
 
 def test_to_hashable_simple_values() -> None:
-    """Test to_hashable with simple values."""
     assert to_hashable("string") == "string"
     assert to_hashable(123) == 123
     assert to_hashable(None) is None
@@ -1285,7 +1282,6 @@ def test_get_most_of_parent_walks_plain_parent_attributes() -> None:
 
 
 def test_to_hashable_list_and_tuple() -> None:
-    """Test to_hashable with list and tuple."""
     result = to_hashable([3, 1, 2])
     assert isinstance(result, tuple)
     assert result == (1, 2, 3)  # sorted
@@ -1296,7 +1292,6 @@ def test_to_hashable_list_and_tuple() -> None:
 
 
 def test_to_hashable_dict() -> None:
-    """Test to_hashable with dict."""
     result = to_hashable({"b": 2, "a": 1})
     assert isinstance(result, tuple)
     # sorted by key
@@ -1304,15 +1299,12 @@ def test_to_hashable_dict() -> None:
 
 
 def test_to_hashable_set() -> None:
-    """Test to_hashable with set."""
     result = to_hashable({3, 1, 2})
     assert isinstance(result, frozenset)
     assert result == frozenset({1, 2, 3})
 
 
 def test_to_hashable_pydantic_base_model() -> None:
-    """Test to_hashable with pydantic BaseModel."""
-
     class Item(PydanticBaseModel):
         name: str
         tags: set[str]
@@ -1331,7 +1323,6 @@ def test_to_hashable_mixed_types_fallback() -> None:
 
 
 def test_to_hashable_nested_structures() -> None:
-    """Test to_hashable with nested structures."""
     nested = {"outer": [{"inner": 1}]}
     result = to_hashable(nested)
     assert isinstance(result, tuple)

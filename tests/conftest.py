@@ -848,7 +848,6 @@ class CodeValidationStats:
         self.exec_time += elapsed
 
     def record_error(self, file_path: str, error: str) -> None:  # pragma: no cover
-        """Record a validation error."""
         self.errors.append((file_path, error))
 
 
@@ -2587,7 +2586,6 @@ def assert_exact_directory_content(
 
 
 def _get_full_body(result: object) -> str:
-    """Get full body from Result."""
     if isinstance(result, str):
         return result
     return getattr(result, "body", "")

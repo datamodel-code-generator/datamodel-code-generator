@@ -525,8 +525,6 @@ def test_wait_for_watch_cli_reports_process_exit() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_wait_for_watch_cli_reports_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test watch CLI waiting reports timeouts."""
-
     class RunningProcess:
         def poll(self) -> None:
             return None

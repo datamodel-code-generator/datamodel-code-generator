@@ -16,7 +16,6 @@ def _to_sorted_result(sccs: list[set[tuple[str, ...]]]) -> list[list[tuple[str, 
 
 
 def test_scc_empty_graph() -> None:
-    """Empty graph."""
     graph: dict[tuple[str, ...], set[tuple[str, ...]]] = {}
     assert _to_sorted_result(strongly_connected_components(graph)) == snapshot([])
 
@@ -241,7 +240,6 @@ def test_scc_phase1_multiple_returns_in_call_stack() -> None:
 
 
 def test_circular_empty_graph() -> None:
-    """Empty graph."""
     graph: dict[tuple[str, ...], set[tuple[str, ...]]] = {}
     assert _to_sorted_result(find_circular_sccs(graph)) == snapshot([])
 

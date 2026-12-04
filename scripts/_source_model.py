@@ -578,7 +578,6 @@ class Condition:
 
     @property
     def kind(self) -> str:
-        """The kind of the condition."""
         return self.test.kind
 
     @property
@@ -1764,7 +1763,6 @@ class SourceModule(_TypingForms):
 
     @property
     def module_scope(self) -> Scope:
-        """The module's scope."""
         _ask("bindings")
         return self._module_scope
 

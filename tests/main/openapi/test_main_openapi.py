@@ -9943,7 +9943,6 @@ def test_main_custom_file_header_without_future_imports(output_file: Path) -> No
 
 
 def test_main_custom_file_header_empty(output_file: Path) -> None:
-    """Test empty custom header file."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "api.yaml",
         output_path=output_file,

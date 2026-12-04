@@ -2425,7 +2425,6 @@ def test_parse_object(source_obj: dict[str, Any], generated_classes: str) -> Non
     ],
 )
 def test_parse_any_root_object(source_obj: dict[str, Any], generated_classes: str) -> None:
-    """Test parsing any root object."""
     parser = JsonSchemaParser("")
     parser.parse_root_type("AnyObject", JsonSchemaObject.model_validate(source_obj), [])
     assert dump_templates(list(parser.results)) == generated_classes
@@ -2737,7 +2736,6 @@ def test_parse_default(source_obj: dict[str, Any], generated_classes: str) -> No
 
 
 def test_parse_array_schema() -> None:
-    """Test parsing array schemas."""
     parser = JsonSchemaParser("")
     parser.parse_raw_obj("schema", {"type": "object", "properties": {"name": True}}, [])
     assert (
@@ -3200,7 +3198,6 @@ def test_parse_type_mappings_invalid_format() -> None:
 
 
 def test_parse_type_mappings_valid_formats() -> None:
-    """Test _parse_type_mappings with valid formats."""
     result = Parser._parse_type_mappings(["binary=string", "string+date=string"])
     assert result == {
         ("string", "binary"): "string",

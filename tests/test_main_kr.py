@@ -801,7 +801,6 @@ def test_generate_pyproject_config_basic(capsys: pytest.CaptureFixture[str]) -> 
 
 
 def test_generate_pyproject_config_with_boolean_options(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --generate-pyproject-config with boolean options."""
     run_main_with_args(
         [
             "--generate-pyproject-config",
@@ -815,7 +814,6 @@ def test_generate_pyproject_config_with_boolean_options(capsys: pytest.CaptureFi
 
 
 def test_generate_pyproject_config_with_list_options(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --generate-pyproject-config with list options."""
     run_main_with_args(
         [
             "--generate-pyproject-config",
@@ -910,7 +908,6 @@ def test_generate_pyproject_config_with_multiple_options(capsys: pytest.CaptureF
 
 
 def test_generate_pyproject_config_excludes_meta_options(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test that meta options are excluded from generated config."""
     run_main_with_args(
         [
             "--generate-pyproject-config",
@@ -943,7 +940,6 @@ def test_generated_config_leaves_out_the_option_only_the_command_line_reads(
 
 
 def test_generate_pyproject_config_with_enum_option(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --generate-pyproject-config with Enum option."""
     run_main_with_args(
         [
             "--generate-pyproject-config",
@@ -1008,7 +1004,6 @@ output = "model.py"
 
 
 def test_generate_cli_command_with_boolean_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --generate-cli-command with boolean options."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 snake-case-field = true
@@ -1022,7 +1017,6 @@ collapse-root-models = true
 
 
 def test_generate_cli_command_with_list_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --generate-cli-command with list options."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 strict-types = ["str", "int"]
@@ -1118,7 +1112,6 @@ use-specialized-enum = false
 
 
 def test_generate_cli_command_with_spaces_in_values(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --generate-cli-command with spaces in values."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 input = "my schema.yaml"
@@ -5713,7 +5706,6 @@ def test_output_format_json_check_text_reports_output_directory_differences(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Test --check reports directory differences in text output."""
     with chdir(tmp_path):
         output_dir = Path("model")
         output_dir.mkdir()

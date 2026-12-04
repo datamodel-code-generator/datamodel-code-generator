@@ -643,7 +643,6 @@ def test_multiple_aliases_scoped() -> None:
 
 
 def test_multiple_aliases_mixed_with_single() -> None:
-    """Test mixing multiple aliases with single aliases."""
     resolver = FieldNameResolver(
         aliases={
             "multi": ["alias1", "alias2"],
