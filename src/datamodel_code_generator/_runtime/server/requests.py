@@ -46,8 +46,6 @@ from .errors import invalid, media_invalid, missing, model_records, unsupported_
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
-    from pydantic.fields import FieldInfo
-
     from ..model_codecs.media import JSONValue
     from ..model_codecs.parameters import ParameterPlan
     from .errors import Record
@@ -212,7 +210,7 @@ def field_adapter(model: type[Any], name: str) -> TypeAdapter[object]:
 
     The field's constraints and its discriminator apply, so a tagged union rejects a value by its tag.
     """
-    found: FieldInfo = model.__pydantic_fields__[name]
+    found = model.__pydantic_fields__[name]
     annotated: Any = Annotated
     return TypeAdapter[object](annotated[(found.annotation, *found.metadata, Field(discriminator=found.discriminator))])
 

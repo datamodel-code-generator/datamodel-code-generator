@@ -58,4 +58,5 @@ covers = [
     "api_generation/generate_targets/generate_server_without_output_settings[keywords].python/",
     "api_generation/generate_targets/generate_server_without_output_settings[loaded].python/",
     "api_generation/generate_targets/generate_server_without_output_settings[settings-path].python/",
+    "model_codecs/wire_values/runtime_imports_stay_embeddable.txt",
 ]
