@@ -1,13 +1,15 @@
-"""Build scripts/heki.toml, the heki contracts of the package, from the records the repository keeps.
+"""Build scripts/heki_contracts/generated.toml, the heki contracts of the package written from its records.
 
 Usage:
     python scripts/build_heki_contracts.py
     python scripts/build_heki_contracts.py --check
 
 heki (a development dependency) checks the contracts statically: ``heki check --config scripts/heki.toml --baseline
-scripts/heki_baseline.toml src``. Every contract comes from a record that a check of the repository already reads,
-so the file is never edited by hand. The contracts of homes, builders and tables judge each call or read in the scope
-that holds it (``attribution = "lexical"``), as the guards of those records do:
+scripts/heki_baseline.toml src``. scripts/heki.toml, written by hand, holds the settings, the defaults table of each
+contract kind and the contracts written by hand, and includes the file this script writes. Every contract here comes
+from a record that a check of the repository already reads, so the file is never edited by hand. The contracts of
+homes, builders and tables judge each call or read in the scope that holds it (``attribution = "lexical"``), as the
+guards of those records do:
 
 - ``write-owners`` (``MUT201``, ``MUT205``): the ``fact``, ``presentation`` and ``cache`` rows of
   ``scripts/fact_tables.py`` outside the parser run state, and the run-state rows that name store operations (the
@@ -115,7 +117,7 @@ that holds it (``attribution = "lexical"``), as the guards of those records do:
 
 The rows of a generator that differ only in their ``targets`` share one table, named by the first row and ``+<n>``
 for the others (`_joined`): the file holds one table per distinct setting, not one per target. Each kind's defaults
-table (`KIND_DEFAULTS`) says what most of its tables say, and a table states only the keys where it differs, heki's
+table in scripts/heki.toml says what most of its tables say, and a table states only the keys where it differs, heki's
 own defaults included (`_table`). A run of entries that several lists of one key share is written once as a named
 group (`shared_lists`).
 
@@ -134,9 +136,6 @@ the same help for the kind whose sites rose.
   ``index`` and their right-hand forms, the separator by position, by keyword or through the unbound ``str`` method,
   also a constant that holds ``#``). Each call is judged in the scope that holds it. The baseline keeps today's sites,
   which ``scripts/check_ratchets.py`` counts under ``source-rule:hash-split``.
-
-The file also sets ``required-version`` to at least the heki that the ``heki`` dependency group of pyproject.toml pins,
-so an older heki stops with a clear error instead of failing on a key it does not know.
 """
 
 from __future__ import annotations
@@ -173,9 +172,8 @@ from scripts.check_ratchets import (
     HASH_SPLIT_ADVICE,
     HASH_SPLIT_CONTRACT,
     HASH_SPLIT_TARGETS,
-    PASS_ADVICE,
+    HEKI_CONFIG,
     WHEN_ADVICE,
-    heki_pin,
 )
 from scripts.decision_homes import BUILDER_HOMES, DECISION_HOMES, LAYER, Caller, Home, Mark
 from scripts.fact_tables import (
@@ -209,7 +207,7 @@ if TYPE_CHECKING:
     from scripts.pass_decls import PassDecl
 
 ROOT = Path(__file__).resolve().parents[1]
-CONTRACTS = ROOT / "scripts" / "heki.toml"
+CONTRACTS = ROOT / "scripts" / "heki_contracts" / "generated.toml"
 PYPROJECT = ROOT / "pyproject.toml"
 VERSION_FILE: Final[str] = tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))["tool"]["hatch"]["build"]["hooks"][
     "vcs"
@@ -229,31 +227,6 @@ IMPORTS = f"{PACKAGE}.imports.Imports"
 IMPORT_LEDGER = "parser/_imports_plan.py"
 """The module of the import ledger (``ModuleImportLedger``), the one writer of the imports of a module."""
 WRITE_KINDS = (FactKind.FACT, FactKind.PRESENTATION, FactKind.CACHE)
-RULES = (
-    "EFF109",
-    "EFF116",
-    "EFF201",
-    "IMP101",
-    "IMP201",
-    "IMP202",
-    "MUT201",
-    "MUT202",
-    "MUT203",
-    "MUT204",
-    "MUT205",
-    "MUT206",
-    "MUT207",
-)
-FAIL = ("IMP101",)
-"""The rules whose reports fail the check whatever their tier (``[lint] fail``): ``IMP101`` reports a cycle as a
-warning, and the contracts fail through ``fail = true`` of their defaults tables (`KIND_DEFAULTS`)."""
-UNMATCHED_ENTRIES = "error"
-"""What heki does with a contract entry that names nothing in src: an error, so a row whose attribute or key the code no
-longer has fails the check, in every run, also one over part of the package."""
-ENTRY_SETTINGS = (f'unmatched-contract-entries = "{UNMATCHED_ENTRIES}"', "inherited-contract-entries = true")
-"""The ``[lint]`` settings of the contract entries: an entry that names nothing is `UNMATCHED_ENTRIES`, and so is a
-``Class.attr`` entry whose class declares nothing named ``attr`` where only a base class does, so that a row names the
-class that declares its attribute."""
 SHARED_PRODUCERS = (
     ("parser/_schema_graph.py", "SchemaGraphBuilder.schema"),
     ("parser/_schema_graph.py", "SchemaGraphBuilder.pointer_value"),
@@ -291,12 +264,12 @@ DEEP_WARNING_ADVICE = (
     "A warning of the parser, model and type modules names its caller's frame (stacklevel=2): list a deeper frame in "
     "DEEP_WARNINGS of scripts/build_heki_contracts.py with the frame it names."
 )
-IMPORT_EDGES = ("body", "lazy", "function", "type-checking")
-"""The imports that close an ``IMP101`` cycle: every import, those in a function and under ``TYPE_CHECKING`` too."""
 HEADER = """\
 # Generated by scripts/build_heki_contracts.py from the records of the repository; do not edit by hand.
-# Check: heki check --config scripts/heki.toml --baseline scripts/heki_baseline.toml src
+# scripts/heki.toml includes this file: its defaults tables give the keys a table here does not set.
 """
+DEFAULTS: Final = tomllib.loads((ROOT / HEKI_CONFIG).read_text(encoding="utf-8"))
+"""scripts/heki.toml, whose ``[<kind>-defaults]`` tables give the keys the tables of this file leave out."""
 
 
 def _quote(text: str) -> str:
@@ -325,10 +298,10 @@ def _value(value: object) -> str:
 def _table(kind: str, **keys: object) -> str:
     """Return one contract: an array-of-tables entry with its keys in the order given.
 
-    A key whose value the defaults table of the kind (`KIND_DEFAULTS`) gives is left out, so a table states only where
-    it differs from its kind.
+    A key whose value the defaults table of the kind in scripts/heki.toml gives is left out, so a table states only
+    where it differs from its kind.
     """
-    defaults = KIND_DEFAULTS.get(kind, {})
+    defaults = DEFAULTS.get(f"{kind}-defaults", {})
     written = [(key.replace("_", "-"), value) for key, value in keys.items()]
     return (
         "\n".join([
@@ -1739,54 +1712,6 @@ TABLES = "parser/_passes/_tables.py"
 """The pipeline tables of ``Parser``: their steps name the functions each pass and hook runs."""
 PIPELINE_RUNNER = "parser/_pipeline.py"
 """The module that runs the tables: segments, module loops, hook calls and passes."""
-FRAME_READERS: Final[Mapping[str, str]] = {
-    f"{PACKAGE}._warning_control.frame_at": "walks ``f_back`` from the current frame to the frame a warning names",
-    f"{PACKAGE}._warning_control.is_tracer_frame": "reads ``f_globals`` of a frame to skip the wrappers of ``--debug``",
-    f"{PACKAGE}._warning_control.warn_at_frame": "warns for a frame: its ``f_globals`` registry and ``warn_explicit``",
-    f"{PACKAGE}.deprecations._stacklevel_at_caller": "counts the frames above the package from the current frame",
-    f"{PACKAGE}.parser._pipeline.parse_caller": "returns the frame that called ``Parser.parse()``, ``sys._getframe``",
-    f"{PACKAGE}.parser._pipeline.warn_at_parse_caller": "warns for that frame, or counts the stack for ``warn()``",
-}
-"""The functions that read the call stack to place a warning, each with what it reads, which no fact row holds.
-
-heki models no frame object (``heki assumptions``: frame introspection), so a pass that warns reaches calls it cannot
-judge; they write no attribute of the graph, so each pass boundary and the glue allow them (``allowed-callees``).
-"""
-KIND_DEFAULTS: Final[Mapping[str, Mapping[str, object]]] = {
-    "write-owners": {
-        "unresolved": "report",
-        "fresh-objects": "report",
-        "attribution": "lexical",
-        "unlisted-dict-keys": "report",
-        "fail": True,
-    },
-    "call-owners": {
-        "references": "reads",
-        "attribution": "lexical",
-        "targets-call-each-other": "report",
-        "fail": True,
-        "subclasses": False,
-    },
-    "read-owners": {"attribution": "lexical", "fail": True, "unresolved": "report"},
-    "effect-boundaries": {"allowed-callees": sorted(FRAME_READERS), "message": PASS_ADVICE, "fail": True},
-    "import-boundaries": {"type-checking": "report", "unresolved": "report", "fail": True},
-}
-"""The ``[<kind>-defaults]`` table of each contract kind: what most of its tables say, which `_table` leaves out.
-
-Every contract fails the run: heki reports each finding of the package as heuristic, which fails it only where its
-contract sets ``fail`` (or ``[lint] fail`` names its rule). A table that means another value states it, also heki's
-own default for a key the kind's defaults table sets (``attribution = "call-graph"``, ``subclasses = true``).
-"""
-
-
-def defaults_tables() -> list[str]:
-    """Return the ``[<kind>-defaults]`` tables of `KIND_DEFAULTS`."""
-    return [
-        "\n".join([f"[{kind}-defaults]", *(f"{key} = {_value(value)}" for key, value in keys.items())]) + "\n"
-        for kind, keys in KIND_DEFAULTS.items()
-    ]
-
-
 PARSER_CLASS = f"{PACKAGE}.parser.base.Parser"
 """The parser a table step's ``self`` is: a method it calls is any parser class's method of that name."""
 MODEL_CLASS = f"{PACKAGE}.model.base.DataModel"
@@ -2128,8 +2053,6 @@ def finality_contracts(
             scopes=runs[decl.name],
             write_universe=universe,
             allow_writes=sorted(allowed[decl.name], key=lambda target: (writers[target], target)),
-            allowed_callees=sorted(FRAME_READERS),
-            message=PASS_ADVICE,
         )
         for decl in checked
     ]
@@ -2150,7 +2073,6 @@ def finality_contracts(
             scopes=glue,
             forbid=["writes-targets"],
             write_targets=fact_targets,
-            allowed_callees=sorted(FRAME_READERS),
             message=GLUE_ADVICE,
         )
     )
@@ -2197,11 +2119,6 @@ def when_contracts(repo: Repo, options: Iterable[str] = WHEN_OPTIONS) -> list[st
     ]
 
 
-def required_version() -> str:
-    """Return the ``required-version`` of the contracts: at least the heki that the ``heki`` dependency group pins."""
-    return f">={heki_pin(ROOT)}"
-
-
 def generate() -> str:
     """Return the contents of scripts/heki.toml."""
     repo = Repo(ROOT, Page([], [], [], []))
@@ -2225,21 +2142,8 @@ def generate() -> str:
         *finality_contracts(repo),
         *when_contracts(repo),
     ]
-    head = "\n".join([
-        HEADER,
-        f"required-version = {_quote(required_version())}",
-        "",
-        "[lint]",
-        f"select = {_array(RULES)}",
-        f"fail = {_array(FAIL)}",
-        *ENTRY_SETTINGS,
-        "",
-        "[imports]",
-        f"cycle-edges = {_array(IMPORT_EDGES)}",
-        "",
-    ])
-    groups, tables = shared_lists([*defaults_tables(), *contracts])
-    return "\n".join([head, *groups, *deep_warning_groups(), *tables])
+    groups, tables = shared_lists(contracts)
+    return "\n".join([HEADER, *groups, *deep_warning_groups(), *tables])
 
 
 def main(argv: list[str] | None = None) -> int:

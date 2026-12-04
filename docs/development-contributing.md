@@ -631,14 +631,17 @@ imports none of them.
 
 heki, a development dependency of its own `heki` group (which `dev` includes;
 of CI, only the `heki` lane of `tox run -e heki` installs it, and the tests that
-run it need the `heki` capability), checks the same records statically: `scripts/build_heki_contracts.py` writes `scripts/heki.toml` from
-the fact rows of `scripts/fact_tables.py`, the homes and builders of
-`scripts/decision_homes.py` and the concern modules above, and
+run it need the `heki` capability), checks the same records statically:
 `tests/test_build_heki_contracts_script.py` runs
 `heki check --config scripts/heki.toml --baseline scripts/heki_baseline.toml src`.
-The file writes the keys most contracts of a kind share once, in the kind's
-`[<kind>-defaults]` table, and a run of entries that several lists of one key
-share once, as a named group of `[groups]` that the lists name as `@<group>`.
+`scripts/heki.toml` is written by hand: the settings, the keys most contracts of
+a kind share, once in the kind's `[<kind>-defaults]` table, and the files of
+`scripts/heki_contracts/` it includes. Those files hold the contracts written by
+hand, and `generated.toml` the contracts that `scripts/build_heki_contracts.py`
+writes from the fact rows of `scripts/fact_tables.py`, the homes and builders of
+`scripts/decision_homes.py` and the concern modules above; it writes a run of
+entries that several lists of one key share once, as a named group of
+`[groups]` that the lists name as `@<group>`.
 Its effect boundary `no-environment-reads` keeps every function and module body
 of the package from reading the environment it runs in: the interpreter's
 version, the platform, a variable, or an installed package through a guarded

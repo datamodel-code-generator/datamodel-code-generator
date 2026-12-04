@@ -1,9 +1,10 @@
 """Tests for heki's contracts of the package: written from the records, and held against today's findings.
 
 heki is a development dependency: the ``heki`` dependency group, which ``dev`` includes and of CI only the ``heki`` tox
-environment installs, so the tests that run it need the ``heki`` capability. ``scripts/build_heki_contracts.py``
-writes ``scripts/heki.toml``; ``scripts/heki_baseline.toml`` records today's findings, which only shrink
-(``scripts/check_ratchets.py`` counts their sites).
+environment installs, so the tests that run it need the ``heki`` capability. ``scripts/heki.toml`` is written by hand
+and includes ``scripts/heki_contracts/generated.toml``, which ``scripts/build_heki_contracts.py`` writes;
+``scripts/heki_baseline.toml`` records today's findings, which only shrink (``scripts/check_ratchets.py`` counts their
+sites).
 """
 
 from __future__ import annotations
@@ -50,6 +51,10 @@ pytestmark = pytest.mark.xdist_group("where-repo")
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "build_heki_contracts.py"
 CONTRACTS = ROOT / "scripts" / "heki.toml"
+MAIN = CONTRACTS.read_text(encoding="utf-8")
+"""heki's configuration, written by hand: the settings, the defaults table of each kind and the files it includes."""
+ENTRY_SETTINGS = ("unmatched-contract-entries", "inherited-contract-entries")
+"""The ``[lint]`` settings of what an entry that names nothing, or only what a base class declares, is."""
 BASELINE = ROOT / "scripts" / "heki_baseline.toml"
 PACKAGE = "src/datamodel_code_generator"
 
@@ -65,21 +70,30 @@ def _contracts_file(path: Path, contracts: Iterable[str], *, unmatched: bool = F
     With ``unmatched``, an entry that names nothing, or only what a base class declares, is what scripts/heki.toml makes
     it too.
     """
-    lint = ["[lint]", *build_heki_contracts.ENTRY_SETTINGS, ""] if unmatched else []
-    path.write_text("\n".join([*lint, *contracts, *build_heki_contracts.defaults_tables()]), encoding="utf-8")
+    settings = tomllib.loads(MAIN)["lint"]
+    lint = ["[lint]", *(f"{key} = {json.dumps(settings[key])}" for key in ENTRY_SETTINGS), ""] if unmatched else []
+    defaults = [block for block in re.split(r"\n(?=\[)", MAIN) if block.partition("\n")[0].endswith("-defaults]")]
+    path.write_text("\n".join([*lint, *contracts, *defaults]), encoding="utf-8")
 
 
 def _seeded_contracts(path: Path) -> Path:
     """Write the contracts of the repository to ``path/heki.toml`` with unmatched entries ignored, and return it.
 
+    The files it includes go beside it, also with unused allowances ignored.
+
     A seeded package has few of the classes and keys the contracts name, so the entries naming the others would be
     errors of their own, which fail the run whatever it finds; so would the allowances of the functions it lacks.
     """
-    unmatched = f'unmatched-contract-entries = "{build_heki_contracts.UNMATCHED_ENTRIES}"\n'
-    text = CONTRACTS.read_text(encoding="utf-8").replace(unmatched, 'unmatched-contract-entries = "ignore"\n', 1)
-    text = text.replace('unused-allowances = "error"\n', 'unused-allowances = "ignore"\n')
-    (config := path / "heki.toml").write_text(text, encoding="utf-8")
-    return config
+    main = tomllib.loads(MAIN)
+    unmatched = f'unmatched-contract-entries = "{main["lint"]["unmatched-contract-entries"]}"\n'
+    for name, text in [("heki.toml", MAIN.replace(unmatched, 'unmatched-contract-entries = "ignore"\n', 1))] + [
+        (name, (CONTRACTS.parent / name).read_text(encoding="utf-8")) for name in main["include"]
+    ]:
+        (path / name).parent.mkdir(parents=True, exist_ok=True)
+        (path / name).write_text(
+            text.replace('unused-allowances = "error"\n', 'unused-allowances = "ignore"\n'), encoding="utf-8"
+        )
+    return path / "heki.toml"
 
 
 def _heki(*args: str, cwd: Path, config: Path = CONTRACTS) -> subprocess.CompletedProcess[str]:
@@ -97,6 +111,12 @@ def test_heki_contracts_are_written_from_the_records() -> None:
     )
 
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.allow_direct_assert("an older heki must stop with a clear error, not be stored as an expected output")
+def test_the_contracts_require_the_pinned_heki() -> None:
+    """``required-version`` of scripts/heki.toml is at least the heki that the ``heki`` dependency group pins."""
+    assert tomllib.loads(MAIN)["required-version"] == f">={check_ratchets.heki_pin(ROOT)}"
 
 
 @needs("heki")
@@ -573,12 +593,11 @@ def test_record_contracts_judge_the_scope_that_makes_the_access() -> None:
     holds it; a write is the function's that makes it, as heki names it with lexical attribution. A table that sets
     no attribution takes the one of the defaults table of its kind.
     """
-    contracts = tomllib.loads(CONTRACTS.read_text(encoding="utf-8"))
     judged = [
-        (table["name"], table.get("attribution", contracts.get(f"{kind}-defaults", {}).get("attribution")))
+        (name, table.get("attribution", check_ratchets.heki_tables(f"{kind}-defaults")[0].get("attribution")))
         for kind in ("call-owners", "read-owners", "write-owners")
-        for table in contracts[kind]
-        if table["name"].startswith((
+        for table in check_ratchets.heki_tables(kind)
+        if (name := str(table["name"])).startswith((
             "home:",
             "builder:",
             "held:",
@@ -1247,27 +1266,28 @@ def test_pass_boundaries_name_the_function_each_decision_runs() -> None:
 
 @pytest.mark.allow_direct_assert("a boundary without the help of its kind must fail, not be stored as an output")
 def test_each_effect_boundary_carries_the_help_its_ratchet_prints() -> None:
-    """Each effect boundary's message is the help of its kind, which the rise of its baseline sites prints too.
+    """The boundaries of each kind print one message, the help that the rise of the kind's baseline sites prints too.
 
     A boundary that sets no message takes the one of ``[effect-boundaries-defaults]``.
     """
-    contracts = tomllib.loads(CONTRACTS.read_text(encoding="utf-8"))
-    default = contracts.get("effect-boundaries-defaults", {}).get("message")
-    boundaries = contracts["effect-boundaries"]
     targets = [
         entry["target"]
         for entry in tomllib.loads(BASELINE.read_text(encoding="utf-8"))["entries"]
         if entry["rule_code"] in check_ratchets.HEKI_OWN_KEY_RULES
     ]
-    kinds = {check_ratchets.boundary_kind(boundary["name"]) for boundary in boundaries}
+    kinds = {
+        check_ratchets.boundary_kind(str(boundary["name"]))
+        for boundary in check_ratchets.heki_tables("effect-boundaries")
+    }
+    helps = {
+        kind: check_ratchets.heki_messages(
+            "effect-boundaries", lambda name, kind=kind: check_ratchets.boundary_kind(name) == kind
+        )
+        for kind in kinds
+    }
 
-    assert {
-        boundary["name"]: boundary.get("message", default)
-        for boundary in boundaries
-        if boundary.get("message", default)
-        != check_ratchets.BOUNDARY_ADVICE.get(check_ratchets.boundary_kind(boundary["name"]))
-    } == {}
-    assert kinds == set(check_ratchets.BOUNDARY_ADVICE)
+    assert {kind: found for kind, found in helps.items() if len(found) != 1} == {}
+    assert kinds == check_ratchets.BOUNDARY_KINDS
     assert {check_ratchets.boundary_kind(target) for target in targets} <= kinds
 
 
