@@ -914,6 +914,10 @@ TREES: dict[str, dict[str, str]] = {
             def parse_yaml(text):
                 """Parse YAML 1.2 text."""
                 return text
+
+            def supports_v2(version):
+                """Return whether version >= 2."""
+                return version
         ''',
         f"{PACKAGE}/model.py": '''
             class Model:

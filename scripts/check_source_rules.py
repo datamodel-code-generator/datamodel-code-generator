@@ -163,6 +163,7 @@ Measured on the tree of 2026-12-04: at 1.0 each of the 133 reports restated the 
 0.85 held docstrings that said more (a version, a format, a fallback, a delegate).
 """
 _CODE_SPAN = re.compile(r"``?([^`]+)``?")
+_NUMERIC_CONDITION = re.compile(r"(?:[<>]=?|[!=]=)\s*-?\d+")
 _IDENTIFIER_WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+")
 _STEM_SUFFIXES = (("ss", "ss"), ("ies", "y"), ("ing", ""), ("ed", ""), ("es", ""), ("s", ""), ("e", ""))
 _MIN_STEM = 3
@@ -2114,10 +2115,11 @@ def docstring_coverage(model: SourceModule, scope: Scope) -> tuple[float, int, s
     """Return how much of a one-paragraph docstring the signature already says: the share of its content words.
 
     The content words are the docstring's words but a few function words (`DOCSTRING_STOP_WORDS`); a word is covered
-    when its stem is the stem of a word of `_signature_names`. A run of digits is a word (``JSON5``, ``1.2``, ``>= 0``),
-    covered only when a name spells it (``v2``). A span in backticks is one word, covered only when it spells one of
-    those names (another function, a format or an expression says more). None for a definition without a docstring, a
-    docstring of more than one paragraph, one with a doctest, or one that is the whole body.
+    when its stem is the stem of a word of `_signature_names`. A run of digits is a word (``JSON5``, ``1.2``), covered
+    only when a name spells it (``v2``), and a numeric condition (``>= 2``) is one more word that no name covers. A span
+    in backticks is one word, covered only when it spells one of those names (another function, a format or an
+    expression says more). None for a definition without a docstring, a docstring of more than one paragraph, one with a
+    doctest, or one that is the whole body.
     """
     if (text := _docstring(model, scope)) is None or "\n\n" in text.strip() or ">>>" in text:
         return None
@@ -2126,7 +2128,8 @@ def docstring_coverage(model: SourceModule, scope: Scope) -> tuple[float, int, s
     spans = [span.strip("_").removesuffix("()").lower() for span in _CODE_SPAN.findall(text)]
     prose = _CODE_SPAN.sub(" ", text)
     words = [word for word in _IDENTIFIER_WORD.findall(prose) if word.lower() not in DOCSTRING_STOP_WORDS]
-    if not (count := len(words) + len(spans)):
+    conditions = len(_NUMERIC_CONDITION.findall(prose))
+    if not (count := len(words) + len(spans) + conditions):
         return None
     known = _identifier_words(*names)
     covered = sum(_stem(word) in known for word in words) + sum(span in spelled for span in spans)
