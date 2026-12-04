@@ -700,11 +700,24 @@ def test_heki_reports_what_bypasses_a_builder_home(tmp_path: Path) -> None:
     )
 
 
-SEEDED_DEEP_WARNINGS = {
-    ("parser/warns.py", "listed"): "the frame the seeded record names",
-    ("parser/warns.py", "stale"): "a record whose function no longer warns deep",
-}
-"""The deep warnings the seeded package ``deep_warnings`` lists."""
+SEEDED_DEEP_WARNINGS = """\
+[groups.deep-warning-1]
+reason = "the frame the seeded record names"
+entries = ["datamodel_code_generator.parser.warns:listed"]
+
+[groups.deep-warning-2]
+reason = "a record whose function no longer warns deep"
+entries = ["datamodel_code_generator.parser.warns:stale"]
+"""
+"""The deep warnings the seeded package ``deep_warnings`` lists, in place of the groups of the hand-written file."""
+
+
+def _hand_written_table(file: str, kind: str, name: str, **changes: object) -> str:
+    """Return the contract ``name`` of a hand-written file of `HAND_WRITTEN` with ``changes`` in place of its keys."""
+    tables = tomllib.loads((HAND_WRITTEN / file).read_text(encoding="utf-8"))[kind]
+    (table,) = [table for table in tables if table["name"] == name]
+    keys = {**table, **{key.replace("_", "-"): value for key, value in changes.items()}}
+    return "\n".join([f"[[{kind}]]", *(f"{key} = {json.dumps(value)}" for key, value in keys.items())]) + "\n"
 
 
 @needs("heki")
@@ -715,9 +728,10 @@ def test_heki_reports_deep_warnings_the_records_do_not_list(tmp_path: Path) -> N
     """
     _seeded("deep_warnings", tmp_path)
     contracts = tmp_path / "contracts.toml"
-    _contracts_file(contracts, build_heki_contracts.deep_warning_contracts(SEEDED_DEEP_WARNINGS), unmatched=True)
-    groups = "".join(build_heki_contracts.deep_warning_groups(SEEDED_DEEP_WARNINGS))
-    contracts.write_text(f"{groups}\n{contracts.read_text(encoding='utf-8')}", encoding="utf-8")
+    seeded = _hand_written_table(
+        "deep_warnings.toml", "call-owners", "deep-warnings", allowed_callers=["@deep-warning-1", "@deep-warning-2"]
+    )
+    _contracts_file(contracts, [SEEDED_DEEP_WARNINGS, seeded], unmatched=True)
     assert_output(_reports(_heki("--output-format", "json", cwd=tmp_path, config=contracts)))
 
 

@@ -64,42 +64,6 @@ allow-writes-16 = ["DataModelFieldBase.data_type", "DataType.data_types"]
 allow-writes-17 = ["DataModelFieldBase._member_untaken_constraints", "DataModelFieldBase._overridden_constraints", "DataModelFieldBase._type_dependent_constraints", "DataModelFieldBase._unconstrained_union_members", "DataModelFieldBase._union_sibling_constraints", "DataModelFieldBase._untaken_constraints", "DataModelFieldBase.constraints", "DataType._site_constraints"]
 allow-writes-18 = ["AnnotatedConstraintDataType.constrained_base", "DataType.is_custom_type", "DataType.is_func", "DataType.is_object_python_type_root", "DataType.names_unknown_class", "DataType.needs_arbitrary_types", "DataType.strict"]
 
-[groups.deep-warning-1]
-reason = "the caller of render() (L7)"
-entries = ["datamodel_code_generator.model.pydantic_v2.base_model:_LegacyPydanticExtraTemplate._warn_template_update"]
-
-[groups.deep-warning-2]
-reason = "the parser method that met the unsatisfiable schema (L1)"
-entries = ["datamodel_code_generator.parser._intersection:warn_unsatisfiable"]
-
-[groups.deep-warning-3]
-reason = "the parser method that conjoined the patterns (L1)"
-entries = ["datamodel_code_generator.parser._intersection:warn_untaken_patterns"]
-
-[groups.deep-warning-4]
-reason = "the parser method that built the allOf (L1)"
-entries = ["datamodel_code_generator.parser.jsonschema:JsonSchemaParser._build_allof_type"]
-
-[groups.deep-warning-5]
-reason = "the parser method that checked the array (L1)"
-entries = ["datamodel_code_generator.parser.jsonschema:JsonSchemaParser._check_array_version_features"]
-
-[groups.deep-warning-6]
-reason = "the parser method that checked the schema (L1)"
-entries = ["datamodel_code_generator.parser.jsonschema:JsonSchemaParser._check_version_specific_features"]
-
-[groups.deep-warning-7]
-reason = "the parser method that read the syntax (L1)"
-entries = ["datamodel_code_generator.parser.protobuf:_ProtobufDescriptorConverter._effective_version"]
-
-[groups.deep-warning-8]
-reason = "the frame its caller's stacklevel names"
-entries = ["datamodel_code_generator.parser._passes._warnings:warn_as_module", "datamodel_code_generator.parser._passes._warnings:warn_as_parser_base"]
-
-[groups.deep-warning-9]
-reason = "the outermost frame, outside Parser.parse()"
-entries = ["datamodel_code_generator.parser._pipeline:warn_at_parse_caller"]
-
 [[write-owners]]
 name = "cache:no store operation"
 targets = ["ConstraintsBase._exclude_unset_dump", "ConstraintsBase.has_constraints", "DataClass._lookaround_regex_engine_checked", "DataModel._schema_runtime_validation_module_plan", "DataModel._uses_custom_root_template", "DataModel.path", "TemplateBase.template", "TemplateBase.template_file_path", "_RenderedDataModelField.annotated", "_RenderedDataModelField.docstring", "_RenderedDataModelField.field"]
@@ -1906,17 +1870,6 @@ allowed-callers = ["datamodel_code_generator:*", "datamodel_code_generator.__mai
 subclasses = true
 targets-call-each-other = "allow"
 message = "no module of the package imports the package root, and none but __main__ imports __main__: import the name from the module that defines it (the root only re-exports it for users)"
-
-[[call-owners]]
-name = "deep-warnings"
-targets = ["*(stacklevel>2)", "*(stacklevel=<dynamic>)"]
-forbidden-callers = ["datamodel_code_generator.parser.*", "datamodel_code_generator.parser:*", "datamodel_code_generator.model.*", "datamodel_code_generator.model:*", "datamodel_code_generator.types:*"]
-allowed-callers = ["@deep-warning-1", "@deep-warning-2", "@deep-warning-3", "@deep-warning-4", "@deep-warning-5", "@deep-warning-6", "@deep-warning-7", "@deep-warning-8", "@deep-warning-9"]
-references = "calls"
-targets-call-each-other = "allow"
-unused-allowances = "error"
-baseline = "never"
-message = "A warning of the parser, model and type modules names its caller's frame (stacklevel=2): list a deeper frame in DEEP_WARNINGS of scripts/build_heki_contracts.py with the frame it names."
 
 [[effect-boundaries]]
 name = "pass:settle_yielding_names"
