@@ -2446,7 +2446,6 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
         require_update_action_models: list[str],
         unused_models: list[DataModel],
     ) -> ModuleContext:
-        """Process a single module and return its context."""
         imports = Imports(self.use_exact_imports)
         module, is_init = _resolve_module_file(module_, results)
         module_name = dotted_module(module_)

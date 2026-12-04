@@ -7,6 +7,7 @@ tests/test_sites.py:17: restating-docstring: holds: 100% of 3 words: Return whet
 tests/test_sites.py:21: restating-docstring: open_path: 100% of 2 words: Open the path.
 tests/test_sites.py:25: restating-docstring: load: 100% of 2 words: Load the model.
 tests/test_sites.py:29: restating-docstring: parse_int: 100% of 2 words: Parse an int.
+tests/test_sites.py:33: restating-docstring: parse_v2: 100% of 4 words: Parse v2 text.
 
 rule counts:
-  restating-docstring: 8 (ratchet); fix: delete the docstring, or say in one sentence what the signature does not (a condition, a contract, a reason)
+  restating-docstring: 9 (ratchet); fix: delete the docstring, or say in one sentence what the signature does not (a condition, a contract, a reason)

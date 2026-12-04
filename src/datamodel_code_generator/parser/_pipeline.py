@@ -118,7 +118,6 @@ class HookCall(Generic[P, S]):
     per_module: bool = False
 
     def execute(self, runner: Runner, parser: P, state: S) -> None:  # noqa: ARG002
-        """Call the hook."""
         self.call(parser, state)
 
 

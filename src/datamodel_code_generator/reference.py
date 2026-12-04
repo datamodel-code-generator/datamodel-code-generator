@@ -232,12 +232,10 @@ if TYPE_CHECKING:
 
         @property
         def module_name(self) -> str | None:
-            """Return this source module name."""
             raise NotImplementedError
 
         @property
         def nullable(self) -> bool:
-            """Return whether this source is nullable."""
             raise NotImplementedError
 
 else:

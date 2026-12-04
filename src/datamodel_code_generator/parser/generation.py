@@ -955,7 +955,6 @@ _Walk: TypeAlias = tuple[list[DataTypeOccurrence], list[tuple[int, SiteOccurrenc
 
 
 def _slot_of(data_type_id: DataTypeId) -> int:
-    """Return the slot of a data type id."""
     return data_type_id >> _SLOT_BITS
 
 

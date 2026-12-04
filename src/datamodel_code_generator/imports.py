@@ -279,7 +279,6 @@ class Imports(defaultdict[str | None, set[str]]):
 
 
 def _holds(imports: Imports, import_: Import) -> bool:
-    """Return whether ``imports`` holds ``import_``."""
     module, name = Imports._storage_key(import_)  # noqa: SLF001
     return name in imports.get(module, ())
 

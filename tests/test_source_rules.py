@@ -854,6 +854,10 @@ TREES: dict[str, dict[str, str]] = {
             def parse_int(text: str) -> int:
                 """Parse an int."""
                 return int(text)
+
+            def parse_v2(text):
+                """Parse v2 text."""
+                return text
         ''',
         "tests/test_near_miss.py": '''
             from typing import Protocol
@@ -902,6 +906,18 @@ TREES: dict[str, dict[str, str]] = {
             def find(names, default):
                 """Return the first of the names, or the default when there is none."""
                 return next(iter(names), default)
+
+            def parse_json(text):
+                """Parse JSON5 text."""
+                return text
+
+            def parse_yaml(text):
+                """Parse YAML 1.2 text."""
+                return text
+
+            def supports_v2(version):
+                """Return whether version >= 2."""
+                return version
         ''',
         f"{PACKAGE}/model.py": '''
             class Model:

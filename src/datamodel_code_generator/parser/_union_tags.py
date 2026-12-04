@@ -144,7 +144,6 @@ class _SchemaTagFacts:
         return "const" in self.obj.extras
 
     def const(self) -> Any:
-        """Return the schema's ``const``."""
         return self.obj.extras["const"]
 
     def literals(self) -> tuple[()]:  # noqa: PLR6301

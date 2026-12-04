@@ -164,7 +164,7 @@ Measured on the tree of 2026-12-04: at 1.0 each of the 133 reports restated the 
 """
 _CODE_SPAN = re.compile(r"``?([^`]+)``?")
 _NUMERIC_CONDITION = re.compile(r"(?:[<>]=?|[!=]=)\s*-?\d+")
-_IDENTIFIER_WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+")
+_IDENTIFIER_WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+")
 _STEM_SUFFIXES = (("ss", "ss"), ("ies", "y"), ("ing", ""), ("ed", ""), ("es", ""), ("s", ""), ("e", ""))
 _MIN_STEM = 3
 CHECKOUT_INPUTS = ("pyproject.toml", CAPABILITY_HOME)
@@ -2047,7 +2047,10 @@ def environment_picked_output(tree: Tree, _base: Tree | None) -> Iterator[Findin
 
 
 def _identifier_words(*names: str) -> set[str]:
-    """Return the stems of the words of identifiers: split at underscores, digits and lower-to-upper case changes."""
+    """Return the stems of the words of identifiers: split at underscores, digits and lower-to-upper case changes.
+
+    A run of digits is a word of its own, so ``v2`` spells ``2``.
+    """
     return {_stem(word) for name in names for word in _IDENTIFIER_WORD.findall(name)}
 
 
@@ -2112,10 +2115,11 @@ def docstring_coverage(model: SourceModule, scope: Scope) -> tuple[float, int, s
     """Return how much of a one-paragraph docstring the signature already says: the share of its content words.
 
     The content words are the docstring's words but a few function words (`DOCSTRING_STOP_WORDS`); a word is covered
-    when its stem is the stem of a word of `_signature_names`. A numeric condition (``>= 0``) is one word that no name
-    covers. A span in backticks is one word, covered only when it spells one of those names (another function, a
-    format or an expression says more). None for a definition without
-    a docstring, a docstring of more than one paragraph, one with a doctest, or one that is the whole body.
+    when its stem is the stem of a word of `_signature_names`. A run of digits is a word (``JSON5``, ``1.2``), covered
+    only when a name spells it (``v2``), and a numeric condition (``>= 2``) is one more word that no name covers. A span
+    in backticks is one word, covered only when it spells one of those names (another function, a format or an
+    expression says more). None for a definition without a docstring, a docstring of more than one paragraph, one with a
+    doctest, or one that is the whole body.
     """
     if (text := _docstring(model, scope)) is None or "\n\n" in text.strip() or ">>>" in text:
         return None

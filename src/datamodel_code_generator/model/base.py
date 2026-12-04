@@ -2295,7 +2295,7 @@ class TemplateBase(ABC):
     @cached_property
     @abstractmethod
     def template_file_path(self) -> Path:
-        """Get the path to the template file."""
+        """Name the Jinja2 file of the subclass; `template` loads it once per instance."""
         raise NotImplementedError
 
     @cached_property
@@ -4406,7 +4406,6 @@ class _ModelKeys:
         self._met: set[ModelKey] = set()
 
     def of(self, model: DataModel) -> ModelKey:  # noqa: PLR6301
-        """Return the model key of ``model``."""
         return model_key_of(model.reference)
 
     def first(self, model: DataModel) -> bool:

@@ -1427,7 +1427,6 @@ class _FieldTagFacts:
         return self.field.extras.get("const") is not None
 
     def const(self) -> Any:
-        """Return the field's ``const``."""
         return self.field.extras.get("const")
 
     def literals(self) -> list[DiscriminatorValue]:
@@ -1800,7 +1799,6 @@ class _PlanReading:
 def _unique_items_plan(
     field: UniqueItemsHolder, reading: _PlanReading, merged: Sequence[UniqueItemsHolder | None]
 ) -> UniqueItemsPlan:
-    """Return ``unique_items_plan`` of a field as ``reading`` reads it."""
     if not (arrays := _declared_unique_arrays(field, reading.sources)):
         return _NO_UNIQUE_ITEMS
     if merged:
