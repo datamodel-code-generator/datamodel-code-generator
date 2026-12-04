@@ -39,6 +39,7 @@
 "--merge-msgspec-str-like-union-members" = "0.100.0"
 "--open-enum-base-class-map" = "0.97.0"
 "--open-enums" = "0.97.0"
+"--order-bool-before-float-union-members" = "0.108.0"
 "--read-allof-parents-as-their-models" = "0.101.0"
 "--read-format-as-annotation" = "0.97.0"
 "--read-ids-with-empty-fragment" = "0.97.0"
