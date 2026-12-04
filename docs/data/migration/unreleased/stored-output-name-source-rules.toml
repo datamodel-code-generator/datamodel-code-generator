@@ -3,7 +3,7 @@ id = "stored-output-name-source-rules"
 category = "harness"
 title = "Count and list the output-name, environment-picked-output and restating-docstring source rules"
 summary = "The ratchet keys and the list of checks gain the rules that check name=, suffix= and environment-picked stored outputs in tests and docstrings that restate their signature; the package writes the same output."
-refs = ["#1"]
+refs = ["#7766"]
 covers = [
     "checks_are_run/every_check_runs_on_the_tree.txt",
     "source_rules/counts_are_printed_as_ratchet_keys.txt",
