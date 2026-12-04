@@ -1,0 +1,12 @@
+exit: 0
+src/datamodel_code_generator/model.py:6: restating-docstring: Model.render: 100% of 2 words: Render the model.
+tests/test_sites.py:5: restating-docstring: TestParseErrors: 100% of 2 words: Tests for parse errors.
+tests/test_sites.py:9: restating-docstring: TestParseErrors.test_parse_draft: 100% of 2 words: Test parsing a draft.
+tests/test_sites.py:13: restating-docstring: test_empty_graph: 100% of 2 words: Empty graph.
+tests/test_sites.py:17: restating-docstring: holds: 100% of 3 words: Return whether ``imports`` holds ``import_``.
+tests/test_sites.py:21: restating-docstring: open_path: 100% of 2 words: Open the path.
+tests/test_sites.py:25: restating-docstring: load: 100% of 2 words: Load the model.
+tests/test_sites.py:29: restating-docstring: parse_int: 100% of 2 words: Parse an int.
+
+rule counts:
+  restating-docstring: 8 (ratchet); fix: delete the docstring, or say in one sentence what the signature does not (a condition, a contract, a reason)

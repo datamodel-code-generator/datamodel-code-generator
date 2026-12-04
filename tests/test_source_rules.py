@@ -765,6 +765,207 @@ TREES: dict[str, dict[str, str]] = {
             pytest.skip("the package holds no tests")
         """,
     },
+    "output-name": {
+        "tests/conftest.py": """
+            def assert_output(value, *, name=None, suffix=".txt"):
+                return value, name, suffix
+        """,
+        "tests/main/conftest.py": """
+            from tests.conftest import assert_output
+
+            def run_main_and_assert(*, name=None):
+                assert_output("", name=name)
+        """,
+        "tests/main/test_sites.py": """
+            import pytest
+
+            from tests.conftest import assert_output
+            from tests.main.conftest import run_main_and_assert
+
+            @pytest.mark.parametrize("backend", ["pydantic", "dataclasses"])
+            def test_case_value(backend, changed):
+                assert_output("", name=backend)
+                assert_output("", name=f"{backend}_model")
+                run_main_and_assert(name="tree" if changed else "model")
+                assert_output("", suffix=".snapshot")
+
+            def _helper(text, name):
+                assert_output(text, name=name, suffix=".py")
+
+            def test_whole_pair(models):
+                for pair in zip(("first", "second"), models, strict=True):
+                    assert_output("", name=pair)
+
+            def test_starred_case_names(case_names):
+                for role in ("model", *case_names):
+                    assert_output("", name=role)
+        """,
+        "tests/main/test_near_miss.py": """
+            from tests import conftest
+            from tests.conftest import assert_output
+
+            ROLES = ("runtime", "auxiliary")
+
+            def test_roles(models):
+                assert_output("", name="stdout", suffix=".json")
+                for role in ROLES:
+                    conftest.assert_output("", name=role, suffix=".py")
+                for role, model in zip(("first", "second"), models, strict=True):
+                    assert_output(model, name=role)
+                for script in (*ROLES, "generate"):
+                    assert_output(script, name=script)
+                for role in ("model", *ROLES):
+                    assert_output("", name=role)
+
+            def test_unrelated(record):
+                record(name=f"{record}")
+        """,
+    },
+    "restating-docstring": {
+        "tests/test_sites.py": '''
+            import pathlib
+
+            import pytest
+
+            class TestParseErrors:
+                """Tests for parse errors."""
+
+                @pytest.mark.parametrize("draft", [4, 6])
+                def test_parse_draft(self, draft):
+                    """Test parsing a draft."""
+                    assert draft
+
+            def test_empty_graph():
+                """Empty graph."""
+                assert not {}
+
+            def holds(imports, import_) -> bool:
+                """Return whether ``imports`` holds ``import_``."""
+                return import_ in imports
+
+            def open_path(text) -> pathlib.Path:
+                """Open the path."""
+                return pathlib.Path(text)
+
+            def load(text) -> "models.Model":
+                """Load the model."""
+                return text
+
+            def parse_int(text: str) -> int:
+                """Parse an int."""
+                return int(text)
+        ''',
+        "tests/test_near_miss.py": '''
+            from typing import Protocol
+
+            from fastapi import FastAPI
+
+            app = FastAPI()
+
+            class Reader(Protocol):
+                def read_model(self) -> str:
+                    """Read the model."""
+
+            class Errors(Exception):
+                """Errors."""
+
+                code = 1
+
+            @app.get("/pets")
+            def list_pets():
+                """List pets."""
+                return []
+
+            def test_acyclic_graph():
+                """Graph: a -> b -> c."""
+                assert not {}
+
+            def key_of(reference):
+                """Return the key that ``key_at`` returns for ``reference``."""
+                return reference
+
+            def parse(text):
+                """Parse the text.
+
+                A second paragraph says more.
+                """
+                return text
+
+            def run(task):
+                """Return it."""
+                return task
+
+            def parse_natural(text: str) -> int:
+                """Parse an int >= 0."""
+                return int(text)
+
+            def find(names, default):
+                """Return the first of the names, or the default when there is none."""
+                return next(iter(names), default)
+        ''',
+        f"{PACKAGE}/model.py": '''
+            class Model:
+                """The model."""
+
+                name = "model"
+
+                def render(self) -> str:
+                    """Render the model."""
+                    return self.name
+        ''',
+        f"{PACKAGE}/_runtime/client.py": '''
+            def send(request):
+                """Send the request."""
+                return request
+        ''',
+        "tests/api_generation/scenarios/client_regressions.py": '''
+            def fetch(helper):
+                """Fetch the helper."""
+                return helper.__doc__
+        ''',
+    },
+    "environment-picked-output": {
+        "tests/conftest.py": """
+            def assert_output(value, *, name=None, varies_with=()):
+                return value, name, varies_with
+        """,
+        "tests/test_sites.py": """
+            import sys
+
+            from tests.conftest import assert_output
+
+            def test_version(text):
+                if sys.version_info >= (3, 12):
+                    assert_output(text, name="model")
+                else:
+                    assert_output(text, name="legacy")
+
+            def test_platform(text):
+                if sys.platform != "win32":
+                    assert_output(text)
+        """,
+        "tests/test_qualified.py": """
+            import sys
+
+            import tests.conftest
+
+            def test_qualified(text):
+                if sys.platform != "win32":
+                    tests.conftest.assert_output(text)
+        """,
+        "tests/test_near_miss.py": """
+            import sys
+
+            from tests.conftest import assert_output
+
+            def test_declared(text, flag):
+                if flag:
+                    assert_output(text, name="flagged")
+                if sys.platform != "win32":
+                    assert_output(text, against="docs/page.md")
+                assert_output(text.replace(sys.platform, "PLATFORM"), varies_with=("windows",))
+        """,
+    },
     "dead-capability": {
         **LANES,
         "tests/capabilities.py": """

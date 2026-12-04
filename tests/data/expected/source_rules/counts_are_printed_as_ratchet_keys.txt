@@ -18,5 +18,8 @@ exit: 0
   "source-rule:never-run": {},
   "source-rule:posix-only-call": {},
   "source-rule:floor-syntax": {},
+  "source-rule:output-name": {},
+  "source-rule:environment-picked-output": {},
+  "source-rule:restating-docstring": {},
   "source-rule:portable-names": {}
 }

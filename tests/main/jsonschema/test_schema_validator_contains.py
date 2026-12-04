@@ -320,7 +320,6 @@ def _verdicts(input_path: Path, model: type[pydantic.BaseModel], documents: tupl
 
 
 def _accepts(validate: Callable[..., object], value: object) -> str:
-    """Return whether ``validate`` accepts ``value``."""
     try:
         validate(value)
     except pydantic.ValidationError:

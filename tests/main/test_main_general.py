@@ -3121,7 +3121,6 @@ snake-case-field = true
 
 
 def test_generate_cli_command_with_list_option(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --generate-cli-command with list option."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 input = "schema.yaml"
@@ -7081,7 +7080,6 @@ def test_main_use_single_line_docstring(output_file: Path) -> None:
 
 
 def test_generate_returns_none_when_output_path_provided(tmp_path: Path) -> None:
-    """Test that generate() returns None when output path is provided."""
     json_schema = '{"type": "object", "properties": {"name": {"type": "string"}}}'
     output = tmp_path / "model.py"
     result = generate(
@@ -7116,7 +7114,6 @@ def test_generate_file_content_matches_return_value(tmp_path: Path) -> None:
 
 
 def test_generate_returns_dict_for_multiple_modules(tmp_path: Path) -> None:
-    """Test that generate() returns GeneratedModules dict for multiple modules."""
     main_schema = tmp_path / "main.json"
     main_schema.write_text(
         """{
@@ -7324,7 +7321,6 @@ def test_generate_builtin_string_normalization_module_split(output_dir: Path) ->
 
 @pytest.mark.allow_direct_assert
 def test_generated_modules_type_alias_is_exported() -> None:
-    """Test that GeneratedModules is exported from the module."""
     assert GeneratedModules is not None
 
 
@@ -7818,7 +7814,6 @@ def test_generate_with_dict_raw_data_types_raises_error(input_file_type: InputFi
 
 
 def test_generate_with_config_object(output_file: Path) -> None:
-    """Test generate() with GenerateConfig object."""
     from datamodel_code_generator.model.pydantic_v2 import UnionMode
     from datamodel_code_generator.types import StrictTypes
 
@@ -8488,7 +8483,6 @@ def test_import_generate_config_from_top_level() -> None:
 
 
 def test_generate_with_imported_config_from_top_level() -> None:
-    """Test generate() with GenerateConfig imported from top-level."""
     config = datamodel_code_generator.GenerateConfig(class_name="TestModel", disable_timestamp=True)
     run_generate_and_assert(
         input_='{"type": "object"}',
@@ -8509,7 +8503,6 @@ def test_config_models_allow_internal_model_extra_options() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_all_exports_includes_generate_config() -> None:
-    """Test that __all__ includes GenerateConfig."""
     assert "GenerateConfig" in datamodel_code_generator.__all__
 
 

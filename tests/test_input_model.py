@@ -2204,7 +2204,6 @@ def test_input_model_ref_strategy_no_nested_types(tmp_path: Path) -> None:
 
 
 def test_input_model_ref_strategy_dataclass_reuse_foreign(tmp_path: Path) -> None:
-    """Test reuse-foreign strategy with dataclass input."""
     run_input_model_and_assert(
         input_model="tests.data.python.input_model.dataclass_nested:Task",
         output_path=tmp_path / "output.py",
@@ -2413,7 +2412,6 @@ def test_input_model_single_with_inheritance(tmp_path: Path) -> None:
 
 
 def test_input_model_single_multi_level_inheritance(tmp_path: Path) -> None:
-    """Test single --input-model with multi-level inheritance."""
     run_input_model_and_assert(
         input_model="tests.data.python.input_model.inheritance_models:GrandChild",
         output_path=tmp_path / "output.py",
@@ -2422,7 +2420,6 @@ def test_input_model_single_multi_level_inheritance(tmp_path: Path) -> None:
 
 
 def test_input_model_single_no_inheritance(tmp_path: Path) -> None:
-    """Test single --input-model with model that has no inheritance."""
     run_input_model_and_assert(
         input_model="tests.data.python.input_model.inheritance_models:NoInheritance",
         output_path=tmp_path / "output.py",
@@ -2580,7 +2577,6 @@ def test_input_model_multiple_same_module(tmp_path: Path) -> None:
 
 
 def test_input_model_multiple_file_path_format(tmp_path: Path) -> None:
-    """Test multiple --input-model with file path format."""
     run_multiple_input_models_and_assert(
         input_models=[
             "tests/data/python/input_model/inheritance_models.py:ChildA",
@@ -2865,7 +2861,6 @@ def test_input_model_output_model_type_default() -> None:
 
 
 def test_simple_type_name_none_type() -> None:
-    """Test _simple_type_name with NoneType."""
     from datamodel_code_generator.input_model import _simple_type_name
 
     result = _simple_type_name(type(None))
@@ -2881,7 +2876,6 @@ def test_simple_type_name_generic_type() -> None:
 
 
 def test_full_type_name_string_annotation() -> None:
-    """Test _full_type_name with string annotation."""
     from datamodel_code_generator.input_model import _full_type_name
 
     result = _full_type_name("SomeType")
@@ -2889,7 +2883,6 @@ def test_full_type_name_string_annotation() -> None:
 
 
 def test_full_type_name_forward_ref() -> None:
-    """Test _full_type_name with ForwardRef."""
     from typing import ForwardRef
 
     from datamodel_code_generator.input_model import _full_type_name
@@ -2921,7 +2914,6 @@ def test_full_type_name_typing_special() -> None:
 
 
 def test_serialize_python_type_full_annotated() -> None:
-    """Test _serialize_python_type_full with Annotated type."""
     from typing import Annotated
 
     from datamodel_code_generator.input_model import _serialize_python_type_full
@@ -2958,7 +2950,6 @@ def test_full_type_name_builtin_type() -> None:
 
 
 def test_full_type_name_collections_abc_type() -> None:
-    """Test _full_type_name with collections.abc type."""
     from collections.abc import Iterable
 
     from datamodel_code_generator.input_model import _full_type_name

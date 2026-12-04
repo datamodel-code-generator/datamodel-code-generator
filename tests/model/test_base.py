@@ -110,7 +110,6 @@ class A(TemplateBase):
 
     @property
     def template_file_path(self) -> Path:
-        """Return the template file path."""
         return self._path
 
     def render(self) -> str:
@@ -121,7 +120,7 @@ class A(TemplateBase):
 class B(DataModel):
     """Test helper class for DataModel testing with template path."""
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:  # noqa: D107
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
         super().__init__(*args, **kwargs)
 
     TEMPLATE_FILE_PATH = ""
@@ -3548,7 +3547,6 @@ def test_format_docstring_uses_multiline_format_by_default() -> None:
 
 @pytest.mark.parametrize("empty_value", [None, "", "   "])
 def test_format_docstring_returns_empty_string_for_empty_values(empty_value: str | None) -> None:
-    """Test format_docstring returns an empty string for empty values."""
     assert not format_docstring(empty_value, 4)
 
 

@@ -36,8 +36,6 @@ def _clear_caches() -> Iterator[None]:
 
 
 class TestGetYamlBackend:
-    """Tests for get_yaml_backend()."""
-
     def test_without_ryaml(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """When ryaml is not importable, returns 'pyyaml'."""
         monkeypatch.setitem(sys.modules, "ryaml", None)
@@ -51,8 +49,6 @@ class TestGetYamlBackend:
 
 
 class TestGetYamlParseErrors:
-    """Tests for get_yaml_parse_errors()."""
-
     def test_pyyaml_only(self, monkeypatch: pytest.MonkeyPatch) -> None:
         """Without ryaml, only yaml.YAMLError is returned."""
         monkeypatch.setitem(sys.modules, "ryaml", None)

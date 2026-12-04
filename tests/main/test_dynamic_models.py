@@ -768,7 +768,6 @@ def test_cache_hit_shrinks_when_smaller_size_requested() -> None:
 
 
 def test_clear_cache() -> None:
-    """Test clearing the cache."""
     generate_dynamic_models(make_object_schema({"name": {"type": "string"}}))
     assert clear_dynamic_models_cache() == 1
     assert clear_dynamic_models_cache() == 0

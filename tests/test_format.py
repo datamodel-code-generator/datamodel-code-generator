@@ -3040,7 +3040,6 @@ def test_format_code_with_custom_formatter_without_kwargs(tmp_path: Path, monkey
 
 
 def test_format_code_with_custom_formatter_with_kwargs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test custom formatter with kwargs."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -3092,7 +3091,6 @@ y = 2
 
 
 def test_format_code_ruff_format_formatter(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test ruff format formatter."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -3420,7 +3418,6 @@ def test_settings_path_with_deeply_nested_nonexistent_path(tmp_path: Path) -> No
 
 
 def test_format_directory_ruff_check(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test format_directory with ruff check."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -3445,7 +3442,6 @@ def test_format_directory_ruff_check(tmp_path: Path, monkeypatch: pytest.MonkeyP
 
 
 def test_format_directory_ruff_format(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test format_directory with ruff format."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -3470,7 +3466,6 @@ def test_format_directory_ruff_format(tmp_path: Path, monkeypatch: pytest.Monkey
 
 
 def test_format_directory_both_ruff_formatters(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test format_directory with both ruff check and format."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,

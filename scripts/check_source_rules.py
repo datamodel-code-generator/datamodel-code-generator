@@ -21,6 +21,7 @@ from __future__ import annotations
 import argparse
 import ast
 import hashlib
+import inspect
 import io
 import json
 import re
@@ -67,6 +68,105 @@ SLEEP_ALLOWLIST = "scripts/test_sleep_allowlist.toml"
 RERUN_MODULES = frozenset({"flaky", "pytest_rerunfailures", "rerunfailures"})
 TEST_DATA = "tests/data/"
 CAPABILITY_HOME = "tests/capabilities.py"
+STORED_OUTPUT_HELPERS = frozenset({
+    "assert_directory_content",
+    "assert_exact_directory_content",
+    "assert_generated_modules_output",
+    "assert_generated_runtime_package",
+    "assert_output",
+    "assert_parser_modules",
+    "assert_parser_results",
+    "run_generate_and_assert",
+    "run_generate_file_and_assert",
+    "run_main_and_assert",
+    "run_main_url_and_assert",
+})
+"""The helpers of the test harness that store an output under the running test's derived label, by name."""
+STORED_OUTPUT_HOMES = frozenset({"tests/conftest.py", "tests/main/conftest.py"})
+"""The modules that define the stored-output helpers and forward the names their callers pass."""
+OUTPUT_SUFFIXES = frozenset({".py", ".json"})
+"""The suffixes a test may give a stored output: the file types the docs and the tools read."""
+ENVIRONMENT_TESTS = frozenset({"version", "platform"})
+"""The kinds of condition (`Condition.kind`) that pick an environment."""
+RUNTIME = f"{PACKAGE}/_runtime/"
+"""The runtime the generator copies into generated packages, docstrings included."""
+DOCSTRING_READERS = frozenset({
+    "tests/api_generation/scenarios/client_regressions.py",
+    "tests/api_generation/support/model_codec_builtin.py",
+})
+"""The modules whose code reads docstrings (``__doc__``, ``ast.get_docstring``): their own are left alone too."""
+DOCSTRING_BLIND_DECORATORS = frozenset({
+    "abc.abstractmethod",
+    "builtins.classmethod",
+    "builtins.property",
+    "builtins.staticmethod",
+    "contextlib.asynccontextmanager",
+    "contextlib.contextmanager",
+    "functools.cache",
+    "functools.cached_property",
+    "functools.lru_cache",
+    "pytest.fixture",
+    "tests.capabilities.needs",
+    "typing.override",
+    "typing_extensions.override",
+})
+"""The decorators that never read the docstring of what they wrap (``pytest.mark.*`` too, by prefix)."""
+DOCSTRING_STOP_WORDS = frozenset([
+    "a",
+    "s",
+    "t",
+    "an",
+    "the",
+    "of",
+    "to",
+    "in",
+    "on",
+    "for",
+    "and",
+    "is",
+    "are",
+    "be",
+    "been",
+    "it",
+    "its",
+    "this",
+    "that",
+    "these",
+    "those",
+    "with",
+    "by",
+    "as",
+    "from",
+    "at",
+    "into",
+    "do",
+    "does",
+    "return",
+    "returns",
+    "test",
+    "tests",
+    "check",
+    "checks",
+    "whether",
+    "given",
+    "get",
+    "gets",
+    "which",
+    "has",
+    "have",
+])
+"""The words a docstring needs to be a sentence, which no signature spells."""
+RESTATING_SHARE = 1.0
+"""The share of a docstring's content words that the signature spells, from which it only restates the signature.
+
+Measured on the tree of 2026-12-04: at 1.0 each of the 133 reports restated the signature, while samples at 0.75 and
+0.85 held docstrings that said more (a version, a format, a fallback, a delegate).
+"""
+_CODE_SPAN = re.compile(r"``?([^`]+)``?")
+_NUMERIC_CONDITION = re.compile(r"(?:[<>]=?|[!=]=)\s*-?\d+")
+_IDENTIFIER_WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+")
+_STEM_SUFFIXES = (("ss", "ss"), ("ies", "y"), ("ing", ""), ("ed", ""), ("es", ""), ("s", ""), ("e", ""))
+_MIN_STEM = 3
 CHECKOUT_INPUTS = ("pyproject.toml", CAPABILITY_HOME)
 """Files this script reads from its own checkout where a counted tree lacks them or they give no answer.
 
@@ -1842,6 +1942,241 @@ def portable_names(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
                 yield Finding(module.rel, line, "portable-names", f"key {key!r} names a file: {reason}")
 
 
+def _stored_output_calls(module: Module) -> Iterator[ast.Call]:
+    """Yield the calls of a stored-output helper of the test harness (`STORED_OUTPUT_HELPERS`), read by origin."""
+    model = module.model
+    for node in module.nodes:
+        if isinstance(node, ast.Call) and (origin := model.origin(node.func)) is not None:
+            package, _, name = origin.rpartition(".")
+            if package.split(".")[0] == TESTS and name in STORED_OUTPUT_HELPERS:
+                yield node
+
+
+def _loop_elements(names: _Names, iterable: ast.expr, position: tuple[int, ...]) -> list[ast.expr | None]:
+    """Return what a loop target at ``position`` takes from each item of a literal collection, ``zip`` of them too.
+
+    A starred item of the collection is replaced by the items of what it unpacks; None stands for a part that is not
+    an expression of the source, and for a starred item that unpacks no literal collection.
+    """
+    if isinstance(iterable, ast.Call) and names.model.origin(iterable.func) == "builtins.zip":
+        if not position or not -len(iterable.args) <= position[0] < len(iterable.args):
+            return [None]
+        return _loop_elements(names, iterable.args[position[0]], position[1:])
+    elements: list[ast.expr | None] = []
+    for item in names.items(iterable):
+        if isinstance(item, ast.Starred):
+            literal = isinstance(item.value, (ast.List, ast.Tuple, ast.Set, ast.Dict))
+            if literal or names.items(item.value):
+                elements += _loop_elements(names, item.value, position)
+            else:
+                elements.append(None)
+        else:
+            elements.append(_element(item, position))
+    return elements
+
+
+def _role_literal(names: _Names, node: ast.expr) -> bool:
+    """Tell whether an output name is a string literal or the loop variable of a literal collection of strings."""
+    if isinstance(node, ast.Constant):
+        return isinstance(node.value, str)
+    if (reference := names.heads.get(node)) is None:
+        return False
+    bindings = names.model.resolve(reference.node).bindings
+    elements: list[ast.expr | None] = []
+    for binding in bindings:
+        assigned = names.model.assignment(binding.node)
+        if binding.kind not in {"for", "comprehension"} or assigned is None:
+            return False
+        elements += _loop_elements(names, assigned.value, assigned.position)
+    return bool(elements) and all(
+        isinstance(element, ast.Constant) and isinstance(element.value, str) for element in elements
+    )
+
+
+def output_name(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
+    """Report a ``name=`` or ``suffix=`` of a stored-output helper call in a test that is not an output's role.
+
+    ``name=`` is a string literal or the loop variable of a literal collection of strings; a parameter, a case value,
+    an f-string or a conditional is a site. ``suffix=`` is ``.py`` or ``.json``. The harness's own modules
+    (`STORED_OUTPUT_HOMES`) forward the names their callers pass.
+
+    Review class: a stored output named by the case, which the test id already carries (AGENTS.md "Tests").
+    """
+    for module in _test_modules(tree):
+        if module.rel in STORED_OUTPUT_HOMES:
+            continue
+        names = _Names(module)
+        for call in _stored_output_calls(module):
+            for keyword in call.keywords:
+                if keyword.arg == "name" and not _role_literal(names, keyword.value):
+                    yield Finding(module.rel, keyword.value.lineno, "output-name", f"name={ast.unparse(keyword.value)}")
+                elif keyword.arg == "suffix" and not (
+                    isinstance(keyword.value, ast.Constant) and keyword.value.value in OUTPUT_SUFFIXES
+                ):
+                    yield Finding(
+                        module.rel, keyword.value.lineno, "output-name", f"suffix={ast.unparse(keyword.value)}"
+                    )
+
+
+def _stores_nothing(call: ast.Call) -> bool:
+    """Tell whether a stored-output helper call compares with a document (``against=``), which stores no output."""
+    return any(
+        keyword.arg == "against" and not (isinstance(keyword.value, ast.Constant) and keyword.value.value is None)
+        for keyword in call.keywords
+    )
+
+
+def environment_picked_output(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
+    """Report a stored-output helper call in a test that runs only under a Python version or platform condition.
+
+    Review class: a test that picks its stored output by version or platform in code, where the harness stores one
+    line per environment fact the test names with ``varies_with=`` (AGENTS.md "Tests").
+    """
+    for module in _test_modules(tree):
+        heads = _heads(module)
+        for call in _stored_output_calls(module):
+            if _stores_nothing(call):
+                continue
+            head = call.func
+            while isinstance(head, ast.Attribute):
+                head = head.value
+            if (reference := heads.get(head)) is not None and (
+                conditions := [str(condition) for condition in reference.guard if condition.kind in ENVIRONMENT_TESTS]
+            ):
+                yield Finding(module.rel, call.lineno, "environment-picked-output", ", ".join(conditions))
+
+
+def _identifier_words(*names: str) -> set[str]:
+    """Return the stems of the words of identifiers: split at underscores, digits and lower-to-upper case changes."""
+    return {_stem(word) for name in names for word in _IDENTIFIER_WORD.findall(name)}
+
+
+def _stem(word: str) -> str:
+    """Return a crude stem of a lower-cased word, so that ``parses``, ``parsed`` and ``parse`` meet."""
+    word = word.lower()
+    for suffix, replacement in _STEM_SUFFIXES:
+        if word.endswith(suffix) and len(word) - len(suffix) >= _MIN_STEM:
+            return word[: len(word) - len(suffix)] + replacement
+    return word
+
+
+def _annotation_names(node: ast.expr) -> list[str]:
+    """Return the identifiers an annotation spells: names, attributes and the words of string annotations."""
+    found = [name.id for name in name_reads(node)]
+    for child in ast.walk(node):
+        if isinstance(child, ast.Attribute):
+            found.append(child.attr)
+        elif isinstance(child, ast.Constant) and isinstance(child.value, str):
+            found += _IDENTIFIER_WORD.findall(child.value)
+    return found
+
+
+def _signature_names(model: SourceModule, scope: Scope) -> list[str]:
+    """Return the names a docstring may restate: of the definition, its parameters, return and enclosing classes."""
+    names = [scope.code_name]
+    names += [binding.name for binding in model.bindings(scope=scope) if binding.kind == "param"]
+    header = model.header(scope)
+    for written in model.annotations:
+        if written.target is None and written.line in header:
+            names += _annotation_names(written.node)
+    parent = scope.parent
+    while parent is not None:
+        if parent.kind == "class":
+            names.append(parent.code_name)
+        parent = parent.parent
+    return names
+
+
+def _docstring(model: SourceModule, scope: Scope) -> str | None:
+    """Return the docstring of a class or function scope, None without one or where it is the whole body."""
+    if (
+        scope.kind not in {"class", "function"}
+        or not (header := model.header(scope))
+        or (definition := model.statement_at(header[-1])) is None
+    ):
+        return None
+    extent = model.extent(definition)
+    first = next((line for line in range(header.stop, extent.stop) if line in model.code_lines), None)
+    statement = model.statement_at(first) if first is not None else None
+    if not (
+        isinstance(statement, ast.Expr)
+        and isinstance(statement.value, ast.Constant)
+        and isinstance(text := statement.value.value, str)
+        and (statement.end_lineno or statement.lineno) < extent.stop - 1
+    ):
+        return None
+    return inspect.cleandoc(text)
+
+
+def docstring_coverage(model: SourceModule, scope: Scope) -> tuple[float, int, str] | None:
+    """Return how much of a one-paragraph docstring the signature already says: the share of its content words.
+
+    The content words are the docstring's words but a few function words (`DOCSTRING_STOP_WORDS`); a word is covered
+    when its stem is the stem of a word of `_signature_names`. A numeric condition (``>= 0``) is one word that no name
+    covers. A span in backticks is one word, covered only when it spells one of those names (another function, a
+    format or an expression says more). None for a definition without
+    a docstring, a docstring of more than one paragraph, one with a doctest, or one that is the whole body.
+    """
+    if (text := _docstring(model, scope)) is None or "\n\n" in text.strip() or ">>>" in text:
+        return None
+    names = _signature_names(model, scope)
+    spelled = {name.strip("_").lower() for name in names}
+    spans = [span.strip("_").removesuffix("()").lower() for span in _CODE_SPAN.findall(text)]
+    prose = _CODE_SPAN.sub(" ", text)
+    words = [word for word in _IDENTIFIER_WORD.findall(prose) if word.lower() not in DOCSTRING_STOP_WORDS]
+    conditions = len(_NUMERIC_CONDITION.findall(prose))
+    if not (count := len(words) + len(spans) + conditions):
+        return None
+    known = _identifier_words(*names)
+    covered = sum(_stem(word) in known for word in words) + sum(span in spelled for span in spans)
+    return covered / count, count, " ".join(text.split())
+
+
+def _docstring_modules(tree: Tree) -> Iterator[Module]:
+    """Yield the modules whose docstrings ``restating-docstring`` reads: the package but its runtime, scripts, tests."""
+    for module in (*tree.package, *tree.scripts, *_test_modules(tree)):
+        if not module.rel.startswith(RUNTIME) and module.rel not in DOCSTRING_READERS:
+            yield module
+
+
+def _docstring_read(model: SourceModule, scope: Scope, *, package: bool) -> bool:
+    """Tell whether something but a reader of the source may read a definition's docstring.
+
+    A class docstring of the package is read (records, pydantic schemas, ``__doc__`` tests), and so is that of a
+    class with a base or a decorator anywhere; a function's is read where a decorator outside
+    `DOCSTRING_BLIND_DECORATORS` wraps it (an endpoint, a tool, a command).
+    """
+    definition = model.statement_at(model.header(scope)[-1])
+    origins = model.decorator_origins(definition) if definition is not None else ()
+    if scope.kind == "class":
+        return package or bool(bases(scope) or origins)
+    return not all(
+        origin is not None and (origin in DOCSTRING_BLIND_DECORATORS or origin.startswith("pytest.mark."))
+        for origin in origins
+    )
+
+
+def restating_docstring(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
+    """Report a function, method or class docstring of one paragraph that only restates the signature.
+
+    A docstring restates when `docstring_coverage` reaches `RESTATING_SHARE`: its content words are the words of the
+    name, the parameters, the return annotation and the enclosing classes. Docstrings something may read
+    at run time are left alone (`_docstring_read`, `DOCSTRING_READERS`), and so is the runtime the generator copies.
+
+    Review class: prose that says what the names and types already say, which a reader skips and a change leaves stale.
+    """
+    for module in _docstring_modules(tree):
+        model = module.model
+        package = module.rel.startswith(PACKAGE)
+        for scope in model.scopes:
+            if (found := docstring_coverage(model, scope)) is None or found[0] < RESTATING_SHARE:
+                continue
+            if not _docstring_read(model, scope, package=package):
+                share, count, text = found
+                detail = f"{scope.qualname}: {share:.0%} of {count} words: {text[:80]}"
+                yield Finding(module.rel, scope.line, "restating-docstring", detail)
+
+
 RULES: tuple[Rule, ...] = (
     Rule(
         "doc-citations",
@@ -1924,6 +2259,24 @@ RULES: tuple[Rule, ...] = (
         "store the file as `<name>.py.txt` and copy it where a test reads it on a Python that parses it, or write it "
         "in the oldest supported grammar",
         absolute=True,
+    ),
+    Rule(
+        "output-name",
+        output_name,
+        "pass name= a literal saying what the output is (`stdout`, `model`) or the loop variable of a literal tuple, "
+        "and let the test id carry the case; keep suffix= to `.py` or `.json`",
+    ),
+    Rule(
+        "environment-picked-output",
+        environment_picked_output,
+        "compare the output unconditionally and name the deciding fact with varies_with= (an entry of "
+        "tests/capabilities.py)",
+        absolute=True,
+    ),
+    Rule(
+        "restating-docstring",
+        restating_docstring,
+        "delete the docstring, or say in one sentence what the signature does not (a condition, a contract, a reason)",
     ),
     Rule(
         "portable-names",

@@ -268,7 +268,6 @@ class _Claiming:
 
     @property
     def __class__(self) -> type:
-        """Claim the class."""
         return self.claimed
 
 

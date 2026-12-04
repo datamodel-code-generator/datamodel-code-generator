@@ -1751,7 +1751,6 @@ def test_generated_model_json_helpers_restore_existing_module(tmp_path: Path) ->
 
 
 def test_generated_package_model_validation_restores_existing_modules(tmp_path: Path) -> None:
-    """Generated-package validation restores existing package modules."""
     output_dir = tmp_path / "model"
     output_dir.mkdir()
     (output_dir / "__init__.py").write_text("", encoding="utf-8")
