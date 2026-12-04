@@ -61,8 +61,8 @@ the area is ``src``, ``tests``, ``scripts`` or ``other``; keys of configuration 
   and the direct-assert exemption list, heki's baseline (its sites per contract as ``heki baseline summary`` counts
   them, so heki of the version the ``heki`` dependency group pins runs: ``allowlist:heki-baseline:EFF201:<kind>`` for
   the effect boundaries, the reads of the environment the package runs in, the fact writes of the passes and the facts
-  a decision reads, one key per kind of boundary (`BOUNDARY_ADVICE`), so that no other key and no other kind budgets a
-  site and a rise prints the help of its kind;
+  a decision reads, one key per kind of boundary (`BOUNDARY_KINDS`), so that no other key and no other kind budgets a
+  site and a rise prints the help of its kind (`boundary_help`);
   ``source-rule:hash-split`` for the sites of the ``hash-split`` contract; ``allowlist:heki-baseline`` for the rest;
   a site of no known kind counts under ``allowlist:heki-baseline:EFF201:unreadable``, and a baseline the summary
   refuses or whose entries name no contract under ``allowlist:heki-baseline:unreadable``, which always fail), and the
@@ -163,17 +163,46 @@ which heki reads without their contracts): the counter cannot budget its sites p
 HEKI_OWN_KEY_RULES = frozenset({"EFF201"})
 """The heki rules whose baseline sites count under a key per kind of boundary (`heki_boundary_key`): no other key
 budgets them, so a new site cannot be paid for by a site of another rule or of another kind."""
-ENVIRONMENT_ADVICE = (
-    "Output must not depend on the environment the generator runs in: key the decision on an option or a static rule, "
-    "not on the interpreter, the platform, a variable or an installed package. A read that belongs to the runtime "
-    "itself (an optional dependency) is paid for by removing another one."
-)
-"""How to fix a read of the environment: the help of heki's environment boundary."""
-PASS_ADVICE = (
-    "A pass writes only the facts its declaration in scripts/pass_decls.py lists, before they are final: declare the "
-    "fact, or move the write to a pass that runs before its freeze point."
-)
-"""How to fix a write a pass does not declare: the help of heki's boundary of each pass."""
+HEKI_CONFIG = "scripts/heki.toml"
+"""heki's configuration: the main file, written by hand, and the files of contracts it includes."""
+HEKI_ROOT = Path(__file__).resolve().parents[1]
+
+
+def heki_tables(key: str, root: Path = HEKI_ROOT) -> list[dict[str, object]]:
+    """Return the tables of a key of heki's configuration at ``root``, as heki reads them.
+
+    The main file's come first, then those of each file it includes, in its order; a single table
+    (``[<kind>-defaults]``) counts as one.
+    """
+    main = root / HEKI_CONFIG
+    document = tomllib.loads(main.read_text(encoding="utf-8"))
+    documents = [
+        document,
+        *(tomllib.loads((main.parent / path).read_text(encoding="utf-8")) for path in document["include"]),
+    ]
+    found = [each[key] for each in documents if key in each]
+    return [table for value in found for table in (value if isinstance(value, list) else [value])]
+
+
+def heki_messages(kind: str, named: Callable[[str], bool]) -> set[str]:
+    """Return the messages of the contracts of a kind whose name ``named`` takes, each its own or its defaults table's.
+
+    A contract without either prints no help and adds none. The configuration is read when a help is printed, not
+    when the script loads: the base revision's copy of this script counts a tree without it.
+    """
+    default = next(iter(heki_tables(f"{kind}-defaults")), {}).get("message")
+    return {
+        message
+        for table in heki_tables(kind)
+        if named(str(table["name"])) and isinstance(message := table.get("message", default), str)
+    }
+
+
+def boundary_help(kind: str) -> str:
+    """Return the help of a kind of heki effect boundary: the message its boundaries print (`boundary_kind`)."""
+    return " ".join(sorted(heki_messages("effect-boundaries", lambda name: boundary_kind(name) == kind)))
+
+
 GLUE_ADVICE = "The pipeline between the passes writes no fact: move the write into a pass and declare it."
 """How to fix a fact write between the passes: the help of heki's ``pass-glue`` boundary."""
 DECISION_READ_ADVICE = (
@@ -181,45 +210,15 @@ DECISION_READ_ADVICE = (
     "a member that DECISION_ACCESSORS of scripts/fact_tables.py lists."
 )
 """How to fix a read of a render fact in a decision: the help of heki's ``decisions-read-final-facts`` boundary."""
-WHEN_ADVICE = (
-    "A pass's when reads only options of the run (WHEN_OPTIONS of scripts/build_heki_contracts.py), so that nothing "
-    "produced gates a pass: a pass that waits for a produced fact decides on it in its body and returns early."
-)
-"""How to fix a ``when`` that reads what the run produces: the help of heki's ``pass-when`` boundary."""
-BOUNDARY_ADVICE = {
-    "no-environment-reads": ENVIRONMENT_ADVICE,
-    "pass": PASS_ADVICE,
-    "pass-glue": GLUE_ADVICE,
-    "decisions-read-final-facts": DECISION_READ_ADVICE,
-    "pass-when": WHEN_ADVICE,
-}
-"""The help of each kind of heki effect boundary (its name up to the first ``:``): the kinds the baseline tally knows,
-each with the help its key prints on a rise."""
+BOUNDARY_KINDS = frozenset({"no-environment-reads", "pass", "pass-glue", "decisions-read-final-facts", "pass-when"})
+"""The kinds of heki effect boundary (a name up to the first ``:``) the baseline tally knows: a rise of a kind's key
+prints the message of its boundaries in scripts/heki.toml (`boundary_help`)."""
 
 
 HASH_SPLIT_KEY = "source-rule:hash-split"
 HASH_SPLIT_CONTRACT = "hash-split"
-"""The name of heki's contract of the cuts at ``#`` (scripts/build_heki_contracts.py), whose baseline sites count under
-``HASH_SPLIT_KEY``."""
-HASH_SPLIT_TARGETS = (
-    '<any>.split("#")',
-    '<any>.rsplit("#")',
-    '<any>.partition("#")',
-    '<any>.rpartition("#")',
-    '<any>.find("#")',
-    '<any>.rfind("#")',
-    '<any>.index("#")',
-    '<any>.rindex("#")',
-    '<any>.split(sep="#")',
-    '<any>.rsplit(sep="#")',
-)
-"""The calls that cut a string at ``#`` or find ``#`` in it, which heki's `HASH_SPLIT_CONTRACT` allows only in the
-reference home (scripts/build_heki_contracts.py)."""
-HASH_SPLIT_ADVICE = (
-    "Cut references through the reference home `_json_pointer.py` (`document_part`, `fragment_part`, "
-    "`reference_tokens`, ...); add a function there when none fits"
-)
-"""How to fix a cut at ``#`` outside the reference home: the help of the ``hash-split`` contract and of its key."""
+"""The name of heki's contract of the cuts at ``#`` (scripts/heki_contracts/hash_split.toml), whose baseline sites count
+under ``HASH_SPLIT_KEY`` and whose message is the help of that key."""
 
 
 def heki_boundary_key(rule: str, kind: str) -> str:
@@ -429,7 +428,6 @@ Comments the source model reports as suppressions (``noqa``, ``pragma``, ``ruff:
 REPORT_ONLY = frozenset({"expected"})
 """The kinds of keys that are reported in the table and never fail."""
 ADVICE = {
-    **{heki_boundary_key("EFF201", kind): help_text for kind, help_text in BOUNDARY_ADVICE.items()},
     "ruff": (
         "Fix the finding instead of suppressing it. A noqa comment, a `ruff: ignore` comment and a per-file ignore "
         "count the same, so moving one changes nothing; if one must stay, remove another suppression of this rule in "
@@ -497,10 +495,6 @@ ADVICE = {
         )
         for rule in SOURCE_RULES
     },
-    HASH_SPLIT_KEY: (
-        f"{HASH_SPLIT_ADVICE}; `heki check --config scripts/heki.toml --baseline {HEKI_BASELINE} src` prints each new "
-        "site of the hash-split contract."
-    ),
     "unreadable": (
         "Write the ruff hook's `args:` and `exclude:` as inline values or a block list, without --select or --config "
         "(put those in pyproject.toml), so that the counter can read them."
@@ -519,8 +513,9 @@ ADVICE = {
         "it with `heki baseline upgrade` or `heki check --update-baseline`, so that the counter can read it."
     ),
     f"unreadable-{heki_boundary_key('EFF201', 'unreadable')}": (
-        "The baseline holds an effect-boundary entry of a kind this script has no help for: add the kind and its help "
-        "to BOUNDARY_ADVICE, so that a rise of its key says how to fix it."
+        "The baseline holds an effect-boundary entry of a kind this script has no help for: add the kind to "
+        "BOUNDARY_KINDS and give its boundaries a message in scripts/heki.toml, so that a rise of its key says how to "
+        "fix it."
     ),
     "unreadable-allowlist": (
         "Write the allowlist or baseline in the plain form its checker reads (literal entries, tables of integer "
@@ -1143,7 +1138,7 @@ def _heki_baseline_tally(tally: Tally, root: Path) -> None:
     its contract's name says, `boundary_kind`), so each kind is budgeted on its own (`heki_boundary_key`); those of the
     ``MUT204`` rule in the `HASH_SPLIT_CONTRACT` under ``HASH_SPLIT_KEY``; the rest under ``allowlist:heki-baseline``.
     A baseline the summary refuses, or one with entries that name no contract (versions before 7), is unreadable, and
-    so is an effect-boundary site of a kind `BOUNDARY_ADVICE` does not know: no help could say how to fix it.
+    so is an effect-boundary site of a kind `BOUNDARY_KINDS` does not know: no help could say how to fix it.
     """
     file = root / HEKI_BASELINE
     if not file.is_file():
@@ -1167,7 +1162,7 @@ def _heki_baseline_tally(tally: Tally, root: Path) -> None:
             key, site = HASH_SPLIT_KEY, HEKI_BASELINE
         elif kind != "effect-boundaries" or rule not in HEKI_OWN_KEY_RULES:
             continue
-        elif boundary in BOUNDARY_ADVICE:
+        elif boundary in BOUNDARY_KINDS:
             key, site = heki_boundary_key(rule, boundary), HEKI_BASELINE
         else:
             key, site = heki_boundary_key(rule, "unreadable"), f"{HEKI_BASELINE} (no boundary kind {boundary!r})"
@@ -1540,7 +1535,7 @@ def _rise_lines(
         changes = [(path, base.get(key, {}).get(path, 0), count) for path, count in sorted(head[key].items())]
     else:
         changes = _risen(key, base, head, judging.lanes)
-    advice = ADVICE.get(key, ADVICE.get(_kind(key), ""))
+    advice = _advice(key)
     if absolute:
         lines = ["", f"{key} is absolute and holds {after} sites (the base {before}): it must be 0. {advice}"]
     else:
@@ -1621,6 +1616,18 @@ def _report_copy(
     body = [line for key in unseen for line in _rise_lines(key, base, head, {}, judging)]
     body += _unreadable_lines(hidden)
     return [*header, *body] if body else []
+
+
+def _advice(key: str) -> str:
+    """Return how to fix a key that rose: the help of its heki boundary kind, else the advice of the key or its kind."""
+    prefix = heki_boundary_key("EFF201", "")
+    if key.startswith(prefix) and (kind := key.removeprefix(prefix)) in BOUNDARY_KINDS:
+        return boundary_help(kind)
+    if key == HASH_SPLIT_KEY:
+        message = " ".join(sorted(heki_messages("call-owners", lambda name: name == HASH_SPLIT_CONTRACT)))
+        command = f"heki check --config {HEKI_CONFIG} --baseline {HEKI_BASELINE} src"
+        return f"{message}; `{command}` prints each new site of the hash-split contract."
+    return ADVICE.get(key, ADVICE.get(_kind(key), ""))
 
 
 def _unreadable_advice(key: str) -> str:

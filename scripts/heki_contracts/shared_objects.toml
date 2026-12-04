@@ -1,0 +1,16 @@
+# The schema objects and loaded documents that the schema graph validates once and gives to every reader of a parse,
+# and the schema sites the OpenAPI parser keeps, deep: no function writes an object they return, or a part of it,
+# directly or through the functions that return it.
+# heki 0.18.0 reports a producer full name that names nothing, but not a short `Class.method` one:
+# tests/test_build_heki_contracts_script.py checks that each names a function.
+
+[[readonly-returns]]
+name = "schema-graph-shared-objects"
+producers = [
+  "datamodel_code_generator.parser._schema_graph.SchemaGraphBuilder.schema",
+  "datamodel_code_generator.parser._schema_graph.SchemaGraphBuilder.pointer_value",
+  "datamodel_code_generator.parser._schema_documents.prepare_schema_resources",
+  "datamodel_code_generator.parser.openapi_scope.ApiOpenAPIParser._site_facts",
+]
+deep = true
+fail = true

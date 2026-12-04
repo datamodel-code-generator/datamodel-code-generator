@@ -14,9 +14,10 @@ through ``parser/_pipeline.py``) against ``scripts/pass_decls.py``, which declar
   transforms of ``DECIDE`` with unique names, declared in ``DECISION_DECLS``, that read and write facts only, name
   their issue, and satisfy the order rule, which computes the order the registry lists them in.
 
-heki checks the deep warnings of those modules (``deep-warnings`` of ``scripts/heki.toml``), and that the ``when`` of
-every pass reads only options of the run (``pass-when``, from ``WHEN_OPTIONS`` of ``scripts/build_heki_contracts.py``),
-so that nothing produced gates a pass: a pass with nothing to do returns early from its own body.
+heki checks the deep warnings of those modules (``deep-warnings`` of ``scripts/heki_contracts/deep_warnings.toml``),
+and that the ``when`` of every pass reads only options of the run (``pass-when`` of
+``scripts/heki_contracts/pass_when.toml``), so that nothing produced gates a pass: a pass with nothing to do returns
+early from its own body.
 
 A trace (``--trace``) has one line per pass that runs, named as in ``scripts/pass_decls.py``, and a ``-- module`` line
 where the pipeline starts processing each output module. The test suite compares the traces of a few inputs with stored

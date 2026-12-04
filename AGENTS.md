@@ -49,8 +49,9 @@ becomes final and where a decision belongs.
   mutation APIs.
 - heki is the one check that graph facts change only inside store operations: the pre-commit hook `heki` and
   `tests/test_build_heki_contracts_script.py` check every write site against the write-owner contracts that
-  `scripts/build_heki_contracts.py` builds from `scripts/fact_tables.py` (`scripts/heki.toml`); its baseline
-  `scripts/heki_baseline.toml` only shrinks. Route a new write through the store instead of recording it, and run
+  `scripts/build_heki_contracts.py` writes from `scripts/fact_tables.py` into
+  `scripts/heki_contracts/generated.toml`; its baseline `scripts/heki_baseline.toml` only shrinks. Route a new write
+  through the store instead of recording it, and run
   `heki check --config scripts/heki.toml --baseline scripts/heki_baseline.toml --update-baseline src` after routing
   one. A call of a method the store runs (`STORE_MEMBERS`: `replace_data_type`, `set_base_class`, `process_const`,
   ...) outside the store is a `MUT204` finding (`MUT207` on a receiver whose class heki cannot tell), and a read of
@@ -69,17 +70,18 @@ becomes final and where a decision belongs.
   request shards skip it except the Python 3.14 coverage shards, and runs of `main`, the schedule and manual runs
   keep it on. heki checks the declared writes too, but only for the calls it resolves: the `pass:<name>`
   boundaries that `scripts/build_heki_contracts.py` builds from the declarations and the fact tables
-  (`scripts/heki.toml`) report a write of a row whose facts the pass does not declare, or after they are frozen, and
+  (`scripts/heki_contracts/generated.toml`) report a write of a row whose facts the pass does not declare, or after
+  they are frozen, and
   the `pass-glue` boundary a fact write between the passes. Most passes also reach calls and writes heki cannot
   resolve (a `getattr` call, a method of a protocol or of an object of unknown class, a callable kept in a table),
   where a boundary reports nothing, so no heki finding does not mean the pass keeps to its declaration. Declare the
   fact or move the write, then rebuild the contracts.
 - A pass that rewrites a fact some outputs lack returns early at the top of its body when its source is empty, and
   reads that source once. The early return reads the collection the body iterates, or a factor of the set it computes,
-  never a proxy fact such as the number of modules. A `when` reads only options (`WHEN_OPTIONS` of
-  `scripts/build_heki_contracts.py` lists them; heki's `pass-when` boundary checks it); nothing else skips a pass, so
-  there is no trigger, and a write the pass makes runs on every input where the stored outputs and the finality check
-  see it.
+  never a proxy fact such as the number of modules. A `when` reads only options (the `allow-reads` of heki's
+  `pass-when` boundary in `scripts/heki_contracts/pass_when.toml` list them, and it checks it); nothing else skips a
+  pass, so there is no trigger, and a write the pass makes runs on every input where the stored outputs and the
+  finality check see it.
 - For a fix that spans passes, write the design (the facts it reads, where each becomes final, the outputs it changes,
   and since which release) and have it reviewed before implementing.
 
