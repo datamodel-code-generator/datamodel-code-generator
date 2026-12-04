@@ -462,6 +462,59 @@ def kind_defaults(contracts: Iterable[str]) -> tuple[list[str], list[str]]:
     ], written
 
 
+_POSITIONAL = frozenset({"lambda-parameters"})
+"""The list keys whose entries mean something by their position, which a group would move."""
+
+
+def shared_lists(tables: Iterable[str]) -> tuple[list[str], list[str]]:
+    """Return the ``[groups]`` table of the runs of entries the lists of the tables share, and the tables using them.
+
+    A run is a sequence of two entries or more that stands, in the same order and next to each other, in each of two
+    lists or more of one key and in no other list of that key; each run that is as long as it can be is a named group,
+    written once and named by the key and its number (``allow-writes-1``), and each of those lists writes ``@name`` in
+    its place. heki writes a group out where it stands before it reads the tables, so every table holds the same
+    entries in the same order, and matches, reports and keys its baseline as it did.
+    """
+    keys = [
+        (text.partition("\n")[0], table[0] if isinstance(table, list) else table)
+        for text in tables
+        for table in tomllib.loads(text).values()
+    ]
+    places: dict[tuple[str, str], dict[int, int]] = defaultdict(dict)
+    for index, (_, table) in enumerate(keys):
+        for key, value in table.items():
+            if isinstance(value, list) and key not in _POSITIONAL:
+                for position, entry in enumerate(value):
+                    places[key, entry][index] = position
+    runs: dict[tuple[str, tuple[int, ...]], list[list[tuple[str, str]]]] = defaultdict(list)
+    for (key, entry), held in places.items():
+        same = runs[key, tuple(held)]
+        if same and all(places[same[-1][-1]][index] + 1 == position for index, position in held.items()):
+            same[-1].append((key, entry))
+        else:
+            same.append([(key, entry)])
+    names: dict[tuple[str, str], str] = {}
+    groups: list[str] = []
+    numbers: Counter[str] = Counter()
+    for (key, held), entries in sorted(
+        ((place, run) for place, held_runs in runs.items() for run in held_runs), key=lambda item: item[0][1][0]
+    ):
+        if len(held) > 1 and len(entries) > 1:
+            numbers[key] += 1
+            names.update(dict.fromkeys(entries, name := f"{key}-{numbers[key]}"))
+            groups.append(f"{name} = {_array(entry for _, entry in entries)}")
+    written: list[str] = []
+    for header, table in keys:
+        values = {
+            key: list(dict.fromkeys(f"@{names[key, entry]}" if (key, entry) in names else entry for entry in value))
+            if isinstance(value, list) and key not in _POSITIONAL
+            else value
+            for key, value in table.items()
+        }
+        written.append("\n".join([header, *(f"{key} = {_value(value)}" for key, value in values.items())]) + "\n")
+    return (["\n".join(["[groups]", *groups]) + "\n"] if groups else []), written
+
+
 def failing(contracts: Iterable[str]) -> list[str]:
     """Return the contracts, each with ``fail = true``.
 
@@ -2077,34 +2130,39 @@ def finality_contracts(
 
     Every pass after L1 (the ``parse`` segment, whose passes build the graph) and every decision is a boundary over
     the functions it runs, which reaches only the rows of its universe that ``may_write`` lets it write, and never the
-    phase. The glue (the hooks of the tables, the parser methods they call, the runner and the decision phase) writes
-    no fact row.
+    phase. Its ``allow-writes`` lists the targets by the passes that may write them, so the targets one set of passes
+    shares stand together in each of its lists and `shared_lists` writes them once. The glue (the hooks of the tables,
+    the parser methods they call, the runner and the decision phase) writes no fact row.
     """
     steps = _TableSteps(repo)
     tables = steps.steps()
     targets = finality_targets(repo, rows)
-    universe = sorted([*targets, PHASE_TARGET])
     runs = {name: scopes for name, (kind, scopes) in tables.items() if kind == "pass"} | steps.decisions(decisions)
-    contracts: list[str] = []
-    for decl in [*decls, *decisions.values()]:
-        if decl.phase is Phase.PARSE:
-            continue
-        if decl.name not in runs:
-            message = f"{decl.name}: no step of {TABLES} and no decision runs it"
-            raise SystemExit(message)
-        contracts.append(
-            _table(
-                "effect-boundaries",
-                name=f"pass:{decl.name}",
-                scopes=runs[decl.name],
-                write_universe=universe,
-                allow_writes=sorted(
-                    target for target, written in targets.items() if all(may_write(decl, row) for row in written)
-                ),
-                allowed_callees=sorted(FRAME_READERS),
-                message=PASS_ADVICE,
-            )
+    checked = [decl for decl in [*decls, *decisions.values()] if decl.phase is not Phase.PARSE]
+    if missing := [decl.name for decl in checked if decl.name not in runs]:
+        message = f"{missing[0]}: no step of {TABLES} and no decision runs it"
+        raise SystemExit(message)
+    allowed = {
+        decl.name: {target for target, written in targets.items() if all(may_write(decl, row) for row in written)}
+        for decl in checked
+    }
+    writers: dict[str, list[str]] = defaultdict(list)
+    for name, allows in allowed.items():
+        for target in allows:
+            writers[target].append(name)
+    universe = sorted([*targets, PHASE_TARGET])
+    contracts = [
+        _table(
+            "effect-boundaries",
+            name=f"pass:{decl.name}",
+            scopes=runs[decl.name],
+            write_universe=universe,
+            allow_writes=sorted(allowed[decl.name], key=lambda target: (writers[target], target)),
+            allowed_callees=sorted(FRAME_READERS),
+            message=PASS_ADVICE,
         )
+        for decl in checked
+    ]
     hooks = [(name, scopes) for name, (kind, scopes) in tables.items() if kind == "hook"]
     glue = sorted({
         *(scope for _, scopes in hooks for scope in scopes),
@@ -2213,7 +2271,8 @@ def generate() -> str:
         f"cycle-edges = {_array(IMPORT_EDGES)}",
         "",
     ])
-    return "\n".join([head, *deep_warning_groups(), *defaults, *contracts])
+    groups, tables = shared_lists([*defaults, *contracts])
+    return "\n".join([head, *groups, *deep_warning_groups(), *tables])
 
 
 def main(argv: list[str] | None = None) -> int:
