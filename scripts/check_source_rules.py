@@ -87,6 +87,85 @@ OUTPUT_SUFFIXES = frozenset({".py", ".json"})
 """The suffixes a test may give a stored output: the file types the docs and the tools read."""
 ENVIRONMENT_TESTS = frozenset({"version", "platform"})
 """The kinds of condition (`Condition.kind`) that pick an environment."""
+RUNTIME = f"{PACKAGE}/_runtime/"
+"""The runtime the generator copies into generated packages, docstrings included."""
+DOCSTRING_READERS = frozenset({
+    "tests/api_generation/scenarios/client_regressions.py",
+    "tests/api_generation/support/model_codec_builtin.py",
+})
+"""The modules whose code reads docstrings (``__doc__``, ``ast.get_docstring``): their own are left alone too."""
+DOCSTRING_BLIND_DECORATORS = frozenset({
+    "abc.abstractmethod",
+    "builtins.classmethod",
+    "builtins.property",
+    "builtins.staticmethod",
+    "contextlib.asynccontextmanager",
+    "contextlib.contextmanager",
+    "functools.cache",
+    "functools.cached_property",
+    "functools.lru_cache",
+    "pytest.fixture",
+    "tests.capabilities.needs",
+    "typing.override",
+    "typing_extensions.override",
+})
+"""The decorators that never read the docstring of what they wrap (``pytest.mark.*`` too, by prefix)."""
+DOCSTRING_STOP_WORDS = frozenset([
+    "a",
+    "s",
+    "t",
+    "an",
+    "the",
+    "of",
+    "to",
+    "in",
+    "on",
+    "for",
+    "and",
+    "is",
+    "are",
+    "be",
+    "been",
+    "it",
+    "its",
+    "this",
+    "that",
+    "these",
+    "those",
+    "with",
+    "by",
+    "as",
+    "from",
+    "at",
+    "into",
+    "do",
+    "does",
+    "return",
+    "returns",
+    "test",
+    "tests",
+    "check",
+    "checks",
+    "whether",
+    "given",
+    "get",
+    "gets",
+    "which",
+    "has",
+    "have",
+])
+"""The words a docstring needs to be a sentence, which no signature spells."""
+RESTATING_SHARE = 1.0
+"""The share of a docstring's content words that the signature spells, from which it only restates the signature.
+
+Measured on the tree of 2026-12-04: at 1.0 each of the 133 reports restated the signature, while samples at 0.75 and
+0.85 held docstrings that said more (a version, a format, a fallback, a delegate).
+"""
+_CODE_SPAN = re.compile(r"``?([^`]+)``?")
+_IDENTIFIER_WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+")
+_STEM_SUFFIXES = (("ss", "ss"), ("ies", "y"), ("ing", ""), ("ed", ""), ("es", ""), ("s", ""), ("e", ""))
+_MIN_STEM = 3
+_MIN_BODY = 2
 CHECKOUT_INPUTS = ("pyproject.toml", CAPABILITY_HOME)
 """Files this script reads from its own checkout where a counted tree lacks them or they give no answer.
 
@@ -1950,6 +2029,122 @@ def environment_picked_output(tree: Tree, _base: Tree | None) -> Iterator[Findin
                 yield Finding(module.rel, call.lineno, "environment-picked-output", ", ".join(conditions))
 
 
+def _identifier_words(*names: str) -> set[str]:
+    """Return the stems of the words of identifiers: split at underscores, digits and lower-to-upper case changes."""
+    return {_stem(word) for name in names for word in _IDENTIFIER_WORD.findall(name)}
+
+
+def _stem(word: str) -> str:
+    """Return a crude stem of a lower-cased word, so that ``parses``, ``parsed`` and ``parse`` meet."""
+    word = word.lower()
+    for suffix, replacement in _STEM_SUFFIXES:
+        if word.endswith(suffix) and len(word) - len(suffix) >= _MIN_STEM:
+            return word[: len(word) - len(suffix)] + replacement
+    return word
+
+
+def _annotation_names(node: ast.expr | None) -> list[str]:
+    """Return the identifiers an annotation spells: names, attributes and the words of string annotations."""
+    if node is None:
+        return []
+    found: list[str] = []
+    for child in ast.walk(node):
+        if isinstance(child, ast.Name):
+            found.append(child.id)
+        elif isinstance(child, ast.Attribute):
+            found.append(child.attr)
+        elif isinstance(child, ast.Constant) and isinstance(child.value, str):
+            found += _IDENTIFIER_WORD.findall(child.value)
+    return found
+
+
+def _signature_names(scope: Scope) -> list[str]:
+    """Return the names a docstring may restate: of the definition, its parameters, return and enclosing classes."""
+    node = scope.node
+    names = [scope.code_name]
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        arguments = node.args
+        every = [*arguments.posonlyargs, *arguments.args, *arguments.kwonlyargs, arguments.vararg, arguments.kwarg]
+        names += [argument.arg for argument in every if argument is not None]
+        names += _annotation_names(node.returns)
+    parent = scope.parent
+    while parent is not None:
+        if parent.kind == "class":
+            names.append(parent.code_name)
+        parent = parent.parent
+    return names
+
+
+def docstring_coverage(scope: Scope) -> tuple[float, int, str] | None:
+    """Return how much of a one-paragraph docstring the signature already says: the share of its content words.
+
+    The content words are the docstring's words but a few function words (`DOCSTRING_STOP_WORDS`); a word is covered
+    when its stem is the stem of a word of `_signature_names`. A span in backticks is one word, covered only when it
+    spells one of those names (another function, a format or an expression says more). None for a definition without
+    a docstring, a docstring of more than one paragraph, one with a doctest, or one that is the whole body.
+    """
+    node = scope.node
+    if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) or len(node.body) < _MIN_BODY:
+        return None
+    if (text := ast.get_docstring(node)) is None or "\n\n" in text.strip() or ">>>" in text:
+        return None
+    names = _signature_names(scope)
+    spelled = {name.strip("_").lower() for name in names}
+    spans = [span.strip("_").removesuffix("()").lower() for span in _CODE_SPAN.findall(text)]
+    prose = _CODE_SPAN.sub(" ", text)
+    words = [word for word in _IDENTIFIER_WORD.findall(prose) if word.lower() not in DOCSTRING_STOP_WORDS]
+    if not (count := len(words) + len(spans)):
+        return None
+    known = _identifier_words(*names)
+    covered = sum(_stem(word) in known for word in words) + sum(span in spelled for span in spans)
+    return covered / count, count, " ".join(text.split())
+
+
+def _docstring_modules(tree: Tree) -> Iterator[Module]:
+    """Yield the modules whose docstrings ``restating-docstring`` reads: the package but its runtime, scripts, tests."""
+    for module in (*tree.package, *tree.scripts, *_test_modules(tree)):
+        if not module.rel.startswith(RUNTIME) and module.rel not in DOCSTRING_READERS:
+            yield module
+
+
+def _docstring_read(model: SourceModule, scope: Scope, *, package: bool) -> bool:
+    """Tell whether something but a reader of the source may read a definition's docstring.
+
+    A class docstring of the package is read (records, pydantic schemas, ``__doc__`` tests), and so is that of a
+    class with a base or a decorator anywhere; a function's is read where a decorator outside
+    `DOCSTRING_BLIND_DECORATORS` wraps it (an endpoint, a tool, a command).
+    """
+    node = scope.node
+    origins = model.decorator_origins(node) if isinstance(node, ast.stmt) else ()
+    if isinstance(node, ast.ClassDef):
+        return package or bool(node.bases or node.keywords or origins)
+    return not all(
+        origin is not None and (origin in DOCSTRING_BLIND_DECORATORS or origin.startswith("pytest.mark."))
+        for origin in origins
+    )
+
+
+def restating_docstring(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
+    """Report a function, method or class docstring of one paragraph that only restates the signature.
+
+    A docstring restates when `docstring_coverage` reaches `RESTATING_SHARE`: its content words are the words of the
+    name, the parameters, the return annotation and the enclosing classes. Docstrings something may read
+    at run time are left alone (`_docstring_read`, `DOCSTRING_READERS`), and so is the runtime the generator copies.
+
+    Review class: prose that says what the names and types already say, which a reader skips and a change leaves stale.
+    """
+    for module in _docstring_modules(tree):
+        model = module.model
+        package = module.rel.startswith(PACKAGE)
+        for scope in model.scopes:
+            if (found := docstring_coverage(scope)) is None or found[0] < RESTATING_SHARE:
+                continue
+            if not _docstring_read(model, scope, package=package):
+                share, count, text = found
+                detail = f"{scope.qualname}: {share:.0%} of {count} words: {text[:80]}"
+                yield Finding(module.rel, scope.line, "restating-docstring", detail)
+
+
 RULES: tuple[Rule, ...] = (
     Rule(
         "doc-citations",
@@ -2045,6 +2240,11 @@ RULES: tuple[Rule, ...] = (
         "compare the output unconditionally and name the deciding fact with varies_with= (an entry of "
         "tests/capabilities.py)",
         absolute=True,
+    ),
+    Rule(
+        "restating-docstring",
+        restating_docstring,
+        "delete the docstring, or say in one sentence what the signature does not (a condition, a contract, a reason)",
     ),
     Rule(
         "portable-names",

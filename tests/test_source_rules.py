@@ -811,6 +811,87 @@ TREES: dict[str, dict[str, str]] = {
                 record(name=f"{record}")
         """,
     },
+    "restating-docstring": {
+        "tests/test_sites.py": '''
+            import pytest
+
+            class TestParseErrors:
+                """Tests for parse errors."""
+
+                @pytest.mark.parametrize("draft", [4, 6])
+                def test_parse_draft(self, draft):
+                    """Test parsing a draft."""
+                    assert draft
+
+            def test_empty_graph():
+                """Empty graph."""
+                assert not {}
+
+            def holds(imports, import_) -> bool:
+                """Return whether ``imports`` holds ``import_``."""
+                return import_ in imports
+        ''',
+        "tests/test_near_miss.py": '''
+            from typing import Protocol
+
+            from fastapi import FastAPI
+
+            app = FastAPI()
+
+            class Reader(Protocol):
+                def read_model(self) -> str:
+                    """Read the model."""
+
+            class Errors(Exception):
+                """Errors."""
+
+                code = 1
+
+            @app.get("/pets")
+            def list_pets():
+                """List pets."""
+                return []
+
+            def test_acyclic_graph():
+                """Graph: a -> b -> c."""
+                assert not {}
+
+            def key_of(reference):
+                """Return the key that ``key_at`` returns for ``reference``."""
+                return reference
+
+            def parse(text):
+                """Parse the text.
+
+                A second paragraph says more.
+                """
+                return text
+
+            def find(names, default):
+                """Return the first of the names, or the default when there is none."""
+                return next(iter(names), default)
+        ''',
+        f"{PACKAGE}/model.py": '''
+            class Model:
+                """The model."""
+
+                name = "model"
+
+                def render(self) -> str:
+                    """Render the model."""
+                    return self.name
+        ''',
+        f"{PACKAGE}/_runtime/client.py": '''
+            def send(request):
+                """Send the request."""
+                return request
+        ''',
+        "tests/api_generation/scenarios/client_regressions.py": '''
+            def fetch(helper):
+                """Fetch the helper."""
+                return helper.__doc__
+        ''',
+    },
     "environment-picked-output": {
         "tests/conftest.py": """
             def assert_output(value, *, name=None, varies_with=()):
