@@ -1,9 +1,10 @@
 """Tests for heki's contracts of the package: written from the records, and held against today's findings.
 
 heki is a development dependency: the ``heki`` dependency group, which ``dev`` includes and of CI only the ``heki`` tox
-environment installs, so the tests that run it need the ``heki`` capability. ``scripts/build_heki_contracts.py``
-writes ``scripts/heki.toml``; ``scripts/heki_baseline.toml`` records today's findings, which only shrink
-(``scripts/check_ratchets.py`` counts their sites).
+environment installs, so the tests that run it need the ``heki`` capability. ``scripts/heki.toml`` is written by hand
+and includes ``scripts/heki_contracts/generated.toml``, which ``scripts/build_heki_contracts.py`` writes;
+``scripts/heki_baseline.toml`` records today's findings, which only shrink (``scripts/check_ratchets.py`` counts their
+sites).
 """
 
 from __future__ import annotations
@@ -31,7 +32,6 @@ from scripts.fact_tables import (
     DecisionAccessor,
     Fact,
     FactKind,
-    LedgerWriter,
     MemberUse,
     Phase,
     RenderFact,
@@ -50,6 +50,12 @@ pytestmark = pytest.mark.xdist_group("where-repo")
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "build_heki_contracts.py"
 CONTRACTS = ROOT / "scripts" / "heki.toml"
+MAIN = CONTRACTS.read_text(encoding="utf-8")
+"""heki's configuration, written by hand: the settings, the defaults table of each kind and the files it includes."""
+HAND_WRITTEN = CONTRACTS.parent / "heki_contracts"
+"""The files of contracts written by hand, which scripts/heki.toml includes."""
+ENTRY_SETTINGS = ("unmatched-contract-entries", "inherited-contract-entries")
+"""The ``[lint]`` settings of what an entry that names nothing, or only what a base class declares, is."""
 BASELINE = ROOT / "scripts" / "heki_baseline.toml"
 PACKAGE = "src/datamodel_code_generator"
 
@@ -65,21 +71,30 @@ def _contracts_file(path: Path, contracts: Iterable[str], *, unmatched: bool = F
     With ``unmatched``, an entry that names nothing, or only what a base class declares, is what scripts/heki.toml makes
     it too.
     """
-    lint = ["[lint]", *build_heki_contracts.ENTRY_SETTINGS, ""] if unmatched else []
-    path.write_text("\n".join([*lint, *contracts, *build_heki_contracts.defaults_tables()]), encoding="utf-8")
+    settings = tomllib.loads(MAIN)["lint"]
+    lint = ["[lint]", *(f"{key} = {json.dumps(settings[key])}" for key in ENTRY_SETTINGS), ""] if unmatched else []
+    defaults = [block for block in re.split(r"\n(?=\[)", MAIN) if block.partition("\n")[0].endswith("-defaults]")]
+    path.write_text("\n".join([*lint, *contracts, *defaults]), encoding="utf-8")
 
 
 def _seeded_contracts(path: Path) -> Path:
     """Write the contracts of the repository to ``path/heki.toml`` with unmatched entries ignored, and return it.
 
+    The files it includes go beside it, also with unused allowances ignored.
+
     A seeded package has few of the classes and keys the contracts name, so the entries naming the others would be
     errors of their own, which fail the run whatever it finds; so would the allowances of the functions it lacks.
     """
-    unmatched = f'unmatched-contract-entries = "{build_heki_contracts.UNMATCHED_ENTRIES}"\n'
-    text = CONTRACTS.read_text(encoding="utf-8").replace(unmatched, 'unmatched-contract-entries = "ignore"\n', 1)
-    text = text.replace('unused-allowances = "error"\n', 'unused-allowances = "ignore"\n')
-    (config := path / "heki.toml").write_text(text, encoding="utf-8")
-    return config
+    main = tomllib.loads(MAIN)
+    unmatched = f'unmatched-contract-entries = "{main["lint"]["unmatched-contract-entries"]}"\n'
+    for name, text in [("heki.toml", MAIN.replace(unmatched, 'unmatched-contract-entries = "ignore"\n', 1))] + [
+        (name, (CONTRACTS.parent / name).read_text(encoding="utf-8")) for name in main["include"]
+    ]:
+        (path / name).parent.mkdir(parents=True, exist_ok=True)
+        (path / name).write_text(
+            text.replace('unused-allowances = "error"\n', 'unused-allowances = "ignore"\n'), encoding="utf-8"
+        )
+    return path / "heki.toml"
 
 
 def _heki(*args: str, cwd: Path, config: Path = CONTRACTS) -> subprocess.CompletedProcess[str]:
@@ -97,6 +112,12 @@ def test_heki_contracts_are_written_from_the_records() -> None:
     )
 
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.allow_direct_assert("an older heki must stop with a clear error, not be stored as an expected output")
+def test_the_contracts_require_the_pinned_heki() -> None:
+    """``required-version`` of scripts/heki.toml is at least the heki that the ``heki`` dependency group pins."""
+    assert tomllib.loads(MAIN)["required-version"] == f">={check_ratchets.heki_pin(ROOT)}"
 
 
 @needs("heki")
@@ -573,12 +594,11 @@ def test_record_contracts_judge_the_scope_that_makes_the_access() -> None:
     holds it; a write is the function's that makes it, as heki names it with lexical attribution. A table that sets
     no attribution takes the one of the defaults table of its kind.
     """
-    contracts = tomllib.loads(CONTRACTS.read_text(encoding="utf-8"))
     judged = [
-        (table["name"], table.get("attribution", contracts.get(f"{kind}-defaults", {}).get("attribution")))
+        (name, table.get("attribution", check_ratchets.heki_tables(f"{kind}-defaults")[0].get("attribution")))
         for kind in ("call-owners", "read-owners", "write-owners")
-        for table in contracts[kind]
-        if table["name"].startswith((
+        for table in check_ratchets.heki_tables(kind)
+        if (name := str(table["name"])).startswith((
             "home:",
             "builder:",
             "held:",
@@ -680,11 +700,24 @@ def test_heki_reports_what_bypasses_a_builder_home(tmp_path: Path) -> None:
     )
 
 
-SEEDED_DEEP_WARNINGS = {
-    ("parser/warns.py", "listed"): "the frame the seeded record names",
-    ("parser/warns.py", "stale"): "a record whose function no longer warns deep",
-}
-"""The deep warnings the seeded package ``deep_warnings`` lists."""
+SEEDED_DEEP_WARNINGS = """\
+[groups.deep-warning-1]
+reason = "the frame the seeded record names"
+entries = ["datamodel_code_generator.parser.warns:listed"]
+
+[groups.deep-warning-2]
+reason = "a record whose function no longer warns deep"
+entries = ["datamodel_code_generator.parser.warns:stale"]
+"""
+"""The deep warnings the seeded package ``deep_warnings`` lists, in place of the groups of the hand-written file."""
+
+
+def _hand_written_table(file: str, kind: str, name: str, **changes: object) -> str:
+    """Return the contract ``name`` of a hand-written file of `HAND_WRITTEN` with ``changes`` in place of its keys."""
+    tables = tomllib.loads((HAND_WRITTEN / file).read_text(encoding="utf-8"))[kind]
+    (table,) = [table for table in tables if table["name"] == name]
+    keys = {**table, **{key.replace("_", "-"): value for key, value in changes.items()}}
+    return "\n".join([f"[[{kind}]]", *(f"{key} = {json.dumps(value)}" for key, value in keys.items())]) + "\n"
 
 
 @needs("heki")
@@ -695,9 +728,10 @@ def test_heki_reports_deep_warnings_the_records_do_not_list(tmp_path: Path) -> N
     """
     _seeded("deep_warnings", tmp_path)
     contracts = tmp_path / "contracts.toml"
-    _contracts_file(contracts, build_heki_contracts.deep_warning_contracts(SEEDED_DEEP_WARNINGS), unmatched=True)
-    groups = "".join(build_heki_contracts.deep_warning_groups(SEEDED_DEEP_WARNINGS))
-    contracts.write_text(f"{groups}\n{contracts.read_text(encoding='utf-8')}", encoding="utf-8")
+    seeded = _hand_written_table(
+        "deep_warnings.toml", "call-owners", "deep-warnings", allowed_callers=["@deep-warning-1", "@deep-warning-2"]
+    )
+    _contracts_file(contracts, [SEEDED_DEEP_WARNINGS, seeded], unmatched=True)
     assert_output(_reports(_heki("--output-format", "json", cwd=tmp_path, config=contracts)))
 
 
@@ -812,15 +846,18 @@ def test_store_members_name_a_method_or_a_bookkeeping_row(
     assert str(stopped.value) == message
 
 
-@pytest.mark.allow_direct_assert("a stale producer must stop the build, not be stored as an expected output")
+@pytest.mark.allow_direct_assert("a stale producer must fail the test, not be stored as an expected output")
 def test_shared_producers_name_a_function_the_package_defines() -> None:
-    """A ``SHARED_PRODUCERS`` row names a function its module defines."""
-    repo = build_heki_contracts.Repo(build_heki_contracts.ROOT, build_heki_contracts.Page([], [], [], []))
+    """Each producer of a ``readonly-returns`` contract names a function the package defines.
 
-    with pytest.raises(SystemExit) as stopped:
-        build_heki_contracts.shared_object_contracts(repo, [("parser/_schema_graph.py", "SchemaGraphBuilder.gone")])
+    heki 0.18.0 reports a full name that names nothing, but not a short ``Class.method`` one.
+    """
+    repo = build_heki_contracts.Repo(ROOT, build_heki_contracts.Page([], [], [], []))
+    producers = {
+        str(producer) for table in check_ratchets.heki_tables("readonly-returns") for producer in table["producers"]
+    }
 
-    assert str(stopped.value) == "SHARED_PRODUCERS: parser/_schema_graph.py defines no function SchemaGraphBuilder.gone"
+    assert producers - build_heki_contracts._package_functions(repo) == set()
 
 
 SEEDED_DECISION_DECLS = {
@@ -1000,7 +1037,7 @@ SEEDED_IMPORT_WRITES = {
         "def untyped(ctx: Any) -> None:\n    ctx.imports.append('os')\n"
     ),
 }
-"""The ledger and the imports module change an ``Imports``, and so does a ``LEDGER_WRITERS`` def; another def of the
+"""The ledger and the imports module change an ``Imports``, and so does a writer the contract names; another def of the
 writer's module, a pass directly, through a helper or a ``cast``, and a pass on an untyped value change it too."""
 
 
@@ -1014,10 +1051,8 @@ def test_heki_reports_imports_written_outside_the_ledger(tmp_path: Path) -> None
     write-owners form would close).
     """
     _write_seeded_files(tmp_path, SEEDED_IMPORT_WRITES)
-    repo = build_heki_contracts.Repo(tmp_path, build_heki_contracts.Page([], [], [], []))
     contracts = tmp_path / "contracts.toml"
-    writers = [LedgerWriter("parser/_init_exports.py", "build_all_exports_code", "re-exports")]
-    _contracts_file(contracts, build_heki_contracts.import_ledger_contracts(repo, ("append",), writers))
+    _contracts_file(contracts, [(HAND_WRITTEN / "import_ledger.toml").read_text(encoding="utf-8")])
     result = _heki("--output-format", "json", cwd=tmp_path, config=contracts)
 
     found = sorted(
@@ -1033,18 +1068,6 @@ def test_heki_reports_imports_written_outside_the_ledger(tmp_path: Path) -> None
             ("passes.py", "through_a_cast", "MUT204", "append"),
         ],
     ), result.stderr
-
-
-@pytest.mark.allow_direct_assert("a stale table row must stop the build, not be stored as an expected output")
-def test_import_ledger_rows_name_defined_methods() -> None:
-    """``LEDGER_WRITERS`` names defs the package defines; heki refuses an ``IMPORTS_MUTATORS`` row naming nothing."""
-    repo = build_heki_contracts.Repo(build_heki_contracts.ROOT, build_heki_contracts.Page([], [], [], []))
-    writers = (LedgerWriter("parser/base.py", "Parser.never_defined", "none"),)
-
-    with pytest.raises(SystemExit) as stopped:
-        build_heki_contracts.import_ledger_contracts(repo, (), writers)
-
-    assert str(stopped.value) == "LEDGER_WRITERS: parser/base.py defines no Parser.never_defined"
 
 
 SEEDED_STORE_CALLS = {
@@ -1102,16 +1125,45 @@ def test_heki_reports_store_operations_called_outside_the_builder(tmp_path: Path
     ), result.stderr
 
 
-@pytest.mark.allow_direct_assert("a stale pipeline home must stop the build, not be stored as an expected output")
-def test_pipeline_contracts_name_the_site_the_package_defines(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The one function the pipeline contracts let build ``FinalFacts`` exists in the package."""
-    monkeypatch.setattr(build_heki_contracts, "FINAL_FACTS_SITE", Home("parser/base.py", "NeverDefined"))
-    repo = build_heki_contracts.Repo(build_heki_contracts.ROOT, build_heki_contracts.Page([], [], [], []))
+SEEDED_PIPELINE = {
+    "pyproject.toml": SEEDED_PYPROJECT,
+    f"{PACKAGE}/__init__.py": "",
+    f"{PACKAGE}/parser/__init__.py": "",
+    f"{PACKAGE}/parser/_phases.py": "class FinalFacts:\n    pass\n",
+    f"{PACKAGE}/parser/generation.py": (
+        "from datamodel_code_generator.parser._phases import FinalFacts\n\n\n"
+        "class GenerationStore:\n    def seal_facts(self) -> FinalFacts:\n        return FinalFacts()\n\n"
+        "    def early(self) -> FinalFacts:\n        return FinalFacts()\n"
+    ),
+    f"{PACKAGE}/parser/base.py": (
+        "class Parser:\n    def __prepare(self) -> None:\n        pass\n\n"
+        "    def run(self) -> None:\n        self.__prepare()\n\n\n"
+        "def outside(parser: Parser) -> None:\n    parser._Parser__prepare()\n\n\n"
+        "def handed_on(parser: Parser) -> object:\n    return parser._Parser__prepare\n"
+    ),
+}
+"""``GenerationStore.seal_facts`` builds ``FinalFacts`` and another store method does too; ``Parser`` calls its own
+name-mangled method, and functions outside its body call it and read it by the mangled name."""
 
-    with pytest.raises(SystemExit) as stopped:
-        build_heki_contracts.pipeline_contracts(repo)
 
-    assert str(stopped.value) == "parser/base.py defines no NeverDefined"
+@needs("heki")
+@pytest.mark.allow_direct_assert("the findings heki gives on a seeded package are its verdict, not a stored output")
+def test_heki_reports_what_bypasses_the_pass_pipeline(tmp_path: Path) -> None:
+    """Only ``GenerationStore.seal_facts`` builds ``FinalFacts``; only ``Parser``'s body reaches its mangled names."""
+    _write_seeded_files(tmp_path, SEEDED_PIPELINE)
+    contracts = tmp_path / "contracts.toml"
+    _contracts_file(contracts, [(HAND_WRITTEN / "pipeline.toml").read_text(encoding="utf-8")])
+    result = _heki("--output-format", "json", cwd=tmp_path, config=contracts)
+
+    found = sorted((Path(item["path"]).name, item["qualname"], item["rule_code"]) for item in json.loads(result.stdout))
+    assert (result.returncode, found) == (
+        1,
+        [
+            ("base.py", "handed_on", "MUT203"),
+            ("base.py", "outside", "MUT204"),
+            ("generation.py", "GenerationStore.early", "MUT204"),
+        ],
+    ), result.stderr
 
 
 PHASES = {decl.phase.name: decl.phase for decl in PASS_DECLS}
@@ -1187,10 +1239,11 @@ def test_heki_reports_a_when_that_reads_what_the_run_produces(tmp_path: Path) ->
     through a subscripted ``PassSpec``, in a module loop or a segment, through a helper, or in a function given by name;
     the run of a pass and the modules of a loop are no gates.
     """
+    seeded = _hand_written_table(
+        "pass_when.toml", "effect-boundaries", "pass-when", allow_reads=sorted(SEEDED_WHEN_OPTIONS)
+    )
     assert_output(
-        _record_reports(
-            "when_gates", tmp_path, lambda repo: build_heki_contracts.when_contracts(repo, SEEDED_WHEN_OPTIONS)
-        )
+        _record_reports("when_gates", tmp_path, lambda repo: [*build_heki_contracts.when_state_group(repo), seeded])
     )
 
 
@@ -1247,27 +1300,40 @@ def test_pass_boundaries_name_the_function_each_decision_runs() -> None:
 
 @pytest.mark.allow_direct_assert("a boundary without the help of its kind must fail, not be stored as an output")
 def test_each_effect_boundary_carries_the_help_its_ratchet_prints() -> None:
-    """Each effect boundary's message is the help of its kind, which the rise of its baseline sites prints too.
+    """The boundaries of each kind print one message, the help that the rise of the kind's baseline sites prints too.
 
     A boundary that sets no message takes the one of ``[effect-boundaries-defaults]``.
     """
-    contracts = tomllib.loads(CONTRACTS.read_text(encoding="utf-8"))
-    default = contracts.get("effect-boundaries-defaults", {}).get("message")
-    boundaries = contracts["effect-boundaries"]
     targets = [
         entry["target"]
         for entry in tomllib.loads(BASELINE.read_text(encoding="utf-8"))["entries"]
         if entry["rule_code"] in check_ratchets.HEKI_OWN_KEY_RULES
     ]
-    kinds = {check_ratchets.boundary_kind(boundary["name"]) for boundary in boundaries}
+    kinds = {
+        check_ratchets.boundary_kind(str(boundary["name"]))
+        for boundary in check_ratchets.heki_tables("effect-boundaries")
+    }
+    helps = {
+        kind: check_ratchets.heki_messages(
+            "effect-boundaries", lambda name, kind=kind: check_ratchets.boundary_kind(name) == kind
+        )
+        for kind in kinds
+    }
+    default = check_ratchets.heki_tables("effect-boundaries-defaults")[0].get("message")
+    silent = [
+        boundary["name"]
+        for boundary in check_ratchets.heki_tables("effect-boundaries")
+        if not isinstance(boundary.get("message", default), str)
+    ]
 
+    assert silent == []
     assert {
-        boundary["name"]: boundary.get("message", default)
-        for boundary in boundaries
-        if boundary.get("message", default)
-        != check_ratchets.BOUNDARY_ADVICE.get(check_ratchets.boundary_kind(boundary["name"]))
-    } == {}
-    assert kinds == set(check_ratchets.BOUNDARY_ADVICE)
+        check_ratchets.boundary_kind(str(boundary["name"]))
+        for boundary in check_ratchets.heki_tables("effect-boundaries")
+        if "message" not in boundary
+    } <= {"pass"}
+    assert {kind: found for kind, found in helps.items() if len(found) != 1} == {}
+    assert kinds == check_ratchets.BOUNDARY_KINDS
     assert {check_ratchets.boundary_kind(target) for target in targets} <= kinds
 
 

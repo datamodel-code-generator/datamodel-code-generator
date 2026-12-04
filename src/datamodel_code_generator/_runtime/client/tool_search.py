@@ -20,7 +20,7 @@ _PREFIX: Final = 3
 
 def words(text: str) -> tuple[str, ...]:
     """Return the lowercase words of a text, a camelCase word split at each capital."""
-    return tuple(_WORD.findall(_CAMEL.sub(" ", text).lower()))
+    return tuple(word[0] for word in _WORD.finditer(_CAMEL.sub(" ", text).lower()))
 
 
 def score(query: tuple[str, ...], texts: Iterable[tuple[int, str]]) -> int:

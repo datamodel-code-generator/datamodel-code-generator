@@ -285,9 +285,11 @@ def media_parts(value: str, errors: tuple[str, str] = _MEDIA_ERRORS) -> tuple[st
     while position < len(value):
         if (parameter := _PARAMETER.match(value, position)) is None:
             raise ValueError(errors[1])
-        parameters.append((parameter["name"].lower(), parameter["value"]))
+        name, raw = parameter.groups("")
+        parameters.append((name.lower(), raw))
         position = parameter.end()
-    return essence["type"].lower(), essence["subtype"].lower(), parameters
+    kind, subtype = essence.groups("")
+    return kind.lower(), subtype.lower(), parameters
 
 
 def is_token(text: str) -> bool:
@@ -524,13 +526,12 @@ def encode_form(
         msg = "A URL-encoded form value must be an object"
         raise ParameterEncodingError(msg)
     declared = {field.name: field for field in fields}
-    styles: Mapping[str, Callable[[JSONValue], Iterable[str]]] = {} if styled is None else styled
     pairs: list[str] = []
     owners: dict[str, str] = {}
     for name, item in cast("Mapping[str, JSONValue]", value).items():
         if item is None:
             continue
-        if styles and (style := styles.get(name)) is not None:
+        if styled is not None and (style := styled.get(name)) is not None:
             written = list(style(item))
             keys = [percent_decode(pair.partition("=")[0].encode("ascii"), plus=True) for pair in written]
         else:
@@ -538,7 +539,7 @@ def encode_form(
             kind = "string" if field is None else field.kind
             written = [f"{form_encode(name)}={form_encode(lexical(member, kind))}" for member in _members(item)]
             keys = [name]
-        if styles and any(owners.setdefault(key, name) != name for key in keys):
+        if styled is not None and styled and any(owners.setdefault(key, name) != name for key in keys):
             msg = "Two URL-encoded form members write the same name"
             raise ParameterEncodingError(msg)
         pairs.extend(written)
@@ -559,7 +560,7 @@ def form_pairs(raw: bytes) -> tuple[tuple[str, str], ...]:
     return tuple((percent_decode(name, plus=True), percent_decode(value, plus=True)) for name, value in split_form(raw))
 
 
-def decode_form(raw: bytes, fields: tuple[FieldPlan, ...], additional: FieldPlan | None) -> JSONValue:
+def decode_form(raw: bytes, fields: tuple[FieldPlan, ...], additional: FieldPlan | None) -> dict[str, JSONValue]:
     """Split URL-encoded text for native model conversion: repeated fields as lists, a single value by its last."""
     declared = {field.name: field for field in fields}
     result: dict[str, JSONValue] = {}

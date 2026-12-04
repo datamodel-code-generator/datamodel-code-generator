@@ -46,8 +46,6 @@ from .errors import invalid, media_invalid, missing, model_records, unsupported_
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
-    from pydantic.fields import FieldInfo
-
     from ..model_codecs.media import JSONValue
     from ..model_codecs.parameters import ParameterPlan
     from .errors import Record
@@ -207,13 +205,12 @@ def _validated(adapter: TypeAdapter[object] | None, value: object) -> object:
     return value if adapter is None else adapter.validate_python(value)
 
 
-def field_adapter(model: type[object], name: str) -> TypeAdapter[object]:
+def field_adapter(model: type[Any], name: str) -> TypeAdapter[object]:
     """Return the adapter of a field of a Pydantic model or dataclass, which validates a value as the field does.
 
     The field's constraints and its discriminator apply, so a tagged union rejects a value by its tag.
     """
-    owner: Any = model
-    found: FieldInfo = owner.__pydantic_fields__[name]
+    found = model.__pydantic_fields__[name]
     annotated: Any = Annotated
     return TypeAdapter[object](annotated[(found.annotation, *found.metadata, Field(discriminator=found.discriminator))])
 
@@ -344,12 +341,13 @@ async def _read(media: BodyMedia, media_type: str, body: bytes, request: Request
                 raise RequestValidationError([media_invalid(("body",))]) from error
             return _validated(adapter, text)
         case "form" if media.encoded:
-            return _validated(adapter, _checked(media, plain(_styled_form(media, body))))
+            return _validated(adapter, _checked(media, _plain_form(_styled_form(media, body))))
         case "form":
-            return _validated(adapter, _checked(media, plain(decode_form(body, media.fields, media.other))))
+            return _validated(adapter, _checked(media, _plain_form(decode_form(body, media.fields, media.other))))
         case "multipart":
             return _validated(
-                adapter, _checked(media, plain(await _parts(request, media.members, media.additional, media.encoded)))
+                adapter,
+                _checked(media, _plain_form(await _parts(request, media.members, media.additional, media.encoded))),
             )
         case "binary" if adapter is not None:
             adapter.validate_python(body)
@@ -358,15 +356,20 @@ async def _read(media: BodyMedia, media_type: str, body: bytes, request: Request
     return body
 
 
-def _checked(media: BodyMedia, values: JSONValue) -> JSONValue:
+def _plain_form(members: Mapping[str, object]) -> dict[str, JSONValue]:
+    """Return the members of a form as builtins, as `plain` does for each."""
+    return {name: plain(value) for name, value in members.items()}
+
+
+def _checked(media: BodyMedia, values: dict[str, JSONValue]) -> object:
     """Return a form's members with those no plan names validated by `checked`, refusing the values it rejects."""
     if (checked := media.checked) is None:
         return values
-    members = cast("dict[str, object]", values)
     encoded = {plan.name for plan in media.encoded}
-    others = {name: value for name, value in members.items() if name not in media.members and name not in encoded}
+    others = {name: value for name, value in values.items() if name not in media.members and name not in encoded}
+    members: dict[str, object] = dict(values)
     members.update(cast("dict[str, object]", checked.validate_python(others)))
-    return values
+    return members
 
 
 def _styled_form(media: BodyMedia, body: bytes) -> dict[str, object]:
@@ -376,7 +379,7 @@ def _styled_form(media: BodyMedia, body: bytes) -> dict[str, object]:
     member's adapter; the other pairs are read as a form without such members is. The request is refused with the
     records of every JSON content the adapter rejects.
     """
-    form = cast("dict[str, object]", decode_form(body, media.fields, media.other))
+    form: dict[str, object] = dict(decode_form(body, media.fields, media.other))
     for name in [name for name in form if any(_claims(plan, name) for plan in media.encoded)]:
         del form[name]
     view = RawParameter(location="query", fragments=split_query(body))
@@ -474,7 +477,7 @@ async def _form(request: Request) -> tuple[FormData, str]:
     file part keeps its octets. A body of another media type has no parts, and one the parser refuses is a bad
     request, as `Request.form` does.
     """
-    from python_multipart.multipart import parse_options_header  # noqa: PLC0415 - only form-data bodies need it.
+    from python_multipart.multipart import parse_options_header  # ruff: ignore[import-outside-top-level] - only form-data bodies need it.
 
     media_type, options = parse_options_header(request.headers.get("content-type"))
     if media_type != _FORM_DATA:

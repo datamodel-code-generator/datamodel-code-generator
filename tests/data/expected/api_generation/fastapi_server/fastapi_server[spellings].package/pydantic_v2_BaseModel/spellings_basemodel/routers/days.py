@@ -4,7 +4,7 @@
 """Endpoints of the days operations; regenerate them instead of editing."""
 
 from collections.abc import Sequence
-from typing import Annotated, Final
+from typing import Annotated, Final, Generic, TypedDict
 
 import spellings_basemodel_models
 from fastapi import APIRouter, Body, Depends, Security, params
@@ -19,16 +19,22 @@ from .._runtime.server.security import (
     AsyncAuthorize,
     Authorize,
     PrincipalT,
-    authenticate,
+    authenticate_anonymous,
 )
 from ..services import DaysService
 
 
+class Services(TypedDict, Generic[PrincipalT]):
+    """The service of each router group, as the route adders read it."""
+
+    days: DaysService[PrincipalT]
+
+
 def _add_post_day(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services[PrincipalT], PrincipalT],
 ) -> None:
-    days: DaysService[object] = wiring.services['days']
+    days: DaysService[PrincipalT] = wiring.services['days']
     post_day_handler = checked(
         days.post_day,
         'The days.post_day method of POST /days',
@@ -43,17 +49,16 @@ def _add_post_day(
             HTTPAuthorizationCredentials | None, Security(security.bearer)
         ],
         basic: Annotated[HTTPBasicCredentials | None, Security(security.basic)],
-    ) -> object:
-        return await authenticate(
+    ) -> PrincipalT | None:
+        return await authenticate_anonymous(
             ((), (('bearer', ()),), (('basic', ()),)),
             {'bearer': bearer, 'basic': basic},
             post_day_authorize,
-            'Bearer, Basic charset="UTF-8"',
         )
 
     def post_day(
         *,
-        principal: Annotated[object, Depends(post_day_principal)],
+        principal: Annotated[PrincipalT | None, Depends(post_day_principal)],
         body: Annotated[
             spellings_basemodel_models.Day, Body(media_type='application/json')
         ],
@@ -96,7 +101,7 @@ def build_router(
     """Register the days operations on a new router, literal paths first."""
     return build(
         (*LITERAL_ROUTES, *TEMPLATED_ROUTES),
-        services={'days': days},
+        services=Services(days=days),
         authorize=authorize,
         dependencies=dependencies,
         operation_dependencies=operation_dependencies,

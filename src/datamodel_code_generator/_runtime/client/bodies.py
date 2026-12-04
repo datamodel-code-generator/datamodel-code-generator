@@ -53,6 +53,11 @@ def is_async_binary_input(value: object) -> TypeIs[AsyncBinaryBody]:
     return isinstance(value, AsyncIterable) or _async_read(value) is not None or is_binary_input(value)
 
 
+def _is_async_iterable(value: AsyncBinaryBody) -> TypeIs[AsyncIterable[bytes]]:
+    """Return whether a body input is its native async iterable of chunks, the one async iterable form it takes."""
+    return isinstance(value, AsyncIterable)
+
+
 def next_chunk(chunks: Iterator[bytes]) -> bytes | None:
     """Return the next chunk, or None at the end."""
     return next(chunks, None)
@@ -142,7 +147,7 @@ class BinarySource:
                     break
                 yield piece
                 left = None if left is None else left - len(piece)
-        elif isinstance(self._input, AsyncIterable):
+        elif _is_async_iterable(self._input):
             self._used = True
             async for chunk in self._input:
                 yield chunk

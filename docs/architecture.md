@@ -645,8 +645,8 @@ written outside the ledger stay. The named row `legacy.enum-member-import-bindin
 the imports of its member declarations (pydantic's `Field` for described members), so the module binds their names
 for class names and reuse keys as in 0.86.0, while the import block leaves them out. The output model's `resolve_module_import_conflicts` gets the live
 `Imports`; `ModuleImportLedger.external` records what it changed. heki's `imports-through-the-ledger` contract reports
-a call of a method that changes an `Imports` (`IMPORTS_MUTATORS` of `scripts/fact_tables.py`) outside the ledger, the
-`imports` module and the writers `LEDGER_WRITERS` names: this hook, and the builders of the re-exports of a package
+a call of a method that changes an `Imports` outside the ledger, the `imports` module and the writers it names
+(`scripts/heki_contracts/import_ledger.toml`): this hook, and the builders of the re-exports of a package
 `__init__` module and of a forwarder module's imports, which write them at once. `DATAMODEL_CODE_GENERATOR_CHECK_MODULE_IMPORTS`
 compares each module's imports with the replay of their entries when the import text is written, so a write that
 bypasses the ledger in a form heki does not see (an entry or attribute of an `Imports` changed in place, a call on a
@@ -769,8 +769,8 @@ method. The diagnostics warnings that name the code calling
 `parse()` (the dangling and schema-resource references, and each `enum` that lists no value, which the schema objects of
 a document collect as they are validated) find that frame however deep the pipeline is (`warn_at_parse_caller`).
 
-A pass runs wherever its `when` holds, and `when` reads only options (`WHEN_OPTIONS` of
-`scripts/build_heki_contracts.py`, which heki's `pass-when` boundary checks). Nothing outside a pass decides that it has
+A pass runs wherever its `when` holds, and `when` reads only options (the `allow-reads` of heki's `pass-when`
+boundary in `scripts/heki_contracts/pass_when.toml`, which checks it). Nothing outside a pass decides that it has
 nothing to do: a pass whose source can be empty returns early from the first statement of its body, on the collection
 its body iterates or a factor of the set it computes, never on a proxy fact such as the number of modules. So a write
 the pass makes runs on every input, and the stored outputs and the finality check see it as they see the writes of every
@@ -1303,7 +1303,7 @@ whose import boundary in `scripts/heki.toml` holds that), so the checkers can re
 
 heki checks the writes against that table: `scripts/build_heki_contracts.py` turns the `fact`, `presentation` and
 `cache` rows of model-graph owners, and the model lists of the parser run state (`Parser.results`,
-`ModuleContext.models`), into `write-owners` contracts of `scripts/heki.toml` that only the store operations a row
+`ModuleContext.models`), into `write-owners` contracts of `scripts/heki_contracts/generated.toml` that only the store operations a row
 names, and the store module, may write. heki judges each write in the function that makes it (`attribution =
 "lexical"`): an assignment, `del`, augmented assignment, `setattr` with a literal name, an item write or a list, dict
 or set mutator, also through an alias, a `__dict__` entry whose key a row names, and a `cached_property` on a
@@ -2133,7 +2133,7 @@ paths:
   `types.py` exports, are views of its rows.
 
 heki holds the imports of these rules: `scripts/build_heki_contracts.py` writes one `[[import-boundaries]]` contract
-per rule into `scripts/heki.toml`, its importers the modules of a layer that `scripts/_package_layers.py`
+per rule into `scripts/heki_contracts/generated.toml`, its importers the modules of a layer that `scripts/_package_layers.py`
 classifies, and every import counts, lazy, by name and under `TYPE_CHECKING` too; an import heki cannot name is
 reported (`IMP202`), so the baseline counts the imports of modules only the run knows: a relative import that leaves
 the top-level package, and a call that may be `importlib.import_module` or `__import__` through another object or a

@@ -8,7 +8,6 @@ and media that apply patches live in `writes`, which only a helper's plan loads.
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import TYPE_CHECKING, Final, Literal, cast
@@ -69,7 +68,7 @@ def resolve(value: JSONValue, pointer: str) -> JSONValue | MISSING:
     null included, both name nothing.
     """
     for key in pointer_tokens(pointer):
-        if not isinstance(value, Mapping) or key not in value:
+        if not isinstance(value, dict) or key not in value:
             return MISSING
         value = value[key]
     return value
@@ -140,7 +139,7 @@ def _patched(value: JSONValue, tokens: list[str], new: JSONValue) -> JSONValue:
     if not tokens:
         return new
     key, *rest = tokens
-    members = dict(value) if isinstance(value, Mapping) else {}
+    members = dict(value) if isinstance(value, dict) else {}
     members[key] = _patched(members.get(key), rest, new)
     return members
 

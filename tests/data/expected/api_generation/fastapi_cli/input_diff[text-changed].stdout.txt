@@ -46,7 +46,7 @@
      )
 --- server/application.py (baseline input)
 +++ server/application.py (current input)
-@@ -11,14 +11,14 @@
+@@ -11,22 +11,22 @@
  from ._generated.contract import OperationDependencies
  from ._generated.openapi import serve_source_openapi
  from ._runtime.server.application import build, error_handlers, validation_error_handler
@@ -54,6 +54,15 @@
 -from .services import OwnersService, PetsService
 +from .routers import pets, store
 +from .services import PetsService, StoreService
+ 
+ 
+ class Services(TypedDict):
+     """The service of each router group, as the route adders read it."""
+ 
+     pets: PetsService
+-    owners: OwnersService
++    store: StoreService
+ 
  
  ROUTES: Final = (
      *pets.LITERAL_ROUTES,
@@ -65,7 +74,7 @@
  )
  INFO: Final[dict[str, Any]] = {'title': 'Pets', 'version': '1.0'}
  
-@@ -26,7 +26,7 @@
+@@ -34,7 +34,7 @@
  def build_router(
      *,
      pets: PetsService,
@@ -74,16 +83,16 @@
      dependencies: Sequence[params.Depends] = (),
      operation_dependencies: OperationDependencies | None = None,
      prefix: str = "",
-@@ -34,7 +34,7 @@
+@@ -42,7 +42,7 @@
      """Register every operation on a new router, literal paths first."""
      return build(
          ROUTES,
--        services={'pets': pets, 'owners': owners},
-+        services={'pets': pets, 'store': store},
+-        services=Services(pets=pets, owners=owners),
++        services=Services(pets=pets, store=store),
          dependencies=dependencies,
          operation_dependencies=operation_dependencies,
          prefix=prefix,
-@@ -44,7 +44,7 @@
+@@ -52,7 +52,7 @@
  def create_app(
      *,
      pets: PetsService,
@@ -92,7 +101,7 @@
      operation_dependencies: OperationDependencies | None = None,
      prefix: str = "",
      source_openapi: bool = True,
-@@ -62,7 +62,7 @@
+@@ -70,7 +70,7 @@
      app.include_router(
          build_router(
              pets=pets,
@@ -128,7 +137,7 @@
  )
 --- server/routers/pets.py (baseline input)
 +++ server/routers/pets.py (current input)
-@@ -33,9 +33,7 @@
+@@ -39,9 +39,7 @@
      def list_pets(
          *,
          limit: Annotated[

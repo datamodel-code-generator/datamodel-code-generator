@@ -4,7 +4,7 @@
 """Endpoints of the default operations; regenerate them instead of editing."""
 
 from collections.abc import Sequence
-from typing import Annotated, Final
+from typing import Annotated, Final, TypedDict
 
 import strict_basemodel_models
 from fastapi import APIRouter, Depends, Header, Query, params
@@ -19,9 +19,15 @@ from .._runtime.server.responses import dispatch
 from ..services import DefaultService
 
 
+class Services(TypedDict):
+    """The service of each router group, as the route adders read it."""
+
+    default: DefaultService
+
+
 def _add_get_values(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_values_handler = checked(
@@ -101,7 +107,7 @@ def _add_get_values(
 
 def _add_post_form(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     post_form_handler = checked(
@@ -136,7 +142,7 @@ def _add_post_form(
 
 def _add_upload(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     upload_handler = checked(
@@ -173,7 +179,7 @@ def _add_upload(
 
 def _add_search(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     search_handler = checked(
@@ -227,7 +233,7 @@ def build_router(
     """Register the default operations on a new router, literal paths first."""
     return build(
         (*LITERAL_ROUTES, *TEMPLATED_ROUTES),
-        services={'default': default},
+        services=Services(default=default),
         dependencies=dependencies,
         operation_dependencies=operation_dependencies,
         prefix=prefix,

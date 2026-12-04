@@ -4,7 +4,7 @@
 """Endpoints of the default operations; regenerate them instead of editing."""
 
 from collections.abc import Sequence
-from typing import Annotated, Final, Literal
+from typing import Annotated, Final, Literal, TypedDict
 
 import parameters_basemodel_models
 from fastapi import APIRouter, Cookie, Depends, Header, Path, Query, params
@@ -19,9 +19,15 @@ from .._runtime.server.responses import dispatch
 from ..services import DefaultService
 
 
+class Services(TypedDict):
+    """The service of each router group, as the route adders read it."""
+
+    default: DefaultService
+
+
 def _add_search(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     search_handler = checked(
@@ -71,7 +77,7 @@ def _add_search(
 
 def _add_get_ratios(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_ratios_handler = checked(
@@ -117,7 +123,7 @@ def _add_get_ratios(
 
 def _add_get_sizes(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_sizes_handler = checked(
@@ -160,7 +166,7 @@ def _add_get_sizes(
 
 def _add_get_codes(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_codes_handler = checked(
@@ -198,7 +204,7 @@ def _add_get_codes(
 
 def _add_repeat(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     repeat_handler = checked(
@@ -236,7 +242,7 @@ def _add_repeat(
 
 def _add_get_note(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_note_handler = checked(
@@ -272,7 +278,7 @@ def _add_get_note(
 
 def _add_get_file(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_file_handler = checked(
@@ -310,7 +316,7 @@ def _add_get_file(
 
 def _add_get_pair(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_pair_handler = checked(
@@ -360,7 +366,7 @@ def _add_get_pair(
 
 def _add_get_menu(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_menu_handler = checked(
@@ -397,7 +403,7 @@ def _add_get_menu(
 
 def _add_get_item(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_item_handler = checked(
@@ -445,7 +451,7 @@ def _add_get_item(
 
 def _add_get_serving(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     default: DefaultService = wiring.services['default']
     get_serving_handler = checked(
@@ -507,7 +513,7 @@ def build_router(
     """Register the default operations on a new router, literal paths first."""
     return build(
         (*LITERAL_ROUTES, *TEMPLATED_ROUTES),
-        services={'default': default},
+        services=Services(default=default),
         dependencies=dependencies,
         operation_dependencies=operation_dependencies,
         prefix=prefix,

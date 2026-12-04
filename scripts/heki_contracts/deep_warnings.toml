@@ -1,0 +1,71 @@
+# A call in the parser, model and type modules that passes a `stacklevel` above 2 (the caller of the warning
+# function), or one heki cannot bound, is allowed only in the functions of the groups below, each with the frame its
+# location names as its reason. An entry that allows no call any more is an error, so a warning the pipeline would
+# attribute to its own frames shows. The baseline never holds one of its sites (`--update-baseline` leaves them out and
+# an entry of them is an error).
+
+[groups.deep-warning-render-caller]
+reason = "the caller of render() (L7)"
+entries = ["datamodel_code_generator.model.pydantic_v2.base_model:_LegacyPydanticExtraTemplate._warn_template_update"]
+
+[groups.deep-warning-unsatisfiable]
+reason = "the parser method that met the unsatisfiable schema (L1)"
+entries = ["datamodel_code_generator.parser._intersection:warn_unsatisfiable"]
+
+[groups.deep-warning-patterns]
+reason = "the parser method that conjoined the patterns (L1)"
+entries = ["datamodel_code_generator.parser._intersection:warn_untaken_patterns"]
+
+[groups.deep-warning-allof]
+reason = "the parser method that built the allOf (L1)"
+entries = ["datamodel_code_generator.parser.jsonschema:JsonSchemaParser._build_allof_type"]
+
+[groups.deep-warning-array]
+reason = "the parser method that checked the array (L1)"
+entries = ["datamodel_code_generator.parser.jsonschema:JsonSchemaParser._check_array_version_features"]
+
+[groups.deep-warning-schema]
+reason = "the parser method that checked the schema (L1)"
+entries = ["datamodel_code_generator.parser.jsonschema:JsonSchemaParser._check_version_specific_features"]
+
+[groups.deep-warning-syntax]
+reason = "the parser method that read the syntax (L1)"
+entries = ["datamodel_code_generator.parser.protobuf:_ProtobufDescriptorConverter._effective_version"]
+
+[groups.deep-warning-caller-stacklevel]
+reason = "the frame its caller's stacklevel names"
+entries = [
+  "datamodel_code_generator.parser._passes._warnings:warn_as_module",
+  "datamodel_code_generator.parser._passes._warnings:warn_as_parser_base",
+]
+
+[groups.deep-warning-parse-caller]
+reason = "the outermost frame, outside Parser.parse()"
+entries = ["datamodel_code_generator.parser._pipeline:warn_at_parse_caller"]
+
+[[call-owners]]
+name = "deep-warnings"
+targets = ["*(stacklevel>2)", "*(stacklevel=<dynamic>)"]
+forbidden-callers = [
+  "datamodel_code_generator.parser.*",
+  "datamodel_code_generator.parser:*",
+  "datamodel_code_generator.model.*",
+  "datamodel_code_generator.model:*",
+  "datamodel_code_generator.types:*",
+]
+allowed-callers = [
+  "@deep-warning-render-caller",
+  "@deep-warning-unsatisfiable",
+  "@deep-warning-patterns",
+  "@deep-warning-allof",
+  "@deep-warning-array",
+  "@deep-warning-schema",
+  "@deep-warning-syntax",
+  "@deep-warning-caller-stacklevel",
+  "@deep-warning-parse-caller",
+]
+references = "calls"
+targets-call-each-other = "allow"
+unused-allowances = "error"
+baseline = "never"
+message = "A warning of the parser, model and type modules names its caller's frame (stacklevel=2): list a deeper frame in scripts/heki_contracts/deep_warnings.toml, in a group whose reason is the frame it names."

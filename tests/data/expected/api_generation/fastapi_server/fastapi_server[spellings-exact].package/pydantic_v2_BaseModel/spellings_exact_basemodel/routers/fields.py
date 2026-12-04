@@ -4,7 +4,7 @@
 """Endpoints of the fields operations; regenerate them instead of editing."""
 
 from collections.abc import Sequence as Sequence_1
-from typing import Annotated, Final, Optional
+from typing import Annotated, Final, Optional, TypedDict
 
 from fastapi import APIRouter, Body, params
 from spellings_exact_basemodel_models import FieldModel, Response
@@ -18,9 +18,15 @@ from .._runtime.server.responses import dispatch
 from ..services import FieldsService
 
 
+class Services(TypedDict):
+    """The service of each router group, as the route adders read it."""
+
+    fields: FieldsService
+
+
 def _add_post_thing(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     fields: FieldsService = wiring.services['fields']
     post_thing_handler = checked(
@@ -66,7 +72,7 @@ def _add_post_thing(
 
 def _add_post_field(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services, object],
 ) -> None:
     fields: FieldsService = wiring.services['fields']
     post_field_handler = checked(
@@ -118,7 +124,7 @@ def build_router(
     """Register the fields operations on a new router, literal paths first."""
     return build(
         (*LITERAL_ROUTES, *TEMPLATED_ROUTES),
-        services={'fields': fields},
+        services=Services(fields=fields),
         dependencies=dependencies,
         operation_dependencies=operation_dependencies,
         prefix=prefix,

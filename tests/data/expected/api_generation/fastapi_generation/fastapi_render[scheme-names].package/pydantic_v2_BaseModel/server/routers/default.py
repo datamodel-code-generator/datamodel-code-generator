@@ -4,7 +4,7 @@
 """Endpoints of the default operations; regenerate them instead of editing."""
 
 from collections.abc import Sequence
-from typing import Annotated, Final
+from typing import Annotated, Final, Generic, TypedDict
 
 from fastapi import APIRouter, Depends, Security, params
 from fastapi.responses import Response
@@ -24,11 +24,17 @@ from .._runtime.server.security import (
 from ..services import DefaultService
 
 
+class Services(TypedDict, Generic[PrincipalT]):
+    """The service of each router group, as the route adders read it."""
+
+    default: DefaultService[PrincipalT]
+
+
 def _add_get_keys(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services[PrincipalT], PrincipalT],
 ) -> None:
-    default: DefaultService[object] = wiring.services['default']
+    default: DefaultService[PrincipalT] = wiring.services['default']
     get_keys_handler = checked(
         default.get_keys,
         'The default.get_keys method of GET /keys',
@@ -43,7 +49,7 @@ def _add_get_keys(
         api_key_1: Annotated[str | None, Security(security.api_key_1)],
         wiring: Annotated[HTTPBasicCredentials | None, Security(security.wiring)],
         h___o_n: Annotated[object, Security(security.h___o_n)],
-    ) -> object:
+    ) -> PrincipalT:
         return await authenticate(
             (
                 (('api-key', ()),),
@@ -63,7 +69,7 @@ def _add_get_keys(
 
     def get_keys(
         *,
-        principal: Annotated[object, Depends(get_keys_principal)],
+        principal: Annotated[PrincipalT, Depends(get_keys_principal)],
     ) -> object:
         return dispatch(
             get_keys_handler(
@@ -100,7 +106,7 @@ def build_router(
     """Register the default operations on a new router, literal paths first."""
     return build(
         (*LITERAL_ROUTES, *TEMPLATED_ROUTES),
-        services={'default': default},
+        services=Services(default=default),
         authorize=authorize,
         dependencies=dependencies,
         operation_dependencies=operation_dependencies,

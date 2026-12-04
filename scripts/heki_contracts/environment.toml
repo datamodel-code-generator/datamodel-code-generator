@@ -1,0 +1,12 @@
+# No function or module body of the package reads the environment it runs in (the interpreter's version, the
+# platform, a variable, an installed package), guarded imports included: output that depends on the environment cost
+# review rounds. The message is the help that the ratchet of the baseline sites of this boundary prints too
+# (allowlist:heki-baseline:EFF201:no-environment-reads, scripts/check_ratchets.py reads it here).
+
+[[effect-boundaries]]
+name = "no-environment-reads"
+scopes = ["datamodel_code_generator.*", "datamodel_code_generator:*", "datamodel_code_generator.*:<module>", "datamodel_code_generator:<module>"]
+forbid = ["reads-environment"]
+import-probes = "report"
+allowed-callees = []
+message = "Output must not depend on the environment the generator runs in: key the decision on an option or a static rule, not on the interpreter, the platform, a variable or an installed package. A read that belongs to the runtime itself (an optional dependency) is paid for by removing another one."

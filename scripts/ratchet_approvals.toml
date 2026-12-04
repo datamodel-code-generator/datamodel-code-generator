@@ -8,3 +8,17 @@
 # `--enforce` fails on a malformed entry and on a stale one: an entry whose key the tree already counts at `head`
 # accepts no rise, so the pull request that reaches the count removes its entry and the table holds only pending
 # approvals.
+
+[[approved]]
+key = "ruff-config:per-file:tests/**/*.py:D1"
+head = 1
+pr = 7766
+decision = ["#7766"]
+reason = "#7766 stops requiring a docstring on every test function, which is no public API, and adds a source rule that rejects a docstring that only restates its signature, so tests keep docstrings only where they say more than the names (owner decision, 2026-12-04)"
+
+[[approved]]
+key = "ruff-config:per-file:scripts/*.py:D1"
+head = 1
+pr = 7766
+decision = ["#7766"]
+reason = "#7766 stops requiring a docstring on every function of the repository scripts, which are no public API; the restating-docstring source rule applies there too (owner decision, 2026-12-04)"

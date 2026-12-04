@@ -175,6 +175,7 @@
   "openapi_include_info_version",
   "openapi_include_paths",
   "openapi_scopes",
+  "order_bool_before_float_union_members",
   "order_constructor_fields_by",
   "original_field_name_delimiter",
   "output",
@@ -1216,6 +1217,12 @@
     "tags",
     "webhooks"
    ]
+  },
+  "--order-bool-before-float-union-members": {
+   "aliases": [
+    "--no-order-bool-before-float-union-members"
+   ],
+   "choices": null
   },
   "--order-constructor-fields-by": {
    "aliases": [],
@@ -2675,8 +2682,8 @@
   "load_pyproject_config"
  ],
  "recommender_rules": {
-  "digest": "0435ddbfa36cf166",
-  "revision": "2026-11-19"
+  "digest": "e7b491b23ddfff9d",
+  "revision": "2026-12-02"
  },
  "templates": [
   "Enum.jinja2",
