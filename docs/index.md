@@ -89,6 +89,10 @@ CI exercises datamodel-code-generator against pinned external corpora for XML Sc
 Avro, and Protocol Buffers. See the [Conformance Dashboard](conformance.md) for the generated summary of runner scripts,
 tox environments, CI jobs, expected corpus counts, and upstream sources.
 
+CI also runs [heki](https://github.com/koxudaxi/heki), a static checker for Python, on the generator's source: it
+checks that the shared model graph changes only through the generation store's operations, and that each module
+imports only what its layer allows.
+
 ---
 
 ## 📤 Choose Your Output

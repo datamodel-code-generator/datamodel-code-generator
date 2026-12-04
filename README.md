@@ -578,6 +578,10 @@ CI exercises datamodel-code-generator against pinned external corpora for XML Sc
 Avro, and Protocol Buffers. See the [Conformance Dashboard](https://datamodel-code-generator.koxudaxi.dev/conformance/)
 for the generated summary of runner scripts, tox environments, CI jobs, expected corpus counts, and upstream sources.
 
+CI also runs [heki](https://github.com/koxudaxi/heki), a static checker for Python, on the generator's source: it
+checks that the shared model graph changes only through the generation store's operations, and that each module
+imports only what its layer allows.
+
 ---
 
 ## 🍳 Common Recipes
@@ -724,6 +728,7 @@ These public examples are grouped by how each project uses datamodel-code-genera
 
 - **[fastapi-code-generator](https://github.com/koxudaxi/fastapi-code-generator)** - Generate FastAPI app from OpenAPI. To generate a FastAPI server with this project, see `--generate-server fastapi` and the [migration guide](https://datamodel-code-generator.koxudaxi.dev/fastapi-code-generator-migration/)
 - **[pydantic-pycharm-plugin](https://github.com/koxudaxi/pydantic-pycharm-plugin)** - PyCharm plugin for Pydantic
+- **[heki](https://github.com/koxudaxi/heki)** - Rust static checker for Python that catches cross-file side effects, mutations and architecture rule violations. Used in this project's CI.
 
 ---
 
