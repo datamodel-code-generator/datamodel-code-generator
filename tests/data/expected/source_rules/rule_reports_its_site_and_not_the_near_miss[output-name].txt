@@ -5,6 +5,7 @@ tests/main/test_sites.py:10: output-name: name='tree' if changed else 'model'
 tests/main/test_sites.py:11: output-name: suffix='.snapshot'
 tests/main/test_sites.py:14: output-name: name=name
 tests/main/test_sites.py:18: output-name: name=pair
+tests/main/test_sites.py:22: output-name: name=role
 
 rule counts:
-  output-name: 6 (ratchet); fix: pass name= a literal saying what the output is (`stdout`, `model`) or the loop variable of a literal tuple, and let the test id carry the case; keep suffix= to `.py` or `.json`
+  output-name: 7 (ratchet); fix: pass name= a literal saying what the output is (`stdout`, `model`) or the loop variable of a literal tuple, and let the test id carry the case; keep suffix= to `.py` or `.json`

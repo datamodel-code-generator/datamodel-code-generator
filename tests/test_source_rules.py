@@ -795,6 +795,10 @@ TREES: dict[str, dict[str, str]] = {
             def test_whole_pair(models):
                 for pair in zip(("first", "second"), models, strict=True):
                     assert_output("", name=pair)
+
+            def test_starred_case_names(case_names):
+                for role in ("model", *case_names):
+                    assert_output("", name=role)
         """,
         "tests/main/test_near_miss.py": """
             from tests import conftest
@@ -810,6 +814,8 @@ TREES: dict[str, dict[str, str]] = {
                     assert_output(model, name=role)
                 for script in (*ROLES, "generate"):
                     assert_output(script, name=script)
+                for role in ("model", *ROLES):
+                    assert_output("", name=role)
 
             def test_unrelated(record):
                 record(name=f"{record}")
@@ -844,6 +850,10 @@ TREES: dict[str, dict[str, str]] = {
             def load(text) -> "models.Model":
                 """Load the model."""
                 return text
+
+            def parse_int(text: str) -> int:
+                """Parse an int."""
+                return int(text)
         ''',
         "tests/test_near_miss.py": '''
             from typing import Protocol
@@ -884,6 +894,10 @@ TREES: dict[str, dict[str, str]] = {
             def run(task):
                 """Return it."""
                 return task
+
+            def parse_natural(text: str) -> int:
+                """Parse an int >= 0."""
+                return int(text)
 
             def find(names, default):
                 """Return the first of the names, or the default when there is none."""
@@ -930,6 +944,15 @@ TREES: dict[str, dict[str, str]] = {
                 if sys.platform != "win32":
                     assert_output(text)
         """,
+        "tests/test_qualified.py": """
+            import sys
+
+            import tests.conftest
+
+            def test_qualified(text):
+                if sys.platform != "win32":
+                    tests.conftest.assert_output(text)
+        """,
         "tests/test_near_miss.py": """
             import sys
 
@@ -938,6 +961,8 @@ TREES: dict[str, dict[str, str]] = {
             def test_declared(text, flag):
                 if flag:
                     assert_output(text, name="flagged")
+                if sys.platform != "win32":
+                    assert_output(text, against="docs/page.md")
                 assert_output(text.replace(sys.platform, "PLATFORM"), varies_with=("windows",))
         """,
     },
