@@ -57,7 +57,7 @@ OAuthErrorCode: TypeAlias = Literal[
     "invalid_scope",
 ]
 
-OAUTH_ERROR_CODES: Final[tuple[str, ...]] = get_args(OAuthErrorCode)
+OAUTH_ERROR_CODES: Final[tuple[str, ...]] = tuple(map(str, get_args(OAuthErrorCode)))
 Secret: TypeAlias = str | Callable[[], str]
 UserPassword: TypeAlias = tuple[str, str] | Callable[[], tuple[str, str]]
 

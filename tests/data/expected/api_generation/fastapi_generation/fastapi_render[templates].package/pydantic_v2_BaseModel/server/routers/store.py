@@ -7,7 +7,7 @@ Ask the platform team before changing the API document; regenerate the package i
 """
 
 from collections.abc import Sequence
-from typing import Final
+from typing import Final, TypedDict
 
 import models
 from fastapi import APIRouter, params
@@ -19,12 +19,18 @@ from .._runtime.server.responses import dispatch
 from ..services import StoreService
 
 
+class Services(TypedDict):
+    """The service of each router group, as the route adders read it."""
+
+    store: StoreService
+
+
 def _registered(endpoint):
     """Return an endpoint unchanged: the decorator every endpoint of this template takes."""
     return endpoint
 
 
-def _add_get_inventory(router: APIRouter, wiring: Wiring) -> None:
+def _add_get_inventory(router: APIRouter, wiring: Wiring[Services, object]) -> None:
     store: StoreService = wiring.services['store']
     get_inventory_handler = checked(
         store.get_inventory,
@@ -68,7 +74,7 @@ def build_router(
     """Check the service and settings, then register the store operations on a new router, literal paths first."""
     return build(
         (*LITERAL_ROUTES, *TEMPLATED_ROUTES),
-        services={'store': store},
+        services=Services(store=store),
         dependencies=dependencies,
         operation_dependencies=operation_dependencies,
         prefix=prefix,

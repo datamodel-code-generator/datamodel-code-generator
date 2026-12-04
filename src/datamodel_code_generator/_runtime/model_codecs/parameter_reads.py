@@ -80,7 +80,13 @@ def _parts(raw: bytes, delimiter: re.Pattern[bytes]) -> list[bytes]:
     if not raw:
         msg = "An empty delimited value cannot represent a container"
         raise MalformedError(msg)
-    return delimiter.split(raw)
+    parts: list[bytes] = []
+    start = 0
+    for found in delimiter.finditer(raw):
+        parts.append(raw[start : found.start()])
+        start = found.end()
+    parts.append(raw[start:])
+    return parts
 
 
 def _split(raw: bytes, delimiter: re.Pattern[bytes], *, plus: bool) -> list[str]:

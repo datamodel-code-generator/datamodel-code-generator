@@ -26,7 +26,7 @@ pyright webhook_helpers_negative.py: 8/9 marked lines with one error, 0 elsewher
   27 reportAttributeAccessIssue
   27 reportUnknownMemberType
   27 reportUnknownVariableType
-ty webhook_helpers_negative.py: 8/9 marked lines with one error, 0 elsewhere, 0 in other files
+ty webhook_helpers_negative.py: 7/9 marked lines with one error, 0 elsewhere, 0 in other files
   19 invalid-argument-type
   20 missing-argument
   20 too-many-positional-arguments
@@ -37,6 +37,7 @@ ty webhook_helpers_negative.py: 8/9 marked lines with one error, 0 elsewhere, 0 
   25 invalid-await
   26 invalid-assignment
   27 unresolved-attribute
+  27 unsound-assignment
 pyrefly webhook_helpers_negative.py: 9/9 marked lines with one error, 0 elsewhere, 0 in other files
   19 bad-argument-type
   20 unexpected-positional-argument

@@ -4,7 +4,7 @@
 """Endpoints of the wiring operations; regenerate them instead of editing."""
 
 from collections.abc import Sequence
-from typing import Annotated, Final
+from typing import Annotated, Final, Generic, TypedDict
 
 from fastapi import APIRouter, Cookie, Depends, Query, Security, params
 from fastapi.responses import Response
@@ -23,11 +23,17 @@ from .._runtime.server.security import (
 from ..services import WiringService
 
 
+class Services(TypedDict, Generic[PrincipalT]):
+    """The service of each router group, as the route adders read it."""
+
+    wiring: WiringService[PrincipalT]
+
+
 def _add_router(
     router_1: APIRouter,
-    wiring_1: Wiring,
+    wiring_1: Wiring[Services[PrincipalT], PrincipalT],
 ) -> None:
-    wiring_2: WiringService[object] = wiring_1.services['wiring']
+    wiring_2: WiringService[PrincipalT] = wiring_1.services['wiring']
     router_handler_1 = checked(
         wiring_2.router,
         'The wiring.router method of GET /router',
@@ -47,7 +53,7 @@ def _add_router(
     async def router_principal_1(
         *,
         api_key: Annotated[str | None, Security(security.api_key)],
-    ) -> object:
+    ) -> PrincipalT:
         return await authenticate(
             ((('api_key', ()),),),
             {'api_key': api_key},
@@ -57,7 +63,7 @@ def _add_router(
 
     def router(
         *,
-        principal: Annotated[object, Depends(router_principal_1)],
+        principal: Annotated[PrincipalT, Depends(router_principal_1)],
         wiring: Annotated[str | None, Query(alias='wiring')] = None,
         router_handler: Annotated[str | None, Query(alias='router_handler')] = None,
         router_principal: Annotated[str | None, Query(alias='router_principal')] = None,
@@ -107,7 +113,7 @@ def build_router(
     """Register the wiring operations on a new router, literal paths first."""
     return build(
         (*LITERAL_ROUTES, *TEMPLATED_ROUTES),
-        services={'wiring': wiring},
+        services=Services(wiring=wiring),
         authorize=authorize,
         dependencies=dependencies,
         operation_dependencies=operation_dependencies,

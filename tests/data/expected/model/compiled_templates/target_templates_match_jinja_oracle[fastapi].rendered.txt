@@ -4,6 +4,11 @@
 from typing import Final
 from fastapi import FastAPI
 
+
+class ():
+    """The service of each router group, as the route adders read it."""
+
+
 ROUTES: Final = (
     *pets.LITERAL_ROUTES,
     *pets.TEMPLATED_ROUTES,
@@ -61,6 +66,11 @@ __all__ = [
 
 from typing import Final
 from fastapi import FastAPI
+
+
+class ():
+    """The service of each router group, as the route adders read it."""
+
 
 ROUTES: Final = ()
 INFO: Final[dict[str, Any]] = {}
@@ -678,6 +688,10 @@ run it again when a new version of datamodel-code-generator changes them.
 from fastapi import APIRouter
 
 
+class ():
+    """The service of each router group, as the route adders read it."""
+
+
 def _add_get_pet(
     router: APIRouter,
     wiring: Wiring,
@@ -695,7 +709,7 @@ def _add_get_pet(
     async def get_pet_principal(
         *,
         api_key: Annotated[str | None, Security(security.api_key)],
-    ) -> object:
+    ) -> :
         return await authenticate(
             ((('api_key', ()),),),
             {'api_key': api_key},
@@ -786,6 +800,10 @@ def build_router(
 """Endpoints of 日本 {braces}; regenerate them instead of editing."""
 
 from fastapi import APIRouter
+
+
+class ():
+    """The service of each router group, as the route adders read it."""
 
 
 def _add_get_pet(
@@ -882,6 +900,10 @@ def build_router(
 """Endpoints of 日本 {braces}; regenerate them instead of editing."""
 
 from fastapi import APIRouter
+
+
+class ():
+    """The service of each router group, as the route adders read it."""
 
 
 LITERAL_ROUTES: Final = ()

@@ -139,8 +139,9 @@ def _is_data(value: object) -> TypeIs[MultipartData[object]]:
 def _parameter(value: str, name: str) -> str | None:
     """Return a parameter of a header value: a token, or a quoted string with its escapes removed."""
     for found in re.finditer(_PARAMETERS, value):
-        if found[1].lower() == name:
-            return found[3] if found[2] is None else unquoted(found[2])
+        key, quoted, token = found.groups(None)
+        if key is not None and key.lower() == name:
+            return token if quoted is None else unquoted(quoted)
     return None
 
 

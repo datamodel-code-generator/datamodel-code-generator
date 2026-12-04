@@ -22,7 +22,7 @@ def path_segments(template: str) -> tuple[tuple[str, tuple[str, ...]], ...]:
     return tuple(
         (segment, names)
         for segment in template.split("/")
-        if (names := tuple(match[1] for match in PLACEHOLDER.finditer(segment)))
+        if (names := tuple(name for match in PLACEHOLDER.finditer(segment) for name in match.groups("")))
     )
 
 

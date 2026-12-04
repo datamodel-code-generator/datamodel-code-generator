@@ -9,7 +9,7 @@
  from fastapi.responses import Response
  from pydantic import AwareDatetime, Field
  
-@@ -85,9 +85,7 @@
+@@ -91,9 +91,7 @@
  
      def create_pet(
          *,

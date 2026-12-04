@@ -4,7 +4,7 @@
 """Endpoints of the default operations; regenerate them instead of editing."""
 
 from collections.abc import Sequence
-from typing import Annotated, Final
+from typing import Annotated, Final, Generic, TypedDict
 
 from fastapi import APIRouter, Depends, Security, params
 from fastapi.responses import Response
@@ -24,11 +24,17 @@ from .._runtime.server.security import (
 from ..services import DefaultService
 
 
+class Services(TypedDict, Generic[PrincipalT]):
+    """The service of each router group, as the route adders read it."""
+
+    default: DefaultService[PrincipalT]
+
+
 def _add_billing(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services[PrincipalT], PrincipalT],
 ) -> None:
-    default: DefaultService[object] = wiring.services['default']
+    default: DefaultService[PrincipalT] = wiring.services['default']
     billing_handler = checked(
         default.billing,
         'The default.billing method of GET /billing',
@@ -46,7 +52,7 @@ def _add_billing(
             HTTPAuthorizationCredentials | None,
             Security(security.bearer, scopes=['Billing Admin']),
         ],
-    ) -> object:
+    ) -> PrincipalT:
         return await authenticate(
             (
                 (('key', ('Billing Admin', 'Auditor')),),
@@ -59,7 +65,7 @@ def _add_billing(
 
     def billing(
         *,
-        principal: Annotated[object, Depends(billing_principal)],
+        principal: Annotated[PrincipalT, Depends(billing_principal)],
     ) -> object:
         return dispatch(
             billing_handler(
@@ -83,9 +89,9 @@ def _add_billing(
 
 def _add_tokens(
     router: APIRouter,
-    wiring: Wiring,
+    wiring: Wiring[Services[PrincipalT], PrincipalT],
 ) -> None:
-    default: DefaultService[object] = wiring.services['default']
+    default: DefaultService[PrincipalT] = wiring.services['default']
     tokens_handler = checked(
         default.tokens,
         'The default.tokens method of GET /tokens',
@@ -99,7 +105,7 @@ def _add_tokens(
         oauth: Annotated[
             str | None, Security(security.oauth, scopes=['read', 'write:pets'])
         ],
-    ) -> object:
+    ) -> PrincipalT:
         return await authenticate(
             ((('oauth', ('read', 'write:pets')),),),
             {'oauth': oauth},
@@ -109,7 +115,7 @@ def _add_tokens(
 
     def tokens(
         *,
-        principal: Annotated[object, Depends(tokens_principal)],
+        principal: Annotated[PrincipalT, Depends(tokens_principal)],
     ) -> object:
         return dispatch(
             tokens_handler(
@@ -149,7 +155,7 @@ def build_router(
     """Register the default operations on a new router, literal paths first."""
     return build(
         (*LITERAL_ROUTES, *TEMPLATED_ROUTES),
-        services={'default': default},
+        services=Services(default=default),
         authorize=authorize,
         dependencies=dependencies,
         operation_dependencies=operation_dependencies,

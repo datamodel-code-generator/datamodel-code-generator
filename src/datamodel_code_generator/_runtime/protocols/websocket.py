@@ -22,6 +22,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Generic, Literal, cast, final
 
 import anyio
+from httpcore2 import NetworkStream
 from httpx2.websockets import AsyncWebSocketSession as _AsyncNative
 from httpx2.websockets import WebSocketDisconnect
 from httpx2.websockets import WebSocketSession as _Native
@@ -60,7 +61,6 @@ if TYPE_CHECKING:
     from collections.abc import AsyncGenerator, Callable
 
     import httpx2
-    from httpcore2 import NetworkStream
     from wsproto.events import BytesMessage, Event
 
     from ..client.logical import LogicalCallContext, OperationSession
@@ -587,7 +587,7 @@ class _Sockets(Generic[SendT, RecvT]):
 
 
 @final
-class _Stream:
+class _Stream(NetworkStream):
     """A handed-over connection that HTTPX2's synchronous session releases only once no read of it is in progress.
 
     HTTPX2 closes the connection while its reader may still wait in a read on another thread, which closing a socket
@@ -603,6 +603,7 @@ class _Stream:
         self._reads = 0
         self._closed = False
 
+    @override
     def read(self, max_bytes: int, timeout: float | None = None) -> bytes:
         with self._idle:
             reading = not self._closed
@@ -614,9 +615,11 @@ class _Stream:
                 self._reads -= reading
                 self._idle.notify_all()
 
+    @override
     def write(self, buffer: bytes, timeout: float | None = None) -> None:
         self._stream.write(buffer, timeout)
 
+    @override
     def close(self) -> None:
         with self._idle:
             if self._closed:
@@ -658,7 +661,7 @@ class WebSocketSession(_Sockets[SendT, RecvT], Closing):
         self._response = response
         self._held = held
         self._native = _Native(
-            cast("NetworkStream", _Stream(upgraded.extensions["network_stream"])),
+            _Stream(upgraded.extensions["network_stream"]),
             **_message_size(limits),
             queue_size=0,
             keepalive_ping_interval_seconds=limits.ping_interval,

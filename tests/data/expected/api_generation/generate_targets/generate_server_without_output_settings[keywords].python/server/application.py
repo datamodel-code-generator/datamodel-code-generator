@@ -4,7 +4,7 @@
 """Build the router and the application of every selected operation from the services that implement them."""
 
 from collections.abc import Sequence
-from typing import Any, Final
+from typing import Any, Final, TypedDict
 
 from fastapi import APIRouter, FastAPI, params
 
@@ -17,6 +17,14 @@ from ._runtime.server.application import (
 )
 from .routers import pets, store
 from .services import PetsService, StoreService
+
+
+class Services(TypedDict):
+    """The service of each router group, as the route adders read it."""
+
+    pets: PetsService
+    store: StoreService
+
 
 ROUTES: Final = (
     *pets.LITERAL_ROUTES,
@@ -43,7 +51,7 @@ def build_router(
     """Register every operation on a new router, literal paths first."""
     return build(
         ROUTES,
-        services={'pets': pets, 'store': store},
+        services=Services(pets=pets, store=store),
         dependencies=dependencies,
         operation_dependencies=operation_dependencies,
         prefix=prefix,
