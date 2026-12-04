@@ -163,6 +163,7 @@ Measured on the tree of 2026-12-04: at 1.0 each of the 133 reports restated the 
 0.85 held docstrings that said more (a version, a format, a fallback, a delegate).
 """
 _CODE_SPAN = re.compile(r"``?([^`]+)``?")
+_NUMERIC_CONDITION = re.compile(r"(?:[<>]=?|[!=]=)\s*-?\d+")
 _IDENTIFIER_WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+")
 _STEM_SUFFIXES = (("ss", "ss"), ("ies", "y"), ("ing", ""), ("ed", ""), ("es", ""), ("s", ""), ("e", ""))
 _MIN_STEM = 3
@@ -1955,7 +1956,7 @@ def _loop_elements(names: _Names, iterable: ast.expr, position: tuple[int, ...])
     """Return what a loop target at ``position`` takes from each item of a literal collection, ``zip`` of them too.
 
     A starred item of the collection is replaced by the items of what it unpacks; None stands for a part that is not
-    an expression of the source.
+    an expression of the source, and for a starred item that unpacks no literal collection.
     """
     if isinstance(iterable, ast.Call) and names.model.origin(iterable.func) == "builtins.zip":
         if not position or not -len(iterable.args) <= position[0] < len(iterable.args):
@@ -1964,7 +1965,11 @@ def _loop_elements(names: _Names, iterable: ast.expr, position: tuple[int, ...])
     elements: list[ast.expr | None] = []
     for item in names.items(iterable):
         if isinstance(item, ast.Starred):
-            elements += _loop_elements(names, item.value, position)
+            literal = isinstance(item.value, (ast.List, ast.Tuple, ast.Set, ast.Dict))
+            if literal or names.items(item.value):
+                elements += _loop_elements(names, item.value, position)
+            else:
+                elements.append(None)
         else:
             elements.append(_element(item, position))
     return elements
@@ -2013,6 +2018,14 @@ def output_name(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
                     )
 
 
+def _stores_nothing(call: ast.Call) -> bool:
+    """Tell whether a stored-output helper call compares with a document (``against=``), which stores no output."""
+    return any(
+        keyword.arg == "against" and not (isinstance(keyword.value, ast.Constant) and keyword.value.value is None)
+        for keyword in call.keywords
+    )
+
+
 def environment_picked_output(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
     """Report a stored-output helper call in a test that runs only under a Python version or platform condition.
 
@@ -2022,7 +2035,11 @@ def environment_picked_output(tree: Tree, _base: Tree | None) -> Iterator[Findin
     for module in _test_modules(tree):
         heads = _heads(module)
         for call in _stored_output_calls(module):
-            head = call.func.value if isinstance(call.func, ast.Attribute) else call.func
+            if _stores_nothing(call):
+                continue
+            head = call.func
+            while isinstance(head, ast.Attribute):
+                head = head.value
             if (reference := heads.get(head)) is not None and (
                 conditions := [str(condition) for condition in reference.guard if condition.kind in ENVIRONMENT_TESTS]
             ):
@@ -2095,7 +2112,7 @@ def docstring_coverage(model: SourceModule, scope: Scope) -> tuple[float, int, s
     """Return how much of a one-paragraph docstring the signature already says: the share of its content words.
 
     The content words are the docstring's words but a few function words (`DOCSTRING_STOP_WORDS`); a word is covered
-    when its stem is the stem of a word of `_signature_names`. A span in backticks is one word, covered only when it
+    when its stem is the stem of a word of `_signature_names`. A numeric condition (``>= 0``) is one word that no name covers. A span in backticks is one word, covered only when it
     spells one of those names (another function, a format or an expression says more). None for a definition without
     a docstring, a docstring of more than one paragraph, one with a doctest, or one that is the whole body.
     """
@@ -2106,7 +2123,8 @@ def docstring_coverage(model: SourceModule, scope: Scope) -> tuple[float, int, s
     spans = [span.strip("_").removesuffix("()").lower() for span in _CODE_SPAN.findall(text)]
     prose = _CODE_SPAN.sub(" ", text)
     words = [word for word in _IDENTIFIER_WORD.findall(prose) if word.lower() not in DOCSTRING_STOP_WORDS]
-    if not (count := len(words) + len(spans)):
+    conditions = len(_NUMERIC_CONDITION.findall(prose))
+    if not (count := len(words) + len(spans) + conditions):
         return None
     known = _identifier_words(*names)
     covered = sum(_stem(word) in known for word in words) + sum(span in spelled for span in spans)
