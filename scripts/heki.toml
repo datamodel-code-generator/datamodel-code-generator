@@ -8,7 +8,11 @@ include = ["heki_contracts/environment.toml", "heki_contracts/pass_when.toml", "
 
 # At least the heki that the heki dependency group of pyproject.toml pins (tests/test_build_heki_contracts_script.py
 # checks it), so an older heki stops with a clear error instead of failing on a key it does not know.
-required-version = ">=0.18"
+required-version = ">=0.19"
+
+# No contract is about the files outside src, so a run over src covers the whole project and can tell that an allowance
+# no code uses any more (`unused-allowances`).
+extend-exclude = ["tests", "scripts", "docs"]
 
 [lint]
 select = ["EFF109", "EFF116", "EFF201", "IMP101", "IMP201", "IMP202", "MUT201", "MUT202", "MUT203", "MUT204", "MUT205", "MUT206", "MUT207"]
