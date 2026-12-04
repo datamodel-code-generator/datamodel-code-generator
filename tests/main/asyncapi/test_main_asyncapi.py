@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from datamodel_code_generator import DataModelType, InputFileType, inferred_message
+from datamodel_code_generator import DataModelType, InputFileType, generate, inferred_message
 from datamodel_code_generator.__main__ import Exit
 from datamodel_code_generator.parser.asyncapi import AsyncAPIParser
 from tests.conftest import assert_output
@@ -346,6 +346,51 @@ def test_main_asyncapi_avro_union_default_matching_branch(
     with _generated_model(output_file, f"asyncapi_avro_union_defaults_{backend}", "EventsEventPayload") as model:
         rendered = repr(model())
     assert_output(f"{rendered}\n")
+
+
+@pytest.mark.allow_direct_assert
+def test_main_asyncapi_avro_logical_date_default_import(tmp_path: Path, output_file: Path) -> None:
+    """Import datetime_module when an embedded Avro payload has a date or time default."""
+    schema_path = tmp_path / "dated.yaml"
+    schema_path.write_text(
+        """\
+asyncapi: 3.0.0
+info: {title: t, version: "1"}
+channels:
+  orders:
+    messages:
+      created:
+        payload:
+          schemaFormat: application/vnd.apache.avro;version=1.9.0
+          schema:
+            type: record
+            name: Created
+            fields:
+              - name: day
+                type: {type: int, logicalType: date}
+                default: 19000
+              - name: at_time
+                type: {type: int, logicalType: time-millis}
+                default: 3661001
+              - name: created_at
+                type: {type: long, logicalType: timestamp-millis}
+                default: 1641600000000
+""",
+        encoding="utf-8",
+    )
+    generate(
+        schema_path,
+        input_file_type=InputFileType.AsyncAPI,
+        output=output_file,
+        disable_timestamp=True,
+    )
+    content = output_file.read_text(encoding="utf-8")
+    assert "import datetime as datetime_module" in content
+    with _generated_model(output_file, "asyncapi_avro_date_default", "OrdersCreatedPayload") as model:
+        instance = model()
+        assert instance.day.isoformat() == "2022-01-08"
+        assert instance.at_time.isoformat() == "01:01:01.001000"
+        assert instance.created_at.isoformat() == "2022-01-08T00:00:00+00:00"
 
 
 def test_main_asyncapi_v2_message_schema_format(output_file: Path) -> None:

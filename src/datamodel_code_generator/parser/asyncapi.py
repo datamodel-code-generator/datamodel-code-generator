@@ -45,7 +45,7 @@ from datamodel_code_generator.parser.jsonschema import (
 from datamodel_code_generator.parser.jsonschema import get_model_by_path as get_model_by_path
 from datamodel_code_generator.parser.jsonschema import unescape_json_pointer_segment as unescape_json_pointer_segment
 from datamodel_code_generator.parser.openapi import OpenAPIParser, _DiscriminatorScan
-from datamodel_code_generator.python_literal import stable_repr
+from datamodel_code_generator.python_literal import runtime_expression_imports, stable_repr
 from datamodel_code_generator.util import BaseModel
 
 if TYPE_CHECKING:
@@ -305,6 +305,7 @@ class AsyncAPIParser(OpenAPIParser):
     ) -> None:
         """Initialize the AsyncAPI parser."""
         super().__init__(source=source, config=config, **options)
+        self._has_converted_schema_defaults: bool = False
 
     @property
     def _placeholder_titles(self) -> bool:
@@ -511,6 +512,8 @@ class AsyncAPIParser(OpenAPIParser):
             case "avro":
                 from datamodel_code_generator.parser.avro import convert_avro_schema_data  # noqa: PLC0415
 
+                self._has_converted_schema_defaults = True
+
                 converted_schema = convert_avro_schema_data(raw_schema, placeholder_title=self._placeholder_titles)
                 if self._placeholder_titles:
                     converted_schema.setdefault("title", name)
@@ -541,6 +544,8 @@ class AsyncAPIParser(OpenAPIParser):
                 )
             case "xmlschema":
                 from datamodel_code_generator.parser.xmlschema import _convert_xml_schema_data  # noqa: PLC0415
+
+                self._has_converted_schema_defaults = True
 
                 context = self._current_asyncapi_context()
                 return self._iter_converted_schema_schemas(
@@ -942,6 +947,7 @@ class AsyncAPIParser(OpenAPIParser):
 
     def parse_raw(self) -> None:
         """Parse AsyncAPI component schemas and message payload/header schemas."""
+        self._has_converted_schema_defaults = False
         parsed_paths: set[tuple[str, ...]] = set()
         context_sources: dict[tuple[str, ...], AsyncAPIContext] = {}
         with self._parsing_session(lambda: self._resolve_asyncapi_unparsed_json_pointer(context_sources)):
@@ -963,6 +969,14 @@ class AsyncAPIParser(OpenAPIParser):
                         continue
                     parsed_paths.add(path_key)
                     self._parse_asyncapi_schema(schema)
+        if self._has_converted_schema_defaults:
+            for model in self.results:
+                for field in model.fields:
+                    if imports := runtime_expression_imports(field.default):
+                        field._set_runtime_expression_imports(  # ruff: ignore[private-member-access]
+                            tuple(dict.fromkeys((*field.runtime_expression_imports, *imports)))
+                        )
+                        self._register_runtime_expression()
 
     def _parse_asyncapi_schema(self, schema: AsyncAPISchema) -> None:
         """Parse one schema a document holds, in the document context it is read in, the first time its path is met."""
