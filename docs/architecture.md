@@ -645,8 +645,8 @@ written outside the ledger stay. The named row `legacy.enum-member-import-bindin
 the imports of its member declarations (pydantic's `Field` for described members), so the module binds their names
 for class names and reuse keys as in 0.86.0, while the import block leaves them out. The output model's `resolve_module_import_conflicts` gets the live
 `Imports`; `ModuleImportLedger.external` records what it changed. heki's `imports-through-the-ledger` contract reports
-a call of a method that changes an `Imports` (`IMPORTS_MUTATORS` of `scripts/fact_tables.py`) outside the ledger, the
-`imports` module and the writers `LEDGER_WRITERS` names: this hook, and the builders of the re-exports of a package
+a call of a method that changes an `Imports` outside the ledger, the `imports` module and the writers it names
+(`scripts/heki_contracts/import_ledger.toml`): this hook, and the builders of the re-exports of a package
 `__init__` module and of a forwarder module's imports, which write them at once. `DATAMODEL_CODE_GENERATOR_CHECK_MODULE_IMPORTS`
 compares each module's imports with the replay of their entries when the import text is written, so a write that
 bypasses the ledger in a form heki does not see (an entry or attribute of an `Imports` changed in place, a call on a

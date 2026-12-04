@@ -32,7 +32,6 @@ from scripts.fact_tables import (
     DecisionAccessor,
     Fact,
     FactKind,
-    LedgerWriter,
     MemberUse,
     Phase,
     RenderFact,
@@ -53,6 +52,8 @@ SCRIPT = ROOT / "scripts" / "build_heki_contracts.py"
 CONTRACTS = ROOT / "scripts" / "heki.toml"
 MAIN = CONTRACTS.read_text(encoding="utf-8")
 """heki's configuration, written by hand: the settings, the defaults table of each kind and the files it includes."""
+HAND_WRITTEN = CONTRACTS.parent / "heki_contracts"
+"""The files of contracts written by hand, which scripts/heki.toml includes."""
 ENTRY_SETTINGS = ("unmatched-contract-entries", "inherited-contract-entries")
 """The ``[lint]`` settings of what an entry that names nothing, or only what a base class declares, is."""
 BASELINE = ROOT / "scripts" / "heki_baseline.toml"
@@ -831,15 +832,18 @@ def test_store_members_name_a_method_or_a_bookkeeping_row(
     assert str(stopped.value) == message
 
 
-@pytest.mark.allow_direct_assert("a stale producer must stop the build, not be stored as an expected output")
+@pytest.mark.allow_direct_assert("a stale producer must fail the test, not be stored as an expected output")
 def test_shared_producers_name_a_function_the_package_defines() -> None:
-    """A ``SHARED_PRODUCERS`` row names a function its module defines."""
-    repo = build_heki_contracts.Repo(build_heki_contracts.ROOT, build_heki_contracts.Page([], [], [], []))
+    """Each producer of a ``readonly-returns`` contract names a function the package defines.
 
-    with pytest.raises(SystemExit) as stopped:
-        build_heki_contracts.shared_object_contracts(repo, [("parser/_schema_graph.py", "SchemaGraphBuilder.gone")])
+    heki reports no producer that names nothing, as it does for the entries of the other kinds.
+    """
+    repo = build_heki_contracts.Repo(ROOT, build_heki_contracts.Page([], [], [], []))
+    producers = {
+        str(producer) for table in check_ratchets.heki_tables("readonly-returns") for producer in table["producers"]
+    }
 
-    assert str(stopped.value) == "SHARED_PRODUCERS: parser/_schema_graph.py defines no function SchemaGraphBuilder.gone"
+    assert producers - build_heki_contracts._package_functions(repo) == set()
 
 
 SEEDED_DECISION_DECLS = {
@@ -1019,7 +1023,7 @@ SEEDED_IMPORT_WRITES = {
         "def untyped(ctx: Any) -> None:\n    ctx.imports.append('os')\n"
     ),
 }
-"""The ledger and the imports module change an ``Imports``, and so does a ``LEDGER_WRITERS`` def; another def of the
+"""The ledger and the imports module change an ``Imports``, and so does a writer the contract names; another def of the
 writer's module, a pass directly, through a helper or a ``cast``, and a pass on an untyped value change it too."""
 
 
@@ -1033,10 +1037,8 @@ def test_heki_reports_imports_written_outside_the_ledger(tmp_path: Path) -> None
     write-owners form would close).
     """
     _write_seeded_files(tmp_path, SEEDED_IMPORT_WRITES)
-    repo = build_heki_contracts.Repo(tmp_path, build_heki_contracts.Page([], [], [], []))
     contracts = tmp_path / "contracts.toml"
-    writers = [LedgerWriter("parser/_init_exports.py", "build_all_exports_code", "re-exports")]
-    _contracts_file(contracts, build_heki_contracts.import_ledger_contracts(repo, ("append",), writers))
+    _contracts_file(contracts, [(HAND_WRITTEN / "import_ledger.toml").read_text(encoding="utf-8")])
     result = _heki("--output-format", "json", cwd=tmp_path, config=contracts)
 
     found = sorted(
@@ -1052,18 +1054,6 @@ def test_heki_reports_imports_written_outside_the_ledger(tmp_path: Path) -> None
             ("passes.py", "through_a_cast", "MUT204", "append"),
         ],
     ), result.stderr
-
-
-@pytest.mark.allow_direct_assert("a stale table row must stop the build, not be stored as an expected output")
-def test_import_ledger_rows_name_defined_methods() -> None:
-    """``LEDGER_WRITERS`` names defs the package defines; heki refuses an ``IMPORTS_MUTATORS`` row naming nothing."""
-    repo = build_heki_contracts.Repo(build_heki_contracts.ROOT, build_heki_contracts.Page([], [], [], []))
-    writers = (LedgerWriter("parser/base.py", "Parser.never_defined", "none"),)
-
-    with pytest.raises(SystemExit) as stopped:
-        build_heki_contracts.import_ledger_contracts(repo, (), writers)
-
-    assert str(stopped.value) == "LEDGER_WRITERS: parser/base.py defines no Parser.never_defined"
 
 
 SEEDED_STORE_CALLS = {
@@ -1121,16 +1111,45 @@ def test_heki_reports_store_operations_called_outside_the_builder(tmp_path: Path
     ), result.stderr
 
 
-@pytest.mark.allow_direct_assert("a stale pipeline home must stop the build, not be stored as an expected output")
-def test_pipeline_contracts_name_the_site_the_package_defines(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The one function the pipeline contracts let build ``FinalFacts`` exists in the package."""
-    monkeypatch.setattr(build_heki_contracts, "FINAL_FACTS_SITE", Home("parser/base.py", "NeverDefined"))
-    repo = build_heki_contracts.Repo(build_heki_contracts.ROOT, build_heki_contracts.Page([], [], [], []))
+SEEDED_PIPELINE = {
+    "pyproject.toml": SEEDED_PYPROJECT,
+    f"{PACKAGE}/__init__.py": "",
+    f"{PACKAGE}/parser/__init__.py": "",
+    f"{PACKAGE}/parser/_phases.py": "class FinalFacts:\n    pass\n",
+    f"{PACKAGE}/parser/generation.py": (
+        "from datamodel_code_generator.parser._phases import FinalFacts\n\n\n"
+        "class GenerationStore:\n    def seal_facts(self) -> FinalFacts:\n        return FinalFacts()\n\n"
+        "    def early(self) -> FinalFacts:\n        return FinalFacts()\n"
+    ),
+    f"{PACKAGE}/parser/base.py": (
+        "class Parser:\n    def __prepare(self) -> None:\n        pass\n\n"
+        "    def run(self) -> None:\n        self.__prepare()\n\n\n"
+        "def outside(parser: Parser) -> None:\n    parser._Parser__prepare()\n\n\n"
+        "def handed_on(parser: Parser) -> object:\n    return parser._Parser__prepare\n"
+    ),
+}
+"""``GenerationStore.seal_facts`` builds ``FinalFacts`` and another store method does too; ``Parser`` calls its own
+name-mangled method, and functions outside its body call it and read it by the mangled name."""
 
-    with pytest.raises(SystemExit) as stopped:
-        build_heki_contracts.pipeline_contracts(repo)
 
-    assert str(stopped.value) == "parser/base.py defines no NeverDefined"
+@needs("heki")
+@pytest.mark.allow_direct_assert("the findings heki gives on a seeded package are its verdict, not a stored output")
+def test_heki_reports_what_bypasses_the_pass_pipeline(tmp_path: Path) -> None:
+    """Only ``GenerationStore.seal_facts`` builds ``FinalFacts``; only ``Parser``'s body reaches its mangled names."""
+    _write_seeded_files(tmp_path, SEEDED_PIPELINE)
+    contracts = tmp_path / "contracts.toml"
+    _contracts_file(contracts, [(HAND_WRITTEN / "pipeline.toml").read_text(encoding="utf-8")])
+    result = _heki("--output-format", "json", cwd=tmp_path, config=contracts)
+
+    found = sorted((Path(item["path"]).name, item["qualname"], item["rule_code"]) for item in json.loads(result.stdout))
+    assert (result.returncode, found) == (
+        1,
+        [
+            ("base.py", "handed_on", "MUT203"),
+            ("base.py", "outside", "MUT204"),
+            ("generation.py", "GenerationStore.early", "MUT204"),
+        ],
+    ), result.stderr
 
 
 PHASES = {decl.phase.name: decl.phase for decl in PASS_DECLS}

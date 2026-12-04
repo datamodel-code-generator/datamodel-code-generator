@@ -1522,14 +1522,6 @@ name = "decisions-read-final-facts"
 targets = ["BaseModel._validator_bindings", "DataModel._additional_imports", "DataModel._builtin_name_bindings", "@targets-1", "DataModel._schema_runtime_validation_module_plan", "DataModel.class_name", "@targets-2", "DataModel.file_path", "DataModel.frozen", "DataModel.has_forward_reference", "@targets-3", "DataModelFieldBase._forced_field_assignment", "DataModelFieldBase._hint_alias_values", "DataModelFieldBase._hint_body_types", "@targets-4", "DataModelFieldBase.extras", "DataModelFieldBase.use_annotated", "@targets-5", "DataType._type_null", "DataType.alias", "DataType.is_optional", "DataType.use_standard_collections", "DataType.use_union_operator", "Member.alias", "@targets-6", "Reference.original_name", "Reference.path", "RootModel._requires_literal_validation"]
 forbidden-readers = ["datamodel_code_generator.parser._held_null:*", "datamodel_code_generator.parser._incomplete_defaults:*", "datamodel_code_generator.parser._serialize_as_any:*", "datamodel_code_generator.parser._str_like_unions:*", "datamodel_code_generator.parser._union_constraints:*", "datamodel_code_generator.parser._union_member_order:*", "datamodel_code_generator.parser._unique_sets:*"]
 
-[[call-owners]]
-name = "imports-through-the-ledger"
-targets = ["datamodel_code_generator.imports:Imports.append", "datamodel_code_generator.imports:Imports.apply_alias", "datamodel_code_generator.imports:Imports.extract_future", "datamodel_code_generator.imports:Imports.remap_modules", "datamodel_code_generator.imports:Imports.remove", "datamodel_code_generator.imports:Imports.remove_referenced_imports", "datamodel_code_generator.imports:Imports.remove_unused"]
-allowed-callers = ["datamodel_code_generator.parser._imports_plan:*", "datamodel_code_generator.imports:*", "datamodel_code_generator.model.pydantic_v2.base_model:BaseModel.resolve_module_import_conflicts{,.*}", "datamodel_code_generator.parser._init_exports:build_all_exports_code{,.*}", "datamodel_code_generator.parser.base:Parser.__generate_forwarder_content{,.*}"]
-references = "ignore"
-subclasses = true
-targets-call-each-other = "allow"
-
 [[read-owners]]
 name = "table:parser/jsonschema.py:JsonSchemaParser._DEFINITION_TABLE"
 targets = ["datamodel_code_generator.parser._rw_split.RwSplitHost._DEFINITION_TABLE", "datamodel_code_generator.parser.jsonschema.JsonSchemaParser._DEFINITION_TABLE"]
@@ -1914,32 +1906,6 @@ allowed-callers = ["datamodel_code_generator:*", "datamodel_code_generator.__mai
 subclasses = true
 targets-call-each-other = "allow"
 message = "no module of the package imports the package root, and none but __main__ imports __main__: import the name from the module that defines it (the root only re-exports it for users)"
-
-[[call-owners]]
-name = "final-facts-built-by-seal-facts"
-targets = ["datamodel_code_generator.parser._phases.FinalFacts"]
-allowed-callers = ["datamodel_code_generator.parser.generation:GenerationStore.seal_facts{,.*}"]
-subclasses = true
-
-[[call-owners]]
-name = "parser-mangled-call"
-targets = ["datamodel_code_generator.parser.base.Parser._Parser__*"]
-allowed-callers = ["datamodel_code_generator.parser.base:Parser{,.*}"]
-unresolved = "report"
-references = "ignore"
-subclasses = true
-targets-call-each-other = "allow"
-
-[[read-owners]]
-name = "parser-mangled-read"
-targets = ["datamodel_code_generator.parser.base.Parser._Parser__*"]
-allowed-readers = ["datamodel_code_generator.parser.base:Parser{,.*}"]
-
-[[readonly-returns]]
-name = "schema-graph-shared-objects"
-producers = ["SchemaGraphBuilder.schema", "SchemaGraphBuilder.pointer_value", "datamodel_code_generator.parser._schema_documents.prepare_schema_resources", "ApiOpenAPIParser._site_facts"]
-deep = true
-fail = true
 
 [[call-owners]]
 name = "deep-warnings"

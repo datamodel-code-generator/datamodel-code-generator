@@ -43,10 +43,6 @@ guards of those records do:
   record's ``within`` directory by no other function. A table, parse method or mark that is a member of a class is
   also named as the member of every Protocol of the package that declares it, since heki judges a use through a value
   typed with a host Protocol by the Protocol's declaration.
-- ``readonly-returns`` (``MUT202``): the schema objects and loaded documents that the schema graph validates once and
-  gives to every reader (``SchemaGraphBuilder.schema``, ``SchemaGraphBuilder.pointer_value``,
-  ``prepare_schema_resources``) and the schema sites the OpenAPI parser keeps (``ApiOpenAPIParser._site_facts``), deep:
-  no function writes an object they return, or a part of it, directly or through the functions that return it.
 - ``effect-boundaries`` (``EFF201``) and ``read-owners`` (``MUT203``, ``MUT206``) of the decisions: the modules of the
   decisions (``module`` of ``DECISION_DECLS`` in ``scripts/pass_decls.py``) read no render fact (an attribute or
   ``__dict__`` key of the graph whose ``ATTRIBUTE_FACTS`` row holds no ``Fact`` final at B1, or a dict attribute one of
@@ -56,9 +52,6 @@ guards of those records do:
 - ``call-owners`` (``MUT204``, ``MUT207``) of the decision writer: each method ``writer_methods`` of a decision's
   declaration names is called only in the module of that decision (``module``, which every declaration names), and
   every other public method only in the decision phase.
-- ``call-owners`` (``MUT204``) of the import ledger: the methods that change an ``Imports`` (``IMPORTS_MUTATORS`` of
-  ``scripts/fact_tables.py``) are called only in the ledger's module, the ``imports`` module and the defs
-  ``LEDGER_WRITERS`` names.
 - ``read-owners`` (``MUT203``): each recorded dispatch table, read only by its builder and by the scopes that only ask
   it for ``typed_children`` (`scripts._decision_home_reads.typed_children_readers`).
 - ``read-owners``, ``call-owners`` and ``write-owners`` of the host rule (``MUT201``, ``MUT203``, ``MUT204``): the
@@ -67,11 +60,6 @@ guards of those records do:
   receiver of the method that holds the access or a value typed with a ``*Host`` Protocol declaring the member
   (``MUT205``, ``MUT206``, ``MUT207`` report what heki cannot tie to a class). heki names no member of a module
   outside the package, so ruff's ``banned-api`` holds ``sys._getframe`` in these modules instead.
-- ``call-owners`` and ``read-owners`` of the pass pipeline (``MUT203``, ``MUT204``): ``FinalFacts`` is built only by
-  ``GenerationStore.seal_facts`` (a class attribute, a decorator or a default argument counts as a read), and a
-  name-mangled member of ``Parser`` (``Parser._Parser__*``, which the pass tables call) is reached only inside the body
-  of ``Parser``; a subclass reaches it through ``self`` too, and a receiver heki cannot tie to a class is reported
-  (``unresolved = "report"``).
 - ``IMP101``: no new import cycle of the package, and no module joins a cycle or merges two (``[imports] cycle-edges``
   names every kind: module and class level, in a function, lazy and under ``TYPE_CHECKING``). heki reports each group of
   modules that import each other once, its modules as the target, so the baseline holds today's groups and a changed
@@ -167,8 +155,6 @@ from scripts.decision_homes import BUILDER_HOMES, DECISION_HOMES, LAYER, Caller,
 from scripts.fact_tables import (
     ATTRIBUTE_FACTS,
     DECISION_ACCESSORS,
-    IMPORTS_MUTATORS,
-    LEDGER_WRITERS,
     STORE_MEMBERS,
     Access,
     AttributeFact,
@@ -176,7 +162,6 @@ from scripts.fact_tables import (
     Fact,
     FactKind,
     FreezePoint,
-    LedgerWriter,
     MemberUse,
     Phase,
     RenderFact,
@@ -210,18 +195,7 @@ DECISION_WRITER = f"{PACKAGE}.parser._phases._DecisionWriter"
 """The one writer of the decisions (``parser/_phases.py``), over the store: what a decision calls to write."""
 DECISION_PHASE = "parser/_passes/decide.py"
 """The decision phase, which runs the decisions with the one decision writer and reads what they changed."""
-IMPORTS = f"{PACKAGE}.imports.Imports"
-"""The imports of a generated module (``imports.py``), which the import ledger writes."""
-IMPORT_LEDGER = "parser/_imports_plan.py"
-"""The module of the import ledger (``ModuleImportLedger``), the one writer of the imports of a module."""
 WRITE_KINDS = (FactKind.FACT, FactKind.PRESENTATION, FactKind.CACHE)
-SHARED_PRODUCERS = (
-    ("parser/_schema_graph.py", "SchemaGraphBuilder.schema"),
-    ("parser/_schema_graph.py", "SchemaGraphBuilder.pointer_value"),
-    ("parser/_schema_documents.py", "prepare_schema_resources"),
-    ("parser/openapi_scope.py", "ApiOpenAPIParser._site_facts"),
-)
-"""The functions that give the readers of a parse an object they share: the path of their module and their name."""
 DEEP_WARNINGS = {
     ("model/pydantic_v2/base_model.py", "_LegacyPydanticExtraTemplate._warn_template_update"): (
         "the caller of render() (L7)"
@@ -773,37 +747,6 @@ def decision_contracts(
     ]
 
 
-def import_ledger_contracts(
-    repo: Repo, mutators: Iterable[str] = IMPORTS_MUTATORS, writers: Iterable[LedgerWriter] = LEDGER_WRITERS
-) -> list[str]:
-    """Return the ``call-owners`` contract of the methods that change an ``Imports``: only the ledger calls them.
-
-    The import ledger's module, the ``imports`` module and the defs ``LEDGER_WRITERS`` names call the
-    ``IMPORTS_MUTATORS``; any other call, judged in the scope that makes it, is a finding.
-    """
-    functions = _package_functions(repo)
-    module, _, owner = IMPORTS.rpartition(".")
-    targets = [f"{module}:{owner}.{name}" for name in mutators]
-    allowed = [*_scope(_module(IMPORT_LEDGER), ""), *_scope(module, "")]
-    for writer in writers:
-        if f"{_module(writer.path)}.{writer.name}" not in functions:
-            message = f"LEDGER_WRITERS: {writer.path} defines no {writer.name}"
-            raise SystemExit(message)
-        allowed += _scope(_module(writer.path), writer.name)
-    return [
-        _table(
-            "call-owners",
-            name="imports-through-the-ledger",
-            targets=targets,
-            allowed_callers=allowed,
-            attribution="lexical",
-            references="ignore",
-            subclasses=True,
-            targets_call_each_other="allow",
-        )
-    ]
-
-
 def store_operation_contracts(operations: Iterable[str] = GENERATION_STORE_MUTATION_METHODS) -> list[str]:
     """Return the contracts that route every change of the graph through the store's ``GraphBuilder``.
 
@@ -941,57 +884,6 @@ def builder_contracts(repo: Repo, records: Iterable[BuilderHome] = BUILDER_HOMES
         if held
     ]
     return contracts
-
-
-FINAL_FACTS = Home("parser/_phases.py", "FinalFacts")
-"""The facts final at B1, built once per parse."""
-FINAL_FACTS_SITE = Home("parser/generation.py", "GenerationStore.seal_facts")
-"""The one function that builds ``FinalFacts``."""
-PARSER = Home("parser/base.py", "Parser")
-"""The class whose name-mangled members only its own body reaches."""
-
-
-def pipeline_contracts(repo: Repo) -> list[str]:
-    """Return the contracts of the pass pipeline: one builder of ``FinalFacts``, ``Parser``'s mangled members kept.
-
-    The constants above name the scopes; heki refuses a target that names nothing, and the build stops where the
-    function that may build ``FinalFacts`` is gone.
-    """
-    if f"{_module(FINAL_FACTS_SITE.path)}.{FINAL_FACTS_SITE.name}" not in _package_functions(repo):
-        message = f"{FINAL_FACTS_SITE.path} defines no {FINAL_FACTS_SITE.name}"
-        raise SystemExit(message)
-    parser = [f"{_module(PARSER.path)}.{PARSER.name}._{PARSER.name}__*"]
-    body = _scope(_module(PARSER.path), PARSER.name)
-    return [
-        _table(
-            "call-owners",
-            name="final-facts-built-by-seal-facts",
-            targets=[f"{_module(FINAL_FACTS.path)}.{FINAL_FACTS.name}"],
-            allowed_callers=_scope(_module(FINAL_FACTS_SITE.path), FINAL_FACTS_SITE.name),
-            references="reads",
-            attribution="lexical",
-            subclasses=True,
-        ),
-        _table(
-            "call-owners",
-            name="parser-mangled-call",
-            targets=parser,
-            allowed_callers=body,
-            unresolved="report",
-            attribution="lexical",
-            references="ignore",
-            subclasses=True,
-            targets_call_each_other="allow",
-        ),
-        _table(
-            "read-owners",
-            name="parser-mangled-read",
-            targets=parser,
-            allowed_readers=body,
-            unresolved="report",
-            attribution="lexical",
-        ),
-    ]
 
 
 HOST_SCOPES: Final = (f"{PACKAGE}.parser", f"{PACKAGE}.parser._*", f"{PACKAGE}.model._field_imports")
@@ -1644,19 +1536,6 @@ def deep_warning_contracts(records: Mapping[tuple[str, str], str] = DEEP_WARNING
     ]
 
 
-def shared_object_contracts(repo: Repo, producers: Iterable[tuple[str, str]] = SHARED_PRODUCERS) -> list[str]:
-    """Return the ``readonly-returns`` contract of the objects the schema graph shares with the readers of a parse."""
-    functions = _package_functions(repo)
-    names = []
-    for path, name in producers:
-        module = _module(path)
-        if f"{module}.{name}" not in functions:
-            message = f"SHARED_PRODUCERS: {path} defines no function {name}"
-            raise SystemExit(message)
-        names.append(name if "." in name else f"{module}.{name}")
-    return [_table("readonly-returns", name="schema-graph-shared-objects", producers=names, deep=True, fail=True)]
-
-
 TABLES = "parser/_passes/_tables.py"
 """The pipeline tables of ``Parser``: their steps name the functions each pass and hook runs."""
 PIPELINE_RUNNER = "parser/_pipeline.py"
@@ -2078,13 +1957,10 @@ def generate() -> str:
         *decision_home_contracts(repo),
         *decision_writer_contracts(repo),
         *decision_contracts(repo),
-        *import_ledger_contracts(repo),
         *builder_contracts(repo),
         *host_contracts(repo),
         *import_boundary_contracts(repo),
         *architecture_contracts(repo),
-        *pipeline_contracts(repo),
-        *shared_object_contracts(repo),
         *deep_warning_contracts(),
         *finality_contracts(repo),
         *when_contracts(repo),
