@@ -1,0 +1,2 @@
+10**400: rejected enum
+3: rejected enum

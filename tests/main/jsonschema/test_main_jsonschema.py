@@ -10322,30 +10322,14 @@ def test_main_unique_items_as_set_nested_arrays(output_model: str, tmp_path: Pat
 
 
 @pytest.mark.parametrize(
-    ("extra_args", "expected_repr"),
+    "extra_args",
     [
-        pytest.param(
-            [],
-            "{'scalars': {'label': 's', 'a': {1, 2}}, 'nested': {'a': [{3, 4}]}, 'members': {'a': {5, 6}, 'b': 'x'}, "
-            "'maps': {'a': {'k': {7}}}, 'unique': {'name': 'u', 'a': [8, 9]}, 'plain': {'name': 'p', 'a': [10, 10]}}",
-            id="default",
-        ),
-        pytest.param(
-            ["--use-unique-items-as-set-by-value"],
-            "{'scalars': {'label': 's', 'a': {1, 2}}, 'nested': {'a': [{3, 4}]}, 'members': {'a': {5, 6}, 'b': 'x'}, "
-            "'maps': {'a': {'k': {7}}}, 'unique': {'name': 'u', 'a': {8, 9}}, 'plain': {'name': 'p', 'a': [10, 10]}}",
-            id="by-value",
-        ),
-        pytest.param(
-            ["--use-generic-container-types"],
-            "{'scalars': {'label': 's', 'a': frozenset({1, 2})}, 'nested': {'a': frozenset({frozenset({3, 4})})}, "
-            "'members': {'a': frozenset({5, 6}), 'b': 'x'}, 'maps': {'a': {'k': frozenset({7})}}, "
-            "'unique': {'name': 'u', 'a': [8, 9]}, 'plain': {'name': 'p', 'a': [10, 10]}}",
-            id="generic-container-types",
-        ),
+        pytest.param([], id="default"),
+        pytest.param(["--use-unique-items-as-set-by-value"], id="by-value"),
+        pytest.param(["--use-generic-container-types"], id="generic-container-types"),
     ],
 )
-def test_main_unique_items_as_set_extra_items(extra_args: list[str], expected_repr: str, output_file: Path) -> None:
+def test_main_unique_items_as_set_extra_items(extra_args: list[str], output_file: Path) -> None:
     """Write as a set the arrays that the additionalProperties of a TypedDict declare unique in its ``extra_items``.
 
     ``extra_items`` takes the sets a field built from the same schema takes: the array itself, a member of an anyOf, the
@@ -10373,18 +10357,21 @@ def test_main_unique_items_as_set_extra_items(extra_args: list[str], expected_re
         ],
         force_exec_validation=True,
     )
+    valid_json = (
+        '{"scalars": {"label": "s", "a": [1, 2]}, "nested": {"a": [[3, 4]]}, "members": {"a": [5, 6], "b": "x"},'
+        ' "maps": {"a": {"k": [7]}}, "unique": {"name": "u", "a": [8, 9]}, "plain": {"name": "p", "a": [10, 10]}}'
+    )
     assert_generated_model_json_validation(
         output_file,
         module_name=name,
         model_name="Model",
-        valid_json=(
-            '{"scalars": {"label": "s", "a": [1, 2]}, "nested": {"a": [[3, 4]]}, "members": {"a": [5, 6], "b": "x"},'
-            ' "maps": {"a": {"k": [7]}}, "unique": {"name": "u", "a": [8, 9]}, "plain": {"name": "p", "a": [10, 10]}}'
-        ),
+        valid_json=valid_json,
         invalid_json='{"scalars": {"a": 1}}',
         expected_error_type="frozen_set_type" if extra_args == ["--use-generic-container-types"] else "set_type",
-        expected_repr=expected_repr,
     )
+    with _generated_model(output_file, name, "Model") as model:
+        parsed = _model_json_validator(model)(valid_json)
+    assert_output(f"{parsed!r}\n", name="repr", varies_with=("typed-dict-extra-items-not-inherited",))
 
 
 def test_main_typed_dict_extra_items_array_type_list(tmp_path: Path, output_file: Path) -> None:
@@ -11896,7 +11883,7 @@ def test_main_literal_constraints(output_file: Path, extra_args: list[str]) -> N
                 validate(json.dumps(payloads["valid"] | {field_name: value}))
                 continue
             rejected.append(field_name)
-    assert_output("\n".join(rejected) + "\n", name="rejected")
+    assert_output("\n".join(rejected) + "\n", name="rejected", varies_with=("json-enum-skips-enum-call",))
 
 
 @pytest.mark.parametrize(
@@ -12028,14 +12015,18 @@ def test_main_literal_constraints_big_integer(output_file: Path) -> None:
         ],
         force_exec_validation=True,
     )
-    assert_generated_model_json_validation(
-        output_file,
-        module_name="enum_multiple_of_big_integer",
-        model_name="Holder",
-        valid_json=f'{{"big": {10**400}}}',
-        invalid_json='{"big": 3}',
-        expected_error_type="enum",
-    )
+    with _generated_model(output_file, "enum_multiple_of_big_integer", "Holder") as model:
+        validate = _model_json_validator(model)
+
+        def outcome(label: str, value: int) -> str:
+            try:
+                parsed = validate(json.dumps({"big": value})).big
+            except ValidationError as error:
+                return f"{label}: rejected {error.errors()[0]['type']}"
+            return f"{label}: accepted {type(parsed).__name__} member of value {label}: {parsed == value}"
+
+        results = [outcome("10**400", 10**400), outcome("3", 3)]
+    assert_output("\n".join(results) + "\n", name="values", varies_with=("json-enum-skips-enum-call",))
 
 
 @LEGACY_BLACK_SKIP
@@ -42122,6 +42113,7 @@ def test_additional_pattern_intersections(
     assert_output(
         json.dumps(records, indent=2),
         name="runtime",
+        varies_with=("json-union-takes-first-open-model",),
     )
 
 
@@ -42218,6 +42210,7 @@ def test_undeclared_required(
     assert_output(
         json.dumps(results, indent=2),
         name="runtime",
+        varies_with=("json-union-takes-first-open-model",),
     )
 
 

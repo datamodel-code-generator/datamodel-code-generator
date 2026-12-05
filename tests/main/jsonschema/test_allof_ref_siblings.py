@@ -10,13 +10,12 @@ from typing import TYPE_CHECKING
 import pytest
 from jsonschema.exceptions import ValidationError as JsonSchemaValidationError
 from jsonschema.validators import validator_for
-from packaging.version import Version
-from pydantic import VERSION as PYDANTIC_VERSION
 from pydantic import TypeAdapter, ValidationError
 from referencing import Registry, Resource
 
 from datamodel_code_generator import DataModelType, Error, InputFileType, generate
 from datamodel_code_generator.__main__ import Exit
+from tests.capabilities import holds
 from tests.conftest import assert_output
 from tests.main.conftest import (
     DATA_PATH,
@@ -91,8 +90,7 @@ def test_allof_ref_siblings(
         generated_validator = validator_for(generated_schema)(generated_schema)
         if not schema_validators:
             expected = DATA_PATH / "payloads/allof_ref_sibling_outputs" / f"{case['name']}_without_validators.txt"
-            # Pydantic before 2.14 validates a value matching no member of an enum with a None member as None.
-            if case["name"] == "enum_null" and Version(PYDANTIC_VERSION) >= Version("2.14"):
+            if case["name"] == "enum_null" and not holds("json-enum-skips-enum-call"):
                 expected = expected.with_name("enum_null_rejected_without_validators.txt")
             oracle = expected.with_name(f"{case['oracle']}_without_validators.txt") if "oracle" in case else expected
             actual = []
@@ -113,6 +111,7 @@ def test_allof_ref_siblings(
             assert_output(
                 json.dumps(actual, indent=2) + "\n",
                 name="values",
+                varies_with=("json-enum-skips-enum-call",),
             )
             code = output_file.read_text(encoding="utf-8")
             assert_output(

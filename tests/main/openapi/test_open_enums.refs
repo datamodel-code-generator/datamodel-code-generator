@@ -8,7 +8,11 @@ msgspec.Struct-all	main/openapi/open_enums/open_enum_base_classes[msgspec.Struct
 msgspec.Struct-extensible	main/openapi/open_enums/open_enum_base_classes[msgspec.Struct-extensible].py
 msgspec.Struct-str-only	main/openapi/open_enums/open_enum_base_classes[msgspec.Struct-str-only].py
 pydantic_v2.BaseModel-all	main/openapi/open_enums/open_enum_base_classes[pydantic_v2.BaseModel-all].py
+pydantic_v2.BaseModel-all	main/openapi/open_enums/open_enum_base_classes[pydantic_v2.BaseModel-all].repr.txt
+pydantic_v2.BaseModel-all	main/openapi/open_enums/open_enum_base_classes[pydantic_v2.BaseModel-all].repr.txt	@pydantic<2.14	= main/openapi/open_enums/open_enum_base_classes[pydantic_v2.BaseModel-all].repr@pydantic-lt-2.14.txt
 pydantic_v2.BaseModel-extensible	main/openapi/open_enums/open_enum_base_classes[pydantic_v2.BaseModel-extensible].py
+pydantic_v2.BaseModel-extensible	main/openapi/open_enums/open_enum_base_classes[pydantic_v2.BaseModel-extensible].repr.txt	= main/openapi/open_enums/open_enum_base_classes[pydantic_v2.BaseModel-all].repr.txt
+pydantic_v2.BaseModel-extensible	main/openapi/open_enums/open_enum_base_classes[pydantic_v2.BaseModel-extensible].repr.txt	@pydantic<2.14	= main/openapi/open_enums/open_enum_base_classes[pydantic_v2.BaseModel-all].repr@pydantic-lt-2.14.txt
 pydantic_v2.BaseModel-str-only	main/openapi/open_enums/open_enum_base_classes[pydantic_v2.BaseModel-str-only].py
 pydantic_v2.dataclass-all	main/openapi/open_enums/open_enum_base_classes[pydantic_v2.dataclass-all].py
 pydantic_v2.dataclass-extensible	main/openapi/open_enums/open_enum_base_classes[pydantic_v2.dataclass-extensible].py
