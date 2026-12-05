@@ -46,7 +46,7 @@ def _keeping(schema: object) -> object:
     kept = {key: _keeping(value) for key, value in cast("dict[str, object]", schema).items()}
     if kept.get("type") != "dataclass":
         return kept
-    kept.setdefault("generic_origin", kept["cls"])
+    _ = kept.setdefault("generic_origin", kept["cls"])
     if (
         "serialization" not in kept
         and isinstance(config := kept.get("config"), dict)

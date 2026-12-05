@@ -236,7 +236,7 @@ class RequestOptions:
         elif timeout is not None and timeout is not UNSET:
             for phase in ("connect", "read", "write", "pool"):
                 if (value := getattr(timeout, phase)) is not None:
-                    seconds(value, ("timeout", phase))
+                    _ = seconds(value, ("timeout", phase))
         if (total := self.total_timeout) is not None and total is not UNSET:
             object.__setattr__(self, "total_timeout", seconds(total, ("total_timeout",)))
         headers = _frozen(self.extra_headers)

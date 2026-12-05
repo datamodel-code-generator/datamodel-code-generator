@@ -213,7 +213,7 @@ class Sealed:
         """Return the value itself, since it never changes."""
         return self
 
-    def __deepcopy__(self, memo: dict[int, object]) -> Self:
+    def __deepcopy__(self, _memo: dict[int, object]) -> Self:
         """Return the value itself, since it never changes."""
         return self
 

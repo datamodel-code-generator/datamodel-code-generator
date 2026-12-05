@@ -617,7 +617,7 @@ def _answered(plan: ToolPlan, result: Never, placed: Collection[str], budget: in
     if cleared == value:
         return ToolOutcome(value)
     try:
-        plan.result.decode(json_bytes(cleared))
+        _ = plan.result.decode(json_bytes(cleared))
     except ValidationError:
         return ToolOutcome(redacted_result(cleared), error=True)
     return ToolOutcome(cleared)

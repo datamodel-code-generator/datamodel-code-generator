@@ -631,7 +631,7 @@ class _Stream(NetworkStream):
             with suppress(OSError):
                 socket.socket.shutdown(connection, socket.SHUT_RDWR)
             with self._idle:
-                self._idle.wait_for(lambda: not self._reads)
+                _ = self._idle.wait_for(lambda: not self._reads)
         self._stream.close()
 
 
@@ -864,7 +864,7 @@ class AsyncWebSocketSession(_Sockets[SendT, RecvT]):
             closing = isinstance(error, LocalProtocolError)
             raise self._closing() if closing else await self._end(self._undelivered(error), "send") from None
         except BaseException:
-            await self._end(self._state_error("send"), "send")
+            _ = await self._end(self._state_error("send"), "send")
             raise
         self._sent += 1
 
@@ -907,7 +907,7 @@ class AsyncWebSocketSession(_Sockets[SendT, RecvT]):
             closing = isinstance(error, LocalProtocolError)
             raise self._closing() if closing else await self._end(self._lost(error), "ping") from None
         except BaseException:
-            await self._end(self._state_error("ping"), "ping")
+            _ = await self._end(self._state_error("ping"), "ping")
             raise
         if waited.cancelled_caught:
             raise await self._end(self._phase_timeout(timeout), "ping")

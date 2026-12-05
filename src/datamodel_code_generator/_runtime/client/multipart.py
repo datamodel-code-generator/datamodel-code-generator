@@ -248,7 +248,7 @@ def _part_headers(media_type: str | None, headers: tuple[tuple[str, str], ...]) 
             written[name] = f"{written[name]}, {value}"
             continue
         if folded == "content-type":
-            written.pop("Content-Type", None)
+            _ = written.pop("Content-Type", None)
         names[folded] = key
         written[key] = value
     return written
@@ -281,7 +281,7 @@ def _encoded(entries: list[Entry], media_type: str | None) -> tuple[bytes | Form
     try:
         if all(type(content) is bytes for _, _, content, _, _ in entries):
             return httpx2.Request("POST", "/", headers={"Content-Type": sent}, files=native_files(entries)).read(), sent
-        httpx2.Request("POST", "/", files=native_files(entries, (b"" for _ in entries)))
+        _ = httpx2.Request("POST", "/", files=native_files(entries, (b"" for _ in entries)))
     except (TypeError, ValueError) as error:
         raise request_failure(("body",), cause=error) from None
     return FormParts(tuple(entries), sent), sent

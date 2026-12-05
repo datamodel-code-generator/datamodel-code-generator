@@ -104,7 +104,7 @@ def _page(
 def stored_value(operation: OperationPlan[T], info: ResponseInfo, body: bytes) -> T:
     """Decode a stored success body as a call's decoder decodes a received one."""
     received = ReceivedBody(success=True)
-    received.add(body)
+    _ = received.add(body)
     return decode_response(operation.responses, info, received, operation.operation_id).data
 
 
@@ -733,14 +733,13 @@ class ClientCore(_ProtocolCore["httpx2.Client", "RawResponse"], NativeClientCore
                 flow.close()
         return prepared.identity(request, authorized=auth is not None)
 
-    def execute_cached(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
+    def execute_cached(
         self,
         operation: OperationPlan[T],
         request: httpx2.Request,
         settings: Settings,
         modified: Callable[[Response[T], bytes, bool, httpx2.Request], tuple[Response[T], R]],
         not_modified: Callable[[ResponseInfo, bool, httpx2.Request], tuple[Response[T], R]],
-        options: RequestOptions | None,  # ruff: ignore[unused-method-argument]
     ) -> R:
         """Send a cache fetch's prepared request as one logical call, building what its response gives."""
         return run_sync(self._execute_cached(operation, request, settings, modified, not_modified))
@@ -826,14 +825,13 @@ class AsyncClientCore(_ProtocolCore["httpx2.AsyncClient", "AsyncRawResponse"], N
                 await flow.aclose()
         return prepared.identity(request, authorized=auth is not None)
 
-    async def execute_cached(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
+    async def execute_cached(
         self,
         operation: OperationPlan[T],
         request: httpx2.Request,
         settings: Settings,
         modified: Callable[[Response[T], bytes, bool, httpx2.Request], tuple[Response[T], R]],
         not_modified: Callable[[ResponseInfo, bool, httpx2.Request], tuple[Response[T], R]],
-        options: RequestOptions | None,  # ruff: ignore[unused-method-argument]
     ) -> R:
         """Send a cache fetch's prepared request as one logical asyncio call, building what its response gives."""
         return await self._execute_cached(operation, request, settings, modified, not_modified)

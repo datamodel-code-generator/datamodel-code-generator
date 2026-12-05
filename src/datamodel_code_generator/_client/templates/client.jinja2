@@ -132,9 +132,9 @@ class {{ name }}({{ name }}View):
 
     async def __aexit__(
         self,
-        exc_type: type[BaseException] | None,
+        _exc_type: type[BaseException] | None,
         exc: BaseException | None,
-        traceback: {{ traceback }} | None,
+        _traceback: {{ traceback }} | None,
     ) -> None:
         """Close this client, keeping a close failure beside an error that leaves the block."""
         try:
@@ -155,9 +155,9 @@ class {{ name }}({{ name }}View):
 
     def __exit__(
         self,
-        exc_type: type[BaseException] | None,
+        _exc_type: type[BaseException] | None,
         exc: BaseException | None,
-        traceback: {{ traceback }} | None,
+        _traceback: {{ traceback }} | None,
     ) -> None:
         """Close this client, keeping a close failure beside an error that leaves the block."""
         try:

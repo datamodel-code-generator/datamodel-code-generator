@@ -350,7 +350,7 @@ async def _read(media: BodyMedia, media_type: str, body: bytes, request: Request
                 _checked(media, _plain_form(await _parts(request, media.members, media.additional, media.encoded))),
             )
         case "binary" if adapter is not None:
-            adapter.validate_python(body)
+            _ = adapter.validate_python(body)
         case _:
             pass
     return body

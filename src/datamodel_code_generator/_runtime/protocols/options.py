@@ -141,7 +141,7 @@ class StepHandle:
         return self
 
     def __exit__(
-        self, exc_type: type[BaseException] | None, exc: BaseException | None, traceback: TracebackType | None
+        self, _exc_type: type[BaseException] | None, exc: BaseException | None, _traceback: TracebackType | None
     ) -> None:
         """Close the handle; while another step runs, leave it open rather than mask the block's error."""
         lock = cast("StepLock", self)
@@ -158,7 +158,7 @@ class AsyncStepHandle:
         return self
 
     async def __aexit__(
-        self, exc_type: type[BaseException] | None, exc: BaseException | None, traceback: TracebackType | None
+        self, _exc_type: type[BaseException] | None, exc: BaseException | None, _traceback: TracebackType | None
     ) -> None:
         """Close the handle; while another step runs, leave it open rather than mask the block's error."""
         lock = cast("StepLock", self)

@@ -136,9 +136,9 @@ class Client(ClientView):
 
     def __exit__(
         self,
-        exc_type: type[BaseException] | None,
+        _exc_type: type[BaseException] | None,
         exc: BaseException | None,
-        traceback: TracebackType | None,
+        _traceback: TracebackType | None,
     ) -> None:
         """Close this client, keeping a close failure beside an error that leaves the block."""
         try:

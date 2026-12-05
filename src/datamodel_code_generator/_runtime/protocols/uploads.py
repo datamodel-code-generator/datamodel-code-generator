@@ -263,7 +263,7 @@ class _Content:
         if (file := self.file) is None:
             with memoryview(cast("bytes", self.source)) as view, view.cast("B") as flat:
                 return flat[start : start + length].tobytes()
-        file.seek(self.base + start)
+        _ = file.seek(self.base + start)
         parts: list[bytes] = []
         got = 0
         while got < length:
@@ -654,7 +654,7 @@ class UploadHandle(_Upload[T], StepHandle):
             payload = buffer[self._confirmed - start :]
             self._sending(end)
             try:
-                self._send(
+                _ = self._send(
                     self._plan.appended.call,
                     self._append_request(payload),
                     _ignored,
@@ -687,7 +687,7 @@ class UploadHandle(_Upload[T], StepHandle):
         self._completing()
         try:
             try:
-                self._send(
+                _ = self._send(
                     completed.call, completed.sent(self._bound[2]), self._completed, failed=self._completion_observed
                 )
             except BaseException as error:
@@ -716,7 +716,7 @@ class UploadHandle(_Upload[T], StepHandle):
         """
         self._enter("advance")
         try:
-            self._settled()
+            _ = self._settled()
             if self._phase is _Phase.UPLOADING:
                 self._step()
             return self._progress()
@@ -796,7 +796,7 @@ class AsyncUploadHandle(_Upload[T], AsyncStepHandle):
             payload = buffer[self._confirmed - start :]
             self._sending(end)
             try:
-                await self._send(
+                _ = await self._send(
                     self._plan.appended.call,
                     self._append_request(payload),
                     _ignored,
@@ -829,7 +829,7 @@ class AsyncUploadHandle(_Upload[T], AsyncStepHandle):
         self._completing()
         try:
             try:
-                await self._send(
+                _ = await self._send(
                     completed.call, completed.sent(self._bound[2]), self._completed, failed=self._completion_observed
                 )
             except BaseException as error:
@@ -858,7 +858,7 @@ class AsyncUploadHandle(_Upload[T], AsyncStepHandle):
         """
         self._enter("advance")
         try:
-            self._settled()
+            _ = self._settled()
             if self._phase is _Phase.UPLOADING:
                 await self._step()
             return self._progress()
@@ -1013,7 +1013,7 @@ def _resume_start(
     return saved, content
 
 
-def _resumed(handle: _Upload[T], saved: _Saved) -> _Upload[T]:
+def _resumed(handle: _Upload[T], saved: _Saved) -> None:
     """Restore a handle to a checkpoint's phase, offset, values, and expiry; an unknown completion raises again."""
     handle._bound = saved.bound  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
     handle._confirmed = saved.confirmed  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
@@ -1021,8 +1021,7 @@ def _resumed(handle: _Upload[T], saved: _Saved) -> _Upload[T]:
     handle._high = None  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
     handle._expires_at = saved.expires_at  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
     handle._phase = saved.phase  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
-    handle._settled()  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
-    return handle
+    _ = handle._settled()  # pyright: ignore[reportPrivateUsage]  # noqa: SLF001
 
 
 def resume_upload(  # noqa: PLR0913
