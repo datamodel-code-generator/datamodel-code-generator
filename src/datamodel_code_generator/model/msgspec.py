@@ -1241,7 +1241,7 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         "examples",
         # 'unique_items', # not supported by msgspec
     }
-    _PARSE_METHOD = "convert"
+    _PARSE_METHOD: ClassVar[str] = "convert"
     _COMPARE_EXPRESSIONS: ClassVar[set[str]] = set(_applicability.NUMBER_FIELD_KEYWORDS)
     constraints: Optional[Constraints] = None
 
