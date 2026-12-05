@@ -66,6 +66,9 @@ reviews:
         algorithm changes; do not suggest micro-optimizations.
         The default output of the generator is a contract: a change of generated names, structure or parsed values
         for an existing schema must be behind an option, and rows of legacy behaviour that tests pin are intentional.
+        Features registered in src/datamodel_code_generator/experimental.py (client and server generation and the
+        runtime copied into their packages, among others) may change their output without an option; such a change
+        comes with a record under docs/data/migration/unreleased/. Do not ask for an option or for the old bytes there.
         Must-check items, always examine them when the diff touches the matching code:
         - JSON-kind identity: 1, true and "1" are different JSON values; equality, hashing, sets, dict keys and
           deduplication must not merge them (Python treats 1 == True).
@@ -73,11 +76,13 @@ reviews:
     - path: "src/**/*.py"
       instructions: |
         Keep one implementation per decision: a fix belongs in the existing home of that decision, not in a second
-        copy. Check that generated output for existing schemas stays byte-identical unless an option opts in.
+        copy. Check that generated output for existing schemas stays byte-identical unless an option opts in or the
+        output belongs to an experimental feature and the change has its record.
     - path: "tests/data/expected/**"
       instructions: |
         Stored output is written by pytest. A hand-edited expected file, or a diff that changes existing default
-        output without an announced option, is a finding.
+        output without an announced option (for an experimental feature: without a record under
+        docs/data/migration/unreleased/), is a finding.
   tools:
     ruff:
       enabled: true
