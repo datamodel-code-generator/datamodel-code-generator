@@ -136,15 +136,15 @@ class Recording:
 class AsyncRecording(Recording):
     """The asynchronous store of the same recordings and faults."""
 
-    async def get(self, key: bytes) -> Any:  # ty: ignore[invalid-method-override]
+    async def get(self, key: bytes) -> Any:  # ty: ignore[incompatible-method-override]
         """Record and pass on a lookup."""
         return Recording.get(self, key)
 
-    async def set(self, key: bytes, entry: Any) -> Any:  # ty: ignore[invalid-method-override]
+    async def set(self, key: bytes, entry: Any) -> Any:  # ty: ignore[incompatible-method-override]
         """Record and pass on a replacement."""
         return Recording.set(self, key, entry)
 
-    async def delete(self, key: bytes) -> Any:  # ty: ignore[invalid-method-override]
+    async def delete(self, key: bytes) -> Any:  # ty: ignore[incompatible-method-override]
         """Record and pass on a deletion."""
         return Recording.delete(self, key)
 

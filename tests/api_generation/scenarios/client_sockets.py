@@ -571,10 +571,10 @@ class _Seen:
 
 
 class _AsyncSeen(_Seen):
-    async def request(self, request: httpx2.Request) -> None:  # ty: ignore[invalid-method-override]
+    async def request(self, request: httpx2.Request) -> None:  # ty: ignore[incompatible-method-override]
         _Seen.request(self, request)
 
-    async def response(self, response: httpx2.Response) -> None:  # ty: ignore[invalid-method-override]
+    async def response(self, response: httpx2.Response) -> None:  # ty: ignore[incompatible-method-override]
         _Seen.response(self, response)
 
 

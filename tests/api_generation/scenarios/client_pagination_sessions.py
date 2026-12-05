@@ -67,7 +67,7 @@ class _Sends:
 
 
 class _AsyncSends(_Sends):
-    async def __call__(self, request: httpx2.Request) -> None:  # ty: ignore[invalid-method-override]
+    async def __call__(self, request: httpx2.Request) -> None:  # ty: ignore[incompatible-method-override]
         self.lines.append(f"    async request hook {request.method} {request.url}")
         if (action := self.action) is not None:
             self.action = None
