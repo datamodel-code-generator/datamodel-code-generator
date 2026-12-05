@@ -10,8 +10,8 @@ from functools import cached_property
 
 from typing_extensions import Unpack
 
-from ... import _operations
 from ..._generated.client_arguments import KEYWORDS_1, Operation1Arguments
+from ..._operations import OPERATION_1
 from ..._runtime.client.client import AsyncClientCore
 from ...responses import AsyncRawResponse, Response
 from ...types.store import GetFilesByFileNameByExtResponse
@@ -50,7 +50,7 @@ class AsyncStoreResource:
         KEYWORDS_1.check(kwargs)
         return (
             await self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (
                     kwargs['fileName'],
                     kwargs['ext'],
@@ -79,7 +79,7 @@ class AsyncStoreWithResponse:
         """
         KEYWORDS_1.check(kwargs)
         return await self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (
                 kwargs['fileName'],
                 kwargs['ext'],
@@ -107,7 +107,7 @@ class AsyncStoreWithRawResponse:
         """
         KEYWORDS_1.check(kwargs)
         return await self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (
                 kwargs['fileName'],
                 kwargs['ext'],
@@ -135,7 +135,7 @@ class AsyncStoreWithStreamingResponse:
         """
         KEYWORDS_1.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (
                 kwargs['fileName'],
                 kwargs['ext'],

@@ -11,7 +11,7 @@ from typing import Literal
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_0, OPERATION_1
 from ..._runtime.client.client import AsyncClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import AsyncRawResponse, Response
@@ -53,7 +53,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (criteria,),
                 options=options,
                 response_media_type=response_media_type,
@@ -72,7 +72,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (filter,),
                 options=options,
                 response_media_type=response_media_type,
@@ -99,7 +99,7 @@ class AsyncDefaultWithResponse:
         Call GET /search.
         """
         return await self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (criteria,),
             options=options,
             response_media_type=response_media_type,
@@ -116,7 +116,7 @@ class AsyncDefaultWithResponse:
         Call GET /lookup.
         """
         return await self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (filter,),
             options=options,
             response_media_type=response_media_type,
@@ -142,7 +142,7 @@ class AsyncDefaultWithRawResponse:
         Call GET /search.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (criteria,),
             options=options,
             response_media_type=response_media_type,
@@ -159,7 +159,7 @@ class AsyncDefaultWithRawResponse:
         Call GET /lookup.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (filter,),
             options=options,
             response_media_type=response_media_type,
@@ -185,7 +185,7 @@ class AsyncDefaultWithStreamingResponse:
         Call GET /search.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (criteria,),
             options=options,
             response_media_type=response_media_type,
@@ -202,7 +202,7 @@ class AsyncDefaultWithStreamingResponse:
         Call GET /lookup.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (filter,),
             options=options,
             response_media_type=response_media_type,

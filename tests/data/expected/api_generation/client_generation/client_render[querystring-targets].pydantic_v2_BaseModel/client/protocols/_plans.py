@@ -10,8 +10,16 @@ from typing import Final
 
 import models
 
-from .. import _operations
 from .._generated import model_bindings
+from .._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+    OPERATION_5,
+    OPERATION_6,
+)
 from .._runtime.protocols.pagination import CursorPlan, PageBinding, PaginationPlan
 from .._runtime.protocols.polling import PollingPlan
 from .._runtime.protocols.records import (
@@ -48,7 +56,7 @@ def _items_1(
 PLAN_0: Final[PaginationPlan[str, SearchResponse]] = PaginationPlan(
     helper_id='search.all',
     operation=OperationRef(pointer='/paths/~1search~1{scope}/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_0,
     items_selector=BodySelector(pointer='/data'),
     continuation=CursorPlan(
@@ -64,7 +72,7 @@ PLAN_0: Final[PaginationPlan[str, SearchResponse]] = PaginationPlan(
 PLAN_1: Final[PaginationPlan[str, SearchResponse]] = PaginationPlan(
     helper_id='search.everything',
     operation=OperationRef(pointer='/paths/~1search~1{scope}/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_1,
     items_selector=BodySelector(pointer='/data'),
     continuation=CursorPlan(
@@ -88,10 +96,10 @@ PLAN_1: Final[PaginationPlan[str, SearchResponse]] = PaginationPlan(
 PLAN_2: Final[PollingPlan[None, GetJobResponse, CreateJobResponse]] = PollingPlan(
     helper_id='jobs.run',
     operation=OperationRef(pointer='/paths/~1jobs/post'),
-    create=_operations.OPERATION_2,
+    create=OPERATION_2,
     accepted=(202,),
     poll_operation=OperationRef(pointer='/paths/~1jobs~1{jobId}/get'),
-    poll=_operations.OPERATION_3,
+    poll=OPERATION_3,
     state=BodySelector(pointer='/status'),
     pending=('queued', 'running'),
     succeeded=('done',),
@@ -115,12 +123,12 @@ PLAN_2: Final[PollingPlan[None, GetJobResponse, CreateJobResponse]] = PollingPla
 PLAN_3: Final[UploadPlan[None, CreateFileResponse]] = UploadPlan(
     helper_id='files.upload',
     operation=OperationRef(pointer='/paths/~1files/post'),
-    create=_operations.OPERATION_4,
+    create=OPERATION_4,
     probe_operation=OperationRef(pointer='/paths/~1files~1{fileId}/head'),
-    probe=_operations.OPERATION_5,
+    probe=OPERATION_5,
     remote_offset=HeaderSelector(name='Upload-Offset'),
     append_operation=OperationRef(pointer='/paths/~1files~1{fileId}/patch'),
-    append=_operations.OPERATION_6,
+    append=OPERATION_6,
     offset=ParameterTarget(location='header', name='Upload-Offset'),
     partial_commit=True,
     size=ParameterTarget(location='header', name='Upload-Length'),
@@ -147,12 +155,12 @@ PLAN_3: Final[UploadPlan[None, CreateFileResponse]] = UploadPlan(
 STREAM_0: Final[EventPlan[models.Message]] = EventPlan(
     helper_id='events.live',
     operation=OperationRef(pointer='/paths/~1events/get'),
-    call=_operations.OPERATION_1,
+    call=OPERATION_1,
     media='text/event-stream',
     event=model_bindings.codec_23,
     resume=StreamResumePlan(
         operation=OperationRef(pointer='/paths/~1events/get'),
-        call=_operations.OPERATION_1,
+        call=OPERATION_1,
         media='text/event-stream',
         write=ParameterTarget(location='header', name='Last-Event-ID'),
         own=True,

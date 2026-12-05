@@ -11,7 +11,7 @@ from typing import Literal, overload
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_0, OPERATION_1, OPERATION_2, OPERATION_3
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -57,7 +57,7 @@ class DefaultResource:
         Call GET /events.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (topic,),
             options=options,
             response_media_type=response_media_type,
@@ -73,7 +73,7 @@ class DefaultResource:
         Call GET /logs.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -89,7 +89,7 @@ class DefaultResource:
         Call GET /records.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -128,7 +128,7 @@ class DefaultResource:
         Call GET /excerpt.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -154,7 +154,7 @@ class DefaultWithResponse:
         Call GET /events.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (topic,),
             options=options,
             response_media_type=response_media_type,
@@ -170,7 +170,7 @@ class DefaultWithResponse:
         Call GET /logs.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -186,7 +186,7 @@ class DefaultWithResponse:
         Call GET /records.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -225,7 +225,7 @@ class DefaultWithResponse:
         Call GET /excerpt.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -251,7 +251,7 @@ class DefaultWithRawResponse:
         Call GET /events.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (topic,),
             options=options,
             response_media_type=response_media_type,
@@ -267,7 +267,7 @@ class DefaultWithRawResponse:
         Call GET /logs.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -283,7 +283,7 @@ class DefaultWithRawResponse:
         Call GET /records.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -301,7 +301,7 @@ class DefaultWithRawResponse:
         Call GET /excerpt.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -327,7 +327,7 @@ class DefaultWithStreamingResponse:
         Call GET /events.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (topic,),
             options=options,
             response_media_type=response_media_type,
@@ -343,7 +343,7 @@ class DefaultWithStreamingResponse:
         Call GET /logs.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -359,7 +359,7 @@ class DefaultWithStreamingResponse:
         Call GET /records.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -377,7 +377,7 @@ class DefaultWithStreamingResponse:
         Call GET /excerpt.
         """
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,

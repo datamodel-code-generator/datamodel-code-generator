@@ -48,6 +48,7 @@ PYRIGHT: Final = ("uvx", "--quiet", "pyright@1.1.414")
 PYRIGHT_RULES: Final = (
     "reportImplicitOverride",
     "reportImplicitStringConcatenation",
+    "reportImportCycles",
     "reportMissingModuleSource",
     "reportPropertyTypeMismatch",
     "reportUninitializedInstanceVariable",

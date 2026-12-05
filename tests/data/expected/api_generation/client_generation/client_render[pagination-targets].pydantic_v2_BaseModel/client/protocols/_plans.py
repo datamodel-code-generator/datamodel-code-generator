@@ -10,7 +10,7 @@ from typing import Final
 
 import models
 
-from .. import _operations
+from .._operations import OPERATION_0, OPERATION_1, OPERATION_2
 from .._runtime.protocols.pagination import CursorPlan, PageBinding, PaginationPlan
 from .._runtime.protocols.records import (
     BodySelector,
@@ -56,7 +56,7 @@ def _items_3(
 PLAN_0: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
     helper_id='users.by_header',
     operation=OperationRef(pointer='/paths/~1users/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_0,
     items_selector=BodySelector(pointer='/data'),
     continuation=CursorPlan(
@@ -73,7 +73,7 @@ PLAN_0: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
 PLAN_1: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
     helper_id='users.bound',
     operation=OperationRef(pointer='/paths/~1users/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_1,
     items_selector=BodySelector(pointer='/data'),
     continuation=CursorPlan(
@@ -108,7 +108,7 @@ PLAN_1: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
 PLAN_2: Final[PaginationPlan[models.User, SearchResponse]] = PaginationPlan(
     helper_id='searches.all',
     operation=OperationRef(pointer='/paths/~1searches/post'),
-    call=_operations.OPERATION_2,
+    call=OPERATION_2,
     items=_items_2,
     items_selector=BodySelector(pointer='/data'),
     continuation=CursorPlan(
@@ -134,7 +134,7 @@ PLAN_2: Final[PaginationPlan[models.User, SearchResponse]] = PaginationPlan(
 PLAN_3: Final[PaginationPlan[models.User, ListFolderResponse]] = PaginationPlan(
     helper_id='folders.all',
     operation=OperationRef(pointer='/paths/~1folders~1{folder}/get'),
-    call=_operations.OPERATION_1,
+    call=OPERATION_1,
     items=_items_3,
     items_selector=BodySelector(pointer='/data'),
     continuation=CursorPlan(

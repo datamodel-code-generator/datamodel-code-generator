@@ -11,7 +11,7 @@ from typing import Literal, overload
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_20, OPERATION_21, OPERATION_22, OPERATION_23
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -147,7 +147,7 @@ class DocumentsResource:
         Call POST /documents.
         """
         return self._core.execute(
-            _operations.OPERATION_20,
+            OPERATION_20,
             (),
             body=body,
             media_type=media_type,
@@ -168,7 +168,7 @@ class DocumentsResource:
         Call GET /documents/{id}.
         """
         return self._core.execute(
-            _operations.OPERATION_21,
+            OPERATION_21,
             (id, filter, X_Mode),
             options=options,
             response_media_type=response_media_type,
@@ -185,7 +185,7 @@ class DocumentsResource:
         Call POST /notes.
         """
         return self._core.execute(
-            _operations.OPERATION_22,
+            OPERATION_22,
             (),
             body=body,
             media_type=media_type,
@@ -227,7 +227,7 @@ class DocumentsResource:
         Call PUT /notes.
         """
         return self._core.execute(
-            _operations.OPERATION_23,
+            OPERATION_23,
             (),
             body=body,
             media_type=media_type,
@@ -343,7 +343,7 @@ class DocumentsWithResponse:
         Call POST /documents.
         """
         return self._core.execute(
-            _operations.OPERATION_20,
+            OPERATION_20,
             (),
             body=body,
             media_type=media_type,
@@ -364,7 +364,7 @@ class DocumentsWithResponse:
         Call GET /documents/{id}.
         """
         return self._core.execute(
-            _operations.OPERATION_21,
+            OPERATION_21,
             (id, filter, X_Mode),
             options=options,
             response_media_type=response_media_type,
@@ -381,7 +381,7 @@ class DocumentsWithResponse:
         Call POST /notes.
         """
         return self._core.execute(
-            _operations.OPERATION_22,
+            OPERATION_22,
             (),
             body=body,
             media_type=media_type,
@@ -423,7 +423,7 @@ class DocumentsWithResponse:
         Call PUT /notes.
         """
         return self._core.execute(
-            _operations.OPERATION_23,
+            OPERATION_23,
             (),
             body=body,
             media_type=media_type,
@@ -485,7 +485,7 @@ class DocumentsWithRawResponse:
         Call POST /documents.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_20,
+            OPERATION_20,
             (),
             body=body,
             media_type=media_type,
@@ -506,7 +506,7 @@ class DocumentsWithRawResponse:
         Call GET /documents/{id}.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_21,
+            OPERATION_21,
             (id, filter, X_Mode),
             options=options,
             response_media_type=response_media_type,
@@ -523,7 +523,7 @@ class DocumentsWithRawResponse:
         Call POST /notes.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_22,
+            OPERATION_22,
             (),
             body=body,
             media_type=media_type,
@@ -565,7 +565,7 @@ class DocumentsWithRawResponse:
         Call PUT /notes.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_23,
+            OPERATION_23,
             (),
             body=body,
             media_type=media_type,
@@ -627,7 +627,7 @@ class DocumentsWithStreamingResponse:
         Call POST /documents.
         """
         return self._core.stream(
-            _operations.OPERATION_20,
+            OPERATION_20,
             (),
             body=body,
             media_type=media_type,
@@ -648,7 +648,7 @@ class DocumentsWithStreamingResponse:
         Call GET /documents/{id}.
         """
         return self._core.stream(
-            _operations.OPERATION_21,
+            OPERATION_21,
             (id, filter, X_Mode),
             options=options,
             response_media_type=response_media_type,
@@ -665,7 +665,7 @@ class DocumentsWithStreamingResponse:
         Call POST /notes.
         """
         return self._core.stream(
-            _operations.OPERATION_22,
+            OPERATION_22,
             (),
             body=body,
             media_type=media_type,
@@ -707,7 +707,7 @@ class DocumentsWithStreamingResponse:
         Call PUT /notes.
         """
         return self._core.stream(
-            _operations.OPERATION_23,
+            OPERATION_23,
             (),
             body=body,
             media_type=media_type,

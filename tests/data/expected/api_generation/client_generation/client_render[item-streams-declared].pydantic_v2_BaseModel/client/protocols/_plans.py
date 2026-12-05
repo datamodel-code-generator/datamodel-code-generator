@@ -9,15 +9,15 @@ from typing import Final
 
 import models
 
-from .. import _operations
 from .._generated import model_bindings
+from .._operations import OPERATION_0, OPERATION_1, OPERATION_2, OPERATION_3
 from .._runtime.protocols.references import OperationRef
 from .._runtime.protocols.streams import EventPlan
 
 STREAM_0: Final[EventPlan[models.LogEntry]] = EventPlan(
     helper_id='events.watch',
     operation=OperationRef(pointer='/paths/~1events/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     media='text/event-stream',
     event=model_bindings.codec_2,
 )
@@ -26,7 +26,7 @@ STREAM_0: Final[EventPlan[models.LogEntry]] = EventPlan(
 STREAM_1: Final[EventPlan[models.LogEntry]] = EventPlan(
     helper_id='default.tail_logs',
     operation=OperationRef(pointer='/paths/~1logs/get'),
-    call=_operations.OPERATION_1,
+    call=OPERATION_1,
     media='application/jsonl',
     event=model_bindings.codec_3,
     kind='ndjson',
@@ -37,7 +37,7 @@ STREAM_1: Final[EventPlan[models.LogEntry]] = EventPlan(
 STREAM_2: Final[EventPlan[models.LogEntry]] = EventPlan(
     helper_id='default.stream_records',
     operation=OperationRef(pointer='/paths/~1records/get'),
-    call=_operations.OPERATION_2,
+    call=OPERATION_2,
     media='application/x-ndjson',
     event=model_bindings.codec_4,
     kind='ndjson',
@@ -47,7 +47,7 @@ STREAM_2: Final[EventPlan[models.LogEntry]] = EventPlan(
 STREAM_3: Final[EventPlan[models.LogEntry]] = EventPlan(
     helper_id='default.get_excerpt',
     operation=OperationRef(pointer='/paths/~1excerpt/get'),
-    call=_operations.OPERATION_3,
+    call=OPERATION_3,
     media='application/jsonl',
     event=model_bindings.codec_5,
     kind='ndjson',

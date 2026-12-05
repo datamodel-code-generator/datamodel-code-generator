@@ -8,7 +8,7 @@ from __future__ import annotations
 from contextlib import AbstractAsyncContextManager
 from functools import cached_property
 
-from ... import _operations
+from ..._operations import OPERATION_1
 from ..._runtime.client.client import AsyncClientCore
 from ...options import RequestOptions
 from ...responses import AsyncRawResponse, Response
@@ -52,7 +52,7 @@ class AsyncStoreResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (fileName, ext, class_, two_factor),
                 options=options,
             )
@@ -80,7 +80,7 @@ class AsyncStoreWithResponse:
         Call GET /files/{fileName}.{ext}.
         """
         return await self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (fileName, ext, class_, two_factor),
             options=options,
         )
@@ -107,7 +107,7 @@ class AsyncStoreWithRawResponse:
         Call GET /files/{fileName}.{ext}.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (fileName, ext, class_, two_factor),
             options=options,
         )
@@ -134,7 +134,7 @@ class AsyncStoreWithStreamingResponse:
         Call GET /files/{fileName}.{ext}.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (fileName, ext, class_, two_factor),
             options=options,
         )

@@ -8,10 +8,11 @@ from typing import Any, Final, TypedDict
 
 from fastapi import APIRouter, FastAPI, params
 
-from . import routes as routes_1
 from ._generated.contract import OperationDependencies
 from ._generated.openapi import serve_source_openapi
 from ._runtime.server.application import build, error_handlers, validation_error_handler
+from .routes import LITERAL_ROUTES as LITERAL_ROUTES_1
+from .routes import TEMPLATED_ROUTES as TEMPLATED_ROUTES_1
 from .services import Service
 
 
@@ -22,8 +23,8 @@ class Services(TypedDict):
 
 
 ROUTES: Final = (
-    *routes_1.LITERAL_ROUTES,
-    *routes_1.TEMPLATED_ROUTES,
+    *LITERAL_ROUTES_1,
+    *TEMPLATED_ROUTES_1,
 )
 INFO: Final[dict[str, Any]] = {'title': 'Docstrings', 'version': '1.0'}
 

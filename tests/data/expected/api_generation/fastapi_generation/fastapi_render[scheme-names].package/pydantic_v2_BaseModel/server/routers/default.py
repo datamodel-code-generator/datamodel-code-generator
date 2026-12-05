@@ -10,7 +10,6 @@ from fastapi import APIRouter, Depends, Security, params
 from fastapi.responses import Response
 from fastapi.security import HTTPBasicCredentials
 
-from .. import security
 from .._generated import contract
 from .._generated.contract import OperationDependencies
 from .._runtime.server.application import Wiring, build, checked
@@ -21,6 +20,8 @@ from .._runtime.server.security import (
     PrincipalT,
     authenticate,
 )
+from ..security import api_key, api_key_1, h___o_n
+from ..security import wiring as wiring_1
 from ..services import DefaultService
 
 
@@ -45,10 +46,10 @@ def _add_get_keys(
 
     async def get_keys_principal(
         *,
-        api_key: Annotated[str | None, Security(security.api_key)],
-        api_key_1: Annotated[str | None, Security(security.api_key_1)],
-        wiring: Annotated[HTTPBasicCredentials | None, Security(security.wiring)],
-        h___o_n: Annotated[object, Security(security.h___o_n)],
+        api_key_2: Annotated[str | None, Security(api_key)],
+        api_key_1_1: Annotated[str | None, Security(api_key_1)],
+        wiring: Annotated[HTTPBasicCredentials | None, Security(wiring_1)],
+        h___o_n_1: Annotated[object, Security(h___o_n)],
     ) -> PrincipalT:
         return await authenticate(
             (
@@ -58,10 +59,10 @@ def _add_get_keys(
                 (('h"""o\\N', ()),),
             ),
             {
-                'api-key': api_key,
-                'api_key': api_key_1,
+                'api-key': api_key_2,
+                'api_key': api_key_1_1,
                 'wiring': wiring,
-                'h"""o\\N': h___o_n,
+                'h"""o\\N': h___o_n_1,
             },
             get_keys_authorize,
             'APIKey, Basic charset="UTF-8"',

@@ -11,7 +11,6 @@ from typing import overload
 
 from typing_extensions import Unpack
 
-from ... import _operations
 from ..._generated.client_arguments import (
     KEYWORDS_0,
     KEYWORDS_1,
@@ -46,6 +45,16 @@ from ..._generated.client_arguments import (
     Operation7Arguments,
     Operation7Arguments1,
     Operation7Arguments2,
+)
+from ..._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+    OPERATION_5,
+    OPERATION_6,
+    OPERATION_7,
 )
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET
@@ -114,7 +123,7 @@ class DefaultResource:
         """
         KEYWORDS_0.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (kwargs.get('tag', UNSET),),
             body=kwargs.get('body', UNSET),
             fields=(
@@ -159,7 +168,7 @@ class DefaultResource:
         """
         KEYWORDS_1.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('name', UNSET), kwargs.get('tag', UNSET)),
@@ -191,7 +200,7 @@ class DefaultResource:
         """
         KEYWORDS_2.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('note', UNSET), kwargs.get('visit_options', UNSET)),
@@ -208,7 +217,7 @@ class DefaultResource:
         """
         KEYWORDS_3.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             media_type=kwargs.get('media_type'),
@@ -234,7 +243,7 @@ class DefaultResource:
         """
         KEYWORDS_4.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('email', UNSET), kwargs.get('nickName', UNSET)),
@@ -261,7 +270,7 @@ class DefaultResource:
         """
         KEYWORDS_5.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('size', UNSET),),
@@ -278,7 +287,7 @@ class DefaultResource:
         """
         KEYWORDS_6.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (kwargs['petId'],),
             body=kwargs['body'],
             media_type=kwargs.get('media_type'),
@@ -304,7 +313,7 @@ class DefaultResource:
         """
         KEYWORDS_7.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('name', UNSET), kwargs.get('tag', UNSET)),
@@ -350,7 +359,7 @@ class DefaultWithResponse:
         """
         KEYWORDS_0.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (kwargs.get('tag', UNSET),),
             body=kwargs.get('body', UNSET),
             fields=(
@@ -395,7 +404,7 @@ class DefaultWithResponse:
         """
         KEYWORDS_1.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('name', UNSET), kwargs.get('tag', UNSET)),
@@ -427,7 +436,7 @@ class DefaultWithResponse:
         """
         KEYWORDS_2.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('note', UNSET), kwargs.get('visit_options', UNSET)),
@@ -444,7 +453,7 @@ class DefaultWithResponse:
         """
         KEYWORDS_3.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             media_type=kwargs.get('media_type'),
@@ -470,7 +479,7 @@ class DefaultWithResponse:
         """
         KEYWORDS_4.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('email', UNSET), kwargs.get('nickName', UNSET)),
@@ -497,7 +506,7 @@ class DefaultWithResponse:
         """
         KEYWORDS_5.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('size', UNSET),),
@@ -514,7 +523,7 @@ class DefaultWithResponse:
         """
         KEYWORDS_6.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (kwargs['petId'],),
             body=kwargs['body'],
             media_type=kwargs.get('media_type'),
@@ -540,7 +549,7 @@ class DefaultWithResponse:
         """
         KEYWORDS_7.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('name', UNSET), kwargs.get('tag', UNSET)),
@@ -586,7 +595,7 @@ class DefaultWithRawResponse:
         """
         KEYWORDS_0.check(kwargs)
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (kwargs.get('tag', UNSET),),
             body=kwargs.get('body', UNSET),
             fields=(
@@ -631,7 +640,7 @@ class DefaultWithRawResponse:
         """
         KEYWORDS_1.check(kwargs)
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('name', UNSET), kwargs.get('tag', UNSET)),
@@ -663,7 +672,7 @@ class DefaultWithRawResponse:
         """
         KEYWORDS_2.check(kwargs)
         return self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('note', UNSET), kwargs.get('visit_options', UNSET)),
@@ -680,7 +689,7 @@ class DefaultWithRawResponse:
         """
         KEYWORDS_3.check(kwargs)
         return self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             media_type=kwargs.get('media_type'),
@@ -706,7 +715,7 @@ class DefaultWithRawResponse:
         """
         KEYWORDS_4.check(kwargs)
         return self._core.execute_raw(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('email', UNSET), kwargs.get('nickName', UNSET)),
@@ -733,7 +742,7 @@ class DefaultWithRawResponse:
         """
         KEYWORDS_5.check(kwargs)
         return self._core.execute_raw(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('size', UNSET),),
@@ -750,7 +759,7 @@ class DefaultWithRawResponse:
         """
         KEYWORDS_6.check(kwargs)
         return self._core.execute_raw(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (kwargs['petId'],),
             body=kwargs['body'],
             media_type=kwargs.get('media_type'),
@@ -776,7 +785,7 @@ class DefaultWithRawResponse:
         """
         KEYWORDS_7.check(kwargs)
         return self._core.execute_raw(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('name', UNSET), kwargs.get('tag', UNSET)),
@@ -822,7 +831,7 @@ class DefaultWithStreamingResponse:
         """
         KEYWORDS_0.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (kwargs.get('tag', UNSET),),
             body=kwargs.get('body', UNSET),
             fields=(
@@ -867,7 +876,7 @@ class DefaultWithStreamingResponse:
         """
         KEYWORDS_1.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('name', UNSET), kwargs.get('tag', UNSET)),
@@ -899,7 +908,7 @@ class DefaultWithStreamingResponse:
         """
         KEYWORDS_2.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('note', UNSET), kwargs.get('visit_options', UNSET)),
@@ -916,7 +925,7 @@ class DefaultWithStreamingResponse:
         """
         KEYWORDS_3.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             media_type=kwargs.get('media_type'),
@@ -942,7 +951,7 @@ class DefaultWithStreamingResponse:
         """
         KEYWORDS_4.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('email', UNSET), kwargs.get('nickName', UNSET)),
@@ -969,7 +978,7 @@ class DefaultWithStreamingResponse:
         """
         KEYWORDS_5.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('size', UNSET),),
@@ -986,7 +995,7 @@ class DefaultWithStreamingResponse:
         """
         KEYWORDS_6.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (kwargs['petId'],),
             body=kwargs['body'],
             media_type=kwargs.get('media_type'),
@@ -1012,7 +1021,7 @@ class DefaultWithStreamingResponse:
         """
         KEYWORDS_7.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('name', UNSET), kwargs.get('tag', UNSET)),

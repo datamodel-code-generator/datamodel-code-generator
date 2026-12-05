@@ -13,7 +13,7 @@ import models
 
 from tests.data.python.fastapi_handlers.spelling_types import List as List_1
 
-from ... import _operations
+from ..._operations import OPERATION_0
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -56,7 +56,7 @@ class DefaultResource:
         Call POST /named.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (listed,),
             body=body,
             media_type=media_type,
@@ -86,7 +86,7 @@ class DefaultWithResponse:
         Call POST /named.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (listed,),
             body=body,
             media_type=media_type,
@@ -116,7 +116,7 @@ class DefaultWithRawResponse:
         Call POST /named.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (listed,),
             body=body,
             media_type=media_type,
@@ -146,7 +146,7 @@ class DefaultWithStreamingResponse:
         Call POST /named.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (listed,),
             body=body,
             media_type=media_type,

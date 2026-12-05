@@ -11,7 +11,7 @@ from typing import Literal, overload
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_13, OPERATION_14
 from ..._runtime.client.client import AsyncClientCore
 from ...bodies import AsyncBinaryBody
 from ...options import UNSET, RequestOptions
@@ -163,7 +163,7 @@ class AsyncFilesResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_13,
+                OPERATION_13,
                 (),
                 body=body,
                 media_type=media_type,
@@ -200,7 +200,7 @@ class AsyncFilesResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_14,
+                OPERATION_14,
                 (),
                 body=body,
                 media_type=media_type,
@@ -337,7 +337,7 @@ class AsyncFilesWithResponse:
         Call POST /files.
         """
         return await self._core.execute(
-            _operations.OPERATION_13,
+            OPERATION_13,
             (),
             body=body,
             media_type=media_type,
@@ -372,7 +372,7 @@ class AsyncFilesWithResponse:
         Call PUT /files.
         """
         return await self._core.execute(
-            _operations.OPERATION_14,
+            OPERATION_14,
             (),
             body=body,
             media_type=media_type,
@@ -427,7 +427,7 @@ class AsyncFilesWithRawResponse:
         Call POST /files.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_13,
+            OPERATION_13,
             (),
             body=body,
             media_type=media_type,
@@ -462,7 +462,7 @@ class AsyncFilesWithRawResponse:
         Call PUT /files.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_14,
+            OPERATION_14,
             (),
             body=body,
             media_type=media_type,
@@ -517,7 +517,7 @@ class AsyncFilesWithStreamingResponse:
         Call POST /files.
         """
         return self._core.stream(
-            _operations.OPERATION_13,
+            OPERATION_13,
             (),
             body=body,
             media_type=media_type,
@@ -552,7 +552,7 @@ class AsyncFilesWithStreamingResponse:
         Call PUT /files.
         """
         return self._core.stream(
-            _operations.OPERATION_14,
+            OPERATION_14,
             (),
             body=body,
             media_type=media_type,

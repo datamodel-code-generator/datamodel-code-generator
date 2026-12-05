@@ -12,7 +12,6 @@ from typing import overload
 import models
 from typing_extensions import Unpack
 
-from ... import _operations
 from ..._generated.client_arguments import (
     KEYWORDS_0,
     KEYWORDS_1,
@@ -33,6 +32,15 @@ from ..._generated.client_arguments import (
     Operation4Arguments,
     Operation6Arguments,
     Operation7Arguments,
+)
+from ..._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+    OPERATION_6,
+    OPERATION_7,
 )
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET
@@ -86,7 +94,7 @@ class PetsResource:
         """
         KEYWORDS_0.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (
                 kwargs.get('limit', UNSET),
                 kwargs.get('labels', UNSET),
@@ -116,7 +124,7 @@ class PetsResource:
         """
         KEYWORDS_1.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=kwargs['body'],
             media_type=kwargs.get('media_type'),
@@ -148,7 +156,7 @@ class PetsResource:
         """
         KEYWORDS_2.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (kwargs['petId'],),
             options=kwargs.get('options'),
             response_media_type=kwargs.get('response_media_type'),
@@ -163,7 +171,7 @@ class PetsResource:
         """
         KEYWORDS_3.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (kwargs['petId'],),
             options=kwargs.get('options'),
         ).data
@@ -177,7 +185,7 @@ class PetsResource:
         """
         KEYWORDS_4.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (kwargs['petId'],),
             options=kwargs.get('options'),
         ).data
@@ -191,7 +199,7 @@ class PetsResource:
         """
         KEYWORDS_6.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (kwargs['petId'],),
             body=kwargs['body'],
             media_type=kwargs.get('media_type'),
@@ -207,7 +215,7 @@ class PetsResource:
         """
         KEYWORDS_7.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (kwargs['petId'],),
             options=kwargs.get('options'),
             response_media_type=kwargs.get('response_media_type'),
@@ -231,7 +239,7 @@ class PetsWithResponse:
         """
         KEYWORDS_0.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (
                 kwargs.get('limit', UNSET),
                 kwargs.get('labels', UNSET),
@@ -261,7 +269,7 @@ class PetsWithResponse:
         """
         KEYWORDS_1.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=kwargs['body'],
             media_type=kwargs.get('media_type'),
@@ -293,7 +301,7 @@ class PetsWithResponse:
         """
         KEYWORDS_2.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (kwargs['petId'],),
             options=kwargs.get('options'),
             response_media_type=kwargs.get('response_media_type'),
@@ -308,7 +316,7 @@ class PetsWithResponse:
         """
         KEYWORDS_3.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (kwargs['petId'],),
             options=kwargs.get('options'),
         )
@@ -322,7 +330,7 @@ class PetsWithResponse:
         """
         KEYWORDS_4.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (kwargs['petId'],),
             options=kwargs.get('options'),
         )
@@ -336,7 +344,7 @@ class PetsWithResponse:
         """
         KEYWORDS_6.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (kwargs['petId'],),
             body=kwargs['body'],
             media_type=kwargs.get('media_type'),
@@ -352,7 +360,7 @@ class PetsWithResponse:
         """
         KEYWORDS_7.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (kwargs['petId'],),
             options=kwargs.get('options'),
             response_media_type=kwargs.get('response_media_type'),
@@ -376,7 +384,7 @@ class PetsWithRawResponse:
         """
         KEYWORDS_0.check(kwargs)
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (
                 kwargs.get('limit', UNSET),
                 kwargs.get('labels', UNSET),
@@ -406,7 +414,7 @@ class PetsWithRawResponse:
         """
         KEYWORDS_1.check(kwargs)
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=kwargs['body'],
             media_type=kwargs.get('media_type'),
@@ -423,7 +431,7 @@ class PetsWithRawResponse:
         """
         KEYWORDS_2.check(kwargs)
         return self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (kwargs['petId'],),
             options=kwargs.get('options'),
             response_media_type=kwargs.get('response_media_type'),
@@ -438,7 +446,7 @@ class PetsWithRawResponse:
         """
         KEYWORDS_3.check(kwargs)
         return self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (kwargs['petId'],),
             options=kwargs.get('options'),
         )
@@ -452,7 +460,7 @@ class PetsWithRawResponse:
         """
         KEYWORDS_4.check(kwargs)
         return self._core.execute_raw(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (kwargs['petId'],),
             options=kwargs.get('options'),
         )
@@ -466,7 +474,7 @@ class PetsWithRawResponse:
         """
         KEYWORDS_6.check(kwargs)
         return self._core.execute_raw(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (kwargs['petId'],),
             body=kwargs['body'],
             media_type=kwargs.get('media_type'),
@@ -482,7 +490,7 @@ class PetsWithRawResponse:
         """
         KEYWORDS_7.check(kwargs)
         return self._core.execute_raw(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (kwargs['petId'],),
             options=kwargs.get('options'),
             response_media_type=kwargs.get('response_media_type'),
@@ -506,7 +514,7 @@ class PetsWithStreamingResponse:
         """
         KEYWORDS_0.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (
                 kwargs.get('limit', UNSET),
                 kwargs.get('labels', UNSET),
@@ -536,7 +544,7 @@ class PetsWithStreamingResponse:
         """
         KEYWORDS_1.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=kwargs['body'],
             media_type=kwargs.get('media_type'),
@@ -553,7 +561,7 @@ class PetsWithStreamingResponse:
         """
         KEYWORDS_2.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (kwargs['petId'],),
             options=kwargs.get('options'),
             response_media_type=kwargs.get('response_media_type'),
@@ -568,7 +576,7 @@ class PetsWithStreamingResponse:
         """
         KEYWORDS_3.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (kwargs['petId'],),
             options=kwargs.get('options'),
         )
@@ -582,7 +590,7 @@ class PetsWithStreamingResponse:
         """
         KEYWORDS_4.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (kwargs['petId'],),
             options=kwargs.get('options'),
         )
@@ -596,7 +604,7 @@ class PetsWithStreamingResponse:
         """
         KEYWORDS_6.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (kwargs['petId'],),
             body=kwargs['body'],
             media_type=kwargs.get('media_type'),
@@ -612,7 +620,7 @@ class PetsWithStreamingResponse:
         """
         KEYWORDS_7.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (kwargs['petId'],),
             options=kwargs.get('options'),
             response_media_type=kwargs.get('response_media_type'),

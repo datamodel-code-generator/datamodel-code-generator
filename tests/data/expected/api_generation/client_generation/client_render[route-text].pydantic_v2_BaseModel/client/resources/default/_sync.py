@@ -9,7 +9,7 @@ from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal
 
-from ... import _operations
+from ..._operations import OPERATION_0
 from ..._runtime.client.client import ClientCore
 from ...options import RequestOptions
 from ...responses import RawResponse, Response
@@ -49,7 +49,7 @@ class DefaultResource:
         Call GET /notes/\"\"\"\\café.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -74,7 +74,7 @@ class DefaultWithResponse:
         Call GET /notes/\"\"\"\\café.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -99,7 +99,7 @@ class DefaultWithRawResponse:
         Call GET /notes/\"\"\"\\café.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -124,7 +124,7 @@ class DefaultWithStreamingResponse:
         Call GET /notes/\"\"\"\\café.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
             response_media_type=response_media_type,

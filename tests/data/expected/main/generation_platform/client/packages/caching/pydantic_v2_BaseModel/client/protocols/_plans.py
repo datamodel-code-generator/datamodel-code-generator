@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from typing import Final
 
-from .. import _operations
+from .._operations import OPERATION_0, OPERATION_4, OPERATION_6, OPERATION_7
 from .._runtime.protocols.cache import CachePlan
 from .._runtime.protocols.references import OperationRef
 from ..types.carts import GetCurrentCartResponse
@@ -17,7 +17,7 @@ from ..types.users import GetUserResponse, ListUsersResponse
 PLAN_0: Final[CachePlan[GetUserResponse]] = CachePlan(
     helper_id='users.profile',
     operation=OperationRef(pointer='/paths/~1users~1{userId}/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     validator='both',
     authenticated=False,
     fingerprint='9e591b5fe9ce8dd7ea93c962dd5e932acdb8991f74d9f583c270333008219c6e',
@@ -28,7 +28,7 @@ PLAN_0: Final[CachePlan[GetUserResponse]] = CachePlan(
 PLAN_1: Final[CachePlan[GetUserResponse]] = CachePlan(
     helper_id='users.dated',
     operation=OperationRef(pointer='/paths/~1users~1{userId}/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     validator='last_modified',
     authenticated=False,
     fingerprint='44e414c647a6e70212a932cb7527dc7f1ed54562a8d198990af3675fd0251b8c',
@@ -39,7 +39,7 @@ PLAN_1: Final[CachePlan[GetUserResponse]] = CachePlan(
 PLAN_2: Final[CachePlan[ListUsersResponse]] = CachePlan(
     helper_id='users.listing',
     operation=OperationRef(pointer='/paths/~1users/get'),
-    call=_operations.OPERATION_4,
+    call=OPERATION_4,
     validator='etag',
     authenticated=False,
     fingerprint='d2e29f36dad382d0dd38c40e74887aa6fa60cfd161ed9ea9e3011882e1e4e5b3',
@@ -50,7 +50,7 @@ PLAN_2: Final[CachePlan[ListUsersResponse]] = CachePlan(
 PLAN_3: Final[CachePlan[GetCurrentCartResponse]] = CachePlan(
     helper_id='carts.current',
     operation=OperationRef(pointer='/paths/~1carts~1current/get'),
-    call=_operations.OPERATION_6,
+    call=OPERATION_6,
     validator='etag',
     authenticated=True,
     fingerprint='0b3a572c72e046b3fbb565124698ba51f612e199ee9e3717afd0a445377a6231',
@@ -60,7 +60,7 @@ PLAN_3: Final[CachePlan[GetCurrentCartResponse]] = CachePlan(
 PLAN_4: Final[CachePlan[GetSecureUserResponse]] = CachePlan(
     helper_id='secure.profile',
     operation=OperationRef(pointer='/paths/~1secure~1users~1{userId}/get'),
-    call=_operations.OPERATION_7,
+    call=OPERATION_7,
     validator='etag',
     authenticated=True,
     fingerprint='76f7bbd7b121c0903f32bba0aee2f6d7caafb4a0e432071ad5e3131b8d87fbfa',

@@ -11,7 +11,7 @@ from typing import Any, Literal, overload
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_0
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -83,7 +83,7 @@ class DefaultResource:
         Call POST /things.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             fields=(pointer, fixed, choice, spelled, target),
@@ -142,7 +142,7 @@ class DefaultWithResponse:
         Call POST /things.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             fields=(pointer, fixed, choice, spelled, target),
@@ -201,7 +201,7 @@ class DefaultWithRawResponse:
         Call POST /things.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             fields=(pointer, fixed, choice, spelled, target),
@@ -260,7 +260,7 @@ class DefaultWithStreamingResponse:
         Call POST /things.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             fields=(pointer, fixed, choice, spelled, target),

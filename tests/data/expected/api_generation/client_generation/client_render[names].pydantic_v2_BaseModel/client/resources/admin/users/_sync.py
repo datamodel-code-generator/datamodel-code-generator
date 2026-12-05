@@ -8,7 +8,7 @@ from __future__ import annotations
 from contextlib import AbstractContextManager
 from functools import cached_property
 
-from .... import _operations
+from ...._operations import OPERATION_3
 from ...._runtime.client.client import ClientCore
 from ....options import RequestOptions
 from ....responses import RawResponse, Response
@@ -47,7 +47,7 @@ class AdminUsersResource:
         Call GET /admin/users.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
         ).data
@@ -70,7 +70,7 @@ class AdminUsersWithResponse:
         Call GET /admin/users.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
         )
@@ -93,7 +93,7 @@ class AdminUsersWithRawResponse:
         Call GET /admin/users.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
         )
@@ -116,7 +116,7 @@ class AdminUsersWithStreamingResponse:
         Call GET /admin/users.
         """
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
         )

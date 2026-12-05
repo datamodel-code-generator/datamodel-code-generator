@@ -8,7 +8,7 @@ from __future__ import annotations
 from contextlib import AbstractContextManager
 from functools import cached_property
 
-from ... import _operations
+from ..._operations import OPERATION_4
 from ..._runtime.client.client import ClientCore
 from ...options import RequestOptions
 from ...responses import RawResponse, Response
@@ -53,7 +53,7 @@ class AdminResource:
         Call POST /admin/users.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
         ).data
@@ -76,7 +76,7 @@ class AdminWithResponse:
         Call POST /admin/users.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
         )
@@ -99,7 +99,7 @@ class AdminWithRawResponse:
         Call POST /admin/users.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
         )
@@ -122,7 +122,7 @@ class AdminWithStreamingResponse:
         Call POST /admin/users.
         """
         return self._core.stream(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
         )

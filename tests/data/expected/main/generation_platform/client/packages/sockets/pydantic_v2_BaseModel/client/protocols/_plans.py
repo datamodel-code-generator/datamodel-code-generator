@@ -9,15 +9,15 @@ from typing import Final
 
 import models
 
-from .. import _operations
 from .._generated import model_bindings
+from .._operations import OPERATION_0, OPERATION_1, OPERATION_2
 from .._runtime.protocols.references import OperationRef
 from .._runtime.protocols.websocket import ChannelPlan
 
 SOCKET_0: Final[ChannelPlan[models.ClientMessage, models.ServerMessage]] = ChannelPlan(
     helper_id='rooms.chat',
     operation=OperationRef(pointer='/paths/~1rooms~1{room}~1socket/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     fingerprint='2241f788da87379050571f71db5910a1fe03608263c07a7509b512fe05217bea',
     encoder=model_bindings.codec_4,
     decoder=model_bindings.codec_5,
@@ -28,7 +28,7 @@ SOCKET_0: Final[ChannelPlan[models.ClientMessage, models.ServerMessage]] = Chann
 SOCKET_1: Final[ChannelPlan[str, bytes]] = ChannelPlan(
     helper_id='feed.text',
     operation=OperationRef(pointer='/paths/~1feed~1socket/get'),
-    call=_operations.OPERATION_1,
+    call=OPERATION_1,
     fingerprint='2996af3729e604fc9472dab2afb8eee2472886d853b510ac7a2ea32cb23260f6',
     send_codec='utf8',
     receive_codec='bytes',
@@ -39,7 +39,7 @@ SOCKET_1: Final[ChannelPlan[str, bytes]] = ChannelPlan(
 SOCKET_2: Final[ChannelPlan[bytes, str]] = ChannelPlan(
     helper_id='secure.chat',
     operation=OperationRef(pointer='/paths/~1secure~1socket/get'),
-    call=_operations.OPERATION_2,
+    call=OPERATION_2,
     fingerprint='dc64772a635e7519660c13cd6773b15e23660e5061287799a566825869d18296',
     send_codec='bytes',
     send_frame='binary',

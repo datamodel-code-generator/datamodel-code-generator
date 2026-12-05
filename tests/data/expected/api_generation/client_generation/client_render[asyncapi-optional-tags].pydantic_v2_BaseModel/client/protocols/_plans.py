@@ -9,8 +9,8 @@ from typing import Final, Never
 
 import models
 
-from .. import _operations
 from .._generated import model_bindings
+from .._operations import OPERATION_0
 from .._runtime.protocols.records import BodySelector
 from .._runtime.protocols.references import OperationRef
 from .._runtime.protocols.websocket import ChannelPlan, MessageRoute
@@ -20,7 +20,7 @@ SOCKET_0: Final[
 ] = ChannelPlan(
     helper_id='room',
     operation=OperationRef(pointer='/channels/room'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     fingerprint='ad16906362e166563bcfaabd2f9f796cf5dfb1d03073d833bc8ef0adc4e8efc9',
     send_codec='none',
     receive_routes=(

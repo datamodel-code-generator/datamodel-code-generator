@@ -11,7 +11,7 @@ from typing import Any, Literal, overload
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_0, OPERATION_1
 from ..._runtime.client.client import ClientCore
 from ...bodies import MultipartBody
 from ...options import UNSET, RequestOptions
@@ -79,7 +79,7 @@ class DefaultResource:
         Call POST /rows.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             fields=(labels, names, plain),
@@ -99,7 +99,7 @@ class DefaultResource:
         Call POST /parts.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -152,7 +152,7 @@ class DefaultWithResponse:
         Call POST /rows.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             fields=(labels, names, plain),
@@ -172,7 +172,7 @@ class DefaultWithResponse:
         Call POST /parts.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -225,7 +225,7 @@ class DefaultWithRawResponse:
         Call POST /rows.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             fields=(labels, names, plain),
@@ -245,7 +245,7 @@ class DefaultWithRawResponse:
         Call POST /parts.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -298,7 +298,7 @@ class DefaultWithStreamingResponse:
         Call POST /rows.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             fields=(labels, names, plain),
@@ -318,7 +318,7 @@ class DefaultWithStreamingResponse:
         Call POST /parts.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,

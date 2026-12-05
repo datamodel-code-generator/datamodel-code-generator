@@ -11,7 +11,7 @@ from typing import Literal
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_0, OPERATION_1
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -53,7 +53,7 @@ class PetsResource:
         Call GET /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (page_size, cursor),
             options=options,
             response_media_type=response_media_type,
@@ -71,7 +71,7 @@ class PetsResource:
         Call POST /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -100,7 +100,7 @@ class PetsWithResponse:
         Call GET /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (page_size, cursor),
             options=options,
             response_media_type=response_media_type,
@@ -118,7 +118,7 @@ class PetsWithResponse:
         Call POST /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -147,7 +147,7 @@ class PetsWithRawResponse:
         Call GET /pets.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (page_size, cursor),
             options=options,
             response_media_type=response_media_type,
@@ -165,7 +165,7 @@ class PetsWithRawResponse:
         Call POST /pets.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -194,7 +194,7 @@ class PetsWithStreamingResponse:
         Call GET /pets.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (page_size, cursor),
             options=options,
             response_media_type=response_media_type,
@@ -212,7 +212,7 @@ class PetsWithStreamingResponse:
         Call POST /pets.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,

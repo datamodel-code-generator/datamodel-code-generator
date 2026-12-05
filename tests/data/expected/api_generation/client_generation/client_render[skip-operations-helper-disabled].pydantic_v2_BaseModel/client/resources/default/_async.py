@@ -8,7 +8,7 @@ from __future__ import annotations
 from contextlib import AbstractAsyncContextManager
 from functools import cached_property
 
-from ... import _operations
+from ..._operations import OPERATION_0
 from ..._runtime.client.client import AsyncClientCore
 from ...options import RequestOptions
 from ...responses import AsyncRawResponse, Response
@@ -48,7 +48,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (),
                 options=options,
             )
@@ -72,7 +72,7 @@ class AsyncDefaultWithResponse:
         Call GET /status.
         """
         return await self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
         )
@@ -95,7 +95,7 @@ class AsyncDefaultWithRawResponse:
         Call GET /status.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
         )
@@ -118,7 +118,7 @@ class AsyncDefaultWithStreamingResponse:
         Call GET /status.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
         )

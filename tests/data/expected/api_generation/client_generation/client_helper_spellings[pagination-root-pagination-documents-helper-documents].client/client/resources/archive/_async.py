@@ -9,7 +9,7 @@ from contextlib import AbstractAsyncContextManager
 from functools import cached_property
 from typing import Literal
 
-from ... import _operations
+from ..._operations import OPERATION_6
 from ..._runtime.client.client import AsyncClientCore
 from ...options import RequestOptions
 from ...responses import AsyncRawResponse, Response
@@ -51,7 +51,7 @@ class AsyncArchiveResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_6,
+                OPERATION_6,
                 (cursor,),
                 options=options,
                 response_media_type=response_media_type,
@@ -78,7 +78,7 @@ class AsyncArchiveWithResponse:
         Call GET /archive/{cursor}.
         """
         return await self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -104,7 +104,7 @@ class AsyncArchiveWithRawResponse:
         Call GET /archive/{cursor}.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -130,7 +130,7 @@ class AsyncArchiveWithStreamingResponse:
         Call GET /archive/{cursor}.
         """
         return self._core.stream(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (cursor,),
             options=options,
             response_media_type=response_media_type,

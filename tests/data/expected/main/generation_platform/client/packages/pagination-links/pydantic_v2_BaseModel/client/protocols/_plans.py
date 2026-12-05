@@ -10,7 +10,7 @@ from typing import Final
 
 import models
 
-from .. import _operations
+from .._operations import OPERATION_0, OPERATION_1, OPERATION_2, OPERATION_3
 from .._runtime.protocols.pagination import (
     LinkPlan,
     NextUrlPlan,
@@ -110,7 +110,7 @@ def _items_10(
 PLAN_0: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
     helper_id='users.follow',
     operation=OperationRef(pointer='/paths/~1users/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_0,
     items_selector=BodySelector(pointer='/data'),
     continuation=NextUrlPlan(read=BodySelector(pointer='/next'), end_missing=True),
@@ -121,7 +121,7 @@ PLAN_0: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
 PLAN_1: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
     helper_id='users.nullable',
     operation=OperationRef(pointer='/paths/~1users/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_1,
     items_selector=BodySelector(pointer='/data'),
     continuation=NextUrlPlan(
@@ -134,7 +134,7 @@ PLAN_1: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
 PLAN_2: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
     helper_id='users.loose',
     operation=OperationRef(pointer='/paths/~1users/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_2,
     items_selector=BodySelector(pointer='/data'),
     continuation=NextUrlPlan(
@@ -147,7 +147,7 @@ PLAN_2: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
 PLAN_3: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
     helper_id='users.headed',
     operation=OperationRef(pointer='/paths/~1users/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_3,
     items_selector=BodySelector(pointer='/data'),
     continuation=NextUrlPlan(read=HeaderSelector(name='X-Next'), end_missing=True),
@@ -158,7 +158,7 @@ PLAN_3: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
 PLAN_4: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
     helper_id='users.linked',
     operation=OperationRef(pointer='/paths/~1users/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_4,
     items_selector=BodySelector(pointer='/data'),
     continuation=LinkPlan(header='link'),
@@ -169,7 +169,7 @@ PLAN_4: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
 PLAN_5: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
     helper_id='users.snapshot',
     operation=OperationRef(pointer='/paths/~1users/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_5,
     items_selector=BodySelector(pointer='/data'),
     continuation=LinkPlan(header='Link'),
@@ -187,7 +187,7 @@ PLAN_5: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
 PLAN_6: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
     helper_id='users.related',
     operation=OperationRef(pointer='/paths/~1users/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_6,
     items_selector=BodySelector(pointer='/data'),
     continuation=LinkPlan(header='Link', rel='https://example.com/rel/More'),
@@ -198,7 +198,7 @@ PLAN_6: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
 PLAN_7: Final[PaginationPlan[models.User, SearchResponse]] = PaginationPlan(
     helper_id='searches.repeated',
     operation=OperationRef(pointer='/paths/~1searches/post'),
-    call=_operations.OPERATION_1,
+    call=OPERATION_1,
     items=_items_7,
     items_selector=BodySelector(pointer='/data'),
     continuation=NextUrlPlan(
@@ -218,7 +218,7 @@ PLAN_7: Final[PaginationPlan[models.User, SearchResponse]] = PaginationPlan(
 PLAN_8: Final[PaginationPlan[models.User, SearchResponse]] = PaginationPlan(
     helper_id='searches.fetched',
     operation=OperationRef(pointer='/paths/~1searches/post'),
-    call=_operations.OPERATION_1,
+    call=OPERATION_1,
     items=_items_8,
     items_selector=BodySelector(pointer='/data'),
     continuation=NextUrlPlan(read=BodySelector(pointer='/next'), end_missing=True),
@@ -229,7 +229,7 @@ PLAN_8: Final[PaginationPlan[models.User, SearchResponse]] = PaginationPlan(
 PLAN_9: Final[PaginationPlan[models.User, ListSecureUsersResponse]] = PaginationPlan(
     helper_id='secure.users',
     operation=OperationRef(pointer='/paths/~1secure~1users/get'),
-    call=_operations.OPERATION_2,
+    call=OPERATION_2,
     items=_items_9,
     items_selector=BodySelector(pointer='/data'),
     continuation=LinkPlan(header='Link'),
@@ -240,7 +240,7 @@ PLAN_9: Final[PaginationPlan[models.User, ListSecureUsersResponse]] = Pagination
 PLAN_10: Final[PaginationPlan[models.User, ListKeyedUsersResponse]] = PaginationPlan(
     helper_id='keyed.users',
     operation=OperationRef(pointer='/paths/~1keyed~1users/get'),
-    call=_operations.OPERATION_3,
+    call=OPERATION_3,
     items=_items_10,
     items_selector=BodySelector(pointer='/data'),
     continuation=NextUrlPlan(read=BodySelector(pointer='/next'), end_missing=True),

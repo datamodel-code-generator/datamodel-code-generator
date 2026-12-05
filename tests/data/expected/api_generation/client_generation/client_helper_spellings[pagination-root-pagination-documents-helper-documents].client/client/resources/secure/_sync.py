@@ -9,7 +9,7 @@ from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal
 
-from ... import _operations
+from ..._operations import OPERATION_8
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -50,7 +50,7 @@ class SecureResource:
         Call GET /secure/users.
         """
         return self._core.execute(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -76,7 +76,7 @@ class SecureWithResponse:
         Call GET /secure/users.
         """
         return self._core.execute(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -102,7 +102,7 @@ class SecureWithRawResponse:
         Call GET /secure/users.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -128,7 +128,7 @@ class SecureWithStreamingResponse:
         Call GET /secure/users.
         """
         return self._core.stream(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (cursor,),
             options=options,
             response_media_type=response_media_type,

@@ -12,7 +12,16 @@ from typing import Literal, overload
 import models
 from audit import AuditMixin
 
-from ... import _operations
+from ..._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+    OPERATION_5,
+    OPERATION_6,
+    OPERATION_7,
+)
 from ..._runtime.client.client import ClientCore
 from ...bodies import MultipartBody, SyncBinaryBody
 from ...options import UNSET, RequestOptions
@@ -66,7 +75,7 @@ class PetsResource(AuditMixin):
         Call GET /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit, tags, X_Trace, session),
             options=options,
             response_media_type=response_media_type,
@@ -106,7 +115,7 @@ class PetsResource(AuditMixin):
         Call POST /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -154,7 +163,7 @@ class PetsResource(AuditMixin):
         Call GET /pets/{petId}.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (petId,),
             options=options,
             response_media_type=response_media_type,
@@ -172,7 +181,7 @@ class PetsResource(AuditMixin):
         Call DELETE /pets/{petId}.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (petId,),
             options=options,
             timeout=timeout,
@@ -189,7 +198,7 @@ class PetsResource(AuditMixin):
         Call HEAD /pets/{petId}.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (petId,),
             options=options,
             timeout=timeout,
@@ -209,7 +218,7 @@ class PetsResource(AuditMixin):
         Call PUT /pets/{petId}/photo.
         """
         return self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (petId,),
             body=body,
             media_type=media_type,
@@ -231,7 +240,7 @@ class PetsResource(AuditMixin):
         Call POST /pets/{petId}/files.
         """
         return self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (petId,),
             body=body,
             media_type=media_type,
@@ -251,7 +260,7 @@ class PetsResource(AuditMixin):
         Call GET /pets/{petId}/files.
         """
         return self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (petId,),
             options=options,
             response_media_type=response_media_type,
@@ -281,7 +290,7 @@ class PetsWithResponse(AuditMixin):
         Call GET /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit, tags, X_Trace, session),
             options=options,
             response_media_type=response_media_type,
@@ -321,7 +330,7 @@ class PetsWithResponse(AuditMixin):
         Call POST /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -369,7 +378,7 @@ class PetsWithResponse(AuditMixin):
         Call GET /pets/{petId}.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (petId,),
             options=options,
             response_media_type=response_media_type,
@@ -387,7 +396,7 @@ class PetsWithResponse(AuditMixin):
         Call DELETE /pets/{petId}.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (petId,),
             options=options,
             timeout=timeout,
@@ -404,7 +413,7 @@ class PetsWithResponse(AuditMixin):
         Call HEAD /pets/{petId}.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (petId,),
             options=options,
             timeout=timeout,
@@ -424,7 +433,7 @@ class PetsWithResponse(AuditMixin):
         Call PUT /pets/{petId}/photo.
         """
         return self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (petId,),
             body=body,
             media_type=media_type,
@@ -446,7 +455,7 @@ class PetsWithResponse(AuditMixin):
         Call POST /pets/{petId}/files.
         """
         return self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (petId,),
             body=body,
             media_type=media_type,
@@ -466,7 +475,7 @@ class PetsWithResponse(AuditMixin):
         Call GET /pets/{petId}/files.
         """
         return self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (petId,),
             options=options,
             response_media_type=response_media_type,
@@ -496,7 +505,7 @@ class PetsWithRawResponse(AuditMixin):
         Call GET /pets.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit, tags, X_Trace, session),
             options=options,
             response_media_type=response_media_type,
@@ -536,7 +545,7 @@ class PetsWithRawResponse(AuditMixin):
         Call POST /pets.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -557,7 +566,7 @@ class PetsWithRawResponse(AuditMixin):
         Call GET /pets/{petId}.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (petId,),
             options=options,
             response_media_type=response_media_type,
@@ -575,7 +584,7 @@ class PetsWithRawResponse(AuditMixin):
         Call DELETE /pets/{petId}.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (petId,),
             options=options,
             timeout=timeout,
@@ -592,7 +601,7 @@ class PetsWithRawResponse(AuditMixin):
         Call HEAD /pets/{petId}.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (petId,),
             options=options,
             timeout=timeout,
@@ -612,7 +621,7 @@ class PetsWithRawResponse(AuditMixin):
         Call PUT /pets/{petId}/photo.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (petId,),
             body=body,
             media_type=media_type,
@@ -634,7 +643,7 @@ class PetsWithRawResponse(AuditMixin):
         Call POST /pets/{petId}/files.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (petId,),
             body=body,
             media_type=media_type,
@@ -654,7 +663,7 @@ class PetsWithRawResponse(AuditMixin):
         Call GET /pets/{petId}/files.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (petId,),
             options=options,
             response_media_type=response_media_type,
@@ -684,7 +693,7 @@ class PetsWithStreamingResponse(AuditMixin):
         Call GET /pets.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit, tags, X_Trace, session),
             options=options,
             response_media_type=response_media_type,
@@ -724,7 +733,7 @@ class PetsWithStreamingResponse(AuditMixin):
         Call POST /pets.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -745,7 +754,7 @@ class PetsWithStreamingResponse(AuditMixin):
         Call GET /pets/{petId}.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (petId,),
             options=options,
             response_media_type=response_media_type,
@@ -763,7 +772,7 @@ class PetsWithStreamingResponse(AuditMixin):
         Call DELETE /pets/{petId}.
         """
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (petId,),
             options=options,
             timeout=timeout,
@@ -780,7 +789,7 @@ class PetsWithStreamingResponse(AuditMixin):
         Call HEAD /pets/{petId}.
         """
         return self._core.stream(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (petId,),
             options=options,
             timeout=timeout,
@@ -800,7 +809,7 @@ class PetsWithStreamingResponse(AuditMixin):
         Call PUT /pets/{petId}/photo.
         """
         return self._core.stream(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (petId,),
             body=body,
             media_type=media_type,
@@ -822,7 +831,7 @@ class PetsWithStreamingResponse(AuditMixin):
         Call POST /pets/{petId}/files.
         """
         return self._core.stream(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (petId,),
             body=body,
             media_type=media_type,
@@ -842,7 +851,7 @@ class PetsWithStreamingResponse(AuditMixin):
         Call GET /pets/{petId}/files.
         """
         return self._core.stream(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (petId,),
             options=options,
             response_media_type=response_media_type,

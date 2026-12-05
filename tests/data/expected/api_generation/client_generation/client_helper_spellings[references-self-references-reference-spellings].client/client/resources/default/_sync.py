@@ -11,7 +11,7 @@ from typing import Literal
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_0, OPERATION_1, OPERATION_2
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -54,7 +54,7 @@ class DefaultResource:
         Call GET /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit, page, X_Trace),
             options=options,
             response_media_type=response_media_type,
@@ -73,7 +73,7 @@ class DefaultResource:
         Call POST /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (X_Trace,),
             body=body,
             media_type=media_type,
@@ -92,7 +92,7 @@ class DefaultResource:
         Call GET /owners.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (limit,),
             options=options,
             response_media_type=response_media_type,
@@ -120,7 +120,7 @@ class DefaultWithResponse:
         Call GET /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit, page, X_Trace),
             options=options,
             response_media_type=response_media_type,
@@ -139,7 +139,7 @@ class DefaultWithResponse:
         Call POST /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (X_Trace,),
             body=body,
             media_type=media_type,
@@ -158,7 +158,7 @@ class DefaultWithResponse:
         Call GET /owners.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (limit,),
             options=options,
             response_media_type=response_media_type,
@@ -186,7 +186,7 @@ class DefaultWithRawResponse:
         Call GET /pets.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit, page, X_Trace),
             options=options,
             response_media_type=response_media_type,
@@ -205,7 +205,7 @@ class DefaultWithRawResponse:
         Call POST /pets.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (X_Trace,),
             body=body,
             media_type=media_type,
@@ -224,7 +224,7 @@ class DefaultWithRawResponse:
         Call GET /owners.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (limit,),
             options=options,
             response_media_type=response_media_type,
@@ -252,7 +252,7 @@ class DefaultWithStreamingResponse:
         Call GET /pets.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit, page, X_Trace),
             options=options,
             response_media_type=response_media_type,
@@ -271,7 +271,7 @@ class DefaultWithStreamingResponse:
         Call POST /pets.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (X_Trace,),
             body=body,
             media_type=media_type,
@@ -290,7 +290,7 @@ class DefaultWithStreamingResponse:
         Call GET /owners.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (limit,),
             options=options,
             response_media_type=response_media_type,

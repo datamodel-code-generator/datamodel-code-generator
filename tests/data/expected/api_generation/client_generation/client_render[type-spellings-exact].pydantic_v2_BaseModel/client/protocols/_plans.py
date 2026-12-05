@@ -10,7 +10,7 @@ from typing import Final
 
 from models import Sequence as Sequence_1
 
-from .. import _operations
+from .._operations import OPERATION_0
 from .._runtime.protocols.pagination import CursorPlan, PaginationPlan
 from .._runtime.protocols.records import BodySelector, ParameterTarget
 from .._runtime.protocols.references import OperationRef
@@ -27,7 +27,7 @@ def _items_0(
 PLAN_0: Final[PaginationPlan[Sequence_1, ListPetsResponse]] = PaginationPlan(
     helper_id='pets.all',
     operation=OperationRef(pointer='/paths/~1pets/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_0,
     items_selector=BodySelector(pointer='/items'),
     continuation=CursorPlan(

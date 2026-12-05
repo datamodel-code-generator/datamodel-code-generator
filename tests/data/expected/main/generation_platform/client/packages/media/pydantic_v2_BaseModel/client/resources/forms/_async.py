@@ -12,7 +12,26 @@ from typing import Any, Literal, overload
 import models
 from typing_extensions import Never
 
-from ... import _operations
+from ..._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+    OPERATION_5,
+    OPERATION_6,
+    OPERATION_7,
+    OPERATION_8,
+    OPERATION_9,
+    OPERATION_10,
+    OPERATION_11,
+    OPERATION_12,
+    OPERATION_15,
+    OPERATION_16,
+    OPERATION_17,
+    OPERATION_18,
+    OPERATION_19,
+)
 from ..._runtime.client.client import AsyncClientCore
 from ...bodies import AsyncMultipartBody, FormData, MultipartData
 from ...options import UNSET, RequestOptions
@@ -76,7 +95,7 @@ class AsyncFormsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (),
                 body=body,
                 media_type=media_type,
@@ -97,7 +116,7 @@ class AsyncFormsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -116,7 +135,7 @@ class AsyncFormsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_2,
+                OPERATION_2,
                 (),
                 options=options,
                 response_media_type=response_media_type,
@@ -135,7 +154,7 @@ class AsyncFormsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_3,
+                OPERATION_3,
                 (),
                 body=body,
                 media_type=media_type,
@@ -155,7 +174,7 @@ class AsyncFormsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_4,
+                OPERATION_4,
                 (),
                 body=body,
                 media_type=media_type,
@@ -197,7 +216,7 @@ class AsyncFormsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_5,
+                OPERATION_5,
                 (),
                 options=options,
                 response_media_type=response_media_type,
@@ -217,7 +236,7 @@ class AsyncFormsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_6,
+                OPERATION_6,
                 (),
                 body=body,
                 media_type=media_type,
@@ -238,7 +257,7 @@ class AsyncFormsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_7,
+                OPERATION_7,
                 (),
                 body=body,
                 media_type=media_type,
@@ -257,7 +276,7 @@ class AsyncFormsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_8,
+                OPERATION_8,
                 (),
                 options=options,
                 response_media_type=response_media_type,
@@ -300,7 +319,7 @@ class AsyncFormsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_9,
+                OPERATION_9,
                 (),
                 body=body,
                 media_type=media_type,
@@ -320,7 +339,7 @@ class AsyncFormsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_10,
+                OPERATION_10,
                 (),
                 body=body,
                 media_type=media_type,
@@ -340,7 +359,7 @@ class AsyncFormsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_11,
+                OPERATION_11,
                 (),
                 body=body,
                 media_type=media_type,
@@ -360,7 +379,7 @@ class AsyncFormsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_12,
+                OPERATION_12,
                 (),
                 body=body,
                 media_type=media_type,
@@ -380,7 +399,7 @@ class AsyncFormsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_15,
+                OPERATION_15,
                 (),
                 body=body,
                 media_type=media_type,
@@ -400,7 +419,7 @@ class AsyncFormsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_16,
+                OPERATION_16,
                 (),
                 body=body,
                 media_type=media_type,
@@ -420,7 +439,7 @@ class AsyncFormsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_17,
+                OPERATION_17,
                 (),
                 body=body,
                 media_type=media_type,
@@ -440,7 +459,7 @@ class AsyncFormsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_18,
+                OPERATION_18,
                 (),
                 body=body,
                 media_type=media_type,
@@ -460,7 +479,7 @@ class AsyncFormsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_19,
+                OPERATION_19,
                 (),
                 body=body,
                 media_type=media_type,
@@ -489,7 +508,7 @@ class AsyncFormsWithResponse:
         Call POST /forms.
         """
         return await self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             media_type=media_type,
@@ -508,7 +527,7 @@ class AsyncFormsWithResponse:
         Call POST /profiles.
         """
         return await self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -525,7 +544,7 @@ class AsyncFormsWithResponse:
         Call GET /profiles.
         """
         return await self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -542,7 +561,7 @@ class AsyncFormsWithResponse:
         Call POST /anything.
         """
         return await self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             body=body,
             media_type=media_type,
@@ -560,7 +579,7 @@ class AsyncFormsWithResponse:
         Call POST /attachments.
         """
         return await self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             media_type=media_type,
@@ -600,7 +619,7 @@ class AsyncFormsWithResponse:
         Call GET /attachments.
         """
         return await self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -618,7 +637,7 @@ class AsyncFormsWithResponse:
         Call POST /pairs.
         """
         return await self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             body=body,
             media_type=media_type,
@@ -637,7 +656,7 @@ class AsyncFormsWithResponse:
         Call POST /uploads.
         """
         return await self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             body=body,
             media_type=media_type,
@@ -654,7 +673,7 @@ class AsyncFormsWithResponse:
         Call GET /uploads.
         """
         return await self._core.execute(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -695,7 +714,7 @@ class AsyncFormsWithResponse:
         Call POST /avatars.
         """
         return await self._core.execute(
-            _operations.OPERATION_9,
+            OPERATION_9,
             (),
             body=body,
             media_type=media_type,
@@ -713,7 +732,7 @@ class AsyncFormsWithResponse:
         Call POST /scans.
         """
         return await self._core.execute(
-            _operations.OPERATION_10,
+            OPERATION_10,
             (),
             body=body,
             media_type=media_type,
@@ -731,7 +750,7 @@ class AsyncFormsWithResponse:
         Call POST /photos.
         """
         return await self._core.execute(
-            _operations.OPERATION_11,
+            OPERATION_11,
             (),
             body=body,
             media_type=media_type,
@@ -749,7 +768,7 @@ class AsyncFormsWithResponse:
         Call POST /labels.
         """
         return await self._core.execute(
-            _operations.OPERATION_12,
+            OPERATION_12,
             (),
             body=body,
             media_type=media_type,
@@ -767,7 +786,7 @@ class AsyncFormsWithResponse:
         Call POST /searches.
         """
         return await self._core.execute(
-            _operations.OPERATION_15,
+            OPERATION_15,
             (),
             body=body,
             media_type=media_type,
@@ -785,7 +804,7 @@ class AsyncFormsWithResponse:
         Call POST /covers.
         """
         return await self._core.execute(
-            _operations.OPERATION_16,
+            OPERATION_16,
             (),
             body=body,
             media_type=media_type,
@@ -803,7 +822,7 @@ class AsyncFormsWithResponse:
         Call POST /cards.
         """
         return await self._core.execute(
-            _operations.OPERATION_17,
+            OPERATION_17,
             (),
             body=body,
             media_type=media_type,
@@ -821,7 +840,7 @@ class AsyncFormsWithResponse:
         Call POST /stickers.
         """
         return await self._core.execute(
-            _operations.OPERATION_18,
+            OPERATION_18,
             (),
             body=body,
             media_type=media_type,
@@ -839,7 +858,7 @@ class AsyncFormsWithResponse:
         Call POST /albums.
         """
         return await self._core.execute(
-            _operations.OPERATION_19,
+            OPERATION_19,
             (),
             body=body,
             media_type=media_type,
@@ -867,7 +886,7 @@ class AsyncFormsWithRawResponse:
         Call POST /forms.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             media_type=media_type,
@@ -886,7 +905,7 @@ class AsyncFormsWithRawResponse:
         Call POST /profiles.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -903,7 +922,7 @@ class AsyncFormsWithRawResponse:
         Call GET /profiles.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -920,7 +939,7 @@ class AsyncFormsWithRawResponse:
         Call POST /anything.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             body=body,
             media_type=media_type,
@@ -938,7 +957,7 @@ class AsyncFormsWithRawResponse:
         Call POST /attachments.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             media_type=media_type,
@@ -957,7 +976,7 @@ class AsyncFormsWithRawResponse:
         Call GET /attachments.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -975,7 +994,7 @@ class AsyncFormsWithRawResponse:
         Call POST /pairs.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             body=body,
             media_type=media_type,
@@ -994,7 +1013,7 @@ class AsyncFormsWithRawResponse:
         Call POST /uploads.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             body=body,
             media_type=media_type,
@@ -1011,7 +1030,7 @@ class AsyncFormsWithRawResponse:
         Call GET /uploads.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1052,7 +1071,7 @@ class AsyncFormsWithRawResponse:
         Call POST /avatars.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_9,
+            OPERATION_9,
             (),
             body=body,
             media_type=media_type,
@@ -1070,7 +1089,7 @@ class AsyncFormsWithRawResponse:
         Call POST /scans.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_10,
+            OPERATION_10,
             (),
             body=body,
             media_type=media_type,
@@ -1088,7 +1107,7 @@ class AsyncFormsWithRawResponse:
         Call POST /photos.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_11,
+            OPERATION_11,
             (),
             body=body,
             media_type=media_type,
@@ -1106,7 +1125,7 @@ class AsyncFormsWithRawResponse:
         Call POST /labels.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_12,
+            OPERATION_12,
             (),
             body=body,
             media_type=media_type,
@@ -1124,7 +1143,7 @@ class AsyncFormsWithRawResponse:
         Call POST /searches.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_15,
+            OPERATION_15,
             (),
             body=body,
             media_type=media_type,
@@ -1142,7 +1161,7 @@ class AsyncFormsWithRawResponse:
         Call POST /covers.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_16,
+            OPERATION_16,
             (),
             body=body,
             media_type=media_type,
@@ -1160,7 +1179,7 @@ class AsyncFormsWithRawResponse:
         Call POST /cards.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_17,
+            OPERATION_17,
             (),
             body=body,
             media_type=media_type,
@@ -1178,7 +1197,7 @@ class AsyncFormsWithRawResponse:
         Call POST /stickers.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_18,
+            OPERATION_18,
             (),
             body=body,
             media_type=media_type,
@@ -1196,7 +1215,7 @@ class AsyncFormsWithRawResponse:
         Call POST /albums.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_19,
+            OPERATION_19,
             (),
             body=body,
             media_type=media_type,
@@ -1224,7 +1243,7 @@ class AsyncFormsWithStreamingResponse:
         Call POST /forms.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             media_type=media_type,
@@ -1243,7 +1262,7 @@ class AsyncFormsWithStreamingResponse:
         Call POST /profiles.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -1260,7 +1279,7 @@ class AsyncFormsWithStreamingResponse:
         Call GET /profiles.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1277,7 +1296,7 @@ class AsyncFormsWithStreamingResponse:
         Call POST /anything.
         """
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             body=body,
             media_type=media_type,
@@ -1295,7 +1314,7 @@ class AsyncFormsWithStreamingResponse:
         Call POST /attachments.
         """
         return self._core.stream(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             media_type=media_type,
@@ -1314,7 +1333,7 @@ class AsyncFormsWithStreamingResponse:
         Call GET /attachments.
         """
         return self._core.stream(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1332,7 +1351,7 @@ class AsyncFormsWithStreamingResponse:
         Call POST /pairs.
         """
         return self._core.stream(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             body=body,
             media_type=media_type,
@@ -1351,7 +1370,7 @@ class AsyncFormsWithStreamingResponse:
         Call POST /uploads.
         """
         return self._core.stream(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             body=body,
             media_type=media_type,
@@ -1368,7 +1387,7 @@ class AsyncFormsWithStreamingResponse:
         Call GET /uploads.
         """
         return self._core.stream(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1409,7 +1428,7 @@ class AsyncFormsWithStreamingResponse:
         Call POST /avatars.
         """
         return self._core.stream(
-            _operations.OPERATION_9,
+            OPERATION_9,
             (),
             body=body,
             media_type=media_type,
@@ -1427,7 +1446,7 @@ class AsyncFormsWithStreamingResponse:
         Call POST /scans.
         """
         return self._core.stream(
-            _operations.OPERATION_10,
+            OPERATION_10,
             (),
             body=body,
             media_type=media_type,
@@ -1445,7 +1464,7 @@ class AsyncFormsWithStreamingResponse:
         Call POST /photos.
         """
         return self._core.stream(
-            _operations.OPERATION_11,
+            OPERATION_11,
             (),
             body=body,
             media_type=media_type,
@@ -1463,7 +1482,7 @@ class AsyncFormsWithStreamingResponse:
         Call POST /labels.
         """
         return self._core.stream(
-            _operations.OPERATION_12,
+            OPERATION_12,
             (),
             body=body,
             media_type=media_type,
@@ -1481,7 +1500,7 @@ class AsyncFormsWithStreamingResponse:
         Call POST /searches.
         """
         return self._core.stream(
-            _operations.OPERATION_15,
+            OPERATION_15,
             (),
             body=body,
             media_type=media_type,
@@ -1499,7 +1518,7 @@ class AsyncFormsWithStreamingResponse:
         Call POST /covers.
         """
         return self._core.stream(
-            _operations.OPERATION_16,
+            OPERATION_16,
             (),
             body=body,
             media_type=media_type,
@@ -1517,7 +1536,7 @@ class AsyncFormsWithStreamingResponse:
         Call POST /cards.
         """
         return self._core.stream(
-            _operations.OPERATION_17,
+            OPERATION_17,
             (),
             body=body,
             media_type=media_type,
@@ -1535,7 +1554,7 @@ class AsyncFormsWithStreamingResponse:
         Call POST /stickers.
         """
         return self._core.stream(
-            _operations.OPERATION_18,
+            OPERATION_18,
             (),
             body=body,
             media_type=media_type,
@@ -1553,7 +1572,7 @@ class AsyncFormsWithStreamingResponse:
         Call POST /albums.
         """
         return self._core.stream(
-            _operations.OPERATION_19,
+            OPERATION_19,
             (),
             body=body,
             media_type=media_type,

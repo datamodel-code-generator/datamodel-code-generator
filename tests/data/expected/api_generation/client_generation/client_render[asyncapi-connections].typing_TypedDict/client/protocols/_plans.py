@@ -9,8 +9,15 @@ from typing import Final, Never
 
 import models
 
-from .. import _operations
 from .._generated import model_bindings
+from .._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+    OPERATION_5,
+)
 from .._runtime.protocols.records import BodySelector
 from .._runtime.protocols.references import OperationRef
 from .._runtime.protocols.websocket import ChannelPlan, MessageRoute
@@ -23,7 +30,7 @@ SOCKET_0: Final[
 ] = ChannelPlan(
     helper_id='v1_desk_region',
     operation=OperationRef(pointer='/channels/quotes'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     fingerprint='4bd2ca082482caf7c5169346045f35cba2740772a20ff6fd98dc47b7aa722fc0',
     send_routes=(
         MessageRoute(encoder=model_bindings.codec_3, tag='subscribe', key='kind'),
@@ -41,7 +48,7 @@ SOCKET_0: Final[
 SOCKET_1: Final[ChannelPlan[Never, models.QuotePayload]] = ChannelPlan(
     helper_id='primary',
     operation=OperationRef(pointer='/channels/primary'),
-    call=_operations.OPERATION_1,
+    call=OPERATION_1,
     fingerprint='775494f54b5d18dc083df27d642be50e5d8eefce2ef22ae8a624994ebc41ea67',
     send_codec='none',
     decoder=model_bindings.codec_8,
@@ -51,7 +58,7 @@ SOCKET_1: Final[ChannelPlan[Never, models.QuotePayload]] = ChannelPlan(
 SOCKET_2: Final[ChannelPlan[Never, models.QuotePayload]] = ChannelPlan(
     helper_id='secondary',
     operation=OperationRef(pointer='/channels/secondary'),
-    call=_operations.OPERATION_2,
+    call=OPERATION_2,
     fingerprint='d5bfe97413def5f6ae8b6d3c84cc350831b38d447eaefab45c7dcb655be2b7d1',
     send_codec='none',
     decoder=model_bindings.codec_9,
@@ -61,7 +68,7 @@ SOCKET_2: Final[ChannelPlan[Never, models.QuotePayload]] = ChannelPlan(
 SOCKET_3: Final[ChannelPlan[models.OrderPayload, models.OrderPayload]] = ChannelPlan(
     helper_id='remote',
     operation=OperationRef(pointer='/channels/remote'),
-    call=_operations.OPERATION_3,
+    call=OPERATION_3,
     fingerprint='374dfb87e107c48cf4644b2ee3b06944e1430cbb136c0face80bb125538c51ec',
     encoder=model_bindings.codec_10,
     decoder=model_bindings.codec_11,
@@ -73,7 +80,7 @@ SOCKET_4: Final[
 ] = ChannelPlan(
     helper_id='v1_mirror',
     operation=OperationRef(pointer='/channels/mirrored'),
-    call=_operations.OPERATION_4,
+    call=OPERATION_4,
     fingerprint='757b90589106b4e930834f6c6eeb6b9aa9e3784900793bf7e8ea2d93d112801d',
     send_codec='none',
     receive_routes=(
@@ -89,7 +96,7 @@ SOCKET_5: Final[ChannelPlan[Never, models.QuotePayload | models.AckPayload]] = (
     ChannelPlan(
         helper_id='v1_levels',
         operation=OperationRef(pointer='/channels/depthFirst'),
-        call=_operations.OPERATION_5,
+        call=OPERATION_5,
         fingerprint='3c2ddc8972192e9daea17cef3b4ccde7879f9ab6b72d25ae45faa835b3240caa',
         send_codec='none',
         receive_routes=(

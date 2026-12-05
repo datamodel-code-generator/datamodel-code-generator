@@ -9,7 +9,7 @@ from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal
 
-from ... import _operations
+from ..._operations import OPERATION_6
 from ..._runtime.client.client import ClientCore
 from ...options import RequestOptions
 from ...responses import RawResponse, Response
@@ -50,7 +50,7 @@ class ArchiveResource:
         Call GET /archive/{cursor}.
         """
         return self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -76,7 +76,7 @@ class ArchiveWithResponse:
         Call GET /archive/{cursor}.
         """
         return self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -102,7 +102,7 @@ class ArchiveWithRawResponse:
         Call GET /archive/{cursor}.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -128,7 +128,7 @@ class ArchiveWithStreamingResponse:
         Call GET /archive/{cursor}.
         """
         return self._core.stream(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (cursor,),
             options=options,
             response_media_type=response_media_type,

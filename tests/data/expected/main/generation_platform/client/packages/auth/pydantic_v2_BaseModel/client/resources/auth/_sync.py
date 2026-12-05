@@ -11,7 +11,34 @@ from typing import Literal
 
 import models
 
-from ... import _operations
+from ..._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+    OPERATION_5,
+    OPERATION_6,
+    OPERATION_7,
+    OPERATION_8,
+    OPERATION_9,
+    OPERATION_10,
+    OPERATION_11,
+    OPERATION_12,
+    OPERATION_13,
+    OPERATION_14,
+    OPERATION_15,
+    OPERATION_16,
+    OPERATION_17,
+    OPERATION_18,
+    OPERATION_19,
+    OPERATION_20,
+    OPERATION_21,
+    OPERATION_22,
+    OPERATION_23,
+    OPERATION_24,
+    OPERATION_25,
+)
 from ..._runtime.client.client import ClientCore
 from ...bodies import MultipartBody, SyncBinaryBody
 from ...options import UNSET, RequestOptions
@@ -79,7 +106,7 @@ class AuthResource:
         Call GET /inherited.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -95,7 +122,7 @@ class AuthResource:
         Call GET /anonymous.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -111,7 +138,7 @@ class AuthResource:
         Call GET /empty.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -127,7 +154,7 @@ class AuthResource:
         Call GET /optional.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -143,7 +170,7 @@ class AuthResource:
         Call GET /optional-token-first.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -159,7 +186,7 @@ class AuthResource:
         Call GET /and.
         """
         return self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -175,7 +202,7 @@ class AuthResource:
         Call GET /or.
         """
         return self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -191,7 +218,7 @@ class AuthResource:
         Call GET /authorization-or.
         """
         return self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -207,7 +234,7 @@ class AuthResource:
         Call GET /api-key/header.
         """
         return self._core.execute(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -223,7 +250,7 @@ class AuthResource:
         Call GET /api-key/query.
         """
         return self._core.execute(
-            _operations.OPERATION_9,
+            OPERATION_9,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -239,7 +266,7 @@ class AuthResource:
         Call GET /api-key/cookie.
         """
         return self._core.execute(
-            _operations.OPERATION_10,
+            OPERATION_10,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -259,7 +286,7 @@ class AuthResource:
         Call GET /api-key/cookie-parameters.
         """
         return self._core.execute(
-            _operations.OPERATION_11,
+            OPERATION_11,
             (theme, page, X_Trace, filter),
             options=options,
             response_media_type=response_media_type,
@@ -275,7 +302,7 @@ class AuthResource:
         Call GET /basic.
         """
         return self._core.execute(
-            _operations.OPERATION_12,
+            OPERATION_12,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -291,7 +318,7 @@ class AuthResource:
         Call GET /bearer.
         """
         return self._core.execute(
-            _operations.OPERATION_13,
+            OPERATION_13,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -307,7 +334,7 @@ class AuthResource:
         Call GET /alias.
         """
         return self._core.execute(
-            _operations.OPERATION_14,
+            OPERATION_14,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -323,7 +350,7 @@ class AuthResource:
         Call GET /oauth/read.
         """
         return self._core.execute(
-            _operations.OPERATION_15,
+            OPERATION_15,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -339,7 +366,7 @@ class AuthResource:
         Call GET /oauth/scopes.
         """
         return self._core.execute(
-            _operations.OPERATION_16,
+            OPERATION_16,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -355,7 +382,7 @@ class AuthResource:
         Call GET /oauth/empty.
         """
         return self._core.execute(
-            _operations.OPERATION_17,
+            OPERATION_17,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -371,7 +398,7 @@ class AuthResource:
         Call GET /openid/read.
         """
         return self._core.execute(
-            _operations.OPERATION_18,
+            OPERATION_18,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -387,7 +414,7 @@ class AuthResource:
         Call GET /challenge-less.
         """
         return self._core.execute(
-            _operations.OPERATION_19,
+            OPERATION_19,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -405,7 +432,7 @@ class AuthResource:
         Call POST /unsafe.
         """
         return self._core.execute(
-            _operations.OPERATION_20,
+            OPERATION_20,
             (),
             body=body,
             media_type=media_type,
@@ -425,7 +452,7 @@ class AuthResource:
         Call POST /idempotent.
         """
         return self._core.execute(
-            _operations.OPERATION_21,
+            OPERATION_21,
             (),
             body=body,
             media_type=media_type,
@@ -443,7 +470,7 @@ class AuthResource:
         Call GET /never.
         """
         return self._core.execute(
-            _operations.OPERATION_22,
+            OPERATION_22,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -459,7 +486,7 @@ class AuthResource:
         Call GET /vendor.
         """
         return self._core.execute(
-            _operations.OPERATION_23,
+            OPERATION_23,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -477,7 +504,7 @@ class AuthResource:
         Call PUT /signed.
         """
         return self._core.execute(
-            _operations.OPERATION_24,
+            OPERATION_24,
             (),
             body=body,
             media_type=media_type,
@@ -497,7 +524,7 @@ class AuthResource:
         Call POST /signed-multipart.
         """
         return self._core.execute(
-            _operations.OPERATION_25,
+            OPERATION_25,
             (),
             body=body,
             media_type=media_type,
@@ -524,7 +551,7 @@ class AuthWithResponse:
         Call GET /inherited.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -540,7 +567,7 @@ class AuthWithResponse:
         Call GET /anonymous.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -556,7 +583,7 @@ class AuthWithResponse:
         Call GET /empty.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -572,7 +599,7 @@ class AuthWithResponse:
         Call GET /optional.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -588,7 +615,7 @@ class AuthWithResponse:
         Call GET /optional-token-first.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -604,7 +631,7 @@ class AuthWithResponse:
         Call GET /and.
         """
         return self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -620,7 +647,7 @@ class AuthWithResponse:
         Call GET /or.
         """
         return self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -636,7 +663,7 @@ class AuthWithResponse:
         Call GET /authorization-or.
         """
         return self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -652,7 +679,7 @@ class AuthWithResponse:
         Call GET /api-key/header.
         """
         return self._core.execute(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -668,7 +695,7 @@ class AuthWithResponse:
         Call GET /api-key/query.
         """
         return self._core.execute(
-            _operations.OPERATION_9,
+            OPERATION_9,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -684,7 +711,7 @@ class AuthWithResponse:
         Call GET /api-key/cookie.
         """
         return self._core.execute(
-            _operations.OPERATION_10,
+            OPERATION_10,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -704,7 +731,7 @@ class AuthWithResponse:
         Call GET /api-key/cookie-parameters.
         """
         return self._core.execute(
-            _operations.OPERATION_11,
+            OPERATION_11,
             (theme, page, X_Trace, filter),
             options=options,
             response_media_type=response_media_type,
@@ -720,7 +747,7 @@ class AuthWithResponse:
         Call GET /basic.
         """
         return self._core.execute(
-            _operations.OPERATION_12,
+            OPERATION_12,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -736,7 +763,7 @@ class AuthWithResponse:
         Call GET /bearer.
         """
         return self._core.execute(
-            _operations.OPERATION_13,
+            OPERATION_13,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -752,7 +779,7 @@ class AuthWithResponse:
         Call GET /alias.
         """
         return self._core.execute(
-            _operations.OPERATION_14,
+            OPERATION_14,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -768,7 +795,7 @@ class AuthWithResponse:
         Call GET /oauth/read.
         """
         return self._core.execute(
-            _operations.OPERATION_15,
+            OPERATION_15,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -784,7 +811,7 @@ class AuthWithResponse:
         Call GET /oauth/scopes.
         """
         return self._core.execute(
-            _operations.OPERATION_16,
+            OPERATION_16,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -800,7 +827,7 @@ class AuthWithResponse:
         Call GET /oauth/empty.
         """
         return self._core.execute(
-            _operations.OPERATION_17,
+            OPERATION_17,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -816,7 +843,7 @@ class AuthWithResponse:
         Call GET /openid/read.
         """
         return self._core.execute(
-            _operations.OPERATION_18,
+            OPERATION_18,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -832,7 +859,7 @@ class AuthWithResponse:
         Call GET /challenge-less.
         """
         return self._core.execute(
-            _operations.OPERATION_19,
+            OPERATION_19,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -850,7 +877,7 @@ class AuthWithResponse:
         Call POST /unsafe.
         """
         return self._core.execute(
-            _operations.OPERATION_20,
+            OPERATION_20,
             (),
             body=body,
             media_type=media_type,
@@ -870,7 +897,7 @@ class AuthWithResponse:
         Call POST /idempotent.
         """
         return self._core.execute(
-            _operations.OPERATION_21,
+            OPERATION_21,
             (),
             body=body,
             media_type=media_type,
@@ -888,7 +915,7 @@ class AuthWithResponse:
         Call GET /never.
         """
         return self._core.execute(
-            _operations.OPERATION_22,
+            OPERATION_22,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -904,7 +931,7 @@ class AuthWithResponse:
         Call GET /vendor.
         """
         return self._core.execute(
-            _operations.OPERATION_23,
+            OPERATION_23,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -922,7 +949,7 @@ class AuthWithResponse:
         Call PUT /signed.
         """
         return self._core.execute(
-            _operations.OPERATION_24,
+            OPERATION_24,
             (),
             body=body,
             media_type=media_type,
@@ -942,7 +969,7 @@ class AuthWithResponse:
         Call POST /signed-multipart.
         """
         return self._core.execute(
-            _operations.OPERATION_25,
+            OPERATION_25,
             (),
             body=body,
             media_type=media_type,
@@ -969,7 +996,7 @@ class AuthWithRawResponse:
         Call GET /inherited.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -985,7 +1012,7 @@ class AuthWithRawResponse:
         Call GET /anonymous.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1001,7 +1028,7 @@ class AuthWithRawResponse:
         Call GET /empty.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1017,7 +1044,7 @@ class AuthWithRawResponse:
         Call GET /optional.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1033,7 +1060,7 @@ class AuthWithRawResponse:
         Call GET /optional-token-first.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1049,7 +1076,7 @@ class AuthWithRawResponse:
         Call GET /and.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1065,7 +1092,7 @@ class AuthWithRawResponse:
         Call GET /or.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1081,7 +1108,7 @@ class AuthWithRawResponse:
         Call GET /authorization-or.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1097,7 +1124,7 @@ class AuthWithRawResponse:
         Call GET /api-key/header.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1113,7 +1140,7 @@ class AuthWithRawResponse:
         Call GET /api-key/query.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_9,
+            OPERATION_9,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1129,7 +1156,7 @@ class AuthWithRawResponse:
         Call GET /api-key/cookie.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_10,
+            OPERATION_10,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1149,7 +1176,7 @@ class AuthWithRawResponse:
         Call GET /api-key/cookie-parameters.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_11,
+            OPERATION_11,
             (theme, page, X_Trace, filter),
             options=options,
             response_media_type=response_media_type,
@@ -1165,7 +1192,7 @@ class AuthWithRawResponse:
         Call GET /basic.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_12,
+            OPERATION_12,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1181,7 +1208,7 @@ class AuthWithRawResponse:
         Call GET /bearer.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_13,
+            OPERATION_13,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1197,7 +1224,7 @@ class AuthWithRawResponse:
         Call GET /alias.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_14,
+            OPERATION_14,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1213,7 +1240,7 @@ class AuthWithRawResponse:
         Call GET /oauth/read.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_15,
+            OPERATION_15,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1229,7 +1256,7 @@ class AuthWithRawResponse:
         Call GET /oauth/scopes.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_16,
+            OPERATION_16,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1245,7 +1272,7 @@ class AuthWithRawResponse:
         Call GET /oauth/empty.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_17,
+            OPERATION_17,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1261,7 +1288,7 @@ class AuthWithRawResponse:
         Call GET /openid/read.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_18,
+            OPERATION_18,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1277,7 +1304,7 @@ class AuthWithRawResponse:
         Call GET /challenge-less.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_19,
+            OPERATION_19,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1295,7 +1322,7 @@ class AuthWithRawResponse:
         Call POST /unsafe.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_20,
+            OPERATION_20,
             (),
             body=body,
             media_type=media_type,
@@ -1315,7 +1342,7 @@ class AuthWithRawResponse:
         Call POST /idempotent.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_21,
+            OPERATION_21,
             (),
             body=body,
             media_type=media_type,
@@ -1333,7 +1360,7 @@ class AuthWithRawResponse:
         Call GET /never.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_22,
+            OPERATION_22,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1349,7 +1376,7 @@ class AuthWithRawResponse:
         Call GET /vendor.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_23,
+            OPERATION_23,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1367,7 +1394,7 @@ class AuthWithRawResponse:
         Call PUT /signed.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_24,
+            OPERATION_24,
             (),
             body=body,
             media_type=media_type,
@@ -1387,7 +1414,7 @@ class AuthWithRawResponse:
         Call POST /signed-multipart.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_25,
+            OPERATION_25,
             (),
             body=body,
             media_type=media_type,
@@ -1414,7 +1441,7 @@ class AuthWithStreamingResponse:
         Call GET /inherited.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1430,7 +1457,7 @@ class AuthWithStreamingResponse:
         Call GET /anonymous.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1446,7 +1473,7 @@ class AuthWithStreamingResponse:
         Call GET /empty.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1462,7 +1489,7 @@ class AuthWithStreamingResponse:
         Call GET /optional.
         """
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1478,7 +1505,7 @@ class AuthWithStreamingResponse:
         Call GET /optional-token-first.
         """
         return self._core.stream(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1494,7 +1521,7 @@ class AuthWithStreamingResponse:
         Call GET /and.
         """
         return self._core.stream(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1510,7 +1537,7 @@ class AuthWithStreamingResponse:
         Call GET /or.
         """
         return self._core.stream(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1526,7 +1553,7 @@ class AuthWithStreamingResponse:
         Call GET /authorization-or.
         """
         return self._core.stream(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1542,7 +1569,7 @@ class AuthWithStreamingResponse:
         Call GET /api-key/header.
         """
         return self._core.stream(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1558,7 +1585,7 @@ class AuthWithStreamingResponse:
         Call GET /api-key/query.
         """
         return self._core.stream(
-            _operations.OPERATION_9,
+            OPERATION_9,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1574,7 +1601,7 @@ class AuthWithStreamingResponse:
         Call GET /api-key/cookie.
         """
         return self._core.stream(
-            _operations.OPERATION_10,
+            OPERATION_10,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1594,7 +1621,7 @@ class AuthWithStreamingResponse:
         Call GET /api-key/cookie-parameters.
         """
         return self._core.stream(
-            _operations.OPERATION_11,
+            OPERATION_11,
             (theme, page, X_Trace, filter),
             options=options,
             response_media_type=response_media_type,
@@ -1610,7 +1637,7 @@ class AuthWithStreamingResponse:
         Call GET /basic.
         """
         return self._core.stream(
-            _operations.OPERATION_12,
+            OPERATION_12,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1626,7 +1653,7 @@ class AuthWithStreamingResponse:
         Call GET /bearer.
         """
         return self._core.stream(
-            _operations.OPERATION_13,
+            OPERATION_13,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1642,7 +1669,7 @@ class AuthWithStreamingResponse:
         Call GET /alias.
         """
         return self._core.stream(
-            _operations.OPERATION_14,
+            OPERATION_14,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1658,7 +1685,7 @@ class AuthWithStreamingResponse:
         Call GET /oauth/read.
         """
         return self._core.stream(
-            _operations.OPERATION_15,
+            OPERATION_15,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1674,7 +1701,7 @@ class AuthWithStreamingResponse:
         Call GET /oauth/scopes.
         """
         return self._core.stream(
-            _operations.OPERATION_16,
+            OPERATION_16,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1690,7 +1717,7 @@ class AuthWithStreamingResponse:
         Call GET /oauth/empty.
         """
         return self._core.stream(
-            _operations.OPERATION_17,
+            OPERATION_17,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1706,7 +1733,7 @@ class AuthWithStreamingResponse:
         Call GET /openid/read.
         """
         return self._core.stream(
-            _operations.OPERATION_18,
+            OPERATION_18,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1722,7 +1749,7 @@ class AuthWithStreamingResponse:
         Call GET /challenge-less.
         """
         return self._core.stream(
-            _operations.OPERATION_19,
+            OPERATION_19,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1740,7 +1767,7 @@ class AuthWithStreamingResponse:
         Call POST /unsafe.
         """
         return self._core.stream(
-            _operations.OPERATION_20,
+            OPERATION_20,
             (),
             body=body,
             media_type=media_type,
@@ -1760,7 +1787,7 @@ class AuthWithStreamingResponse:
         Call POST /idempotent.
         """
         return self._core.stream(
-            _operations.OPERATION_21,
+            OPERATION_21,
             (),
             body=body,
             media_type=media_type,
@@ -1778,7 +1805,7 @@ class AuthWithStreamingResponse:
         Call GET /never.
         """
         return self._core.stream(
-            _operations.OPERATION_22,
+            OPERATION_22,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1794,7 +1821,7 @@ class AuthWithStreamingResponse:
         Call GET /vendor.
         """
         return self._core.stream(
-            _operations.OPERATION_23,
+            OPERATION_23,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1812,7 +1839,7 @@ class AuthWithStreamingResponse:
         Call PUT /signed.
         """
         return self._core.stream(
-            _operations.OPERATION_24,
+            OPERATION_24,
             (),
             body=body,
             media_type=media_type,
@@ -1832,7 +1859,7 @@ class AuthWithStreamingResponse:
         Call POST /signed-multipart.
         """
         return self._core.stream(
-            _operations.OPERATION_25,
+            OPERATION_25,
             (),
             body=body,
             media_type=media_type,

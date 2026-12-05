@@ -8,7 +8,7 @@ from __future__ import annotations
 from contextlib import AbstractContextManager
 from functools import cached_property
 
-from ... import _operations
+from ..._operations import OPERATION_0
 from ..._runtime.client.client import ClientCore
 from ...options import RequestOptions
 from ...responses import RawResponse, Response
@@ -47,7 +47,7 @@ class DefaultResource:
         Call GET /status.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
         ).data
@@ -70,7 +70,7 @@ class DefaultWithResponse:
         Call GET /status.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
         )
@@ -93,7 +93,7 @@ class DefaultWithRawResponse:
         Call GET /status.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
         )
@@ -116,7 +116,7 @@ class DefaultWithStreamingResponse:
         Call GET /status.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
         )

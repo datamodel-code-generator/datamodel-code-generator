@@ -319,7 +319,7 @@ The method of `get_pet`, from `app/client/resources/pets/_sync.py`, shows what a
         Call GET /pets/{petId}.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (pet_id,),
             options=options,
             response_media_type=response_media_type,

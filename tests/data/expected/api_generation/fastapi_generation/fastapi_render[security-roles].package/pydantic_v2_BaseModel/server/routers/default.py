@@ -10,7 +10,6 @@ from fastapi import APIRouter, Depends, Security, params
 from fastapi.responses import Response
 from fastapi.security import HTTPAuthorizationCredentials
 
-from .. import security
 from .._generated import contract
 from .._generated.contract import OperationDependencies
 from .._runtime.server.application import Wiring, build, checked
@@ -21,6 +20,7 @@ from .._runtime.server.security import (
     PrincipalT,
     authenticate,
 )
+from ..security import bearer, key, oauth
 from ..services import DefaultService
 
 
@@ -45,12 +45,12 @@ def _add_billing(
 
     async def billing_principal(
         *,
-        key: Annotated[
-            str | None, Security(security.key, scopes=['Billing Admin', 'Auditor'])
+        key_1: Annotated[
+            str | None, Security(key, scopes=['Billing Admin', 'Auditor'])
         ],
-        bearer: Annotated[
+        bearer_1: Annotated[
             HTTPAuthorizationCredentials | None,
-            Security(security.bearer, scopes=['Billing Admin']),
+            Security(bearer, scopes=['Billing Admin']),
         ],
     ) -> PrincipalT:
         return await authenticate(
@@ -58,7 +58,7 @@ def _add_billing(
                 (('key', ('Billing Admin', 'Auditor')),),
                 (('bearer', ('Billing Admin',)),),
             ),
-            {'key': key, 'bearer': bearer},
+            {'key': key_1, 'bearer': bearer_1},
             billing_authorize,
             'APIKey, Bearer',
         )
@@ -102,13 +102,11 @@ def _add_tokens(
 
     async def tokens_principal(
         *,
-        oauth: Annotated[
-            str | None, Security(security.oauth, scopes=['read', 'write:pets'])
-        ],
+        oauth_1: Annotated[str | None, Security(oauth, scopes=['read', 'write:pets'])],
     ) -> PrincipalT:
         return await authenticate(
             ((('oauth', ('read', 'write:pets')),),),
-            {'oauth': oauth},
+            {'oauth': oauth_1},
             tokens_authorize,
             'Bearer',
         )

@@ -8,7 +8,7 @@ from __future__ import annotations
 from contextlib import AbstractAsyncContextManager
 from functools import cached_property
 
-from .... import _operations
+from ...._operations import OPERATION_3
 from ...._runtime.client.client import AsyncClientCore
 from ....options import RequestOptions
 from ....responses import AsyncRawResponse, Response
@@ -48,7 +48,7 @@ class AsyncAdminUsersResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_3,
+                OPERATION_3,
                 (),
                 options=options,
             )
@@ -72,7 +72,7 @@ class AsyncAdminUsersWithResponse:
         Call GET /admin/users.
         """
         return await self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
         )
@@ -95,7 +95,7 @@ class AsyncAdminUsersWithRawResponse:
         Call GET /admin/users.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
         )
@@ -118,7 +118,7 @@ class AsyncAdminUsersWithStreamingResponse:
         Call GET /admin/users.
         """
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
         )

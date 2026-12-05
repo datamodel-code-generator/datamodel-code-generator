@@ -9,7 +9,7 @@ from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal
 
-from ... import _operations
+from ..._operations import OPERATION_4, OPERATION_5
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -50,7 +50,7 @@ class LabelsResource:
         Call GET /labels.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (after,),
             options=options,
             response_media_type=response_media_type,
@@ -67,7 +67,7 @@ class LabelsResource:
         Call GET /label-sets.
         """
         return self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (after,),
             options=options,
             response_media_type=response_media_type,
@@ -93,7 +93,7 @@ class LabelsWithResponse:
         Call GET /labels.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (after,),
             options=options,
             response_media_type=response_media_type,
@@ -110,7 +110,7 @@ class LabelsWithResponse:
         Call GET /label-sets.
         """
         return self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (after,),
             options=options,
             response_media_type=response_media_type,
@@ -136,7 +136,7 @@ class LabelsWithRawResponse:
         Call GET /labels.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (after,),
             options=options,
             response_media_type=response_media_type,
@@ -153,7 +153,7 @@ class LabelsWithRawResponse:
         Call GET /label-sets.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (after,),
             options=options,
             response_media_type=response_media_type,
@@ -179,7 +179,7 @@ class LabelsWithStreamingResponse:
         Call GET /labels.
         """
         return self._core.stream(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (after,),
             options=options,
             response_media_type=response_media_type,
@@ -196,7 +196,7 @@ class LabelsWithStreamingResponse:
         Call GET /label-sets.
         """
         return self._core.stream(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (after,),
             options=options,
             response_media_type=response_media_type,

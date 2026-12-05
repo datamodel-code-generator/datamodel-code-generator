@@ -11,7 +11,7 @@ from typing import Literal
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_0, OPERATION_1
 from ..._runtime.client.client import AsyncClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import AsyncRawResponse, Response
@@ -54,7 +54,7 @@ class AsyncPetsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -74,7 +74,7 @@ class AsyncPetsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -104,7 +104,7 @@ class AsyncPetsWithResponse:
         Call GET /pets.
         """
         return await self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit, cursor),
             options=options,
             response_media_type=response_media_type,
@@ -122,7 +122,7 @@ class AsyncPetsWithResponse:
         Call POST /pets.
         """
         return await self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -151,7 +151,7 @@ class AsyncPetsWithRawResponse:
         Call GET /pets.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit, cursor),
             options=options,
             response_media_type=response_media_type,
@@ -169,7 +169,7 @@ class AsyncPetsWithRawResponse:
         Call POST /pets.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -198,7 +198,7 @@ class AsyncPetsWithStreamingResponse:
         Call GET /pets.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit, cursor),
             options=options,
             response_media_type=response_media_type,
@@ -216,7 +216,7 @@ class AsyncPetsWithStreamingResponse:
         Call POST /pets.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,

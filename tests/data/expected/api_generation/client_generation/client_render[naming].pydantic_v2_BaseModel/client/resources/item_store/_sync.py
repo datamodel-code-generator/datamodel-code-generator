@@ -11,7 +11,7 @@ from typing import Literal, overload
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_0, OPERATION_1
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -62,7 +62,7 @@ class ItemStoreResource:
         Call GET /items/{itemId}.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (
                 itemId,
                 itemId_1,
@@ -116,7 +116,7 @@ class ItemStoreResource:
         Call POST /items.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (name,),
             body=body,
             fields=(name_1, count),
@@ -154,7 +154,7 @@ class ItemStoreWithResponse:
         Call GET /items/{itemId}.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (
                 itemId,
                 itemId_1,
@@ -208,7 +208,7 @@ class ItemStoreWithResponse:
         Call POST /items.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (name,),
             body=body,
             fields=(name_1, count),
@@ -246,7 +246,7 @@ class ItemStoreWithRawResponse:
         Call GET /items/{itemId}.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (
                 itemId,
                 itemId_1,
@@ -300,7 +300,7 @@ class ItemStoreWithRawResponse:
         Call POST /items.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (name,),
             body=body,
             fields=(name_1, count),
@@ -338,7 +338,7 @@ class ItemStoreWithStreamingResponse:
         Call GET /items/{itemId}.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (
                 itemId,
                 itemId_1,
@@ -392,7 +392,7 @@ class ItemStoreWithStreamingResponse:
         Call POST /items.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (name,),
             body=body,
             fields=(name_1, count),

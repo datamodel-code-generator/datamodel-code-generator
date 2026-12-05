@@ -8,7 +8,7 @@ from __future__ import annotations
 from contextlib import AbstractContextManager
 from functools import cached_property
 
-from ... import _operations
+from ..._operations import OPERATION_1
 from ..._runtime.client.client import ClientCore
 from ...options import RequestOptions
 from ...responses import RawResponse, Response
@@ -51,7 +51,7 @@ class StoreResource:
         Call GET /files/{fileName}.{ext}.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (fileName, ext, class_, two_factor),
             options=options,
         ).data
@@ -78,7 +78,7 @@ class StoreWithResponse:
         Call GET /files/{fileName}.{ext}.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (fileName, ext, class_, two_factor),
             options=options,
         )
@@ -105,7 +105,7 @@ class StoreWithRawResponse:
         Call GET /files/{fileName}.{ext}.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (fileName, ext, class_, two_factor),
             options=options,
         )
@@ -132,7 +132,7 @@ class StoreWithStreamingResponse:
         Call GET /files/{fileName}.{ext}.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (fileName, ext, class_, two_factor),
             options=options,
         )

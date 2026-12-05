@@ -9,8 +9,8 @@ from typing import Final, Never
 
 import models
 
-from .. import _operations
 from .._generated import model_bindings
+from .._operations import OPERATION_0, OPERATION_1, OPERATION_2, OPERATION_3
 from .._runtime.protocols.records import BodySelector
 from .._runtime.protocols.references import OperationRef
 from .._runtime.protocols.streams import EventPlan
@@ -19,7 +19,7 @@ from .._runtime.protocols.websocket import ChannelPlan
 STREAM_0: Final[EventPlan[models.Price]] = EventPlan(
     helper_id='prices',
     operation=OperationRef(pointer='/channels/prices'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     media='text/event-stream',
     event=model_bindings.codec_4,
 )
@@ -28,7 +28,7 @@ STREAM_0: Final[EventPlan[models.Price]] = EventPlan(
 STREAM_1: Final[EventPlan[models.Created | models.Deleted]] = EventPlan(
     helper_id='activity',
     operation=OperationRef(pointer='/channels/activity'),
-    call=_operations.OPERATION_1,
+    call=OPERATION_1,
     media='text/event-stream',
     routes=(('created', model_bindings.codec_5), ('deleted', model_bindings.codec_6)),
     discriminator=BodySelector(pointer='/type'),
@@ -38,7 +38,7 @@ STREAM_1: Final[EventPlan[models.Created | models.Deleted]] = EventPlan(
 STREAM_2: Final[EventPlan[models.Trade]] = EventPlan(
     helper_id='trades',
     operation=OperationRef(pointer='/channels/trades'),
-    call=_operations.OPERATION_2,
+    call=OPERATION_2,
     media='text/event-stream',
     event=model_bindings.codec_7,
 )
@@ -47,7 +47,7 @@ STREAM_2: Final[EventPlan[models.Trade]] = EventPlan(
 SOCKET_0: Final[ChannelPlan[Never, str]] = ChannelPlan(
     helper_id='chat',
     operation=OperationRef(pointer='/channels/chat'),
-    call=_operations.OPERATION_3,
+    call=OPERATION_3,
     fingerprint='da69ebcec37bcb54cf61e81ba46bc42d42ae272aed7d57282da3e17a81b824b6',
     send_codec='none',
     receive_codec='utf8',

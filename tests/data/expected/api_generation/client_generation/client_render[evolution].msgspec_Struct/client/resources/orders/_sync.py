@@ -11,7 +11,7 @@ from typing import Literal
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_0
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -53,7 +53,7 @@ class OrdersResource:
         Call GET /orders/{orderId}.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (orderId, view),
             options=options,
             response_media_type=response_media_type,
@@ -80,7 +80,7 @@ class OrdersWithResponse:
         Call GET /orders/{orderId}.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (orderId, view),
             options=options,
             response_media_type=response_media_type,
@@ -107,7 +107,7 @@ class OrdersWithRawResponse:
         Call GET /orders/{orderId}.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (orderId, view),
             options=options,
             response_media_type=response_media_type,
@@ -134,7 +134,7 @@ class OrdersWithStreamingResponse:
         Call GET /orders/{orderId}.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (orderId, view),
             options=options,
             response_media_type=response_media_type,

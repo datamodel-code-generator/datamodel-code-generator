@@ -9,7 +9,18 @@ from contextlib import AbstractAsyncContextManager
 from functools import cached_property
 from typing import Literal
 
-from ... import _operations
+from ..._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+    OPERATION_5,
+    OPERATION_6,
+    OPERATION_7,
+    OPERATION_8,
+    OPERATION_9,
+)
 from ..._runtime.client.client import AsyncClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import AsyncRawResponse, Response
@@ -62,7 +73,7 @@ class AsyncHeadersResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (X_Request_Key,),
                 options=options,
                 response_media_type=response_media_type,
@@ -80,7 +91,7 @@ class AsyncHeadersResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 options=options,
                 response_media_type=response_media_type,
@@ -98,7 +109,7 @@ class AsyncHeadersResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_2,
+                OPERATION_2,
                 (),
                 options=options,
                 response_media_type=response_media_type,
@@ -116,7 +127,7 @@ class AsyncHeadersResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_3,
+                OPERATION_3,
                 (),
                 options=options,
                 response_media_type=response_media_type,
@@ -134,7 +145,7 @@ class AsyncHeadersResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_4,
+                OPERATION_4,
                 (),
                 options=options,
                 response_media_type=response_media_type,
@@ -152,7 +163,7 @@ class AsyncHeadersResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_5,
+                OPERATION_5,
                 (),
                 options=options,
                 response_media_type=response_media_type,
@@ -170,7 +181,7 @@ class AsyncHeadersResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_6,
+                OPERATION_6,
                 (),
                 options=options,
                 response_media_type=response_media_type,
@@ -188,7 +199,7 @@ class AsyncHeadersResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_7,
+                OPERATION_7,
                 (),
                 options=options,
                 response_media_type=response_media_type,
@@ -207,7 +218,7 @@ class AsyncHeadersResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_8,
+                OPERATION_8,
                 (X_Retry_Control,),
                 options=options,
                 response_media_type=response_media_type,
@@ -225,7 +236,7 @@ class AsyncHeadersResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_9,
+                OPERATION_9,
                 (),
                 options=options,
                 response_media_type=response_media_type,
@@ -252,7 +263,7 @@ class AsyncHeadersWithResponse:
         Call POST /parameter.
         """
         return await self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (X_Request_Key,),
             options=options,
             response_media_type=response_media_type,
@@ -268,7 +279,7 @@ class AsyncHeadersWithResponse:
         Call POST /api-key.
         """
         return await self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -284,7 +295,7 @@ class AsyncHeadersWithResponse:
         Call POST /bearer.
         """
         return await self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -300,7 +311,7 @@ class AsyncHeadersWithResponse:
         Call POST /oauth.
         """
         return await self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -316,7 +327,7 @@ class AsyncHeadersWithResponse:
         Call POST /openid.
         """
         return await self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -332,7 +343,7 @@ class AsyncHeadersWithResponse:
         Call POST /cookie.
         """
         return await self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -348,7 +359,7 @@ class AsyncHeadersWithResponse:
         Call POST /query.
         """
         return await self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -364,7 +375,7 @@ class AsyncHeadersWithResponse:
         Call POST /ignored.
         """
         return await self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -381,7 +392,7 @@ class AsyncHeadersWithResponse:
         Call POST /direction.
         """
         return await self._core.execute(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (X_Retry_Control,),
             options=options,
             response_media_type=response_media_type,
@@ -397,7 +408,7 @@ class AsyncHeadersWithResponse:
         Call POST /unused.
         """
         return await self._core.execute(
-            _operations.OPERATION_9,
+            OPERATION_9,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -423,7 +434,7 @@ class AsyncHeadersWithRawResponse:
         Call POST /parameter.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (X_Request_Key,),
             options=options,
             response_media_type=response_media_type,
@@ -439,7 +450,7 @@ class AsyncHeadersWithRawResponse:
         Call POST /api-key.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -455,7 +466,7 @@ class AsyncHeadersWithRawResponse:
         Call POST /bearer.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -471,7 +482,7 @@ class AsyncHeadersWithRawResponse:
         Call POST /oauth.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -487,7 +498,7 @@ class AsyncHeadersWithRawResponse:
         Call POST /openid.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -503,7 +514,7 @@ class AsyncHeadersWithRawResponse:
         Call POST /cookie.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -519,7 +530,7 @@ class AsyncHeadersWithRawResponse:
         Call POST /query.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -535,7 +546,7 @@ class AsyncHeadersWithRawResponse:
         Call POST /ignored.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -552,7 +563,7 @@ class AsyncHeadersWithRawResponse:
         Call POST /direction.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (X_Retry_Control,),
             options=options,
             response_media_type=response_media_type,
@@ -568,7 +579,7 @@ class AsyncHeadersWithRawResponse:
         Call POST /unused.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_9,
+            OPERATION_9,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -594,7 +605,7 @@ class AsyncHeadersWithStreamingResponse:
         Call POST /parameter.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (X_Request_Key,),
             options=options,
             response_media_type=response_media_type,
@@ -610,7 +621,7 @@ class AsyncHeadersWithStreamingResponse:
         Call POST /api-key.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -626,7 +637,7 @@ class AsyncHeadersWithStreamingResponse:
         Call POST /bearer.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -642,7 +653,7 @@ class AsyncHeadersWithStreamingResponse:
         Call POST /oauth.
         """
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -658,7 +669,7 @@ class AsyncHeadersWithStreamingResponse:
         Call POST /openid.
         """
         return self._core.stream(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -674,7 +685,7 @@ class AsyncHeadersWithStreamingResponse:
         Call POST /cookie.
         """
         return self._core.stream(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -690,7 +701,7 @@ class AsyncHeadersWithStreamingResponse:
         Call POST /query.
         """
         return self._core.stream(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -706,7 +717,7 @@ class AsyncHeadersWithStreamingResponse:
         Call POST /ignored.
         """
         return self._core.stream(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -723,7 +734,7 @@ class AsyncHeadersWithStreamingResponse:
         Call POST /direction.
         """
         return self._core.stream(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (X_Retry_Control,),
             options=options,
             response_media_type=response_media_type,
@@ -739,7 +750,7 @@ class AsyncHeadersWithStreamingResponse:
         Call POST /unused.
         """
         return self._core.stream(
-            _operations.OPERATION_9,
+            OPERATION_9,
             (),
             options=options,
             response_media_type=response_media_type,

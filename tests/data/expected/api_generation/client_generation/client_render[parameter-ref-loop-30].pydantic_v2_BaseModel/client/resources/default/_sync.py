@@ -10,7 +10,7 @@ from functools import cached_property
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_0
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -50,7 +50,7 @@ class DefaultResource:
         Call GET /items.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit,),
             options=options,
         ).data
@@ -74,7 +74,7 @@ class DefaultWithResponse:
         Call GET /items.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit,),
             options=options,
         )
@@ -98,7 +98,7 @@ class DefaultWithRawResponse:
         Call GET /items.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit,),
             options=options,
         )
@@ -122,7 +122,7 @@ class DefaultWithStreamingResponse:
         Call GET /items.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit,),
             options=options,
         )

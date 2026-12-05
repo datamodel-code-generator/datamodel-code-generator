@@ -11,7 +11,7 @@ from typing import Literal, overload
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_20, OPERATION_21, OPERATION_22, OPERATION_23
 from ..._runtime.client.client import AsyncClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import AsyncRawResponse, Response
@@ -148,7 +148,7 @@ class AsyncDocumentsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_20,
+                OPERATION_20,
                 (),
                 body=body,
                 media_type=media_type,
@@ -171,7 +171,7 @@ class AsyncDocumentsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_21,
+                OPERATION_21,
                 (id, filter, X_Mode),
                 options=options,
                 response_media_type=response_media_type,
@@ -190,7 +190,7 @@ class AsyncDocumentsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_22,
+                OPERATION_22,
                 (),
                 body=body,
                 media_type=media_type,
@@ -234,7 +234,7 @@ class AsyncDocumentsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_23,
+                OPERATION_23,
                 (),
                 body=body,
                 media_type=media_type,
@@ -351,7 +351,7 @@ class AsyncDocumentsWithResponse:
         Call POST /documents.
         """
         return await self._core.execute(
-            _operations.OPERATION_20,
+            OPERATION_20,
             (),
             body=body,
             media_type=media_type,
@@ -372,7 +372,7 @@ class AsyncDocumentsWithResponse:
         Call GET /documents/{id}.
         """
         return await self._core.execute(
-            _operations.OPERATION_21,
+            OPERATION_21,
             (id, filter, X_Mode),
             options=options,
             response_media_type=response_media_type,
@@ -389,7 +389,7 @@ class AsyncDocumentsWithResponse:
         Call POST /notes.
         """
         return await self._core.execute(
-            _operations.OPERATION_22,
+            OPERATION_22,
             (),
             body=body,
             media_type=media_type,
@@ -431,7 +431,7 @@ class AsyncDocumentsWithResponse:
         Call PUT /notes.
         """
         return await self._core.execute(
-            _operations.OPERATION_23,
+            OPERATION_23,
             (),
             body=body,
             media_type=media_type,
@@ -493,7 +493,7 @@ class AsyncDocumentsWithRawResponse:
         Call POST /documents.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_20,
+            OPERATION_20,
             (),
             body=body,
             media_type=media_type,
@@ -514,7 +514,7 @@ class AsyncDocumentsWithRawResponse:
         Call GET /documents/{id}.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_21,
+            OPERATION_21,
             (id, filter, X_Mode),
             options=options,
             response_media_type=response_media_type,
@@ -531,7 +531,7 @@ class AsyncDocumentsWithRawResponse:
         Call POST /notes.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_22,
+            OPERATION_22,
             (),
             body=body,
             media_type=media_type,
@@ -573,7 +573,7 @@ class AsyncDocumentsWithRawResponse:
         Call PUT /notes.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_23,
+            OPERATION_23,
             (),
             body=body,
             media_type=media_type,
@@ -635,7 +635,7 @@ class AsyncDocumentsWithStreamingResponse:
         Call POST /documents.
         """
         return self._core.stream(
-            _operations.OPERATION_20,
+            OPERATION_20,
             (),
             body=body,
             media_type=media_type,
@@ -656,7 +656,7 @@ class AsyncDocumentsWithStreamingResponse:
         Call GET /documents/{id}.
         """
         return self._core.stream(
-            _operations.OPERATION_21,
+            OPERATION_21,
             (id, filter, X_Mode),
             options=options,
             response_media_type=response_media_type,
@@ -673,7 +673,7 @@ class AsyncDocumentsWithStreamingResponse:
         Call POST /notes.
         """
         return self._core.stream(
-            _operations.OPERATION_22,
+            OPERATION_22,
             (),
             body=body,
             media_type=media_type,
@@ -715,7 +715,7 @@ class AsyncDocumentsWithStreamingResponse:
         Call PUT /notes.
         """
         return self._core.stream(
-            _operations.OPERATION_23,
+            OPERATION_23,
             (),
             body=body,
             media_type=media_type,

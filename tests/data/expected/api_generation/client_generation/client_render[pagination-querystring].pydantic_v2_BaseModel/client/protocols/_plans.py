@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Final
 
-from .. import _operations
+from .._operations import OPERATION_0, OPERATION_1
 from .._runtime.protocols.pagination import CursorPlan, PageBinding, PaginationPlan
 from .._runtime.protocols.records import (
     BodySelector,
@@ -51,7 +51,7 @@ def _items_3(
 PLAN_0: Final[PaginationPlan[str, SearchResponse]] = PaginationPlan(
     helper_id='search.all',
     operation=OperationRef(pointer='/paths/~1search/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_0,
     items_selector=BodySelector(pointer=''),
     continuation=CursorPlan(
@@ -67,7 +67,7 @@ PLAN_0: Final[PaginationPlan[str, SearchResponse]] = PaginationPlan(
 PLAN_1: Final[PaginationPlan[str, SearchResponse]] = PaginationPlan(
     helper_id='search.fixed',
     operation=OperationRef(pointer='/paths/~1search/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_1,
     items_selector=BodySelector(pointer=''),
     continuation=CursorPlan(
@@ -88,7 +88,7 @@ PLAN_1: Final[PaginationPlan[str, SearchResponse]] = PaginationPlan(
 PLAN_2: Final[PaginationPlan[str, SearchResponse]] = PaginationPlan(
     helper_id='search.next',
     operation=OperationRef(pointer='/paths/~1search/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_2,
     items_selector=BodySelector(pointer=''),
     continuation=CursorPlan(
@@ -104,7 +104,7 @@ PLAN_2: Final[PaginationPlan[str, SearchResponse]] = PaginationPlan(
 PLAN_3: Final[PaginationPlan[str, LookupResponse]] = PaginationPlan(
     helper_id='lookup.all',
     operation=OperationRef(pointer='/paths/~1lookup/get'),
-    call=_operations.OPERATION_1,
+    call=OPERATION_1,
     items=_items_3,
     items_selector=BodySelector(pointer=''),
     continuation=CursorPlan(

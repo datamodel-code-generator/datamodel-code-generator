@@ -9,7 +9,7 @@ from contextlib import AbstractAsyncContextManager
 from functools import cached_property
 from typing import Literal
 
-from ... import _operations
+from ..._operations import OPERATION_2
 from ..._runtime.client.client import AsyncClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import AsyncRawResponse, Response
@@ -51,7 +51,7 @@ class AsyncLooseResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_2,
+                OPERATION_2,
                 (cursor,),
                 options=options,
                 response_media_type=response_media_type,
@@ -78,7 +78,7 @@ class AsyncLooseWithResponse:
         Call GET /loose.
         """
         return await self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -104,7 +104,7 @@ class AsyncLooseWithRawResponse:
         Call GET /loose.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -130,7 +130,7 @@ class AsyncLooseWithStreamingResponse:
         Call GET /loose.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (cursor,),
             options=options,
             response_media_type=response_media_type,

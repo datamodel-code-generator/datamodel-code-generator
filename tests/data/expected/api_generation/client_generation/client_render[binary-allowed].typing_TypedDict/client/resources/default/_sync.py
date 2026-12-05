@@ -11,7 +11,13 @@ from typing import Literal
 
 import models
 
-from ... import _operations
+from ..._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+)
 from ..._runtime.client.client import ClientCore
 from ...bodies import MultipartBody, SyncBinaryBody
 from ...options import UNSET, RequestOptions
@@ -62,7 +68,7 @@ class DefaultResource:
         Call POST /files.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (digest,),
             body=body,
             media_type=media_type,
@@ -82,7 +88,7 @@ class DefaultResource:
         Call POST /uploads.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (pageSize,),
             body=body,
             media_type=media_type,
@@ -101,7 +107,7 @@ class DefaultResource:
         Call POST /marks.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             body=body,
             media_type=media_type,
@@ -121,7 +127,7 @@ class DefaultResource:
         Call POST /stamps.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             body=body,
             media_type=media_type,
@@ -141,7 +147,7 @@ class DefaultResource:
         Call POST /records.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             media_type=media_type,
@@ -171,7 +177,7 @@ class DefaultWithResponse:
         Call POST /files.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (digest,),
             body=body,
             media_type=media_type,
@@ -191,7 +197,7 @@ class DefaultWithResponse:
         Call POST /uploads.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (pageSize,),
             body=body,
             media_type=media_type,
@@ -210,7 +216,7 @@ class DefaultWithResponse:
         Call POST /marks.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             body=body,
             media_type=media_type,
@@ -230,7 +236,7 @@ class DefaultWithResponse:
         Call POST /stamps.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             body=body,
             media_type=media_type,
@@ -250,7 +256,7 @@ class DefaultWithResponse:
         Call POST /records.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             media_type=media_type,
@@ -280,7 +286,7 @@ class DefaultWithRawResponse:
         Call POST /files.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (digest,),
             body=body,
             media_type=media_type,
@@ -300,7 +306,7 @@ class DefaultWithRawResponse:
         Call POST /uploads.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (pageSize,),
             body=body,
             media_type=media_type,
@@ -319,7 +325,7 @@ class DefaultWithRawResponse:
         Call POST /marks.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             body=body,
             media_type=media_type,
@@ -339,7 +345,7 @@ class DefaultWithRawResponse:
         Call POST /stamps.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             body=body,
             media_type=media_type,
@@ -359,7 +365,7 @@ class DefaultWithRawResponse:
         Call POST /records.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             media_type=media_type,
@@ -389,7 +395,7 @@ class DefaultWithStreamingResponse:
         Call POST /files.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (digest,),
             body=body,
             media_type=media_type,
@@ -409,7 +415,7 @@ class DefaultWithStreamingResponse:
         Call POST /uploads.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (pageSize,),
             body=body,
             media_type=media_type,
@@ -428,7 +434,7 @@ class DefaultWithStreamingResponse:
         Call POST /marks.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             body=body,
             media_type=media_type,
@@ -448,7 +454,7 @@ class DefaultWithStreamingResponse:
         Call POST /stamps.
         """
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             body=body,
             media_type=media_type,
@@ -468,7 +474,7 @@ class DefaultWithStreamingResponse:
         Call POST /records.
         """
         return self._core.stream(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             media_type=media_type,

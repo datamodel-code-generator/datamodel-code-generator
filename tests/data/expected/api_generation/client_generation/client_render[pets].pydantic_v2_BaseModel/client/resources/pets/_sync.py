@@ -11,7 +11,15 @@ from typing import Literal, overload
 
 import models
 
-from ... import _operations
+from ..._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+    OPERATION_6,
+    OPERATION_7,
+)
 from ..._runtime.client.client import ClientCore
 from ...bodies import MultipartBody
 from ...options import UNSET, RequestOptions
@@ -70,7 +78,7 @@ class PetsResource:
         Call GET /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit, labels, X_Trace, session),
             options=options,
             response_media_type=response_media_type,
@@ -106,7 +114,7 @@ class PetsResource:
         Create a pet "quoted" \\ escaped.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -149,7 +157,7 @@ class PetsResource:
         Call GET /pets/{petId}.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (petId,),
             options=options,
             response_media_type=response_media_type,
@@ -165,7 +173,7 @@ class PetsResource:
         Call DELETE /pets/{petId}.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (petId,),
             options=options,
         ).data
@@ -180,7 +188,7 @@ class PetsResource:
         Call HEAD /pets/{petId}.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (petId,),
             options=options,
         ).data
@@ -197,7 +205,7 @@ class PetsResource:
         Call POST /pets/{petId}/files.
         """
         return self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (petId,),
             body=body,
             media_type=media_type,
@@ -215,7 +223,7 @@ class PetsResource:
         Call GET /pets/{petId}/files.
         """
         return self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (petId,),
             options=options,
             response_media_type=response_media_type,
@@ -244,7 +252,7 @@ class PetsWithResponse:
         Call GET /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit, labels, X_Trace, session),
             options=options,
             response_media_type=response_media_type,
@@ -280,7 +288,7 @@ class PetsWithResponse:
         Create a pet "quoted" \\ escaped.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -323,7 +331,7 @@ class PetsWithResponse:
         Call GET /pets/{petId}.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (petId,),
             options=options,
             response_media_type=response_media_type,
@@ -339,7 +347,7 @@ class PetsWithResponse:
         Call DELETE /pets/{petId}.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (petId,),
             options=options,
         )
@@ -354,7 +362,7 @@ class PetsWithResponse:
         Call HEAD /pets/{petId}.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (petId,),
             options=options,
         )
@@ -371,7 +379,7 @@ class PetsWithResponse:
         Call POST /pets/{petId}/files.
         """
         return self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (petId,),
             body=body,
             media_type=media_type,
@@ -389,7 +397,7 @@ class PetsWithResponse:
         Call GET /pets/{petId}/files.
         """
         return self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (petId,),
             options=options,
             response_media_type=response_media_type,
@@ -418,7 +426,7 @@ class PetsWithRawResponse:
         Call GET /pets.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit, labels, X_Trace, session),
             options=options,
             response_media_type=response_media_type,
@@ -454,7 +462,7 @@ class PetsWithRawResponse:
         Create a pet "quoted" \\ escaped.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -473,7 +481,7 @@ class PetsWithRawResponse:
         Call GET /pets/{petId}.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (petId,),
             options=options,
             response_media_type=response_media_type,
@@ -489,7 +497,7 @@ class PetsWithRawResponse:
         Call DELETE /pets/{petId}.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (petId,),
             options=options,
         )
@@ -504,7 +512,7 @@ class PetsWithRawResponse:
         Call HEAD /pets/{petId}.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (petId,),
             options=options,
         )
@@ -521,7 +529,7 @@ class PetsWithRawResponse:
         Call POST /pets/{petId}/files.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (petId,),
             body=body,
             media_type=media_type,
@@ -539,7 +547,7 @@ class PetsWithRawResponse:
         Call GET /pets/{petId}/files.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (petId,),
             options=options,
             response_media_type=response_media_type,
@@ -568,7 +576,7 @@ class PetsWithStreamingResponse:
         Call GET /pets.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit, labels, X_Trace, session),
             options=options,
             response_media_type=response_media_type,
@@ -604,7 +612,7 @@ class PetsWithStreamingResponse:
         Create a pet "quoted" \\ escaped.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -623,7 +631,7 @@ class PetsWithStreamingResponse:
         Call GET /pets/{petId}.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (petId,),
             options=options,
             response_media_type=response_media_type,
@@ -639,7 +647,7 @@ class PetsWithStreamingResponse:
         Call DELETE /pets/{petId}.
         """
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (petId,),
             options=options,
         )
@@ -654,7 +662,7 @@ class PetsWithStreamingResponse:
         Call HEAD /pets/{petId}.
         """
         return self._core.stream(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (petId,),
             options=options,
         )
@@ -671,7 +679,7 @@ class PetsWithStreamingResponse:
         Call POST /pets/{petId}/files.
         """
         return self._core.stream(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (petId,),
             body=body,
             media_type=media_type,
@@ -689,7 +697,7 @@ class PetsWithStreamingResponse:
         Call GET /pets/{petId}/files.
         """
         return self._core.stream(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (petId,),
             options=options,
             response_media_type=response_media_type,

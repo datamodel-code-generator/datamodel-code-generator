@@ -102,6 +102,8 @@ if TYPE_CHECKING:
 
 _METADATA: Final = frozenset({"Field", "StringConstraints"})
 _SETTINGS: Final = ("dependencies", "operation_dependencies", "prefix")
+_ROUTE_TABLES: Final = ("LITERAL_ROUTES", "TEMPLATED_ROUTES")
+"""The route tables of a routes module, which the application registers in this order."""
 _EXPORTS: Final = (
     ("_generated.contract", "OperationDependencies"),
     ("_runtime.server.application", "validation_error_handler"),
@@ -785,8 +787,12 @@ class ServerRenderer:  # ruff: ignore[too-many-public-methods]
         services = [group.stem for group in groups]
         services_name = NameScope({*BUILDER_NAMES, *services}).claim("Services")
         module = Module(self.types, {*BUILDER_NAMES, services_name, *(services if single else ())}, level=1)
-        modules = [module.local("", "routes")] if single else [module.local("routers", stem) for stem in services]
-        routes = [*(f"*{name}.LITERAL_ROUTES" for name in modules), *(f"*{name}.TEMPLATED_ROUTES" for name in modules)]
+        modules = [] if single else [module.local("routers", stem) for stem in services]
+        routes = (
+            [f"*{module.local('routes', table)}" for table in _ROUTE_TABLES]
+            if single
+            else [f"*{name}.{table}" for table in _ROUTE_TABLES for name in modules]
+        )
         secured = bool(self.plan.schemes)
         final = module.name("typing", "Final")
         options = subscript_text("dict", ("str", module.name("typing", "Any")))
@@ -950,21 +956,19 @@ class ServerRenderer:  # ruff: ignore[too-many-public-methods]
             for scheme, needed in requirement:
                 scopes.setdefault(scheme, {}).update(dict.fromkeys(needed))
         schemes = {scheme.name: scheme for scheme in self.plan.schemes}
-        security = module.local("", "security")
+        objects = {scheme: module.local("security", self.scheme_names[scheme]) for scheme in scopes}
         annotated, depends = module.name("typing", "Annotated"), module.name("fastapi", "Security")
         anonymous = spec.security.anonymous
         authenticate = module.local(
             "_runtime.server.security", "authenticate_anonymous" if anonymous else "authenticate"
         )
         authorize = locals_["authorize"]
-        scope = NameScope((authorize, authenticate, *keyword.kwlist))
+        scope = NameScope((authorize, authenticate, *objects.values(), *keyword.kwlist))
         names: dict[str, str] = {}
         parameters: list[Parameter] = []
         for scheme, needed in scopes.items():
             local = names[scheme] = scope.claim(self.scheme_names[scheme])
-            arguments = f"{security}.{self.scheme_names[scheme]}" + (
-                f", scopes={stable_repr(list(needed))}" if needed else ""
-            )
+            arguments = objects[scheme] + (f", scopes={stable_repr(list(needed))}" if needed else "")
             kind = _credential_type(module, schemes[scheme])
             parameters.append(Parameter(local, subscript_text(annotated, (kind, f"{depends}({arguments})"))))
         challenge = ", ".join(

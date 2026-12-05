@@ -11,7 +11,7 @@ from typing import Literal
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_0
 from ..._runtime.client.client import AsyncClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import AsyncRawResponse, Response
@@ -54,7 +54,7 @@ class AsyncOrdersResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (orderId, view),
                 options=options,
                 response_media_type=response_media_type,
@@ -82,7 +82,7 @@ class AsyncOrdersWithResponse:
         Call GET /orders/{orderId}.
         """
         return await self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (orderId, view),
             options=options,
             response_media_type=response_media_type,
@@ -109,7 +109,7 @@ class AsyncOrdersWithRawResponse:
         Call GET /orders/{orderId}.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (orderId, view),
             options=options,
             response_media_type=response_media_type,
@@ -136,7 +136,7 @@ class AsyncOrdersWithStreamingResponse:
         Call GET /orders/{orderId}.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (orderId, view),
             options=options,
             response_media_type=response_media_type,

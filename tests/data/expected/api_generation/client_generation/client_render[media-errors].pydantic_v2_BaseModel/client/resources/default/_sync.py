@@ -11,7 +11,7 @@ from typing import Literal
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_0
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -52,7 +52,7 @@ class DefaultResource:
         Call POST /union-parts.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             media_type=media_type,
@@ -79,7 +79,7 @@ class DefaultWithResponse:
         Call POST /union-parts.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             media_type=media_type,
@@ -106,7 +106,7 @@ class DefaultWithRawResponse:
         Call POST /union-parts.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             media_type=media_type,
@@ -133,7 +133,7 @@ class DefaultWithStreamingResponse:
         Call POST /union-parts.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             media_type=media_type,

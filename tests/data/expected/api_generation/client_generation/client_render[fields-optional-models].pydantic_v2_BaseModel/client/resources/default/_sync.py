@@ -12,7 +12,16 @@ from typing import Literal, overload
 
 import models
 
-from ... import _operations
+from ..._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+    OPERATION_5,
+    OPERATION_6,
+    OPERATION_7,
+)
 from ..._runtime.client.client import ClientCore
 from ...bodies import MultipartBody
 from ...options import UNSET, RequestOptions
@@ -138,7 +147,7 @@ class DefaultResource:
         Call POST /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (tag,),
             body=body,
             fields=(name, kind, pet_tag, birthDate, owner, secret),
@@ -205,7 +214,7 @@ class DefaultResource:
         Call PATCH /pets/{petId}.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (petId,),
             body=body,
             fields=(name, tag),
@@ -260,7 +269,7 @@ class DefaultResource:
         Call POST /pets/{petId}/visits.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (petId,),
             body=body,
             fields=(note, visit_options),
@@ -280,7 +289,7 @@ class DefaultResource:
         Call PUT /pets/{petId}/owner.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (petId,),
             body=body,
             media_type=media_type,
@@ -320,7 +329,7 @@ class DefaultResource:
         Call POST /owners.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             fields=(email, nickName),
@@ -361,7 +370,7 @@ class DefaultResource:
         Call PUT /pets/{petId}/labels.
         """
         return self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (petId,),
             body=body,
             fields=(size,),
@@ -381,7 +390,7 @@ class DefaultResource:
         Call PUT /pets/{petId}/photo.
         """
         return self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (petId,),
             body=body,
             media_type=media_type,
@@ -424,7 +433,7 @@ class DefaultResource:
         Call PUT /pets/{petId}/records.
         """
         return self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (petId,),
             body=body,
             fields=(name, tag),
@@ -526,7 +535,7 @@ class DefaultWithResponse:
         Call POST /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (tag,),
             body=body,
             fields=(name, kind, pet_tag, birthDate, owner, secret),
@@ -593,7 +602,7 @@ class DefaultWithResponse:
         Call PATCH /pets/{petId}.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (petId,),
             body=body,
             fields=(name, tag),
@@ -648,7 +657,7 @@ class DefaultWithResponse:
         Call POST /pets/{petId}/visits.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (petId,),
             body=body,
             fields=(note, visit_options),
@@ -668,7 +677,7 @@ class DefaultWithResponse:
         Call PUT /pets/{petId}/owner.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (petId,),
             body=body,
             media_type=media_type,
@@ -708,7 +717,7 @@ class DefaultWithResponse:
         Call POST /owners.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             fields=(email, nickName),
@@ -749,7 +758,7 @@ class DefaultWithResponse:
         Call PUT /pets/{petId}/labels.
         """
         return self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (petId,),
             body=body,
             fields=(size,),
@@ -769,7 +778,7 @@ class DefaultWithResponse:
         Call PUT /pets/{petId}/photo.
         """
         return self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (petId,),
             body=body,
             media_type=media_type,
@@ -812,7 +821,7 @@ class DefaultWithResponse:
         Call PUT /pets/{petId}/records.
         """
         return self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (petId,),
             body=body,
             fields=(name, tag),
@@ -914,7 +923,7 @@ class DefaultWithRawResponse:
         Call POST /pets.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (tag,),
             body=body,
             fields=(name, kind, pet_tag, birthDate, owner, secret),
@@ -981,7 +990,7 @@ class DefaultWithRawResponse:
         Call PATCH /pets/{petId}.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (petId,),
             body=body,
             fields=(name, tag),
@@ -1036,7 +1045,7 @@ class DefaultWithRawResponse:
         Call POST /pets/{petId}/visits.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (petId,),
             body=body,
             fields=(note, visit_options),
@@ -1056,7 +1065,7 @@ class DefaultWithRawResponse:
         Call PUT /pets/{petId}/owner.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (petId,),
             body=body,
             media_type=media_type,
@@ -1096,7 +1105,7 @@ class DefaultWithRawResponse:
         Call POST /owners.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             fields=(email, nickName),
@@ -1137,7 +1146,7 @@ class DefaultWithRawResponse:
         Call PUT /pets/{petId}/labels.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (petId,),
             body=body,
             fields=(size,),
@@ -1157,7 +1166,7 @@ class DefaultWithRawResponse:
         Call PUT /pets/{petId}/photo.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (petId,),
             body=body,
             media_type=media_type,
@@ -1200,7 +1209,7 @@ class DefaultWithRawResponse:
         Call PUT /pets/{petId}/records.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (petId,),
             body=body,
             fields=(name, tag),
@@ -1302,7 +1311,7 @@ class DefaultWithStreamingResponse:
         Call POST /pets.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (tag,),
             body=body,
             fields=(name, kind, pet_tag, birthDate, owner, secret),
@@ -1369,7 +1378,7 @@ class DefaultWithStreamingResponse:
         Call PATCH /pets/{petId}.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (petId,),
             body=body,
             fields=(name, tag),
@@ -1424,7 +1433,7 @@ class DefaultWithStreamingResponse:
         Call POST /pets/{petId}/visits.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (petId,),
             body=body,
             fields=(note, visit_options),
@@ -1444,7 +1453,7 @@ class DefaultWithStreamingResponse:
         Call PUT /pets/{petId}/owner.
         """
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (petId,),
             body=body,
             media_type=media_type,
@@ -1484,7 +1493,7 @@ class DefaultWithStreamingResponse:
         Call POST /owners.
         """
         return self._core.stream(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             fields=(email, nickName),
@@ -1525,7 +1534,7 @@ class DefaultWithStreamingResponse:
         Call PUT /pets/{petId}/labels.
         """
         return self._core.stream(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (petId,),
             body=body,
             fields=(size,),
@@ -1545,7 +1554,7 @@ class DefaultWithStreamingResponse:
         Call PUT /pets/{petId}/photo.
         """
         return self._core.stream(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (petId,),
             body=body,
             media_type=media_type,
@@ -1588,7 +1597,7 @@ class DefaultWithStreamingResponse:
         Call PUT /pets/{petId}/records.
         """
         return self._core.stream(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (petId,),
             body=body,
             fields=(name, tag),

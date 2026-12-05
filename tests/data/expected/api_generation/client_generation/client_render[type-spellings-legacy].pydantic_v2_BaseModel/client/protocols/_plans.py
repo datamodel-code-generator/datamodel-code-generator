@@ -9,7 +9,7 @@ from typing import Final, Optional, Union
 
 import models
 
-from .. import _operations
+from .._operations import OPERATION_2, OPERATION_3
 from .._runtime.protocols.pagination import PageBinding
 from .._runtime.protocols.polling import PollingPlan
 from .._runtime.protocols.records import BodySelector, ParameterTarget
@@ -36,10 +36,10 @@ PLAN_0: Final[
 ] = PollingPlan(
     helper_id='jobs.run',
     operation=OperationRef(pointer='/paths/~1jobs/post'),
-    create=_operations.OPERATION_2,
+    create=OPERATION_2,
     accepted=(202,),
     poll_operation=OperationRef(pointer='/paths/~1jobs~1{jobId}/get'),
-    poll=_operations.OPERATION_3,
+    poll=OPERATION_3,
     state=BodySelector(pointer='/status'),
     pending=('running',),
     succeeded=('done',),

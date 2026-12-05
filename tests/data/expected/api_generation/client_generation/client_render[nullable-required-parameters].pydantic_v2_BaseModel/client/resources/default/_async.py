@@ -10,7 +10,7 @@ from functools import cached_property
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_0
 from ..._runtime.client.client import AsyncClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import AsyncRawResponse, Response
@@ -63,7 +63,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (
                     id,
                     q,
@@ -114,7 +114,7 @@ class AsyncDefaultWithResponse:
         Call GET /items/{id}.
         """
         return await self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (
                 id,
                 q,
@@ -164,7 +164,7 @@ class AsyncDefaultWithRawResponse:
         Call GET /items/{id}.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (
                 id,
                 q,
@@ -214,7 +214,7 @@ class AsyncDefaultWithStreamingResponse:
         Call GET /items/{id}.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (
                 id,
                 q,

@@ -11,7 +11,7 @@ from typing import Literal
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_0, OPERATION_1
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -52,7 +52,7 @@ class DefaultResource:
         Call GET /search.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (criteria,),
             options=options,
             response_media_type=response_media_type,
@@ -69,7 +69,7 @@ class DefaultResource:
         Call GET /lookup.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (filter,),
             options=options,
             response_media_type=response_media_type,
@@ -95,7 +95,7 @@ class DefaultWithResponse:
         Call GET /search.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (criteria,),
             options=options,
             response_media_type=response_media_type,
@@ -112,7 +112,7 @@ class DefaultWithResponse:
         Call GET /lookup.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (filter,),
             options=options,
             response_media_type=response_media_type,
@@ -138,7 +138,7 @@ class DefaultWithRawResponse:
         Call GET /search.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (criteria,),
             options=options,
             response_media_type=response_media_type,
@@ -155,7 +155,7 @@ class DefaultWithRawResponse:
         Call GET /lookup.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (filter,),
             options=options,
             response_media_type=response_media_type,
@@ -181,7 +181,7 @@ class DefaultWithStreamingResponse:
         Call GET /search.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (criteria,),
             options=options,
             response_media_type=response_media_type,
@@ -198,7 +198,7 @@ class DefaultWithStreamingResponse:
         Call GET /lookup.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (filter,),
             options=options,
             response_media_type=response_media_type,

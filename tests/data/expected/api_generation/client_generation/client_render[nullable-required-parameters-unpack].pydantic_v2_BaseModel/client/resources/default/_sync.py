@@ -10,8 +10,8 @@ from functools import cached_property
 
 from typing_extensions import Unpack
 
-from ... import _operations
 from ..._generated.client_arguments import KEYWORDS_0, Operation0Arguments
+from ..._operations import OPERATION_0
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET
 from ...responses import RawResponse, Response
@@ -50,7 +50,7 @@ class DefaultResource:
         """
         KEYWORDS_0.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (
                 kwargs['id'],
                 kwargs['q'],
@@ -87,7 +87,7 @@ class DefaultWithResponse:
         """
         KEYWORDS_0.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (
                 kwargs['id'],
                 kwargs['q'],
@@ -124,7 +124,7 @@ class DefaultWithRawResponse:
         """
         KEYWORDS_0.check(kwargs)
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (
                 kwargs['id'],
                 kwargs['q'],
@@ -161,7 +161,7 @@ class DefaultWithStreamingResponse:
         """
         KEYWORDS_0.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (
                 kwargs['id'],
                 kwargs['q'],

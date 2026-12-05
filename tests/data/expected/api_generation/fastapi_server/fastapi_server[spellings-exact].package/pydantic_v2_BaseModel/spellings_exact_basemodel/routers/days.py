@@ -10,7 +10,6 @@ from fastapi import APIRouter, Body, Depends, Security, params
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBasicCredentials
 from spellings_exact_basemodel_models import Day
 
-from .. import security
 from .._generated import contract
 from .._generated.contract import OperationDependencies
 from .._runtime.server.application import Wiring, build, checked
@@ -21,6 +20,7 @@ from .._runtime.server.security import (
     PrincipalT,
     authenticate_anonymous,
 )
+from ..security import basic, bearer
 from ..services import DaysService
 
 
@@ -45,14 +45,12 @@ def _add_post_day(
 
     async def post_day_principal(
         *,
-        bearer: Annotated[
-            Optional[HTTPAuthorizationCredentials], Security(security.bearer)
-        ],
-        basic: Annotated[Optional[HTTPBasicCredentials], Security(security.basic)],
+        bearer_1: Annotated[Optional[HTTPAuthorizationCredentials], Security(bearer)],
+        basic_1: Annotated[Optional[HTTPBasicCredentials], Security(basic)],
     ) -> Optional[PrincipalT]:
         return await authenticate_anonymous(
             ((), (('bearer', ()),), (('basic', ()),)),
-            {'bearer': bearer, 'basic': basic},
+            {'bearer': bearer_1, 'basic': basic_1},
             post_day_authorize,
         )
 

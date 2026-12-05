@@ -11,7 +11,15 @@ from typing import Literal, overload
 
 import models
 
-from ... import _operations
+from ..._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+    OPERATION_6,
+    OPERATION_7,
+)
 from ..._runtime.client.client import AsyncClientCore
 from ...bodies import AsyncMultipartBody
 from ...options import UNSET, RequestOptions
@@ -71,7 +79,7 @@ class AsyncPetsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, labels, X_Trace, session),
                 options=options,
                 response_media_type=response_media_type,
@@ -109,7 +117,7 @@ class AsyncPetsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -154,7 +162,7 @@ class AsyncPetsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_2,
+                OPERATION_2,
                 (petId,),
                 options=options,
                 response_media_type=response_media_type,
@@ -172,7 +180,7 @@ class AsyncPetsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_3,
+                OPERATION_3,
                 (petId,),
                 options=options,
             )
@@ -189,7 +197,7 @@ class AsyncPetsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_4,
+                OPERATION_4,
                 (petId,),
                 options=options,
             )
@@ -208,7 +216,7 @@ class AsyncPetsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_6,
+                OPERATION_6,
                 (petId,),
                 body=body,
                 media_type=media_type,
@@ -228,7 +236,7 @@ class AsyncPetsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_7,
+                OPERATION_7,
                 (petId,),
                 options=options,
                 response_media_type=response_media_type,
@@ -258,7 +266,7 @@ class AsyncPetsWithResponse:
         Call GET /pets.
         """
         return await self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit, labels, X_Trace, session),
             options=options,
             response_media_type=response_media_type,
@@ -294,7 +302,7 @@ class AsyncPetsWithResponse:
         Create a pet "quoted" \\ escaped.
         """
         return await self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -337,7 +345,7 @@ class AsyncPetsWithResponse:
         Call GET /pets/{petId}.
         """
         return await self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (petId,),
             options=options,
             response_media_type=response_media_type,
@@ -353,7 +361,7 @@ class AsyncPetsWithResponse:
         Call DELETE /pets/{petId}.
         """
         return await self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (petId,),
             options=options,
         )
@@ -368,7 +376,7 @@ class AsyncPetsWithResponse:
         Call HEAD /pets/{petId}.
         """
         return await self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (petId,),
             options=options,
         )
@@ -385,7 +393,7 @@ class AsyncPetsWithResponse:
         Call POST /pets/{petId}/files.
         """
         return await self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (petId,),
             body=body,
             media_type=media_type,
@@ -403,7 +411,7 @@ class AsyncPetsWithResponse:
         Call GET /pets/{petId}/files.
         """
         return await self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (petId,),
             options=options,
             response_media_type=response_media_type,
@@ -432,7 +440,7 @@ class AsyncPetsWithRawResponse:
         Call GET /pets.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit, labels, X_Trace, session),
             options=options,
             response_media_type=response_media_type,
@@ -468,7 +476,7 @@ class AsyncPetsWithRawResponse:
         Create a pet "quoted" \\ escaped.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -487,7 +495,7 @@ class AsyncPetsWithRawResponse:
         Call GET /pets/{petId}.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (petId,),
             options=options,
             response_media_type=response_media_type,
@@ -503,7 +511,7 @@ class AsyncPetsWithRawResponse:
         Call DELETE /pets/{petId}.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (petId,),
             options=options,
         )
@@ -518,7 +526,7 @@ class AsyncPetsWithRawResponse:
         Call HEAD /pets/{petId}.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (petId,),
             options=options,
         )
@@ -535,7 +543,7 @@ class AsyncPetsWithRawResponse:
         Call POST /pets/{petId}/files.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (petId,),
             body=body,
             media_type=media_type,
@@ -553,7 +561,7 @@ class AsyncPetsWithRawResponse:
         Call GET /pets/{petId}/files.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (petId,),
             options=options,
             response_media_type=response_media_type,
@@ -582,7 +590,7 @@ class AsyncPetsWithStreamingResponse:
         Call GET /pets.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit, labels, X_Trace, session),
             options=options,
             response_media_type=response_media_type,
@@ -618,7 +626,7 @@ class AsyncPetsWithStreamingResponse:
         Create a pet "quoted" \\ escaped.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -637,7 +645,7 @@ class AsyncPetsWithStreamingResponse:
         Call GET /pets/{petId}.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (petId,),
             options=options,
             response_media_type=response_media_type,
@@ -653,7 +661,7 @@ class AsyncPetsWithStreamingResponse:
         Call DELETE /pets/{petId}.
         """
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (petId,),
             options=options,
         )
@@ -668,7 +676,7 @@ class AsyncPetsWithStreamingResponse:
         Call HEAD /pets/{petId}.
         """
         return self._core.stream(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (petId,),
             options=options,
         )
@@ -685,7 +693,7 @@ class AsyncPetsWithStreamingResponse:
         Call POST /pets/{petId}/files.
         """
         return self._core.stream(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (petId,),
             body=body,
             media_type=media_type,
@@ -703,7 +711,7 @@ class AsyncPetsWithStreamingResponse:
         Call GET /pets/{petId}/files.
         """
         return self._core.stream(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (petId,),
             options=options,
             response_media_type=response_media_type,

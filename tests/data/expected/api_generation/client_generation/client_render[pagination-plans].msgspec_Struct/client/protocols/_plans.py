@@ -11,7 +11,17 @@ from typing import Final
 import models
 from msgspec import UnsetType
 
-from .. import _operations
+from .._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+    OPERATION_5,
+    OPERATION_6,
+    OPERATION_7,
+    OPERATION_8,
+)
 from .._runtime.protocols.pagination import CursorPlan, PaginationPlan
 from .._runtime.protocols.records import (
     BodySelector,
@@ -117,7 +127,7 @@ def _items_10(
 PLAN_0: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
     helper_id='users.all',
     operation=OperationRef(pointer='/paths/~1users/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_0,
     items_selector=BodySelector(pointer='/data'),
     continuation=CursorPlan(
@@ -133,7 +143,7 @@ PLAN_0: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
 PLAN_1: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
     helper_id='users.by_header',
     operation=OperationRef(pointer='/paths/~1users/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_1,
     items_selector=BodySelector(pointer='/data'),
     continuation=CursorPlan(
@@ -150,7 +160,7 @@ PLAN_1: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
 PLAN_2: Final[PaginationPlan[models.User, SearchUsersResponse]] = PaginationPlan(
     helper_id='users.search',
     operation=OperationRef(pointer='/paths/~1users~1search/post'),
-    call=_operations.OPERATION_1,
+    call=OPERATION_1,
     items=_items_2,
     items_selector=BodySelector(pointer='/data'),
     continuation=CursorPlan(
@@ -167,7 +177,7 @@ PLAN_2: Final[PaginationPlan[models.User, SearchUsersResponse]] = PaginationPlan
 PLAN_3: Final[PaginationPlan[models.User, ListLooseResponse]] = PaginationPlan(
     helper_id='loose.all',
     operation=OperationRef(pointer='/paths/~1loose/get'),
-    call=_operations.OPERATION_2,
+    call=OPERATION_2,
     items=_items_3,
     items_selector=BodySelector(pointer='/data'),
     continuation=CursorPlan(
@@ -182,7 +192,7 @@ PLAN_3: Final[PaginationPlan[models.User, ListLooseResponse]] = PaginationPlan(
 PLAN_4: Final[PaginationPlan[models.User, ListLooseResponse]] = PaginationPlan(
     helper_id='loose.tokens',
     operation=OperationRef(pointer='/paths/~1loose/get'),
-    call=_operations.OPERATION_2,
+    call=OPERATION_2,
     items=_items_4,
     items_selector=BodySelector(pointer='/data'),
     continuation=CursorPlan(
@@ -198,7 +208,7 @@ PLAN_4: Final[PaginationPlan[models.User, ListLooseResponse]] = PaginationPlan(
 PLAN_5: Final[PaginationPlan[models.User, ListNestedResponse]] = PaginationPlan(
     helper_id='nested.all',
     operation=OperationRef(pointer='/paths/~1nested/get'),
-    call=_operations.OPERATION_3,
+    call=OPERATION_3,
     items=_items_5,
     items_selector=BodySelector(pointer='/result/items'),
     continuation=CursorPlan(
@@ -214,7 +224,7 @@ PLAN_5: Final[PaginationPlan[models.User, ListNestedResponse]] = PaginationPlan(
 PLAN_6: Final[PaginationPlan[models.Label, ListLabelsResponse]] = PaginationPlan(
     helper_id='labels.all',
     operation=OperationRef(pointer='/paths/~1labels/get'),
-    call=_operations.OPERATION_4,
+    call=OPERATION_4,
     items=_items_6,
     items_selector=BodySelector(pointer=''),
     continuation=CursorPlan(
@@ -230,7 +240,7 @@ PLAN_6: Final[PaginationPlan[models.Label, ListLabelsResponse]] = PaginationPlan
 PLAN_7: Final[PaginationPlan[models.Label, ListLabelSetsResponse]] = PaginationPlan(
     helper_id='labels.sets',
     operation=OperationRef(pointer='/paths/~1label-sets/get'),
-    call=_operations.OPERATION_5,
+    call=OPERATION_5,
     items=_items_7,
     items_selector=BodySelector(pointer=''),
     continuation=CursorPlan(
@@ -246,7 +256,7 @@ PLAN_7: Final[PaginationPlan[models.Label, ListLabelSetsResponse]] = PaginationP
 PLAN_8: Final[PaginationPlan[models.User, ListArchiveResponse]] = PaginationPlan(
     helper_id='archive.all',
     operation=OperationRef(pointer='/paths/~1archive~1{cursor}/get'),
-    call=_operations.OPERATION_6,
+    call=OPERATION_6,
     items=_items_8,
     items_selector=BodySelector(pointer='/data'),
     continuation=CursorPlan(
@@ -263,7 +273,7 @@ PLAN_8: Final[PaginationPlan[models.User, ListArchiveResponse]] = PaginationPlan
 PLAN_9: Final[PaginationPlan[models.User, ListStatusesResponse]] = PaginationPlan(
     helper_id='statuses.all',
     operation=OperationRef(pointer='/paths/~1statuses/get'),
-    call=_operations.OPERATION_7,
+    call=OPERATION_7,
     items=_items_9,
     items_selector=BodySelector(pointer='/data'),
     continuation=CursorPlan(
@@ -279,7 +289,7 @@ PLAN_9: Final[PaginationPlan[models.User, ListStatusesResponse]] = PaginationPla
 PLAN_10: Final[PaginationPlan[models.User, ListSecureUsersResponse]] = PaginationPlan(
     helper_id='secure.users',
     operation=OperationRef(pointer='/paths/~1secure~1users/get'),
-    call=_operations.OPERATION_8,
+    call=OPERATION_8,
     items=_items_10,
     items_selector=BodySelector(pointer='/data'),
     continuation=CursorPlan(

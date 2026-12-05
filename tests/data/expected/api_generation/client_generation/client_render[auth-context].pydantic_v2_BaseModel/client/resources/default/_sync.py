@@ -8,7 +8,16 @@ from __future__ import annotations
 from contextlib import AbstractContextManager
 from functools import cached_property
 
-from ... import _operations
+from ..._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+    OPERATION_5,
+    OPERATION_6,
+    OPERATION_7,
+)
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -57,7 +66,7 @@ class DefaultResource:
         Call POST /inherited.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (X_Idempotency,),
             options=options,
         ).data
@@ -72,7 +81,7 @@ class DefaultResource:
         Call POST /explicit.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (X_Idempotency,),
             options=options,
         ).data
@@ -86,7 +95,7 @@ class DefaultResource:
         Call POST /aliased-query.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
         ).data
@@ -100,7 +109,7 @@ class DefaultResource:
         Call POST /actual-header.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
         ).data
@@ -114,7 +123,7 @@ class DefaultResource:
         Call POST /aliased-header.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
         ).data
@@ -128,7 +137,7 @@ class DefaultResource:
         Call POST /external-inherited.
         """
         return self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
         ).data
@@ -142,7 +151,7 @@ class DefaultResource:
         Call POST /external-explicit.
         """
         return self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             options=options,
         ).data
@@ -156,7 +165,7 @@ class DefaultResource:
         Call POST /external-query.
         """
         return self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             options=options,
         ).data
@@ -180,7 +189,7 @@ class DefaultWithResponse:
         Call POST /inherited.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (X_Idempotency,),
             options=options,
         )
@@ -195,7 +204,7 @@ class DefaultWithResponse:
         Call POST /explicit.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (X_Idempotency,),
             options=options,
         )
@@ -209,7 +218,7 @@ class DefaultWithResponse:
         Call POST /aliased-query.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
         )
@@ -223,7 +232,7 @@ class DefaultWithResponse:
         Call POST /actual-header.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
         )
@@ -237,7 +246,7 @@ class DefaultWithResponse:
         Call POST /aliased-header.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
         )
@@ -251,7 +260,7 @@ class DefaultWithResponse:
         Call POST /external-inherited.
         """
         return self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
         )
@@ -265,7 +274,7 @@ class DefaultWithResponse:
         Call POST /external-explicit.
         """
         return self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             options=options,
         )
@@ -279,7 +288,7 @@ class DefaultWithResponse:
         Call POST /external-query.
         """
         return self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             options=options,
         )
@@ -303,7 +312,7 @@ class DefaultWithRawResponse:
         Call POST /inherited.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (X_Idempotency,),
             options=options,
         )
@@ -318,7 +327,7 @@ class DefaultWithRawResponse:
         Call POST /explicit.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (X_Idempotency,),
             options=options,
         )
@@ -332,7 +341,7 @@ class DefaultWithRawResponse:
         Call POST /aliased-query.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
         )
@@ -346,7 +355,7 @@ class DefaultWithRawResponse:
         Call POST /actual-header.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
         )
@@ -360,7 +369,7 @@ class DefaultWithRawResponse:
         Call POST /aliased-header.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
         )
@@ -374,7 +383,7 @@ class DefaultWithRawResponse:
         Call POST /external-inherited.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
         )
@@ -388,7 +397,7 @@ class DefaultWithRawResponse:
         Call POST /external-explicit.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             options=options,
         )
@@ -402,7 +411,7 @@ class DefaultWithRawResponse:
         Call POST /external-query.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             options=options,
         )
@@ -426,7 +435,7 @@ class DefaultWithStreamingResponse:
         Call POST /inherited.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (X_Idempotency,),
             options=options,
         )
@@ -441,7 +450,7 @@ class DefaultWithStreamingResponse:
         Call POST /explicit.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (X_Idempotency,),
             options=options,
         )
@@ -455,7 +464,7 @@ class DefaultWithStreamingResponse:
         Call POST /aliased-query.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
         )
@@ -469,7 +478,7 @@ class DefaultWithStreamingResponse:
         Call POST /actual-header.
         """
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
         )
@@ -483,7 +492,7 @@ class DefaultWithStreamingResponse:
         Call POST /aliased-header.
         """
         return self._core.stream(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
         )
@@ -497,7 +506,7 @@ class DefaultWithStreamingResponse:
         Call POST /external-inherited.
         """
         return self._core.stream(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
         )
@@ -511,7 +520,7 @@ class DefaultWithStreamingResponse:
         Call POST /external-explicit.
         """
         return self._core.stream(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             options=options,
         )
@@ -525,7 +534,7 @@ class DefaultWithStreamingResponse:
         Call POST /external-query.
         """
         return self._core.stream(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             options=options,
         )
