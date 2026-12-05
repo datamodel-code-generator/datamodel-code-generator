@@ -307,7 +307,16 @@ paths = [
   "src/datamodel_code_generator/_fastapi/*",
   "src/datamodel_code_generator/_openapi_codec_plan.py",
   "src/datamodel_code_generator/_openapi_wire_plan.py",
+  "tests/api_generation/support/strict_typing.py",
 ]
+envs = ["typing-nocov-e2e", "typing-pydantic214-nocov-e2e"]
+
+[[rule]]
+id = "type-checker-pin"
+prs = [7775]
+incident = "a ty bump renamed rules that the typing environments pass to ty and store per line; only those environments failed on hosted CI, in two rounds"
+paths = ["pyproject.toml"]
+pattern = "\"ty[=<>~!]"
 envs = ["typing-nocov-e2e", "typing-pydantic214-nocov-e2e"]
 
 [[rule]]
