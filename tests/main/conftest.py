@@ -282,13 +282,11 @@ def warnings_on_stderr(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture
 def output_file(tmp_path: Path) -> Path:
-    """Return standard output file path."""
     return tmp_path / "output.py"
 
 
 @pytest.fixture
 def output_dir(tmp_path: Path) -> Path:
-    """Return standard output directory path."""
     return tmp_path / "model"
 
 
@@ -363,7 +361,6 @@ def _copy_files(copy_files: CopyFilesMapping | None) -> None:
 
 
 def _assert_exit_code(return_code: Exit, expected_exit: Exit, context: str) -> None:
-    """Assert exit code matches expected value."""
     if return_code != expected_exit:  # pragma: no cover
         pytest.fail(f"Expected exit code {expected_exit!r}, got {return_code!r}\n{context}")
 
@@ -1134,7 +1131,6 @@ def run_main_and_assert(  # noqa: PLR0912
         )
 
     stdout: io.StringIO | None = None
-    # Handle stdin input
     if stdin_path is not None:
         if monkeypatch is None:  # pragma: no cover
             pytest.fail("monkeypatch is required when using stdin_path")
@@ -1210,13 +1206,11 @@ def run_main_and_assert(  # noqa: PLR0912
                 for missing_path in missing_paths:
                     _assert_file_does_not_exist(missing_path)
 
-    # Skip output verification if expected_exit is not OK
     if expected_exit != Exit.OK:
         return
     if output_should_not_exist or file_should_not_exist is not None:
         return
 
-    # Output verification
     if output_path is not None:
         _compare_output(
             output_path,
@@ -1268,7 +1262,6 @@ def run_main_and_assert(  # noqa: PLR0912
 
 
 def _get_argument_value(arguments: Sequence[str] | None, argument_name: str) -> str | None:
-    """Extract argument value from arguments."""
     if arguments is None:
         return None
     argument_list = list(arguments)
@@ -1279,7 +1272,6 @@ def _get_argument_value(arguments: Sequence[str] | None, argument_name: str) -> 
 
 
 def _parse_target_version(extra_arguments: Sequence[str] | None) -> tuple[int, int] | None:
-    """Parse target Python version from arguments."""
     if (target_version := _get_argument_value(extra_arguments, "--target-python-version")) is None:
         return None
     try:

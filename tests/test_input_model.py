@@ -59,7 +59,6 @@ _MISSING_SYS_MODULE = object()
 
 
 def _assert_sys_module_missing(module_name: str) -> None:
-    """Assert sys.modules does not contain module_name."""
     __tracebackhide__ = True
     if module_name in sys.modules:  # pragma: no cover
         pytest.fail(f"Expected sys.modules to not contain {module_name!r}")
@@ -193,7 +192,6 @@ def test_input_model_pydantic_to_typeddict(tmp_path: Path) -> None:
 
 
 def test_input_model_pydantic_with_jsonschema_type(tmp_path: Path) -> None:
-    """Test --input-model with explicit jsonschema input-file-type."""
     run_input_model_and_assert(
         input_model="tests.data.python.input_model.pydantic_models:User",
         output_path=tmp_path / "output.py",
@@ -205,7 +203,6 @@ def test_input_model_pydantic_non_jsonschema_error(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Test error when Pydantic model used with non-jsonschema input-file-type."""
     run_input_model_error_and_assert(
         input_model="tests.data.python.input_model.pydantic_models:User",
         extra_args=["--input-file-type", "openapi", "--output", str(tmp_path / "output.py")],
@@ -215,7 +212,6 @@ def test_input_model_pydantic_non_jsonschema_error(
 
 
 def test_input_model_dict_with_jsonschema(tmp_path: Path) -> None:
-    """Test dict input with --input-file-type jsonschema."""
     from tests.data.python.input_model.dict_schemas import USER_SCHEMA
 
     with assert_inputs_not_mutated({"USER_SCHEMA": USER_SCHEMA}):
@@ -301,7 +297,6 @@ def test_input_model_dataclass_non_jsonschema_error(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Test error when dataclass used with non-jsonschema input-file-type."""
     run_input_model_error_and_assert(
         input_model="tests.data.python.input_model.dataclass_models:User",
         extra_args=["--input-file-type", "openapi", "--output", str(tmp_path / "output.py")],
@@ -378,7 +373,6 @@ def test_input_model_mutual_exclusion_with_input(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Test --input-model cannot be used with --input."""
     run_input_model_error_and_assert(
         input_model="tests.data.python.input_model.pydantic_models:User",
         extra_args=["--input", str(tmp_path / "schema.json")],
@@ -390,7 +384,6 @@ def test_input_model_mutual_exclusion_with_input(
 def test_input_model_mutual_exclusion_with_url(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Test --input-model cannot be used with --url."""
     run_input_model_error_and_assert(
         input_model="tests.data.python.input_model.pydantic_models:User",
         extra_args=["--url", "https://example.com/schema.json"],
@@ -403,7 +396,6 @@ def test_input_model_mutual_exclusion_with_watch(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Test --input-model cannot be used with --watch."""
     run_input_model_error_and_assert(
         input_model="tests.data.python.input_model.pydantic_models:User",
         extra_args=["--watch", "--output", str(tmp_path / "output.py")],
@@ -656,7 +648,6 @@ def test_input_model_path_format_restores_existing_sys_modules(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Test path-based --input-model restores a pre-existing sys.modules entry."""
     model_path = tmp_path / "existing_input_model.py"
     model_path.write_text(
         "from pydantic import BaseModel\n\nclass User(BaseModel):\n    name: str\n    age: int\n",
@@ -770,7 +761,6 @@ def test_input_model_module_import_error(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Test error when module import fails."""
     import importlib
     import importlib.util
 
@@ -882,7 +872,6 @@ def test_input_model_preserves_python_types(tmp_path: Path, test_id: str) -> Non
 
 @pytest.mark.parametrize("output_model_type", ["typing.TypedDict", "dataclasses.dataclass"])
 def test_input_model_x_python_type_output_formats(tmp_path: Path, output_model_type: str) -> None:
-    """Test that x-python-type works with different output model types."""
     run_input_model_and_assert(
         input_model="tests.data.python.input_model.pydantic_models:ModelWithPythonTypes",
         output_path=tmp_path / "output.py",
@@ -2076,7 +2065,6 @@ referenced types directly.""",
     expected_stdout="",
 )
 def test_input_model_ref_strategy_regenerate_all_default(tmp_path: Path) -> None:
-    """Test default regenerate-all strategy regenerates all types."""
     run_input_model_and_assert(
         input_model="tests.data.python.input_model.nested_models:User",
         output_path=tmp_path / "output.py",
@@ -2085,7 +2073,6 @@ def test_input_model_ref_strategy_regenerate_all_default(tmp_path: Path) -> None
 
 
 def test_input_model_ref_strategy_regenerate_all_explicit(tmp_path: Path) -> None:
-    """Test explicit regenerate-all strategy regenerates all types."""
     run_input_model_and_assert(
         input_model="tests.data.python.input_model.nested_models:User",
         output_path=tmp_path / "output.py",
@@ -2217,7 +2204,6 @@ def test_input_model_ref_strategy_dataclass_reuse_foreign(tmp_path: Path) -> Non
 
 
 def test_input_model_ref_strategy_typeddict_reuse_all(tmp_path: Path) -> None:
-    """Test reuse-all strategy with TypedDict input."""
     run_input_model_and_assert(
         input_model="tests.data.python.input_model.typeddict_nested:Member",
         output_path=tmp_path / "output.py",
@@ -2452,7 +2438,6 @@ def test_input_model_multiple_mixed_inheritance(tmp_path: Path) -> None:
 
 
 def test_input_model_multiple_with_pydantic_output(tmp_path: Path) -> None:
-    """Test multiple --input-model works with Pydantic output."""
     run_multiple_input_models_and_assert(
         input_models=[
             "tests.data.python.input_model.inheritance_models:ChildA",
@@ -2464,7 +2449,6 @@ def test_input_model_multiple_with_pydantic_output(tmp_path: Path) -> None:
 
 
 def test_input_model_multiple_with_dataclass_output(tmp_path: Path) -> None:
-    """Test multiple --input-model works with dataclass output."""
     run_multiple_input_models_and_assert(
         input_models=[
             "tests.data.python.input_model.inheritance_models:ChildA",
@@ -2479,7 +2463,6 @@ def test_input_model_multiple_non_basemodel_error(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Test error when multiple --input-model includes non-BaseModel."""
     run_multiple_input_models_error_and_assert(
         input_models=[
             "tests.data.python.input_model.inheritance_models:ChildA",
@@ -2494,7 +2477,6 @@ def test_input_model_multiple_non_basemodel_error(
 def test_input_model_multiple_invalid_format_error(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Test error when multiple --input-model has invalid format."""
     run_multiple_input_models_error_and_assert(
         input_models=[
             "tests.data.python.input_model.inheritance_models:ChildA",
@@ -2508,7 +2490,6 @@ def test_input_model_multiple_invalid_format_error(
 def test_input_model_multiple_file_not_found_error(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Test error when multiple --input-model file doesn't exist."""
     run_multiple_input_models_error_and_assert(
         input_models=[
             "tests.data.python.input_model.inheritance_models:ChildA",
@@ -2522,7 +2503,6 @@ def test_input_model_multiple_file_not_found_error(
 def test_input_model_multiple_module_not_found_error(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Test error when multiple --input-model module doesn't exist."""
     run_multiple_input_models_error_and_assert(
         input_models=[
             "tests.data.python.input_model.inheritance_models:ChildA",
@@ -2536,7 +2516,6 @@ def test_input_model_multiple_module_not_found_error(
 def test_input_model_multiple_attribute_not_found_error(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Test error when multiple --input-model attribute doesn't exist."""
     run_multiple_input_models_error_and_assert(
         input_models=[
             "tests.data.python.input_model.inheritance_models:ChildA",
@@ -2551,7 +2530,6 @@ def test_input_model_multiple_non_jsonschema_error(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Test error when multiple --input-model used with non-jsonschema type."""
     run_multiple_input_models_error_and_assert(
         input_models=[
             "tests.data.python.input_model.inheritance_models:ChildA",
@@ -2663,7 +2641,6 @@ def test_input_model_multiple_file_path_format_restores_sys_modules(tmp_path: Pa
 
 
 def test_input_model_multiple_with_ref_strategy(tmp_path: Path) -> None:
-    """Test multiple --input-model works with --input-model-ref-strategy."""
     run_multiple_input_models_and_assert(
         input_models=[
             "tests.data.python.input_model.inheritance_models:ChildA",
@@ -2715,7 +2692,6 @@ def test_input_model_multiple_import_error(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Test error when module import fails for multiple models."""
     import importlib
     import importlib.util
 

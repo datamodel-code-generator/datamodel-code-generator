@@ -10,7 +10,6 @@ from datamodel_code_generator.types import DataType
 
 
 def test_data_model_field_process_const() -> None:
-    """Test process_const method functionality."""
     field = DataModelField(name="test_field", data_type=DataType(type="str"), required=True, extras={"const": "v1"})
 
     field.process_const()

@@ -70,7 +70,6 @@ class TestLoadYaml:
     """Tests for load_yaml() with backend switching."""
 
     def test_load_yaml_dict_from_path_reads_yaml_dict(self, tmp_path: Path) -> None:
-        """Read YAML dict data from a local path."""
         path = tmp_path / "schema.yaml"
         path.write_text("key: value\n", encoding="utf-8")
 

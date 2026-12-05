@@ -449,7 +449,6 @@ def _start_batch_watch_cli_until_ready(
 
 @pytest.mark.allow_direct_assert
 def test_watch_cli_command_uses_coverage_for_coverage_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test watch CLI subprocess runs under coverage for coverage-enabled tox envs."""
     monkeypatch.setenv("COVERAGE_FILE", ".tox/.coverage.py314-parallel")
 
     command = _watch_cli_command(tmp_path / "schema.json", tmp_path / "output.py")
@@ -460,7 +459,6 @@ def test_watch_cli_command_uses_coverage_for_coverage_env(tmp_path: Path, monkey
 
 @pytest.mark.allow_direct_assert
 def test_watch_cli_command_skips_coverage_for_nocov_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test watch CLI subprocess skips coverage for no-cov tox envs."""
     monkeypatch.setenv("COVERAGE_FILE", ".tox/.coverage.py314-nocov-parallel")
 
     command = _watch_cli_command(tmp_path / "schema.json", tmp_path / "output.py")
@@ -507,8 +505,6 @@ def test_watch_cli_helpers_report_process_output(tmp_path: Path) -> None:
 
 
 def test_wait_for_watch_cli_reports_process_exit() -> None:
-    """Test watch CLI waiting reports early process exits."""
-
     class ExitedProcess:
         def poll(self) -> int:
             return 7
@@ -567,8 +563,6 @@ def test_stop_watch_cli_joins_threads_after_completed_process() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_stop_watch_cli_sends_windows_interrupt(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test watch CLI cleanup sends the Windows interrupt signal on Windows."""
-
     class RunningProcess:
         def __init__(self) -> None:
             self.sent_signal: int | None = None
@@ -4487,7 +4481,6 @@ def test_batch_watch_all_jobs_replans_membership_from_pyproject(tmp_path: Path) 
 
 
 def test_watch_and_regenerate_handles_keyboard_interrupt(mocker: pytest.MockerFixture) -> None:
-    """Test that watch_and_regenerate handles KeyboardInterrupt gracefully."""
     from datamodel_code_generator.__main__ import Config
 
     mock_watchfiles = mocker.Mock()

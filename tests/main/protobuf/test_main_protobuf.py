@@ -123,7 +123,6 @@ def test_main_protobuf_proto2_schema_version(output_file: Path) -> None:
 
 
 def test_main_protobuf_proto3_optional_schema_version(output_file: Path) -> None:
-    """Generate models from proto3 optional fields with explicit schema version."""
     run_main_and_assert(
         input_path=PROTOBUF_DATA_PATH / "proto3_optional.proto",
         output_path=output_file,

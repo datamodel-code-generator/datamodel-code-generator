@@ -39,7 +39,6 @@ def test_is_future_true() -> None:
 
 
 def test_is_future_false_regular_import() -> None:
-    """Test that regular imports are not identified as future imports."""
     import_ = Import(from_="typing", import_="Optional")
     assert import_.is_future is False
 
@@ -87,7 +86,6 @@ def test_extract_future_with_future_imports() -> None:
 
 
 def test_extract_future_no_future_imports() -> None:
-    """Test extracting from imports without future imports."""
     imports = Imports()
     imports.append(Import(from_="typing", import_="Optional"))
 
@@ -98,7 +96,6 @@ def test_extract_future_no_future_imports() -> None:
 
 
 def test_extract_future_only_future_imports() -> None:
-    """Test extracting when only future imports exist."""
     imports = Imports()
     imports.append(Import(from_="__future__", import_="annotations"))
 
@@ -160,7 +157,6 @@ def test_remove_double_removal() -> None:
 
 
 def test_remove_cleans_up_counter() -> None:
-    """Test that remove() properly cleans up counter entries."""
     imports = Imports()
     imports.append(Import(from_="typing", import_="Optional"))
 
@@ -172,7 +168,6 @@ def test_remove_cleans_up_counter() -> None:
 
 
 def test_remove_cleans_up_reference_paths() -> None:
-    """Test that remove() properly cleans up reference_paths."""
     imports = Imports()
     imports.append(Import(from_="typing", import_="Optional", reference_path="/test/path"))
 
@@ -527,7 +522,6 @@ def test_apply_alias_is_identity_scoped() -> None:
 
 
 def test_extract_future_moves_reference_paths() -> None:
-    """Test that extract_future() moves reference_paths for __future__ imports."""
     imports = Imports()
     imports.append(Import(from_="__future__", import_="annotations", reference_path="/future/ref"))
     imports.append(Import(from_="typing", import_="Optional", reference_path="/typing/ref"))

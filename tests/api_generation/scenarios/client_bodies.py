@@ -32,7 +32,6 @@ class Chunks:
         self.lines, self.chunks, self.closing = lines, chunks, closing
 
     def __iter__(self) -> Iterator[bytes]:
-        """Yield the chunks."""
         yield from self.chunks
 
     async def __aiter__(self) -> AsyncIterator[bytes]:
@@ -51,11 +50,9 @@ class Reader:
     """A caller-owned readable object with no position."""
 
     def __init__(self, content: bytes) -> None:
-        """Read from the content."""
         self.file = io.BytesIO(content)
 
     def read(self, size: int = -1, /) -> bytes:
-        """Read up to size bytes."""
         return self.file.read(size)
 
 
@@ -84,7 +81,6 @@ class BytesPath:
     """A path whose file system representation is bytes."""
 
     def __init__(self, path: Path) -> None:
-        """Represent the path."""
         self.path = path
 
     def __fspath__(self) -> bytes:

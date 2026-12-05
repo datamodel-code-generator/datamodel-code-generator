@@ -9,7 +9,6 @@ from datamodel_code_generator.types import DataType
 
 
 def test_root_model_type_alias() -> None:
-    """Test RootModelTypeAlias generates type alias format."""
     root_model = RootModelTypeAlias(
         fields=[
             DataModelFieldBase(

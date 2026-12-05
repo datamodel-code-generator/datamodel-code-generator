@@ -243,7 +243,6 @@ def test_format_code_with_skip_string_normalization(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Test code formatting with skip string normalization option."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -393,7 +392,6 @@ def test_format_code_builtin_formatter_uses_format_module_reexported_callables(
 def test_format_code_builtin_formatter_uses_explicit_line_length(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test built-in formatter uses explicit line length configuration."""
     pyproject = tmp_path / "pyproject.toml"
     pyproject.write_text("[tool.ruff]\nline-length = 88\n", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
@@ -418,7 +416,6 @@ def test_format_code_builtin_formatter_uses_explicit_line_length(
 def test_format_code_builtin_formatter_rejects_invalid_explicit_line_length(
     line_length: int | bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test built-in formatter rejects invalid explicit line length values."""
     monkeypatch.chdir(tmp_path)
     with pytest.raises(ValueError, match="builtin_format_line_length must be a positive integer"):
         CodeFormatter(
@@ -456,7 +453,6 @@ def test_builtin_line_length_helper_rejects_invalid_explicit_value(tmp_path: Pat
 def test_format_code_builtin_formatter_uses_datamodel_codegen_line_length(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test built-in formatter uses datamodel-codegen line length configuration."""
     pyproject = tmp_path / "pyproject.toml"
     pyproject.write_text("[tool.datamodel-codegen]\nbuiltin-format-line-length = 140\n", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
@@ -479,7 +475,6 @@ def test_format_code_builtin_formatter_uses_datamodel_codegen_line_length(
 def test_format_code_builtin_formatter_falls_back_to_ruff_line_length(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test built-in formatter falls back to Ruff line length configuration."""
     pyproject = tmp_path / "pyproject.toml"
     pyproject.write_text("[tool.ruff]\nline-length = 140\n", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
@@ -515,7 +510,6 @@ def test_format_code_builtin_formatter_reads_black_skip_string_normalization(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Test built-in formatter reuses Black string normalization config."""
     pyproject = tmp_path / "pyproject.toml"
     pyproject.write_text(f"[tool.black]\n{black_config}", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
@@ -540,7 +534,6 @@ def test_format_code_builtin_formatter_reads_black_skip_string_normalization(
 def test_format_code_builtin_formatter_ignores_non_integer_line_lengths(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test built-in formatter ignores invalid line length configuration."""
     pyproject = tmp_path / "pyproject.toml"
     pyproject.write_text(
         "[tool.datamodel-codegen]\n"
@@ -632,7 +625,6 @@ def test_format_code_builtin_formatter_preserves_commented_imports(
 def test_format_code_builtin_formatter_sorts_type_checking_imports(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test built-in formatter sorts imports inside a generated TYPE_CHECKING block."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -1531,7 +1523,6 @@ def test_apply_builtin_formatter_adds_blank_between_assignment_and_class() -> No
 
 
 def test_apply_builtin_formatter_wraps_module_subscript_assignment() -> None:
-    """Test built-in formatter wraps long module-level subscript assignments."""
     code = (
         "class Model:\n"
         "    id: str\n"
@@ -1553,7 +1544,6 @@ def test_apply_builtin_formatter_wraps_module_subscript_assignment() -> None:
 
 
 def test_apply_builtin_formatter_wraps_nested_module_subscript_assignment() -> None:
-    """Test built-in formatter wraps nested subscript assignments."""
     code = "Model.__annotations__['__pydantic_extra__'] = Dict[str, list[VeryLongName | OtherVeryLongName | None]]\n"
 
     assert apply_builtin_formatter(code, line_length=40) == (
@@ -1571,7 +1561,6 @@ def test_apply_builtin_formatter_wraps_nested_module_subscript_assignment() -> N
 
 
 def test_apply_builtin_formatter_wraps_module_subscript_union_element() -> None:
-    """Test built-in formatter wraps union elements in module-level subscripts."""
     code = "Model.__annotations__['__pydantic_extra__'] = Dict[str, VeryLongName | OtherVeryLongName | None]\n"
 
     assert apply_builtin_formatter(code, line_length=40) == (
@@ -2292,7 +2281,6 @@ def test_apply_builtin_formatter_normalizes_type_alias_blank_lines_without_impor
 
 
 def test_builtin_formatter_respects_target_python_version_for_ast_parse() -> None:
-    """Test built-in formatter parses code using the configured target Python version."""
     code = "type Foo = str\n\n\n\ntype Bar = Foo\n"
 
     py310_formatter = CodeFormatter(PythonVersion.PY_310, formatters=[Formatter.BUILTIN])
@@ -3026,7 +3014,6 @@ def test_format_code_is_not_subclass() -> None:
 
 
 def test_format_code_with_custom_formatter_without_kwargs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test custom formatter that doesn't require kwargs."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -3063,7 +3050,6 @@ y = 2
 
 
 def test_format_code_with_two_custom_formatters(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test chaining multiple custom formatters."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -3560,7 +3546,6 @@ def test_format_directory_both_ruff_formatters_without_type_checking_imports(
 
 
 def test_defer_formatting_skips_ruff_in_format_code(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test that defer_formatting=True skips ruff in format_code."""
     monkeypatch.chdir(tmp_path)
     formatter = CodeFormatter(
         PythonVersionMin,
@@ -3679,7 +3664,6 @@ def test_code_formatter_optional_warning_when_formatters_explicit(
 
 
 def test_code_formatter_no_warning_when_formatters_empty(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test that no warning is emitted when formatters is empty list."""
     monkeypatch.chdir(tmp_path)
     with warnings.catch_warnings():
         warnings.simplefilter("error")

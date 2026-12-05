@@ -10,7 +10,6 @@ SCRIPT = Path(__file__).resolve().parents[1] / "scripts" / "build_deprecation_do
 
 
 def test_build_deprecation_docs_check_is_up_to_date() -> None:
-    """Generated deprecation docs are committed."""
     subprocess.run([sys.executable, str(SCRIPT), "--check"], check=True)
 
 

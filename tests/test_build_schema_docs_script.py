@@ -29,7 +29,6 @@ def _assert_schema_docs_check_is_up_to_date() -> None:
 
 
 def test_build_schema_docs_check_is_up_to_date() -> None:
-    """Generated schema docs are committed."""
     _assert_schema_docs_check_is_up_to_date()
 
 

@@ -18,7 +18,6 @@ SCRIPT = ROOT / "scripts" / "build_docs_examples.py"
 
 
 def test_build_docs_examples_check_is_up_to_date() -> None:
-    """Generated docs examples are committed."""
     subprocess.run([sys.executable, str(SCRIPT), "--check"], check=True)
 
 

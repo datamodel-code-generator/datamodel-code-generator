@@ -113,7 +113,6 @@ class A(TemplateBase):
         return self._path
 
     def render(self) -> str:
-        """Render the template."""
         return ""
 
 
@@ -1089,7 +1088,6 @@ def test_data_model_create_typed_extra_field_unsupported() -> None:
 
 
 def test_pydantic_v2_base_model_create_typed_extra_field() -> None:
-    """Test Pydantic v2 typed extra field creation."""
     data_type = DataType(type="str", is_dict=True)
 
     field = BaseModel.create_typed_extra_field(
@@ -1191,7 +1189,6 @@ def test_pydantic_v2_base_model_typed_extra_dict_key_capability_fails_closed() -
 
 
 def test_data_model_dedup_key_uses_model_base_to_hashable_seam(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test DataModel deduplication resolves to_hashable through model.base."""
     calls: list[object] = []
 
     def fake_to_hashable(value: object) -> tuple[str, int]:
@@ -3373,21 +3370,18 @@ def test_sanitize_module_name(name: str, expected_true: str, expected_false: str
     ],
 )
 def test_get_module_path_with_file_path(treat_dot_as_module: bool, expected: list[str]) -> None:
-    """Test module path generation with a file path."""
     file_path = Path("inputs/array-commons.schema.json")
     result = get_module_path("array-commons.schema", file_path, treat_dot_as_module=treat_dot_as_module)
     assert result == expected
 
 
 def test_get_module_path_without_file_path_treat_dot_true() -> None:
-    """Test module path generation without a file path with treat_dot_as_module=True."""
     result = get_module_path("my_module.submodule", None, treat_dot_as_module=True)
     expected = ["my_module"]
     assert result == expected
 
 
 def test_get_module_path_without_file_path_treat_dot_false() -> None:
-    """Test module path generation without a file path with treat_dot_as_module=False."""
     result = get_module_path("my_module.submodule", None, treat_dot_as_module=False)
     expected: list[str] = []
     assert result == expected
@@ -3407,7 +3401,6 @@ def test_get_module_path_without_file_path_treat_dot_false() -> None:
 def test_get_module_path_without_file_path_parametrized(
     treat_dot_as_module: bool, name: str, expected: list[str]
 ) -> None:
-    """Test module path generation without file path for various module names."""
     result = get_module_path(name, None, treat_dot_as_module=treat_dot_as_module)
     assert result == expected
 
@@ -3454,7 +3447,6 @@ def test_copy_deep_owns_nested_types_aliases_and_default() -> None:
 
 
 def test_copy_deep_with_extras() -> None:
-    """Test that copy_deep properly deep copies extras."""
     field = DataModelFieldBase(
         name="a",
         data_type=DataType(type="str"),
@@ -3476,14 +3468,11 @@ def test_copy_deep_with_extras() -> None:
         (None, None),
         ("", ""),
         ("no special chars", "no special chars"),
-        # Backslash escaping
         (r"backslash \ here", r"backslash \\ here"),
         (r"path C:\Users\name", r"path C:\\Users\\name"),
         (r"escape \n sequence", r"escape \\n sequence"),
-        # Triple quote escaping
         ('"""', r"\"\"\""),
         ('contains """quotes"""', r"contains \"\"\"quotes\"\"\""),
-        # Both backslash and triple quotes
         (r'both \ and """', r"both \\ and \"\"\""),
         (r'path C:\"""file"""', r"path C:\\\"\"\"file\"\"\""),
     ],
@@ -3536,7 +3525,6 @@ def test_comment_safe(input_value: str | None, expected: str | None) -> None:
     ],
 )
 def test_inline_comment_safe(input_value: str | None, expected: str | None) -> None:
-    """Test inline comment escaping."""
     assert inline_comment_safe(input_value) == expected
 
 
@@ -3551,7 +3539,6 @@ def test_format_docstring_returns_empty_string_for_empty_values(empty_value: str
 
 
 def test_format_docstring_uses_single_line_when_enabled() -> None:
-    """Test format_docstring emits one-line docstrings when enabled."""
     assert format_docstring("Description", 4, use_single_line_docstring=True) == '"""Description"""'
 
 
@@ -3571,7 +3558,6 @@ def test_format_docstring_keeps_escaped_triple_quotes_without_extra_escape() -> 
 
 
 def test_inline_field_docstring_escapes_special_chars() -> None:
-    """Test inline_field_docstring property escapes special characters."""
     field = DataModelFieldBase(
         name="test_field",
         data_type=DataType(type="str"),
@@ -3583,7 +3569,6 @@ def test_inline_field_docstring_escapes_special_chars() -> None:
 
 
 def test_inline_field_docstring_escapes_triple_quotes() -> None:
-    """Test inline_field_docstring property escapes triple quotes."""
     field = DataModelFieldBase(
         name="test_field",
         data_type=DataType(type="str"),

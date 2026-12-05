@@ -176,7 +176,6 @@ def test_temporal_expression_helpers_reject_invalid_lexical_values(parse: Any, v
     ],
 )
 def test_temporal_expression_helpers_parse_supported_lexical_values(parse: Any, value: str, expected: str) -> None:
-    """Parse supported XML Schema temporal lexical values."""
     expression = parse(value)
 
     assert expression is not None

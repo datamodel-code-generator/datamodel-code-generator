@@ -255,7 +255,6 @@ class Scripted:
     """A verifier that answers each call with its scripted result, or raises it, and records how it was called."""
 
     def __init__(self, answer: object) -> None:
-        """Keep the answer."""
         self.answer = answer
         self.calls: list[tuple[object, ...]] = []
 

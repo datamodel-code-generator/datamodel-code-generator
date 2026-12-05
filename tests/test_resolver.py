@@ -49,7 +49,6 @@ MODEL_RESOLVER_SLOTTED_MAIN_PICKLE = (
     ],
 )
 def test_get_valid_field_name(name: str, expected_resolved: str) -> None:
-    """Test field name resolution to valid Python identifiers."""
     resolver = FieldNameResolver()
     assert expected_resolved == resolver.get_valid_name(name)
 
@@ -500,7 +499,6 @@ def test_ascii_identifier_fallback_prefixes_empty_and_numeric_names() -> None:
 
 
 def test_hierarchical_flat_alias() -> None:
-    """Test traditional flat alias resolution."""
     resolver = FieldNameResolver(aliases={"name": "name_alias"})
     field_name, alias = resolver.get_valid_field_name_and_alias("name")
     assert field_name == "name_alias"
@@ -547,7 +545,6 @@ def test_hierarchical_alias_priority() -> None:
 
 
 def test_hierarchical_class_name_provided_but_no_scoped_aliases() -> None:
-    """Test when class_name is provided but no scoped aliases are configured."""
     resolver = FieldNameResolver(aliases={"name": "name_alias"})
     field_name, alias = resolver.get_valid_field_name_and_alias("name", class_name="User")
     assert field_name == "name_alias"

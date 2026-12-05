@@ -41,7 +41,6 @@ if TYPE_CHECKING:
     ],
 )
 def test_get_relative_path_posix(base_path: str, target_path: str, expected: str) -> None:
-    """Test get_relative_path function on POSIX paths."""
     assert PurePosixPath(get_relative_path(PurePosixPath(base_path), PurePosixPath(target_path))) == PurePosixPath(
         expected
     )
@@ -62,7 +61,6 @@ def test_get_relative_path_posix(base_path: str, target_path: str, expected: str
     ],
 )
 def test_get_relative_path_windows(base_path: str, target_path: str, expected: str) -> None:
-    """Test get_relative_path function on Windows paths."""
     assert PureWindowsPath(
         get_relative_path(PureWindowsPath(base_path), PureWindowsPath(target_path))
     ) == PureWindowsPath(expected)
@@ -119,7 +117,6 @@ def test_model_resolver_add_ref_without_hash() -> None:
 
 
 def test_model_resolver_add_ref_unevaluated() -> None:
-    """Test adding reference for unevaluated schema."""
     model_resolver = ModelResolver()
     reference = model_resolver.add_ref("meta/unevaluated")
     assert reference.original_name == "unevaluated"
@@ -243,7 +240,6 @@ def test_resolve_ref_with_base_url_does_not_prepend_root_id_base_path() -> None:
     resolver = ModelResolver(base_url="https://example.com/schemas/main.json")
     resolver.set_root_id("https://example.com/schemas/main.json")
 
-    # Resolve a relative ref
     result = resolver.resolve_ref("../other/schema.json")
 
     # Should resolve via join_url, not prepend root_id_base_path
@@ -255,7 +251,6 @@ def test_resolve_ref_with_base_url_nested_relative_refs() -> None:
     """Nested relative refs should resolve correctly when base_url is set."""
     resolver = ModelResolver(base_url="https://example.com/a/b/c/main.json")
 
-    # Resolve a deeply nested relative ref
     result = resolver.resolve_ref("../../other/schema.json")
 
     assert result == "https://example.com/a/other/schema.json#"
@@ -265,9 +260,7 @@ def test_resolve_ref_with_base_url_context_switch() -> None:
     """Relative refs should resolve correctly after base_url context switch."""
     resolver = ModelResolver(base_url="https://example.com/schemas/person.json")
 
-    # Switch context to a different file
     with resolver.base_url_context("https://example.com/schemas/definitions/pet.json"):
-        # Resolve a relative ref from the new context
         result = resolver.resolve_ref("../common/types.json")
 
         assert result == "https://example.com/schemas/common/types.json#"
@@ -286,7 +279,6 @@ def test_resolve_ref_local_fragment_with_base_url() -> None:
 @pytest.mark.parametrize(
     ("ref", "expected"),
     [
-        # HTTP/HTTPS URLs
         ("https://example.com/schema.json", True),
         ("http://example.com/schema.json", True),
         ("https://example.com/path/to/schema.json", True),
@@ -616,16 +608,12 @@ def test_resolve_path_absolute_local_ref_falls_back(
 @pytest.mark.parametrize(
     ("base_url", "ref", "expected"),
     [
-        # file:// URL joining - relative refs
         ("file:///home/user/schemas/main.json", "../common/types.json", "file:///home/user/common/types.json"),
         ("file:///home/user/schemas/main.json", "other.json", "file:///home/user/schemas/other.json"),
         ("file:///home/user/schemas/main.json", "./sub/schema.json", "file:///home/user/schemas/sub/schema.json"),
-        # file:// URL joining - absolute file:// refs
         ("file:///home/user/schemas/main.json", "file:///other/schema.json", "file:///other/schema.json"),
-        # file:// URL joining - absolute path refs (starts with /)
         ("file:///home/user/schemas/main.json", "/absolute/path.json", "file:///absolute/path.json"),
         ("file://server/share/main.json", "/absolute/path.json", "file://server/absolute/path.json"),
-        # Windows-style file:// URLs
         ("file:///C:/schemas/main.json", "../common/types.json", "file:///C:/common/types.json"),
         # UNC file:// URLs
         ("file://server/share/main.json", "../common/types.json", "file://server/share/common/types.json"),
@@ -645,7 +633,6 @@ def test_resolve_path_absolute_local_ref_falls_back(
         ("file:///a/b/main.json", "../../../other.json", "file:///other.json"),
         # Multiple .. traversal - stops at share level for UNC (min_depth=1)
         ("file://server/share/a/b/main.json", "../../../../other.json", "file://server/share/other.json"),
-        # Empty and dot segments
         ("file:///home/user/schemas/main.json", "./", "file:///home/user/schemas/"),
         ("file:///home/user/schemas/main.json", "a//b/./c.json", "file:///home/user/schemas/a/b/c.json"),
         # Fragment-only ref without fragment content (just #)

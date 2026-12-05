@@ -269,7 +269,6 @@ def test_read_format_as_annotation_asyncapi(output_file: Path, option_set: str) 
 
 @pytest.mark.parametrize("option_set", OPTION_SETS)
 def test_read_format_as_annotation_mcp_tools(output_file: Path, option_set: str) -> None:
-    """Read the formats of an MCP tool input schema as annotations."""
     run_main_and_assert(
         input_path=DATA_PATH / "mcp_tools" / "format_annotations.json",
         output_path=output_file,

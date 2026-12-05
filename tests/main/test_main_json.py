@@ -66,7 +66,6 @@ def test_main_json(output_file: Path) -> None:
 
 
 def test_space_and_special_characters_json(output_file: Path) -> None:
-    """Test JSON code generation with space and special characters."""
     run_main_and_assert(
         input_path=JSON_DATA_PATH / "space_and_special_characters.json",
         output_path=output_file,
@@ -87,7 +86,6 @@ def test_main_json_failed(output_file: Path, capsys: pytest.CaptureFixture[str])
 
 
 def test_main_json_array_include_null(output_file: Path) -> None:
-    """Test JSON code generation with arrays including null values."""
     run_main_and_assert(
         input_path=JSON_DATA_PATH / "array_include_null.json",
         output_path=output_file,
@@ -96,7 +94,6 @@ def test_main_json_array_include_null(output_file: Path) -> None:
 
 
 def test_main_json_reuse_model(output_file: Path) -> None:
-    """Test JSON code generation with model reuse."""
     run_main_and_assert(
         input_path=JSON_DATA_PATH / "duplicate_models.json",
         output_path=output_file,
@@ -106,7 +103,6 @@ def test_main_json_reuse_model(output_file: Path) -> None:
 
 
 def test_main_json_reuse_model_pydantic2(output_file: Path) -> None:
-    """Test JSON code generation with model reuse and Pydantic v2."""
     run_main_and_assert(
         input_path=JSON_DATA_PATH / "duplicate_models.json",
         output_path=output_file,
@@ -143,7 +139,6 @@ def test_main_json_collapse_reuse_model(output_file: Path) -> None:
 
 
 def test_simple_json_snake_case_field(output_file: Path) -> None:
-    """Test JSON code generation with snake case field naming."""
     with chdir(JSON_DATA_PATH):
         run_main_and_assert(
             input_path=JSON_DATA_PATH / "simple.json",
@@ -173,7 +168,6 @@ def test_main_http_json(mock_httpx_get: HttpxGetMockFactory, output_file: Path) 
     reason="Require Black version 23.3.0 or later ",
 )
 def test_main_typed_dict_space_and_special_characters(output_file: Path) -> None:
-    """Test TypedDict generation with space and special characters."""
     run_main_and_assert(
         input_path=JSON_DATA_PATH / "space_and_special_characters.json",
         output_path=output_file,
@@ -183,7 +177,6 @@ def test_main_typed_dict_space_and_special_characters(output_file: Path) -> None
 
 
 def test_main_json_snake_case_field(output_file: Path) -> None:
-    """Test JSON code generation with snake case field naming."""
     run_main_and_assert(
         input_path=JSON_DATA_PATH / "snake_case.json",
         output_path=output_file,

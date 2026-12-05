@@ -30,7 +30,6 @@ def test_data_class() -> None:
 
 
 def test_data_class_base_class() -> None:
-    """Test DataClass generation with base class inheritance."""
     field = DataModelFieldBase(name="a", data_type=DataType(type="str"), required=True)
 
     data_class = DataClass(
@@ -65,9 +64,7 @@ def test_data_class_optional() -> None:
 
 
 def test_data_class_get_data_type() -> None:
-    """Test data type retrieval for DataClass fields."""
     data_type_manager = DataTypeManager()
-    # Check that the type is correctly mapped
     result = data_type_manager.get_data_type(Types.integer)
     assert result.type == "int"
 
@@ -115,7 +112,6 @@ def test_data_class_field_ordering() -> None:
 
 
 def test_data_class_frozen() -> None:
-    """Test DataClass with frozen=True."""
     field = DataModelFieldBase(name="a", data_type=DataType(type="str"), required=True)
 
     data_class = DataClass(
@@ -129,7 +125,6 @@ def test_data_class_frozen() -> None:
 
 
 def test_data_class_kw_only() -> None:
-    """Test DataClass with keyword_only=True."""
     field = DataModelFieldBase(name="a", data_type=DataType(type="str"), required=True)
 
     data_class = DataClass(
@@ -143,7 +138,6 @@ def test_data_class_kw_only() -> None:
 
 
 def test_data_class_with_description() -> None:
-    """Test DataClass with docstring description."""
     field = DataModelFieldBase(name="a", data_type=DataType(type="str"), required=True)
 
     data_class = DataClass(
@@ -159,7 +153,6 @@ def test_data_class_with_description() -> None:
 
 
 def test_data_model_field() -> None:
-    """Test DataModelField creation."""
     field = DataModelField(
         name="test_field",
         data_type=DataType(type="str"),
@@ -217,7 +210,6 @@ def test_data_class_imports_cache_clears_after_lookaround_regex_engine() -> None
 
 
 def test_create_reuse_model() -> None:
-    """Test creating a reuse model from existing DataClass."""
     field = DataModelFieldBase(name="a", data_type=DataType(type="str"), required=True)
 
     data_class = DataClass(

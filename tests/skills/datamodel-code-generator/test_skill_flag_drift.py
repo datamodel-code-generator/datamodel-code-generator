@@ -90,7 +90,6 @@ def test_skill_frontmatter_requires_mapping(tmp_path: Path) -> None:
 
 
 def test_skill_cli_options_reference_is_generated() -> None:
-    """CLI option reference matches the generated output."""
     assert_output(build_cli_options_reference(), against=SKILL_DIR / "references" / "cli-options.md")
 
 

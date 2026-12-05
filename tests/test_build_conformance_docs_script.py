@@ -13,7 +13,6 @@ SCRIPT = ROOT / "scripts" / "build_conformance_docs.py"
 
 
 def test_build_conformance_docs_check_is_up_to_date() -> None:
-    """Generated conformance docs are committed."""
     subprocess.run([sys.executable, str(SCRIPT), "--check"], check=True)
 
 

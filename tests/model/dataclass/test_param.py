@@ -8,7 +8,6 @@ from datamodel_code_generator.types import DataType
 
 
 def test_dataclass_without_frozen() -> None:
-    """Test dataclass generation without frozen parameter."""
     reference = Reference(path="TestModel", name="TestModel")
     field = DataModelField(
         name="field1",
@@ -29,7 +28,6 @@ def test_dataclass_without_frozen() -> None:
 
 
 def test_dataclass_with_frozen() -> None:
-    """Test dataclass generation with frozen=True."""
     reference = Reference(path="TestModel", name="TestModel")
     field = DataModelField(
         name="field1",
@@ -49,7 +47,6 @@ def test_dataclass_with_frozen() -> None:
 
 
 def test_dataclass_with_keyword_only_and_frozen() -> None:
-    """Test dataclass generation with both keyword_only and frozen parameters."""
     reference = Reference(path="TestModel", name="TestModel")
     field = DataModelField(
         name="field1",
@@ -72,7 +69,6 @@ def test_dataclass_with_keyword_only_and_frozen() -> None:
 
 
 def test_dataclass_with_only_keyword_only() -> None:
-    """Test dataclass generation with only keyword_only parameter."""
     reference = Reference(path="TestModel", name="TestModel")
     field = DataModelField(
         name="field1",
@@ -95,7 +91,6 @@ def test_dataclass_with_only_keyword_only() -> None:
 
 
 def test_dataclass_frozen_attribute() -> None:
-    """Test that frozen attribute is properly stored."""
     reference = Reference(path="TestModel", name="TestModel")
     dataclass = DataClass(
         reference=reference,
@@ -119,7 +114,6 @@ def test_dataclass_frozen_false_attribute() -> None:
 
 
 def test_dataclass_kw_only_true_only() -> None:
-    """Test dataclass generation with kw_only=True only (comprehensive test)."""
     reference = Reference(path="TestModel", name="TestModel")
     field1 = DataModelField(
         name="field1",
@@ -139,7 +133,6 @@ def test_dataclass_kw_only_true_only() -> None:
     )
 
     rendered = dataclass.render()
-    # Should have @dataclass(kw_only=True) but not frozen=True
     assert "@dataclass(kw_only=True)" in rendered
     assert "frozen=True" not in rendered
     assert "class TestModel:" in rendered
@@ -188,7 +181,6 @@ def test_dataclass_legacy_frozen() -> None:
 
 
 def test_dataclass_with_custom_dataclass_arguments() -> None:
-    """Test that custom dataclass_arguments are rendered correctly."""
     reference = Reference(path="TestModel", name="TestModel")
     field = DataModelField(
         name="field1",

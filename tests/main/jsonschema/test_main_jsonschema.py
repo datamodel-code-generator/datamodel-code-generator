@@ -300,7 +300,6 @@ def _run_jsonschema_dict(
 
 @pytest.mark.benchmark
 def test_main_inheritance_forward_ref(output_file: Path, tmp_path: Path) -> None:
-    """Test inheritance with forward references."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "inheritance_forward_ref.json",
         output_path=output_file,
@@ -873,7 +872,6 @@ def test_main_jsonschema_external_files(output_file: Path) -> None:
 
 @pytest.mark.benchmark
 def test_main_jsonschema_collapsed_external_references(tmp_path: Path) -> None:
-    """Test collapsed external references in JSON Schema."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "external_reference",
         output_path=tmp_path,
@@ -894,7 +892,6 @@ def test_main_jsonschema_multiple_files(output_dir: Path) -> None:
 
 @pytest.mark.benchmark
 def test_main_jsonschema_no_empty_collapsed_external_model(tmp_path: Path) -> None:
-    """Test no empty files with collapsed external models."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "external_collapse",
         output_path=tmp_path,
@@ -1806,7 +1803,6 @@ def test_main_jsonschema_missing_anchor_reports_error(capsys: pytest.CaptureFixt
 
 
 def test_main_root_id_jsonschema_with_local_file(mock_httpx_get: HttpxGetMockFactory, output_file: Path) -> None:
-    """Test root ID JSON Schema with local file reference."""
     httpx_get_mock = mock_httpx_get()
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "root_id.json",
@@ -1857,7 +1853,6 @@ def test_main_root_id_jsonschema_with_remote_file(mock_httpx_get: HttpxGetMockFa
 def test_main_root_id_jsonschema_self_refs_with_local_file(
     mock_httpx_get: HttpxGetMockFactory, output_file: Path
 ) -> None:
-    """Test root ID JSON Schema self-references with local file."""
     httpx_get_mock = mock_httpx_get()
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "root_id_self_ref.json",
@@ -1872,7 +1867,6 @@ def test_main_root_id_jsonschema_self_refs_with_local_file(
 def test_main_root_id_jsonschema_self_refs_with_remote_file(
     mock_httpx_get: HttpxGetMockFactory, tmp_path: Path
 ) -> None:
-    """Test root ID JSON Schema self-references with remote file."""
     httpx_get_mock = mock_httpx_get(
         MockHttpxResponse("https://example.com/person.json", JSON_SCHEMA_DATA_PATH / "person.json")
     )
@@ -1890,7 +1884,6 @@ def test_main_root_id_jsonschema_self_refs_with_remote_file(
 
 
 def test_main_root_id_jsonschema_with_absolute_remote_file(mock_httpx_get: HttpxGetMockFactory, tmp_path: Path) -> None:
-    """Test root ID JSON Schema with absolute remote file URL."""
     httpx_get_mock = mock_httpx_get(
         MockHttpxResponse("https://example.com/person.json", JSON_SCHEMA_DATA_PATH / "person.json")
     )
@@ -1907,7 +1900,6 @@ def test_main_root_id_jsonschema_with_absolute_remote_file(mock_httpx_get: Httpx
 
 
 def test_main_root_id_jsonschema_with_absolute_local_file(output_file: Path) -> None:
-    """Test root ID JSON Schema with absolute local file path."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "root_id_absolute_url.json",
         output_path=output_file,
@@ -2080,7 +2072,6 @@ def test_main_url_jsonschema_remote_ref_respects_explicit_disable(
 def test_main_jsonschema_remote_relative_ref_without_fragment(
     mock_httpx_get: HttpxGetMockFactory, output_file: Path
 ) -> None:
-    """Test remote file parsing with a relative reference that has no fragment."""
     httpx_get_mock = mock_httpx_get(
         MockHttpxResponse(
             "https://example.com/schemas/person.json",
@@ -2337,7 +2328,6 @@ def test_main_external_definitions(output_file: Path) -> None:
 
 
 def test_main_external_files_in_directory(output_file: Path) -> None:
-    """Test external files in directory structure."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "external_files_in_directory" / "person.json",
         output_path=output_file,
@@ -2408,7 +2398,6 @@ def test_main_jsonschema_local_reference_file_cache(output_file: Path) -> None:
 
 
 def test_main_nested_directory(output_dir: Path) -> None:
-    """Test nested directory structure generation."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "external_files_in_directory",
         output_path=output_dir,
@@ -2417,7 +2406,6 @@ def test_main_nested_directory(output_dir: Path) -> None:
 
 
 def test_main_circular_reference(output_file: Path) -> None:
-    """Test circular reference handling."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "circular_reference.json",
         output_path=output_file,
@@ -2426,7 +2414,6 @@ def test_main_circular_reference(output_file: Path) -> None:
 
 
 def test_main_invalid_enum_name(output_file: Path) -> None:
-    """Test invalid enum name handling."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "invalid_enum_name.json",
         output_path=output_file,
@@ -5790,7 +5777,6 @@ def test_main_json_capitalise_enum_members_without_enum(output_file: Path) -> No
 
 
 def test_main_similar_nested_array(output_file: Path) -> None:
-    """Test similar nested array structures."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "similar_nested_array.json",
         output_path=output_file,
@@ -5864,7 +5850,6 @@ def test_main_require_referenced_field_datetime(output_model: str, tmp_path: Pat
 
 
 def test_main_json_pointer(output_file: Path) -> None:
-    """Test JSON pointer references."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "json_pointer.json",
         output_path=output_file,
@@ -6163,7 +6148,6 @@ def test_main_json_pointer_empty_token(output_file: Path, extra_args: list[str])
 
 
 def test_main_nested_json_pointer(output_file: Path) -> None:
-    """Test nested JSON pointer references."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "nested_json_pointer.json",
         output_path=output_file,
@@ -6639,7 +6623,6 @@ def test_main_msgspec_python_314_forward_reference(
 
 
 def test_main_root_model_with_additional_properties_literal(min_version: str, output_file: Path) -> None:
-    """Test root model additional properties with literal types."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "root_model_with_additional_properties.json",
         output_path=output_file,
@@ -6649,7 +6632,6 @@ def test_main_root_model_with_additional_properties_literal(min_version: str, ou
 
 
 def test_main_jsonschema_multiple_files_ref(output_dir: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test multiple files with references."""
     monkeypatch.setattr(
         "datamodel_code_generator.parser.jsonschema.load_data_from_path",
         lambda *_args, **_kwargs: pytest.fail("local refs should reuse loaded directory sources"),
@@ -6702,7 +6684,6 @@ def test_main_space_field_enum_snake_case_field(output_file: Path) -> None:
 
 @pytest.mark.benchmark
 def test_main_all_of_ref(output_file: Path) -> None:
-    """Test allOf with references."""
     with chdir(JSON_SCHEMA_DATA_PATH / "all_of_ref"):
         run_main_and_assert(
             input_path=Path("test.json"),
@@ -6713,7 +6694,6 @@ def test_main_all_of_ref(output_file: Path) -> None:
 
 
 def test_main_all_of_with_object(output_file: Path) -> None:
-    """Test allOf with object types."""
     with chdir(JSON_SCHEMA_DATA_PATH):
         run_main_and_assert(
             input_path=Path("all_of_with_object.json"),
@@ -6869,7 +6849,6 @@ def test_main_all_of_hierarchy_inline_allof(output_file: Path) -> None:
     reason="Installed black doesn't support the old style",
 )
 def test_main_combined_array(output_file: Path) -> None:
-    """Test combined array types."""
     with chdir(JSON_SCHEMA_DATA_PATH):
         run_main_and_assert(
             input_path=Path("combined_array.json"),
@@ -7043,7 +7022,6 @@ properties:
 
 
 def test_main_generate_relative_input_path(output_file: Path) -> None:
-    """Test helper with a relative input path."""
     run_generate_file_and_assert(
         input_path=Path(os.path.relpath(JSON_SCHEMA_DATA_PATH / "person.json", Path.cwd())),
         output_path=output_file,
@@ -7067,7 +7045,6 @@ def test_main_generate_external_absolute_input_path(tmp_path: Path) -> None:
 
 
 def test_main_generate_pydantic_v2_dataclass(output_file: Path) -> None:
-    """Test generation with pydantic_v2.dataclass output model."""
     run_generate_file_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "simple_string.json",
         output_path=output_file,
@@ -7087,7 +7064,6 @@ def test_main_generate_pydantic_v2_dataclass_with_config(output_file: Path) -> N
 
 
 def test_main_generate_pydantic_v2_dataclass_additional_props_true(output_file: Path) -> None:
-    """Test pydantic_v2.dataclass with additionalProperties: true."""
     run_generate_file_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "pydantic_v2_dataclass_additional_props_true.json",
         output_path=output_file,
@@ -7097,7 +7073,6 @@ def test_main_generate_pydantic_v2_dataclass_additional_props_true(output_file: 
 
 
 def test_main_generate_pydantic_v2_dataclass_unevaluated_props_true(output_file: Path) -> None:
-    """Test pydantic_v2.dataclass with unevaluatedProperties: true."""
     run_generate_file_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "unevaluated_properties_true.json",
         output_path=output_file,
@@ -7117,7 +7092,6 @@ def test_main_generate_pydantic_v2_base_model_unevaluated_props(output_file: Pat
 
 
 def test_main_generate_pydantic_v2_base_model_unevaluated_props_true(output_file: Path) -> None:
-    """Test pydantic_v2.BaseModel with unevaluatedProperties: true."""
     run_generate_file_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "unevaluated_properties_true.json",
         output_path=output_file,
@@ -7127,7 +7101,6 @@ def test_main_generate_pydantic_v2_base_model_unevaluated_props_true(output_file
 
 
 def test_main_generate_pydantic_v2_dataclass_unevaluated_props_false(output_file: Path) -> None:
-    """Test pydantic_v2.dataclass with unevaluatedProperties: false."""
     run_generate_file_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "unevaluated_properties.json",
         output_path=output_file,
@@ -7157,7 +7130,6 @@ def test_main_generate_pydantic_v2_dataclass_allow_population_by_field_name(outp
 
 
 def test_main_generate_pydantic_v2_dataclass_allow_population_by_field_name_v2_11(output_file: Path) -> None:
-    """Test pydantic_v2.dataclass with allow_population_by_field_name and target v2.11."""
     run_generate_file_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "simple_string.json",
         output_path=output_file,
@@ -7490,7 +7462,6 @@ def test_main_evaluated_alias_of_forward_reference_modular(
 
 
 def test_main_generate_pydantic_v2_dataclass_nested(output_file: Path) -> None:
-    """Test pydantic_v2.dataclass with nested models."""
     run_generate_file_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "pydantic_v2_dataclass_nested.json",
         output_path=output_file,
@@ -7500,7 +7471,6 @@ def test_main_generate_pydantic_v2_dataclass_nested(output_file: Path) -> None:
 
 
 def test_main_generate_pydantic_v2_dataclass_constraints(output_file: Path) -> None:
-    """Test pydantic_v2.dataclass with field constraints."""
     run_generate_file_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "pydantic_v2_dataclass_constraints.json",
         output_path=output_file,
@@ -7510,7 +7480,6 @@ def test_main_generate_pydantic_v2_dataclass_constraints(output_file: Path) -> N
 
 
 def test_main_generate_pydantic_v2_dataclass_nested_frozen(output_file: Path) -> None:
-    """Test pydantic_v2.dataclass with nested models and frozen=True."""
     run_generate_file_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "pydantic_v2_dataclass_nested.json",
         output_path=output_file,
@@ -7808,7 +7777,6 @@ def test_main_generate_pydantic_v2_dataclass_required_assignment_warning(
 
 
 def test_main_generate_pydantic_v2_dataclass_enum(output_file: Path) -> None:
-    """Test pydantic_v2.dataclass with enum types."""
     run_generate_file_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "pydantic_v2_dataclass_enum.json",
         output_path=output_file,
@@ -7827,7 +7795,6 @@ def test_main_generate_pydantic_v2_dataclass_enum(output_file: Path) -> None:
     ],
 )
 def test_main_generate_pydantic_v2_model_default_dict(input_file: str, output_file: Path) -> None:
-    """Test pydantic_v2.BaseModel with dict defaults."""
     input_ = (JSON_SCHEMA_DATA_PATH / input_file).relative_to(Path.cwd())
     generate(
         input_=input_,
@@ -7957,7 +7924,6 @@ def test_main_http_jsonschema_with_http_headers_and_http_query_parameters_and_ig
     http_ignore_tls: bool,
     tmp_path: Path,
 ) -> None:
-    """Test HTTP JSON Schema with headers, query params, and TLS ignore."""
     external_directory = JSON_SCHEMA_DATA_PATH / "external_files_in_directory"
     base_url = "https://example.com/external_files_in_directory/"
 
@@ -8007,7 +7973,6 @@ def test_main_http_jsonschema_with_http_headers_and_http_query_parameters_and_ig
 
 
 def test_main_self_reference(output_file: Path) -> None:
-    """Test self-referencing schemas."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "self_reference.json",
         output_path=output_file,
@@ -8017,7 +7982,6 @@ def test_main_self_reference(output_file: Path) -> None:
 
 @pytest.mark.benchmark
 def test_main_strict_types(output_file: Path) -> None:
-    """Test strict type generation."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "strict_types.json",
         output_path=output_file,
@@ -12165,7 +12129,6 @@ def test_main_root_multiple_primitive_constraints_pydantic_v2(output_file: Path)
 
 
 def test_main_jsonschema_special_enum(output_file: Path) -> None:
-    """Test special enum handling."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "special_enum.json",
         output_path=output_file,
@@ -13188,7 +13151,6 @@ def test_main_jsonschema_special_enum_empty_enum_field_name(output_file: Path) -
 
 @pytest.mark.benchmark
 def test_main_jsonschema_special_field_name(output_file: Path) -> None:
-    """Test special field name handling."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "special_field_name.json",
         output_path=output_file,
@@ -13361,7 +13323,6 @@ def test_main_jsonschema_empty_field_name_schema_validators(output_file: Path) -
 
 
 def test_main_jsonschema_complex_one_of(output_file: Path) -> None:
-    """Test complex oneOf schemas."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "complex_one_of.json",
         output_path=output_file,
@@ -13370,7 +13331,6 @@ def test_main_jsonschema_complex_one_of(output_file: Path) -> None:
 
 
 def test_main_jsonschema_complex_any_of(output_file: Path) -> None:
-    """Test complex anyOf schemas."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "complex_any_of.json",
         output_path=output_file,
@@ -13697,7 +13657,6 @@ def test_main_jsonschema_field_extras_field_extra_keys(output_file: Path) -> Non
 
 
 def test_main_jsonschema_field_extras(output_file: Path) -> None:
-    """Test field extras generation."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "extras.json",
         output_path=output_file,
@@ -13960,7 +13919,6 @@ def test_main_jsonschema_no_allow_remote_refs_blocks_file_url(
 
 
 def test_main_jsonschema_custom_base_path(output_file: Path) -> None:
-    """Test custom base path configuration."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "custom_base_path.json",
         output_path=output_file,
@@ -14262,7 +14220,6 @@ def test_main_jsonschema_model_name_map_rejects_invalid_name(
 def test_main_jsonschema_base_class_map_from_file_invalid_json(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Test invalid JSON file passed to --base-class-map."""
     mapping_path = tmp_path / "base_class_map.json"
     mapping_path.write_text("{invalid json}", encoding="utf-8")
     assert_run_main_with_args_error(
@@ -14284,7 +14241,6 @@ def test_main_jsonschema_base_class_map_from_file_invalid_json(
 def test_main_jsonschema_base_class_map_from_file_invalid_encoding(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Test invalid-encoding JSON file passed to --base-class-map."""
     mapping_path = tmp_path / "base_class_map.json"
     mapping_path.write_bytes(b"\x80")
     assert_run_main_with_args_error(
@@ -14306,7 +14262,6 @@ def test_main_jsonschema_base_class_map_from_file_invalid_encoding(
 def test_main_jsonschema_base_class_map_inline_requires_json_object(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Test non-object JSON passed to --base-class-map."""
     assert_run_main_with_args_error(
         [
             "--input",
@@ -14343,7 +14298,6 @@ def test_main_jsonschema_base_class_map_rejects_invalid_mapping_value(
 
 
 def test_main_jsonschema_custom_base_paths_list(output_file: Path) -> None:
-    """Test customBasePath with list of base classes."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "custom_base_paths_list.json",
         output_path=output_file,
@@ -14402,7 +14356,6 @@ def test_main_jsonschema_base_class_map_json_when_path_check_raises(
 
 
 def test_main_jsonschema_base_class_map_long_json(output_file: Path) -> None:
-    """Test base_class_map with very long json string."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "base_class_map_empty_list.json",
         output_path=output_file,
@@ -14415,7 +14368,6 @@ def test_main_jsonschema_base_class_map_long_json(output_file: Path) -> None:
 
 
 def test_long_description(output_file: Path) -> None:
-    """Test long description handling."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "long_description.json",
         output_path=output_file,
@@ -14614,7 +14566,6 @@ def test_main_builtin_boolean_wrapping_preserves_expressions(
 
 @pytest.mark.allow_direct_assert
 def test_version(capsys: pytest.CaptureFixture) -> None:
-    """Test version output."""
     with pytest.raises(SystemExit) as e:
         run_main_with_args(["--version"])
     assert e.value.code == Exit.OK
@@ -14634,7 +14585,6 @@ def test_version_text_is_the_same_with_other_arguments(capsys: pytest.CaptureFix
 
 
 def test_jsonschema_pattern_properties(output_file: Path) -> None:
-    """Test JSON Schema pattern properties."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "pattern_properties.json",
         output_path=output_file,
@@ -15260,7 +15210,6 @@ def test_jsonschema_use_object_type_typed_dict(output_file: Path) -> None:
 
 
 def test_main_jsonschema_has_default_value(output_file: Path) -> None:
-    """Test default value handling."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "has_default_value.json",
         output_path=output_file,
@@ -15310,7 +15259,6 @@ def test_main_jsonschema_modular_default_enum_member(output_dir: Path) -> None:
     ],
 )
 def test_main_jsonschema_falsy_default_enum_member(deserialize_args: list[str], output_file: Path) -> None:
-    """Test enum member mapping for falsy default values."""
     with warnings.catch_warnings(record=True) as recorded_warnings:
         run_main_and_assert(
             input_path=JSON_SCHEMA_DATA_PATH / "falsy_default_enum_member.json",
@@ -15323,7 +15271,6 @@ def test_main_jsonschema_falsy_default_enum_member(deserialize_args: list[str], 
 
 
 def test_main_use_union_operator(output_dir: Path) -> None:
-    """Test union operator usage."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "external_files_in_directory",
         output_path=output_dir,
@@ -15342,7 +15289,6 @@ def test_main_use_union_operator(output_dir: Path) -> None:
     ],
 )
 def test_treat_dot_as_module(extra_args: list[str] | None, output_dir: Path) -> None:
-    """Test dot notation as module separator."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "treat_dot_as_module",
         output_path=output_dir,
@@ -15428,7 +15374,6 @@ def test_treat_dot_as_module_complex_refs(extra_args: list[str] | None, output_d
 
 
 def test_main_jsonschema_duplicate_name(output_dir: Path) -> None:
-    """Test duplicate name handling."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "duplicate_name",
         output_path=output_dir,
@@ -15437,7 +15382,6 @@ def test_main_jsonschema_duplicate_name(output_dir: Path) -> None:
 
 
 def test_main_jsonschema_items_boolean(output_file: Path) -> None:
-    """Test items with boolean values."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "items_boolean.json",
         output_path=output_file,
@@ -15457,7 +15401,6 @@ def test_main_jsonschema_array_constraint_fast_path(output_file: Path) -> None:
 
 
 def test_main_jsonschema_array_in_additional_properites(output_file: Path) -> None:
-    """Test array in additional properties."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "array_in_additional_properties.json",
         output_path=output_file,
@@ -15640,7 +15583,6 @@ def test_main_jsonschema_unevaluated_properties_multiple_types(output_file: Path
 
 
 def test_main_jsonschema_nullable_object(output_file: Path) -> None:
-    """Test nullable object handling."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "nullable_object.json",
         output_path=output_file,
@@ -15705,7 +15647,6 @@ def test_main_jsonschema_ref_type_has_null(output_file: Path) -> None:
 
 
 def test_main_jsonschema_object_has_one_of(output_file: Path) -> None:
-    """Test object with oneOf constraint."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "object_has_one_of.json",
         output_path=output_file,
@@ -17121,7 +17062,6 @@ def test_main_jsonschema_tagged_union_non_literal_const(output_file: Path) -> No
 
 
 def test_main_jsonschema_oneof_const_enum_float(output_file: Path) -> None:
-    """Test oneOf with float const values."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "oneof_const_enum_float.json",
         output_path=output_file,
@@ -17219,7 +17159,6 @@ def test_main_jsonschema_oneof_const_with_properties(output_file: Path) -> None:
 
 
 def test_main_jsonschema_oneof_const_enum_type_list_no_null(output_file: Path) -> None:
-    """Test oneOf const with type list without null."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "oneof_const_enum_type_list_no_null.yaml",
         output_path=output_file,
@@ -17246,7 +17185,6 @@ def test_main_jsonschema_json_pointer_array(output_file: Path) -> None:
 
 @pytest.mark.filterwarnings("error")
 def test_main_disable_warnings_config(capsys: pytest.CaptureFixture[str], output_file: Path) -> None:
-    """Test disable warnings configuration."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "person.json",
         output_path=output_file,
@@ -18535,7 +18473,6 @@ def test_main_jsonschema_property_names_no_additional(output_file: Path) -> None
 
 
 def test_main_jsonschema_property_names_nested(output_file: Path) -> None:
-    """Test propertyNames in nested object property."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "property_names_nested.json",
         output_path=output_file,
@@ -18561,7 +18498,6 @@ def test_main_jsonschema_property_names_enum_integers(output_file: Path) -> None
 
 
 def test_main_jsonschema_property_names_allof_ref(output_file: Path) -> None:
-    """Test propertyNames in allOf with $ref."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "property_names_allof_ref.json",
         output_path=output_file,
@@ -18835,7 +18771,6 @@ def test_main_jsonschema_property_names_anyof_ref(output_file: Path) -> None:
 
 
 def test_main_dataclass_field(output_file: Path) -> None:
-    """Test dataclass field generation."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "user.json",
         output_path=output_file,
@@ -18897,7 +18832,6 @@ def test_main_dataclass_deprecated_model_with_other_decorator(output_file: Path)
 
 
 def test_main_pydantic_v2_dataclass_deprecated_model(output_file: Path) -> None:
-    """Test pydantic v2 dataclass generation with deprecated schema metadata."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "deprecated_dataclass.json",
         output_path=output_file,
@@ -18992,7 +18926,6 @@ def test_main_dataclass_field_py312(output_file: Path) -> None:
 
 
 def test_main_jsonschema_enum_root_literal(output_file: Path) -> None:
-    """Test enum root with literal type."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "enum_in_root" / "enum_in_root.json",
         output_path=output_file,
@@ -19015,7 +18948,6 @@ def test_main_jsonschema_enum_root_literal(output_file: Path) -> None:
 
 
 def test_main_nullable_any_of(output_file: Path) -> None:
-    """Test nullable anyOf schemas."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "nullable_any_of.json",
         output_path=output_file,
@@ -19034,7 +18966,6 @@ def test_main_nullable_any_of_use_union_operator(output_file: Path) -> None:
 
 
 def test_main_nested_all_of(output_file: Path) -> None:
-    """Test nested allOf schemas."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "nested_all_of.json",
         output_path=output_file,
@@ -19043,7 +18974,6 @@ def test_main_nested_all_of(output_file: Path) -> None:
 
 
 def test_main_all_of_any_of(output_dir: Path) -> None:
-    """Test combination of allOf and anyOf."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "all_of_any_of",
         output_path=output_dir,
@@ -19078,7 +19008,6 @@ def test_main_all_of_any_of_base_class_ref(output_file: Path) -> None:
 
 
 def test_main_all_of_one_of(output_dir: Path) -> None:
-    """Test combination of allOf and oneOf."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "all_of_one_of",
         output_path=output_dir,
@@ -19112,7 +19041,6 @@ def test_main_null(output_file: Path) -> None:
 
 
 def test_main_type_array_only_null(output_file: Path) -> None:
-    """Test a JSON Schema type array containing only null."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "type_array_only_null.json",
         output_path=output_file,
@@ -19121,7 +19049,6 @@ def test_main_type_array_only_null(output_file: Path) -> None:
 
 
 def test_main_const_null(output_file: Path) -> None:
-    """Test null const handling."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "const_null.json",
         output_path=output_file,
@@ -19191,7 +19118,6 @@ def test_main_typed_dict_not_required_nullable(output_file: Path) -> None:
 
 
 def test_main_typed_dict_const(output_file: Path) -> None:
-    """Test main function writing to TypedDict with const fields."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "const.json",
         output_path=output_file,
@@ -19831,7 +19757,6 @@ def test_main_enum_field_as_literal_map_from_file(output_file: Path, tmp_path: P
 
 
 def test_main_enum_field_as_literal_map_long_json(output_file: Path) -> None:
-    """Test enum_field_as_literal_map with very long json string."""
     long_inline_mapping = '{"status": "literal",' + ",".join(f'"unused_field_{i}": "enum"' for i in range(100)) + "}"
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "enum_field_as_literal_map.json",
@@ -19859,7 +19784,6 @@ def test_main_enum_field_as_literal_map_override_global(output_file: Path) -> No
 
 
 def test_main_enum_field_as_literal_map_invalid_json_file(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test invalid JSON file passed to --enum-field-as-literal-map."""
     mapping_path = tmp_path / "enum_field_as_literal_map.json"
     mapping_path.write_text("{invalid json}", encoding="utf-8")
     assert_run_main_with_args_error(
@@ -19879,7 +19803,6 @@ def test_main_enum_field_as_literal_map_invalid_json_file(tmp_path: Path, capsys
 def test_main_enum_field_as_literal_map_invalid_encoding_json_file(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Test invalid-encoding JSON file passed to --enum-field-as-literal-map."""
     mapping_path = tmp_path / "enum_field_as_literal_map.json"
     mapping_path.write_bytes(b"\x80")
     assert_run_main_with_args_error(
@@ -19899,7 +19822,6 @@ def test_main_enum_field_as_literal_map_invalid_encoding_json_file(
 def test_main_enum_field_as_literal_map_inline_requires_json_object(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """Test non-object JSON passed to --enum-field-as-literal-map."""
     assert_run_main_with_args_error(
         [
             "--input",
@@ -19959,7 +19881,6 @@ def test_main_x_enum_field_as_literal(output_file: Path) -> None:
 
 
 def test_main_dataclass_const(output_file: Path) -> None:
-    """Test main function writing to dataclass with const fields."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "const.json",
         output_path=output_file,
@@ -19980,7 +19901,6 @@ def test_main_dataclass_const(output_file: Path) -> None:
     reason="Installed black doesn't support the new style",
 )
 def test_main_jsonschema_discriminator_literals(output_model: str, min_version: str, output_file: Path) -> None:
-    """Test discriminator with literal types."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "discriminator_literals.json",
         output_path=output_file,
@@ -20366,7 +20286,6 @@ def test_main_jsonschema_items_array_tuple_allof_single_part_intersection(output
     reason="Installed black doesn't support the new style",
 )
 def test_main_jsonschema_discriminator_literals_with_no_mapping(min_version: str, output_file: Path) -> None:
-    """Test discriminator literals without mapping."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "discriminator_no_mapping.json",
         output_path=output_file,
@@ -20386,7 +20305,6 @@ def test_main_jsonschema_discriminator_literals_with_no_mapping(min_version: str
     ],
 )
 def test_main_jsonschema_external_discriminator(output_model: str, min_version: str, output_file: Path) -> None:
-    """Test external discriminator references."""
     with pytest.warns(FutureWarning, match=r"outside the input base path"):
         run_main_and_assert(
             input_path=JSON_SCHEMA_DATA_PATH / "discriminator_with_external_reference" / "inner_folder" / "schema.json",
@@ -20406,7 +20324,6 @@ def test_main_jsonschema_external_discriminator(output_model: str, min_version: 
     ],
 )
 def test_main_jsonschema_external_discriminator_folder(output_model: str, min_version: str, output_dir: Path) -> None:
-    """Test external discriminator in folder structure."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "discriminator_with_external_reference",
         output_path=output_dir,
@@ -20420,7 +20337,6 @@ def test_main_jsonschema_external_discriminator_folder(output_model: str, min_ve
 
 
 def test_main_duplicate_field_constraints(output_dir: Path) -> None:
-    """Test duplicate field constraint handling."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "duplicate_field_constraints",
         output_path=output_dir,
@@ -20448,7 +20364,6 @@ def test_main_duplicate_field_constraints_msgspec(min_version: str, output_dir: 
 
 
 def test_main_dataclass_field_defs(output_file: Path) -> None:
-    """Test dataclass field definitions."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "user_defs.json",
         output_path=output_file,
@@ -20459,7 +20374,6 @@ def test_main_dataclass_field_defs(output_file: Path) -> None:
 
 
 def test_main_dataclass_default(output_file: Path) -> None:
-    """Test dataclass default values."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "user_default.json",
         output_path=output_file,
@@ -20469,7 +20383,6 @@ def test_main_dataclass_default(output_file: Path) -> None:
 
 
 def test_main_all_of_ref_self(output_file: Path) -> None:
-    """Test allOf with self-reference."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "all_of_ref_self.json",
         output_path=output_file,
@@ -20487,7 +20400,6 @@ def test_main_array_field_constraints(output_file: Path) -> None:
 
 
 def test_all_of_use_default(output_file: Path) -> None:
-    """Test allOf with use-default option."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "all_of_default.json",
         output_path=output_file,
@@ -20517,7 +20429,6 @@ def test_allof_inherited_required_use_default(output_file: Path) -> None:
 
 
 def test_force_optional_required(output_file: Path) -> None:
-    """Test --force-optional makes required fields optional."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "force_optional_required.json",
         output_path=output_file,
@@ -20574,7 +20485,6 @@ def test_use_default_strict_nullable_required(output_file: Path) -> None:
 
 
 def test_main_root_one_of(output_dir: Path) -> None:
-    """Test root-level oneOf schemas."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "root_one_of",
         output_path=output_dir,
@@ -20592,7 +20502,6 @@ def test_one_of_with_sub_schema_array_item(output_file: Path) -> None:
 
 
 def test_main_jsonschema_with_custom_formatters(output_file: Path, tmp_path: Path) -> None:
-    """Test custom formatter integration."""
     formatter_config = {
         "license_file": str(Path(__file__).parent.parent.parent / "data/python/custom_formatters/license_example.txt")
     }
@@ -20612,7 +20521,6 @@ def test_main_jsonschema_with_custom_formatters(output_file: Path, tmp_path: Pat
 
 
 def test_main_imports_correct(output_dir: Path) -> None:
-    """Test correct import generation."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "imports_correct",
         output_path=output_dir,
@@ -20662,7 +20570,6 @@ def test_main_jsonschema_time_delta(output_model: str, min_version: str, output_
     reason="Installed black doesn't support the new style",
 )
 def test_main_jsonschema_keyword_only_msgspec(min_version: str, output_file: Path) -> None:
-    """Test msgspec keyword-only arguments."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "discriminator_literals.json",
         output_path=output_file,
@@ -20703,7 +20610,6 @@ def test_main_jsonschema_keyword_only_msgspec_with_extra_data(min_version: str, 
     reason="Installed black doesn't support the new style",
 )
 def test_main_jsonschema_openapi_keyword_only_msgspec_with_extra_data(tmp_path: Path) -> None:
-    """Test OpenAPI msgspec keyword-only with extra data."""
     extra_data = json.loads((JSON_SCHEMA_DATA_PATH / "extra_data_msgspec.json").read_text())
     output_file: Path = tmp_path / "output.py"
     run_generate_file_and_assert(
@@ -21024,7 +20930,6 @@ def test_main_msgspec_falsy_defaults(output_file: Path) -> None:
 
 
 def test_main_invalid_import_name(output_dir: Path) -> None:
-    """Test invalid import name handling."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "invalid_import_name",
         output_path=output_dir,
@@ -21054,7 +20959,6 @@ def test_main_jsonschema_field_has_same_name(output_file: Path) -> None:
 
 
 def test_main_jsonschema_field_has_same_name_rename_type(output_file: Path) -> None:
-    """Test field type collision with rename-type strategy."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "field_has_same_name.json",
         output_path=output_file,
@@ -21158,7 +21062,6 @@ def test_main_jsonschema_read_only_write_only_external_directory(output_file: Pa
 
 @pytest.mark.benchmark
 def test_main_jsonschema_required_and_any_of_required(output_file: Path) -> None:
-    """Test required field with anyOf required."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "required_and_any_of_required.json",
         output_path=output_file,
@@ -21310,7 +21213,6 @@ def test_main_ref_fragment_opened_by_an_encoded_slash(
     ],
 )
 def test_main_extra_fields(extra_fields: str, output_model: str, output_file: Path) -> None:
-    """Test extra fields configuration."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "extra_fields.json",
         output_path=output_file,
@@ -21394,7 +21296,6 @@ def test_main_use_generic_base_class_target_pydantic_v2_11_or_later(
 
 
 def test_main_allof_list_any_inheritance(output_file: Path) -> None:
-    """Test allOf with List[Any] type inheritance from parent."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "allof_list_any_inheritance.json",
         output_path=output_file,
@@ -23429,7 +23330,6 @@ def test_main_jsonschema_reuse_scope_tree_root_key(output_dir: Path) -> None:
 
 
 def test_main_jsonschema_reuse_scope_tree_no_dup(output_dir: Path) -> None:
-    """Test --reuse-scope=tree when there are no duplicate models."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "reuse_scope_tree_no_dup",
         output_path=output_dir,
@@ -23439,7 +23339,6 @@ def test_main_jsonschema_reuse_scope_tree_no_dup(output_dir: Path) -> None:
 
 
 def test_main_jsonschema_reuse_scope_tree_self_ref(output_dir: Path) -> None:
-    """Test --reuse-scope=tree with self-referencing models."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "reuse_scope_tree_self_ref",
         output_path=output_dir,
@@ -24213,7 +24112,6 @@ def test_main_jsonschema_serialization_aliases_pydantic_v2(output_file: Path) ->
 
 
 def test_main_jsonschema_serialization_aliases_inline_json_pydantic_v2(output_file: Path) -> None:
-    """Test explicit serialization aliases from inline JSON."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "serialization_aliases.json",
         output_path=output_file,
@@ -25386,7 +25284,6 @@ def test_main_jsonschema_file_url_ref(tmp_path: Path, host: str) -> None:
 
 
 def test_main_jsonschema_file_url_ref_percent_encoded(tmp_path: Path) -> None:
-    """Test that file:// URL with percent-encoded path is resolved correctly."""
     dir_with_space = tmp_path / "my schemas"
     dir_with_space.mkdir()
 
@@ -25432,7 +25329,6 @@ def test_main_jsonschema_root_model_default_value(output_file: Path) -> None:
 
 @pytest.mark.benchmark
 def test_main_jsonschema_root_model_default_value_no_annotated(output_file: Path) -> None:
-    """Test RootModel default values without --use-annotated flag."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "root_model_default_value.json",
         output_path=output_file,
@@ -29230,7 +29126,6 @@ def test_x_python_type_fqpath(output_file: Path) -> None:
 
 
 def test_x_python_type_no_schema_type(output_file: Path) -> None:
-    """Test x-python-type when schema type is not specified."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_no_schema_type.json",
         output_path=output_file,
@@ -30372,7 +30267,6 @@ def test_x_python_type_dynamic_resolve(output_file: Path) -> None:
 
 
 def test_x_python_type_union_anyof(output_file: Path) -> None:
-    """Test x-python-type with union type in anyOf schema."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_union_anyof.json",
         output_path=output_file,
@@ -30564,7 +30458,6 @@ def test_field_validators(output_file: Path) -> None:
 
 
 def test_field_validators_inline_json(output_file: Path) -> None:
-    """Test validators configuration from inline JSON."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "field_validators.json",
         output_path=output_file,
@@ -31853,7 +31746,6 @@ shared base class that owns schema-derived runtime validators. It is only used w
     related_options=["--generate-schema-validators"],
 )
 def test_main_jsonschema_generate_schema_validators_custom_base_class_name(output_file: Path) -> None:
-    """Generate schema validators with a custom shared base class name."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "schema_validators_custom_base_class_name.json",
         output_path=output_file,
@@ -32089,7 +31981,6 @@ def test_generate_schema_validator_type_public_api(output_file: Path) -> None:
 
 
 def test_field_validators_multi_fields(output_file: Path) -> None:
-    """Test validators with multiple fields."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "field_validators.json",
         output_path=output_file,
@@ -32106,7 +31997,6 @@ def test_field_validators_multi_fields(output_file: Path) -> None:
 
 
 def test_extra_template_data_field_validators(output_file: Path, tmp_path: Path) -> None:
-    """Test validators supplied through extra template data."""
     extra_template_data = tmp_path / "extra_template_data_validators.json"
     extra_template_data.write_text(
         json.dumps({
@@ -32617,7 +32507,6 @@ def test_field_validators_all_skipped(output_file: Path, tmp_path: Path) -> None
 
 
 def test_validators_invalid_json(output_file: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test error handling for invalid validators JSON file."""
     invalid_json = tmp_path / "invalid.json"
     invalid_json.write_text("not valid json{")
 
@@ -33291,7 +33180,6 @@ def test_main_circular_ref_root_with_type(output_file: Path) -> None:
 
 @pytest.mark.benchmark
 def test_main_circular_ref_external_relative_keywords(output_file: Path) -> None:
-    """Test circular external refs with relative paths and schema keywords."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "circular_ref_external_relative_keywords" / "root.json",
         output_path=output_file,

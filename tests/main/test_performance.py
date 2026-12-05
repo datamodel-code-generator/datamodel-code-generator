@@ -798,7 +798,6 @@ def test_perf_large_models(tmp_path: Path) -> None:
         output=output_file,
     )
     content = output_file.read_text()
-    # Verify we generated all 500 models
     assert content.count("class Model") >= 500
 
 
@@ -1003,20 +1002,17 @@ def test_perf_duplicate_names(tmp_path: Path) -> None:
         output=output_file,
     )
     content = output_file.read_text()
-    # Verify we generated Container models
     assert content.count("class Container") >= 100
 
 
 @pytest.mark.perf
 def test_perf_duplicate_names_multiple_files(tmp_path: Path) -> None:
-    """Performance test: Handle duplicate names with multiple file output."""
     output_dir = tmp_path / "models"
     generate(
         input_=PERFORMANCE_DATA_PATH / "duplicate_names.json",
         input_file_type=InputFileType.JsonSchema,
         output=output_dir,
     )
-    # Check output directory was created
     assert output_dir.exists()
 
 
@@ -1038,7 +1034,6 @@ def test_perf_complex_refs(tmp_path: Path) -> None:
         output=output_file,
     )
     content = output_file.read_text()
-    # Verify we generated Node models
     assert content.count("class Node") >= 200
 
 
@@ -1073,7 +1068,6 @@ def test_perf_deep_nested(tmp_path: Path) -> None:
         output=output_file,
     )
     content = output_file.read_text()
-    # Verify we generated Level and WideModel classes
     assert content.count("class Level") >= 50
     assert content.count("class WideModel") >= 100
 
@@ -1109,11 +1103,9 @@ def test_perf_multiple_files_input(tmp_path: Path) -> None:
         input_file_type=InputFileType.JsonSchema,
         output=output_dir,
     )
-    # Verify output directory was created with models
     assert output_dir.exists()
     py_files = list(output_dir.glob("**/*.py"))
     assert len(py_files) >= 1
-    # Count total Module models across all files
     total_models = 0
     for py_file in py_files:
         content = py_file.read_text()
@@ -1123,7 +1115,6 @@ def test_perf_multiple_files_input(tmp_path: Path) -> None:
 
 @pytest.mark.perf
 def test_perf_multiple_files_to_multiple_outputs(tmp_path: Path) -> None:
-    """Performance test: Multiple input files to multiple output files."""
     output_dir = tmp_path / "models"
     generate(
         input_=PERFORMANCE_DATA_PATH / "multiple_files",
@@ -1162,7 +1153,6 @@ def test_perf_openapi_large(tmp_path: Path) -> None:
         output=output_file,
     )
     content = output_file.read_text()
-    # Verify we generated Entity models
     assert content.count("class Entity") >= 300
 
 
@@ -1332,7 +1322,6 @@ def test_perf_kubernetes_style(tmp_path: Path) -> None:
 @pytest.mark.perf
 @pytest.mark.benchmark
 def test_perf_kubernetes_style_pydantic_v2(tmp_path: Path) -> None:
-    """Performance test: Kubernetes-style schema with Pydantic v2."""
     output_file = tmp_path / "output.py"
     generate(
         input_=PERFORMANCE_DATA_PATH / "kubernetes_style.json",
@@ -1389,7 +1378,6 @@ def test_perf_stripe_style(tmp_path: Path) -> None:
 @pytest.mark.perf
 @pytest.mark.benchmark
 def test_perf_stripe_style_pydantic_v2(tmp_path: Path) -> None:
-    """Performance test: Stripe-style schema with Pydantic v2."""
     output_file = tmp_path / "output.py"
     generate(
         input_=PERFORMANCE_DATA_PATH / "stripe_style.json",
@@ -1425,7 +1413,6 @@ def test_perf_aws_style_openapi(tmp_path: Path) -> None:
 @pytest.mark.perf
 @pytest.mark.benchmark
 def test_perf_aws_style_openapi_pydantic_v2(tmp_path: Path) -> None:
-    """Performance test: AWS-style OpenAPI with Pydantic v2."""
     output_file = tmp_path / "output.py"
     generate(
         input_=PERFORMANCE_DATA_PATH / "aws_style.yaml",
@@ -1462,7 +1449,6 @@ def test_perf_graphql_style(tmp_path: Path) -> None:
 @pytest.mark.perf
 @pytest.mark.benchmark
 def test_perf_graphql_style_pydantic_v2(tmp_path: Path) -> None:
-    """Performance test: GraphQL-style schema with Pydantic v2."""
     output_file = tmp_path / "output.py"
     generate(
         input_=PERFORMANCE_DATA_PATH / "graphql_style.json",
@@ -1651,7 +1637,6 @@ def test_perf_extreme_duplicate_names(tmp_path: Path, extreme_duplicate_names_sc
 
 @pytest.mark.perf
 def test_perf_extreme_duplicate_names_pydantic_v2(tmp_path: Path, extreme_duplicate_names_schema: Path) -> None:
-    """Performance test: Extreme duplicate names with Pydantic v2."""
     output_file = tmp_path / "output.py"
     generate(
         input_=extreme_duplicate_names_schema,

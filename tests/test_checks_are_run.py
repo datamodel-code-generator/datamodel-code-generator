@@ -296,7 +296,6 @@ class _ParsedError(Exception):
     """Ends a check's ``main`` where it parses its arguments, with the parser it built."""
 
     def __init__(self, parser: argparse.ArgumentParser) -> None:
-        """Keep the parser."""
         super().__init__(parser.prog)
         self.parser = parser
 

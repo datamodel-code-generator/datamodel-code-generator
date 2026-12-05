@@ -127,13 +127,11 @@ def reset_namespace(monkeypatch: pytest.MonkeyPatch) -> None:
 
 @pytest.fixture
 def output_file(tmp_path: Path) -> Path:
-    """Return standard output file path."""
     return tmp_path / "output.py"
 
 
 @pytest.fixture
 def output_dir(tmp_path: Path) -> Path:
-    """Return standard output directory path."""
     return tmp_path / "model"
 
 
@@ -187,7 +185,6 @@ def test_target_python_version(output_file: Path) -> None:
 
 
 def test_main_modular(output_dir: Path) -> None:
-    """Test main function on modular file."""
     with freeze_time(TIMESTAMP):
         run_main_and_assert(
             input_path=OPEN_API_DATA_PATH / "modular.yaml",
@@ -301,7 +298,6 @@ def test_single_module_mapping_text_stdout(capsys: pytest.CaptureFixture[str]) -
 
 
 def test_main_modular_filename(output_file: Path) -> None:
-    """Test main function on modular file with filename."""
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "modular.yaml",
         output_path=output_file,
@@ -328,7 +324,6 @@ def test_main_no_file(capsys: pytest.CaptureFixture[str], tmp_path: Path, monkey
 def test_main_custom_template_dir(
     capsys: pytest.CaptureFixture[str], tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test main function with custom template directory."""
     monkeypatch.chdir(tmp_path)
 
     custom_template_dir = DATA_PATH / "templates"
@@ -885,7 +880,6 @@ def test_pyproject_delimited_list_options_accept_toml_lists(tmp_path: Path, outp
 
 
 def test_generate_pyproject_config_with_multiple_options(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --generate-pyproject-config with various option types."""
     run_main_with_args(
         [
             "--generate-pyproject-config",
@@ -1073,7 +1067,6 @@ def test_generate_pyproject_config_writes_no_formatters_as_an_empty_formatters_l
 
 
 def test_generate_cli_command_with_multiple_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --generate-cli-command with various option types."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 input = "schema.yaml"
@@ -1090,7 +1083,6 @@ strict-types = ["str", "bytes"]
 
 
 def test_generate_cli_command_no_config(tmp_path: Path) -> None:
-    """Test --generate-cli-command when no config found."""
     with chdir(tmp_path):
         run_main_with_args(
             ["--generate-cli-command"],
@@ -1099,7 +1091,6 @@ def test_generate_cli_command_no_config(tmp_path: Path) -> None:
 
 
 def test_generate_cli_command_with_no_use_specialized_enum(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --generate-cli-command with use-specialized-enum = false."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 input = "schema.yaml"
@@ -1399,7 +1390,6 @@ snake-case-field = true
 
 
 def test_pyproject_profile_not_found(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test error when profile is not found."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 target-python-version = "3.10"
@@ -1639,7 +1629,6 @@ strict-types = ["bytes"]
 
 
 def test_generate_cli_command_with_profile(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --generate-cli-command reflects merged profile settings."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 target-python-version = "3.10"
@@ -3933,7 +3922,6 @@ def test_help_shows_new_options() -> None:
     reason="black 22.x doesn't support Python 3.11 target version",
 )
 def test_pyproject_profile_inherits_base_settings(output_file: Path, tmp_path: Path) -> None:
-    """Test that profile inherits settings from base config."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 snake-case-field = true
@@ -4049,7 +4037,6 @@ target-python-version = "3.11"
 
 
 def test_profile_without_pyproject_errors(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test that --profile without pyproject.toml raises an error."""
     input_file = tmp_path / "schema.json"
     input_file.write_text('{"type": "object"}')
     output_file = tmp_path / "output.py"
@@ -5094,7 +5081,6 @@ def test_generate_prompt_basic(capsys: pytest.CaptureFixture[str]) -> None:
 
 
 def test_generate_prompt_with_question(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --generate-prompt with a question argument."""
     question = "How do I convert enums to Literal types?"
     run_main_with_args(
         ["--generate-prompt", question],
@@ -5105,7 +5091,6 @@ def test_generate_prompt_with_question(capsys: pytest.CaptureFixture[str]) -> No
 
 
 def test_generate_prompt_with_options(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --generate-prompt with other CLI options set."""
     run_main_with_args(
         [
             "--input",
@@ -5349,7 +5334,6 @@ def test_output_format_json_schema_validates_structured_json(payload_name: str) 
 
 
 def test_output_format_json_schema_validates_prompt_json_as_structured_output() -> None:
-    """Test prompt JSON output also conforms to the structured-output JSON Schema."""
     schema = json.loads(
         stored_expected(EXPECTED_MAIN_KR_PATH / "output_format_json_schema_structured_output.stdout.txt").read_text()
     )
@@ -5378,7 +5362,6 @@ def test_output_format_json_generation_stdout(capsys: pytest.CaptureFixture[str]
 
 
 def test_output_format_json_generate_pyproject_config(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --generate-pyproject-config can emit structured JSON."""
     run_main_with_args(
         [
             "--generate-pyproject-config",
@@ -5423,7 +5406,6 @@ def test_generate_pyproject_config_helper_uses_default_formatter() -> None:
 
 
 def test_output_format_json_generate_cli_command(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --generate-cli-command can emit structured JSON."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 input = "schema.yaml"
@@ -5446,7 +5428,6 @@ output = "model.py"
 
 
 def test_output_format_json_list_deprecations(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --list-deprecations can emit structured JSON."""
     run_main_with_args(
         [
             "--list-deprecations",
@@ -5461,7 +5442,6 @@ def test_output_format_json_list_deprecations(capsys: pytest.CaptureFixture[str]
 
 
 def test_output_format_json_list_experimental(capsys: pytest.CaptureFixture[str]) -> None:
-    """Test --list-experimental can emit structured JSON."""
     run_main_with_args(
         [
             "--list-experimental",
@@ -5646,7 +5626,6 @@ def test_output_format_json_check_output_directory_differences(
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Test --check can emit structured JSON for directory differences."""
     with chdir(tmp_path):
         output_dir = Path("model")
         output_dir.mkdir()
@@ -5868,7 +5847,6 @@ extends = "a"
 
 
 def test_profile_extends_not_found_error(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test error when extended profile is not found."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 
@@ -5890,7 +5868,6 @@ extends = "nonexistent"
 
 
 def test_profile_extends_self_error(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """Test error when profile extends itself."""
     pyproject_toml = """
 [tool.datamodel-codegen]
 
