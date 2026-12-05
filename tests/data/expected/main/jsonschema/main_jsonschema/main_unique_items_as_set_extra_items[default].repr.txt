@@ -1,0 +1,1 @@
+{'scalars': {'label': 's', 'a': {1, 2}}, 'nested': {'a': [{3, 4}]}, 'members': {'a': {5, 6}, 'b': 'x'}, 'maps': {'a': {'k': {7}}}, 'unique': {'name': 'u', 'a': [8, 9]}, 'plain': {'name': 'p', 'a': [10, 10]}}

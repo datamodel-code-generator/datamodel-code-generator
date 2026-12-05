@@ -1,0 +1,1 @@
+Job(status=<JobStatus.paused: 'paused'>, provisioningState=None, type=<JobType.crawl: 'crawl'>, priority=<Priority.VALUE_7: 7>, phase=<Phase.archived: 'archived'>, region=None, tier=None, tags=[<Tag.red: 'red'>, <Tag.green: 'green'>], mode=<Mode.turbo: 'turbo'>, kind=None, pinned=None, quota=None, lifecycle=<Lifecycle.Deleting: 'Deleting'>, stage=None, color=None, pet=None)

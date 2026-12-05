@@ -1,0 +1,2 @@
+10**400: accepted Big member of value 10**400: True
+3: rejected enum

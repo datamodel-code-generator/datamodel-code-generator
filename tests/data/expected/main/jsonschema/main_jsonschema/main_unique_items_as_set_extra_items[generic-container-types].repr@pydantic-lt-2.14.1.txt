@@ -1,0 +1,1 @@
+{'scalars': {'label': 's', 'a': frozenset({1, 2})}, 'nested': {'a': frozenset({frozenset({3, 4})})}, 'members': {'a': frozenset({5, 6}), 'b': 'x'}, 'maps': {'a': {'k': frozenset({7})}}, 'unique': {'name': 'u', 'a': [8, 9]}, 'plain': {'name': 'p'}}

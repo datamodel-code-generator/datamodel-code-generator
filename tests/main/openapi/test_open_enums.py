@@ -10,9 +10,12 @@ import pytest
 
 from datamodel_code_generator import Error, InputFileType, OpenEnums, chdir, generate
 from datamodel_code_generator.__main__ import Exit
+from tests.conftest import assert_output
 from tests.main.conftest import (
     GRAPHQL_DATA_PATH,
     OPEN_API_DATA_PATH,
+    _generated_model,
+    _model_json_validator,
     assert_generated_model_json_validation,
     run_main_and_assert,
 )
@@ -116,14 +119,10 @@ def test_open_enum_base_classes(output_file: Path, output_model_type: str, optio
             valid_json=VALID_JOB,
             invalid_json='{"status": "queued", "region": "asia"}',
             expected_error_type="enum",
-            expected_repr=(
-                "Job(status=<JobStatus.paused: 'paused'>, provisioningState=None, type=<JobType.crawl: 'crawl'>, "
-                "priority=<Priority.VALUE_7: 7>, phase=<Phase.archived: 'archived'>, region=None, tier=None, "
-                "tags=[<Tag.red: 'red'>, <Tag.green: 'green'>], mode=<Mode.turbo: 'turbo'>, kind=None, "
-                "pinned=None, quota=None, lifecycle=<Lifecycle.Deleting: 'Deleting'>, stage=None, color=None, "
-                "pet=None)"
-            ),
         )
+        with _generated_model(output_file, f"open_enum_base_classes_{option_set}", "Job") as model:
+            parsed = _model_json_validator(model)(VALID_JOB)
+        assert_output(f"{parsed!r}\n", name="repr", varies_with=("json-enum-skips-enum-call",))
 
 
 @pytest.mark.cli_doc(
