@@ -64,6 +64,7 @@ from tests.units import (  # noqa: E402
     RefLine,
     RefsIndex,
     UnsafeWriteError,
+    ci_variable,
     decode_payload,
     deduplicate,
     duplicates,
@@ -412,13 +413,6 @@ def deduplicate_expected(paths: Sequence[str], root: Path = ROOT) -> int:
     return 0
 
 
-def ci_variable() -> str | None:
-    """Return the variable that marks this run as CI, as the test suite decides it, or None."""
-    from inline_snapshot._core._snapshot_session import is_ci_run  # noqa: PLC0415, PLC2701
-
-    return is_ci_run() or None
-
-
 class GhError(RuntimeError):
     """A gh command failed, for example because a run's logs are not available until the run finishes."""
 
@@ -571,7 +565,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "deduplicate": lambda paths: deduplicate_expected([*paths, *arguments.selection], root),
     }
     if chosen := next((name for name in commands if getattr(arguments, name) is not None), None):
-        if chosen in {"apply", "from_ci", "repair", "deduplicate"} and (variable := ci_variable()):
+        if chosen in {"apply", "from_ci", "repair", "deduplicate"} and (variable := ci_variable(os.environ)):
             option = f"--{chosen.replace('_', '-')}"
             print(f"{variable} is set: {option} writes expected files, which CI never does. Run it on your machine.")
             return 2

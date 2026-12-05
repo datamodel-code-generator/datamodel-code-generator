@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import base64
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -586,25 +587,14 @@ def test_collection_runs_measured_slow_tests_first(request: pytest.FixtureReques
 pytest_plugins = ("pytester",)
 
 _ISOLATED_VARIABLES = (
-    "CI",
+    *units.CI_VARIABLES,
+    units.SNAPSHOT_FLAGS_ENV,
     "DATAMODEL_CODE_GENERATOR_TEST_DEFAULT_FORMATTER",
-    "bamboo.buildKey",
-    "BUILD_ID",
-    "BUILD_NUMBER",
-    "BUILDKITE",
-    "CIRCLECI",
-    "CONTINUOUS_INTEGRATION",
-    "GITHUB_ACTIONS",
     "GITHUB_RUN_ID",
-    "HUDSON_URL",
-    "INLINE_SNAPSHOT_DEFAULT_FLAGS",
-    "JENKINS_URL",
     "PYCHARM_HOSTED",
     "PYTEST_ADDOPTS",
     "PYTEST_XDIST_WORKER",
-    "TEAMCITY_VERSION",
     "TOX_ENV_NAME",
-    "TRAVIS",
 )
 
 
@@ -3621,9 +3611,18 @@ def _message(output: str, start: str) -> list[str]:
     return lines[first : next(index for index in range(first, len(lines)) if lines[index].startswith("dcg-"))]
 
 
-@pytest.mark.parametrize("flag", ["create", "fix"])
-def test_ledger_ci_never_writes_even_with_explicit_flags(ledger: LedgerProject, flag: str) -> None:
-    """CI neither creates nor fixes expected output or inline snapshots, even when the flag is passed explicitly."""
+@pytest.mark.parametrize(
+    ("args", "env", "flags"),
+    [
+        pytest.param(("--inline-snapshot=create",), GITHUB, "create", id="create"),
+        pytest.param(("--inline-snapshot=fix",), GITHUB, "fix", id="fix"),
+        pytest.param((), {**GITHUB, units.SNAPSHOT_FLAGS_ENV: "short-report,create"}, "create", id="env-create"),
+    ],
+)
+def test_ledger_ci_refuses_update_flags(
+    ledger: LedgerProject, args: tuple[str, ...], env: dict[str, str], flags: str
+) -> None:
+    """CI neither creates nor fixes expected output or inline snapshots: a run that asks to is a usage error."""
     ledger.write(
         "test_m.py",
         """
@@ -3641,12 +3640,140 @@ def test_ledger_ci_never_writes_even_with_explicit_flags(ledger: LedgerProject, 
         """,
     )
     source = (ledger.suite / "test_m.py").read_text(encoding="utf-8")
-    result = ledger.run("suite", f"--inline-snapshot={flag}", env=GITHUB)
-    assert result.parseoutcomes()["failed"] == 2
-    assert "dcg-expected-fix: " in result.stdout.str()
+    result = ledger.run("suite", *args, env=env)
+    assert (result.ret, result.stderr.str().strip()) == (
+        pytest.ExitCode.USAGE_ERROR,
+        (
+            f"ERROR: CI is set: the inline-snapshot flags {flags} write expected output, which CI never does. "
+            "Run it on your machine."
+        ),
+    )
     assert (ledger.files(), ledger.refs()) == ({}, "")
     assert (ledger.suite / "test_m.py").read_text(encoding="utf-8") == source
     assert shared_conftest._ci_environment() == shared_conftest.CiEnvironment(None, False, None)
+
+
+_DEFAULT_FLAGS = ("short-report", "create")
+_ALL_UPDATES = sorted(units.SNAPSHOT_UPDATE_FLAGS)
+_LOCAL = (["create", "short-report"], None, None, True, ["create"], False)
+
+
+@pytest.mark.parametrize(
+    ("option", "environ", "xdist", "expected"),
+    [
+        pytest.param(None, {}, False, _LOCAL, id="local"),
+        pytest.param(",", {}, False, _LOCAL, id="empty-option"),
+        pytest.param("fix", {}, False, (["fix"], None, None, True, ["fix"], False), id="local-fix"),
+        pytest.param("review", {}, False, (["review"], None, None, True, _ALL_UPDATES, False), id="review"),
+        pytest.param("disable", {}, False, (["disable"], None, None, False, [], False), id="disable"),
+        pytest.param(
+            None, {units.SNAPSHOT_FLAGS_ENV: "report"}, False, (["report"], None, None, True, [], False), id="env-flags"
+        ),
+        pytest.param(
+            "fix",
+            {units.SNAPSHOT_FLAGS_ENV: "report"},
+            False,
+            (["fix"], None, None, True, ["fix"], False),
+            id="option-wins",
+        ),
+        pytest.param(None, {"CI": "true"}, False, (["disable"], "ci", "CI", False, [], True), id="ci"),
+        pytest.param(
+            None,
+            {"BUILD_ID": "1", "GITHUB_ACTIONS": "true"},
+            False,
+            (["disable"], "ci", "BUILD_ID", False, [], True),
+            id="ci-first-variable",
+        ),
+        pytest.param(
+            "disable",
+            {"GITHUB_ACTIONS": "true"},
+            False,
+            (["disable"], None, "GITHUB_ACTIONS", False, [], True),
+            id="ci-disable",
+        ),
+        pytest.param(
+            None,
+            {"CI": "1", units.SNAPSHOT_FLAGS_ENV: "short-report"},
+            False,
+            (["short-report"], "ci", "CI", True, [], True),
+            id="ci-env-report",
+        ),
+        pytest.param(None, {"TEAMCITY_VERSION": "1", "PYCHARM_HOSTED": "1"}, False, _LOCAL, id="pycharm"),
+        pytest.param(None, {"CI": ""}, False, _LOCAL, id="ci-empty"),
+        pytest.param(None, {}, True, (["disable"], "xdist", None, False, [], False), id="xdist"),
+        pytest.param("disable", {}, True, (["disable"], None, None, False, [], False), id="xdist-disable"),
+        pytest.param(None, {"CI": "1"}, True, (["disable"], "ci", "CI", False, [], False), id="xdist-ci"),
+        pytest.param("fix", {"CI": "1"}, False, "CI is set: the inline-snapshot flags fix write", id="ci-fix"),
+        pytest.param(
+            "create,trim",
+            {"CI": "1"},
+            True,
+            "CI is set: the inline-snapshot flags create,trim write",
+            id="xdist-ci-create",
+        ),
+        pytest.param(
+            "review",
+            {"GITHUB_ACTIONS": "1"},
+            False,
+            f"GITHUB_ACTIONS is set: the inline-snapshot flags {','.join(_ALL_UPDATES)} write",
+            id="ci-review",
+        ),
+        pytest.param(
+            None,
+            {"CI": "1", units.SNAPSHOT_FLAGS_ENV: "update"},
+            False,
+            "CI is set: the inline-snapshot flags update",
+            id="ci-env-update",
+        ),
+    ],
+)
+def test_snapshot_mode(
+    option: str | None, environ: dict[str, str], xdist: bool, expected: tuple[object, ...] | str
+) -> None:
+    """The flags, why inline-snapshot is off, the CI variable, what the run may write and whether the flags are written.
+
+    Every flag that writes is refused on CI, wherever it comes from, instead of being dropped.
+    """
+    if isinstance(expected, str):
+        with pytest.raises(units.SnapshotModeError, match=re.escape(expected)):
+            units.snapshot_mode(option, environ, _DEFAULT_FLAGS, xdist=xdist)
+        return
+    mode = units.snapshot_mode(option, environ, _DEFAULT_FLAGS, xdist=xdist)
+    assert (
+        sorted(mode.flags),
+        mode.reason,
+        mode.ci_variable,
+        mode.active,
+        sorted(mode.updates),
+        mode.written,
+    ) == expected
+
+
+@pytest.mark.parametrize(
+    ("pyproject", "expected"),
+    [
+        pytest.param(None, ("short-report",), id="no-file"),
+        pytest.param("[tool.other]\nx = 1\n", ("short-report",), id="no-section"),
+        pytest.param('[tool.inline-snapshot]\ndefault-flags = ["create"]\n', ("create",), id="flags"),
+        pytest.param(
+            '[tool.inline-snapshot]\ndefault-flags = ["create"]\ndefault-flags-tui = ["create"]\n',
+            ("create",),
+            id="tui-equal",
+        ),
+        pytest.param(
+            '[tool.inline-snapshot]\ndefault-flags = ["create"]\ndefault-flags-tui = ["create", "review"]\n',
+            "default-flags-tui differs from default-flags",
+            id="tui-differs",
+        ),
+    ],
+)
+def test_inline_snapshot_default_flags(pyproject: str | None, expected: tuple[str, ...] | str) -> None:
+    """A missing pyproject has no defaults; a ``default-flags-tui`` that differs is refused."""
+    if isinstance(expected, str):
+        with pytest.raises(units.SnapshotModeError, match=re.escape(expected)):
+            units.inline_snapshot_default_flags(pyproject)
+        return
+    assert units.inline_snapshot_default_flags(pyproject) == expected
 
 
 def test_ledger_ci_mismatch_leads_with_the_lane_fix(ledger: LedgerProject) -> None:

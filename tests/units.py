@@ -30,12 +30,15 @@ from itertools import combinations, product, starmap
 from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import TYPE_CHECKING, Any, NamedTuple, TypedDict, TypeVar
 
+import tomllib
+
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 
 __all__ = [
     "AT_HOME",
     "BROKEN",
+    "CI_VARIABLES",
     "CONFLICT",
     "FACTS",
     "INPUT_TREES",
@@ -45,6 +48,8 @@ __all__ = [
     "PAYLOAD_DECODED_LIMIT",
     "REFS_HEADER",
     "REFS_SUFFIX",
+    "SNAPSHOT_FLAGS_ENV",
+    "SNAPSHOT_UPDATE_FLAGS",
     "VERSION_FACTS",
     "Desired",
     "Event",
@@ -55,9 +60,12 @@ __all__ = [
     "Problem",
     "RefLine",
     "RefsIndex",
+    "SnapshotMode",
+    "SnapshotModeError",
     "UnsafeWriteError",
     "applicable_lines",
     "apply_payloads",
+    "ci_variable",
     "class_lines",
     "clause_facts",
     "clauses_hold",
@@ -82,6 +90,7 @@ __all__ = [
     "format_refs",
     "historical_clauses",
     "holding_clauses",
+    "inline_snapshot_default_flags",
     "input_duplicates",
     "is_derived_label",
     "item_problem",
@@ -100,6 +109,7 @@ __all__ = [
     "refused_with_items",
     "release",
     "resolve",
+    "snapshot_mode",
     "split_label",
     "stored_digest",
     "stored_member",
@@ -2193,3 +2203,105 @@ def _class_output(read: Sequence[Desired]) -> frozenset[str | None]:
     """Return what a class reads from its lines (`class_lines`): one digest, or none when they disagree or lack."""
     digests = frozenset(want.digest for want in read)
     return digests if len(digests) == 1 else frozenset()
+
+
+CI_VARIABLES = (
+    "CI",
+    "bamboo.buildKey",
+    "BUILD_ID",
+    "BUILD_NUMBER",
+    "BUILDKITE",
+    "CIRCLECI",
+    "CONTINUOUS_INTEGRATION",
+    "GITHUB_ACTIONS",
+    "HUDSON_URL",
+    "JENKINS_URL",
+    "TEAMCITY_VERSION",
+    "TRAVIS",
+)
+"""The variables that mark a run as CI; the first one set names it. PyCharm sets ``TEAMCITY_VERSION`` locally."""
+SNAPSHOT_UPDATE_FLAGS = frozenset({"create", "fix", "fix-assert", "trim", "update"})
+"""The ``--inline-snapshot`` flags that let a run write expected output; ``review`` turns on all of them."""
+SNAPSHOT_FLAGS_ENV = "INLINE_SNAPSHOT_DEFAULT_FLAGS"
+
+
+def ci_variable(environ: Mapping[str, str]) -> str | None:
+    """Return the variable that marks a run as CI, or None; every CI decision about expected output reads this."""
+    if environ.get("PYCHARM_HOSTED"):
+        return None
+    return next((name for name in CI_VARIABLES if environ.get(name)), None)
+
+
+class SnapshotModeError(ValueError):
+    """Flags a run may not use: CI never writes expected output or snapshots."""
+
+
+class SnapshotMode(NamedTuple):
+    """What a run may do with expected output and inline snapshots, decided from inline-snapshot's public inputs.
+
+    ``flags`` are the flags inline-snapshot runs with, ``reason`` why it is disabled (``ci`` or ``xdist``),
+    ``ci_variable`` the variable that marks the run as CI, and ``written`` whether the conftest hands the flags to
+    inline-snapshot as ``--inline-snapshot``: only on CI, where dcg's CI variables decide ``disable``. Elsewhere
+    inline-snapshot reads the same inputs itself, with its own trim guard and messages.
+    """
+
+    flags: frozenset[str]
+    reason: str | None
+    ci_variable: str | None
+    written: bool = False
+
+    @property
+    def active(self) -> bool:
+        """Whether inline-snapshot compares and may write at all."""
+        return "disable" not in self.flags
+
+    @property
+    def updates(self) -> frozenset[str]:
+        """The update flags in effect."""
+        return SNAPSHOT_UPDATE_FLAGS if "review" in self.flags else self.flags & SNAPSHOT_UPDATE_FLAGS
+
+
+def inline_snapshot_default_flags(pyproject: str | None) -> tuple[str, ...]:
+    """Return ``default-flags`` of ``[tool.inline-snapshot]`` in a pyproject's text; None (no file) means no defaults.
+
+    dcg sets ``default-flags`` and ``default-flags-tui`` equal and ``snapshot_mode`` reads ``default-flags``: a
+    ``default-flags-tui`` that differs would be dead configuration, so it is refused.
+    """
+    settings = tomllib.loads(pyproject or "").get("tool", {}).get("inline-snapshot", {})
+    flags = tuple(settings.get("default-flags", ["short-report"]))
+    if "default-flags-tui" in settings and tuple(settings["default-flags-tui"]) != flags:
+        msg = "[tool.inline-snapshot] default-flags-tui differs from default-flags: set both to the same flags."
+        raise SnapshotModeError(msg)
+    return flags
+
+
+def snapshot_mode(
+    option: str | None, environ: Mapping[str, str], default_flags: Iterable[str], *, xdist: bool
+) -> SnapshotMode:
+    """Decide the flags of a run the way inline-snapshot documents it, and refuse update flags on CI.
+
+    An explicit ``--inline-snapshot`` wins; otherwise ``INLINE_SNAPSHOT_DEFAULT_FLAGS``, then ``disable`` on CI, then
+    the ``default-flags`` of ``[tool.inline-snapshot]`` (``inline_snapshot_default_flags``). Under xdist
+    inline-snapshot is off whatever the flags say. Outside CI the flags from the environment and the pyproject stay
+    inline-snapshot's own (same precedence, same inputs), so its trim guard and its "trim was disabled" message
+    stay; the ledger reads the mode from here either way.
+    """
+    ci = ci_variable(environ)
+    requested = frozenset(flag for flag in (option or "").split(",") if flag)
+    if requested:
+        flags, reason = requested, None
+    elif SNAPSHOT_FLAGS_ENV in environ:
+        flags, reason = frozenset(environ[SNAPSHOT_FLAGS_ENV].split(",")), "ci" if ci else None
+    elif ci is not None:
+        flags, reason = frozenset({"disable"}), "ci"
+    else:
+        flags, reason = frozenset(default_flags), None
+    if ci is not None and (writing := sorted(SnapshotMode(flags, reason, ci).updates)):
+        msg = (
+            f"{ci} is set: the inline-snapshot flags {','.join(writing)} write expected output, which CI never does. "
+            "Run it on your machine."
+        )
+        raise SnapshotModeError(msg)
+    if xdist:
+        return SnapshotMode(frozenset({"disable"}), reason if "disable" in flags else "xdist", ci)
+    return SnapshotMode(flags, reason, ci, written=ci is not None)
