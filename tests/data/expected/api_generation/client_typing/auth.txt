@@ -40,7 +40,7 @@ ty auth_negative.py: 12/12 marked lines with one error, 0 elsewhere, 0 in other 
   21 invalid-argument-type
   22 invalid-argument-type
   28 missing-override-decorator
-  41 invalid-mutable-override
+  41 incompatible-mutable-override
   46 invalid-assignment
 pyrefly auth_negative.py: 12/12 marked lines with one error, 0 elsewhere, 0 in other files
   14 bad-argument-type

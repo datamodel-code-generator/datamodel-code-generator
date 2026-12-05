@@ -294,7 +294,7 @@ class RecordedOverrides(dict[str, _ValueT]):  # ruff: ignore[subclass-builtin]
         return super().__contains__(key)
 
     @override
-    def get(self, key: object, default: object = None, /) -> object:  # ty: ignore[invalid-method-override]
+    def get(self, key: object, default: object = None, /) -> object:  # ty: ignore[incompatible-method-override]
         self._record(cast("str", key))
         return super().get(key, default)
 

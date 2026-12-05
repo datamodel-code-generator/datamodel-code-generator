@@ -2,7 +2,7 @@
 id = "runtime-exact-library-values"
 category = "experimental"
 title = "The copied runtime passes ty's unsound-return, disjoint-cast and unsound-yield rules"
-summary = "The runtime copied into generated client and server packages reads regular-expression groups, ASGI scope values, Pydantic field information and JSON schemas the models' library derives as exact types instead of Any, no longer casts a JSON value or its form members to a mutable dict, and its WebSocket connection wrapper derives from httpcore2's NetworkStream instead of being cast to it, so ty's unsound-assignment, unsound-return-statement, disjoint-cast and unsound-yield rules accept it. Generated code behaves as before. The server's form readers now return a new dict with the validated members instead of changing the decoded one, and decode_form is annotated as returning a dict; code that calls these runtime helpers itself needs no change."
+summary = "The runtime copied into generated client and server packages reads regular-expression groups, ASGI scope values, Pydantic field information and JSON schemas the models' library derives as exact types instead of Any, no longer casts a JSON value or its form members to a mutable dict, and its WebSocket connection wrapper derives from httpcore2's NetworkStream instead of being cast to it, so ty's unsound-assignment, unsound-return, disjoint-cast and unsound-yield rules accept it. Generated code behaves as before. The server's form readers now return a new dict with the validated members instead of changing the decoded one, and decode_form is annotated as returning a dict; code that calls these runtime helpers itself needs no change."
 refs = ["#7763"]
 decision = ["#7763"]
 kind = "experimental"

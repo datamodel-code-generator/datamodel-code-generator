@@ -1530,7 +1530,7 @@ def _try_rebuild_model(obj: type) -> None:
 
         _rebuild_config_model(obj, _config_types_namespace(*names))  # ty: ignore[invalid-argument-type]
     else:
-        obj.model_rebuild()  # ty: ignore[unresolved-attribute]
+        obj.model_rebuild()  # ty: ignore[missing-attribute]
 
 
 class _PythonTypedSchema(NamedTuple):

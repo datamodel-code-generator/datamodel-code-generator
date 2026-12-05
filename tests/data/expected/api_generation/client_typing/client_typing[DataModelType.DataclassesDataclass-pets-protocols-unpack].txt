@@ -197,7 +197,7 @@ ty clients_negative.py: 63/63 marked lines with one error, 0 elsewhere, 0 in oth
   163 invalid-assignment
   164 unknown-argument
   165 invalid-assignment
-  169 invalid-return-type
+  169 invalid-explicit-return
 pyrefly clients_negative.py: 63/63 marked lines with one error, 0 elsewhere, 0 in other files
   44 missing-argument
   45 bad-argument-type

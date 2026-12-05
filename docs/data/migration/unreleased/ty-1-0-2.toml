@@ -1,0 +1,10 @@
+[[change]]
+id = "ty-1-0-2"
+extends = "server-typed-services"
+covers = [
+    "api_generation/client_typing/webhooks[DataModelType.DataclassesDataclass].txt",
+    "api_generation/client_typing/webhooks[DataModelType.MsgspecStruct].txt",
+    "api_generation/client_typing/webhooks[DataModelType.PydanticV2BaseModel].txt",
+    "api_generation/client_typing/webhooks[DataModelType.PydanticV2Dataclass].txt",
+    "api_generation/client_typing/webhooks[DataModelType.TypingTypedDict].txt",
+]

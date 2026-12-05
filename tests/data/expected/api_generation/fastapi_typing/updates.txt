@@ -15,10 +15,10 @@ pyright updates_service.py:
   updates_service.py:23 reportGeneralTypeIssues
   updates_service.py:27 reportAbstractUsage
 ty updates_service.py:
-  updates_service.py:14 invalid-method-override
-  updates_service.py:19 invalid-method-override
+  updates_service.py:14 incompatible-method-override
+  updates_service.py:19 incompatible-method-override
   updates_service.py:23 invalid-explicit-override
-  updates_service.py:27 call-non-callable
+  updates_service.py:27 abstract-class-instantiation
 pyrefly updates_service.py:
   updates_service.py:14 bad-override
   updates_service.py:19 bad-override

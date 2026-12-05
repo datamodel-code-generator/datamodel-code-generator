@@ -37,7 +37,7 @@ ty adapter_helpers_negative.py: 7/10 marked lines with one error, 0 elsewhere, 0
   60 too-many-positional-arguments
   61 invalid-argument-type
   62 invalid-argument-type
-  63 unresolved-attribute
+  63 missing-attribute
   64 too-many-positional-arguments
   65 invalid-argument-type
 pyrefly adapter_helpers_negative.py: 10/10 marked lines with one error, 0 elsewhere, 0 in other files

@@ -173,7 +173,7 @@ def _ty(root: Path, targets: list[str], python: str | Path = sys.executable) -> 
             "--error",
             "unsound-assignment",
             "--error",
-            "unsound-return-statement",
+            "unsound-return",
             "--error",
             "disjoint-cast",
             "--error",

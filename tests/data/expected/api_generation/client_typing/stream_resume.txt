@@ -22,13 +22,13 @@ pyright stream_resume_negative.py: 5/7 marked lines with one error, 0 elsewhere,
   19 reportAttributeAccessIssue
   19 reportUnknownMemberType
 ty stream_resume_negative.py: 7/7 marked lines with one error, 0 elsewhere, 0 in other files
-  13 unresolved-attribute
+  13 missing-attribute
   14 invalid-await
   15 invalid-argument-type
   16 invalid-argument-type
   17 unknown-argument
   18 invalid-assignment
-  19 unresolved-attribute
+  19 missing-attribute
 pyrefly stream_resume_negative.py: 7/7 marked lines with one error, 0 elsewhere, 0 in other files
   13 missing-attribute
   14 not-async

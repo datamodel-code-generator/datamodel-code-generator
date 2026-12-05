@@ -41,7 +41,7 @@ ty polling_negative.py: 13/13 marked lines with one error, 0 elsewhere, 0 in oth
   21 invalid-assignment
   22 invalid-assignment
   23 unknown-argument
-  24 unresolved-attribute
+  24 missing-attribute
   25 invalid-await
   26 invalid-argument-type
   27 unknown-argument

@@ -32,15 +32,15 @@ pyright applications_negative.py: 13/13 marked lines with one error, 0 elsewhere
   69 reportCallIssue
   70 reportCallIssue
 ty applications_negative.py: 13/13 marked lines with one error, 0 elsewhere, 0 in other files
-  20 invalid-method-override
-  26 invalid-method-override
-  32 invalid-method-override
-  38 invalid-method-override
-  44 invalid-method-override
-  63 invalid-key
-  64 invalid-key
+  20 incompatible-method-override
+  26 incompatible-method-override
+  32 incompatible-method-override
+  38 incompatible-method-override
+  44 incompatible-method-override
+  63 unknown-typed-dict-constructor-key
+  64 unknown-typed-dict-constructor-key
   65 invalid-assignment
-  66 call-non-callable
+  66 abstract-class-instantiation
   67 invalid-assignment
   68 invalid-argument-type
   69 missing-argument

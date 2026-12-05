@@ -1,0 +1,44 @@
+[[change]]
+id = "ty-1-0"
+category = "experimental"
+title = "Generated packages are checked with ty 1.0"
+summary = "The typing checks of generated client and server packages run ty 1.0 and list its rule names (missing-attribute, incompatible-method-override, invalid-explicit-return, abstract-class-instantiation and others) where they listed the old ones. Generated code is the same."
+refs = ["#7775"]
+kind = "experimental"
+action = "none"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-client", "cli-option.generate-server"] }
+covers = [
+    "api_generation/client_typing/adapters.txt",
+    "api_generation/client_typing/auth.txt",
+    "api_generation/client_typing/client_typing[DataModelType.DataclassesDataclass-pets-protocols-unpack].txt",
+    "api_generation/client_typing/client_typing[DataModelType.DataclassesDataclass-pets-protocols].txt",
+    "api_generation/client_typing/client_typing[DataModelType.MsgspecStruct-pets-protocols-unpack].txt",
+    "api_generation/client_typing/client_typing[DataModelType.MsgspecStruct-pets-protocols].txt",
+    "api_generation/client_typing/client_typing[DataModelType.PydanticV2BaseModel-pets-protocols-unpack].txt",
+    "api_generation/client_typing/client_typing[DataModelType.PydanticV2BaseModel-pets-protocols].txt",
+    "api_generation/client_typing/client_typing[DataModelType.PydanticV2Dataclass-pets-protocols-unpack].txt",
+    "api_generation/client_typing/client_typing[DataModelType.PydanticV2Dataclass-pets-protocols].txt",
+    "api_generation/client_typing/client_typing[DataModelType.TypingTypedDict-pets-protocols-unpack].txt",
+    "api_generation/client_typing/client_typing[DataModelType.TypingTypedDict-pets-protocols].txt",
+    "api_generation/client_typing/pagination[DataModelType.DataclassesDataclass].txt",
+    "api_generation/client_typing/pagination[DataModelType.MsgspecStruct].txt",
+    "api_generation/client_typing/pagination[DataModelType.PydanticV2BaseModel].txt",
+    "api_generation/client_typing/pagination[DataModelType.PydanticV2Dataclass].txt",
+    "api_generation/client_typing/pagination[DataModelType.TypingTypedDict].txt",
+    "api_generation/client_typing/polling[DataModelType.DataclassesDataclass].txt",
+    "api_generation/client_typing/polling[DataModelType.MsgspecStruct].txt",
+    "api_generation/client_typing/polling[DataModelType.PydanticV2BaseModel].txt",
+    "api_generation/client_typing/polling[DataModelType.PydanticV2Dataclass].txt",
+    "api_generation/client_typing/polling[DataModelType.TypingTypedDict].txt",
+    "api_generation/client_typing/regenerated_user_code.txt",
+    "api_generation/client_typing/stream_resume.txt",
+    "api_generation/client_typing/streams[DataModelType.DataclassesDataclass].txt",
+    "api_generation/client_typing/streams[DataModelType.MsgspecStruct].txt",
+    "api_generation/client_typing/streams[DataModelType.PydanticV2BaseModel].txt",
+    "api_generation/client_typing/streams[DataModelType.PydanticV2Dataclass].txt",
+    "api_generation/client_typing/streams[DataModelType.TypingTypedDict].txt",
+    "api_generation/fastapi_typing/applications[applications-basemodel].txt",
+    "api_generation/fastapi_typing/applications[applications-dataclass].txt",
+    "api_generation/fastapi_typing/updates.txt",
+]

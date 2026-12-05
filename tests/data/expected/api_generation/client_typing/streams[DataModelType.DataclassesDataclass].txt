@@ -29,7 +29,7 @@ ty streams_negative.py: 8/8 marked lines with one error, 0 elsewhere, 0 in other
   17 unknown-argument
   18 missing-argument
   19 invalid-assignment
-  20 unresolved-attribute
+  20 missing-attribute
 pyrefly streams_negative.py: 8/8 marked lines with one error, 0 elsewhere, 0 in other files
   13 bad-argument-type
   14 not-async

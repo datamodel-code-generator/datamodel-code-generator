@@ -51,7 +51,7 @@ ty pagination_negative.py: 18/18 marked lines with one error, 0 elsewhere, 0 in 
   23 invalid-argument-type
   24 invalid-argument-type
   25 invalid-assignment
-  26 unresolved-attribute
+  26 missing-attribute
   27 invalid-await
   28 invalid-assignment
   29 invalid-argument-type

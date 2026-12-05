@@ -96,7 +96,7 @@ class SocketServer:
     def _process(self, connection: ServerConnection, request: Request) -> Response | None:
         play = self.plays.pop(0)
         play.request = _request(request)
-        connection.play = play  # ty: ignore[unresolved-attribute]
+        connection.play = play  # ty: ignore[missing-attribute]
         self._connections.append(connection)
         if play.refuse is None:
             return None
@@ -111,12 +111,12 @@ class SocketServer:
 
     @staticmethod
     def _select(connection: ServerConnection, offered: Any) -> str | None:
-        play: Play = connection.play  # ty: ignore[unresolved-attribute]
+        play: Play = connection.play  # ty: ignore[missing-attribute]
         return (offered[0] if offered else None) if play.subprotocol == FIRST else play.subprotocol
 
     @staticmethod
     def _handle(connection: ServerConnection) -> None:
-        play: Play = connection.play  # ty: ignore[unresolved-attribute]
+        play: Play = connection.play  # ty: ignore[missing-attribute]
         try:
             if play.talk is not None:
                 play.talk(connection)

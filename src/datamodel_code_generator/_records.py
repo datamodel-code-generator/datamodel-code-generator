@@ -40,7 +40,7 @@ if TYPE_CHECKING:
 _T = TypeVar("_T")
 _FieldKind: TypeAlias = Literal["required", "default", "factory", "excluded"]
 
-_FIELD: Final = dataclasses._FIELD  # noqa: SLF001 # ty: ignore[unresolved-attribute]
+_FIELD: Final = dataclasses._FIELD  # noqa: SLF001 # ty: ignore[missing-attribute]
 _PSEUDO_FIELD: Final = re.compile(r"\s*(?:typing\.|dataclasses\.)?(?:ClassVar|InitVar|KW_ONLY)\b")
 _OWN_METHODS: Final = frozenset({"__init__", "__eq__", "__hash__"})
 _FACTORY_ONLY: Final = (MISSING, True, True, None, True, MISSING)
@@ -49,9 +49,9 @@ _INIT_EXCLUDED: Final = (MISSING, False, True, None, True, MISSING)
 """The same settings of a ``field(init=False)``, a field without a default that ``__init__`` leaves unset."""
 
 
-_HAS_FACTORY: Final = dataclasses._HAS_DEFAULT_FACTORY  # noqa: SLF001 # ty: ignore[unresolved-attribute]
+_HAS_FACTORY: Final = dataclasses._HAS_DEFAULT_FACTORY  # noqa: SLF001 # ty: ignore[missing-attribute]
 """The default of a parameter whose field has a default factory: the one ``dataclass`` writes, shown ``<factory>``."""
-_PARAMETERS_TYPE: Final = dataclasses._DataclassParams  # noqa: SLF001 # ty: ignore[unresolved-attribute]
+_PARAMETERS_TYPE: Final = dataclasses._DataclassParams  # noqa: SLF001 # ty: ignore[missing-attribute]
 _REPLACE: Final = getattr(dataclasses, "_replace", None)
 """The ``__replace__`` that ``dataclass`` gives a class from Python 3.13 on, for ``copy.replace``."""
 

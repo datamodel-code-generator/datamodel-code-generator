@@ -17,7 +17,7 @@ pyright v2 extensions.py:
   extensions.py:29 reportUnknownMemberType
 ty v2 extensions.py:
   extensions.py:15 unknown-argument
-  extensions.py:29 unresolved-attribute
+  extensions.py:29 missing-attribute
 pyrefly v2 extensions.py:
   extensions.py:15 unexpected-keyword
   extensions.py:29 missing-attribute

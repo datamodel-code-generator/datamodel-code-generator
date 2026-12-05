@@ -3466,7 +3466,7 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
         if not (self.EVALUATES_ANNOTATIONS_IN_BASES and self.base_classes):
             return {}
         walk = _base_walk((self,))
-        bases = [
+        bases: list[DataModel] = [
             base
             for key in walk.graph.preorder(walk.starts[0], EdgeKind.BASE)
             if (base := walk.node_of[key]) is not self and base.EVALUATES_ANNOTATIONS_IN_BASES
