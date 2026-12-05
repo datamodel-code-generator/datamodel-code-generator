@@ -55,6 +55,20 @@ PYRIGHT_RULES: Final = (
 )
 """The rules Pyright's strict mode leaves off that the runs report as errors."""
 PYREFLY: Final = ("uvx", "--quiet", "pyrefly@1.5.2")
+PYREFLY_ERRORS: Final = (
+    "implicit-any",
+    "implicit-any-attribute",
+    "implicit-any-empty-container",
+    "implicit-any-lambda",
+    "implicit-any-parameter",
+    "implicit-any-type-argument",
+    "implicitly-defined-attribute",
+    "unnecessary-type-conversion",
+    "unreachable-except-clause",
+    "unused-import",
+)
+"""The kinds Pyrefly's strict preset leaves as warnings or off that the runs report as errors, as Pyrefly exits 0 on
+warnings."""
 TIMEOUT: Final = 600
 BIN = Path(sys.executable).parent
 _MYPY = re.compile(r"^(\S+?):(\d+): error: .*\[([\w-]+)\]$", re.MULTILINE)
@@ -196,7 +210,7 @@ def _ty(root: Path, targets: list[str], python: str | Path = sys.executable) -> 
 
 
 def _pyrefly(root: Path, targets: list[str], python: str | Path = sys.executable) -> Found:
-    """Report Pyrefly's errors under its strict preset, which also checks the modules marked as generated."""
+    """Report Pyrefly's errors under its strict preset and the kinds promoted to errors, in generated modules too."""
     (root / "pyrefly.toml").write_text(
         "\n".join((
             'preset = "strict"',
@@ -204,6 +218,8 @@ def _pyrefly(root: Path, targets: list[str], python: str | Path = sys.executable
             f"python-interpreter-path = {json.dumps(str(python))}",
             'search-path = ["."]',
             "ignore-errors-in-generated-code = false",
+            "[errors]",
+            *(f'{kind} = "error"' for kind in PYREFLY_ERRORS),
             "",
         )),
         encoding="utf-8",

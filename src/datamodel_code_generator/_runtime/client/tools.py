@@ -542,7 +542,7 @@ def checked_arguments(
     refuses is a problem, all reported together; an argument that is not given has no value.
     """
     known = {argument.name: argument for argument in arguments}
-    problems = [problem(str(key), "Unknown argument", "extra_forbidden") for key in given if key not in known]
+    problems = [problem(key, "Unknown argument", "extra_forbidden") for key in given if key not in known]
     problems.extend(
         problem(argument.name, "Field required", "missing")
         for argument in arguments

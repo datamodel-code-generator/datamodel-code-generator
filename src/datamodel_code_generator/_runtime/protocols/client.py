@@ -350,14 +350,13 @@ class _ProtocolCore(Core[AdapterT, HandleT]):
         views merged, except those the call's own replace or remove.
         """
         call = None if options is None else options.extra_query if query else options.extra_headers
-        fold = str if query else str.lower
         replaced: set[str] = set()
         for name, value in () if call is None else call.items():
             if matches(name, value):
                 return ("options", "extra_query" if query else "extra_headers", name)
-            replaced.add(fold(name))
+            replaced.add(name if query else name.lower())
         for name, value in (self._settings.query if query else self._settings.headers) if defaults else ():
-            if fold(name) not in replaced and matches(name, value):
+            if (name if query else name.lower()) not in replaced and matches(name, value):
                 return ("default_query" if query else "default_headers", name)
         return None
 

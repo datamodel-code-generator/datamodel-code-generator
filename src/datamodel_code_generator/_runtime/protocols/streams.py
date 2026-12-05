@@ -883,13 +883,14 @@ class EventStream(_Events[T], Closing):
         """Take the open response, whose body is read only as the events need it."""
         super().__init__(core, plan, limits, session, response.info, position=position, reopened=reopened)
         self._core = core
-        self._held(response)
+        self._response, self._chunks, self._frames = self._held(response)
 
-    def _held(self, response: RawResponse) -> None:
-        """Read the events of a response from now on."""
-        self._response = response
-        self._chunks = chunks = held(response)
-        self._frames = self._sse(response, chunks) if self._plan.kind == "sse" else self._ndjson(chunks)
+    def _held(
+        self, response: RawResponse
+    ) -> tuple[RawResponse, Generator[bytes, None, None], Generator[_Frame, None, None]]:
+        """Return a response with its body's chunks and the frames read from them, the events read from now on."""
+        chunks = held(response)
+        return response, chunks, self._sse(response, chunks) if self._plan.kind == "sse" else self._ndjson(chunks)
 
     def _sse(self, response: RawResponse, chunks: Iterator[bytes]) -> Generator[_Frame, None, None]:
         for event in httpx2.EventSource(_view(response, _Held(chunks))):
@@ -969,7 +970,7 @@ class EventStream(_Events[T], Closing):
             refused = self._unencodable(error, reconnect.failure)
         else:
             _accepted(response, self._reopened, None)
-            self._held(response)
+            self._response, self._chunks, self._frames = self._held(response)
             self._switched(response.info)
             return
         raise refused
@@ -1016,13 +1017,14 @@ class AsyncEventStream(_Events[T], AsyncClosing):
         """Take the open response, whose body is read only as the events need it."""
         super().__init__(core, plan, limits, session, response.info, position=position, reopened=reopened)
         self._core = core
-        self._held(response)
+        self._response, self._chunks, self._frames = self._held(response)
 
-    def _held(self, response: AsyncRawResponse) -> None:
-        """Read the events of a response from now on."""
-        self._response = response
-        self._chunks = chunks = aheld(response)
-        self._frames = self._sse(response, chunks) if self._plan.kind == "sse" else self._ndjson(chunks)
+    def _held(
+        self, response: AsyncRawResponse
+    ) -> tuple[AsyncRawResponse, AsyncGenerator[bytes, None], AsyncGenerator[_Frame, None]]:
+        """Return a response with its body's chunks and the frames read from them, the events read from now on."""
+        chunks = aheld(response)
+        return response, chunks, self._sse(response, chunks) if self._plan.kind == "sse" else self._ndjson(chunks)
 
     async def _sse(self, response: AsyncRawResponse, chunks: AsyncIterator[bytes]) -> AsyncGenerator[_Frame, None]:
         events = cast(
@@ -1114,7 +1116,7 @@ class AsyncEventStream(_Events[T], AsyncClosing):
             refused = self._unencodable(error, reconnect.failure)
         else:
             await _aaccepted(response, self._reopened, None)
-            self._held(response)
+            self._response, self._chunks, self._frames = self._held(response)
             self._switched(response.info)
             return
         raise refused

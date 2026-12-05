@@ -65,7 +65,7 @@ def _parsed(raw_body: bytes, helper_id: str) -> JSONValue:
     """Return a body's JSON value, raising ProtocolDataError with no trace of the body when it does not parse."""
     try:
         wire: JSONValue | _Failed = json_value(raw_body)
-    except (ValueError, UnicodeDecodeError, RecursionError):
+    except (ValueError, RecursionError):
         wire = _Failed.MALFORMED
     if isinstance(wire, _Failed):
         raise ProtocolDataError(reason="malformed", helper_id=helper_id)

@@ -32,7 +32,7 @@ def route(data: bytes, selector: BodySelector) -> tuple[JSONValue, str] | Unrout
     """Return a JSON body parsed, with the string its discriminator member holds, or why it names no key."""
     try:
         wire = json_value(data)
-    except (ValueError, UnicodeDecodeError, RecursionError) as error:
+    except (ValueError, RecursionError) as error:
         return Unrouted("malformed", error)
     found = resolve(wire, selector.pointer)
     return (wire, found) if isinstance(found, str) else Unrouted(unfit(found))

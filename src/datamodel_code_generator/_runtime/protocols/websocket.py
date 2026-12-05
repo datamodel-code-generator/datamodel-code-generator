@@ -9,6 +9,7 @@ then carries an HTTPX2 WebSocket session, through which the typed session sends 
 from __future__ import annotations
 
 import base64
+import operator
 import os
 import socket
 import threading
@@ -462,10 +463,11 @@ class _Sockets(Generic[SendT, RecvT]):
         """Return what a received closure means: a message over the limit, or the server's closure.
 
         HTTPX2 closes with 1009 itself before reporting a message over the limit, so the closure is this end's own then.
+        The code is kept as a plain int, as wsproto reports the codes it knows as `CloseReason` members.
         """
         if connection is ConnectionState.LOCAL_CLOSING:
             return self._stamped(ProtocolDataError(reason="too_large", cause=closed))
-        code = int(closed.code)
+        code = operator.index(closed.code)
         self._closed = (code, _reason(closed.reason), code in _CLEAN)
         return self._close_error()
 
