@@ -1986,6 +1986,38 @@ def test_a_capability_only_subset_lanes_lack_lives_where_one_runs_a_test_that_ne
 
 
 @pytest.mark.parametrize(
+    ("param", "selected"),
+    [
+        ('pytest.param(1, id="plain"), pytest.param(2, id="guarded", marks=needs("pydantic-2.1"))', "plain"),
+        ('pytest.param(1, id="plain"), pytest.param(2, id="guarded", marks=needs("pydantic-2.1"))', "guarded"),
+        ('pytest.param(1, id="plain"), pytest.param(2, marks=needs("pydantic-2.1"))', "plain"),
+        ('pytest.param(1, id="plain"), pytest.param(2, marks=needs("pydantic-2.1"))', None),
+    ],
+    ids=["other-param", "same-param", "no-id", "whole-test"],
+)
+def test_a_subset_lane_that_selects_another_parameter_does_not_keep_a_capability_live(
+    param: str, selected: str | None, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Only the marked parameter needs the capability, so a lane selecting an unmarked one runs no test that does."""
+    test = (
+        "import pytest\nfrom tests.capabilities import needs\n\n\n"
+        f'@pytest.mark.parametrize("value", [{param}])\ndef test_numeric_payload_sampling(value):\n    pass\n'
+    )
+    target = "test_numeric_payload_sampling" + (f"[{selected}]" if selected else "")
+    files = {
+        **LANES,
+        "tox.ini": LANES["tox.ini"].replace("test_numeric_payload_sampling", target),
+        "tests/main/test_payload_validation.py": test,
+    }
+    _write(tmp_path, files)
+    (tmp_path / "tests/capabilities.py").write_text(
+        'CAPABILITIES = {"pydantic-2.1": (("pydantic>=2.1",), "the pinned lane lacks it")}\n', encoding="utf-8"
+    )
+
+    assert_output(_run(capsys, "--root", str(tmp_path), "--rule", "dead-capability", "--rule", "never-run"))
+
+
+@pytest.mark.parametrize(
     "table",
     [
         None,

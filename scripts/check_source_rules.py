@@ -39,7 +39,7 @@ from typing import TYPE_CHECKING, TypeVar
 import tomllib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts._ci_lanes import WORKFLOW, Lane, read_lanes
+from scripts._ci_lanes import UNKNOWN_PARAM_ID, WORKFLOW, Lane, read_lanes
 from scripts._source_model import UNKNOWN, SourceModelError, SourceModule, Unreadable, argument, bases, name_reads
 from tests.units import condition_holds, condition_problem
 
@@ -990,7 +990,7 @@ def dead_capability(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
         elif not lacking:
             yield Finding(CAPABILITY_HOME, line, "dead-capability", f"{name}: every lane has it, so no skip fires")
         elif all(lane.subset for lane in lacking) and not any(
-            lane.runs(need.test) for need in needs if name in need.names for lane in lacking
+            lane.runs(need.node) for need in needs if name in need.names for lane in lacking
         ):
             yield Finding(
                 CAPABILITY_HOME,
@@ -1090,6 +1090,7 @@ class _TestNeed:
     site: str
     test: str
     names: list[str]
+    node: str  # what a lane must select to run it: the test, or the test with the parameter's id (`Lane.runs`)
 
 
 def _test_needs(tree: Tree) -> Iterator[_TestNeed]:
@@ -1110,7 +1111,7 @@ def _test_needs(tree: Tree) -> Iterator[_TestNeed]:
                 for node in _with_referenced_values(model, decorator):
                     owners.setdefault(node, []).append((test, names))
             if names:
-                yield _TestNeed(module.rel, scope.line, -1, scope.qualname, test, names)
+                yield _TestNeed(module.rel, scope.line, -1, scope.qualname, test, names, test)
         module_names = _marks_of(model, model.module_scope)
         for node in module.nodes:
             if not (isinstance(node, ast.Call) and model.origin(node.func) == "pytest.param"):
@@ -1118,9 +1119,20 @@ def _test_needs(tree: Tree) -> Iterator[_TestNeed]:
             marks = next((keyword.value for keyword in node.keywords if keyword.arg == "marks"), None)
             if not (added := _needed(model, marks)):
                 continue
+            param_id = next(
+                (
+                    keyword.value.value
+                    for keyword in node.keywords
+                    if keyword.arg == "id"
+                    and isinstance(keyword.value, ast.Constant)
+                    and isinstance(keyword.value.value, str)
+                ),
+                UNKNOWN_PARAM_ID,
+            )
             for test, consumer in owners.get(node, [(module.rel, module_names)]):
                 names = list(dict.fromkeys([*consumer, *added]))
-                yield _TestNeed(module.rel, node.lineno, node.col_offset, "pytest.param", test, names)
+                where = test if test == module.rel else f"{test}[{param_id}]"
+                yield _TestNeed(module.rel, node.lineno, node.col_offset, "pytest.param", test, names, where)
 
 
 @cache
