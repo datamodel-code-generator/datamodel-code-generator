@@ -318,6 +318,7 @@ HEKI_RULES = {
     "generator-never-iterated": "EFF116",
     "unlocked-write-of-guarded-state": "EFF117",
     "unshielded-cleanup-checkpoint": "EFF118",
+    "yield-in-cancel-scope": "EFF119",
     "unretained-async-task": "EFF107",
     "effect-boundary-violation": "EFF201",
     "path-boundary-violation": "EFF202",

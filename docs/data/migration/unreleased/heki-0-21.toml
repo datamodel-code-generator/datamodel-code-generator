@@ -1,0 +1,9 @@
+[[change]]
+id = "heki-0-21"
+category = "internal"
+title = "Pin the heki hook to 0.21.0"
+summary = "The pre-commit heki hook installs heki 0.21.0, the version the heki dependency group pins; the package writes the same output."
+refs = ["#7782"]
+covers = [
+    "pre_commit_hooks/hook_dependency_pins_are_locked_versions.txt",
+]
