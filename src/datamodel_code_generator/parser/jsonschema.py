@@ -725,17 +725,14 @@ def _then_parse_refs(build: Callable[[JsonSchemaParser, _Site], object]) -> Call
 
 
 def _array_applies(parser: JsonSchemaParser, site: _Site) -> bool:  # noqa: ARG001
-    """Return whether the schema of a site is an array."""
     return site.obj.is_array
 
 
 def _all_of_applies(parser: JsonSchemaParser, site: _Site) -> bool:  # noqa: ARG001
-    """Return whether the schema of a site has allOf."""
     return bool(site.obj.allOf)
 
 
 def _one_of_any_of_applies(parser: JsonSchemaParser, site: _Site) -> bool:  # noqa: ARG001
-    """Return whether the schema of a site has oneOf or anyOf."""
     return bool(site.obj.oneOf or site.obj.anyOf)
 
 
@@ -786,17 +783,14 @@ def _parse_root_type_site(parser: JsonSchemaParser, site: _Site) -> DataType:
 
 
 def _parse_all_of_site(parser: JsonSchemaParser, site: _Site) -> DataType:
-    """Parse the allOf schema of a site into its model."""
     return parser.parse_all_of(site.name, site.obj, site.path)
 
 
 def _get_ref_data_type_site(parser: JsonSchemaParser, site: _Site) -> DataType:
-    """Type a site by the ``$ref`` of its schema."""
     return parser.get_ref_data_type(cast("str", site.obj.ref))
 
 
 def _parse_object_model_site(parser: JsonSchemaParser, site: _Site) -> DataType:
-    """Parse the object schema of a site into its model."""
     return parser._parse_object_model(site.name, site.obj, site.path)  # noqa: SLF001
 
 
@@ -850,7 +844,6 @@ def _parse_no_object_kind(parser: JsonSchemaParser, site: _Site) -> None:
 
 
 def _without_nullable(dump: dict[str, Any]) -> dict[str, Any]:
-    """Return a dumped schema without its ``nullable``."""
     return {key: value for key, value in dump.items() if key != "nullable"}
 
 
@@ -1531,13 +1524,11 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         if list(_DEFAULT_SCHEMA_PATHS) != self.SCHEMA_PATHS:
             return [(s, s.lstrip("#/").split("/")) for s in self.SCHEMA_PATHS]
 
-        # JsonSchema: use definitions_key from the schema features
         primary_key = (features or self.schema_features).definitions_key
         primary_path = f"#/{primary_key}"
         fallback_key = "$defs" if primary_key == "definitions" else "definitions"
         fallback_path = f"#/{fallback_key}"
 
-        # Strict mode: only use version-specific path
         if self.config.schema_version_mode == VersionMode.Strict:
             return [(str(primary_path), [str(primary_key)])]
 
@@ -2295,7 +2286,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         *,
         source_fields: Sequence[DataModelFieldBase] = (),
     ) -> None:
-        """Create a Request or Response model variant."""
         return _rw_split.create_variant_model(
             self, base_reference, suffix, model_fields, obj, data_model_type_class, source_fields=source_fields
         )
@@ -3270,7 +3260,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
 
     @property
     def _graph(self) -> SchemaGraphBuilder:
-        """Return the schema graph of the parse."""
         return cast("SchemaGraphBuilder", self._schema_graph)
 
     def _discriminator_mapping_ref(self, name: str, value: str, mapping: SchemaLocation | None) -> str:
@@ -3562,7 +3551,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         *,
         warn_on_ref_constraints: bool = True,
     ) -> DataType | None:
-        """Build a DataType from allOf schema items."""
         if _lightweight_types.contains_false_schema(self, allof_items):
             return None
         allof_effective_items = [item for item in allof_items if isinstance(item, JsonSchemaObject)]
@@ -4834,7 +4822,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 _all_of_values.raise_unsatisfiable_schema(self, obj, path, "allOf")
             if not isinstance(all_of_item, JsonSchemaObject):
                 continue
-            if all_of_item.ref:  # $ref
+            if all_of_item.ref:
                 ref_schema = self._load_ref_schema_object(all_of_item.ref)
                 if ref_schema.is_boolean_schema_false:
                     _all_of_values.raise_unsatisfiable_schema(self, obj, path, "allOf")
@@ -5170,7 +5158,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         description: str | None,
         default: Any,
     ) -> DataModel:
-        """Create and register one concrete root model."""
         data_model_root = self._new_model(
             data_model_root_type,
             reference=reference,
@@ -6165,7 +6152,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
 
     @property
     def _types_nullable_map_values(self) -> bool:
-        """Whether this run types the values of nullable maps."""
         return self.use_typed_nullable_map_values and not self.run_context.untyped_nullable_maps
 
     def _typed_nullable_map_value_schema(self, obj: JsonSchemaObject) -> JsonSchemaObject | None:
@@ -7246,7 +7232,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         self,
         obj: JsonSchemaObject,
     ) -> tuple[str, ...]:
-        """Return the non-array branches of a heterogeneous array type union."""
         match obj.type:
             case list() as type_list if "array" in type_list:
                 return tuple(type_ for type_ in non_null_types(type_list) if type_ != "array")
@@ -8059,7 +8044,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         type_list: list[str],
         path: list[str],
     ) -> DataType:
-        """Parse a schema with multiple types including object with properties."""
         data_types: list[DataType] = []
 
         object_path = get_special_path("object", path)
@@ -9499,7 +9483,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             self._python_import_model_keys.add(path)
 
     def _is_base_stand_in_path(self, path: list[str]) -> bool:
-        """Return whether the schema at ``path`` is parsed into a stand-in."""
         return bool(self._base_stand_in_imports) and (
             (reference := self.model_resolver.references.get(self.model_resolver.join_path(tuple(path)))) is not None
             and self._is_base_stand_in(reference)

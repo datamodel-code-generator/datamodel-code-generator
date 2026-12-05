@@ -179,7 +179,6 @@ def _declares_key_keywords(obj: JsonSchemaObject) -> bool:
 
 
 def _is_object_only_type(type_: str | list[str] | None) -> bool:
-    """Return whether a schema type permits only object values."""
     match type_:
         case None | "object" | ["object"]:
             return True

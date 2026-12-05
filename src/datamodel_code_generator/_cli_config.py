@@ -158,12 +158,10 @@ def _get_config_class() -> type[Config]:
             return getattr(self, item)
 
         def __getitem__(self, item: str) -> Any:
-            """Get item by key."""
             return self.get(item)
 
         @classmethod
         def get_fields(cls) -> dict[str, Any]:
-            """Get model fields."""
             return cls.model_fields
 
         @field_validator(*JSON_CONFIG_FIELDS, mode="before")

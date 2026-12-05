@@ -297,7 +297,6 @@ def _external_ref_mapping(value: str) -> str:
 
 
 def _json_value_or_file(value: str) -> dict[str, object]:
-    """Parse a JSON value or load it from a JSON file path."""
     from datamodel_code_generator.json_config import JsonConfigError, validate_json_value_or_file  # noqa: PLC0415
 
     try:

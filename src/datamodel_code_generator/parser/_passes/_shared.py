@@ -184,7 +184,6 @@ def iter_models_field_data_types(
 
 
 def _unwrap_type_alias(data_type: DataType) -> DataType:
-    """Follow type alias references to the underlying data type."""
     return follow_type_aliases(data_type, _type_alias_source)
 
 

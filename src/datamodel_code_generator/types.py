@@ -1108,7 +1108,6 @@ class DataType(_BaseModel):  # noqa: PLR0904
     @property
     def imports(self) -> Iterator[Import]:
         """Yield imports required by this DataType."""
-        # Add base import if exists
         if self.import_:
             yield self.import_
         if self.python_type:
@@ -1118,11 +1117,9 @@ class DataType(_BaseModel):  # noqa: PLR0904
         if self.kwargs and self.import_ != IMPORT_DECIMAL and _contains_decimal(self.kwargs):
             yield IMPORT_DECIMAL
 
-        # Yield imports based on conditions
         own = self.import_
         yield from (import_ for import_ in self._conditional_imports() if import_ != own)
 
-        # Propagate imports from any dict_key type
         if self.dict_key:
             yield from self.dict_key.all_imports
 
@@ -1325,7 +1322,6 @@ class DataType(_BaseModel):  # noqa: PLR0904
 
     @property
     def _is_bare_none(self) -> bool:
-        """Return whether the type is the plain type ``None``."""
         return self.type == NONE and not (self.alias or self.reference or self.data_types or self.is_func)
 
     def _optional_hint(self, type_: str, *, use_union_operator: bool) -> str:

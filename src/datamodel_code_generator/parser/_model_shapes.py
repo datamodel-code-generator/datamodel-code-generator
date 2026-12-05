@@ -138,7 +138,6 @@ class _Referenced(Protocol):
 
     @property
     def reference(self) -> object:
-        """The reference of the model."""
         raise NotImplementedError
 
 

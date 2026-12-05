@@ -1043,7 +1043,6 @@ def _no_content(operation: OperationSpec) -> bool:
 
 
 def _pages(helpers: Iterable[PaginationSpec | PollingSpec | CacheSpec | UploadSpec]) -> list[PaginationSpec]:
-    """Return the pagination helpers among a package's helpers."""
     return [spec for spec in helpers if not isinstance(spec, PollingSpec | CacheSpec | UploadSpec)]
 
 
@@ -1053,7 +1052,6 @@ def _follows(helpers: Iterable[PaginationSpec | PollingSpec | CacheSpec | Upload
 
 
 def _caches(helpers: Iterable[PaginationSpec | PollingSpec | CacheSpec | UploadSpec]) -> bool:
-    """Return whether a cache helper is among a package's helpers."""
     return any(isinstance(spec, CacheSpec) for spec in helpers)
 
 
@@ -2321,7 +2319,6 @@ class _Registry(_Typing):
     """Render the operation registry: each operation's servers, parameters, body, and response decoder."""
 
     def module(self) -> Templated:
-        """Return the operation registry module."""
         servers: dict[tuple[ServerSpec, ...], str] = {}
         for spec in self.plan.operations:
             servers.setdefault(spec.servers, f"_SERVERS_{len(servers)}")
@@ -2726,7 +2723,6 @@ class _Helpers:  # noqa: PLR0904 - It renders every helper kind of a package.
         return Plan(numbered("PLAN", index), annotation, plan, _arguments(entries))
 
     def items(self, module: TargetModule, index: int, spec: PaginationSpec) -> Accessor:
-        """Return a pagination helper's typed items accessor."""
         returns = module.optional(module.sequence(module.hint(spec.item)))
         what = f"the items of one page of {spec.helper.name}"
         return self.accessor(
@@ -3108,7 +3104,6 @@ class _Helpers:  # noqa: PLR0904 - It renders every helper kind of a package.
         ]
 
     def fetch(self, module: TargetModule, index: int, spec: CacheSpec, *, asynchronous: bool) -> Function:
-        """Return a cache helper's fetch method."""
         options = _helper_options(spec.helper.kind)
         shape = self.resources.call_shape(module, spec.operation, options, asynchronous=asynchronous, body=False)
         plan = _helper_plan(module, "PLAN", index)

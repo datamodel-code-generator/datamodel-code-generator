@@ -462,7 +462,6 @@ def cli_deprecations() -> dict[str, str]:
 
 
 def _format_removal_version(deprecation: Deprecation) -> str:
-    """Return the display value for a removal version."""
     return deprecation.removal_version or "TBD"
 
 

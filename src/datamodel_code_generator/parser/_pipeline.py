@@ -86,7 +86,6 @@ class PassSpec(Generic[P, S]):
     when: Callable[[P, S], bool] | None = None
 
     def execute(self, runner: Runner, parser: P, state: S) -> None:
-        """Run the pass through the runner."""
         runner.run_pass(self, parser, state)
 
 

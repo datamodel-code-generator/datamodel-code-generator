@@ -141,7 +141,6 @@ class ModuleImportTarget:
 
     @classmethod
     def of(cls, shared_imports: Imports, module: ModuleImportsView, naming: ModuleScopeView) -> ModuleImportTarget:
-        """Return the target of ``module``, with the module names of ``naming`` and the run's ``shared_imports``."""
         return cls(
             module.imports,
             module.scoped_model_resolver,

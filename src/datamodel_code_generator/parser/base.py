@@ -510,7 +510,6 @@ def _hint_data_types(model: DataModel) -> Iterator[tuple[DataModelFieldBase, Dat
 
 
 def _joined_models(texts: Iterable[str]) -> str:
-    """Join the rendered texts of models into a single code string."""
     return "\n\n\n".join(texts)
 
 
@@ -992,7 +991,6 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
         """Create data model instance with dataclass_arguments support for DataClass."""
         if self.config.aliases and (fields := kwargs.get("fields")):
             self.model_resolver.prepare_explicit_field_aliases(fields, kwargs["reference"], self.field_name_model_type)
-        # Add class decorators if not already provided
         if "decorators" not in kwargs and self.class_decorators:
             kwargs["decorators"] = list(self.class_decorators)
         data_model_class = model_type or self.data_model_type
@@ -2162,7 +2160,6 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
         with_import: bool | None,
         disable_future_imports: bool,
     ) -> bool:
-        """Return whether generated annotations use deferred evaluation."""
         if (
             disable_future_imports or not with_import
         ) and self.data_model_type.REQUIRES_EXPLICIT_DEFERRED_ANNOTATIONS_FOR_FORWARD_REFS:
@@ -2232,7 +2229,6 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
         config: ParseConfig,
         future_imports_str: str,
     ) -> str:
-        """Return future imports required by a single generated module."""
         if not self._writes_module_future_annotations(ctx.models, config):
             return future_imports_str
         self._import_ledger.append(ctx.imports, IMPORT_ANNOTATIONS, _DEFERRED_ANNOTATIONS)
@@ -2256,7 +2252,6 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
         all_exports_collision_strategy: AllExportsCollisionStrategy | None,
         module_split_mode: ModuleSplitMode | None,
     ) -> ParseConfig:
-        """Prepare configuration for the parse operation."""
         use_deferred_annotations = self._uses_deferred_annotations(
             with_import=with_import, disable_future_imports=disable_future_imports
         )
@@ -2726,7 +2721,6 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
         future_imports_str: str,
         shared_imports_str: str,
     ) -> None:
-        """Generate exports for empty __init__.py files."""
         if (scope := config.all_exports_scope) is None:  # pragma: no cover - not proven unreachable
             return
         processed_init_modules = {ctx.module for ctx in contexts if is_package_init(ctx.module[-1])}

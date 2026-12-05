@@ -667,7 +667,6 @@ class CodeFormatter:
         self.custom_formatters = self._check_custom_formatters(custom_formatters)
 
     def _load_custom_formatter(self, custom_formatter_import: str) -> CustomCodeFormatter:
-        """Load and instantiate a custom formatter from a module path."""
         try:
             if (watch_dependencies := sys.modules.get("datamodel_code_generator.watch_dependencies")) is not None and (
                 watch_dependencies.collector_is_active()
@@ -817,7 +816,6 @@ class CodeFormatter:
         raise RuntimeError(msg)
 
     def _ruff_check_command(self, *paths: str, ruff_path: str | None = None) -> tuple[str, ...]:
-        """Build the Ruff check command for the current formatter settings."""
         if ruff_path is None:
             ruff_path = self._find_ruff_path()
         command: tuple[str, ...] = (ruff_path, "check", "--fix", "--unsafe-fixes")

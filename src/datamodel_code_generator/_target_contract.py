@@ -962,7 +962,6 @@ def encoding_headers(operation: OperationContract) -> Iterator[WireDeclaration]:
 
 
 def uses_by_id(batch: GeneratedTypeContractBatch) -> dict[TypeUseId, TypeUseBinding]:
-    """Return a batch's type uses by their identity."""
     return {use.id: use for use in batch.type_uses}
 
 

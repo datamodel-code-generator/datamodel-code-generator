@@ -32,7 +32,6 @@ _FLOAT: str = "float"
 _BOOLEAN: str = "bool"
 _STR: str = "str"
 
-# default graphql scalar types
 DEFAULT_GRAPHQL_SCALAR_TYPE = _STR
 
 DEFAULT_GRAPHQL_SCALAR_TYPES: dict[str, str] = {
@@ -72,7 +71,6 @@ class _DataTypeScalarBase(TypeAliasBase):
         if scalar_name not in extra_template_data:
             extra_template_data[scalar_name] = defaultdict(dict)
 
-        # py_type
         py_type = extra_template_data[class_key("original-name", reference)].get(
             "py_type",
             DEFAULT_GRAPHQL_SCALAR_TYPES.get(reference.original_name, DEFAULT_GRAPHQL_SCALAR_TYPE),

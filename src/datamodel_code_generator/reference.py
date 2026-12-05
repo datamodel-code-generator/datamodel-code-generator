@@ -1168,7 +1168,6 @@ class ModelResolver:  # noqa: PLR0904
     name uniqueness, path resolution, and field name transformations.
     """
 
-    # Default suffixes for duplicate name resolution by model type
     DEFAULT_DUPLICATE_NAME_SUFFIX: ClassVar[dict[str, str]] = {
         "model": "Model",
         "enum": "Enum",
@@ -1665,7 +1664,6 @@ class ModelResolver:  # noqa: PLR0904
         self._reference_names_cache[new_name] = self._reference_names_cache.get(new_name, 0) + 1
 
     def _remove_reference_name(self, name: str) -> None:
-        """Remove a name from the reference names cache."""
         if (count := self._reference_names_cache.get(name, 0)) > 1:
             self._reference_names_cache[name] = count - 1
             return
@@ -1821,7 +1819,6 @@ class ModelResolver:  # noqa: PLR0904
         return self.ids.get(self.current_document, {}).get(id_)
 
     def _get_path_absolute_local_file(self, ref: str) -> tuple[Path, str] | None:
-        """Return the local file path for a path-absolute URI ref."""
         if not (self.root_id and self.current_base_path and self.current_root and ref.startswith("/")):
             return None
 
@@ -1878,7 +1875,6 @@ class ModelResolver:  # noqa: PLR0904
             and joined_path[0] != "#"
             and not is_url(joined_path)
         ):
-            # resolve local file path
             file_path, fragment = joined_path.partition("#")[::2]
             cache_key = current_base_path, file_path
             if (resolved_file_part := self._resolved_local_file_parts.get(cache_key)) is None:
@@ -2019,7 +2015,6 @@ class ModelResolver:  # noqa: PLR0904
         return joined_path
 
     def _is_external_path(self, resolved_path: str) -> bool:
-        """Check if a resolved path belongs to an external file."""
         return document_part(self.join_path(tuple(self._current_root))) != document_part(resolved_path)
 
     def ref_original_name(self, ref: str, path: str) -> str:
@@ -2162,7 +2157,6 @@ class ModelResolver:  # noqa: PLR0904
             if pattern in path_str:
                 # Check if it's a direct child (not nested)
                 after_pattern = path_str.split(pattern, 1)[-1]
-                # If there's no more "/" after the pattern part, it's a primary definition
                 if "/" not in after_pattern:
                     return True
         return False

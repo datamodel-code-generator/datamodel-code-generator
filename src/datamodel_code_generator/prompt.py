@@ -249,7 +249,6 @@ def _serialize_value(value: Any) -> Any:
 
 
 def _canonical_option(action: Action) -> str:
-    """Return the canonical option name for an argparse action."""
     if long_options := [option for option in action.option_strings if option.startswith("--")]:
         positive_options = [option for option in long_options if not option.startswith("--no-")]
         return max(positive_options or long_options, key=_canonical_option_key)
@@ -352,7 +351,6 @@ def _option_metadata(action: Action) -> OptionMetadataPayload:
 
 
 def _all_options_metadata(parser: ArgumentParser) -> list[OptionMetadataPayload]:
-    """Return metadata for all argparse options."""
     options = [_option_metadata(action) for action in parser._actions if action.option_strings]  # noqa: SLF001
     return sorted(options, key=lambda option: (option.category, option.name))
 
@@ -366,7 +364,6 @@ def _options_by_category_metadata(parser: ArgumentParser) -> dict[str, list[Opti
 
 
 def _strip_ansi(text: str) -> str:
-    """Strip ANSI escape sequences from text."""
     return ANSI_ESCAPE_RE.sub("", text)
 
 
@@ -473,14 +470,11 @@ def generate_prompt(
 
     lines: list[str] = []
 
-    # Header
     lines.extend(("# datamodel-code-generator CLI Options Consultation", ""))
 
-    # User's question (if provided)
     if question:
         lines.extend(("## Your Question", "", question, ""))
 
-    # Current configuration
     lines.extend((
         "## Current CLI Options",
         "",
@@ -489,11 +483,9 @@ def generate_prompt(
         "```",
         "",
         *_recommendation_lines(recommendation),
-        # Options by category with descriptions
         "## Options by Category",
         "",
         _format_options_by_category(),
-        # Full help text
         "## All Available Options (Full Help)",
         "",
         "```",
@@ -502,7 +494,6 @@ def generate_prompt(
         "",
         # Concise guidance for LLM agents choosing option combinations
         _format_guidance_sections(),
-        # Instructions for LLM
         "## Instructions",
         "",
         "Based on the above information, propose the smallest datamodel-codegen",

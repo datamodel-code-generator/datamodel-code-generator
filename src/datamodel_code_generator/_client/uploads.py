@@ -52,7 +52,6 @@ class UploadSpec:
 
 
 def _parameter(spec: OperationSpec, target: Mapping[str, Any]) -> ParameterSpec:
-    """Return the parameter of an operation that a parameter target names."""
     key = _target_key(target)
     return next(item for item in spec.parameters if parameter_key(item.location, item.wire_name) == key)
 

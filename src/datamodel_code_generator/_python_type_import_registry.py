@@ -25,7 +25,6 @@ class PythonTypeUnavailableError(ValueError):
 
 
 _PYTHON_TYPE_IMPORT_PATHS: dict[str, str] = {
-    # collections.abc
     "Callable": "collections.abc.Callable",
     "Iterable": "collections.abc.Iterable",
     "Iterator": "collections.abc.Iterator",
@@ -51,16 +50,13 @@ _PYTHON_TYPE_IMPORT_PATHS: dict[str, str] = {
     "MappingView": "collections.abc.MappingView",
     "Sized": "collections.abc.Sized",
     "ValuesView": "collections.abc.ValuesView",
-    # collections
     "defaultdict": "collections.defaultdict",
     "OrderedDict": "collections.OrderedDict",
     "Counter": "collections.Counter",
     "deque": "collections.deque",
     "ChainMap": "collections.ChainMap",
-    # re
     "Pattern": "re.Pattern",
     "Match": "re.Match",
-    # typing
     "Any": "typing.Any",
     "Type": "typing.Type",
     "Union": "typing.Union",
@@ -82,26 +78,20 @@ _PYTHON_TYPE_IMPORT_PATHS: dict[str, str] = {
     "Generic": "typing.Generic",
     "Concatenate": "typing.Concatenate",
     "ParamSpec": "typing.ParamSpec",
-    # pathlib
     "Path": "pathlib.Path",
     "PurePath": "pathlib.PurePath",
     "PathInfo": "pathlib.types.PathInfo",
-    # decimal
     "Decimal": "decimal.Decimal",
-    # uuid
     "UUID": "uuid.UUID",
-    # datetime
     "datetime": "datetime.datetime",
     "date": "datetime.date",
     "time": "datetime.time",
     "timedelta": "datetime.timedelta",
-    # enum
     "Enum": "enum.Enum",
     "IntEnum": "enum.IntEnum",
     "StrEnum": "enum.StrEnum",
     "Flag": "enum.Flag",
     "IntFlag": "enum.IntFlag",
-    # pydantic
     "BaseModel": "pydantic.BaseModel",
 }
 

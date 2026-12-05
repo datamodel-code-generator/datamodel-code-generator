@@ -92,7 +92,6 @@ def _render_registry_markdown(entries: Sequence[Any], page: _RegistryPage, *, in
 
 
 def _render_registry(entries: Sequence[Any], page: _RegistryPage, format_: Literal["table", "json", "markdown"]) -> str:
-    """Render registry entries in the requested listing format."""
     match format_:
         case "json":
             return _render_registry_entries_json(entries) + "\n"
