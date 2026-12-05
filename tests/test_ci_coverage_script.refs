@@ -5,7 +5,7 @@ combined	ci_coverage_script/collect_combines_the_files_written_after_the_tests[c
 no-leftovers	ci_coverage_script/collect_combines_the_files_written_after_the_tests[no-leftovers].txt
 only-unreadable	ci_coverage_script/collect_combines_the_files_written_after_the_tests[only-unreadable].txt
 unknown-name	ci_coverage_script/collect_combines_the_files_written_after_the_tests[unknown-name].txt
-unreadable-leftover	ci_coverage_script/collect_combines_the_files_written_after_the_tests[unreadable-leftover].txt
+unreadable-leftover	ci_coverage_script/collect_combines_the_files_written_after_the_tests[unreadable-leftover].txt	= ci_coverage_script/collect_combines_the_files_written_after_the_tests[only-unreadable].txt
 [test_coverage_artifact_cli]
 entrypoint-artifact-file	ci_coverage_script/coverage_artifact_cli[entrypoint-artifact-file].txt
 entrypoint-complete	ci_coverage_script/coverage_artifact_cli[entrypoint-complete].txt
@@ -23,7 +23,7 @@ entrypoint-report-executed-exclusion	ci_coverage_script/coverage_artifact_cli[en
 entrypoint-report-missing-input	ci_coverage_script/coverage_artifact_cli[entrypoint-report-missing-input].txt
 entrypoint-report-missing-lines	ci_coverage_script/coverage_artifact_cli[entrypoint-report-missing-lines].txt
 entrypoint-report-no-source	ci_coverage_script/coverage_artifact_cli[entrypoint-report-no-source].txt
-entrypoint-report-stale-data	ci_coverage_script/coverage_artifact_cli[entrypoint-report-stale-data].txt	= ci_coverage_script/coverage_artifact_cli[entrypoint-report-missing-input].txt
+entrypoint-report-stale-data	ci_coverage_script/coverage_artifact_cli[entrypoint-report-stale-data].txt
 entrypoint-stale-destination	ci_coverage_script/coverage_artifact_cli[entrypoint-stale-destination].txt
 entrypoint-unexpected	ci_coverage_script/coverage_artifact_cli[entrypoint-unexpected].txt
 entrypoint-wrong-name	ci_coverage_script/coverage_artifact_cli[entrypoint-wrong-name].txt
@@ -45,7 +45,7 @@ subprocess-report-executed-exclusion	ci_coverage_script/coverage_artifact_cli[su
 subprocess-report-missing-input	ci_coverage_script/coverage_artifact_cli[subprocess-report-missing-input].txt	= ci_coverage_script/coverage_artifact_cli[entrypoint-report-missing-input].txt
 subprocess-report-missing-lines	ci_coverage_script/coverage_artifact_cli[subprocess-report-missing-lines].txt	= ci_coverage_script/coverage_artifact_cli[entrypoint-report-missing-lines].txt
 subprocess-report-no-source	ci_coverage_script/coverage_artifact_cli[subprocess-report-no-source].txt	= ci_coverage_script/coverage_artifact_cli[entrypoint-report-no-source].txt
-subprocess-report-stale-data	ci_coverage_script/coverage_artifact_cli[subprocess-report-stale-data].txt	= ci_coverage_script/coverage_artifact_cli[entrypoint-report-missing-input].txt
+subprocess-report-stale-data	ci_coverage_script/coverage_artifact_cli[subprocess-report-stale-data].txt	= ci_coverage_script/coverage_artifact_cli[entrypoint-report-stale-data].txt
 subprocess-stale-destination	ci_coverage_script/coverage_artifact_cli[subprocess-stale-destination].txt	= ci_coverage_script/coverage_artifact_cli[entrypoint-stale-destination].txt
 subprocess-unexpected	ci_coverage_script/coverage_artifact_cli[subprocess-unexpected].txt	= ci_coverage_script/coverage_artifact_cli[entrypoint-unexpected].txt
 subprocess-wrong-name	ci_coverage_script/coverage_artifact_cli[subprocess-wrong-name].txt	= ci_coverage_script/coverage_artifact_cli[entrypoint-wrong-name].txt

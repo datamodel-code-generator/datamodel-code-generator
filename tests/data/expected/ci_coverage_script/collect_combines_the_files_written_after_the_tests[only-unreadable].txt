@@ -6,8 +6,5 @@
   ],
   "lines": {},
   "stderr": "Could not combine the coverage data files beside .coverage.py314-parallel: .coverage.py314-parallel.truncated\n",
-  "stdout": [
-    "Couldn't combine data file .coverage.py314-parallel.truncated",
-    "No usable data files"
-  ]
+  "stdout": []
 }

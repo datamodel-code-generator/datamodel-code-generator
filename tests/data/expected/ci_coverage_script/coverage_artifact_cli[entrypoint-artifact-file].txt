@@ -1,6 +1,8 @@
 {
+  "artifacts": [],
   "code": 1,
+  "lines": {},
   "prepared": [],
   "stderr": "Invalid coverage artifact contents: .coverage.client-e2e-shard1-ubuntu-24.04\n",
-  "stdout": ""
+  "stdout": []
 }

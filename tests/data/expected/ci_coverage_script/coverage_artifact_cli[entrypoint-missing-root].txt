@@ -1,6 +1,8 @@
 {
+  "artifacts": [],
   "code": 1,
+  "lines": {},
   "prepared": [],
   "stderr": "missing input directory\n",
-  "stdout": ""
+  "stdout": []
 }

@@ -15,8 +15,6 @@
   },
   "stderr": "",
   "stdout": [
-    "Combined data file .coverage.py314-parallel.late-forkserver",
-    "Combined data file .coverage.py314-parallel.late-tracker",
     "Combined 2 data files written after the tests ended into .coverage.py314-parallel"
   ]
 }

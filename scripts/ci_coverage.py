@@ -57,6 +57,9 @@ DOWNLOAD_WORKERS = 32
 DOWNLOAD_ATTEMPTS = 3
 PAGE_SIZE = 100
 TOKEN_ENV = "GH_TOKEN"
+VALIDATED_MESSAGE = "Validated {count} coverage artifacts"
+DOWNLOADED_MESSAGE = "Downloaded {count} coverage artifacts"
+COMBINED_MESSAGE = "Combined {count} data files written after the tests ended into {name}"
 
 
 def _metadata(name: str, run_id: str, sha: str) -> dict[str, str]:
@@ -96,7 +99,7 @@ def _prepare(root: Path, run_id: str, sha: str) -> None:
         raise ValueError(msg)
     for name in sorted(EXPECTED_NAMES):
         (root / name / name).replace(root.parent / name)
-    print(f"Validated {len(EXPECTED_NAMES)} coverage artifacts")
+    print(VALIDATED_MESSAGE.format(count=len(EXPECTED_NAMES)))
 
 
 def _read(request: urllib.request.Request) -> bytes:
@@ -179,7 +182,7 @@ def _download(root: Path, api: str, repository: str, run_id: str) -> None:
     root.mkdir(parents=True, exist_ok=True)
     with ThreadPoolExecutor(DOWNLOAD_WORKERS) as pool:
         list(pool.map(lambda artifact: _download_artifact(api, repository, artifact, root), artifacts))
-    print(f"Downloaded {len(artifacts)} coverage artifacts")
+    print(DOWNLOADED_MESSAGE.format(count=len(artifacts)))
 
 
 def _run(commands: list[list[str]]) -> tuple[int, str]:
@@ -211,7 +214,7 @@ def _collect(data: Path, target: Path) -> None:
         if code or kept:
             msg = f"Could not combine the coverage data files beside {data.name}: {', '.join(kept) or code}"
             raise ValueError(msg)
-        print(f"Combined {len(leftovers)} data files written after the tests ended into {data.name}")
+        print(COMBINED_MESSAGE.format(count=len(leftovers), name=data.name))
     data.replace(target)
 
 

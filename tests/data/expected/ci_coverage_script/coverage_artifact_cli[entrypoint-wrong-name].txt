@@ -1,6 +1,8 @@
 {
+  "artifacts": [],
   "code": 1,
+  "lines": {},
   "prepared": [],
   "stderr": "Coverage provenance mismatch: .coverage.client-e2e-shard1-ubuntu-24.04\n",
-  "stdout": ""
+  "stdout": []
 }

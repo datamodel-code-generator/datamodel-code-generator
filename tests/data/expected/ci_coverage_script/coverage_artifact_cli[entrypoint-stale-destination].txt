@@ -1,8 +1,10 @@
 {
+  "artifacts": [],
   "code": 1,
+  "lines": {},
   "prepared": [
     ".coverage.stale"
   ],
   "stderr": "Coverage destination already contains input files\n",
-  "stdout": ""
+  "stdout": []
 }

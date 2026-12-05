@@ -20,6 +20,9 @@ if TYPE_CHECKING:
 
     from coverage.python import PythonParser
 
+HEADER_MESSAGE = "Executed coverage exclusions: {count}"
+REGION_MESSAGE = "{file}:{line} [{area}] {ran} line(s) ran: {source}"
+
 
 def _area(path: str) -> str:
     """Name the package directory below `src/datamodel_code_generator`, or the first directory elsewhere."""
@@ -102,9 +105,9 @@ def main(argv: list[str] | None = None) -> None:
     """Print the executed exclusions of the coverage data file given as the only argument (report only)."""
     (data_file,) = sys.argv[1:] if argv is None else argv
     found = executed_exclusions(Path(data_file))
-    print(f"Executed coverage exclusions: {len(found)}")
+    print(HEADER_MESSAGE.format(count=len(found)))
     for file, line, ran, source in found:
-        print(f"{file}:{line} [{_area(file)}] {ran} line(s) ran: {source}")
+        print(REGION_MESSAGE.format(file=file, line=line, area=_area(file), ran=ran, source=source))
 
 
 if __name__ == "__main__":
