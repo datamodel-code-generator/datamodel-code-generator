@@ -13,6 +13,7 @@ from contextlib import redirect_stderr, redirect_stdout
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO, StringIO
 from pathlib import Path
+from string import Formatter
 
 import pytest
 from coverage import CoverageData
@@ -123,6 +124,40 @@ MODULES = {
     "clause-kinds": CLAUSES_MODULE,
 }
 """The module each case records, `MODULE` for the others."""
+
+
+def _own_lines(output: str) -> list[str]:
+    """Keep the lines the scripts under test write, which their message constants format.
+
+    The rest of a stage's output is the console text of coverage and diff-cover. Its wording is theirs and changes with
+    their releases, so what a stage decided is read from the exit code, the files it left and the combined data.
+    """
+    messages = (
+        ci_coverage.VALIDATED_MESSAGE,
+        ci_coverage.COMBINED_MESSAGE,
+        coverage_exclusions.HEADER_MESSAGE,
+        coverage_exclusions.REGION_MESSAGE,
+    )
+    patterns = [
+        re.compile(
+            "".join(re.escape(text) + (".*" if field else "") for text, field, _, _ in Formatter().parse(message))
+        )
+        for message in messages
+    ]
+    return [line for line in output.splitlines() if any(pattern.fullmatch(line) for pattern in patterns)]
+
+
+def _measured_lines(data_file: Path) -> dict[str, list[int]]:
+    """Return the executed lines of each `sign.py` in a coverage data file, empty when the file is not there."""
+    if not data_file.is_file():
+        return {}
+    stored = CoverageData(str(data_file))
+    stored.read()
+    return {
+        Path(name).name: sorted(stored.lines(name) or [])
+        for name in stored.measured_files()
+        if Path(name).name == "sign.py"
+    }
 
 
 def _report_payload(case: str, tmp_path: Path) -> bytes:
@@ -255,9 +290,11 @@ def test_coverage_artifact_cli(
         json.dumps(
             {
                 "code": code,
-                "stdout": stdout,
+                "stdout": _own_lines(stdout),
                 "stderr": stderr,
                 "prepared": sorted(p.name for p in tmp_path.glob(".coverage.*")),
+                "artifacts": sorted(name for name in ("coverage.xml", ".coverage") if (tmp_path / name).is_file()),
+                "lines": _measured_lines(tmp_path / ".coverage"),
             },
             sort_keys=True,
             indent=2,
@@ -331,26 +368,12 @@ def test_collect_combines_the_files_written_after_the_tests(
             ci_coverage.main(["collect", data, target])
         except SystemExit as error:
             code = error.code
-    lines = {}
-    if Path(target).is_file():
-        stored = CoverageData(target)
-        stored.read()
-        lines = {
-            Path(name).name: sorted(stored.lines(name) or [])
-            for name in stored.measured_files()
-            if Path(name).name == "sign.py"
-        }
     payload = {
         "code": code,
-        # Coverage's verdict on each file, without the paths of its warnings, which differ by machine.
-        "stdout": [
-            line.partition(": ")[0]
-            for line in out.getvalue().splitlines()
-            if line.startswith(("Combined", "Couldn't combine", "No usable"))
-        ],
+        "stdout": _own_lines(out.getvalue()),
         "stderr": err.getvalue(),
         "files": sorted(path.name for path in tmp_path.glob(".coverage*")),
-        "lines": lines,
+        "lines": _measured_lines(Path(target)),
     }
     assert_output(json.dumps(payload, sort_keys=True, indent=2) + "\n")
 

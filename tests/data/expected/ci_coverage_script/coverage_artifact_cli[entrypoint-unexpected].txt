@@ -1,6 +1,8 @@
 {
+  "artifacts": [],
   "code": 1,
+  "lines": {},
   "prepared": [],
   "stderr": "Coverage artifacts differ: missing=[], unexpected=['extra']\n",
-  "stdout": ""
+  "stdout": []
 }

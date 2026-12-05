@@ -1,6 +1,8 @@
 {
+  "artifacts": [],
   "code": 1,
+  "lines": {},
   "prepared": [],
   "stderr": "Invalid coverage file: unknown\n",
-  "stdout": ""
+  "stdout": []
 }

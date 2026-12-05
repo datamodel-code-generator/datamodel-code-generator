@@ -1,5 +1,7 @@
 {
+  "artifacts": [],
   "code": 0,
+  "lines": {},
   "prepared": [
     ".coverage.client-e2e-shard1-ubuntu-24.04",
     ".coverage.client-e2e-shard2-ubuntu-24.04",
@@ -76,5 +78,7 @@
     ".coverage.pydantic282-ubuntu-24.04"
   ],
   "stderr": "",
-  "stdout": "Validated 73 coverage artifacts\n"
+  "stdout": [
+    "Validated 73 coverage artifacts"
+  ]
 }
