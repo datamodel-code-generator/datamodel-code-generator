@@ -31,6 +31,7 @@ components:
       type: object
       properties:
         pet:
+          repr: false
           oneOf:
             - $ref: "#/components/schemas/Cat"
             - $ref: "#/components/schemas/Dog"
@@ -38,6 +39,7 @@ components:
             propertyName: kind
         previous-pet:
           description: The pet the owner had before.
+          repr: false
           oneOf:
             - $ref: "#/components/schemas/Cat"
             - $ref: "#/components/schemas/Dog"
@@ -45,6 +47,7 @@ components:
             propertyName: kind
         lost_pet:
           nullable: true
+          repr: false
           oneOf:
             - $ref: "#/components/schemas/Cat"
             - $ref: "#/components/schemas/Dog"
