@@ -72,7 +72,7 @@ def _input_field_default(field: graphql.GraphQLInputField) -> Any:
     """
     if (default := getattr(field, "default", None)) is None:
         return field.default_value
-    return graphql.coerce_input_literal(default.literal, field.type)  # ty: ignore[unresolved-attribute]
+    return graphql.coerce_input_literal(default.literal, field.type)  # ty: ignore[missing-attribute]
 
 
 def _non_typename_names(fields: Iterable[DataModelFieldBase]) -> set[str]:

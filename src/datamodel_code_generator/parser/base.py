@@ -986,7 +986,7 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
                 "DataTypeManager": DataTypeManager,
             },
         )
-        return config_class.model_validate(options)  # ty: ignore[invalid-return-type]
+        return config_class.model_validate(options)  # ty: ignore[invalid-explicit-return]
 
     def _create_data_model(self, model_type: type[DataModel] | None = None, **kwargs: Any) -> DataModel:
         """Create data model instance with dataclass_arguments support for DataClass."""

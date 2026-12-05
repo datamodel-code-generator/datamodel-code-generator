@@ -483,7 +483,7 @@ class _GenerationModelList(list["DataModel"]):
         pass
 
     @override
-    def __delitem__(self, index: SupportsIndex | slice) -> None:  # ty: ignore[invalid-method-override]
+    def __delitem__(self, index: SupportsIndex | slice) -> None:  # ty: ignore[incompatible-method-override]
         super().__delitem__(index)
         self._invalidate()
 

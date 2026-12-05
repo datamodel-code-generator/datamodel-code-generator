@@ -1123,7 +1123,7 @@ class Struct(DataModel):
 
     @property
     @override
-    def discriminator_tag(self) -> tuple[Any, Any] | None:  # ty: ignore[invalid-property-type-override]
+    def discriminator_tag(self) -> tuple[Any, Any] | None:  # ty: ignore[incompatible-property-override]
         """Return the tag field and the tag msgspec tells the struct apart by (``struct_discriminator_tag``)."""
         return struct_discriminator_tag(*self._tag_options(), class_name=self.class_name)
 

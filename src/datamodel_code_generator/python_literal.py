@@ -463,7 +463,7 @@ class _StablePrettyPrinter(PrettyPrinter):
         if not text:
             stream.write(stable_repr(text))
             return
-        width = self._width  # ty: ignore[unresolved-attribute]
+        width = self._width  # ty: ignore[missing-attribute]
         if level == 1:
             indent += 1
             allowance += 1

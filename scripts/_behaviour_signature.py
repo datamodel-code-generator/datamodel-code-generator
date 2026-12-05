@@ -556,8 +556,8 @@ def _typed_dict_item(cls: type, ctx: Context) -> dict[str, Any]:
 
 def _struct_item(cls: type, ctx: Context) -> dict[str, Any]:
     annotations = _annotations(cls, ctx)
-    names = cls.__struct_fields__  # ty: ignore[unresolved-attribute]
-    defaults = cls.__struct_defaults__  # ty: ignore[unresolved-attribute]
+    names = cls.__struct_fields__  # ty: ignore[missing-attribute]
+    defaults = cls.__struct_defaults__  # ty: ignore[missing-attribute]
     required_count = len(names) - len(defaults)
     encoded = getattr(cls, "__struct_encode_fields__", names)
     struct_config = getattr(cls, "__struct_config__", None)
@@ -689,7 +689,7 @@ def defined_names(tree: ast.Module) -> list[str]:
         elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
             names[node.target.id] = None
         elif type(node).__name__ == "TypeAlias":
-            names[node.name.id] = None  # ty: ignore[unresolved-attribute]
+            names[node.name.id] = None  # ty: ignore[missing-attribute]
     return [name for name in names if not name.startswith("_") and name != "model_config"]
 
 
@@ -943,7 +943,7 @@ def fingerprint(value: object) -> object:  # ruff: ignore[too-many-return-statem
     if (fields := getattr(value, "__struct_fields__", None)) is not None:
         return ["object", type(value).__name__, {name: fingerprint(getattr(value, name)) for name in fields}]
     if hasattr(value, "__pydantic_fields__") and not isinstance(value, type):
-        names = type(value).__pydantic_fields__  # ty: ignore[unresolved-attribute]
+        names = type(value).__pydantic_fields__  # ty: ignore[missing-attribute]
         return ["object", type(value).__name__, {name: fingerprint(getattr(value, name, None)) for name in names}]
     return [type(value).__name__, repr(value)]
 
