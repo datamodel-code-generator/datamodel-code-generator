@@ -13976,13 +13976,14 @@ _CROSS_MODULE_ALIAS_PAYLOADS: dict[str, dict[str, tuple[tuple[str, dict[str, obj
             "dataclasses.dataclass",
             ["--use-type-alias-type"],
             id="dataclasses-type-alias-type",
+            marks=needs("recursive-alias-validator"),
         ),
         pytest.param(
             "cross_module_evaluated_alias",
             "dataclasses.dataclass",
             ["--target-python-version", "3.12"],
             id="dataclasses-py312",
-            marks=needs("type-statements"),
+            marks=needs("type-statements", "recursive-alias-validator"),
         ),
         pytest.param("cross_module_evaluated_alias_own_name", "dataclasses.dataclass", [], id="own-name-dataclasses"),
         pytest.param(

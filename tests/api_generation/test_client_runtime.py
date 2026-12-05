@@ -8,12 +8,13 @@ import pytest
 
 pytest.importorskip("httpx2")
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Final
 
 from tests.api_generation.scenarios.client_allowreserved import reserved_version_report
 from tests.api_generation.support.client_generation import client_readme_report
 from tests.api_generation.support.client_runtime import client_copied_runtime_report
 from tests.api_generation.support.client_scenarios import BACKENDS, SCENARIOS, client_runtime_report
+from tests.capabilities import needs
 from tests.conftest import assert_generated_modules_output, assert_output
 
 if TYPE_CHECKING:
@@ -26,9 +27,55 @@ def test_client_copied_runtime(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) 
     assert_output(client_copied_runtime_report(tmp_path))
 
 
+# The scenarios whose generated packages import pydantic.MISSING through a pydantic_v2.dataclass backend.
+# Must match the failures of a run on Pydantic 2.13.
+PUBLIC_MISSING_CASES: Final = frozenset({
+    "native-codec-backends",
+    "multipart-kinds",
+    "held-extras",
+    "held-extras-forbid",
+    "held-extras-allow",
+    "native-boundaries",
+    "missing-sentinel",
+    "nullable-bodies",
+    "parameter-kinds",
+    "parameter-kinds-decimal",
+    "parameter-kinds-literal",
+    "parameter-kinds-strict",
+    "signatures",
+    "signatures-unpack",
+    "protocol-contracts",
+    "pagination-backends",
+    "pagination-count-values",
+    "pagination-count-defaults",
+    "pagination-resume",
+    "stream-backends",
+    "ndjson-backends",
+    "tools",
+    "tools-extras",
+    "tools-strict",
+    "tools-mcp",
+    "asyncapi-subclass-sends",
+    "cache-backends",
+    "evolution",
+    "fields",
+    "webhook-backends",
+    "unions",
+    "unions-legacy",
+    "unions-split",
+})
+PUBLIC_MISSING = needs("public-missing-sentinel")
+
+
 @pytest.mark.parametrize(
     "case",
-    [*SCENARIOS, "allowreserved-path-30-shorthand", "allowreserved-path-31-shorthand", "allowreserved-path-32-unknown"],
+    [
+        *(pytest.param(case, marks=PUBLIC_MISSING) for case in SCENARIOS if case in PUBLIC_MISSING_CASES),
+        *(case for case in SCENARIOS if case not in PUBLIC_MISSING_CASES),
+        "allowreserved-path-30-shorthand",
+        "allowreserved-path-31-shorthand",
+        "allowreserved-path-32-unknown",
+    ],
 )
 def test_client_runtime(case: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Generate each client and exercise real TLS exchanges and injected failures in both execution modes."""
