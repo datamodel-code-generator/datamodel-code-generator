@@ -477,7 +477,6 @@ def test_schema_validator_merge_conditional_properties_skips_missing_and_duplica
 
 
 def test_schema_validator_input_names_include_validation_aliases_and_schema_base_properties() -> None:
-    """Test validator input names include aliases and inherited schema properties."""
     parser = JsonSchemaParser("", generate_schema_validators=True)
     field = DataModelFieldBase(
         name="field_name",
@@ -1282,7 +1281,6 @@ def test_schema_validator_pattern_property_helpers_collect_inherited_sources() -
 
 
 def test_schema_validator_pattern_property_helpers_collect_value_types() -> None:
-    """Test patternProperties helper collects generated value data types."""
     parser = JsonSchemaParser("", generate_schema_validators=True)
     obj = JsonSchemaObject.model_validate({
         "type": "object",
@@ -1335,7 +1333,6 @@ def test_schema_validator_conditional_predicate_helpers() -> None:
 
 
 def test_parse_id_traverses_property_names_schema() -> None:
-    """Test $id collection traverses propertyNames schemas."""
     parser = JsonSchemaParser("")
     obj = JsonSchemaObject.model_validate({"propertyNames": {"$id": "urn:property-name"}})
 
@@ -1514,7 +1511,6 @@ def test_parse_obj_returns_when_merged_ref_still_has_ref(mocker: MockerFixture) 
     ],
 )
 def test_get_model_by_path(schema: dict, path: str, model: dict) -> None:
-    """Test model retrieval by path."""
     assert get_model_by_path(schema, path.split("/") if path else []) == model
 
 
@@ -1619,7 +1615,6 @@ def test_parse_deferred_json_pointer_rejects_overlong_array_index() -> None:
 
 
 def test_validate_schema_python_import_path_rejects_non_string() -> None:
-    """Test schema import path validation rejects non-string values."""
     with pytest.raises(Error, match="customTypePath must be a dotted Python identifier path: 1"):
         _validate_schema_python_import_path(1, "customTypePath", PythonVersion.PY_314)
 
@@ -2020,7 +2015,6 @@ def _track_reads(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Counter[Pat
 
 
 def test_json_schema_object_ref_url_json(mocker: MockerFixture) -> None:
-    """Test JSON schema object reference with JSON URL."""
     parser = JsonSchemaParser("", allow_remote_refs=True)
     obj = JsonSchemaObject.model_validate({"$ref": "https://example.com/person.schema.json#/definitions/User"})
     mocker.patch(
@@ -2068,7 +2062,6 @@ def test_json_schema_object_ref_url_json(mocker: MockerFixture) -> None:
 
 
 def test_json_schema_object_ref_url_yaml(mocker: MockerFixture) -> None:
-    """Test JSON schema object reference with YAML URL."""
     parser = JsonSchemaParser("", allow_remote_refs=True)
     obj = JsonSchemaObject.model_validate({"$ref": "https://example.org/schema.yaml#/definitions/User"})
     mocker.patch(
@@ -2106,7 +2099,6 @@ class Pet(BaseModel):
 
 
 def test_json_schema_object_cached_ref_url_yaml(mocker: MockerFixture) -> None:
-    """Test JSON schema object cached reference with YAML URL."""
     parser = JsonSchemaParser("", allow_remote_refs=True)
 
     obj = JsonSchemaObject.model_validate(
@@ -2152,7 +2144,6 @@ class User(BaseModel):
 
 
 def test_json_schema_ref_url_json(mocker: MockerFixture) -> None:
-    """Test JSON schema reference with JSON URL."""
     parser = JsonSchemaParser("", allow_remote_refs=True)
     obj = {
         "type": "object",
@@ -2196,7 +2187,6 @@ class Pet(BaseModel):
 
 
 def test_json_schema_ref_url_from_local_http_path(tmp_path: Path, mocker: MockerFixture) -> None:
-    """Test HTTP JSON schema references resolved from a local schema store."""
     schema_store = tmp_path / "schemas"
     local_schema = schema_store / "example.com" / "application" / "package" / "element" / "sub-element.json"
     local_schema.parent.mkdir(parents=True)
@@ -2245,7 +2235,6 @@ class SubElement(BaseModel):
 
 
 def test_json_schema_ref_url_from_local_http_path_with_extension(tmp_path: Path, mocker: MockerFixture) -> None:
-    """Test HTTP JSON schema references with an extension resolved from a local schema store."""
     schema_store = tmp_path / "schemas"
     local_schema = schema_store / "example.com" / "application" / "package" / "element" / "sub-element.json"
     local_schema.parent.mkdir(parents=True)
@@ -2399,7 +2388,6 @@ def test_json_schema_ref_url_from_local_http_path_symlink_escape(tmp_path: Path)
     ],
 )
 def test_parse_object(source_obj: dict[str, Any], generated_classes: str) -> None:
-    """Test parsing JSON schema objects."""
     parser = JsonSchemaParser(
         data_model_field_type=DataModelFieldBase,
         source="",
@@ -2681,7 +2669,6 @@ def test_infer_union_variant_names_returns_none_when_no_literal_field_matches() 
     ],
 )
 def test_parse_one_of_object(source_obj: dict[str, Any], generated_classes: str) -> None:
-    """Test parsing oneOf schema objects."""
     parser = JsonSchemaParser("")
     parser.parse_raw_obj("onOfObject", source_obj, [])
     assert dump_templates(list(parser.results)) == generated_classes
@@ -2729,7 +2716,6 @@ def test_parse_one_of_object(source_obj: dict[str, Any], generated_classes: str)
     ],
 )
 def test_parse_default(source_obj: dict[str, Any], generated_classes: str) -> None:
-    """Test parsing default values in schemas."""
     parser = JsonSchemaParser("")
     parser.parse_raw_obj("Defaults", source_obj, [])
     assert dump_templates(list(parser.results)) == generated_classes
@@ -2746,7 +2732,6 @@ def test_parse_array_schema() -> None:
 
 
 def test_parse_nested_array(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test parsing nested array schemas."""
     monkeypatch.chdir(tmp_path)
     parser = JsonSchemaParser(
         DATA_PATH / "nested_array.json",
@@ -2807,7 +2792,6 @@ def test_get_data_type(
     import_: str | None,
     use_pendulum: bool,
 ) -> None:
-    """Test data type resolution from schema type and format."""
     if from_ and import_:
         import_: Import | None = Import(from_=from_, import_=import_)
     else:
@@ -2828,7 +2812,6 @@ def test_get_data_type(
     ],
 )
 def test_get_data_type_array(schema_types: list[str], result_types: list[str]) -> None:
-    """Test data type resolution for array of types."""
     parser = JsonSchemaParser("")
     assert (
         parser.get_data_type(JsonSchemaObject(type=schema_types)).model_dump()
@@ -3254,7 +3237,6 @@ def test_create_data_model_dataclass_arguments(
     kwargs_dataclass_args: dict | None,
     expected: dict,
 ) -> None:
-    """Test _create_data_model handles dataclass_arguments correctly."""
     parser = JsonSchemaParser(
         source="",
         data_model_type=DataClass,
@@ -3273,7 +3255,6 @@ def test_create_data_model_dataclass_arguments(
 
 
 def test_get_ref_body_from_url_file_unc_path(mocker: MockerFixture) -> None:
-    """Test _get_ref_body_from_url handles UNC file:// URLs correctly."""
     parser = JsonSchemaParser("", allow_remote_refs=True)
     mock_load = mocker.patch(
         "datamodel_code_generator.parser.jsonschema.load_data_from_path",
@@ -3318,7 +3299,6 @@ def test_merge_ref_with_schema_no_ref() -> None:
 
 
 def test_has_ref_with_schema_keywords_extras_with_schema_affecting_keys() -> None:
-    """Test has_ref_with_schema_keywords when extras contains schema-affecting keys."""
     # const is stored in extras and is schema-affecting
     obj = JsonSchemaObject.model_validate(
         {
@@ -3372,7 +3352,6 @@ def test_has_ref_with_schema_keywords_extras_with_extension_keys() -> None:
 
 
 def test_has_ref_with_schema_keywords_no_extras() -> None:
-    """Test has_ref_with_schema_keywords when extras is empty."""
     # Only $ref and a schema-affecting field, no extras
     obj = JsonSchemaObject.model_validate(
         {
@@ -3425,7 +3404,6 @@ def test_parse_enum_empty_enum_not_nullable() -> None:
 
 
 def test_parser_refuses_use_annotated_without_field_constraints() -> None:
-    """A parser built with ``use_annotated`` and without ``field_constraints`` is refused."""
     with pytest.raises(Exception, match="`use_annotated=True` has to be used with `field_constraints=True`"):
         JsonSchemaParser("", use_annotated=True)
 
@@ -3481,7 +3459,6 @@ def test_merge_primitive_schemas_for_allof_nomerge_mode() -> None:
 
 
 def test_merge_primitive_schemas_for_allof_nomerge_mode_with_format() -> None:
-    """Test _merge_primitive_schemas_for_allof handles format in NoMerge mode."""
     parser = JsonSchemaParser("")
     parser.allof_merge_mode = AllOfMergeMode.NoMerge
     items = [
@@ -3493,7 +3470,6 @@ def test_merge_primitive_schemas_for_allof_nomerge_mode_with_format() -> None:
 
 
 def test_merge_primitive_schemas_for_allof_constraints_mode_with_format() -> None:
-    """Test _merge_primitive_schemas_for_allof handles format in Constraints mode."""
     parser = JsonSchemaParser("")
     parser.allof_merge_mode = AllOfMergeMode.Constraints
     items = [
@@ -3508,7 +3484,6 @@ def test_timestamp_with_time_zone_format() -> None:
     """Test that PostgreSQL timestamp with time zone format maps to datetime."""
     from datamodel_code_generator.parser.jsonschema import json_schema_data_formats
 
-    # Verify the format is mapped correctly
     assert json_schema_data_formats["string"]["timestamp with time zone"] == Types.date_time
 
 
@@ -3569,7 +3544,6 @@ def test_json_schema_standard_string_formats_map_to_string(format_: str) -> None
     ],
 )
 def test_get_python_type_flags(x_python_type: str, expected: dict[str, bool]) -> None:
-    """Test _get_python_type_flags extracts collection flags correctly."""
     parser = JsonSchemaParser("")
     obj = JsonSchemaObject.model_validate({"x-python-type": x_python_type})
     result = parser._get_python_type_flags(parser._get_x_python_type(obj))
@@ -3674,7 +3648,6 @@ def test_resolve_type_import_from_defs() -> None:
     parser = JsonSchemaParser(json.dumps(schema_dict))
     parser.raw_obj = schema_dict  # Set raw_obj for _load_ref_schema_object to work
 
-    # Call _resolve_type_import_from_defs directly
     result = parser._resolve_type_import_from_defs("Status")
     assert result is not None
     assert result.from_ == "myapp.enums"

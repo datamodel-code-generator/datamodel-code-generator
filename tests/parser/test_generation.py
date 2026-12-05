@@ -1143,7 +1143,6 @@ def test_generation_store_reference_detach_helpers_clear_cached_imports_contract
 
 
 def test_generation_store_reference_redirects_clear_each_owner_imports_cache_once() -> None:
-    """Reference redirects should clear each affected owner model once."""
     old_reference = Reference(path="Old", original_name="Old", name="Old")
     new_reference = Reference(path="New", original_name="New", name="New")
     model = _base_model(

@@ -50,7 +50,6 @@ def test_imports_with_nested_dict_key() -> None:
 
 
 def test_imports_without_duplicate_literals() -> None:
-    """Test that literal import is not duplicated."""
     dict_key_type = DataType(literals=["key1"], python_version=PythonVersionMin)
 
     data_type = DataType(

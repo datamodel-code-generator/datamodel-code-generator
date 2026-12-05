@@ -731,7 +731,6 @@ def test_main_graphql_additional_imports_in_extra_template_data(output_file: Pat
 
 
 def test_main_graphql_additional_imports_in_extra_template_data_inline_json(output_file: Path) -> None:
-    """Test extra-template-data loaded from inline JSON."""
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "additional-imports.graphql",
         output_path=output_file,
@@ -1093,7 +1092,6 @@ def test_main_graphql_use_default_with_default_values(output_file: Path) -> None
 
 
 def test_main_graphql_use_default_with_default_values_inline_json(output_file: Path) -> None:
-    """Test --default-values loaded from inline JSON for GraphQL."""
     run_main_and_assert(
         input_path=GRAPHQL_DATA_PATH / "default_values_required.graphql",
         output_path=output_file,

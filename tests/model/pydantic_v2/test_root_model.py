@@ -207,7 +207,6 @@ def test_root_model_sequence_interface_add_any_import() -> None:
 
 
 def test_root_model_custom_base_class_is_ignored() -> None:
-    """Verify that passing a custom_base_class is ignored."""
     root_model = RootModel(
         custom_base_class="test.Test",
         fields=[

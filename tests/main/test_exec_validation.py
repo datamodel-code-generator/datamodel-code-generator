@@ -220,7 +220,6 @@ def test_validate_output_files_uses_successful_subinterpreter(tmp_path: Path, mo
 def test_validate_output_files_imports_generated_package_modules(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test generated package submodules are imported during validation."""
     sentinel = tmp_path / "sentinel.txt"
     output_dir = tmp_path / "model"
     output_dir.mkdir()
@@ -354,14 +353,12 @@ def test_older_target_outputs_are_exported_for_their_python(
 
 @pytest.mark.allow_direct_assert
 def test_get_current_version_args_basic() -> None:
-    """Test that get_current_version_args returns correct args."""
     args = get_current_version_args()
     assert args == ["--target-python-version", CURRENT_PYTHON_VERSION]
 
 
 @pytest.mark.allow_direct_assert
 def test_get_current_version_args_with_extra() -> None:
-    """Test that get_current_version_args includes extra args."""
     args = get_current_version_args("--use-field-description", "--strict")
     assert args == [
         "--target-python-version",
@@ -373,6 +370,5 @@ def test_get_current_version_args_with_extra() -> None:
 
 @pytest.mark.allow_direct_assert
 def test_current_python_version_format() -> None:
-    """Test that CURRENT_PYTHON_VERSION matches expected format."""
     expected = f"{sys.version_info[0]}.{sys.version_info[1]}"
     assert expected == CURRENT_PYTHON_VERSION

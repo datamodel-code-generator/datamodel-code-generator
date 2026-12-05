@@ -144,7 +144,6 @@ def test_create_data_model_dataclass_arguments(
     kwargs_dataclass_args: dict | None,
     expected: dict,
 ) -> None:
-    """Test _create_data_model handles dataclass_arguments correctly."""
     parser = GraphQLParser(
         source="type Query { id: ID }",
         data_model_type=DataClass,
@@ -163,7 +162,6 @@ def test_create_data_model_dataclass_arguments(
 
 
 def test_create_data_model_class_decorators() -> None:
-    """Test _create_data_model applies class_decorators correctly."""
     parser = GraphQLParser(
         source="type Query { id: ID }",
         data_model_type=DataClass,

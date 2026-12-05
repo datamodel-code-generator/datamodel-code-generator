@@ -349,14 +349,12 @@ def test_openapi_parser_parse(with_import: bool, format_: bool, base_class: str 
     ],
 )
 def test_parse_root_type(source_obj: dict[str, Any], generated_classes: str) -> None:
-    """Test parsing OpenAPI root type schemas."""
     parser = OpenAPIParser("")
     parser.parse_root_type("Name", JsonSchemaObject.model_validate(source_obj), [])
     assert dump_templates(list(parser.results)) == generated_classes
 
 
 def test_openapi_parser_parse_duplicate_models(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test parsing OpenAPI with duplicate model names."""
     monkeypatch.chdir(tmp_path)
     parser = OpenAPIParser(
         Path(DATA_PATH / "duplicate_models.yaml"),
@@ -365,7 +363,6 @@ def test_openapi_parser_parse_duplicate_models(tmp_path: Path, monkeypatch: pyte
 
 
 def test_openapi_parser_parse_duplicate_model_with_simplify(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test parsing OpenAPI with duplicate models and simplification."""
     monkeypatch.chdir(tmp_path)
     raw = Path(DATA_PATH / "duplicate_model_simplify.yaml")
     parser = OpenAPIParser(raw)
@@ -373,7 +370,6 @@ def test_openapi_parser_parse_duplicate_model_with_simplify(tmp_path: Path, monk
 
 
 def test_openapi_parser_parse_resolved_models(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test parsing OpenAPI with resolved model references."""
     monkeypatch.chdir(tmp_path)
     parser = OpenAPIParser(
         Path(DATA_PATH / "resolved_models.yaml"),
@@ -382,7 +378,6 @@ def test_openapi_parser_parse_resolved_models(tmp_path: Path, monkeypatch: pytes
 
 
 def test_openapi_parser_parse_lazy_resolved_models(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test parsing OpenAPI with lazy resolved model references."""
     monkeypatch.chdir(tmp_path)
     parser = OpenAPIParser(
         Path(DATA_PATH / "lazy_resolved_models.yaml"),
@@ -428,7 +423,6 @@ class Results(BaseModel):
 
 
 def test_openapi_parser_parse_x_enum_varnames(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test parsing OpenAPI with x-enum-varnames extension."""
     monkeypatch.chdir(tmp_path)
     parser = OpenAPIParser(
         Path(DATA_PATH / "x_enum_varnames.yaml"),
@@ -482,7 +476,6 @@ class UnknownTypeNumber(Enum):
 
 
 def test_openapi_parser_parse_enum_models() -> None:
-    """Test parsing OpenAPI enum models."""
     parser = OpenAPIParser(
         Path(DATA_PATH / "enum_models.yaml").read_text(encoding="utf-8"),
         target_python_version=PythonVersionMin,
@@ -554,7 +547,6 @@ def test_openapi_parser_parse_allof(tmp_path: Path, monkeypatch: pytest.MonkeyPa
 
 
 def test_openapi_parser_parse_allof_required_fields(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test parsing OpenAPI with allOf and required fields."""
     monkeypatch.chdir(tmp_path)
     parser = OpenAPIParser(
         Path(DATA_PATH / "allof_required_fields.yaml"),
@@ -596,7 +588,6 @@ def test_openapi_parser_parse_invalid_dotted_without_imports() -> None:
 def test_openapi_parser_parse_modular_pydantic_v2_ruff_keeps_runtime_imports(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Test OpenAPIParser.parse() keeps runtime imports for modular Pydantic v2 Ruff output."""
     monkeypatch.chdir(tmp_path)
     data_model_types = get_data_model_types(DataModelType.PydanticV2BaseModel, target_python_version=PythonVersionMin)
     parser = OpenAPIParser(
@@ -639,7 +630,6 @@ def test_openapi_parser_parse_modular_pydantic_v2_ruff_keeps_runtime_imports(
     ],
 )
 def test_openapi_parser_parse_additional_properties(with_import: bool, format_: bool, base_class: str | None) -> None:
-    """Test parsing OpenAPI with additional properties."""
     parser = OpenAPIParser(
         Path(DATA_PATH / "additional_properties.yaml").read_text(encoding="utf-8"),
         base_class=base_class,
@@ -653,7 +643,6 @@ def test_openapi_parser_parse_additional_properties(with_import: bool, format_: 
 
 
 def test_openapi_parser_parse_array_enum(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test parsing OpenAPI with array enum types."""
     monkeypatch.chdir(tmp_path)
     parser = OpenAPIParser(source=Path(DATA_PATH / "array_enum.yaml"))
     assert_output(parser.parse(), suffix=".py")
@@ -834,7 +823,6 @@ def test_openapi_parser_parse_any(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
 
 
 def test_openapi_parser_responses_without_content(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test parsing OpenAPI responses without content."""
     monkeypatch.chdir(tmp_path)
     parser = OpenAPIParser(
         data_model_field_type=DataModelFieldBase,
@@ -873,7 +861,6 @@ def test_openapi_parser_with_query_parameters() -> None:
 
 @needs("black-before-24")
 def test_openapi_parser_with_include_path_parameters() -> None:
-    """Test parsing OpenAPI with included path parameters."""
     parser = OpenAPIParser(
         data_model_field_type=DataModelFieldBase,
         source=Path(DATA_PATH / "query_parameters.yaml"),
@@ -888,7 +875,6 @@ def test_openapi_parser_with_include_path_parameters() -> None:
 
 
 def test_parse_all_parameters_duplicate_names_exception() -> None:
-    """Test parsing parameters with duplicate names raises exception."""
     parser = OpenAPIParser("", include_path_parameters=True)
     parameters = [
         ParameterObject.model_validate({"name": "duplicate_param", "in": "path", "schema": {"type": "string"}}),
@@ -906,7 +892,6 @@ def test_parse_all_parameters_duplicate_names_exception() -> None:
     reason="Require Pydantic version 2.0.0 or later ",
 )
 def test_openapi_parser_array_called_fields_with_one_of_items() -> None:
-    """Test parsing OpenAPI array fields with oneOf items."""
     parser = OpenAPIParser(
         data_model_field_type=DataModelField,
         source=Path(DATA_PATH / "array_called_fields_with_oneOf_items.yaml"),

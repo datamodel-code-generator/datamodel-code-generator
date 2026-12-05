@@ -346,7 +346,6 @@ class _Seeds:
         return self
 
     def accepts(self, schema: object, value: object) -> bool:
-        """Return whether the subschema accepts the value."""
         return self.validator.evolve(schema=schema).is_valid(_canonical_json_numbers(value))
 
     def parts(self, schema: object, seen: frozenset[str] = frozenset()) -> list[dict[str, object]]:

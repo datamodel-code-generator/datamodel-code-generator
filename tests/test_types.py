@@ -119,7 +119,6 @@ def test_data_type_accepts_explicit_empty_python_type_context() -> None:
     ],
 )
 def test_get_optional_type(input_: str, use_union_operator: bool, expected: str) -> None:
-    """Test get_optional_type function with various type strings."""
     assert get_optional_type(input_, use_union_operator) == expected
 
 
@@ -157,7 +156,6 @@ def test_is_data_model_field_matches_structural_type_contract() -> None:
 @pytest.mark.parametrize(
     ("type_str", "use_union_operator", "expected"),
     [
-        # Traditional Union syntax
         ("Union[str, None]", False, "str"),
         ("Union[str, int, None]", False, "Union[str, int]"),
         ("Union[None, str]", False, "str"),
@@ -185,14 +183,12 @@ def test_is_data_model_field_matches_structural_type_contract() -> None:
             False,
             "constr(regex=r'^\\d+,\\w+$')",
         ),
-        # Union operator syntax
         ("str | None", True, "str"),
         ("int | str | None", True, "int | str"),
         ("None | str", True, "str"),
         ("None | None", True, "None"),
         ("constr(pattern='0|1') | None", True, "constr(pattern='0|1')"),
         ("constr(pattern='0  |1') | int | None", True, "constr(pattern='0  |1') | int"),
-        # Complex nested types - traditional syntax
         ("Union[str, int] | None", True, "Union[str, int]"),
         (
             "Optional[List[Dict[str, Any]]] | None",
@@ -210,7 +206,6 @@ def test_is_data_model_field_matches_structural_type_contract() -> None:
             False,
             "Union[constr(regex=r'\\['), str, int]",
         ),
-        # Complex nested types - union operator syntax
         ("List[str | None] | None", True, "List[str | None]"),
         (
             "List[constr(pattern='0|1') | None] | None",
@@ -239,7 +234,6 @@ def test_is_data_model_field_matches_structural_type_contract() -> None:
     ],
 )
 def test_remove_none_from_union(type_str: str, use_union_operator: bool, expected: str) -> None:
-    """Test _remove_none_from_union function with various type strings."""
     assert _remove_none_from_union(type_str, use_union_operator=use_union_operator) == expected
 
 
@@ -283,7 +277,6 @@ def test_datatype_deepcopy_with_circular_references() -> None:
     # This should not cause infinite recursion
     copied_parent = deepcopy(parent)
 
-    # Verify the copy was successful
     assert copied_parent.type == "ParentType"
     # parent and children should be None in the copy (excluded from deepcopy)
     assert copied_parent.parent is None
@@ -332,7 +325,6 @@ def test_union_int_float_public_conversions() -> None:
 
 
 def test_hostname_regex_aliases_canonical_data_type_manager() -> None:
-    """Test model modules reuse the canonical hostname regex."""
     from datamodel_code_generator.model import types as model_types
     from datamodel_code_generator.model.pydantic_v2 import types as pydantic_v2_types
     from datamodel_code_generator.types import DataTypeManager as BaseDataTypeManager
@@ -359,7 +351,6 @@ def test_common_data_type_manager_declares_only_decimal_value_semantics() -> Non
 
 
 def test_python_literal_helpers_render_code_and_tuple_values() -> None:
-    """Test Python literal rendering for raw code and tuple containers."""
     raw = PythonCode("datetime_module.date.fromisoformat('2026-01-01')", "2026-01-01")
 
     assert repr(raw) == "datetime_module.date.fromisoformat('2026-01-01')"
@@ -489,21 +480,18 @@ def test_decimal_detection_and_integer_constraint_edges() -> None:
 
 
 def test_datatype_deepcopy_with_nested_data_types() -> None:
-    """Test that DataType.__deepcopy__ properly copies nested data_types."""
     from copy import deepcopy
 
     # Import DataModelFieldBase first to trigger model_rebuild
     from datamodel_code_generator.model.base import DataModelFieldBase  # noqa: F401
     from datamodel_code_generator.types import DataType
 
-    # Create nested DataTypes
     inner = DataType(type="InnerType", is_optional=True)
     outer = DataType(type="OuterType", data_types=[inner], is_list=True)
 
     # Deepcopy should work and create independent copies
     copied_outer = deepcopy(outer)
 
-    # Verify the structure is preserved
     assert copied_outer.type == "OuterType"
     assert copied_outer.is_list is True
     assert len(copied_outer.data_types) == 1
@@ -532,13 +520,11 @@ def test_datatype_deepcopy_memo_prevents_duplicate_copies() -> None:
     # Deepcopy should handle the shared reference
     copied_root = deepcopy(root)
 
-    # Verify structure is correct
     assert copied_root.type == "Root"
     assert len(copied_root.data_types) == 2
     assert copied_root.data_types[0].type == "Container1"
     assert copied_root.data_types[1].type == "Container2"
 
-    # Both containers should have copies of the shared type
     assert copied_root.data_types[0].data_types[0].type == "SharedType"
     assert copied_root.data_types[1].data_types[0].type == "SharedType"
 
@@ -854,19 +840,15 @@ def test_datatype_deepcopy_memo_cache_hit() -> None:
 @pytest.mark.parametrize(
     ("type_str", "expected"),
     [
-        # Simple types
         ("str", "str"),
         ("int", "int"),
         ("List", "List"),
-        # Subscripted types
         ("List[str]", "List"),
         ("Dict[str, int]", "Dict"),
         ("Optional[int]", "Optional"),
         ("Union[str, int]", "Union"),
-        # Qualified names
         ("foo.bar.Baz", "Baz"),
         ("datamodel_code_generator.model.base.DataModel", "DataModel"),
-        # Subscripted with qualified names
         ("type[foo.bar.Baz]", "type"),
         ("List[foo.Bar]", "List"),
         # Preserve the legacy first-generic fallback for a union root
@@ -877,82 +859,64 @@ def test_datatype_deepcopy_memo_cache_hit() -> None:
     ],
 )
 def test_get_type_base_name(type_str: str, expected: str) -> None:
-    """Test get_type_base_name extracts base type correctly."""
     assert get_type_base_name(type_str) == expected
 
 
 @pytest.mark.parametrize(
     ("type_str", "expected"),
     [
-        # Simple types (no subscript)
         ("str", []),
         ("int", []),
-        # Single argument
         ("List[str]", ["str"]),
         ("Optional[int]", ["int"]),
         ("type[Foo]", ["Foo"]),
-        # Multiple arguments
         ("Dict[str, int]", ["str", "int"]),
         ("Union[str, int, None]", ["str", "int", "None"]),
         ("Tuple[int, str, float]", ["int", "str", "float"]),
-        # Union operator syntax
         ("str | int", ["str", "int"]),
         ("str | int | None", ["str", "int", "None"]),
         ("List[str] | None", ["List[str]", "None"]),
         ("tuple[()] | None", ["tuple[()]", "None"]),
-        # Complex nested types
         ("Dict[str, List[int]]", ["str", "List[int]"]),
         ("Union[List[str], Dict[str, int]]", ["List[str]", "Dict[str, int]"]),
-        # Qualified names in arguments
         ("type[foo.bar.Baz]", ["foo.bar.Baz"]),
         ("Dict[a.B, c.D]", ["a.B", "c.D"]),
         # Variadics and canonicalized non-finite numeric literals
         ("tuple[*Ts]", ["*Ts"]),
         ("Literal[1e309, -1e309]", ["1e309", "-1e309"]),
-        # Invalid syntax
         ("List[", []),
         ("[invalid", []),
     ],
 )
 def test_get_subscript_args(type_str: str, expected: list[str]) -> None:
-    """Test get_subscript_args extracts type arguments correctly."""
     assert get_subscript_args(type_str) == expected
 
 
 @pytest.mark.parametrize(
     ("type_str", "expected"),
     [
-        # No qualified names
         ("str", []),
         ("List[str]", []),
         ("Union[str, int]", []),
-        # Single qualified name
         ("foo.Bar", ["foo.Bar"]),
         ("foo.bar.Baz", ["foo.bar.Baz"]),
         ("datamodel_code_generator.model.base.DataModel", ["datamodel_code_generator.model.base.DataModel"]),
-        # Qualified names in subscript
         ("type[foo.bar.Baz]", ["foo.bar.Baz"]),
         ("List[foo.Bar]", ["foo.Bar"]),
         ("Optional[a.b.C]", ["a.b.C"]),
-        # Multiple qualified names
         ("Dict[a.B, c.D]", ["a.B", "c.D"]),
         ("Union[foo.Bar, baz.Qux]", ["foo.Bar", "baz.Qux"]),
-        # Mixed with simple types
         ("Dict[str, foo.Bar]", ["foo.Bar"]),
         ("Union[int, a.B, None]", ["a.B"]),
-        # Union operator syntax
         ("foo.Bar | None", ["foo.Bar"]),
         ("a.B | c.D", ["a.B", "c.D"]),
-        # Complex nested
         ("Dict[str, List[foo.Bar]]", ["foo.Bar"]),
         ("type[datamodel_code_generator.types.DataTypeManager]", ["datamodel_code_generator.types.DataTypeManager"]),
         # Attribute on non-Name (function call result) - should not extract
         ("foo().bar", []),
         ("func().attr.name", []),
-        # Invalid syntax
         ("foo.Bar[", []),
     ],
 )
 def test_extract_qualified_names(type_str: str, expected: list[str]) -> None:
-    """Test extract_qualified_names finds all fully qualified names."""
     assert extract_qualified_names(type_str) == expected

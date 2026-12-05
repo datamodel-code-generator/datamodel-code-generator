@@ -1413,7 +1413,6 @@ class _PassScope(AbstractContextManager[None]):
 
     @override
     def __enter__(self) -> None:
-        """Start the pass."""
         outer = self._finality.run
         self._run = self._finality.enter_pass(self._decl, self._models)
         self._outer = outer

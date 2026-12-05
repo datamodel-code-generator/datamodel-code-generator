@@ -233,11 +233,9 @@ class HttpxGetMock(Protocol):
         raise NotImplementedError
 
     def assert_called(self) -> None:
-        """Assert that the mock was called."""
         raise NotImplementedError
 
     def assert_not_called(self) -> None:
-        """Assert that the mock was not called."""
         raise NotImplementedError
 
     def assert_called_once_with(self, *args: Any, **kwargs: Any) -> None:
@@ -245,7 +243,6 @@ class HttpxGetMock(Protocol):
         raise NotImplementedError
 
     def assert_has_calls(self, calls: Sequence[Any], any_order: bool = False) -> None:
-        """Assert that the mock has the expected recorded calls."""
         raise NotImplementedError
 
 
@@ -827,8 +824,6 @@ def pytest_sessionfinish(session: pytest.Session, exitstatus: int) -> None:  # n
 
 
 class CodeValidationStats:
-    """Track code validation statistics."""
-
     def __init__(self) -> None:
         """Initialize statistics counters."""
         self.compile_count = 0
@@ -838,12 +833,10 @@ class CodeValidationStats:
         self.errors: list[tuple[str, str]] = []
 
     def record_compile(self, elapsed: float) -> None:
-        """Record a compile operation."""
         self.compile_count += 1
         self.compile_time += elapsed
 
     def record_exec(self, elapsed: float) -> None:
-        """Record an exec operation."""
         self.exec_count += 1
         self.exec_time += elapsed
 

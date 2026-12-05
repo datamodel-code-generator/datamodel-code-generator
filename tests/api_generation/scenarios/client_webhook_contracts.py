@@ -57,7 +57,6 @@ def _imports(package: ModuleType, lines: list[str]) -> None:
 
 
 def _keyword_only(record_type: type) -> bool:
-    """Whether a record type takes only keyword arguments."""
     return all(
         item.kind is inspect.Parameter.KEYWORD_ONLY for item in inspect.signature(record_type).parameters.values()
     )

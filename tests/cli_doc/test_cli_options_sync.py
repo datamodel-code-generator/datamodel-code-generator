@@ -83,7 +83,6 @@ def test_get_canonical_option() -> None:
 
 
 def test_is_manual_doc() -> None:
-    """Test that is_manual_doc detects manual documentation options."""
     assert is_manual_doc("--help") is True
     assert is_manual_doc("-h") is True
     assert is_manual_doc("--input") is False
@@ -159,7 +158,6 @@ def test_cli_option_doc_name_preserves_boolean_variants_and_canonicalizes_aliase
 
 
 def test_generate_option_section_uses_canonical_anchor_for_aliases() -> None:
-    """Alias-keyed sections should link to the canonical generated anchor."""
     section = generate_option_section(
         "--capitalise-enum-members",
         CLIDocOption(
@@ -445,7 +443,6 @@ def test_category_page_omits_recipes_without_category_data(monkeypatch: pytest.M
 
 
 def test_topic_pages_group_documented_options_by_metadata() -> None:
-    """Focused topic pages should group documented options by topic metadata."""
     options = {
         "--class-name": CLIDocOption(
             option_name="--class-name",
@@ -707,10 +704,7 @@ def test_relationship_summary_omits_empty_metadata() -> None:
 
 
 class TestCLIOptionMetaSync:
-    """Synchronization tests for CLI_OPTION_META."""
-
     def test_all_registered_options_exist_in_argparse(self) -> None:
-        """Verify that all options in CLI_OPTION_META exist in argparse."""
         # Use all argparse options (including aliases) because CLI_OPTION_META
         # may contain both --use-* and --no-use-* variants for BooleanOptionalAction
         argparse_options = get_all_argparse_options()
@@ -725,7 +719,6 @@ class TestCLIOptionMetaSync:
             )
 
     def test_manual_doc_options_exist_in_argparse(self) -> None:
-        """Verify that all options in MANUAL_DOCS exist in argparse."""
         argparse_options = get_all_canonical_options()
 
         orphan = MANUAL_DOCS - argparse_options
@@ -737,7 +730,6 @@ class TestCLIOptionMetaSync:
             )
 
     def test_no_overlap_between_meta_and_manual(self) -> None:
-        """Verify that CLI_OPTION_META and MANUAL_DOCS don't overlap."""
         overlap = set(CLI_OPTION_META.keys()) & MANUAL_DOCS
         if overlap:
             pytest.fail(
@@ -747,7 +739,6 @@ class TestCLIOptionMetaSync:
             )
 
     def test_meta_names_match_keys(self) -> None:
-        """Verify that CLIOptionMeta.name matches the dict key."""
         mismatches = []
         for key, meta in CLI_OPTION_META.items():
             if key != meta.name:
@@ -757,7 +748,6 @@ class TestCLIOptionMetaSync:
             pytest.fail("CLIOptionMeta.name mismatches:\n" + "\n".join(mismatches))
 
     def test_option_relations_reference_argparse_options(self) -> None:
-        """Verify that option relation metadata points at real argparse options."""
         argparse_options = get_all_argparse_options()
         missing = [
             f"  {source} {relation_kind} {relation.option}"

@@ -135,7 +135,6 @@ class PayloadRuntime:
         return True
 
     def assert_rejects_python(self, payload: Any) -> None:
-        """Assert the backend rejects a Python payload."""
         if self.accepts_python(payload):
             pytest.fail(f"{self.backend.value} runtime accepted an invalid payload")
 

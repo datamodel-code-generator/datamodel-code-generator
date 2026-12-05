@@ -238,7 +238,6 @@ class _Uploads(Harness):
 
     @staticmethod
     def source(content: bytes = _CONTENT) -> Any:
-        """Return a bytes source."""
         return content
 
     def uploads(self, **settings: Any) -> Any:

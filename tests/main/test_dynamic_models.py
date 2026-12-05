@@ -67,7 +67,6 @@ DATA_PATH = Path(__file__).parent.parent / "data" / "dynamic_models"
 
 
 def make_object_schema(properties: dict[str, Any], required: list[str] | None = None) -> dict[str, Any]:
-    """Create a simple object schema."""
     schema: dict[str, Any] = {"type": "object", "properties": properties}
     if required:
         schema["required"] = required
@@ -389,7 +388,6 @@ def test_root_model_alias_cli_output_is_unchanged(tmp_path: Path, use_aliases: b
 
 
 def test_circular_reference() -> None:
-    """Test generating models with circular references."""
     schema: dict[str, Any] = {
         "$defs": {
             "Node": {
@@ -601,7 +599,6 @@ def test_module_name_of_importable_module(
 
 
 def test_target_model_names_filters_single_model() -> None:
-    """Test filtering returned dynamic models to a single requested model."""
     schema = make_object_schema({"name": {"type": "string"}}, required=["name"])
 
     models = generate_dynamic_models(schema, config=make_config(class_name="User"), target_model_names=["User"])
@@ -629,7 +626,6 @@ def test_target_model_names_with_module_name() -> None:
 
 
 def test_target_model_names_filters_multiple_models() -> None:
-    """Test filtering returned dynamic models to multiple requested models."""
     schema: dict[str, Any] = {
         "openapi": "3.0.0",
         "info": {"title": "User API", "version": "1.0.0"},
@@ -731,7 +727,6 @@ def test_target_model_names_rejects_invalid_names() -> None:
 
 
 def test_cache_disabled() -> None:
-    """Test that caching can be disabled."""
     schema = make_object_schema({"name": {"type": "string"}})
     models1 = generate_dynamic_models(schema, cache_size=0)
     models2 = generate_dynamic_models(schema, cache_size=0)
@@ -746,7 +741,6 @@ def test_cache_eviction() -> None:
 
 
 def test_cache_shrinks_when_smaller_size_requested() -> None:
-    """Test that cache shrinks when a smaller cache_size is used."""
     schemas = [make_object_schema({f"field{i}": {"type": "string"}}) for i in range(5)]
     for schema in schemas:
         generate_dynamic_models(schema, cache_size=10)
@@ -774,7 +768,6 @@ def test_clear_cache() -> None:
 
 
 def test_concurrent_same_schema() -> None:
-    """Test concurrent access with the same schema."""
     schema = make_object_schema({"name": {"type": "string"}})
     results: list[dict[str, type]] = []
 
@@ -792,7 +785,6 @@ def test_concurrent_same_schema() -> None:
 
 
 def test_concurrent_different_schemas() -> None:
-    """Test concurrent access with different schemas."""
     schemas = [make_object_schema({f"field{i}": {"type": "string"}}) for i in range(5)]
     results: list[dict[str, type]] = []
 
@@ -922,7 +914,6 @@ def test_allow_leading_underscore_class_name() -> None:
 
 
 def test_non_serializable_schema_skips_cache() -> None:
-    """Test that non-JSON-serializable schemas skip caching."""
     from datamodel_code_generator.dynamic import _make_cache_key
 
     schema: dict[str, Any] = {"type": "object", "properties": {"name": {"type": "string"}}, "custom": object()}
@@ -1322,7 +1313,6 @@ def test_multi_module_output_restores_existing_module_name() -> None:
 
 
 def test_execute_multi_module_no_models() -> None:
-    """Test _execute_multi_module with code that has no models."""
     from datamodel_code_generator.dynamic import _execute_multi_module
 
     modules = {

@@ -654,7 +654,6 @@ def _schema_types(schema: dict[str, object]) -> frozenset[str]:
 
 
 def _is_null_only_schema(schema: object) -> bool:
-    """Return whether a schema accepts only JSON null."""
     if not isinstance(schema, dict):
         return False
 

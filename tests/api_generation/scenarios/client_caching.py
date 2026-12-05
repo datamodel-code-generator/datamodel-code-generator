@@ -791,7 +791,6 @@ class _DictStore:
         return self.entries.get(key)
 
     def set(self, key: bytes, entry: Any) -> None:
-        """Replace the entry of a key."""
         self.entries[key] = entry
 
     def delete(self, key: bytes) -> None:

@@ -79,7 +79,6 @@ class C(Parser):
 
     @property
     def schema_features(self) -> JsonSchemaFeatures:
-        """Return mock schema features."""
         from datamodel_code_generator.enums import JsonSchemaVersion
         from datamodel_code_generator.parser.schema_version import JsonSchemaFeatures
 
@@ -90,7 +89,6 @@ class C(Parser):
 
 
 def test_parser() -> None:
-    """Test parser initialization."""
     c = C(
         data_model_type=D,
         data_model_root_type=B,
@@ -293,7 +291,6 @@ def test_sort_data_models() -> None:
 
 
 def test_sort_data_models_unresolved() -> None:
-    """Test sorting data models with unresolved references."""
     reference_a = Reference(path="A", original_name="A", name="A")
     reference_b = Reference(path="B", original_name="B", name="B")
     reference_c = Reference(path="C", original_name="C", name="C")
@@ -340,7 +337,6 @@ def test_sort_data_models_unresolved() -> None:
 
 
 def test_sort_data_models_unresolved_raise_recursion_error() -> None:
-    """Test sorting data models raises error on recursion limit."""
     reference_a = Reference(path="A", original_name="A", name="A")
     reference_b = Reference(path="B", original_name="B", name="B")
     reference_c = Reference(path="C", original_name="C", name="C")
@@ -413,7 +409,6 @@ def test_relative(current_module: str, reference: str, val: tuple[str, str]) -> 
     ],
 )
 def test_exact_import(from_: str, import_: str, name: str, val: tuple[str, str]) -> None:
-    """Test exact import formatting."""
     assert exact_import(from_, import_, name) == val
 
 
@@ -469,19 +464,18 @@ def test_relative_returns_class_name_for_ancestor_package(
             "_hello",
             "_Hello",
         ),  # In case a name starts with a underline, we should keep it.
-        ("hello_again", "HelloAgain"),  # regular snake case
-        ("hello__again", "HelloAgain"),  # handles double underscores
+        ("hello_again", "HelloAgain"),
+        ("hello__again", "HelloAgain"),
         (
             "hello___again_again",
             "HelloAgainAgain",
-        ),  # handles double and single underscores
-        ("hello_again_", "HelloAgain"),  # handles trailing underscores
-        ("hello", "Hello"),  # no underscores
+        ),
+        ("hello_again_", "HelloAgain"),
+        ("hello", "Hello"),
         ("____", "_"),  # degenerate case, but this is the current expected behavior
     ],
 )
 def test_snake_to_upper_camel(word: str, expected: str) -> None:
-    """Tests the snake to upper camel function."""
     actual = snake_to_upper_camel(word)
     assert actual == expected
 
@@ -868,7 +862,6 @@ def test_override_required_field_copies_plain_type_with_required_default() -> No
 
 
 def test_override_required_field_removes_placeholder_without_inherited_field(parser_fixture: C) -> None:
-    """Placeholders without a matching inherited field are removed."""
     base_reference = _reference("EmptyBase")
     base_model = BaseModel(fields=[], reference=base_reference)
     child_field = DataModelField(
@@ -962,13 +955,11 @@ def test_postprocess_result_modules(input_data: Any, expected: Any) -> None:
 
 
 def test_find_member_with_integer_enum() -> None:
-    """Test find_member method with integer enum values."""
     from datamodel_code_generator.model.enum import Enum
     from datamodel_code_generator.model.pydantic_v2.base_model import DataModelField
     from datamodel_code_generator.reference import Reference
     from datamodel_code_generator.types import DataType
 
-    # Create test Enum with integer values
     enum = Enum(
         reference=Reference(path="test_path", original_name="TestEnum", name="TestEnum"),
         fields=[
@@ -993,7 +984,6 @@ def test_find_member_with_integer_enum() -> None:
         ],
     )
 
-    # Test finding members with integer values
     assert enum.find_member(1000).field.name == "VALUE_1000"
     assert enum.find_member(100).field.name == "VALUE_100"
     assert enum.find_member(0).field.name == "VALUE_0"
@@ -1010,7 +1000,6 @@ def test_find_member_with_integer_enum() -> None:
 
 
 def test_find_member_with_string_enum() -> None:
-    """Test find_member method with string enum values."""
     from datamodel_code_generator.model.enum import Enum, EnumMemberValue
     from datamodel_code_generator.model.pydantic_v2.base_model import DataModelField
     from datamodel_code_generator.reference import Reference
@@ -1065,7 +1054,6 @@ def test_find_member_with_string_enum() -> None:
 
 
 def test_find_member_with_mixed_enum() -> None:
-    """Test find_member method with mixed type enum values."""
     from datamodel_code_generator.model.enum import Enum, EnumMemberValue
     from datamodel_code_generator.model.pydantic_v2.base_model import DataModelField
     from datamodel_code_generator.reference import Reference
@@ -1217,18 +1205,17 @@ def test_discriminator_field_value_accepts_legacy_enum_default(default: str, exp
 @pytest.mark.parametrize(
     ("input_str", "expected"),
     [
-        ("\u0000", r"\x00"),  # Test null byte
-        ("'", r"\'"),  # Test single quote
-        ("\b", r"\b"),  # Test backspace
-        ("\f", r"\f"),  # Test form feed
-        ("\n", r"\n"),  # Test newline
-        ("\r", r"\r"),  # Test carriage return
-        ("\t", r"\t"),  # Test tab
-        ("\\", r"\\"),  # Test backslash
+        ("\u0000", r"\x00"),
+        ("'", r"\'"),
+        ("\b", r"\b"),
+        ("\f", r"\f"),
+        ("\n", r"\n"),
+        ("\r", r"\r"),
+        ("\t", r"\t"),
+        ("\\", r"\\"),
     ],
 )
 def test_character_escaping(input_str: str, expected: str) -> None:
-    """Test character escaping in strings."""
     assert input_str.translate(escape_characters) == expected
 
 
@@ -1241,7 +1228,6 @@ def test_parser_escape_characters_is_enum_compatibility_alias() -> None:
 
 @pytest.mark.parametrize("flag", [True, False])
 def test_use_non_positive_negative_number_constrained_types(flag: bool) -> None:
-    """Test configuration of non-positive negative number constrained types."""
     instance = C(source="", use_non_positive_negative_number_constrained_types=flag)
 
     assert instance.data_type_manager.use_non_positive_negative_number_constrained_types == flag
@@ -1339,7 +1325,6 @@ def test_postprocess_result_modules_single_element_tuple() -> None:
 
 
 def test_postprocess_result_modules_single_file_no_dot() -> None:
-    """Test postprocessing with single file without dot in name."""
     input_data = {
         ("module.py",): "content",
         ("__init__.py",): "init_content",
@@ -1361,15 +1346,14 @@ def test_postprocess_result_modules_single_element_no_dot() -> None:
 @pytest.mark.parametrize(
     ("module", "expected"),
     [
-        ((), ()),  # empty
-        (("pkg",), ("pkg",)),  # single
+        ((), ()),
+        (("pkg",), ("pkg",)),
         (("pkg", "issuing"), ("pkg",)),  # submodule
         (("foo", "bar", "baz"), ("foo", "bar")),  # deeply nested
     ],
     ids=["empty", "single", "submodule", "deeply_nested"],
 )
 def test_get_module_directory(module: tuple[str, ...], expected: tuple[str, ...]) -> None:
-    """Test get_module_directory with various inputs."""
     assert get_module_directory(module) == expected
 
 
@@ -1390,7 +1374,6 @@ def test_compute_internal_module_path(
     existing_modules: set[tuple[str, ...]],
     expected: tuple[str, ...],
 ) -> None:
-    """Test compute_internal_module_path with various conflict scenarios."""
     result = structure.compute_internal_module_path(scc_modules, existing_modules)
     assert result == expected
 

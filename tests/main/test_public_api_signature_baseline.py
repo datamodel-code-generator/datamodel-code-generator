@@ -744,7 +744,6 @@ def _params_by_name(signature: inspect.Signature) -> dict[str, inspect.Parameter
 
 
 def _type_to_str(tp: Any) -> str:  # pragma: no cover
-    """Convert type to normalized string."""
     if tp is type(None):
         return "None"
     if isinstance(tp, type):
@@ -1498,7 +1497,6 @@ def test_config_star_import_lists_the_public_names() -> None:
 
 
 def test_generate_config_dict_fields_match_generate_config() -> None:
-    """Ensure GenerateConfigDict has same field names as GenerateConfig."""
     from datamodel_code_generator._types import GenerateConfigDict
     from datamodel_code_generator.config import GenerateConfig
 
@@ -1508,7 +1506,6 @@ def test_generate_config_dict_fields_match_generate_config() -> None:
 
 
 def test_generate_config_dict_types_match_generate_config() -> None:
-    """Ensure GenerateConfigDict field types match GenerateConfig."""
     from datamodel_code_generator._types import GenerateConfigDict
     from datamodel_code_generator.config import GenerateConfig
 
@@ -1525,7 +1522,6 @@ def test_generate_config_dict_types_match_generate_config() -> None:
 
 
 def test_parser_config_dict_fields_match_parser_config() -> None:
-    """Ensure ParserConfigDict has same field names as ParserConfig."""
     from datamodel_code_generator._types import ParserConfigDict
     from datamodel_code_generator.config import ParserConfig
 
@@ -1543,7 +1539,6 @@ def test_parser_config_dump_fields_match_public_typed_dict() -> None:
 
 
 def test_parse_config_dict_fields_match_parse_config() -> None:
-    """Ensure ParseConfigDict has same field names as ParseConfig."""
     from datamodel_code_generator._types import ParseConfigDict
     from datamodel_code_generator.config import ParseConfig
 
@@ -1553,7 +1548,6 @@ def test_parse_config_dict_fields_match_parse_config() -> None:
 
 
 def test_parser_config_dict_types_match_parser_config() -> None:
-    """Ensure ParserConfigDict field types match ParserConfig."""
     from datamodel_code_generator._types import ParserConfigDict
     from datamodel_code_generator.config import ParserConfig
 
@@ -1566,7 +1560,6 @@ def test_parser_config_dict_types_match_parser_config() -> None:
 
 
 def test_parse_config_dict_types_match_parse_config() -> None:
-    """Ensure ParseConfigDict field types match ParseConfig."""
     from datamodel_code_generator._types import ParseConfigDict
     from datamodel_code_generator.config import ParseConfig
 
@@ -1579,7 +1572,6 @@ def test_parse_config_dict_types_match_parse_config() -> None:
 
 
 def test_generate_config_defaults_match_generate_signature() -> None:
-    """Ensure GenerateConfig default values match generate() signature defaults."""
     from datamodel_code_generator.config import GenerateConfig
 
     expected_sig = inspect.signature(_baseline_generate)
@@ -1630,7 +1622,6 @@ def test_parse_config_defaults_match_parse_signature() -> None:
 
 
 def test_generate_with_config_produces_same_result_as_kwargs(tmp_path: Path) -> None:
-    """Ensure generate() with GenerateConfig produces same result as kwargs."""
     from datamodel_code_generator.config import GenerateConfig
     from datamodel_code_generator.enums import DataModelType, DefaultValueType
     from datamodel_code_generator.model.pydantic_v2 import UnionMode
@@ -1644,14 +1635,12 @@ def test_generate_with_config_produces_same_result_as_kwargs(tmp_path: Path) -> 
     output_kwargs = tmp_path / "output_kwargs.py"
     output_config = tmp_path / "output_config.py"
 
-    # Generate with kwargs
     generate(
         input_=schema,
         output=output_kwargs,
         output_model_type=DataModelType.PydanticV2BaseModel,
     )
 
-    # Generate with config
     config = GenerateConfig(
         output=output_config,
         output_model_type=DataModelType.PydanticV2BaseModel,
@@ -1661,7 +1650,6 @@ def test_generate_with_config_produces_same_result_as_kwargs(tmp_path: Path) -> 
         config=config,
     )
 
-    # Compare results
     kwargs_content = output_kwargs.read_text(encoding="utf-8")
     config_content = output_config.read_text(encoding="utf-8")
     assert kwargs_content == config_content, "Output differs between kwargs and config"

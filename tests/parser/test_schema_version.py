@@ -17,7 +17,6 @@ from datamodel_code_generator.parser.schema_version import (
 )
 from datamodel_code_generator.parser.xmlschema import detect_xmlschema_version
 
-# Path to test data
 JSON_SCHEMA_DATA_PATH = Path(__file__).parent.parent / "data" / "jsonschema"
 XML_SCHEMA_DATA_PATH = Path(__file__).parent.parent / "data" / "xmlschema"
 
@@ -67,7 +66,6 @@ def test_detect_jsonschema_version_defs_heuristic() -> None:
 
 
 def test_detect_jsonschema_version_definitions_heuristic() -> None:
-    """Test detection using definitions heuristic."""
     assert detect_jsonschema_version({"definitions": {"Foo": {"type": "string"}}}) == snapshot(JsonSchemaVersion.Draft7)
 
 
@@ -77,7 +75,6 @@ def test_detect_jsonschema_version_fallback() -> None:
 
 
 def test_detect_jsonschema_version_non_string_schema() -> None:
-    """Test handling of non-string $schema value."""
     assert detect_jsonschema_version({"$schema": 123}) == snapshot(JsonSchemaVersion.Draft7)
 
 
@@ -102,7 +99,6 @@ def test_detect_openapi_version_fallback() -> None:
 
 
 def test_detect_openapi_version_non_string() -> None:
-    """Test handling of non-string openapi value."""
     assert detect_openapi_version({"openapi": 3.0}) == snapshot(OpenAPIVersion.V31)
 
 
@@ -182,7 +178,6 @@ def test_jsonschema_features_draft7() -> None:
 
 
 def test_jsonschema_features_2019_09() -> None:
-    """Test Draft 2019-09 features."""
     assert JsonSchemaFeatures.from_version(JsonSchemaVersion.Draft201909) == snapshot(
         JsonSchemaFeatures(
             null_in_type_array=True,
@@ -203,7 +198,6 @@ def test_jsonschema_features_2019_09() -> None:
 
 
 def test_jsonschema_features_2020_12() -> None:
-    """Test Draft 2020-12 features."""
     assert JsonSchemaFeatures.from_version(JsonSchemaVersion.Draft202012) == snapshot(
         JsonSchemaFeatures(
             null_in_type_array=True,
@@ -245,7 +239,6 @@ def test_jsonschema_features_auto() -> None:
 
 
 def test_jsonschema_features_frozen() -> None:
-    """Test that features are immutable."""
     features = JsonSchemaFeatures.from_version(JsonSchemaVersion.Draft7)
     with pytest.raises(AttributeError):
         features.null_in_type_array = True  # type: ignore[misc]
@@ -329,7 +322,6 @@ def test_openapi_features_inherits_jsonschema() -> None:
 
 
 def test_openapi_features_frozen() -> None:
-    """Test that features are immutable."""
     features = OpenAPISchemaFeatures.from_openapi_version(OpenAPIVersion.V30)
     with pytest.raises(AttributeError):
         features.nullable_keyword = False  # type: ignore[misc]
@@ -644,7 +636,6 @@ or OpenAPI (3.0, 3.1, 3.2). Default is 'auto' (detected from $schema or openapi 
     golden_output="jsonschema/simple_string.py",
 )
 def test_cli_schema_version_jsonschema() -> None:
-    """Test --schema-version option with JSON Schema input."""
     from datamodel_code_generator import generate
 
     result = generate(
@@ -668,7 +659,6 @@ The `--schema-version-mode` option controls how schema version validation is per
     golden_output="jsonschema/simple_string.py",
 )
 def test_cli_schema_version_mode() -> None:
-    """Test --schema-version-mode option."""
     from datamodel_code_generator import generate
 
     result = generate(
@@ -861,7 +851,6 @@ def test_exclusive_as_bool_strict_warning_draft7() -> None:
 
 
 def test_prefix_items_strict_warning_draft7() -> None:
-    """Test that prefixItems emits warning in Draft 7 Strict mode."""
     import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaObject, JsonSchemaParser
@@ -885,7 +874,6 @@ def test_prefix_items_strict_warning_draft7() -> None:
 
 
 def test_items_array_strict_warning_2020_12() -> None:
-    """Test that items as array emits warning in Draft 2020-12 Strict mode."""
     import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaObject, JsonSchemaParser
@@ -909,7 +897,6 @@ def test_items_array_strict_warning_2020_12() -> None:
 
 
 def test_boolean_schema_strict_warning_draft4() -> None:
-    """Test that boolean schema emits warning in Draft 4 Strict mode."""
     import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
@@ -929,7 +916,6 @@ def test_boolean_schema_strict_warning_draft4() -> None:
 
 
 def test_boolean_schema_no_warning_draft7() -> None:
-    """Test that boolean schema does NOT emit warning in Draft 7."""
     import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
@@ -948,7 +934,6 @@ def test_boolean_schema_no_warning_draft7() -> None:
 
 
 def test_read_only_strict_warning_draft6() -> None:
-    """Test that readOnly emits warning in Draft 6 Strict mode."""
     import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
@@ -969,7 +954,6 @@ def test_read_only_strict_warning_draft6() -> None:
 
 
 def test_write_only_strict_warning_draft4() -> None:
-    """Test that writeOnly emits warning in Draft 4 Strict mode."""
     import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
@@ -990,7 +974,6 @@ def test_write_only_strict_warning_draft4() -> None:
 
 
 def test_read_only_no_warning_draft7() -> None:
-    """Test that readOnly does NOT emit warning in Draft 7."""
     import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
@@ -1030,7 +1013,6 @@ def test_write_only_no_warning_openapi_30() -> None:
 
 
 def test_version_checks_lenient_no_warnings() -> None:
-    """Test that version checks do NOT emit warnings in Lenient mode."""
     import warnings
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
@@ -1074,7 +1056,6 @@ Default is 'auto' (detected from $schema field).""",
     golden_output="jsonschema/simple_string.py",
 )
 def test_cli_schema_version_jsonschema_parametrized(schema_version: str) -> None:
-    """Test --schema-version option with different JSON Schema versions."""
     from datamodel_code_generator import generate
 
     result = generate(
@@ -1140,7 +1121,6 @@ def test_cli_schema_version_xmlschema_parametrized(
     expected: str,
     unexpected: str,
 ) -> None:
-    """Test --schema-version option with different XML Schema versions."""
     from datamodel_code_generator import generate
 
     result = generate(
@@ -1216,7 +1196,6 @@ The `--schema-version-mode` option controls how schema version validation is per
     golden_output="jsonschema/simple_string.py",
 )
 def test_cli_schema_version_mode_parametrized(version_mode: VersionMode) -> None:
-    """Test --schema-version-mode option with different modes."""
     from datamodel_code_generator import generate
 
     result = generate(
@@ -1248,7 +1227,6 @@ class Model(BaseModel):
 
 
 def test_invalid_jsonschema_version_error() -> None:
-    """Test that invalid JSON Schema version raises Error."""
     from datamodel_code_generator import Error, generate
 
     with pytest.raises(Error) as exc_info:
@@ -1262,7 +1240,6 @@ def test_invalid_jsonschema_version_error() -> None:
 
 
 def test_invalid_openapi_version_error() -> None:
-    """Test that invalid OpenAPI version raises Error."""
     from datamodel_code_generator import Error, generate
 
     with pytest.raises(Error) as exc_info:
@@ -1276,7 +1253,6 @@ def test_invalid_openapi_version_error() -> None:
 
 
 def test_invalid_xmlschema_version_error() -> None:
-    """Test that invalid XML Schema version raises Error."""
     from datamodel_code_generator import Error, generate
 
     with pytest.raises(Error) as exc_info:
@@ -1290,7 +1266,6 @@ def test_invalid_xmlschema_version_error() -> None:
 
 
 def test_graphql_schema_version_not_supported() -> None:
-    """Test that --schema-version is not supported for GraphQL."""
     from datamodel_code_generator import Error, generate
 
     graphql_data_path = Path(__file__).parent.parent / "data" / "graphql"

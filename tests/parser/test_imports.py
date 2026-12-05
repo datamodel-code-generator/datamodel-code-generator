@@ -35,7 +35,6 @@ def _run_import_probe(code: str) -> str:
 
 @pytest.mark.allow_direct_assert
 def test_jsonschema_parser_import_does_not_load_inactive_model_generators() -> None:
-    """JSON Schema parser import should not load inactive output model generators."""
     module_names = (
         "datamodel_code_generator.model.dataclass",
         "datamodel_code_generator.model.msgspec",
