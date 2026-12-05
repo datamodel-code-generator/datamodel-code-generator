@@ -1211,6 +1211,13 @@ pydantic_v2.dataclass-extra_args2	main/openapi/main_openapi/discriminator_lone_v
 	main/openapi/main_openapi/discriminator_mapping_msgspec_tags.py
 [test_main_openapi_discriminator_mapping_msgspec_untagged]
 	main/openapi/main_openapi/discriminator_mapping_msgspec_untagged.py
+[test_main_openapi_discriminator_missing_sentinel]
+pydantic_v2.BaseModel-extra_args0-None	main/openapi/main_openapi/discriminator_missing_sentinel[pydantic_v2.BaseModel-extra_args0-None].py
+pydantic_v2.BaseModel-extra_args1-None	main/openapi/main_openapi/discriminator_missing_sentinel[pydantic_v2.BaseModel-extra_args1-None].py
+pydantic_v2.BaseModel-extra_args2-None	main/openapi/main_openapi/discriminator_missing_sentinel[pydantic_v2.BaseModel-extra_args2-None].py
+pydantic_v2.BaseModel-extra_args3-2.14	main/openapi/main_openapi/discriminator_missing_sentinel[pydantic_v2.BaseModel-extra_args3-2.14].py
+pydantic_v2.dataclass-extra_args4-None	main/openapi/main_openapi/discriminator_missing_sentinel[pydantic_v2.dataclass-extra_args4-None].py
+pydantic_v2.dataclass-extra_args5-None	main/openapi/main_openapi/discriminator_missing_sentinel[pydantic_v2.dataclass-extra_args5-None].py
 [test_main_openapi_discriminator_msgspec_default]
 fields	main/openapi/main_openapi/discriminator_msgspec_default[fields].py
 fields	main/openapi/main_openapi/discriminator_msgspec_default[fields].txt	= main/openapi/discriminator_field_aliases/msgspec_warnings.txt

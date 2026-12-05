@@ -33,7 +33,7 @@ from datamodel_code_generator._model_keys import FIELDLESS_SITE_KEY as FIELDLESS
 from datamodel_code_generator._model_keys import (
     is_fieldless_site,
 )
-from datamodel_code_generator._python_syntax import call_text, holds_lone_surrogate
+from datamodel_code_generator._python_syntax import call_text, holds_lone_surrogate, subscript_text
 from datamodel_code_generator._reference_graph import EdgeKind
 from datamodel_code_generator._regex_syntax import (
     pattern_engine,
@@ -1031,9 +1031,15 @@ class DataModelField(_PydanticBaseDataModelField):
         return self._type_hint_with_missing_sentinel(type_hint)
 
     def _type_hint_with_missing_sentinel(self, type_hint: str) -> str:
-        """Write ``MISSING`` after the hint as written, which a union in it keeps (``legacy-missing-appended``)."""
+        """Write ``MISSING`` after the hint as written, which a union in it keeps (``legacy-missing-appended``).
+
+        The hint takes the plan's ``annotated_call``, the discriminator of its union, before ``MISSING`` joins it.
+        """
         if not type_hint:
             return _MISSING_SENTINEL
+        if (variants := self._render_plan().annotated_call) is not None:
+            call = self._render_field_call(self._call_arguments(variants))
+            type_hint = subscript_text("Annotated", (type_hint, call))
         return join_union((type_hint, _MISSING_SENTINEL), union_operator=self._use_union_operator)
 
     @property
@@ -1287,6 +1293,8 @@ class DataModelField(_PydanticBaseDataModelField):
         extra_imports: list[Import] = []
         if self.use_missing_sentinel_default:
             extra_imports.append(self._missing_sentinel_import())
+            if (plan := self._render_plan()).call is None or plan.annotated_call is not None:
+                extra_imports.extend(self._call_imports(plan))
             if not self._use_union_operator and IMPORT_UNION not in base_imports:
                 extra_imports.append(IMPORT_UNION)
         if self.is_class_var:

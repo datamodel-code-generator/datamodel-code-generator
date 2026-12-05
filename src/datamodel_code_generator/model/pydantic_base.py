@@ -20,7 +20,7 @@ from datamodel_code_generator._container_kinds import CONTAINERS, MAPPINGS, SEQU
 from datamodel_code_generator._graph_links import type_children
 from datamodel_code_generator._python_syntax import call_text, keyword_argument, subscript_text
 from datamodel_code_generator._regex_syntax import python_rejects
-from datamodel_code_generator.imports import IMPORT_DECIMAL, Import, _import_key
+from datamodel_code_generator.imports import IMPORT_ANNOTATED, IMPORT_DECIMAL, Import, _import_key
 from datamodel_code_generator.model import (
     UNDEFINED,
     DataModel,
@@ -168,6 +168,21 @@ def _put_discriminator_last(args: _FieldArguments) -> None:
             args.put("discriminator", property_name, why, discriminator.items)
         case _:
             args.omit_entry(discriminator, "not-a-property-name", why)
+
+
+_VARIANTS_DISCRIMINATOR = Why(RuleId("D7.tag.discriminator-before-missing"), option="--use-missing-sentinel")
+"""The field's type takes its discriminator before ``MISSING`` joins it: no sentinel is a tagged variant (#7787)."""
+
+
+def _variants_call(args: _FieldArguments) -> CallPlan | None:
+    """Take the discriminator out of ``args`` into the ``Field()`` written on the type ``MISSING`` joins, if any.
+
+    Pydantic before 2.14 refuses ``MISSING`` among the variants of a discriminated union, so a field whose default is
+    the sentinel writes ``Annotated[<type>, Field(discriminator=...)] | MISSING``, which 2.14 reads the same.
+    """
+    if (discriminator := args.take("discriminator")) is None:
+        return None
+    return CallPlan(None, None, (discriminator,), default_keyword=False, why=_VARIANTS_DISCRIMINATOR)
 
 
 _MODEL_CAST = Why(RuleId("D4.default.model-cast"), option="--use-annotated")
@@ -821,6 +836,7 @@ class DataModelField(DataModelFieldBase):
             plan.annotation_form,
             plan.has_default_factory_in_field,
             plan.default.missing_sentinel,
+            None if plan.annotated_call is None else self._call_arguments(plan.annotated_call),
             tuple((omitted.item, omitted.reason, omitted.warns, omitted.detail) for omitted in plan.omitted),
         )
 
@@ -884,6 +900,8 @@ class DataModelField(DataModelFieldBase):
                 why=_CLASS_VAR,
             )
         args = self._field_arguments(omitted, anyurl=anyurl)
+        default = self._field_default(missing=self._uses_missing_sentinel(factory_present=args.factory is not None))
+        annotated_call = _variants_call(args) if default.missing_sentinel else None
         kwargs: list[Kwarg] = []
         for argument in args.kwargs():
             if argument.value is None:
@@ -891,7 +909,6 @@ class DataModelField(DataModelFieldBase):
             else:
                 kwargs.append(argument)
         factory = self._call_default_factory(args)
-        default = self._field_default(missing=self._uses_missing_sentinel(factory_present=args.factory is not None))
         call: CallPlan | None = None
         if kwargs or factory is not None:
             positional: Positional | None = None
@@ -915,7 +932,11 @@ class DataModelField(DataModelFieldBase):
                 Positional("required", _REQUIRED_NULLABLE), None, (), default_keyword=False, why=_FIELD_CALL
             )
         return self._field_render_plan(
-            call, default, has_default_factory_in_field=args.factory is not None, omitted=tuple(args.omitted)
+            call,
+            default,
+            has_default_factory_in_field=args.factory is not None,
+            omitted=tuple(args.omitted),
+            annotated_call=annotated_call,
         )
 
     def _field_render_plan(
@@ -925,8 +946,9 @@ class DataModelField(DataModelFieldBase):
         *,
         has_default_factory_in_field: bool,
         omitted: tuple[Omitted, ...],
+        annotated_call: CallPlan | None = None,
     ) -> FieldRenderPlan:
-        """Return the plan of a field that is no class variable, writing ``call``."""
+        """Return the plan of a field that is no class variable: ``call`` after it, ``annotated_call`` on its type."""
         annotated = call is not None and self.use_annotated
         return FieldRenderPlan(
             "annotated" if annotated else "plain",
@@ -936,9 +958,15 @@ class DataModelField(DataModelFieldBase):
             omitted,
             (
                 *(() if call is None else ((IMPORT_FIELD, call.why),)),
+                *(
+                    ()
+                    if annotated_call is None
+                    else ((IMPORT_ANNOTATED, annotated_call.why), (IMPORT_FIELD, annotated_call.why))
+                ),
                 *(((_IMPORT_CAST, default.why),) if default.casts else ()),
             ),
             ANNOTATED_ANNOTATION if annotated else PLAIN_ANNOTATION,
+            annotated_call=annotated_call,
             written_type=self._written_type(),
         )
 

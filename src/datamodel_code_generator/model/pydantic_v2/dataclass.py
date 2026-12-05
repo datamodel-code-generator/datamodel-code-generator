@@ -631,6 +631,7 @@ class DataModelField(DataModelFieldV2):
                 plan.default,
                 has_default_factory_in_field=plan.has_default_factory_in_field,
                 omitted=plan.omitted,
+                annotated_call=plan.annotated_call,
             )
         if plan.annotation_form == "annotated" and self._requires_dataclass_field_assignment(
             None if call.factory is None else call.factory.value
