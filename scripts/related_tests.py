@@ -8,6 +8,21 @@ requested fixture or one moved across other code or imports) selects the whole m
 class-creation hook changes only its own module's state, which the tests reach by importing that module. A changed
 source module or script selects its mirror, a module the stored fast-path lists name the fast-path tests, and the rows
 of related_tests.toml the tests they name.
+
+With `--map FILE`, a per-test dependency map built outside the repository adds tests (it never removes one). The map
+is an SQLite file with these tables (`MAP_SCHEMA`): `meta(key, value)` holds the `commit` it was built on, when
+(`built`, UTC ISO time) and the `schema` version of its tables (`MAP_SCHEMA_VERSION`; a map of another version is not
+read); `tests(id, nodeid, env, seconds)` each test, with the environment it needs when the default run
+skips it (empty otherwise); `linesets(id, path, lines)` the lines of one file some tests ran (`encode_lines`), shared by
+the tests with the same set; `test_lines(test, lineset)`; `reads(path, test)` the files a test opened for reading and
+`dirs(path, test)` the directories it listed, while it ran or while pytest collected its module. Changed lines are
+taken in the merge base's numbering and moved to the map's commit through their diff: a line in a function body
+selects the tests that ran its statement, a function's header line (decorators included) the tests that ran any line
+of its body, and a module- or class-level line or one the two commits wrote differently the tests that ran any line of
+the file. Every changed path selects its readers, an added or deleted one the tests that listed its directory. A unit
+that selects more than `MAP_CAP` tests is dropped and its file named once; a test the head no longer defines adds
+nothing, and a test the default run skips adds its environment to `--envs` instead of a node id. Notes on the map (its
+age, capped files, why it is not used) go to stderr; `--paths-of` does not read the map.
 """
 
 from __future__ import annotations
@@ -15,8 +30,12 @@ from __future__ import annotations
 import argparse
 import ast
 import re
+import sqlite3
 import subprocess
 import sys
+from contextlib import closing
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -27,6 +46,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts._source_model import UNKNOWN, SourceModelError, SourceModule, argument, bases
 
 if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable
+
     from scripts._source_model import Binding, Import, Reference, Scope
 
 RULES = Path(__file__).with_name("related_tests.toml")
@@ -74,6 +95,24 @@ ASSIGNMENTS = VALUES | {"walrus"}
 WRITES = frozenset({"subscript-store", "subscript-del", "attribute-store", "attribute-del"})
 DEFERRED_SCOPES = frozenset({"function", "lambda"})
 CODE = (ast.expr, ast.stmt)
+MAP_CAP = 2000
+MAP_AGE = timedelta(days=7)
+MAP_SCHEMA_VERSION = "1"
+MAP_SCHEMA = """
+CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
+CREATE TABLE tests(id INTEGER PRIMARY KEY, nodeid TEXT NOT NULL UNIQUE, env TEXT NOT NULL, seconds REAL NOT NULL);
+CREATE TABLE linesets(id INTEGER PRIMARY KEY, path TEXT NOT NULL, lines BLOB NOT NULL);
+CREATE TABLE test_lines(test INTEGER NOT NULL, lineset INTEGER NOT NULL);
+CREATE TABLE reads(path TEXT NOT NULL, test INTEGER NOT NULL);
+CREATE TABLE dirs(path TEXT NOT NULL, test INTEGER NOT NULL);
+"""
+MAP_INDEXES = """
+CREATE INDEX linesets_path ON linesets(path);
+CREATE INDEX test_lines_lineset ON test_lines(lineset);
+CREATE INDEX reads_path ON reads(path);
+CREATE INDEX dirs_path ON dirs(path);
+"""
+MAP_CHUNK = 500
 
 
 class GitError(Exception):
@@ -125,6 +164,15 @@ def _changed_lines(root: Path, base: str, head: str | None, paths: list[str]) ->
         for path in sorted(set(paths) & set(_untracked(root))):
             lines.extend((root / path).read_text(encoding="utf-8", errors="replace").splitlines())
     return lines
+
+
+def _hunks(root: Path, left: str, right: str | None, path: str) -> list[tuple[int, int, int, int]]:
+    """Return the first line and line count of each hunk of a file's diff, on the left side and on the right one.
+
+    Without `right` the right side is the working tree.
+    """
+    diff = _git(root, "diff", "-U0", "--no-renames", left, *([right] if right else []), "--", path)
+    return [(int(hunk[1]), int(hunk[2] or "1"), int(hunk[3]), int(hunk[4] or "1")) for hunk in HUNK.finditer(diff)]
 
 
 def _matches(path: str, globs: list[str]) -> bool:
@@ -525,6 +573,16 @@ def _reached(units: list[_Units], touched: list[set[int]]) -> set[str] | None:
     return tests
 
 
+def _module(text: str, path: str) -> SourceModule:
+    """Return the source model of a Python file's text."""
+    return SourceModule(text, path, path.removesuffix(".py").replace("/", "."))
+
+
+def _head_text(root: Path, head: str | None, path: str) -> str:
+    """Return a file's text in the head commit, or in the working tree without a head."""
+    return (root / path).read_text(encoding="utf-8") if head is None else _git(root, "show", f"{head}:{path}")
+
+
 def _changed_tests(root: Path, base: str, head: str | None, path: str, letter: str) -> list[str]:
     """Return the node ids a change of a test-suite module selects.
 
@@ -534,19 +592,15 @@ def _changed_tests(root: Path, base: str, head: str | None, path: str, letter: s
     if letter == "A" or not path.rpartition("/")[2].startswith("test_"):
         return [path]
     left = _merge_base(root, base, head)
-    new = (root / path).read_text(encoding="utf-8") if head is None else _git(root, "show", f"{head}:{path}")
-    old = _git(root, "show", f"{left}:{path}")
     try:
-        sides = [SourceModule(text, path, path.removesuffix(".py").replace("/", ".")) for text in (old, new)]
+        sides = [_module(text, path) for text in (_git(root, "show", f"{left}:{path}"), _head_text(root, head, path))]
     except (SyntaxError, SourceModelError):
         return [path]
-    diff = _git(root, "diff", "-U0", "--no-renames", left, *([head] if head else []), "--", path)
     units = [_Units(side) for side in sides]
     touched: list[set[int]] = [set(), set()]
-    for match in HUNK.finditer(diff):
-        for side, (start, count) in enumerate(((match[1], match[2]), (match[3], match[4]))):
-            first = int(start)
-            touched[side] |= units[side].statements_at(range(first, first + int(count or "1")))
+    for hunk in _hunks(root, left, head, path):
+        for side, (first, count) in enumerate((hunk[:2], hunk[2:])):
+            touched[side] |= units[side].statements_at(range(first, first + count))
     if (reached := _reached(units, touched)) is None:
         return [path]
     present = {name for name in units[1].tests if name is not None}
@@ -635,6 +689,229 @@ def select_envs(root: Path, base: str, head: str | None, rules: list[dict]) -> d
     return dict(sorted(envs.items()))
 
 
+def encode_lines(lines: Iterable[int]) -> bytes:
+    """Return the map's form of a set of line numbers: bit n of a little-endian integer stands for line n."""
+    value = 0
+    for line in lines:
+        value |= 1 << line
+    return value.to_bytes((value.bit_length() + 7) // 8, "little")
+
+
+def _span(first: int, last: int) -> int:
+    """Return the bits of the lines first to last, in the form `encode_lines` writes."""
+    return (1 << (last + 1)) - (1 << first)
+
+
+def _pre_image(hunks: list[tuple[int, int, int, int]]) -> set[int]:
+    """Return the left side's lines a diff changes; a pure insertion counts the lines on both sides of it."""
+    return {
+        line for first, count, _, _ in hunks for line in (range(first, first + count) if count else (first, first + 1))
+    }
+
+
+def _mover(hunks: list[tuple[int, int, int, int]]) -> Callable[[int], int | None]:
+    """Return a function moving a left line to the right side of a diff, or to None where the diff rewrote it."""
+
+    def move(line: int) -> int | None:
+        delta = 0
+        for first, count, _, new_count in hunks:
+            if first <= line < first + count:
+                return None
+            if first + max(count, 1) <= line:
+                delta += new_count - count
+        return line + delta
+
+    return move
+
+
+class _Layout:
+    """The functions and statements of one side of a Python file, by line, through the source model."""
+
+    def __init__(self, source: str, path: str) -> None:
+        self.model = _module(source, path)
+        statements = [self.model.statement_at(scope.line) for scope in self.model.scopes if scope.kind == "function"]
+        clauses = [clause for item in statements if item is not None for clause in self.model.clauses(item)[:1]]
+        self.functions = [(clause.header.start, clause.suite.start, clause.suite.stop - 1) for clause in clauses]
+
+    def function_at(self, line: int) -> tuple[int, int, int] | None:
+        """Return the innermost function whose header or body holds the line: header line, first body line, last."""
+        return max((item for item in self.functions if item[0] <= line <= item[2]), default=None)
+
+    def statement_start(self, line: int) -> int:
+        """Return the first line of the innermost statement holding the line (a compound one by its header)."""
+        statement = self.model.statement_at(line)
+        return line if statement is None else self.model.extent(statement).start
+
+    def bits(self, line: int, move: Callable[[int], int | None], other: _Layout) -> int | None:
+        """Return the lines of `other` a changed line stands for, or None when only the whole file can answer.
+
+        A body line stands for its statement's first line and itself, a header line for the body of the function
+        `other` holds at the moved header; a line outside functions or one the diff rewrote stands for none.
+        """
+        if (function := self.function_at(line)) is None:
+            return None
+        header, body, _ = function
+        if line < body:
+            moved = move(header)
+            target = next((item for item in other.functions if item[0] == moved), None)
+            return None if target is None else _span(target[1], target[2])
+        lines = [move(number) for number in {self.statement_start(line), line}]
+        return None if None in lines else sum(1 << number for number in set(lines) if number is not None)
+
+
+@dataclass(frozen=True)
+class MapAnswer:
+    """What the dependency map adds to a selection: node ids, environments, and notes on the map."""
+
+    nodes: frozenset[str] = frozenset()
+    envs: frozenset[str] = frozenset()
+    notes: tuple[str, ...] = ()
+
+
+class DependencyMap:
+    """A per-test dependency map read from its SQLite file (tables in the module docstring)."""
+
+    def __init__(self, connection: sqlite3.Connection) -> None:
+        self.connection = connection
+        meta = dict(self.connection.execute("SELECT key, value FROM meta").fetchall())
+        self.commit: str = meta["commit"]
+        self.built: str = meta["built"]
+        self.schema: str | None = meta.get("schema")
+
+    def tests(self, table: str, path: str) -> set[int]:
+        """Return the tests that read the path (`reads`) or listed the directory (`dirs`)."""
+        return {test for (test,) in self.connection.execute(f"SELECT test FROM {table} WHERE path = ?", (path,))}
+
+    def sets(self, path: str) -> list[tuple[int, set[int]]]:
+        """Return each line set of the file with the tests that ran it."""
+        found: dict[int, tuple[int, set[int]]] = {}
+        query = "SELECT l.id, l.lines, t.test FROM linesets l JOIN test_lines t ON t.lineset = l.id WHERE l.path = ?"
+        for lineset, lines, test in self.connection.execute(query, (path,)):
+            found.setdefault(lineset, (int.from_bytes(lines, "little"), set()))[1].add(test)
+        return list(found.values())
+
+    def nodes(self, ids: set[int]) -> list[tuple[str, str]]:
+        """Return the node id and environment of each test."""
+        ordered = sorted(ids)
+        chunks = (ordered[start : start + MAP_CHUNK] for start in range(0, len(ordered), MAP_CHUNK))
+        return [
+            (nodeid, env)
+            for chunk in chunks
+            for nodeid, env in self.connection.execute(
+                f"SELECT nodeid, env FROM tests WHERE id IN ({','.join('?' * len(chunk))})", chunk
+            )
+        ]
+
+
+def _python_units(
+    root: Path, left: str, head: str | None, path: str, depmap: DependencyMap
+) -> list[tuple[str, set[int]]]:
+    """Return the units a changed Python file selects through the map: one per changed line, or the whole file."""
+    if not (sets := depmap.sets(path)):
+        return []
+    whole = (path, {test for _, tests in sets for test in tests})
+    if not _exists(root, depmap.commit, path) or not _exists(root, left, path):
+        return [whole]
+    old = _Layout(_git(root, "show", f"{left}:{path}"), path)
+    new = _Layout(_git(root, "show", f"{depmap.commit}:{path}"), path)
+    move = _mover(_hunks(root, left, depmap.commit, path))
+    units: list[tuple[str, set[int]]] = []
+    for line in sorted(_pre_image(_hunks(root, left, head, path))):
+        if (bits := old.bits(line, move, new)) is None:
+            return [*units, whole]
+        units.append((path, {test for lines, tests in sets if lines & bits for test in tests}))
+    return units
+
+
+def _map_units(root: Path, left: str, head: str | None, depmap: DependencyMap) -> list[tuple[str, set[int]]]:
+    """Return each unit the diff selects through the map, with the file or directory it stands for and its tests."""
+    units: list[tuple[str, set[int]]] = []
+    for path, letter in sorted(_changes(root, left, head).items()):
+        units.append((path, depmap.tests("reads", path)))
+        if letter in {"A", "D"}:
+            directory = path.rpartition("/")[0]
+            units.append((directory, depmap.tests("dirs", directory)))
+        if path.endswith(".py"):
+            units.extend(_python_units(root, left, head, path, depmap))
+    return units
+
+
+def _map_age(root: Path, left: str, depmap: DependencyMap, now: datetime) -> str:
+    """Return the note on the map's commit and age; a stale map is still used, as it only adds tests."""
+    old = now - datetime.fromisoformat(depmap.built) > MAP_AGE
+    behind = _git(root, "merge-base", depmap.commit, left, ok=(0, 1)).strip() != depmap.commit
+    reasons = [
+        *([f"older than {MAP_AGE.days} days"] if old else []),
+        *(["not an ancestor of the base"] if behind else []),
+    ]
+    detail = f" ({', '.join(reasons)})" if reasons else ""
+    return f"map{' stale' if reasons else ''}: {depmap.commit[:12]} built {depmap.built}{detail}"
+
+
+def map_selection(root: Path, base: str, head: str | None, path: Path) -> MapAnswer:
+    """Return what the map at `path` adds to the selection of the diff; no usable map adds nothing, with a note."""
+    if not path.is_file():
+        return MapAnswer(notes=(f"map: no map at {path}: selection without it",))
+    try:
+        with closing(sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True)) as connection:
+            depmap = DependencyMap(connection)
+            if depmap.schema != MAP_SCHEMA_VERSION:
+                return MapAnswer(
+                    notes=(
+                        f"map: schema {depmap.schema}, this script reads {MAP_SCHEMA_VERSION}: selection without it",
+                    )
+                )
+            if not _git(root, "rev-parse", "--verify", "--quiet", f"{depmap.commit}^{{commit}}", ok=(0, 1)).strip():
+                return MapAnswer(
+                    notes=(f"map: commit {depmap.commit} is not in this repository: selection without it",)
+                )
+            return _map_answer(root, base, head, depmap)
+    except (sqlite3.Error, KeyError, ValueError, TypeError) as error:
+        return MapAnswer(notes=(f"map: unreadable {path} ({error!r}): selection without it",))
+
+
+def _test_names(root: Path, head: str | None, path: str) -> frozenset[str] | None:
+    """Return the node id parts of the functions and classes a Python file defines in the head, None if unreadable."""
+    try:
+        model = _module(_head_text(root, head, path), path)
+    except (SyntaxError, SourceModelError):
+        return None
+    return frozenset(scope.qualname.replace(".", "::") for scope in model.scopes if scope.kind in {"function", "class"})
+
+
+def _is_defined(nodeid: str, defined: dict[str, frozenset[str] | None]) -> bool:
+    """Whether the head holds the node id's file and test; a parameter id and an unreadable file keep the id."""
+    file, _, test = nodeid.partition("::")
+    if file not in defined:
+        return False
+    names = defined[file]
+    return names is None or "[" in test or test in names
+
+
+def _map_answer(root: Path, base: str, head: str | None, depmap: DependencyMap) -> MapAnswer:
+    """Return what a usable map adds: the tests of every unit under the cap, the environments, and the notes."""
+    left = _merge_base(root, base, head)
+    notes = [_map_age(root, left, depmap, datetime.now(UTC))]
+    chosen: set[int] = set()
+    capped: dict[str, list[int]] = {}
+    for path, tests in _map_units(root, left, head, depmap):
+        if len(tests) > MAP_CAP:
+            capped.setdefault(path, []).append(len(tests))
+            continue
+        chosen |= tests
+    notes.extend(
+        f"map: capped {path}: {len(sizes)} of its units select over {MAP_CAP} tests (largest {max(sizes)})"
+        for path, sizes in capped.items()
+    )
+    found = depmap.nodes(chosen)
+    files = {nodeid.partition("::")[0] for nodeid, env in found if not env}
+    defined = {file: _test_names(root, head, file) for file in sorted(files) if _exists(root, head, file)}
+    nodes = frozenset(nodeid for nodeid, env in found if not env and _is_defined(nodeid, defined))
+    envs = frozenset(env for _, env in found if env)
+    notes.append(f"map: {len(nodes)} tests added" + (f", environments {', '.join(sorted(envs))}" if envs else ""))
+    return MapAnswer(nodes, envs, tuple(notes))
+
+
 def _expand(name: str) -> list[str]:
     """Expand the `{a,b}` factor groups of a tox section name, an empty option included."""
     if not (group := TOX_FACTORS.search(name)):
@@ -675,13 +952,16 @@ def problems(root: Path, rules: list[dict]) -> list[str]:
     return found
 
 
-def _selection(root: Path, args: argparse.Namespace, rules: list[dict]) -> list[str]:
+def _selection(root: Path, args: argparse.Namespace, rules: list[dict], depmap: MapAnswer) -> list[str]:
     """Return the lines the arguments ask for: a row's changed paths, the environments or the test node ids."""
     if args.paths_of:
         return row_paths(root, args.base, args.head, rules, args.paths_of)
     if args.envs:
-        return [f"{env}\t{','.join(ids)}" for env, ids in select_envs(root, args.base, args.head, rules).items()]
-    return select(root, args.base, args.head, rules)
+        envs = select_envs(root, args.base, args.head, rules)
+        for env in depmap.envs:
+            envs.setdefault(env, []).append("map")
+        return [f"{env}\t{','.join(ids)}" for env, ids in sorted(envs.items())]
+    return sorted({*select(root, args.base, args.head, rules), *depmap.nodes})
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -705,6 +985,12 @@ def main(argv: list[str] | None = None) -> int:
         metavar="ROW",
         help="print the changed paths that fire the row with this id, instead of the tests",
     )
+    parser.add_argument(
+        "--map",
+        type=Path,
+        metavar="FILE",
+        help="add the tests a per-test dependency map (SQLite, tables in this script's docstring) selects",
+    )
     args = parser.parse_args(argv)
     rules = tomllib.loads(args.rules.read_text(encoding="utf-8"))["rule"]
     root = Path.cwd()
@@ -715,7 +1001,9 @@ def main(argv: list[str] | None = None) -> int:
     if not args.base:
         parser.error("--base is required unless --check is given")
     try:
-        lines = _selection(root, args, rules)
+        depmap = map_selection(root, args.base, args.head, args.map) if args.map and not args.paths_of else MapAnswer()
+        sys.stderr.write("".join(f"{line}\n" for line in depmap.notes))
+        lines = _selection(root, args, rules, depmap)
     except GitError as error:
         sys.stderr.write(f"related_tests: {error}\n")
         return 2

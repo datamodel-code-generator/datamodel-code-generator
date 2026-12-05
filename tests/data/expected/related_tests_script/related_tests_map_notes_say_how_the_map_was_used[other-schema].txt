@@ -1,0 +1,2 @@
+exit status 0
+map: schema older, this script reads 1: selection without it
