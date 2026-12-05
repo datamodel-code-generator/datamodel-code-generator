@@ -25,8 +25,6 @@ from tests.main.conftest import (
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from _pytest.recwarn import WarningsRecorder
-
 
 @pytest.mark.parametrize("entry_point", ["api", "cli"])
 @pytest.mark.parametrize(
@@ -279,7 +277,7 @@ def test_allof_property_named_like_schema_keyword(output_file: Path) -> None:
 
 @pytest.mark.parametrize("order", ["child_first", "parent_first"])
 def test_allof_unsatisfiable_inherited_property_warning(
-    output_file: Path, recwarn: WarningsRecorder, order: str
+    output_file: Path, recwarn: pytest.WarningsRecorder, order: str
 ) -> None:
     """Warn once that no value satisfies a property two allOf members declare, whether its child comes first or not.
 

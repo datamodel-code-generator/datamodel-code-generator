@@ -12,8 +12,6 @@ from tests.main.conftest import JSON_SCHEMA_DATA_PATH, run_main_and_assert
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from _pytest.recwarn import WarningsRecorder
-
 
 @pytest.mark.parametrize(
     "extra_args",
@@ -27,7 +25,9 @@ if TYPE_CHECKING:
         pytest.param(["--output-model-type", "pydantic_v2.BaseModel", "--extra-fields", "allow"], id="extra_allow"),
     ],
 )
-def test_closed_pattern_properties_warning(output_file: Path, recwarn: WarningsRecorder, extra_args: list[str]) -> None:
+def test_closed_pattern_properties_warning(
+    output_file: Path, recwarn: pytest.WarningsRecorder, extra_args: list[str]
+) -> None:
     """Warn that a closed model rejects the keys its patterns admit, and name the option that checks them."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "closed_pattern_properties.json",
@@ -41,7 +41,7 @@ def test_closed_pattern_properties_warning(output_file: Path, recwarn: WarningsR
     )
 
 
-def test_closed_false_pattern_properties_no_warning(output_file: Path, recwarn: WarningsRecorder) -> None:
+def test_closed_false_pattern_properties_no_warning(output_file: Path, recwarn: pytest.WarningsRecorder) -> None:
     """Write no warning where every pattern's schema is false, since the patterns admit no key the model rejects."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "closed_false_pattern_properties.json",
@@ -55,7 +55,9 @@ def test_closed_false_pattern_properties_no_warning(output_file: Path, recwarn: 
     )
 
 
-def test_closed_pattern_properties_warning_once_per_location(output_file: Path, recwarn: WarningsRecorder) -> None:
+def test_closed_pattern_properties_warning_once_per_location(
+    output_file: Path, recwarn: pytest.WarningsRecorder
+) -> None:
     """Warn once for a closed schema parsed twice, as a property and through a ``$ref`` to that property."""
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "closed_pattern_properties_property_ref.json",

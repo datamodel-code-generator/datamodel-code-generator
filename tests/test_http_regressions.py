@@ -14,7 +14,6 @@ from datamodel_code_generator import HTTPBackend
 from datamodel_code_generator.http import _get_http_stack, _HTTPStack, _load_http_stack, get_body
 
 if TYPE_CHECKING:
-    from _pytest.monkeypatch import MonkeyPatch
     from pytest_mock import MockerFixture
 
     from datamodel_code_generator.http import _HTTPTransport, _HTTPTransportFactory
@@ -48,7 +47,7 @@ def test_http_transport_factory_is_process_cached() -> None:
 
 
 @pytest.mark.allow_direct_assert
-def test_http_stack_is_process_cached_during_concurrent_cold_start(monkeypatch: MonkeyPatch) -> None:
+def test_http_stack_is_process_cached_during_concurrent_cold_start(monkeypatch: pytest.MonkeyPatch) -> None:
     """Create only one real stack when threads select the same backend concurrently."""
     worker_count = 8
     barrier = Barrier(worker_count)
