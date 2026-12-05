@@ -31,6 +31,7 @@ class AsyncProtocolHelpers:
 
     def __init__(self, core: AsyncClientCore_1) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = AsyncClientCore.from_client(core)
 
     @cached_property
@@ -49,6 +50,7 @@ class AsyncJobsProtocols:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -77,6 +79,7 @@ class AsyncExportsProtocols:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -95,6 +98,7 @@ class AsyncJobsRunPolling:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def start(
@@ -138,6 +142,7 @@ class AsyncJobsInlinePolling:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def start(
@@ -181,6 +186,7 @@ class AsyncJobsReportPolling:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def start(
@@ -224,6 +230,7 @@ class AsyncExportsRunPolling:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def start(
@@ -275,6 +282,7 @@ class AsyncExportsLatestPolling:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def start(
@@ -314,6 +322,7 @@ class AsyncJobsTrackedPolling:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def start(

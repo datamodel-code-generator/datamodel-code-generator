@@ -21,6 +21,7 @@ class SecureResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -61,6 +62,7 @@ class SecureWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_secure_users(
@@ -86,6 +88,7 @@ class SecureWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_secure_users(
@@ -111,6 +114,7 @@ class SecureWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_secure_users(

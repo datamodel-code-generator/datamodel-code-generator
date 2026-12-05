@@ -32,6 +32,7 @@ class AsyncHeadersResource:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -237,6 +238,7 @@ class AsyncHeadersWithResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def parameter(
@@ -407,6 +409,7 @@ class AsyncHeadersWithRawResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def parameter(
@@ -577,6 +580,7 @@ class AsyncHeadersWithStreamingResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def parameter(

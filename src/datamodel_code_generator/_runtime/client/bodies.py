@@ -69,6 +69,7 @@ class BinarySource:
     __slots__ = ("_aread", "_file", "_input", "_offset", "_owned", "_used", "content_length")
 
     def __init__(self, content: AsyncBinaryBody) -> None:
+        super().__init__()
         self._input = content
         self._file = cast("IO[bytes]", content) if _is_file(content) else None
         self._aread = _async_read(content)
@@ -178,6 +179,7 @@ class BinaryContent:
     __slots__ = ("_source", "content_length", "content_type")
 
     def __init__(self, source: BinarySource) -> None:
+        super().__init__()
         self._source = source
         self.content_length = source.content_length
         self.content_type: str | None = None

@@ -22,6 +22,7 @@ class AsyncStoreResource:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -66,6 +67,7 @@ class AsyncStoreWithResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def get_files_by_file_name_by_ext(
@@ -93,6 +95,7 @@ class AsyncStoreWithRawResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def get_files_by_file_name_by_ext(
@@ -120,6 +123,7 @@ class AsyncStoreWithStreamingResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_files_by_file_name_by_ext(

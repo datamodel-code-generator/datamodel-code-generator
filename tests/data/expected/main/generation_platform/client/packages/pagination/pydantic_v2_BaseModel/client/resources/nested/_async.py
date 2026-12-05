@@ -21,6 +21,7 @@ class AsyncNestedResource:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -63,6 +64,7 @@ class AsyncNestedWithResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def list_nested(
@@ -88,6 +90,7 @@ class AsyncNestedWithRawResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def list_nested(
@@ -113,6 +116,7 @@ class AsyncNestedWithStreamingResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_nested(

@@ -51,6 +51,7 @@ class AuthResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -510,6 +511,7 @@ class AuthWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def inherited_auth(
@@ -954,6 +956,7 @@ class AuthWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def inherited_auth(
@@ -1398,6 +1401,7 @@ class AuthWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def inherited_auth(

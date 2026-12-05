@@ -32,6 +32,7 @@ class AsyncRetryResource:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -237,6 +238,7 @@ class AsyncRetryWithResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def get_safe(
@@ -409,6 +411,7 @@ class AsyncRetryWithRawResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def get_safe(
@@ -581,6 +584,7 @@ class AsyncRetryWithStreamingResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_safe(

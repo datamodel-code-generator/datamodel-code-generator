@@ -32,6 +32,7 @@ class HeadersResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -217,6 +218,7 @@ class HeadersWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def parameter(
@@ -387,6 +389,7 @@ class HeadersWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def parameter(
@@ -557,6 +560,7 @@ class HeadersWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def parameter(

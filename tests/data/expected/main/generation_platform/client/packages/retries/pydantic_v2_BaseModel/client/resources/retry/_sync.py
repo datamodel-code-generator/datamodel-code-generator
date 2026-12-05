@@ -32,6 +32,7 @@ class RetryResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -219,6 +220,7 @@ class RetryWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_safe(
@@ -391,6 +393,7 @@ class RetryWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_safe(
@@ -563,6 +566,7 @@ class RetryWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_safe(

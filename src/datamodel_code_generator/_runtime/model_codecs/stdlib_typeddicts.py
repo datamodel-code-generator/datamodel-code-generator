@@ -118,6 +118,7 @@ class TypedDictCodec(ModelCodec[T]):
 
     def __init__(self, shape: Shape, models: Mapping[type, Model]) -> None:
         """Keep the conversion shape and acquired model field maps."""
+        super().__init__()
         self.shape, self.models = shape, models
 
     def decode(self, content: bytes) -> T:

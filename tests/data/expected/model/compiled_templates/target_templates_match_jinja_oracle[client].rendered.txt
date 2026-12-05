@@ -55,13 +55,10 @@ _DEFAULTS = ClientDefaults(
 class ClientView:
     """Typed operations and request option layers sharing the root's native client."""
 
-    _core: SyncCore
-
-    @classmethod
-    def _from_core(cls, core: SyncCore) -> ClientView:
-        view = cls.__new__(cls)
-        view._core = core
-        return view
+    def __init__(self, core: SyncCore) -> None:
+        """Keep the client core the operations send through."""
+        super().__init__()
+        self._core = core
 
     def with_options(
         self,
@@ -74,7 +71,7 @@ class ClientView:
             base_url=base_url,
             timeout=timeout,
         )
-        return ClientView._from_core(core)
+        return ClientView(core)
 
     def request_raw(
         self,
@@ -129,7 +126,7 @@ class Client(ClientView):
         """Borrow the native HTTP client given, or create one this root owns and closes."""
         from ._runtime.protocols.options import HelperSettings
 
-        self._core = SyncCore.create(
+        super().__init__(SyncCore.create(
             _DEFAULTS,
             base_url=base_url,
             timeout=timeout,
@@ -138,7 +135,7 @@ class Client(ClientView):
                 "api_key": api_key,
                 "oauth 日本": oauth,
             }),
-        )
+        ))
 
     def close(self) -> None:
         """Close the native HTTP client created by this root once; borrowed clients remain caller owned."""
@@ -168,6 +165,7 @@ class ClientWithStreamingResponse:
 
     def __init__(self, core: SyncCore) -> None:
         """Keep the client core the requests send through."""
+        super().__init__()
         self._core = core
 
     def request_raw(
@@ -195,13 +193,10 @@ _DEFAULTS = ClientDefaults()
 class AsyncClientView:
     """Typed operations and request option layers sharing the root's native client."""
 
-    _core: AsyncCore
-
-    @classmethod
-    def _from_core(cls, core: AsyncCore) -> AsyncClientView:
-        view = cls.__new__(cls)
-        view._core = core
-        return view
+    def __init__(self, core: AsyncCore) -> None:
+        """Keep the client core the operations send through."""
+        super().__init__()
+        self._core = core
 
     def with_options(
         self,
@@ -214,7 +209,7 @@ class AsyncClientView:
             base_url=base_url,
             timeout=timeout,
         )
-        return AsyncClientView._from_core(core)
+        return AsyncClientView(core)
 
     async def request_raw(
         self,
@@ -244,9 +239,9 @@ class AsyncClient(AsyncClientView):
         helper_defaults: Mapping[str, HelperOptions] | None = None,
     ) -> None:
         """Borrow the native HTTP client given, or create one this root owns and closes."""
-        self._core = AsyncCore.create(
+        super().__init__(AsyncCore.create(
             _DEFAULTS,
-        )
+        ))
 
     async def aclose(self) -> None:
         """Close the native HTTP client created by this root once; borrowed clients remain caller owned."""
@@ -276,6 +271,7 @@ class AsyncClientWithStreamingResponse:
 
     def __init__(self, core: AsyncCore) -> None:
         """Keep the client core the requests send through."""
+        super().__init__()
         self._core = core
 
     def request_raw(
@@ -410,6 +406,7 @@ class ProtocolHelpers:
 
     def __init__(self, core: ClientCore_1) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = ClientCore.from_client(core)
 
     @cached_property
@@ -423,6 +420,7 @@ class PetsProtocols:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -441,6 +439,7 @@ class PetsAllPagination:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def next_page(
@@ -479,6 +478,7 @@ class JobsRunPolling:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
 
@@ -504,6 +504,7 @@ class AsyncJobsRunPolling:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def start(
@@ -1713,6 +1714,7 @@ class PetsResource:
 
     def __init__(self, core: Core) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -1774,6 +1776,7 @@ class PetsWithResponse:
 
     def __init__(self, core: Core) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @overload
@@ -1832,6 +1835,7 @@ class PetsWithRawResponse:
 
     def __init__(self, core: Core) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_pet(
@@ -1856,6 +1860,7 @@ class PetsWithStreamingResponse:
 
     def __init__(self, core: Core) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_pet(
@@ -1896,6 +1901,7 @@ class Pets:
 
     def __init__(self, core: Core) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
 === runtime.jinja2 / populated

@@ -17,6 +17,7 @@ from typing_extensions import TypeIs, TypeVar, override
 from ..model_codecs.errors import CodecError, MalformedError
 from ..model_codecs.media import LENIENT_QUOTED, essence, json_value, media_kind, typed, unquoted
 from .media import charset_text
+from .multipart import OrderedParts
 from .operations import BodyFramingError, BodyValueError, Branch, InvalidBodyError, coded, read_branch
 from .responses import HeadersView
 
@@ -48,6 +49,7 @@ class DecodedPart(Generic[T_co]):
         self, name: str | None, value: T_co, filename: str | None, content_type: str | None, headers: HeadersView
     ) -> None:
         """Keep the part as it arrived, with its value decoded."""
+        super().__init__()
         self._name = name
         self._value = value
         self._filename = filename
@@ -98,19 +100,10 @@ class DecodedPart(Generic[T_co]):
         return self._name, self._value, self._filename, self._content_type, self._headers
 
 
-class MultipartData(Generic[T_co]):
+class MultipartData(OrderedParts[DecodedPart[T_co]]):
     """The parts of a multipart response in their order; its representation counts them and shows nothing else."""
 
-    __slots__ = ("_parts",)
-
-    def __init__(self, parts: tuple[DecodedPart[T_co], ...]) -> None:
-        """Keep the parts in their order."""
-        self._parts = parts
-
-    @property
-    def parts(self) -> tuple[DecodedPart[T_co], ...]:
-        """Return the parts in their order."""
-        return self._parts
+    __slots__ = ()
 
     @override
     def __eq__(self, other: object) -> bool:
@@ -244,6 +237,7 @@ class PartDecoder(Generic[T_co]):
 
         A member the direction excludes, write-only in a response, has no part to read.
         """
+        super().__init__()
         self.name = name
         self._read = read
         self.repeated = repeated
@@ -329,6 +323,7 @@ class PartsReader(Generic[T]):
 
     def __init__(self, parts: tuple[PartDecoder[T], ...], additional: PartDecoder[T] | None = None) -> None:
         """Keep the decoder of each declared member and of any other part."""
+        super().__init__()
         self._declared = {part.name: part for part in parts}
         self._additional = additional
 

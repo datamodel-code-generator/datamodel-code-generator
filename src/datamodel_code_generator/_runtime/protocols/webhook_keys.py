@@ -32,6 +32,11 @@ class SealedKey(Sealed):
 
     _id: str
 
+    def __init__(self, key_id: str) -> None:
+        """Keep the id, which the concrete key has checked with its material."""
+        super().__init__()
+        self._id = key_id
+
     @property
     def id(self) -> str:
         """Return the id that key-id headers and matched_key_id name."""
@@ -57,8 +62,8 @@ class HmacKey(SealedKey):
         if type(secret) is not bytes:
             msg = "secret must be bytes"
             raise TypeError(msg)
-        object.__setattr__(self, "_id", checked)
-        object.__setattr__(self, "_secret", secret)
+        super().__init__(checked)
+        self._secret = secret
 
     @property
     def secret(self) -> bytes:

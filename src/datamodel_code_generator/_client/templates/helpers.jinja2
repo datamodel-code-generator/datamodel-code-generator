@@ -30,6 +30,7 @@ class {{ group.name }}:
 
     def __init__(self, core: {{ group.core }}) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = {% if group.wrap %}{{ group.wrap }}.from_client(core){% else %}core{% endif %}
 {%- for child in group.children %}
 
@@ -47,6 +48,7 @@ class {{ helper.name }}:
 
     def __init__(self, core: {{ core }}) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 {%- for method in helper.methods %}
 

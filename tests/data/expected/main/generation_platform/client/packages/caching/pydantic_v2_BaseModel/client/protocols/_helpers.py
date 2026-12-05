@@ -23,6 +23,7 @@ class ProtocolHelpers:
 
     def __init__(self, core: ClientCore_1) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = ClientCore.from_client(core)
 
     @cached_property
@@ -46,6 +47,7 @@ class UsersProtocols:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -69,6 +71,7 @@ class CartsProtocols:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -82,6 +85,7 @@ class SecureProtocols:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -95,6 +99,7 @@ class UsersProfileCache:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def fetch(
@@ -121,6 +126,7 @@ class UsersDatedCache:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def fetch(
@@ -147,6 +153,7 @@ class UsersListingCache:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def fetch(
@@ -172,6 +179,7 @@ class CartsCurrentCache:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def fetch(
@@ -196,6 +204,7 @@ class SecureProfileCache:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def fetch(

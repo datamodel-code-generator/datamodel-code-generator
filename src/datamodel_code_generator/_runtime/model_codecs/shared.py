@@ -60,6 +60,7 @@ class ValidatingCodec(ModelCodec[T]):
 
     def __init__(self, type_: TypeForm[Any]) -> None:
         """Keep the generated type; the backend builds its native reader on first use and shares it by identity."""
+        super().__init__()
         self.type = type_
 
     def assemble(self, fields: Mapping[str, object]) -> T:

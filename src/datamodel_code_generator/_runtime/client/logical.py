@@ -56,6 +56,7 @@ class Ready(Generic[T]):
     __slots__ = ("_items",)
 
     def __init__(self, items: Generator[T, None, None]) -> None:
+        super().__init__()
         self._items = items
 
     def __aiter__(self) -> Ready[T]:
@@ -105,6 +106,7 @@ class OperationSession:
     """The earliest absolute deadline and send count shared by a helper's calls."""
 
     def __init__(self, *, total_timeout: float | None, clock: Clock) -> None:
+        super().__init__()
         self.started = clock.monotonic()
         self.deadline: Budget | None = total_deadline(total_timeout, self.started, clock)
         self.sends = 0
@@ -116,6 +118,7 @@ class LogicalCallContext:
     session: OperationSession | None = None
 
     def __init__(self, settings: Settings, operation_id: str | None = None) -> None:
+        super().__init__()
         self.settings = settings
         self.monotonic = settings.clock.monotonic
         self.started = self.monotonic()

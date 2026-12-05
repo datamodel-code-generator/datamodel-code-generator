@@ -37,6 +37,7 @@ class AsyncProtocolHelpers:
 
     def __init__(self, core: AsyncClientCore_1) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = AsyncClientCore.from_client(core)
 
     @cached_property
@@ -80,6 +81,7 @@ class AsyncUsersProtocols:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -103,6 +105,7 @@ class AsyncLooseProtocols:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -121,6 +124,7 @@ class AsyncNestedProtocols:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -134,6 +138,7 @@ class AsyncLabelsProtocols:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -152,6 +157,7 @@ class AsyncArchiveProtocols:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -165,6 +171,7 @@ class AsyncStatusesProtocols:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -178,6 +185,7 @@ class AsyncSecureProtocols:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -191,6 +199,7 @@ class AsyncUsersAllPagination:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def page(
@@ -271,6 +280,7 @@ class AsyncUsersByHeaderPagination:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def page(
@@ -351,6 +361,7 @@ class AsyncUsersSearchPagination:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def page(
@@ -437,6 +448,7 @@ class AsyncLooseAllPagination:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def page(
@@ -511,6 +523,7 @@ class AsyncLooseTokensPagination:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def page(
@@ -585,6 +598,7 @@ class AsyncNestedAllPagination:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def page(
@@ -659,6 +673,7 @@ class AsyncLabelsAllPagination:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def page(
@@ -733,6 +748,7 @@ class AsyncLabelsSetsPagination:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def page(
@@ -807,6 +823,7 @@ class AsyncArchiveAllPagination:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def page(
@@ -881,6 +898,7 @@ class AsyncStatusesAllPagination:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def page(
@@ -955,6 +973,7 @@ class AsyncSecureUsersPagination:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def page(

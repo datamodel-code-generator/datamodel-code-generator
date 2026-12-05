@@ -364,6 +364,7 @@ class _Request:
     __slots__ = ("cookies", "headers", "path", "query")
 
     def __init__(self) -> None:
+        super().__init__()
         self.path: dict[str, str] = {}
         self.query: list[str] = []
         self.headers: list[tuple[str, str]] = []
@@ -532,6 +533,7 @@ class _Replayed:
     __slots__ = ("_attempt", "_source")
 
     def __init__(self, attempt: SyncContent, source: BodySource) -> None:
+        super().__init__()
         self._attempt: SyncContent | None = attempt
         self._source = source
 
@@ -550,6 +552,7 @@ class _AsyncReplayed:
     __slots__ = ("_attempt", "_source")
 
     def __init__(self, attempt: AsyncContent, source: BodySource) -> None:
+        super().__init__()
         self._attempt: AsyncContent | None = attempt
         self._source = source
 
@@ -842,6 +845,7 @@ class _Shared(Generic[AdapterT]):
     """The native client and construction ownership shared by root and option views."""
 
     def __init__(self, defaults: ClientDefaults, http_client: AdapterT, *, created: bool) -> None:
+        super().__init__()
         self.http_client = http_client
         self.created = created
         self.closed = False
@@ -867,6 +871,7 @@ class Core(Generic[AdapterT, HandleT]):
     _CLOSE_ERRORS: ClassVar[type[BaseException]] = SDKError
 
     def __init__(self, shared: _Shared[AdapterT], settings: Settings) -> None:
+        super().__init__()
         self._shared = shared
         self._settings = settings
         self._urls: dict[int, tuple[tuple[ServerPlan, ...], str]] = {}

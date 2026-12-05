@@ -23,6 +23,7 @@ class AsyncProtocolHelpers:
 
     def __init__(self, core: AsyncClientCore_1) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = AsyncClientCore.from_client(core)
 
     @cached_property
@@ -46,6 +47,7 @@ class AsyncUsersProtocols:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -69,6 +71,7 @@ class AsyncCartsProtocols:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -82,6 +85,7 @@ class AsyncSecureProtocols:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -95,6 +99,7 @@ class AsyncUsersProfileCache:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def fetch(
@@ -121,6 +126,7 @@ class AsyncUsersDatedCache:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def fetch(
@@ -147,6 +153,7 @@ class AsyncUsersListingCache:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def fetch(
@@ -172,6 +179,7 @@ class AsyncCartsCurrentCache:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def fetch(
@@ -196,6 +204,7 @@ class AsyncSecureProfileCache:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def fetch(

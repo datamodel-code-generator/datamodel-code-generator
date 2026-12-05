@@ -62,6 +62,7 @@ class Credentials:
 
     def __init__(self, values: Mapping[str, object]) -> None:
         """Keep the credentials given, leaving out None."""
+        super().__init__()
         self.values = {name: value for name, value in values.items() if value is not None}
 
     def selected(

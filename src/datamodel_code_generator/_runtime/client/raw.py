@@ -123,6 +123,7 @@ class ReceivedBody:
     __slots__ = ("chunks", "problem", "size", "success", "truncated")
 
     def __init__(self, *, success: bool) -> None:
+        super().__init__()
         self.success = success
         self.chunks: list[bytes] = []
         self.size = 0
@@ -148,6 +149,7 @@ class _Download:
     """One temporary download, kept where its thread created it, and the chunks waiting for its next write."""
 
     def __init__(self) -> None:
+        super().__init__()
         self.created: tuple[BinaryIO, Path] | None = None
         self.parts: list[bytes] = []
         self.size = 0
@@ -243,6 +245,7 @@ class _Raw(Generic[SourceT, HandleT]):
         call: LogicalCallContext,
     ) -> None:
         """Keep response metadata, status classification, the decoded and raw body sources, and release."""
+        super().__init__()
         self._call = call
         self._info = info
         self._decoder = decoder

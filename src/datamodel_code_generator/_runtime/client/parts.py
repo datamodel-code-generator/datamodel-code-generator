@@ -47,6 +47,7 @@ class PartPlan:
         text: bool = False,
     ) -> None:
         """Keep the member's name, kind, repeats, codec, media, style, and whether its file parts may be text."""
+        super().__init__()
         self.name = name
         self.kind: PartKind = kind
         self.repeated = repeated

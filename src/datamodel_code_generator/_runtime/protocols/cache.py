@@ -229,6 +229,7 @@ class _Fetch(Generic[T]):
         its identity covers. A request naming other headers than a stored one never shares its entries, whichever was
         stored first.
         """
+        super().__init__()
         self.plan, self.clock = plan, core.clock
         self.started = self.clock.monotonic()
         self.requested_at = 0.0

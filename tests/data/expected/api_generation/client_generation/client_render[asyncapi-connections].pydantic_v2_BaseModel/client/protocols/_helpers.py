@@ -22,6 +22,7 @@ class ProtocolHelpers:
 
     def __init__(self, core: ClientCore_1) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = ClientCore.from_client(core)
 
     @cached_property
@@ -60,6 +61,7 @@ class V1DeskRegionWebsocket:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def connect(
@@ -87,6 +89,7 @@ class PrimaryWebsocket:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def connect(
@@ -110,6 +113,7 @@ class SecondaryWebsocket:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def connect(
@@ -133,6 +137,7 @@ class RemoteWebsocket:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def connect(
@@ -156,6 +161,7 @@ class V1MirrorWebsocket:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def connect(
@@ -181,6 +187,7 @@ class V1LevelsWebsocket:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def connect(

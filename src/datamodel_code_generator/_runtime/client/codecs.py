@@ -66,6 +66,7 @@ class ResponseHeaders(Generic[T_co, M_co]):
         headers: tuple[tuple[str, tuple[tuple[str, HeaderBranch[T_co, M_co]], ...]], ...],
     ) -> None:
         """Keep every declared response key and, for each header name, the statuses that declare it."""
+        super().__init__()
         self._operation_id = operation_id
         self._keys = keys
         self._headers = {name.lower(): dict(branches) for name, branches in headers}

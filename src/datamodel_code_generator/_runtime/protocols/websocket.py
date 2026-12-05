@@ -364,6 +364,7 @@ class _Sockets(Generic[SendT, RecvT]):
         call: LogicalCallContext,
     ) -> None:
         """Start an open session on the connection a 101 handed over."""
+        super().__init__()
         self._plan = plan
         self._sends = plan.send_routes or _routes(plan.send_codec, plan.send_frame, encoder=plan.encoder)
         received = plan.receive_routes or _routes(

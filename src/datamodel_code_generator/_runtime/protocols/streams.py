@@ -251,6 +251,7 @@ class _Lines:
 
     def __init__(self) -> None:
         """Start before the first byte."""
+        super().__init__()
         self._parts: list[bytes] = []
 
     def split(self, chunk: bytes) -> list[bytes]:
@@ -514,6 +515,7 @@ class _Events(Generic[T]):
         reopened: bool,
     ) -> None:
         """Start before the first event of an open or reopen response, at the position the stream continues from."""
+        super().__init__()
         self._client = client
         self._plan = plan
         self._resume = resume = plan.resume

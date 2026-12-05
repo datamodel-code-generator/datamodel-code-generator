@@ -25,13 +25,10 @@ _DEFAULTS = {{ defaults.constructor }}()
 class {{ name }}View:
     """Typed operations and request option layers sharing the root's native client."""
 
-    _core: {{ core }}
-
-    @classmethod
-    def _from_core(cls, core: {{ core }}) -> {{ name }}View:
-        view = cls.__new__(cls)
-        view._core = core
-        return view
+    def __init__(self, core: {{ core }}) -> None:
+        """Keep the client core the operations send through."""
+        super().__init__()
+        self._core = core
 
     def with_options(
         self,
@@ -46,7 +43,7 @@ class {{ name }}View:
             {{ argument.name }}={{ argument.name }},
 {%- endfor %}
         )
-        return {{ name }}View._from_core(core)
+        return {{ name }}View(core)
 
     {% if asynchronous %}async {% endif %}def request_raw(
         self,
@@ -107,7 +104,7 @@ class {{ name }}({{ name }}View):
 {%- if helper_settings %}
         from {{ helper_settings }} import HelperSettings
 {% endif %}
-        self._core = {{ core }}.create(
+        super().__init__({{ core }}.create(
             _DEFAULTS,
 {%- for argument in create %}
             {{ argument.keyword }}={{ argument.value }},
@@ -119,7 +116,7 @@ class {{ name }}({{ name }}View):
 {%- endfor %}
             }),
 {%- endif %}
-        )
+        ))
 {%- if asynchronous %}
 
     async def aclose(self) -> None:
@@ -174,6 +171,7 @@ class {{ name }}WithStreamingResponse:
 
     def __init__(self, core: {{ core }}) -> None:
         """Keep the client core the requests send through."""
+        super().__init__()
         self._core = core
 
     def request_raw(

@@ -33,6 +33,7 @@ class {{ view.name }}:
 
     def __init__(self, core: {{ core }}) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 {%- for attribute in view.attributes %}
 

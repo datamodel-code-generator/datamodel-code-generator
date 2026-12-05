@@ -21,6 +21,7 @@ class BodyBindings:
     __slots__ = ("_entries",)
 
     def __init__(self) -> None:
+        super().__init__()
         self._entries: dict[int, tuple[object, BinarySource]] = {}
 
     def bind(self, body: object, *, asynchronous: bool = False) -> BinarySource:
@@ -55,6 +56,7 @@ class BoundBody:
     __slots__ = ("_aencode", "_bindings", "_encode", "_pieces")
 
     def __init__(self, pieces: list[bytes | BinarySource], bindings: BodyBindings) -> None:
+        super().__init__()
         self._pieces = pieces
         self._bindings = bindings
         self._encode: Callable[[SyncContent], SyncContent] | None = None

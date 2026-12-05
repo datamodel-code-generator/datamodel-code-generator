@@ -100,6 +100,7 @@ class StepLock:
 
     def __init__(self, helper_id: str) -> None:
         """Start an open handle that runs no step."""
+        super().__init__()
         self._helper_id = helper_id
         self._lock = threading.Lock()
         self._closed = False
@@ -298,6 +299,7 @@ class HelperSettings:
         allowed_origins: Sequence[Origin] | None = None,
     ) -> None:
         """Copy the mappings and the origins, so that later changes to the caller's leave the client's alone."""
+        super().__init__()
         self.defaults: Mapping[str, HelperOptions] = MappingProxyType(dict(defaults or {}))
         self.cache_stores: Mapping[str, object] = MappingProxyType(dict(cache_stores or {}))
         self.allowed_origins: tuple[Origin, ...] = tuple(dict.fromkeys(allowed_origins or ()))

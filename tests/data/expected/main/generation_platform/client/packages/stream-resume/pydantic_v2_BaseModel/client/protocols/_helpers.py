@@ -28,6 +28,7 @@ class ProtocolHelpers:
 
     def __init__(self, core: ClientCore_1) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = ClientCore.from_client(core)
 
     @cached_property
@@ -71,6 +72,7 @@ class SearchesProtocols:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -89,6 +91,7 @@ class FeedProtocols:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -107,6 +110,7 @@ class EventsProtocols:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -130,6 +134,7 @@ class RoomsProtocols:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -143,6 +148,7 @@ class RecordsProtocols:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -156,6 +162,7 @@ class TopicsProtocols:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -169,6 +176,7 @@ class MarksProtocols:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -202,6 +210,7 @@ class SearchesTicksSse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def open(
@@ -252,6 +261,7 @@ class FeedLiveSse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def open(
@@ -302,6 +312,7 @@ class EventsLiveSse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def open(
@@ -348,6 +359,7 @@ class EventsPlainSse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def open(
@@ -374,6 +386,7 @@ class EventsTrackedSse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def open(
@@ -416,6 +429,7 @@ class RoomsLiveSse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def open(
@@ -462,6 +476,7 @@ class RecordsAllNdjson:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def open(
@@ -504,6 +519,7 @@ class FeedTicksSse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def open(
@@ -554,6 +570,7 @@ class TopicsMarksSse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def open(
@@ -600,6 +617,7 @@ class MarksScopedSse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def open(
@@ -646,6 +664,7 @@ class MarksNamedSse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def open(
@@ -692,6 +711,7 @@ class MarksDeepSse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def open(
@@ -738,6 +758,7 @@ class MarksBoundSse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def open(
@@ -784,6 +805,7 @@ class MarksDeepboundSse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def open(
@@ -830,6 +852,7 @@ class SearchesKeyedSse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def open(

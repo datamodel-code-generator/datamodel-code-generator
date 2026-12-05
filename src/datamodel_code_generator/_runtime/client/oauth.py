@@ -200,6 +200,7 @@ class _Provider(TokenSource):
         http_client: httpx2.Client | httpx2.AsyncClient | None,
         clock: Clock | None,
     ) -> None:
+        super().__init__()
         _text(client_id, "client_id")
         if client_auth_method not in {"none", "client_secret_basic", "client_secret_post"}:
             raise ConfigurationError(field_path=("client_auth_method",), reason="invalid_value")

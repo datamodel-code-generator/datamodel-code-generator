@@ -50,6 +50,7 @@ PYRIGHT_RULES: Final = (
     "reportImplicitStringConcatenation",
     "reportMissingModuleSource",
     "reportPropertyTypeMismatch",
+    "reportUninitializedInstanceVariable",
     "reportUnnecessaryTypeIgnoreComment",
     "reportUnreachable",
 )
@@ -65,14 +66,15 @@ PYREFLY_ERRORS: Final = (
     "implicitly-defined-attribute",
     "unnecessary-type-conversion",
     "unreachable-except-clause",
+    "uninitialized-instance-variable",
     "unused-import",
 )
 """The kinds Pyrefly's strict preset leaves as warnings or off that the runs report as errors, as Pyrefly exits 0 on
 warnings."""
-PYRIGHT_PACKAGE_RULES: Final = ("reportUnusedCallResult",)
+PYRIGHT_PACKAGE_RULES: Final = ("reportMissingSuperCall", "reportUnusedCallResult")
 PYREFLY_PACKAGE_ERRORS: Final = ("unused-call-result", "unused-parameter")
-"""The rules and kinds the runs report only in generated packages, not in the samples, whose calls made for their effect
-and unused parameters are code users write."""
+"""The rules and kinds the runs report only in generated packages, not in the samples, whose calls made for their
+effect, unused parameters and initializers that skip `object.__init__` are code users write."""
 TIMEOUT: Final = 600
 BIN = Path(sys.executable).parent
 _MYPY = re.compile(r"^(\S+?):(\d+): error: .*\[([\w-]+)\]$", re.MULTILINE)

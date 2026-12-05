@@ -51,8 +51,8 @@ class Ed25519Key(SealedKey):
 
     def __init__(self, *, id: str, public_key: Ed25519PublicKey) -> None:  # noqa: A002
         """Keep the id and the public key itself, refusing a private key, bytes, text, or any other type."""
-        object.__setattr__(self, "_id", _checked(id, public_key, Ed25519PublicKey))
-        object.__setattr__(self, "_public_key", public_key)
+        super().__init__(_checked(id, public_key, Ed25519PublicKey))
+        self._public_key = public_key
 
     @property
     def public_key(self) -> Ed25519PublicKey:
@@ -73,8 +73,8 @@ class RSAPSSKey(SealedKey):
 
     def __init__(self, *, id: str, public_key: RSAPublicKey) -> None:  # noqa: A002
         """Keep the id and the public key itself, refusing a private key, bytes, text, or any other type."""
-        object.__setattr__(self, "_id", _checked(id, public_key, RSAPublicKey))
-        object.__setattr__(self, "_public_key", public_key)
+        super().__init__(_checked(id, public_key, RSAPublicKey))
+        self._public_key = public_key
 
     @property
     def public_key(self) -> RSAPublicKey:
