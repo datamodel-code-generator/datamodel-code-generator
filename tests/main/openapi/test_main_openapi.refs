@@ -1216,6 +1216,7 @@ pydantic_v2.BaseModel-extra_args0-None	main/openapi/main_openapi/discriminator_m
 pydantic_v2.BaseModel-extra_args1-None	main/openapi/main_openapi/discriminator_missing_sentinel[pydantic_v2.BaseModel-extra_args1-None].py
 pydantic_v2.BaseModel-extra_args2-None	main/openapi/main_openapi/discriminator_missing_sentinel[pydantic_v2.BaseModel-extra_args2-None].py
 pydantic_v2.BaseModel-extra_args3-2.14	main/openapi/main_openapi/discriminator_missing_sentinel[pydantic_v2.BaseModel-extra_args3-2.14].py
+pydantic_v2.BaseModel-extra_args6-None	main/openapi/main_openapi/discriminator_missing_sentinel[pydantic_v2.BaseModel-extra_args6-None].py
 pydantic_v2.dataclass-extra_args4-None	main/openapi/main_openapi/discriminator_missing_sentinel[pydantic_v2.dataclass-extra_args4-None].py
 pydantic_v2.dataclass-extra_args5-None	main/openapi/main_openapi/discriminator_missing_sentinel[pydantic_v2.dataclass-extra_args5-None].py
 [test_main_openapi_discriminator_msgspec_default]

@@ -1,0 +1,40 @@
+[[change]]
+id = "missing-sentinel-outside-discriminated-unions"
+category = "experimental"
+title = "`--use-missing-sentinel` writes `MISSING` outside a discriminated union"
+summary = "A field with a discriminated union and the `MISSING` default wrote `Cat | Dog | MISSING = Field(MISSING, discriminator='type')`, which Pydantic 2.12 and 2.13 refuse at import (\"The core schema type 'missing-sentinel' is not a valid discriminated union variant\"), so the module did not load on the Pydantic the unset target and `--target-pydantic-version 2.12` admit. Such a field now writes the discriminator on its union, before `MISSING` joins it: `Annotated[Cat | Dog, Field(discriminator='type')] | MISSING = MISSING`; its other `Field()` arguments, such as an alias or a description, stay in its own `Field()`. Pydantic 2.14 validates, dumps and describes both forms alike, so every target writes the new form. Field names, required-ness, defaults and the values of valid payloads stay the same."
+refs = ["#7794"]
+decision = ["#7794"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.use-missing-sentinel"] }
+covers = [
+    "main/openapi/main_openapi/discriminator_missing_sentinel[pydantic_v2.BaseModel-extra_args0-None].py",
+    "main/openapi/main_openapi/discriminator_missing_sentinel[pydantic_v2.BaseModel-extra_args1-None].py",
+    "main/openapi/main_openapi/discriminator_missing_sentinel[pydantic_v2.BaseModel-extra_args2-None].py",
+    "main/openapi/main_openapi/discriminator_missing_sentinel[pydantic_v2.BaseModel-extra_args3-2.14].py",
+    "main/openapi/main_openapi/discriminator_missing_sentinel[pydantic_v2.BaseModel-extra_args6-None].py",
+    "main/openapi/main_openapi/discriminator_missing_sentinel[pydantic_v2.dataclass-extra_args4-None].py",
+    "main/openapi/main_openapi/discriminator_missing_sentinel[pydantic_v2.dataclass-extra_args5-None].py",
+    "main/openapi/main_openapi/discriminator_optional_literal[discriminator_optional_literal_nested-pydantic_v2.BaseModel-optional_args4].py",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_discrim~29431e38.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_discrim~364a9c77.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_openapi_discrim~d762e43b.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~3d4e9d52.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~690b150d.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~890a715d.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_dis~662235b7.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_dis~a471f212.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_openapi_dis~d6e9f700.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~052705b6.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~3b88438c.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~97ed5972.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_discriminato~652cfd98.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_discriminato~9638744f.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_discriminato~ccdb02be.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_discriminator_mi~0f1718dd.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_discriminator_mi~232f295e.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_discriminator_mi~f3e76fd1.errors.txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_discriminator_missing_sentinel.yaml].txt",
+]

@@ -10290,6 +10290,7 @@ def test_main_openapi_discriminator_optional_literal(
         ("pydantic_v2.BaseModel", ("--target-pydantic-version", "2.14"), "2.14"),
         ("pydantic_v2.dataclass", (), None),
         ("pydantic_v2.dataclass", ("--use-annotated",), None),
+        ("pydantic_v2.BaseModel", ("--use-default-kwarg",), None),
     ],
 )
 def test_main_openapi_discriminator_missing_sentinel(

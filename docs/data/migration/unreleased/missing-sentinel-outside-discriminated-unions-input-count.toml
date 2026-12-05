@@ -1,0 +1,9 @@
+[[change]]
+id = "missing-sentinel-outside-discriminated-unions-input-count"
+category = "docs-text"
+title = "The payload checks discover one more schema input"
+summary = "The input of the `--use-missing-sentinel` discriminated union cases joins the schema files the payload checks read."
+refs = ["#7794"]
+covers = [
+    "main/payload_validation/cases_cover_discovered_schema_files.txt",
+]
