@@ -49,6 +49,7 @@ covers = [
     "api_generation/client_cli/options[generate-client].client.py",
     "api_generation/client_cli/pyproject_protocols_file.helpers.py",
     "api_generation/client_cli/shared_models_jobs.client.py",
+    "api_generation/client_fields_shared_refs/client_fields_shared_refs.txt",
     "api_generation/client_generation/client_helper_spellings[pagination-root-pagination-documents-helper-documents].client/",
     "api_generation/client_generation/client_helper_spellings[references-self-references-reference-spellings].client/",
     "api_generation/client_generation/client_render[asyncapi-connections].pydantic_v2_BaseModel/",
@@ -251,6 +252,7 @@ covers = [
     "api_generation/generate_targets/generate_server_without_output_settings[keywords].python/",
     "api_generation/generate_targets/generate_server_without_output_settings[loaded].python/",
     "api_generation/generate_targets/generate_server_without_output_settings[settings-path].python/",
+    "main/main_watch/watch_cli_regenerates_client_job_on_change.py",
     "model/compiled_templates/target_templates_match_jinja_oracle[client].rendered.txt",
     "model_codecs/wire_values/runtime_imports_stay_embeddable.txt",
 ]
