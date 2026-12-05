@@ -9,13 +9,13 @@ from typing import Annotated, Final, Generic, TypedDict
 from fastapi import APIRouter, Depends, Query, Security, params
 from fastapi.responses import Response
 
-from .. import security as security_2
 from .._generated import contract
 from .._generated.contract import OperationDependencies
 from .._runtime.server.application import Wiring, build, checked
 from .._runtime.server.responses import dispatch
 from .._runtime.server.security import AsyncAuthorize, Authorize, PrincipalT
 from .._runtime.server.security import authenticate as authenticate_1
+from ..security import api_key
 from ..services import SecurityService
 
 
@@ -40,11 +40,11 @@ def _add_authenticate(
 
     async def authenticate_principal(
         *,
-        api_key: Annotated[str | None, Security(security_2.api_key)],
+        api_key_1: Annotated[str | None, Security(api_key)],
     ) -> PrincipalT:
         return await authenticate_1(
             ((('api_key', ()),),),
-            {'api_key': api_key},
+            {'api_key': api_key_1},
             authenticate_authorize,
             'APIKey',
         )

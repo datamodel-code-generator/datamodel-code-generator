@@ -9,15 +9,15 @@ from typing import Final, Never
 
 import models
 
-from .. import _operations
 from .._generated import model_bindings
+from .._operations import OPERATION_0
 from .._runtime.protocols.references import OperationRef
 from .._runtime.protocols.websocket import ChannelPlan
 
 SOCKET_0: Final[ChannelPlan[models.QuotesQuotePayload, Never]] = ChannelPlan(
     helper_id='quotes',
     operation=OperationRef(pointer='/channels/quotes'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     fingerprint='a3f1176f7123e69e91952ac3b660da92c92a61abe21070c50ec874f1e86574d9',
     encoder=model_bindings.codec_0,
     receive_codec='none',

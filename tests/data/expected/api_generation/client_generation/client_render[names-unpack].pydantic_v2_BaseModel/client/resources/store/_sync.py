@@ -10,8 +10,8 @@ from functools import cached_property
 
 from typing_extensions import Unpack
 
-from ... import _operations
 from ..._generated.client_arguments import KEYWORDS_1, Operation1Arguments
+from ..._operations import OPERATION_1
 from ..._runtime.client.client import ClientCore
 from ...responses import RawResponse, Response
 from ...types.store import GetFilesByFileNameByExtResponse
@@ -22,6 +22,7 @@ class StoreResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -48,7 +49,7 @@ class StoreResource:
         """
         KEYWORDS_1.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (
                 kwargs['fileName'],
                 kwargs['ext'],
@@ -64,6 +65,7 @@ class StoreWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_files_by_file_name_by_ext(
@@ -75,7 +77,7 @@ class StoreWithResponse:
         """
         KEYWORDS_1.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (
                 kwargs['fileName'],
                 kwargs['ext'],
@@ -91,6 +93,7 @@ class StoreWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_files_by_file_name_by_ext(
@@ -102,7 +105,7 @@ class StoreWithRawResponse:
         """
         KEYWORDS_1.check(kwargs)
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (
                 kwargs['fileName'],
                 kwargs['ext'],
@@ -118,6 +121,7 @@ class StoreWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_files_by_file_name_by_ext(
@@ -129,7 +133,7 @@ class StoreWithStreamingResponse:
         """
         KEYWORDS_1.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (
                 kwargs['fileName'],
                 kwargs['ext'],

@@ -10,7 +10,7 @@ from typing import Final
 
 import models
 
-from .. import _operations
+from .._operations import OPERATION_0, OPERATION_2, OPERATION_3
 from .._runtime.protocols.pagination import CountPlan, PageBinding, PaginationPlan
 from .._runtime.protocols.records import (
     BodySelector,
@@ -91,7 +91,7 @@ def _items_8(
 PLAN_0: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
     helper_id='users.offsets',
     operation=OperationRef(pointer='/paths/~1users/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_0,
     items_selector=BodySelector(pointer='/data'),
     continuation=CountPlan(
@@ -111,7 +111,7 @@ PLAN_0: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
 PLAN_1: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
     helper_id='users.items',
     operation=OperationRef(pointer='/paths/~1users/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_1,
     items_selector=BodySelector(pointer='/data'),
     continuation=CountPlan(
@@ -128,7 +128,7 @@ PLAN_1: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
 PLAN_2: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
     helper_id='users.loose',
     operation=OperationRef(pointer='/paths/~1users/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_2,
     items_selector=BodySelector(pointer='/data'),
     continuation=CountPlan(
@@ -145,7 +145,7 @@ PLAN_2: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
 PLAN_3: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
     helper_id='users.pages',
     operation=OperationRef(pointer='/paths/~1users/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_3,
     items_selector=BodySelector(pointer='/data'),
     continuation=CountPlan(
@@ -162,7 +162,7 @@ PLAN_3: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
 PLAN_4: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
     helper_id='users.counted',
     operation=OperationRef(pointer='/paths/~1users/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_4,
     items_selector=BodySelector(pointer='/data'),
     continuation=CountPlan(
@@ -179,7 +179,7 @@ PLAN_4: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
 PLAN_5: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
     helper_id='users.by_header',
     operation=OperationRef(pointer='/paths/~1users/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_5,
     items_selector=BodySelector(pointer='/data'),
     continuation=CountPlan(
@@ -196,7 +196,7 @@ PLAN_5: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
 PLAN_6: Final[PaginationPlan[models.User, SearchResponse]] = PaginationPlan(
     helper_id='searches.all',
     operation=OperationRef(pointer='/paths/~1searches/post'),
-    call=_operations.OPERATION_2,
+    call=OPERATION_2,
     items=_items_6,
     items_selector=BodySelector(pointer='/data'),
     continuation=CountPlan(
@@ -213,7 +213,7 @@ PLAN_6: Final[PaginationPlan[models.User, SearchResponse]] = PaginationPlan(
 PLAN_7: Final[PaginationPlan[models.User, FindResponse]] = PaginationPlan(
     helper_id='finds.all',
     operation=OperationRef(pointer='/paths/~1finds/get'),
-    call=_operations.OPERATION_3,
+    call=OPERATION_3,
     items=_items_7,
     items_selector=BodySelector(pointer='/data'),
     continuation=CountPlan(
@@ -230,7 +230,7 @@ PLAN_7: Final[PaginationPlan[models.User, FindResponse]] = PaginationPlan(
 PLAN_8: Final[PaginationPlan[models.User, ListUsersResponse]] = PaginationPlan(
     helper_id='users.positions',
     operation=OperationRef(pointer='/paths/~1users/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     items=_items_8,
     items_selector=BodySelector(pointer='/data'),
     continuation=CountPlan(

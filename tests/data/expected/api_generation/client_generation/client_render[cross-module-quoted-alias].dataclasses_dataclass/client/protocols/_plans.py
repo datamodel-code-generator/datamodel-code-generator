@@ -10,8 +10,8 @@ from typing import Final
 
 from models import a
 
-from .. import _operations
 from .._generated import model_bindings
+from .._operations import OPERATION_2, OPERATION_3
 from .._runtime.protocols.pagination import CursorPlan, PaginationPlan
 from .._runtime.protocols.records import BodySelector, ParameterTarget
 from .._runtime.protocols.references import OperationRef
@@ -29,7 +29,7 @@ def _items_0(
 PLAN_0: Final[PaginationPlan[a.Event, PageEventsResponse]] = PaginationPlan(
     helper_id='events.all',
     operation=OperationRef(pointer='/paths/~1events~1pages/get'),
-    call=_operations.OPERATION_2,
+    call=OPERATION_2,
     items=_items_0,
     items_selector=BodySelector(pointer='/data'),
     continuation=CursorPlan(
@@ -45,7 +45,7 @@ PLAN_0: Final[PaginationPlan[a.Event, PageEventsResponse]] = PaginationPlan(
 STREAM_0: Final[EventPlan[a.Event]] = EventPlan(
     helper_id='events.stream_events',
     operation=OperationRef(pointer='/paths/~1events~1stream/get'),
-    call=_operations.OPERATION_3,
+    call=OPERATION_3,
     media='application/jsonl',
     event=model_bindings.codec_12,
     kind='ndjson',

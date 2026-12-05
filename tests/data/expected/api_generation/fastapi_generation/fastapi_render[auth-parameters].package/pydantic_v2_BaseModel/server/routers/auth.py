@@ -9,7 +9,6 @@ from typing import Annotated, Final, Generic, TypedDict
 from fastapi import APIRouter, Cookie, Depends, Header, Query, Security, params
 from fastapi.responses import Response
 
-from .. import security
 from .._generated import contract
 from .._generated.contract import OperationDependencies
 from .._runtime.server.application import Wiring, build, checked
@@ -20,6 +19,9 @@ from .._runtime.server.security import (
     PrincipalT,
     authenticate,
 )
+from ..security import cookie as cookie_1
+from ..security import header as header_1
+from ..security import query as query_1
 from ..services import AuthService
 
 
@@ -44,7 +46,7 @@ def _add_header(
 
     async def header_principal(
         *,
-        header: Annotated[str | None, Security(security.header)],
+        header: Annotated[str | None, Security(header_1)],
     ) -> PrincipalT:
         return await authenticate(
             ((('header', ()),),),
@@ -95,8 +97,8 @@ def _add_query(
 
     async def query_principal(
         *,
-        query: Annotated[str | None, Security(security.query)],
-        header: Annotated[str | None, Security(security.header)],
+        query: Annotated[str | None, Security(query_1)],
+        header: Annotated[str | None, Security(header_1)],
     ) -> PrincipalT:
         return await authenticate(
             ((('query', ()),), (('header', ()),)),
@@ -147,7 +149,7 @@ def _add_cookie(
 
     async def cookie_principal(
         *,
-        cookie: Annotated[str | None, Security(security.cookie)],
+        cookie: Annotated[str | None, Security(cookie_1)],
     ) -> PrincipalT:
         return await authenticate(
             ((('cookie', ()),),),

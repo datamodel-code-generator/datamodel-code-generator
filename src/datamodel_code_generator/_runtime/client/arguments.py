@@ -19,6 +19,7 @@ class Keywords:
 
     def __init__(self, method: str, names: tuple[str, ...], required: tuple[str, ...]) -> None:
         """Keep the method name, which errors quote, the names it takes, and the required ones in order."""
+        super().__init__()
         self.method = method
         self._names = frozenset(names)
         self.required = required

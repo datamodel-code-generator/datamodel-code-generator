@@ -24,6 +24,7 @@ class AsyncProtocolHelpers:
 
     def __init__(self, core: AsyncClientCore_1) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = AsyncClientCore.from_client(core)
 
     @cached_property
@@ -57,6 +58,7 @@ class AsyncPricesSse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def open(
@@ -83,6 +85,7 @@ class AsyncActivitySse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def open(
@@ -106,6 +109,7 @@ class AsyncTradesSse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def open(
@@ -130,6 +134,7 @@ class AsyncNoticesSse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     async def open(
@@ -153,6 +158,7 @@ class AsyncChatWebsocket:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def connect(

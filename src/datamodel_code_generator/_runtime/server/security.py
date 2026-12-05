@@ -90,6 +90,7 @@ class OptionalHTTPBasic(SecurityBase):
         self, *, scheme_name: str | None = None, description: str | None = None, auto_error: bool = True
     ) -> None:
         """Declare the `basic` scheme under a name, the class's own without one, as `HTTPBasic` does."""
+        super().__init__()
         self.model = HTTPBaseModel(scheme="basic", description=description)
         self.scheme_name = scheme_name or type(self).__name__
         self.auto_error = auto_error

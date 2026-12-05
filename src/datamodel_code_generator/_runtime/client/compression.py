@@ -62,6 +62,7 @@ class _GzipAttempt:
     __slots__ = ("_attempt", "content_type")
 
     def __init__(self, attempt: SyncContent) -> None:
+        super().__init__()
         self._attempt = attempt
         self.content_type = attempt.content_type
 
@@ -80,6 +81,7 @@ class _AsyncGzipAttempt:
     __slots__ = ("_attempt", "content_type")
 
     def __init__(self, attempt: AsyncContent) -> None:
+        super().__init__()
         self._attempt = attempt
         self.content_type = attempt.content_type
 

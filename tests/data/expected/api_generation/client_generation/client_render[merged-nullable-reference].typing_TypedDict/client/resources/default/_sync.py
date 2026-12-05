@@ -11,7 +11,13 @@ from typing import Literal
 
 import models
 
-from ... import _operations
+from ..._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+)
 from ..._runtime.client.client import ClientCore
 from ...options import RequestOptions
 from ...responses import RawResponse, Response
@@ -29,6 +35,7 @@ class DefaultResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -57,7 +64,7 @@ class DefaultResource:
         Call GET /work.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (case,),
             options=options,
             response_media_type=response_media_type,
@@ -75,7 +82,7 @@ class DefaultResource:
         Call PUT /work.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (case,),
             body=body,
             media_type=media_type,
@@ -93,7 +100,7 @@ class DefaultResource:
         Call GET /office.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (case,),
             options=options,
             response_media_type=response_media_type,
@@ -110,7 +117,7 @@ class DefaultResource:
         Call GET /home.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (case,),
             options=options,
             response_media_type=response_media_type,
@@ -129,7 +136,7 @@ class DefaultResource:
         Call PUT /person.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (case,),
             body=body,
             media_type=media_type,
@@ -143,6 +150,7 @@ class DefaultWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_work(
@@ -156,7 +164,7 @@ class DefaultWithResponse:
         Call GET /work.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (case,),
             options=options,
             response_media_type=response_media_type,
@@ -174,7 +182,7 @@ class DefaultWithResponse:
         Call PUT /work.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (case,),
             body=body,
             media_type=media_type,
@@ -192,7 +200,7 @@ class DefaultWithResponse:
         Call GET /office.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (case,),
             options=options,
             response_media_type=response_media_type,
@@ -209,7 +217,7 @@ class DefaultWithResponse:
         Call GET /home.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (case,),
             options=options,
             response_media_type=response_media_type,
@@ -228,7 +236,7 @@ class DefaultWithResponse:
         Call PUT /person.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (case,),
             body=body,
             media_type=media_type,
@@ -242,6 +250,7 @@ class DefaultWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_work(
@@ -255,7 +264,7 @@ class DefaultWithRawResponse:
         Call GET /work.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (case,),
             options=options,
             response_media_type=response_media_type,
@@ -273,7 +282,7 @@ class DefaultWithRawResponse:
         Call PUT /work.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (case,),
             body=body,
             media_type=media_type,
@@ -291,7 +300,7 @@ class DefaultWithRawResponse:
         Call GET /office.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (case,),
             options=options,
             response_media_type=response_media_type,
@@ -308,7 +317,7 @@ class DefaultWithRawResponse:
         Call GET /home.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (case,),
             options=options,
             response_media_type=response_media_type,
@@ -327,7 +336,7 @@ class DefaultWithRawResponse:
         Call PUT /person.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (case,),
             body=body,
             media_type=media_type,
@@ -341,6 +350,7 @@ class DefaultWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_work(
@@ -354,7 +364,7 @@ class DefaultWithStreamingResponse:
         Call GET /work.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (case,),
             options=options,
             response_media_type=response_media_type,
@@ -372,7 +382,7 @@ class DefaultWithStreamingResponse:
         Call PUT /work.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (case,),
             body=body,
             media_type=media_type,
@@ -390,7 +400,7 @@ class DefaultWithStreamingResponse:
         Call GET /office.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (case,),
             options=options,
             response_media_type=response_media_type,
@@ -407,7 +417,7 @@ class DefaultWithStreamingResponse:
         Call GET /home.
         """
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (case,),
             options=options,
             response_media_type=response_media_type,
@@ -426,7 +436,7 @@ class DefaultWithStreamingResponse:
         Call PUT /person.
         """
         return self._core.stream(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (case,),
             body=body,
             media_type=media_type,

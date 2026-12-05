@@ -11,7 +11,7 @@ from typing import Literal
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_0
 from ..._runtime.client.client import AsyncClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import AsyncRawResponse, Response
@@ -23,6 +23,7 @@ class AsyncOrdersResource:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -53,7 +54,7 @@ class AsyncOrdersResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (orderId, view),
                 options=options,
                 response_media_type=response_media_type,
@@ -66,6 +67,7 @@ class AsyncOrdersWithResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def get_order(
@@ -80,7 +82,7 @@ class AsyncOrdersWithResponse:
         Call GET /orders/{orderId}.
         """
         return await self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (orderId, view),
             options=options,
             response_media_type=response_media_type,
@@ -92,6 +94,7 @@ class AsyncOrdersWithRawResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def get_order(
@@ -106,7 +109,7 @@ class AsyncOrdersWithRawResponse:
         Call GET /orders/{orderId}.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (orderId, view),
             options=options,
             response_media_type=response_media_type,
@@ -118,6 +121,7 @@ class AsyncOrdersWithStreamingResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_order(
@@ -132,7 +136,7 @@ class AsyncOrdersWithStreamingResponse:
         Call GET /orders/{orderId}.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (orderId, view),
             options=options,
             response_media_type=response_media_type,

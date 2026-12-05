@@ -282,10 +282,6 @@ class TargetModule:
         """Return the local name of a name imported from a module of the generated package."""
         return self.name("." * self.level + module, name)
 
-    def root(self, name: str) -> str:
-        """Return the local name of a module at the package root."""
-        return self.name("." * self.level, name)
-
     def module(self, path: str) -> str:
         """Return the local name of an absolute module, imported as a whole."""
         return path if self.qualified else self._claim((None, path), path.replace(".", "_"))

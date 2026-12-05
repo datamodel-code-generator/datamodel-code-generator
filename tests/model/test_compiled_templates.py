@@ -1126,6 +1126,9 @@ def test_compile_check_detects_missing_and_stale_generated_files(
     )
 
 
+@pytest.mark.allow_direct_assert(
+    "a stored failing status would let --inline-snapshot=fix accept a drift of the generated files"
+)
 def test_compile_check_matches_checked_in_generated_artifacts() -> None:
     """The public generation command leaves the working tree untouched when current."""
     from scripts import compile_builtin_templates
@@ -1134,6 +1137,7 @@ def test_compile_check_matches_checked_in_generated_artifacts() -> None:
     with contextlib.redirect_stderr(stderr):
         status = compile_builtin_templates.main(["--check"])
 
+    assert status == 0, stderr.getvalue()
     assert_output(f"status: {status}\n{stderr.getvalue()}")
 
 

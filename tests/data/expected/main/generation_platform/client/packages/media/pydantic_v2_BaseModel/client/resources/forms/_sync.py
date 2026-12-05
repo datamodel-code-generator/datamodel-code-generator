@@ -12,7 +12,26 @@ from typing import Any, Literal, overload
 import models
 from typing_extensions import Never
 
-from ... import _operations
+from ..._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+    OPERATION_5,
+    OPERATION_6,
+    OPERATION_7,
+    OPERATION_8,
+    OPERATION_9,
+    OPERATION_10,
+    OPERATION_11,
+    OPERATION_12,
+    OPERATION_15,
+    OPERATION_16,
+    OPERATION_17,
+    OPERATION_18,
+    OPERATION_19,
+)
 from ..._runtime.client.client import ClientCore
 from ...bodies import FormData, MultipartBody, MultipartData
 from ...options import UNSET, RequestOptions
@@ -45,6 +64,7 @@ class FormsResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -74,7 +94,7 @@ class FormsResource:
         Call POST /forms.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             media_type=media_type,
@@ -93,7 +113,7 @@ class FormsResource:
         Call POST /profiles.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -110,7 +130,7 @@ class FormsResource:
         Call GET /profiles.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -127,7 +147,7 @@ class FormsResource:
         Call POST /anything.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             body=body,
             media_type=media_type,
@@ -145,7 +165,7 @@ class FormsResource:
         Call POST /attachments.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             media_type=media_type,
@@ -185,7 +205,7 @@ class FormsResource:
         Call GET /attachments.
         """
         return self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -203,7 +223,7 @@ class FormsResource:
         Call POST /pairs.
         """
         return self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             body=body,
             media_type=media_type,
@@ -222,7 +242,7 @@ class FormsResource:
         Call POST /uploads.
         """
         return self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             body=body,
             media_type=media_type,
@@ -239,7 +259,7 @@ class FormsResource:
         Call GET /uploads.
         """
         return self._core.execute(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -280,7 +300,7 @@ class FormsResource:
         Call POST /avatars.
         """
         return self._core.execute(
-            _operations.OPERATION_9,
+            OPERATION_9,
             (),
             body=body,
             media_type=media_type,
@@ -298,7 +318,7 @@ class FormsResource:
         Call POST /scans.
         """
         return self._core.execute(
-            _operations.OPERATION_10,
+            OPERATION_10,
             (),
             body=body,
             media_type=media_type,
@@ -316,7 +336,7 @@ class FormsResource:
         Call POST /photos.
         """
         return self._core.execute(
-            _operations.OPERATION_11,
+            OPERATION_11,
             (),
             body=body,
             media_type=media_type,
@@ -334,7 +354,7 @@ class FormsResource:
         Call POST /labels.
         """
         return self._core.execute(
-            _operations.OPERATION_12,
+            OPERATION_12,
             (),
             body=body,
             media_type=media_type,
@@ -352,7 +372,7 @@ class FormsResource:
         Call POST /searches.
         """
         return self._core.execute(
-            _operations.OPERATION_15,
+            OPERATION_15,
             (),
             body=body,
             media_type=media_type,
@@ -370,7 +390,7 @@ class FormsResource:
         Call POST /covers.
         """
         return self._core.execute(
-            _operations.OPERATION_16,
+            OPERATION_16,
             (),
             body=body,
             media_type=media_type,
@@ -388,7 +408,7 @@ class FormsResource:
         Call POST /cards.
         """
         return self._core.execute(
-            _operations.OPERATION_17,
+            OPERATION_17,
             (),
             body=body,
             media_type=media_type,
@@ -406,7 +426,7 @@ class FormsResource:
         Call POST /stickers.
         """
         return self._core.execute(
-            _operations.OPERATION_18,
+            OPERATION_18,
             (),
             body=body,
             media_type=media_type,
@@ -424,7 +444,7 @@ class FormsResource:
         Call POST /albums.
         """
         return self._core.execute(
-            _operations.OPERATION_19,
+            OPERATION_19,
             (),
             body=body,
             media_type=media_type,
@@ -437,6 +457,7 @@ class FormsWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def submit_form(
@@ -451,7 +472,7 @@ class FormsWithResponse:
         Call POST /forms.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             media_type=media_type,
@@ -470,7 +491,7 @@ class FormsWithResponse:
         Call POST /profiles.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -487,7 +508,7 @@ class FormsWithResponse:
         Call GET /profiles.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -504,7 +525,7 @@ class FormsWithResponse:
         Call POST /anything.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             body=body,
             media_type=media_type,
@@ -522,7 +543,7 @@ class FormsWithResponse:
         Call POST /attachments.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             media_type=media_type,
@@ -562,7 +583,7 @@ class FormsWithResponse:
         Call GET /attachments.
         """
         return self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -580,7 +601,7 @@ class FormsWithResponse:
         Call POST /pairs.
         """
         return self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             body=body,
             media_type=media_type,
@@ -599,7 +620,7 @@ class FormsWithResponse:
         Call POST /uploads.
         """
         return self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             body=body,
             media_type=media_type,
@@ -616,7 +637,7 @@ class FormsWithResponse:
         Call GET /uploads.
         """
         return self._core.execute(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -657,7 +678,7 @@ class FormsWithResponse:
         Call POST /avatars.
         """
         return self._core.execute(
-            _operations.OPERATION_9,
+            OPERATION_9,
             (),
             body=body,
             media_type=media_type,
@@ -675,7 +696,7 @@ class FormsWithResponse:
         Call POST /scans.
         """
         return self._core.execute(
-            _operations.OPERATION_10,
+            OPERATION_10,
             (),
             body=body,
             media_type=media_type,
@@ -693,7 +714,7 @@ class FormsWithResponse:
         Call POST /photos.
         """
         return self._core.execute(
-            _operations.OPERATION_11,
+            OPERATION_11,
             (),
             body=body,
             media_type=media_type,
@@ -711,7 +732,7 @@ class FormsWithResponse:
         Call POST /labels.
         """
         return self._core.execute(
-            _operations.OPERATION_12,
+            OPERATION_12,
             (),
             body=body,
             media_type=media_type,
@@ -729,7 +750,7 @@ class FormsWithResponse:
         Call POST /searches.
         """
         return self._core.execute(
-            _operations.OPERATION_15,
+            OPERATION_15,
             (),
             body=body,
             media_type=media_type,
@@ -747,7 +768,7 @@ class FormsWithResponse:
         Call POST /covers.
         """
         return self._core.execute(
-            _operations.OPERATION_16,
+            OPERATION_16,
             (),
             body=body,
             media_type=media_type,
@@ -765,7 +786,7 @@ class FormsWithResponse:
         Call POST /cards.
         """
         return self._core.execute(
-            _operations.OPERATION_17,
+            OPERATION_17,
             (),
             body=body,
             media_type=media_type,
@@ -783,7 +804,7 @@ class FormsWithResponse:
         Call POST /stickers.
         """
         return self._core.execute(
-            _operations.OPERATION_18,
+            OPERATION_18,
             (),
             body=body,
             media_type=media_type,
@@ -801,7 +822,7 @@ class FormsWithResponse:
         Call POST /albums.
         """
         return self._core.execute(
-            _operations.OPERATION_19,
+            OPERATION_19,
             (),
             body=body,
             media_type=media_type,
@@ -814,6 +835,7 @@ class FormsWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def submit_form(
@@ -828,7 +850,7 @@ class FormsWithRawResponse:
         Call POST /forms.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             media_type=media_type,
@@ -847,7 +869,7 @@ class FormsWithRawResponse:
         Call POST /profiles.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -864,7 +886,7 @@ class FormsWithRawResponse:
         Call GET /profiles.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -881,7 +903,7 @@ class FormsWithRawResponse:
         Call POST /anything.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             body=body,
             media_type=media_type,
@@ -899,7 +921,7 @@ class FormsWithRawResponse:
         Call POST /attachments.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             media_type=media_type,
@@ -918,7 +940,7 @@ class FormsWithRawResponse:
         Call GET /attachments.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -936,7 +958,7 @@ class FormsWithRawResponse:
         Call POST /pairs.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             body=body,
             media_type=media_type,
@@ -955,7 +977,7 @@ class FormsWithRawResponse:
         Call POST /uploads.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             body=body,
             media_type=media_type,
@@ -972,7 +994,7 @@ class FormsWithRawResponse:
         Call GET /uploads.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1013,7 +1035,7 @@ class FormsWithRawResponse:
         Call POST /avatars.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_9,
+            OPERATION_9,
             (),
             body=body,
             media_type=media_type,
@@ -1031,7 +1053,7 @@ class FormsWithRawResponse:
         Call POST /scans.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_10,
+            OPERATION_10,
             (),
             body=body,
             media_type=media_type,
@@ -1049,7 +1071,7 @@ class FormsWithRawResponse:
         Call POST /photos.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_11,
+            OPERATION_11,
             (),
             body=body,
             media_type=media_type,
@@ -1067,7 +1089,7 @@ class FormsWithRawResponse:
         Call POST /labels.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_12,
+            OPERATION_12,
             (),
             body=body,
             media_type=media_type,
@@ -1085,7 +1107,7 @@ class FormsWithRawResponse:
         Call POST /searches.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_15,
+            OPERATION_15,
             (),
             body=body,
             media_type=media_type,
@@ -1103,7 +1125,7 @@ class FormsWithRawResponse:
         Call POST /covers.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_16,
+            OPERATION_16,
             (),
             body=body,
             media_type=media_type,
@@ -1121,7 +1143,7 @@ class FormsWithRawResponse:
         Call POST /cards.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_17,
+            OPERATION_17,
             (),
             body=body,
             media_type=media_type,
@@ -1139,7 +1161,7 @@ class FormsWithRawResponse:
         Call POST /stickers.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_18,
+            OPERATION_18,
             (),
             body=body,
             media_type=media_type,
@@ -1157,7 +1179,7 @@ class FormsWithRawResponse:
         Call POST /albums.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_19,
+            OPERATION_19,
             (),
             body=body,
             media_type=media_type,
@@ -1170,6 +1192,7 @@ class FormsWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def submit_form(
@@ -1184,7 +1207,7 @@ class FormsWithStreamingResponse:
         Call POST /forms.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             media_type=media_type,
@@ -1203,7 +1226,7 @@ class FormsWithStreamingResponse:
         Call POST /profiles.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -1220,7 +1243,7 @@ class FormsWithStreamingResponse:
         Call GET /profiles.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1237,7 +1260,7 @@ class FormsWithStreamingResponse:
         Call POST /anything.
         """
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             body=body,
             media_type=media_type,
@@ -1255,7 +1278,7 @@ class FormsWithStreamingResponse:
         Call POST /attachments.
         """
         return self._core.stream(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             media_type=media_type,
@@ -1274,7 +1297,7 @@ class FormsWithStreamingResponse:
         Call GET /attachments.
         """
         return self._core.stream(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1292,7 +1315,7 @@ class FormsWithStreamingResponse:
         Call POST /pairs.
         """
         return self._core.stream(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             body=body,
             media_type=media_type,
@@ -1311,7 +1334,7 @@ class FormsWithStreamingResponse:
         Call POST /uploads.
         """
         return self._core.stream(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             body=body,
             media_type=media_type,
@@ -1328,7 +1351,7 @@ class FormsWithStreamingResponse:
         Call GET /uploads.
         """
         return self._core.stream(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -1369,7 +1392,7 @@ class FormsWithStreamingResponse:
         Call POST /avatars.
         """
         return self._core.stream(
-            _operations.OPERATION_9,
+            OPERATION_9,
             (),
             body=body,
             media_type=media_type,
@@ -1387,7 +1410,7 @@ class FormsWithStreamingResponse:
         Call POST /scans.
         """
         return self._core.stream(
-            _operations.OPERATION_10,
+            OPERATION_10,
             (),
             body=body,
             media_type=media_type,
@@ -1405,7 +1428,7 @@ class FormsWithStreamingResponse:
         Call POST /photos.
         """
         return self._core.stream(
-            _operations.OPERATION_11,
+            OPERATION_11,
             (),
             body=body,
             media_type=media_type,
@@ -1423,7 +1446,7 @@ class FormsWithStreamingResponse:
         Call POST /labels.
         """
         return self._core.stream(
-            _operations.OPERATION_12,
+            OPERATION_12,
             (),
             body=body,
             media_type=media_type,
@@ -1441,7 +1464,7 @@ class FormsWithStreamingResponse:
         Call POST /searches.
         """
         return self._core.stream(
-            _operations.OPERATION_15,
+            OPERATION_15,
             (),
             body=body,
             media_type=media_type,
@@ -1459,7 +1482,7 @@ class FormsWithStreamingResponse:
         Call POST /covers.
         """
         return self._core.stream(
-            _operations.OPERATION_16,
+            OPERATION_16,
             (),
             body=body,
             media_type=media_type,
@@ -1477,7 +1500,7 @@ class FormsWithStreamingResponse:
         Call POST /cards.
         """
         return self._core.stream(
-            _operations.OPERATION_17,
+            OPERATION_17,
             (),
             body=body,
             media_type=media_type,
@@ -1495,7 +1518,7 @@ class FormsWithStreamingResponse:
         Call POST /stickers.
         """
         return self._core.stream(
-            _operations.OPERATION_18,
+            OPERATION_18,
             (),
             body=body,
             media_type=media_type,
@@ -1513,7 +1536,7 @@ class FormsWithStreamingResponse:
         Call POST /albums.
         """
         return self._core.stream(
-            _operations.OPERATION_19,
+            OPERATION_19,
             (),
             body=body,
             media_type=media_type,

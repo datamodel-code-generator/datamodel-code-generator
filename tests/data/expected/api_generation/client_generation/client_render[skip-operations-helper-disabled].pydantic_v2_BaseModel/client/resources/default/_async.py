@@ -8,7 +8,7 @@ from __future__ import annotations
 from contextlib import AbstractAsyncContextManager
 from functools import cached_property
 
-from ... import _operations
+from ..._operations import OPERATION_0
 from ..._runtime.client.client import AsyncClientCore
 from ...options import RequestOptions
 from ...responses import AsyncRawResponse, Response
@@ -20,6 +20,7 @@ class AsyncDefaultResource:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -47,7 +48,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (),
                 options=options,
             )
@@ -59,6 +60,7 @@ class AsyncDefaultWithResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def get_status(
@@ -70,7 +72,7 @@ class AsyncDefaultWithResponse:
         Call GET /status.
         """
         return await self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
         )
@@ -81,6 +83,7 @@ class AsyncDefaultWithRawResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def get_status(
@@ -92,7 +95,7 @@ class AsyncDefaultWithRawResponse:
         Call GET /status.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
         )
@@ -103,6 +106,7 @@ class AsyncDefaultWithStreamingResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_status(
@@ -114,7 +118,7 @@ class AsyncDefaultWithStreamingResponse:
         Call GET /status.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
         )

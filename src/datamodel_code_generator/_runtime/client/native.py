@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import AsyncIterator, Iterator
 from contextlib import suppress
-from typing import TYPE_CHECKING, Literal, TypeAlias, cast
+from typing import TYPE_CHECKING, Generic, Literal, TypeAlias, TypeVar, cast
 
 import httpx2
 from typing_extensions import override
@@ -13,12 +14,13 @@ from .options import DEFAULT_TIMEOUT
 from .retry import Delivery
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncIterator, Collection, Iterator
+    from collections.abc import Collection
 
     from .errors import DecodeError
     from .responses import ResponseInfo
     from .timing import ResolvedTimeoutOptions
 
+ChunksT = TypeVar("ChunksT")
 _UnsentReason: TypeAlias = Literal["connect_error", "connect_timeout", "pool_timeout"]
 
 
@@ -87,22 +89,24 @@ def _malformed(error: httpx2.DecodingError, info: ResponseInfo, operation_id: st
     return response_failure(info, "malformed_coding", cause=error, operation_id=operation_id)
 
 
-class _Held(httpx2.SyncByteStream):
-    """Raw chunks of a response that HTTPX2 decodes, leaving the response's close to the SDK."""
+class _Chunks(Generic[ChunksT]):
+    """The chunks a held stream yields."""
 
-    def __init__(self, chunks: Iterator[bytes]) -> None:
+    def __init__(self, chunks: ChunksT) -> None:
+        super().__init__()
         self._chunks = chunks
+
+
+class _Held(_Chunks[Iterator[bytes]], httpx2.SyncByteStream):
+    """Raw chunks of a response that HTTPX2 decodes, leaving the response's close to the SDK."""
 
     @override
     def __iter__(self) -> Iterator[bytes]:
         return self._chunks
 
 
-class _AsyncHeld(httpx2.AsyncByteStream):
+class _AsyncHeld(_Chunks[AsyncIterator[bytes]], httpx2.AsyncByteStream):
     """Raw asynchronous chunks of a response that HTTPX2 decodes, leaving the response's close to the SDK."""
-
-    def __init__(self, chunks: AsyncIterator[bytes]) -> None:
-        self._chunks = chunks
 
     @override
     def __aiter__(self) -> AsyncIterator[bytes]:

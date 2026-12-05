@@ -9,8 +9,8 @@ from typing import Final
 
 import models
 
-from .. import _operations
 from .._generated import model_bindings
+from .._operations import OPERATION_0
 from .._runtime.protocols.references import OperationRef
 from .._runtime.protocols.streams import EventPlan
 
@@ -19,7 +19,7 @@ STREAM_0: Final[
 ] = EventPlan(
     helper_id='status',
     operation=OperationRef(pointer='/channels/~1status'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     media='text/event-stream',
     event=model_bindings.codec_0,
 )

@@ -9,7 +9,7 @@ from contextlib import AbstractAsyncContextManager
 from functools import cached_property
 from typing import Literal
 
-from ... import _operations
+from ..._operations import OPERATION_8
 from ..._runtime.client.client import AsyncClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import AsyncRawResponse, Response
@@ -21,6 +21,7 @@ class AsyncSecureResource:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -50,7 +51,7 @@ class AsyncSecureResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_8,
+                OPERATION_8,
                 (cursor,),
                 options=options,
                 response_media_type=response_media_type,
@@ -63,6 +64,7 @@ class AsyncSecureWithResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def list_secure_users(
@@ -76,7 +78,7 @@ class AsyncSecureWithResponse:
         Call GET /secure/users.
         """
         return await self._core.execute(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -88,6 +90,7 @@ class AsyncSecureWithRawResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def list_secure_users(
@@ -101,7 +104,7 @@ class AsyncSecureWithRawResponse:
         Call GET /secure/users.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -113,6 +116,7 @@ class AsyncSecureWithStreamingResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_secure_users(
@@ -126,7 +130,7 @@ class AsyncSecureWithStreamingResponse:
         Call GET /secure/users.
         """
         return self._core.stream(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (cursor,),
             options=options,
             response_media_type=response_media_type,

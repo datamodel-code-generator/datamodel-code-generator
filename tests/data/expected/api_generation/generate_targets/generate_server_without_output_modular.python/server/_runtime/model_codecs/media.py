@@ -180,10 +180,13 @@ class ExactNumber(float):
     exact: Decimal
 
     def __new__(cls, text: str) -> Self:
-        """Read the number's text as a float and as the Decimal a float may have rounded."""
-        number = super().__new__(cls, text)
-        number.exact = Decimal(text)
-        return number
+        """Read the number's text as a float."""
+        return super().__new__(cls, text)
+
+    def __init__(self, text: str) -> None:
+        """Keep the Decimal the number's text spells, which the float read from the same text may have rounded."""
+        super().__init__()
+        self.exact = Decimal(text)
 
 
 def json_value(

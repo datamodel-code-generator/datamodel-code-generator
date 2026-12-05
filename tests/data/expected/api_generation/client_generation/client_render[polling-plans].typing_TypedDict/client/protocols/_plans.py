@@ -9,7 +9,17 @@ from typing import Final
 
 import models
 
-from .. import _operations
+from .._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+    OPERATION_5,
+    OPERATION_6,
+    OPERATION_7,
+    OPERATION_8,
+)
 from .._runtime.protocols.pagination import PageBinding
 from .._runtime.protocols.polling import CancelPlan, PollingPlan
 from .._runtime.protocols.records import (
@@ -60,10 +70,10 @@ PLAN_0: Final[PollingPlan[GetReportResponse, GetJobResponse, CreateJobResponse]]
     PollingPlan(
         helper_id='jobs.run',
         operation=OperationRef(pointer='/paths/~1jobs/post'),
-        create=_operations.OPERATION_0,
+        create=OPERATION_0,
         accepted=(202,),
         poll_operation=OperationRef(pointer='/paths/~1jobs~1{jobId}/get'),
-        poll=_operations.OPERATION_1,
+        poll=OPERATION_1,
         state=BodySelector(pointer='/status'),
         pending=('queued', 'running'),
         succeeded=('done',),
@@ -82,7 +92,7 @@ PLAN_0: Final[PollingPlan[GetReportResponse, GetJobResponse, CreateJobResponse]]
             ),
         ),
         fetch_operation=OperationRef(pointer='/paths/~1jobs~1{jobId}~1report/get'),
-        fetch=_operations.OPERATION_3,
+        fetch=OPERATION_3,
         fetch_bindings=(
             PageBinding(
                 target=ParameterTarget(location='path', name='jobId'),
@@ -100,10 +110,10 @@ PLAN_1: Final[PollingPlan[models.Report, GetJobResponse, CreateJobResponse]] = (
     PollingPlan(
         helper_id='jobs.inline',
         operation=OperationRef(pointer='/paths/~1jobs/post'),
-        create=_operations.OPERATION_0,
+        create=OPERATION_0,
         accepted=(202,),
         poll_operation=OperationRef(pointer='/paths/~1jobs~1{jobId}/get'),
-        poll=_operations.OPERATION_1,
+        poll=OPERATION_1,
         state=HeaderSelector(name='X-State'),
         pending=('pending',),
         succeeded=('done',),
@@ -131,10 +141,10 @@ PLAN_2: Final[PollingPlan[FindReportResponse, GetJobResponse, CreateJobResponse]
     PollingPlan(
         helper_id='jobs.report',
         operation=OperationRef(pointer='/paths/~1jobs/post'),
-        create=_operations.OPERATION_0,
+        create=OPERATION_0,
         accepted=(202,),
         poll_operation=OperationRef(pointer='/paths/~1jobs~1{jobId}/get'),
-        poll=_operations.OPERATION_1,
+        poll=OPERATION_1,
         state=BodySelector(pointer='/status'),
         pending=('queued',),
         succeeded=('done',),
@@ -151,7 +161,7 @@ PLAN_2: Final[PollingPlan[FindReportResponse, GetJobResponse, CreateJobResponse]
             ),
         ),
         fetch_operation=OperationRef(pointer='/paths/~1reports/post'),
-        fetch=_operations.OPERATION_4,
+        fetch=OPERATION_4,
         fetch_bindings=(
             PageBinding(
                 target=BodyTarget(pointer='/job'),
@@ -166,7 +176,7 @@ PLAN_2: Final[PollingPlan[FindReportResponse, GetJobResponse, CreateJobResponse]
 
 CANCEL_3: Final[CancelPlan[CancelExportsResponse]] = CancelPlan(
     operation=OperationRef(pointer='/paths/~1exports/delete'),
-    call=_operations.OPERATION_7,
+    call=OPERATION_7,
 )
 
 
@@ -174,10 +184,10 @@ PLAN_3: Final[PollingPlan[None, ExportStatusResponse, StartExportResponse]] = (
     PollingPlan(
         helper_id='exports.run',
         operation=OperationRef(pointer='/paths/~1exports/post'),
-        create=_operations.OPERATION_6,
+        create=OPERATION_6,
         accepted=(202,),
         poll_operation=OperationRef(pointer='/paths/~1exports~1status/get'),
-        poll=_operations.OPERATION_8,
+        poll=OPERATION_8,
         state=BodySelector(pointer='/state'),
         pending=(0,),
         succeeded=(1,),
@@ -200,22 +210,22 @@ PLAN_4: Final[
 ] = PollingPlan(
     helper_id='exports.latest',
     operation=OperationRef(pointer='/paths/~1exports/post'),
-    create=_operations.OPERATION_6,
+    create=OPERATION_6,
     accepted=(202,),
     poll_operation=OperationRef(pointer='/paths/~1exports~1status/get'),
-    poll=_operations.OPERATION_8,
+    poll=OPERATION_8,
     state=BodySelector(pointer='/state'),
     pending=(0,),
     succeeded=(1,),
     fetch_operation=OperationRef(pointer='/paths/~1reports~1latest/get'),
-    fetch=_operations.OPERATION_5,
+    fetch=OPERATION_5,
     interval=1.0,
 )
 
 
 CANCEL_5: Final[CancelPlan[CancelJobResponse]] = CancelPlan(
     operation=OperationRef(pointer='/paths/~1jobs~1{jobId}/delete'),
-    call=_operations.OPERATION_2,
+    call=OPERATION_2,
     bindings=(
         PageBinding(
             target=ParameterTarget(location='path', name='jobId'),
@@ -234,10 +244,10 @@ PLAN_5: Final[PollingPlan[models.Report, GetJobResponse, CreateJobResponse]] = (
     PollingPlan(
         helper_id='jobs.tracked',
         operation=OperationRef(pointer='/paths/~1jobs/post'),
-        create=_operations.OPERATION_0,
+        create=OPERATION_0,
         accepted=(202,),
         poll_operation=OperationRef(pointer='/paths/~1jobs~1{jobId}/get'),
-        poll=_operations.OPERATION_1,
+        poll=OPERATION_1,
         state=BodySelector(pointer='/status'),
         pending=('queued', 'running'),
         succeeded=('done',),

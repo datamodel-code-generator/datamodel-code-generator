@@ -68,7 +68,7 @@ Every keyword is a real keyword-only parameter of the method and of each of its 
         Call GET /pets/{petId}.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (petId,),
             options=options,
             response_media_type=response_media_type,
@@ -110,7 +110,7 @@ Every overload and the implementation take `**kwargs` typed by a TypedDict of th
         """
         KEYWORDS_2.check(kwargs)
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (kwargs['petId'],),
             options=kwargs.get('options'),
             response_media_type=kwargs.get('response_media_type'),
@@ -362,7 +362,7 @@ overload for each field, which that overload requires, and one that takes nothin
         Call PATCH /pets/{petId}.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (petId,),
             body=body,
             fields=(name, tag),

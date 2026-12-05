@@ -9,15 +9,15 @@ from typing import Final
 
 import models
 
-from .. import _operations
 from .._generated import model_bindings
+from .._operations import OPERATION_0, OPERATION_1
 from .._runtime.protocols.references import OperationRef
 from .._runtime.protocols.streams import EventPlan
 
 STREAM_0: Final[EventPlan[models.TickPayload]] = EventPlan(
     helper_id='ticks_market',
     operation=OperationRef(pointer='/channels/~1ticks~1{market}'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     media='text/event-stream',
     event=model_bindings.codec_1,
 )
@@ -26,7 +26,7 @@ STREAM_0: Final[EventPlan[models.TickPayload]] = EventPlan(
 STREAM_1: Final[EventPlan[models.StatusSubscribePayload]] = EventPlan(
     helper_id='status',
     operation=OperationRef(pointer='/channels/~1status'),
-    call=_operations.OPERATION_1,
+    call=OPERATION_1,
     media='text/event-stream',
     event=model_bindings.codec_2,
 )

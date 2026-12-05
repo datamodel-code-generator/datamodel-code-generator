@@ -8,7 +8,7 @@ from __future__ import annotations
 from contextlib import AbstractContextManager
 from functools import cached_property
 
-from ... import _operations
+from ..._operations import OPERATION_2
 from ..._runtime.client.client import ClientCore
 from ...options import RequestOptions
 from ...responses import RawResponse, Response
@@ -20,6 +20,7 @@ class ユーザーResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -46,7 +47,7 @@ class ユーザーResource:
         Call GET /users.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
         ).data
@@ -57,6 +58,7 @@ class ユーザーWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def http_get_users(
@@ -68,7 +70,7 @@ class ユーザーWithResponse:
         Call GET /users.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
         )
@@ -79,6 +81,7 @@ class ユーザーWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def http_get_users(
@@ -90,7 +93,7 @@ class ユーザーWithRawResponse:
         Call GET /users.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
         )
@@ -101,6 +104,7 @@ class ユーザーWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def http_get_users(
@@ -112,7 +116,7 @@ class ユーザーWithStreamingResponse:
         Call GET /users.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
         )

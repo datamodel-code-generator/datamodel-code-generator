@@ -9,8 +9,8 @@ from typing import Final, Never
 
 import models
 
-from .. import _operations
 from .._generated import model_bindings
+from .._operations import OPERATION_0, OPERATION_1, OPERATION_2, OPERATION_3
 from .._runtime.protocols.records import BodySelector
 from .._runtime.protocols.references import OperationRef
 from .._runtime.protocols.websocket import ChannelPlan, MessageRoute
@@ -23,7 +23,7 @@ SOCKET_0: Final[
 ] = ChannelPlan(
     helper_id='feed',
     operation=OperationRef(pointer='/channels/feed'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     fingerprint='c6ede756f75283610aed35151d91e54f3926c45ec83e4553678294161ad86fcf',
     send_routes=(
         MessageRoute(encoder=model_bindings.codec_0, type=models.Subscribe),
@@ -44,7 +44,7 @@ SOCKET_1: Final[ChannelPlan[models.Place | models.Cancel, models.OrdersAckPayloa
     ChannelPlan(
         helper_id='orders',
         operation=OperationRef(pointer='/channels/orders'),
-        call=_operations.OPERATION_1,
+        call=OPERATION_1,
         fingerprint='e041b963a869ff9e1e84d8d3fc15449f03e3f00e50451d343b2a9fe949a027ef',
         decoder=model_bindings.codec_6,
         send_routes=(
@@ -58,7 +58,7 @@ SOCKET_1: Final[ChannelPlan[models.Place | models.Cancel, models.OrdersAckPayloa
 SOCKET_2: Final[ChannelPlan[models.Edit | models.Revision, Never]] = ChannelPlan(
     helper_id='edits',
     operation=OperationRef(pointer='/channels/edits'),
-    call=_operations.OPERATION_2,
+    call=OPERATION_2,
     fingerprint='91ee9153286996617281f64f491183c126fdfc8cf1220284c622f0bdeb75682f',
     receive_codec='none',
     send_routes=(
@@ -71,7 +71,7 @@ SOCKET_2: Final[ChannelPlan[models.Edit | models.Revision, Never]] = ChannelPlan
 SOCKET_3: Final[ChannelPlan[models.Item, Never]] = ChannelPlan(
     helper_id='drafts',
     operation=OperationRef(pointer='/channels/drafts'),
-    call=_operations.OPERATION_3,
+    call=OPERATION_3,
     fingerprint='1e55366889c1d9c1e887d9b61c19533243925cbbd911caaf2ca2de58fdc824fa',
     encoder=model_bindings.codec_9,
     receive_codec='none',

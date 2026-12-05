@@ -37,6 +37,7 @@ class ProtocolHelpers:
 
     def __init__(self, core: ClientCore_1) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = ClientCore.from_client(core)
 
     @cached_property
@@ -80,6 +81,7 @@ class UsersProtocols:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -103,6 +105,7 @@ class LooseProtocols:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -121,6 +124,7 @@ class NestedProtocols:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -134,6 +138,7 @@ class LabelsProtocols:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -152,6 +157,7 @@ class ArchiveProtocols:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -165,6 +171,7 @@ class StatusesProtocols:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -178,6 +185,7 @@ class SecureProtocols:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core its helpers send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -191,6 +199,7 @@ class UsersAllPagination:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def page(
@@ -271,6 +280,7 @@ class UsersByHeaderPagination:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def page(
@@ -351,6 +361,7 @@ class UsersSearchPagination:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def page(
@@ -437,6 +448,7 @@ class LooseAllPagination:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def page(
@@ -511,6 +523,7 @@ class LooseTokensPagination:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def page(
@@ -585,6 +598,7 @@ class NestedAllPagination:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def page(
@@ -659,6 +673,7 @@ class LabelsAllPagination:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def page(
@@ -733,6 +748,7 @@ class LabelsSetsPagination:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def page(
@@ -807,6 +823,7 @@ class ArchiveAllPagination:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def page(
@@ -881,6 +898,7 @@ class StatusesAllPagination:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def page(
@@ -955,6 +973,7 @@ class SecureUsersPagination:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the helper sends through."""
+        super().__init__()
         self._core = core
 
     def page(

@@ -8,7 +8,7 @@ from __future__ import annotations
 from contextlib import AbstractContextManager
 from functools import cached_property
 
-from .... import _operations
+from ...._operations import OPERATION_3
 from ...._runtime.client.client import ClientCore
 from ....options import RequestOptions
 from ....responses import RawResponse, Response
@@ -20,6 +20,7 @@ class AdminUsersResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -46,7 +47,7 @@ class AdminUsersResource:
         Call GET /admin/users.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
         ).data
@@ -57,6 +58,7 @@ class AdminUsersWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_admin_users(
@@ -68,7 +70,7 @@ class AdminUsersWithResponse:
         Call GET /admin/users.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
         )
@@ -79,6 +81,7 @@ class AdminUsersWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_admin_users(
@@ -90,7 +93,7 @@ class AdminUsersWithRawResponse:
         Call GET /admin/users.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
         )
@@ -101,6 +104,7 @@ class AdminUsersWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_admin_users(
@@ -112,7 +116,7 @@ class AdminUsersWithStreamingResponse:
         Call GET /admin/users.
         """
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
         )

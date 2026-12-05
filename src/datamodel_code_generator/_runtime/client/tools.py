@@ -363,6 +363,7 @@ class _Table(Generic[ClientT]):
 
         `max_result_bytes` is the budget of a result's JSON text in UTF-8 bytes; None, the default, sets none.
         """
+        super().__init__()
         self.client = client
         self.read_only = read_only
         self.max_result_bytes = checked_budget(max_result_bytes)

@@ -268,6 +268,7 @@ class SchemeAuth(httpx2.Auth):
         async_send: AsyncSend | None = None,
     ) -> None:
         """Keep the placements, the origin they go to, whether a sent request replays, and the token senders."""
+        super().__init__()
         self.placements = placements
         self.origin = origin
         self.replayable = replayable

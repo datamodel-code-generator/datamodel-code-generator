@@ -11,7 +11,7 @@ from typing import Literal, overload
 
 from models import a
 
-from ... import _operations
+from ..._operations import OPERATION_5
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -23,6 +23,7 @@ class PetsResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -83,7 +84,7 @@ class PetsResource:
         Call POST /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             body=body,
             fields=(name,),
@@ -98,6 +99,7 @@ class PetsWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @overload
@@ -143,7 +145,7 @@ class PetsWithResponse:
         Call POST /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             body=body,
             fields=(name,),
@@ -158,6 +160,7 @@ class PetsWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @overload
@@ -203,7 +206,7 @@ class PetsWithRawResponse:
         Call POST /pets.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             body=body,
             fields=(name,),
@@ -218,6 +221,7 @@ class PetsWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @overload
@@ -263,7 +267,7 @@ class PetsWithStreamingResponse:
         Call POST /pets.
         """
         return self._core.stream(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             body=body,
             fields=(name,),

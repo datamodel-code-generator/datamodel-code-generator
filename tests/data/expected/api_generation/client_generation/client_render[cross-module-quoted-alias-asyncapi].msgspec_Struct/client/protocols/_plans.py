@@ -9,15 +9,15 @@ from typing import Final
 
 from models import a
 
-from .. import _operations
 from .._generated import model_bindings
+from .._operations import OPERATION_0
 from .._runtime.protocols.references import OperationRef
 from .._runtime.protocols.websocket import ChannelPlan
 
 SOCKET_0: Final[ChannelPlan[a.Event, a.Event]] = ChannelPlan(
     helper_id='chat',
     operation=OperationRef(pointer='/channels/chat'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     fingerprint='6a6a2416a2dd1318a80513156ca09c0aaebadd9df5bdc915a6e4aa520941c396',
     encoder=model_bindings.codec_0,
     decoder=model_bindings.codec_1,

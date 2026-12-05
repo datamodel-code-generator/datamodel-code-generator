@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import TYPE_CHECKING
+
+import pytest
 
 from scripts import build_stdlib_codecs
 from tests.api_generation.support.model_codec_reports import (
@@ -14,9 +15,6 @@ from tests.api_generation.support.model_codec_reports import (
     runtime_import_report,
 )
 from tests.conftest import assert_output
-
-if TYPE_CHECKING:
-    import pytest
 
 DATA = Path(__file__).parents[1] / "data"
 CODECS = DATA / "generation_platform/codecs"
@@ -49,7 +47,12 @@ def test_runtime_imports_stay_embeddable() -> None:
     assert_output(runtime_import_report(RUNTIME))
 
 
+@pytest.mark.allow_direct_assert(
+    "a stored failing status would let --inline-snapshot=fix accept a drift of the generated files"
+)
 def test_stdlib_codecs_match_their_source(capsys: pytest.CaptureFixture[str]) -> None:
     """Keep the dataclass and TypedDict codec modules exactly as their one source derives them."""
     status = build_stdlib_codecs.main(["--check"])
-    assert_output(f"status: {status}\n{capsys.readouterr().err}")
+    stderr = capsys.readouterr().err
+    assert status == 0, stderr
+    assert_output(f"status: {status}\n{stderr}")

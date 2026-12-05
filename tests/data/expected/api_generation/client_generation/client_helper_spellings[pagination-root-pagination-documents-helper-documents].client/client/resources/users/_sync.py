@@ -11,7 +11,7 @@ from typing import Literal
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_0, OPERATION_1
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -23,6 +23,7 @@ class UsersResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -53,7 +54,7 @@ class UsersResource:
         Call GET /users.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (cursor, limit, X_Snapshot),
             options=options,
             response_media_type=response_media_type,
@@ -72,7 +73,7 @@ class UsersResource:
         Call POST /users/search.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (cursor,),
             body=body,
             media_type=media_type,
@@ -86,6 +87,7 @@ class UsersWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_users(
@@ -101,7 +103,7 @@ class UsersWithResponse:
         Call GET /users.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (cursor, limit, X_Snapshot),
             options=options,
             response_media_type=response_media_type,
@@ -120,7 +122,7 @@ class UsersWithResponse:
         Call POST /users/search.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (cursor,),
             body=body,
             media_type=media_type,
@@ -134,6 +136,7 @@ class UsersWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_users(
@@ -149,7 +152,7 @@ class UsersWithRawResponse:
         Call GET /users.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (cursor, limit, X_Snapshot),
             options=options,
             response_media_type=response_media_type,
@@ -168,7 +171,7 @@ class UsersWithRawResponse:
         Call POST /users/search.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (cursor,),
             body=body,
             media_type=media_type,
@@ -182,6 +185,7 @@ class UsersWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_users(
@@ -197,7 +201,7 @@ class UsersWithStreamingResponse:
         Call GET /users.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (cursor, limit, X_Snapshot),
             options=options,
             response_media_type=response_media_type,
@@ -216,7 +220,7 @@ class UsersWithStreamingResponse:
         Call POST /users/search.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (cursor,),
             body=body,
             media_type=media_type,

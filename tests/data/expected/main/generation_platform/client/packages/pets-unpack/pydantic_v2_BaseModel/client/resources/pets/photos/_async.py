@@ -10,8 +10,8 @@ from functools import cached_property
 
 from typing_extensions import Unpack
 
-from .... import _operations
 from ...._generated.client_arguments import KEYWORDS_5, Operation5Arguments1
+from ...._operations import OPERATION_5
 from ...._runtime.client.client import AsyncClientCore
 from ....options import UNSET
 from ....responses import AsyncRawResponse, Response
@@ -23,6 +23,7 @@ class AsyncPetsPhotosResource:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -50,7 +51,7 @@ class AsyncPetsPhotosResource:
         KEYWORDS_5.check(kwargs)
         return (
             await self._core.execute(
-                _operations.OPERATION_5,
+                OPERATION_5,
                 (kwargs['petId'],),
                 body=kwargs.get('body', UNSET),
                 media_type=kwargs.get('media_type'),
@@ -65,6 +66,7 @@ class AsyncPetsPhotosWithResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def upload(
@@ -76,7 +78,7 @@ class AsyncPetsPhotosWithResponse:
         """
         KEYWORDS_5.check(kwargs)
         return await self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             media_type=kwargs.get('media_type'),
@@ -90,6 +92,7 @@ class AsyncPetsPhotosWithRawResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def upload(
@@ -101,7 +104,7 @@ class AsyncPetsPhotosWithRawResponse:
         """
         KEYWORDS_5.check(kwargs)
         return await self._core.execute_raw(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             media_type=kwargs.get('media_type'),
@@ -115,6 +118,7 @@ class AsyncPetsPhotosWithStreamingResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def upload(
@@ -126,7 +130,7 @@ class AsyncPetsPhotosWithStreamingResponse:
         """
         KEYWORDS_5.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             media_type=kwargs.get('media_type'),

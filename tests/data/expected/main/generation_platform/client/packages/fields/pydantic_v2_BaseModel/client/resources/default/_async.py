@@ -12,7 +12,16 @@ from typing import Literal, overload
 
 import models
 
-from ... import _operations
+from ..._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+    OPERATION_5,
+    OPERATION_6,
+    OPERATION_7,
+)
 from ..._runtime.client.client import AsyncClientCore
 from ...bodies import AsyncMultipartBody
 from ...options import UNSET, RequestOptions
@@ -35,6 +44,7 @@ class AsyncDefaultResource:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -138,7 +148,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (tag,),
                 body=body,
                 fields=(name, kind, pet_tag, birthDate, owner, secret),
@@ -207,7 +217,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (petId,),
                 body=body,
                 fields=(name, tag),
@@ -264,7 +274,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_2,
+                OPERATION_2,
                 (petId,),
                 body=body,
                 fields=(note, visit_options),
@@ -286,7 +296,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_3,
+                OPERATION_3,
                 (petId,),
                 body=body,
                 media_type=media_type,
@@ -328,7 +338,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_4,
+                OPERATION_4,
                 (),
                 body=body,
                 fields=(email, nickName),
@@ -371,7 +381,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_5,
+                OPERATION_5,
                 (petId,),
                 body=body,
                 fields=(size,),
@@ -393,7 +403,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_6,
+                OPERATION_6,
                 (petId,),
                 body=body,
                 media_type=media_type,
@@ -438,7 +448,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_7,
+                OPERATION_7,
                 (petId,),
                 body=body,
                 fields=(name, tag),
@@ -453,6 +463,7 @@ class AsyncDefaultWithResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @overload
@@ -540,7 +551,7 @@ class AsyncDefaultWithResponse:
         Call POST /pets.
         """
         return await self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (tag,),
             body=body,
             fields=(name, kind, pet_tag, birthDate, owner, secret),
@@ -607,7 +618,7 @@ class AsyncDefaultWithResponse:
         Call PATCH /pets/{petId}.
         """
         return await self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (petId,),
             body=body,
             fields=(name, tag),
@@ -662,7 +673,7 @@ class AsyncDefaultWithResponse:
         Call POST /pets/{petId}/visits.
         """
         return await self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (petId,),
             body=body,
             fields=(note, visit_options),
@@ -682,7 +693,7 @@ class AsyncDefaultWithResponse:
         Call PUT /pets/{petId}/owner.
         """
         return await self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (petId,),
             body=body,
             media_type=media_type,
@@ -722,7 +733,7 @@ class AsyncDefaultWithResponse:
         Call POST /owners.
         """
         return await self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             fields=(email, nickName),
@@ -763,7 +774,7 @@ class AsyncDefaultWithResponse:
         Call PUT /pets/{petId}/labels.
         """
         return await self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (petId,),
             body=body,
             fields=(size,),
@@ -783,7 +794,7 @@ class AsyncDefaultWithResponse:
         Call PUT /pets/{petId}/photo.
         """
         return await self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (petId,),
             body=body,
             media_type=media_type,
@@ -826,7 +837,7 @@ class AsyncDefaultWithResponse:
         Call PUT /pets/{petId}/records.
         """
         return await self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (petId,),
             body=body,
             fields=(name, tag),
@@ -840,6 +851,7 @@ class AsyncDefaultWithRawResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @overload
@@ -927,7 +939,7 @@ class AsyncDefaultWithRawResponse:
         Call POST /pets.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (tag,),
             body=body,
             fields=(name, kind, pet_tag, birthDate, owner, secret),
@@ -994,7 +1006,7 @@ class AsyncDefaultWithRawResponse:
         Call PATCH /pets/{petId}.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (petId,),
             body=body,
             fields=(name, tag),
@@ -1049,7 +1061,7 @@ class AsyncDefaultWithRawResponse:
         Call POST /pets/{petId}/visits.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (petId,),
             body=body,
             fields=(note, visit_options),
@@ -1069,7 +1081,7 @@ class AsyncDefaultWithRawResponse:
         Call PUT /pets/{petId}/owner.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (petId,),
             body=body,
             media_type=media_type,
@@ -1109,7 +1121,7 @@ class AsyncDefaultWithRawResponse:
         Call POST /owners.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             fields=(email, nickName),
@@ -1150,7 +1162,7 @@ class AsyncDefaultWithRawResponse:
         Call PUT /pets/{petId}/labels.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (petId,),
             body=body,
             fields=(size,),
@@ -1170,7 +1182,7 @@ class AsyncDefaultWithRawResponse:
         Call PUT /pets/{petId}/photo.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (petId,),
             body=body,
             media_type=media_type,
@@ -1213,7 +1225,7 @@ class AsyncDefaultWithRawResponse:
         Call PUT /pets/{petId}/records.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (petId,),
             body=body,
             fields=(name, tag),
@@ -1227,6 +1239,7 @@ class AsyncDefaultWithStreamingResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @overload
@@ -1314,7 +1327,7 @@ class AsyncDefaultWithStreamingResponse:
         Call POST /pets.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (tag,),
             body=body,
             fields=(name, kind, pet_tag, birthDate, owner, secret),
@@ -1381,7 +1394,7 @@ class AsyncDefaultWithStreamingResponse:
         Call PATCH /pets/{petId}.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (petId,),
             body=body,
             fields=(name, tag),
@@ -1436,7 +1449,7 @@ class AsyncDefaultWithStreamingResponse:
         Call POST /pets/{petId}/visits.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (petId,),
             body=body,
             fields=(note, visit_options),
@@ -1456,7 +1469,7 @@ class AsyncDefaultWithStreamingResponse:
         Call PUT /pets/{petId}/owner.
         """
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (petId,),
             body=body,
             media_type=media_type,
@@ -1496,7 +1509,7 @@ class AsyncDefaultWithStreamingResponse:
         Call POST /owners.
         """
         return self._core.stream(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             fields=(email, nickName),
@@ -1537,7 +1550,7 @@ class AsyncDefaultWithStreamingResponse:
         Call PUT /pets/{petId}/labels.
         """
         return self._core.stream(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (petId,),
             body=body,
             fields=(size,),
@@ -1557,7 +1570,7 @@ class AsyncDefaultWithStreamingResponse:
         Call PUT /pets/{petId}/photo.
         """
         return self._core.stream(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (petId,),
             body=body,
             media_type=media_type,
@@ -1600,7 +1613,7 @@ class AsyncDefaultWithStreamingResponse:
         Call PUT /pets/{petId}/records.
         """
         return self._core.stream(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (petId,),
             body=body,
             fields=(name, tag),

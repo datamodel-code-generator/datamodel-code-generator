@@ -9,8 +9,8 @@ from typing import Final
 
 import models
 
-from .. import _operations
 from .._generated import model_bindings
+from .._operations import OPERATION_0, OPERATION_1
 from .._runtime.protocols.records import BodySelector
 from .._runtime.protocols.references import OperationRef
 from .._runtime.protocols.streams import EventPlan, UnknownEvent, unknown_event
@@ -18,7 +18,7 @@ from .._runtime.protocols.streams import EventPlan, UnknownEvent, unknown_event
 STREAM_0: Final[EventPlan[models.Message]] = EventPlan(
     helper_id='events.messages',
     operation=OperationRef(pointer='/paths/~1events/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     media='text/event-stream',
     event=model_bindings.codec_7,
 )
@@ -27,7 +27,7 @@ STREAM_0: Final[EventPlan[models.Message]] = EventPlan(
 STREAM_1: Final[EventPlan[models.Created | models.Deleted | UnknownEvent]] = EventPlan(
     helper_id='events.typed',
     operation=OperationRef(pointer='/paths/~1events/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     media='text/event-stream',
     routes=(('created', model_bindings.codec_8), ('deleted', model_bindings.codec_9)),
     unknown=unknown_event,
@@ -40,7 +40,7 @@ STREAM_1: Final[EventPlan[models.Created | models.Deleted | UnknownEvent]] = Eve
 STREAM_2: Final[EventPlan[models.Created | models.Deleted]] = EventPlan(
     helper_id='events.tagged',
     operation=OperationRef(pointer='/paths/~1events/get'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     media='text/event-stream',
     routes=(('created', model_bindings.codec_8), ('deleted', model_bindings.codec_9)),
     discriminator=BodySelector(pointer='/type'),
@@ -53,7 +53,7 @@ STREAM_2: Final[EventPlan[models.Created | models.Deleted]] = EventPlan(
 STREAM_3: Final[EventPlan[models.Message]] = EventPlan(
     helper_id='feed.all',
     operation=OperationRef(pointer='/paths/~1feed/post'),
-    call=_operations.OPERATION_1,
+    call=OPERATION_1,
     media='text/event-stream',
     event=model_bindings.codec_12,
     completion='sentinel',

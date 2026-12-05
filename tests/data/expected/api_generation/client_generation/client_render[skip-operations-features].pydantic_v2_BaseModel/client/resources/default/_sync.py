@@ -11,7 +11,7 @@ from typing import Literal
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_0, OPERATION_1, OPERATION_2
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -23,6 +23,7 @@ class DefaultResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -49,7 +50,7 @@ class DefaultResource:
         Call GET /health.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
         ).data
@@ -63,7 +64,7 @@ class DefaultResource:
         Call GET /signed.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             options=options,
         ).data
@@ -79,7 +80,7 @@ class DefaultResource:
         Call POST /kits.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             body=body,
             media_type=media_type,
@@ -92,6 +93,7 @@ class DefaultWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_health(
@@ -103,7 +105,7 @@ class DefaultWithResponse:
         Call GET /health.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
         )
@@ -117,7 +119,7 @@ class DefaultWithResponse:
         Call GET /signed.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             options=options,
         )
@@ -133,7 +135,7 @@ class DefaultWithResponse:
         Call POST /kits.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             body=body,
             media_type=media_type,
@@ -146,6 +148,7 @@ class DefaultWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_health(
@@ -157,7 +160,7 @@ class DefaultWithRawResponse:
         Call GET /health.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
         )
@@ -171,7 +174,7 @@ class DefaultWithRawResponse:
         Call GET /signed.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             options=options,
         )
@@ -187,7 +190,7 @@ class DefaultWithRawResponse:
         Call POST /kits.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             body=body,
             media_type=media_type,
@@ -200,6 +203,7 @@ class DefaultWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_health(
@@ -211,7 +215,7 @@ class DefaultWithStreamingResponse:
         Call GET /health.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
         )
@@ -225,7 +229,7 @@ class DefaultWithStreamingResponse:
         Call GET /signed.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             options=options,
         )
@@ -241,7 +245,7 @@ class DefaultWithStreamingResponse:
         Call POST /kits.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             body=body,
             media_type=media_type,

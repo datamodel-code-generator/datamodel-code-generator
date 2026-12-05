@@ -13,7 +13,13 @@ from uuid import UUID
 from models import Field, Response, Unset
 from models.pets import Pet
 
-from ... import _operations
+from ..._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+)
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse
@@ -32,6 +38,7 @@ class DefaultResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -61,7 +68,7 @@ class DefaultResource:
         Call GET /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (cursor, id),
             options=options,
             response_media_type=response_media_type,
@@ -79,7 +86,7 @@ class DefaultResource:
         Call POST /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -99,7 +106,7 @@ class DefaultResource:
         Call PUT /fields.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             body=body,
             media_type=media_type,
@@ -118,7 +125,7 @@ class DefaultResource:
         Call POST /reasons.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             body=body,
             media_type=media_type,
@@ -136,7 +143,7 @@ class DefaultResource:
         Call PATCH /reasons.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             media_type=media_type,
@@ -149,6 +156,7 @@ class DefaultWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_pets(
@@ -163,7 +171,7 @@ class DefaultWithResponse:
         Call GET /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (cursor, id),
             options=options,
             response_media_type=response_media_type,
@@ -181,7 +189,7 @@ class DefaultWithResponse:
         Call POST /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -201,7 +209,7 @@ class DefaultWithResponse:
         Call PUT /fields.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             body=body,
             media_type=media_type,
@@ -220,7 +228,7 @@ class DefaultWithResponse:
         Call POST /reasons.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             body=body,
             media_type=media_type,
@@ -238,7 +246,7 @@ class DefaultWithResponse:
         Call PATCH /reasons.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             media_type=media_type,
@@ -251,6 +259,7 @@ class DefaultWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_pets(
@@ -265,7 +274,7 @@ class DefaultWithRawResponse:
         Call GET /pets.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (cursor, id),
             options=options,
             response_media_type=response_media_type,
@@ -283,7 +292,7 @@ class DefaultWithRawResponse:
         Call POST /pets.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -303,7 +312,7 @@ class DefaultWithRawResponse:
         Call PUT /fields.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             body=body,
             media_type=media_type,
@@ -322,7 +331,7 @@ class DefaultWithRawResponse:
         Call POST /reasons.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             body=body,
             media_type=media_type,
@@ -340,7 +349,7 @@ class DefaultWithRawResponse:
         Call PATCH /reasons.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             media_type=media_type,
@@ -353,6 +362,7 @@ class DefaultWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_pets(
@@ -367,7 +377,7 @@ class DefaultWithStreamingResponse:
         Call GET /pets.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (cursor, id),
             options=options,
             response_media_type=response_media_type,
@@ -385,7 +395,7 @@ class DefaultWithStreamingResponse:
         Call POST /pets.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -405,7 +415,7 @@ class DefaultWithStreamingResponse:
         Call PUT /fields.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             body=body,
             media_type=media_type,
@@ -424,7 +434,7 @@ class DefaultWithStreamingResponse:
         Call POST /reasons.
         """
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             body=body,
             media_type=media_type,
@@ -442,7 +452,7 @@ class DefaultWithStreamingResponse:
         Call PATCH /reasons.
         """
         return self._core.stream(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             media_type=media_type,

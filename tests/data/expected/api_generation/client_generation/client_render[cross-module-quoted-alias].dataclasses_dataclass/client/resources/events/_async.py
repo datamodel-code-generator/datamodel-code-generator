@@ -11,7 +11,7 @@ from typing import Literal, overload
 
 from models import a
 
-from ... import _operations
+from ..._operations import OPERATION_0, OPERATION_1, OPERATION_2, OPERATION_3
 from ..._runtime.client.client import AsyncClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import AsyncRawResponse, Response
@@ -28,6 +28,7 @@ class AsyncEventsResource:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -82,7 +83,7 @@ class AsyncEventsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (),
                 body=body,
                 fields=(parent, name),
@@ -104,7 +105,7 @@ class AsyncEventsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (filter,),
                 options=options,
                 response_media_type=response_media_type,
@@ -123,7 +124,7 @@ class AsyncEventsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_2,
+                OPERATION_2,
                 (cursor,),
                 options=options,
                 response_media_type=response_media_type,
@@ -141,7 +142,7 @@ class AsyncEventsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_3,
+                OPERATION_3,
                 (),
                 options=options,
                 response_media_type=response_media_type,
@@ -154,6 +155,7 @@ class AsyncEventsWithResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @overload
@@ -192,7 +194,7 @@ class AsyncEventsWithResponse:
         Call POST /events.
         """
         return await self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             fields=(parent, name),
@@ -212,7 +214,7 @@ class AsyncEventsWithResponse:
         Call GET /events.
         """
         return await self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (filter,),
             options=options,
             response_media_type=response_media_type,
@@ -229,7 +231,7 @@ class AsyncEventsWithResponse:
         Call GET /events/pages.
         """
         return await self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -245,7 +247,7 @@ class AsyncEventsWithResponse:
         Call GET /events/stream.
         """
         return await self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -257,6 +259,7 @@ class AsyncEventsWithRawResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @overload
@@ -295,7 +298,7 @@ class AsyncEventsWithRawResponse:
         Call POST /events.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             fields=(parent, name),
@@ -315,7 +318,7 @@ class AsyncEventsWithRawResponse:
         Call GET /events.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (filter,),
             options=options,
             response_media_type=response_media_type,
@@ -332,7 +335,7 @@ class AsyncEventsWithRawResponse:
         Call GET /events/pages.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -348,7 +351,7 @@ class AsyncEventsWithRawResponse:
         Call GET /events/stream.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -360,6 +363,7 @@ class AsyncEventsWithStreamingResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @overload
@@ -398,7 +402,7 @@ class AsyncEventsWithStreamingResponse:
         Call POST /events.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             fields=(parent, name),
@@ -418,7 +422,7 @@ class AsyncEventsWithStreamingResponse:
         Call GET /events.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (filter,),
             options=options,
             response_media_type=response_media_type,
@@ -435,7 +439,7 @@ class AsyncEventsWithStreamingResponse:
         Call GET /events/pages.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -451,7 +455,7 @@ class AsyncEventsWithStreamingResponse:
         Call GET /events/stream.
         """
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,

@@ -8,7 +8,7 @@ from __future__ import annotations
 from contextlib import AbstractContextManager
 from functools import cached_property
 
-from ... import _operations
+from ..._operations import OPERATION_1
 from ..._runtime.client.client import ClientCore
 from ...options import RequestOptions
 from ...responses import RawResponse, Response
@@ -20,6 +20,7 @@ class StoreResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -50,7 +51,7 @@ class StoreResource:
         Call GET /files/{fileName}.{ext}.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (fileName, ext, class_, two_factor),
             options=options,
         ).data
@@ -61,6 +62,7 @@ class StoreWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_files_by_file_name_by_ext(
@@ -76,7 +78,7 @@ class StoreWithResponse:
         Call GET /files/{fileName}.{ext}.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (fileName, ext, class_, two_factor),
             options=options,
         )
@@ -87,6 +89,7 @@ class StoreWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_files_by_file_name_by_ext(
@@ -102,7 +105,7 @@ class StoreWithRawResponse:
         Call GET /files/{fileName}.{ext}.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (fileName, ext, class_, two_factor),
             options=options,
         )
@@ -113,6 +116,7 @@ class StoreWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_files_by_file_name_by_ext(
@@ -128,7 +132,7 @@ class StoreWithStreamingResponse:
         Call GET /files/{fileName}.{ext}.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (fileName, ext, class_, two_factor),
             options=options,
         )

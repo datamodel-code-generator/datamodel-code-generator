@@ -9,8 +9,18 @@ from typing import Final
 
 import models
 
-from .. import _operations
 from .._generated import model_bindings
+from .._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_5,
+    OPERATION_6,
+    OPERATION_7,
+    OPERATION_8,
+    OPERATION_9,
+)
 from .._runtime.protocols.pagination import PageBinding
 from .._runtime.protocols.records import (
     BodySelector,
@@ -30,12 +40,12 @@ from .._runtime.protocols.streams import (
 STREAM_0: Final[EventPlan[models.Tick]] = EventPlan(
     helper_id='searches.ticks',
     operation=OperationRef(pointer='/paths/~1search-feed/post'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     media='text/event-stream',
     event=model_bindings.codec_43,
     resume=StreamResumePlan(
         operation=OperationRef(pointer='/paths/~1search-feed/post'),
-        call=_operations.OPERATION_0,
+        call=OPERATION_0,
         media='text/event-stream',
         write=BodyTarget(pointer='/after'),
         own=True,
@@ -49,12 +59,12 @@ STREAM_0: Final[EventPlan[models.Tick]] = EventPlan(
 STREAM_1: Final[EventPlan[models.Tick]] = EventPlan(
     helper_id='feed.live',
     operation=OperationRef(pointer='/paths/~1feed/post'),
-    call=_operations.OPERATION_6,
+    call=OPERATION_6,
     media='text/event-stream',
     event=model_bindings.codec_44,
     resume=StreamResumePlan(
         operation=OperationRef(pointer='/paths/~1feed/post'),
-        call=_operations.OPERATION_6,
+        call=OPERATION_6,
         media='text/event-stream',
         write=ParameterTarget(location='header', name='Last-Event-ID'),
         own=True,
@@ -65,12 +75,12 @@ STREAM_1: Final[EventPlan[models.Tick]] = EventPlan(
 STREAM_2: Final[EventPlan[models.Message]] = EventPlan(
     helper_id='events.live',
     operation=OperationRef(pointer='/paths/~1events/get'),
-    call=_operations.OPERATION_1,
+    call=OPERATION_1,
     media='text/event-stream',
     event=model_bindings.codec_45,
     resume=StreamResumePlan(
         operation=OperationRef(pointer='/paths/~1events/get'),
-        call=_operations.OPERATION_1,
+        call=OPERATION_1,
         media='text/event-stream',
         write=ParameterTarget(location='header', name='Last-Event-ID'),
         own=True,
@@ -81,7 +91,7 @@ STREAM_2: Final[EventPlan[models.Message]] = EventPlan(
 STREAM_3: Final[EventPlan[models.Message]] = EventPlan(
     helper_id='events.plain',
     operation=OperationRef(pointer='/paths/~1events/get'),
-    call=_operations.OPERATION_1,
+    call=OPERATION_1,
     media='text/event-stream',
     event=model_bindings.codec_45,
 )
@@ -90,7 +100,7 @@ STREAM_3: Final[EventPlan[models.Message]] = EventPlan(
 STREAM_4: Final[EventPlan[models.Created | UnknownEvent]] = EventPlan(
     helper_id='events.tracked',
     operation=OperationRef(pointer='/paths/~1events/get'),
-    call=_operations.OPERATION_1,
+    call=OPERATION_1,
     media='text/event-stream',
     routes=(('created', model_bindings.codec_46),),
     unknown=unknown_event,
@@ -99,7 +109,7 @@ STREAM_4: Final[EventPlan[models.Created | UnknownEvent]] = EventPlan(
     terminal='done',
     resume=StreamResumePlan(
         operation=OperationRef(pointer='/paths/~1streams~1{streamId}/get'),
-        call=_operations.OPERATION_2,
+        call=OPERATION_2,
         media='text/event-stream; charset=utf-8',
         write=ParameterTarget(location='header', name='Last-Event-ID'),
         bindings=(
@@ -126,12 +136,12 @@ STREAM_4: Final[EventPlan[models.Created | UnknownEvent]] = EventPlan(
 STREAM_5: Final[EventPlan[models.Message]] = EventPlan(
     helper_id='rooms.live',
     operation=OperationRef(pointer='/paths/~1rooms~1{room}{shard}/get'),
-    call=_operations.OPERATION_3,
+    call=OPERATION_3,
     media='text/event-stream',
     event=model_bindings.codec_48,
     resume=StreamResumePlan(
         operation=OperationRef(pointer='/paths/~1rooms~1{room}{shard}/get'),
-        call=_operations.OPERATION_3,
+        call=OPERATION_3,
         media='text/event-stream',
         write=ParameterTarget(location='header', name='Last-Event-ID'),
         own=True,
@@ -149,13 +159,13 @@ STREAM_5: Final[EventPlan[models.Message]] = EventPlan(
 STREAM_6: Final[EventPlan[models.Record]] = EventPlan(
     helper_id='records.all',
     operation=OperationRef(pointer='/paths/~1records/get'),
-    call=_operations.OPERATION_5,
+    call=OPERATION_5,
     media='application/x-ndjson',
     event=model_bindings.codec_49,
     kind='ndjson',
     resume=StreamResumePlan(
         operation=OperationRef(pointer='/paths/~1records/get'),
-        call=_operations.OPERATION_5,
+        call=OPERATION_5,
         media='application/x-ndjson',
         write=ParameterTarget(location='query', name='after'),
         own=True,
@@ -167,7 +177,7 @@ STREAM_6: Final[EventPlan[models.Record]] = EventPlan(
 STREAM_7: Final[EventPlan[models.Tick | UnknownEvent]] = EventPlan(
     helper_id='feed.ticks',
     operation=OperationRef(pointer='/paths/~1feed/post'),
-    call=_operations.OPERATION_6,
+    call=OPERATION_6,
     media='text/event-stream',
     routes=(('tick', model_bindings.codec_44),),
     unknown=unknown_event,
@@ -175,7 +185,7 @@ STREAM_7: Final[EventPlan[models.Tick | UnknownEvent]] = EventPlan(
     terminal='[DONE]',
     resume=StreamResumePlan(
         operation=OperationRef(pointer='/paths/~1feed/post'),
-        call=_operations.OPERATION_6,
+        call=OPERATION_6,
         media='text/event-stream',
         write=BodyTarget(pointer='/after'),
         own=True,
@@ -190,13 +200,13 @@ STREAM_7: Final[EventPlan[models.Tick | UnknownEvent]] = EventPlan(
 STREAM_8: Final[EventPlan[models.Created | UnknownEvent]] = EventPlan(
     helper_id='topics.marks',
     operation=OperationRef(pointer='/paths/~1events/get'),
-    call=_operations.OPERATION_1,
+    call=OPERATION_1,
     media='text/event-stream',
     routes=(('created', model_bindings.codec_46),),
     unknown=unknown_event,
     resume=StreamResumePlan(
         operation=OperationRef(pointer='/paths/~1events/get'),
-        call=_operations.OPERATION_1,
+        call=OPERATION_1,
         media='text/event-stream',
         write=ParameterTarget(location='query', name='topic'),
         own=True,
@@ -208,12 +218,12 @@ STREAM_8: Final[EventPlan[models.Created | UnknownEvent]] = EventPlan(
 STREAM_9: Final[EventPlan[models.Mark]] = EventPlan(
     helper_id='marks.scoped',
     operation=OperationRef(pointer='/paths/~1marks/get'),
-    call=_operations.OPERATION_7,
+    call=OPERATION_7,
     media='text/event-stream',
     event=model_bindings.codec_50,
     resume=StreamResumePlan(
         operation=OperationRef(pointer='/paths/~1marks/get'),
-        call=_operations.OPERATION_7,
+        call=OPERATION_7,
         media='text/event-stream',
         write=ParameterTarget(location='query', name='scope'),
         own=True,
@@ -225,12 +235,12 @@ STREAM_9: Final[EventPlan[models.Mark]] = EventPlan(
 STREAM_10: Final[EventPlan[models.Mark]] = EventPlan(
     helper_id='marks.named',
     operation=OperationRef(pointer='/paths/~1named-marks/get'),
-    call=_operations.OPERATION_8,
+    call=OPERATION_8,
     media='text/event-stream',
     event=model_bindings.codec_51,
     resume=StreamResumePlan(
         operation=OperationRef(pointer='/paths/~1named-marks/get'),
-        call=_operations.OPERATION_8,
+        call=OPERATION_8,
         media='text/event-stream',
         write=ParameterTarget(location='query', name='scope'),
         own=True,
@@ -242,12 +252,12 @@ STREAM_10: Final[EventPlan[models.Mark]] = EventPlan(
 STREAM_11: Final[EventPlan[models.Mark]] = EventPlan(
     helper_id='marks.deep',
     operation=OperationRef(pointer='/paths/~1deep-marks/get'),
-    call=_operations.OPERATION_9,
+    call=OPERATION_9,
     media='text/event-stream',
     event=model_bindings.codec_52,
     resume=StreamResumePlan(
         operation=OperationRef(pointer='/paths/~1deep-marks/get'),
-        call=_operations.OPERATION_9,
+        call=OPERATION_9,
         media='text/event-stream',
         write=ParameterTarget(location='query', name='scope'),
         own=True,
@@ -259,12 +269,12 @@ STREAM_11: Final[EventPlan[models.Mark]] = EventPlan(
 STREAM_12: Final[EventPlan[models.Mark]] = EventPlan(
     helper_id='marks.bound',
     operation=OperationRef(pointer='/paths/~1marks/get'),
-    call=_operations.OPERATION_7,
+    call=OPERATION_7,
     media='text/event-stream',
     event=model_bindings.codec_50,
     resume=StreamResumePlan(
         operation=OperationRef(pointer='/paths/~1marks/get'),
-        call=_operations.OPERATION_7,
+        call=OPERATION_7,
         media='text/event-stream',
         write=ParameterTarget(location='header', name='Last-Event-ID'),
         own=True,
@@ -281,12 +291,12 @@ STREAM_12: Final[EventPlan[models.Mark]] = EventPlan(
 STREAM_13: Final[EventPlan[models.Mark]] = EventPlan(
     helper_id='marks.deepbound',
     operation=OperationRef(pointer='/paths/~1deep-marks/get'),
-    call=_operations.OPERATION_9,
+    call=OPERATION_9,
     media='text/event-stream',
     event=model_bindings.codec_52,
     resume=StreamResumePlan(
         operation=OperationRef(pointer='/paths/~1deep-marks/get'),
-        call=_operations.OPERATION_9,
+        call=OPERATION_9,
         media='text/event-stream',
         write=ParameterTarget(location='header', name='Last-Event-ID'),
         own=True,
@@ -303,12 +313,12 @@ STREAM_13: Final[EventPlan[models.Mark]] = EventPlan(
 STREAM_14: Final[EventPlan[models.Mark]] = EventPlan(
     helper_id='searches.keyed',
     operation=OperationRef(pointer='/paths/~1search-feed/post'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     media='text/event-stream',
     event=model_bindings.codec_53,
     resume=StreamResumePlan(
         operation=OperationRef(pointer='/paths/~1search-feed/post'),
-        call=_operations.OPERATION_0,
+        call=OPERATION_0,
         media='text/event-stream',
         write=QuerystringTarget(name='criteria', pointer=''),
         own=True,

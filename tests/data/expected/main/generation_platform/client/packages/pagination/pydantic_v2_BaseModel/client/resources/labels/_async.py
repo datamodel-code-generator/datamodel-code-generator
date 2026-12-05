@@ -9,7 +9,7 @@ from contextlib import AbstractAsyncContextManager
 from functools import cached_property
 from typing import Literal
 
-from ... import _operations
+from ..._operations import OPERATION_4, OPERATION_5
 from ..._runtime.client.client import AsyncClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import AsyncRawResponse, Response
@@ -21,6 +21,7 @@ class AsyncLabelsResource:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -50,7 +51,7 @@ class AsyncLabelsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_4,
+                OPERATION_4,
                 (after,),
                 options=options,
                 response_media_type=response_media_type,
@@ -69,7 +70,7 @@ class AsyncLabelsResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_5,
+                OPERATION_5,
                 (after,),
                 options=options,
                 response_media_type=response_media_type,
@@ -82,6 +83,7 @@ class AsyncLabelsWithResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def list_labels(
@@ -95,7 +97,7 @@ class AsyncLabelsWithResponse:
         Call GET /labels.
         """
         return await self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (after,),
             options=options,
             response_media_type=response_media_type,
@@ -112,7 +114,7 @@ class AsyncLabelsWithResponse:
         Call GET /label-sets.
         """
         return await self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (after,),
             options=options,
             response_media_type=response_media_type,
@@ -124,6 +126,7 @@ class AsyncLabelsWithRawResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def list_labels(
@@ -137,7 +140,7 @@ class AsyncLabelsWithRawResponse:
         Call GET /labels.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (after,),
             options=options,
             response_media_type=response_media_type,
@@ -154,7 +157,7 @@ class AsyncLabelsWithRawResponse:
         Call GET /label-sets.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (after,),
             options=options,
             response_media_type=response_media_type,
@@ -166,6 +169,7 @@ class AsyncLabelsWithStreamingResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_labels(
@@ -179,7 +183,7 @@ class AsyncLabelsWithStreamingResponse:
         Call GET /labels.
         """
         return self._core.stream(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (after,),
             options=options,
             response_media_type=response_media_type,
@@ -196,7 +200,7 @@ class AsyncLabelsWithStreamingResponse:
         Call GET /label-sets.
         """
         return self._core.stream(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (after,),
             options=options,
             response_media_type=response_media_type,

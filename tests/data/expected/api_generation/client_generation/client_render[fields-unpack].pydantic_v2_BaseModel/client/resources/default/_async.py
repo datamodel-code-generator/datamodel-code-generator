@@ -11,7 +11,6 @@ from typing import overload
 
 from typing_extensions import Unpack
 
-from ... import _operations
 from ..._generated.client_arguments import (
     KEYWORDS_0,
     KEYWORDS_1,
@@ -47,6 +46,16 @@ from ..._generated.client_arguments import (
     Operation7Arguments1,
     Operation7Arguments2,
 )
+from ..._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+    OPERATION_5,
+    OPERATION_6,
+    OPERATION_7,
+)
 from ..._runtime.client.client import AsyncClientCore
 from ...options import UNSET
 from ...responses import AsyncRawResponse, Response
@@ -67,6 +76,7 @@ class AsyncDefaultResource:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -114,7 +124,7 @@ class AsyncDefaultResource:
         KEYWORDS_0.check(kwargs)
         return (
             await self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (kwargs.get('tag', UNSET),),
                 body=kwargs.get('body', UNSET),
                 fields=(
@@ -161,7 +171,7 @@ class AsyncDefaultResource:
         KEYWORDS_1.check(kwargs)
         return (
             await self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (kwargs['petId'],),
                 body=kwargs.get('body', UNSET),
                 fields=(kwargs.get('name', UNSET), kwargs.get('tag', UNSET)),
@@ -195,7 +205,7 @@ class AsyncDefaultResource:
         KEYWORDS_2.check(kwargs)
         return (
             await self._core.execute(
-                _operations.OPERATION_2,
+                OPERATION_2,
                 (kwargs['petId'],),
                 body=kwargs.get('body', UNSET),
                 fields=(kwargs.get('note', UNSET), kwargs.get('visit_options', UNSET)),
@@ -214,7 +224,7 @@ class AsyncDefaultResource:
         KEYWORDS_3.check(kwargs)
         return (
             await self._core.execute(
-                _operations.OPERATION_3,
+                OPERATION_3,
                 (kwargs['petId'],),
                 body=kwargs.get('body', UNSET),
                 media_type=kwargs.get('media_type'),
@@ -242,7 +252,7 @@ class AsyncDefaultResource:
         KEYWORDS_4.check(kwargs)
         return (
             await self._core.execute(
-                _operations.OPERATION_4,
+                OPERATION_4,
                 (),
                 body=kwargs.get('body', UNSET),
                 fields=(kwargs.get('email', UNSET), kwargs.get('nickName', UNSET)),
@@ -271,7 +281,7 @@ class AsyncDefaultResource:
         KEYWORDS_5.check(kwargs)
         return (
             await self._core.execute(
-                _operations.OPERATION_5,
+                OPERATION_5,
                 (kwargs['petId'],),
                 body=kwargs.get('body', UNSET),
                 fields=(kwargs.get('size', UNSET),),
@@ -290,7 +300,7 @@ class AsyncDefaultResource:
         KEYWORDS_6.check(kwargs)
         return (
             await self._core.execute(
-                _operations.OPERATION_6,
+                OPERATION_6,
                 (kwargs['petId'],),
                 body=kwargs['body'],
                 media_type=kwargs.get('media_type'),
@@ -318,7 +328,7 @@ class AsyncDefaultResource:
         KEYWORDS_7.check(kwargs)
         return (
             await self._core.execute(
-                _operations.OPERATION_7,
+                OPERATION_7,
                 (kwargs['petId'],),
                 body=kwargs.get('body', UNSET),
                 fields=(kwargs.get('name', UNSET), kwargs.get('tag', UNSET)),
@@ -333,6 +343,7 @@ class AsyncDefaultWithResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @overload
@@ -364,7 +375,7 @@ class AsyncDefaultWithResponse:
         """
         KEYWORDS_0.check(kwargs)
         return await self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (kwargs.get('tag', UNSET),),
             body=kwargs.get('body', UNSET),
             fields=(
@@ -409,7 +420,7 @@ class AsyncDefaultWithResponse:
         """
         KEYWORDS_1.check(kwargs)
         return await self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('name', UNSET), kwargs.get('tag', UNSET)),
@@ -441,7 +452,7 @@ class AsyncDefaultWithResponse:
         """
         KEYWORDS_2.check(kwargs)
         return await self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('note', UNSET), kwargs.get('visit_options', UNSET)),
@@ -458,7 +469,7 @@ class AsyncDefaultWithResponse:
         """
         KEYWORDS_3.check(kwargs)
         return await self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             media_type=kwargs.get('media_type'),
@@ -484,7 +495,7 @@ class AsyncDefaultWithResponse:
         """
         KEYWORDS_4.check(kwargs)
         return await self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('email', UNSET), kwargs.get('nickName', UNSET)),
@@ -511,7 +522,7 @@ class AsyncDefaultWithResponse:
         """
         KEYWORDS_5.check(kwargs)
         return await self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('size', UNSET),),
@@ -528,7 +539,7 @@ class AsyncDefaultWithResponse:
         """
         KEYWORDS_6.check(kwargs)
         return await self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (kwargs['petId'],),
             body=kwargs['body'],
             media_type=kwargs.get('media_type'),
@@ -554,7 +565,7 @@ class AsyncDefaultWithResponse:
         """
         KEYWORDS_7.check(kwargs)
         return await self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('name', UNSET), kwargs.get('tag', UNSET)),
@@ -568,6 +579,7 @@ class AsyncDefaultWithRawResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @overload
@@ -599,7 +611,7 @@ class AsyncDefaultWithRawResponse:
         """
         KEYWORDS_0.check(kwargs)
         return await self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (kwargs.get('tag', UNSET),),
             body=kwargs.get('body', UNSET),
             fields=(
@@ -644,7 +656,7 @@ class AsyncDefaultWithRawResponse:
         """
         KEYWORDS_1.check(kwargs)
         return await self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('name', UNSET), kwargs.get('tag', UNSET)),
@@ -676,7 +688,7 @@ class AsyncDefaultWithRawResponse:
         """
         KEYWORDS_2.check(kwargs)
         return await self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('note', UNSET), kwargs.get('visit_options', UNSET)),
@@ -693,7 +705,7 @@ class AsyncDefaultWithRawResponse:
         """
         KEYWORDS_3.check(kwargs)
         return await self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             media_type=kwargs.get('media_type'),
@@ -719,7 +731,7 @@ class AsyncDefaultWithRawResponse:
         """
         KEYWORDS_4.check(kwargs)
         return await self._core.execute_raw(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('email', UNSET), kwargs.get('nickName', UNSET)),
@@ -746,7 +758,7 @@ class AsyncDefaultWithRawResponse:
         """
         KEYWORDS_5.check(kwargs)
         return await self._core.execute_raw(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('size', UNSET),),
@@ -763,7 +775,7 @@ class AsyncDefaultWithRawResponse:
         """
         KEYWORDS_6.check(kwargs)
         return await self._core.execute_raw(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (kwargs['petId'],),
             body=kwargs['body'],
             media_type=kwargs.get('media_type'),
@@ -789,7 +801,7 @@ class AsyncDefaultWithRawResponse:
         """
         KEYWORDS_7.check(kwargs)
         return await self._core.execute_raw(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('name', UNSET), kwargs.get('tag', UNSET)),
@@ -803,6 +815,7 @@ class AsyncDefaultWithStreamingResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @overload
@@ -834,7 +847,7 @@ class AsyncDefaultWithStreamingResponse:
         """
         KEYWORDS_0.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (kwargs.get('tag', UNSET),),
             body=kwargs.get('body', UNSET),
             fields=(
@@ -879,7 +892,7 @@ class AsyncDefaultWithStreamingResponse:
         """
         KEYWORDS_1.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('name', UNSET), kwargs.get('tag', UNSET)),
@@ -911,7 +924,7 @@ class AsyncDefaultWithStreamingResponse:
         """
         KEYWORDS_2.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('note', UNSET), kwargs.get('visit_options', UNSET)),
@@ -928,7 +941,7 @@ class AsyncDefaultWithStreamingResponse:
         """
         KEYWORDS_3.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             media_type=kwargs.get('media_type'),
@@ -954,7 +967,7 @@ class AsyncDefaultWithStreamingResponse:
         """
         KEYWORDS_4.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('email', UNSET), kwargs.get('nickName', UNSET)),
@@ -981,7 +994,7 @@ class AsyncDefaultWithStreamingResponse:
         """
         KEYWORDS_5.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('size', UNSET),),
@@ -998,7 +1011,7 @@ class AsyncDefaultWithStreamingResponse:
         """
         KEYWORDS_6.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (kwargs['petId'],),
             body=kwargs['body'],
             media_type=kwargs.get('media_type'),
@@ -1024,7 +1037,7 @@ class AsyncDefaultWithStreamingResponse:
         """
         KEYWORDS_7.check(kwargs)
         return self._core.stream(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (kwargs['petId'],),
             body=kwargs.get('body', UNSET),
             fields=(kwargs.get('name', UNSET), kwargs.get('tag', UNSET)),

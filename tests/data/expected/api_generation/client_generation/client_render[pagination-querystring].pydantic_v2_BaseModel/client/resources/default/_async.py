@@ -11,7 +11,7 @@ from typing import Literal
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_0, OPERATION_1
 from ..._runtime.client.client import AsyncClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import AsyncRawResponse, Response
@@ -23,6 +23,7 @@ class AsyncDefaultResource:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -52,7 +53,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (criteria,),
                 options=options,
                 response_media_type=response_media_type,
@@ -71,7 +72,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (filter,),
                 options=options,
                 response_media_type=response_media_type,
@@ -84,6 +85,7 @@ class AsyncDefaultWithResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def search(
@@ -97,7 +99,7 @@ class AsyncDefaultWithResponse:
         Call GET /search.
         """
         return await self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (criteria,),
             options=options,
             response_media_type=response_media_type,
@@ -114,7 +116,7 @@ class AsyncDefaultWithResponse:
         Call GET /lookup.
         """
         return await self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (filter,),
             options=options,
             response_media_type=response_media_type,
@@ -126,6 +128,7 @@ class AsyncDefaultWithRawResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def search(
@@ -139,7 +142,7 @@ class AsyncDefaultWithRawResponse:
         Call GET /search.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (criteria,),
             options=options,
             response_media_type=response_media_type,
@@ -156,7 +159,7 @@ class AsyncDefaultWithRawResponse:
         Call GET /lookup.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (filter,),
             options=options,
             response_media_type=response_media_type,
@@ -168,6 +171,7 @@ class AsyncDefaultWithStreamingResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def search(
@@ -181,7 +185,7 @@ class AsyncDefaultWithStreamingResponse:
         Call GET /search.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (criteria,),
             options=options,
             response_media_type=response_media_type,
@@ -198,7 +202,7 @@ class AsyncDefaultWithStreamingResponse:
         Call GET /lookup.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (filter,),
             options=options,
             response_media_type=response_media_type,

@@ -8,7 +8,7 @@ from __future__ import annotations
 from contextlib import AbstractAsyncContextManager
 from functools import cached_property
 
-from ... import _operations
+from ..._operations import OPERATION_1
 from ..._runtime.client.client import AsyncClientCore
 from ...options import RequestOptions
 from ...responses import AsyncRawResponse, Response
@@ -20,6 +20,7 @@ class AsyncStoreResource:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -51,7 +52,7 @@ class AsyncStoreResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (fileName, ext, class_, two_factor),
                 options=options,
             )
@@ -63,6 +64,7 @@ class AsyncStoreWithResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def get_files_by_file_name_by_ext(
@@ -78,7 +80,7 @@ class AsyncStoreWithResponse:
         Call GET /files/{fileName}.{ext}.
         """
         return await self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (fileName, ext, class_, two_factor),
             options=options,
         )
@@ -89,6 +91,7 @@ class AsyncStoreWithRawResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def get_files_by_file_name_by_ext(
@@ -104,7 +107,7 @@ class AsyncStoreWithRawResponse:
         Call GET /files/{fileName}.{ext}.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (fileName, ext, class_, two_factor),
             options=options,
         )
@@ -115,6 +118,7 @@ class AsyncStoreWithStreamingResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_files_by_file_name_by_ext(
@@ -130,7 +134,7 @@ class AsyncStoreWithStreamingResponse:
         Call GET /files/{fileName}.{ext}.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (fileName, ext, class_, two_factor),
             options=options,
         )

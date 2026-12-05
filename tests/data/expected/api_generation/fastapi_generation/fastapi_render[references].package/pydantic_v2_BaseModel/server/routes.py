@@ -11,7 +11,6 @@ from fastapi import APIRouter, Body, Depends, Header, Query, Security, params
 from fastapi.security import HTTPAuthorizationCredentials
 from pydantic import Field
 
-from . import security
 from ._generated import contract
 from ._generated.contract import OperationDependencies
 from ._runtime.server.application import Wiring, build, checked
@@ -22,6 +21,7 @@ from ._runtime.server.security import (
     PrincipalT,
     authenticate,
 )
+from .security import bearer_alias, library_key, metadata_key
 from .services import Service
 
 
@@ -46,13 +46,13 @@ def _add_list_pets(
 
     async def list_pets_principal(
         *,
-        bearer_alias: Annotated[
-            HTTPAuthorizationCredentials | None, Security(security.bearer_alias)
+        bearer_alias_1: Annotated[
+            HTTPAuthorizationCredentials | None, Security(bearer_alias)
         ],
     ) -> PrincipalT:
         return await authenticate(
             ((('bearer_alias', ()),),),
-            {'bearer_alias': bearer_alias},
+            {'bearer_alias': bearer_alias_1},
             list_pets_authorize,
             'Bearer',
         )
@@ -107,11 +107,11 @@ def _add_create_pet(
 
     async def create_pet_principal(
         *,
-        library_key: Annotated[str | None, Security(security.library_key)],
+        library_key_1: Annotated[str | None, Security(library_key)],
     ) -> PrincipalT:
         return await authenticate(
             ((('library_key', ()),),),
-            {'library_key': library_key},
+            {'library_key': library_key_1},
             create_pet_authorize,
             'APIKey',
         )
@@ -162,11 +162,11 @@ def _add_list_owners(
 
     async def list_owners_principal(
         *,
-        metadata_key: Annotated[str | None, Security(security.metadata_key)],
+        metadata_key_1: Annotated[str | None, Security(metadata_key)],
     ) -> PrincipalT:
         return await authenticate(
             ((('metadata_key', ()),),),
-            {'metadata_key': metadata_key},
+            {'metadata_key': metadata_key_1},
             list_owners_authorize,
             'APIKey',
         )

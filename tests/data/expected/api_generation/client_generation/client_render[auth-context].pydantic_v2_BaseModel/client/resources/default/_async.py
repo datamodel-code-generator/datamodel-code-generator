@@ -8,7 +8,16 @@ from __future__ import annotations
 from contextlib import AbstractAsyncContextManager
 from functools import cached_property
 
-from ... import _operations
+from ..._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+    OPERATION_5,
+    OPERATION_6,
+    OPERATION_7,
+)
 from ..._runtime.client.client import AsyncClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import AsyncRawResponse, Response
@@ -29,6 +38,7 @@ class AsyncDefaultResource:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -57,7 +67,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (X_Idempotency,),
                 options=options,
             )
@@ -74,7 +84,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (X_Idempotency,),
                 options=options,
             )
@@ -90,7 +100,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_2,
+                OPERATION_2,
                 (),
                 options=options,
             )
@@ -106,7 +116,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_3,
+                OPERATION_3,
                 (),
                 options=options,
             )
@@ -122,7 +132,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_4,
+                OPERATION_4,
                 (),
                 options=options,
             )
@@ -138,7 +148,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_5,
+                OPERATION_5,
                 (),
                 options=options,
             )
@@ -154,7 +164,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_6,
+                OPERATION_6,
                 (),
                 options=options,
             )
@@ -170,7 +180,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_7,
+                OPERATION_7,
                 (),
                 options=options,
             )
@@ -182,6 +192,7 @@ class AsyncDefaultWithResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def inherited(
@@ -194,7 +205,7 @@ class AsyncDefaultWithResponse:
         Call POST /inherited.
         """
         return await self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (X_Idempotency,),
             options=options,
         )
@@ -209,7 +220,7 @@ class AsyncDefaultWithResponse:
         Call POST /explicit.
         """
         return await self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (X_Idempotency,),
             options=options,
         )
@@ -223,7 +234,7 @@ class AsyncDefaultWithResponse:
         Call POST /aliased-query.
         """
         return await self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
         )
@@ -237,7 +248,7 @@ class AsyncDefaultWithResponse:
         Call POST /actual-header.
         """
         return await self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
         )
@@ -251,7 +262,7 @@ class AsyncDefaultWithResponse:
         Call POST /aliased-header.
         """
         return await self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
         )
@@ -265,7 +276,7 @@ class AsyncDefaultWithResponse:
         Call POST /external-inherited.
         """
         return await self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
         )
@@ -279,7 +290,7 @@ class AsyncDefaultWithResponse:
         Call POST /external-explicit.
         """
         return await self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             options=options,
         )
@@ -293,7 +304,7 @@ class AsyncDefaultWithResponse:
         Call POST /external-query.
         """
         return await self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             options=options,
         )
@@ -304,6 +315,7 @@ class AsyncDefaultWithRawResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def inherited(
@@ -316,7 +328,7 @@ class AsyncDefaultWithRawResponse:
         Call POST /inherited.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (X_Idempotency,),
             options=options,
         )
@@ -331,7 +343,7 @@ class AsyncDefaultWithRawResponse:
         Call POST /explicit.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (X_Idempotency,),
             options=options,
         )
@@ -345,7 +357,7 @@ class AsyncDefaultWithRawResponse:
         Call POST /aliased-query.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
         )
@@ -359,7 +371,7 @@ class AsyncDefaultWithRawResponse:
         Call POST /actual-header.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
         )
@@ -373,7 +385,7 @@ class AsyncDefaultWithRawResponse:
         Call POST /aliased-header.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
         )
@@ -387,7 +399,7 @@ class AsyncDefaultWithRawResponse:
         Call POST /external-inherited.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
         )
@@ -401,7 +413,7 @@ class AsyncDefaultWithRawResponse:
         Call POST /external-explicit.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             options=options,
         )
@@ -415,7 +427,7 @@ class AsyncDefaultWithRawResponse:
         Call POST /external-query.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             options=options,
         )
@@ -426,6 +438,7 @@ class AsyncDefaultWithStreamingResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def inherited(
@@ -438,7 +451,7 @@ class AsyncDefaultWithStreamingResponse:
         Call POST /inherited.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (X_Idempotency,),
             options=options,
         )
@@ -453,7 +466,7 @@ class AsyncDefaultWithStreamingResponse:
         Call POST /explicit.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (X_Idempotency,),
             options=options,
         )
@@ -467,7 +480,7 @@ class AsyncDefaultWithStreamingResponse:
         Call POST /aliased-query.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
         )
@@ -481,7 +494,7 @@ class AsyncDefaultWithStreamingResponse:
         Call POST /actual-header.
         """
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
         )
@@ -495,7 +508,7 @@ class AsyncDefaultWithStreamingResponse:
         Call POST /aliased-header.
         """
         return self._core.stream(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
         )
@@ -509,7 +522,7 @@ class AsyncDefaultWithStreamingResponse:
         Call POST /external-inherited.
         """
         return self._core.stream(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
         )
@@ -523,7 +536,7 @@ class AsyncDefaultWithStreamingResponse:
         Call POST /external-explicit.
         """
         return self._core.stream(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             options=options,
         )
@@ -537,7 +550,7 @@ class AsyncDefaultWithStreamingResponse:
         Call POST /external-query.
         """
         return self._core.stream(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             options=options,
         )

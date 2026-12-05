@@ -253,6 +253,7 @@ class _Content:
     __slots__ = ("base", "file", "size", "source")
 
     def __init__(self, source: object, file: BinaryIO | None, base: int, size: int) -> None:
+        super().__init__()
         self.source = source
         self.file = file
         self.base = base

@@ -11,7 +11,7 @@ from typing import Literal, overload
 
 from models import a
 
-from ... import _operations
+from ..._operations import OPERATION_0, OPERATION_1, OPERATION_2, OPERATION_3
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -28,6 +28,7 @@ class EventsResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -81,7 +82,7 @@ class EventsResource:
         Call POST /events.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             fields=(parent, name),
@@ -101,7 +102,7 @@ class EventsResource:
         Call GET /events.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (filter,),
             options=options,
             response_media_type=response_media_type,
@@ -118,7 +119,7 @@ class EventsResource:
         Call GET /events/pages.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -134,7 +135,7 @@ class EventsResource:
         Call GET /events/stream.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -146,6 +147,7 @@ class EventsWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @overload
@@ -184,7 +186,7 @@ class EventsWithResponse:
         Call POST /events.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             fields=(parent, name),
@@ -204,7 +206,7 @@ class EventsWithResponse:
         Call GET /events.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (filter,),
             options=options,
             response_media_type=response_media_type,
@@ -221,7 +223,7 @@ class EventsWithResponse:
         Call GET /events/pages.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -237,7 +239,7 @@ class EventsWithResponse:
         Call GET /events/stream.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -249,6 +251,7 @@ class EventsWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @overload
@@ -287,7 +290,7 @@ class EventsWithRawResponse:
         Call POST /events.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             fields=(parent, name),
@@ -307,7 +310,7 @@ class EventsWithRawResponse:
         Call GET /events.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (filter,),
             options=options,
             response_media_type=response_media_type,
@@ -324,7 +327,7 @@ class EventsWithRawResponse:
         Call GET /events/pages.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -340,7 +343,7 @@ class EventsWithRawResponse:
         Call GET /events/stream.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -352,6 +355,7 @@ class EventsWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @overload
@@ -390,7 +394,7 @@ class EventsWithStreamingResponse:
         Call POST /events.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             body=body,
             fields=(parent, name),
@@ -410,7 +414,7 @@ class EventsWithStreamingResponse:
         Call GET /events.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (filter,),
             options=options,
             response_media_type=response_media_type,
@@ -427,7 +431,7 @@ class EventsWithStreamingResponse:
         Call GET /events/pages.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -443,7 +447,7 @@ class EventsWithStreamingResponse:
         Call GET /events/stream.
         """
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,

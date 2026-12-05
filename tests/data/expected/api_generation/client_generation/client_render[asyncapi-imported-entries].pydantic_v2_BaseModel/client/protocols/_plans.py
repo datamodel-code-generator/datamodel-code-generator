@@ -9,15 +9,25 @@ from typing import Final, Never
 
 import models
 
-from .. import _operations
 from .._generated import model_bindings
+from .._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+    OPERATION_5,
+    OPERATION_6,
+    OPERATION_7,
+    OPERATION_8,
+)
 from .._runtime.protocols.references import OperationRef
 from .._runtime.protocols.websocket import ChannelPlan
 
 SOCKET_0: Final[ChannelPlan[Never, models.NotePayload]] = ChannelPlan(
     helper_id='served',
     operation=OperationRef(pointer='/channels/served'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     fingerprint='dab574a7fb31bf284b2a470ee27b893292eaeef0a1514b20697e0e1aabba735b',
     send_codec='none',
     decoder=model_bindings.codec_0,
@@ -27,7 +37,7 @@ SOCKET_0: Final[ChannelPlan[Never, models.NotePayload]] = ChannelPlan(
 SOCKET_1: Final[ChannelPlan[Never, models.NotePayload]] = ChannelPlan(
     helper_id='relayed',
     operation=OperationRef(pointer='/channels/relayed'),
-    call=_operations.OPERATION_1,
+    call=OPERATION_1,
     fingerprint='32c4e400a5029bedbba1ee0bea9af72517136ccd8ca8de88267aaf3d404b92d4',
     send_codec='none',
     decoder=model_bindings.codec_1,
@@ -37,7 +47,7 @@ SOCKET_1: Final[ChannelPlan[Never, models.NotePayload]] = ChannelPlan(
 SOCKET_2: Final[ChannelPlan[Never, models.NotePayload]] = ChannelPlan(
     helper_id='direct',
     operation=OperationRef(pointer='/channels/direct'),
-    call=_operations.OPERATION_2,
+    call=OPERATION_2,
     fingerprint='ceaab33bb2460d7212d753fd9d46f8c347867abdc59d2bdc269ccddb99489607',
     send_codec='none',
     decoder=model_bindings.codec_2,
@@ -47,7 +57,7 @@ SOCKET_2: Final[ChannelPlan[Never, models.NotePayload]] = ChannelPlan(
 SOCKET_3: Final[ChannelPlan[Never, models.NotePayload]] = ChannelPlan(
     helper_id='external',
     operation=OperationRef(pointer='/channels/external'),
-    call=_operations.OPERATION_3,
+    call=OPERATION_3,
     fingerprint='53d04e371fd4bf61b198eaecdfb293ae31903ee0cbdf3cdd2fbb81417fb8a17b',
     send_codec='none',
     decoder=model_bindings.codec_3,
@@ -57,7 +67,7 @@ SOCKET_3: Final[ChannelPlan[Never, models.NotePayload]] = ChannelPlan(
 SOCKET_4: Final[ChannelPlan[Never, models.NotePayload]] = ChannelPlan(
     helper_id='listed',
     operation=OperationRef(pointer='/channels/listed'),
-    call=_operations.OPERATION_4,
+    call=OPERATION_4,
     fingerprint='c8d1d15376c47f7ee9b4aa5a8a4b46b7a71a30b4a99669efd6e977ada15b30ea',
     send_codec='none',
     decoder=model_bindings.codec_4,
@@ -67,7 +77,7 @@ SOCKET_4: Final[ChannelPlan[Never, models.NotePayload]] = ChannelPlan(
 SOCKET_5: Final[ChannelPlan[Never, models.NotePayload]] = ChannelPlan(
     helper_id='keyed',
     operation=OperationRef(pointer='/channels/keyed'),
-    call=_operations.OPERATION_5,
+    call=OPERATION_5,
     fingerprint='c3f1693b92624ccbb96b750b2cc8f72bd32d76b54d368bb78f20b72bf1fd9164',
     send_codec='none',
     decoder=model_bindings.codec_5,
@@ -77,7 +87,7 @@ SOCKET_5: Final[ChannelPlan[Never, models.NotePayload]] = ChannelPlan(
 SOCKET_6: Final[ChannelPlan[Never, models.NotePayload]] = ChannelPlan(
     helper_id='traited',
     operation=OperationRef(pointer='/channels/traited'),
-    call=_operations.OPERATION_6,
+    call=OPERATION_6,
     fingerprint='459b03589e8750381f736c3fe3eae2bbdfa61dc4a3d03eabc2b0a3caae00a410',
     send_codec='none',
     decoder=model_bindings.codec_6,
@@ -87,7 +97,7 @@ SOCKET_6: Final[ChannelPlan[Never, models.NotePayload]] = ChannelPlan(
 SOCKET_7: Final[ChannelPlan[Never, models.NotePayload]] = ChannelPlan(
     helper_id='keydirect',
     operation=OperationRef(pointer='/channels/keydirect'),
-    call=_operations.OPERATION_7,
+    call=OPERATION_7,
     fingerprint='2a37df1a59aca5e7504792689297d84e5d247fdea34e5404e457a7998ca17e06',
     send_codec='none',
     decoder=model_bindings.codec_7,
@@ -97,7 +107,7 @@ SOCKET_7: Final[ChannelPlan[Never, models.NotePayload]] = ChannelPlan(
 SOCKET_8: Final[ChannelPlan[Never, models.NotePayload]] = ChannelPlan(
     helper_id='onguarded',
     operation=OperationRef(pointer='/channels/onguarded'),
-    call=_operations.OPERATION_8,
+    call=OPERATION_8,
     fingerprint='3852126b96842f9c2a829e904e9f5a221c78c0f886bc09076d3fd82a4feb8880',
     send_codec='none',
     decoder=model_bindings.codec_8,

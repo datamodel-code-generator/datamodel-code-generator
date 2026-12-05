@@ -9,7 +9,7 @@ from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal
 
-from ... import _operations
+from ..._operations import OPERATION_7
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -21,6 +21,7 @@ class StatusesResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -49,7 +50,7 @@ class StatusesResource:
         Call GET /statuses.
         """
         return self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (code,),
             options=options,
             response_media_type=response_media_type,
@@ -61,6 +62,7 @@ class StatusesWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_statuses(
@@ -74,7 +76,7 @@ class StatusesWithResponse:
         Call GET /statuses.
         """
         return self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (code,),
             options=options,
             response_media_type=response_media_type,
@@ -86,6 +88,7 @@ class StatusesWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_statuses(
@@ -99,7 +102,7 @@ class StatusesWithRawResponse:
         Call GET /statuses.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (code,),
             options=options,
             response_media_type=response_media_type,
@@ -111,6 +114,7 @@ class StatusesWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_statuses(
@@ -124,7 +128,7 @@ class StatusesWithStreamingResponse:
         Call GET /statuses.
         """
         return self._core.stream(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (code,),
             options=options,
             response_media_type=response_media_type,

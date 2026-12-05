@@ -11,7 +11,7 @@ from typing import Literal, overload
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_0, OPERATION_1
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -23,6 +23,7 @@ class ItemStoreResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -61,7 +62,7 @@ class ItemStoreResource:
         Call GET /items/{itemId}.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (
                 item_id,
                 item_id_1,
@@ -115,7 +116,7 @@ class ItemStoreResource:
         Call POST /items.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (name,),
             body=body,
             fields=(name_1, item_count),
@@ -129,6 +130,7 @@ class ItemStoreWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_item(
@@ -152,7 +154,7 @@ class ItemStoreWithResponse:
         Call GET /items/{itemId}.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (
                 item_id,
                 item_id_1,
@@ -206,7 +208,7 @@ class ItemStoreWithResponse:
         Call POST /items.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (name,),
             body=body,
             fields=(name_1, item_count),
@@ -220,6 +222,7 @@ class ItemStoreWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_item(
@@ -243,7 +246,7 @@ class ItemStoreWithRawResponse:
         Call GET /items/{itemId}.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (
                 item_id,
                 item_id_1,
@@ -297,7 +300,7 @@ class ItemStoreWithRawResponse:
         Call POST /items.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (name,),
             body=body,
             fields=(name_1, item_count),
@@ -311,6 +314,7 @@ class ItemStoreWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_item(
@@ -334,7 +338,7 @@ class ItemStoreWithStreamingResponse:
         Call GET /items/{itemId}.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (
                 item_id,
                 item_id_1,
@@ -388,7 +392,7 @@ class ItemStoreWithStreamingResponse:
         Call POST /items.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (name,),
             body=body,
             fields=(name_1, item_count),

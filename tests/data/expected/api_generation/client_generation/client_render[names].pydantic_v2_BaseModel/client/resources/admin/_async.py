@@ -8,7 +8,7 @@ from __future__ import annotations
 from contextlib import AbstractAsyncContextManager
 from functools import cached_property
 
-from ... import _operations
+from ..._operations import OPERATION_4
 from ..._runtime.client.client import AsyncClientCore
 from ...options import RequestOptions
 from ...responses import AsyncRawResponse, Response
@@ -21,6 +21,7 @@ class AsyncAdminResource:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -53,7 +54,7 @@ class AsyncAdminResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_4,
+                OPERATION_4,
                 (),
                 options=options,
             )
@@ -65,6 +66,7 @@ class AsyncAdminWithResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def create_admin_user(
@@ -76,7 +78,7 @@ class AsyncAdminWithResponse:
         Call POST /admin/users.
         """
         return await self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
         )
@@ -87,6 +89,7 @@ class AsyncAdminWithRawResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def create_admin_user(
@@ -98,7 +101,7 @@ class AsyncAdminWithRawResponse:
         Call POST /admin/users.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
         )
@@ -109,6 +112,7 @@ class AsyncAdminWithStreamingResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def create_admin_user(
@@ -120,7 +124,7 @@ class AsyncAdminWithStreamingResponse:
         Call POST /admin/users.
         """
         return self._core.stream(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
         )

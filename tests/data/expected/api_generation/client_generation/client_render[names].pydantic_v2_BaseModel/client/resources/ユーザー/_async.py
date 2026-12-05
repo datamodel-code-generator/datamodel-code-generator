@@ -8,7 +8,7 @@ from __future__ import annotations
 from contextlib import AbstractAsyncContextManager
 from functools import cached_property
 
-from ... import _operations
+from ..._operations import OPERATION_2
 from ..._runtime.client.client import AsyncClientCore
 from ...options import RequestOptions
 from ...responses import AsyncRawResponse, Response
@@ -20,6 +20,7 @@ class AsyncユーザーResource:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -47,7 +48,7 @@ class AsyncユーザーResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_2,
+                OPERATION_2,
                 (),
                 options=options,
             )
@@ -59,6 +60,7 @@ class AsyncユーザーWithResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def http_get_users(
@@ -70,7 +72,7 @@ class AsyncユーザーWithResponse:
         Call GET /users.
         """
         return await self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
         )
@@ -81,6 +83,7 @@ class AsyncユーザーWithRawResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def http_get_users(
@@ -92,7 +95,7 @@ class AsyncユーザーWithRawResponse:
         Call GET /users.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
         )
@@ -103,6 +106,7 @@ class AsyncユーザーWithStreamingResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def http_get_users(
@@ -114,7 +118,7 @@ class AsyncユーザーWithStreamingResponse:
         Call GET /users.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
         )

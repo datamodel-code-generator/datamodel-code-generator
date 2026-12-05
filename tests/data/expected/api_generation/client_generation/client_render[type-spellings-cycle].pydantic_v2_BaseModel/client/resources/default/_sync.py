@@ -11,7 +11,7 @@ from typing import Literal
 
 import models._internal as models__internal
 
-from ... import _operations
+from ..._operations import OPERATION_0, OPERATION_1
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -23,6 +23,7 @@ class DefaultResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -51,7 +52,7 @@ class DefaultResource:
         Call GET /items.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (kind,),
             options=options,
             response_media_type=response_media_type,
@@ -68,7 +69,7 @@ class DefaultResource:
         Call POST /items.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -81,6 +82,7 @@ class DefaultWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_items(
@@ -94,7 +96,7 @@ class DefaultWithResponse:
         Call GET /items.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (kind,),
             options=options,
             response_media_type=response_media_type,
@@ -111,7 +113,7 @@ class DefaultWithResponse:
         Call POST /items.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -124,6 +126,7 @@ class DefaultWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_items(
@@ -137,7 +140,7 @@ class DefaultWithRawResponse:
         Call GET /items.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (kind,),
             options=options,
             response_media_type=response_media_type,
@@ -154,7 +157,7 @@ class DefaultWithRawResponse:
         Call POST /items.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -167,6 +170,7 @@ class DefaultWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_items(
@@ -180,7 +184,7 @@ class DefaultWithStreamingResponse:
         Call GET /items.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (kind,),
             options=options,
             response_media_type=response_media_type,
@@ -197,7 +201,7 @@ class DefaultWithStreamingResponse:
         Call POST /items.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,

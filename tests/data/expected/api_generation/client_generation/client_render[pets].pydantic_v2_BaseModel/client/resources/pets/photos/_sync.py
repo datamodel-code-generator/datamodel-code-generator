@@ -9,7 +9,7 @@ from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal
 
-from .... import _operations
+from ...._operations import OPERATION_5
 from ...._runtime.client.client import ClientCore
 from ....bodies import SyncBinaryBody
 from ....options import UNSET, RequestOptions
@@ -22,6 +22,7 @@ class PetsPhotosResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -52,7 +53,7 @@ class PetsPhotosResource:
         Call PUT /pets/{petId}/photo.
         """
         return self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (petId,),
             body=body,
             media_type=media_type,
@@ -66,6 +67,7 @@ class PetsPhotosWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def upload(
@@ -81,7 +83,7 @@ class PetsPhotosWithResponse:
         Call PUT /pets/{petId}/photo.
         """
         return self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (petId,),
             body=body,
             media_type=media_type,
@@ -95,6 +97,7 @@ class PetsPhotosWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def upload(
@@ -110,7 +113,7 @@ class PetsPhotosWithRawResponse:
         Call PUT /pets/{petId}/photo.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (petId,),
             body=body,
             media_type=media_type,
@@ -124,6 +127,7 @@ class PetsPhotosWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def upload(
@@ -139,7 +143,7 @@ class PetsPhotosWithStreamingResponse:
         Call PUT /pets/{petId}/photo.
         """
         return self._core.stream(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (petId,),
             body=body,
             media_type=media_type,

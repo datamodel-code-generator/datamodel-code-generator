@@ -8,7 +8,7 @@ from __future__ import annotations
 from contextlib import AbstractContextManager
 from functools import cached_property
 
-from ... import _operations
+from ..._operations import OPERATION_0, OPERATION_1, OPERATION_2
 from ..._runtime.client.client import ClientCore
 from ...options import RequestOptions
 from ...responses import RawResponse, Response
@@ -24,6 +24,7 @@ class DefaultResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -51,7 +52,7 @@ class DefaultResource:
         Call GET /pets/{petId}.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (petId,),
             options=options,
         ).data
@@ -66,7 +67,7 @@ class DefaultResource:
         Call GET /pets/{petId}/copy.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (petId,),
             options=options,
         ).data
@@ -81,7 +82,7 @@ class DefaultResource:
         Call GET /pets/{petId}/again.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (petId,),
             options=options,
         ).data
@@ -92,6 +93,7 @@ class DefaultWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_pet(
@@ -104,7 +106,7 @@ class DefaultWithResponse:
         Call GET /pets/{petId}.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (petId,),
             options=options,
         )
@@ -119,7 +121,7 @@ class DefaultWithResponse:
         Call GET /pets/{petId}/copy.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (petId,),
             options=options,
         )
@@ -134,7 +136,7 @@ class DefaultWithResponse:
         Call GET /pets/{petId}/again.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (petId,),
             options=options,
         )
@@ -145,6 +147,7 @@ class DefaultWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_pet(
@@ -157,7 +160,7 @@ class DefaultWithRawResponse:
         Call GET /pets/{petId}.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (petId,),
             options=options,
         )
@@ -172,7 +175,7 @@ class DefaultWithRawResponse:
         Call GET /pets/{petId}/copy.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (petId,),
             options=options,
         )
@@ -187,7 +190,7 @@ class DefaultWithRawResponse:
         Call GET /pets/{petId}/again.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (petId,),
             options=options,
         )
@@ -198,6 +201,7 @@ class DefaultWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_pet(
@@ -210,7 +214,7 @@ class DefaultWithStreamingResponse:
         Call GET /pets/{petId}.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (petId,),
             options=options,
         )
@@ -225,7 +229,7 @@ class DefaultWithStreamingResponse:
         Call GET /pets/{petId}/copy.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (petId,),
             options=options,
         )
@@ -240,7 +244,7 @@ class DefaultWithStreamingResponse:
         Call GET /pets/{petId}/again.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (petId,),
             options=options,
         )

@@ -9,8 +9,15 @@ from typing import Final, Never
 
 import models
 
-from .. import _operations
 from .._generated import model_bindings
+from .._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+    OPERATION_5,
+)
 from .._runtime.protocols.references import OperationRef
 from .._runtime.protocols.streams import EventPlan
 from .._runtime.protocols.websocket import ChannelPlan
@@ -20,7 +27,7 @@ STREAM_0: Final[
 ] = EventPlan(
     helper_id='readings',
     operation=OperationRef(pointer='/channels/readings'),
-    call=_operations.OPERATION_4,
+    call=OPERATION_4,
     media='text/event-stream',
     event=model_bindings.codec_0,
 )
@@ -29,7 +36,7 @@ STREAM_0: Final[
 SOCKET_0: Final[ChannelPlan[Never, str]] = ChannelPlan(
     helper_id='states',
     operation=OperationRef(pointer='/channels/states'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     fingerprint='d5f1471d2ae268b3a4192f1531a55495599387968a8397f1cf76dd1e5d9f1be4',
     send_codec='none',
     receive_codec='utf8',
@@ -39,7 +46,7 @@ SOCKET_0: Final[ChannelPlan[Never, str]] = ChannelPlan(
 SOCKET_1: Final[ChannelPlan[Never, str]] = ChannelPlan(
     helper_id='tables',
     operation=OperationRef(pointer='/channels/tables'),
-    call=_operations.OPERATION_1,
+    call=OPERATION_1,
     fingerprint='63e05ba39e90e554b0769d544dfe13de23a6f7b830a3d2609dca7c6cdf561475',
     send_codec='none',
     receive_codec='utf8',
@@ -49,7 +56,7 @@ SOCKET_1: Final[ChannelPlan[Never, str]] = ChannelPlan(
 SOCKET_2: Final[ChannelPlan[Never, bytes]] = ChannelPlan(
     helper_id='packs',
     operation=OperationRef(pointer='/channels/packs'),
-    call=_operations.OPERATION_2,
+    call=OPERATION_2,
     fingerprint='eb90296f08f9d935ce9668d54154571b705d1a6dbf3c70094673ccf24f7b5e63',
     send_codec='none',
     receive_codec='bytes',
@@ -60,7 +67,7 @@ SOCKET_2: Final[ChannelPlan[Never, bytes]] = ChannelPlan(
 SOCKET_3: Final[ChannelPlan[bytes, Never]] = ChannelPlan(
     helper_id='blobs',
     operation=OperationRef(pointer='/channels/blobs'),
-    call=_operations.OPERATION_3,
+    call=OPERATION_3,
     fingerprint='32a84e65ea34f3bf9bc965618dfd396839ca3e1413a968dfce8ed534145d305d',
     send_codec='bytes',
     send_frame='binary',
@@ -71,7 +78,7 @@ SOCKET_3: Final[ChannelPlan[bytes, Never]] = ChannelPlan(
 SOCKET_4: Final[ChannelPlan[bytes, Never]] = ChannelPlan(
     helper_id='uploads',
     operation=OperationRef(pointer='/channels/uploads'),
-    call=_operations.OPERATION_5,
+    call=OPERATION_5,
     fingerprint='5ae6b51f69543e46efadc879a2209ba74737f061939d688f5e1ddd2f15fb38e7',
     send_codec='bytes',
     send_frame='binary',

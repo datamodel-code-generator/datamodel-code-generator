@@ -11,7 +11,7 @@ from typing import Literal
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_0, OPERATION_1
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -23,6 +23,7 @@ class AnimalsResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -52,7 +53,7 @@ class AnimalsResource:
         Call GET /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit, cursor),
             options=options,
             response_media_type=response_media_type,
@@ -70,7 +71,7 @@ class AnimalsResource:
         Call POST /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -84,6 +85,7 @@ class AnimalsWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_pets(
@@ -98,7 +100,7 @@ class AnimalsWithResponse:
         Call GET /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit, cursor),
             options=options,
             response_media_type=response_media_type,
@@ -116,7 +118,7 @@ class AnimalsWithResponse:
         Call POST /pets.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -130,6 +132,7 @@ class AnimalsWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_pets(
@@ -144,7 +147,7 @@ class AnimalsWithRawResponse:
         Call GET /pets.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit, cursor),
             options=options,
             response_media_type=response_media_type,
@@ -162,7 +165,7 @@ class AnimalsWithRawResponse:
         Call POST /pets.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -176,6 +179,7 @@ class AnimalsWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_pets(
@@ -190,7 +194,7 @@ class AnimalsWithStreamingResponse:
         Call GET /pets.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (limit, cursor),
             options=options,
             response_media_type=response_media_type,
@@ -208,7 +212,7 @@ class AnimalsWithStreamingResponse:
         Call POST /pets.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,

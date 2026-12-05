@@ -11,7 +11,7 @@ from typing import Literal
 
 import models
 
-from ... import _operations
+from ..._operations import OPERATION_0
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -23,6 +23,7 @@ class OrdersResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -52,7 +53,7 @@ class OrdersResource:
         Call GET /orders/{orderId}.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (orderId, view),
             options=options,
             response_media_type=response_media_type,
@@ -64,6 +65,7 @@ class OrdersWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_order(
@@ -78,7 +80,7 @@ class OrdersWithResponse:
         Call GET /orders/{orderId}.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (orderId, view),
             options=options,
             response_media_type=response_media_type,
@@ -90,6 +92,7 @@ class OrdersWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_order(
@@ -104,7 +107,7 @@ class OrdersWithRawResponse:
         Call GET /orders/{orderId}.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (orderId, view),
             options=options,
             response_media_type=response_media_type,
@@ -116,6 +119,7 @@ class OrdersWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_order(
@@ -130,7 +134,7 @@ class OrdersWithStreamingResponse:
         Call GET /orders/{orderId}.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (orderId, view),
             options=options,
             response_media_type=response_media_type,

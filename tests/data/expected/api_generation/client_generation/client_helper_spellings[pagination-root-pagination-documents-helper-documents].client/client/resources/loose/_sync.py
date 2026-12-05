@@ -9,7 +9,7 @@ from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal
 
-from ... import _operations
+from ..._operations import OPERATION_2
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -21,6 +21,7 @@ class LooseResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -49,7 +50,7 @@ class LooseResource:
         Call GET /loose.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -61,6 +62,7 @@ class LooseWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_loose(
@@ -74,7 +76,7 @@ class LooseWithResponse:
         Call GET /loose.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -86,6 +88,7 @@ class LooseWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_loose(
@@ -99,7 +102,7 @@ class LooseWithRawResponse:
         Call GET /loose.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -111,6 +114,7 @@ class LooseWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_loose(
@@ -124,7 +128,7 @@ class LooseWithStreamingResponse:
         Call GET /loose.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (cursor,),
             options=options,
             response_media_type=response_media_type,

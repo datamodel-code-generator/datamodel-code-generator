@@ -9,15 +9,15 @@ from typing import Final, Never
 
 import models
 
-from .. import _operations
 from .._generated import model_bindings
+from .._operations import OPERATION_0, OPERATION_1, OPERATION_2, OPERATION_3
 from .._runtime.protocols.references import OperationRef
 from .._runtime.protocols.websocket import ChannelPlan
 
 SOCKET_0: Final[ChannelPlan[models.Trade, models.Subscribe]] = ChannelPlan(
     helper_id='trades',
     operation=OperationRef(pointer='/channels/market'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     fingerprint='e7e2e85026644dc9980c485cd64b538110e0f8f62c7a72c2f22706ae3b402877',
     encoder=model_bindings.codec_1,
     decoder=model_bindings.codec_2,
@@ -27,7 +27,7 @@ SOCKET_0: Final[ChannelPlan[models.Trade, models.Subscribe]] = ChannelPlan(
 SOCKET_1: Final[ChannelPlan[str, Never]] = ChannelPlan(
     helper_id='ticker',
     operation=OperationRef(pointer='/channels/ticker'),
-    call=_operations.OPERATION_1,
+    call=OPERATION_1,
     fingerprint='1f1c1a8a5c1eacfa751f7539271b43e84cfa608417dac548f70b8286076c4316',
     send_codec='utf8',
     receive_codec='none',
@@ -37,7 +37,7 @@ SOCKET_1: Final[ChannelPlan[str, Never]] = ChannelPlan(
 SOCKET_2: Final[ChannelPlan[models.AudioStatusPayload, bytes]] = ChannelPlan(
     helper_id='audio',
     operation=OperationRef(pointer='/channels/audio'),
-    call=_operations.OPERATION_2,
+    call=OPERATION_2,
     fingerprint='dd024ec23cc2efc79cac6778b3b14563fd39a7973685078a5ef7b1f077563a46',
     encoder=model_bindings.codec_3,
     receive_codec='bytes',
@@ -48,7 +48,7 @@ SOCKET_2: Final[ChannelPlan[models.AudioStatusPayload, bytes]] = ChannelPlan(
 SOCKET_3: Final[ChannelPlan[models.Status, Never]] = ChannelPlan(
     helper_id='status',
     operation=OperationRef(pointer='/channels/status'),
-    call=_operations.OPERATION_3,
+    call=OPERATION_3,
     fingerprint='1b8010c9f550b24a09e72e1f84b1fbcbcdf186ad031338a61795437e1469f1b9',
     encoder=model_bindings.codec_4,
     receive_codec='none',

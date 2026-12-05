@@ -9,7 +9,6 @@ from typing import Annotated, Final, Generic, TypedDict
 from fastapi import APIRouter, Cookie, Depends, Query, Security, params
 from fastapi.responses import Response
 
-from .. import security
 from .._generated import contract
 from .._generated.contract import OperationDependencies
 from .._runtime.server.application import Wiring, build, checked
@@ -20,6 +19,7 @@ from .._runtime.server.security import (
     PrincipalT,
     authenticate,
 )
+from ..security import api_key as api_key_1
 from ..services import WiringService
 
 
@@ -52,7 +52,7 @@ def _add_router(
 
     async def router_principal_1(
         *,
-        api_key: Annotated[str | None, Security(security.api_key)],
+        api_key: Annotated[str | None, Security(api_key_1)],
     ) -> PrincipalT:
         return await authenticate(
             ((('api_key', ()),),),

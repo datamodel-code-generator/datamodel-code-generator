@@ -6,6 +6,7 @@ import re
 from collections.abc import Mapping
 from dataclasses import FrozenInstanceError, dataclass, field
 from enum import Enum
+from types import MemberDescriptorType
 from typing import TYPE_CHECKING, Final, Generic, Literal, NoReturn, TypeAlias, final, get_args
 
 from typing_extensions import Self, TypeVar, override
@@ -193,13 +194,19 @@ RequestTarget: TypeAlias = ParameterTarget | QuerystringTarget | BodyTarget
 
 
 class Sealed:
-    """Refuse attribute assignment, deletion, and pickling; a copy is the value itself."""
+    """Refuse attribute assignment after construction, deletion, and pickling; a copy is the value itself."""
 
     __slots__ = ()
 
     @override
-    def __setattr__(self, name: str, value: object) -> NoReturn:
-        """Refuse assignment, because the value is immutable."""
+    def __setattr__(self, name: str, value: object) -> None:
+        """Set a slot the constructor has not set yet; refuse any other assignment, because the value is immutable."""
+        if isinstance(slot := getattr(type(self), name, None), MemberDescriptorType):
+            try:
+                _ = slot.__get__(self)
+            except AttributeError:
+                slot.__set__(self, value)
+                return
         msg = f"{type(self).__name__} is immutable"
         raise FrozenInstanceError(msg)
 

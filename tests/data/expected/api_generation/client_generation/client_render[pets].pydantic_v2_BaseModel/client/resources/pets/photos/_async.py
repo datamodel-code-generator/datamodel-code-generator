@@ -9,7 +9,7 @@ from contextlib import AbstractAsyncContextManager
 from functools import cached_property
 from typing import Literal
 
-from .... import _operations
+from ...._operations import OPERATION_5
 from ...._runtime.client.client import AsyncClientCore
 from ....bodies import AsyncBinaryBody
 from ....options import UNSET, RequestOptions
@@ -22,6 +22,7 @@ class AsyncPetsPhotosResource:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -53,7 +54,7 @@ class AsyncPetsPhotosResource:
         """
         return (
             await self._core.execute(
-                _operations.OPERATION_5,
+                OPERATION_5,
                 (petId,),
                 body=body,
                 media_type=media_type,
@@ -68,6 +69,7 @@ class AsyncPetsPhotosWithResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def upload(
@@ -83,7 +85,7 @@ class AsyncPetsPhotosWithResponse:
         Call PUT /pets/{petId}/photo.
         """
         return await self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (petId,),
             body=body,
             media_type=media_type,
@@ -97,6 +99,7 @@ class AsyncPetsPhotosWithRawResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     async def upload(
@@ -112,7 +115,7 @@ class AsyncPetsPhotosWithRawResponse:
         Call PUT /pets/{petId}/photo.
         """
         return await self._core.execute_raw(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (petId,),
             body=body,
             media_type=media_type,
@@ -126,6 +129,7 @@ class AsyncPetsPhotosWithStreamingResponse:
 
     def __init__(self, core: AsyncClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def upload(
@@ -141,7 +145,7 @@ class AsyncPetsPhotosWithStreamingResponse:
         Call PUT /pets/{petId}/photo.
         """
         return self._core.stream(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (petId,),
             body=body,
             media_type=media_type,

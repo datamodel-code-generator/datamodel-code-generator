@@ -1166,9 +1166,9 @@ def _result_type(module: TargetModule, operation: OperationSpec | None, value: T
     return "None" if value is None else module.hint(value)
 
 
-def _operation_plan(operations: str, index: int) -> str:
-    """Return the registry plan of an operation as a module spells it, after its spelling of the registry module."""
-    return f"{operations}.{numbered('OPERATION', index)}"
+def _operation_plan(module: TargetModule, index: int) -> str:
+    """Return the registry plan of an operation as a module spells it, imported from the registry module itself."""
+    return module.local("_operations", numbered("OPERATION", index))
 
 
 def _binary_body(module: TargetModule, prefix: str) -> str:
@@ -1228,7 +1228,7 @@ def _core_call(
     if media:
         arguments.append(Keyword("response_media_type", value("response_media_type")))
     return Call(
-        _operation_plan(module.root("_operations"), spec.index),
+        _operation_plan(module, spec.index),
         tuple_display(value(parameter.python_name) for parameter in spec.parameters),
         tuple(arguments),
     )
@@ -2703,12 +2703,12 @@ class _Helpers:  # noqa: PLR0904 - It renders every helper kind of a package.
 
     def cache(self, module: TargetModule, index: int, spec: CacheSpec) -> Plan:
         """Return a cache helper's plan, naming only settings it declares."""
-        helper, operations = spec.helper, module.root("_operations")
+        helper = spec.helper
         tree = helper.tree
         plan = module.local(_CACHE, "CachePlan")
         entries = [
             ("helper_id", stable_repr(helper.name)),
-            *self.linked(module, operations, spec.operation),
+            *self.linked(module, spec.operation),
             ("validator", stable_repr(tree["validator"])),
             ("authenticated", stable_repr(tree["authenticated"])),
             ("fingerprint", stable_repr(self.fingerprints[helper.name])),
@@ -2825,7 +2825,7 @@ class _Helpers:  # noqa: PLR0904 - It renders every helper kind of a package.
         plan = module.local("_runtime.protocols.pagination", "PaginationPlan")
         entries = [
             ("helper_id", stable_repr(helper.name)),
-            *self.linked(module, module.root("_operations"), spec.operation),
+            *self.linked(module, spec.operation),
             ("items", numbered("_items", index)),
             ("items_selector", self.selector(module, helper.tree["items"])),
             ("continuation", self.continuation(module, spec)),
@@ -2840,13 +2840,13 @@ class _Helpers:  # noqa: PLR0904 - It renders every helper kind of a package.
 
     @staticmethod
     def linked(
-        module: TargetModule, operations: str, operation: OperationSpec, keys: tuple[str, str] = ("operation", "call")
+        module: TargetModule, operation: OperationSpec, keys: tuple[str, str] = ("operation", "call")
     ) -> tuple[tuple[str, str], tuple[str, str]]:
-        """Return the keywords of a plan naming an operation: its runtime reference, then its plan in `operations`."""
+        """Return the keywords of a plan naming an operation: its runtime reference, then its registry plan."""
         reference = module.local("_runtime.protocols.references", "OperationRef")
         return (
             (keys[0], f"{reference}(pointer={stable_repr(operation.contract.id.use_site.pointer)})"),
-            (keys[1], _operation_plan(operations, operation.index)),
+            (keys[1], _operation_plan(module, operation.index)),
         )
 
     def polling(
@@ -2857,15 +2857,15 @@ class _Helpers:  # noqa: PLR0904 - It renders every helper kind of a package.
         The plan names the create, poll, and result operations, the states, the bindings, the interval, and the
         immediate result, each only when the helper declares it.
         """
-        helper, operations = spec.helper, module.root("_operations")
+        helper = spec.helper
         tree, name = helper.tree, helper.name
         result, poll = self.result(module, spec), _response_type(module, spec.poll)
         create = _response_type(module, spec.operation)
         entries = [
             ("helper_id", stable_repr(name)),
-            *self.linked(module, operations, spec.operation, ("operation", "create")),
+            *self.linked(module, spec.operation, ("operation", "create")),
             ("accepted", stable_repr(tuple(tree["accepted_statuses"]))),
-            *self.linked(module, operations, spec.poll, ("poll_operation", "poll")),
+            *self.linked(module, spec.poll, ("poll_operation", "poll")),
             ("state", self.selector(module, tree["state"])),
             *((state, stable_repr(tuple(map(_wire, values)))) for state in STATES if (values := tree[state])),
         ]
@@ -2881,7 +2881,7 @@ class _Helpers:  # noqa: PLR0904 - It renders every helper kind of a package.
                 ("inline_selector", self.selector(module, tree["result"]["selector"])),
             ))
         if (fetch := spec.fetch) is not None:
-            entries.extend(self.linked(module, operations, fetch, ("fetch_operation", "fetch")))
+            entries.extend(self.linked(module, fetch, ("fetch_operation", "fetch")))
             if bindings := tree["result"]["bindings"]:
                 entries.append(("fetch_bindings", self.bindings(module, bindings)))
         if (steps := spec.immediate) is not None:
@@ -2911,7 +2911,7 @@ class _Helpers:  # noqa: PLR0904 - It renders every helper kind of a package.
     def cancel(self, module: TargetModule, index: int, spec: PollingSpec, cancel: OperationSpec) -> Plan:
         """Return the plan of a polling helper's remote cancellation, typed by its operation's response."""
         bindings = spec.helper.tree["remote_cancel"]["bindings"]
-        entries = list(self.linked(module, module.root("_operations"), cancel))
+        entries = list(self.linked(module, cancel))
         if bindings:
             entries.append(("bindings", self.bindings(module, bindings)))
         plan = module.local(_POLLING, "CancelPlan")
@@ -3136,15 +3136,15 @@ class _Helpers:  # noqa: PLR0904 - It renders every helper kind of a package.
 
         Each optional entry appears only when the helper declares it.
         """
-        helper, operations = spec.helper, module.root("_operations")
+        helper = spec.helper
         tree, name = helper.tree, helper.name
         create, probe, append = tree["create"], tree["probe"], tree["append"]
         entries = [
             ("helper_id", stable_repr(name)),
-            *self.linked(module, operations, spec.operation, ("operation", "create")),
-            *self.linked(module, operations, spec.probe, ("probe_operation", "probe")),
+            *self.linked(module, spec.operation, ("operation", "create")),
+            *self.linked(module, spec.probe, ("probe_operation", "probe")),
             ("remote_offset", self.selector(module, probe["remote_offset"])),
-            *self.linked(module, operations, spec.append, ("append_operation", "append")),
+            *self.linked(module, spec.append, ("append_operation", "append")),
             ("offset", self.target(module, append["offset"])),
             ("partial_commit", stable_repr(tree["partial_commit"] == "allowed")),
         ]
@@ -3168,7 +3168,7 @@ class _Helpers:  # noqa: PLR0904 - It renders every helper kind of a package.
             ))
         if (completion := spec.completion) is not None:
             entries.extend((
-                *self.linked(module, operations, completion, ("completion_operation", "completion")),
+                *self.linked(module, completion, ("completion_operation", "completion")),
                 *(
                     ("completion_bindings", self.bindings(module, bindings))
                     for bindings in (tree["completion"]["bindings"],)
@@ -3238,7 +3238,7 @@ class _Helpers:  # noqa: PLR0904 - It renders every helper kind of a package.
         plan = module.local(_STREAMS, "EventPlan")
         entries = [
             ("helper_id", stable_repr(helper.name)),
-            *self.linked(module, module.root("_operations"), spec.operation),
+            *self.linked(module, spec.operation),
             ("media", stable_repr(spec.media)),
         ]
         if (selector := discriminator(helper)) is None:
@@ -3282,7 +3282,7 @@ class _Helpers:  # noqa: PLR0904 - It renders every helper kind of a package.
         """
         resume = spec.helper.tree["resume"]
         entries = [
-            *self.linked(module, module.root("_operations"), reopen),
+            *self.linked(module, reopen),
             ("media", stable_repr(spec.reopen_media)),
             ("write", self.target(module, resume["write"])),
         ]
@@ -3377,7 +3377,7 @@ class _Helpers:  # noqa: PLR0904 - It renders every helper kind of a package.
         plan = module.local("_runtime.protocols.websocket", "ChannelPlan")
         entries = [
             ("helper_id", stable_repr(helper.name)),
-            *self.linked(module, module.root("_operations"), spec.operation),
+            *self.linked(module, spec.operation),
             ("fingerprint", stable_repr(self.fingerprints[helper.name])),
         ]
         several = []

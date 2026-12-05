@@ -9,8 +9,8 @@ from typing import Final
 
 import models
 
-from .. import _operations
 from .._generated import model_bindings
+from .._operations import OPERATION_0
 from .._runtime.protocols.references import OperationRef
 from .._runtime.protocols.websocket import ChannelPlan, MessageRoute
 
@@ -18,7 +18,7 @@ SOCKET_0: Final[ChannelPlan[models.Order | models.Ban | models.Kick, models.Ack]
     ChannelPlan(
         helper_id='feed',
         operation=OperationRef(pointer='/channels/feed'),
-        call=_operations.OPERATION_0,
+        call=OPERATION_0,
         fingerprint='3dda1ad3544d77d7ea3d001bc741223b1d0239e63392dfb15b6d4824bd74235a',
         decoder=model_bindings.codec_3,
         send_routes=(

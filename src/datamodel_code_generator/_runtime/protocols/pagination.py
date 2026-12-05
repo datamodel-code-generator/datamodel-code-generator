@@ -384,14 +384,11 @@ class Page(Sealed, Generic[T_co, P_co]):
         """Keep the page's items, response, and server continuation."""
         record_instance(items, tuple, "items must be a tuple")
         record_instance(response, ResponseInfo, "response must be a ResponseInfo")
-        for name, value in (
-            ("_items", items),
-            ("_data", data),
-            ("_response", response),
-            ("_continuation", _copied(continuation)),
-            ("_link", None),
-        ):
-            object.__setattr__(self, name, value)
+        self._items = items
+        self._data = data
+        self._response = response
+        self._continuation = _copied(continuation)
+        self._link = None
 
     @property
     def items(self) -> tuple[T_co, ...]:
@@ -628,6 +625,7 @@ class _Walk(Generic[T, P]):
         link: _Link | None = None,
     ) -> None:
         """Start after a page's link, or before the first page."""
+        super().__init__()
         self.plan = plan
         self.request = request
         self.limits = limits

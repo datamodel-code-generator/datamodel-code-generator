@@ -9,15 +9,15 @@ from typing import Final, Never
 
 import models
 
-from .. import _operations
 from .._generated import model_bindings
+from .._operations import OPERATION_0
 from .._runtime.protocols.references import OperationRef
 from .._runtime.protocols.websocket import ChannelPlan, MessageRoute
 
 SOCKET_0: Final[ChannelPlan[models.Trade | models.Quote, Never]] = ChannelPlan(
     helper_id='feed',
     operation=OperationRef(pointer='/channels/feed'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     fingerprint='06106bda8171518cc6200caaa2c86f093173c1aceeced1cbabba71ff444da681',
     receive_codec='none',
     send_routes=(

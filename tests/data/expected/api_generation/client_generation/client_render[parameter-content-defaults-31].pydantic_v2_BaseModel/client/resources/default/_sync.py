@@ -8,7 +8,7 @@ from __future__ import annotations
 from contextlib import AbstractContextManager
 from functools import cached_property
 
-from ... import _operations
+from ..._operations import OPERATION_0, OPERATION_1
 from ..._runtime.client.client import ClientCore
 from ...options import RequestOptions
 from ...responses import RawResponse, Response
@@ -20,6 +20,7 @@ class DefaultResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -47,7 +48,7 @@ class DefaultResource:
         Call GET /search.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (q,),
             options=options,
         ).data
@@ -63,7 +64,7 @@ class DefaultResource:
         Call GET /foods/{food_id}/servings/{serving}.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (food_id, serving),
             options=options,
         ).data
@@ -74,6 +75,7 @@ class DefaultWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def search(
@@ -86,7 +88,7 @@ class DefaultWithResponse:
         Call GET /search.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (q,),
             options=options,
         )
@@ -102,7 +104,7 @@ class DefaultWithResponse:
         Call GET /foods/{food_id}/servings/{serving}.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (food_id, serving),
             options=options,
         )
@@ -113,6 +115,7 @@ class DefaultWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def search(
@@ -125,7 +128,7 @@ class DefaultWithRawResponse:
         Call GET /search.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (q,),
             options=options,
         )
@@ -141,7 +144,7 @@ class DefaultWithRawResponse:
         Call GET /foods/{food_id}/servings/{serving}.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (food_id, serving),
             options=options,
         )
@@ -152,6 +155,7 @@ class DefaultWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def search(
@@ -164,7 +168,7 @@ class DefaultWithStreamingResponse:
         Call GET /search.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (q,),
             options=options,
         )
@@ -180,7 +184,7 @@ class DefaultWithStreamingResponse:
         Call GET /foods/{food_id}/servings/{serving}.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (food_id, serving),
             options=options,
         )

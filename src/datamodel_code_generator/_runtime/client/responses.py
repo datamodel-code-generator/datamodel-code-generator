@@ -23,6 +23,7 @@ class HeadersView:
 
     def __init__(self, items: Iterable[tuple[str, str]] = ()) -> None:
         """Copy the ordered name/value pairs."""
+        super().__init__()
         self._items = tuple(items)
 
     def items(self) -> tuple[tuple[str, str], ...]:

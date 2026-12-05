@@ -219,15 +219,15 @@ the option says. Other input types refuse the option.
 
     import models
 
-    from .. import _operations
     from .._generated import model_bindings
+    from .._operations import OPERATION_0, OPERATION_1, OPERATION_2, OPERATION_3
     from .._runtime.protocols.references import OperationRef
     from .._runtime.protocols.websocket import ChannelPlan
 
     SOCKET_0: Final[ChannelPlan[models.Trade, models.Subscribe]] = ChannelPlan(
         helper_id='market',
         operation=OperationRef(pointer='/channels/market'),
-        call=_operations.OPERATION_0,
+        call=OPERATION_0,
         fingerprint='cab2f78a5d2490691e4c3dc1aa01e0e9d49f86d7743eb26c4c3c22a5b9f94aac',
         encoder=model_bindings.codec_1,
         decoder=model_bindings.codec_2,
@@ -237,7 +237,7 @@ the option says. Other input types refuse the option.
     SOCKET_1: Final[ChannelPlan[str, Never]] = ChannelPlan(
         helper_id='ticker',
         operation=OperationRef(pointer='/channels/ticker'),
-        call=_operations.OPERATION_1,
+        call=OPERATION_1,
         fingerprint='1f1c1a8a5c1eacfa751f7539271b43e84cfa608417dac548f70b8286076c4316',
         send_codec='utf8',
         receive_codec='none',
@@ -247,7 +247,7 @@ the option says. Other input types refuse the option.
     SOCKET_2: Final[ChannelPlan[models.AudioStatusPayload, bytes]] = ChannelPlan(
         helper_id='audio',
         operation=OperationRef(pointer='/channels/audio'),
-        call=_operations.OPERATION_2,
+        call=OPERATION_2,
         fingerprint='dd024ec23cc2efc79cac6778b3b14563fd39a7973685078a5ef7b1f077563a46',
         encoder=model_bindings.codec_3,
         receive_codec='bytes',
@@ -258,7 +258,7 @@ the option says. Other input types refuse the option.
     SOCKET_3: Final[ChannelPlan[models.Status, Never]] = ChannelPlan(
         helper_id='status',
         operation=OperationRef(pointer='/channels/status'),
-        call=_operations.OPERATION_3,
+        call=OPERATION_3,
         fingerprint='1b8010c9f550b24a09e72e1f84b1fbcbcdf186ad031338a61795437e1469f1b9',
         encoder=model_bindings.codec_4,
         receive_codec='none',
@@ -377,7 +377,7 @@ overrides it for that operation.
 
     import models
 
-    from ... import _operations
+    from ..._operations import OPERATION_0, OPERATION_1
     from ..._runtime.client.client import ClientCore
     from ...options import UNSET, RequestOptions
     from ...responses import RawResponse, Response
@@ -389,6 +389,7 @@ overrides it for that operation.
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         @cached_property
@@ -418,7 +419,7 @@ overrides it for that operation.
             Call GET /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -460,7 +461,7 @@ overrides it for that operation.
             Call POST /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 fields=(name, tag),
@@ -475,6 +476,7 @@ overrides it for that operation.
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_pets(
@@ -489,7 +491,7 @@ overrides it for that operation.
             Call GET /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -531,7 +533,7 @@ overrides it for that operation.
             Call POST /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 fields=(name, tag),
@@ -546,6 +548,7 @@ overrides it for that operation.
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_pets(
@@ -560,7 +563,7 @@ overrides it for that operation.
             Call GET /pets.
             """
             return self._core.execute_raw(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -602,7 +605,7 @@ overrides it for that operation.
             Call POST /pets.
             """
             return self._core.execute_raw(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 fields=(name, tag),
@@ -617,6 +620,7 @@ overrides it for that operation.
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_pets(
@@ -631,7 +635,7 @@ overrides it for that operation.
             Call GET /pets.
             """
             return self._core.stream(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -673,7 +677,7 @@ overrides it for that operation.
             Call POST /pets.
             """
             return self._core.stream(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 fields=(name, tag),
@@ -1115,7 +1119,7 @@ generates.
 
     import models
 
-    from ... import _operations
+    from ..._operations import OPERATION_0, OPERATION_1
     from ..._runtime.client.client import ClientCore
     from ...options import UNSET, RequestOptions
     from ...responses import RawResponse, Response
@@ -1127,6 +1131,7 @@ generates.
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         @cached_property
@@ -1156,7 +1161,7 @@ generates.
             Call GET /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -1174,7 +1179,7 @@ generates.
             Call POST /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -1188,6 +1193,7 @@ generates.
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_pets(
@@ -1202,7 +1208,7 @@ generates.
             Call GET /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -1220,7 +1226,7 @@ generates.
             Call POST /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -1234,6 +1240,7 @@ generates.
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_pets(
@@ -1248,7 +1255,7 @@ generates.
             Call GET /pets.
             """
             return self._core.execute_raw(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -1266,7 +1273,7 @@ generates.
             Call POST /pets.
             """
             return self._core.execute_raw(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -1280,6 +1287,7 @@ generates.
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_pets(
@@ -1294,7 +1302,7 @@ generates.
             Call GET /pets.
             """
             return self._core.stream(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -1312,7 +1320,7 @@ generates.
             Call POST /pets.
             """
             return self._core.stream(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -1442,7 +1450,7 @@ such as `{"application/json": {"petName": "pet_name"}}`), and `runtime`: `reques
 
     import models
 
-    from ... import _operations
+    from ..._operations import OPERATION_0, OPERATION_1
     from ..._runtime.client.client import ClientCore
     from ...options import UNSET, RequestOptions
     from ...responses import RawResponse, Response
@@ -1454,6 +1462,7 @@ such as `{"application/json": {"petName": "pet_name"}}`), and `runtime`: `reques
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         @cached_property
@@ -1483,7 +1492,7 @@ such as `{"application/json": {"petName": "pet_name"}}`), and `runtime`: `reques
             Call GET /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (page_size, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -1501,7 +1510,7 @@ such as `{"application/json": {"petName": "pet_name"}}`), and `runtime`: `reques
             Call POST /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -1515,6 +1524,7 @@ such as `{"application/json": {"petName": "pet_name"}}`), and `runtime`: `reques
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_all(
@@ -1529,7 +1539,7 @@ such as `{"application/json": {"petName": "pet_name"}}`), and `runtime`: `reques
             Call GET /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (page_size, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -1547,7 +1557,7 @@ such as `{"application/json": {"petName": "pet_name"}}`), and `runtime`: `reques
             Call POST /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -1561,6 +1571,7 @@ such as `{"application/json": {"petName": "pet_name"}}`), and `runtime`: `reques
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_all(
@@ -1575,7 +1586,7 @@ such as `{"application/json": {"petName": "pet_name"}}`), and `runtime`: `reques
             Call GET /pets.
             """
             return self._core.execute_raw(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (page_size, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -1593,7 +1604,7 @@ such as `{"application/json": {"petName": "pet_name"}}`), and `runtime`: `reques
             Call POST /pets.
             """
             return self._core.execute_raw(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -1607,6 +1618,7 @@ such as `{"application/json": {"petName": "pet_name"}}`), and `runtime`: `reques
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_all(
@@ -1621,7 +1633,7 @@ such as `{"application/json": {"petName": "pet_name"}}`), and `runtime`: `reques
             Call GET /pets.
             """
             return self._core.stream(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (page_size, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -1639,7 +1651,7 @@ such as `{"application/json": {"petName": "pet_name"}}`), and `runtime`: `reques
             Call POST /pets.
             """
             return self._core.stream(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -1760,7 +1772,7 @@ directory, and the `client-output` key of pyproject.toml is relative to the pypr
 
     import models
 
-    from ... import _operations
+    from ..._operations import OPERATION_0, OPERATION_1
     from ..._runtime.client.client import ClientCore
     from ...options import UNSET, RequestOptions
     from ...responses import RawResponse, Response
@@ -1772,6 +1784,7 @@ directory, and the `client-output` key of pyproject.toml is relative to the pypr
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         @cached_property
@@ -1801,7 +1814,7 @@ directory, and the `client-output` key of pyproject.toml is relative to the pypr
             Call GET /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -1819,7 +1832,7 @@ directory, and the `client-output` key of pyproject.toml is relative to the pypr
             Call POST /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -1833,6 +1846,7 @@ directory, and the `client-output` key of pyproject.toml is relative to the pypr
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_pets(
@@ -1847,7 +1861,7 @@ directory, and the `client-output` key of pyproject.toml is relative to the pypr
             Call GET /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -1865,7 +1879,7 @@ directory, and the `client-output` key of pyproject.toml is relative to the pypr
             Call POST /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -1879,6 +1893,7 @@ directory, and the `client-output` key of pyproject.toml is relative to the pypr
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_pets(
@@ -1893,7 +1908,7 @@ directory, and the `client-output` key of pyproject.toml is relative to the pypr
             Call GET /pets.
             """
             return self._core.execute_raw(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -1911,7 +1926,7 @@ directory, and the `client-output` key of pyproject.toml is relative to the pypr
             Call POST /pets.
             """
             return self._core.execute_raw(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -1925,6 +1940,7 @@ directory, and the `client-output` key of pyproject.toml is relative to the pypr
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_pets(
@@ -1939,7 +1955,7 @@ directory, and the `client-output` key of pyproject.toml is relative to the pypr
             Call GET /pets.
             """
             return self._core.stream(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -1957,7 +1973,7 @@ directory, and the `client-output` key of pyproject.toml is relative to the pypr
             Call POST /pets.
             """
             return self._core.stream(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -2077,7 +2093,7 @@ generation prints name the package by it; the package imports its own modules re
 
     import models
 
-    from ... import _operations
+    from ..._operations import OPERATION_0, OPERATION_1
     from ..._runtime.client.client import ClientCore
     from ...options import UNSET, RequestOptions
     from ...responses import RawResponse, Response
@@ -2089,6 +2105,7 @@ generation prints name the package by it; the package imports its own modules re
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         @cached_property
@@ -2118,7 +2135,7 @@ generation prints name the package by it; the package imports its own modules re
             Call GET /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -2136,7 +2153,7 @@ generation prints name the package by it; the package imports its own modules re
             Call POST /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -2150,6 +2167,7 @@ generation prints name the package by it; the package imports its own modules re
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_pets(
@@ -2164,7 +2182,7 @@ generation prints name the package by it; the package imports its own modules re
             Call GET /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -2182,7 +2200,7 @@ generation prints name the package by it; the package imports its own modules re
             Call POST /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -2196,6 +2214,7 @@ generation prints name the package by it; the package imports its own modules re
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_pets(
@@ -2210,7 +2229,7 @@ generation prints name the package by it; the package imports its own modules re
             Call GET /pets.
             """
             return self._core.execute_raw(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -2228,7 +2247,7 @@ generation prints name the package by it; the package imports its own modules re
             Call POST /pets.
             """
             return self._core.execute_raw(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -2242,6 +2261,7 @@ generation prints name the package by it; the package imports its own modules re
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_pets(
@@ -2256,7 +2276,7 @@ generation prints name the package by it; the package imports its own modules re
             Call GET /pets.
             """
             return self._core.stream(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -2274,7 +2294,7 @@ generation prints name the package by it; the package imports its own modules re
             Call POST /pets.
             """
             return self._core.stream(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -2416,6 +2436,7 @@ references name resolve against the directory of the JSON file that holds them, 
 
         def __init__(self, core: ClientCore_1) -> None:
             """Keep the client core its helpers send through."""
+            super().__init__()
             self._core = ClientCore.from_client(core)
 
         @cached_property
@@ -2429,6 +2450,7 @@ references name resolve against the directory of the JSON file that holds them, 
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core its helpers send through."""
+            super().__init__()
             self._core = core
 
         @cached_property
@@ -2442,6 +2464,7 @@ references name resolve against the directory of the JSON file that holds them, 
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the helper sends through."""
+            super().__init__()
             self._core = core
 
         def page(
@@ -2627,7 +2650,7 @@ pyproject.toml, `client-resource-names` is a table, and a command-line value rep
 
     import models
 
-    from ... import _operations
+    from ..._operations import OPERATION_0, OPERATION_1
     from ..._runtime.client.client import ClientCore
     from ...options import UNSET, RequestOptions
     from ...responses import RawResponse, Response
@@ -2639,6 +2662,7 @@ pyproject.toml, `client-resource-names` is a table, and a command-line value rep
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         @cached_property
@@ -2668,7 +2692,7 @@ pyproject.toml, `client-resource-names` is a table, and a command-line value rep
             Call GET /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -2686,7 +2710,7 @@ pyproject.toml, `client-resource-names` is a table, and a command-line value rep
             Call POST /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -2700,6 +2724,7 @@ pyproject.toml, `client-resource-names` is a table, and a command-line value rep
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_pets(
@@ -2714,7 +2739,7 @@ pyproject.toml, `client-resource-names` is a table, and a command-line value rep
             Call GET /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -2732,7 +2757,7 @@ pyproject.toml, `client-resource-names` is a table, and a command-line value rep
             Call POST /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -2746,6 +2771,7 @@ pyproject.toml, `client-resource-names` is a table, and a command-line value rep
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_pets(
@@ -2760,7 +2786,7 @@ pyproject.toml, `client-resource-names` is a table, and a command-line value rep
             Call GET /pets.
             """
             return self._core.execute_raw(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -2778,7 +2804,7 @@ pyproject.toml, `client-resource-names` is a table, and a command-line value rep
             Call POST /pets.
             """
             return self._core.execute_raw(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -2792,6 +2818,7 @@ pyproject.toml, `client-resource-names` is a table, and a command-line value rep
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_pets(
@@ -2806,7 +2833,7 @@ pyproject.toml, `client-resource-names` is a table, and a command-line value rep
             Call GET /pets.
             """
             return self._core.stream(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -2824,7 +2851,7 @@ pyproject.toml, `client-resource-names` is a table, and a command-line value rep
             Call POST /pets.
             """
             return self._core.stream(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -3113,13 +3140,13 @@ Declare the arguments of the operation methods (experimental).
 
     from typing_extensions import Unpack
 
-    from ... import _operations
     from ..._generated.client_arguments import (
         KEYWORDS_0,
         KEYWORDS_1,
         Operation0Arguments,
         Operation1Arguments,
     )
+    from ..._operations import OPERATION_0, OPERATION_1
     from ..._runtime.client.client import ClientCore
     from ...options import UNSET
     from ...responses import RawResponse, Response
@@ -3131,6 +3158,7 @@ Declare the arguments of the operation methods (experimental).
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         @cached_property
@@ -3157,7 +3185,7 @@ Declare the arguments of the operation methods (experimental).
             """
             KEYWORDS_0.check(kwargs)
             return self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (kwargs.get('limit', UNSET), kwargs.get('cursor', UNSET)),
                 options=kwargs.get('options'),
                 response_media_type=kwargs.get('response_media_type'),
@@ -3172,7 +3200,7 @@ Declare the arguments of the operation methods (experimental).
             """
             KEYWORDS_1.check(kwargs)
             return self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=kwargs['body'],
                 media_type=kwargs.get('media_type'),
@@ -3186,6 +3214,7 @@ Declare the arguments of the operation methods (experimental).
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_pets(
@@ -3197,7 +3226,7 @@ Declare the arguments of the operation methods (experimental).
             """
             KEYWORDS_0.check(kwargs)
             return self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (kwargs.get('limit', UNSET), kwargs.get('cursor', UNSET)),
                 options=kwargs.get('options'),
                 response_media_type=kwargs.get('response_media_type'),
@@ -3212,7 +3241,7 @@ Declare the arguments of the operation methods (experimental).
             """
             KEYWORDS_1.check(kwargs)
             return self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=kwargs['body'],
                 media_type=kwargs.get('media_type'),
@@ -3226,6 +3255,7 @@ Declare the arguments of the operation methods (experimental).
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_pets(
@@ -3237,7 +3267,7 @@ Declare the arguments of the operation methods (experimental).
             """
             KEYWORDS_0.check(kwargs)
             return self._core.execute_raw(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (kwargs.get('limit', UNSET), kwargs.get('cursor', UNSET)),
                 options=kwargs.get('options'),
                 response_media_type=kwargs.get('response_media_type'),
@@ -3252,7 +3282,7 @@ Declare the arguments of the operation methods (experimental).
             """
             KEYWORDS_1.check(kwargs)
             return self._core.execute_raw(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=kwargs['body'],
                 media_type=kwargs.get('media_type'),
@@ -3266,6 +3296,7 @@ Declare the arguments of the operation methods (experimental).
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_pets(
@@ -3277,7 +3308,7 @@ Declare the arguments of the operation methods (experimental).
             """
             KEYWORDS_0.check(kwargs)
             return self._core.stream(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (kwargs.get('limit', UNSET), kwargs.get('cursor', UNSET)),
                 options=kwargs.get('options'),
                 response_media_type=kwargs.get('response_media_type'),
@@ -3292,7 +3323,7 @@ Declare the arguments of the operation methods (experimental).
             """
             KEYWORDS_1.check(kwargs)
             return self._core.stream(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=kwargs['body'],
                 media_type=kwargs.get('media_type'),
@@ -3718,7 +3749,7 @@ or later. Like every client setting, it can also be set in `[tool.datamodel-code
 
     import models
 
-    from ... import _operations
+    from ..._operations import OPERATION_0, OPERATION_1
     from ..._runtime.client.client import ClientCore
     from ...options import UNSET, RequestOptions
     from ...responses import RawResponse, Response
@@ -3730,6 +3761,7 @@ or later. Like every client setting, it can also be set in `[tool.datamodel-code
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         @cached_property
@@ -3759,7 +3791,7 @@ or later. Like every client setting, it can also be set in `[tool.datamodel-code
             Call GET /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -3777,7 +3809,7 @@ or later. Like every client setting, it can also be set in `[tool.datamodel-code
             Call POST /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -3791,6 +3823,7 @@ or later. Like every client setting, it can also be set in `[tool.datamodel-code
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_pets(
@@ -3805,7 +3838,7 @@ or later. Like every client setting, it can also be set in `[tool.datamodel-code
             Call GET /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -3823,7 +3856,7 @@ or later. Like every client setting, it can also be set in `[tool.datamodel-code
             Call POST /pets.
             """
             return self._core.execute(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -3837,6 +3870,7 @@ or later. Like every client setting, it can also be set in `[tool.datamodel-code
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_pets(
@@ -3851,7 +3885,7 @@ or later. Like every client setting, it can also be set in `[tool.datamodel-code
             Call GET /pets.
             """
             return self._core.execute_raw(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -3869,7 +3903,7 @@ or later. Like every client setting, it can also be set in `[tool.datamodel-code
             Call POST /pets.
             """
             return self._core.execute_raw(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,
@@ -3883,6 +3917,7 @@ or later. Like every client setting, it can also be set in `[tool.datamodel-code
 
         def __init__(self, core: ClientCore) -> None:
             """Keep the client core the operations send through."""
+            super().__init__()
             self._core = core
 
         def list_pets(
@@ -3897,7 +3932,7 @@ or later. Like every client setting, it can also be set in `[tool.datamodel-code
             Call GET /pets.
             """
             return self._core.stream(
-                _operations.OPERATION_0,
+                OPERATION_0,
                 (limit, cursor),
                 options=options,
                 response_media_type=response_media_type,
@@ -3915,7 +3950,7 @@ or later. Like every client setting, it can also be set in `[tool.datamodel-code
             Call POST /pets.
             """
             return self._core.stream(
-                _operations.OPERATION_1,
+                OPERATION_1,
                 (),
                 body=body,
                 media_type=media_type,

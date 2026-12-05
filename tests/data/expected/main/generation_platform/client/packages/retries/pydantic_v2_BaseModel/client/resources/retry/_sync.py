@@ -9,7 +9,17 @@ from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal
 
-from ... import _operations
+from ..._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+    OPERATION_5,
+    OPERATION_6,
+    OPERATION_7,
+    OPERATION_8,
+)
 from ..._runtime.client.client import ClientCore
 from ...bodies import SyncBinaryBody
 from ...options import UNSET, RequestOptions
@@ -32,6 +42,7 @@ class RetryResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -59,7 +70,7 @@ class RetryResource:
         Call GET /safe.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -77,7 +88,7 @@ class RetryResource:
         Call POST /unsafe.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -97,7 +108,7 @@ class RetryResource:
         Call POST /idempotent.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             body=body,
             media_type=media_type,
@@ -117,7 +128,7 @@ class RetryResource:
         Call POST /keyed.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             body=body,
             media_type=media_type,
@@ -137,7 +148,7 @@ class RetryResource:
         Call POST /key-only.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             media_type=media_type,
@@ -155,7 +166,7 @@ class RetryResource:
         Call GET /never.
         """
         return self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -173,7 +184,7 @@ class RetryResource:
         Call POST /never.
         """
         return self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             body=body,
             media_type=media_type,
@@ -191,7 +202,7 @@ class RetryResource:
         Call GET /vendor.
         """
         return self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -207,7 +218,7 @@ class RetryResource:
         Call GET /keyed-safe.
         """
         return self._core.execute(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -219,6 +230,7 @@ class RetryWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_safe(
@@ -231,7 +243,7 @@ class RetryWithResponse:
         Call GET /safe.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -249,7 +261,7 @@ class RetryWithResponse:
         Call POST /unsafe.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -269,7 +281,7 @@ class RetryWithResponse:
         Call POST /idempotent.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             body=body,
             media_type=media_type,
@@ -289,7 +301,7 @@ class RetryWithResponse:
         Call POST /keyed.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             body=body,
             media_type=media_type,
@@ -309,7 +321,7 @@ class RetryWithResponse:
         Call POST /key-only.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             media_type=media_type,
@@ -327,7 +339,7 @@ class RetryWithResponse:
         Call GET /never.
         """
         return self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -345,7 +357,7 @@ class RetryWithResponse:
         Call POST /never.
         """
         return self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             body=body,
             media_type=media_type,
@@ -363,7 +375,7 @@ class RetryWithResponse:
         Call GET /vendor.
         """
         return self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -379,7 +391,7 @@ class RetryWithResponse:
         Call GET /keyed-safe.
         """
         return self._core.execute(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -391,6 +403,7 @@ class RetryWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_safe(
@@ -403,7 +416,7 @@ class RetryWithRawResponse:
         Call GET /safe.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -421,7 +434,7 @@ class RetryWithRawResponse:
         Call POST /unsafe.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -441,7 +454,7 @@ class RetryWithRawResponse:
         Call POST /idempotent.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             body=body,
             media_type=media_type,
@@ -461,7 +474,7 @@ class RetryWithRawResponse:
         Call POST /keyed.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             body=body,
             media_type=media_type,
@@ -481,7 +494,7 @@ class RetryWithRawResponse:
         Call POST /key-only.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             media_type=media_type,
@@ -499,7 +512,7 @@ class RetryWithRawResponse:
         Call GET /never.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -517,7 +530,7 @@ class RetryWithRawResponse:
         Call POST /never.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             body=body,
             media_type=media_type,
@@ -535,7 +548,7 @@ class RetryWithRawResponse:
         Call GET /vendor.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -551,7 +564,7 @@ class RetryWithRawResponse:
         Call GET /keyed-safe.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -563,6 +576,7 @@ class RetryWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def get_safe(
@@ -575,7 +589,7 @@ class RetryWithStreamingResponse:
         Call GET /safe.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -593,7 +607,7 @@ class RetryWithStreamingResponse:
         Call POST /unsafe.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             body=body,
             media_type=media_type,
@@ -613,7 +627,7 @@ class RetryWithStreamingResponse:
         Call POST /idempotent.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             body=body,
             media_type=media_type,
@@ -633,7 +647,7 @@ class RetryWithStreamingResponse:
         Call POST /keyed.
         """
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             body=body,
             media_type=media_type,
@@ -653,7 +667,7 @@ class RetryWithStreamingResponse:
         Call POST /key-only.
         """
         return self._core.stream(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             body=body,
             media_type=media_type,
@@ -671,7 +685,7 @@ class RetryWithStreamingResponse:
         Call GET /never.
         """
         return self._core.stream(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -689,7 +703,7 @@ class RetryWithStreamingResponse:
         Call POST /never.
         """
         return self._core.stream(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             body=body,
             media_type=media_type,
@@ -707,7 +721,7 @@ class RetryWithStreamingResponse:
         Call GET /vendor.
         """
         return self._core.stream(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -723,7 +737,7 @@ class RetryWithStreamingResponse:
         Call GET /keyed-safe.
         """
         return self._core.stream(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (),
             options=options,
             response_media_type=response_media_type,

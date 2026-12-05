@@ -33,13 +33,10 @@ _DEFAULTS = ClientDefaults(
 class ClientView:
     """Typed operations and request option layers sharing the root's native client."""
 
-    _core: ClientCore
-
-    @classmethod
-    def _from_core(cls, core: ClientCore) -> ClientView:
-        view = cls.__new__(cls)
-        view._core = core
-        return view
+    def __init__(self, core: ClientCore) -> None:
+        """Keep the client core the operations send through."""
+        super().__init__()
+        self._core = core
 
     def with_options(
         self,
@@ -68,7 +65,7 @@ class ClientView:
             follow_redirects=follow_redirects,
             auth=auth,
         )
-        return ClientView._from_core(core)
+        return ClientView(core)
 
     def request_raw(
         self,
@@ -125,35 +122,37 @@ class Client(ClientView):
         http_client: httpx2.Client | None = None,
     ) -> None:
         """Borrow the native HTTP client given, or create one this root owns and closes."""
-        self._core = ClientCore.create(
-            _DEFAULTS,
-            base_url=base_url,
-            server=server,
-            timeout=timeout,
-            total_timeout=total_timeout,
-            max_retries=max_retries,
-            retry=retry,
-            default_headers=default_headers,
-            default_query=default_query,
-            follow_redirects=follow_redirects,
-            auth=auth,
-            clock=clock,
-            http_client=http_client,
-            credentials=SchemeCredentials(
-                {
-                    "timeout": timeout_1,
-                    "helper_defaults": helper_defaults_1,
-                    "api-key": api_key,
-                    "api_key": api_key_1,
-                    "-": field_,
-                    "flowless": flowless,
-                    "implicit_only": implicit_only,
-                    "relative": relative,
-                    "self": self_1,
-                    "n1": n1,
-                    "n_1": n_1,
-                }
-            ),
+        super().__init__(
+            ClientCore.create(
+                _DEFAULTS,
+                base_url=base_url,
+                server=server,
+                timeout=timeout,
+                total_timeout=total_timeout,
+                max_retries=max_retries,
+                retry=retry,
+                default_headers=default_headers,
+                default_query=default_query,
+                follow_redirects=follow_redirects,
+                auth=auth,
+                clock=clock,
+                http_client=http_client,
+                credentials=SchemeCredentials(
+                    {
+                        "timeout": timeout_1,
+                        "helper_defaults": helper_defaults_1,
+                        "api-key": api_key,
+                        "api_key": api_key_1,
+                        "-": field_,
+                        "flowless": flowless,
+                        "implicit_only": implicit_only,
+                        "relative": relative,
+                        "self": self_1,
+                        "n1": n1,
+                        "n_1": n_1,
+                    }
+                ),
+            )
         )
 
     def close(self) -> None:
@@ -184,6 +183,7 @@ class ClientWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the requests send through."""
+        super().__init__()
         self._core = core
 
     def request_raw(

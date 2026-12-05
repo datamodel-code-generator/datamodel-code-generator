@@ -9,7 +9,7 @@ from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal
 
-from ... import _operations
+from ..._operations import OPERATION_8
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -21,6 +21,7 @@ class SecureResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -49,7 +50,7 @@ class SecureResource:
         Call GET /secure/users.
         """
         return self._core.execute(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -61,6 +62,7 @@ class SecureWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_secure_users(
@@ -74,7 +76,7 @@ class SecureWithResponse:
         Call GET /secure/users.
         """
         return self._core.execute(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -86,6 +88,7 @@ class SecureWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_secure_users(
@@ -99,7 +102,7 @@ class SecureWithRawResponse:
         Call GET /secure/users.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (cursor,),
             options=options,
             response_media_type=response_media_type,
@@ -111,6 +114,7 @@ class SecureWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_secure_users(
@@ -124,7 +128,7 @@ class SecureWithStreamingResponse:
         Call GET /secure/users.
         """
         return self._core.stream(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (cursor,),
             options=options,
             response_media_type=response_media_type,

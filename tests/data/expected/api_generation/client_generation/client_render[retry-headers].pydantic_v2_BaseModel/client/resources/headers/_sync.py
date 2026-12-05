@@ -9,7 +9,18 @@ from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal
 
-from ... import _operations
+from ..._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+    OPERATION_5,
+    OPERATION_6,
+    OPERATION_7,
+    OPERATION_8,
+    OPERATION_9,
+)
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
@@ -32,6 +43,7 @@ class HeadersResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -60,7 +72,7 @@ class HeadersResource:
         Call POST /parameter.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (X_Request_Key,),
             options=options,
             response_media_type=response_media_type,
@@ -76,7 +88,7 @@ class HeadersResource:
         Call POST /api-key.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -92,7 +104,7 @@ class HeadersResource:
         Call POST /bearer.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -108,7 +120,7 @@ class HeadersResource:
         Call POST /oauth.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -124,7 +136,7 @@ class HeadersResource:
         Call POST /openid.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -140,7 +152,7 @@ class HeadersResource:
         Call POST /cookie.
         """
         return self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -156,7 +168,7 @@ class HeadersResource:
         Call POST /query.
         """
         return self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -172,7 +184,7 @@ class HeadersResource:
         Call POST /ignored.
         """
         return self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -189,7 +201,7 @@ class HeadersResource:
         Call POST /direction.
         """
         return self._core.execute(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (X_Retry_Control,),
             options=options,
             response_media_type=response_media_type,
@@ -205,7 +217,7 @@ class HeadersResource:
         Call POST /unused.
         """
         return self._core.execute(
-            _operations.OPERATION_9,
+            OPERATION_9,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -217,6 +229,7 @@ class HeadersWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def parameter(
@@ -230,7 +243,7 @@ class HeadersWithResponse:
         Call POST /parameter.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (X_Request_Key,),
             options=options,
             response_media_type=response_media_type,
@@ -246,7 +259,7 @@ class HeadersWithResponse:
         Call POST /api-key.
         """
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -262,7 +275,7 @@ class HeadersWithResponse:
         Call POST /bearer.
         """
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -278,7 +291,7 @@ class HeadersWithResponse:
         Call POST /oauth.
         """
         return self._core.execute(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -294,7 +307,7 @@ class HeadersWithResponse:
         Call POST /openid.
         """
         return self._core.execute(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -310,7 +323,7 @@ class HeadersWithResponse:
         Call POST /cookie.
         """
         return self._core.execute(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -326,7 +339,7 @@ class HeadersWithResponse:
         Call POST /query.
         """
         return self._core.execute(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -342,7 +355,7 @@ class HeadersWithResponse:
         Call POST /ignored.
         """
         return self._core.execute(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -359,7 +372,7 @@ class HeadersWithResponse:
         Call POST /direction.
         """
         return self._core.execute(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (X_Retry_Control,),
             options=options,
             response_media_type=response_media_type,
@@ -375,7 +388,7 @@ class HeadersWithResponse:
         Call POST /unused.
         """
         return self._core.execute(
-            _operations.OPERATION_9,
+            OPERATION_9,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -387,6 +400,7 @@ class HeadersWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def parameter(
@@ -400,7 +414,7 @@ class HeadersWithRawResponse:
         Call POST /parameter.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (X_Request_Key,),
             options=options,
             response_media_type=response_media_type,
@@ -416,7 +430,7 @@ class HeadersWithRawResponse:
         Call POST /api-key.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -432,7 +446,7 @@ class HeadersWithRawResponse:
         Call POST /bearer.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -448,7 +462,7 @@ class HeadersWithRawResponse:
         Call POST /oauth.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -464,7 +478,7 @@ class HeadersWithRawResponse:
         Call POST /openid.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -480,7 +494,7 @@ class HeadersWithRawResponse:
         Call POST /cookie.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -496,7 +510,7 @@ class HeadersWithRawResponse:
         Call POST /query.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -512,7 +526,7 @@ class HeadersWithRawResponse:
         Call POST /ignored.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -529,7 +543,7 @@ class HeadersWithRawResponse:
         Call POST /direction.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (X_Retry_Control,),
             options=options,
             response_media_type=response_media_type,
@@ -545,7 +559,7 @@ class HeadersWithRawResponse:
         Call POST /unused.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_9,
+            OPERATION_9,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -557,6 +571,7 @@ class HeadersWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def parameter(
@@ -570,7 +585,7 @@ class HeadersWithStreamingResponse:
         Call POST /parameter.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (X_Request_Key,),
             options=options,
             response_media_type=response_media_type,
@@ -586,7 +601,7 @@ class HeadersWithStreamingResponse:
         Call POST /api-key.
         """
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -602,7 +617,7 @@ class HeadersWithStreamingResponse:
         Call POST /bearer.
         """
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -618,7 +633,7 @@ class HeadersWithStreamingResponse:
         Call POST /oauth.
         """
         return self._core.stream(
-            _operations.OPERATION_3,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -634,7 +649,7 @@ class HeadersWithStreamingResponse:
         Call POST /openid.
         """
         return self._core.stream(
-            _operations.OPERATION_4,
+            OPERATION_4,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -650,7 +665,7 @@ class HeadersWithStreamingResponse:
         Call POST /cookie.
         """
         return self._core.stream(
-            _operations.OPERATION_5,
+            OPERATION_5,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -666,7 +681,7 @@ class HeadersWithStreamingResponse:
         Call POST /query.
         """
         return self._core.stream(
-            _operations.OPERATION_6,
+            OPERATION_6,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -682,7 +697,7 @@ class HeadersWithStreamingResponse:
         Call POST /ignored.
         """
         return self._core.stream(
-            _operations.OPERATION_7,
+            OPERATION_7,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -699,7 +714,7 @@ class HeadersWithStreamingResponse:
         Call POST /direction.
         """
         return self._core.stream(
-            _operations.OPERATION_8,
+            OPERATION_8,
             (X_Retry_Control,),
             options=options,
             response_media_type=response_media_type,
@@ -715,7 +730,7 @@ class HeadersWithStreamingResponse:
         Call POST /unused.
         """
         return self._core.stream(
-            _operations.OPERATION_9,
+            OPERATION_9,
             (),
             options=options,
             response_media_type=response_media_type,

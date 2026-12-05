@@ -43,6 +43,7 @@ if TYPE_CHECKING:
 PartT = TypeVar("PartT")
 PartT_co = TypeVar("PartT_co", covariant=True)
 ContentT_co = TypeVar("ContentT_co", bound="SyncBinaryBody | AsyncBinaryBody", covariant=True)
+ItemT_co = TypeVar("ItemT_co", covariant=True)
 Entry: TypeAlias = tuple[str, str | None, object, str | None, tuple[tuple[str, str], ...]]
 
 _MULTIPART: Final = "A multipart body must be a MultipartBody or an AsyncMultipartBody"
@@ -74,6 +75,7 @@ class FieldPart(Generic[PartT_co]):
         headers: tuple[tuple[str, str], ...] = (),
     ) -> None:
         """Keep the part's name, value, media type, and extra headers in their order."""
+        super().__init__()
         self._name = name
         self._value: PartT_co | UNSET = value
         self._content_type = content_type
@@ -114,6 +116,7 @@ class FilePart(Generic[ContentT_co]):
         headers: tuple[tuple[str, str], ...] = (),
     ) -> None:
         """Keep the part's name, body, filename, media type, and extra headers in their order."""
+        super().__init__()
         self._name = name
         self._content = content
         self._filename = filename
@@ -146,34 +149,32 @@ class FilePart(Generic[ContentT_co]):
         return self._headers
 
 
-class MultipartBody(Generic[PartT]):
+class OrderedParts(Generic[ItemT_co]):
+    """Parts in their order, as a multipart body or response holds them."""
+
+    __slots__ = ("_parts",)
+
+    def __init__(self, parts: tuple[ItemT_co, ...]) -> None:
+        """Keep the parts in their order."""
+        super().__init__()
+        self._parts = parts
+
+    @property
+    def parts(self) -> tuple[ItemT_co, ...]:
+        """Return the parts in their order."""
+        return self._parts
+
+
+class MultipartBody(OrderedParts[FilePart[SyncBinaryBody] | FieldPart[PartT]]):
     """The ordered parts of a multipart/form-data body a synchronous client sends."""
 
-    __slots__ = ("_parts",)
-
-    def __init__(self, parts: tuple[FilePart[SyncBinaryBody] | FieldPart[PartT], ...]) -> None:
-        """Keep the parts in their order."""
-        self._parts = parts
-
-    @property
-    def parts(self) -> tuple[FilePart[SyncBinaryBody] | FieldPart[PartT], ...]:
-        """Return the parts in their order."""
-        return self._parts
+    __slots__ = ()
 
 
-class AsyncMultipartBody(Generic[PartT]):
+class AsyncMultipartBody(OrderedParts[FilePart[AsyncBinaryBody] | FieldPart[PartT]]):
     """The ordered parts of a multipart/form-data body an asyncio client sends."""
 
-    __slots__ = ("_parts",)
-
-    def __init__(self, parts: tuple[FilePart[AsyncBinaryBody] | FieldPart[PartT], ...]) -> None:
-        """Keep the parts in their order."""
-        self._parts = parts
-
-    @property
-    def parts(self) -> tuple[FilePart[AsyncBinaryBody] | FieldPart[PartT], ...]:
-        """Return the parts in their order."""
-        return self._parts
+    __slots__ = ()
 
 
 if TYPE_CHECKING:
@@ -438,6 +439,7 @@ class PartFile:
     __slots__ = ("_chunks", "_content")
 
     def __init__(self, content: BinaryContent) -> None:
+        super().__init__()
         self._content = content
         self._chunks: Iterator[bytes] | None = None
 
@@ -471,6 +473,7 @@ class MultipartAttempt:
 
         A threaded attempt, one with a file the call opened from a path, is read in a thread in async mode.
         """
+        super().__init__()
         self._threaded = threaded
         native = httpx2.Request(
             "POST",

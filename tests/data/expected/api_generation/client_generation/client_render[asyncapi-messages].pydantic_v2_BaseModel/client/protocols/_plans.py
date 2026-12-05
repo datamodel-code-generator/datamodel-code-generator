@@ -9,8 +9,17 @@ from typing import Final, Never
 
 import models
 
-from .. import _operations
 from .._generated import model_bindings
+from .._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+    OPERATION_5,
+    OPERATION_6,
+    OPERATION_7,
+)
 from .._runtime.protocols.records import BodySelector
 from .._runtime.protocols.references import OperationRef
 from .._runtime.protocols.websocket import ChannelPlan, MessageRoute
@@ -23,7 +32,7 @@ SOCKET_0: Final[
 ] = ChannelPlan(
     helper_id='feed',
     operation=OperationRef(pointer='/channels/feed'),
-    call=_operations.OPERATION_0,
+    call=OPERATION_0,
     fingerprint='7bf108e10a3a254295dac1246b1f3e7f2179ae5a8865c19fd7fb16445785e894',
     send_routes=(
         MessageRoute(encoder=model_bindings.codec_0, type=models.Subscribe),
@@ -44,7 +53,7 @@ SOCKET_1: Final[ChannelPlan[Never, models.ChatSayPayload | models.ChatNotePayloa
     ChannelPlan(
         helper_id='chat',
         operation=OperationRef(pointer='/channels/chat'),
-        call=_operations.OPERATION_1,
+        call=OPERATION_1,
         fingerprint='c6763c37d540d19ac588e02fd8bb1b40276c01bf99f0397d165a271936cb78c4',
         send_codec='none',
         decoder=model_bindings.codec_4,
@@ -56,7 +65,7 @@ SOCKET_2: Final[ChannelPlan[models.Place | models.Cancel, models.OrdersAckPayloa
     ChannelPlan(
         helper_id='orders',
         operation=OperationRef(pointer='/channels/orders'),
-        call=_operations.OPERATION_2,
+        call=OPERATION_2,
         fingerprint='e041b963a869ff9e1e84d8d3fc15449f03e3f00e50451d343b2a9fe949a027ef',
         decoder=model_bindings.codec_7,
         send_routes=(
@@ -71,7 +80,7 @@ SOCKET_3: Final[ChannelPlan[models.Item | models.BatchItemsPayload | str, Never]
     ChannelPlan(
         helper_id='batch',
         operation=OperationRef(pointer='/channels/batch'),
-        call=_operations.OPERATION_3,
+        call=OPERATION_3,
         fingerprint='b2f22c27b92e7e796f88772f5711b76adc79af5dab5828f44281038e57efa74e',
         receive_codec='none',
         send_routes=(
@@ -86,7 +95,7 @@ SOCKET_3: Final[ChannelPlan[models.Item | models.BatchItemsPayload | str, Never]
 SOCKET_4: Final[ChannelPlan[Never, models.Bid | models.Ask]] = ChannelPlan(
     helper_id='quotes',
     operation=OperationRef(pointer='/channels/quotes'),
-    call=_operations.OPERATION_4,
+    call=OPERATION_4,
     fingerprint='6790d95840c5b594f0cc02a10f13ab95f96a4a96f0d0531dce2d9d6befe8110d',
     send_codec='none',
     decoder=model_bindings.codec_10,
@@ -96,7 +105,7 @@ SOCKET_4: Final[ChannelPlan[Never, models.Bid | models.Ask]] = ChannelPlan(
 SOCKET_5: Final[ChannelPlan[models.Edit | models.Revision, Never]] = ChannelPlan(
     helper_id='edits',
     operation=OperationRef(pointer='/channels/edits'),
-    call=_operations.OPERATION_5,
+    call=OPERATION_5,
     fingerprint='91ee9153286996617281f64f491183c126fdfc8cf1220284c622f0bdeb75682f',
     receive_codec='none',
     send_routes=(
@@ -109,7 +118,7 @@ SOCKET_5: Final[ChannelPlan[models.Edit | models.Revision, Never]] = ChannelPlan
 SOCKET_6: Final[ChannelPlan[models.Item, Never]] = ChannelPlan(
     helper_id='drafts',
     operation=OperationRef(pointer='/channels/drafts'),
-    call=_operations.OPERATION_6,
+    call=OPERATION_6,
     fingerprint='1e55366889c1d9c1e887d9b61c19533243925cbbd911caaf2ca2de58fdc824fa',
     encoder=model_bindings.codec_13,
     receive_codec='none',
@@ -121,7 +130,7 @@ SOCKET_7: Final[
 ] = ChannelPlan(
     helper_id='alerts',
     operation=OperationRef(pointer='/channels/alerts'),
-    call=_operations.OPERATION_7,
+    call=OPERATION_7,
     fingerprint='4883df08698ef3134940765aa539f446689641ca5ef629672bff85e46981d7fa',
     send_codec='none',
     decoder=model_bindings.codec_14,

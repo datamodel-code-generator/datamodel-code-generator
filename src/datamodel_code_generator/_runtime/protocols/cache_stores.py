@@ -22,6 +22,7 @@ class _Entries:
     __slots__ = ("_entries", "_lock", "_max_entries")
 
     def __init__(self, max_entries: int) -> None:
+        super().__init__()
         positive_count(max_entries, "max_entries")
         self._max_entries = max_entries
         self._entries: OrderedDict[bytes, CacheEntry] = OrderedDict()
@@ -50,14 +51,21 @@ class _Entries:
             _ = self._entries.pop(key, None)
 
 
-class MemoryCacheStore:
-    """Keep at most max_entries representations in this process; reads and writes mark a key recently used."""
+class _MemoryStore:
+    """The bounded memory entries the sync and asyncio stores share."""
 
     __slots__ = ("_entries",)
 
     def __init__(self, max_entries: int = 128) -> None:
         """Create an independent memory store."""
+        super().__init__()
         self._entries = _Entries(max_entries)
+
+
+class MemoryCacheStore(_MemoryStore):
+    """Keep at most max_entries representations in this process; reads and writes mark a key recently used."""
+
+    __slots__ = ()
 
     def get(self, key: bytes) -> CacheEntry | None:
         """Return the key's representation, or None."""
@@ -72,14 +80,10 @@ class MemoryCacheStore:
         self._entries.delete(key)
 
 
-class AsyncMemoryCacheStore:
+class AsyncMemoryCacheStore(_MemoryStore):
     """Use the same bounded memory operations asynchronously, without background I/O."""
 
-    __slots__ = ("_entries",)
-
-    def __init__(self, max_entries: int = 128) -> None:
-        """Create an independent memory store."""
-        self._entries = _Entries(max_entries)
+    __slots__ = ()
 
     async def get(self, key: bytes) -> CacheEntry | None:
         """Return the key's representation, or None."""

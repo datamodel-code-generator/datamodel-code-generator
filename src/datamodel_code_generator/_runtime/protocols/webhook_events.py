@@ -79,6 +79,7 @@ class EventDecoder(Generic[T_co]):
 
     def __init__(self, codec: InboundModelCodec[T_co]) -> None:
         """Keep the codec of the event's use."""
+        super().__init__()
         self._codec = codec
 
     def decode(self, raw_body: bytes, helper_id: str) -> T_co:
@@ -108,6 +109,7 @@ class MappedEventDecoder(Generic[T_co]):
 
     def __init__(self, pointer: str, events: Mapping[str, EventDecoder[T_co]]) -> None:
         """Keep the RFC 6901 pointer of the member naming the type, and the decoder of each type name."""
+        super().__init__()
         self._location = BodySelector(pointer=pointer)
         self._events = dict(events)
 

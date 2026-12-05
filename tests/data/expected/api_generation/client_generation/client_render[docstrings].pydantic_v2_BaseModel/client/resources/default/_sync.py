@@ -8,7 +8,7 @@ from __future__ import annotations
 from contextlib import AbstractContextManager
 from functools import cached_property
 
-from ... import _operations
+from ..._operations import OPERATION_0, OPERATION_1, OPERATION_2
 from ..._runtime.client.client import ClientCore
 from ...options import RequestOptions
 from ...responses import RawResponse, Response
@@ -20,6 +20,7 @@ class DefaultResource:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     @cached_property
@@ -49,7 +50,7 @@ class DefaultResource:
         A note's "body" may hold \\ backslashes and \"\"\" quotes.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
         ).data
@@ -61,7 +62,7 @@ class DefaultResource:
     ) -> CreateNoteResponse:
         """Create a note."""
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             options=options,
         ).data
@@ -74,7 +75,7 @@ class DefaultResource:
     ) -> DeleteNoteResponse:
         """Call DELETE /notes/{noteId}."""
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (noteId,),
             options=options,
         ).data
@@ -85,6 +86,7 @@ class DefaultWithResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_notes(
@@ -99,7 +101,7 @@ class DefaultWithResponse:
         A note's "body" may hold \\ backslashes and \"\"\" quotes.
         """
         return self._core.execute(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
         )
@@ -111,7 +113,7 @@ class DefaultWithResponse:
     ) -> Response[CreateNoteResponse]:
         """Create a note."""
         return self._core.execute(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             options=options,
         )
@@ -124,7 +126,7 @@ class DefaultWithResponse:
     ) -> Response[DeleteNoteResponse]:
         """Call DELETE /notes/{noteId}."""
         return self._core.execute(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (noteId,),
             options=options,
         )
@@ -135,6 +137,7 @@ class DefaultWithRawResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_notes(
@@ -149,7 +152,7 @@ class DefaultWithRawResponse:
         A note's "body" may hold \\ backslashes and \"\"\" quotes.
         """
         return self._core.execute_raw(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
         )
@@ -161,7 +164,7 @@ class DefaultWithRawResponse:
     ) -> RawResponse:
         """Create a note."""
         return self._core.execute_raw(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             options=options,
         )
@@ -174,7 +177,7 @@ class DefaultWithRawResponse:
     ) -> RawResponse:
         """Call DELETE /notes/{noteId}."""
         return self._core.execute_raw(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (noteId,),
             options=options,
         )
@@ -185,6 +188,7 @@ class DefaultWithStreamingResponse:
 
     def __init__(self, core: ClientCore) -> None:
         """Keep the client core the operations send through."""
+        super().__init__()
         self._core = core
 
     def list_notes(
@@ -199,7 +203,7 @@ class DefaultWithStreamingResponse:
         A note's "body" may hold \\ backslashes and \"\"\" quotes.
         """
         return self._core.stream(
-            _operations.OPERATION_0,
+            OPERATION_0,
             (),
             options=options,
         )
@@ -211,7 +215,7 @@ class DefaultWithStreamingResponse:
     ) -> AbstractContextManager[RawResponse]:
         """Create a note."""
         return self._core.stream(
-            _operations.OPERATION_1,
+            OPERATION_1,
             (),
             options=options,
         )
@@ -224,7 +228,7 @@ class DefaultWithStreamingResponse:
     ) -> AbstractContextManager[RawResponse]:
         """Call DELETE /notes/{noteId}."""
         return self._core.stream(
-            _operations.OPERATION_2,
+            OPERATION_2,
             (noteId,),
             options=options,
         )
