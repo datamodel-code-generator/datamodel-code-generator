@@ -151,7 +151,6 @@ def delimited_text(items: Iterable[object]) -> str:
 
 
 def toml_text(value: TomlValue) -> str:
-    """Format a Python value as a TOML value string."""
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, str):

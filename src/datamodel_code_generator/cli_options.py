@@ -218,7 +218,6 @@ def _with_relation_rows(options: dict[str, CLIOptionMeta]) -> dict[str, CLIOptio
     return options
 
 
-# Documentation metadata for CLI options, derived from the option table
 CLI_OPTION_META: dict[str, CLIOptionMeta] = _with_relation_rows(_documented_options(OPTIONS))
 
 

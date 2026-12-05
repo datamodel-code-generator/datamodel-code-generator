@@ -869,7 +869,6 @@ def rw_model_writes_variant_beside_fields(parser: RwSplitHost, reference_path: s
 
 
 def should_generate_base_model(parser: RwSplitHost, *, generates_separate_models: bool = False) -> bool:
-    """Determine if Base model should be generated."""
     return (
         parser.read_only_write_only_model_type in {None, ReadOnlyWriteOnlyModelType.All}
         or not generates_separate_models
@@ -1625,7 +1624,6 @@ def create_request_response_models(  # noqa: PLR0917
     own_fields: list[DataModelFieldBase],
     data_model_type_class: type[DataModel],
 ) -> None:
-    """Generate Request and Response model variants."""
     facts = get_rw_model_field_facts(parser, all_fields)
     if request_response := parser.read_only_write_only_model_type == ReadOnlyWriteOnlyModelType.RequestResponse:
         if "legacy-rw-parsed-facts" in parser._legacy_rw_variants:

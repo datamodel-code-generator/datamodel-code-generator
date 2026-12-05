@@ -292,7 +292,6 @@ def merge_release_benchmark_history(
     output_path: Path,
     options: HistoryMergeOptions = DEFAULT_HISTORY_MERGE_OPTIONS,
 ) -> dict[str, object]:
-    """Merge incoming release benchmark data into committed historical data."""
     base_payload = _payload(base_data_path)
     if not incoming_data_path.exists():
         msg = f"Incoming benchmark data not found: {incoming_data_path}"

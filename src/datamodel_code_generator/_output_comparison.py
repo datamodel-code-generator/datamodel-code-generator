@@ -190,7 +190,6 @@ def _compare_generated_single_file(
     encoding: str,
     comparison: OutputComparisonOptions,
 ) -> OutputComparison:
-    """Build one single-file comparison report."""
     path = comparison.single_file_display_path or actual_output.as_posix()
     if (actual_exists := actual_output.exists()) != generated_output.exists():
         missing_kind, _, single_file_missing_message_suffix, extra_kind, extra_message_suffix = (

@@ -100,7 +100,6 @@ class Change:
         return self.aspect not in INFO_ASPECTS
 
     def line(self) -> str:
-        """Return the change as one report line."""
         location = ":".join(
             x for x in (self.module if self.module != "__init__" else "", self.item, self.field or "") if x
         )

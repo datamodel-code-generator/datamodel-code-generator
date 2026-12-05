@@ -123,7 +123,6 @@ class NameScope:
         return fold_key(name, self._target_python_version) if self._folded else name
 
     def __contains__(self, name: object) -> bool:
-        """Return whether the scope already holds a name."""
         return isinstance(name, str) and self._key(name) in self._taken
 
     def take(self, name: str) -> bool:

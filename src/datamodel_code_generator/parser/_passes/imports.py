@@ -920,7 +920,6 @@ def _msgspec_refused_member_structs(data_types: Iterable[DataType]) -> _MsgspecR
 
 
 def _iter_union_alias_roots(data_type: DataType) -> Iterator[DataType]:
-    """Yield the root types of the aliases a union names."""
     for member in written_union_members(data_type.data_types):
         if (
             member.reference

@@ -554,12 +554,10 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
                 elif isinstance(item, dict):  # pragma: no branch
                     for key, val in item.items():
                         if isinstance(val, list):  # pragma: no branch
-                            # If 'anyOf' or "oneOf" is present, we won't include it in required fields
                             if key in {"anyOf", "oneOf"}:
                                 continue
 
                             if key == "allOf":  # pragma: no branch
-                                # If 'allOf' is present, we include them as required fields
                                 required_fields.extend(sub_item for sub_item in val if isinstance(sub_item, str))
 
             value = required_fields
@@ -705,7 +703,6 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
     @classmethod
     def validate_items(cls, values: Any) -> Any:
         """Validate items field, converting empty dicts to None."""
-        # this condition expects empty dict
         return None if values == {} else values
 
     @field_validator("custom_base_path", mode="before")

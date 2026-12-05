@@ -75,7 +75,6 @@ def _cli_config_values(args: Namespace) -> dict[str, TomlValue]:
 
 
 def _pyproject_config_data(args: Namespace) -> dict[str, TomlValue]:
-    """Return pyproject.toml configuration data from CLI arguments."""
     return hyphenated(_cli_config_values(args))
 
 

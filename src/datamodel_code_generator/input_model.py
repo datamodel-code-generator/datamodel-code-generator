@@ -974,7 +974,6 @@ def _imported_python_type_expr(tp: object) -> PythonTypeExpr:
 
 
 def _simple_type_name(tp: type) -> str:
-    """Get a simple string representation of a type."""
     if tp is type(None):
         return "None"
     if get_origin(tp) is not None:

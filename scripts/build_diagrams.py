@@ -94,7 +94,6 @@ def embedded_hash(svg: Path) -> str | None:
 
 
 def rendered_svg_path(source: Path, theme: str) -> Path:
-    """Return the committed SVG path for a source/theme pair."""
     return DIAGRAMS_DIR / f"{source.stem}-{theme}.svg"
 
 
@@ -223,7 +222,6 @@ def check_diagrams(sources: list[Path]) -> int:
 
 
 def write_diagrams(sources: list[Path]) -> int:
-    """Render and write all diagrams."""
     for source in sources:
         for dest, markup in render(source).items():
             dest.write_text(markup, encoding="utf-8")

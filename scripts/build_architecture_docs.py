@@ -151,7 +151,6 @@ def generate_parser_diagram() -> str:
 
 
 def generate_input_routes_table() -> str:
-    """Generate the input file type to parser route table."""
     routes = parser_routes_from_source()
     lines = [
         "| Input file type | Parser route | Notes |",
@@ -164,7 +163,6 @@ def generate_input_routes_table() -> str:
 
 
 def generate_output_backend_table() -> str:
-    """Generate the output backend inventory table."""
     lines = [
         "| Output model type | Data model | Root model | Field model | Type manager |",
         "| --- | --- | --- | --- | --- |",
@@ -205,7 +203,6 @@ def generate_config_table() -> str:
 
 
 def generate_formatter_table() -> str:
-    """Generate the formatter inventory table."""
     defaults = {formatter.value for formatter in DEFAULT_FORMATTERS}
     lines = [
         "| Formatter | Default when unspecified |",

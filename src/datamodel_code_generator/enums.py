@@ -326,7 +326,6 @@ def _is_pydantic_version_at_least(
     target_version: TargetPydanticVersion | str,
     minimum: TargetPydanticVersion | str,
 ) -> bool:
-    """Return whether the target Pydantic version is greater than or equal to the minimum."""
     return _pydantic_version_key(target_version) >= _pydantic_version_key(minimum)
 
 

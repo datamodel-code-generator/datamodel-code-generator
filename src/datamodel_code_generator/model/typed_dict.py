@@ -531,12 +531,10 @@ class DataModelField(DataModelFieldBase):
 
     @property
     def _is_optional_typed_dict_key(self) -> bool:
-        """Check if this field is an optional TypedDict key."""
         return not self.required and isinstance(self.parent, TypedDict)
 
     @property
     def _read_only(self) -> bool:
-        """Check if field should be marked as ReadOnly."""
         return self.use_frozen_field and self.read_only and isinstance(self.parent, TypedDict)
 
     @property

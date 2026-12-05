@@ -90,7 +90,6 @@ def _get_pydantic_dataclass_field_default_info(field: DataModelFieldBase) -> tup
 
 
 def _pydantic_dataclass_field_participates_in_constructor(field: DataModelFieldBase) -> bool:
-    """Return whether a Pydantic dataclass field participates in __init__."""
     return participates_in_constructor(
         "pydantic-dataclass", init_excluded=excluded_from_init(field), class_var=field.is_class_var
     )
@@ -718,7 +717,6 @@ class DataModelField(DataModelFieldV2):
 
     @override
     def _get_default_factory_for_optional_nested_model(self) -> _NestedModelFactory | None:
-        """Get a factory for an optional nested Pydantic dataclass."""
         return _nested_model_factory(self, DataClass)
 
     @property

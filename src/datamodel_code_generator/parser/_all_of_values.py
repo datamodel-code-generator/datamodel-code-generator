@@ -221,7 +221,6 @@ def _is_enumless_const(part: JsonSchemaObject) -> bool:
 
 
 def _non_null_types(type_: str | list[str] | None) -> str | list[str] | None:
-    """Return a ``type`` keyword without null in its list."""
     return non_null_types(type_) if isinstance(type_, list) else type_
 
 

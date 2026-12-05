@@ -100,7 +100,6 @@ def safe_required_field(
     path: Path,
     index: int,
 ) -> str:
-    """Return a required string field after validating it against a safe pattern."""
     if not (value := string(entry.get(field)).strip()):
         msg = f"Benchmark entry #{index} in {path} is missing {field}"
         raise ValueError(msg)
@@ -117,7 +116,6 @@ def safe_optional_field(
     path: Path,
     index: int,
 ) -> str:
-    """Return an optional string field after validating it against a safe pattern."""
     if not (value := string(entry.get(field)).strip()):
         return ""
     if pattern.fullmatch(value):

@@ -2804,7 +2804,6 @@ class SourceTree:
         self._modules: dict[str, SourceModule] = {}
 
     def module(self, name: str) -> SourceModule:
-        """Return the model of a module of the tree."""
         if name not in self._modules:
             path = self.paths[name]
             relative = path.relative_to(self.root).as_posix()

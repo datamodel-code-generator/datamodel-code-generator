@@ -213,7 +213,6 @@ def _parent_import_error(module_name: str) -> ImportError | None:
 
 
 def _run_module_code(code: str, namespace: dict[str, Any], *, include_private_models: bool) -> dict[str, type]:
-    """Run module code in ``namespace`` and extract its models."""
     exec(code, namespace)  # noqa: S102
 
     models = _extract_models(namespace, code=code, include_private=include_private_models)
@@ -630,7 +629,6 @@ def _dynamic_generate_config(input_: Mapping[str, Any], config: GenerateConfig |
 
 
 def _detect_schema_input_file_type(input_: Mapping[str, Any]) -> InputFileType:
-    """Detect schema input type for dynamic model generation."""
     if is_asyncapi(input_):
         return InputFileType.AsyncAPI
     if is_openapi(input_):

@@ -715,7 +715,6 @@ class OpenAPIParser(JsonSchemaParser):
         return _INLINE_OBJECT_BODIES_HINT if self.inline_object_bodies else ""
 
     def _parse_specification(self, specification: dict[str, Any], path_parts: list[str]) -> None:
-        """Parse the loaded OpenAPI specification."""
         self.swagger_2 |= is_swagger_2(specification)
         if self.openapi_include_info_version:
             self._update_openapi_info_version(specification)
@@ -1098,7 +1097,6 @@ class OpenAPIParser(JsonSchemaParser):
         return MediaSchemaSource(schema, location=location and location.child("schema"))
 
     def _get_raw_media_schema(self, media_obj: object) -> RawMediaSchemaSource | None:
-        """Return raw schema data from an OpenAPI media type object."""
         try:
             RawMediaObject.model_validate(media_obj)
         except ValidationError:  # pragma: no cover - not proven unreachable: a media object refused earlier
@@ -1116,7 +1114,6 @@ class OpenAPIParser(JsonSchemaParser):
         return RawMediaSchemaSource(schema)
 
     def _media_schema_path(self, path: list[str], *, from_item_schema: bool) -> list[str]:  # noqa: PLR6301
-        """Return the resolver path for a media schema."""
         if from_item_schema:
             return get_special_path("itemSchema", path)
         return path

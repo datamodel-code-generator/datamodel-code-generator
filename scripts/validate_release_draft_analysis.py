@@ -72,7 +72,6 @@ def _parse_args() -> argparse.Namespace:
 
 
 def _parse_claude_output(raw_output: str) -> dict[str, Any]:
-    """Parse Claude's structured output as a JSON object."""
     if not raw_output:
         message = "Claude structured output is empty"
         raise SystemExit(message)

@@ -16,7 +16,6 @@ MissingMessage: TypeAlias = Literal["standard", "name"]
 
 
 def _load(name: str, entry: LazyEntry) -> object:
-    """Return the value that ``entry`` names for the lazy name ``name``."""
     if isinstance(entry, str):
         return getattr(import_module(entry), name)
     if isinstance(entry, tuple):

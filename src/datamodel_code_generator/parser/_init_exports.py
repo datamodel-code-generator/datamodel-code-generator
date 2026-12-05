@@ -178,7 +178,6 @@ def raise_collision_error(
     by_name: dict[str, list[_Export]],
     colliding: AbstractSet[str],
 ) -> None:
-    """Raise an error with collision details."""
     details = []
     for n in sorted(colliding):
         if len(items := by_name[n]) > 1:
@@ -196,7 +195,6 @@ def raise_collision_error(
 def build_all_exports_code(
     resolved: dict[str, list[_Export]],
 ) -> Imports:
-    """Build import statements from resolved exports."""
     export_imports = Imports()
     for export_name, items in resolved.items():
         for orig, _, short in items:

@@ -2153,7 +2153,6 @@ def _wrap(leaves: list[_Leaf], start: int, end: int) -> list[_Leaf]:
 
 
 def _dict_value_spans(leaves: list[_Leaf], brackets: _Brackets) -> list[tuple[int, int]]:
-    """Return the spans of the values of the dictionary displays in ``leaves``."""
     spans: list[tuple[int, int]] = []
     value_starts: dict[int, int] = {}
     for index, (leaf, opener) in enumerate(zip(leaves, brackets.openers, strict=True)):

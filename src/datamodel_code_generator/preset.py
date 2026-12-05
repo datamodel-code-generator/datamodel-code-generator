@@ -2217,10 +2217,8 @@ def _coerce_preset_name(preset: PresetName | str) -> PresetName:
 
 
 def _get_preset_info(preset_name: PresetName) -> PresetInfo:
-    """Return preset metadata for a known preset name."""
     return next(info for info in _PRESET_INFOS if info.name is preset_name)
 
 
 def _resolve_preset_info(info: PresetInfo, context: PresetContext) -> tuple[PresetConfigItem, ...]:
-    """Resolve preset metadata into config updates for the given context."""
     return _merge_preset_groups(tuple(group for group in info.option_groups if group.applies_to(context)))

@@ -945,7 +945,6 @@ class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
         return (*self._hint_imports(plan), *self._call_imports(plan))
 
     def _hint_imports(self, plan: FieldRenderPlan) -> tuple[Import, ...]:  # noqa: ARG002
-        """Return the imports the field's type hint needs."""
         return self._collect_field_imports(needs_annotated=self.use_annotated and self.needs_annotated_import)
 
     def _call_imports(self, plan: FieldRenderPlan) -> tuple[Import, ...]:  # noqa: PLR6301
@@ -1029,7 +1028,6 @@ class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
         needs_annotated: bool,
         data_type: DataType | None = None,
     ) -> bool:
-        """Return whether imports can be collected without rendering the type hint."""
         return _field_imports.can_collect_imports_without_type_hint(
             self, needs_annotated=needs_annotated, data_type=data_type
         )
@@ -1169,7 +1167,6 @@ class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
         self._invalidate_parent_render_caches()
 
     def _invalidate_parent_render_caches(self) -> None:
-        """Clear the parent model's render caches."""
         if (parent := self.parent) is None:
             return
         parent.invalidate_render_caches()
@@ -2309,7 +2306,6 @@ class TemplateBase(ABC):
         raise NotImplementedError
 
     def _render(self, *args: Any, **kwargs: Any) -> str:
-        """Render the template with the given arguments."""
         return self.template.render(*args, **kwargs)
 
     @override
@@ -2450,7 +2446,6 @@ def _get_field_default_info(field: DataModelFieldBase) -> tuple[bool, bool]:
 
 
 def _field_participates_in_constructor(field: DataModelFieldBase) -> bool:
-    """Return whether a field participates in its model constructor."""
     return participates_in_constructor("model", init_excluded=excluded_from_init(field), class_var=field.is_class_var)
 
 
