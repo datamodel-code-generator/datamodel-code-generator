@@ -139,8 +139,8 @@ _TAG_MARKER: Final = "#7357"
 _FIELD_NAMED_LIKE_TYPE: Final = "#7358"
 
 INVALID_TYPE_FORM: Final = "invalid-type-form"
-INVALID_MUTABLE_OVERRIDE: Final = "invalid-mutable-override"
-INVALID_ATTRIBUTE_OVERRIDE: Final = "invalid-attribute-override"
+INCOMPATIBLE_MUTABLE_OVERRIDE: Final = "incompatible-mutable-override"
+INCOMPATIBLE_ATTRIBUTE_OVERRIDE: Final = "incompatible-attribute-override"
 
 TYPES: Final[tuple[Kept, ...]] = (
     Kept(
@@ -183,7 +183,7 @@ TYPES: Final[tuple[Kept, ...]] = (
         ISSUE,
         _MUTABLE_NARROWING,
         "extend",
-        INVALID_MUTABLE_OVERRIDE,
+        INCOMPATIBLE_MUTABLE_OVERRIDE,
         DEFAULT,
         (
             {"how": ("narrow",), "leaf": ("num",), "via": ("ref-siblings",)},
@@ -196,7 +196,7 @@ TYPES: Final[tuple[Kept, ...]] = (
         ISSUE,
         _MUTABLE_NARROWING,
         "extend",
-        INVALID_MUTABLE_OVERRIDE,
+        INCOMPATIBLE_MUTABLE_OVERRIDE,
         PRESET,
         (
             {"how": ("narrow",), "leaf": ("num",)},
@@ -236,7 +236,7 @@ TYPES: Final[tuple[Kept, ...]] = (
         ISSUE,
         _MUTABLE_NARROWING,
         "union",
-        INVALID_MUTABLE_OVERRIDE,
+        INCOMPATIBLE_MUTABLE_OVERRIDE,
         DEFAULT,
         ({"how": ("require",), "form": ("beside",), "child_first": (False,)},),
         "each variant redeclares the name its union member declares optional as a required string",
@@ -245,7 +245,7 @@ TYPES: Final[tuple[Kept, ...]] = (
         ISSUE,
         _MUTABLE_NARROWING,
         "union",
-        INVALID_MUTABLE_OVERRIDE,
+        INCOMPATIBLE_MUTABLE_OVERRIDE,
         PRESET,
         ({"how": ("require",)},),
         "the same for every child that requires the name under the preset, whose "
@@ -255,7 +255,7 @@ TYPES: Final[tuple[Kept, ...]] = (
         ISSUE,
         _MUTABLE_NARROWING,
         "redeclare",
-        INVALID_MUTABLE_OVERRIDE,
+        INCOMPATIBLE_MUTABLE_OVERRIDE,
         DEFAULT,
         (
             {
@@ -271,7 +271,7 @@ TYPES: Final[tuple[Kept, ...]] = (
         ISSUE,
         _MUTABLE_NARROWING,
         "redeclare",
-        INVALID_MUTABLE_OVERRIDE,
+        INCOMPATIBLE_MUTABLE_OVERRIDE,
         PRESET,
         (
             {"inherited": ("model",), "override": ("other",), "backend": (PYDANTIC_V2, MSGSPEC)},
@@ -284,7 +284,7 @@ TYPES: Final[tuple[Kept, ...]] = (
         ISSUE,
         _UNASSIGNABLE_NARROWING,
         "extend",
-        INVALID_ATTRIBUTE_OVERRIDE,
+        INCOMPATIBLE_ATTRIBUTE_OVERRIDE,
         DEFAULT,
         (
             {"how": ("narrow",), "leaf": ("enum",), "via": ("direct", "allof-siblings", "ref-siblings")},
@@ -297,7 +297,7 @@ TYPES: Final[tuple[Kept, ...]] = (
         ISSUE,
         _UNASSIGNABLE_NARROWING,
         "extend",
-        INVALID_ATTRIBUTE_OVERRIDE,
+        INCOMPATIBLE_ATTRIBUTE_OVERRIDE,
         PRESET,
         (
             {"how": ("narrow",), "leaf": ("enum",)},
@@ -311,7 +311,7 @@ TYPES: Final[tuple[Kept, ...]] = (
         ISSUE,
         _UNASSIGNABLE_NARROWING,
         "redeclare",
-        INVALID_ATTRIBUTE_OVERRIDE,
+        INCOMPATIBLE_ATTRIBUTE_OVERRIDE,
         DEFAULT,
         (
             {
@@ -327,7 +327,7 @@ TYPES: Final[tuple[Kept, ...]] = (
         ISSUE,
         _UNASSIGNABLE_NARROWING,
         "redeclare",
-        INVALID_ATTRIBUTE_OVERRIDE,
+        INCOMPATIBLE_ATTRIBUTE_OVERRIDE,
         PRESET,
         ({"inherited": ("enum",), "override": ("other",), "backend": (PYDANTIC_V2, MSGSPEC)},),
         "the same under the preset, where the narrower enum is a Literal of its one member's value",
@@ -336,7 +336,7 @@ TYPES: Final[tuple[Kept, ...]] = (
         ISSUE,
         "#6281",
         "tagged-allof",
-        INVALID_ATTRIBUTE_OVERRIDE,
+        INCOMPATIBLE_ATTRIBUTE_OVERRIDE,
         DEFAULT,
         (
             {"tag": _ENUM_TAGS, "mapping": (True,), "backend": (PYDANTIC_V2, MSGSPEC)},
@@ -349,7 +349,7 @@ TYPES: Final[tuple[Kept, ...]] = (
         ISSUE,
         "#6281",
         "tagged-allof",
-        INVALID_ATTRIBUTE_OVERRIDE,
+        INCOMPATIBLE_ATTRIBUTE_OVERRIDE,
         PRESET,
         (
             {"tag": _ENUM_TAGS, "nullable": (True,), "mapping": (True,), "backend": (PYDANTIC_V2, MSGSPEC)},
@@ -362,7 +362,7 @@ TYPES: Final[tuple[Kept, ...]] = (
         ISSUE,
         _TAG_MARKER,
         "tagged-allof",
-        INVALID_ATTRIBUTE_OVERRIDE,
+        INCOMPATIBLE_ATTRIBUTE_OVERRIDE,
         BOTH,
         (
             {"nullable": (True,), "mapping": (False,), "backend": (PYDANTIC_V2, MSGSPEC)},
