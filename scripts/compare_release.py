@@ -1274,7 +1274,6 @@ class Worker:
         return self.process.wait() if (reply := self._reply()) is None else reply["rc"]
 
     def close(self) -> None:
-        """Stop the worker."""
         if self.process.stdin:
             self.process.stdin.close()
         self.process.wait()
@@ -1827,7 +1826,6 @@ class OutputCache:
         return self.root / f"{hashlib.sha256(key.encode()).hexdigest()}.json"
 
     def get(self, schema: Path, args: list[str], *, import_check: bool) -> Outcome | None:
-        """Return a cached outcome, if any."""
         path = self._path(schema, args, import_check=import_check)
         if path is None or not path.exists():
             return None
@@ -1835,7 +1833,6 @@ class OutputCache:
         return Outcome(**json.loads(path.read_text(encoding="utf-8")))
 
     def put(self, schema: Path, args: list[str], outcome: Outcome, *, import_check: bool) -> None:
-        """Store an outcome."""
         path = self._path(schema, args, import_check=import_check)
         if path is None or not outcome.cacheable:
             return

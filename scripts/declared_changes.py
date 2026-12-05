@@ -162,7 +162,6 @@ class Reference:
 
     @property
     def nodeid(self) -> str:
-        """Return the item's nodeid."""
         item = f"{self.function}[{self.param}]" if self.param else self.function
         return f"{self.sidecar.removesuffix(REFS_SUFFIX)}.py::{item}"
 
@@ -308,12 +307,10 @@ class Side:
 
     @cached_property
     def references(self) -> dict[Reference, tuple[Line, ...]]:
-        """Return every reference of the side with its lines."""
         return {reference: lines for found in self.sidecars.values() for reference, lines in found.items()}
 
     @cached_property
     def by_label(self) -> dict[str, list[Reference]]:
-        """Return the references of each label."""
         found: dict[str, list[Reference]] = {}
         for reference in self.references:
             found.setdefault(reference.label, []).append(reference)

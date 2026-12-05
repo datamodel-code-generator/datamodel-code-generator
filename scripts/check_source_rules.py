@@ -300,7 +300,6 @@ class Module:
 
     @property
     def text(self) -> str:
-        """Return the text of the file."""
         return self.model.text
 
     @property
@@ -310,7 +309,6 @@ class Module:
 
     @cached_property
     def lines(self) -> list[str]:
-        """Return the lines of the file."""
         return self.text.splitlines()
 
     @cached_property
@@ -349,7 +347,6 @@ class Tree:
 
     @cached_property
     def scripts(self) -> list[Module]:
-        """Return the repository scripts."""
         return self._modules("scripts")
 
     @cached_property

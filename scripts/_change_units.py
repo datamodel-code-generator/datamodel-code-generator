@@ -287,7 +287,6 @@ class Side:
         return SourceModule(text, str(self.root / PACKAGE / path), name, verify=False)
 
     def text(self, path: str) -> str:
-        """Return the text of a file of this side."""
         return (self.root / PACKAGE / path).read_text(encoding="utf-8", errors="surrogateescape")
 
 

@@ -300,7 +300,6 @@ def render_file_example(*, language: str, path: Path, strip_python_header: bool 
 
 
 def read_code_block(block: MarkdownCodeBlock) -> str:
-    """Read content for a Markdown code block."""
     if block.content is not None:
         return block.content.rstrip()
     if block.path is None:  # pragma: no cover - registry construction should prevent this
@@ -312,7 +311,6 @@ def read_code_block(block: MarkdownCodeBlock) -> str:
 
 
 def render_labeled_code_block(block: MarkdownCodeBlock) -> str:
-    """Render one labeled Markdown code block."""
     return f"**{block.label}:**{fenced(block.language, read_code_block(block))}"
 
 
@@ -409,7 +407,6 @@ def _file_example(
     path: Path,
     strip_python_header: bool = False,
 ) -> DocsExample:
-    """Build a docs example from one fixture file."""
     return DocsExample(
         example_id=example_id,
         path=DOCS / doc,

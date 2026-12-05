@@ -415,7 +415,6 @@ class Repo:
                 self.names[path.relative_to(root).as_posix()] = (tree, name)
 
     def text(self, path: str) -> str:
-        """Return the source text of a module path."""
         return _text(self.root, path)
 
     def model(self, path: str) -> SourceModule:

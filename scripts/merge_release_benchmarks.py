@@ -139,7 +139,6 @@ def merge_benchmark_payloads(
     selection_path: Path,
     generated_at: str = "",
 ) -> dict[str, object]:
-    """Merge benchmark result fragments and selection metadata."""
     entries: list[dict[str, object]] = []
     fragment_metadata: list[dict[str, Any]] = []
     main_snapshot_metadata: dict[str, object] = {}

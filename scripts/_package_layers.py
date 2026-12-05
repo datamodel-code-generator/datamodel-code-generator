@@ -163,7 +163,6 @@ def protocol_bases(model: SourceModule, scope: Scope) -> list[ast.expr]:
 
 
 def classify_source_path(path: Path) -> Layer:
-    """Return the layer of a module of the package from its path."""
     relative = path.resolve().relative_to(SOURCE_ROOT)
     layer: Layer = "shared"
     match relative.parts:
