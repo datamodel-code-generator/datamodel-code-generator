@@ -36,7 +36,7 @@ ty webhook_helpers_negative.py: 7/9 marked lines with one error, 0 elsewhere, 0 
   24 invalid-argument-type
   25 invalid-await
   26 invalid-assignment
-  27 unresolved-attribute
+  27 missing-attribute
   27 unsound-assignment
 pyrefly webhook_helpers_negative.py: 9/9 marked lines with one error, 0 elsewhere, 0 in other files
   19 bad-argument-type
