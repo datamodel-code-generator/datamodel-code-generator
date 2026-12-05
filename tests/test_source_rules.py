@@ -1961,6 +1961,31 @@ def test_a_full_suite_command_with_the_tox_default_target_is_no_subset_lane(
 
 
 @pytest.mark.parametrize(
+    "test_path",
+    ["tests/main/test_payload_validation.py", "tests/test_it.py"],
+    ids=["listed", "unlisted"],
+)
+def test_a_capability_only_subset_lanes_lack_lives_where_one_runs_a_test_that_needs_it(
+    test_path: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A subset lane that lacks a capability skips the tests it lists that need it, as a run of the whole suite does.
+
+    The pinned lane lists ``test_numeric_payload_sampling``: needing the capability there keeps it live, needing it in a
+    test the lane does not list leaves it dead.
+    """
+    test = (
+        "from tests.capabilities import needs\n\n\n"
+        '@needs("pydantic-2.1")\ndef test_numeric_payload_sampling():\n    pass\n'
+    )
+    _write(tmp_path, {**LANES, test_path: test})
+    (tmp_path / "tests/capabilities.py").write_text(
+        'CAPABILITIES = {"pydantic-2.1": (("pydantic>=2.1",), "the pinned lane lacks it")}\n', encoding="utf-8"
+    )
+
+    assert_output(_run(capsys, "--root", str(tmp_path), "--rule", "dead-capability", "--rule", "never-run"))
+
+
+@pytest.mark.parametrize(
     "table",
     [
         None,
