@@ -411,6 +411,11 @@ class Pet(Struct):
     tag: str | UnsetType = UNSET
 ```
 
+With `--target-python-version 3.14` (or later) and `--disable-future-imports`, a field that names a `type` statement
+the module defines later writes the name unquoted, as Python 3.14 defers annotations. msgspec before 0.22 evaluates the
+annotations when the `Struct` class is created, so such a module raises `NameError` at import there; use msgspec 0.22
+or later. With the default `from __future__ import annotations`, older msgspec releases import it too.
+
 `--untyped-value-type` has no effect on `msgspec.Struct` output: msgspec decodes neither `pydantic.JsonValue` nor a
 recursive alias, and decodes `Any` into JSON values already, so untyped values stay `Any`. The other output types write
 them as the given type (see [`--untyped-value-type`](cli-reference/typing-customization.md#untyped-value-type)).
