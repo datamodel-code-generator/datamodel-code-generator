@@ -1293,8 +1293,6 @@ class DataModelField(_PydanticBaseDataModelField):
         extra_imports: list[Import] = []
         if self.use_missing_sentinel_default:
             extra_imports.append(self._missing_sentinel_import())
-            if (plan := self._render_plan()).call is None or plan.annotated_call is not None:
-                extra_imports.extend(self._call_imports(plan))
             if not self._use_union_operator and IMPORT_UNION not in base_imports:
                 extra_imports.append(IMPORT_UNION)
         if self.is_class_var:

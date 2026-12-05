@@ -185,6 +185,13 @@ def _variants_call(args: _FieldArguments) -> CallPlan | None:
     return CallPlan(None, None, (discriminator,), default_keyword=False, why=_VARIANTS_DISCRIMINATOR)
 
 
+def _annotated_call_imports(annotated_call: CallPlan | None) -> tuple[tuple[Import, Why], ...]:
+    """Return the imports of the ``Annotated[<type>, Field(...)]`` the type hint writes for ``annotated_call``."""
+    if annotated_call is None:
+        return ()
+    return (IMPORT_ANNOTATED, annotated_call.why), (IMPORT_FIELD, annotated_call.why)
+
+
 _MODEL_CAST = Why(RuleId("D4.default.model-cast"), option="--use-annotated")
 """The class body casts the default of an ``Annotated`` field to the field's type, which Pydantic validates it into."""
 _IMPORT_CAST = Import.from_full_path("typing.cast")
@@ -958,11 +965,7 @@ class DataModelField(DataModelFieldBase):
             omitted,
             (
                 *(() if call is None else ((IMPORT_FIELD, call.why),)),
-                *(
-                    ()
-                    if annotated_call is None
-                    else ((IMPORT_ANNOTATED, annotated_call.why), (IMPORT_FIELD, annotated_call.why))
-                ),
+                *_annotated_call_imports(annotated_call),
                 *(((_IMPORT_CAST, default.why),) if default.casts else ()),
             ),
             ANNOTATED_ANNOTATION if annotated else PLAIN_ANNOTATION,
@@ -1072,19 +1075,26 @@ class DataModelField(DataModelFieldBase):
     @property
     @override
     def imports(self) -> tuple[Import, ...]:
-        """Get the imports of the type hint, with ``Annotated`` where it writes ``Field()``, then those of the call.
+        """Get the imports of the type hint, with ``Annotated`` where it writes ``Field()``, then those of the calls.
 
-        Both follow ``_has_field_statement()``, so a field known to write no call reads no plan. str(self) is non-empty
-        exactly when the plan has a call (both come from the same Field() data), so this matches bool(self.annotated)
-        without rebuilding the type hint and Field() string. The call's imports are those of its plan; a field class
-        outside the package imports ``Field``.
+        A field known to write no call (``writes_no_call``) reads no plan. str(self) is non-empty exactly when the plan
+        has a call (both come from the same Field() data), so ``Annotated`` follows it as bool(self.annotated) does
+        without rebuilding the type hint and Field() string. The calls' imports are those of the plan, with those of
+        the ``annotated_call`` the hint writes on its type also where no call follows; a field class outside the
+        package imports ``Field`` for its call.
         """
-        if not self._has_field_statement():
+        if (render := _field_render(self)).writes_no_call():
             return self._collect_field_imports(needs_annotated=False)
-        hint = self._collect_field_imports(needs_annotated=self.use_annotated and not self.is_class_var)
+        plan = render.plan()
+        writes_call = plan.call is not None
+        hint = self._collect_field_imports(needs_annotated=writes_call and self.use_annotated and not self.is_class_var)
         if _package_class(type(self)):
-            return (*hint, *self._call_imports(self._render_plan()))
-        return (*hint, IMPORT_FIELD)
+            return (*hint, *self._call_imports(plan))
+        return (
+            *hint,
+            *((IMPORT_FIELD,) if writes_call else ()),
+            *(import_ for import_, _ in _annotated_call_imports(plan.annotated_call)),
+        )
 
 
 class BaseModelBase(DataModel, ABC):

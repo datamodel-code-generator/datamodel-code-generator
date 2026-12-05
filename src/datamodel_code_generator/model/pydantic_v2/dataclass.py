@@ -107,6 +107,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator.model.base import BaseClassDataType, DataModel, _InheritedRegime
     from datamodel_code_generator.model.pydantic_base import _FieldArguments, _PydanticFieldRenderPlan
     from datamodel_code_generator.reference import Reference
+    from datamodel_code_generator.types import DataType
 
 Constraints = _Constraints
 
@@ -720,16 +721,21 @@ class DataModelField(DataModelFieldV2):
     def _get_default_factory_for_optional_nested_model(self) -> _NestedModelFactory | None:
         return _nested_model_factory(self, DataClass)
 
-    @property
     @override
-    def imports(self) -> tuple[Import, ...]:
-        """Drop Annotated when dataclass metadata moves to the assignment.
+    def _collect_field_imports(
+        self,
+        *,
+        needs_annotated: bool,
+        data_type: DataType | None = None,
+    ) -> tuple[Import, ...]:
+        """Drop Annotated from the type hint's imports when dataclass metadata moves to the assignment.
 
         Row ``legacy.pdc-annotated-strip``: the import goes whenever the dataclass must see the field's metadata, also
-        when the type hint itself writes ``Annotated`` (``NameError`` at import); the module import plan keeps
-        the imports the rendered text uses and deletes the row.
+        when the type itself writes ``Annotated`` (``NameError`` at import); the module import plan keeps the imports
+        the rendered text uses and deletes the row. The imports of the plan's ``annotated_call``, which the hint
+        writes on the type, are those of the calls and stay.
         """
-        imports = super().imports
+        imports = super()._collect_field_imports(needs_annotated=needs_annotated, data_type=data_type)
         if not (
             self.use_annotated
             and self._requires_dataclass_field_assignment(self._get_field_render_plan().default_factory)

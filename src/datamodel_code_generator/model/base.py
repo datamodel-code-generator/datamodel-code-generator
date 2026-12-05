@@ -1742,11 +1742,12 @@ class _FieldRender:
     def writes_no_call(self) -> bool:
         """Return whether the field is known to write no call without building a plan.
 
-        The plan the parse froze for the field says it, else its class knows it (``WRITES_NO_CALL_WITHOUT_PLAN``).
+        The plan the parse froze for the field says it, neither after the annotation nor inside it (``annotated_call``),
+        else its class knows it (``WRITES_NO_CALL_WITHOUT_PLAN``).
         """
         field = self.field
         if (ready := self.ready) is not None and (plan := ready.plan_of(field)) is not None:
-            return plan.call is None
+            return plan.call is None and plan.annotated_call is None
         return (known := field.WRITES_NO_CALL_WITHOUT_PLAN) is not None and known(field)
 
     @property
