@@ -158,21 +158,21 @@ def command_line(argv: Sequence[str] | None, prog: str) -> ServeCommand:
     parser = argparse.ArgumentParser(
         prog=prog, description="Serve the tools of the client over MCP on stdin and stdout."
     )
-    parser.add_argument("--base-url", help="The base URL of the API, instead of the client's default server.")
-    parser.add_argument("--read-only", action="store_true", help="Serve only the tools of safe HTTP methods.")
-    parser.add_argument(
+    _ = parser.add_argument("--base-url", help="The base URL of the API, instead of the client's default server.")
+    _ = parser.add_argument("--read-only", action="store_true", help="Serve only the tools of safe HTTP methods.")
+    _ = parser.add_argument(
         "--max-result-bytes",
         type=int,
         help="The budget of a result's JSON text in bytes, over which a call returns an error value; none by default.",
     )
-    parser.add_argument(
+    _ = parser.add_argument(
         "--meta-tools",
         action="store_true",
         help="Serve the tools through search_tools, get_tool_schema, and call_tool instead of one tool each.",
     )
     namespace = parser.parse_args(argv)
     try:
-        checked_budget(namespace.max_result_bytes)
+        _ = checked_budget(namespace.max_result_bytes)
     except ValueError as error:
         parser.error(str(error))
     return ServeCommand(

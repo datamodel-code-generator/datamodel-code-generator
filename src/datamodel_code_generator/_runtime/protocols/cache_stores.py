@@ -42,12 +42,12 @@ class _Entries:
             self._entries[key] = entry
             self._entries.move_to_end(key)
             while len(self._entries) > self._max_entries:
-                self._entries.popitem(last=False)
+                _ = self._entries.popitem(last=False)
 
     def delete(self, key: object) -> None:
         key = _key(key)
         with self._lock:
-            self._entries.pop(key, None)
+            _ = self._entries.pop(key, None)
 
 
 class MemoryCacheStore:

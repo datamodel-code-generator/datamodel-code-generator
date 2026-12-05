@@ -136,7 +136,7 @@ def _respond(
     if declared.kind == "json" or not media_type.startswith("text/"):
         return Response(content, status_code=status, media_type=media_type, headers=headers)
     response = Response(content, status_code=status, headers=headers)
-    response.headers.setdefault("content-type", media_type)
+    _ = response.headers.setdefault("content-type", media_type)
     return response
 
 

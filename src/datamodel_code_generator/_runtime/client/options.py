@@ -236,7 +236,7 @@ class RequestOptions:
         elif timeout is not None and timeout is not UNSET:
             for phase in ("connect", "read", "write", "pool"):
                 if (value := getattr(timeout, phase)) is not None:
-                    seconds(value, ("timeout", phase))
+                    _ = seconds(value, ("timeout", phase))
         if (total := self.total_timeout) is not None and total is not UNSET:
             object.__setattr__(self, "total_timeout", seconds(total, ("total_timeout",)))
         headers = _frozen(self.extra_headers)
@@ -271,9 +271,7 @@ def merged(lower: Pairs, layer: Mapping[str, str | None] | None, *, fold: bool) 
     """Return names and values with a layer's replacing the lower ones of the same name, each where it first came."""
     if layer is None or not layer:
         return lower
-    key = str.lower if fold else str
-    pairs = {key(name): (name, value) for name, value in lower}
-    pairs.update((key(name), (name, value)) for name, value in layer.items())
+    pairs = {(name.lower() if fold else name): (name, value) for name, value in (*lower, *layer.items())}
     return tuple(pairs.values())
 
 

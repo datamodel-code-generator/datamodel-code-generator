@@ -340,7 +340,7 @@ def checked(
     except ValueError:
         return method
     try:
-        signature.bind(**dict.fromkeys(keywords))
+        _ = signature.bind(**dict.fromkeys(keywords))
     except TypeError as error:
         name = getattr(method, "__qualname__", repr(method))
         passed = ", ".join(keywords) or "none"

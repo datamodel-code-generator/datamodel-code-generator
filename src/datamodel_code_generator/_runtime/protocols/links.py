@@ -42,7 +42,7 @@ def _links(value: str) -> list[tuple[str, dict[str, str]]] | None:
         parameters: dict[str, str] = {}
         position = target.end()
         while (parameter := _PARAMETER.match(value, position)) is not None:
-            parameters.setdefault(parameter[1].translate(_LOWER), unquoted(parameter[2] or ""))
+            _ = parameters.setdefault(parameter[1].translate(_LOWER), unquoted(parameter[2] or ""))
             position = parameter.end()
         if (end := _END.match(value, position)) is None:
             return None

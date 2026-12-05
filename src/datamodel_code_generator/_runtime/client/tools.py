@@ -542,7 +542,7 @@ def checked_arguments(
     refuses is a problem, all reported together; an argument that is not given has no value.
     """
     known = {argument.name: argument for argument in arguments}
-    problems = [problem(str(key), "Unknown argument", "extra_forbidden") for key in given if key not in known]
+    problems = [problem(key, "Unknown argument", "extra_forbidden") for key in given if key not in known]
     problems.extend(
         problem(argument.name, "Field required", "missing")
         for argument in arguments
@@ -617,7 +617,7 @@ def _answered(plan: ToolPlan, result: Never, placed: Collection[str], budget: in
     if cleared == value:
         return ToolOutcome(value)
     try:
-        plan.result.decode(json_bytes(cleared))
+        _ = plan.result.decode(json_bytes(cleared))
     except ValidationError:
         return ToolOutcome(redacted_result(cleared), error=True)
     return ToolOutcome(cleared)

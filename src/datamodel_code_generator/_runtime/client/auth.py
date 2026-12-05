@@ -325,7 +325,7 @@ class SchemeAuth(httpx2.Auth):
         self._applied(request, values)
         response = yield request
         if self._renewing(response, request, tokens):
-            response.read()
+            _ = response.read()
             values, _ = self._values(request, tokens)
             self._applied(request, values)
             yield request
@@ -340,7 +340,7 @@ class SchemeAuth(httpx2.Auth):
         self._applied(request, values)
         response = yield request
         if self._renewing(response, request, tokens):
-            await response.aread()
+            _ = await response.aread()
             values, _ = await self._avalues(request, tokens)
             self._applied(request, values)
             yield request

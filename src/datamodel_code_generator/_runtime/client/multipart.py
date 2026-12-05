@@ -17,7 +17,7 @@ from os import SEEK_END, SEEK_SET, urandom
 from typing import TYPE_CHECKING, Final, Generic, Literal, NoReturn, TypeAlias, TypeVar, cast
 
 import httpx2
-from typing_extensions import TypeAliasType, TypeIs, override
+from typing_extensions import TypeIs, override
 
 from ..model_codecs.errors import CodecError, ParameterEncodingError
 from ..model_codecs.media import JSON_MEDIA_TYPE, media_kind
@@ -180,6 +180,8 @@ if TYPE_CHECKING:
     BodyInput: TypeAlias = SyncBinaryBody | MultipartBody[PartT]
     AsyncBodyInput: TypeAlias = AsyncBinaryBody | AsyncMultipartBody[PartT]
 else:
+    from typing_extensions import TypeAliasType
+
     BodyInput = TypeAliasType("BodyInput", "SyncBinaryBody | MultipartBody[PartT]", type_params=(PartT,))
     AsyncBodyInput = TypeAliasType(
         "AsyncBodyInput",
@@ -246,7 +248,7 @@ def _part_headers(media_type: str | None, headers: tuple[tuple[str, str], ...]) 
             written[name] = f"{written[name]}, {value}"
             continue
         if folded == "content-type":
-            written.pop("Content-Type", None)
+            _ = written.pop("Content-Type", None)
         names[folded] = key
         written[key] = value
     return written
@@ -279,7 +281,7 @@ def _encoded(entries: list[Entry], media_type: str | None) -> tuple[bytes | Form
     try:
         if all(type(content) is bytes for _, _, content, _, _ in entries):
             return httpx2.Request("POST", "/", headers={"Content-Type": sent}, files=native_files(entries)).read(), sent
-        httpx2.Request("POST", "/", files=native_files(entries, (b"" for _ in entries)))
+        _ = httpx2.Request("POST", "/", files=native_files(entries, (b"" for _ in entries)))
     except (TypeError, ValueError) as error:
         raise request_failure(("body",), cause=error) from None
     return FormParts(tuple(entries), sent), sent

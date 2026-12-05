@@ -86,12 +86,12 @@ async def in_thread(function: Callable[[Unpack[Ts]], T], *arguments: Unpack[Ts])
     while not work.done():
         try:
             if cancelled is None:
-                await asyncio.wait((work,))
+                _ = await asyncio.wait((work,))
             else:
                 import anyio  # noqa: PLC0415 - Only a cancelled wait for a file call shields itself.
 
                 with anyio.CancelScope(shield=True):
-                    await asyncio.wait((work,))
+                    _ = await asyncio.wait((work,))
         except asyncio.CancelledError as error:  # noqa: PERF203 - Every cancellation waits for the same call.
             cancelled = cancelled or error
     if cancelled is None:
@@ -216,7 +216,7 @@ class LogicalCallContext:
         self.delivery_state = Delivery.RESPONSE_STARTED
         self.deadline = None if self.session is None else self.session.deadline
 
-    async def cleanup(self, operation: Callable[[], Awaitable[None]], *, error: BaseException | None = None) -> bool:
+    async def cleanup(self, operation: Callable[[], Awaitable[None]], *, error: BaseException | None = None) -> None:
         """Release a resource with ordinary cancellation, retaining an earlier failure."""
         try:
             await operation()
@@ -226,5 +226,3 @@ class LogicalCallContext:
             self.retry_blocked = True
             if kept_primary(error, failure) is failure:
                 raise
-            return False
-        return True

@@ -116,7 +116,7 @@ class BinaryBodies:
             if is_file_input(item):
                 if bindings is None:
                     bindings = BodyBindings()
-                bindings.bind(item)
+                _ = bindings.bind(item)
         return bindings
 
     @staticmethod

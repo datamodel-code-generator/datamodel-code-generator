@@ -84,7 +84,7 @@ class BinarySource:
         try:
             offset = file.tell()
             end = file.seek(0, SEEK_END)
-            file.seek(offset)
+            _ = file.seek(offset)
         except (AttributeError, OSError):
             return
         except ValueError as error:
@@ -107,7 +107,7 @@ class BinarySource:
             self._measure(file)
         if self._file is not None and self._offset is not None:
             try:
-                self._file.seek(self._offset)
+                _ = self._file.seek(self._offset)
             except (OSError, ValueError) as error:
                 raise request_failure(("body",), cause=error, reason="body_not_replayable") from error
         return BinaryContent(self)
@@ -123,7 +123,7 @@ class BinarySource:
             yield from cast("Iterable[bytes]", self._input)
             return
         if self._offset is not None:
-            file.seek(self._offset)
+            _ = file.seek(self._offset)
         left = self.content_length
         while left != 0 and (chunk := file.read(CHUNK if left is None else min(CHUNK, left))):
             yield chunk

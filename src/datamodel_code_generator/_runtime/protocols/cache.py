@@ -534,7 +534,7 @@ def fetch(
         return hit
     try:
         received = core.execute_cached(
-            plan.call, state.conditional(found), state.settings, state.modified, state.not_modified, state.options
+            plan.call, state.conditional(found), state.settings, state.modified, state.not_modified
         )
     except ProtocolDataError as error:
         if state.usable is not None:
@@ -570,7 +570,7 @@ async def afetch(
         return hit
     try:
         received = await core.execute_cached(
-            plan.call, state.conditional(found), state.settings, state.modified, state.not_modified, state.options
+            plan.call, state.conditional(found), state.settings, state.modified, state.not_modified
         )
     except ProtocolDataError as error:
         if state.usable is not None:

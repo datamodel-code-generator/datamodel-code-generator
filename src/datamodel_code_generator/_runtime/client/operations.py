@@ -269,7 +269,7 @@ class BodyMedia:
             case "form":
                 return _form_data(value)
             case "binary" if self.codec is not None and isinstance(value, bytes):
-                self.codec.convert(value)
+                _ = self.codec.convert(value)
             case _:
                 pass
         return value
@@ -536,8 +536,8 @@ class _Checked:
     def __init__(self, codec: InboundModelCodec[object]) -> None:
         self.codec = codec
 
-    def __call__(self, body: bytes, _: ResponseInfo) -> bytes:
-        coded(self.codec, partial(self.codec.text, body), syntax=False)
+    def __call__(self, body: bytes, _info: ResponseInfo) -> bytes:
+        _ = coded(self.codec, partial(self.codec.text, body), syntax=False)
         return body
 
 
