@@ -10,6 +10,7 @@ action = "review"
 source = "release-note"
 affects = { experimental = ["cli-option.use-missing-sentinel"] }
 covers = [
+    "main/main_general/render_plan_whose_field_changes_after_render_preparation[report].report.txt",
     "main/openapi/main_openapi/discriminator_missing_sentinel[pydantic_v2.BaseModel-extra_args0-None].py",
     "main/openapi/main_openapi/discriminator_missing_sentinel[pydantic_v2.BaseModel-extra_args1-None].py",
     "main/openapi/main_openapi/discriminator_missing_sentinel[pydantic_v2.BaseModel-extra_args2-None].py",
