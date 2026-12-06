@@ -1,0 +1,67 @@
+asyncapi: 3.0.0
+info:
+  title: Avro temporal defaults
+  version: 1.0.0
+channels:
+  trips:
+    address: trips
+    messages:
+      trip:
+        payload:
+          schemaFormat: application/vnd.apache.avro+json;version=1.12.0
+          schema:
+            type: record
+            name: TripsTripPayload
+            namespace: com.example
+            fields:
+              - name: day
+                type: {type: int, logicalType: date}
+                default: 19000
+              - name: start_millis
+                type: {type: int, logicalType: time-millis}
+                default: 3723004
+              - name: start_micros
+                type: {type: long, logicalType: time-micros}
+                default: 3723000004
+              - name: booked_millis
+                type: {type: long, logicalType: timestamp-millis}
+                default: 1600000000123
+              - name: booked_micros
+                type: {type: long, logicalType: timestamp-micros}
+                default: 1600000000000123
+              - name: booked_nanos
+                type: {type: long, logicalType: timestamp-nanos}
+                default: 1600000000000123000
+              - name: local_millis
+                type: {type: long, logicalType: local-timestamp-millis}
+                default: 1600000000123
+              - name: local_micros
+                type: {type: long, logicalType: local-timestamp-micros}
+                default: 1600000000000123
+              - name: local_nanos
+                type: {type: long, logicalType: local-timestamp-nanos}
+                default: 1600000000000123000
+              - name: return_day
+                type: [{type: int, logicalType: date}, "null"]
+                default: 19001
+              - name: rest_days
+                type: {type: array, items: {type: int, logicalType: date}}
+                default: [19002, 19003]
+              - name: departures
+                type: {type: map, values: {type: long, logicalType: timestamp-millis}}
+                default: {first: 1600000000123}
+              - name: stop
+                type:
+                  type: record
+                  name: Stop
+                  fields:
+                    - name: arrival
+                      type: {type: int, logicalType: date}
+                    - name: opens
+                      type: {type: long, logicalType: time-micros}
+                default: {arrival: 19004, opens: 3723000004}
+operations:
+  receiveTrip:
+    action: receive
+    channel:
+      $ref: '#/channels/trips'

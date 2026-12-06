@@ -259,7 +259,7 @@ from datamodel_code_generator.parser._union_member_order import ORDER_BOOL_BEFOR
 from datamodel_code_generator.parser._unique_sets import WRITE_UNIQUE_ITEMS_AS_SETS
 from datamodel_code_generator.parser.generation import GenerationStore
 from datamodel_code_generator.parser.schema_version import SchemaFeaturesT
-from datamodel_code_generator.python_literal import stable_repr
+from datamodel_code_generator.python_literal import runtime_expression_imports, stable_repr
 from datamodel_code_generator.reference import (
     ModelResolver,
     ModelType,
@@ -876,7 +876,8 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
 
         The field gets exactly the ``facts`` given, which also override the options they name. A given ``alias`` splits
         into the alias and the validation aliases, beside the ``--serialization-aliases`` entry of the class ``scope``
-        for a field with a ``name`` and the ``source_name`` it is read from.
+        for a field with a ``name`` and the ``source_name`` it is read from. A default that holds runtime expressions,
+        as a converted Avro or XML Schema default does, records the imports they name.
         """
         aliases: dict[str, Any] = {}
         if "alias" in facts:
@@ -885,9 +886,12 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
             )
             if row not in FIELD_ROWS_WITHOUT_VALIDATION_ALIASES:
                 aliases["validation_aliases"] = validation_aliases
-        return self._field_policy[row](
+        field = self._field_policy[row](
             data_type=data_type, **{**aliases, **facts}, **self._data_model_field_common_kwargs_cache
         )
+        if imports := runtime_expression_imports(field.default):
+            self._graph_builder.set_field_runtime_default(field, field.default, imports)
+        return field
 
     def _field_aliases(
         self,

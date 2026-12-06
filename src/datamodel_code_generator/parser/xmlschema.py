@@ -1594,7 +1594,6 @@ class XMLSchemaParser(JsonSchemaParser):
         prepared_patterns: dict[str, PythonRuntimeExpression] = {}
         for model in self.results:
             for field in model.fields:
-                field._set_runtime_expression_imports(_collect_python_expression_imports(field.default))  # noqa: SLF001
                 if (prepare_patterns := field.PREPARE_PYTHON_PATTERNS) is not None:
                     # Only combined XSD patterns use this prefix; single patterns keep their existing representation.
                     prepare_patterns(field, r"(?=\A", prepared_patterns)

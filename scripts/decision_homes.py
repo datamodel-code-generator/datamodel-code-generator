@@ -1275,6 +1275,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Caller("_generation.py"),
             Caller("model/base.py"),
             Caller("model/scalar.py"),
+            Caller("parser/_avro_defaults.py"),
             Caller("parser/_field_copies.py"),
             Caller("parser/_passes/_shared.py"),
             Caller("parser/_passes/modules.py"),
@@ -2070,7 +2071,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Caller("parser/avro.py", "_AvroSchemaConverter._convert_schema"),
             Caller("parser/avro.py", "_AvroSchemaConverter._convert_schema_dict"),
             Caller("parser/avro.py", "_AvroSchemaConverter._validate_union"),
-            Caller("parser/avro.py", "_logical_default_expression"),
+            Caller("parser/_avro_defaults.py", "_logical_default_expression"),
             Caller("parser/base.py"),
             Caller("parser/jsonschema.py"),
             Caller("parser/mcp.py"),
@@ -2344,9 +2345,9 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "`_isoformat_expression`, `_rfc3339_expression`"
         ),
         callers=(
+            Caller("parser/_avro_defaults.py"),
             Caller("parser/_passes/render_prep.py"),
             Caller("parser/_xmlschema_literals.py"),
-            Caller("parser/avro.py"),
             Caller("parser/xmlschema.py"),
         ),
     ),

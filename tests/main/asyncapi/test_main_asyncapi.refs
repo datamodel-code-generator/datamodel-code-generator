@@ -10,8 +10,23 @@
 	main/asyncapi/main_asyncapi/3_json.py
 [test_main_asyncapi_auto_inference]
 	main/asyncapi/main_asyncapi/auto_inference.py	= main/asyncapi/main_asyncapi/generate_asyncapi.py
+[test_main_asyncapi_avro_date_default_with_type_override_on_the_record_name]
+	main/asyncapi/main_asyncapi/avro_date_default_with_type_override_on_the_record_name.model.py
 [test_main_asyncapi_avro_named_types]
 	main/asyncapi/main_asyncapi/avro_named_types.py
+[test_main_asyncapi_avro_temporal_defaults]
+DataModelType.DataclassesDataclass-dataclass	main/asyncapi/main_asyncapi/avro_temporal_defaults[DataModelType.DataclassesDataclass-dataclass].defaults.txt
+DataModelType.DataclassesDataclass-dataclass	main/asyncapi/main_asyncapi/avro_temporal_defaults[DataModelType.DataclassesDataclass-dataclass].model.py
+DataModelType.MsgspecStruct-msgspec	main/asyncapi/main_asyncapi/avro_temporal_defaults[DataModelType.MsgspecStruct-msgspec].defaults.txt	= main/asyncapi/main_asyncapi/avro_temporal_defaults[DataModelType.DataclassesDataclass-dataclass].defaults.txt
+DataModelType.MsgspecStruct-msgspec	main/asyncapi/main_asyncapi/avro_temporal_defaults[DataModelType.MsgspecStruct-msgspec].model.py
+DataModelType.PydanticV2BaseModel-pydantic_v2	main/asyncapi/main_asyncapi/avro_temporal_defaults[DataModelType.PydanticV2BaseModel-pydantic_v2].defaults.txt
+DataModelType.PydanticV2BaseModel-pydantic_v2	main/asyncapi/main_asyncapi/avro_temporal_defaults[DataModelType.PydanticV2BaseModel-pydantic_v2].model.py
+DataModelType.PydanticV2Dataclass-pydantic_v2_dataclass	main/asyncapi/main_asyncapi/avro_temporal_defaults[DataModelType.PydanticV2Dataclass-pydantic_v2_dataclass].defaults.txt	= main/asyncapi/main_asyncapi/avro_temporal_defaults[DataModelType.PydanticV2BaseModel-pydantic_v2].defaults.txt
+DataModelType.PydanticV2Dataclass-pydantic_v2_dataclass	main/asyncapi/main_asyncapi/avro_temporal_defaults[DataModelType.PydanticV2Dataclass-pydantic_v2_dataclass].model.py
+DataModelType.TypingTypedDict-typeddict	main/asyncapi/main_asyncapi/avro_temporal_defaults[DataModelType.TypingTypedDict-typeddict].defaults.txt	= main/empty_model_metadata_modules.txt
+DataModelType.TypingTypedDict-typeddict	main/asyncapi/main_asyncapi/avro_temporal_defaults[DataModelType.TypingTypedDict-typeddict].model.py
+[test_main_asyncapi_avro_temporal_defaults_with_type_mappings]
+	main/asyncapi/main_asyncapi/avro_temporal_defaults_with_type_mappings.model.py
 [test_main_asyncapi_avro_union_default_matching_branch]
 DataModelType.MsgspecStruct-msgspec	main/asyncapi/main_asyncapi/avro_union_default_matching_branch[DataModelType.MsgspecStruct-msgspec].py
 DataModelType.MsgspecStruct-msgspec	main/asyncapi/main_asyncapi/avro_union_default_matching_branch[DataModelType.MsgspecStruct-msgspec].txt
@@ -104,3 +119,6 @@ per-document	main/asyncapi/main_asyncapi/v2_converted_payload_ref_siblings[per-d
 	main/asyncapi/main_asyncapi/validation_flag.py	= main/asyncapi/main_asyncapi/generate_asyncapi.py
 [test_main_asyncapi_xml_schema_format]
 	main/asyncapi/main_asyncapi/xml_schema_format.py
+[test_main_asyncapi_xml_schema_temporal_defaults]
+	main/asyncapi/main_asyncapi/xml_schema_temporal_defaults.py
+	main/asyncapi/main_asyncapi/xml_schema_temporal_defaults.txt

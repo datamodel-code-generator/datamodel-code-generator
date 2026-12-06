@@ -24,13 +24,15 @@ from datamodel_code_generator._lazy_exports import module_hooks as _module_hooks
 from datamodel_code_generator._name_words import first_upper
 from datamodel_code_generator._shared_types import Error
 from datamodel_code_generator._source import YamlValue, load_yaml
-from datamodel_code_generator._user_keys import class_field_key, class_key, model_type_override
-from datamodel_code_generator.imports import Import
+from datamodel_code_generator._user_keys import class_field_key, class_key
 from datamodel_code_generator.parser import _schema_documents
+from datamodel_code_generator.parser._avro_defaults import (
+    AvroConvertingParser,
+    _is_physical_default_override,
+    _logical_default_expression,
+)
 from datamodel_code_generator.parser._convert_common import _copy_schema, _name_definitions
 from datamodel_code_generator.parser._null_facts import null_schema
-from datamodel_code_generator.parser._type_overrides import override_spells_builtin
-from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 from datamodel_code_generator.python_literal import stable_repr
 
 if TYPE_CHECKING:
@@ -40,6 +42,7 @@ if TYPE_CHECKING:
 
     from datamodel_code_generator._types import AvroParserConfigDict
     from datamodel_code_generator.config import AvroParserConfig
+    from datamodel_code_generator.imports import Import
     from datamodel_code_generator.parser.base import ModuleContext, Source
 
 JsonSchema = dict[str, Any]
@@ -47,7 +50,6 @@ JsonSchema = dict[str, Any]
 NAME_PATTERN = re.compile(r"^[A-Za-z_][A-Za-z0-9_]*$")
 MICROSECONDS_PER_DAY = 86_400_000_000
 DURATION_BYTE_LENGTH = 12
-_PHYSICAL_DEFAULT_BUILTINS = frozenset({"int", "bytes"})
 _TEMPORAL_KINDS = {"date": "date", "time": "time", "date-time": "datetime", "date-time-local": "datetime"}
 _DEFAULT_JSON_TYPES: Final[Mapping[str, frozenset[str]]] = MappingProxyType({
     "null": frozenset({"null"}),
@@ -133,28 +135,6 @@ def _primitive_default_fits(value: object, type_name: str) -> bool:
         and ((integers := _INTEGER_DEFAULT_RANGES.get(type_name)) is None or value in integers)
         and (type_name != "bytes" or _is_byte_string(value))
     )
-
-
-def _is_physical_default_override(type_override: Import | None) -> bool:
-    """Return whether an override writes the physical ``int`` or ``bytes`` of a logical default, alone or with None."""
-    return override_spells_builtin(type_override, _PHYSICAL_DEFAULT_BUILTINS)
-
-
-def _logical_default_expression(kind: str, value: str) -> Any:
-    """Build a logical constructor with an import identity that can be aliased."""
-    from datamodel_code_generator.python_literal import (  # ruff: ignore[import-outside-top-level]
-        PythonRuntimeExpression,
-        _isoformat_expression,
-        stable_repr,
-    )
-
-    if kind == "decimal":
-        return PythonRuntimeExpression.from_import_call(Import(from_="decimal", import_="Decimal"), stable_repr(value))
-    if kind == "timedelta":
-        return PythonRuntimeExpression.from_import_call(
-            Import(from_="datetime", import_="timedelta"), f"milliseconds={value}"
-        )
-    return _isoformat_expression(kind, value)
 
 
 class _AvroSchemaConverter:
@@ -882,7 +862,7 @@ class _AvroSchemaConverter:
         return definition_ref("definitions", self.definition_names[fullname])
 
 
-class AvroParser(JsonSchemaParser):
+class AvroParser(AvroConvertingParser):
     """Parse Apache Avro schemas with the existing JSON Schema model builder.
 
     Avro is converted before parsing, but the generated models still rely on
@@ -910,24 +890,11 @@ class AvroParser(JsonSchemaParser):
         _schema_documents.parse_converted_sources(
             self,
             lambda: _AvroSchemaConverter(
-                self._logical_default,
-                convert_logical_defaults=self.data_model_type.SUPPORTS_DESERIALIZED_DEFAULT_VALUES,
-                logical_default_enabled=self._logical_default_enabled
-                if self.type_mappings or self._type_override_imports
-                else None,
+                **self._avro_converter_options(),
                 default_type_overrides=self._default_type_overrides if self._type_override_imports else None,
                 default_converters=self._default_converters,
             ),
         )
-        if self._has_runtime_expressions:
-            from datamodel_code_generator.python_literal import (  # ruff: ignore[import-outside-top-level]
-                runtime_expression_imports,
-            )
-
-            for model in self.results:
-                for field in model.fields:
-                    if imports := runtime_expression_imports(field.default):
-                        field._set_runtime_expression_imports(imports)  # ruff: ignore[private-member-access]
 
     def _finalize_structured_imports(self, contexts: list[ModuleContext]) -> None:
         """Keep shared logical defaults aligned with the final non-overridden fields."""
@@ -975,60 +942,6 @@ class AvroParser(JsonSchemaParser):
                         field.invalidate_semantic_caches()
             self._default_converters = None
         super()._finalize_structured_imports(contexts)
-
-    def _default_type_overrides(self, name: str, schema: JsonSchema, as_root: bool) -> dict[str, Import]:  # ruff: ignore[boolean-type-hint-positional-argument]
-        """Resolve default overrides with the existing model and field naming rules."""
-        if as_root:
-            name, preserve_name = _schema_documents.resolve_root_model_name(self, {"title": name})
-        else:
-            preserve_name = False
-        class_name = self.model_resolver.get_class_name(
-            name, unique=False, is_root=as_root, preserve_name=preserve_name
-        ).name
-        if schema["type"] == "fixed":
-            model_overrides = self._model_type_override_imports
-            return (
-                {"": override}
-                if (override := model_type_override(model_overrides, class_name, row="predicted-class-name"))
-                else {}
-            )
-        if class_name not in self._reuse_optimization_context.type_override_model_names:
-            return {}
-        overrides = {}
-        excludes: set[str] = set()
-        for field in schema.get("fields", []):
-            if not isinstance(field, dict) or not isinstance(field.get("name"), str):
-                continue
-            field_name, _ = self.model_resolver.get_valid_field_name_and_alias(
-                field["name"],
-                excludes=excludes,
-                model_type=self.field_name_model_type,
-                class_name=class_key("predicted", class_name),
-            )
-            excludes.add(field_name)
-            if override := self._type_override_imports.get(class_field_key(class_name, field_name)):
-                overrides[field["name"]] = override
-        return overrides
-
-    def _logical_default_enabled(self, format_: str, type_override: Import | None = None) -> bool:
-        """Keep physical defaults when a mapping replaces the logical representation of a default of ``format_``."""
-        if _is_physical_default_override(type_override):
-            return False
-        if not self.type_mappings:
-            return True
-        mapped_type = self._get_type_with_mappings("string", format_)
-        return mapped_type == self._data_formats["string"][format_] or self._maps_to_str(format_)
-
-    def _maps_to_str(self, format_: str) -> bool:
-        """Return whether the backend writes the type the type mappings give a string of ``format_`` as ``str``."""
-        return self.data_type_manager.get_data_type(self._get_type_with_mappings("string", format_)).type == "str"
-
-    def _logical_default(self, kind: str, format_: str, value: str) -> Any:
-        """Keep defaults compatible with the backend's existing mapping of the logical type's ``format_``."""
-        if self._maps_to_str(format_):
-            return value
-        self._register_runtime_expression()
-        return _logical_default_expression(kind, value)
 
 
 def convert_avro_schema_data(data: YamlValue, *, placeholder_title: bool = True) -> dict[str, YamlValue]:
