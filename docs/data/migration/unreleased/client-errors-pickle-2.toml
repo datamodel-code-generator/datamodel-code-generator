@@ -1,0 +1,6 @@
+[[change]]
+id = "client-errors-pickle-2"
+extends = "runtime-exact-library-values"
+covers = [
+    "model_codecs/wire_values/runtime_imports_stay_embeddable.txt",
+]
