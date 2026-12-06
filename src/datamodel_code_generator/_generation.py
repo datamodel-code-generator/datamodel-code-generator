@@ -457,13 +457,17 @@ def get_first_file(path: Path, encoding: str = "utf-8") -> Path:
 
     A directory is read shallowest files first, each depth in file-name order (files of one name in path order), so a
     single top-level file comes first; its hidden files are read as text in ``encoding`` (``is_hidden_binary``).
+    A path that does not exist raises ``FileNotFoundError("File not found: <path>")``, a directory without a file
+    ``FileNotFoundError("No file found in: <path>")``.
     """
     if path.is_dir():
         if (first := next(iter_input_files(path, encoding=encoding, order="shallow"), None)) is not None:
             return first
+        msg = f"No file found in: {path}"
     elif path.exists():
         return path
-    msg = f"No file found in: {path}"
+    else:
+        msg = f"File not found: {path}"
     raise FileNotFoundError(msg)
 
 
@@ -1745,8 +1749,7 @@ def _prepare_generation_input(  # noqa: PLR0912, PLR0914, PLR0915
                 case _:
                     input_text_ = input_text
         except FileNotFoundError as exc:
-            msg = f"File not found: {input_}"
-            raise Error(msg) from exc
+            raise Error(str(exc)) from exc
 
         try:
             with _warn_on_input_string_path_failure(input_):

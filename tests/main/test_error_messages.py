@@ -594,7 +594,7 @@ def test_directory_auto_input_does_not_infer_from_generated_files(
         output_path=source_path,
         expected_exit=Exit.ERROR,
         capsys=capsys,
-        expected_stderr_contains="File not found:",
+        expected_stderr_contains=f"No file found in: {source_path}",
         extra_args=["--formatters", "builtin"],
     )
 
@@ -608,9 +608,56 @@ def test_directory_auto_input_without_files(tmp_path: Path, capsys: pytest.Captu
         output_path=tmp_path / "models",
         expected_exit=Exit.ERROR,
         capsys=capsys,
-        expected_stderr_contains="File not found:",
+        expected_stderr_contains=f"No file found in: {source_path}",
         extra_args=["--formatters", "builtin"],
     )
+
+
+def test_empty_directory_auto_input_is_not_reported_as_missing(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A directory that exists without a file is reported as one without a file, not as not found (#7798)."""
+    source_path = tmp_path / "emptydir"
+    source_path.mkdir()
+    run_main_and_assert(
+        input_path=source_path,
+        output_path=tmp_path / "models.py",
+        expected_exit=Exit.ERROR,
+        capsys=capsys,
+        expected_stderr_contains=f"No file found in: {source_path}",
+        extra_args=["--formatters", "builtin"],
+        output_should_not_exist=True,
+    )
+
+
+def test_missing_auto_input_is_reported_as_not_found(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """A path that does not exist keeps the not found message when the input type is detected (#7798)."""
+    missing_path = tmp_path / "missing.json"
+    run_main_and_assert(
+        input_path=missing_path,
+        output_path=tmp_path / "models.py",
+        expected_exit=Exit.ERROR,
+        capsys=capsys,
+        expected_stderr_contains=f"File not found: {missing_path}",
+        extra_args=["--formatters", "builtin"],
+        output_should_not_exist=True,
+    )
+
+
+@pytest.mark.parametrize(
+    ("create_directory", "message"),
+    [(False, "File not found: {first}"), (True, "No file found in: {first}")],
+    ids=["missing-path", "empty-directory"],
+)
+def test_generate_names_the_first_input_of_a_list_that_has_no_file(
+    tmp_path: Path, create_directory: bool, message: str
+) -> None:
+    """A list of inputs reports its first path with the message of what is wrong with it, not the list (#7798)."""
+    first = tmp_path / "first"
+    if create_directory:
+        first.mkdir()
+    with pytest.raises(Error, match=rf"^{re.escape(message.format(first=first))}$"):
+        generate([first, tmp_path / "second.json"], output=tmp_path / "models.py")
 
 
 @pytest.mark.parametrize(
