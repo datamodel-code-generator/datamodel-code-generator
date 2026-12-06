@@ -5,14 +5,16 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import warnings
 from typing import TYPE_CHECKING
 
 import pytest
+import yaml
 
 from datamodel_code_generator import DataModelType, InputFileType, inferred_message
 from datamodel_code_generator.__main__ import Exit
 from datamodel_code_generator.parser.asyncapi import AsyncAPIParser
-from tests.conftest import assert_output
+from tests.conftest import assert_output, assert_warnings_contain
 from tests.main.conftest import (
     ASYNC_API_DATA_PATH,
     BACKEND_GOLDEN_CASES,
@@ -344,6 +346,104 @@ def test_main_asyncapi_avro_union_default_matching_branch(
         force_exec_validation=True,
     )
     with _generated_model(output_file, f"asyncapi_avro_union_defaults_{backend}", "EventsEventPayload") as model:
+        rendered = repr(model())
+    assert_output(f"{rendered}\n")
+
+
+@pytest.mark.parametrize(
+    ("output_model_type", "backend"),
+    [
+        (DataModelType.PydanticV2BaseModel, "pydantic_v2"),
+        (DataModelType.PydanticV2Dataclass, "pydantic_v2_dataclass"),
+        (DataModelType.DataclassesDataclass, "dataclass"),
+        (DataModelType.MsgspecStruct, "msgspec"),
+        (DataModelType.TypingTypedDict, "typeddict"),
+    ],
+)
+def test_main_asyncapi_avro_temporal_defaults(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, output_file: Path, output_model_type: DataModelType, backend: str
+) -> None:
+    """Write the temporal defaults of an embedded Avro schema as an Avro file of the same schema writes them.
+
+    Every temporal logical type alone, in a union's first branch, in an array, in a map and inside a record default;
+    the module imports and builds the payload with its defaults.
+    """
+    document_path = ASYNC_API_DATA_PATH / "avro-temporal-defaults.yaml"
+    document = yaml.safe_load(document_path.read_text(encoding="utf-8"))
+    avro_path = tmp_path / "trip.avsc"
+    avro_path.write_text(
+        json.dumps(document["channels"]["trips"]["messages"]["trip"]["payload"]["schema"]), encoding="utf-8"
+    )
+    for input_path, input_file_type in ((document_path, "asyncapi"), (avro_path, "avro")):
+        run_main_and_assert(
+            stdin_path=input_path,
+            monkeypatch=monkeypatch,
+            output_path=output_file,
+            input_file_type=input_file_type,
+            extra_args=[*PY310_TARGET_ARGS, "--output-model-type", output_model_type.value, "--formatters", "builtin"],
+            force_exec_validation=True,
+            name="model",
+        )
+    with _generated_model(output_file, f"asyncapi_avro_temporal_defaults_{backend}", "TripsTripPayload") as model:
+        rendered = repr(model())
+    assert_output(f"{rendered}\n", name="defaults")
+
+
+def test_main_asyncapi_avro_date_default_with_type_override_on_the_record_name(
+    monkeypatch: pytest.MonkeyPatch, output_file: Path
+) -> None:
+    """Keep the date default when an override names the Avro record, not the class an AsyncAPI document gives it.
+
+    The class is `CmPayloadPayload`, so `Root.d` matches no field; the output equals the output without the override.
+    """
+    overrides = ["--type-overrides", json.dumps({"Root.d": "builtins.int"})]
+    for extra_args in ([], overrides):
+        with warnings.catch_warnings(record=True) as recorded:
+            warnings.simplefilter("always")
+            run_main_and_assert(
+                stdin_path=ASYNC_API_DATA_PATH / "avro-date-default.yaml",
+                monkeypatch=monkeypatch,
+                output_path=output_file,
+                input_file_type="asyncapi",
+                extra_args=[*PY310_TARGET_ARGS, "--formatters", "builtin", *extra_args],
+                force_exec_validation=True,
+                name="model",
+            )
+    assert_warnings_contain(recorded, "--type-overrides: 1 key matched no generated model or field: 'Root.d'")
+
+
+def test_main_asyncapi_avro_temporal_defaults_with_type_mappings(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, output_file: Path
+) -> None:
+    """Write the physical date default for an embedded Avro schema as an Avro file of the same schema writes it."""
+    document_path = ASYNC_API_DATA_PATH / "avro-temporal-defaults.yaml"
+    document = yaml.safe_load(document_path.read_text(encoding="utf-8"))
+    avro_path = tmp_path / "trip.avsc"
+    avro_path.write_text(
+        json.dumps(document["channels"]["trips"]["messages"]["trip"]["payload"]["schema"]), encoding="utf-8"
+    )
+    for input_path, input_file_type in ((document_path, "asyncapi"), (avro_path, "avro")):
+        run_main_and_assert(
+            stdin_path=input_path,
+            monkeypatch=monkeypatch,
+            output_path=output_file,
+            input_file_type=input_file_type,
+            extra_args=[*PY310_TARGET_ARGS, "--type-mappings", "date=integer", "--formatters", "builtin"],
+            force_exec_validation=True,
+            name="model",
+        )
+
+
+def test_main_asyncapi_xml_schema_temporal_defaults(output_file: Path) -> None:
+    """Import the temporal defaults of an embedded XML Schema, written as the datetime constructors they need."""
+    run_main_and_assert(
+        input_path=ASYNC_API_DATA_PATH / "xml-schema-temporal-defaults.yaml",
+        output_path=output_file,
+        input_file_type="asyncapi",
+        extra_args=[*PY310_TARGET_ARGS, "--formatters", "builtin"],
+        force_exec_validation=True,
+    )
+    with _generated_model(output_file, "asyncapi_xml_schema_temporal_defaults", "TripsTripPayload") as model:
         rendered = repr(model())
     assert_output(f"{rendered}\n")
 

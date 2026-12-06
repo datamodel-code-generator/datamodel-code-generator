@@ -1,0 +1,1 @@
+TripsTripPayload(day=datetime.date(2022, 1, 8), opens=datetime.time(1, 2, 3), booked=datetime.datetime(2020, 9, 13, 12, 26, 40, tzinfo=datetime.timezone.utc))

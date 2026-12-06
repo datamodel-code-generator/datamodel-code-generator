@@ -1,0 +1,29 @@
+asyncapi: 3.0.0
+info:
+  title: XML Schema temporal defaults
+  version: 1.0.0
+channels:
+  trips:
+    address: trips
+    messages:
+      trip:
+        payload:
+          schemaFormat: application/xml
+          schema: |
+            <?xml version="1.0"?>
+            <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+              <xs:element name="TripsTripPayload">
+                <xs:complexType>
+                  <xs:sequence>
+                    <xs:element name="day" type="xs:date" default="2022-01-08" minOccurs="0"/>
+                    <xs:element name="opens" type="xs:time" default="01:02:03" minOccurs="0"/>
+                    <xs:element name="booked" type="xs:dateTime" default="2020-09-13T12:26:40Z" minOccurs="0"/>
+                  </xs:sequence>
+                </xs:complexType>
+              </xs:element>
+            </xs:schema>
+operations:
+  receiveTrip:
+    action: receive
+    channel:
+      $ref: '#/channels/trips'

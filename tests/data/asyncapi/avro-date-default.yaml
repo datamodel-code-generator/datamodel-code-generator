@@ -1,0 +1,23 @@
+asyncapi: 3.0.0
+info:
+  title: Avro date default
+  version: 1.0.0
+channels:
+  cm:
+    address: cm
+    messages:
+      payload:
+        payload:
+          schemaFormat: application/vnd.apache.avro+json;version=1.12.0
+          schema:
+            type: record
+            name: Root
+            fields:
+              - name: d
+                type: {type: int, logicalType: date}
+                default: 19000
+operations:
+  receiveCm:
+    action: receive
+    channel:
+      $ref: '#/channels/cm'

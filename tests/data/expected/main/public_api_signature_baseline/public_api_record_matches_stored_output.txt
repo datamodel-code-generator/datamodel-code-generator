@@ -3230,7 +3230,7 @@ class AsyncAPIContext
     base_path: Path | None
     base_url: str | None
 @snooper_to_methods()
-class AsyncAPIParser(OpenAPIParser)
+class AsyncAPIParser(AvroConvertingParser, OpenAPIParser)
     def __init__(self, source: str | Path | list[Path] | ParseResult, *, config: AsyncAPIParserConfig | None=None, **options: Unpack[AsyncAPIParserConfigDict]) -> None
     @property
     def schema_features(self) -> OpenAPISchemaFeatures
@@ -3275,7 +3275,7 @@ __all__ = [
     'convert_avro_schema_data',
     'is_avro_schema_data',
 ]
-class AvroParser(JsonSchemaParser)
+class AvroParser(AvroConvertingParser)
     def __init__(self, source: str | Path | list[Path] | ParseResult, *, config: AvroParserConfig | None=None, **options: Unpack[AvroParserConfigDict]) -> None
     def parse_raw(self) -> None
 BOOLEAN_SCHEMA: JsonSchema = {'type': 'boolean'}
@@ -6059,6 +6059,8 @@ class AsyncAPIParserConfigDict(JSONSchemaParserConfigDict, closed=True)
     asyncapi_version: NotRequired[AsyncAPIVersion | None]
     name_converted_payloads_by_message: NotRequired[bool]
     merge_message_trait_headers: NotRequired[bool]
+# a base of datamodel_code_generator.parser.asyncapi.AsyncAPIParser
+class AvroConvertingParser(JsonSchemaParser)
 # named by the signature of datamodel_code_generator.parser.avro.AvroParser
 class AvroParserConfigDict(JSONSchemaParserConfigDict, closed=True)
 # named by the signature of datamodel_code_generator.parser.base.Parser

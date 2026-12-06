@@ -36,6 +36,7 @@ from datamodel_code_generator._url_redaction import redact_path
 from datamodel_code_generator.deprecations import warn_deprecated
 from datamodel_code_generator.enums import InputFileType
 from datamodel_code_generator.parser import _schema_documents, _schema_refs
+from datamodel_code_generator.parser._avro_defaults import AvroConvertingParser
 from datamodel_code_generator.parser._schema_reading import _get_model_by_decoded_path, ref_fragment_tokens
 from datamodel_code_generator.parser._schema_refs import _ref_path_parts
 from datamodel_code_generator.parser.jsonschema import (
@@ -285,7 +286,7 @@ def _move_json_schema_definitions_to_components(
 
 
 @snooper_to_methods()
-class AsyncAPIParser(OpenAPIParser):
+class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
     """Parser for AsyncAPI 2.x and 3.x documents."""
 
     _config_class_name: ClassVar[str] = "AsyncAPIParserConfig"
@@ -509,9 +510,11 @@ class AsyncAPIParser(OpenAPIParser):
                     raise Error(msg)
                 return [self._schema(name, raw_schema, path, location=location)]
             case "avro":
-                from datamodel_code_generator.parser.avro import convert_avro_schema_data  # noqa: PLC0415
+                from datamodel_code_generator.parser.avro import _AvroSchemaConverter  # noqa: PLC0415
 
-                converted_schema = convert_avro_schema_data(raw_schema, placeholder_title=self._placeholder_titles)
+                converted_schema = _AvroSchemaConverter(**self._avro_converter_options()).convert_raw(
+                    raw_schema, placeholder_title=self._placeholder_titles
+                )
                 if self._placeholder_titles:
                     converted_schema.setdefault("title", name)
                 home = _schema_documents.document_key(self, self._converted_schema_root_parts(path))
