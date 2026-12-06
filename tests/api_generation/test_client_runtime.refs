@@ -61,6 +61,8 @@ discriminator-reuse	api_generation/client_runtime/client_runtime[discriminator-r
 discriminator-values	api_generation/client_runtime/client_runtime[discriminator-values].txt
 discriminator-values-unmapped	api_generation/client_runtime/client_runtime[discriminator-values-unmapped].txt
 discriminator-variants	api_generation/client_runtime/client_runtime[discriminator-variants].txt
+error-copies	api_generation/client_runtime/client_runtime[error-copies].txt
+error-copies-auth	api_generation/client_runtime/client_runtime[error-copies-auth].txt
 evolution	api_generation/client_runtime/client_runtime[evolution].txt
 evolution-allow	api_generation/client_runtime/client_runtime[evolution-allow].txt
 evolution-forbid	api_generation/client_runtime/client_runtime[evolution-forbid].txt
