@@ -5,6 +5,7 @@ exit: 0
     "src/datamodel_code_generator/hosts.py": 1
   },
   "source-rule:private-reexport": {},
+  "source-rule:third-party-private-import": {},
   "source-rule:globals-registry": {
     "scripts/decls.py": 1,
     "src/datamodel_code_generator/registry.py": 4

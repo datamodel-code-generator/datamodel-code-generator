@@ -1,0 +1,12 @@
+exit: 0
+scripts/tool.py:1: third-party-private-import: dependency._tool
+src/datamodel_code_generator/dependencies.py:1: third-party-private-import: dependency._cache
+src/datamodel_code_generator/dependencies.py:3: third-party-private-import: dependency._helper
+src/datamodel_code_generator/dependencies.py:4: third-party-private-import: dependency._internal.store.Store
+src/datamodel_code_generator/dependencies.py:5: third-party-private-import: dependency._internal
+src/datamodel_code_generator/dependencies.py:6: third-party-private-import: _dependency_core.value
+src/datamodel_code_generator/dependencies.py:9: third-party-private-import: dependency._lazy
+tests/test_dependencies.py:1: third-party-private-import: dependency.api._check
+
+rule counts:
+  third-party-private-import: 8 (ratchet); fix: import the public name the package documents, or ask its maintainers for one; never its private modules
