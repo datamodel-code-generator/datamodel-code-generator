@@ -2134,10 +2134,12 @@ def _constructor_keywords(field: DataModelFieldBase, backend: BackendName) -> tu
     keywords: list[tuple[str, TypeArgument]] = []
     match field:
         case PydanticField() if backend in {"pydantic", "pydantic_dataclass"}:
-            if (call := field._render_plan().call) is None:  # ruff: ignore[private-member-access]
+            plan = field._render_plan()  # ruff: ignore[private-member-access]
+            calls = [call for call in (plan.call, plan.annotated_call) if call is not None]
+            if not calls:
                 return ()
-            items = sorted((argument.name, argument.value) for argument in call.kwargs)
-            if call.factory is not None:
+            items = sorted((argument.name, argument.value) for call in calls for argument in call.kwargs)
+            if (call := plan.call) is not None and call.factory is not None:
                 keywords.append(("default_factory", SourceExpression(str(call.factory.value))))
         case DataclassField() | MsgspecField() if backend in {"dataclass", "msgspec"}:
             items = list(field._get_field_data().items())  # ruff: ignore[private-member-access]

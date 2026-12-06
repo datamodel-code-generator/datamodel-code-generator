@@ -2729,9 +2729,6 @@ class DataModelField(DataModelFieldV2)
     @property
     @override
     def field(self) -> str | None
-    @property
-    @override
-    def imports(self) -> tuple[Import, ...]
 class DataModelFieldBackport(DataModelField)
     def __init__(self, **data: Any) -> None
     @override

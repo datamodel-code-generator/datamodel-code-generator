@@ -1839,7 +1839,7 @@ A table or collection of rows, an annotation, and a class or module docstring re
 | `legacy-collapse-internal-module-import` | a model of an `_internal` module that a type inlined into a module names (collapsed root types, dict keys typed by root types) is named through the `_internal` module, which the module imports (`field_internal.Pet`), where the module's own types import the model from it | keep |
 | `legacy.alias-order` | import names in the order that L5 and L6 repairs asked for them | keep |
 | `legacy.enum-member-import-bindings` | an enum's `Field` import is bound but not written | keep |
-| `legacy.pdc-annotated-strip` | a Pydantic dataclass drops the `Annotated` import whenever it must see the field's metadata, also when the hint writes `Annotated` | keep |
+| `legacy.pdc-annotated-strip` | a Pydantic dataclass drops the `Annotated` import whenever it must see the field's metadata, also when the field's type writes `Annotated`; the `Annotated` of the discriminator a type takes before `MISSING` joins it stays | keep |
 | `legacy-run-alias-generator-import` | a BaseModel keeps importing the run's `--alias-generator` where it does not render it, so that class naming is unchanged | keep |
 | `legacy-reparse-for-final-names` | the L1 rows read the name a model is created under; when a yielding name changed and an L1 key names the created or the final name, the whole input is parsed again with the final names | keep |
 | `legacy-number-before-case` | under `--capitalise-enum-members` a member whose capitalized name is taken is numbered without its casing (`a_1` beside `A`, `FieldNameResolver.get_valid_name`), unless `--capitalise-numbered-enum-members` cases it too (`A_1`) | keep |

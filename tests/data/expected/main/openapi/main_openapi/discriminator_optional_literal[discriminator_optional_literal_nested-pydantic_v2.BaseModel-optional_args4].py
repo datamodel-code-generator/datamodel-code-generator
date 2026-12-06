@@ -4,7 +4,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field, RootModel
 from pydantic.experimental.missing_sentinel import MISSING
@@ -30,8 +30,8 @@ class DogOrBird(RootModel[Dog | Bird]):
 
 
 class InlineChoice(BaseModel):
-    pet: Cat | Dog | Bird | MISSING = Field(MISSING, discriminator='type')
+    pet: Annotated[Cat | Dog | Bird, Field(discriminator='type')] | MISSING = MISSING
 
 
 class RootChoice(BaseModel):
-    pet: Cat | DogOrBird | MISSING = Field(MISSING, discriminator='type')
+    pet: Annotated[Cat | DogOrBird, Field(discriminator='type')] | MISSING = MISSING

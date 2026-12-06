@@ -2728,7 +2728,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "legacy.pdc-annotated-strip",
         (
             "a Pydantic dataclass drops the `Annotated` import whenever it must see the field's metadata, also when "
-            "the hint writes `Annotated`"
+            "the field's type writes `Annotated`; the `Annotated` of the discriminator a type takes before `MISSING` "
+            "joins it stays"
         ),
         fix=KEEP,
         witness=(

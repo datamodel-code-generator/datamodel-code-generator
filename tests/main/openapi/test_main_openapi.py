@@ -10280,6 +10280,49 @@ def test_main_openapi_discriminator_optional_literal(
     )
 
 
+@EXPERIMENTAL_MISSING_IMPORT_WARNING
+@pytest.mark.parametrize(
+    ("output_model", "extra_args", "target_pydantic_version"),
+    [
+        ("pydantic_v2.BaseModel", (), None),
+        ("pydantic_v2.BaseModel", ("--use-annotated",), None),
+        ("pydantic_v2.BaseModel", ("--no-use-union-operator",), None),
+        ("pydantic_v2.BaseModel", ("--target-pydantic-version", "2.14"), "2.14"),
+        ("pydantic_v2.dataclass", (), None),
+        ("pydantic_v2.dataclass", ("--use-annotated",), None),
+        ("pydantic_v2.BaseModel", ("--use-default-kwarg",), None),
+        ("pydantic_v2.dataclass", ("--use-annotated", "--field-extra-keys", "repr"), None),
+        ("pydantic_v2.BaseModel", ("--use-annotated", "--field-extra-keys", "repr"), None),
+    ],
+)
+def test_main_openapi_discriminator_missing_sentinel(
+    output_model: str, extra_args: tuple[str, ...], target_pydantic_version: str | None, output_file: Path
+) -> None:
+    """Write the discriminator of a union field with the ``MISSING`` default on the union, before ``MISSING`` joins it.
+
+    Pydantic before 2.14 refuses ``MISSING`` among the variants of a discriminated union (#7787), so the field writes
+    ``Annotated[Cat | Dog, Field(discriminator='kind')] | MISSING``, and its alias and description stay in its own
+    ``Field()``; Pydantic 2.14 validates both forms alike.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "discriminator_missing_sentinel.yaml",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[
+            "--formatters",
+            "builtin",
+            "--target-python-version",
+            "3.10",
+            "--output-model-type",
+            output_model,
+            "--use-missing-sentinel",
+            *extra_args,
+        ],
+        force_exec_validation=True,
+        skip_code_validation=not installed_pydantic_runs_target(target_pydantic_version),
+    )
+
+
 @pytest.mark.parametrize(
     ("input_name", "output_model", "extra_args"),
     [
