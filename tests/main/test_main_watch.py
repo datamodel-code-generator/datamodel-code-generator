@@ -2913,10 +2913,23 @@ class _OnceHandled:
     action: Callable[[], None]
 
 
+@dataclass(frozen=True)
+class _Announced:
+    """A watch step that runs ``action``, which changes ``path``, and announces that change itself.
+
+    A native watcher on a host whose own watcher dcg does not use, macOS's, can lose the event for good, so the harness
+    drops every event watchfiles reports for ``path`` and announces the change in one batch at the next poll.
+    """
+
+    path: Path
+    action: Callable[[], None]
+
+
 @pytest.mark.abnormal_path(
     "the macOS polling backend is selected by the platform, so other hosts patch it; the batches of real watchfiles "
     "are observed to know which ones the watcher handled, delayed to replay the late batches of a slow runner, and "
-    "replaced by the harness's own batch for a path whose change a step waits for, since watchfiles can lose an event"
+    "replaced by the harness's own batch for a path whose change a step waits for or announces, since watchfiles can "
+    "lose an event"
 )
 @pytest.mark.allow_direct_assert("a watch run that never finishes its steps fails instead of hanging the suite")
 def _watch_in_steps(
@@ -2924,7 +2937,7 @@ def _watch_in_steps(
     platform: str,
     dependencies: WatchDependencies,
     observed_path: Path,
-    steps: list[Callable[[], None] | _OnceHandled],
+    steps: list[Callable[[], None] | _OnceHandled | _Announced],
     watch_delay: float = 0.05,
     *,
     late_events: bool = False,
@@ -2938,8 +2951,8 @@ def _watch_in_steps(
     Each generation runs the next step after it ends (an ``_OnceHandled`` step starts in the background), and the
     generation after the last step stops watch mode. With ``late_events``, each batch of events arrives after two polls
     without events, as on a slow runner: when a dependency changed, those polls start a fingerprint fallback, and the
-    batch arrives once the generation it started has ended. The changes before ``_OnceHandled`` steps arrive as the
-    batches those steps describe.
+    batch arrives once the generation it started has ended. The changes before ``_OnceHandled`` steps and those of
+    ``_Announced`` steps arrive as the batches those steps describe.
     """
     import watchfiles
 
@@ -2954,7 +2967,9 @@ def _watch_in_steps(
     background_steps: list[threading.Thread] = []
     handled_before_steps: list[tuple[Path, bool]] = []
     announced_paths = [
-        (index - 1, step.path.resolve()) for index, step in enumerate(steps) if isinstance(step, _OnceHandled)
+        (index - 1 if isinstance(step, _OnceHandled) else index, step.path.resolve())
+        for index, step in enumerate(steps)
+        if isinstance(step, (_OnceHandled, _Announced))
     ]
     dropped_paths = {path for _index, path in announced_paths}
     pending_announcements: set[Path] = set()
@@ -3030,7 +3045,7 @@ def _watch_in_steps(
         else:
             with handled:
                 handled_paths.clear()
-            step()
+            (step.action if isinstance(step, _Announced) else step)()
             with handled:
                 pending_announcements.update(path for after, path in announced_paths if after == index)
         return Exit.OK if observed else Exit.ERROR
@@ -3268,7 +3283,7 @@ def test_watch_restarts_when_a_root_vanishes_before_the_watcher_starts(
         dependencies,
         input_file,
         [
-            lambda: restored_directory.rename(schema_directory),
+            _Announced(schema_directory, lambda: restored_directory.rename(schema_directory)),
             lambda: _write_atomically(input_file, WATCH_SCHEMA_CHANGED),
         ],
         timeline=timeline,
