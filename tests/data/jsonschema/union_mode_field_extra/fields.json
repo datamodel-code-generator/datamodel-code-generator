@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reading",
+  "type": "object",
+  "$defs": {
+    "Point": {"type": "object", "properties": {"x": {"type": "integer"}}}
+  },
+  "properties": {
+    "count": {"type": "integer"},
+    "firstMatch": {"anyOf": [{"type": "number"}, {"type": "boolean"}], "union_mode": "left_to_right"},
+    "bestMatch": {"anyOf": [{"type": "number"}, {"type": "boolean"}], "union_mode": "smart"},
+    "label": {
+      "anyOf": [{"type": "string"}, {"anyOf": [{"type": "number"}, {"type": "boolean"}]}],
+      "union_mode": "left_to_right"
+    },
+    "position": {
+      "anyOf": [{"$ref": "#/$defs/Point"}, {"type": "boolean"}, {"type": "number"}],
+      "union_mode": "left_to_right"
+    },
+    "level": {"anyOf": [{"type": "number"}, {"type": "integer"}], "minimum": 0, "union_mode": "left_to_right"}
+  }
+}

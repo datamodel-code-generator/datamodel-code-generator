@@ -12375,7 +12375,9 @@ Union mode for combining anyOf/oneOf schemas (smart or left_to_right).
 The `--union-mode` flag sets Pydantic's `union_mode` on generated union fields.
 Discriminated unions are not given a `union_mode`: Pydantic validates them by
 their discriminator tag, a separate mode that cannot be combined with
-`smart` or `left_to_right`.
+`smart` or `left_to_right`. A schema `union_mode` that a field keeps with
+`--field-extra-keys union_mode` is written the same way; `--union-mode` wins
+when both are set.
 
 **Option relationships:**
 

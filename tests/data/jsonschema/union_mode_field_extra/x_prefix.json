@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reading",
+  "type": "object",
+  "properties": {
+    "count": {"type": "integer"},
+    "firstMatch": {"anyOf": [{"type": "number"}, {"type": "boolean"}], "x-union_mode": "left_to_right"}
+  }
+}

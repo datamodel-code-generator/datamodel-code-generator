@@ -644,6 +644,14 @@ ATTRIBUTE_FACTS: tuple[AttributeFact, ...] = (
     ),
     AttributeFact(
         "DataModelFieldBase",
+        'extras["union_mode"]',
+        FactKind.FACT,
+        (Fact.METADATA,),
+        Phase.MODULES,
+        access=Access.ITEM,
+    ),
+    AttributeFact(
+        "DataModelFieldBase",
         'extras["init"]',
         FactKind.FACT,
         (Fact.REQUIRED,),

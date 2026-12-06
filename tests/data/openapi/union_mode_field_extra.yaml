@@ -1,0 +1,17 @@
+openapi: 3.1.0
+info:
+  title: Readings
+  version: "1"
+paths: {}
+components:
+  schemas:
+    Reading:
+      type: object
+      properties:
+        count:
+          type: integer
+        firstMatch:
+          anyOf:
+            - type: number
+            - type: boolean
+          union_mode: left_to_right

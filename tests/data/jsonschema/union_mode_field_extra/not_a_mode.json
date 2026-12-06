@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pet",
+  "type": "object",
+  "$defs": {
+    "Cat": {"type": "object", "properties": {"kind": {"const": "cat"}}, "required": ["kind"]},
+    "Dog": {"type": "object", "properties": {"kind": {"const": "dog"}}, "required": ["kind"]}
+  },
+  "properties": {
+    "weight": {"anyOf": [{"type": "number"}, {"type": "boolean"}], "union_mode": "first"},
+    "name": {"type": "string", "union_mode": "left_to_right"},
+    "nickname": {"type": "string", "union_mode": "first"},
+    "animal": {
+      "oneOf": [{"$ref": "#/$defs/Cat"}, {"$ref": "#/$defs/Dog"}],
+      "discriminator": {"propertyName": "kind"},
+      "union_mode": "left_to_right"
+    }
+  }
+}

@@ -1,0 +1,54 @@
+[[change]]
+id = "union-mode-kept-as-field-extra"
+category = "crash-fix"
+title = "A schema `union_mode` that a field keeps as an extra is written like `--union-mode`"
+summary = "A union field of a Pydantic v2 model or dataclass that kept a schema `union_mode` (`--field-extra-keys union_mode`, `--field-include-all-keys`, or `x-union_mode` with `--field-extra-keys-without-x-prefix`) stopped generation with `AttributeError: 'str' object has no attribute 'value'` since 0.26.0. A kept `smart` or `left_to_right` is now written as `--union-mode` writes it, `Field(None, union_mode='left_to_right')`, and `--union-mode` wins when both are set; a value that names no Pydantic union mode is left out. Under `--order-bool-before-float-union-members` the own union of a field whose mode is `left_to_right` keeps the order of its members, which Pydantic tries in that order. Output that generated before is unchanged."
+refs = ["#7744"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+covers = [
+    "main/jsonschema/union_mode_field_extra/union_mode_kept_as_field_extra[field-extra-keys].py",
+    "main/jsonschema/union_mode_field_extra/union_mode_kept_as_field_extra[field-include-all-keys].py",
+    "main/jsonschema/union_mode_field_extra/union_mode_kept_as_field_extra[openapi].py",
+    "main/jsonschema/union_mode_field_extra/union_mode_kept_as_field_extra[pydantic-v2-dataclass].py",
+    "main/jsonschema/union_mode_field_extra/union_mode_kept_as_field_extra[without-x-prefix].py",
+    "main/jsonschema/union_mode_field_extra/union_mode_kept_as_field_extra_beside_union_mode_option[left_to_right].model.py",
+    "main/jsonschema/union_mode_field_extra/union_mode_kept_as_field_extra_beside_union_mode_option[smart].model.py",
+    "main/jsonschema/union_mode_field_extra/union_mode_kept_as_field_extra_keeps_member_order[dataclasses.dataclass].model.py",
+    "main/jsonschema/union_mode_field_extra/union_mode_kept_as_field_extra_keeps_member_order[pydantic_v2.BaseModel].model.py",
+    "main/jsonschema/union_mode_field_extra/union_mode_kept_as_field_extra_not_a_mode.model.py",
+    "main/jsonschema/union_mode_field_extra/union_mode_kept_as_field_extra_orders_unions_inside_containers.model.py",
+    "main/jsonschema/union_mode_field_extra/union_mode_kept_as_field_extra_through_ref[collapse-order].py",
+    "main/jsonschema/union_mode_field_extra/union_mode_kept_as_field_extra_through_ref[collapse].py",
+    "main/jsonschema/union_mode_field_extra/union_mode_kept_as_field_extra_through_ref[root-model-order].py",
+    "main/jsonschema/union_mode_field_extra/union_mode_kept_as_field_extra_through_ref[root-model].py",
+    "main/jsonschema/union_mode_field_extra/union_mode_kept_as_field_extra_through_ref[type-alias-order].py",
+    "main/jsonschema/union_mode_field_extra/union_mode_kept_as_field_extra_through_ref[type-alias].py",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_jsonschema_union_mode_field_extra_fields.json].txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_jsonschema_union_mode_field_extra_not_a_mode.json].txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_j~9a04b305.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_j~fb962d91.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_jsonschema_union_mode_field_extra_fields.json].txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_jsonschema_~f76c8c5f.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~cfd40bbb.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~d54a6f75.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_union_mode_field_extra_containers.json~0f3d17d5].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_union_mode_field_extra_fields.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_union_mode_field_extra_not_a_mode.json~55aa26aa].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_union_mode_field_extra_through_ref.json~98b3044d].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_union_mode_field_extra_x_prefix.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_union_mode_f~547e909a.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_union_mode_field_extra_containers.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_union_mode_field_extra_fields.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_union_mode_field_extra_not_a_mode.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_union_mode_field_extra_through_ref.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_union_mode_field_extra_x_prefix.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_union_mode_field~989e7154.errors.txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_union_mode_field_extra.yaml].txt",
+]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/union_mode_field_extra/fields.json"]
+backends = ["pydantic_v2.BaseModel"]
+options = [["--field-extra-keys", "union_mode"]]

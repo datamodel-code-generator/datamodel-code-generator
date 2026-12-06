@@ -284,7 +284,7 @@ def test_fact_vocabulary_and_table_shape() -> None:
         "MemberUse": ("CALL", "READ", "WRITE"),
     })
     assert Counter(row.kind.name for row in ATTRIBUTE_FACTS) == snapshot(
-        Counter({"FACT": 78, "PRESENTATION": 62, "BOOKKEEPING": 35, "CACHE": 11})
+        Counter({"FACT": 79, "PRESENTATION": 62, "BOOKKEEPING": 35, "CACHE": 11})
     )
     assert [(row.owner, row.attribute, row.store_ops, row.access.name) for row in ATTRIBUTE_FACTS] == [
         (row.owner, row.attribute, row.store_ops, row.access) for row in checker.ATTRIBUTE_FACTS

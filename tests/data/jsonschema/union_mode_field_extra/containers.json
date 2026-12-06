@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Box",
+  "type": "object",
+  "properties": {
+    "values": {
+      "type": "array",
+      "items": {"anyOf": [{"type": "number"}, {"type": "boolean"}]},
+      "union_mode": "left_to_right"
+    },
+    "byName": {
+      "type": "object",
+      "additionalProperties": {"anyOf": [{"type": "number"}, {"type": "boolean"}]},
+      "union_mode": "left_to_right"
+    },
+    "maybeList": {
+      "anyOf": [{"type": "array", "items": {"anyOf": [{"type": "number"}, {"type": "boolean"}]}}, {"type": "null"}],
+      "union_mode": "left_to_right"
+    }
+  }
+}
