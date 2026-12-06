@@ -1,0 +1,12 @@
+default
+Model valid empty closed leaf: accepted {'closed_leaf': {}} as Model
+Model invalid one key closed leaf: accepted {'closed_leaf': {}} as Model
+Model invalid one key under a closed middle: accepted {'open_leaf': {}} as Model
+Model valid one key open middle: accepted {'mid': {}} as Model
+Model invalid three keys open middle: accepted {'mid': {}} as Model
+option
+Model valid empty closed leaf: accepted {'closed_leaf': {}} as Model
+Model invalid one key closed leaf: accepted {'closed_leaf': {}} as Model
+Model invalid one key under a closed middle: accepted {'open_leaf': {}} as Model
+Model valid one key open middle: accepted {'mid': {'a': 'x'}} as Model
+Model invalid three keys open middle: rejected: Expected `object` of length <= 2 - at `$.mid`

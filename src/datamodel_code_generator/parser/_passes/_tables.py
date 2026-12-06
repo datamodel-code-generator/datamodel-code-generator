@@ -199,6 +199,11 @@ STRUCTURE_BODY: tuple[StepLike[PipelineHost, _StructureState], ...] = (
             PassSpec("replace_duplicate_name_in_module", late(structure.replace_duplicate_name_in_module)),
         ),
     ),
+    PassSpec(
+        "alias_fieldless_children_of_root_aliases",
+        late(structure.alias_fieldless_children_of_root_aliases),
+        when=lambda self, _: self.keep_root_model_bases_of_fieldless_children,
+    ),
     PassSpec("apply_forced_invalid_dotted_stdout_repair", late(structure.apply_forced_invalid_dotted_stdout_repair)),
     PassSpec(
         "rename_submodules_hidden_by_classes",

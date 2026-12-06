@@ -1,0 +1,10 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {"both": {"$ref": "#/$defs/Both"}},
+  "$defs": {
+    "Labels": {"type": "object", "additionalProperties": {"type": "string"}, "propertyNames": {"maxLength": 63}, "maxProperties": 2},
+    "ShortKeys": {"type": "object", "additionalProperties": {"type": "string"}, "propertyNames": {"maxLength": 3}},
+    "Both": {"description": "Labels with short keys.", "allOf": [{"$ref": "#/$defs/Labels"}, {"$ref": "#/$defs/ShortKeys"}]}
+  }
+}

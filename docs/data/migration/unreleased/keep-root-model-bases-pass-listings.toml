@@ -1,0 +1,15 @@
+[[change]]
+id = "keep-root-model-bases-pass-listings"
+category = "internal"
+title = "The pass tables list the pass that aliases fieldless children of root aliases"
+summary = "Stored listings of the pass tables and the where script, which name a new pass of the pipeline; the package writes the same output for the same call."
+refs = ["#7628"]
+covers = [
+    "parser/pipeline/tables_follow_the_rules.provisional_reads.txt",
+    "where_script/where_answers[fact].txt",
+    "where_script/where_answers[pass].txt",
+    "where_script/where_grammar[all].txt",
+    "where_script/where_grammar[fact-without-attribute-rows].txt",
+    "where_script/where_grammar[undocumented-option].txt",
+    "where_script/where_runs_only_the_lookups_of_the_kind.txt",
+]

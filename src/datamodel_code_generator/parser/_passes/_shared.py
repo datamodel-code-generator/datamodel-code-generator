@@ -44,6 +44,7 @@ from datamodel_code_generator._target_unicode import target_pattern
 from datamodel_code_generator._user_keys import class_field_key, model_type_override, type_override_classes
 from datamodel_code_generator.imports import Import, _override_module
 from datamodel_code_generator.model._decisions.assignment import requires_value
+from datamodel_code_generator.model._decisions.extra_keys import schema_forbids_extra
 from datamodel_code_generator.model._decisions.hashability import SetItemFacts, set_items_can_hash
 from datamodel_code_generator.model._decisions.tag_value import (
     FieldTag,
@@ -112,6 +113,7 @@ from datamodel_code_generator.types import (
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
     from collections.abc import Set as AbstractSet
+    from pathlib import Path
 
     from typing_extensions import Unpack
 
@@ -119,11 +121,18 @@ if TYPE_CHECKING:
     from datamodel_code_generator._format_types import PythonVersion
     from datamodel_code_generator._model_keys import ModelKey
     from datamodel_code_generator._user_keys import ClassScope
-    from datamodel_code_generator.enums import AllOfMergeMode, DefaultValueType, ReuseScope, TargetPydanticVersion
+    from datamodel_code_generator.enums import (
+        AllOfMergeMode,
+        DataclassArguments,
+        DefaultValueType,
+        ReuseScope,
+        TargetPydanticVersion,
+    )
     from datamodel_code_generator.imports import Imports
     from datamodel_code_generator.model._decisions.tag_value import EnumTagMembers, FieldTagSite, TagFieldMatch
     from datamodel_code_generator.model._render_plan import AssignmentFacts
     from datamodel_code_generator.model.base import DataModelFieldBase
+    from datamodel_code_generator.model.runtime_validation import SchemaRuntimeValidation
     from datamodel_code_generator.parser._field_rows import FieldCopyFacts, FieldIdentity, InheritedCopyOptions
     from datamodel_code_generator.parser._graph_ids import KeyedModels
     from datamodel_code_generator.parser._imports_plan import ModuleImportLedger
@@ -415,14 +424,113 @@ def keeps_root_model_base(child: DataModel, root: Reference) -> bool:
     return not child.fields and all(base.reference is root for base in child.base_classes)
 
 
+RootModelHold: TypeAlias = Literal["base", "alias"]
+"""How a child holds the values of the root model it adds nothing to: as its subclass, or as an alias of it."""
+
+
+def root_model_base_hold(
+    child: DataModel, base: DataModel, *, configured: bool, fieldless_children: bool
+) -> RootModelHold | None:
+    """Return how ``child`` holds ``base``, a root model or a model on the way to one, or None where it leaves it.
+
+    A child holds it only where it adds nothing to it (``keeps_root_model_base``): Pydantic refuses a subclass of a
+    root model class that declares its own fields or takes another base. A root model class written in place of the
+    ``configured`` representation keeps such a child as its subclass (``base``). Under
+    ``--keep-root-model-bases-of-fieldless-children`` (``fieldless_children``) the configured representation keeps it
+    too where it is a class (``IS_ROOT_MODEL``), and where it is no class, as a type alias, which no class inherits,
+    the child becomes an alias of it (``alias``, ``alias_fieldless_children_of_root_aliases``); no root model holds a
+    child whose schema forbids the keys it does not declare (``schema_forbids_extra``): the root would accept them,
+    while the child alone accepts only ``{}``, as its schema does. Row
+    ``legacy-configured-root-model-leaves-every-child``: without the option the configured representation leaves every
+    child, which then has no field and parses none of the root's values, and a root model class keeps a child whatever
+    its schema forbids.
+    """
+    if not keeps_root_model_base(child, base.reference):
+        return None
+    row: Literal["fieldless-children", "legacy-configured-root-model-leaves-every-child"] = (
+        "fieldless-children" if fieldless_children else "legacy-configured-root-model-leaves-every-child"
+    )
+    if row == "legacy-configured-root-model-leaves-every-child":
+        return None if configured else "base"
+    if schema_forbids_extra(child.extra_template_data):
+        return None
+    return "base" if not configured or base.IS_ROOT_MODEL else "alias"
+
+
 class RootModelHost(Protocol):
     """The hooks that tell whether a model uses the configured root model representation, or is a root model at all."""
+
+    @property
+    def keep_root_model_bases_of_fieldless_children(self) -> bool:
+        """Whether a child that adds nothing to a root model in the configured representation holds its values."""
 
     def _is_root_model(self, model: DataModel) -> bool:
         """Return whether a model uses the configured root model representation."""
 
     def _root_model_form(self, model: DataModel) -> RootModelForm | None:
         """Return how a model is a root model, in the configured representation or as a root model class, if it is."""
+
+
+class RebuildHost(Protocol):
+    """The options and the hook of the parser that rebuilding a model as another model type reads and calls."""
+
+    @property
+    def custom_template_dir(self) -> Path | None:
+        """The directory of custom templates, if configured."""
+
+    @property
+    def dataclass_arguments(self) -> DataclassArguments | None:
+        """The arguments of the dataclass decorator, if configured."""
+
+    @property
+    def keyword_only(self) -> bool:
+        """Whether the models take keyword-only arguments."""
+
+    @property
+    def treat_dot_as_module(self) -> bool | None:
+        """Whether dots in schema names make modules."""
+
+    def _create_data_model(self, model_type: type[DataModel] | None = None, **kwargs: Any) -> DataModel:
+        """Create a model of ``model_type``, the model type of the output by default."""
+
+
+def rebuilt_as(
+    host: RebuildHost,
+    model: DataModel,
+    model_type: type[DataModel],
+    *,
+    fields: list[DataModelFieldBase] | None = None,
+    held_rules: SchemaRuntimeValidation | None = None,
+) -> DataModel:
+    """Return a model of ``model_type`` built from ``model``: its reference, options and template data.
+
+    It takes the fields of ``model``, or ``fields`` where given. ``held_rules``, the schema validator rules ``model``
+    holds in its class, go to the template data of the new model, where an alias keeps rules its class cannot write
+    (``DataModel._unwritable_runtime_rules``); the new model then has a template data of its own, not the parser's
+    entry at the path of ``model``.
+    """
+    return host._create_data_model(
+        model_type=model_type,
+        reference=model.reference,
+        fields=model.fields if fields is None else fields,
+        decorators=model.decorators,
+        custom_base_class=model.custom_base_class,
+        custom_template_dir=host.custom_template_dir,
+        extra_template_data=defaultdict(
+            dict,
+            {
+                model.path: model.extra_template_data
+                if held_rules is None
+                else {**model.extra_template_data, "schema_runtime_validation": held_rules}
+            },
+        ),
+        path=model.file_path,
+        description=model.description,
+        nullable=model.nullable,
+        keyword_only=host.keyword_only,
+        treat_dot_as_module=host.treat_dot_as_module,
+        dataclass_arguments=host.dataclass_arguments,
+    )
 
 
 def site_display_name(host: RootModelHost, model: DataModel, field: DataModelFieldBase) -> str:

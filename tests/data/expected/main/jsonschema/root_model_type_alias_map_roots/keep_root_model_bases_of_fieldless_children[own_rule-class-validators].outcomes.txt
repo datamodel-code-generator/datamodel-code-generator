@@ -1,0 +1,6 @@
+default
+Model valid one key: accepted {'labels': {}} as Model
+Model invalid two keys: rejected: value_error
+option
+Model valid one key: accepted {'labels': {'a': 'x'}} as Model
+Model invalid two keys: rejected: value_error

@@ -269,6 +269,7 @@ What other options should I use?
 - `--keep-null-of-nullable-items`: Write the null that `nullable: true` declares on an array item, a tuple item ...
 - `--keep-reference-null-on-collapsed-root-models`: Keep the null of a root model that admits null where `--coll...
 - `--keep-reference-null-on-merged-models`: Keep the null a reference's schema admits when its model is merged.
+- `--keep-root-model-bases-of-fieldless-children`: Keep the root model of a model that inherits it and adds no f...
 - `--keep-self-referencing-array-items`: Keep the items of an array whose items name the array itself.
 - `--keep-shared-members-on-collapsed-root-models`: Keep each member of a root type that collapse inlined at sev...
 - `--keyword-only`: Generate dataclasses with keyword-only fields (Python 3.10+).
@@ -298,6 +299,7 @@ What other options should I use?
 - `--no-keep-null-of-nullable-items`
 - `--no-keep-reference-null-on-collapsed-root-models`
 - `--no-keep-reference-null-on-merged-models`
+- `--no-keep-root-model-bases-of-fieldless-children`
 - `--no-keep-self-referencing-array-items`
 - `--no-keep-shared-members-on-collapsed-root-models`
 - `--no-merge-config-of-generated-bases`
@@ -1788,6 +1790,29 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         `nullable: true` root: `list[str] | None`), as the
                         root model admits it; without it the inlined type
                         rejects null, as in 0.89.0
+  --keep-root-model-bases-of-fieldless-children, --no-keep-root-model-bases-of-fieldless-children
+                        Keep the root model of a model that inherits it and
+                        adds no field and no other base, such as
+                        `{description, allOf: [$ref Labels]}` over a map whose
+                        keys propertyNames constrains: a root model class
+                        stays its base (`class PodLabels(Labels)`, as a root
+                        model class written under --use-root-model-type-alias
+                        already is) and an output whose root is a type alias
+                        (dataclasses, TypedDict, msgspec, --use-type-alias)
+                        writes it as an alias of that root (`PodLabels:
+                        TypeAlias = Labels`), so its values are those of the
+                        root; a model whose schema forbids the keys it does
+                        not declare (additionalProperties: false) stays a
+                        class of its own under any root model, which accepts
+                        only `{}` as its schema does; without it such a model
+                        is an empty class that parses every map to `{}`, and
+                        one under a root model class accepts the keys its
+                        schema forbids, as in 0.108.0. Where the model becomes
+                        an alias it is no longer a class of its own, so
+                        `PodLabels()` builds no empty instance and
+                        `isinstance(x, PodLabels)` no longer works; where it
+                        stays a root model class it is built from the root
+                        value, `PodLabels(root={...})`
   --keep-self-referencing-array-items, --no-keep-self-referencing-array-items
                         Keep the items of an array whose items name the array
                         itself (`Node = array of Node | Leaf`:

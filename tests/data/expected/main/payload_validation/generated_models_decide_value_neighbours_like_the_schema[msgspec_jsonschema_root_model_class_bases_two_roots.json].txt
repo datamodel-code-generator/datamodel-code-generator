@@ -1,0 +1,4 @@
+[
+  "/both maxProperties {\"neighbour0\": \"a\", \"neighbour1\": \"a\", \"neighbour2\": \"a\"}: invalid, model accepts",
+  "/both maxProperties {\"neighbour0\": \"a\", \"neighbour1\": \"a\"}: invalid, model accepts"
+]

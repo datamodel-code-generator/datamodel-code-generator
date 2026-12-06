@@ -41,6 +41,7 @@ allow-reads = [
   "datamodel_code_generator.parser.base.Parser.generate_schema_validators",
   "datamodel_code_generator.parser.base.Parser.generic_base_class_config",
   "datamodel_code_generator.parser.base.Parser.keep_model_order",
+  "datamodel_code_generator.parser.base.Parser.keep_root_model_bases_of_fieldless_children",
   "datamodel_code_generator.parser.base.Parser.order_constructor_fields_by_final_names",
   "datamodel_code_generator.parser.base.Parser.order_constructor_fields_by_written_defaults",
   "datamodel_code_generator.parser.base.Parser.reuse_model",

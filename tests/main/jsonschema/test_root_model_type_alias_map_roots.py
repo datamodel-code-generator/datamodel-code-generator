@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
+import msgspec
 import pytest
 from pydantic import RootModel, TypeAdapter, ValidationError
 
@@ -20,6 +21,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 KEEP_CONSTRAINED_MAP_ROOTS_AS_CLASSES = "--keep-constrained-map-roots-as-classes"
+KEEP_ROOT_MODEL_BASES_OF_FIELDLESS_CHILDREN = "--keep-root-model-bases-of-fieldless-children"
 USE_ROOT_MODEL_TYPE_ALIAS = "--use-root-model-type-alias"
 MAP_ROOTS_PATH = JSON_SCHEMA_DATA_PATH / "root_model_type_alias_map_roots"
 OPEN_API_INPUTS = {
@@ -290,11 +292,36 @@ ROOT_MODEL_CLASS_BASES_PAYLOADS: dict[str, dict[str, object]] = {
         "invalid three keys open middle": {"mid": THREE_LABELS},
     },
     "max_properties": {"valid one key": {"labels": {"a": "x"}}, "invalid three keys": {"labels": THREE_LABELS}},
+    "own_rule": {"valid one key": {"labels": {"a": "x"}}, "invalid two keys": {"labels": TWO_LABELS}},
     "openapi_closed": {"valid empty": {"labels": {}}, "invalid one key": {"labels": {"a": "x"}}},
+    "two_roots": {
+        "valid one key": {"both": {"a": "x"}},
+        "invalid three keys": {"both": THREE_LABELS},
+        "invalid long key": {"both": {"abcd": "x"}},
+    },
+    "property_names_allof_ref": {
+        "valid lower case key": {"a": "x"},
+        "invalid empty map": {},
+        "invalid upper case key": {"A": "x"},
+    },
 }
 """The payloads ``Model`` of each input parses: the label says whether the schema accepts it."""
 ROOT_MODEL_CLASS_BASES_OPEN_API_INPUTS = {"openapi_closed": "root_model_class_bases_closed.yaml"}
 """The OpenAPI documents of the cases, by input name; every other input is a JSON Schema of the root model bases."""
+ROOT_MODEL_CLASS_BASES_OTHER_INPUTS = {
+    "property_names_allof_ref": JSON_SCHEMA_DATA_PATH / "property_names_allof_ref.json"
+}
+"""The JSON Schemas of the cases outside the folder of the root model bases, by input name."""
+
+
+def _root_model_class_bases_input(input_name: str) -> tuple[Path, Literal["openapi", "jsonschema"]]:
+    """Return the path and the input file type of an input of ``ROOT_MODEL_CLASS_BASES_PAYLOADS``."""
+    if openapi_input := ROOT_MODEL_CLASS_BASES_OPEN_API_INPUTS.get(input_name):
+        return OPEN_API_DATA_PATH / openapi_input, "openapi"
+    return (
+        ROOT_MODEL_CLASS_BASES_OTHER_INPUTS.get(input_name, ROOT_MODEL_CLASS_BASES_PATH / f"{input_name}.json"),
+        "jsonschema",
+    )
 
 
 @pytest.mark.parametrize(
@@ -372,13 +399,11 @@ def test_root_model_classes_as_bases(tmp_path: Path, input_name: str, extra_args
     parsed as now, so a closed child still accepts the map's keys, which its schema rejects.
     """
     output_path = tmp_path / "model.py"
-    openapi_input = ROOT_MODEL_CLASS_BASES_OPEN_API_INPUTS.get(input_name)
+    input_path, input_file_type = _root_model_class_bases_input(input_name)
     run_main_and_assert(
-        input_path=(
-            OPEN_API_DATA_PATH / openapi_input if openapi_input else ROOT_MODEL_CLASS_BASES_PATH / f"{input_name}.json"
-        ),
+        input_path=input_path,
         output_path=output_path,
-        input_file_type="openapi" if openapi_input else "jsonschema",
+        input_file_type=input_file_type,
         extra_args=[
             *("--output-model-type", "pydantic_v2.BaseModel"),
             *extra_args,
@@ -391,4 +416,181 @@ def test_root_model_classes_as_bases(tmp_path: Path, input_name: str, extra_args
             f"Model {label}: {_outcome(model, payload)}\n"
             for label, payload in ROOT_MODEL_CLASS_BASES_PAYLOADS[input_name].items()
         )
+    assert_output(outcomes, name="outcomes")
+
+
+PYDANTIC_V2_BASE_MODEL = "pydantic_v2.BaseModel"
+TYPE_ALIAS_OUTPUTS: dict[str, tuple[str, ...]] = {
+    "dataclass": ("dataclasses.dataclass",),
+    "typed_dict": ("typing.TypedDict",),
+    "msgspec": ("msgspec.Struct",),
+    "pydantic_dataclass": ("pydantic_v2.dataclass",),
+    "type_alias": (PYDANTIC_V2_BASE_MODEL, "--use-type-alias"),
+}
+"""The outputs that write a root model as a type alias, by case form: the output model type, then its options."""
+FIELDLESS_CHILD_LONG_KEYS: dict[str, dict[str, object]] = {
+    "pod_labels": {"invalid long key": {"labels": {"k" * 64: "x"}}},
+    "chain": {"invalid long key two levels down": {"tagged": {"k" * 64: "x"}}},
+}
+"""Payloads with a key longer than the root's ``propertyNames`` allow, added to ``ROOT_MODEL_CLASS_BASES_PAYLOADS``."""
+
+
+def _fieldless_child_case(
+    input_name: str, form: str, *extra_args: str, output_model_type: str = PYDANTIC_V2_BASE_MODEL
+) -> object:
+    """Return a case of ``test_keep_root_model_bases_of_fieldless_children``."""
+    return pytest.param(input_name, output_model_type, list(extra_args), id=f"{input_name}-{form}")
+
+
+def _decoded_outcome(output_model_type: str, model: type[object], payload: object) -> str:
+    """Return what a payload decodes to, as ``_outcome`` does, by msgspec for the msgspec output."""
+    if output_model_type != "msgspec.Struct":
+        return _outcome(model, payload)
+    try:
+        decoded = msgspec.convert(payload, model)
+    except msgspec.ValidationError as error:
+        return f"rejected: {error}"
+    return f"accepted {msgspec.to_builtins(decoded)!r} as {type(decoded).__name__}"
+
+
+@pytest.mark.cli_doc(
+    options=[KEEP_ROOT_MODEL_BASES_OF_FIELDLESS_CHILDREN],
+    option_description="""Keep the root model of a model that inherits it and adds no field or other base.
+
+A schema such as `PodLabels: {description: ..., allOf: [{$ref: Labels}]}` over a map whose keys `propertyNames`
+constrains is a model that adds nothing to `Labels`. By default it is an empty class, `class PodLabels(BaseModel)`,
+which parses every map to `{}` and keeps neither the values nor the key rules of `Labels`, as in 0.108.0. With this
+option it stays `class PodLabels(Labels)`, a root model of the same values, as a root model class written under
+`--use-root-model-type-alias` already does. An output whose root is a type alias (`dataclasses.dataclass`,
+`typing.TypedDict`, `msgspec.Struct`, `--use-type-alias`) writes the model as an alias of that root,
+`PodLabels: TypeAlias = Labels`, which holds the values and rules of `Labels`; under `--generate-schema-validators` a
+rule of the model's own schema is kept in a root model class of the alias. A model whose own schema forbids the keys it
+does not declare (`additionalProperties: false`) stays a class of its own under any root model and accepts only `{}`,
+as its schema does; `--extra-fields forbid` does not count. A model with a field of its own or another base keeps its
+default base, which Pydantic requires beside a root model.
+
+Python code that uses such a model changes with it. Where the model becomes an alias it is no longer a class of its
+own: `PodLabels()` builds no empty instance and `isinstance(x, PodLabels)` no longer works (it is the root's type).
+Where it stays a root model class it is built from the root value, `PodLabels(root={...})`, and no longer as an empty
+model.""",
+    input_schema="jsonschema/root_model_class_bases/pod_labels.json",
+    cli_args=[KEEP_ROOT_MODEL_BASES_OF_FIELDLESS_CHILDREN],
+    golden_output="main/jsonschema/root_model_type_alias_map_roots/keep_root_model_bases_of_fieldless_children[pod_labels-class].option.py",
+    comparison_output=(
+        "main/jsonschema/root_model_type_alias_map_roots/keep_root_model_bases_of_fieldless_children[pod_labels-class].default.py"
+    ),
+    related_options=[USE_ROOT_MODEL_TYPE_ALIAS, KEEP_CONSTRAINED_MAP_ROOTS_AS_CLASSES],
+)
+@pytest.mark.parametrize(
+    ("input_name", "output_model_type", "extra_args"),
+    [
+        _fieldless_child_case("pod_labels", "class"),
+        _fieldless_child_case("pod_labels", "alias", USE_ROOT_MODEL_TYPE_ALIAS),
+        _fieldless_child_case("pod_labels", "class-extra_forbid", "--extra-fields", "forbid"),
+        _fieldless_child_case("max_properties", "class"),
+        _fieldless_child_case("max_properties", "alias", USE_ROOT_MODEL_TYPE_ALIAS),
+        _fieldless_child_case(
+            "max_properties", "alias-extra_forbid", USE_ROOT_MODEL_TYPE_ALIAS, *("--extra-fields", "forbid")
+        ),
+        _fieldless_child_case(
+            "max_properties",
+            "keep_classes",
+            USE_ROOT_MODEL_TYPE_ALIAS,
+            KEEP_CONSTRAINED_MAP_ROOTS_AS_CLASSES,
+        ),
+        _fieldless_child_case("chain", "class"),
+        _fieldless_child_case("chain", "alias", USE_ROOT_MODEL_TYPE_ALIAS),
+        _fieldless_child_case("chain_closed", "class"),
+        _fieldless_child_case("chain_closed", "alias", USE_ROOT_MODEL_TYPE_ALIAS),
+        _fieldless_child_case("closed", "class"),
+        _fieldless_child_case("closed", "alias", USE_ROOT_MODEL_TYPE_ALIAS),
+        _fieldless_child_case("closed", "alias-extra_forbid", USE_ROOT_MODEL_TYPE_ALIAS, *("--extra-fields", "forbid")),
+        _fieldless_child_case("closed_member", "alias", USE_ROOT_MODEL_TYPE_ALIAS),
+        _fieldless_child_case("openapi_closed", "alias", USE_ROOT_MODEL_TYPE_ALIAS),
+        _fieldless_child_case("two_roots", "class"),
+        _fieldless_child_case("two_roots", "alias", USE_ROOT_MODEL_TYPE_ALIAS),
+        _fieldless_child_case("property_names_allof_ref", "class"),
+        _fieldless_child_case("property_names_allof_ref", "alias", USE_ROOT_MODEL_TYPE_ALIAS),
+        _fieldless_child_case("own_rule", "class-validators", SCHEMA_VALIDATORS),
+        _fieldless_child_case("own_rule", "alias-validators", USE_ROOT_MODEL_TYPE_ALIAS, SCHEMA_VALIDATORS),
+        _fieldless_child_case("own_rule", "type_alias-validators", "--use-type-alias", SCHEMA_VALIDATORS),
+        _fieldless_child_case("chain", "type_alias-validators", "--use-type-alias", SCHEMA_VALIDATORS),
+        *(
+            _fieldless_child_case(input_name, form, *extra_args, output_model_type=output_model_type)
+            for input_name in (
+                "pod_labels",
+                "chain",
+                "chain_closed",
+                "closed",
+                "max_properties",
+                "two_roots",
+                "property_names_allof_ref",
+            )
+            for form, (output_model_type, *extra_args) in TYPE_ALIAS_OUTPUTS.items()
+        ),
+    ],
+)
+def test_keep_root_model_bases_of_fieldless_children(
+    tmp_path: Path, input_name: str, output_model_type: str, extra_args: list[str]
+) -> None:
+    """Keep the root model base of a model that adds no field, opt-in (#7628).
+
+    Each case generates without ``--keep-root-model-bases-of-fieldless-children`` (``default``) and with it
+    (``option``); the stored outputs of a case the option does not change are one file. By default
+    ``PodLabels``, an ``allOf`` of the map ``Labels`` with only a description, is an empty class that parses every map
+    to ``{}`` and accepts the three keys ``maxProperties`` rejects, as in 0.108.0 (also ``Mid`` and ``Tagged`` of
+    ``chain``, ``PodLabels`` of ``max_properties`` and ``Model`` of ``property_names_allof_ref``); with the option it
+    stays ``class PodLabels(Labels)`` and parses the valid map to itself and rejects the invalid ones. Under
+    ``--use-root-model-type-alias`` a root model class was the base of such a model already, so ``pod_labels`` and
+    ``chain`` do not change there, whether or not ``--extra-fields forbid`` asks for the keys to be refused: the option
+    does not read it. A model whose own schema forbids the other keys (``closed``, an inline member in
+    ``closed_member``, ``ClosedLeaf`` and ``ClosedMid`` of ``chain_closed``, OpenAPI components in ``openapi_closed``)
+    is a class of its own with ``extra='forbid'`` under every root model and accepts only ``{}``; before, under
+    ``--use-root-model-type-alias``, it kept ``Labels`` as its base and accepted the keys its schema forbids, and
+    ``OpenLeaf`` of ``chain_closed`` stays a subclass of ``ClosedMid``. When two root models are bases of one model
+    (``two_roots``) the second one wins, as for a root model class: ``Both`` is a ``ShortKeys`` and keeps no
+    ``maxProperties`` of ``Labels``. ``--keep-constrained-map-roots-as-classes`` already makes the root a class, so
+    ``PodLabels`` of ``max_properties`` is the same with and without the option there. The option brings back the
+    values and key rules of the root, not the rules of the other ``allOf`` members, so ``Model`` of
+    ``property_names_allof_ref`` still accepts the empty map its ``minProperties`` rejects and ``Both`` accepts the
+    three keys ``Labels`` rejects.
+
+    The outputs that write the root as a type alias (``TYPE_ALIAS_OUTPUTS``), which no class inherits, write such a
+    model as an alias of the root with the option, ``PodLabels: TypeAlias = Labels``, or ``TypeAliasType`` for
+    Pydantic, where by default it is an empty class that parses every map to ``{}``: it holds the root's values and
+    rules, so the Pydantic outputs reject the three keys and the key longer than ``propertyNames`` allows, and msgspec
+    rejects the three keys, while the dataclass and ``TypedDict`` outputs, which check no constraint, keep the keys.
+    In ``chain`` ``Mid`` and ``Tagged`` become aliases and ``Leaf``, which has a field, loses its base ``Mid``; in
+    ``two_roots`` ``Both`` is an alias of ``ShortKeys``, the second root, as it is its subclass in the class form. A
+    model whose schema forbids the other keys stays a class (``closed``, ``ClosedLeaf`` of ``chain_closed``).
+
+    Under ``--generate-schema-validators`` the rules of the model go with it: ``PodLabels`` of ``own_rule``, which adds
+    its own ``maxProperties: 1``, and ``Mid`` of ``chain``, whose rule repeats the one of ``Labels``, are written as
+    ``RootModel`` classes of the alias with their rule (``--use-type-alias``), so the one key is accepted and the two
+    keys are rejected, as the class and ``--use-root-model-type-alias`` forms do.
+    """
+    input_path, input_file_type = _root_model_class_bases_input(input_name)
+    outcomes = ""
+    for name, option_args in (("default", []), ("option", [KEEP_ROOT_MODEL_BASES_OF_FIELDLESS_CHILDREN])):
+        output_path = tmp_path / f"{name}.py"
+        run_main_and_assert(
+            input_path=input_path,
+            output_path=output_path,
+            input_file_type=input_file_type,
+            extra_args=[
+                *("--output-model-type", output_model_type),
+                *extra_args,
+                *option_args,
+                *("--formatters", "builtin", "--disable-timestamp"),
+            ],
+            name=name,
+        )
+        with _generated_model(output_path, f"keep_root_model_bases_{input_name}_{name}", "Model") as model:
+            outcomes += f"{name}\n" + "".join(
+                f"Model {label}: {_decoded_outcome(output_model_type, model, payload)}\n"
+                for label, payload in {
+                    **ROOT_MODEL_CLASS_BASES_PAYLOADS[input_name],
+                    **FIELDLESS_CHILD_LONG_KEYS.get(input_name, {}),
+                }.items()
+            )
     assert_output(outcomes, name="outcomes")

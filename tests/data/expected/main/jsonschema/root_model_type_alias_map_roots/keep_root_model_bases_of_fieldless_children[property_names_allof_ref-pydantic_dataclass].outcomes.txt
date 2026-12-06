@@ -1,0 +1,8 @@
+default
+Model valid lower case key: accepted {} as Model
+Model invalid empty map: accepted {} as Model
+Model invalid upper case key: accepted {} as Model
+option
+Model valid lower case key: accepted {'a': 'x'} as dict
+Model invalid empty map: accepted {} as dict
+Model invalid upper case key: rejected: string_pattern_mismatch

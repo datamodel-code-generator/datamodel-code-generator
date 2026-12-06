@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING, Final, Literal, TypeAlias
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-__all__ = ["CONFIG_EXTRA_KEYS", "ConfigExtra", "get_config_extra"]
+__all__ = ["CONFIG_EXTRA_KEYS", "ConfigExtra", "get_config_extra", "schema_forbids_extra"]
 
 ConfigExtra: TypeAlias = Literal["'allow'", "'forbid'", "'ignore'"]
 CONFIG_EXTRA_KEYS: Final[frozenset[str]] = frozenset({
@@ -30,8 +30,6 @@ def get_config_extra(extra_template_data: Mapping[str, object]) -> ConfigExtra |
     if extra_template_data.get("force_extra_allow"):
         return "'allow'"
 
-    additional_properties = extra_template_data.get("additionalProperties")
-    unevaluated_properties = extra_template_data.get("unevaluatedProperties")
     allow_extra_fields = extra_template_data.get("allow_extra_fields")
     extra_fields = extra_template_data.get("extra_fields")
 
@@ -42,7 +40,26 @@ def get_config_extra(extra_template_data: Mapping[str, object]) -> ConfigExtra |
         config_extra = "'forbid'"
     elif extra_fields == "ignore":
         config_extra = "'ignore'"
-    elif additional_properties is True:
+    else:
+        config_extra = _schema_config_extra(extra_template_data)
+    return config_extra
+
+
+def schema_forbids_extra(extra_template_data: Mapping[str, object]) -> bool:
+    """Return whether the schema of a model forbids the keys it does not declare, whatever the options say.
+
+    It is the schema's part of ``get_config_extra``: its ``additionalProperties``, then its ``unevaluatedProperties``;
+    a model the parser makes keep every key (``force_extra_allow``) forbids none.
+    """
+    return not extra_template_data.get("force_extra_allow") and _schema_config_extra(extra_template_data) == "'forbid'"
+
+
+def _schema_config_extra(extra_template_data: Mapping[str, object]) -> ConfigExtra | None:
+    """Return what the schema's ``additionalProperties`` or else its ``unevaluatedProperties`` does with other keys."""
+    additional_properties = extra_template_data.get("additionalProperties")
+    unevaluated_properties = extra_template_data.get("unevaluatedProperties")
+    config_extra: ConfigExtra | None = None
+    if additional_properties is True:
         config_extra = "'allow'"
     elif additional_properties is False:
         config_extra = "'forbid'"

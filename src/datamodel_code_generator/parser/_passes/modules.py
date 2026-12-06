@@ -13,7 +13,6 @@ the run through ``ModulesRun``.
 
 from __future__ import annotations
 
-from collections import defaultdict
 from dataclasses import replace
 from functools import partial
 from itertools import chain
@@ -126,6 +125,7 @@ from datamodel_code_generator.parser._passes._shared import (
     ModuleMembersHost,
     ModuleScopeView,
     OutputOptionsHost,
+    RebuildHost,
     RecursionFactsHost,
     ReplacedRootsHost,
     RootModelHost,
@@ -158,6 +158,7 @@ from datamodel_code_generator.parser._passes._shared import (
     merged_models,
     module_member_keys,
     module_members,
+    rebuilt_as,
     removes_reuse_duplicate,
     require_update_action,
     run_unused_models,
@@ -222,11 +223,10 @@ from datamodel_code_generator.types import DataType, Types, _copy_data_type
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
-    from pathlib import Path
 
     from datamodel_code_generator._user_keys import ClassScope
     from datamodel_code_generator.config import ParserConfig
-    from datamodel_code_generator.enums import DataclassArguments, TargetPydanticVersion
+    from datamodel_code_generator.enums import TargetPydanticVersion
     from datamodel_code_generator.imports import Imports
     from datamodel_code_generator.model.output import OutputModelContext
     from datamodel_code_generator.parser._field_rows import FieldFacts, FieldRow
@@ -708,27 +708,12 @@ class ModuleLoopHost(RecursionFactsHost, TagPlanHost, Protocol[ConfigT, ContextT
         """Process a single module and return its context."""
 
 
-class RuleAliasHost(ImportFromHost, DataModelTypeHost, Protocol):
+class RuleAliasHost(ImportFromHost, DataModelTypeHost, RebuildHost, Protocol):
     """The options, run state and hook of the parser that writing rule aliases as classes reads and calls."""
 
     @property
     def _prepared_modules(self) -> list[_PreparedModule[Any]]:
         """The output modules as ``_process_single_module`` left them, for their render preparation."""
-
-    @property
-    def custom_template_dir(self) -> Path | None:
-        """The directory of custom templates, if configured."""
-
-    @property
-    def dataclass_arguments(self) -> DataclassArguments | None:
-        """The arguments of the dataclass decorator, if configured."""
-
-    @property
-    def keyword_only(self) -> bool:
-        """Whether the models take keyword-only arguments."""
-
-    def _create_data_model(self, model_type: type[DataModel] | None = None, **kwargs: Any) -> DataModel:
-        """Create a model of ``model_type``, the model type of the output by default."""
 
 
 class PlainAliasHost(RuleAliasHost, Protocol):
@@ -3322,25 +3307,6 @@ def settle_update_actions(parser: RecursionFactsHost, listed_paths: Iterable[str
     )
 
 
-def _rebuilt_as(parser: RuleAliasHost, model: DataModel, model_type: type[DataModel]) -> DataModel:
-    """Return a model of ``model_type`` built from ``model``: its reference, fields, options and template data."""
-    return parser._create_data_model(
-        model_type=model_type,
-        reference=model.reference,
-        fields=model.fields,
-        decorators=model.decorators,
-        custom_base_class=model.custom_base_class,
-        custom_template_dir=parser.custom_template_dir,
-        extra_template_data=defaultdict(dict, {model.path: model.extra_template_data}),
-        path=model.file_path,
-        description=model.description,
-        nullable=model.nullable,
-        keyword_only=parser.keyword_only,
-        treat_dot_as_module=parser.treat_dot_as_module,
-        dataclass_arguments=parser.dataclass_arguments,
-    )
-
-
 def _replace_aliases(
     parser: RuleAliasHost,
     run: ProcessingRun[Any, ModuleContextView, Any],
@@ -3415,7 +3381,7 @@ def write_plain_aliases_for_recursive_models(
                     _recursive_alias_message(alias.class_name, target.class_name, users), UserWarning, stacklevel=2
                 )
         return
-    replacements = {id(alias): _rebuilt_as(parser, alias, PlainTypeAlias) for alias, _ in aliases}
+    replacements = {id(alias): rebuilt_as(parser, alias, PlainTypeAlias) for alias, _ in aliases}
     _replace_aliases(parser, run, [alias for alias, _ in aliases], replacements)
 
 
@@ -3449,7 +3415,7 @@ def write_rule_aliases_as_classes(parser: RuleAliasHost, run: ProcessingRun[Any,
     root_model_type = cast(
         "Callable[[], type[DataModel]]", parser.data_model_type.SCHEMA_RUNTIME_VALIDATION_ROOT_MODEL
     )()
-    replacements = {id(model): _rebuilt_as(parser, model, root_model_type) for model in aliases}
+    replacements = {id(model): rebuilt_as(parser, model, root_model_type) for model in aliases}
     _replace_aliases(parser, run, aliases, replacements)
     classes = {id(model) for model in replacements.values()}
     for ctx in run.contexts:

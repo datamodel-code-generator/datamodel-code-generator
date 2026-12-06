@@ -1,0 +1,8 @@
+default
+Model valid one key: accepted {'both': {}} as dict
+Model invalid three keys: accepted {'both': {}} as dict
+Model invalid long key: accepted {'both': {}} as dict
+option
+Model valid one key: accepted {'both': {'a': 'x'}} as dict
+Model invalid three keys: accepted {'both': {'a': 'x', 'b': 'y', 'c': 'z'}} as dict
+Model invalid long key: accepted {'both': {'abcd': 'x'}} as dict

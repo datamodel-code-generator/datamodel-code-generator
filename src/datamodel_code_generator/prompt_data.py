@@ -133,6 +133,7 @@ OPTION_DESCRIPTIONS: dict[str, str] = {
     "--keep-null-of-nullable-items": "Write the null that `nullable: true` declares on an array item, a tuple item ...",
     "--keep-reference-null-on-collapsed-root-models": "Keep the null of a root model that admits null where `--coll...",
     "--keep-reference-null-on-merged-models": "Keep the null a reference's schema admits when its model is merged.",
+    "--keep-root-model-bases-of-fieldless-children": "Keep the root model of a model that inherits it and adds no f...",
     "--keep-self-referencing-array-items": "Keep the items of an array whose items name the array itself.",
     "--keep-shared-members-on-collapsed-root-models": "Keep each member of a root type that collapse inlined at sev...",
     "--keep-string-keywords-beside-formats": "Keep the string keywords beside a format Pydantic writes as a class `...",

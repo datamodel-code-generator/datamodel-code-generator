@@ -1,0 +1,12 @@
+default
+Model valid maps and property: accepted {'mid': {}, 'leaf': {'x': 's'}, 'tagged': {}} as Model
+Model invalid three keys: accepted {'mid': {}, 'leaf': None, 'tagged': None} as Model
+Model invalid three keys two levels down: accepted {'mid': None, 'leaf': None, 'tagged': {}} as Model
+Model invalid int property: rejected: string_type
+Model invalid long key two levels down: accepted {'mid': None, 'leaf': None, 'tagged': {}} as Model
+option
+Model valid maps and property: accepted {'mid': {'a': 'x'}, 'leaf': {'x': 's'}, 'tagged': {'a': 'x'}} as Model
+Model invalid three keys: accepted {'mid': {'a': 'x', 'b': 'y', 'c': 'z'}, 'leaf': None, 'tagged': None} as Model
+Model invalid three keys two levels down: accepted {'mid': None, 'leaf': None, 'tagged': {'a': 'x', 'b': 'y', 'c': 'z'}} as Model
+Model invalid int property: rejected: string_type
+Model invalid long key two levels down: accepted {'mid': None, 'leaf': None, 'tagged': {'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk': 'x'}} as Model

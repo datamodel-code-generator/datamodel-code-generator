@@ -1,0 +1,8 @@
+default
+Model valid one key: accepted {'both': {}} as Model
+Model invalid three keys: accepted {'both': {}} as Model
+Model invalid long key: accepted {'both': {}} as Model
+option
+Model valid one key: accepted {'both': {'a': 'x'}} as Model
+Model invalid three keys: accepted {'both': {'a': 'x', 'b': 'y', 'c': 'z'}} as Model
+Model invalid long key: rejected: string_too_long
