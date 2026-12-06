@@ -54,6 +54,7 @@ changed-code-under-a-guard-other-than-main	related_tests_script/related_tests_se
 changed-constant-a-module-level-statement-reads	related_tests_script/related_tests_select_the_diff[changed-constant-a-module-level-statement-reads].txt	= related_tests_script/related_tests_select_the_diff[added-module-level-call].txt
 changed-constant-beside-a-test-reading-globals	related_tests_script/related_tests_select_the_diff[changed-constant-beside-a-test-reading-globals].txt
 changed-constant-beside-tests-evaluating-in-the-module	related_tests_script/related_tests_select_the_diff[changed-constant-beside-tests-evaluating-in-the-module].txt
+changed-constant-imported-by-another-test	related_tests_script/related_tests_select_the_diff[changed-constant-imported-by-another-test].txt
 changed-constant-through-a-helper	related_tests_script/related_tests_select_the_diff[changed-constant-through-a-helper].txt
 changed-constructor-call-of-an-iterator	related_tests_script/related_tests_select_the_diff[changed-constructor-call-of-an-iterator].txt
 changed-else-of-a-main-guard	related_tests_script/related_tests_select_the_diff[changed-else-of-a-main-guard].txt	= related_tests_script/related_tests_select_the_diff[added-module-level-call].txt

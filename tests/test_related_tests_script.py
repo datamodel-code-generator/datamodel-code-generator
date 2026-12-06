@@ -221,6 +221,12 @@ def test_mode():
     assert configure is not None
     assert MODE == "two"
 """
+IMPORTED_USES = """from tests.test_units import _A
+
+
+def test_uses():
+    assert _A
+"""
 RESET = """
 
 def _reset():
@@ -297,6 +303,10 @@ CASES: dict[str, dict[str, dict[str, str | None]]] = {
     "removed-test-function": {"head": {"tests/test_guide.py": TEST.partition("\n\n\n")[0] + "\n"}},
     "changed-module-level-code": {"head": {"tests/test_guide.py": "import os\n\n\n" + TEST}},
     "changed-module-constant": {"base": {UNITS: MODULE}, "head": {UNITS: MODULE.replace("_A = 1", "_A = 2")}},
+    "changed-constant-imported-by-another-test": {
+        "base": {"tests/test_units.py": MODULE, "tests/test_imported.py": IMPORTED_USES},
+        "head": {"tests/test_units.py": MODULE.replace("_A = 1", "_A = 2")},
+    },
     "changed-constant-through-a-helper": {
         "base": {UNITS: MODULE},
         "head": {UNITS: MODULE.replace("_B = [_A]", "_B = [_A, 2]")},

@@ -525,6 +525,63 @@ def _reached(units: list[_Units], touched: list[set[int]]) -> set[str] | None:
     return tests
 
 
+def _touched_names(units: list[_Units], touched: list[set[int]]) -> set[str]:
+    """Return the names a change of the touched statements reaches: bindings they bind, imports they rebind.
+
+    A binding-kind statement contributes the names it binds; an import-kind statement the names whose meaning
+    differs between the sides, the same formula `_reached` uses to decide which names an import selects. A
+    test-kind statement contributes nothing: a test's own selection is local to the module it lives in.
+    """
+    names: set[str] = set()
+    for side, indices in zip(units, touched, strict=True):
+        for index in indices:
+            match side.kinds[index]:
+                case "binding":
+                    names |= side.bound[index]
+                case "import":
+                    meant = {name for name in side.bound[index] if units[0].meaning(name) != units[1].meaning(name)}
+                    names |= meant
+    return names
+
+
+def _imported_tests(root: Path, head: str | None, path: str, touched: set[str]) -> list[str]:
+    """Return node ids of other test modules that import a touched name from `path`.
+
+    For each `from tests.<stem> import NAME` in another test module (not under tests/data/, not the changed
+    module itself), if NAME is in `touched`, select every test_*/Test* in that module that spells NAME in its
+    head side. A module the source model cannot read or whose head is missing skips silently.
+    """
+    if not touched:
+        return []
+    source = f"tests.{path.removesuffix('.py').rpartition('/')[2]}"
+    selected: set[str] = set()
+    for module_path in (root / "tests").rglob("test_*.py"):
+        module_rel = module_path.relative_to(root).as_posix()
+        if module_rel == path or module_rel.startswith(TEST_INPUTS):
+            continue
+        try:
+            text = (
+                module_path.read_text(encoding="utf-8") if head is None else _git(root, "show", f"{head}:{module_rel}")
+            )
+            model = SourceModule(text, module_rel, module_rel.removesuffix(".py").replace("/", "."))
+        except (SyntaxError, SourceModelError, GitError, OSError):
+            continue
+        names_here = {
+            item.bound
+            for item in model.imports
+            if isinstance(item.source, str) and item.source == source and item.kind == "from" and item.bound is not None
+        } & touched
+        if not names_here:
+            continue
+        units = _Units(model)
+        if (reached := units.reach(names_here)) is None:
+            selected.add(module_rel)
+            continue
+        present = {name for name in units.tests if name is not None}
+        selected.update(f"{module_rel}::{name}" for name in present & reached)
+    return sorted(selected)
+
+
 def _changed_tests(root: Path, base: str, head: str | None, path: str, letter: str) -> list[str]:
     """Return the node ids a change of a test-suite module selects.
 
@@ -548,9 +605,11 @@ def _changed_tests(root: Path, base: str, head: str | None, path: str, letter: s
             first = int(start)
             touched[side] |= units[side].statements_at(range(first, first + int(count or "1")))
     if (reached := _reached(units, touched)) is None:
-        return [path]
-    present = {name for name in units[1].tests if name is not None}
-    return [f"{path}::{name}" for name in sorted(present & reached)]
+        local = [path]
+    else:
+        present = {name for name in units[1].tests if name is not None}
+        local = [f"{path}::{name}" for name in sorted(present & reached)]
+    return local + _imported_tests(root, head, path, _touched_names(units, touched))
 
 
 def _module_name(path: str) -> str | None:
