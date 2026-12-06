@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Key": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "Keys": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Key"
+      }
+    },
+    "ShortTags": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Keys"
+        },
+        {
+          "items": {
+            "type": "string",
+            "maxLength": 3
+          }
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "properties": {
+    "tags": {
+      "$ref": "#/$defs/ShortTags"
+    }
+  }
+}

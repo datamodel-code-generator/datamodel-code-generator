@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Code": {
+      "type": "string",
+      "minLength": 2
+    },
+    "ShortTags": {
+      "allOf": [
+        {
+          "type": "array",
+          "maxItems": 3
+        },
+        {
+          "$ref": "codes.json#/$defs/Codes"
+        },
+        {
+          "$ref": "codes.json#/$defs/PairOfCodes"
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "properties": {
+    "tags": {
+      "$ref": "#/$defs/ShortTags"
+    }
+  }
+}

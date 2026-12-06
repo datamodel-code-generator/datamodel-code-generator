@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Code": {
+      "type": "string",
+      "maxLength": 3
+    },
+    "Codes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Code"
+      }
+    },
+    "PairOfCodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Code"
+      },
+      "maxItems": 2
+    }
+  }
+}

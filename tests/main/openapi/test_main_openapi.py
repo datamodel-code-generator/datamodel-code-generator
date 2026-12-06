@@ -2040,6 +2040,28 @@ def test_main_openapi_discriminator_no_mapping_no_subtypes(output_file: Path) ->
     )
 
 
+def test_main_openapi_allof_array_ref_items_intersected(output_file: Path) -> None:
+    """Test a component allOf of an array ``$ref`` and a member narrowing ``items`` takes both item schemas (#7450).
+
+    Up to 0.108.0 ``ShortTags`` was a model without fields, which rejects every list.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "allof_array_ref_items_intersected.yaml",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", "--disable-timestamp"],
+        force_exec_validation=True,
+    )
+    assert_generated_model_json_validation(
+        output_file,
+        module_name="openapi_allof_array_ref_items_intersected",
+        model_name="Post",
+        valid_json=json.dumps({"tags": ["x"]}),
+        invalid_json=json.dumps({"tags": ["y"]}),
+        expected_error_type="enum",
+    )
+
+
 def test_main_openapi_allof_with_oneof_ref(output_file: Path) -> None:
     """Test OpenAPI generation with allOf referencing a oneOf schema.
 

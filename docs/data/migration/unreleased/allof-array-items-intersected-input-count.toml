@@ -1,0 +1,6 @@
+[[change]]
+id = "allof-array-items-intersected-input-count"
+extends = "missing-sentinel-outside-discriminated-unions-input-count"
+covers = [
+    "main/payload_validation/cases_cover_discovered_schema_files.txt",
+]

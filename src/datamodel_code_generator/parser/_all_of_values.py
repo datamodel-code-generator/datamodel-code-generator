@@ -34,6 +34,8 @@ from datamodel_code_generator.model.enum import Enum, enum_value_base
 from datamodel_code_generator.parser import _lightweight_types, _schema_refs, _value_keywords
 from datamodel_code_generator.parser._intersection import (
     BRANCH_COMBINATION_LIMIT,
+    SCALAR_ITEM_KEYWORDS,
+    SCALAR_ITEM_TYPES,
     all_of_member_row,
     branch_combinations,
     common_types,
@@ -46,6 +48,7 @@ from datamodel_code_generator.parser._intersection import json_values_equal as _
 from datamodel_code_generator.parser._lightweight_types import LightweightTypesHost, _intersect_constraint
 from datamodel_code_generator.parser._null_facts import null_schema, null_sources
 from datamodel_code_generator.parser._passes.imports import alias_loop_failure
+from datamodel_code_generator.parser._schema_documents import current_document, located_document
 from datamodel_code_generator.parser._schema_object import (
     _MODELED_POSITIONS,
     JsonSchemaObject,
@@ -65,6 +68,7 @@ from datamodel_code_generator.parser._schema_reading import (
     _merges_ref_siblings,
     _numeric_type_domain,
     _schema_dump,
+    _schema_implies,
     _with_ref_siblings,
 )
 from datamodel_code_generator.python_literal import stable_repr
@@ -600,15 +604,71 @@ def legacy_site_keywords(parser: AllOfValuesHost, site: ValueSite) -> JsonSchema
 
 
 def intersect_typed_value_parts(
-    parser: AllOfValuesHost, parts: list[JsonSchemaObject], where: str | None
+    parser: AllOfValuesHost, parts: list[JsonSchemaObject], where: str | None, *, item_schemas: bool = False
 ) -> JsonSchemaObject:
-    """Return the intersection of value parts whose row is the first typed part with every part's constraints."""
-    return intersect_all_of_value_parts(
-        parser,
-        parts,
-        _lightweight_types.merge_primitive_schemas(parser, parts).model_dump(exclude_unset=True, by_alias=True),
-        where,
+    """Return the intersection of value parts whose row is the first typed part with every part's constraints.
+
+    With ``item_schemas``, where several parts declare ``items``, the row's ``items`` is their conjunction
+    (``conjoined_item_schemas``); else that of the first typed part.
+    """
+    row = _lightweight_types.merge_primitive_schemas(parser, parts).model_dump(exclude_unset=True, by_alias=True)
+    if item_schemas and (items := conjoined_item_schemas(parser, parts)) is not None:
+        row["items"] = items
+    return intersect_all_of_value_parts(parser, parts, row, where)
+
+
+def conjoined_item_schemas(parser: AllOfValuesHost, parts: Sequence[JsonSchemaObject]) -> dict[str, object] | None:
+    """Return the schema of every item of value parts of which two or more declare ``items``, as a dump.
+
+    It is their merge as allOf members (``all_of_member_row``), as for the properties several members declare
+    (``conjoined_declarations``), where that merge implies each part's item schema (``_schema_implies``); a ``$ref``
+    in them is one reference only where every item schema is read from the document of the site (the one parsed now).
+    None for fewer than two, an ``items`` that is no single schema, item schemas of which one is no scalar schema
+    (``_unmergeable_item_schema``: ``SCALAR_ITEM_KEYWORDS``, and no ``$ref`` that ``--external-ref-mapping`` maps), and
+    a merge that may admit a value one of them rejects, such as one keeping a single ``$ref`` of two. It stands at the
+    first item schema.
+    """
+    items = [part.items for part in parts if part.items is not None]
+    schemas = [item for item in items if isinstance(item, JsonSchemaObject)]
+    if len(schemas) <= 1 or len(schemas) < len(items):
+        return None
+    if any(_unmergeable_item_schema(parser, schema) for schema in schemas):
+        return None
+    dumps = [schema.model_dump(exclude_unset=True, by_alias=True) for schema in schemas]
+    documents = {
+        located_document(parser, location) if (location := schema.schema_location) else None for schema in schemas
+    }
+    same_document = documents == {current_document(parser)}
+    merged = reduce(
+        partial(all_of_member_row, conjoin_patterns=all_of_pattern_conjunction(parser)), dumps[1:], dumps[0]
     )
+    if not all(_schema_implies(merged, dump, same_document=same_document) for dump in dumps):
+        return None
+    return _located(merged, schemas[0].schema_location)
+
+
+def _unmergeable_item_schema(parser: AllOfValuesHost, schema: JsonSchemaObject) -> bool:
+    """Return whether an item schema cannot be merged with the others as allOf members.
+
+    It can be merged where the schema and the schema each ``$ref`` of it names (read once) hold nothing but
+    ``SCALAR_ITEM_KEYWORDS`` and a ``type`` of ``SCALAR_ITEM_TYPES``. A ``$ref`` the walk reads no schema at
+    (``unmapped_ref_target``) cannot: one ``--external-ref-mapping`` maps is the class its mapping imports, which the
+    merge would write without the other item schemas' keywords, and one read before closes a loop of references.
+    """
+    visited: frozenset[_TargetNode] = frozenset()
+    pending = [schema]
+    while pending:
+        current = pending.pop()
+        if current.ref:
+            if (target := _schema_refs.unmapped_ref_target(parser, current.ref, visited)) is None:
+                return True
+            pending.append(target[0])
+            visited = target[1]
+        keywords = current.model_dump(exclude_unset=True, by_alias=True).keys() - {JsonSchemaObject.__extra_key__}
+        types = [current.type] if isinstance(current.type, str) else current.type or []
+        if not (keywords | current.extras.keys()) <= SCALAR_ITEM_KEYWORDS or not SCALAR_ITEM_TYPES.issuperset(types):
+            return True
+    return False
 
 
 def reference_value_parts(parser: AllOfValuesHost, ref: str) -> list[JsonSchemaObject] | None:
@@ -1631,17 +1691,21 @@ class ValueSite:
 
 
 def intersects_value_parts(
-    parser: AllOfValuesHost, parts: Sequence[JsonSchemaObject], *, literals: bool = True
+    parser: AllOfValuesHost, parts: Sequence[JsonSchemaObject], *, literals: bool = True, item_schemas: bool = False
 ) -> bool:
     """Return whether the intersection of value parts is taken here, which needs a value keyword in some part.
 
-    It is not for two parts with ``items`` (their conjunction is not intersected here), two different ``format``,
-    and, unless ``literals``, a part with an ``enum`` or ``const``.
+    It is not for two parts with ``items``, unless ``item_schemas`` and their conjunction is taken
+    (``conjoined_item_schemas``), two different ``format``, and, unless ``literals``, a part with an ``enum`` or
+    ``const``.
     """
     return (
         any(schema_has_own_value_keywords(parser, part) for part in parts)
         and (literals or not any(part.enum or "const" in part.extras for part in parts))
-        and sum(part.items is not None for part in parts) <= 1
+        and (
+            sum(part.items is not None for part in parts) <= 1
+            or (item_schemas and conjoined_item_schemas(parser, parts) is not None)
+        )
         and len({part.format for part in parts if part.format}) <= 1
     )
 
@@ -1680,7 +1744,9 @@ def all_of_root_value_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSc
     A single ``$ref`` member stays the type when the intersection enforces nothing beyond the referenced schema.
     The site's own annotations win, the members' fill in (``_all_of_site_schema``). None when no part has a value
     keyword, and where the site keeps its earlier form: a part with an ``enum`` or ``const`` (an allOf of enum
-    references is decided by ``_all_of_enum_site_schema``) and the parts ``_intersects_value_parts`` leaves out.
+    references is decided by ``_all_of_enum_site_schema``) and the parts ``_intersects_value_parts`` leaves out. Parts
+    with ``items`` are taken where their conjunction is (``conjoined_item_schemas``) and the site writes no array
+    itself (``is_array``); an array site keeps its form beside the parts with ``items``.
     Under ``legacy-all-of-site-form`` only where that model is the type of the site, not the member an array site
     writes beside its own array, and the intersection names a type without objects, whose values the model would
     all reject; the site schema is then marked as one (``FIELDLESS_SITE_KEY``) and admits null as a JSON Schema
@@ -1688,32 +1754,48 @@ def all_of_root_value_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSc
     the models that use its type (``_patterns_need_holder_engine``): that engine would apply to their other
     patterns.
     """
-    obj, legacy = site.obj, _keeps(parser, "legacy-all-of-site-form")
+    obj, legacy, item_schemas = site.obj, _keeps(parser, "legacy-all-of-site-form"), not site.obj.is_array
     if (
         (obj.is_array and legacy)
         or (parts := parser._satisfiable_all_of_value_parts(site)) is None
-        or not intersects_value_parts(parser, parts, literals=False)
+        or not intersects_value_parts(parser, parts, literals=False, item_schemas=item_schemas)
         or not (
-            _excludes_objects((intersection := intersect_typed_value_parts(parser, parts, None)).type) or not legacy
+            _excludes_objects(
+                (intersection := intersect_typed_value_parts(parser, parts, None, item_schemas=item_schemas)).type
+            )
+            or not legacy
         )
     ):
         return None
     if legacy and patterns_need_holder_engine(parser, intersection):
         return None
     refs = tuple(item.ref for item in obj.allOf if isinstance(item, JsonSchemaObject) and item.ref)
-    value = all_of_site_schema(parser, obj, parts, _value_or_reference(parser, intersection, refs), null_member=legacy)
+    value = all_of_site_schema(
+        parser,
+        obj,
+        parts,
+        _value_or_reference(parser, intersection, refs, item_schemas=item_schemas),
+        null_member=legacy,
+    )
     if legacy:
         value.__dict__[FIELDLESS_SITE_KEY] = True
     return value
 
 
-def _value_or_reference(parser: AllOfValuesHost, intersection: JsonSchemaObject, refs: Sequence[str]) -> dict[str, Any]:
-    """Return the value of value parts: their one ``$ref`` where ``intersection`` enforces nothing beyond its schema."""
+def _value_or_reference(
+    parser: AllOfValuesHost, intersection: JsonSchemaObject, refs: Sequence[str], *, item_schemas: bool = False
+) -> dict[str, Any]:
+    """Return the value of value parts: their one ``$ref`` where ``intersection`` enforces nothing beyond its schema.
+
+    ``item_schemas`` is that of the intersection (``intersect_typed_value_parts``), for the schema of the ``$ref``.
+    """
     if (
         len(refs) == 1
         and (target_parts := reference_value_parts(parser, refs[0])) is not None
         and parser._enforced_value_keywords(intersection)
-        == parser._enforced_value_keywords(intersect_typed_value_parts(parser, target_parts, None))
+        == parser._enforced_value_keywords(
+            intersect_typed_value_parts(parser, target_parts, None, item_schemas=item_schemas)
+        )
     ):
         return {"$ref": refs[0]}
     return intersection.model_dump(exclude_unset=True, by_alias=True)

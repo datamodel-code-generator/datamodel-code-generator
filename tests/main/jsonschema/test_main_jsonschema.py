@@ -16868,6 +16868,120 @@ def test_main_jsonschema_allof_enum_member_of_untyped_ref_forms(
 @pytest.mark.parametrize(
     "output_model_type", ["pydantic_v2.BaseModel", "msgspec.Struct", "dataclasses.dataclass", "typing.TypedDict"]
 )
+@pytest.mark.parametrize(
+    ("case", "valid", "invalid", "error_type"),
+    [
+        pytest.param("ref_items_enum", ["x"], ["y"], "enum", id="ref-items-enum"),
+        pytest.param("ref_items_only", ["a"], ["ab"], "string_too_long", id="ref-items-only"),
+        pytest.param("inline_members", ["x"], ["x", "x", "x"], "too_long", id="inline-members"),
+        pytest.param("inline_members", ["x"], ["y"], "enum", id="inline-members-item-enum"),
+        pytest.param("items_ref", ["abc"], ["abcd"], "string_too_long", id="items-ref"),
+        pytest.param("typed_member", ["x"], ["y"], "enum", id="typed-member"),
+        pytest.param("draft7_inline_then_ref", ["ab"], ["abcd"], "string_too_long", id="draft7-inline-then-ref"),
+        pytest.param("draft7_ref_sibling", ["ab"], ["a"], "string_too_short", id="draft7-ref-sibling"),
+        pytest.param("same_item_ref", ["abc"], ["abc", "abc", "abc"], "too_long", id="same-item-ref"),
+        pytest.param("three_items", ["a"], [""], "string_too_short", id="three-items"),
+    ],
+)
+def test_main_jsonschema_allof_array_ref_items_intersected(
+    output_file: Path, output_model_type: str, case: str, valid: object, invalid: object, error_type: str
+) -> None:
+    """Test a named allOf of array members that each declare ``items`` takes every member's item schema (#7450).
+
+    Up to 0.108.0 ``ShortTags`` was a model without fields, which rejects every list. The item schemas are merged as
+    allOf members where each of them holds only scalar keywords (``SCALAR_ITEM_KEYWORDS``) and the merge implies each
+    of them, and a ``$ref`` in them is one reference only where every item schema is read from the document of the
+    site: in draft 7 too, three of them, and the same ``$ref`` twice.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "allof_array_items_intersected" / f"{case}.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=["--output-model-type", output_model_type, "--formatters", "builtin", "--disable-timestamp"],
+        force_exec_validation=True,
+    )
+    if output_model_type != "pydantic_v2.BaseModel":
+        return
+    assert_generated_model_json_validation(
+        output_file,
+        module_name=f"allof_array_ref_items_intersected_{case}",
+        model_name="ShortTags",
+        valid_json=json.dumps(valid),
+        invalid_json=json.dumps(invalid),
+        expected_error_type=error_type,
+    )
+
+
+@pytest.mark.parametrize(
+    ("case", "invalid"),
+    [
+        pytest.param("two_item_refs", ["abcdef"], id="two-item-refs"),
+        pytest.param("property_refs", [{"label": "abcdef"}], id="property-refs"),
+        pytest.param("any_of_items", ["text"], id="any-of-items"),
+        pytest.param("item_ref_each_document", ["a"], id="item-ref-each-document"),
+        pytest.param("item_refs_other_document", ["abc"], id="other-document"),
+        pytest.param("any_of_beside_bounds", [1], id="any-of-beside-bounds"),
+        pytest.param("not_beside_bounds", ["x"], id="not-beside-bounds"),
+        pytest.param("item_ref_to_any_of", [1], id="item-ref-to-any-of"),
+        pytest.param("nested_all_of_format", ["abcdef@example.com"], id="nested-all-of-format"),
+        pytest.param("mapped_item_ref", ["abc"], id="mapped-item-ref"),
+        pytest.param("object_items", [{}], id="object-items"),
+        pytest.param("item_ref_plus_inline", [{"rank": "x"}], id="item-ref-plus-inline"),
+        pytest.param("nested_items", [["y"]], id="nested-items"),
+        pytest.param("recursive_item_ref", [{}, {}, {}], id="recursive-item-ref"),
+        pytest.param("closed_object_ref", [{"b": 1}], id="closed-object-ref"),
+        pytest.param("properties_then_closed_ref", [{"b": 1}], id="properties-then-closed-ref"),
+        pytest.param("unevaluated_ref", [{"b": 1}], id="unevaluated-ref"),
+        pytest.param("property_names", [{"c": 1}], id="property-names"),
+        pytest.param("format_beside_bounds", ["abcdefghijklmnop@example.com"], id="format-beside-bounds"),
+    ],
+)
+def test_main_jsonschema_allof_array_items_not_implied_kept(output_file: Path, case: str, invalid: object) -> None:
+    """Test a named allOf of array members whose merged item schemas would admit more stays a model (#7450).
+
+    The merge as allOf members keeps one of two different ``$ref`` item schemas (also nested in ``properties``, or
+    the same ``#/$defs/Code`` read from two documents) and joins two ``anyOf`` lists, so it does not imply each item
+    schema: ``ShortTags`` keeps the model without fields of 0.108.0 rather than accept a list a member rejects. Item
+    schemas with a ``$ref`` are merged only where every one is read from the site's own document, so two arrays of
+    another document stay unmerged (``other-document``; a reference written for the site would name that document's
+    ``Code`` differently under ``--naming-strategy primary-first``). Item schemas are merged only where each one, and
+    the schema each of its ``$ref``s names, holds nothing but scalar keywords (``SCALAR_ITEM_KEYWORDS``): an object
+    (``object-items``, a closed object behind a ``$ref``, a recursive one, ``propertyNames`` beside ``properties``), a
+    nested array, ``anyOf``, ``not`` or ``format`` (the model takes its type and drops the bounds beside it) leave
+    ``ShortTags`` as it was, since the model would not apply the other item schema's keywords to it (the merged ``Obj``
+    with ``properties`` admits ``{"b": 1}``, which the closed ``Obj`` rejects). Nor is an item schema with a ``$ref``
+    that ``--external-ref-mapping`` maps (``mapped-item-ref``): the imported class would stand
+    for it without the other item schema's ``maxLength``.
+    """
+    input_dir = JSON_SCHEMA_DATA_PATH / "allof_array_items_intersected"
+    mapped = f"{input_dir / 'codes.json'}=mapped.codes"
+    mapping = ["--external-ref-mapping", mapped] if case == "mapped_item_ref" else []
+    run_main_and_assert(
+        input_path=input_dir / f"{case}.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--formatters",
+            "builtin",
+            "--disable-timestamp",
+            *mapping,
+        ],
+        force_exec_validation=True,
+    )
+    assert_generated_model_json_invalid(
+        output_file,
+        module_name=f"allof_array_items_not_implied_kept_{case}",
+        model_name="ShortTags",
+        invalid_json=json.dumps(invalid),
+        expected_error_type="model_type",
+    )
+
+
+@pytest.mark.parametrize(
+    "output_model_type", ["pydantic_v2.BaseModel", "msgspec.Struct", "dataclasses.dataclass", "typing.TypedDict"]
+)
 @pytest.mark.parametrize("intersected", [False, True], ids=["released", "intersected"])
 def test_main_jsonschema_allof_map_member_counts(
     output_file: Path, output_model_type: str, *, intersected: bool
