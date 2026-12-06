@@ -218,7 +218,7 @@ they need a newer Pydantic than the target (see
 
 Dedicated environments: `pydantic282` (2.8.2), `pydantic212` (2.12.5), `pydantic213` (2.13.4) and `pydantic214`
 (2.14). Payload environments: `py311-payload-runtime-min` (Pydantic 2.8.2 and msgspec 0.18),
-`py314-payload-runtime-min` (Pydantic 2.12 and msgspec 0.20), and their latest counterparts. Pydantic releases before
+`py314-payload-runtime-min` (Pydantic 2.12 and msgspec 0.22), and their latest counterparts. Pydantic releases before
 2.8.2 are not tested, neither as DCG's runtime nor as the consumer of generated code.
 
 ## Running on Python 3.10
