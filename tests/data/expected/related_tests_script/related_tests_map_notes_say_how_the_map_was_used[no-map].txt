@@ -1,0 +1,2 @@
+exit status 0
+map: no map at map.sqlite: selection without it

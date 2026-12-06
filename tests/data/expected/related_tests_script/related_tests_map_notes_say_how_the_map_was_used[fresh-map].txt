@@ -1,0 +1,4 @@
+exit status 0
+tests/test_guide.py::test_one
+map: <map> built <built>
+map: 1 tests added, environments typing-nocov-e2e

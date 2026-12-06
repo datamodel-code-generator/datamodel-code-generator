@@ -1,0 +1,6 @@
+exit status 0
+map stale: <map> built 2026-01-01T00:00Z (older than 7 days)
+map: 0 tests added
+exit status 0
+map stale: <map> built 2026-01-01T00:00Z (older than 7 days)
+map: 0 tests added

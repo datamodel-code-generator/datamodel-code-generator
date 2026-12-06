@@ -1,0 +1,11 @@
+exit status 0
+tests/test_guide.py
+map stale: <map> built 2026-01-01T00:00Z (older than 7 days)
+map: capped docs/data/a.json: 1 of its units select over 2 tests (largest 3)
+map: 0 tests added
+exit status 0
+nightly-tier	guide-envs
+py312-nocov-parallel	guide-envs
+map stale: <map> built 2026-01-01T00:00Z (older than 7 days)
+map: capped docs/data/a.json: 1 of its units select over 2 tests (largest 3)
+map: 0 tests added
