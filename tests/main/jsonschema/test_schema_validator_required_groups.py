@@ -22,7 +22,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
-    from _pytest.recwarn import WarningsRecorder
 
 INPUT_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_required_groups.json"
 READ_ONLY_PATH = JSON_SCHEMA_DATA_PATH / "schema_validator_required_groups_read_only.json"
@@ -191,7 +190,7 @@ CASE_INSENSITIVE_HELPER = """class {{ schema_runtime_validation_base_class_name 
 
 
 def test_schema_validator_required_groups_custom_helper(
-    output_file: Path, tmp_path: Path, recwarn: WarningsRecorder
+    output_file: Path, tmp_path: Path, recwarn: pytest.WarningsRecorder
 ) -> None:
     """A helper override gets what 0.106.0 wrote, and a warning that the group checks of this release are left out.
 

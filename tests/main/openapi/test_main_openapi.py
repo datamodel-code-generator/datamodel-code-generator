@@ -101,7 +101,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from contextlib import AbstractContextManager
 
-    from _pytest.recwarn import WarningsRecorder
     from pytest_mock import MockerFixture
 
 EXTERNAL_REF_MAPPING_DATA_PATH = OPEN_API_DATA_PATH / "external_ref_mapping"
@@ -12338,7 +12337,9 @@ def test_main_openapi_read_only_write_only_allof_member_declarations(output_file
         )
 
 
-def test_main_openapi_read_only_write_only_extra_items_patterns(output_file: Path, recwarn: WarningsRecorder) -> None:
+def test_main_openapi_read_only_write_only_extra_items_patterns(
+    output_file: Path, recwarn: pytest.WarningsRecorder
+) -> None:
     """Warn once about the patterns of a map's values that one regular expression cannot check together.
 
     The request/response walk of ``Account`` reads the values of ``Passwords`` as the TypedDict extra items type with

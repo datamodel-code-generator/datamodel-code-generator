@@ -7,16 +7,13 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING, TypedDict, cast
+from typing import TypedDict, cast
 
 import pytest
 
 from datamodel_code_generator import DataModelType
 from scripts.measure_generation_memory import main as measure_generation_memory
 from tests.capabilities import needs
-
-if TYPE_CHECKING:
-    from _pytest.tmpdir import TempPathFactory
 
 CATASTROPHIC_PEAK_RSS_LIMIT_BYTES = 768 * 1024 * 1024
 MINIMUM_LARGE_SCHEMA_BYTES = 700 * 1024
@@ -90,7 +87,7 @@ def test_append_step_summary(tmp_path: Path) -> None:
 @needs("posix")
 @pytest.mark.parametrize("output_model_type", MEMORY_MODEL_TYPES)
 def test_perf_extreme_large_schema_peak_rss(
-    tmp_path_factory: TempPathFactory,
+    tmp_path_factory: pytest.TempPathFactory,
     extreme_large_schema: Path,
     output_model_type: str,
 ) -> None:

@@ -23,7 +23,6 @@ from tests.main.conftest import run_main_url_and_assert
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-    from _pytest.monkeypatch import MonkeyPatch
 
 HTTP_DATA_PATH = Path(__file__).parent / "data"
 PET_SCHEMA_PATH = HTTP_DATA_PATH / "jsonschema" / "pet_simple.json"
@@ -75,7 +74,7 @@ class _HttpsSchemaHandler(BaseHTTPRequestHandler):
 
 
 @pytest.fixture
-def local_https_server(tmp_path: Path, monkeypatch: MonkeyPatch) -> Iterator[tuple[str, Path]]:
+def local_https_server(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[tuple[str, Path]]:
     """Run a local TLS server and expose its private CA certificate."""
     for environment_variable in (
         "ALL_PROXY",
@@ -138,7 +137,7 @@ def test_pinned_https_rejects_untrusted_certificate(local_https_server: tuple[st
 
 def test_https_ignore_tls_fetches_real_schema(
     local_https_server: tuple[str, Path],
-    monkeypatch: MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
     """Fetch through a real TLS handshake when certificate checks are explicitly disabled."""
@@ -244,7 +243,7 @@ def test_cli_https_updates_and_verifies_remote_lock(
 def test_https_trusted_ca_verifies_and_generates_model(
     local_https_server: tuple[str, Path],
     ca_source: str,
-    monkeypatch: MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
     request: pytest.FixtureRequest,
 ) -> None:
@@ -293,7 +292,7 @@ def ca_directory(local_https_server: tuple[str, Path], tmp_path: Path) -> Path:
 def test_https_explicit_ca_file_excludes_ca_directory(
     local_https_server: tuple[str, Path],
     ca_directory: Path,
-    monkeypatch: MonkeyPatch,
+    monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
 ) -> None:
     """An explicit CA file must replace other roots, just as it does in HTTPX."""
