@@ -7,12 +7,14 @@ from pathlib import Path
 import pytest
 
 from tests.api_generation.support.model_codec_builtin import backend_comparison_report
+from tests.capabilities import needs
 from tests.conftest import assert_output
 
 DATA = Path(__file__).parents[1] / "data"
 CODECS = DATA / "generation_platform/codecs"
 
 
+@needs("public-missing-sentinel")
 @pytest.mark.parametrize(
     ("source", "cases"),
     [
