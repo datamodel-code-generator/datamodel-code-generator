@@ -1,0 +1,8 @@
+exit status 0
+tests/test_codec.py::test_kept
+tests/test_codec.py::test_new
+map stale: <map> built 2026-01-01T00:00Z (older than 7 days)
+map: 1 tests added
+exit status 0
+map stale: <map> built 2026-01-01T00:00Z (older than 7 days)
+map: 1 tests added

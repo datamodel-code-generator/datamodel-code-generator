@@ -1,0 +1,11 @@
+exit status 0
+tests/parser/test_jsonschema.py::test_one
+tests/parser/test_names.py
+tests/parser/test_names.py::TestChild::test_inherited
+tests/test_guide.py::test_two
+tests/test_guide.py::test_two[gone]
+map stale: <map> built 2026-01-01T00:00Z (older than 7 days)
+map: 4 tests added
+exit status 0
+map stale: <map> built 2026-01-01T00:00Z (older than 7 days)
+map: 4 tests added

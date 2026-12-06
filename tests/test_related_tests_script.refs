@@ -10,18 +10,22 @@ head	related_tests_script/related_tests_fail_when_git_fails[head].txt
 [test_related_tests_map_adds_the_tests_that_ran_the_change]
 added-path-in-a-listed-directory	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[added-path-in-a-listed-directory].txt
 capped-unit	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[capped-unit].txt
+changed-latin-1-test-file	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[changed-latin-1-test-file].txt
 environment-test-the-head-deleted	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[environment-test-the-head-deleted].txt
 file-the-base-lacks	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[file-the-base-lacks].txt
 header-of-a-function	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[header-of-a-function].txt
 inherited-test-method	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[inherited-test-method].txt
 line-in-a-body	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[line-in-a-body].txt
 line-the-map-commit-wrote-otherwise	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[line-the-map-commit-wrote-otherwise].txt
+mapped-latin-1-test-file	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[mapped-latin-1-test-file].txt
 module-level-line	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[module-level-line].txt	= related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[line-the-map-commit-wrote-otherwise].txt
 python-file-the-base-cannot-parse	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[python-file-the-base-cannot-parse].txt	= related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[file-the-base-lacks].txt
 python-file-the-map-has-no-lines-for	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[python-file-the-map-has-no-lines-for].txt
 read-path	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[read-path].txt
+test-class-the-head-imports	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[test-class-the-head-imports].txt
 test-file-the-head-cannot-decode	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[test-file-the-head-cannot-decode].txt
 test-file-the-head-cannot-parse	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[test-file-the-head-cannot-parse].txt
+test-file-the-head-star-imports	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[test-file-the-head-star-imports].txt	= related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[test-file-the-head-cannot-parse].txt
 test-function-the-head-imports	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[test-function-the-head-imports].txt	= related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[test-file-the-head-cannot-parse].txt
 test-the-head-deleted	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[test-the-head-deleted].txt	= related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[file-the-base-lacks].txt
 [test_related_tests_map_notes_say_how_the_map_was_used]

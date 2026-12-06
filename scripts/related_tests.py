@@ -29,10 +29,12 @@ from __future__ import annotations
 
 import argparse
 import ast
+import io
 import re
 import sqlite3
 import subprocess
 import sys
+import tokenize
 from contextlib import closing
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -119,13 +121,18 @@ class GitError(Exception):
     """A git command failed, so the diff could not be read."""
 
 
-def _git(root: Path, *args: str, ok: tuple[int, ...] = (0,)) -> str:
+def _git_bytes(root: Path, *args: str, ok: tuple[int, ...] = (0,)) -> bytes:
     """Run git and return its output; a status outside `ok` raises, so a failure never reads as an empty diff."""
-    result = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=False)
+    result = subprocess.run(["git", "-C", str(root), *args], capture_output=True, check=False)
     if result.returncode not in ok:
         message = f"git {' '.join(args)} failed with status {result.returncode}"
         raise GitError(message)
     return result.stdout
+
+
+def _git(root: Path, *args: str, ok: tuple[int, ...] = (0,)) -> str:
+    """Run git and return its output as text with universal newlines; bytes that are not UTF-8 are kept escaped."""
+    return io.TextIOWrapper(io.BytesIO(_git_bytes(root, *args, ok=ok)), "utf-8", "surrogateescape").read()
 
 
 def _merge_base(root: Path, base: str, head: str | None) -> str:
@@ -573,14 +580,20 @@ def _reached(units: list[_Units], touched: list[set[int]]) -> set[str] | None:
     return tests
 
 
-def _module(text: str, path: str) -> SourceModule:
-    """Return the source model of a Python file's text."""
-    return SourceModule(text, path, path.removesuffix(".py").replace("/", "."))
+def _source(root: Path, revision: str | None, path: str) -> SourceModule | None:
+    """Return the source model of a Python file at a revision (the working tree for None), or None if it is unreadable.
 
-
-def _head_text(root: Path, head: str | None, path: str) -> str:
-    """Return a file's text in the head commit, or in the working tree without a head."""
-    return (root / path).read_text(encoding="utf-8") if head is None else _git(root, "show", f"{head}:{path}")
+    The bytes are decoded as Python decodes a source file (the PEP 263 cookie or UTF-8, universal newlines); text it
+    could not decode or parse, or a form the source model has no rule for, gives None, which each caller answers the
+    conservative way.
+    """
+    data = (root / path).read_bytes() if revision is None else _git_bytes(root, "show", f"{revision}:{path}")
+    try:
+        encoding, _ = tokenize.detect_encoding(io.BytesIO(data).readline)
+        text = io.TextIOWrapper(io.BytesIO(data), encoding).read()
+        return SourceModule(text, path, path.removesuffix(".py").replace("/", "."))
+    except (SyntaxError, UnicodeDecodeError, SourceModelError):
+        return None
 
 
 def _changed_tests(root: Path, base: str, head: str | None, path: str, letter: str) -> list[str]:
@@ -592,11 +605,9 @@ def _changed_tests(root: Path, base: str, head: str | None, path: str, letter: s
     if letter == "A" or not path.rpartition("/")[2].startswith("test_"):
         return [path]
     left = _merge_base(root, base, head)
-    try:
-        sides = [_module(text, path) for text in (_git(root, "show", f"{left}:{path}"), _head_text(root, head, path))]
-    except (SyntaxError, SourceModelError):
+    if (old := _source(root, left, path)) is None or (new := _source(root, head, path)) is None:
         return [path]
-    units = [_Units(side) for side in sides]
+    units = [_Units(old), _Units(new)]
     touched: list[set[int]] = [set(), set()]
     for hunk in _hunks(root, left, head, path):
         for side, (first, count) in enumerate((hunk[:2], hunk[2:])):
@@ -727,8 +738,8 @@ def _mover(hunks: list[tuple[int, int, int, int]]) -> Callable[[int], int | None
 class _Layout:
     """The functions and statements of one side of a Python file, by line, through the source model."""
 
-    def __init__(self, source: str, path: str) -> None:
-        self.model = _module(source, path)
+    def __init__(self, model: SourceModule) -> None:
+        self.model = model
         statements = [self.model.statement_at(scope.line) for scope in self.model.scopes if scope.kind == "function"]
         clauses = [clause for item in statements if item is not None for clause in self.model.clauses(item)[:1]]
         self.functions = [(clause.header.start, clause.suite.start, clause.suite.stop - 1) for clause in clauses]
@@ -815,11 +826,9 @@ def _python_units(
     whole = (path, {test for _, tests in sets for test in tests})
     if not _exists(root, depmap.commit, path) or not _exists(root, left, path):
         return [whole]
-    try:
-        old = _Layout(_git(root, "show", f"{left}:{path}"), path)
-        new = _Layout(_git(root, "show", f"{depmap.commit}:{path}"), path)
-    except (SyntaxError, SourceModelError):
+    if (old_model := _source(root, left, path)) is None or (new_model := _source(root, depmap.commit, path)) is None:
         return [whole]
+    old, new = _Layout(old_model), _Layout(new_model)
     move = _mover(_hunks(root, left, depmap.commit, path))
     units: list[tuple[str, set[int]]] = []
     for line in sorted(_pre_image(_hunks(root, left, head, path))):
@@ -877,34 +886,39 @@ def map_selection(root: Path, base: str, head: str | None, path: Path) -> MapAns
 
 
 def _head_tests(root: Path, head: str | None, path: str) -> dict[str, bool] | None:
-    """Return the node id parts of the functions, classes and imported names a Python file has in the head.
+    """Return the node id parts of the names a Python file binds in the head, as pytest collects them.
 
-    None if unreadable. Each part says whether inheritance may give it names it does not define: a class with a base
-    other than `object`. A name the module imports binds a test pytest collects (`from tests.shared import test_x`);
-    it inherits nothing.
+    pytest collects the names in a module's namespace and in a class's namespace and its bases': every name bound at
+    module level or in a class body there, whatever binds it (`def`, `class`, an import, an assignment). Each part says
+    whether it may hold names it does not spell: a class with a base other than `object`, or a name bound otherwise
+    than by `def` or `class` (an imported class carries any members). None when the file is unreadable or binds names
+    the source does not spell (a star import, `globals()`, `exec`).
     """
-    try:
-        model = _module(_head_text(root, head, path), path)
-    except (SyntaxError, SourceModelError, UnicodeDecodeError):
+    if (model := _source(root, head, path)) is None or model.dynamic_sites:
         return None
+    inherits = {
+        scope.node: any(model.origin(base) != "builtins.object" for base in bases(scope))
+        for scope in model.scopes
+        if scope.kind == "class"
+    }
     parts: dict[str, bool] = {}
     for scope in model.scopes:
-        if scope.kind in {"function", "class"}:
-            part = scope.qualname.replace(".", "::")
-            inherits = any(model.origin(base) != "builtins.object" for base in bases(scope))
-            parts[part] = parts.get(part, False) or inherits
-    for item in model.imports:
-        if item.bound and item.scope.kind == "module":
-            parts.setdefault(item.bound, False)
+        if scope.kind not in {"module", "class"} or "<locals>" in scope.qualname:
+            continue
+        prefix = "" if scope.kind == "module" else f"{scope.qualname.replace('.', '::')}::"
+        for name, items in scope.bindings.items():
+            opens = any(item.kind != "def" and inherits.get(item.node, True) for item in items)
+            parts[prefix + name] = parts.get(prefix + name, False) or opens
     return parts
 
 
 def _in_head(nodeid: str, heads: dict[str, dict[str, bool] | None]) -> bool:
     """Whether a mapped test may still be in the head: only a test the source shows gone is dropped.
 
-    A deleted file, function or class drops it, and so does a method its class neither defines nor can inherit (no base
-    but `object`). An unreadable file keeps it, as does a method a class with another base may inherit (bases are not
-    followed). A parameter id is checked by its function.
+    A deleted file or a name the file no longer binds drops it, and so does a method its class neither defines nor can
+    inherit (no base but `object`). A file `_head_tests` cannot answer for keeps it, as does a member of a name that
+    may hold names it does not spell (a class with another base, an imported name: neither is followed). A parameter id
+    is checked by its function.
     """
     file, _, test = nodeid.partition("::")
     if file not in heads:

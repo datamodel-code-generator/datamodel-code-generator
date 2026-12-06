@@ -722,6 +722,12 @@ MAPPED = f"{SRC}/mapped.py"
 LATER = f"{SRC}/later.py"
 BROKEN = f"{SRC}/broken.py"
 TYPED = "tests/api_generation/test_client_typing.py"
+CODEC = "tests/test_codec.py"
+CODEC_AT_MAP = (
+    '# -*- coding: latin-1 -*-\n# caf\udce9\ndef test_kept() -> None:\n    assert "\udce9"\n\n\n'
+    'def test_gone() -> None:\n    assert "\udce9"\n'
+)
+"""A Latin-1 test module (bytes not UTF-8 are written as they are), the same at the map's commit and the base."""
 MAPPED_AT_MAP = '''"""Mapped."""
 
 LIMIT = 1
@@ -750,6 +756,8 @@ MAP_TESTS: dict[str, tuple[str, dict[str, list[int]], list[str], list[str]]] = {
     "tests/test_latin.py::test_old": ("", {MAPPED: [13]}, [], []),
     "tests/parser/test_names.py::TestChild::test_inherited": ("", {MAPPED: [13]}, [], []),
     "tests/parser/test_names.py::TestPlain::test_inherited": ("", {MAPPED: [13]}, [], []),
+    f"{CODEC}::test_kept": ("", {CODEC: [4]}, [], []),
+    f"{CODEC}::test_gone": ("", {CODEC: [8]}, [], []),
 }
 """Each test of the map: the environment it needs, the lines it ran (map's numbering), its reads, its listings."""
 MAP_CASES: dict[str, tuple[dict[str, str | None], int]] = {
@@ -774,11 +782,27 @@ MAP_CASES: dict[str, tuple[dict[str, str | None], int]] = {
     "test-function-the-head-imports": (
         {
             MAPPED: MAPPED_AT_BASE.replace("total * 2", "total * 3"),
-            "tests/test_guide.py": (
-                "from tests.shared import *\nfrom tests.shared import test_one\n"
-                "from tests.shared import other as test_two\n"
-            ),
+            "tests/test_guide.py": ("from tests.shared import test_one\nfrom tests.shared import other as test_two\n"),
         },
+        2000,
+    ),
+    "test-class-the-head-imports": (
+        {
+            MAPPED: MAPPED_AT_BASE.replace("total * 2", "total * 3"),
+            "tests/parser/test_names.py": "from tests.shared import TestChild\n\n\nclass TestPlain:\n    pass\n",
+        },
+        2000,
+    ),
+    "test-file-the-head-star-imports": (
+        {
+            MAPPED: MAPPED_AT_BASE.replace("total * 2", "total * 3"),
+            "tests/test_guide.py": "from tests.shared import *\n",
+        },
+        2000,
+    ),
+    "changed-latin-1-test-file": ({CODEC: CODEC_AT_MAP.replace('"\udce9"', '"\udce8"', 1)}, 2000),
+    "mapped-latin-1-test-file": (
+        {CODEC: CODEC_AT_MAP.replace('"\udce9"', '"\udce8"', 1).replace("test_gone", "test_new")},
         2000,
     ),
     "test-file-the-head-cannot-decode": (
@@ -819,6 +843,7 @@ def _mapped_repository(tmp_path: Path, head: dict[str, str | None]) -> Path:
         BROKEN: "value = (\n",
         "tests/data/mapped.json": "{}\n",
         TYPED: "def test_typed() -> None:\n    pass\n",
+        CODEC: CODEC_AT_MAP,
     }
     repository = _repository(tmp_path, files, {MAPPED: MAPPED_AT_BASE, LATER: None})
     _git(repository, "tag", "map", "base")
