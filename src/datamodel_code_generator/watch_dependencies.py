@@ -74,7 +74,7 @@ class _DependencySnapshot:
     output: Path | None
     outputs: dict[Path, bool]
     recovery_paths: frozenset[Path]
-    polling_fingerprints: dict[Path, tuple[int, int, int]] | None
+    fingerprints: dict[Path, tuple[int, int, int]]
     watch_roots: tuple[Path, ...]
 
 
@@ -122,6 +122,37 @@ def _symlink_event_paths(path: Path) -> frozenset[Path]:
 
 def _resolved_path(path: Path) -> Path:
     return resolved(lexical(path))
+
+
+def _is_written_output(
+    path: Path,
+    path_variants: frozenset[Path],
+    outputs: Mapping[Path, bool],
+    files: frozenset[Path],
+    recovery_paths: frozenset[Path],
+) -> bool:
+    """Return whether a path is one the run writes, so no change to it is the user's.
+
+    That is an output, such as a lock the run updates, or a path in an output directory that is no dependency file. A
+    recovery candidate, a file a failed generation read, never is: the next generation must notice its repair.
+    """
+    if path_variants & recovery_paths:
+        return False
+    try:
+        location = resolved(path)
+    except (OSError, ValueError):
+        location = path
+    return any(
+        location == output or (is_directory and location.is_relative_to(output) and not path_variants & files)
+        for output, is_directory in outputs.items()
+    )
+
+
+def _read_files(files: frozenset[Path], outputs: Mapping[Path, bool], recovery_paths: frozenset[Path]) -> set[Path]:
+    """Return the dependency files whose fingerprints count: those the run does not write itself."""
+    return {
+        path for path in files if not _is_written_output(path, _path_variants(path), outputs, files, recovery_paths)
+    }
 
 
 def _path_fingerprint(path: Path) -> tuple[int, int, int]:
@@ -241,17 +272,11 @@ class WatchDependencies(_Weakrefable):
         collector = _current_collector.get()
         generation_fingerprints = (
             collector.polling_fingerprints if collector is not None and collector.owner is self else None
-        )
-        polling_fingerprints = (
-            {
-                path: generation_fingerprints[path]
-                if generation_fingerprints is not None and path in generation_fingerprints
-                else _path_fingerprint(path)
-                for path in files | directories
-            }
-            if self._polling_fingerprints_enabled
-            else None
-        )
+        ) or {}
+        fingerprints = {
+            path: generation_fingerprints[path] if path in generation_fingerprints else _path_fingerprint(path)
+            for path in _read_files(files, outputs, recovery_paths) | directories
+        }
         output = next(iter(self._outputs)) if len(self._outputs) == 1 else None
         return _DependencySnapshot(
             files,
@@ -260,7 +285,7 @@ class WatchDependencies(_Weakrefable):
             output,
             outputs,
             recovery_paths,
-            polling_fingerprints,
+            fingerprints,
             watch_roots,
         )
 
@@ -268,18 +293,18 @@ class WatchDependencies(_Weakrefable):
         self._snapshot = self._create_snapshot()
 
     def enable_polling_fingerprints(self) -> None:
-        """Track exact dependencies only while a polling watcher needs directory events."""
+        """Judge events and polls by the fingerprints every generation records, as a polling watcher needs."""
         with self._lock:
             if not self._polling_fingerprints_enabled:
                 self._polling_fingerprints_enabled = True
-                self._publish()
+                self.refresh_watch_roots()
 
     @staticmethod
     def _add_path(
         path: Path,
         paths: set[Path],
         symlink_events: set[Path],
-        polling_fingerprints: dict[Path, tuple[int, int, int]] | None = None,
+        fingerprints: dict[Path, tuple[int, int, int]] | None = None,
     ) -> None:
         try:
             path_variants = _path_variants(path)
@@ -287,10 +312,10 @@ class WatchDependencies(_Weakrefable):
             symlink_events.update(_symlink_event_paths(path))
         except (OSError, ValueError):
             return
-        if polling_fingerprints is not None:
+        if fingerprints is not None:
             for dependency in path_variants:
-                if dependency not in polling_fingerprints:
-                    polling_fingerprints[dependency] = _path_fingerprint(dependency)
+                if dependency not in fingerprints:
+                    fingerprints[dependency] = _path_fingerprint(dependency)
 
     @staticmethod
     def _add_output(path: Path | None, outputs: dict[Path, bool], *, is_directory: bool | None = None) -> None:
@@ -399,12 +424,11 @@ class WatchDependencies(_Weakrefable):
         """Collect one generation privately, publishing a complete graph only at its end."""
         collected = _CollectedGeneration(self)
         # A completed generation must acknowledge the inputs it observed, not later edits.
-        if self._polling_fingerprints_enabled:
-            snapshot = self._snapshot
-            observed = snapshot.files | {
-                directory for directory in snapshot.directories if not _holds_output(directory, snapshot.outputs)
-            }
-            collected.polling_fingerprints = {path: _path_fingerprint(path) for path in observed}
+        snapshot = self._snapshot
+        observed = _read_files(snapshot.files, snapshot.outputs, snapshot.recovery_paths) | {
+            directory for directory in snapshot.directories if not _holds_output(directory, snapshot.outputs)
+        }
+        collected.polling_fingerprints = {path: _path_fingerprint(path) for path in observed}
         with context_values({_current_collector: collected}):
             try:
                 yield collected
@@ -539,18 +563,16 @@ class WatchDependencies(_Weakrefable):
         )
 
     @staticmethod
-    def _snapshot_polling_dependencies_changed(
-        snapshot: _DependencySnapshot, path_variants: frozenset[Path] | None = None
-    ) -> bool:
+    def _dependencies_changed(snapshot: _DependencySnapshot, path_variants: frozenset[Path] | None = None) -> bool:
         return any(
             _path_fingerprint(dependency) != fingerprint
-            for dependency, fingerprint in (snapshot.polling_fingerprints or {}).items()
+            for dependency, fingerprint in snapshot.fingerprints.items()
             if path_variants is None or any(dependency.is_relative_to(path_variant) for path_variant in path_variants)
         )
 
-    def _polling_dependencies_changed(self) -> bool:
-        """Return whether a polling watcher missed an exact dependency event."""
-        return self._snapshot_polling_dependencies_changed(self._snapshot)
+    def _changed_since_generation(self) -> bool:
+        """Return whether a dependency differs from what the last generation read."""
+        return self._dependencies_changed(self._snapshot)
 
     def _saw_changes(self, paths: Collection[str]) -> bool:
         """Return whether every changed path is as the last generation found it when it started.
@@ -559,10 +581,11 @@ class WatchDependencies(_Weakrefable):
         whose entries report their own changes, and one below a dependency that was missing then: when no fingerprint
         changed since, such a path is unchanged. Any other path, and any path without fingerprints, may have changed.
         """
-        snapshot = self._snapshot
-        if (fingerprints := snapshot.polling_fingerprints) is None:
+        if not self._polling_fingerprints_enabled:
             return not paths
-        return not self._snapshot_polling_dependencies_changed(snapshot) and all(
+        snapshot = self._snapshot
+        fingerprints = snapshot.fingerprints
+        return not self._dependencies_changed(snapshot) and all(
             _is_directory(Path(path))
             or any(
                 path_variant in fingerprints
@@ -577,20 +600,10 @@ class WatchDependencies(_Weakrefable):
         return self._includes_snapshot(self._snapshot, _path_variants(path))
 
     def accepts_event(self, path: Path, *, accept_directory_events: bool = False) -> bool:
-        """Accept recovery candidates before output exclusions and optional directory events."""
+        """Accept dependency events, and optional directory events, except on paths the run writes."""
         snapshot = self._snapshot
-        try:
-            resolved_path = resolved(path)
-        except (OSError, ValueError):
-            resolved_path = path
         path_variants = _path_variants(path)
-        if path_variants & snapshot.recovery_paths:
-            return True
-        if any(
-            resolved_path == output
-            or (is_directory and resolved_path.is_relative_to(output) and not path_variants & snapshot.files)
-            for output, is_directory in snapshot.outputs.items()
-        ):
+        if _is_written_output(path, path_variants, snapshot.outputs, snapshot.files, snapshot.recovery_paths):
             return False
         includes_dependency = self._includes_snapshot(snapshot, path_variants)
         if includes_dependency or not accept_directory_events:
@@ -607,7 +620,9 @@ class WatchDependencies(_Weakrefable):
         has_output_below = any(
             output.is_relative_to(path_variant) for path_variant in path_variants for output in snapshot.outputs
         )
-        return not has_output_below or self._snapshot_polling_dependencies_changed(snapshot, path_variants)
+        return not has_output_below or (
+            self._polling_fingerprints_enabled and self._dependencies_changed(snapshot, path_variants)
+        )
 
 
 def collector_is_active() -> bool:

@@ -14,7 +14,6 @@ from datamodel_code_generator._shared_types import Exit
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
-    from collections.abc import Set as AbstractSet
 
     from datamodel_code_generator._cli_config import Config
     from datamodel_code_generator.watch_dependencies import WatchDependencies
@@ -30,6 +29,11 @@ def _get_watchfiles() -> Any:
         msg = f"Please run {install_command('watch')} to use watch mode"
         raise Exception(msg) from exc  # noqa: TRY002
     return watchfiles
+
+
+def _changed_since_generation(dependencies: WatchDependencies) -> bool:
+    """Return whether a dependency differs from what the last generation read."""
+    return dependencies._changed_since_generation()  # noqa: SLF001
 
 
 def _watch_filter(
@@ -62,6 +66,7 @@ class _WatchContext:
     config: Config
     dependencies: WatchDependencies
     regenerate: Callable[[], Exit]
+    watch_path: Path
     watch_delay: float | None = None
 
     @property
@@ -79,6 +84,7 @@ class _WatcherState:
     pending_paths: set[str] = field(default_factory=set)
     error: BaseException | None = None
     exhausted: bool = False
+    started: bool = False
 
     def add_changes(self, changes: set[tuple[Any, str]]) -> None:
         """Keep a diagnostic sample and the distinct changed paths without retaining an unbounded event stream."""
@@ -103,11 +109,8 @@ class _WatcherState:
         return self.has_pending_changes or self.error is not None or self.exhausted
 
 
-def _regenerate_after_change(changes: AbstractSet[tuple[Any, str]] | None, regenerate: Callable[[], Exit]) -> None:
-    if changes is None:
-        print("\nDetected changes while restarting the watcher.")
-    else:
-        print(f"\nDetected changes: {changes}")
+def _regenerate_after_change(announcement: str, regenerate: Callable[[], Exit]) -> None:
+    print(f"\n{announcement}")
     print("Regenerating...")
     try:
         _regenerate(regenerate)
@@ -143,6 +146,11 @@ def _watch_changes(
     check that notices a missing dependency appearing. A batch whose changes the last generation already saw, such as
     the late events of a change a fingerprint fallback regenerated, starts no generation; the regeneration loop judges
     the changes again once a generation that started meanwhile has published what it saw.
+
+    The first batch, empty after a timeout or not, marks the watcher started: watchfiles creates the watcher when the
+    stream is first iterated and keeps every event from then on. It sleeps one step, the watch delay, before it checks
+    for a timeout, so the first batch comes up to one watch delay after the watcher exists, two on macOS, where the
+    native watcher reports recent events such as the last generation's writes and the batch waits out their debounce.
     """
     force_polling = _force_polling()
     includes_dependency = _watch_filter(context.dependencies, accept_directory_events=True)
@@ -158,14 +166,18 @@ def _watch_changes(
             force_polling=force_polling,
             poll_delay_ms=poll_delay_ms,
             recursive=True,
-            rust_timeout=poll_delay_ms if force_polling else 5000,
+            rust_timeout=poll_delay_ms,
             stop_event=stop_event,
             watch_filter=None,
-            yield_on_timeout=force_polling,
+            yield_on_timeout=True,
         ):
+            if not state.started:
+                with condition:
+                    state.started = True
+                    condition.notify()
             changes = {(change, path) for change, path in raw_changes if includes_dependency(change, path)}
             if not changes:
-                if not context.dependencies._polling_dependencies_changed():  # noqa: SLF001
+                if not force_polling or not _changed_since_generation(context.dependencies):
                     pending_polling_fallback = False
                     continue
                 if not pending_polling_fallback:
@@ -186,6 +198,16 @@ def _watch_changes(
         with condition:
             state.exhausted = True
             condition.notify()
+
+
+def _wait_for_start(condition: threading.Condition, state: _WatcherState) -> bool:
+    """Block until the watcher has started, failed or ended, and return whether it has not failed.
+
+    A failure is left for ``_wait_for_changes`` to raise, the one place that surfaces what the watcher raised.
+    """
+    with condition:
+        condition.wait_for(lambda: state.started or state.is_ready)
+        return state.error is None
 
 
 def _wait_for_changes(
@@ -222,8 +244,11 @@ def _watch_once(
 ) -> bool:
     """Run one watcher on ``watch_roots`` and return whether to restart it on the current roots.
 
-    watchfiles raises ``FileNotFoundError`` only while it creates the watcher, for a root that vanished after the
-    dependency graph was published: the roots are computed again and the watcher restarts.
+    Nothing runs before the watcher has started, so a change made from then on is reported: a restarted watcher catches
+    up on what changed while no watcher ran, and the first one announces that it watches and regenerates once if a
+    dependency changed after the last generation read it. watchfiles raises ``FileNotFoundError`` only while it creates
+    the watcher, for a root that vanished after the dependency graph was published: the roots are computed again and
+    the watcher restarts.
     """
     stop_event = threading.Event()
     condition = threading.Condition()
@@ -236,8 +261,13 @@ def _watch_once(
     )
     watcher.start()
     try:
-        if catch_up:
-            _regenerate_after_change(None, context.regenerate)
+        not_failed = _wait_for_start(condition, state)
+        if not catch_up:
+            print(f"Watching {context.watch_path} for changes... (Ctrl+C to stop)")
+        if not_failed and (catch_up or _changed_since_generation(context.dependencies)):
+            _regenerate_after_change(
+                f"Detected changes while {'restarting' if catch_up else 'starting'} the watcher.", context.regenerate
+            )
             if _misses_a_root(context.dependencies, watch_roots):
                 return True
 
@@ -245,7 +275,7 @@ def _watch_once(
             changes, paths = pending
             if context.dependencies._saw_changes(paths):  # noqa: SLF001
                 continue
-            _regenerate_after_change(changes, context.regenerate)
+            _regenerate_after_change(f"Detected changes: {changes}", context.regenerate)
             if _misses_a_root(context.dependencies, watch_roots):
                 return True
     except FileNotFoundError:
@@ -281,13 +311,12 @@ def watch_and_regenerate(
     if force_polling := _force_polling():
         dependencies.enable_polling_fingerprints()
 
-    print(f"Watching {watch_path} for changes... (Ctrl+C to stop)")
-
     watch_context = _WatchContext(
         watchfiles,
         config,
         dependencies,
         regenerate,
+        watch_path,
         watch_delay,
     )
     catch_up = False

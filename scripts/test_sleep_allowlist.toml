@@ -27,5 +27,5 @@ count = 1
 reason = "polling pause while another process writes a case chunk"
 
 ["tests/main/test_main_watch.py"]
-count = 15
+count = 11
 reason = "polling pauses of the watch CLI tests (ready delay, change retries, poll step)"
