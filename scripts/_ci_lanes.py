@@ -90,7 +90,8 @@ class Lane:
 
         An entry runs it where it selects the node, something that holds it or something below it (one parameter of
         the test), and leaves out nothing that holds the deeper of the two: leaving out one parameter still runs the
-        others, and leaving out the one parameter it selects runs nothing.
+        others, and leaving out the one parameter it selects runs nothing. A node may carry a parameter id
+        (``tests/x.py::test_y[guarded]``): an entry that selects another parameter does not run it.
         """
         return any(
             any(
@@ -113,6 +114,11 @@ class Lane:
             excluded=tuple(sorted(set(self.excluded) & set(other.excluded))),
             entries=(*self._entries, *other._entries),
         )
+
+
+UNKNOWN_PARAM_ID = "?"
+"""The id of a parameter whose id the source does not give: no lane path names it, so a lane that selects a parameter
+(``test_x[plain]``) does not run it, while a lane that selects the test (``test_x``) does."""
 
 
 def _deeper(node: str, tests: tuple[str, ...]) -> tuple[str, ...]:

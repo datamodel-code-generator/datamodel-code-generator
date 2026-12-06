@@ -39,7 +39,7 @@ from typing import TYPE_CHECKING, TypeVar
 import tomllib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts._ci_lanes import WORKFLOW, Lane, read_lanes
+from scripts._ci_lanes import UNKNOWN_PARAM_ID, WORKFLOW, Lane, read_lanes
 from scripts._source_model import UNKNOWN, SourceModelError, SourceModule, Unreadable, argument, bases, name_reads
 from tests.units import condition_holds, condition_problem
 
@@ -355,6 +355,11 @@ class Tree:
         return [
             Module(self.root, rel, self.models) for rel in self._python_files(TESTS) if not rel.startswith(TESTS_STORED)
         ]
+
+    @cached_property
+    def test_needs(self) -> tuple[_TestNeed, ...]:
+        """Return the capabilities the tests need, read once for the rules that share them."""
+        return tuple(_test_needs(self))
 
     @cached_property
     def paths(self) -> list[str]:
@@ -960,8 +965,8 @@ def dead_capability(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
     """Report a capability of the table that no lane of the CI matrix has, or every lane has, or only subset lanes lack.
 
     Also a malformed one and an unreadable lane. A capability every lane has never skips; one only subset lanes lack
-    (lanes that run a fixed list of tests, e.g. the formatter subset) skips no test of the suite. The rule does not
-    ask which tests a subset lane lists (`Lane.runs`), so the second case is refused outright.
+    (lanes that run a fixed list of tests, e.g. the formatter subset) skips a test only where such a lane lists a test
+    that needs it (`Lane.runs`): a packager's run of the whole suite on that environment then skips it too.
 
     The lanes and their facts are read from the workflows, ``tox.ini``, ``pyproject.toml`` and ``uv.lock``
     (`scripts/_ci_lanes.py`); a tree without workflows has no lanes and nothing is judged.
@@ -972,6 +977,7 @@ def dead_capability(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
     if (found := _capabilities(tree)) is None:
         return
     yield from found.problems
+    needs = tree.test_needs
     for name, (clauses, _) in found.table.items():
         line = found.lines.get(name, 1)
         if problems := [problem for problem in map(condition_problem, clauses) if problem]:
@@ -983,12 +989,15 @@ def dead_capability(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
             yield Finding(CAPABILITY_HOME, line, "dead-capability", f"{name}: no lane has {' and '.join(clauses)}")
         elif not lacking:
             yield Finding(CAPABILITY_HOME, line, "dead-capability", f"{name}: every lane has it, so no skip fires")
-        elif all(lane.subset for lane in lacking):
+        elif all(lane.subset for lane in lacking) and not any(
+            lane.runs(need.node) for need in needs if name in need.names for lane in lacking
+        ):
             yield Finding(
                 CAPABILITY_HOME,
                 line,
                 "dead-capability",
-                f"{name}: only subset lanes (fixed lists of tests) lack it, so no test of the suite is skipped",
+                f"{name}: only subset lanes (fixed lists of tests) lack it and they run no test that needs it, so no "
+                "skip fires",
             )
 
 
@@ -1064,6 +1073,33 @@ def never_run(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
     """
     if (found := _capabilities(tree)) is None:
         return
+    reported: set[tuple[str, int, int]] = set()
+    for need in tree.test_needs:
+        if (site := (need.rel, need.line, need.column)) not in reported and not found.lanes_with(need.names, need.test):
+            reported.add(site)
+            yield Finding(need.rel, need.line, "never-run", f"{need.site} needs {', '.join(need.names)}")
+
+
+@dataclass(frozen=True)
+class _TestNeed:
+    """The capabilities a test needs at a site: a test function (column -1), or a ``pytest.param`` a test uses."""
+
+    rel: str
+    line: int
+    column: int
+    site: str
+    test: str
+    names: list[str]
+    node: str  # what a lane must select to run it: the test, or the test with the parameter's id (`Lane.runs`)
+
+
+def _test_needs(tree: Tree) -> Iterator[_TestNeed]:
+    """Yield each test that needs capabilities with the capabilities it needs, and each ``pytest.param`` with marks.
+
+    A test's capabilities are those its module's and its classes' ``pytestmark`` and decorators name and its own
+    decorators; a ``pytest.param`` adds those of its ``marks`` to those of each test that parametrizes over it, one
+    need per such test (a param no test's decorator reaches counts as the module's, with the module's marks).
+    """
     for module in _test_modules(tree):
         model = module.model
         owners: dict[ast.AST, list[tuple[str, list[str]]]] = {}
@@ -1074,8 +1110,8 @@ def never_run(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
             for decorator in getattr(scope.node, "decorator_list", []):
                 for node in _with_referenced_values(model, decorator):
                     owners.setdefault(node, []).append((test, names))
-            if names and not found.lanes_with(names, test):
-                yield Finding(module.rel, scope.line, "never-run", f"{scope.qualname} needs {', '.join(names)}")
+            if names:
+                yield _TestNeed(module.rel, scope.line, -1, scope.qualname, test, names, test)
         module_names = _marks_of(model, model.module_scope)
         for node in module.nodes:
             if not (isinstance(node, ast.Call) and model.origin(node.func) == "pytest.param"):
@@ -1083,11 +1119,20 @@ def never_run(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
             marks = next((keyword.value for keyword in node.keywords if keyword.arg == "marks"), None)
             if not (added := _needed(model, marks)):
                 continue
+            param_id = next(
+                (
+                    keyword.value.value
+                    for keyword in node.keywords
+                    if keyword.arg == "id"
+                    and isinstance(keyword.value, ast.Constant)
+                    and isinstance(keyword.value.value, str)
+                ),
+                UNKNOWN_PARAM_ID,
+            )
             for test, consumer in owners.get(node, [(module.rel, module_names)]):
-                if not found.lanes_with([*consumer, *added], test):
-                    names = ", ".join(dict.fromkeys([*consumer, *added]))
-                    yield Finding(module.rel, node.lineno, "never-run", f"pytest.param needs {names}")
-                    break
+                names = list(dict.fromkeys([*consumer, *added]))
+                where = test if test == module.rel else f"{test}[{param_id}]"
+                yield _TestNeed(module.rel, node.lineno, node.col_offset, "pytest.param", test, names, where)
 
 
 @cache

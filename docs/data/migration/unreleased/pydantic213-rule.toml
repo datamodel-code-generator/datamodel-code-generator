@@ -1,0 +1,9 @@
+[[change]]
+id = "pydantic213-rule"
+category = "harness"
+title = "A capability only subset lanes lack stays live where one runs a test needing it"
+summary = "The dead-capability rule's message for a capability only subset lanes lack changed; the package writes the same output"
+refs = ["#7787"]
+covers = [
+    "source_rules/rule_reports_its_site_and_not_the_near_miss[dead-capability].txt",
+]
