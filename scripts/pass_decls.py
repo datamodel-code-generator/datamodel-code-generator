@@ -2386,7 +2386,7 @@ DECISION_DECLS: Final[dict[str, PassDecl]] = {
         Phase.DECIDE,
         Scope.GLOBAL,
         PassKind.TRANSFORM,
-        reads=frozenset({Fact.FIELD_TYPES, Fact.MODEL_KIND}),
+        reads=frozenset({Fact.FIELD_TYPES, Fact.METADATA, Fact.MODEL_KIND}),
         writes=frozenset({Fact.FIELD_TYPES}),
         summary=(
             "Writes the bool members of each union before its first float member, which the union serializer of"
