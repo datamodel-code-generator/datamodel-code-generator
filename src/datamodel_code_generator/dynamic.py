@@ -155,15 +155,20 @@ def _execute_single_module(
 ) -> dict[str, type]:
     """Execute single module code and extract models.
 
-    A named module is registered while its code runs, unless a module of that name exists, because Pydantic looks
-    up the module that parameterizes a generic model. The caller has imported a module of that name that can be
-    imported, so that the code imports from it, not from a registered empty module. With ``register``, the caller has
-    checked that the name is free, and the module, with a spec, stays registered once its code ran.
+    Without ``module_name`` the module has a new name of this process, as split output has: classes of module
+    ``builtins`` would make Pydantic evaluate their annotations in the interpreter's ``builtins`` module, which adds
+    ``__builtins__`` to it. A named module is registered while its code runs, unless a module of that name exists,
+    because Pydantic looks up the module that parameterizes a generic model. The caller has imported a module of that
+    name that can be imported, so that the code imports from it, not from a registered empty module. With
+    ``register``, the caller has checked that the name is free, and the module, with a spec, stays registered once its
+    code ran.
     """
-    namespace: dict[str, Any] = {"__builtins__": builtins.__dict__}
-    if module_name is None:
-        return _run_module_code(code, namespace, include_private_models=include_private_models)
-    namespace |= {"__name__": module_name, "__package__": module_name.rpartition(".")[0]}
+    module_name = _dynamic_package_name(module_name)
+    namespace: dict[str, Any] = {
+        "__builtins__": builtins.__dict__,
+        "__name__": module_name,
+        "__package__": module_name.rpartition(".")[0],
+    }
     if not register and module_name in sys.modules:
         return _run_module_code(code, namespace, include_private_models=include_private_models)
     module = sys.modules[module_name] = types.ModuleType(module_name)
@@ -356,11 +361,7 @@ def _execute_multi_module(
 
 def _extract_models(namespace: dict[str, Any], *, code: str = "", include_private: bool = False) -> dict[str, type]:
     """Extract model and enum classes from namespace."""
-    match namespace.get("__name__"):
-        case str() as module_name:
-            pass
-        case _:
-            module_name = "builtins"
+    module_name = namespace["__name__"]
 
     models: dict[str, type] = {}
     assigned_names: set[str] | None = None

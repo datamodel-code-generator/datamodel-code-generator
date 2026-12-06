@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import builtins
 import gc
 import importlib
 import importlib.util
@@ -172,6 +173,41 @@ def test_asyncapi_dynamic_models() -> None:
     assert models["User"].model_validate({"name": "Alice"}).model_dump(mode="json") == {"name": "Alice"}
 
 
+@pytest.mark.parametrize("cache_size", [0, 128])
+@pytest.mark.parametrize("module_split_mode", [None, ModuleSplitMode.Single])
+@pytest.mark.parametrize("generate_module", [False, True], ids=["models", "module"])
+def test_generation_without_module_name_leaves_builtins_unchanged(
+    generate_module: bool, module_split_mode: ModuleSplitMode | None, cache_size: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Test the generated classes do not get the ``builtins`` module, whose namespace Pydantic would change."""
+    schema = {
+        "$defs": {
+            "Node": {
+                "type": "object",
+                "properties": {"children": {"type": "array", "items": {"$ref": "#/$defs/Node"}}},
+            }
+        },
+        "$ref": "#/$defs/Node",
+    }
+    config = make_config(module_split_mode=module_split_mode)
+    builtins_namespace = vars(builtins)
+    monkeypatch.delitem(builtins_namespace, "__builtins__", raising=False)
+    before = dict(builtins_namespace)
+
+    def generate_classes() -> dict[str, type]:
+        if generate_module:
+            return dict(generate_dynamic_module(schema, config=config, cache_size=cache_size).models)
+        return generate_dynamic_models(schema, config=config, cache_size=cache_size)
+
+    models = generate_classes()
+    generate_classes()
+
+    assert builtins_namespace.keys() ^ before.keys() == set()
+    node = pydantic.TypeAdapter(models["Node"]).validate_python({"children": [{}]})
+    assert node.model_dump(mode="json") == {"children": [{"children": None}]}
+    assert models["Node"].__module__ != "builtins"
+
+
 def test_enum_model() -> None:
     """Test generating model with enum and validating enum values."""
     schema = make_object_schema({"status": {"type": "string", "enum": ["active", "inactive"]}})
@@ -270,8 +306,8 @@ def test_generated_root_model_aliases(
         "shared_root_identity_matches": (models["ZNumber"] is ImportedIntegerRoot) == use_aliases,
         "shared_root_module_unchanged": ImportedIntegerRoot.__module__ == original_module,
         "regular_module_matches": models["PlainObject"].__module__
-        == (f"{module_name}.plain_object" if module_split_mode and module_name else module_name or "builtins")
-        if module_split_mode is None or module_name
+        == (f"{module_name}.plain_object" if module_split_mode and module_name else module_name)
+        if module_name
         else models["PlainObject"].__module__.startswith("_dcg_dynamic_"),
         "imported_target_error": str(error.value),
         "registered_module_restored": sys.modules.get(module_name or "") is registered_module,
