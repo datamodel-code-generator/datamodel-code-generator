@@ -264,7 +264,8 @@ OmitReason: TypeAlias = Literal[
 * ``backend-cannot-express``: the backend has no argument for it (``unique_items`` in Pydantic 2 and msgspec, a
   non-finite bound in msgspec ``Meta``).
 * ``union-mode-inapplicable``: ``union_mode`` on a type that is no union, beside a discriminator, or beside a
-  constraint Pydantic applies around the union (``min_length``, ``ge``, ...).
+  constraint Pydantic applies around the union (``min_length``, ``ge``, ...), or a schema ``union_mode`` that names no
+  Pydantic union mode.
 * ``alias-generator-reproduces``: the model's alias generator gives the same alias.
 * ``validation-aliases``: ``AliasChoices`` replaces the single alias.
 * ``serialization-alias-is-name``: the serialization alias equals the field name.

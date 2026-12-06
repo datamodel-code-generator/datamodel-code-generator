@@ -1360,6 +1360,9 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
 
         The inferred discriminator is kept beside the object (``_inferred_discriminators``), never written into it: a
         ``$ref`` target is one object every reader shares (``SchemaGraphBuilder.schema``).
+
+        A ``union_mode`` is kept as the schema writes it; the Pydantic v2 field takes the mode it names (``UnionMode``,
+        the form ``--union-mode`` stores) and leaves out any other value. The option, applied after the kept keys, wins.
         """
         declared: Mapping[str, object] = obj.extras
         if (inferred := self._inferred_discriminators.get(id(declared))) is not None and inferred[0] is declared:

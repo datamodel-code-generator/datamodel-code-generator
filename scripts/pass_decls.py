@@ -2401,7 +2401,7 @@ DECISION_DECLS: Final[dict[str, PassDecl]] = {
         ),
         condition="--order-bool-before-float-union-members, without --union-mode left_to_right",
         module="parser/_union_member_order.py",
-        writer_methods=("order_union_members", "order_additional_properties_members"),
+        writer_methods=("keeps_written_order", "order_union_members", "order_additional_properties_members"),
     ),
 }
 """The declaration of each decision of the decision registries (``parser/_phases.py``), by the name its spec gives."""

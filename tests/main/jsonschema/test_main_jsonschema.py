@@ -13413,7 +13413,9 @@ def test_main_jsonschema_combined_nullable_without_type(output_file: Path) -> No
 The `--union-mode` flag sets Pydantic's `union_mode` on generated union fields.
 Discriminated unions are not given a `union_mode`: Pydantic validates them by
 their discriminator tag, a separate mode that cannot be combined with
-`smart` or `left_to_right`.""",
+`smart` or `left_to_right`. A schema `union_mode` that a field keeps with
+`--field-extra-keys union_mode` is written the same way; `--union-mode` wins
+when both are set.""",
     input_schema="jsonschema/combine_any_of_object.json",
     cli_args=["--union-mode", "left_to_right", "--output-model-type", "pydantic_v2.BaseModel"],
     golden_output="jsonschema/main_jsonschema/combine_any_of_object[left_to_right-pydantic_v2.BaseModel].py",
@@ -13617,6 +13619,7 @@ def test_main_jsonschema_field_extras_field_include_all_keys(output_file: Path) 
 
 @pytest.mark.cli_doc(
     options=["--field-extra-keys"],
+    primary=True,
     option_description="""Include specific extra keys in Field() definitions.
 
 The `--field-extra-keys` flag configures the code generation behavior.""",

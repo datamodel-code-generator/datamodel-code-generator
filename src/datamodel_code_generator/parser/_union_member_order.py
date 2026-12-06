@@ -16,7 +16,9 @@ members is neither. A root model, a container, a ``Literal``, an Enum and an obj
 
 Pydantic tries the members of a union under ``--union-mode left_to_right`` in the order they are written, where a bool
 member before a float one would read the numbers 0 and 1 as booleans, so the decision does not run under that mode
-even with the option.
+even with the option, and leaves alone the own union of a field whose ``union_mode`` is ``left_to_right``, a schema
+keyword kept with ``--field-extra-keys`` (``JsonSchemaParser.get_field_extras``); a union inside a container of that
+field is validated in smart mode and is ordered.
 Every write goes to a copy of the field's type tree (``_DecisionWriter.order_union_members``), so the nodes other
 fields share keep their order; the generated client and server read the order from the models they name.
 """
@@ -163,14 +165,24 @@ def _order_bool_before_float_union_members(facts: FinalFacts, writer: _DecisionW
     """Write the bool members of every union of a live model before its float members.
 
     Every type is planned before the first write: the fields of each live model (the value of a type alias or root
-    model is a field) and the types of its additional properties (a TypedDict's ``extra_items``).
+    model is a field) and the types of its additional properties (a TypedDict's ``extra_items``). A field whose own
+    ``union_mode`` is ``left_to_right`` (a schema keyword kept as a field extra) keeps the order its own union is
+    written in (``_DecisionWriter.keeps_written_order``); a union inside a container of the field is validated in
+    smart mode and is ordered.
     """
     kinds = _Kinds(facts)
     fields = [
         (model, field, rewrites)
         for model in facts.live_models
         for field in model.fields
-        if (rewrites := [rewrite for union in union_roots(field.data_type) for rewrite in kinds.rewrites(union)])
+        if (
+            rewrites := [
+                rewrite
+                for union in union_roots(field.data_type)
+                if not (union is field.data_type and writer.keeps_written_order(field))
+                for rewrite in kinds.rewrites(union)
+            ]
+        )
     ]
     extras = [
         (model, extra, rewrites)

@@ -21,6 +21,8 @@ from typing_extensions import ReadOnly, TypedDict, final
 
 from datamodel_code_generator._model_keys import model_key_of
 from datamodel_code_generator._records import record
+from datamodel_code_generator.enums import UnionMode
+from datamodel_code_generator.types import _union_members
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Iterable, Mapping, Sequence
@@ -277,6 +279,15 @@ class _DecisionWriter:
         self._set_members(rewrites, copies)
         self._merged_str_like_unions.append((model, field, tuple(merged)))
         self._mark_changed(model)
+
+    @staticmethod
+    def keeps_written_order(field: DataModelFieldBase) -> bool:
+        """Return whether Pydantic tries the members of the own union of ``field`` in the order they are written.
+
+        That is so when its ``union_mode``, a schema keyword kept as a field extra, is ``left_to_right``
+        (``_union_member_order.py``); a union inside a container of the field is validated in smart mode.
+        """
+        return field.extras.get("union_mode") is UnionMode.left_to_right and bool(_union_members(field.data_type))
 
     def order_union_members(
         self,

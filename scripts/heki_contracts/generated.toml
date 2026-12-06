@@ -1442,8 +1442,8 @@ references = "ignore"
 subclasses = true
 
 [[call-owners]]
-name = "decision-writer:order_union_members +1"
-targets = ["datamodel_code_generator.parser._phases:_DecisionWriter.order_union_members", "datamodel_code_generator.parser._phases:_DecisionWriter.order_additional_properties_members"]
+name = "decision-writer:keeps_written_order +2"
+targets = ["datamodel_code_generator.parser._phases:_DecisionWriter.keeps_written_order", "datamodel_code_generator.parser._phases:_DecisionWriter.order_union_members", "datamodel_code_generator.parser._phases:_DecisionWriter.order_additional_properties_members"]
 allowed-callers = ["datamodel_code_generator.parser._union_member_order:*"]
 attribution = "call-graph"
 unresolved = "report"

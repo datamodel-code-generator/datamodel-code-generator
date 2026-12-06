@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Gauge",
+  "type": "object",
+  "$defs": {
+    "Value": {"anyOf": [{"type": "number"}, {"type": "boolean"}], "union_mode": "left_to_right"}
+  },
+  "properties": {
+    "count": {"type": "integer"},
+    "value": {"$ref": "#/$defs/Value"}
+  }
+}
