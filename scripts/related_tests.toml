@@ -269,6 +269,13 @@ tests = [
 ]
 
 [[rule]]
+id = "runtime-import-report"
+prs = [7819]
+incident = "a client runtime change added two standard library imports; the stored runtime import report moved and no selected test ran it"
+paths = ["src/datamodel_code_generator/_runtime/*"]
+tests = ["tests/model_codecs/test_wire_values.py::test_runtime_imports_stay_embeddable"]
+
+[[rule]]
 id = "client-runtime-e2e"
 prs = [6600, 6636]
 incident = "the client runtime and plans ran only in client-e2e: a changed websocket line and new scenario calls were missed by the full suite"
