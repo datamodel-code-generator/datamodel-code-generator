@@ -880,12 +880,12 @@ def _test_names(root: Path, head: str | None, path: str) -> frozenset[str] | Non
 
 
 def _is_defined(nodeid: str, defined: dict[str, frozenset[str] | None]) -> bool:
-    """Whether the head holds the node id's file and test; a parameter id and an unreadable file keep the id."""
+    """Whether the head holds the node id's file and test (a parameter id by its function); unreadable files keep it."""
     file, _, test = nodeid.partition("::")
     if file not in defined:
         return False
     names = defined[file]
-    return names is None or "[" in test or test in names
+    return names is None or test.partition("[")[0] in names
 
 
 def _map_answer(root: Path, base: str, head: str | None, depmap: DependencyMap) -> MapAnswer:
