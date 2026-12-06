@@ -626,7 +626,9 @@ def conjoined_item_schemas(parser: AllOfValuesHost, parts: Sequence[JsonSchemaOb
     None for fewer than two, an ``items`` that is no single schema, item schemas of which one is no scalar schema
     (``_unmergeable_item_schema``: ``SCALAR_ITEM_KEYWORDS``, and no ``$ref`` that ``--external-ref-mapping`` maps), and
     a merge that may admit a value one of them rejects, such as one keeping a single ``$ref`` of two. It stands at the
-    first item schema.
+    first item schema. A merge that keeps a ``$ref`` beside other keywords is that schema merged with them as the
+    intersection (``_CONJUNCTION_PARTS_KEY``), whatever the dialect: they are members of the allOf, not keywords the
+    document writes beside the ``$ref``, which a reader may replace the target's by.
     """
     items = [part.items for part in parts if part.items is not None]
     schemas = [item for item in items if isinstance(item, JsonSchemaObject)]
@@ -644,7 +646,13 @@ def conjoined_item_schemas(parser: AllOfValuesHost, parts: Sequence[JsonSchemaOb
     )
     if not all(_schema_implies(merged, dump, same_document=same_document) for dump in dumps):
         return None
-    return _located(merged, schemas[0].schema_location)
+    located = _located(merged, schemas[0].schema_location)
+    if not (merged.get("$ref") and len(merged) > 1):
+        return located
+    conjunction = parser.SCHEMA_OBJECT_TYPE.model_validate(located)
+    _schema_refs.mark_conjunction_parts(conjunction)
+    resolved = _schema_refs.merge_ref_with_schema(parser, conjunction).model_dump(exclude_unset=True, by_alias=True)
+    return _located(resolved, conjunction.schema_location)
 
 
 def _unmergeable_item_schema(parser: AllOfValuesHost, schema: JsonSchemaObject) -> bool:
@@ -697,6 +705,30 @@ def output_enforced_value_keywords(
     types, null, constraints, written = parser._enforced_value_keywords(schema)
     checked = parser._output_model_context.checks_constraints and not (schema.enum or "const" in schema.extras)
     return types, null, constraints if checked else {}, written
+
+
+def _same_enforced_keywords(
+    left: tuple[frozenset[str], bool, Mapping[str, object], Mapping[str, object]],
+    right: tuple[frozenset[str], bool, Mapping[str, object], Mapping[str, object]],
+) -> bool:
+    """Return whether two schemas enforce the same (``_enforced_value_keywords``), their literals by JSON kind.
+
+    Python equality takes ``True`` for ``1`` and ``False`` for ``0``, which JSON equality (``json_values_equal``) does
+    not, so a schema whose ``enum`` holds ``[1]`` enforces less than one whose ``enum`` holds ``[true, 1]``. Of two
+    values Python equates, a bool and a number are the only ones JSON tells apart, which ``_same_bool_kinds`` compares:
+    ``json_values_equal`` itself would take a value outside JSON, such as a date a YAML default holds, as equal to
+    nothing, not even to itself.
+    """
+    return left == right and _same_bool_kinds(left[3], right[3])
+
+
+def _same_bool_kinds(left: object, right: object) -> bool:
+    """Return whether two values Python equates hold a bool in the same places."""
+    if isinstance(left, dict) and isinstance(right, dict):
+        return all(_same_bool_kinds(value, right[key]) for key, value in left.items())
+    if isinstance(left, list) and isinstance(right, list):
+        return all(map(_same_bool_kinds, left, right))
+    return isinstance(left, bool) is isinstance(right, bool)
 
 
 def layers_on_reference(parser: AllOfValuesHost, target: JsonSchemaObject, keys: Collection[str]) -> bool:
@@ -792,13 +824,17 @@ def reference_site_value(
     if not fails and (
         not satisfiable
         or not parser.config.use_site_models_for_constrained_refs
-        or output_enforced_value_keywords(parser, parser.SCHEMA_OBJECT_TYPE.model_validate({**target_dump, **written}))
-        == output_enforced_value_keywords(parser, intersection)
+        or _same_enforced_keywords(
+            output_enforced_value_keywords(
+                parser, parser.SCHEMA_OBJECT_TYPE.model_validate({**target_dump, **written})
+            ),
+            output_enforced_value_keywords(parser, intersection),
+        )
     ):
         return None
     enforced = parser._enforced_value_keywords(intersection)
     target_enforced = parser._enforced_value_keywords(target)
-    if len(refs) == 1 and enforced == target_enforced and not decoded:
+    if len(refs) == 1 and _same_enforced_keywords(enforced, target_enforced) and not decoded:
         return parts, {"$ref": refs[0]}
     value = intersection.model_dump(exclude_unset=True, by_alias=True)
     added = _added_constraints(intersection, target_dump)
@@ -806,6 +842,7 @@ def reference_site_value(
         parser.field_constraints
         and len(refs) == 1
         and (enforced[0], enforced[1], enforced[3]) == (target_enforced[0], target_enforced[1], target_enforced[3])
+        and _same_bool_kinds(enforced[3], target_enforced[3])
         and layers_on_reference(parser, target, added)
     ):
         return parts, {"allOf": [{"$ref": refs[0]}], **added}
@@ -919,7 +956,9 @@ def all_of_reference_value_schema(parser: AllOfValuesHost, site: ValueSite) -> J
     if layers_on_reference(parser, target, constraints):
         return None
     intersection = intersect_typed_value_parts(parser, parts, named_location(obj.schema_location, "allOf"))
-    if len(refs) == 1 and parser._enforced_value_keywords(intersection) == parser._enforced_value_keywords(target):
+    if len(refs) == 1 and _same_enforced_keywords(
+        parser._enforced_value_keywords(intersection), parser._enforced_value_keywords(target)
+    ):
         return parser._schema_object({"$ref": refs[0]})
     return intersection
 
@@ -1792,9 +1831,11 @@ def _value_or_reference(
     if (
         len(refs) == 1
         and (target_parts := reference_value_parts(parser, refs[0])) is not None
-        and parser._enforced_value_keywords(intersection)
-        == parser._enforced_value_keywords(
-            intersect_typed_value_parts(parser, target_parts, None, item_schemas=item_schemas)
+        and _same_enforced_keywords(
+            parser._enforced_value_keywords(intersection),
+            parser._enforced_value_keywords(
+                intersect_typed_value_parts(parser, target_parts, None, item_schemas=item_schemas)
+            ),
         )
     ):
         return {"$ref": refs[0]}

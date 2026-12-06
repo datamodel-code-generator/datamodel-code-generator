@@ -16881,6 +16881,10 @@ def test_main_jsonschema_allof_enum_member_of_untyped_ref_forms(
         pytest.param("draft7_ref_sibling", ["ab"], ["a"], "string_too_short", id="draft7-ref-sibling"),
         pytest.param("same_item_ref", ["abc"], ["abc", "abc", "abc"], "too_long", id="same-item-ref"),
         pytest.param("three_items", ["a"], [""], "string_too_short", id="three-items"),
+        pytest.param("ref_sibling_bound", ["ab"], ["abc"], "string_too_long", id="ref-sibling-bound"),
+        pytest.param("draft7_ref_sibling_bound", ["abc"], ["abcd"], "string_too_long", id="draft7-ref-sibling-bound"),
+        pytest.param("ref_sibling_minimum", [5], [4], "greater_than_equal", id="ref-sibling-minimum"),
+        pytest.param("ref_sibling_minimum", [9], [10], "less_than_equal", id="ref-sibling-maximum"),
     ],
 )
 def test_main_jsonschema_allof_array_ref_items_intersected(
@@ -16891,7 +16895,10 @@ def test_main_jsonschema_allof_array_ref_items_intersected(
     Up to 0.108.0 ``ShortTags`` was a model without fields, which rejects every list. The item schemas are merged as
     allOf members where each of them holds only scalar keywords (``SCALAR_ITEM_KEYWORDS``) and the merge implies each
     of them, and a ``$ref`` in them is one reference only where every item schema is read from the document of the
-    site: in draft 7 too, three of them, and the same ``$ref`` twice.
+    site: in draft 7 too, three of them, and the same ``$ref`` twice. An item schema that is a ``$ref`` beside the
+    keywords of another member is that schema intersected with them (``ref-sibling-bound``, in draft 7 too, and
+    ``ref-sibling-minimum``): a ``$ref`` with a sibling bound the item parse reads would have the sibling replace the
+    bound of the target (``list[constr(max_length=3)]`` accepts ``"abc"``).
     """
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "allof_array_items_intersected" / f"{case}.json",
@@ -16909,6 +16916,31 @@ def test_main_jsonschema_allof_array_ref_items_intersected(
         valid_json=json.dumps(valid),
         invalid_json=json.dumps(invalid),
         expected_error_type=error_type,
+    )
+
+
+def test_main_jsonschema_allof_array_items_enum_not_reused_across_json_kinds(output_file: Path) -> None:
+    """Test an ``enum`` is reused from a ``$ref`` only where it holds the same JSON values (#7450).
+
+    The merged item schema of ``ShortTags`` is ``enum: [1, 1]``, which Python equates with the ``[true, 1]`` of
+    ``Base``; JSON does not (``true`` is no number), so ``ShortTags`` is its own enum and not ``Base``, whose
+    ``BaseEnum`` has a ``true`` member. A model that takes ``true`` for ``1`` anyway (pydantic) shows no difference in
+    a payload; the stored output does.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "allof_array_items_intersected" / "enum_kinds.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--formatters", "builtin", "--disable-timestamp"],
+        force_exec_validation=True,
+    )
+    assert_generated_model_json_validation(
+        output_file,
+        module_name="allof_array_items_enum_kinds",
+        model_name="ShortTags",
+        valid_json=json.dumps([1]),
+        invalid_json=json.dumps([2]),
+        expected_error_type="enum",
     )
 
 
