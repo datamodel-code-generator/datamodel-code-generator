@@ -18,6 +18,8 @@ from datamodel_code_generator._document_reader import ArrayIndexOutOfRangeError,
 from datamodel_code_generator._json_pointer import decode_token, fragment_pointer, is_pointer_fragment
 from datamodel_code_generator._json_schema import (
     INSTANCE_DATA_KEYWORDS,
+    MODELED_SCHEMA_MAPS,
+    SCHEMA_MAP_KEYS,
     SCHEMA_POSITIONS,
     admitted_types,
     json_value_type,
@@ -25,9 +27,16 @@ from datamodel_code_generator._json_schema import (
 )
 from datamodel_code_generator._openapi_objects import OBJECT_MEMBERS
 from datamodel_code_generator._source import YamlValue  # noqa: TC001 - Public annotations support get_type_hints().
-from datamodel_code_generator.parser._intersection import ENUM_ENTRY_NAMES, intersect_keywords, kept_enum_entries
+from datamodel_code_generator.parser._intersection import (
+    ENUM_ENTRY_NAMES,
+    INTERSECTED_KEYWORDS,
+    bounds_admit_no_value,
+    intersect_keywords,
+    kept_enum_entries,
+)
+from datamodel_code_generator.parser._intersection import json_values_equal as _json_literal_values_equal
 from datamodel_code_generator.parser._null_facts import dump_null_sources, resolve_null_facts
-from datamodel_code_generator.parser._schema_object import JsonSchemaObject, _type_null_sources
+from datamodel_code_generator.parser._schema_object import _ANNOTATION_KEYWORDS, JsonSchemaObject, _type_null_sources
 from datamodel_code_generator.types import DataType, UnionIntFloat
 
 if TYPE_CHECKING:
@@ -128,6 +137,85 @@ def _intersect_dumps(
         legacy_rows=legacy_rows,
         admits_value=_json_value_admitted if removes_enum_outside_type else None,
     )
+
+
+_IMPLIED_SUBSCHEMA_KEYWORDS = frozenset({"items", "propertyNames"})
+_UNMATCHED_SCHEMA_KEYWORDS = frozenset(schema_positions("unmatched"))
+
+
+def _schema_keywords(schema: object) -> dict[str, Any] | None:
+    """Return the dumped keywords of a schema that assert something (``true`` as ``{}``), or None for ``false``."""
+    if schema is True:
+        return {}
+    if not isinstance(schema, dict):
+        return None
+    return {key: value for key, value in schema.items() if key not in _ANNOTATION_KEYWORDS}
+
+
+def _writes_reference(keywords: dict[str, Any]) -> bool:
+    """Return whether dumped schema keywords write a reference, whose target depends on the document read."""
+    return any(keyword in keywords for keyword in ("$ref", "$dynamicRef", "$recursiveRef"))
+
+
+def _schema_implies(declared: object, other: object, *, same_document: bool) -> bool:
+    """Return whether every value the dumped schema ``declared`` accepts is shown to meet the dumped schema ``other``.
+
+    ``intersect_keywords`` decides the keywords it intersects (bounds, ``multipleOf``, ``uniqueItems``, ``required``,
+    ``pattern``, ``type``, null and ``enum``): ``other`` adds nothing there when the intersection is ``declared``'s
+    own value. ``items``, ``propertyNames`` and the schemas of ``properties`` and ``patternProperties`` follow this rule
+    recursively, and ``additionalProperties`` where both name the same properties and patterns. ``other`` adds
+    nothing with any other keyword applied to the values the others leave (``additionalItems``,
+    ``unevaluatedItems``, ``unevaluatedProperties``) only when it is ``true``, and with every other keyword only
+    when ``declared`` writes the same value. A schema whose own bounds admit no value adds that to ``declared``,
+    and a ``$ref`` of ``other`` is the same reference only when both schemas are read from one document
+    (``same_document``).
+    """
+    if (other_keywords := _schema_keywords(other)) == {} or declared is False:
+        return True
+    if other_keywords is None or (declared_keywords := _schema_keywords(declared)) is None:
+        return False
+    if (not same_document and _writes_reference(other_keywords)) or (
+        bounds_admit_no_value(other_keywords) and not bounds_admit_no_value(declared_keywords)
+    ):
+        return False
+    intersection = _intersect_dumps([declared_keywords, other_keywords], {**other_keywords, **declared_keywords})
+    return (
+        not intersection.unsatisfiable
+        and not intersection.untaken_patterns
+        and intersection.keywords == declared_keywords
+        and all(
+            _keyword_implies(keyword, declared_keywords, other_keywords, same_document=same_document)
+            for keyword in other_keywords
+            if keyword not in INTERSECTED_KEYWORDS
+        )
+    )
+
+
+def _keyword_implies(keyword: str, declared: dict[str, Any], other: dict[str, Any], *, same_document: bool) -> bool:
+    """Return whether the value of one keyword of ``other``, which ``declared`` also writes, adds no assertion."""
+    declared_value = declared[keyword]
+    other_value = other[keyword]
+    if keyword in SCHEMA_MAP_KEYS and isinstance(other_value, dict):
+        return isinstance(declared_value, dict) and all(
+            _schema_implies(declared_value[name], schema, same_document=same_document)
+            if name in declared_value
+            else _schema_keywords(schema) == {}
+            for name, schema in other_value.items()
+        )
+    if keyword in _IMPLIED_SUBSCHEMA_KEYWORDS and not isinstance(other_value, list):
+        return _schema_implies(declared_value, other_value, same_document=same_document)
+    if keyword in _UNMATCHED_SCHEMA_KEYWORDS:
+        return _schema_keywords(other_value) == {} or (
+            keyword == "additionalProperties"
+            and all(set(declared.get(names) or ()) == set(other.get(names) or ()) for names in MODELED_SCHEMA_MAPS)
+            and _schema_implies(declared_value, other_value, same_document=same_document)
+        )
+    if keyword == JsonSchemaObject.__extra_key__ and isinstance(other_value, dict):
+        return isinstance(declared_value, dict) and all(
+            key in declared_value and _json_literal_values_equal(declared_value[key], value)
+            for key, value in other_value.items()
+        )
+    return _json_literal_values_equal(declared_value, other_value)
 
 
 class _IntersectionReader(Protocol):

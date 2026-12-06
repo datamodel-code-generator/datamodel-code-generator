@@ -23,11 +23,8 @@ from datamodel_code_generator._constraint_applicability import constrained_type_
 from datamodel_code_generator._container_kinds import ARRAYS, ITEM_CONTAINERS, MAPPINGS
 from datamodel_code_generator._json_pointer import document_part
 from datamodel_code_generator._json_schema import (
-    MODELED_SCHEMA_MAPS,
-    SCHEMA_MAP_KEYS,
     admitted_types,
     json_value_key,
-    schema_positions,
 )
 from datamodel_code_generator._regex_syntax import python_rejects
 from datamodel_code_generator.enums import AliasGenerator
@@ -61,12 +58,9 @@ from datamodel_code_generator.model.runtime_validation import (
 from datamodel_code_generator.parser import _inherited_schemas, _schema_refs, _value_keywords
 from datamodel_code_generator.parser._inherited_schemas import InheritedSchemasHost
 from datamodel_code_generator.parser._intersection import (
-    INTERSECTED_KEYWORDS,
-    bounds_admit_no_value,
     declared_types,
     intersect_enum_values,
 )
-from datamodel_code_generator.parser._intersection import json_values_equal as _json_literal_values_equal
 from datamodel_code_generator.parser._naming import composed_name
 from datamodel_code_generator.parser._object_maps import with_item_null
 from datamodel_code_generator.parser._passes._shared import (
@@ -74,13 +68,13 @@ from datamodel_code_generator.parser._passes._shared import (
     DataModelTypeHost,
     TargetPythonVersionHost,
 )
-from datamodel_code_generator.parser._schema_object import _ANNOTATION_KEYWORDS, JsonSchemaObject, _is_false_all_of
+from datamodel_code_generator.parser._schema_object import JsonSchemaObject, _is_false_all_of
 from datamodel_code_generator.parser._schema_reading import (
     _constraint_values,
-    _intersect_dumps,
     _is_object_only_type,
     _json_value_admitted,
     _schema_dump,
+    _schema_implies,
 )
 from datamodel_code_generator.parser.base import get_special_path
 from datamodel_code_generator.python_literal import stable_repr
@@ -316,7 +310,6 @@ class SchemaValidatorsHost(
         """Return the raw container shape needed for one relative uniqueItems path: an array for an item step."""
 
 
-_IMPLIED_SUBSCHEMA_KEYWORDS = frozenset({"items", "propertyNames"})
 _CONSTANT_TYPES = frozenset({"boolean", "integer", "number"})
 _PathRule: TypeAlias = UniqueItemsRule | ConstantTypesRule | ContainsRule | RequiredGroupsPathRule
 _Rule = TypeVar("_Rule")
@@ -341,9 +334,6 @@ _CONTAINS_MATCHER_KEYWORDS = frozenset({
 })
 
 
-_UNMATCHED_SCHEMA_KEYWORDS = frozenset(schema_positions("unmatched"))
-
-
 def customizes_models(config: JSONSchemaParserConfig) -> bool:
     """Return whether the run customizes the models: a base class, a base class map, custom templates or template data.
 
@@ -353,81 +343,6 @@ def customizes_models(config: JSONSchemaParserConfig) -> bool:
         any((config.base_class, config.base_class_map, config.custom_template_dir))
         or config.extra_template_data is not None
     )
-
-
-def _schema_keywords(schema: object) -> dict[str, Any] | None:
-    """Return the dumped keywords of a schema that assert something (``true`` as ``{}``), or None for ``false``."""
-    if schema is True:
-        return {}
-    if not isinstance(schema, dict):
-        return None
-    return {key: value for key, value in schema.items() if key not in _ANNOTATION_KEYWORDS}
-
-
-def _writes_reference(keywords: dict[str, Any]) -> bool:
-    """Return whether dumped schema keywords write a reference, whose target depends on the document read."""
-    return any(keyword in keywords for keyword in ("$ref", "$dynamicRef", "$recursiveRef"))
-
-
-def _schema_implies(declared: object, other: object, *, same_document: bool) -> bool:
-    """Return whether every value the dumped schema ``declared`` accepts is shown to meet the dumped schema ``other``.
-
-    ``intersect_keywords`` decides the keywords it intersects (bounds, ``multipleOf``, ``uniqueItems``, ``required``,
-    ``pattern``, ``type``, null and ``enum``): ``other`` adds nothing there when the intersection is ``declared``'s
-    own value. ``items``, ``propertyNames`` and the schemas of ``properties`` and ``patternProperties`` follow this rule
-    recursively, and ``additionalProperties`` where both name the same properties and patterns. ``other`` adds
-    nothing with any other keyword applied to the values the others leave (``additionalItems``,
-    ``unevaluatedItems``, ``unevaluatedProperties``) only when it is ``true``, and with every other keyword only
-    when ``declared`` writes the same value. A schema whose own bounds admit no value adds that to ``declared``,
-    and a ``$ref`` of ``other`` is the same reference only when both schemas are read from one document
-    (``same_document``).
-    """
-    if (other_keywords := _schema_keywords(other)) == {} or declared is False:
-        return True
-    if other_keywords is None or (declared_keywords := _schema_keywords(declared)) is None:
-        return False
-    if (not same_document and _writes_reference(other_keywords)) or (
-        bounds_admit_no_value(other_keywords) and not bounds_admit_no_value(declared_keywords)
-    ):
-        return False
-    intersection = _intersect_dumps([declared_keywords, other_keywords], {**other_keywords, **declared_keywords})
-    return (
-        not intersection.unsatisfiable
-        and not intersection.untaken_patterns
-        and intersection.keywords == declared_keywords
-        and all(
-            _keyword_implies(keyword, declared_keywords, other_keywords, same_document=same_document)
-            for keyword in other_keywords
-            if keyword not in INTERSECTED_KEYWORDS
-        )
-    )
-
-
-def _keyword_implies(keyword: str, declared: dict[str, Any], other: dict[str, Any], *, same_document: bool) -> bool:
-    """Return whether the value of one keyword of ``other``, which ``declared`` also writes, adds no assertion."""
-    declared_value = declared[keyword]
-    other_value = other[keyword]
-    if keyword in SCHEMA_MAP_KEYS and isinstance(other_value, dict):
-        return isinstance(declared_value, dict) and all(
-            _schema_implies(declared_value[name], schema, same_document=same_document)
-            if name in declared_value
-            else _schema_keywords(schema) == {}
-            for name, schema in other_value.items()
-        )
-    if keyword in _IMPLIED_SUBSCHEMA_KEYWORDS and not isinstance(other_value, list):
-        return _schema_implies(declared_value, other_value, same_document=same_document)
-    if keyword in _UNMATCHED_SCHEMA_KEYWORDS:
-        return _schema_keywords(other_value) == {} or (
-            keyword == "additionalProperties"
-            and all(set(declared.get(names) or ()) == set(other.get(names) or ()) for names in MODELED_SCHEMA_MAPS)
-            and _schema_implies(declared_value, other_value, same_document=same_document)
-        )
-    if keyword == JsonSchemaObject.__extra_key__ and isinstance(other_value, dict):
-        return isinstance(declared_value, dict) and all(
-            key in declared_value and _json_literal_values_equal(declared_value[key], value)
-            for key, value in other_value.items()
-        )
-    return _json_literal_values_equal(declared_value, other_value)
 
 
 def _ref_siblings_read(parser: SchemaValidatorsHost, schema: JsonSchemaObject) -> bool:
