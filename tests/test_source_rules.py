@@ -424,6 +424,49 @@ TREES: dict[str, dict[str, str]] = {
             from .home import _y
         """,
     },
+    "third-party-private-import": {
+        f"{PACKAGE}/dependencies.py": """
+            import dependency._cache
+            import dependency.api as _api
+            from dependency import _helper, public
+            from dependency._internal.store import Store
+            from dependency._internal import *
+            from _dependency_core import value
+            import importlib
+
+            importlib.import_module("dependency._lazy")
+        """,
+        "tests/test_dependencies.py": """
+            from dependency.api import _check
+        """,
+        "scripts/tool.py": """
+            from dependency import _tool
+        """,
+        f"{PACKAGE}/near_misses.py": """
+            import dependency
+            import dependency.api
+            import os._private_stub
+            import _thread
+            import importlib
+            from . import _sibling
+            from ._sibling import _name
+            from .. import _parent
+            from dependency import __version__, public
+            from dependency.__main__ import main
+            from dependency.api import public as _renamed
+            from datamodel_code_generator import _types
+            from datamodel_code_generator._types import _Field
+            from tests import _helpers
+            from tests.conftest import _fixture
+            from scripts._source_model import _private
+            from collections import _count_elements
+            from model._internal import Result
+            from _typeshed import DataclassInstance
+
+            importlib.import_module("dependency.api")
+            importlib.import_module(f"dependency._{dependency}")
+        """,
+    },
     "globals-registry": {
         f"{PACKAGE}/lazy.py": """
             VALUE = 1

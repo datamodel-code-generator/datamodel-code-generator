@@ -16,7 +16,7 @@ from .home import (  # noqa: F401
 )
 from .home import _named  # ruff: ignore[unused-import]
 from .home import _read, _shadowed  # noqa: F401
-import _plain.module as _alias  # noqa: F401
+import os.path as _alias  # noqa: F401
 from .home import __dunder__  # noqa: F401
 from .home import public  # noqa: F401
 

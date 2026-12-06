@@ -8,6 +8,7 @@ scripts/check_source_rules.py: hook .pre-commit-config.yaml, ratchet
 scripts/check_source_rules.py::doc-citations: ratchet
 scripts/check_source_rules.py::ellipsis-statement: ratchet
 scripts/check_source_rules.py::private-reexport: ratchet
+scripts/check_source_rules.py::third-party-private-import: ratchet
 scripts/check_source_rules.py::globals-registry: ratchet
 scripts/check_source_rules.py::unused-private-global: ratchet
 scripts/check_source_rules.py::redundant-local-import: ratchet

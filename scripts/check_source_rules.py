@@ -501,6 +501,34 @@ def private_reexport(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
                 yield Finding(module.rel, item.alias.lineno, "private-reexport", item.bound)
 
 
+def _private_part(name: str) -> bool:
+    """Whether ``name`` starts with an underscore and is no dunder."""
+    return name.startswith("_") and not (name.startswith("__") and name.endswith("__"))
+
+
+def third_party_private_import(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
+    """Report an import of a private module or name of a package that is neither first-party nor the standard library.
+
+    A part of the dotted module path or the imported name starts with ``_`` and is no dunder. ``_typeshed`` (the type
+    checkers' stub-only module) counts as the standard library and ``model`` as the package the tests generate and
+    import. Not ruff's PLC2701: it also flags first-party private names, which the tests use on purpose.
+
+    Review class: a test or script that breaks on the next release of a dependency (#7792, inline-snapshot's private
+    modules).
+    """
+    first_party = {PACKAGE_NAME, TESTS, "scripts", "_typeshed", "model", *sys.stdlib_module_names}
+    for module in (*tree.package, *tree.tests, *tree.scripts):
+        for item in module.model.imports:
+            if item.level or not isinstance(item.source, str) or item.source.split(".")[0] in first_party:
+                continue
+            parts = item.source.split(".")
+            if item.kind == "from" and item.alias is not None:
+                parts.append(item.alias.name)
+            if any(_private_part(part) for part in parts):
+                line = item.alias.lineno if item.alias is not None else item.node.lineno
+                yield Finding(module.rel, line, "third-party-private-import", ".".join(parts))
+
+
 def _enclosing_function(scope: Scope | None) -> str | None:
     """Return the name of the function whose code runs ``scope`` (the nearest ``def``), None outside any."""
     while scope is not None and scope.kind != "function":
@@ -2235,6 +2263,11 @@ RULES: tuple[Rule, ...] = (
         "private-reexport",
         private_reexport,
         "import the private name from the module that defines it in every importer, then delete this import",
+    ),
+    Rule(
+        "third-party-private-import",
+        third_party_private_import,
+        "import the public name the package documents, or ask its maintainers for one; never its private modules",
     ),
     Rule(
         "globals-registry",

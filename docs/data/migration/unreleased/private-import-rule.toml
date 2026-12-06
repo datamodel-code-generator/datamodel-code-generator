@@ -1,0 +1,7 @@
+[[change]]
+id = "private-import-rule"
+extends = "stored-output-name-source-rules"
+covers = [
+    "checks_are_run/every_check_runs_on_the_tree.txt",
+    "source_rules/counts_are_printed_as_ratchet_keys.txt",
+]
