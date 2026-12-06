@@ -1,0 +1,21 @@
+# pets-protocols pydantic_v2.BaseModel
+  APIConnectionError copy=same deepcopy=same pickle2=same pickle3=same pickle4=same pickle5=same
+  APIStatusError copy=same deepcopy=same pickle2=same pickle3=same pickle4=same pickle5=same
+  APITimeoutError copy=same deepcopy=same pickle2=same pickle3=same pickle4=same pickle5=same
+  AuthenticationError copy=same deepcopy=same pickle2=same pickle3=same pickle4=same pickle5=same
+  BadRequestError copy=same deepcopy=same pickle2=same pickle3=same pickle4=same pickle5=same
+  ConfigurationError copy=same deepcopy=same pickle2=same pickle3=same pickle4=same pickle5=same
+  ConflictError copy=same deepcopy=same pickle2=same pickle3=same pickle4=same pickle5=same
+  DecodeError copy=same deepcopy=same pickle2=same pickle3=same pickle4=same pickle5=same
+  InternalServerError copy=same deepcopy=same pickle2=same pickle3=same pickle4=same pickle5=same
+  KnownReasonError copy=same deepcopy=same pickle2=same pickle3=same pickle4=same pickle5=same
+  NotFoundError copy=same deepcopy=same pickle2=same pickle3=same pickle4=same pickle5=same
+  PermissionDeniedError copy=same deepcopy=same pickle2=same pickle3=same pickle4=same pickle5=same
+  ProtocolDataError copy=same deepcopy=same pickle2=same pickle3=same pickle4=same pickle5=same
+  RateLimitError copy=same deepcopy=same pickle2=same pickle3=same pickle4=same pickle5=same
+  SDKError copy=same deepcopy=same pickle2=same pickle3=same pickle4=same pickle5=same
+  SessionLimitError copy=same deepcopy=same pickle2=same pickle3=same pickle4=same pickle5=same
+  StreamInterruptedError copy=same deepcopy=same pickle2=same pickle3=same pickle4=same pickle5=same
+  UnprocessableEntityError copy=same deepcopy=same pickle2=same pickle3=same pickle4=same pickle5=same
+  WebSocketClosedError copy=same deepcopy=same pickle2=same pickle3=same pickle4=same pickle5=same
+  DecodeError pickled reason='invalid_json' operation_id='getPet' info=True request_id='request-2' text="DecodeError(status_code=200, operation_id='getPet', reason='invalid_json', request_id='request-2')"

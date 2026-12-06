@@ -5,6 +5,8 @@ An error's `reason` and `info` are read-only: a subclass narrows them, and `with
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Generic, Literal, Self, TypeGuard, TypeVar
 
 from typing_extensions import TypeIs, override
@@ -20,6 +22,22 @@ ReasonT_co = TypeVar("ReasonT_co", bound=str, covariant=True)
 MAX_ERROR_BODY_BYTES: Final = 64 * 1024
 _SERVER_ERROR: Final = 500
 _MESSAGE_PREFIX: Final = 500
+
+
+@dataclass(frozen=True, slots=True)
+class _ReadOnly:
+    """A read-only mapping attribute of an error while the error is copied or pickled, which cannot carry a proxy."""
+
+    mapping: dict[object, object]
+
+
+def _is_proxy(value: object) -> TypeIs[MappingProxyType[object, object]]:
+    return isinstance(value, MappingProxyType)
+
+
+def _blank(cls: type[SDKError]) -> SDKError:
+    """Return an error of a class with no attribute set yet: a copy or a pickle gives it its state next."""
+    return cls.__new__(cls)
 
 
 class SDKError(Exception):
@@ -47,6 +65,22 @@ class SDKError(Exception):
         self.cause = cause
         self.attempt_count = attempt_count if info is None else info.attempt_count
         self.elapsed = elapsed if info is None else info.elapsed
+
+    @override
+    def __reduce__(self) -> tuple[Callable[[type[SDKError]], SDKError], tuple[type[SDKError]], dict[str, object]]:
+        """Rebuild the error from its attributes: its class takes required keyword arguments a rebuild cannot give."""
+        state: dict[str, object] = {
+            name: _ReadOnly(dict(value)) if _is_proxy(value) else value for name, value in self.__dict__.items()
+        }
+        return _blank, (type(self),), state
+
+    @override
+    def __setstate__(self, state: dict[str, object] | None) -> None:
+        """Take back the attributes `__reduce__` kept, a read-only mapping as read-only again."""
+        self.__dict__.update({
+            name: MappingProxyType(value.mapping) if isinstance(value, _ReadOnly) else value
+            for name, value in (state or {}).items()
+        })
 
     @property
     def reason(self) -> str | None:

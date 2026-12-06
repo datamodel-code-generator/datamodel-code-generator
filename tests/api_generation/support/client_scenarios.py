@@ -46,6 +46,7 @@ from tests.api_generation.scenarios.client_deadline_cleanup import deadline_clea
 from tests.api_generation.scenarios.client_deadline_options import deadline_options
 from tests.api_generation.scenarios.client_deadline_races import deadline_races
 from tests.api_generation.scenarios.client_deadline_streams import deadline_streams
+from tests.api_generation.scenarios.client_error_copies import error_copies
 from tests.api_generation.scenarios.client_fields import fields, optional_models, stripped_fields, stripped_nullable
 from tests.api_generation.scenarios.client_headers import headers, native_boundaries
 from tests.api_generation.scenarios.client_held_extras import held_extras
@@ -168,6 +169,12 @@ if TYPE_CHECKING:
 
 def _modules(package: ModuleType, *names: str) -> list[ModuleType]:
     return [importlib.import_module(f"{package.__name__}.{name}") for name in names]
+
+
+def _error_copies(package: ModuleType, lines: list[str]) -> None:
+    errors, responses = _modules(package, "errors", "responses")
+    protocols = _modules(package, "protocols")[0] if "ProtocolDataError" in errors.__all__ else None
+    error_copies(errors, responses, protocols, lines)
 
 
 def _pet(package: ModuleType, operation: str) -> object:
@@ -902,6 +909,8 @@ SCENARIOS: Final[dict[str, tuple[str, tuple[str, ...], Callable[[ModuleType, lis
     "type-checking-imports": ("type-checking-imports", ("msgspec.Struct",), type_checking_pets),
     "type-checking-imports-on": ("type-checking-imports-on", ("pydantic_v2.BaseModel",), pets),
     "auth-errors": ("auth", ("pydantic_v2.BaseModel",), auth_errors),
+    "error-copies": ("pets-protocols", ("pydantic_v2.BaseModel",), _error_copies),
+    "error-copies-auth": ("auth", ("pydantic_v2.BaseModel",), _error_copies),
     "auth-values": ("auth", ("pydantic_v2.BaseModel",), auth_values),
     "auth-flows": ("auth", ("pydantic_v2.BaseModel",), auth_flows),
     "auth-shared-wire": ("auth-shared-wire", ("pydantic_v2.BaseModel",), auth_shared_wire),
