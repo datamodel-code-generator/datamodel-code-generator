@@ -465,7 +465,7 @@ def _write(repository: Path, files: dict[str, str | None]) -> None:
             path.unlink()
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(content, encoding="utf-8")
+        path.write_text(content, encoding="utf-8", errors="surrogateescape")
 
 
 def _repository(tmp_path: Path, base: dict[str, str | None], head: dict[str, str | None]) -> Path:
@@ -747,6 +747,7 @@ MAP_TESTS: dict[str, tuple[str, dict[str, list[int]], list[str], list[str]]] = {
     "tests/test_gone.py::test_old": ("", {}, ["tests/data/mapped.json"], []),
     "tests/test_guide.py::test_two[gone]": ("", {MAPPED: [13]}, [], []),
     f"{TYPED}::test_typed": ("typing-nocov-e2e", {MAPPED: [7]}, [], []),
+    "tests/test_latin.py::test_old": ("", {MAPPED: [13]}, [], []),
     "tests/parser/test_names.py::TestChild::test_inherited": ("", {MAPPED: [13]}, [], []),
     "tests/parser/test_names.py::TestPlain::test_inherited": ("", {MAPPED: [13]}, [], []),
 }
@@ -768,6 +769,23 @@ MAP_CASES: dict[str, tuple[dict[str, str | None], int]] = {
     ),
     "test-file-the-head-cannot-parse": (
         {MAPPED: MAPPED_AT_BASE.replace("total * 2", "total * 3"), "tests/test_guide.py": "def broken(:\n"},
+        2000,
+    ),
+    "test-function-the-head-imports": (
+        {
+            MAPPED: MAPPED_AT_BASE.replace("total * 2", "total * 3"),
+            "tests/test_guide.py": (
+                "from tests.shared import *\nfrom tests.shared import test_one\n"
+                "from tests.shared import other as test_two\n"
+            ),
+        },
+        2000,
+    ),
+    "test-file-the-head-cannot-decode": (
+        {
+            MAPPED: MAPPED_AT_BASE.replace("total * 2", "total * 3"),
+            "tests/test_latin.py": "# caf\udce9\ndef test_old() -> None:\n    pass\n",
+        },
         2000,
     ),
     "inherited-test-method": (

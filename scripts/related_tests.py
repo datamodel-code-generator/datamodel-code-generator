@@ -877,13 +877,15 @@ def map_selection(root: Path, base: str, head: str | None, path: Path) -> MapAns
 
 
 def _head_tests(root: Path, head: str | None, path: str) -> dict[str, bool] | None:
-    """Return the node id parts of the functions and classes a Python file defines in the head, None if unreadable.
+    """Return the node id parts of the functions, classes and imported names a Python file has in the head.
 
-    Each part says whether inheritance may give it names it does not define: a class with a base other than `object`.
+    None if unreadable. Each part says whether inheritance may give it names it does not define: a class with a base
+    other than `object`. A name the module imports binds a test pytest collects (`from tests.shared import test_x`);
+    it inherits nothing.
     """
     try:
         model = _module(_head_text(root, head, path), path)
-    except (SyntaxError, SourceModelError):
+    except (SyntaxError, SourceModelError, UnicodeDecodeError):
         return None
     parts: dict[str, bool] = {}
     for scope in model.scopes:
@@ -891,6 +893,9 @@ def _head_tests(root: Path, head: str | None, path: str) -> dict[str, bool] | No
             part = scope.qualname.replace(".", "::")
             inherits = any(model.origin(base) != "builtins.object" for base in bases(scope))
             parts[part] = parts.get(part, False) or inherits
+    for item in model.imports:
+        if item.bound and item.scope.kind == "module":
+            parts.setdefault(item.bound, False)
     return parts
 
 
