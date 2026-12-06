@@ -1,0 +1,62 @@
+name: Lowest dependency versions
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 2 * * *"
+
+concurrency:
+  group: lowest-dependencies-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  UV_PYTHON_PREFERENCE: "only-managed"
+
+jobs:
+  test:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.15"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Install the latest version of uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          enable-cache: true
+          cache-dependency-glob: pyproject.toml
+          cache-suffix: lowest-dependencies-${{ matrix.python }}
+      - name: Resolve lowest direct dependency versions
+        run: >-
+          uv pip compile pyproject.toml
+          --group test
+          --extra all
+          --resolution lowest-direct
+          --python-version ${{ matrix.python }}
+          --output-file lowest-requirements.txt
+      - name: Create the test environment
+        run: uv venv --python ${{ matrix.python }}
+      - name: Install the resolved dependencies and the local project
+        run: |
+          uv pip sync lowest-requirements.txt
+          uv pip install --no-deps --editable .
+      - name: Run the test suite
+        env:
+          DATAMODEL_CODE_GENERATOR_TEST_DEFAULT_FORMATTER: builtin
+        run: >-
+          .venv/bin/pytest
+          -n auto
+          --dist=worksteal
+          --color=yes
+          -m "not perf"
+          --no-cov
+          tests
