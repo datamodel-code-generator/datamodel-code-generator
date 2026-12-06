@@ -383,6 +383,7 @@ class DefaultValueType(Enum):
 
     Decimal = "decimal"
     Enum = "enum"
+    Model = "model"
 
 
 class ConstructorFieldOrder(Enum):

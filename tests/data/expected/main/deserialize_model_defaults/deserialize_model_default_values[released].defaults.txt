@@ -1,0 +1,26 @@
+home: Address(city='Osaka', postal_code=None, geo=Geo(lat=35.0))
+stops: [dict(city='Tokyo', postal-code='100-0001')]
+byName: dict(home=dict(city='Osaka'))
+grid: [[dict(city='Kyoto')]]
+pair: [dict(city='Nara'), dict(x=1)]
+shortPair: [dict(city='Nara')]
+corners: [dict(x=0), dict(x=9)]
+mixed: [dict(x=2)]
+ambiguous: [dict()]
+unmatched: [dict(city='Nara', x=1)]
+labels: ['plain', dict(text='rich')]
+routes: [dict(name='Loop', color='red', stops=[dict(city='Kobe')])]
+route: Route(name='Express', color=None, stops=[dict(city='Sendai')])
+badRoutes: [dict(name='Lost', stops=[dict(town='Nowhere')])]
+missing: [dict(x=1), dict()]
+empty: []
+maybe: [None, dict(city='Sendai')]
+aliased: [dict(city='Fukuoka')]
+scalars: [dict(text='t'), 's']
+colors: [<Color.red: 'red'>]
+tree: [dict(label='root')]
+single: Address(city='Nagoya', postal_code=None, geo=Geo(lat=35.0))
+many: [dict(city='Naha')]
+loose: dict(city='Kyoto')
+depots: [dict()]
+names: ['a']

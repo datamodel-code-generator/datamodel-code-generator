@@ -92,6 +92,7 @@ ImportPass: TypeAlias = Literal[
     "inherited-keyword-only-copies",
     "type-alias-fields",
     "redeclared-python-rejected-copies",
+    "default-values",
     "model-imports-snapshot",
     "unused-models",
     "schema-validators",
@@ -140,6 +141,8 @@ ImportPass: TypeAlias = Literal[
 * ``type-alias-fields``: ``prepare_type_alias_fields``, drops the imports a prepared type-alias body no longer uses.
 * ``redeclared-python-rejected-copies``: ``finalize_type_alias_users``, the models that the copies a Pydantic dataclass
   writes of inherited fields whose pattern its engine cannot build name from its module.
+* ``default-values``: ``build_default_values``, the models and enums that the copies of types a dataclass field's
+  default names them by name from the field's module.
 * ``model-imports-snapshot``: ``_finalize_modules``, the imports of each model once more, read after the generic base
   class.
 * ``unused-models``: ``_finalize_modules``, drops the imports of the models that collapse left unused.

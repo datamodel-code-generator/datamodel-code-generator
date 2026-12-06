@@ -36549,6 +36549,41 @@ def test_main_dataclass_nested_mapping_defaults_require_constructor_arguments(ou
                 pytest.fail(f"Nested mapping defaults produced unexpected values: {actual!r}")
 
 
+@pytest.mark.parametrize(
+    ("stem", "extra_args"),
+    [
+        pytest.param(
+            "dataclass_nested_mapping_default_arguments",
+            ["--use-default", "--strip-default-none", "--field-extra-keys", "init"],
+            id="arguments",
+        ),
+        pytest.param("dataclass_nested_mapping_default_inherited", ["--use-default"], id="inherited"),
+        pytest.param(
+            "dataclass_nested_mapping_default_name_collisions",
+            ["--aliases", json.dumps({"First.wire": "generated", "First.other": "wire"})],
+            id="name-collisions",
+        ),
+    ],
+)
+def test_main_dataclass_nested_mapping_default_constructor_shapes(
+    output_file: Path, stem: str, extra_args: list[str]
+) -> None:
+    """Build a typed default only from the constructor arguments of the model, as the released output does.
+
+    ``arguments``: a required, defaulted, stripped or factory field, an unknown key and a mapping union.
+    ``inherited``: a required inherited field, and a child that gives it a default.
+    ``name-collisions``: a key naming one field by its original name and another by its generated name, and two models
+    that fit one default.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / f"{stem}.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=["--output-model-type", "dataclasses.dataclass", *extra_args],
+        importable_module_name=f"generated_{stem}",
+    )
+
+
 @pytest.mark.timeout(30)
 def test_main_dataclass_nested_mapping_default_chain(output_file: Path) -> None:
     """Decide mapping-default recursion once per model, so a 30-level `default: {}` chain generates quickly."""

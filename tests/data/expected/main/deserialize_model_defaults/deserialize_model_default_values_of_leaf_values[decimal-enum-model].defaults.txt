@@ -1,0 +1,10 @@
+c0: <Color.red: 'red'>
+clist: [<Color.red: 'red'>]
+cmap: dict(a=<Color.red: 'red'>)
+cnest: [[<Color.red: 'red'>]]
+d0: Decimal('1.50')
+dlist: [Decimal('1.50')]
+dmap: dict(a=Decimal('1.50'))
+route: Route(color=<Color.blue: 'blue'>, price=Decimal('2.5'))
+routes: [Route(color=<Color.red: 'red'>, price=Decimal('1.50'))]
+pair: (Pt(x=1), Pt(x=2))

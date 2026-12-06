@@ -1,0 +1,73 @@
+openapi: 3.0.3
+info: {title: t, version: "1"}
+paths: {}
+components:
+  schemas:
+    shared.Address:
+      type: object
+      properties:
+        city: {type: string}
+        geo: {$ref: '#/components/schemas/shared.Geo'}
+    shared.Geo:
+      type: object
+      properties:
+        lat: {type: number}
+    orders.Address:
+      type: object
+      properties:
+        street: {type: string}
+    shared.Cat:
+      type: object
+      required: [kind]
+      properties: {kind: {type: string}, lives: {type: integer}}
+    shared.Dog:
+      type: object
+      required: [kind]
+      properties: {kind: {type: string}, bark: {type: string}}
+    shared.Wrapper:
+      type: object
+      properties:
+        inner: {$ref: '#/components/schemas/other.Inner'}
+    other.Inner:
+      type: object
+      properties:
+        n: {type: integer}
+    orders.Order:
+      type: object
+      properties:
+        local:
+          type: array
+          items: {$ref: '#/components/schemas/orders.Address'}
+          default: [{street: s}]
+        remote:
+          type: array
+          items: {$ref: '#/components/schemas/shared.Address'}
+          default: [{city: c, geo: {lat: 1.5}}]
+        one:
+          $ref: "#/components/schemas/shared.Address"
+          default: {city: c, geo: {lat: 1.5}}
+        wrapped:
+          $ref: '#/components/schemas/shared.Wrapper'
+          default: {inner: {n: 1}}
+        remote_by_name:
+          type: object
+          additionalProperties: {$ref: '#/components/schemas/shared.Address'}
+          default: {home: {city: c}}
+        pets:
+          type: array
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/shared.Cat'
+              - $ref: '#/components/schemas/shared.Dog'
+            discriminator:
+              propertyName: kind
+              mapping: {cat: '#/components/schemas/shared.Cat', dog: '#/components/schemas/shared.Dog'}
+          default: [{kind: dog, bark: woof}, {kind: cat}]
+    trips.Trip:
+      type: object
+      properties:
+        inner: {$ref: '#/components/schemas/other.Inner'}
+        wrapped_by_name:
+          type: object
+          additionalProperties: {$ref: '#/components/schemas/shared.Wrapper'}
+          default: {k: {inner: {n: 2}}}

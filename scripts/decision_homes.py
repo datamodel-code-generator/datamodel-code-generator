@@ -2501,6 +2501,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
         core="`_copy_on_change.py:unchanged`",
         callers=(
             Caller("_python_type_annotation.py"),
+            Caller("model/dataclass.py"),
             Caller("parser/_imports_plan.py"),
             Caller("parser/_inherited_schemas.py"),
             Caller("parser/_passes/_default_reading.py"),

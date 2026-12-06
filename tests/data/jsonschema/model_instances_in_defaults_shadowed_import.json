@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "$defs": {
+    "Route": {
+      "type": "object",
+      "properties": {
+        "price": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    }
+  },
+  "properties": {
+    "Decimal": {
+      "type": "string"
+    },
+    "route": {
+      "$ref": "#/$defs/Route",
+      "default": {
+        "price": "2.5"
+      }
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Route"
+      },
+      "default": [
+        {
+          "price": "1.50"
+        }
+      ]
+    },
+    "prices": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "decimal"
+      },
+      "default": [
+        "3.5"
+      ]
+    },
+    "bymap": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Route"
+      },
+      "default": {
+        "k": {
+          "price": "1.5"
+        }
+      }
+    }
+  }
+}

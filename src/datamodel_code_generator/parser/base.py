@@ -144,6 +144,7 @@ from datamodel_code_generator.model.base import (
     _bind_bare_loads,
     _build_for_target,
     _class_body_fields,
+    _default_named_types,
     _has_root_field_constraints,
     _hint_replaced_alias_types,
     _keep_inherited_dataclass_config,
@@ -2066,6 +2067,8 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
                 hint_type.walk(collect_data_type_names)
                 for data_type in _hint_replaced_alias_types(field):
                     collect_data_type_names(data_type)
+            for data_type in _default_named_types(model):
+                data_type.walk(collect_data_type_names)
             for data_type in _data_types_beside_fields(model):
                 collect_data_type_names(data_type)
         return names

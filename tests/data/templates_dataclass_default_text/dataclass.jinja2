@@ -1,0 +1,6 @@
+@dataclass
+class {{ class_name }}:
+{%- for field in fields %}
+    # default: {{ field.default }} / represented: {{ field.represented_default }}
+    {{ field.name }}: {{ field.type_hint }}{% if field.field %} = {{ field.field }}{% endif %}
+{%- endfor %}

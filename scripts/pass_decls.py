@@ -1521,6 +1521,41 @@ FINALIZE_TYPE_ALIAS_USERS = PassDecl(
     ),
     after=(After("prepare_type_alias_fields", "the alias bodies, whose patterns the copies leave out, are final"),),
 )
+BUILD_DEFAULT_VALUES = PassDecl(
+    "build_default_values",
+    Phase.RENDER_PREPARATION,
+    Scope.GLOBAL,
+    PassKind.TRANSFORM,
+    reads=_facts(
+        Fact.DEFAULTS,
+        Fact.FIELD_TYPES,
+        Fact.FIELD_SET,
+        Fact.FIELD_NAMES,
+        Fact.REQUIRED,
+        Fact.MODEL_KIND,
+        RenderFact.DEFAULT_EXPRESSION,
+        RenderFact.MODULE_MEMBERSHIP,
+        RenderFact.CLASS_NAMES,
+        RenderFact.MODULE_IMPORTS,
+        RenderFact.QUOTING,
+    ),
+    writes=_facts(
+        Fact.DEFAULTS,
+        RenderFact.DEFAULT_EXPRESSION,
+        RenderFact.MODULE_IMPORTS,
+        RenderFact.IMPORT_ALIASES,
+    ),
+    summary=(
+        "Writes the defaults of fields as the values that build the models they hold, as the model type declares "
+        "(`DataModel._default_construction`): under `--deserialize-default-values model` read whole at every depth "
+        "(`read_default`) into the default; else the released row that builds the field's model from one object "
+        "default, kept beside the default, which a custom template still reads as the object (`_built_default`); "
+        "each field keeps its copy of the types of other fields' types its default names a model or an enum by, which "
+        "its module imports."
+    ),
+    condition="an output model type that builds the models of defaults (dataclasses.dataclass)",
+    after=(After("finalize_type_alias_users", "the field types and the models their references name are final"),),
+)
 MARK_SET_ITEM_MODELS_HASHABLE = PassDecl(
     "mark_set_item_models_hashable",
     Phase.RENDER_PREPARATION,
@@ -1545,6 +1580,9 @@ APPLY_DECIDED_IMPORT_ALIASES = PassDecl(
     after=(
         After("prepare_type_alias_fields", "aliases the types of alias bodies once they are final"),
         After("finalize_type_alias_users", "aliases the types the copies a model redeclares name"),
+        After(
+            "build_default_values", "aliases the runtime expressions and the copies of types the defaults built name"
+        ),
     ),
     summary=(
         "Writes the import aliases each module decided (alias_shadowed_imports) into the types, annotations, runtime "
@@ -1563,6 +1601,7 @@ FINALIZE_STRUCTURED_IMPORTS = PassDecl(
         After("prepare_type_alias_fields", "aliases imports after alias bodies dropped their con* imports"),
         After("finalize_type_alias_users", "aliases imports after the copies a model redeclares imported their models"),
         After("apply_decided_import_aliases", "aliases imports after the types written late took the decided aliases"),
+        After("build_default_values", "aliases imports after the defaults built imported what they name"),
     ),
     summary="Aliases imports that runtime default expressions shadow (Avro also aligns shared defaults).",
     target=Phase.IMPORTS,
@@ -1608,6 +1647,7 @@ ORDER_CONSTRUCTOR_FIELDS_BY_DECIDED_NESTED_FACTORIES = PassDecl(
     ),
     writes=_facts(Fact.REQUIRED, RenderFact.FIELD_ORDER, RenderFact.KEYWORD_ONLY, RenderFact.FORCED_ASSIGNMENT),
     condition="use_default_factory_for_optional_nested_models and order_constructor_fields_by_written_defaults",
+    after=(After("build_default_values", "orders the fields after the defaults they read are written"),),
     summary=(
         "Orders constructor fields again by the decided nested factories, which the orderings before leave out"
         " under --order-constructor-fields-by written-defaults."
@@ -2172,6 +2212,7 @@ PASS_DECLS: tuple[PassDecl, ...] = in_execution_order(
     COLLECT_ALL_MODELS,
     PREPARE_TYPE_ALIAS_FIELDS,
     FINALIZE_TYPE_ALIAS_USERS,
+    BUILD_DEFAULT_VALUES,
     MARK_SET_ITEM_MODELS_HASHABLE,
     APPLY_DECIDED_IMPORT_ALIASES,
     FINALIZE_STRUCTURED_IMPORTS,

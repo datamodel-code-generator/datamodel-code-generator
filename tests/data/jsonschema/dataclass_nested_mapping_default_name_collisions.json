@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model",
+  "type": "object",
+  "properties": {
+    "by_original_name": {
+      "$ref": "#/$defs/First",
+      "default": {
+        "wire": "preset"
+      }
+    },
+    "by_both_names": {
+      "$ref": "#/$defs/First",
+      "default": {
+        "generated": "current",
+        "wire": "original"
+      }
+    },
+    "ambiguous": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/First"
+        },
+        {
+          "$ref": "#/$defs/Second"
+        }
+      ],
+      "default": {
+        "wire": "preset"
+      }
+    }
+  },
+  "$defs": {
+    "First": {
+      "type": "object",
+      "required": [
+        "wire"
+      ],
+      "properties": {
+        "wire": {
+          "type": "string"
+        },
+        "other": {
+          "type": "string",
+          "default": "fallback"
+        }
+      }
+    },
+    "Second": {
+      "type": "object",
+      "required": [
+        "wire"
+      ],
+      "properties": {
+        "wire": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

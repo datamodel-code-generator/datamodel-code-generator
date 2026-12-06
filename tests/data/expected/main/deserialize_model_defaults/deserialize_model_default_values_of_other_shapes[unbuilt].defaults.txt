@@ -1,0 +1,3 @@
+pet: dict(name='x')
+pets: dict(a=dict(x=1), b=dict(y=2))
+pair: [dict(x=1)]

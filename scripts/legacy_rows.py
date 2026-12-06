@@ -29,7 +29,7 @@ class LegacyRow(NamedTuple):
     """The ``datamodel-codegen`` arguments, without ``--output``, of the smallest input under ``tests/data`` whose
     generation reaches the row, with the row's option off."""
     option: str | None = None
-    """The option that writes the new form instead, or None where none does."""
+    """The option that writes the new form instead, ``--name`` or ``--name value``, or None where none does."""
 
 
 LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
@@ -3682,6 +3682,28 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "builtin",
         ),
         option="--merge-config-of-generated-bases",
+    ),
+    LegacyRow(
+        "legacy-defaults-build-only-the-field-model",
+        (
+            "a dataclass default is built as a model only where it is one object for a model the field's type names, "
+            "from the object as it is, so the models a list, tuple or mapping default holds stay dicts; the "
+            "`build_default_values` pass decides it with `_DataclassConstruction.released_value` (model/dataclass.py) "
+            "and records the call as a render fact, so `field.default` still holds the object a custom template reads"
+        ),
+        fix=7749,
+        witness=(
+            "--input",
+            "tests/data/jsonschema/model_instances_in_defaults.json",
+            "--input-file-type",
+            "jsonschema",
+            "--output-model-type",
+            "dataclasses.dataclass",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+        ),
+        option="--deserialize-default-values model",
     ),
     LegacyRow(
         "legacy-custom-type-config-at-init",

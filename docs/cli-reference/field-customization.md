@@ -735,6 +735,18 @@ The `--deserialize-default-values` option accepts an explicit list of generated 
 while `--deserialize-default-values enum` emits matching scalar and list defaults as enum members. Defaults that
 cannot be deserialized remain serialized so the generated module stays importable.
 
+`--deserialize-default-values model` is for `dataclasses.dataclass` output. A dataclass does not validate its
+defaults, so a default holding objects for generated models is written as those models at every depth, in lists,
+tuples and maps and in the fields of a model:
+`stops: list[Address] = field(default_factory=lambda: [Address(city='Tokyo')])`. Selected beside it, `decimal` and
+`enum` deserialize the values of every list, tuple, set and map default at every depth too, also one that holds no
+model (a `dict[str, Level]` default `{'a': 2}` gives `{'a': Level.integer_2}`). Without `model` only a default that is
+one object for the field's model is built. A default holding an object that builds no model or more than one, or a
+model the field's module does not name, is written as without `model`. Pydantic, msgspec and TypedDict output are not
+changed.
+
+**Related:** [`--preset`](base-options.md#preset)
+
 !!! tip "Usage"
 
     ```bash

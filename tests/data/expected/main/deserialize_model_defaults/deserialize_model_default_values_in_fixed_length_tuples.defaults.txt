@@ -1,0 +1,26 @@
+home: Address(city='Osaka', postal_code=None, geo=Geo(lat=35.0))
+stops: [Address(city='Tokyo', postal_code='100-0001', geo=Geo(lat=35.0))]
+byName: dict(home=Address(city='Osaka', postal_code=None, geo=Geo(lat=35.0)))
+grid: [[Address(city='Kyoto', postal_code=None, geo=Geo(lat=35.0))]]
+pair: (Address(city='Nara', postal_code=None, geo=Geo(lat=35.0)), Point(x=1))
+shortPair: [dict(city='Nara')]
+corners: (Point(x=0), Point(x=9))
+mixed: [Point(x=2)]
+ambiguous: [dict()]
+unmatched: [dict(city='Nara', x=1)]
+labels: ['plain', Note(text='rich')]
+routes: [Route(name='Loop', color='red', stops=[Address(city='Kobe', postal_code=None, geo=Geo(lat=35.0))])]
+route: Route(name='Express', color=None, stops=[Address(city='Sendai', postal_code=None, geo=Geo(lat=35.0))])
+badRoutes: [dict(name='Lost', stops=[dict(town='Nowhere')])]
+missing: [dict(x=1), dict()]
+empty: []
+maybe: [None, Address(city='Sendai', postal_code=None, geo=Geo(lat=35.0))]
+aliased: [Address(city='Fukuoka', postal_code=None, geo=Geo(lat=35.0))]
+scalars: [Note(text='t'), 's']
+colors: [<Color.red: 'red'>]
+tree: [dict(label='root')]
+single: Address(city='Nagoya', postal_code=None, geo=Geo(lat=35.0))
+many: [Address(city='Naha', postal_code=None, geo=Geo(lat=35.0))]
+loose: dict(city='Kyoto')
+depots: [Depot(byName=dict(main=Address(city='Kobe', postal_code=None, geo=Geo(lat=35.0))))]
+names: ['a']

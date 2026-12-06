@@ -1,0 +1,50 @@
+openapi: 3.0.3
+info:
+  title: Defaults naming models of another module that the field's type does not name
+  version: "1"
+paths: {}
+components:
+  schemas:
+    shared.Color:
+      type: string
+      enum: [red, blue]
+    shared.Geo:
+      type: object
+      properties:
+        lat:
+          type: number
+        shade:
+          $ref: '#/components/schemas/shared.Color'
+    shared.Address:
+      type: object
+      properties:
+        city:
+          type: string
+        geo:
+          $ref: '#/components/schemas/shared.Geo'
+    shared.Paint:
+      type: object
+      properties:
+        color:
+          $ref: '#/components/schemas/shared.Color'
+    orders.Order:
+      type: object
+      properties:
+        stops:
+          type: array
+          items:
+            $ref: '#/components/schemas/shared.Address'
+          default:
+            - city: Tokyo
+              geo:
+                lat: 1.5
+                shade: blue
+    trips.Trip:
+      type: object
+      properties:
+        paints:
+          type: array
+          items:
+            $ref: '#/components/schemas/shared.Paint'
+          default:
+            - color: red

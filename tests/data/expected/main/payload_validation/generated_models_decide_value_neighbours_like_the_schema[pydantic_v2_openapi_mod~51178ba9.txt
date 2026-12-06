@@ -1,0 +1,3 @@
+[
+  "/shade enum null: invalid, model accepts"
+]

@@ -64,6 +64,7 @@ fix_tag_opt_out_field_ordering
 finalize_rendered_nullability
 collect_all_models
 finalize_type_alias_users
+build_default_values
 mark_set_item_models_hashable
 apply_decided_import_aliases
 finalize_structured_imports

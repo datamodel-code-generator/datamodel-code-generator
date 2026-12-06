@@ -3,22 +3,31 @@
 A default is a JSON value; the runtime of the output reads it by the field's type: a reference to a model (an enum,
 a root model or type alias read by its type, an object model read key by key), the items of an array (by position in
 a tuple with a type per position), the values of a mapping, the members of a union and the leaves. The walk is the
-same for every backend; what differs is how the runtime reads each step, a ``DefaultReading``: ``PydanticValidation``
-gives the values Pydantic validates as Python input where a strict type refuses the JSON value.
+same for every backend; what differs is how the runtime reads each step, a ``_DefaultReading`` (``model/base.py``):
+``PydanticValidation`` gives the values Pydantic validates as Python input where a strict type refuses the JSON value,
+and a backend that builds the models a default holds declares its own (``DataModel._default_construction``), given
+the values the selected ``--deserialize-default-values`` give (``SelectedValues``).
 """
 
 from __future__ import annotations
 
 from decimal import Decimal, InvalidOperation
-from typing import TYPE_CHECKING, Final, TypeAlias, runtime_checkable
+from typing import TYPE_CHECKING, Final, runtime_checkable
 
 from typing_extensions import Protocol, final, override
 
 from datamodel_code_generator._container_kinds import ARRAYS, MAPPINGS
 from datamodel_code_generator._copy_on_change import unchanged
 from datamodel_code_generator._records import record
+from datamodel_code_generator.enums import DefaultValueType
 from datamodel_code_generator.imports import IMPORT_DATETIME_MODULE
-from datamodel_code_generator.model.base import _model_of_reference
+from datamodel_code_generator.model.base import (
+    _UNTAKEN,
+    _DefaultReading,
+    _model_of_reference,
+    _SelectedValues,
+)
+from datamodel_code_generator.model.enum import Enum
 from datamodel_code_generator.parser._passes._shared import has_import_override
 from datamodel_code_generator.python_literal import _rfc3339_expression, _text_constructor_expression
 from datamodel_code_generator.types import DefaultValueRecipe, _sole_member
@@ -27,54 +36,18 @@ if TYPE_CHECKING:
     from collections.abc import Sequence
 
     from datamodel_code_generator.imports import Import
-    from datamodel_code_generator.model.base import DataModel, DataModelFieldBase
+    from datamodel_code_generator.model.base import (
+        DataModel,
+        DataModelFieldBase,
+        _ArrayValue,
+        _DefaultConstruction,
+        _DefaultWalker,
+    )
     from datamodel_code_generator.types import DataType, DataTypeManager
 
 
-@final
-class _Untaken:
-    """The type of ``UNTAKEN``."""
-
-    @override
-    def __repr__(self) -> str:
-        """Return the name of the value."""
-        return "UNTAKEN"
-
-
-UNTAKEN: Final = _Untaken()
-"""What a reading gives for a value the runtime would not take as the default, so the default is written as it is."""
-
 _ARRAY_VALUES: Final = (list, tuple, set, frozenset)
 """The values a default of an array type holds: a JSON array, or a set ``--use-unique-items-as-set`` wrote."""
-_ArrayValue: TypeAlias = "list[object] | tuple[object, ...] | set[object] | frozenset[object]"
-"""A value of one of the kinds of ``_ARRAY_VALUES``."""
-
-
-class DefaultReading(Protocol):
-    """How the runtime of a backend reads each step of a default where backends differ (``read_default``)."""
-
-    def enum_value(self, node: DataType, target: DataModel, value: object) -> object:
-        """Return the value an enum the node names reads."""
-
-    def object_value(self, walk: DefaultWalk, node: DataType, target: DataModel, value: object) -> object:
-        """Return the value an object model the node names reads, its keys read by ``walk``."""
-
-    def member_value(self, walk: DefaultWalk, members: Sequence[DataType], value: object, holder: DataModel) -> object:
-        """Return the value the members of a union, or the item types of a container, read."""
-
-    def places_value(
-        self, walk: DefaultWalk, places: Sequence[DataType], value: _ArrayValue, holder: DataModel
-    ) -> object:
-        """Return the value a tuple with a type per position reads."""
-
-    def copied_items(self, node: DataType, value: _ArrayValue, items: list[object]) -> object:
-        """Return the array ``node`` reads from ``value`` whose items, as read, are ``items``."""
-
-    def other_kind_value(self, walk: DefaultWalk, node: DataType, value: object, holder: DataModel) -> object:
-        """Return the value an array or mapping type reads from a value of another kind."""
-
-    def leaf_value(self, node: DataType, value: object, holder: DataModel) -> object:
-        """Return the value a type without members reads."""
 
 
 @final
@@ -86,14 +59,14 @@ class DefaultWalk:
     the holder of a type alias. A value that is None, or of a kind no JSON value has (an enum member, a runtime
     expression an earlier step wrote), is kept. Each model a reference names is followed once per value
     (``_visiting``), so a type alias that names itself ends. A container is copied only where an item changes, and a
-    value an item does not take (``UNTAKEN``) is not taken.
+    value an item does not take (``_UNTAKEN``) is not taken.
     """
 
-    reading: DefaultReading
+    reading: _DefaultReading
     _visiting: set[tuple[int, int]]
 
     def read(self, node: DataType, value: object, holder: DataModel) -> object:
-        """Return ``value`` as ``node`` reads it in ``holder``."""
+        """Return what the backend reads of ``value`` along ``node``; None and non-JSON kinds come back unchanged."""
         if value is None or not isinstance(value, (*_ARRAY_VALUES, dict, str, int, float)):
             return value
         if (reference := node.reference) is not None:
@@ -135,8 +108,8 @@ class DefaultWalk:
             self._visiting.discard(key)
 
 
-def read_default(holder: DataModel, data_type: DataType, value: object, reading: DefaultReading) -> object:
-    """Return a default of ``data_type`` in the model ``holder`` as ``reading`` reads it, or ``UNTAKEN``."""
+def read_default(holder: DataModel, data_type: DataType, value: object, reading: _DefaultReading) -> object:
+    """Return a default of ``data_type`` in the model ``holder`` as ``reading`` reads it, or ``_UNTAKEN``."""
     return DefaultWalk(reading, set()).read(data_type, value, holder)
 
 
@@ -146,15 +119,15 @@ def copied_items(value: _ArrayValue, items: list[object]) -> object:
 
 
 def copied_mapping(value: dict[object, object], items: dict[object, object]) -> object:
-    """Return ``value``, ``UNTAKEN`` where an item is, or ``items`` where one of its values is another object."""
-    if any(item is UNTAKEN for item in items.values()):
-        return UNTAKEN
+    """Return ``value``, ``_UNTAKEN`` where an item is, or ``items`` where one of its values is another object."""
+    if any(item is _UNTAKEN for item in items.values()):
+        return _UNTAKEN
     return value if unchanged(items.values(), value.values()) else items
 
 
 @final
 @record(eq=False)
-class PydanticValidation(DefaultReading):
+class PydanticValidation(_DefaultReading):
     """How Pydantic validates a default as Python input (``validate_default``), where a strict type refuses JSON values.
 
     A strict type refuses the JSON value it reads from a JSON document: text for bytes, a date, a time or a datetime,
@@ -179,7 +152,7 @@ class PydanticValidation(DefaultReading):
         return value
 
     @override
-    def object_value(self, walk: DefaultWalk, node: DataType, target: DataModel, value: object) -> object:
+    def object_value(self, walk: _DefaultWalker, node: DataType, target: DataModel, value: object) -> object:
         """Return an object with each key a field of ``target`` reads read by that field's type."""
         if not isinstance(value, dict):
             return value
@@ -197,13 +170,15 @@ class PydanticValidation(DefaultReading):
         )
 
     @override
-    def member_value(self, walk: DefaultWalk, members: Sequence[DataType], value: object, holder: DataModel) -> object:
+    def member_value(
+        self, walk: _DefaultWalker, members: Sequence[DataType], value: object, holder: DataModel
+    ) -> object:
         """Return the value as the one member beside ``None`` reads it, the value itself for another number."""
         return value if (member := _sole_member(members)) is None else walk.read(member, value, holder)
 
     @override
     def places_value(
-        self, walk: DefaultWalk, places: Sequence[DataType], value: _ArrayValue, holder: DataModel
+        self, walk: _DefaultWalker, places: Sequence[DataType], value: _ArrayValue, holder: DataModel
     ) -> object:
         """Return the items read by the types of their positions, an item past the last position kept."""
         items = [walk.read(place, item, holder) for place, item in zip(places, value, strict=False)]
@@ -215,7 +190,7 @@ class PydanticValidation(DefaultReading):
         return copied_items(value, items)
 
     @override
-    def other_kind_value(self, walk: DefaultWalk, node: DataType, value: object, holder: DataModel) -> object:
+    def other_kind_value(self, walk: _DefaultWalker, node: DataType, value: object, holder: DataModel) -> object:
         """Return the value as the members of the container type read it."""
         return walk.members_or_leaf(node, value, holder)
 
@@ -301,3 +276,47 @@ def _certain_input_names(field: DataModelFieldBase, *, alias_generator: bool) ->
     if field.alias is not None and not field.use_serialization_alias:
         return (field.alias,)
     return () if alias_generator or field.name is None else (field.name,)
+
+
+class DefaultConstructionHost(Protocol):
+    """A model as ``build_default_values`` asks it how its runtime builds the models its defaults hold."""
+
+    def default_construction(self, selected: _SelectedValues) -> _DefaultConstruction | None:
+        """Return how the runtime builds the models the defaults of the model's fields hold, None for none."""
+
+
+@final
+@record(eq=False)
+class SelectedValues(_SelectedValues):
+    """The values the selected ``--deserialize-default-values`` give the leaves and enum values of a default.
+
+    A leaf of a type whose descriptor's value is selected takes the Python value of its recipe (``deserialized_value``,
+    ``Decimal('1.5')``) unless an import override redirects the type; an enum value names its member where ``enum`` is
+    selected (``Enum.find_member``).
+    """
+
+    manager: DataTypeManager
+    import_overrides: dict[str, str] | None
+    deserializers: frozenset[DefaultValueType]
+
+    @override
+    def leaf_value(self, node: DataType, value: object) -> object | None:
+        """Return the Python value of the recipe of the node's selected descriptor, None for none."""
+        if (
+            (descriptor := self.manager.get_default_value_descriptor(node)) is None
+            or descriptor.option_kind not in self.deserializers
+            or has_import_override(self.import_overrides, *filter(None, (node.import_, descriptor.constructor_import)))
+        ):
+            return None
+        return deserialized_value(descriptor.recipe, descriptor.constructor_import, value)
+
+    @override
+    def enum_member(self, target: DataModel, value: object) -> DataModelFieldBase | None:
+        """Return the field of the member of the enum that the value names where ``enum`` is selected."""
+        if (
+            DefaultValueType.Enum not in self.deserializers
+            or not isinstance(target, Enum)
+            or (member := target.find_member(value)) is None
+        ):
+            return None
+        return member.field

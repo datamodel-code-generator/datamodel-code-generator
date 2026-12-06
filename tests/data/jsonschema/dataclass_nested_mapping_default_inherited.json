@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model",
+  "type": "object",
+  "properties": {
+    "child": {
+      "$ref": "#/$defs/Child",
+      "default": {}
+    },
+    "overridden": {
+      "$ref": "#/$defs/Overridden",
+      "default": {}
+    }
+  },
+  "$defs": {
+    "Base": {
+      "type": "object",
+      "required": [
+        "inherited"
+      ],
+      "properties": {
+        "inherited": {
+          "type": "string"
+        }
+      }
+    },
+    "Child": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Base"
+        }
+      ]
+    },
+    "Overridden": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Base"
+        },
+        {
+          "type": "object",
+          "required": [
+            "inherited"
+          ],
+          "properties": {
+            "inherited": {
+              "type": "string",
+              "default": "fallback"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

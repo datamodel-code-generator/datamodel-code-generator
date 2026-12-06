@@ -1,0 +1,7 @@
+orders.Order
+primary: None
+routes: [dict(name='Loop', stops=[dict(city='Kobe')])]
+routes.Network
+lines: [dict(name='L1', hops=[dict(at='Umeda')])]
+trips.Trip
+legs: [dict(name='Coast', stops=[dict(city='Akashi')])]

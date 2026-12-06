@@ -58,6 +58,7 @@ from datamodel_code_generator.model._decisions.tag_value import (
 from datamodel_code_generator.model.base import (
     ConstraintsBase,
     DataModel,
+    _default_named_types,
     _effective_field_owners,
     _field_source_name,
     _find_base_classes,
@@ -1261,11 +1262,12 @@ def _named_data_types(model: DataModel) -> Iterator[DataType]:
     """Yield the data types a model writes: those of its fields and bases, of the hints beyond them, then the others.
 
     The class writes the types of its rules and backend settings as it writes its field types, and so it writes those
-    the hints of its class body write beyond its fields (``_hint_types_beyond_fields``), so a model they name in
-    another module is imported the same way.
+    the hints of its class body write beyond its fields (``_hint_types_beyond_fields``) and the copies its defaults
+    name models by (``_default_named_types``), so a model they name in another module is imported the same way.
     """
     yield from model.all_data_types
     yield from _hint_types_beyond_fields(model)
+    yield from _default_named_types(model)
     yield from _data_types_beside_fields(model)
 
 
