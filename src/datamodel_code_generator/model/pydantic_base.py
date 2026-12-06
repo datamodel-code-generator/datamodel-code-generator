@@ -1077,23 +1077,24 @@ class DataModelField(DataModelFieldBase):
     def imports(self) -> tuple[Import, ...]:
         """Get the imports of the type hint, with ``Annotated`` where it writes ``Field()``, then those of the calls.
 
-        A field known to write no call (``writes_no_call``) reads no plan. str(self) is non-empty exactly when the plan
-        has a call (both come from the same Field() data), so ``Annotated`` follows it as bool(self.annotated) does
-        without rebuilding the type hint and Field() string. The calls' imports are those of the plan, with those of
-        the ``annotated_call`` the hint writes on its type also where no call follows; a field class outside the
-        package imports ``Field`` for its call.
+        The field class is asked first whether it writes ``Field()`` (``_has_field_statement``), so a class outside the
+        package can override that hook. A field known to write no call (``writes_no_call``) reads no plan. The calls'
+        imports are those of the plan, with those of the ``annotated_call`` the hint writes on its type also where no
+        call follows; a field class outside the package imports ``Field`` for its call.
         """
-        if (render := _field_render(self)).writes_no_call():
+        statement = self._has_field_statement()
+        render = _field_render(self)
+        plan = None if render.writes_no_call() else render.plan()
+        annotated_call = None if plan is None else plan.annotated_call
+        if not statement and annotated_call is None:
             return self._collect_field_imports(needs_annotated=False)
-        plan = render.plan()
-        writes_call = plan.call is not None
-        hint = self._collect_field_imports(needs_annotated=writes_call and self.use_annotated and not self.is_class_var)
-        if _package_class(type(self)):
+        hint = self._collect_field_imports(needs_annotated=statement and self.use_annotated and not self.is_class_var)
+        if plan is not None and _package_class(type(self)):
             return (*hint, *self._call_imports(plan))
         return (
             *hint,
-            *((IMPORT_FIELD,) if writes_call else ()),
-            *(import_ for import_, _ in _annotated_call_imports(plan.annotated_call)),
+            *((IMPORT_FIELD,) if statement else ()),
+            *(import_ for import_, _ in _annotated_call_imports(annotated_call)),
         )
 
 
