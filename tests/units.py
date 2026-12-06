@@ -2261,6 +2261,17 @@ class SnapshotMode(NamedTuple):
         return SNAPSHOT_UPDATE_FLAGS if "review" in self.flags else self.flags & SNAPSHOT_UPDATE_FLAGS
 
 
+def find_inline_snapshot_pyproject(rootpath: Path, cwd: Path) -> Path | None:
+    """Return the pyproject.toml inline-snapshot reads, or None when there is none.
+
+    The search starts at the working directory when the rootdir is at or below it, else at the rootdir, and walks up
+    the parents to the first pyproject.toml.
+    """
+    start = cwd if rootpath == cwd or cwd in rootpath.parents else rootpath
+    candidates = (directory / "pyproject.toml" for directory in (start, *start.parents))
+    return next((candidate for candidate in candidates if candidate.exists()), None)
+
+
 def inline_snapshot_default_flags(pyproject: str | None) -> tuple[str, ...]:
     """Return ``default-flags`` of ``[tool.inline-snapshot]`` in a pyproject's text; None (no file) means no defaults.
 
@@ -2280,16 +2291,16 @@ def snapshot_mode(
 ) -> SnapshotMode:
     """Decide the flags of a run the way inline-snapshot documents it, and refuse update flags on CI.
 
-    An explicit ``--inline-snapshot`` wins; otherwise ``INLINE_SNAPSHOT_DEFAULT_FLAGS``, then ``disable`` on CI, then
-    the ``default-flags`` of ``[tool.inline-snapshot]`` (``inline_snapshot_default_flags``). Under xdist
+    A nonempty ``--inline-snapshot`` wins even when it parses to no flags (``,`` is read-only); otherwise
+    ``INLINE_SNAPSHOT_DEFAULT_FLAGS``, then ``disable`` on CI, then the ``default-flags`` of
+    ``[tool.inline-snapshot]`` (``inline_snapshot_default_flags``). Under xdist
     inline-snapshot is off whatever the flags say. Outside CI the flags from the environment and the pyproject stay
     inline-snapshot's own (same precedence, same inputs), so its trim guard and its "trim was disabled" message
     stay; the ledger reads the mode from here either way.
     """
     ci = ci_variable(environ)
-    requested = frozenset(flag for flag in (option or "").split(",") if flag)
-    if requested:
-        flags, reason = requested, None
+    if option:
+        flags, reason = frozenset(flag for flag in option.split(",") if flag), None
     elif SNAPSHOT_FLAGS_ENV in environ:
         flags, reason = frozenset(environ[SNAPSHOT_FLAGS_ENV].split(",")), "ci" if ci else None
     elif ci is not None:

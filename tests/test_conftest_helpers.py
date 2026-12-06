@@ -3662,7 +3662,8 @@ _LOCAL = (["create", "short-report"], None, None, True, ["create"], False)
     ("option", "environ", "xdist", "expected"),
     [
         pytest.param(None, {}, False, _LOCAL, id="local"),
-        pytest.param(",", {}, False, _LOCAL, id="empty-option"),
+        pytest.param("", {}, False, _LOCAL, id="empty-option"),
+        pytest.param(",", {}, False, ([], None, None, True, [], False), id="comma-only"),
         pytest.param("fix", {}, False, (["fix"], None, None, True, ["fix"], False), id="local-fix"),
         pytest.param("review", {}, False, (["review"], None, None, True, _ALL_UPDATES, False), id="review"),
         pytest.param("disable", {}, False, (["disable"], None, None, False, [], False), id="disable"),
@@ -3774,6 +3775,29 @@ def test_inline_snapshot_default_flags(pyproject: str | None, expected: tuple[st
             units.inline_snapshot_default_flags(pyproject)
         return
     assert units.inline_snapshot_default_flags(pyproject) == expected
+
+
+@pytest.mark.parametrize(
+    ("root", "cwd", "found"),
+    [
+        pytest.param("repo", "repo", "repo", id="rootdir-holds-it"),
+        pytest.param("repo/tests", "repo", "repo", id="rootdir-below-the-working-directory"),
+        pytest.param("repo/tests", "repo/tests", "repo", id="walks-up-from-the-rootdir"),
+        pytest.param("repo", "repo/tests", "repo", id="working-directory-below-the-rootdir"),
+        pytest.param("repo/tests", "elsewhere", "repo", id="unrelated-working-directory"),
+        pytest.param("other", "other", None, id="no-pyproject"),
+    ],
+)
+def test_find_inline_snapshot_pyproject(tmp_path: Path, root: str, cwd: str, found: str | None) -> None:
+    """The pyproject is searched up from the working directory if it holds the rootdir, else from the rootdir."""
+    for directory in ("repo/tests", "elsewhere", "other"):
+        (tmp_path / directory).mkdir(parents=True, exist_ok=True)
+    (tmp_path / "repo" / "pyproject.toml").write_text("", encoding="utf-8")
+    result = units.find_inline_snapshot_pyproject(tmp_path / root, tmp_path / cwd)
+    if found is None:
+        assert result is None or tmp_path not in result.parents
+    else:
+        assert result == tmp_path / found / "pyproject.toml"
 
 
 def test_ledger_ci_mismatch_leads_with_the_lane_fix(ledger: LedgerProject) -> None:
@@ -4772,11 +4796,14 @@ def test_unrecorded_expected_files_are_units(tmp_path: Path) -> None:
     )
 
 
-@pytest.mark.parametrize("option", ["--apply", "--from-ci", "--repair", "--deduplicate"])
+@pytest.mark.parametrize(
+    "option",
+    ["--apply", "--from-ci", "--repair", "--deduplicate", "--observations", "--drop-uncollected", "--all-environments"],
+)
 def test_fix_expected_refuses_to_write_in_ci(
     ledger: LedgerProject, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], option: str
 ) -> None:
-    """The commands that write expected files refuse to run while a CI variable is set."""
+    """Every command that writes expected files refuses to run while a CI variable is set."""
     monkeypatch.setenv("CI", "true")
     assert _fix_expected(ledger, monkeypatch, option, "x") == 2
     assert f"CI is set: {option} writes expected files, which CI never does. Run it on your machine." in (

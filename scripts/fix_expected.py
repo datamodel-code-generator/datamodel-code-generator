@@ -564,11 +564,12 @@ def main(argv: Sequence[str] | None = None) -> int:
         ),
         "deduplicate": lambda paths: deduplicate_expected([*paths, *arguments.selection], root),
     }
-    if chosen := next((name for name in commands if getattr(arguments, name) is not None), None):
-        if chosen in {"apply", "from_ci", "repair", "deduplicate"} and (variable := ci_variable(os.environ)):
-            option = f"--{chosen.replace('_', '-')}"
-            print(f"{variable} is set: {option} writes expected files, which CI never does. Run it on your machine.")
-            return 2
+    chosen = next((name for name in commands if getattr(arguments, name) is not None), None)
+    if chosen != "where" and not arguments.observe_only and (variable := ci_variable(os.environ)):
+        option = f"--{(chosen or 'all_environments').replace('_', '-')}"
+        print(f"{variable} is set: {option} writes expected files, which CI never does. Run it on your machine.")
+        return 2
+    if chosen:
         return commands[chosen](getattr(arguments, chosen))
     output = arguments.output or Path(tempfile.mkdtemp(prefix="dcg-expected-"))
     names = arguments.environment or sorted(ENVIRONMENTS)

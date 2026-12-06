@@ -67,6 +67,7 @@ from tests.units import (
     derived_siblings,
     encode_payload,
     facts_fit,
+    find_inline_snapshot_pyproject,
     format_refs,
     holding_clauses,
     inline_snapshot_default_flags,
@@ -357,17 +358,18 @@ def _snapshot_mode(config: pytest.Config) -> SnapshotMode:
     """Decide what the run may write; on CI hand the flags to inline-snapshot through its public ``--inline-snapshot``.
 
     The inputs are the ones inline-snapshot documents: the option, ``INLINE_SNAPSHOT_DEFAULT_FLAGS``, the CI variables
-    and ``default-flags`` in ``[tool.inline-snapshot]`` (no pyproject in the rootdir: no defaults). The option is
+    and ``default-flags`` in ``[tool.inline-snapshot]`` of the pyproject.toml it finds (from the working directory
+    when the rootdir is below it, else from the rootdir, up the parents; none found: no defaults). The option is
     written only where this decision can differ from inline-snapshot's own: on CI, where dcg's CI variables decide
     ``disable`` and an update flag is a usage error. Elsewhere the flags from the environment or the pyproject stay
     inline-snapshot's (same precedence, same inputs), so its trim guard and its "trim was disabled" message stay;
     the ledger reads the mode from here either way. Under xdist inline-snapshot is off on its own, and refuses
     explicit flags there itself, so the option is left as given.
     """
-    pyproject = config.rootpath / "pyproject.toml"
+    pyproject = find_inline_snapshot_pyproject(config.rootpath, Path.cwd())
     xdist = "PYTEST_XDIST_WORKER" in os.environ or bool(getattr(config.option, "numprocesses", None))
     try:
-        defaults = inline_snapshot_default_flags(pyproject.read_text(encoding="utf-8") if pyproject.is_file() else None)
+        defaults = inline_snapshot_default_flags(pyproject.read_text(encoding="utf-8") if pyproject else None)
         mode = snapshot_mode(config.getoption("inline_snapshot", None), os.environ, defaults, xdist=xdist)
     except SnapshotModeError as error:
         raise pytest.UsageError(str(error)) from error
