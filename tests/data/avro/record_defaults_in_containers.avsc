@@ -1,0 +1,4 @@
+{"type": "record", "name": "Order", "fields": [
+  {"name": "stops", "type": {"type": "array", "items": {"type": "record", "name": "Address", "fields": [{"name": "city", "type": "string"}]}},
+   "default": [{"city": "Tokyo"}]},
+  {"name": "byName", "type": {"type": "map", "values": "Address"}, "default": {"home": {"city": "Osaka"}}}]}

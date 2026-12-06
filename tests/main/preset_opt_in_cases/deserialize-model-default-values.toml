@@ -1,0 +1,5 @@
+option = "--deserialize-default-values decimal enum model"
+input = "jsonschema/model_instances_in_defaults.json"
+input_file_type = "jsonschema"
+args = ["--output-model-type", "dataclasses.dataclass"]
+off_args = ["--output-model-type", "dataclasses.dataclass"]

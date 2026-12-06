@@ -1,2 +1,2 @@
-standard-py315-20261128
+standard-py315-20261206
 standard-py310-20260619

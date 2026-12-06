@@ -1,0 +1,7 @@
+orders.Order
+primary: None
+routes: [Route(name='Loop', stops=[Address(city='Kobe')])]
+routes.Network
+lines: [Line(name='L1', hops=[Hop(at='Umeda')])]
+trips.Trip
+legs: [dict(name='Coast', stops=[dict(city='Akashi')])]

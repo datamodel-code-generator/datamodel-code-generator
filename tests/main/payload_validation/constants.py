@@ -83,6 +83,11 @@ EXCLUDED_FILES: dict[str, str] = {
         "30-level chain with two references per level: hypothesis-jsonschema time roughly doubles per level "
         "(10 examples take 47 s at depth 10); test_main_dataclass_nested_mapping_default_chain covers its generation"
     ),
+    "jsonschema/dataclass_nested_mapping_default_inherited.json": (
+        "e2e fixture whose defaults lack a field the models inherit as required, which the generated pydantic model "
+        "rejects as a validated default; test_main_dataclass_nested_mapping_default_constructor_shapes covers "
+        "its generation"
+    ),
     "jsonschema/discriminator_enum_const_outside_enum.json": (
         "the const lies outside the Enum of the base, so no document is valid; "
         "test_use_enum_values_in_discriminator_const_outside_enum covers its generation"
@@ -94,6 +99,12 @@ EXCLUDED_FILES: dict[str, str] = {
     "jsonschema/field_constraint_sites/mixed_type_map_property.json": (
         "an object map beside an array in its type list drops the array branch by default "
         "(--use-single-dict-for-object-maps writes it); test_field_constraint_sites validates its map payloads"
+    ),
+    "jsonschema/model_instances_in_defaults_leaf_values.json": SERIALIZED_DECIMAL_DEFAULT_PAYLOAD_EXCLUSION_REASON,
+    "jsonschema/model_instances_in_defaults_wrong_kind.json": (
+        "e2e fixture whose defaults are of another kind than their types, which the generated model rejects as a "
+        "validated default; test_deserialize_model_default_values_of_pydantic_values_of_another_kind covers "
+        "its generation"
     ),
     "jsonschema/msgspec_number_limits/float_range_bounds.json": (
         "number bounds beyond the float range make hypothesis-jsonschema raise OverflowError; "

@@ -90,7 +90,7 @@ DatetimeClassType: TypeAlias = Literal[
 ]
 
 
-DefaultValueType: TypeAlias = Literal['decimal', 'enum']
+DefaultValueType: TypeAlias = Literal['decimal', 'enum', 'model']
 
 
 FieldTypeCollisionStrategy: TypeAlias = Literal['rename-field', 'rename-type']

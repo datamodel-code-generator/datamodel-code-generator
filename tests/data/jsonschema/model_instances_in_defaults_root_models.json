@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "$defs": {
+    "Tags": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "Names": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "Pt": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer"
+        }
+      }
+    },
+    "Pts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Pt"
+      }
+    }
+  },
+  "properties": {
+    "tags": {
+      "$ref": "#/$defs/Tags",
+      "default": {
+        "a": "b"
+      }
+    },
+    "taglist": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Tags"
+      },
+      "default": [
+        {
+          "a": "b"
+        }
+      ]
+    },
+    "pts": {
+      "$ref": "#/$defs/Pts",
+      "default": [
+        {
+          "x": 1
+        }
+      ]
+    },
+    "ptsl": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Pts"
+      },
+      "default": [
+        [
+          {
+            "x": 1
+          }
+        ]
+      ]
+    }
+  }
+}

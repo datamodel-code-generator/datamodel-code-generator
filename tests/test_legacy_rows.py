@@ -77,10 +77,13 @@ def _problems(row: LegacyRow) -> list[str]:
             row.fix == KEEP or (isinstance(row.fix, int) and row.fix > 0),
             f"the fix {row.fix!r} is neither keep nor an issue",
         ),
-        (row.option is None or row.option in FLAGS, f"the option {row.option} is no command-line option"),
+        (row.option is None or row.option.split()[0] in FLAGS, f"the option {row.option} is no command-line option"),
         (_witness_input(row.witness) is not None, "the witness reads no input under tests/data"),
         ("--output" not in _arguments(row.witness), "the witness names --output"),
-        (row.option is None or row.option not in _arguments(row.witness), "the witness turns the row's option on"),
+        (
+            row.option is None or row.option.split()[0] not in _arguments(row.witness),
+            "the witness turns the row's option on",
+        ),
         (bool(reading_lines().get(row.name)), "src/ names it on no line that reads it"),
     )
     return [f"{row.name}: {message}" for holds, message in checks if not holds]
@@ -140,7 +143,10 @@ def _witness_problems(rows: Sequence[LegacyRow], directory: Path, lines: Path) -
     plain = run_witness(witness, directory / "witness", lines)
     problems = [f"{row.name}: its witness runs no line that reads it" for row in rows if row.name not in plain.read]
     for index, row in enumerate(row for row in rows if row.option is not None):
-        if run_witness([*witness, str(row.option)], directory / f"option-{index}", lines).output == plain.output:
+        if (
+            run_witness([*witness, *str(row.option).split()], directory / f"option-{index}", lines).output
+            == plain.output
+        ):
             problems.append(f"{row.name}: its witness writes the same with {row.option}")
     return problems
 

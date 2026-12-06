@@ -1,0 +1,4 @@
+orders.Order
+stops: [Address(city='Tokyo', geo=Geo(lat=1.5, shade=<Color.blue: 'blue'>))]
+trips.Trip
+paints: [Paint(color=<Color.red: 'red'>)]

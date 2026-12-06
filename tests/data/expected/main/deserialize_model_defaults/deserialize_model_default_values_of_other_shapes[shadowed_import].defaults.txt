@@ -1,0 +1,5 @@
+Decimal: None
+route: Route(price=Decimal('2.5'))
+routes: [Route(price=Decimal('1.50'))]
+prices: [Decimal('3.5')]
+bymap: dict(k=Route(price=Decimal('1.5')))

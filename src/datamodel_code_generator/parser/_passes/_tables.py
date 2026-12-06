@@ -369,6 +369,7 @@ FINALIZE_SEGMENTS: tuple[StepLike[PipelineHost, _FinalizeState[Any]], ...] = (
                 when=lambda self, _: self.data_model_field_type.PREPARE_TYPE_ALIAS_FIELD is not None,
             ),
             PassSpec("finalize_type_alias_users", late(render_prep.finalize_type_alias_users)),
+            PassSpec("build_default_values", late(render_prep.build_default_values)),
             PassSpec(
                 "mark_set_item_models_hashable",
                 lambda self, s: render_prep.mark_set_item_models_hashable(self, s.all_models),

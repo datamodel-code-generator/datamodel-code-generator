@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "$defs": {
+    "Cat": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "Dog": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "Pt": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer"
+        }
+      }
+    }
+  },
+  "properties": {
+    "pet": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Cat"
+        },
+        {
+          "$ref": "#/$defs/Dog"
+        }
+      ],
+      "default": {
+        "name": "x"
+      }
+    },
+    "pets": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Pt"
+      },
+      "default": {
+        "a": {
+          "x": 1
+        },
+        "b": {
+          "y": 2
+        }
+      }
+    },
+    "pair": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/Pt"
+        },
+        {
+          "$ref": "#/$defs/Pt"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2,
+      "default": [
+        {
+          "x": 1
+        }
+      ]
+    }
+  }
+}

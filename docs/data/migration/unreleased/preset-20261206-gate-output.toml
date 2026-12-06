@@ -1,0 +1,18 @@
+[[change]]
+id = "preset-20261206-gate-output"
+category = "internal"
+title = "The behaviour gate lists the 20261206 presets"
+summary = "Stored test output of the behaviour gate, which lists the 20261206 presets; the package writes the same output for the same call."
+refs = ["#7749", "#7821"]
+covers = [
+    "behaviour_diff_script/gate_shards_judge_the_stale_entries_of_an_unsharded_run.txt",
+    "parser/fact_finality/reports_passes_in_a_later_phase.txt",
+    "parser/pipeline/tables_follow_the_rules.provisional_reads.txt",
+    "parser/pipeline/trace_matches_golden[jsonschema].txt",
+    "parser/pipeline/trace_matches_golden[msgspec-tree-reuse].txt",
+    "parser/pipeline/trace_matches_golden[openapi-modules].txt",
+    "parser/pipeline/trace_matches_golden[renamed-sequence-roots].txt",
+    "parser/pipeline/trace_matches_golden[typed-dict-import-overrides].txt",
+    "where_script/where_grammar[fact-without-attribute-rows].txt",
+    "where_script/where_runs_only_the_lookups_of_the_kind.txt",
+]

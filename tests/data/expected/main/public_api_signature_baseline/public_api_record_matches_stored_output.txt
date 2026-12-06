@@ -1274,6 +1274,7 @@ class DataclassArguments(TypedDict, total=False)
 class DefaultValueType(Enum)
     Decimal = 'decimal'
     Enum = 'enum'
+    Model = 'model'
 class ExtraFields(str, Enum)
     Allow = 'allow'
     Ignore = 'ignore'
@@ -1837,6 +1838,7 @@ class DataModel(TemplateBase, Nullable, ABC)
     has_forward_reference: bool = False
     serialized_as_any: bool | None = None
     discriminator_tag: tuple[Any, Any] | None = None
+    def default_construction(self, selected: _SelectedValues) -> _DefaultConstruction | None
     @classmethod
     def resolve_module_import_conflicts(cls, models: Iterable[DataModel], model_imports: Mapping[DataModel, tuple[Import, ...]], imports: Imports) -> None
     @classmethod
@@ -3800,6 +3802,10 @@ class GenerationStore
     @staticmethod
     def record_hint_body_types(field_: DataModelFieldBase, data_types: Iterable[DataType]) -> None
     @staticmethod
+    def record_default_named_types(field_: DataModelFieldBase, data_types: Iterable[DataType]) -> None
+    @staticmethod
+    def record_built_default(field_: DataModelFieldBase, built: _BuiltModel) -> None
+    @staticmethod
     def record_raw_schema_default(field_: DataModelFieldBase) -> None
     @staticmethod
     def omit_field_default(field_: DataModelFieldBase) -> None
@@ -3922,6 +3928,8 @@ class GraphBuilder
     def record_alias_resolution_scope(self, field_: DataModelFieldBase, scope: ClassScope | None) -> None
     def record_hint_alias_values(self, field_: DataModelFieldBase, values: Mapping[int, DataType]) -> None
     def record_hint_body_types(self, field_: DataModelFieldBase, data_types: Iterable[DataType]) -> None
+    def record_default_named_types(self, field_: DataModelFieldBase, data_types: Iterable[DataType]) -> None
+    def record_built_default(self, field_: DataModelFieldBase, built: _BuiltModel) -> None
     def record_raw_schema_default(self, field_: DataModelFieldBase) -> None
     def omit_field_default(self, field_: DataModelFieldBase) -> None
     def set_field_extra(self, field_: DataModelFieldBase, key: str, value: Any) -> None
@@ -3960,7 +3968,7 @@ class ModelRename
     new_class_name: str
     scheme: RenameScheme | None
     reference_name: str
-NO_SITE_EFFECT: frozenset[str] = frozenset(<set of 56>)
+NO_SITE_EFFECT: frozenset[str] = frozenset(<set of 58>)
 OrderedSet: TypeAlias = dict[_OrderedSetItem, None]
     uses _OrderedSetItem = TypeVar('_OrderedSetItem')
 OwnerModels = typing.Any
@@ -5096,6 +5104,18 @@ class PresetName(str, Enum)
     PracticalPy31320261128 = 'practical-py313-20261128'
     PracticalPy31420261128 = 'practical-py314-20261128'
     PracticalPy31520261128 = 'practical-py315-20261128'
+    StandardPy31020261206 = 'standard-py310-20261206'
+    StandardPy31120261206 = 'standard-py311-20261206'
+    StandardPy31220261206 = 'standard-py312-20261206'
+    StandardPy31320261206 = 'standard-py313-20261206'
+    StandardPy31420261206 = 'standard-py314-20261206'
+    StandardPy31520261206 = 'standard-py315-20261206'
+    PracticalPy31020261206 = 'practical-py310-20261206'
+    PracticalPy31120261206 = 'practical-py311-20261206'
+    PracticalPy31220261206 = 'practical-py312-20261206'
+    PracticalPy31320261206 = 'practical-py313-20261206'
+    PracticalPy31420261206 = 'practical-py314-20261206'
+    PracticalPy31520261206 = 'practical-py315-20261206'
 @dataclass(frozen=True, slots=True)
 class PresetOptionGroup
     title: str
@@ -5130,7 +5150,7 @@ def resolve_preset_config_updates(preset: PresetName | str, *, context: PresetCo
 
 [datamodel_code_generator.preset_names]
 PRESET_NAMES: Final[tuple[PresetName, ...]] = get_args(PresetName)
-PresetName: TypeAlias = Literal['standard-py310-20260619', 'standard-py311-20260619', 'standard-py312-20260619', 'standard-py313-20260619', 'standard-py314-20260619', 'practical-py310-20260619', 'practical-py311-20260619', 'practical-py312-20260619', 'practical-py313-20260619', 'practical-py314-20260619', 'standard-py310-20260826', 'standard-py311-20260826', 'standard-py312-20260826', 'standard-py313-20260826', 'standard-py314-20260826', 'practical-py310-20260826', 'practical-py311-20260826', 'practical-py312-20260826', 'practical-py313-20260826', 'practical-py314-20260826', 'standard-py310-20260909', 'standard-py311-20260909', 'standard-py312-20260909', 'standard-py313-20260909', 'standard-py314-20260909', 'practical-py310-20260909', 'practical-py311-20260909', 'practical-py312-20260909', 'practical-py313-20260909', 'practical-py314-20260909', 'standard-py310-20261015', 'standard-py311-20261015', 'standard-py312-20261015', 'standard-py313-20261015', 'standard-py314-20261015', 'standard-py315-20261015', 'practical-py310-20261015', 'practical-py311-20261015', 'practical-py312-20261015', 'practical-py313-20261015', 'practical-py314-20261015', 'practical-py315-20261015', 'standard-py310-20261017', 'standard-py311-20261017', 'standard-py312-20261017', 'standard-py313-20261017', 'standard-py314-20261017', 'standard-py315-20261017', 'practical-py310-20261017', 'practical-py311-20261017', 'practical-py312-20261017', 'practical-py313-20261017', 'practical-py314-20261017', 'practical-py315-20261017', 'standard-py310-20261027', 'standard-py311-20261027', 'standard-py312-20261027', 'standard-py313-20261027', 'standard-py314-20261027', 'standard-py315-20261027', 'practical-py310-20261027', 'practical-py311-20261027', 'practical-py312-20261027', 'practical-py313-20261027', 'practical-py314-20261027', 'practical-py315-20261027', 'standard-py310-20261104', 'standard-py311-20261104', 'standard-py312-20261104', 'standard-py313-20261104', 'standard-py314-20261104', 'standard-py315-20261104', 'practical-py310-20261104', 'practical-py311-20261104', 'practical-py312-20261104', 'practical-py313-20261104', 'practical-py314-20261104', 'practical-py315-20261104', 'standard-py310-20261106', 'standard-py311-20261106', 'standard-py312-20261106', 'standard-py313-20261106', 'standard-py314-20261106', 'standard-py315-20261106', 'practical-py310-20261106', 'practical-py311-20261106', 'practical-py312-20261106', 'practical-py313-20261106', 'practical-py314-20261106', 'practical-py315-20261106', 'standard-py310-20261111', 'standard-py311-20261111', 'standard-py312-20261111', 'standard-py313-20261111', 'standard-py314-20261111', 'standard-py315-20261111', 'practical-py310-20261111', 'practical-py311-20261111', 'practical-py312-20261111', 'practical-py313-20261111', 'practical-py314-20261111', 'practical-py315-20261111', 'standard-py310-20261112', 'standard-py311-20261112', 'standard-py312-20261112', 'standard-py313-20261112', 'standard-py314-20261112', 'standard-py315-20261112', 'practical-py310-20261112', 'practical-py311-20261112', 'practical-py312-20261112', 'practical-py313-20261112', 'practical-py314-20261112', 'practical-py315-20261112', 'standard-py310-20261113', 'standard-py311-20261113', 'standard-py312-20261113', 'standard-py313-20261113', 'standard-py314-20261113', 'standard-py315-20261113', 'practical-py310-20261113', 'practical-py311-20261113', 'practical-py312-20261113', 'practical-py313-20261113', 'practical-py314-20261113', 'practical-py315-20261113', 'standard-py310-20261118', 'standard-py311-20261118', 'standard-py312-20261118', 'standard-py313-20261118', 'standard-py314-20261118', 'standard-py315-20261118', 'practical-py310-20261118', 'practical-py311-20261118', 'practical-py312-20261118', 'practical-py313-20261118', 'practical-py314-20261118', 'practical-py315-20261118', 'standard-py310-20261120', 'standard-py311-20261120', 'standard-py312-20261120', 'standard-py313-20261120', 'standard-py314-20261120', 'standard-py315-20261120', 'practical-py310-20261120', 'practical-py311-20261120', 'practical-py312-20261120', 'practical-py313-20261120', 'practical-py314-20261120', 'practical-py315-20261120', 'standard-py310-20261123', 'standard-py311-20261123', 'standard-py312-20261123', 'standard-py313-20261123', 'standard-py314-20261123', 'standard-py315-20261123', 'practical-py310-20261123', 'practical-py311-20261123', 'practical-py312-20261123', 'practical-py313-20261123', 'practical-py314-20261123', 'practical-py315-20261123', 'standard-py310-20261124', 'standard-py311-20261124', 'standard-py312-20261124', 'standard-py313-20261124', 'standard-py314-20261124', 'standard-py315-20261124', 'practical-py310-20261124', 'practical-py311-20261124', 'practical-py312-20261124', 'practical-py313-20261124', 'practical-py314-20261124', 'practical-py315-20261124', 'standard-py310-20261125', 'standard-py311-20261125', 'standard-py312-20261125', 'standard-py313-20261125', 'standard-py314-20261125', 'standard-py315-20261125', 'practical-py310-20261125', 'practical-py311-20261125', 'practical-py312-20261125', 'practical-py313-20261125', 'practical-py314-20261125', 'practical-py315-20261125', 'standard-py310-20261127', 'standard-py311-20261127', 'standard-py312-20261127', 'standard-py313-20261127', 'standard-py314-20261127', 'standard-py315-20261127', 'practical-py310-20261127', 'practical-py311-20261127', 'practical-py312-20261127', 'practical-py313-20261127', 'practical-py314-20261127', 'practical-py315-20261127', 'standard-py310-20261128', 'standard-py311-20261128', 'standard-py312-20261128', 'standard-py313-20261128', 'standard-py314-20261128', 'standard-py315-20261128', 'practical-py310-20261128', 'practical-py311-20261128', 'practical-py312-20261128', 'practical-py313-20261128', 'practical-py314-20261128', 'practical-py315-20261128']
+PresetName: TypeAlias = Literal['standard-py310-20260619', 'standard-py311-20260619', 'standard-py312-20260619', 'standard-py313-20260619', 'standard-py314-20260619', 'practical-py310-20260619', 'practical-py311-20260619', 'practical-py312-20260619', 'practical-py313-20260619', 'practical-py314-20260619', 'standard-py310-20260826', 'standard-py311-20260826', 'standard-py312-20260826', 'standard-py313-20260826', 'standard-py314-20260826', 'practical-py310-20260826', 'practical-py311-20260826', 'practical-py312-20260826', 'practical-py313-20260826', 'practical-py314-20260826', 'standard-py310-20260909', 'standard-py311-20260909', 'standard-py312-20260909', 'standard-py313-20260909', 'standard-py314-20260909', 'practical-py310-20260909', 'practical-py311-20260909', 'practical-py312-20260909', 'practical-py313-20260909', 'practical-py314-20260909', 'standard-py310-20261015', 'standard-py311-20261015', 'standard-py312-20261015', 'standard-py313-20261015', 'standard-py314-20261015', 'standard-py315-20261015', 'practical-py310-20261015', 'practical-py311-20261015', 'practical-py312-20261015', 'practical-py313-20261015', 'practical-py314-20261015', 'practical-py315-20261015', 'standard-py310-20261017', 'standard-py311-20261017', 'standard-py312-20261017', 'standard-py313-20261017', 'standard-py314-20261017', 'standard-py315-20261017', 'practical-py310-20261017', 'practical-py311-20261017', 'practical-py312-20261017', 'practical-py313-20261017', 'practical-py314-20261017', 'practical-py315-20261017', 'standard-py310-20261027', 'standard-py311-20261027', 'standard-py312-20261027', 'standard-py313-20261027', 'standard-py314-20261027', 'standard-py315-20261027', 'practical-py310-20261027', 'practical-py311-20261027', 'practical-py312-20261027', 'practical-py313-20261027', 'practical-py314-20261027', 'practical-py315-20261027', 'standard-py310-20261104', 'standard-py311-20261104', 'standard-py312-20261104', 'standard-py313-20261104', 'standard-py314-20261104', 'standard-py315-20261104', 'practical-py310-20261104', 'practical-py311-20261104', 'practical-py312-20261104', 'practical-py313-20261104', 'practical-py314-20261104', 'practical-py315-20261104', 'standard-py310-20261106', 'standard-py311-20261106', 'standard-py312-20261106', 'standard-py313-20261106', 'standard-py314-20261106', 'standard-py315-20261106', 'practical-py310-20261106', 'practical-py311-20261106', 'practical-py312-20261106', 'practical-py313-20261106', 'practical-py314-20261106', 'practical-py315-20261106', 'standard-py310-20261111', 'standard-py311-20261111', 'standard-py312-20261111', 'standard-py313-20261111', 'standard-py314-20261111', 'standard-py315-20261111', 'practical-py310-20261111', 'practical-py311-20261111', 'practical-py312-20261111', 'practical-py313-20261111', 'practical-py314-20261111', 'practical-py315-20261111', 'standard-py310-20261112', 'standard-py311-20261112', 'standard-py312-20261112', 'standard-py313-20261112', 'standard-py314-20261112', 'standard-py315-20261112', 'practical-py310-20261112', 'practical-py311-20261112', 'practical-py312-20261112', 'practical-py313-20261112', 'practical-py314-20261112', 'practical-py315-20261112', 'standard-py310-20261113', 'standard-py311-20261113', 'standard-py312-20261113', 'standard-py313-20261113', 'standard-py314-20261113', 'standard-py315-20261113', 'practical-py310-20261113', 'practical-py311-20261113', 'practical-py312-20261113', 'practical-py313-20261113', 'practical-py314-20261113', 'practical-py315-20261113', 'standard-py310-20261118', 'standard-py311-20261118', 'standard-py312-20261118', 'standard-py313-20261118', 'standard-py314-20261118', 'standard-py315-20261118', 'practical-py310-20261118', 'practical-py311-20261118', 'practical-py312-20261118', 'practical-py313-20261118', 'practical-py314-20261118', 'practical-py315-20261118', 'standard-py310-20261120', 'standard-py311-20261120', 'standard-py312-20261120', 'standard-py313-20261120', 'standard-py314-20261120', 'standard-py315-20261120', 'practical-py310-20261120', 'practical-py311-20261120', 'practical-py312-20261120', 'practical-py313-20261120', 'practical-py314-20261120', 'practical-py315-20261120', 'standard-py310-20261123', 'standard-py311-20261123', 'standard-py312-20261123', 'standard-py313-20261123', 'standard-py314-20261123', 'standard-py315-20261123', 'practical-py310-20261123', 'practical-py311-20261123', 'practical-py312-20261123', 'practical-py313-20261123', 'practical-py314-20261123', 'practical-py315-20261123', 'standard-py310-20261124', 'standard-py311-20261124', 'standard-py312-20261124', 'standard-py313-20261124', 'standard-py314-20261124', 'standard-py315-20261124', 'practical-py310-20261124', 'practical-py311-20261124', 'practical-py312-20261124', 'practical-py313-20261124', 'practical-py314-20261124', 'practical-py315-20261124', 'standard-py310-20261125', 'standard-py311-20261125', 'standard-py312-20261125', 'standard-py313-20261125', 'standard-py314-20261125', 'standard-py315-20261125', 'practical-py310-20261125', 'practical-py311-20261125', 'practical-py312-20261125', 'practical-py313-20261125', 'practical-py314-20261125', 'practical-py315-20261125', 'standard-py310-20261127', 'standard-py311-20261127', 'standard-py312-20261127', 'standard-py313-20261127', 'standard-py314-20261127', 'standard-py315-20261127', 'practical-py310-20261127', 'practical-py311-20261127', 'practical-py312-20261127', 'practical-py313-20261127', 'practical-py314-20261127', 'practical-py315-20261127', 'standard-py310-20261128', 'standard-py311-20261128', 'standard-py312-20261128', 'standard-py313-20261128', 'standard-py314-20261128', 'standard-py315-20261128', 'practical-py310-20261128', 'practical-py311-20261128', 'practical-py312-20261128', 'practical-py313-20261128', 'practical-py314-20261128', 'practical-py315-20261128', 'standard-py310-20261206', 'standard-py311-20261206', 'standard-py312-20261206', 'standard-py313-20261206', 'standard-py314-20261206', 'standard-py315-20261206', 'practical-py310-20261206', 'practical-py311-20261206', 'practical-py312-20261206', 'practical-py313-20261206', 'practical-py314-20261206', 'practical-py315-20261206']
 
 [datamodel_code_generator.prompt]
 ANSI_ESCAPE_RE = re.compile('\\x1b\\[[0-?]*[ -/]*[@-~]')
@@ -5954,6 +5974,10 @@ class PythonTypeExpr
 class _BaseModel(BaseModel)
     def __init__(self, **values: Any) -> None
     def dict(self, *, include: AbstractSet[int | str] | Mapping[int | str, Any] | None=None, exclude: AbstractSet[int | str] | Mapping[int | str, Any] | None=None, by_alias: bool=False, exclude_unset: bool=False, exclude_defaults: bool=False, exclude_none: bool=False) -> dict[str, Any]
+# named by the signature of datamodel_code_generator.model.base.DataModel
+class _DefaultConstruction(_DefaultReading, Protocol)
+    def released_value(self, field: DataModelFieldBase) -> _BuiltModel | None
+    def builds_again(self, model: DataModel, read_values: Mapping[int, object]) -> bool
 # named by the signature of datamodel_code_generator.model.base.DataModel
 SetItemHash: TypeAlias = Literal['value', 'identity', 'never', 'alias']
 # named by the signature of datamodel_code_generator.model.base.DataModel
@@ -6810,3 +6834,12 @@ class _CollectedGeneration(_Weakrefable)
 # a base of datamodel_code_generator.watch_dependencies.WatchDependencies
 class _Weakrefable
     __slots__ = ('__weakref__',)
+# a base of datamodel_code_generator.model.base.DataModel
+class _DefaultReading(Protocol)
+    def enum_value(self, node: DataType, target: DataModel, value: object) -> object
+    def object_value(self, walk: _DefaultWalker, node: DataType, target: DataModel, value: object) -> object
+    def member_value(self, walk: _DefaultWalker, members: Sequence[DataType], value: object, holder: DataModel) -> object
+    def places_value(self, walk: _DefaultWalker, places: Sequence[DataType], value: _ArrayValue, holder: DataModel) -> object
+    def copied_items(self, node: DataType, value: _ArrayValue, items: list[object]) -> object
+    def other_kind_value(self, walk: _DefaultWalker, node: DataType, value: object, holder: DataModel) -> object
+    def leaf_value(self, node: DataType, value: object, holder: DataModel) -> object

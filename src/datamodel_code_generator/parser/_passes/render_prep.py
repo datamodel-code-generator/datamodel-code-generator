@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import dataclasses
 from itertools import chain, takewhile
-from typing import TYPE_CHECKING, Any, Final, cast
+from typing import TYPE_CHECKING, Any, Final, TypeAlias, cast
 
 from typing_extensions import Protocol
 
@@ -23,19 +23,27 @@ from datamodel_code_generator._model_keys import model_key_of
 from datamodel_code_generator._records import record
 from datamodel_code_generator._reference_graph import EdgeKind, GraphSnapshot, walk_graph
 from datamodel_code_generator._requirements import pydantic_target_meets, python_target_meets
+from datamodel_code_generator.enums import DefaultValueType
 from datamodel_code_generator.model._decisions.assignment import requires_value
 from datamodel_code_generator.model._decisions.hashability import set_items_may_keep_builtin_hash
 from datamodel_code_generator.model._decisions.union_assembly import FLATTENED, MemberFacts, assemble_union
 from datamodel_code_generator.model._render_plan import RENDER_READY
 from datamodel_code_generator.model.base import (
+    _UNTAKEN,
     DataModel,
+    _built_sources,
+    _BuiltModel,
     _class_body_fields,
+    _default_named_copies,
+    _default_parts,
     _default_state,
+    _DefaultConstruction,
     _effective_field_owners,
     _hint_body_named_types,
     _hint_types_beyond_fields,
     _model_key_of_model,
     _model_of_reference,
+    _renamed_default,
     ordering_constructor_fields,
     set_item_models_keeping_builtin_hash,
 )
@@ -44,7 +52,9 @@ from datamodel_code_generator.model.type_alias import TypeAliasBase, TypeStateme
 from datamodel_code_generator.parser._graph_ids import keyed_models
 from datamodel_code_generator.parser._imports_plan import ImportProducer
 from datamodel_code_generator.parser._passes._default_reading import (
+    DefaultConstructionHost,
     PydanticValidation,
+    SelectedValues,
     deserialized_value,
     read_default,
 )
@@ -67,6 +77,7 @@ from datamodel_code_generator.parser._passes._shared import (
     _forward_enum_member_literals,
     _hidden_type_names,
     _ModelPositions,
+    _named_data_types,
     _unwrap_type_alias,
     assignment_facts_of,
     constructor_base_models,
@@ -1309,6 +1320,128 @@ def finalize_type_alias_users(parser: RenderPrepHost, state: _FinalizeState[Modu
             members=module_member_keys(parser, ctx.models, row="members"),
             producer=ImportProducer("redeclared-python-rejected-copies", model),
         )
+
+
+def build_default_values(parser: RenderPrepHost, state: _FinalizeState[ModuleContextView]) -> None:
+    """Write the defaults of fields as the Python values that build the models they hold, where the backend builds them.
+
+    The model type of a field declares how (``DataModel._default_construction``). Under ``--deserialize-default-values
+    model`` a default is read whole by ``read_default`` under that construction and written into ``field.default``;
+    a default it does not take whole is written as without the value: the released row (``released_value``) builds
+    the field's model from one object default, which the field keeps beside its default (``_built_default``), so a
+    custom template still reads the object. Every default is read first, from its JSON value, then decided and
+    written (``_decided_default_values``), so the order of the fields does not change what is built. A model or enum
+    named through another field's type is named through the field's own copy of that type
+    (``GenerationStore.record_default_named_types``), which the field's module imports.
+    """
+    selected = SelectedValues(
+        parser.data_type_manager,
+        parser.config.import_overrides or None,
+        frozenset(parser.deserialize_default_value_types),
+    )
+    every_depth = DefaultValueType.Model in selected.deserializers
+    reads = [
+        (ctx, model, field, construction, value, released)
+        for ctx in state.contexts
+        for model in ctx.models
+        if (construction := _construction_of(model, selected)) is not None
+        for field in model.fields
+        if not field.has_default_factory and isinstance(field.default, list | dict | set)
+        for released in (construction.released_value(field),)
+        if (value := _read_default_value(model, field, construction if every_depth else None, released)) is not None
+    ]
+    if not reads:
+        return
+    builder = parser.generation_store.builder()
+    writes = _decided_default_values(reads)
+    for _, _, field, value, named in writes:
+        if isinstance(value, _BuiltModel) and value.row == "legacy-defaults-build-only-the-field-model":
+            builder.record_built_default(field, value)
+            continue
+        if named:
+            builder.record_default_named_types(field, named)
+        written = _renamed_default(value, _default_named_copies(field)) if named else value
+        imports = runtime_expression_imports(written)
+        builder.set_field_runtime_default(
+            field, written, tuple(dict.fromkeys((*field.runtime_expression_imports, *imports)))
+        )
+        if imports:
+            register_runtime_expression(parser)
+    for ctx, model, field, _, named in writes:
+        if named:
+            import_references(
+                parser,
+                ModuleImportTarget.of(parser.imports, ctx, state),
+                model,
+                _default_named_copies(field).values(),
+                members=module_member_keys(parser, ctx.models, row="members"),
+                producer=ImportProducer("default-values", model, field),
+            )
+
+
+def _construction_of(model: DefaultConstructionHost, selected: SelectedValues) -> _DefaultConstruction | None:
+    """Return how the runtime builds the models the defaults of a model's fields hold, as its type declares."""
+    return model.default_construction(selected)
+
+
+_DefaultRead: TypeAlias = (
+    "tuple[ModuleContextView, DataModel, DataModelFieldBase, _DefaultConstruction, object, _BuiltModel | None]"
+)
+"""A field's default as read, with its module, its model, the construction of its model and the released row's value."""
+_DefaultWrite: TypeAlias = "tuple[ModuleContextView, DataModel, DataModelFieldBase, object, list[DataType]]"
+"""A field's default to write, with its module, its model and the types of other fields' types it names."""
+
+
+def _read_default_value(
+    model: DataModel, field: DataModelFieldBase, reading: _DefaultConstruction | None, released: _BuiltModel | None
+) -> object:
+    """Return the default as ``reading`` reads it where it changes, else the released row's value, None for neither."""
+    if reading is None:
+        return released
+    value = read_default(model, field.data_type, field.default, reading)
+    return released if value is _UNTAKEN or value is field.default else value
+
+
+def _decided_default_values(reads: Sequence[_DefaultRead]) -> list[_DefaultWrite]:
+    """Return the defaults to write: each value read, or the released row's where the value read cannot be written.
+
+    It cannot where its models would build themselves again through the values read (``builds_again``), or where it
+    names a model of a module the field's module names no model of yet, as a new import could close a cycle.
+    """
+    read_values = {id(field): value for _, _, field, _, value, _ in reads}
+    named_modules: dict[int, set[str]] = {}
+    writes: list[_DefaultWrite] = []
+    for ctx, model, field, construction, value, released in reads:
+        own = {id(node) for node in field.data_type.all_data_types}
+        named = [part.node for part in _default_parts(value) if id(part.node) not in own]
+        if value is released or not (
+            any(construction.builds_again(source, read_values) for source in _built_sources(value))
+            or not _names_no_new_module(named, named_modules.setdefault(id(ctx), _named_modules(ctx)))
+        ):
+            writes.append((ctx, model, field, value, named))
+        elif released is not None:
+            writes.append((ctx, model, field, released, []))
+    return writes
+
+
+def _named_modules(ctx: ModuleContextView) -> set[str]:
+    """Return the modules of the models of a module and of the models they name."""
+    return {model.module_name for model in ctx.models} | {
+        source.module_name
+        for model in ctx.models
+        for data_type in _named_data_types(model)
+        if (reference := data_type.reference) is not None and (source := _model_of_reference(reference)) is not None
+    }
+
+
+def _names_no_new_module(named: Iterable[DataType], modules: set[str]) -> bool:
+    """Return whether each model the types ``named`` name is of one of ``modules``."""
+    return all(
+        (reference := node.reference) is not None
+        and (source := _model_of_reference(reference)) is not None
+        and source.module_name in modules
+        for node in named
+    )
 
 
 def _hint_alias_values(
