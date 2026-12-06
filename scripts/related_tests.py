@@ -806,14 +806,20 @@ class DependencyMap:
 def _python_units(
     root: Path, left: str, head: str | None, path: str, depmap: DependencyMap
 ) -> list[tuple[str, set[int]]]:
-    """Return the units a changed Python file selects through the map: one per changed line, or the whole file."""
+    """Return the units a changed Python file selects through the map: one per changed line, or the whole file.
+
+    A file one side lacks, or whose base or map-commit source the source model cannot read, selects the whole file.
+    """
     if not (sets := depmap.sets(path)):
         return []
     whole = (path, {test for _, tests in sets for test in tests})
     if not _exists(root, depmap.commit, path) or not _exists(root, left, path):
         return [whole]
-    old = _Layout(_git(root, "show", f"{left}:{path}"), path)
-    new = _Layout(_git(root, "show", f"{depmap.commit}:{path}"), path)
+    try:
+        old = _Layout(_git(root, "show", f"{left}:{path}"), path)
+        new = _Layout(_git(root, "show", f"{depmap.commit}:{path}"), path)
+    except (SyntaxError, SourceModelError):
+        return [whole]
     move = _mover(_hunks(root, left, depmap.commit, path))
     units: list[tuple[str, set[int]]] = []
     for line in sorted(_pre_image(_hunks(root, left, head, path))):
@@ -870,22 +876,38 @@ def map_selection(root: Path, base: str, head: str | None, path: Path) -> MapAns
         return MapAnswer(notes=(f"map: unreadable {path} ({error!r}): selection without it",))
 
 
-def _test_names(root: Path, head: str | None, path: str) -> frozenset[str] | None:
-    """Return the node id parts of the functions and classes a Python file defines in the head, None if unreadable."""
+def _head_tests(root: Path, head: str | None, path: str) -> dict[str, bool] | None:
+    """Return the node id parts of the functions and classes a Python file defines in the head, None if unreadable.
+
+    Each part says whether inheritance may give it names it does not define: a class with a base other than `object`.
+    """
     try:
         model = _module(_head_text(root, head, path), path)
     except (SyntaxError, SourceModelError):
         return None
-    return frozenset(scope.qualname.replace(".", "::") for scope in model.scopes if scope.kind in {"function", "class"})
+    parts: dict[str, bool] = {}
+    for scope in model.scopes:
+        if scope.kind in {"function", "class"}:
+            part = scope.qualname.replace(".", "::")
+            inherits = any(model.origin(base) != "builtins.object" for base in bases(scope))
+            parts[part] = parts.get(part, False) or inherits
+    return parts
 
 
-def _is_defined(nodeid: str, defined: dict[str, frozenset[str] | None]) -> bool:
-    """Whether the head holds the node id's file and test (a parameter id by its function); unreadable files keep it."""
+def _in_head(nodeid: str, heads: dict[str, dict[str, bool] | None]) -> bool:
+    """Whether a mapped test may still be in the head: only a test the source shows gone is dropped.
+
+    A deleted file, function or class drops it, and so does a method its class neither defines nor can inherit (no base
+    but `object`). An unreadable file keeps it, as does a method a class with another base may inherit (bases are not
+    followed). A parameter id is checked by its function.
+    """
     file, _, test = nodeid.partition("::")
-    if file not in defined:
+    if file not in heads:
         return False
-    names = defined[file]
-    return names is None or test.partition("[")[0] in names
+    if (parts := heads[file]) is None:
+        return True
+    name = test.partition("[")[0]
+    return name in parts or parts.get(name.rpartition("::")[0], False)
 
 
 def _map_answer(root: Path, base: str, head: str | None, depmap: DependencyMap) -> MapAnswer:
@@ -904,10 +926,11 @@ def _map_answer(root: Path, base: str, head: str | None, depmap: DependencyMap) 
         for path, sizes in capped.items()
     )
     found = depmap.nodes(chosen)
-    files = {nodeid.partition("::")[0] for nodeid, env in found if not env}
-    defined = {file: _test_names(root, head, file) for file in sorted(files) if _exists(root, head, file)}
-    nodes = frozenset(nodeid for nodeid, env in found if not env and _is_defined(nodeid, defined))
-    envs = frozenset(env for _, env in found if env)
+    files = sorted({nodeid.partition("::")[0] for nodeid, _ in found})
+    heads = {file: _head_tests(root, head, file) for file in files if _exists(root, head, file)}
+    kept = [(nodeid, env) for nodeid, env in found if _in_head(nodeid, heads)]
+    nodes = frozenset(nodeid for nodeid, env in kept if not env)
+    envs = frozenset(env for _, env in kept if env)
     notes.append(f"map: {len(nodes)} tests added" + (f", environments {', '.join(sorted(envs))}" if envs else ""))
     return MapAnswer(nodes, envs, tuple(notes))
 

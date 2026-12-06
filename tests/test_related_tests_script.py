@@ -720,6 +720,8 @@ def test_related_tests_rows_print_the_environments_of_the_repository_rules(
 
 MAPPED = f"{SRC}/mapped.py"
 LATER = f"{SRC}/later.py"
+BROKEN = f"{SRC}/broken.py"
+TYPED = "tests/api_generation/test_client_typing.py"
 MAPPED_AT_MAP = '''"""Mapped."""
 
 LIMIT = 1
@@ -739,12 +741,14 @@ MAPPED_AT_BASE = MAPPED_AT_MAP.replace("LIMIT = 1", "import os\n\nLIMIT = 1").re
 MAP_TESTS: dict[str, tuple[str, dict[str, list[int]], list[str], list[str]]] = {
     "tests/test_guide.py::test_one": ("", {MAPPED: [3, 6, 7, 10, 11]}, ["docs/data/a.json"], []),
     "tests/test_guide.py::test_two": ("", {MAPPED: [12, 13]}, ["docs/data/a.json"], []),
-    "tests/parser/test_jsonschema.py::test_one": ("", {MAPPED: [13], LATER: [1]}, [], []),
+    "tests/parser/test_jsonschema.py::test_one": ("", {MAPPED: [13], LATER: [1], BROKEN: [1]}, [], []),
     "tests/parser/test_names.py::test_one": ("", {}, ["tests/data/mapped.json", "docs/data/a.json"], []),
     "tests/parser/test_names.py::test_two": ("", {}, [], ["tests/data/mapped"]),
     "tests/test_gone.py::test_old": ("", {}, ["tests/data/mapped.json"], []),
     "tests/test_guide.py::test_two[gone]": ("", {MAPPED: [13]}, [], []),
-    "tests/api_generation/test_client_typing.py::test_typed": ("typing-nocov-e2e", {MAPPED: [7]}, [], []),
+    f"{TYPED}::test_typed": ("typing-nocov-e2e", {MAPPED: [7]}, [], []),
+    "tests/parser/test_names.py::TestChild::test_inherited": ("", {MAPPED: [13]}, [], []),
+    "tests/parser/test_names.py::TestPlain::test_inherited": ("", {MAPPED: [13]}, [], []),
 }
 """Each test of the map: the environment it needs, the lines it ran (map's numbering), its reads, its listings."""
 MAP_CASES: dict[str, tuple[dict[str, str | None], int]] = {
@@ -766,6 +770,19 @@ MAP_CASES: dict[str, tuple[dict[str, str | None], int]] = {
         {MAPPED: MAPPED_AT_BASE.replace("total * 2", "total * 3"), "tests/test_guide.py": "def broken(:\n"},
         2000,
     ),
+    "inherited-test-method": (
+        {
+            MAPPED: MAPPED_AT_BASE.replace("total * 2", "total * 3"),
+            "tests/parser/test_names.py": TEST
+            + "\n\nclass TestChild(Base):\n    pass\n\n\nclass TestPlain(object):\n    pass\n",
+        },
+        2000,
+    ),
+    "environment-test-the-head-deleted": (
+        {MAPPED: MAPPED_AT_BASE.replace("value + LIMIT", "value - LIMIT"), TYPED: TEST},
+        2000,
+    ),
+    "python-file-the-base-cannot-parse": ({BROKEN: "value = 2\n"}, 2000),
     "python-file-the-map-has-no-lines-for": ({f"{SRC}/parser/other.py": "value = 2\n"}, 2000),
     "capped-unit": ({"docs/data/a.json": "[]\n"}, 2),
 }
@@ -778,7 +795,13 @@ def _output(repository: Path, *args: str) -> str:
 
 def _mapped_repository(tmp_path: Path, head: dict[str, str | None]) -> Path:
     """Build a repository whose commits are the map's (`map`), the base (`base`) and the head."""
-    files: dict[str, str | None] = {MAPPED: MAPPED_AT_MAP, LATER: "value = 1\n", "tests/data/mapped.json": "{}\n"}
+    files: dict[str, str | None] = {
+        MAPPED: MAPPED_AT_MAP,
+        LATER: "value = 1\n",
+        BROKEN: "value = (\n",
+        "tests/data/mapped.json": "{}\n",
+        TYPED: "def test_typed() -> None:\n    pass\n",
+    }
     repository = _repository(tmp_path, files, {MAPPED: MAPPED_AT_BASE, LATER: None})
     _git(repository, "tag", "map", "base")
     _git(repository, "tag", "-f", "base", "HEAD")
@@ -817,8 +840,9 @@ def test_related_tests_map_adds_the_tests_that_ran_the_change(
 
     A changed body line selects the tests that ran its statement, a changed header the tests that ran the function's
     body, a module-level line or a line the map's commit wrote otherwise every test of the file; a changed path its
-    readers, an added one the listers of its directory. A test of a deleted file is left out, an env-only test adds its
-    environment, a unit selecting more than the cap is dropped and named.
+    readers, an added one the listers of its directory. A file the base or the map's commit cannot parse selects every
+    test of the file. A test the head deleted is left out, its environment too; a method a class with a base may
+    inherit is kept. An env-only test adds its environment, a unit selecting more than the cap is dropped and named.
     """
     head, cap = MAP_CASES[case]
     monkeypatch.setattr(related_tests, "MAP_CAP", cap)
