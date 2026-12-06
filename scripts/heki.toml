@@ -15,7 +15,7 @@ required-version = ">=0.21"
 extend-exclude = ["tests", "scripts", "docs"]
 
 [lint]
-select = ["EFF109", "EFF116", "EFF201", "IMP101", "IMP201", "IMP202", "MUT201", "MUT202", "MUT203", "MUT204", "MUT205", "MUT206", "MUT207"]
+select = ["EFF101", "EFF105", "EFF109", "EFF116", "EFF201", "IMP101", "IMP201", "IMP202", "MUT201", "MUT202", "MUT203", "MUT204", "MUT205", "MUT206", "MUT207"]
 # IMP101 reports a cycle as a warning; the contracts fail through `fail = true` of their defaults tables.
 fail = ["IMP101"]
 # An entry that names nothing in src is an error, so a row whose attribute or key the code no longer has fails the
