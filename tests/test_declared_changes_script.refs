@@ -7,6 +7,7 @@ a default fix selects no aspects or match	declared_changes_script/check_applies_
 an internal record names cells	declared_changes_script/check_applies_category_cell_rules[an internal record names cells].txt
 [test_declared_changes_check]
 a harness record covers a changed refusal of a CLI fast path	declared_changes_script/declared_changes_check[a harness record covers a changed refusal of a CLI fast path].txt
+a label another run holds too keeps the release's output beside a new preset	declared_changes_script/declared_changes_check[a label another run holds too keeps the release's output beside a new preset].txt	= declared_changes_script/declared_changes_check[a run of the newest preset the release has keeps the release's output].txt
 a later layer deletes the record its lower layer's test commit added	declared_changes_script/declared_changes_check[a later layer deletes the record its lower layer's test commit added].txt	= declared_changes_script/declared_changes_check[a later layer deletes the record of a source-added reference].txt
 a later layer deletes the record of a source-added reference	declared_changes_script/declared_changes_check[a later layer deletes the record of a source-added reference].txt
 a later layer extends a crash-fix record without cells	declared_changes_script/declared_changes_check[a later layer extends a crash-fix record without cells].txt
@@ -18,6 +19,8 @@ a push to main of a src change a harness record covers, then its revert, without
 a push to main of a src change, then a test-only change a harness record covers	declared_changes_script/declared_changes_check[a push to main of a src change, then a test-only change a harness record covers].txt
 a push to main of a test-only change, then a src change a harness record covers	declared_changes_script/declared_changes_check[a push to main of a test-only change, then a src change a harness record covers].txt
 a record changes its category over covered models	declared_changes_script/declared_changes_check[a record changes its category over covered models].txt
+a run of the newest preset is new surface while the release lacks the preset	declared_changes_script/declared_changes_check[a run of the newest preset is new surface while the release lacks the preset].txt	= declared_changes_script/declared_changes_check[a later layer extends the lower record].txt
+a run of the newest preset the release has keeps the release's output	declared_changes_script/declared_changes_check[a run of the newest preset the release has keeps the release's output].txt
 a shipped fragment edited	declared_changes_script/declared_changes_check[a shipped fragment edited].txt
 a source-added reference is backfilled	declared_changes_script/declared_changes_check[a source-added reference is backfilled].txt	= declared_changes_script/declared_changes_check[a later layer extends the lower record].txt
 a source-added reference stays a gap	declared_changes_script/declared_changes_check[a source-added reference stays a gap].txt
@@ -33,6 +36,7 @@ added by tests only	declared_changes_script/declared_changes_check[added by test
 added with a src change	declared_changes_script/declared_changes_check[added with a src change].txt
 an internal record covers a changed refusal of a CLI fast path	declared_changes_script/declared_changes_check[an internal record covers a changed refusal of a CLI fast path].txt
 an output of one environment gone	declared_changes_script/declared_changes_check[an output of one environment gone].txt
+an undeclared run of the newest preset may take a new-surface record	declared_changes_script/declared_changes_check[an undeclared run of the newest preset may take a new-surface record].txt
 backfill of an older gap	declared_changes_script/declared_changes_check[backfill of an older gap].txt	= declared_changes_script/declared_changes_check[a later layer extends the lower record].txt
 backfill of an older gap on main	declared_changes_script/declared_changes_check[backfill of an older gap on main].txt	= declared_changes_script/declared_changes_check[a later layer extends the lower record].txt
 changed with a record	declared_changes_script/declared_changes_check[changed with a record].txt	= declared_changes_script/declared_changes_check[a later layer extends the lower record].txt
@@ -61,6 +65,7 @@ many outputs	declared_changes_script/declared_changes_check[many outputs].txt
 new surface covers only new model outputs	declared_changes_script/declared_changes_check[new surface covers only new model outputs].txt
 notice outputs only	declared_changes_script/declared_changes_check[notice outputs only].txt
 older gaps stay out	declared_changes_script/declared_changes_check[older gaps stay out].txt
+other runs keep the release's output beside a new preset	declared_changes_script/declared_changes_check[other runs keep the release's output beside a new preset].txt	= declared_changes_script/declared_changes_check[new surface covers only new model outputs].txt
 over-claimed and badly formed records	declared_changes_script/declared_changes_check[over-claimed and badly formed records].txt
 removed without a replacement	declared_changes_script/declared_changes_check[removed without a replacement].txt
 report only	declared_changes_script/declared_changes_check[report only].txt

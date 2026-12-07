@@ -77,6 +77,8 @@ sys.path[:0] = [str(ROOT)]
 from scripts._change_records import (  # ruff: ignore[module-import-not-at-top-of-file]
     DERIVED_PREFIXES,
     ID_PATTERN,
+    NEWEST_PRESET_TESTS,
+    PRESET_NAMES,
     PRESET_SURFACE,
     RULES,
     Category,
@@ -85,6 +87,7 @@ from scripts._change_records import (  # ruff: ignore[module-import-not-at-top-o
     covers_written,
     owner_of,
     parse_entry,
+    preset_names,
     resolved_record,
     rule_problems,
     stamp_pending,
@@ -122,6 +125,8 @@ SUBJECT_REF = re.compile(
     r"\((#[1-9]\d*)\)\s*$|\b(?:fixes|closes|resolves):?\s+(#[1-9]\d*)", re.IGNORECASE | re.MULTILINE
 )
 SLUG = re.compile(r"[^a-z0-9.:_-]+")
+DATE = re.compile(r"\d{8}")
+"""The date that ends the name of a dated preset."""
 RECORD_OPTIONS = ("category", "title", "summary", "extends", "refs", "decision", "surface")
 """The `declare` options that a new record takes as its keys, in the order it writes them."""
 NO_VERDICT = (
@@ -161,9 +166,13 @@ class Reference:
     label: str
 
     @property
+    def test(self) -> str:
+        """Return the test function as `path::name`, without the parameters of the item."""
+        return f"{self.sidecar.removesuffix(REFS_SUFFIX)}.py::{self.function}"
+
+    @property
     def nodeid(self) -> str:
-        item = f"{self.function}[{self.param}]" if self.param else self.function
-        return f"{self.sidecar.removesuffix(REFS_SUFFIX)}.py::{item}"
+        return f"{self.test}[{self.param}]" if self.param else self.test
 
 
 Row = tuple[str, Reference]
@@ -346,6 +355,13 @@ class Side:
     def generator(self) -> dict[str, str]:
         """Return the files whose change changes what the package generates."""
         return {path: blob for path, blob in self.files.items() if path.startswith(GENERATOR)}
+
+    @cached_property
+    def preset_dates(self) -> frozenset[str]:
+        """Return the dates of the dated presets the side ships (none without `preset_names.py`)."""
+        text = self.text(PRESET_NAMES)
+        dates = (name.rpartition("-")[2] for name in preset_names(text)) if text else ()
+        return frozenset(date for date in dates if DATE.fullmatch(date))
 
 
 def _same(old: Side, old_lines: tuple[Line, ...], new: Side, new_lines: tuple[Line, ...]) -> bool:
@@ -543,6 +559,22 @@ def load_verdicts(path: Path) -> Verdicts:
         raise CheckError(msg) from None
 
 
+def _released(label: str, sides: tuple[Side, Side, Side]) -> bool:
+    """Return whether the latest release has the output at a label: the label, from a run that selects nothing new.
+
+    A run of the newest dated preset (`NEWEST_PRESET_TESTS`) selects surface the release lacks while the release lacks
+    that preset, so a label every test item of which runs it is new surface then, though the release has the label. The
+    newest date is the newest of every family and target: each date ships in all of them.
+    """
+    base, head, tag = sides
+    if label not in tag.by_label:
+        return False
+    if (newest := max(head.preset_dates, default=None)) is None or newest in tag.preset_dates:
+        return True
+    holders = _holders(label, base, head)
+    return not holders or not all(reference.test in NEWEST_PRESET_TESTS for reference in holders)
+
+
 def _refused(category: Category, surface: tuple[str, ...] | None, kinds: set[Owner], *, released: bool) -> set[Owner]:
     """Return the kinds of a label's stored output that a record of the category may not cover.
 
@@ -599,9 +631,9 @@ def _record_problems(
     if target is None or target.category is None:
         return problems
     for label in sorted(added):
-        released = label in tag.by_label
-        if kinds := _refused(target.category, target.surface, _kinds(label, base, head), released=released):
-            has = f" that {tag.name} has" if target.category == Category.NEW_SURFACE and released else ""
+        has_label = _released(label, sides)
+        if kinds := _refused(target.category, target.surface, _kinds(label, base, head), released=has_label):
+            has = f" that {tag.name} has" if target.category == Category.NEW_SURFACE and has_label else ""
             problems.append(
                 f"{where}: covers {label}, {', '.join(sorted(kinds))} output{has}, which category {target.category} "
                 "does not cover: give it a record of its own"
@@ -803,9 +835,10 @@ def _commands(
     taken = set(head.records) | set(tag.records)
     commands = []
     for (extends, *_), labels in groups.items():
-        released = any(label in tag.by_label for label in labels)
         owners = set().union(*(_kinds(label, old, head) for label in labels))
-        admissible = _admissible(owners, released=released, generator=report.generator)
+        admissible = _admissible(
+            owners, released=any(_released(label, sides) for label in labels), generator=report.generator
+        )
         fits = [
             stem
             for stem, record in sorted(fresh.items())
