@@ -973,8 +973,6 @@ def _model_output_holders() -> set[str]:
     found = set()
     for sidecar in declared_changes.ROOT.glob("tests/**/*.refs"):
         path = sidecar.relative_to(declared_changes.ROOT).as_posix().removesuffix(REFS_SUFFIX)
-        if path.startswith("tests/data/"):
-            continue
         lines, _ = parse_refs(sidecar.read_text(encoding="utf-8"), historical=True)
         found |= {
             f"{path}.py::{line.function}"
