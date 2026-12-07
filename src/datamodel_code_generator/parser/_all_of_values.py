@@ -638,7 +638,7 @@ def conjoined_item_schemas(parser: AllOfValuesHost, parts: Sequence[JsonSchemaOb
     )
     if not all(
         _schema_implies(merged, dump, same_document=True) for dump in dumps
-    ) or _value_keywords.literals_drop_constraints(parser, parser._schema_object(merged)):
+    ) or _value_keywords.literals_drop_constraints(parser, parser.SCHEMA_OBJECT_TYPE.model_validate(merged)):
         return None
     return _located(merged, schemas[0].schema_location)
 
