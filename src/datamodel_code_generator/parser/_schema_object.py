@@ -799,6 +799,11 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
         )
 
     @property
+    def writes_schema_keywords(self) -> bool:
+        """Check if the schema writes a keyword that affects it, that is one besides the metadata ones."""
+        return self._writes_schema_keywords_besides(set())
+
+    @property
     def one_combinator_member(self) -> tuple[str, JsonSchemaObject | None] | None:
         """Return the one combinator of this site and its one schema member, else None (the site is no such form).
 
@@ -820,9 +825,7 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
         ):
             return None
         schemas = [
-            member
-            for member in members
-            if isinstance(member, JsonSchemaObject) and member._writes_schema_keywords_besides(set())
+            member for member in members if isinstance(member, JsonSchemaObject) and member.writes_schema_keywords
         ]
         return None if len(schemas) > 1 else (keyword, schemas[0] if schemas else None)
 

@@ -4224,6 +4224,8 @@ class JsonSchemaObject(BaseModel)
     @property
     def has_model_shape(self) -> bool
     @property
+    def writes_schema_keywords(self) -> bool
+    @property
     def one_combinator_member(self) -> tuple[str, JsonSchemaObject | None] | None
     def keeps_combinator_as_ref_member(self, holder: JsonSchemaObject, target: JsonSchemaObject, *, target_is_model: bool) -> bool
 @snooper_to_methods()
