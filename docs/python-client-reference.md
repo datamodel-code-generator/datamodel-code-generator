@@ -952,13 +952,12 @@ first hop carries no jar cookie, because the SDK builds it itself. Every hop con
 failure after a redirect was answered is never sent again.
 
 A request carrying a `Proxy-Authorization` or `Cookie2` header, which HTTPX2 may forward to another origin, or a
-credential at a position a declared security scheme names other than `Authorization` (an API key in a header, query
-field, or cookie), however the request came to carry it (the auth, `default_headers`, `extra_headers`, a patch, or a
-parameter), is never redirected, to its own origin either, whichever HTTPX2 release the package runs on: its 3xx is
-the final response, which the typed call raises as `APIStatusError` and `with_raw_response` returns with its
-`Location`. To follow it anyway,
-place the credential with an `httpx2.Auth` of your own on the injected client, which HTTPX2 runs on every request it
-sends:
+credential at a position a declared security scheme names other than the `Authorization` and `Cookie` headers (an API
+key in a header, query field, or cookie), however the request came to carry it (the auth, `default_headers`,
+`extra_headers`, a patch, or a parameter), is never redirected, to its own origin either, whichever HTTPX2 release the
+package runs on: its 3xx is the final response, which the typed call raises as `APIStatusError` and `with_raw_response`
+returns with its `Location`. To follow it anyway, place the credential with an `httpx2.Auth` of your own on the injected
+client, which HTTPX2 runs on every request it sends:
 
 ```python
 import httpx2
