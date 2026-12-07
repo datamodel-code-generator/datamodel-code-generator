@@ -3,7 +3,7 @@ id = "keep-discriminators-on-collapsed-root-models"
 category = "new-surface"
 title = "Keep the discriminator of collapsed root models at nested sites with `--keep-discriminators-on-collapsed-root-models`"
 summary = "Under --collapse-root-models, a discriminated union root model that a holder takes beside null or other types in a union (`anyOf: [$ref, {type: null}]`), as a map value, or as a list item that admits null was written as the plain union `A | B`, so Pydantic tried each variant, reported every variant's error for a wrong tag and wrote no discriminator into the JSON Schema; only a field and a list item that name it kept `Field(discriminator=...)`. With --keep-discriminators-on-collapsed-root-models those sites write `Annotated[A | B, Field(discriminator='kind')]` on Pydantic output, so a wrong or missing tag reports union_tag_invalid or union_tag_not_found; valid payloads parse to the same values. Dataclass, TypedDict and msgspec models are unchanged. The default output is unchanged. The option joins the 20261206 presets."
-refs = ["#1"]
+refs = ["#7845"]
 surface = ["--keep-discriminators-on-collapsed-root-models"]
 covers = [
     "main/openapi/collapse_discriminators/collapse_nested_discriminators[pydantic_v2-keep].payloads.txt",

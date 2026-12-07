@@ -3,7 +3,7 @@ id = "collapse-shared-member-map-keys"
 category = "harness"
 title = "Pin the map key union that --keep-shared-members-on-collapsed-root-models keeps"
 summary = "Tests only: a map keyed by a root union whose member names another root model, under --collapse-root-models with and without --keep-shared-members-on-collapsed-root-models, with the verdicts of its payloads; the package writes the same output."
-refs = ["#1"]
+refs = ["#7845"]
 covers = [
     "main/jsonschema/collapse_shared_members/collapse_shared_member_map_keys[keep].payloads.txt",
     "main/jsonschema/collapse_shared_members/collapse_shared_member_map_keys[keep].py",

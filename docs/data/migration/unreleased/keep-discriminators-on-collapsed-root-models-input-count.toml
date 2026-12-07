@@ -3,7 +3,7 @@ id = "keep-discriminators-on-collapsed-root-models-input-count"
 category = "docs-text"
 title = "Schema files the payload test discovers after the collapsed discriminator cases"
 summary = "The count of discovered schema files grows by the inputs of the collapsed discriminator and shared map key cases; the package writes the same output."
-refs = ["#1"]
+refs = ["#7845"]
 covers = [
     "main/payload_validation/cases_cover_discovered_schema_files.txt",
 ]
