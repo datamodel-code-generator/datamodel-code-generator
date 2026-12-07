@@ -807,10 +807,10 @@ class Call(LogicalCallContext):
     def follow(self, outgoing: httpx2.Request, schemes: tuple[CredentialPosition, ...]) -> bool | None:
         """Return whether HTTPX2 follows a redirect of the outgoing request, or None for the HTTP client's own choice.
 
-        A request carrying a credential that HTTPX2 would forward to another origin, Proxy-Authorization or one at a
-        position a declared security scheme names (all but Authorization and Cookie, which HTTPX2 drops or replaces
-        itself), is never redirected, whether the call's credentials put it there or a default header, a patch or a
-        parameter did; any other takes the call's setting, or else the HTTP client's.
+        A request carrying a credential that HTTPX2 would forward to another origin, Proxy-Authorization, Cookie2, or
+        one at a position a declared security scheme names (all but Authorization and Cookie, which HTTPX2 drops or
+        replaces itself), is never redirected, whether the call's credentials put it there or a default header, a patch
+        or a parameter did; any other takes the call's setting, or else the HTTP client's.
         """
         if (self.placements and positional(self.placements)) or credentialed(outgoing, schemes):
             return False

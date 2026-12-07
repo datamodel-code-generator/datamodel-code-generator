@@ -1,8 +1,8 @@
 [[change]]
 id = "proxy-authorization-redirects"
 category = "experimental"
-title = "A generated client does not redirect a request carrying Proxy-Authorization"
-summary = "A request of a generated client that carries a Proxy-Authorization header, from default_headers, extra_headers or a patch, is no longer redirected: its 3xx is the final response, as for a request carrying an API key of a declared security scheme. Before, HTTPX2 2.13 to 2.17 followed the redirect and sent the header to another origin; HTTPX2 2.18 drops it there. The client now behaves the same on every supported HTTPX2 release."
+title = "A generated client does not redirect a request carrying Proxy-Authorization or Cookie2"
+summary = "A request of a generated client that carries a Proxy-Authorization or Cookie2 header, from default_headers, extra_headers or a patch, is no longer redirected, to another origin or to its own, on every HTTPX2 release: its 3xx is the final response, as for a request carrying an API key of a declared security scheme. Before, HTTPX2 followed the redirect and sent Cookie2 to another origin; HTTPX2 2.13 to 2.17 sent Proxy-Authorization there too, which HTTPX2 2.18 drops."
 refs = ["#7849"]
 kind = "experimental"
 action = "review"

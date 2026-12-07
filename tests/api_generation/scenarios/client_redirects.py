@@ -263,8 +263,9 @@ def _hooked(package: ModuleType, options: ModuleType, lines: list[str]) -> None:
 def _origins(package: ModuleType, options: ModuleType, lines: list[str]) -> None:
     """Send no credential to another origin on a followed redirect, on every HTTPX2 release the client supports.
 
-    HTTPX2 drops Authorization and replaces the Cookie header across origins while other headers go on; a request
-    carrying Proxy-Authorization, which HTTPX2 would forward, is not redirected and its 3xx is the final response.
+    HTTPX2 drops Authorization across origins and replaces the Cookie header on every redirect while other headers go
+    on; a request carrying Proxy-Authorization, which HTTPX2 before 2.18 forwards, is not redirected and its 3xx is the
+    final response.
     """
     exchange = Exchange(lines)
     outcome = partial(_outcome, error_type=importlib.import_module(f"{package.__name__}.errors").SDKError)
