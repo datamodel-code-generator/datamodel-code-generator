@@ -1833,12 +1833,17 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         min_items: list[int] = []
         max_items = cls._get_array_max_items_constraints(obj)
         if _value_keywords.contains_matches_every_item(cls, obj):
-            contains_min_items, contains_max_items = _value_keywords.get_contains_count_constraints(cls, obj)
+            contains_min_items, contains_max_items = _value_keywords.get_contains_count_constraints(
+                obj, counts_defined=True
+            )
             if contains_min_items is not None:
                 min_items.append(contains_min_items)
             if contains_max_items is not None:
                 max_items.append(contains_max_items)
-        elif _value_keywords.contains_false_requires_match(cls, obj):
+        elif (
+            obj.extras.get("contains") is False
+            and _value_keywords.get_contains_count_constraints(obj, counts_defined=True)[0] is not None
+        ):
             min_items.append(1)
             max_items.append(0)
 

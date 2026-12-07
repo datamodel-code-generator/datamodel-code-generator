@@ -3303,8 +3303,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "legacy-collapse-discriminator-in-list-items-only",
         (
             "without `--keep-discriminators-on-collapsed-root-models`, the union of a discriminated union root model "
-            "that `--collapse-root-models` inlines keeps `discriminator=` only as a list item, so beside null or "
-            "other types, as a map value or as a list item admitting null it is the plain union `A \\| B` "
+            "that `--collapse-root-models` inlines keeps `discriminator=` only on a field that names the root and on a "
+            "list item, so beside null or other types, as a map value or as a list item admitting null it is the "
+            "plain union `A \\| B` "
             "(`parser/_passes/modules.py:inlined_root_discriminator`)"
         ),
         fix=KEEP,
