@@ -13,8 +13,28 @@ Labels: TypeAlias = dict[str, str]
 ShortKeys: TypeAlias = dict[str, str]
 
 
-Both: TypeAlias = ShortKeys
+class Both(TypedDict):
+    pass
+
+
+FewKeys: TypeAlias = dict[str, str]
+
+
+OneKey: TypeAlias = dict[str, str]
+
+
+class Mixed(TypedDict):
+    pass
+
+
+MidKeys: TypeAlias = ShortKeys
+
+
+class Grand(TypedDict):
+    pass
 
 
 class Model(TypedDict):
     both: NotRequired[Both]
+    mixed: NotRequired[Mixed]
+    grand: NotRequired[Grand]

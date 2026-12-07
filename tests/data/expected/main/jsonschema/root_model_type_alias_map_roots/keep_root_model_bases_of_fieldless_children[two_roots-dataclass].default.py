@@ -17,6 +17,29 @@ class Both:
     pass
 
 
+FewKeys: TypeAlias = dict[str, str]
+
+
+OneKey: TypeAlias = dict[str, str]
+
+
+@dataclass
+class Mixed:
+    pass
+
+
+@dataclass
+class MidKeys:
+    pass
+
+
+@dataclass
+class Grand(MidKeys):
+    pass
+
+
 @dataclass
 class Model:
     both: Both | None = None
+    mixed: Mixed | None = None
+    grand: Grand | None = None

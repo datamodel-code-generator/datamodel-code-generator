@@ -13,8 +13,28 @@ Labels: TypeAlias = Annotated[dict[str, str], Meta(max_length=2)]
 ShortKeys: TypeAlias = dict[str, str]
 
 
-Both: TypeAlias = ShortKeys
+class Both(Struct):
+    pass
+
+
+FewKeys: TypeAlias = Annotated[dict[str, str], Meta(max_length=2)]
+
+
+OneKey: TypeAlias = Annotated[dict[str, str], Meta(max_length=1)]
+
+
+class Mixed(Struct):
+    pass
+
+
+MidKeys: TypeAlias = ShortKeys
+
+
+class Grand(Struct):
+    pass
 
 
 class Model(Struct):
     both: Both | UnsetType = UNSET
+    mixed: Mixed | UnsetType = UNSET
+    grand: Grand | UnsetType = UNSET

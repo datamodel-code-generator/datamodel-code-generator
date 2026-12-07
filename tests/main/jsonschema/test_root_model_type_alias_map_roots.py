@@ -296,9 +296,13 @@ ROOT_MODEL_CLASS_BASES_PAYLOADS: dict[str, dict[str, object]] = {
     "own_rule": {"valid one key": {"labels": {"a": "x"}}, "invalid two keys": {"labels": TWO_LABELS}},
     "openapi_closed": {"valid empty": {"labels": {}}, "invalid one key": {"labels": {"a": "x"}}},
     "two_roots": {
-        "valid one key": {"both": {"a": "x"}},
+        "valid one key": {"both": {"a": "x"}, "mixed": {"a": "x"}, "grand": {"a": "x"}},
         "invalid three keys": {"both": THREE_LABELS},
         "invalid long key": {"both": {"abcd": "x"}},
+        "invalid two keys of mixed": {"mixed": TWO_LABELS},
+        "invalid long key of mixed": {"mixed": {"abcd": "x"}},
+        "invalid long key of grand": {"grand": {"abcd": "x"}},
+        "invalid three keys of grand": {"grand": THREE_LABELS},
     },
     "property_names_allof_ref": {
         "valid lower case key": {"a": "x"},
@@ -501,19 +505,23 @@ constrains is a model that adds nothing to `Labels`. By default it is an empty c
 which parses every map to `{}` and keeps neither the values nor the key rules of `Labels`, as in 0.108.0. With this
 option it stays `class PodLabels(Labels)`, a root model of the same values, as a root model class written under
 `--use-root-model-type-alias` already does. An output whose root is a type alias (`dataclasses.dataclass`,
-`typing.TypedDict`, `msgspec.Struct`, `--use-type-alias`) writes the model as an alias of that root,
-`PodLabels: TypeAlias = Labels`. The alias checks what the type of `Labels` checks: its value type, and only the key
-and size rules that the output writes into that type (the Pydantic `TypeAliasType` keeps the key length and the entry
-count, msgspec only the entry count, dataclasses and `TypedDict` neither). Under `--generate-schema-validators` a rule
-of the model's own schema is kept in a root model class of the alias. A model whose own schema admits no key of an
-object (`additionalProperties: false`, or `unevaluatedProperties: false` where no `allOf` member evaluates other keys)
-stays a class of its own under a root model whose value may be an object, and accepts only `{}`. Its schema accepts
-`{}` only where the root allows an empty object (not under `minProperties: 1`), which the class does not check.
-`--extra-fields forbid` does not count. An `unevaluatedProperties: false` beside a map whose
-`additionalProperties` or `patternProperties` evaluate its keys keeps the root, and so does any closing keyword over an
-array root or a scalar root (a string of any format, a number, a boolean), whose values no property keyword
-constrains. A model with a field of its own or another base
-keeps its default base, which Pydantic requires beside a root model.
+`typing.TypedDict`, `msgspec.Struct`, `pydantic_v2.dataclass`, `--use-type-alias`) writes the model as an alias of
+that root, `PodLabels: TypeAlias = Labels`. The alias is the type of `Labels` and is checked as that type is: the
+Pydantic outputs (a `TypeAliasType`) check the value type, the key length and the entry count, msgspec the value type
+and the entry count, and dataclasses and `TypedDict` check nothing at run time. Under `--generate-schema-validators`
+a rule of the model's own schema is kept in a root model class of the alias. A model whose own schema admits no key
+of an object (`additionalProperties: false`, or `unevaluatedProperties: false` where no `allOf` member evaluates
+other keys) is a class of its own, not a subclass or an alias of a root model whose value may be an object. Pydantic
+models and `TypedDict` then reject every key, as its schema does, while dataclasses and msgspec ignore the keys a
+class does not declare and parse every map to an empty instance. Its schema accepts `{}` only where the root allows
+an empty object (not under `minProperties: 1`), which the class does not check. `--extra-fields forbid` does not
+count. An `unevaluatedProperties: false` beside a map whose `additionalProperties` or `patternProperties` evaluate its
+keys keeps the root, and so does any closing keyword over an array root or a scalar root (a string of any format, a
+number, a boolean), whose values no property keyword constrains. A model with a field of its own keeps its default
+base, which Pydantic requires beside a root model. The option does not apply to a model whose schema names another
+base, such as `{allOf: [{$ref: A}, {$ref: B}]}` over two map roots: it is written as without the option, as an empty
+class or, where a root model class written under `--use-root-model-type-alias` was its base already, as its
+subclass, and takes no root the option keeps, which would drop the rules of the other.
 
 Python code that uses such a model changes with it. Where the model becomes an alias it is no longer a class of its
 own, and `isinstance(x, PodLabels)` raises `TypeError`. Calling it depends on the alias: an alias of
@@ -603,13 +611,15 @@ def test_keep_root_model_bases_of_fieldless_children(
     ``closed_member``, ``ClosedLeaf`` and ``ClosedMid`` of ``chain_closed``, OpenAPI components in ``openapi_closed``)
     is a class of its own with ``extra='forbid'`` under every root model and accepts only ``{}``; before, under
     ``--use-root-model-type-alias``, it kept ``Labels`` as its base and accepted the keys its schema forbids, and
-    ``OpenLeaf`` of ``chain_closed`` stays a subclass of ``ClosedMid``. When two root models are bases of one model
-    (``two_roots``) the second one wins, as for a root model class: ``Both`` is a ``ShortKeys`` and keeps no
-    ``maxProperties`` of ``Labels``. ``--keep-constrained-map-roots-as-classes`` already makes the root a class, so
-    ``PodLabels`` of ``max_properties`` is the same with and without the option there. The option brings back the
-    values and key rules of the root, not the rules of the other ``allOf`` members, so ``Model`` of
-    ``property_names_allof_ref`` still accepts the empty map its ``minProperties`` rejects and ``Both`` accepts the
-    three keys ``Labels`` rejects.
+    ``OpenLeaf`` of ``chain_closed`` stays a subclass of ``ClosedMid``. A model whose schema names two root models
+    as bases (``two_roots``) is written as without the option, which would otherwise keep the root it finds last and
+    drop the rules of the other: ``Both`` (``Labels`` and ``ShortKeys``) and ``Grand``, whose first base ``MidKeys``
+    holds ``ShortKeys`` with the option, stay empty classes, and under ``--use-root-model-type-alias`` ``Mixed`` stays
+    the subclass of the root model class ``OneKey`` it is without the option.
+    ``--keep-constrained-map-roots-as-classes`` already makes the root a class, so ``PodLabels`` of
+    ``max_properties`` is the same with and without the option there. The option brings back the values and key rules
+    of the root, not the rules of the other ``allOf`` members, so ``Model`` of ``property_names_allof_ref`` still
+    accepts the empty map its ``minProperties`` rejects.
 
     ``unevaluatedProperties: false`` closes a model only where the schemas it evaluates evaluate no other key: in
     ``unevaluated`` the map roots whose ``additionalProperties`` (``SealedLabels``, ``SealedMid`` through ``Mid``) or
@@ -633,8 +643,9 @@ def test_keep_root_model_bases_of_fieldless_children(
     rules, so the Pydantic outputs reject the three keys and the key longer than ``propertyNames`` allows, and msgspec
     rejects the three keys, while the dataclass and ``TypedDict`` outputs, which check no constraint, keep the keys.
     In ``chain`` ``Mid`` and ``Tagged`` become aliases and ``Leaf``, which has a field, loses its base ``Mid``; in
-    ``two_roots`` ``Both`` is an alias of ``ShortKeys``, the second root, as it is its subclass in the class form. A
-    model whose schema forbids the other keys stays a class (``closed``, ``ClosedLeaf`` of ``chain_closed``).
+    ``two_roots`` ``MidKeys`` becomes an alias of ``ShortKeys`` while ``Both``, ``Mixed`` and ``Grand`` stay empty
+    classes. A model whose schema forbids the other keys stays a class (``closed``, ``ClosedLeaf`` of
+    ``chain_closed``).
 
     Under ``--generate-schema-validators`` the rules of the model go with it: ``PodLabels`` of ``own_rule``, which adds
     its own ``maxProperties: 1``, and ``Mid`` of ``chain``, whose rule repeats the one of ``Labels``, are written as
