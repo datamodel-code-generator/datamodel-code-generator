@@ -1,5 +1,5 @@
 [[change]]
-id = "declared-newest-preset"
+id = "newest-preset-reading-source-forms"
 category = "harness"
 title = "Source forms for the newest-preset reading"
 summary = "Two source forms of the test-tooling model rules add stored findings; the package writes the same output."
