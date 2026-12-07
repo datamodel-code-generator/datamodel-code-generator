@@ -1226,6 +1226,11 @@ targets = ["datamodel_code_generator.model_metadata.ModelMetadata", "datamodel_c
 allowed-callers = ["datamodel_code_generator.model_metadata:*", "datamodel_code_generator.parser.base:*"]
 
 [[call-owners]]
+name = "home:parser/_all_of_values.py:OneMemberSite +1"
+targets = ["datamodel_code_generator.parser._all_of_values.OneMemberSite", "datamodel_code_generator.parser._all_of_values.one_member_site"]
+allowed-callers = ["datamodel_code_generator.parser._all_of_values:*", "datamodel_code_generator.parser.jsonschema:JsonSchemaParser._parse_all_of_field_item{,.*}", "datamodel_code_generator.parser.jsonschema:JsonSchemaParser._parse_all_of_single_ref{,.*}", "datamodel_code_generator.parser.jsonschema:JsonSchemaParser._types_all_of_site{,.*}"]
+
+[[call-owners]]
 name = "home:parser/_all_of_values.py:all_of_site_schema +9"
 targets = ["datamodel_code_generator.parser._all_of_values.all_of_site_schema", "datamodel_code_generator.parser._null_facts.NullFacts", "datamodel_code_generator.parser._null_facts.NullMode", "datamodel_code_generator.parser._null_facts.NullSources", "datamodel_code_generator.parser._null_facts.dump_null_sources", "datamodel_code_generator.parser._null_facts.null_schema", "datamodel_code_generator.parser._null_facts.null_sources", "datamodel_code_generator.parser._null_facts.resolve_null_facts", "datamodel_code_generator.parser._null_facts.with_null", "datamodel_code_generator.parser._schema_object._type_null_sources"]
 allowed-callers = ["datamodel_code_generator.parser._all_of_values:*", "datamodel_code_generator.parser._null_facts:*", "datamodel_code_generator.parser._schema_object:*", "datamodel_code_generator.parser._schema_reading:_enum_entries_skip_null{,.*}", "datamodel_code_generator.parser._value_keywords:*", "datamodel_code_generator.parser.avro:*", "datamodel_code_generator.parser.graphql:*", "datamodel_code_generator.parser.jsonschema:*", "datamodel_code_generator.parser.protobuf:*", "datamodel_code_generator.parser.xmlschema:*"]
