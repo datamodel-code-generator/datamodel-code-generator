@@ -622,10 +622,6 @@ class CollapseHost(
     def _self_named_root_models(self) -> list[DataModel]:
         """The root models naming themselves that the deduplication of root models dropped, whose users name them."""
 
-    @property
-    def data_type_manager(self) -> DataTypeManager:
-        """The data type manager of the parser."""
-
 
 class DiscriminatorHost(InlineVariantHost, CollapsedReuseHost, RootModelHost, Protocol):
     """The options, run state and hooks of the parser that writing discriminator tags reads and writes."""
