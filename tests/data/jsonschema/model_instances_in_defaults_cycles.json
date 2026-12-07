@@ -72,6 +72,26 @@
           }
         }
       ]
+    },
+    "Knot": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "next": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Knot"
+          },
+          "init": false,
+          "default": [
+            {
+              "name": "y"
+            }
+          ]
+        }
+      }
     }
   },
   "properties": {
@@ -115,6 +135,17 @@
       "default": [
         {
           "city_name": "T"
+        }
+      ]
+    },
+    "knots": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Knot"
+      },
+      "default": [
+        {
+          "name": "b"
         }
       ]
     }

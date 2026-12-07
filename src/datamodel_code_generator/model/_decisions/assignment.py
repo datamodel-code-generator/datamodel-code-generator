@@ -206,9 +206,9 @@ class DataclassItemInputs(NamedTuple):
 
     ``extra_keys`` are the ``field()`` arguments its extras declare, in their order, ``init_excluded`` tells that
     they give ``init=False``, ``nested_model_factory`` that it writes its nested model's factory. ``default`` is its
-    default and ``container_default`` tells that the default is a list, a dict or a set. ``required`` tells that it
-    is required without ``--use-default-with-required``, ``strip_default_none`` that ``--strip-default-none`` is
-    given and ``unbound`` that ``dataclasses`` unbinds the field.
+    default and ``container_default`` tells that the default is or holds a list, a dict, a set or a built model.
+    ``required`` tells that it is required without ``--use-default-with-required``, ``strip_default_none`` that
+    ``--strip-default-none`` is given and ``unbound`` that ``dataclasses`` unbinds the field.
     """
 
     extra_keys: tuple[str, ...]
@@ -240,9 +240,9 @@ def dataclass_field_items(inputs: DataclassItemInputs) -> DataclassItems:
     """Return which ``field()`` arguments a stdlib dataclass field writes, the one decision its plan and key read.
 
     A call with other arguments keeps a ``None`` default unless ``--strip-default-none`` strips it, or the field is
-    left out of ``__init__``. A required field writes no default and no default factory. A list, dict or set
-    default is built by a factory, and so is any default of a field that ``dataclasses`` unbinds, or the ``None``
-    of one that writes nothing else.
+    left out of ``__init__``. A required field writes no default and no default factory. A default that is or holds
+    a list, dict, set or built model is built by a factory, and so is any default of a field that ``dataclasses``
+    unbinds, or the ``None`` of one that writes nothing else.
     """
     written: list[tuple[str, DataclassItem]] = [(key, "extra") for key in inputs.extra_keys]
     if inputs.nested_model_factory:
