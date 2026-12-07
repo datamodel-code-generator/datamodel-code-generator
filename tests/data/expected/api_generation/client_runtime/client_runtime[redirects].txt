@@ -158,12 +158,16 @@
   native response hook failure of the answered request = ('APIConnectionError', None, None, 1, 'ConnectError')
     unused=1
   > GET https://api.example.com/safe
-    [host: api.example.com, accept-encoding: gzip, deflate, accept: text/plain, authorization: original-secret, proxy-authorization: proxy-secret, cookie: private=1, x-client: kept] b''
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: text/plain, authorization: original-secret, cookie: private=1, x-client: kept] b''
   > GET https://other.example.com/next
-    [host: other.example.com, accept-encoding: gzip, deflate, accept: text/plain, proxy-authorization: proxy-secret, x-client: kept] b''
+    [host: other.example.com, accept-encoding: gzip, deflate, accept: text/plain, x-client: kept] b''
   > GET https://api.example.com/back
-    [host: api.example.com, accept-encoding: gzip, deflate, accept: text/plain, proxy-authorization: proxy-secret, x-client: kept] b''
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: text/plain, x-client: kept] b''
   origin chain returns to initial = (SafeGetResponse(root='server payload'), 200, 1)
+  > GET https://api.example.com/safe
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: text/plain, authorization: original-secret, cookie: private=1, x-client: kept, proxy-authorization: proxy-secret] b''
+  proxy credential not redirected = ('APIStatusError', 'unexpected_status', 302, 1, 'NoneType')
+    unused=1
   downgrade followed = (SafeGetResponse(root='ready'), 200, 1)
     secure=[(b'GET', b'/safe', b'')] plain=[(b'GET', b'/done', b'')]
   downgrade kept by the call = ('APIStatusError', 'unexpected_status', 302, 1, 'NoneType')
