@@ -26,6 +26,7 @@ generation-store-usage	source_model/every_rule_states_its_verdicts[generation-st
 heki-contract-classes	source_model/every_rule_states_its_verdicts[heki-contract-classes].txt
 import-cycle	source_model/every_rule_states_its_verdicts[import-cycle].txt
 legacy-row-reads	source_model/every_rule_states_its_verdicts[legacy-row-reads].txt
+newest-preset-runs	source_model/every_rule_states_its_verdicts[newest-preset-runs].txt
 os-selection	source_model/every_rule_states_its_verdicts[os-selection].txt
 package-layer-reads	source_model/every_rule_states_its_verdicts[package-layer-reads].txt
 pre-commit-hook-runs	source_model/every_rule_states_its_verdicts[pre-commit-hook-runs].txt

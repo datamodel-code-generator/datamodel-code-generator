@@ -17,8 +17,6 @@ records of any revision the same way. Standard library only, so the static check
 
 from __future__ import annotations
 
-import ast
-import contextlib
 import fnmatch
 import json
 import re
@@ -29,7 +27,7 @@ from typing import TYPE_CHECKING, Any, TypeGuard
 
 import tomllib
 
-from scripts._source_model import SourceModule
+from scripts._newest_preset_runs import PRESET_NAMES, preset_names
 from scripts.compare_release import DEFAULT_TYPES
 
 if TYPE_CHECKING:
@@ -198,8 +196,6 @@ REF_PATTERN = re.compile(r"#[1-9]\d*")
 ID_PATTERN = re.compile(r"[a-z0-9][a-z0-9.:_-]*")
 DERIVED_PREFIXES = ("deprecation:", "removal:", "experimental:", "preset:", "option:")
 PRESET_SURFACE = "preset:"
-PRESET_NAMES = "src/datamodel_code_generator/preset_names.py"
-PRESET_ALIAS = "PresetName"
 PRESET_OPTION = "--preset"
 CHANGE_HEADER = re.compile(r"\[\[\s*change\s*\]\]\s*(#.*)?")
 CELLS_HEADER = re.compile(r"\[\[\s*change\s*\.\s*cells\s*\]\]\s*(#.*)?")
@@ -555,22 +551,10 @@ NEWEST_PRESET_TESTS: tuple[str, ...] = (
 A stored output does not record the arguments of its run, so this table says which runs follow the newest preset: while
 the latest release lacks that preset, their model output is surface the release lacks, though the release has their
 labels. `tests/test_declared_changes_script.py` checks that it lists exactly the test functions holding model output
-that reach a reader of the newest preset. A listed function stores model output only from runs of the newest preset: a
-test that also stores the output of another run is split, so the other run keeps the release's rule.
+that reach a reader of the newest preset (`scripts/_newest_preset_runs.py`). A listed function stores model output only
+from runs of the newest preset: a test that also stores the output of another run is split, so the other run keeps the
+release's rule.
 """
-
-
-def preset_names(text: str) -> list[str]:
-    """Return the preset names a `preset_names.py` lists in its `PresetName` alias, read through the source model."""
-    names: list[str] = []
-    for binding in SourceModule(text, PRESET_NAMES).module_scope.bindings.get(PRESET_ALIAS, []):
-        if isinstance(value := binding.value, ast.Subscript):
-            with contextlib.suppress(ValueError):
-                literal = ast.literal_eval(value.slice)
-                names += [
-                    name for name in (literal if isinstance(literal, tuple) else (literal,)) if isinstance(name, str)
-                ]
-    return names
 
 
 @dataclass(frozen=True)
@@ -1088,7 +1072,6 @@ __all__ = [
     "NEWEST_PRESET_TESTS",
     "OWNERS",
     "PAYLOAD_SPACE",
-    "PRESET_ALIAS",
     "PRESET_NAMES",
     "PRESET_OPTION",
     "PRESET_SURFACE",

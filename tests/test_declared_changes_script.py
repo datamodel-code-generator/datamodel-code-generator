@@ -6,12 +6,10 @@ the change records differ between them as a pull request, a stack layer or a rel
 
 from __future__ import annotations
 
-import ast
 import json
 import shlex
 import subprocess
 import sys
-from bisect import bisect_left
 from itertools import takewhile
 from typing import TYPE_CHECKING, Any
 
@@ -19,7 +17,7 @@ import pytest
 
 from scripts import declared_changes
 from scripts._change_records import NEWEST_PRESET_TESTS, PRESET_NAMES, Owner, owner_of
-from scripts._source_model import SourceTree
+from scripts._newest_preset_runs import newest_preset_runs
 from tests.conftest import assert_output
 from tests.units import REFS_HEADER, REFS_SUFFIX, parse_refs
 
@@ -970,119 +968,6 @@ def test_declared_changes_declare_renamed_output(case: str, tmp_path: Path, caps
     assert_output("\n".join(output))
 
 
-NEWEST_PRESET_READERS = frozenset({
-    "datamodel_code_generator.preset.latest_preset_name",
-    "datamodel_code_generator.preset.get_latest_preset_name",
-    "scripts.build_preset_docs._get_latest_preset_name_by_prefix",
-})
-"""The functions that return the newest dated preset of the tree; `max(PRESET_RELEASES)` in a test reads it too."""
-UNFOLLOWED = frozenset({"unbound", "unreadable", "cycle"})
-"""The kinds of `Definition` that lead nowhere: such a name counts as the module-level name it is."""
-
-
-def _module_level(tree: SourceTree, path: str, known: dict[str, frozenset[str]]) -> frozenset[str]:
-    """Return the module-level definitions a dotted path names (`module.name`), following imports and re-exports."""
-    if path in known:
-        return known[path]
-    parts = path.split(".")
-    module = next(
-        (head for size in range(len(parts) - 1, 0, -1) if (head := ".".join(parts[:size])) in tree.paths), None
-    )
-    if module is None:
-        known[path] = frozenset({path})
-        return known[path]
-    name = path.removeprefix(f"{module}.").partition(".")[0]
-    found = {f"{item.module}.{item.name}" for item in tree.definition(module, name) if item.kind not in UNFOLLOWED}
-    known[path] = frozenset(found or {f"{module}.{name}"})
-    return known[path]
-
-
-def _uses(
-    tree: SourceTree, module: str, fixtures: dict[str, list[str]], known: dict[str, frozenset[str]]
-) -> tuple[dict[str, set[str]], set[str]]:
-    """Return what each module-level definition of a module reads, and the definitions that read `max(PRESET_RELEASES)`.
-
-    A module-level statement owns its lines and those after the statement before it (its decorators among them);
-    every name and attribute chain read there counts by the definition it leads to, and a top-level function reads
-    the conftest fixtures its parameters name, as pytest passes them.
-    """
-    model = tree.module(module)
-    root = model.module_scope.node
-    statements = root.body if isinstance(root, ast.Module) else []
-    if not statements:
-        return {}, set()
-    ends = [statement.end_lineno or statement.lineno for statement in statements]
-    owners: list[set[str]] = [set() for _ in statements]
-
-    def at(line: int) -> set[str]:
-        return owners[min(bisect_left(ends, line), len(owners) - 1)]
-
-    for name, bindings in model.module_scope.bindings.items():
-        for binding in bindings:
-            at(binding.line).add(f"{module}.{name}")
-    nodes = list(ast.walk(root))
-    parents = {id(node.value): node for node in nodes if isinstance(node, ast.Attribute)}
-    uses: dict[str, set[str]] = {}
-    for reference in model.references:
-        expr: ast.expr = reference.node
-        paths = {path for path, _ in model.origins(expr)}
-        while (parent := parents.get(id(expr))) is not None:
-            expr = parent
-            paths |= {path for path, _ in model.origins(expr)}
-        for owner in at(reference.line):
-            uses.setdefault(owner, set()).update(*(_module_level(tree, path, known) for path in paths))
-    for scope in model.scopes:
-        if scope.parent is model.module_scope and scope.kind == "function":
-            parameters = [
-                name
-                for name, bindings in scope.bindings.items()
-                if any(binding.kind == "param" for binding in bindings)
-            ]
-            used = uses.setdefault(f"{module}.{scope.qualname}", set())
-            used.update(fixture for name in parameters for fixture in fixtures.get(name, []))
-    reading = {
-        owner
-        for call in nodes
-        if isinstance(call, ast.Call)
-        and model.origin(call.func) == "builtins.max"
-        and any((model.origin(argument) or "").endswith(".PRESET_RELEASES") for argument in call.args)
-        for owner in at(call.lineno)
-    }
-    return uses, reading
-
-
-def _newest_preset_runs() -> set[str]:
-    """Return the test functions under tests/ that reach a reader of the newest preset, as `path::name`.
-
-    The source model follows names through the imports of tests/ and scripts/ modules, the attributes of imported
-    modules and re-exports; a conftest fixture counts where a test function's parameter names it.
-    """
-    tree = SourceTree(declared_changes.ROOT, ["tests", "scripts"])
-    read = [name for name in tree.paths if not name.startswith("tests.data.")]
-    fixtures: dict[str, list[str]] = {}
-    for module in read:
-        if module.rpartition(".")[2] == "conftest":
-            for name in tree.module(module).module_scope.bindings:
-                fixtures.setdefault(name, []).append(f"{module}.{name}")
-    uses: dict[str, set[str]] = {}
-    known: dict[str, frozenset[str]] = {}
-    reaching = set(NEWEST_PRESET_READERS)
-    for module in read:
-        found, reading = _uses(tree, module, fixtures, known)
-        uses |= found
-        reaching |= reading
-    while grown := {owner for owner, used in uses.items() if owner not in reaching and used & reaching}:
-        reaching |= grown
-    tests = {
-        f"{module}.{name}": f"{module.replace('.', '/')}.py::{name}"
-        for module in read
-        if module.startswith("tests.")
-        for name, bindings in tree.module(module).module_scope.bindings.items()
-        if name.startswith("test_") and any(binding.kind == "def" for binding in bindings)
-    }
-    return {test for key, test in tests.items() if key in reaching}
-
-
 def _model_output_holders() -> set[str]:
     """Return the test functions whose `.refs` sidecars record model output, as `path::name`."""
     found = set()
@@ -1108,7 +993,7 @@ def test_newest_preset_tests_are_the_runs_of_the_newest_preset_with_model_output
     A run the reading cannot follow (a dynamic import, the CLI's recommender: src is not read, and the outputs of its
     tests are listings today) is outside its reach, and the check then refuses its record as before.
     """
-    assert sorted(_newest_preset_runs() & _model_output_holders()) == sorted(NEWEST_PRESET_TESTS)
+    assert sorted(newest_preset_runs(declared_changes.ROOT) & _model_output_holders()) == sorted(NEWEST_PRESET_TESTS)
 
 
 def test_declared_changes_errors(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -1156,6 +1041,7 @@ CHECK_TREE = {
         "scripts/_change_records.py",
         "scripts/compare_release.py",
         "scripts/_source_model.py",
+        "scripts/_newest_preset_runs.py",
         "tests/__init__.py",
         "tests/units.py",
     )
