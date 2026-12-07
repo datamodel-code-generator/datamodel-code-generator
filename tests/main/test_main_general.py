@@ -2024,6 +2024,7 @@ def test_boolean_optional_option_sets_are_pinned() -> None:
         "read_refs_in_their_resources",
         "read_single_allof_refs_in_their_documents",
         "read_ref_siblings_in_closed_allof_members",
+        "read_one_member_combinators_as_their_member",
         "ignore_ref_siblings_by_schema_version",
         "read_yaml_1_1_numbers_as_text",
         "read_implied_options_from_merged_values",
