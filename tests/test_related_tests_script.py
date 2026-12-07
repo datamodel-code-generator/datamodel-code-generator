@@ -723,6 +723,9 @@ LATER = f"{SRC}/later.py"
 BROKEN = f"{SRC}/broken.py"
 TYPED = "tests/api_generation/test_client_typing.py"
 CODEC = "tests/test_codec.py"
+SPACED = f"{SRC}/spaced.py"
+SPACED_AT_MAP = "def spaced(value):\n    total = value\n\n    # Double it.\n    return total * 2\n"
+"""A function whose body holds a blank and a comment line, the same at the map's commit and the base."""
 CODEC_AT_MAP = (
     '# -*- coding: latin-1 -*-\n# caf\udce9\ndef test_kept() -> None:\n    assert "\udce9"\n\n\n'
     'def test_gone() -> None:\n    assert "\udce9"\n'
@@ -756,6 +759,8 @@ MAP_TESTS: dict[str, tuple[str, dict[str, list[int]], list[str], list[str]]] = {
     "tests/test_latin.py::test_old": ("", {MAPPED: [13]}, [], []),
     "tests/parser/test_names.py::TestChild::test_inherited": ("", {MAPPED: [13]}, [], []),
     "tests/parser/test_names.py::TestPlain::test_inherited": ("", {MAPPED: [13]}, [], []),
+    "tests/parser/test_names.py::TestChild::TestInner::test_nested": ("", {MAPPED: [13]}, [], []),
+    "tests/test_spaced.py::test_spaced": ("", {SPACED: [2, 5]}, [], []),
     f"{CODEC}::test_kept": ("", {CODEC: [4]}, [], []),
     f"{CODEC}::test_gone": ("", {CODEC: [8]}, [], []),
 }
@@ -765,6 +770,10 @@ MAP_CASES: dict[str, tuple[dict[str, str | None], int]] = {
     "header-of-a-function": ({MAPPED: MAPPED_AT_BASE.replace("second(value)", "second(value, extra=0)")}, 2000),
     "module-level-line": ({MAPPED: MAPPED_AT_BASE.replace("LIMIT = 1", "LIMIT = 2")}, 2000),
     "line-the-map-commit-wrote-otherwise": ({MAPPED: MAPPED_AT_BASE.replace("or 0", "or 1")}, 2000),
+    "line-inserted-between-lines-no-statement-holds": (
+        {SPACED: SPACED_AT_MAP.replace("\n\n    #", "\n\n    total += 1\n    #")},
+        2000,
+    ),
     "file-the-base-lacks": ({LATER: "value = 2\n"}, 2000),
     "read-path": ({"tests/data/mapped.json": "[]\n"}, 2000),
     "added-path-in-a-listed-directory": ({"tests/data/mapped/new.json": "{}\n"}, 2000),
@@ -844,6 +853,8 @@ def _mapped_repository(tmp_path: Path, head: dict[str, str | None]) -> Path:
         "tests/data/mapped.json": "{}\n",
         TYPED: "def test_typed() -> None:\n    pass\n",
         CODEC: CODEC_AT_MAP,
+        SPACED: SPACED_AT_MAP,
+        "tests/test_spaced.py": "def test_spaced() -> None:\n    pass\n",
     }
     repository = _repository(tmp_path, files, {MAPPED: MAPPED_AT_BASE, LATER: None})
     _git(repository, "tag", "map", "base")
@@ -881,11 +892,12 @@ def test_related_tests_map_adds_the_tests_that_ran_the_change(
 ) -> None:
     """--map adds the tests that ran the change: its lines, the paths it reads, the directories it lists.
 
-    A changed body line selects the tests that ran its statement, a changed header the tests that ran the function's
-    body, a module-level line or a line the map's commit wrote otherwise every test of the file; a changed path its
-    readers, an added one the listers of its directory. A file the base or the map's commit cannot parse selects every
-    test of the file. A test the head deleted is left out, its environment too; a method a class with a base may
-    inherit is kept. An env-only test adds its environment, a unit selecting more than the cap is dropped and named.
+    A changed body line selects the tests that ran its statement, a changed header or a body line no statement holds
+    (around an insertion) the tests that ran the function's body, a module-level line or a line the map's commit wrote
+    otherwise every test of the file; a changed path its readers, an added one the listers of its directory. A file
+    the base or the map's commit cannot parse selects every test of the file. A test the head deleted is left out, its
+    environment too; a method a class with a base may inherit is kept, and so is a class nested in one. An env-only
+    test adds its environment, a unit selecting more than the cap is dropped and named.
     """
     head, cap = MAP_CASES[case]
     monkeypatch.setattr(related_tests, "MAP_CAP", cap)

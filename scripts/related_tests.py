@@ -748,25 +748,23 @@ class _Layout:
         """Return the innermost function whose header or body holds the line: header line, first body line, last."""
         return max((item for item in self.functions if item[0] <= line <= item[2]), default=None)
 
-    def statement_start(self, line: int) -> int:
-        """Return the first line of the innermost statement holding the line (a compound one by its header)."""
-        statement = self.model.statement_at(line)
-        return line if statement is None else self.model.extent(statement).start
-
     def bits(self, line: int, move: Callable[[int], int | None], other: _Layout) -> int | None:
         """Return the lines of `other` a changed line stands for, or None when only the whole file can answer.
 
-        A body line stands for its statement's first line and itself, a header line for the body of the function
-        `other` holds at the moved header; a line outside functions or one the diff rewrote stands for none.
+        A body line stands for its statement's first line (a compound one by its header) and itself; a header line,
+        or a body line no statement holds (a blank or comment line, such as the lines around an insertion), for the
+        body of the function `other` holds at the moved header; a line outside functions or one the diff rewrote
+        stands for none.
         """
         if (function := self.function_at(line)) is None:
             return None
         header, body, _ = function
-        if line < body:
+        statement = self.model.statement_at(line)
+        if line < body or statement is None:
             moved = move(header)
             target = next((item for item in other.functions if item[0] == moved), None)
             return None if target is None else _span(target[1], target[2])
-        lines = [move(number) for number in {self.statement_start(line), line}]
+        lines = [move(number) for number in {self.model.extent(statement).start, line}]
         return None if None in lines else sum(1 << number for number in set(lines) if number is not None)
 
 
@@ -917,16 +915,21 @@ def _in_head(nodeid: str, heads: dict[str, dict[str, bool] | None]) -> bool:
 
     A deleted file or a name the file no longer binds drops it, and so does a method its class neither defines nor can
     inherit (no base but `object`). A file `_head_tests` cannot answer for keeps it, as does a member of a name that
-    may hold names it does not spell (a class with another base, an imported name: neither is followed). A parameter id
-    is checked by its function.
+    may hold names it does not spell (a class with another base, an imported name: neither is followed). A name the
+    file does not bind is judged by the nearest enclosing name it binds (a class nested in an imported or inherited
+    class). A parameter id is checked by its function.
     """
     file, _, test = nodeid.partition("::")
     if file not in heads:
         return False
     if (parts := heads[file]) is None:
         return True
-    name = test.partition("[")[0]
-    return name in parts or parts.get(name.rpartition("::")[0], False)
+    if (name := test.partition("[")[0]) in parts:
+        return True
+    while "::" in name:
+        if (name := name.rpartition("::")[0]) in parts:
+            return parts[name]
+    return False
 
 
 def _map_answer(root: Path, base: str, head: str | None, depmap: DependencyMap) -> MapAnswer:

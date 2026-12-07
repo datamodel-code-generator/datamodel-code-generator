@@ -16,6 +16,7 @@ file-the-base-lacks	related_tests_script/related_tests_map_adds_the_tests_that_r
 header-of-a-function	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[header-of-a-function].txt
 inherited-test-method	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[inherited-test-method].txt
 line-in-a-body	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[line-in-a-body].txt
+line-inserted-between-lines-no-statement-holds	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[line-inserted-between-lines-no-statement-holds].txt
 line-the-map-commit-wrote-otherwise	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[line-the-map-commit-wrote-otherwise].txt
 mapped-latin-1-test-file	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[mapped-latin-1-test-file].txt
 module-level-line	related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[module-level-line].txt	= related_tests_script/related_tests_map_adds_the_tests_that_ran_the_change[line-the-map-commit-wrote-otherwise].txt
