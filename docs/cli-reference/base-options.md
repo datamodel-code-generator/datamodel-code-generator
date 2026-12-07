@@ -1410,7 +1410,9 @@ to a model (an allOf of it is a subclass), a `$ref` with value keywords beside i
         "subsetEnum": {"allOf": [{"$ref": "#/$defs/Choice"}], "enum": ["a"]},
         "trueOnly": {"allOf": [true], "type": "string", "maxLength": 3},
         "metaOnly": {"oneOf": [{"description": "an inner note"}], "type": "integer", "maximum": 3, "description": "a bounded integer"},
-        "node": {"anyOf": [{"$dynamicRef": "#node"}], "description": "a node"}
+        "node": {"anyOf": [{"$dynamicRef": "#node"}], "description": "a node"},
+        "dated": {"anyOf": [{"$ref": "#/$defs/Date"}], "description": "a date"},
+        "datedMax": {"allOf": [{"$ref": "#/$defs/Date"}], "maxLength": 12}
       },
       "$defs": {
         "Rating": {"type": "integer", "minimum": 2, "maximum": 4},
@@ -1419,7 +1421,8 @@ to a model (an allOf of it is a subclass), a `$ref` with value keywords beside i
         "Sub": {"allOf": [{"$ref": "#/$defs/Obj"}], "description": "a subclass of Obj"},
         "Choice": {"type": "string", "enum": ["a", "b"]},
         "Node": {"$dynamicAnchor": "node", "type": "object", "properties": {"v": {"type": "integer"}}},
-        "Capped": {"anyOf": [{"$ref": "#/$defs/Rating"}], "maximum": 3}
+        "Capped": {"anyOf": [{"$ref": "#/$defs/Rating"}], "maximum": 3},
+        "Date": {"x-python-import": {"module": "datetime", "name": "date"}}
       }
     }
     ```
@@ -1436,6 +1439,7 @@ to a model (an allOf of it is a subclass), a `$ref` with value keywords beside i
 
         from __future__ import annotations
 
+        from datetime import date
         from enum import Enum
         from typing import Any
 
@@ -1498,6 +1502,8 @@ to a model (an allOf of it is a subclass), a `$ref` with value keywords beside i
             trueOnly: str | None = Field(None, max_length=3)
             metaOnly: int | None = Field(None, description='a bounded integer', le=3)
             node: Node | None = Field(None, description='a node')
+            dated: date | None = Field(None, description='a date')
+            datedMax: date | None = None
         ```
 
         <!-- fmt: on -->
@@ -1512,6 +1518,7 @@ to a model (an allOf of it is a subclass), a `$ref` with value keywords beside i
 
         from __future__ import annotations
 
+        from datetime import date
         from enum import Enum
         from typing import Any
 
@@ -1562,6 +1569,8 @@ to a model (an allOf of it is a subclass), a `$ref` with value keywords beside i
             trueOnly: str | None = Field(None, max_length=3)
             metaOnly: int | None = Field(None, description='a bounded integer')
             node: Node | None = Field(None, description='a node')
+            dated: date | None = Field(None, description='a date')
+            datedMax: date | None = None
         ```
 
         <!-- fmt: on -->

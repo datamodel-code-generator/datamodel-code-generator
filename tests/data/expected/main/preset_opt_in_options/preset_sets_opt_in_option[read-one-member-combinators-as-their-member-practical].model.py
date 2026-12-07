@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from enum import StrEnum
 from typing import Annotated, Literal
 
@@ -88,3 +89,6 @@ class Model(BaseModel):
     """a bounded integer"""
     node: Node | None = None
     """a node"""
+    dated: date | None = None
+    """a date"""
+    dated_max: Annotated[date | None, Field(alias='datedMax')] = None
