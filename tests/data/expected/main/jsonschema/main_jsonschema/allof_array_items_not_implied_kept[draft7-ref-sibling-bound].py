@@ -10,8 +10,8 @@ class Code(RootModel[constr(max_length=3)]):
     root: constr(max_length=3)
 
 
-class ShortTags(RootModel[list[constr(max_length=3)]]):
-    root: list[constr(max_length=3)]
+class ShortTags(BaseModel):
+    pass
 
 
 class Model(BaseModel):

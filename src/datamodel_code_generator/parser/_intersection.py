@@ -178,16 +178,16 @@ SCALAR_ITEM_KEYWORDS: Final = frozenset({
     "exclusiveMinimum",
     "exclusiveMaximum",
     "multipleOf",
-    "$ref",
 })
 """The keywords an array item schema may hold to be merged with the item schemas of the other parts of an allOf.
 
-Annotations, ``type`` (of ``SCALAR_ITEM_TYPES`` only), the value keywords of a string or a number, and ``$ref``, whose
-target is held to the same. ``format`` is not one of them: the writer takes the type of a ``format`` and drops the
-bounds beside it (``{"format": "email"}`` with ``{"maxLength": 5}`` writes ``EmailStr`` alone). Any other keyword (an
-object keyword, a nested array, a combinator) is applied to the merged item schema by the writer as to one
-hand-written schema, not as each member's, so the merge could accept a value a member rejects: such an item schema
-leaves the allOf as it is.
+Annotations, ``type`` (of ``SCALAR_ITEM_TYPES`` only) and the value keywords of a string or a number. ``format`` is not
+one of them: the writer takes the type of a ``format`` and drops the bounds beside it (``{"format": "email"}`` with
+``{"maxLength": 5}`` writes ``EmailStr`` alone). Nor is ``$ref``: the merge would keep one reference beside the other
+members' keywords, which a reader takes as siblings that may replace the target's, and one spelling of it may name
+another schema in each ``$id`` scope. Any other keyword (an object keyword, a nested array, a combinator) is applied to
+the merged item schema by the writer as to one hand-written schema, not as each member's, so the merge could accept a
+value a member rejects: such an item schema leaves the allOf as it is.
 """
 SCALAR_ITEM_TYPES: Final = frozenset({"string", "number", "integer", "boolean", "null"})
 """The ``type`` values of an item schema that is merged (``SCALAR_ITEM_KEYWORDS``)."""

@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field, RootModel, constr
+from pydantic import BaseModel, RootModel, constr
 
 
 class Code(RootModel[constr(max_length=3)]):
@@ -14,12 +14,8 @@ class Tags(RootModel[list[str]]):
     root: list[str]
 
 
-class ShortTag(RootModel[constr(max_length=3)]):
-    root: constr(max_length=3)
-
-
-class ShortTags(RootModel[list[ShortTag]]):
-    root: list[ShortTag] = Field(..., max_length=2)
+class ShortTags(BaseModel):
+    pass
 
 
 class Model(BaseModel):

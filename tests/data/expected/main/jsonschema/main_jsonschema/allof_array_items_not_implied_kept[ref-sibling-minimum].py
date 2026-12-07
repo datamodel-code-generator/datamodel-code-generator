@@ -10,8 +10,8 @@ class Rank(RootModel[conint(ge=5)]):
     root: conint(ge=5)
 
 
-class ShortTags(RootModel[list[conint(ge=5, le=9)]]):
-    root: list[conint(ge=5, le=9)]
+class ShortTags(BaseModel):
+    pass
 
 
 class Model(BaseModel):

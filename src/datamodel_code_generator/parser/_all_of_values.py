@@ -48,7 +48,6 @@ from datamodel_code_generator.parser._intersection import json_values_equal as _
 from datamodel_code_generator.parser._lightweight_types import LightweightTypesHost, _intersect_constraint
 from datamodel_code_generator.parser._null_facts import null_schema, null_sources
 from datamodel_code_generator.parser._passes.imports import alias_loop_failure
-from datamodel_code_generator.parser._schema_documents import current_document, located_document
 from datamodel_code_generator.parser._schema_object import (
     _MODELED_POSITIONS,
     JsonSchemaObject,
@@ -621,62 +620,33 @@ def conjoined_item_schemas(parser: AllOfValuesHost, parts: Sequence[JsonSchemaOb
     """Return the schema of every item of value parts of which two or more declare ``items``, as a dump.
 
     It is their merge as allOf members (``all_of_member_row``), as for the properties several members declare
-    (``conjoined_declarations``), where that merge implies each part's item schema (``_schema_implies``); a ``$ref``
-    in them is one reference only where every item schema is read from the document of the site (the one parsed now).
-    None for fewer than two, an ``items`` that is no single schema, item schemas of which one is no scalar schema
-    (``_unmergeable_item_schema``: ``SCALAR_ITEM_KEYWORDS``, and no ``$ref`` that ``--external-ref-mapping`` maps), and
-    a merge that may admit a value one of them rejects, such as one keeping a single ``$ref`` of two. It stands at the
-    first item schema. A merge that keeps a ``$ref`` beside other keywords is that schema merged with them as the
-    intersection (``_CONJUNCTION_PARTS_KEY``), whatever the dialect: they are members of the allOf, not keywords the
-    document writes beside the ``$ref``, which a reader may replace the target's by.
+    (``conjoined_declarations``), where that merge implies each part's item schema (``_schema_implies``). None for
+    fewer than two, an ``items`` that is no single schema, item schemas of which one is no scalar schema
+    (``_unmergeable_item_schema``: ``SCALAR_ITEM_KEYWORDS``, which holds no ``$ref``), and a merge that may admit a
+    value one of them rejects. It stands at the first item schema. As no item schema writes a reference, the document
+    each is read from does not change what it asserts.
     """
     items = [part.items for part in parts if part.items is not None]
     schemas = [item for item in items if isinstance(item, JsonSchemaObject)]
-    if len(schemas) <= 1 or len(schemas) < len(items):
-        return None
-    if any(_unmergeable_item_schema(parser, schema) for schema in schemas):
+    if len(schemas) <= 1 or len(schemas) < len(items) or any(map(_unmergeable_item_schema, schemas)):
         return None
     dumps = [schema.model_dump(exclude_unset=True, by_alias=True) for schema in schemas]
-    documents = {
-        located_document(parser, location) if (location := schema.schema_location) else None for schema in schemas
-    }
-    same_document = documents == {current_document(parser)}
     merged = reduce(
         partial(all_of_member_row, conjoin_patterns=all_of_pattern_conjunction(parser)), dumps[1:], dumps[0]
     )
-    if not all(_schema_implies(merged, dump, same_document=same_document) for dump in dumps):
+    if not all(_schema_implies(merged, dump, same_document=True) for dump in dumps):
         return None
-    located = _located(merged, schemas[0].schema_location)
-    if not (merged.get("$ref") and len(merged) > 1):
-        return located
-    conjunction = parser.SCHEMA_OBJECT_TYPE.model_validate(located)
-    _schema_refs.mark_conjunction_parts(conjunction)
-    resolved = _schema_refs.merge_ref_with_schema(parser, conjunction).model_dump(exclude_unset=True, by_alias=True)
-    return _located(resolved, conjunction.schema_location)
+    return _located(merged, schemas[0].schema_location)
 
 
-def _unmergeable_item_schema(parser: AllOfValuesHost, schema: JsonSchemaObject) -> bool:
+def _unmergeable_item_schema(schema: JsonSchemaObject) -> bool:
     """Return whether an item schema cannot be merged with the others as allOf members.
 
-    It can be merged where the schema and the schema each ``$ref`` of it names (read once) hold nothing but
-    ``SCALAR_ITEM_KEYWORDS`` and a ``type`` of ``SCALAR_ITEM_TYPES``. A ``$ref`` the walk reads no schema at
-    (``unmapped_ref_target``) cannot: one ``--external-ref-mapping`` maps is the class its mapping imports, which the
-    merge would write without the other item schemas' keywords, and one read before closes a loop of references.
+    It can be merged where it holds nothing but ``SCALAR_ITEM_KEYWORDS`` and a ``type`` of ``SCALAR_ITEM_TYPES``.
     """
-    visited: frozenset[_TargetNode] = frozenset()
-    pending = [schema]
-    while pending:
-        current = pending.pop()
-        if current.ref:
-            if (target := _schema_refs.unmapped_ref_target(parser, current.ref, visited)) is None:
-                return True
-            pending.append(target[0])
-            visited = target[1]
-        keywords = current.model_dump(exclude_unset=True, by_alias=True).keys() - {JsonSchemaObject.__extra_key__}
-        types = [current.type] if isinstance(current.type, str) else current.type or []
-        if not (keywords | current.extras.keys()) <= SCALAR_ITEM_KEYWORDS or not SCALAR_ITEM_TYPES.issuperset(types):
-            return True
-    return False
+    keywords = schema.model_dump(exclude_unset=True, by_alias=True).keys() - {JsonSchemaObject.__extra_key__}
+    types = [schema.type] if isinstance(schema.type, str) else schema.type or []
+    return not (keywords | schema.extras.keys()) <= SCALAR_ITEM_KEYWORDS or not SCALAR_ITEM_TYPES.issuperset(types)
 
 
 def reference_value_parts(parser: AllOfValuesHost, ref: str) -> list[JsonSchemaObject] | None:
