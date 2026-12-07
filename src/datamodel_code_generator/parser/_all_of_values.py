@@ -622,9 +622,11 @@ def conjoined_item_schemas(parser: AllOfValuesHost, parts: Sequence[JsonSchemaOb
     It is their merge as allOf members (``all_of_member_row``), as for the properties several members declare
     (``conjoined_declarations``), where that merge implies each part's item schema (``_schema_implies``). None for
     fewer than two, an ``items`` that is no single schema, item schemas of which one is no scalar schema
-    (``_unmergeable_item_schema``: ``SCALAR_ITEM_KEYWORDS``, which holds no ``$ref``), and a merge that may admit a
-    value one of them rejects. It stands at the first item schema. As no item schema writes a reference, the document
-    each is read from does not change what it asserts.
+    (``_unmergeable_item_schema``: ``SCALAR_ITEM_KEYWORDS``, which holds no ``$ref``), a merge that may admit a
+    value one of them rejects, and a merge whose item the writer types by literals that leave out a constraint beside
+    them (``literals_drop_constraints``: an ``enum`` of one part beside a ``maximum`` of another keeps every value of
+    the enum). It stands at the first item schema. As no item schema writes a reference, the document each is read
+    from does not change what it asserts.
     """
     items = [part.items for part in parts if part.items is not None]
     schemas = [item for item in items if isinstance(item, JsonSchemaObject)]
@@ -634,7 +636,9 @@ def conjoined_item_schemas(parser: AllOfValuesHost, parts: Sequence[JsonSchemaOb
     merged = reduce(
         partial(all_of_member_row, conjoin_patterns=all_of_pattern_conjunction(parser)), dumps[1:], dumps[0]
     )
-    if not all(_schema_implies(merged, dump, same_document=True) for dump in dumps):
+    if not all(
+        _schema_implies(merged, dump, same_document=True) for dump in dumps
+    ) or _value_keywords.literals_drop_constraints(parser, parser._schema_object(merged)):
         return None
     return _located(merged, schemas[0].schema_location)
 

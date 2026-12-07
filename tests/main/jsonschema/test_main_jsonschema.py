@@ -16933,40 +16933,49 @@ def test_main_jsonschema_allof_array_items_enum_not_reused_across_json_kinds(out
 
 
 @pytest.mark.parametrize(
-    ("case", "invalid"),
+    ("case", "invalid", "options"),
     [
-        pytest.param("two_item_refs", ["abcdef"], id="two-item-refs"),
-        pytest.param("property_refs", [{"label": "abcdef"}], id="property-refs"),
-        pytest.param("any_of_items", ["text"], id="any-of-items"),
-        pytest.param("item_ref_each_document", ["a"], id="item-ref-each-document"),
-        pytest.param("item_refs_other_document", ["abc"], id="other-document"),
-        pytest.param("any_of_beside_bounds", [1], id="any-of-beside-bounds"),
-        pytest.param("not_beside_bounds", ["x"], id="not-beside-bounds"),
-        pytest.param("item_ref_to_any_of", [1], id="item-ref-to-any-of"),
-        pytest.param("nested_all_of_format", ["abcdef@example.com"], id="nested-all-of-format"),
-        pytest.param("mapped_item_ref", ["abc"], id="mapped-item-ref"),
-        pytest.param("object_items", [{}], id="object-items"),
-        pytest.param("item_ref_plus_inline", [{"rank": "x"}], id="item-ref-plus-inline"),
-        pytest.param("nested_items", [["y"]], id="nested-items"),
-        pytest.param("recursive_item_ref", [{}, {}, {}], id="recursive-item-ref"),
-        pytest.param("closed_object_ref", [{"b": 1}], id="closed-object-ref"),
-        pytest.param("properties_then_closed_ref", [{"b": 1}], id="properties-then-closed-ref"),
-        pytest.param("unevaluated_ref", [{"b": 1}], id="unevaluated-ref"),
-        pytest.param("property_names", [{"c": 1}], id="property-names"),
-        pytest.param("format_beside_bounds", ["abcdefghijklmnop@example.com"], id="format-beside-bounds"),
-        pytest.param("two_item_patterns", ["a"], id="two-item-patterns"),
-        pytest.param("items_ref", ["abcd"], id="items-ref"),
-        pytest.param("draft7_inline_then_ref", ["abcd"], id="draft7-inline-then-ref"),
-        pytest.param("draft7_ref_sibling", ["a"], id="draft7-ref-sibling"),
-        pytest.param("same_item_ref", ["abc", "abc", "abc"], id="same-item-ref"),
-        pytest.param("ref_sibling_bound", ["abc"], id="ref-sibling-bound"),
-        pytest.param("draft7_ref_sibling_bound", ["abcd"], id="draft7-ref-sibling-bound"),
-        pytest.param("ref_sibling_minimum", [4], id="ref-sibling-minimum"),
-        pytest.param("ref_beside_two_bounds", ["abc"], id="ref-beside-two-bounds"),
-        pytest.param("item_ref_each_id_scope", ["ABC"], id="item-ref-each-id-scope"),
+        pytest.param("two_item_refs", ["abcdef"], [], id="two-item-refs"),
+        pytest.param("property_refs", [{"label": "abcdef"}], [], id="property-refs"),
+        pytest.param("any_of_items", ["text"], [], id="any-of-items"),
+        pytest.param("item_ref_each_document", ["a"], [], id="item-ref-each-document"),
+        pytest.param("item_refs_other_document", ["abc"], [], id="other-document"),
+        pytest.param("any_of_beside_bounds", [1], [], id="any-of-beside-bounds"),
+        pytest.param("not_beside_bounds", ["x"], [], id="not-beside-bounds"),
+        pytest.param("item_ref_to_any_of", [1], [], id="item-ref-to-any-of"),
+        pytest.param("nested_all_of_format", ["abcdef@example.com"], [], id="nested-all-of-format"),
+        pytest.param("mapped_item_ref", ["abc"], [], id="mapped-item-ref"),
+        pytest.param("object_items", [{}], [], id="object-items"),
+        pytest.param("item_ref_plus_inline", [{"rank": "x"}], [], id="item-ref-plus-inline"),
+        pytest.param("nested_items", [["y"]], [], id="nested-items"),
+        pytest.param("recursive_item_ref", [{}, {}, {}], [], id="recursive-item-ref"),
+        pytest.param("closed_object_ref", [{"b": 1}], [], id="closed-object-ref"),
+        pytest.param("properties_then_closed_ref", [{"b": 1}], [], id="properties-then-closed-ref"),
+        pytest.param("unevaluated_ref", [{"b": 1}], [], id="unevaluated-ref"),
+        pytest.param("property_names", [{"c": 1}], [], id="property-names"),
+        pytest.param("format_beside_bounds", ["abcdefghijklmnop@example.com"], [], id="format-beside-bounds"),
+        pytest.param("two_item_patterns", ["a"], [], id="two-item-patterns"),
+        pytest.param("items_ref", ["abcd"], [], id="items-ref"),
+        pytest.param("draft7_inline_then_ref", ["abcd"], [], id="draft7-inline-then-ref"),
+        pytest.param("draft7_ref_sibling", ["a"], [], id="draft7-ref-sibling"),
+        pytest.param("same_item_ref", ["abc", "abc", "abc"], [], id="same-item-ref"),
+        pytest.param("ref_sibling_bound", ["abc"], [], id="ref-sibling-bound"),
+        pytest.param("draft7_ref_sibling_bound", ["abcd"], [], id="draft7-ref-sibling-bound"),
+        pytest.param("ref_sibling_minimum", [4], [], id="ref-sibling-minimum"),
+        pytest.param("ref_beside_two_bounds", ["abc"], [], id="ref-beside-two-bounds"),
+        pytest.param("item_ref_each_id_scope", ["ABC"], [], id="item-ref-each-id-scope"),
+        pytest.param("enum_items_beside_bound", [5], [], id="enum-items-beside-bound"),
+        pytest.param(
+            "enum_items_beside_bound",
+            [5],
+            ["--field-constraints"],
+            id="enum-items-beside-bound-field-constraints",
+        ),
     ],
 )
-def test_main_jsonschema_allof_array_items_not_implied_kept(output_file: Path, case: str, invalid: object) -> None:
+def test_main_jsonschema_allof_array_items_not_implied_kept(
+    output_file: Path, case: str, invalid: object, options: list[str]
+) -> None:
     """Test a named allOf of array members whose merged item schemas would admit more stays a model (#7450).
 
     ``ShortTags`` keeps the model without fields of 0.108.0 rather than accept a list a member rejects. Item schemas are
@@ -16974,7 +16983,10 @@ def test_main_jsonschema_allof_array_items_not_implied_kept(output_file: Path, c
     (``object-items``, ``propertyNames`` beside ``properties``), a nested array, ``anyOf``, ``not`` or ``format`` (the
     model takes its type and drops the bounds beside it) leave ``ShortTags`` as it was, since the model would not apply
     the other item schema's keywords to it. Two item patterns that the merge does not conjoin (``two-item-patterns``,
-    where ``legacy-lookahead-patterns`` keeps one) leave a merge that does not imply each item schema.
+    where ``legacy-lookahead-patterns`` keeps one) leave a merge that does not imply each item schema. An ``enum`` of
+    one item schema beside a ``maximum`` of the other (``enum-items-beside-bound``, with and without
+    ``--field-constraints``) leaves a merge the model would type by the enum alone, which drops the ``maximum`` and
+    accepts ``[5]`` (``literals_drop_constraints``).
 
     Nor is an item schema that is a ``$ref`` merged with another, whatever its target: the merge keeps one reference
     beside the other members' keywords, and a ``$ref`` with siblings is read as one schema whose siblings may replace
@@ -17002,6 +17014,7 @@ def test_main_jsonschema_allof_array_items_not_implied_kept(output_file: Path, c
             "builtin",
             "--disable-timestamp",
             *mapping,
+            *options,
         ],
         force_exec_validation=True,
     )

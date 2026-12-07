@@ -6502,6 +6502,8 @@ closed-object-ref	main/jsonschema/main_jsonschema/allof_array_items_not_implied_
 draft7-inline-then-ref	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[draft7-inline-then-ref].py
 draft7-ref-sibling	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[draft7-ref-sibling].py
 draft7-ref-sibling-bound	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[draft7-ref-sibling-bound].py
+enum-items-beside-bound	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[enum-items-beside-bound].py
+enum-items-beside-bound-field-constraints	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[enum-items-beside-bound-field-constraints].py	= main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[enum-items-beside-bound].py
 format-beside-bounds	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[format-beside-bounds].py
 item-ref-each-document	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[item-ref-each-document].py
 item-ref-each-id-scope	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[item-ref-each-id-scope].py

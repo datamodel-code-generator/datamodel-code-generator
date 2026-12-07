@@ -6642,8 +6642,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         item, parent = site.obj, site.parent
         return bool(
             parent
-            and not item.enum
-            and not _value_keywords.const_literal_enforces_constraints(self, item)
+            and not _value_keywords.literals_type_item(self, item)
             and (
                 self._has_materialized_container_constraints(item)
                 or (item.has_constraint and (parent.has_constraint or self.field_constraints))
