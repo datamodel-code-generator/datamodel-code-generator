@@ -1415,15 +1415,14 @@ def _contains_rule(parser: SchemaValidatorsHost, obj: JsonSchemaObject, path: Un
     """Return the count check of the ``contains`` of ``obj``, None where no count is set or the matcher reads none.
 
     A boolean ``contains`` and one that matches every item give item counts instead
-    (``_get_array_items_constraints``); the counts are read as there (``get_contains_count_constraints``:
-    ``minContains`` is 1 when absent). ``minContains`` and ``maxContains`` exist from draft 2019-09 on; before, a
-    ``contains`` needs one match and the two keywords are ignored.
+    (``_get_array_items_constraints``); the counts are read by the one reader (``get_contains_count_constraints``,
+    in the version ``_features_at`` reads).
     """
     if _value_keywords.contains_matches_every_item(parser, obj):
         return None
     features = parser._features_at(obj)
-    min_contains, max_contains = (
-        _value_keywords.get_contains_count_constraints(type(parser), obj) if features.contains_counts else (1, None)
+    min_contains, max_contains = _value_keywords.get_contains_count_constraints(
+        obj, counts_defined=features.contains_counts
     )
     if (min_contains is None and max_contains is None) or not isinstance(
         contains := get_conditional_schema(parser, obj, "contains"), JsonSchemaObject

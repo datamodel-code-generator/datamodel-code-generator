@@ -86,7 +86,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator.types import DataType, DataTypeManager
 
 __all__ = [
-    "ArrayBoundsHost",
     "ValueKeywordsHost",
     "accepts_number_constraints",
     "bounded_const_type",
@@ -96,7 +95,6 @@ __all__ = [
     "const_is_literal",
     "const_literal_enforces_constraints",
     "const_type_is_exact",
-    "contains_false_requires_match",
     "contains_matches_every_item",
     "create_synthetic_enum_obj",
     "declared_constraint_keywords",
@@ -275,14 +273,6 @@ def _imported_type_paths(data_type: DataType) -> Iterator[str]:
         for import_ in (nested.import_, *(nested.python_type.imports if nested.python_type else ())):
             if import_ is not None and import_.from_:
                 yield _import_path(import_)
-
-
-class ArrayBoundsHost(Protocol):
-    """The parser class whose derived array length constraints ``get_effective_array_length`` reads."""
-
-    @classmethod
-    def _get_array_items_constraints(cls, obj: JsonSchemaObject) -> dict[str, int]:
-        """Return array length constraints derived from boolean items."""
 
 
 class ValueKeywordsHost(SchemaRefsHost, Protocol):
@@ -1105,10 +1095,14 @@ def _contains_count(obj: JsonSchemaObject, keyword: str) -> int | None:
     return int(value) if isinstance(value, float) and value.is_integer() else None
 
 
-def get_contains_count_constraints(
-    cls: type[ValueKeywordsHost],  # noqa: ARG001
-    obj: JsonSchemaObject,
-) -> tuple[int | None, int | None]:
+def get_contains_count_constraints(obj: JsonSchemaObject, *, counts_defined: bool) -> tuple[int | None, int | None]:
+    """Return the fewest and the most items the ``contains`` of ``obj`` must match, None where no count is set.
+
+    ``minContains`` is 1 when absent, and none when it is 0 or no integer. The two keywords exist from draft 2019-09
+    on (``counts_defined``); before, a ``contains`` needs one match and they are ignored.
+    """
+    if not counts_defined:
+        return 1, None
     min_contains = _contains_count(obj, "minContains")
     min_items = (
         min_contains
@@ -1120,15 +1114,7 @@ def get_contains_count_constraints(
     return min_items, _contains_count(obj, "maxContains")
 
 
-def contains_false_requires_match(parser: ValueKeywordsHost | type[ValueKeywordsHost], obj: JsonSchemaObject) -> bool:  # noqa: ARG001
-    if obj.extras.get("contains") is not False:
-        return False
-    if "minContains" not in obj.extras:
-        return True
-    return (min_contains := _contains_count(obj, "minContains")) is not None and min_contains > 0
-
-
-def get_effective_array_length(cls: type[ArrayBoundsHost], obj: JsonSchemaObject) -> int | None:
+def get_effective_array_length(cls: type[SchemaRefsHost], obj: JsonSchemaObject) -> int | None:
     """Return the length that the effective length bounds fix, the bounds the length constraints come from."""
     derived = cls._get_array_items_constraints(obj)
     min_items = derived.get("minItems", obj.minItems)
