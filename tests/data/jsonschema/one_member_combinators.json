@@ -18,6 +18,8 @@
     "refEnum": {"allOf": [{"$ref": "#/$defs/Choice", "enum": ["a"]}]},
     "sameEnum": {"allOf": [{"$ref": "#/$defs/Choice"}], "enum": ["a", "b"], "description": "the same choice"},
     "subsetEnum": {"allOf": [{"$ref": "#/$defs/Choice"}], "enum": ["a"]},
+    "trueOnly": {"allOf": [true], "type": "string", "maxLength": 3},
+    "metaOnly": {"oneOf": [{"description": "an inner note"}], "type": "integer", "maximum": 3, "description": "a bounded integer"},
     "node": {"anyOf": [{"$dynamicRef": "#node"}], "description": "a node"}
   },
   "$defs": {

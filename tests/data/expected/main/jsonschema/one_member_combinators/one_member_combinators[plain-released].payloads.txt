@@ -36,5 +36,11 @@
 {"sameEnum": "c"}: schema invalid, model rejected
 {"subsetEnum": "a"}: schema valid, model accepted
 {"subsetEnum": "b"}: schema invalid, model accepted
+{"trueOnly": "abc"}: schema valid, model accepted
+{"trueOnly": "abcd"}: schema invalid, model rejected
+{"trueOnly": 1}: schema invalid, model rejected
+{"metaOnly": 3}: schema valid, model accepted
+{"metaOnly": 4}: schema invalid, model rejected
+{"metaOnly": "x"}: schema invalid, model rejected
 {"node": {"v": 1}}: schema valid, model accepted
 {"node": {"v": "x"}}: schema invalid, model rejected

@@ -1,7 +1,7 @@
 Option recommendations (experimental; quick mode; rules 2026-12-07)
 
 Schema  JSON Schema (https://json-schema.org/draft/2020-12/schema)
-  components                       3, 0 operations
+  components                       11, 0 operations
   inline objects / enums           0 / 0, nesting depth 0
   shared property names            0 (none)
   inline names = component names   0
@@ -10,7 +10,7 @@ Schema  JSON Schema (https://json-schema.org/draft/2020-12/schema)
   inline titles                    0 objects, most repeated 0 (none)
   unions                           0 oneOf/anyOf, 0 with a discriminator, 0 inline variants
   union branch tags                0 tagged, 0 single required key, 0 tagged only through allOf $ref, 0 copy their parent
-  component keys                   PascalCase (3 of 3); 0 dotted in 0 namespaces
+  component keys                   PascalCase (11 of 11); 0 dotted in 0 namespaces
   constraint keywords              uniqueItems 0, patternProperties 0 (0 beyond a typed map), multipleOf 0, OpenAPI 3.0 nullable 0, boolean exclusive bounds 0
   formats                          0 (none), decimal 0; int32/int64 0, ranges not enforced
   integer/number/boolean schemas   1
@@ -31,7 +31,7 @@ Add (2 options)
       ComposeSpec
       measured: SchemaStore package.json schema: JsonSchemaForNpmPackageJsonFiles became Package
   --read-one-member-combinators-as-their-member   [combinators.read-one-member-as-its-member]
-      The schema has allOf, anyOf or oneOf holding one schema (sites: 2). Without this option such a
+      The schema has allOf, anyOf or oneOf holding one schema (sites: 9). Without this option such a
       site is written as a union, model or wrapper of its own, which can leave out keywords of its
       member or beside it, such as the bounds of a referenced type, the item constraints of a
       wrapped array or a bound beside the combinator. Read as its member, the site is typed and

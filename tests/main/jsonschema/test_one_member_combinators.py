@@ -37,6 +37,8 @@ PAYLOADS: dict[str, tuple[object, ...]] = {
     "refEnum": ("a", "b"),
     "sameEnum": ("a", "b", "c"),
     "subsetEnum": ("a", "b"),
+    "trueOnly": ("abc", "abcd", 1),
+    "metaOnly": (3, 4, "x"),
     "node": ({"v": 1}, {"v": "x"}),
 }
 PATTERN_PAYLOADS: tuple[object, ...] = ({"abc": 1}, {"abc": "bad"}, {"bcd": "text"}, {"zzz": 1})

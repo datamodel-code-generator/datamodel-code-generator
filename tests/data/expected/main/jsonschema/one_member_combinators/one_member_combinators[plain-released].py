@@ -13,6 +13,14 @@ class AllArr(RootModel[list[constr(max_length=3)]]):
     root: list[constr(max_length=3)]
 
 
+class TrueOnly(RootModel[constr(max_length=3)]):
+    root: constr(max_length=3)
+
+
+class MetaOnly(RootModel[conint(le=3)]):
+    root: conint(le=3) = Field(..., description='an inner note')
+
+
 class Rating(RootModel[conint(ge=2, le=4)]):
     root: conint(ge=2, le=4)
 
@@ -58,4 +66,6 @@ class Model(BaseModel):
     refEnum: Choice | None = None
     sameEnum: Choice | None = Field(None, description='the same choice')
     subsetEnum: Choice | None = None
+    trueOnly: TrueOnly | None = None
+    metaOnly: MetaOnly | None = Field(None, description='a bounded integer')
     node: Node | None = Field(None, description='a node')

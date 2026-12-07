@@ -62,4 +62,6 @@ class Model(BaseModel):
     refEnum: Choice | None = None
     sameEnum: Choice | None = Field(None, description='the same choice')
     subsetEnum: SubsetEnum | None = None
+    trueOnly: str | None = Field(None, max_length=3)
+    metaOnly: int | None = Field(None, description='a bounded integer', le=3)
     node: Node | None = Field(None, description='a node')

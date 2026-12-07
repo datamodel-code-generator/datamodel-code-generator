@@ -22,6 +22,43 @@
         "a",
         "b"
       ]
+    },
+    "RatingAlias": {
+      "$ref": "#/$defs/Rating"
+    },
+    "ObjAlias": {
+      "$ref": "#/$defs/Obj"
+    },
+    "ObjBehindTrue": {
+      "allOf": [
+        true,
+        {
+          "$ref": "#/$defs/ObjAlias"
+        }
+      ]
+    },
+    "Dangling": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Nowhere"
+        }
+      ]
+    },
+    "Misspelled": {
+      "required": "name"
+    },
+    "BehindMisspelled": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Misspelled"
+        }
+      ]
+    },
+    "Ping": {
+      "$ref": "#/$defs/Pong"
+    },
+    "Pong": {
+      "$ref": "#/$defs/Ping"
     }
   },
   "properties": {
@@ -69,6 +106,54 @@
       "anyOf": [
         {
           "$dynamicRef": "#node"
+        }
+      ]
+    },
+    "aliased": {
+      "description": "A rating through an alias",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RatingAlias"
+        }
+      ]
+    },
+    "behindTrue": {
+      "description": "A subclass behind true",
+      "allOf": [
+        {
+          "$ref": "#/$defs/ObjBehindTrue"
+        }
+      ]
+    },
+    "dangling": {
+      "description": "A reference to nothing",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Dangling"
+        }
+      ]
+    },
+    "behindMisspelled": {
+      "description": "A schema that does not validate",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/BehindMisspelled"
+        }
+      ]
+    },
+    "misspelled": {
+      "description": "A member that does not validate",
+      "anyOf": [
+        {
+          "required": "name"
+        }
+      ]
+    },
+    "circular": {
+      "description": "References that name each other",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Ping"
         }
       ]
     }
