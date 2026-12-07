@@ -5884,9 +5884,10 @@ and the entry count, and dataclasses and `TypedDict` check nothing at run time. 
 a rule of the model's own schema is kept in a root model class of the alias. A model whose own schema admits no key
 of an object (`additionalProperties: false`, or `unevaluatedProperties: false` where no `allOf` member evaluates
 other keys) is a class of its own, not a subclass or an alias of a root model whose value may be an object. Pydantic
-models and `TypedDict` then reject every key, as its schema does, while dataclasses and msgspec ignore the keys a
-class does not declare and parse every map to an empty instance. Its schema accepts `{}` only where the root allows
-an empty object (not under `minProperties: 1`), which the class does not check. `--extra-fields forbid` does not
+models reject every key, as its schema does, and a `TypedDict` is written `closed=True` for the checkers that read
+it, while dataclasses and msgspec ignore the keys a class does not declare and parse every map to an empty instance.
+Its schema accepts `{}` only where the root allows an empty object (not under `minProperties: 1`), which the class
+does not check. `--extra-fields forbid` does not
 count. An `unevaluatedProperties: false` beside a map whose `additionalProperties` or `patternProperties` evaluate its
 keys keeps the root, and so does any closing keyword over an array root or a scalar root (a string of any format, a
 number, a boolean), whose values no property keyword constrains. A model with a field of its own keeps its default

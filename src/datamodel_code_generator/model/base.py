@@ -4057,6 +4057,11 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
         return self._custom_template_dir
 
     @property
+    def schema_base_count(self) -> int:
+        """Return the number of bases the schema of this model names, its ``allOf`` references, when it was parsed."""
+        return self._schema_base_count
+
+    @property
     @override
     def nullable(self) -> bool:
         """Check if this model is nullable."""

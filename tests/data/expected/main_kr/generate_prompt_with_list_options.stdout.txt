@@ -1801,18 +1801,19 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         forbids the keys it does not declare
                         (additionalProperties: false) stays a class of its own
                         under a root model whose value may be an object, whose
-                        Pydantic and TypedDict forms reject every key as its
-                        schema does (dataclasses and msgspec drop them);
-                        without it such a model is an empty class that parses
-                        every map to `{}`, and one under a root model class
-                        accepts the keys its schema forbids, as in 0.108.0. A
-                        model whose schema names another base, such as a
-                        second root model, is written as without the option.
-                        Where the model becomes an alias it is no longer a
-                        class of its own, so `PodLabels()` builds no empty
-                        instance and `isinstance(x, PodLabels)` no longer
-                        works; where it stays a root model class it is built
-                        from the root value, `PodLabels(root={...})`
+                        Pydantic forms reject every key as its schema does and
+                        whose TypedDict is written closed=True (dataclasses
+                        and msgspec drop the keys); without it such a model is
+                        an empty class that parses every map to `{}`, and one
+                        under a root model class accepts the keys its schema
+                        forbids, as in 0.108.0. A model whose schema names
+                        another base, such as a second root model, is written
+                        as without the option. Where the model becomes an
+                        alias it is no longer a class of its own, so
+                        `PodLabels()` builds no empty instance and
+                        `isinstance(x, PodLabels)` no longer works; where it
+                        stays a root model class it is built from the root
+                        value, `PodLabels(root={...})`
   --keep-self-referencing-array-items, --no-keep-self-referencing-array-items
                         Keep the items of an array whose items name the array
                         itself (`Node = array of Node | Leaf`:

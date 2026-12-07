@@ -430,13 +430,13 @@ class SchemaBasesHost(Protocol):
     """A model with the number of bases its schema names, which the bases a later step drops do not change."""
 
     @property
-    def _schema_base_count(self) -> int:
+    def schema_base_count(self) -> int:
         """The number of bases the schema of the model names, its ``allOf`` references, when it was parsed."""
 
 
 def names_other_bases(model: SchemaBasesHost) -> bool:
     """Return whether the schema of ``model`` names more than one base, such as two root models in its ``allOf``."""
-    return model._schema_base_count > 1
+    return model.schema_base_count > 1
 
 
 RootModelHold: TypeAlias = Literal["base", "alias"]

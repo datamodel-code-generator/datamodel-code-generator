@@ -1986,6 +1986,8 @@ class DataModel(TemplateBase, Nullable, ABC)
     @property
     def custom_template_dir(self) -> Path | None
     @property
+    def schema_base_count(self) -> int
+    @property
     @override
     def nullable(self) -> bool
     @cached_property
