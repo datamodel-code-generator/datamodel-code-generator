@@ -7,7 +7,8 @@
         },
         {
           "additionalProperties": {
-            "type": "string"
+            "type": "string",
+            "x-python-type": "Callable[[int], int]"
           },
           "items": false,
           "type": "object",

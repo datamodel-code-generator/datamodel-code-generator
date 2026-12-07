@@ -9,7 +9,8 @@
         {
           "items": {
             "type": "string",
-            "x-python-union-branch": "item"
+            "x-python-union-branch": "item",
+            "x-python-type": "Callable[[int], int]"
           },
           "type": "array",
           "x-python-union-branch": [

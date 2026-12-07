@@ -5,15 +5,11 @@ from __future__ import annotations
 
 from pydantic import BaseModel, RootModel
 
-from tests.data.python.input_model.collision_a import Box
+from tests.data.python.input_model.collision_a import Arbitrary, Box
 
 
 class GenericRootB(BaseModel):
     data: Box[str]
-
-
-class Arbitrary(BaseModel):
-    pass
 
 
 class GenericRootA(BaseModel):

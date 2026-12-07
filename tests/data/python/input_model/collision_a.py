@@ -2,10 +2,13 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Generic, TypeVar
+from typing import TYPE_CHECKING, Generic, TypeVar
 
 from pydantic import BaseModel, ConfigDict
 from pydantic_core import core_schema
+
+if TYPE_CHECKING:
+    from tests.data.python.input_model.collision_b import HolderB
 
 
 class Data(BaseModel):
@@ -75,3 +78,16 @@ class Arbitrary:
 class GenericRootA(BaseModel):
     data: Box[int]
     arbitrary: Arbitrary | None = None
+
+
+class Arb:
+    """A class with no JSON Schema and a ref by its module path; ``collision_b`` has another class of this name."""
+
+    @classmethod
+    def __get_pydantic_core_schema__(cls, source, handler):
+        return core_schema.is_instance_schema(cls, ref=f"{cls.__module__}.{cls.__qualname__}")
+
+
+class HolderA(BaseModel):
+    a: Arb
+    back: HolderB | None = None
