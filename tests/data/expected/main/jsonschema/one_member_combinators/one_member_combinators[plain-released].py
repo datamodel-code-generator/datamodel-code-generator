@@ -56,4 +56,6 @@ class Model(BaseModel):
     trueType: Anything | None = None
     sub: Sub | None = None
     refEnum: Choice | None = None
+    sameEnum: Choice | None = Field(None, description='the same choice')
+    subsetEnum: Choice | None = None
     node: Node | None = Field(None, description='a node')

@@ -17,6 +17,10 @@ class AllArrItem(RootModel[str]):
     root: str = Field(..., max_length=3)
 
 
+class SubsetEnum(Enum):
+    a = 'a'
+
+
 class Anything(RootModel[Any]):
     root: Any
 
@@ -56,4 +60,6 @@ class Model(BaseModel):
     trueType: str | None = Field(None, max_length=3)
     sub: Sub | None = None
     refEnum: Choice | None = None
+    sameEnum: Choice | None = Field(None, description='the same choice')
+    subsetEnum: SubsetEnum | None = None
     node: Node | None = Field(None, description='a node')

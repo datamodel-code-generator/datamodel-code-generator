@@ -9,6 +9,10 @@ from typing import Any
 from pydantic import BaseModel, Field, RootModel, conint, constr
 
 
+class SubsetEnum(Enum):
+    a = 'a'
+
+
 class Rating(RootModel[conint(ge=2, le=4)]):
     root: conint(ge=2, le=4)
 
@@ -52,4 +56,6 @@ class Model(BaseModel):
     trueType: constr(max_length=3) | None = None
     sub: Sub | None = None
     refEnum: Choice | None = None
+    sameEnum: Choice | None = Field(None, description='the same choice')
+    subsetEnum: SubsetEnum | None = None
     node: Node | None = Field(None, description='a node')

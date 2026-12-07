@@ -2336,7 +2336,8 @@ class OneMemberSite:
 
         The member is the one schema of an allOf beside ``true`` or members that write only metadata, or of an anyOf
         or oneOf of one member, read with the keywords beside the combinator: a ``$ref`` member beside metadata only
-        is that ``$ref`` with the holder's metadata, beside value keywords the conjunction of its target and them; an
+        is that ``$ref`` with the holder's metadata, beside value keywords the conjunction of its target and them (the
+        ``$ref`` with the holder's metadata where they are keywords the target writes with the same value); an
         inline member is its keyword-by-keyword intersection with them; ``true``, ``{}`` (also as a ``$ref`` target)
         and metadata-only members leave the holder alone. None where the site keeps its combinator: no such member, a
         ``$ref`` member to a model (an allOf of it is a subclass), with value keywords beside it, beside ``nullable``
@@ -2403,10 +2404,29 @@ class OneMemberSite:
             return None if "nullable" in holder else self._located({**member_dump, **holder})
         if parser.config.use_site_models_for_constrained_refs:
             return None if keyword == "allOf" else self._located({**holder, "allOf": [member_dump]})
+        if self._adds_no_value_keyword(holder, target):
+            metadata = {key: value for key, value in holder.items() if self._is_metadata(key, value)}
+            return self._located({**member_dump, **metadata})
         conjunction = holder_obj.model_copy(update={"ref": ref})
         _schema_refs.mark_conjunction_parts(conjunction)
         merged = _schema_refs.merge_ref_with_schema(parser, conjunction)
         return None if merged.ref else merged.with_schema_location(self.obj.schema_location)
+
+    def _adds_no_value_keyword(self, holder: Mapping[str, object], target: JsonSchemaObject) -> bool:
+        """Return whether every value keyword of ``holder`` is one the schema ``target`` writes with the same value.
+
+        The ``enum`` values are compared as a set; the holder then narrows nothing, so its site is the ``$ref``.
+        """
+        row = target.model_dump(exclude_unset=True, by_alias=True)
+        return all(
+            keyword in row and _same_keyword_value(keyword, value, row[keyword])
+            for keyword, value in holder.items()
+            if not self._is_metadata(keyword, value)
+        )
+
+    def _is_metadata(self, keyword: str, value: object) -> bool:
+        """Return whether the keyword ``keyword`` with ``value`` writes metadata only."""
+        return not _writes_keywords_besides(self._located({keyword: value}), set())
 
     def _inline_member_row(
         self, keyword: str, member: JsonSchemaObject, holder: dict[str, object]
@@ -2418,6 +2438,13 @@ class OneMemberSite:
         return intersected_member_row(
             self.parser, holder, member_dump, named_location(self.obj.schema_location, keyword), keyword
         )
+
+
+def _same_keyword_value(keyword: str, value: object, other: object) -> bool:
+    """Return whether two values of the schema keyword ``keyword`` are equal, ``enum`` as a set of values."""
+    if keyword == "enum" and isinstance(value, list) and isinstance(other, list):
+        return all(item in other for item in value) and all(item in value for item in other)
+    return value == other
 
 
 def intersected_member_row(

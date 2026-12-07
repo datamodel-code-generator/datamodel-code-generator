@@ -16,6 +16,8 @@
     "trueType": {"type": "string", "maxLength": 3, "allOf": [{"$ref": "#/$defs/Anything"}]},
     "sub": {"$ref": "#/$defs/Sub"},
     "refEnum": {"allOf": [{"$ref": "#/$defs/Choice", "enum": ["a"]}]},
+    "sameEnum": {"allOf": [{"$ref": "#/$defs/Choice"}], "enum": ["a", "b"], "description": "the same choice"},
+    "subsetEnum": {"allOf": [{"$ref": "#/$defs/Choice"}], "enum": ["a"]},
     "node": {"anyOf": [{"$dynamicRef": "#node"}], "description": "a node"}
   },
   "$defs": {

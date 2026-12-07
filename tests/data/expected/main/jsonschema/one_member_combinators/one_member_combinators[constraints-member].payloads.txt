@@ -31,5 +31,10 @@
 {"sub": {"a": 1}}: schema invalid, model rejected
 {"refEnum": "a"}: schema valid, model accepted
 {"refEnum": "b"}: schema invalid, model accepted
+{"sameEnum": "a"}: schema valid, model accepted
+{"sameEnum": "b"}: schema valid, model accepted
+{"sameEnum": "c"}: schema invalid, model rejected
+{"subsetEnum": "a"}: schema valid, model accepted
+{"subsetEnum": "b"}: schema invalid, model rejected
 {"node": {"v": 1}}: schema valid, model accepted
 {"node": {"v": "x"}}: schema invalid, model rejected
