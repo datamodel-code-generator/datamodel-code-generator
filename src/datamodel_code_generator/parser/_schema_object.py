@@ -798,6 +798,34 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
             or "object" in declared_types(self.type)
         )
 
+    @property
+    def one_combinator_member(self) -> tuple[str, JsonSchemaObject | None] | None:
+        """Return the one combinator of this site and its one schema member, else None (the site is no such form).
+
+        The site holds one of ``allOf``, ``anyOf`` and ``oneOf`` and no ``$ref``, ``properties`` or ``discriminator``;
+        an anyOf or oneOf holds one member, an allOf any number of members. Where the combinator holds a ``false``
+        member or a ``$dynamicRef`` or ``$recursiveRef`` member the site is no such form, and neither where more than
+        one member writes keywords. The member is None for ``true`` and members that write metadata only.
+        """
+        combinators = [
+            (keyword, members)
+            for keyword, members in (("allOf", self.allOf), ("anyOf", self.anyOf), ("oneOf", self.oneOf))
+            if members
+        ]
+        if len(combinators) != 1 or self.ref or self.properties or self.discriminator:
+            return None
+        ((keyword, members),) = combinators
+        if (keyword != "allOf" and len(members) != 1) or any(
+            member is False or (isinstance(member, JsonSchemaObject) and member.is_dynamic_ref) for member in members
+        ):
+            return None
+        schemas = [
+            member
+            for member in members
+            if isinstance(member, JsonSchemaObject) and member._writes_schema_keywords_besides(set())
+        ]
+        return None if len(schemas) > 1 else (keyword, schemas[0] if schemas else None)
+
     def keeps_combinator_as_ref_member(
         self, holder: JsonSchemaObject, target: JsonSchemaObject, *, target_is_model: bool
     ) -> bool:

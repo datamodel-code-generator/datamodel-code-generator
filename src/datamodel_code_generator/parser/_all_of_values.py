@@ -2335,7 +2335,7 @@ class OneMemberSite:
         only, to a false or an already merged target, or kept a site model by --use-site-models-for-constrained-refs,
         and a ``$dynamicRef`` or ``$recursiveRef`` member.
         """
-        if (found := self._combinator_member()) is None:
+        if (found := self.obj.one_combinator_member) is None:
             return None
         keyword, member = found
         holder = self.obj.model_dump(exclude_unset=True, by_alias=True)
@@ -2347,28 +2347,6 @@ class OneMemberSite:
         if ref in merged_refs or (site := self._ref_member_site(keyword, ref, member, holder)) is None:
             return None
         return site, merged_refs | {ref}
-
-    def _combinator_member(self) -> tuple[str, JsonSchemaObject | None] | None:
-        """Return the one combinator of the site and its one schema member (None for ``true`` and metadata only)."""
-        obj = self.obj
-        combinators = [
-            (keyword, members)
-            for keyword, members in (("allOf", obj.allOf), ("anyOf", obj.anyOf), ("oneOf", obj.oneOf))
-            if members
-        ]
-        if len(combinators) != 1 or obj.ref or obj.properties or obj.discriminator:
-            return None
-        ((keyword, members),) = combinators
-        if (keyword != "allOf" and len(members) != 1) or any(
-            member is False or (isinstance(member, JsonSchemaObject) and member.is_dynamic_ref) for member in members
-        ):
-            return None
-        schemas = [
-            member
-            for member in members
-            if isinstance(member, JsonSchemaObject) and _writes_keywords_besides(member, set())
-        ]
-        return None if len(schemas) > 1 else (keyword, schemas[0] if schemas else None)
 
     def _located(self, row: Mapping[str, object]) -> JsonSchemaObject:
         """Return ``row`` as a schema at the site's location."""

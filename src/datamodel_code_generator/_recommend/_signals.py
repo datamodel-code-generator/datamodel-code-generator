@@ -238,23 +238,6 @@ def _member_types(node: Mapping[str, object]) -> frozenset[str]:
     )
 
 
-def _one_member_combinator(node: Mapping[str, object]) -> Mapping[str, object] | None:
-    """Return the one schema member of a schema that holds one combinator of one schema member and no property.
-
-    A schema with a reference or a tag has none.
-    """
-    combinators = [
-        (keyword, members)
-        for keyword in ("allOf", "anyOf", "oneOf")
-        if isinstance(members := node.get(keyword), list) and members
-    ]
-    if len(combinators) != 1 or "$ref" in node or "properties" in node or "discriminator" in node:
-        return None
-    ((keyword, members),) = combinators
-    schemas = [member for member in members if isinstance(member, dict)]
-    return schemas[0] if len(schemas) == 1 and (keyword == "allOf" or len(members) == 1) else None
-
-
 def _title(node: Mapping[str, Any]) -> str:
     """Return a schema's title without surrounding whitespace; empty when it has none or the title is blank."""
     return title.strip() if isinstance(title := node.get("title"), str) else ""
@@ -920,27 +903,29 @@ class _Walker:
     def is_read_as_its_member(self, node: Mapping[str, object]) -> bool:
         """Return whether ``--read-one-member-combinators-as-their-member`` reads the schema as its one member.
 
-        A site whose member is a ``$dynamicRef`` or ``$recursiveRef``, or a ``$ref`` the option keeps the combinator
-        of (``JsonSchemaObject.keeps_combinator_as_ref_member``: a model target, value keywords beside the ``$ref``,
-        ``nullable`` only beside the combinator), is not counted. A ``$ref`` that names no local schema is counted.
+        The form is the parser's: ``JsonSchemaObject.one_combinator_member`` names the combinator and its member, and
+        a site whose member is a ``$ref`` the option keeps the combinator of
+        (``JsonSchemaObject.keeps_combinator_as_ref_member``: a model target, value keywords beside the
+        ``$ref``, ``nullable`` only beside the combinator) is not counted. A ``$ref`` that names no local schema is
+        counted. A schema that does not validate as a schema object is read as nothing.
         """
-        if (member := _one_member_combinator(node)) is None:
-            return False
         schema_object = _schema_object_type()
-        holder = {key: value for key, value in node.items() if key not in {"allOf", "anyOf", "oneOf"}}
         try:
-            member_object = schema_object.model_validate(member)
-            if member_object.is_dynamic_ref:
+            site = schema_object.model_validate(node)
+            if (found := site.one_combinator_member) is None:
                 return False
-            if member_object.ref is None or not isinstance(target := self._local_target(member_object.ref), dict):
+            if (member := found[1]) is None or member.ref is None:
                 return True
-            return not member_object.keeps_combinator_as_ref_member(
+            if not isinstance(target := self._local_target(member.ref), dict):
+                return True
+            holder = {key: value for key, value in node.items() if key not in {"allOf", "anyOf", "oneOf"}}
+            return not member.keeps_combinator_as_ref_member(
                 schema_object.model_validate(holder),
                 schema_object.model_validate(target),
                 target_is_model=self._requires_model(target),
             )
         except ValidationError:
-            return True
+            return False
 
     def _local_target(self, ref: object) -> object:
         """Return the node a local reference names, following a reference that names a reference."""

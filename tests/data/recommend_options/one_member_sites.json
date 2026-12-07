@@ -59,6 +59,25 @@
     },
     "Pong": {
       "$ref": "#/$defs/Ping"
+    },
+    "Chained": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ChainedBase"
+        }
+      ]
+    },
+    "ChainedBase": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "string"
+            }
+          }
+        }
+      ]
     }
   },
   "properties": {
@@ -154,6 +173,33 @@
       "anyOf": [
         {
           "$ref": "#/$defs/Ping"
+        }
+      ]
+    },
+    "falseMember": {
+      "description": "A false member",
+      "allOf": [
+        false,
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "metadataMember": {
+      "allOf": [
+        {
+          "description": "A note"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "chained": {
+      "description": "A reference to a chain of allOf",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Chained"
         }
       ]
     }
