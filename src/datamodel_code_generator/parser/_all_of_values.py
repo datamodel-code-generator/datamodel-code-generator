@@ -10,6 +10,7 @@ methods that tests call or that other parts of the parser call stay on the parse
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from functools import cached_property, partial, reduce
 from itertools import chain, islice
 from typing import TYPE_CHECKING, Any, Final, Literal, TypeAlias, cast
@@ -88,6 +89,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "AllOfValuesHost",
+    "OneMemberSite",
     "ValueSite",
     "adds_map_keywords",
     "all_of_enum_site_schema",
@@ -120,6 +122,7 @@ __all__ = [
     "merge_all_of_root_value_nodes",
     "merge_all_of_value_schema",
     "merged_enum_fails",
+    "one_member_site",
     "output_enforced_value_keywords",
     "patterns_need_holder_engine",
     "raise_unsatisfiable_schema",
@@ -342,6 +345,9 @@ class AllOfValuesHost(LightweightTypesHost, Protocol):
         sibling_yield: Literal["ref-less-copy", "applicator-copy"] = "ref-less-copy",
     ) -> Iterator[JsonSchemaObject]:
         """Yield the schema and its allOf sources, without the document each was read from."""
+
+    def _keeps_schema_validator_model(self, obj: JsonSchemaObject) -> bool:
+        """Return whether a schema validator rule keeps a site a model of its own (--generate-schema-validators)."""
 
     def _merge_all_of_root_validation_keywords(self, merged: dict[str, Any], sources: list[JsonSchemaObject]) -> None:
         """Preserve literal and item intersections while materializing a value reference."""
@@ -2276,6 +2282,63 @@ def site_schema(
     if merge_ref_siblings:
         site = _with_ref_siblings(parser, site)
     return read_false_all_of_values(parser, site)
+
+
+@final
+@dataclass(frozen=True, eq=False)
+class OneMemberSite:
+    """The form of the allOf site ``obj`` where one member stands for it, each field at its first read.
+
+    ``lone_member`` is the one schema member the site is parsed as in its place, beside boolean members only;
+    ``ref_member`` the member of an allOf of one schema member, and ``member_ref`` its ``$ref``; neither exists where
+    the site writes ``properties``. ``class_ref`` is the ``$ref`` the site names as its one class, or None where the
+    site may build a model: its one member with a ``$ref``, written with metadata and ``nullable`` only, beside members
+    and site keywords that are metadata and ``nullable`` only too, where no schema validator rule keeps the site a
+    model of its own. A parse of the site builds the record (``one_member_site``) and drops it with the call.
+    """
+
+    parser: AllOfValuesHost
+    obj: JsonSchemaObject
+
+    @cached_property
+    def lone_member(self) -> JsonSchemaObject | None:
+        obj = self.obj
+        members = [member for member in obj.allOf if isinstance(member, JsonSchemaObject)]
+        return members[0] if len(members) == 1 and len(members) != len(obj.allOf) and not obj.properties else None
+
+    @cached_property
+    def ref_member(self) -> JsonSchemaObject | None:
+        obj = self.obj
+        if len(obj.allOf) != 1 or obj.properties or not isinstance(member := obj.allOf[0], JsonSchemaObject):
+            return None
+        return member
+
+    @property
+    def member_ref(self) -> str | None:
+        return member.ref if (member := self.ref_member) is not None else None
+
+    @cached_property
+    def class_ref(self) -> str | None:
+        obj = self.obj
+        if _writes_keywords_besides(obj, {"allOf", "nullable"}) or self.parser._keeps_schema_validator_model(obj):
+            return None
+        refs: list[str] = []
+        for item in obj.allOf:
+            if not isinstance(item, JsonSchemaObject) or _writes_keywords_besides(item, {"ref", "nullable"}):
+                return None
+            if item.ref:
+                refs.append(item.ref)
+        return refs[0] if len(refs) == 1 else None
+
+
+def _writes_keywords_besides(schema: JsonSchemaObject, ignored: set[str]) -> bool:
+    """Return whether ``schema`` writes a keyword that affects it besides ``ignored`` and the metadata ones."""
+    return schema._writes_schema_keywords_besides(ignored)
+
+
+def one_member_site(parser: AllOfValuesHost, obj: JsonSchemaObject) -> OneMemberSite:
+    """Return the form of the allOf site ``obj`` where one member stands for it: the one home of that form."""
+    return OneMemberSite(parser, obj)
 
 
 def ref_member_narrows_literals(
