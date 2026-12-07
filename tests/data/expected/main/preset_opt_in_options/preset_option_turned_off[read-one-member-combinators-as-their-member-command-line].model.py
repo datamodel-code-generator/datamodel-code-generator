@@ -4,9 +4,13 @@
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Annotated, Any
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel, StringConstraints
+
+
+class SubsetEnum(RootModel[Literal['a']]):
+    root: Literal['a']
 
 
 class Obj(BaseModel):
@@ -60,4 +64,8 @@ class Model(BaseModel):
     true_type: Annotated[Any | None, Field(alias='trueType')] = None
     sub: Sub | None = None
     ref_enum: Annotated[Choice | None, Field(alias='refEnum')] = None
+    same_enum: Annotated[
+        Choice | None, Field(alias='sameEnum', description='the same choice')
+    ] = None
+    subset_enum: Annotated[Literal['a'] | None, Field(alias='subsetEnum')] = None
     node: Annotated[Node | None, Field(description='a node')] = None

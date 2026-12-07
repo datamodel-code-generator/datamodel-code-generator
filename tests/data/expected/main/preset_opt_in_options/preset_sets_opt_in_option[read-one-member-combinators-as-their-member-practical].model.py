@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import (
     BaseModel,
@@ -14,6 +14,10 @@ from pydantic import (
     RootModel,
     StringConstraints,
 )
+
+
+class SubsetEnum(RootModel[Literal['a']]):
+    root: Literal['a']
 
 
 class Anything(RootModel[JsonValue]):
@@ -76,5 +80,8 @@ class Model(BaseModel):
     true_type: Annotated[str | None, Field(alias='trueType', max_length=3)] = None
     sub: Sub | None = None
     ref_enum: Annotated[Choice | None, Field(alias='refEnum')] = None
+    same_enum: Annotated[Choice | None, Field(alias='sameEnum')] = None
+    """the same choice"""
+    subset_enum: Annotated[Literal['a'] | None, Field(alias='subsetEnum')] = None
     node: Node | None = None
     """a node"""
