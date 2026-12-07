@@ -1,6 +1,6 @@
 {
   "format_version": 1,
-  "rules_revision": "2026-12-02",
+  "rules_revision": "2026-12-07",
   "calibrated_presets": "20261017",
   "families": [
     "standard",
@@ -500,6 +500,26 @@
         "OpenAPI 3.1 uniqueItems beside a $ref: with --generate-schema-validators Holder(tags=['a', 'a']) is rejected, as the same schema in JSON Schema 2020-12 is",
         "Draft-07 minProperties beside an allOf $ref: with --generate-schema-validators Holder(a='x') is accepted, as draft 7 ignores the keyword",
         "Directory of draft-07 and 2020-12 documents: each module equals the output of its document read alone, so Wd keeps le=10 beside its allOf $ref"
+      ]
+    },
+    {
+      "id": "combinators.read-one-member-as-its-member",
+      "decision": "one-member-combinators",
+      "when": {
+        "signal": "one_member_sites",
+        "op": ">=",
+        "value": 1
+      },
+      "set": {
+        "read_one_member_combinators_as_their_member": true
+      },
+      "reason": "The schema has allOf, anyOf or oneOf holding one schema (sites: {one_member_sites}). Without this option such a site is written as a union, model or wrapper of its own, which can leave out keywords of its member or beside it, such as the bounds of a referenced type, the item constraints of a wrapped array or a bound beside the combinator. Read as its member, the site is typed and constrained as the schema written in its place. A member that is a $ref to a model, where an allOf of it is a subclass, keeps its form.",
+      "evidence": [
+        "GitHub Actions workflow schema: 1 site; its list member is typed list[str] with its minimum length instead of list[Any]; 119 -> 119 types",
+        "Box API description: 25 sites; 706 -> 705 types, and a property that names its component through an anyOf keeps the description and title beside it",
+        "OpenAI API description: 11 sites; 2154 -> 2153 types, ThreadStreamEvent is one class instead of a root model that wraps ThreadStreamEvent1",
+        "Discord API description: 157 sites; 552 -> 609 types",
+        "GitHub REST API description, Spotify Web API description and the npm package.json schema: 17, 62 and 1 sites with the same output"
       ]
     }
   ],
@@ -1211,6 +1231,11 @@
     "read_msgspec_union_bounds_exactly": {
       "not_recommended": "preset",
       "reason": "msgspec.Struct output only: set by the 20261104 presets; the recommendation starts from a preset."
+    },
+    "read_one_member_combinators_as_their_member": {
+      "rules": [
+        "combinators.read-one-member-as-its-member"
+      ]
     },
     "use_root_types_for_mixed_union_map_keys": {
       "not_recommended": "preset",

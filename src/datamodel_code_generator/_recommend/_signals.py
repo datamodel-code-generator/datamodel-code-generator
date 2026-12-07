@@ -113,6 +113,7 @@ SignalName: TypeAlias = Literal[
     "decimal_formats",
     "ref_siblings_read_as_draft_07",
     "property_counts_beside_ignored_ref",
+    "one_member_sites",
 ]
 FactName: TypeAlias = Literal[
     "schema",
@@ -234,6 +235,20 @@ def _member_types(node: Mapping[str, object]) -> frozenset[str]:
         if isinstance(member, dict)
         for name in _types(member)
     )
+
+
+def _one_member_site(node: Mapping[str, Any]) -> bool:
+    """Return whether a schema holds one combinator of one schema member and no property, reference or tag."""
+    combinators = [
+        (keyword, members)
+        for keyword in ("allOf", "anyOf", "oneOf")
+        if isinstance(members := node.get(keyword), list) and members
+    ]
+    if len(combinators) != 1 or "$ref" in node or "properties" in node or "discriminator" in node:
+        return False
+    ((keyword, members),) = combinators
+    schemas = [member for member in members if isinstance(member, dict)]
+    return len(schemas) == 1 and (keyword == "allOf" or len(members) == 1)
 
 
 def _title(node: Mapping[str, Any]) -> str:
@@ -783,6 +798,7 @@ class _Walker:
 
     def walk_children(self, node: Mapping[str, Any], *, parent: str, name: str, depth: int, component: str) -> None:
         """Walk the subschemas of one schema object."""
+        self.counts["one_member_sites"] += _one_member_site(node)
         if not self.dialect.ref_siblings and isinstance(members := node.get("allOf"), list):
             self.counts["property_counts_beside_ignored_ref"] += sum(
                 isinstance(member, dict) and "$ref" in member and not member.keys().isdisjoint(_PROPERTY_COUNTS)

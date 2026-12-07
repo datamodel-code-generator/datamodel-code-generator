@@ -130,7 +130,7 @@ components:
 <!-- fmt: off -->
 
 ```text
-Option recommendations (experimental; full mode; rules 2026-12-02)
+Option recommendations (experimental; full mode; rules 2026-12-07)
 
 Schema  OpenAPI 3.1.0 (OpenAPI scopes: schemas)
   components                       2, 0 operations

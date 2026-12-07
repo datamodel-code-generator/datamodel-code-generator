@@ -1,4 +1,4 @@
-Option recommendations (experimental; full mode; rules 2026-12-02)
+Option recommendations (experimental; full mode; rules 2026-12-07)
 
 Schema  OpenAPI 3.0.3 (OpenAPI scopes: schemas)
   components                       1, 0 operations

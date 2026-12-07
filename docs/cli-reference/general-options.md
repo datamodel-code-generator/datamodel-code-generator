@@ -2705,7 +2705,7 @@ reported when the rules suggest another value. Add `--output-format json` for a 
     <!-- fmt: off -->
 
     ```
-    Option recommendations (experimental; full mode; rules 2026-12-02)
+    Option recommendations (experimental; full mode; rules 2026-12-07)
 
     Schema  OpenAPI 3.1.0 (OpenAPI scopes: schemas)
       components                       6, 2 operations

@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rated",
+  "type": "object",
+  "$defs": {
+    "Rating": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    }
+  },
+  "properties": {
+    "rating": {
+      "description": "The rating given",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Rating"
+        }
+      ]
+    },
+    "tags": {
+      "allOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 8
+          }
+        }
+      ]
+    },
+    "name": {
+      "type": "string"
+    }
+  }
+}

@@ -1,4 +1,4 @@
-Option recommendations (experimental; quick mode; rules 2026-12-02)
+Option recommendations (experimental; quick mode; rules 2026-12-07)
 
 Schema  JSON Schema (http://json-schema.org/draft-07/schema#)
   components                       1, 0 operations
@@ -18,6 +18,7 @@ Schema  JSON Schema (http://json-schema.org/draft-07/schema#)
 
 Start from  --preset standard-py314-20261206
   already sets --read-schema-version-per-document   [versions.read-per-document]
+  already sets --read-one-member-combinators-as-their-member   [combinators.read-one-member-as-its-member]
 
 Add  nothing on top of the preset
 
