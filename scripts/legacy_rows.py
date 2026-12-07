@@ -4402,6 +4402,23 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         option="--keep-typed-input-model-root-python-types",
     ),
     LegacyRow(
+        "legacy-input-model-validation-alias-property",
+        (
+            "the `x-python-type` an input model writes for a field Pydantic holds goes to the property its validation "
+            "alias names, not to the one Pydantic writes for it: a model read by name (`validate_by_alias=False`) "
+            "types an aliased `set` field by its schema as `list`; the fields JSON Schema cannot type pair with the "
+            "written property (`input_model.py:_model_properties`)"
+        ),
+        fix=7829,
+        witness=(
+            "--input-model",
+            "tests.data.python.input_model.wire_types:SetBesideCallable",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+        ),
+    ),
+    LegacyRow(
         "legacy-str-subclass-host-repr",
         (
             "`represent_python_value` writes a `str` subclass that keeps the `repr()` of `str` (a `$ref` value that "

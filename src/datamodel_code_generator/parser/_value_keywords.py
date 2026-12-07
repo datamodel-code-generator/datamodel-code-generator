@@ -127,6 +127,8 @@ __all__ = [
     "is_union_schema",
     "keywords_taken",
     "literal_written",
+    "literals_drop_constraints",
+    "literals_type_item",
     "mark_type_dependent_constraints",
     "partition_enum_values",
     "positions_with_tail",
@@ -869,6 +871,34 @@ def const_literal_enforces_constraints(parser: ValueKeywordsHost, obj: JsonSchem
         [const],
         _literal_constraints(obj),
         obj.__constraint_fields__ & obj.model_fields_set,
+    )
+
+
+def literals_type_item(parser: ValueKeywordsHost, obj: JsonSchemaObject) -> bool:
+    """Return whether the literals of a schema type an item of it alone, which takes no root model for its constraints.
+
+    An enum does, and a const whose ``Literal`` enforces every constraint beside it
+    (``const_literal_enforces_constraints``).
+    """
+    return bool(obj.enum) or const_literal_enforces_constraints(parser, obj)
+
+
+def literals_drop_constraints(parser: ValueKeywordsHost, obj: JsonSchemaObject) -> bool:
+    """Return whether an item of a schema leaves out a constraint beside its literals that they do not enforce.
+
+    Its literals type it alone (``literals_type_item``), which writes none of the constraints the schema declares, and
+    the literal check does not find that every literal meets each of them (``literal_enforces_every_keyword``).
+    """
+    declared = obj.__constraint_fields__ & obj.model_fields_set
+    return (
+        bool(declared)
+        and literals_type_item(parser, obj)
+        and not literal_enforces_every_keyword(
+            parser.data_type_manager.constraint_options,
+            obj.enum or [obj.extras.get("const")],
+            _literal_constraints(obj),
+            declared,
+        )
     )
 
 

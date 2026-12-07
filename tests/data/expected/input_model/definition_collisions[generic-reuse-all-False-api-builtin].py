@@ -3,16 +3,15 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, RootModel
+from pydantic import BaseModel, ConfigDict, RootModel
 
-from tests.data.python.input_model.collision_a import Box
-
-
-class Arbitrary(BaseModel):
-    pass
+from tests.data.python.input_model.collision_a import Arbitrary, Box
 
 
 class GenericRootA(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     data: Box[int]
     arbitrary: Arbitrary | None = None
 

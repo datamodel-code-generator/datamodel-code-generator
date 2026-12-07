@@ -14,6 +14,7 @@ from tests.main.conftest import (
     DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
+    InputFileTypeLiteral,
     _generated_model,
     _generated_package_module,
     run_main_and_assert,
@@ -287,31 +288,58 @@ def test_deserialize_model_default_values_import_what_the_default_names(
     assert_output("".join(lines), name="defaults")
 
 
+_CYCLES: tuple[Path, InputFileTypeLiteral, str] = (
+    JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults_cycles.json",
+    "jsonschema",
+    "Order",
+)
+"""The input of models holding themselves, its type and the model built without arguments."""
+_NESTED_FACTORY_CYCLE: tuple[Path, InputFileTypeLiteral, str] = (
+    OPEN_API_DATA_PATH / "annotated_model_defaults.yaml",
+    "openapi",
+    "Folder",
+)
+"""An input whose ``Folder.readme`` default sets no ``folder`` of ``Document``, which holds ``Folder`` again."""
+_DROPPED_NESTED_FACTORY = ["--use-default-factory-for-optional-nested-models", "--strip-default-none"]
+"""The options under which the cycle of ``Folder`` and ``Document`` drops the factory of ``Document.folder``."""
+
+
 @pytest.mark.parametrize(
-    "extra_args",
+    ("source", "extra_args"),
     [
-        pytest.param([], id="released"),
-        pytest.param(["--deserialize-default-values", "model"], id="model"),
-        pytest.param(["--field-extra-keys", "init", "--deserialize-default-values", "model"], id="model-init-excluded"),
+        pytest.param(_CYCLES, [], id="released"),
+        pytest.param(_CYCLES, ["--deserialize-default-values", "model"], id="model"),
+        pytest.param(
+            _CYCLES, ["--field-extra-keys", "init", "--deserialize-default-values", "model"], id="model-init-excluded"
+        ),
+        pytest.param(_NESTED_FACTORY_CYCLE, _DROPPED_NESTED_FACTORY, id="dropped-nested-factory-released"),
+        pytest.param(
+            _NESTED_FACTORY_CYCLE,
+            [*_DROPPED_NESTED_FACTORY, "--deserialize-default-values", "model"],
+            id="dropped-nested-factory-model",
+        ),
     ],
 )
 def test_deserialize_model_default_values_of_models_holding_themselves(
-    output_file: Path, extra_args: list[str]
+    output_file: Path, source: tuple[Path, InputFileTypeLiteral, str], extra_args: list[str]
 ) -> None:
     """Keep a default that builds a model holding itself as without ``model``.
 
     It holds itself directly, through another model, or through the factory of an ``init=False`` field, which
-    ``__init__`` runs too.
+    ``__init__`` runs too. A field whose nested model's factory such a cycle drops
+    (``--use-default-factory-for-optional-nested-models``) has no default, so an object that does not set it builds
+    nothing, with ``model`` or without.
     """
+    input_path, input_file_type, root = source
     run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults_cycles.json",
+        input_path=input_path,
         output_path=output_file,
-        input_file_type="jsonschema",
+        input_file_type=input_file_type,
         extra_args=[*COMMON_ARGS, *extra_args],
         force_exec_validation=True,
     )
-    with _generated_model(output_file, "model_instances_in_defaults_cycles", "Order") as order:
-        assert_output(_defaults(order()), name="defaults")
+    with _generated_model(output_file, input_path.stem, root) as model:
+        assert_output(_defaults(model()), name="defaults")
 
 
 def _field_source(text: str) -> str:

@@ -6503,10 +6503,17 @@ pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/allof_any_of_enum_branch_o
 any-of-beside-bounds	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[any-of-beside-bounds].py
 any-of-items	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[any-of-items].py
 closed-object-ref	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[closed-object-ref].py
+draft7-inline-then-ref	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[draft7-inline-then-ref].py
+draft7-ref-sibling	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[draft7-ref-sibling].py
+draft7-ref-sibling-bound	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[draft7-ref-sibling-bound].py
+enum-items-beside-bound	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[enum-items-beside-bound].py
+enum-items-beside-bound-field-constraints	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[enum-items-beside-bound-field-constraints].py	= main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[enum-items-beside-bound].py
 format-beside-bounds	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[format-beside-bounds].py
 item-ref-each-document	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[item-ref-each-document].py
+item-ref-each-id-scope	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[item-ref-each-id-scope].py
 item-ref-plus-inline	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[item-ref-plus-inline].py
 item-ref-to-any-of	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[item-ref-to-any-of].py
+items-ref	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[items-ref].py
 mapped-item-ref	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[mapped-item-ref].py
 nested-all-of-format	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[nested-all-of-format].py
 nested-items	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[nested-items].py
@@ -6517,21 +6524,14 @@ properties-then-closed-ref	main/jsonschema/main_jsonschema/allof_array_items_not
 property-names	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[property-names].py
 property-refs	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[property-refs].py
 recursive-item-ref	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[recursive-item-ref].py
+ref-beside-two-bounds	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[ref-beside-two-bounds].py
+ref-sibling-bound	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[ref-sibling-bound].py
+ref-sibling-minimum	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[ref-sibling-minimum].py
+same-item-ref	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[same-item-ref].py
+two-item-patterns	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[two-item-patterns].py
 two-item-refs	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[two-item-refs].py
 unevaluated-ref	main/jsonschema/main_jsonschema/allof_array_items_not_implied_kept[unevaluated-ref].py
 [test_main_jsonschema_allof_array_ref_items_intersected]
-draft7-inline-then-ref-dataclasses.dataclass	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[draft7-inline-then-ref-dataclasses.dataclass].py
-draft7-inline-then-ref-msgspec.Struct	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[draft7-inline-then-ref-msgspec.Struct].py
-draft7-inline-then-ref-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[draft7-inline-then-ref-pydantic_v2.BaseModel].py
-draft7-inline-then-ref-typing.TypedDict	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[draft7-inline-then-ref-typing.TypedDict].py
-draft7-ref-sibling-bound-dataclasses.dataclass	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[draft7-ref-sibling-bound-dataclasses.dataclass].py
-draft7-ref-sibling-bound-msgspec.Struct	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[draft7-ref-sibling-bound-msgspec.Struct].py
-draft7-ref-sibling-bound-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[draft7-ref-sibling-bound-pydantic_v2.BaseModel].py
-draft7-ref-sibling-bound-typing.TypedDict	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[draft7-ref-sibling-bound-typing.TypedDict].py
-draft7-ref-sibling-dataclasses.dataclass	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[draft7-ref-sibling-dataclasses.dataclass].py
-draft7-ref-sibling-msgspec.Struct	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[draft7-ref-sibling-msgspec.Struct].py
-draft7-ref-sibling-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[draft7-ref-sibling-pydantic_v2.BaseModel].py
-draft7-ref-sibling-typing.TypedDict	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[draft7-ref-sibling-typing.TypedDict].py
 inline-members-dataclasses.dataclass	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[inline-members-dataclasses.dataclass].py
 inline-members-item-enum-dataclasses.dataclass	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[inline-members-item-enum-dataclasses.dataclass].py	= main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[inline-members-dataclasses.dataclass].py
 inline-members-item-enum-msgspec.Struct	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[inline-members-item-enum-msgspec.Struct].py	= main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[inline-members-msgspec.Struct].py
@@ -6540,10 +6540,6 @@ inline-members-item-enum-typing.TypedDict	main/jsonschema/main_jsonschema/allof_
 inline-members-msgspec.Struct	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[inline-members-msgspec.Struct].py
 inline-members-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[inline-members-pydantic_v2.BaseModel].py
 inline-members-typing.TypedDict	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[inline-members-typing.TypedDict].py
-items-ref-dataclasses.dataclass	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[items-ref-dataclasses.dataclass].py
-items-ref-msgspec.Struct	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[items-ref-msgspec.Struct].py
-items-ref-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[items-ref-pydantic_v2.BaseModel].py
-items-ref-typing.TypedDict	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[items-ref-typing.TypedDict].py
 ref-items-enum-dataclasses.dataclass	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[ref-items-enum-dataclasses.dataclass].py
 ref-items-enum-msgspec.Struct	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[ref-items-enum-msgspec.Struct].py
 ref-items-enum-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[ref-items-enum-pydantic_v2.BaseModel].py
@@ -6552,22 +6548,6 @@ ref-items-only-dataclasses.dataclass	main/jsonschema/main_jsonschema/allof_array
 ref-items-only-msgspec.Struct	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[ref-items-only-msgspec.Struct].py
 ref-items-only-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[ref-items-only-pydantic_v2.BaseModel].py
 ref-items-only-typing.TypedDict	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[ref-items-only-typing.TypedDict].py
-ref-sibling-bound-dataclasses.dataclass	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[ref-sibling-bound-dataclasses.dataclass].py
-ref-sibling-bound-msgspec.Struct	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[ref-sibling-bound-msgspec.Struct].py
-ref-sibling-bound-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[ref-sibling-bound-pydantic_v2.BaseModel].py
-ref-sibling-bound-typing.TypedDict	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[ref-sibling-bound-typing.TypedDict].py
-ref-sibling-maximum-dataclasses.dataclass	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[ref-sibling-maximum-dataclasses.dataclass].py
-ref-sibling-maximum-msgspec.Struct	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[ref-sibling-maximum-msgspec.Struct].py
-ref-sibling-maximum-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[ref-sibling-maximum-pydantic_v2.BaseModel].py
-ref-sibling-maximum-typing.TypedDict	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[ref-sibling-maximum-typing.TypedDict].py
-ref-sibling-minimum-dataclasses.dataclass	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[ref-sibling-minimum-dataclasses.dataclass].py	= main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[ref-sibling-maximum-dataclasses.dataclass].py
-ref-sibling-minimum-msgspec.Struct	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[ref-sibling-minimum-msgspec.Struct].py	= main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[ref-sibling-maximum-msgspec.Struct].py
-ref-sibling-minimum-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[ref-sibling-minimum-pydantic_v2.BaseModel].py	= main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[ref-sibling-maximum-pydantic_v2.BaseModel].py
-ref-sibling-minimum-typing.TypedDict	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[ref-sibling-minimum-typing.TypedDict].py	= main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[ref-sibling-maximum-typing.TypedDict].py
-same-item-ref-dataclasses.dataclass	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[same-item-ref-dataclasses.dataclass].py
-same-item-ref-msgspec.Struct	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[same-item-ref-msgspec.Struct].py
-same-item-ref-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[same-item-ref-pydantic_v2.BaseModel].py
-same-item-ref-typing.TypedDict	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[same-item-ref-typing.TypedDict].py
 three-items-dataclasses.dataclass	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[three-items-dataclasses.dataclass].py
 three-items-msgspec.Struct	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[three-items-msgspec.Struct].py
 three-items-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/allof_array_ref_items_intersected[three-items-pydantic_v2.BaseModel].py

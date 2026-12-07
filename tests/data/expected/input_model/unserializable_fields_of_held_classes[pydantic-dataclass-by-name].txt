@@ -3,11 +3,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from pydantic import BaseModel, Field
 
 
 class Aliased(BaseModel):
-    runner: str = Field(..., title='Runner')
+    runner: Callable[[], None] = Field(
+        ..., json_schema_extra={'x-python-type': 'Callable[[], None]'}, title='Runner'
+    )
 
 
 class AliasedHolder(BaseModel):

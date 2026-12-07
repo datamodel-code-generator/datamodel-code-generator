@@ -112,6 +112,7 @@ from datamodel_code_generator.types import (
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
+    from contextlib import AbstractContextManager
 
     from typing_extensions import Unpack
 
@@ -695,8 +696,13 @@ def order_constructor_fields_by_decided_nested_factories(parser: RenderPrepHost,
     Under ``--order-constructor-fields-by written-defaults`` the orderings before the decision leave the nested
     factories out, so a factory that a reference cycle drops moves no field.
     """
-    with cast("RenderReady", RENDER_READY.get()).nested_factories_decided():
+    with _nested_factories_decided():
         fix_constructor_field_ordering(parser, state.all_models)
+
+
+def _nested_factories_decided() -> AbstractContextManager[None]:
+    """Return the block in which the fields' nested factories answer as render preparation decided them."""
+    return cast("RenderReady", RENDER_READY.get()).nested_factories_decided()
 
 
 def fix_constructor_field_ordering_of(
@@ -1330,8 +1336,10 @@ def build_default_values(parser: RenderPrepHost, state: _FinalizeState[ModuleCon
     a default it does not take whole is written as without the value: the released row (``released_value``) builds
     the field's model from one object default, which the field keeps beside its default (``_built_default``), so a
     custom template still reads the object. Every default is read first, from its JSON value, then decided and
-    written (``_decided_default_values``), so the order of the fields does not change what is built. A model or enum
-    named through another field's type is named through the field's own copy of that type
+    written (``_decided_default_values``), so the order of the fields does not change what is built. Defaults are read
+    with the nested factories decided (``decide_nested_model_default_factories`` runs before): a field the decision
+    gives its nested model's factory has a constructor default, one whose factory a reference cycle drops has none. A
+    model or enum named through another field's type is named through the field's own copy of that type
     (``GenerationStore.record_default_named_types``), which the field's module imports.
     """
     selected = SelectedValues(
@@ -1340,20 +1348,21 @@ def build_default_values(parser: RenderPrepHost, state: _FinalizeState[ModuleCon
         frozenset(parser.deserialize_default_value_types),
     )
     every_depth = DefaultValueType.Model in selected.deserializers
-    reads = [
-        (ctx, model, field, construction, value, released)
-        for ctx in state.contexts
-        for model in ctx.models
-        if (construction := _construction_of(model, selected)) is not None
-        for field in model.fields
-        if not field.has_default_factory and isinstance(field.default, list | dict | set)
-        for released in (construction.released_value(field),)
-        if (value := _read_default_value(model, field, construction if every_depth else None, released)) is not None
-    ]
-    if not reads:
-        return
+    with _nested_factories_decided():
+        reads = [
+            (ctx, model, field, construction, value, released)
+            for ctx in state.contexts
+            for model in ctx.models
+            if (construction := _construction_of(model, selected)) is not None
+            for field in model.fields
+            if not field.has_default_factory and isinstance(field.default, list | dict | set)
+            for released in (construction.released_value(field),)
+            if (value := _read_default_value(model, field, construction if every_depth else None, released)) is not None
+        ]
+        if not reads:
+            return
+        writes = _decided_default_values(reads)
     builder = parser.generation_store.builder()
-    writes = _decided_default_values(reads)
     for _, _, field, value, named in writes:
         if isinstance(value, _BuiltModel) and value.row == "legacy-defaults-build-only-the-field-model":
             builder.record_built_default(field, value)
