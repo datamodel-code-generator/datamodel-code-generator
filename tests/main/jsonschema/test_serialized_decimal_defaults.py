@@ -79,9 +79,9 @@ tuples and maps and in the fields of a model:
 `stops: list[Address] = field(default_factory=lambda: [Address(city='Tokyo')])`. Selected beside it, `decimal` and
 `enum` deserialize the values of every list, tuple, set and map default at every depth too, also one that holds no
 model (a `dict[str, Level]` default `{'a': 2}` gives `{'a': Level.integer_2}`). Without `model` only a default that is
-one object for the field's model is built. A default holding an object that builds no model or more than one, or a
-model the field's module does not name, is written as without `model`. Pydantic, msgspec and TypedDict output are not
-changed.""",
+one object for the field's model is built, and the fields of that object keep their JSON values, enum and decimal values
+included. A default holding an object that builds no model or more than one, or a model the field's module does not
+name, is written as without `model`. Pydantic, msgspec and TypedDict output are not changed.""",
     input_schema="jsonschema/serialized_decimal_defaults.json",
     cli_args=["--deserialize-default-values", "decimal", "--target-python-version", "3.10"],
     model_outputs={

@@ -23,6 +23,12 @@ class Child(Base):
 
 
 @dataclass
+class Knot:
+    name: str | None = None
+    next: list[Knot] | None = field(default_factory=lambda: [{'name': 'y'}])
+
+
+@dataclass
 class Order:
     loops: list[Loop] | None = field(default_factory=lambda: [{'name': 'a'}])
     ping: list[Ping] | None = field(default_factory=lambda: [{}])
@@ -32,6 +38,7 @@ class Order:
     children_by_py_name: list[Child] | None = field(
         default_factory=lambda: [{'city_name': 'T'}]
     )
+    knots: list[Knot] | None = field(default_factory=lambda: [{'name': 'b'}])
 
 
 @dataclass

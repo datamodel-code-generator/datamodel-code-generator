@@ -2188,9 +2188,10 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         default `{'a': 2}` gives `{'a': Level.integer_2}`),
                         and in the fields of a built model. Without model only
                         a default that is one object for the field's model is
-                        built, from the object as it is, and the others stay
-                        dicts, as in 0.108.0. A default holding an object that
-                        builds no model or more than one, or a model the
+                        built, and the fields of that object keep their JSON
+                        values, enum and decimal values included; the others
+                        stay dicts, as in 0.108.0. A default holding an object
+                        that builds no model or more than one, or a model the
                         field's module does not name, is written as without
                         model; the other output types are not changed.
   --encoding ENCODING   The encoding of input and output (default: utf-8)

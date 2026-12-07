@@ -2196,9 +2196,10 @@ OPTIONS: Final[tuple[Option, ...]] = (
         "[Address(city='Tokyo')])` gives Address instances, and decimal and enum, where selected, are applied at every "
         "depth of every list, tuple, set and map default, whether or not it holds a model (`dict[str, Level]` "
         "default `{'a': 2}` gives `{'a': Level.integer_2}`), and in the fields of a built model. Without model only "
-        "a default that is one object for the field's model is built, from the object as it is, and the others "
-        "stay dicts, as in 0.108.0. A default holding an object that builds no model or more than one, or a model "
-        "the field's module does not name, is written as without model; the other output types are not changed.",
+        "a default that is one object for the field's model is built, and the fields of that object keep their JSON "
+        "values, enum and decimal values included; the others stay dicts, as in 0.108.0. A default holding an object "
+        "that builds no model or more than one, or a model the field's module does not name, is written as without "
+        "model; the other output types are not changed.",
         choices=_values(DefaultValueType),
         nargs="+",
         preset=PresetJoin(

@@ -37,6 +37,8 @@ covers = [
     "main/deserialize_model_defaults/deserialize_model_default_values_of_leaf_values[decimal-enum-model].py",
     "main/deserialize_model_defaults/deserialize_model_default_values_of_leaf_values[decimal-enum].defaults.txt",
     "main/deserialize_model_defaults/deserialize_model_default_values_of_leaf_values[decimal-enum].py",
+    "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[model-init-excluded].defaults.txt",
+    "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[model-init-excluded].py",
     "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[model].defaults.txt",
     "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[model].py",
     "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[released].defaults.txt",
