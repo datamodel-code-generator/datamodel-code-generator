@@ -1,9 +1,0 @@
-[[change]]
-id = "heki-contracts-written-by-hand"
-category = "harness"
-title = "Hand-written heki configuration"
-summary = "The heki contracts move to hand-written files; the ratchet prints the messages of the contracts, and the package output is unchanged."
-covers = [
-    "build_heki_contracts_script/heki_reports_deep_warnings_the_records_do_not_list.txt",
-    "build_heki_contracts_script/the_ratchet_counts_the_baseline_per_contract[unknown-boundary-kind].txt",
-]

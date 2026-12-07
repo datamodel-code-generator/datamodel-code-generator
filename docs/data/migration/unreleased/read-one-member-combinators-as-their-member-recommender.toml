@@ -1,6 +1,0 @@
-[[change]]
-id = "read-one-member-combinators-as-their-member-recommender"
-extends = "read-one-member-combinators-as-their-member"
-covers = [
-    "main/main_recommend_options/recommend_options_for_schemas[one-member-combinators-as-their-member].stdout.txt",
-]

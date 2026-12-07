@@ -1,9 +1,0 @@
-[[change]]
-id = "deserialize-model-default-values-input-count"
-category = "docs-text"
-title = "Schema files the payload test discovers after the model default cases"
-summary = "The count of discovered schema files grows by the inputs of the dataclass model default cases; the package writes the same output."
-refs = ["#7749", "#7821"]
-covers = [
-    "main/payload_validation/cases_cover_discovered_schema_files.txt",
-]
