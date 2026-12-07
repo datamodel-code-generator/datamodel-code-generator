@@ -1,0 +1,12 @@
+{"direct": {"abc": 1}}: schema valid, model accepted
+{"direct": {"abc": "bad"}}: schema invalid, model rejected
+{"direct": {"bcd": "text"}}: schema valid, model accepted
+{"direct": {"zzz": 1}}: schema valid, model accepted
+{"wrapped": {"abc": 1}}: schema valid, model accepted
+{"wrapped": {"abc": "bad"}}: schema invalid, model rejected
+{"wrapped": {"bcd": "text"}}: schema valid, model accepted
+{"wrapped": {"zzz": 1}}: schema valid, model accepted
+{"split": {"abc": 1}}: schema valid, model accepted
+{"split": {"abc": "bad"}}: schema invalid, model rejected
+{"split": {"bcd": "text"}}: schema valid, model accepted
+{"split": {"zzz": 1}}: schema valid, model accepted

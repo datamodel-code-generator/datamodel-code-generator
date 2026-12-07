@@ -5440,14 +5440,18 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         return root_data_type
 
     def _parse_all_of_merged_root(self, name: str, merged_root: JsonSchemaObject, path: list[str]) -> DataType:
-        """Parse the schema an allOf merges into like the same schema written without allOf."""
+        """Parse the schema an allOf merges into like the same schema written without allOf.
+
+        Its rows are those of ``_DEFINITION_TABLE`` in the table's order: an array, then the object model a schema
+        validator reads (``schema-validator-object``, --generate-schema-validators), else the root type.
+        """
         if self._reads_enum(merged_root) and self._enum_site_form(merged_root, name) == "class":
             return self._parse_enum_class(name, self._definition_enum(merged_root), path)
-        return (
-            self.parse_array(name, merged_root, path)
-            if merged_root.is_array
-            else self.parse_root_type(name, merged_root, path)
-        )
+        if merged_root.is_array:
+            return self.parse_array(name, merged_root, path)
+        if _schema_validator_object_applies(self, SchemaSite(name, merged_root, path)):
+            return self._parse_object_model(name, merged_root, path)
+        return self.parse_root_type(name, merged_root, path)
 
     def parse_all_of(  # noqa: PLR0911, PLR0914
         self,

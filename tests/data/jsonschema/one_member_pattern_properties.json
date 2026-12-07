@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Model",
+  "type": "object",
+  "properties": {
+    "direct": {"type": "object", "patternProperties": {"^a": {"type": "integer"}, "^b": {"type": "string"}}},
+    "wrapped": {"allOf": [{"type": "object", "patternProperties": {"^a": {"type": "integer"}, "^b": {"type": "string"}}}]},
+    "split": {
+      "allOf": [
+        {"type": "object", "patternProperties": {"^a": {"type": "integer"}}},
+        {"patternProperties": {"^b": {"type": "string"}}}
+      ]
+    }
+  }
+}

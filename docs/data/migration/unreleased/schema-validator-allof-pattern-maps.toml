@@ -1,0 +1,15 @@
+[[change]]
+id = "schema-validator-allof-pattern-maps"
+category = "experimental"
+title = "An allOf of patternProperties objects under --generate-schema-validators"
+summary = "Under `--generate-schema-validators` with `--intersect-merged-allof-members` (as in the dated presets), an allOf whose members merge into one object with `patternProperties` was written as a union of maps, `dict[constr(pattern=r'^a'), int] | dict[constr(pattern=r'^b'), str]`, which rejected a key no pattern names and accepted a value of the wrong type for its pattern. It is written as the validator model the same object without allOf gets, so payloads validate as the schema says."
+refs = ["#1"]
+decision = ["#1"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-schema-validators"] }
+covers = [
+    "main/jsonschema/one_member_combinators/one_member_pattern_properties_with_schema_validators.model.py",
+    "main/jsonschema/one_member_combinators/one_member_pattern_properties_with_schema_validators.payloads.txt",
+]
