@@ -3,7 +3,7 @@ id = "read-one-member-combinators-as-their-member"
 category = "new-surface"
 title = "Read one-member combinators as their member with `--read-one-member-combinators-as-their-member`"
 summary = "An allOf of one schema (beside true or members that write only metadata), or an anyOf or oneOf of one schema, was written as a union, model or wrapper of its own that could leave the keywords of its member out: the bounds of a referenced type under --field-constraints and --collapse-root-models, the item constraints of a wrapped array, a bound beside the combinator, or a type beside an allOf of true. With --read-one-member-combinators-as-their-member the site is written as the schema in its place, so a payload is judged as the schema says. An allOf of one patternProperties object is written as the pattern-key dict the object is written as in its place, which rejects keys no pattern names unless --generate-schema-validators is given. A member that is a $ref to a model, a $ref with value keywords beside it, a $dynamicRef or $recursiveRef, and a $ref beside nullable only keep their form. The default output is unchanged. The option joins the 20261206 presets."
-refs = ["#1"]
+refs = ["#7852"]
 surface = ["--read-one-member-combinators-as-their-member"]
 covers = [
     "main/jsonschema/one_member_combinators/one_member_combinators[constraints-member].payloads.txt",
