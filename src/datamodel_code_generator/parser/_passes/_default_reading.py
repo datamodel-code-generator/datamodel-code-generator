@@ -26,6 +26,7 @@ from datamodel_code_generator.model.base import (
     _DefaultReading,
     _model_of_reference,
     _SelectedValues,
+    _untaken_item,
 )
 from datamodel_code_generator.model.enum import Enum
 from datamodel_code_generator.parser._passes._shared import has_import_override
@@ -120,7 +121,7 @@ def copied_items(value: _ArrayValue, items: list[object]) -> object:
 
 def copied_mapping(value: dict[object, object], items: dict[object, object]) -> object:
     """Return ``value``, ``_UNTAKEN`` where an item is, or ``items`` where one of its values is another object."""
-    if any(item is _UNTAKEN for item in items.values()):
+    if _untaken_item(items.values()):
         return _UNTAKEN
     return value if unchanged(items.values(), value.values()) else items
 

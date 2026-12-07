@@ -74,6 +74,115 @@
           "x": 1
         }
       ]
+    },
+    "ints": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2,
+      "default": [
+        1,
+        2
+      ]
+    },
+    "repeated": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "default": [
+        3,
+        4
+      ]
+    },
+    "mixed": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        {
+          "type": "string",
+          "format": "decimal"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2,
+      "default": [
+        [
+          1
+        ],
+        "2.5"
+      ]
+    },
+    "nested": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      },
+      "minItems": 1,
+      "maxItems": 1,
+      "default": [
+        [
+          5
+        ]
+      ]
+    },
+    "keyed": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Pt"
+          }
+        }
+      ],
+      "default": {
+        "a": {
+          "x": 1
+        }
+      }
+    },
+    "either_map": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Cat"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Dog"
+          }
+        }
+      ],
+      "default": {
+        "a": {
+          "name": "x"
+        }
+      }
     }
   }
 }

@@ -1416,7 +1416,7 @@ def _decided_default_values(reads: Sequence[_DefaultRead]) -> list[_DefaultWrite
         named = [part.node for part in _default_parts(value) if id(part.node) not in own]
         if value is released or not (
             any(construction.builds_again(source, read_values) for source in _built_sources(value))
-            or not _names_no_new_module(named, named_modules.setdefault(id(ctx), _named_modules(ctx)))
+            or (named and not _names_no_new_module(named, _cached_named_modules(named_modules, ctx)))
         ):
             writes.append((ctx, model, field, value, named))
         elif released is not None:
@@ -1432,6 +1432,13 @@ def _named_modules(ctx: ModuleContextView) -> set[str]:
         for data_type in _named_data_types(model)
         if (reference := data_type.reference) is not None and (source := _model_of_reference(reference)) is not None
     }
+
+
+def _cached_named_modules(cache: dict[int, set[str]], ctx: ModuleContextView) -> set[str]:
+    """Return ``_named_modules`` of a module, computed once per module and kept in ``cache`` by its ``id``."""
+    if (modules := cache.get(id(ctx))) is None:
+        modules = cache[id(ctx)] = _named_modules(ctx)
+    return modules
 
 
 def _names_no_new_module(named: Iterable[DataType], modules: set[str]) -> bool:

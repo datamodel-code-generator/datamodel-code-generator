@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from decimal import Decimal
 
 
 @dataclass
@@ -28,3 +29,13 @@ class Order:
         default_factory=lambda: {'a': {'x': 1}, 'b': {'y': 2}}
     )
     pair: tuple[Pt, Pt] | None = field(default_factory=lambda: [{'x': 1}])
+    ints: tuple[int, int] | None = (1, 2)
+    repeated: tuple[int, int] | None = (3, 4)
+    mixed: tuple[list[int], Decimal] | None = field(
+        default_factory=lambda: ([1], Decimal('2.5'))
+    )
+    nested: tuple[list[int]] | None = field(default_factory=lambda: ([5],))
+    keyed: str | dict[str, Pt] | None = field(default_factory=lambda: {'a': Pt(x=1)})
+    either_map: dict[str, Cat] | dict[str, Dog] | None = field(
+        default_factory=lambda: {'a': {'name': 'x'}}
+    )

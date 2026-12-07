@@ -4371,6 +4371,27 @@ def _built_row(value: object) -> _BuildRow | None:
     return next((part.row for part in _default_parts(value) if isinstance(part, _BuiltModel)), None)
 
 
+def _holds_mutable_part(value: object) -> bool:
+    """Return whether a default is or holds, at any depth, a list, a dict, a set or a built model (``_BuiltModel``).
+
+    Each instance needs its own copy of such a part, so the default is written as a factory; a tuple or frozenset
+    of immutable values is shared as it is.
+    """
+    pending = [value]
+    while pending:
+        match current := pending.pop():
+            case list() | dict() | set() | _BuiltModel():
+                return True
+            case tuple() | frozenset():
+                pending.extend(current)
+    return False
+
+
+def _untaken_item(items: Iterable[object]) -> bool:
+    """Return whether a reading gave ``_UNTAKEN`` for one of the items, so the container holding them is not taken."""
+    return any(item is _UNTAKEN for item in items)
+
+
 def _renamed_default(value: object, copies: Mapping[int, DataType]) -> object:
     """Return a default with the node of each ``_BuiltModel`` and ``_MemberUse`` it holds as its copy, by ``id``."""
     match value:

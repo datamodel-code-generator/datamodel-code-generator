@@ -64,11 +64,13 @@ from datamodel_code_generator.model.base import (
     _DefaultConstruction,
     _DefaultWalker,
     _has_field_assignment,
+    _holds_mutable_part,
     _MemberUse,
     _model_key_of_model,
     _nested_model_factory,
     _NestedModelFactory,
     _SelectedValues,
+    _untaken_item,
     _ValueFactory,
     get_effective_fields,
 )
@@ -189,22 +191,19 @@ def _build_nested_dataclass_default_factory(
     if not (data_type.reference and isinstance(source := data_type.reference.source, DataClass)):
         return None
     fields: dict[str, DataModelFieldBase] = {}
-    original_names: dict[str, str] = {}
     required_names: set[str] = set()
     has_nested_mapping_default = False
     for model_field in get_effective_fields(source):
         if model_field.name is None or not field_participates_in_constructor(model_field):
             continue
         fields[model_field.name] = model_field
-        if model_field.original_name is not None:
-            original_names[model_field.original_name] = model_field.name
         if not _has_constructor_default(model_field):
             required_names.add(model_field.name)
         has_nested_mapping_default = has_nested_mapping_default or (
             isinstance(model_field.default, dict) and bool(_nested_dataclass_sources(model_field.data_type))
         )
     names = {name: name for name, field in fields.items() if not schema_names_only or field.original_name is None}
-    names.update(original_names)
+    names.update({field.original_name: name for name, field in fields.items() if field.original_name is not None})
     arguments: list[tuple[DataModelFieldBase, object]] = []
     used_field_names: set[str] | None = set() if len(default) > 1 else None
     for name, value in default.items():
@@ -235,8 +234,8 @@ class _DataclassConstruction(_DefaultConstruction):
     its member where ``enum`` is selected (``_MemberUse``); a leaf takes the Python value a selected descriptor's
     recipe gives (``selected``), else the values of its JSON kind (``_takes_json_scalar``). A union takes the value one
     member builds something of, or as it is where no member builds and one takes it; an object beside a mapping member
-    stays an object. An array of a tuple type is a tuple, a tuple with a type per position takes an array of its
-    length. A value another kind of type reads, or one no member takes, is ``_UNTAKEN``.
+    is read by the mapping members alone. An array of a tuple type is a tuple, a tuple with a type per position takes
+    an array of its length. A value another kind of type reads, or one no member takes, is ``_UNTAKEN``.
     """
 
     selected: _SelectedValues
@@ -265,11 +264,11 @@ class _DataclassConstruction(_DefaultConstruction):
     def member_value(
         self, walk: _DefaultWalker, members: Sequence[DataType], value: object, holder: DataModel
     ) -> object:
-        """Return the value as the one member that builds something of it reads it."""
+        """Return the value as the one member that builds something of it reads it, a mapping one for an object."""
+        if isinstance(value, dict) and (mappings := [member for member in members if member in MAPPINGS]):
+            members = mappings
         if len(members) == 1:
             return walk.read(members[0], value, holder)
-        if isinstance(value, dict) and any(member in MAPPINGS for member in members):
-            return value
         taken = [read for member in members if (read := walk.read(member, value, holder)) is not _UNTAKEN]
         if not (built := [read for read in taken if read is not value]):
             return value if taken else _UNTAKEN
@@ -327,28 +326,29 @@ class _DataclassConstruction(_DefaultConstruction):
         """Return whether building the dataclass builds it again through the released mapping defaults and the values.
 
         ``_has_recursive_nested_mapping_default`` over the models the released mapping defaults of a dataclass build
-        and those the values read of its constructor fields build.
+        and those the values read of its fields build: ``__init__`` runs the factory of each field, of an ``init=False``
+        field too.
         """
 
         def materialized(source: DataClass) -> Iterator[DataClass]:
             yield from _iter_nested_mapping_default_sources(source)
             for field in get_effective_fields(source):
-                if field_participates_in_constructor(field) and (value := read_values.get(id(field))) is not None:
+                if (value := read_values.get(id(field))) is not None:
                     yield from (built for built in _built_sources(value) if isinstance(built, DataClass))
 
         return isinstance(model, DataClass) and _has_recursive_nested_mapping_default(model, materialized)
 
 
 def _built_items(value: _ArrayValue, items: list[object], *, as_tuple: bool) -> object:
-    """Return ``_UNTAKEN`` where an item is, ``value`` where every item is its own, else the items as read.
+    """Return ``_UNTAKEN`` where an item is, else the items as read in the container the type reads.
 
-    A tuple where ``as_tuple`` tells the type is one, else a container of ``value``'s own kind.
+    That is a tuple where ``as_tuple`` tells the type is one, else a container of ``value``'s own kind; ``value``
+    itself where it is that container and every item is its own.
     """
-    if any(item is _UNTAKEN for item in items):
+    if _untaken_item(items):
         return _UNTAKEN
-    if unchanged(items, value):
-        return value
-    return tuple(items) if as_tuple else type(value)(items)
+    kind = tuple if as_tuple else type(value)
+    return value if type(value) is kind and unchanged(items, value) else kind(items)
 
 
 _FIELD_CALL = Why(RuleId("D11.dataclass.field-call"))
@@ -594,7 +594,7 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
                 init_excluded=excluded_from_init(self),
                 nested_model_factory=nested is not None,
                 default=_default_state(default),
-                container_default=isinstance(default, (list, dict, set)) or _built_row(default) is not None,
+                container_default=_holds_mutable_part(default),
                 strip_default_none=self.strip_default_none,
                 required=requires_value(self),
                 unbound=bool(self.__dict__.get(_UNBOUND_FIELD_KEY)),

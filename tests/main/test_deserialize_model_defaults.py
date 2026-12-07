@@ -53,7 +53,8 @@ def _defaults(instance: DataclassInstance) -> str:
 
 A dataclass does not validate its defaults, so a schema default that holds objects for models must be written as those
 models. Without `model` only a default that is one object for the field's model is built
-(`home: Address = field(default_factory=lambda: Address(city='Osaka'))`); the objects inside a list, tuple or map
+(`home: Address = field(default_factory=lambda: Address(city='Osaka'))`), and the fields of that object keep their JSON
+values, enum and decimal values included; the objects inside a list, tuple or map
 default stay dicts, so `Order().stops[0]` is a dict, as in 0.108.0. With `--deserialize-default-values model` they are
 built at every depth, in the fields of a model too:
 `stops: list[Address] = field(default_factory=lambda: [Address(city='Tokyo')])`. With `decimal` and `enum` beside
@@ -288,12 +289,20 @@ def test_deserialize_model_default_values_import_what_the_default_names(
 
 @pytest.mark.parametrize(
     "extra_args",
-    [pytest.param([], id="released"), pytest.param(["--deserialize-default-values", "model"], id="model")],
+    [
+        pytest.param([], id="released"),
+        pytest.param(["--deserialize-default-values", "model"], id="model"),
+        pytest.param(["--field-extra-keys", "init", "--deserialize-default-values", "model"], id="model-init-excluded"),
+    ],
 )
 def test_deserialize_model_default_values_of_models_holding_themselves(
     output_file: Path, extra_args: list[str]
 ) -> None:
-    """Keep a default that builds a model holding itself, directly or through another model, as without ``model``."""
+    """Keep a default that builds a model holding itself as without ``model``.
+
+    It holds itself directly, through another model, or through the factory of an ``init=False`` field, which
+    ``__init__`` runs too.
+    """
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults_cycles.json",
         output_path=output_file,
@@ -358,7 +367,10 @@ def test_deserialize_model_default_values_in_a_custom_template(output_file: Path
 
 @pytest.mark.parametrize("stem", ["unbuilt", "root_models", "shadowed_import"])
 def test_deserialize_model_default_values_of_other_shapes(output_file: Path, stem: str) -> None:
-    """Build what a default builds and keep the rest: unbuilt objects, root models, a name another field hides."""
+    """Build what a default builds and keep the rest: unbuilt objects, root models, a name another field hides.
+
+    A tuple default is a tuple, and a factory where it holds a list; a map beside another member reads its values.
+    """
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / f"model_instances_in_defaults_{stem}.json",
         output_path=output_file,
