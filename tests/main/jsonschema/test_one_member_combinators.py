@@ -40,6 +40,8 @@ PAYLOADS: dict[str, tuple[object, ...]] = {
     "trueOnly": ("abc", "abcd", 1),
     "metaOnly": (3, 4, "x"),
     "node": ({"v": 1}, {"v": "x"}),
+    "dated": ("2026-12-08", "not a date"),
+    "datedMax": ("2026-12-08", "not a date"),
 }
 PATTERN_PAYLOADS: tuple[object, ...] = ({"abc": 1}, {"abc": "bad"}, {"bcd": "text"}, {"zzz": 1})
 
@@ -69,7 +71,8 @@ def test_one_member_combinators(output_file: Path, arg_set: str, option_set: str
     ``anyRefMax`` and ``loneMax`` apply the ``maximum`` beside the combinator as ``refMax`` does, ``allArr`` checks its
     items as ``arrDirect`` does and ``trueType`` is the string ``strDirect`` is; the verdicts of each pair are equal and
     those of the schema. ``sub`` (a subclass of a model), ``refEnum`` (a ``$ref`` with an ``enum`` beside it) and
-    ``node`` (a ``$dynamicRef``) keep their released form. ``sameEnum`` repeats the ``enum`` of its ``$ref`` target
+    ``node`` (a ``$dynamicRef``) keep their released form; so do ``dated`` and ``datedMax``, whose ``$ref`` names a
+    schema with an ``x-python-import``: the site is the class it imports, as ``get_ref_data_type`` reads it. ``sameEnum`` repeats the ``enum`` of its ``$ref`` target
     beside the allOf and is typed as the target ``plain`` is, with no class of its own; ``subsetEnum`` narrows it.
     Without the option every site is written as in 0.108.0.
     """

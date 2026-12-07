@@ -79,7 +79,13 @@
         }
       ]
     },
-    "Never": false
+    "Never": false,
+    "Date": {
+      "x-python-import": {
+        "module": "datetime",
+        "name": "date"
+      }
+    }
   },
   "properties": {
     "rating": {
@@ -209,6 +215,14 @@
       "anyOf": [
         {
           "$ref": "#/$defs/Never"
+        }
+      ]
+    },
+    "imported": {
+      "description": "A reference to an import",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Date"
         }
       ]
     }

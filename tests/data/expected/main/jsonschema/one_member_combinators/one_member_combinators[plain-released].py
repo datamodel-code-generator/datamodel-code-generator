@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from datetime import date
 from enum import Enum
 from typing import Any
 
@@ -69,3 +70,5 @@ class Model(BaseModel):
     trueOnly: TrueOnly | None = None
     metaOnly: MetaOnly | None = Field(None, description='a bounded integer')
     node: Node | None = Field(None, description='a node')
+    dated: date | None = Field(None, description='a date')
+    datedMax: date | None = None

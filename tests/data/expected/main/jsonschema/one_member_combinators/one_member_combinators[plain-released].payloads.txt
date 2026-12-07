@@ -44,3 +44,7 @@
 {"metaOnly": "x"}: schema invalid, model rejected
 {"node": {"v": 1}}: schema valid, model accepted
 {"node": {"v": "x"}}: schema invalid, model rejected
+{"dated": "2026-12-08"}: schema valid, model accepted
+{"dated": "not a date"}: schema valid, model rejected
+{"datedMax": "2026-12-08"}: schema valid, model accepted
+{"datedMax": "not a date"}: schema valid, model rejected

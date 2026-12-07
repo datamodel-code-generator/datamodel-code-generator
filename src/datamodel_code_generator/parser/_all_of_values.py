@@ -2329,11 +2329,13 @@ class OneMemberSite:
         or oneOf of one member, read with the keywords beside the combinator: a ``$ref`` member beside metadata only
         is that ``$ref`` with the holder's metadata, beside value keywords the conjunction of its target and them (the
         ``$ref`` with the holder's metadata where they are keywords the target writes with the same value); an
-        inline member is its keyword-by-keyword intersection with them; ``true``, ``{}`` (also as a ``$ref`` target)
-        and metadata-only members leave the holder alone. None where the site keeps its combinator: no such member, a
+        inline member is its keyword-by-keyword intersection with them; ``true``, ``{}`` (also as a ``$ref`` target,
+        unless it has an ``x-python-import``: the ``$ref`` then stays, as it types the class it imports) and
+        metadata-only members leave the holder alone. None where the site keeps its combinator: no such member, a
         ``$ref`` member to a model (an allOf of it is a subclass), with value keywords beside it, beside ``nullable``
         only, to a false or an already merged target, or kept a site model by --use-site-models-for-constrained-refs,
-        and a ``$dynamicRef`` or ``$recursiveRef`` member.
+        to a target with an ``x-python-import`` beside value keywords of the holder, and a ``$dynamicRef`` or
+        ``$recursiveRef`` member.
         """
         if (found := self.obj.one_combinator_member) is None:
             return None
@@ -2363,7 +2365,7 @@ class OneMemberSite:
             holder_obj, target, target_is_model=allof_requires_model_type(parser, [target], resolve_ref=True)
         ):
             return None
-        if not _writes_keywords_besides(target, set()):
+        if not _writes_keywords_besides(target, set()) and "x-python-import" not in target.extras:
             return self._located(holder)
         member_dump = member.model_dump(exclude_unset=True, by_alias=True)
         if not _writes_keywords_besides(holder_obj, {"nullable"}):
@@ -2373,6 +2375,8 @@ class OneMemberSite:
         if self._adds_no_value_keyword(holder, target):
             metadata = {key: value for key, value in holder.items() if self._is_metadata(key, value)}
             return self._located({**member_dump, **metadata})
+        if "x-python-import" in target.extras:
+            return None
         conjunction = holder_obj.model_copy(update={"ref": ref})
         _schema_refs.mark_conjunction_parts(conjunction)
         merged = _schema_refs.merge_ref_with_schema(parser, conjunction)

@@ -20,7 +20,9 @@
     "subsetEnum": {"allOf": [{"$ref": "#/$defs/Choice"}], "enum": ["a"]},
     "trueOnly": {"allOf": [true], "type": "string", "maxLength": 3},
     "metaOnly": {"oneOf": [{"description": "an inner note"}], "type": "integer", "maximum": 3, "description": "a bounded integer"},
-    "node": {"anyOf": [{"$dynamicRef": "#node"}], "description": "a node"}
+    "node": {"anyOf": [{"$dynamicRef": "#node"}], "description": "a node"},
+    "dated": {"anyOf": [{"$ref": "#/$defs/Date"}], "description": "a date"},
+    "datedMax": {"allOf": [{"$ref": "#/$defs/Date"}], "maxLength": 12}
   },
   "$defs": {
     "Rating": {"type": "integer", "minimum": 2, "maximum": 4},
@@ -29,6 +31,7 @@
     "Sub": {"allOf": [{"$ref": "#/$defs/Obj"}], "description": "a subclass of Obj"},
     "Choice": {"type": "string", "enum": ["a", "b"]},
     "Node": {"$dynamicAnchor": "node", "type": "object", "properties": {"v": {"type": "integer"}}},
-    "Capped": {"anyOf": [{"$ref": "#/$defs/Rating"}], "maximum": 3}
+    "Capped": {"anyOf": [{"$ref": "#/$defs/Rating"}], "maximum": 3},
+    "Date": {"x-python-import": {"module": "datetime", "name": "date"}}
   }
 }
