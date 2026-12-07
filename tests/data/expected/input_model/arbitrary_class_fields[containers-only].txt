@@ -3,11 +3,14 @@
 
 from __future__ import annotations
 
-from typing import Any
+from pydantic import BaseModel, ConfigDict, Field
 
-from pydantic import BaseModel, Field
+from tests.data.python.input_model.structured_annotations import Thing
 
 
 class ListOnly(BaseModel):
-    things: list[dict[str, Any]] = Field(..., title='Things')
-    by_key: dict[str, dict[str, Any]] = Field(..., title='By Key')
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
+    things: list[Thing] = Field(..., title='Things')
+    by_key: dict[str, Thing] = Field(..., title='By Key')

@@ -8,11 +8,13 @@
               "type": "integer"
             },
             {
-              "type": "string"
+              "type": "string",
+              "x-python-type": "Callable[[int], int]"
             }
           ]
         },
-        "type": "array"
+        "type": "array",
+        "x-python-type": "list[int | Callable[[int], int]]"
       },
       "title": "Value",
       "type": "object",

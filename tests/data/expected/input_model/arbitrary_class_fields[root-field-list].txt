@@ -20,5 +20,8 @@ class RootThing(RootModel[Any]):
 
 
 class ListsRootThing(BaseModel):
-    things: list[dict[str, Any]] = Field(..., title='Things')
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
+    things: list[Thing] = Field(..., title='Things')
     r: RootThing

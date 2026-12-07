@@ -1,19 +1,21 @@
 """Runtime annotations that must retain structure through --input-model.
 
 The classes after ``NestedRuntimeAnnotations`` name classes that Pydantic builds only with ``arbitrary_types_allowed``.
+The classes from ``Arbitrary`` on build a core schema of their own, with a ``ref`` or none, that has no JSON Schema, and
+containers of classes with no JSON Schema (#7602).
 """
 
 from __future__ import annotations
 
 from collections import UserDict
-from collections.abc import Callable  # noqa: TC003  # Pydantic resolves this annotation at runtime.
+from collections.abc import Callable, Iterable, Mapping, Sequence  # noqa: TC003  # Pydantic resolves these annotations at runtime.
 from dataclasses import dataclass
 from typing import Annotated, Any, Generic, Optional, TypeVar
 
-from pydantic import BaseModel, ConfigDict, Field, InstanceOf, RootModel
+from pydantic import BaseModel, ConfigDict, Field, GetCoreSchemaHandler, GetJsonSchemaHandler, InstanceOf, RootModel
 from pydantic.dataclasses import dataclass as pydantic_dataclass
 from pydantic_core import core_schema
-from typing_extensions import TypedDict
+from typing_extensions import TypeAliasType, TypedDict
 
 T = TypeVar("T")
 
@@ -96,7 +98,7 @@ class Containers(BaseModel):
 
 
 class ListOnly(BaseModel):
-    """Containers of the class alone: their schema type is written."""
+    """Containers of the class alone: the items and values are the class (`list[Thing]`), not `dict[str, Any]`."""
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
     things: list[Thing]
@@ -332,6 +334,182 @@ class TypedDictHolder(TypedDict):
     __pydantic_config__ = ConfigDict(arbitrary_types_allowed=True)  # type: ignore[misc]
     name: str
     thing: Thing
+
+
+class Arbitrary:
+    """The class of the issue: an instance check with a ref."""
+
+    @classmethod
+    def __get_pydantic_core_schema__(cls, source: Any, handler: GetCoreSchemaHandler) -> core_schema.CoreSchema:
+        return core_schema.is_instance_schema(cls, ref="Arbitrary")
+
+
+class NoRef:
+    """The same instance check without a ref."""
+
+    @classmethod
+    def __get_pydantic_core_schema__(cls, source: Any, handler: GetCoreSchemaHandler) -> core_schema.CoreSchema:
+        return core_schema.is_instance_schema(cls)
+
+
+def _check(value: Any) -> Any:
+    return value
+
+
+class PlainFn:
+    """A plain validator function with a ref."""
+
+    @classmethod
+    def __get_pydantic_core_schema__(cls, source: Any, handler: GetCoreSchemaHandler) -> core_schema.CoreSchema:
+        return core_schema.no_info_plain_validator_function(_check, ref="PlainFn")
+
+
+class ListRef:
+    """A list of instances with a ref: what Pydantic cannot write is inside the definition, which stays a class."""
+
+    @classmethod
+    def __get_pydantic_core_schema__(cls, source: Any, handler: GetCoreSchemaHandler) -> core_schema.CoreSchema:
+        return core_schema.list_schema(core_schema.is_instance_schema(cls), ref="ListRef")
+
+
+class SerRef:
+    """A schema with a ref that Pydantic writes: it stays a definition."""
+
+    @classmethod
+    def __get_pydantic_core_schema__(cls, source: Any, handler: GetCoreSchemaHandler) -> core_schema.CoreSchema:
+        return core_schema.no_info_after_validator_function(_check, core_schema.str_schema(), ref="SerRef")
+
+
+class JsonHook:
+    """An instance check with a ref and a JSON Schema of its own: it stays a definition."""
+
+    @classmethod
+    def __get_pydantic_core_schema__(cls, source: Any, handler: GetCoreSchemaHandler) -> core_schema.CoreSchema:
+        return core_schema.is_instance_schema(cls, ref="JsonHook")
+
+    @classmethod
+    def __get_pydantic_json_schema__(cls, schema: Any, handler: GetJsonSchemaHandler) -> dict[str, Any]:
+        return {"type": "string"}
+
+
+class RefHolder(BaseModel):
+    """The model of the issue."""
+
+    a: Arbitrary | None = None
+    b: NoRef | None = None
+
+
+class Twice(BaseModel):
+    """The class referenced three times, so it is a definition Pydantic refers to."""
+
+    a1: Arbitrary
+    a2: Arbitrary | None = None
+    u: Arbitrary | int = 0
+
+
+class RefContainers(BaseModel):
+    la: list[Arbitrary]
+    da: dict[str, Arbitrary]
+    ola: list[Arbitrary] | None = None
+
+
+class Inner(BaseModel):
+    a: Arbitrary
+
+
+class RefOuter(BaseModel):
+    inner: Inner
+    other: Arbitrary | None = None
+
+
+class Others(BaseModel):
+    p: PlainFn
+    lr: ListRef
+    lr_or_int: ListRef | int = 0
+    s: SerRef
+    j: JsonHook
+
+
+Fn = TypeAliasType("Fn", Callable[[int], str])
+ArbitraryAlias = TypeAliasType("ArbitraryAlias", NoRef)
+
+
+class Aliases(BaseModel):
+    """A type alias has a ref in its core schema."""
+
+    f: Fn
+    g: ArbitraryAlias | None = None
+
+
+class ArbitraryRoot(RootModel[Arbitrary]):
+    pass
+
+
+class HoldsArbitraryRoot(BaseModel):
+    r: ArbitraryRoot
+
+
+@dataclass
+class StdlibHolder:
+    a: Arbitrary
+    b: NoRef
+
+
+@pydantic_dataclass
+class RefPydanticDataclassHolder:
+    a: Arbitrary
+    b: NoRef
+
+
+class RefTypedDictHolder(TypedDict):
+    a: Arbitrary
+    b: NoRef
+
+
+class Plain:
+    """A class Pydantic builds only with arbitrary_types_allowed."""
+
+
+class ContainerShapes(BaseModel):
+    """RefContainers of classes with no JSON Schema and no ref: each item and value takes its class."""
+
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+    la: list[NoRef]
+    s: set[NoRef]
+    fs: frozenset[NoRef]
+    sq: Sequence[NoRef]
+    tv: tuple[NoRef, ...]
+    tf: tuple[NoRef, int]
+    mp: Mapping[str, NoRef]
+    dl: dict[str, list[NoRef]]
+    ll: list[list[Plain]]
+    lo: list[NoRef | None]
+    lu: list[NoRef | int]
+    an: Annotated[list[NoRef], Field(min_length=1)]
+    lan: list[Annotated[NoRef, Field(description="An item.")]]
+    lc: list[Callable[[int], int]]
+    lt: list[type[int]]
+    olr: list[ListRef] | None = None
+    it: Iterable[NoRef]
+
+
+class Ping(BaseModel):
+    """Refers to Pong, which refers back: the class's definition comes after the definitions that refer to it."""
+
+    a: Arbitrary
+    pong: Pong | None = None
+
+
+class Pong(BaseModel):
+    a: Arbitrary | None = None
+    ping: Ping | None = None
+
+
+class MutualRoot(BaseModel):
+    """Two models that refer to each other, each holding the class with a ref."""
+
+    pong: Pong
+    ping: Ping
 
 
 OuterDataclass.model_rebuild()

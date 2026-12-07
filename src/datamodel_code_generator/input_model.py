@@ -34,12 +34,25 @@ from functools import partial
 from hashlib import sha256
 from operator import itemgetter, methodcaller
 from pathlib import Path
-from typing import TYPE_CHECKING, Annotated, Any, NamedTuple, Union, cast, get_args, get_origin, get_type_hints
+from typing import (
+    TYPE_CHECKING,
+    Annotated,
+    Any,
+    Literal,
+    NamedTuple,
+    TypeAlias,
+    Union,
+    cast,
+    get_args,
+    get_origin,
+    get_type_hints,
+)
 
 from pydantic import BaseModel
 from pydantic.errors import PydanticInvalidForJsonSchema
-from pydantic.json_schema import GenerateJsonSchema
-from typing_extensions import Self, Sentinel, TypeIs
+from pydantic.json_schema import GenerateJsonSchema, JsonSchemaValue
+from pydantic_core import core_schema
+from typing_extensions import Self, Sentinel, TypeIs, override
 
 from datamodel_code_generator._all_or_none import all_or_none
 from datamodel_code_generator._context_scope import context_values
@@ -90,6 +103,11 @@ class Error(Exception):
 
 _ModuleRestoreState = tuple[str, object]
 _ParentSchema = tuple[dict[str, object], dict[str, object], frozenset[str], dict[str, object]]
+_CoreSchemaField = (
+    core_schema.ModelField | core_schema.DataclassField | core_schema.TypedDictField | core_schema.ComputedField
+)
+_CoreSchemaOrField = core_schema.CoreSchema | _CoreSchemaField
+"""What Pydantic's ``GenerateJsonSchema.generate_inner`` takes: a core schema or one of the fields of a class."""
 
 
 def _path_is_within(path: str | Path, directory: Path) -> bool:
@@ -343,22 +361,28 @@ _MISSING_FIELD_SCHEMA_NAME = Sentinel("_MISSING_FIELD_SCHEMA_NAME")
 
 
 class _FieldSchemaOwner(int):
-    """Owned scalar metadata survives Pydantic's recursive schema remapping."""
+    """Owned scalar metadata survives Pydantic's recursive schema remapping.
+
+    ``duplicate`` marks a property whose name more than one field of a class with a validation alias writes, which
+    is the only owner row ``legacy-input-model-validation-alias-property`` reads (``_iter_owned_properties``).
+    """
 
     field_name: str
     previous: Any
+    duplicate: bool
 
-    def __new__(cls, field_name: str, previous: Any) -> Self:
+    def __new__(cls, field_name: str, previous: Any, *, duplicate: bool) -> Self:
         owner = super().__new__(cls, 0)
         owner.field_name = field_name
         owner.previous = previous
+        owner.duplicate = duplicate
         return owner
 
     def __deepcopy__(self, memo: dict[int, Any]) -> _FieldSchemaOwner:
         previous = self.previous
         if previous is not _MISSING_FIELD_SCHEMA_NAME:
             previous = deepcopy(previous, memo)
-        return type(self)(self.field_name, previous)
+        return type(self)(self.field_name, previous, duplicate=self.duplicate)
 
 
 _TYPE_FAMILY_ENUM = "enum"
@@ -440,68 +464,154 @@ def _get_input_model_json_schema_class(
         _unserializable_count = 0
 
         def union_schema(self, schema: Any) -> dict[str, Any]:
-            """Bind original choices only when this union needs annotation recovery."""
+            """Bind original choices only when this union needs annotation recovery.
+
+            A union that holds a reference is kept, so a reference written in place later binds to its choice too
+            (``_garbage_collect_definitions``).
+            """
             before = self._unserializable_count
+            references = len(self._references)
             result = super().union_schema(schema)
+            if references != len(self._references):
+                self._reference_unions.append((result, schema))
             if before == self._unserializable_count:
                 return result
-            targets = {
-                item[_UNSERIALIZABLE_MARKER]: branch
-                for branch in result.get("anyOf", [result])
-                for item in _iter_schema_nodes(branch)
-                if item.get(_UNSERIALIZABLE_MARKER)
-            }
-            for index, choice in enumerate(schema["choices"]):
-                _bind_union_choice(choice, targets, index)
+            _bind_union_choices(
+                schema,
+                {
+                    item[_UNSERIALIZABLE_MARKER]: branch
+                    for branch in result.get("anyOf", [result])
+                    for item in _iter_schema_nodes(branch)
+                    if item.get(_UNSERIALIZABLE_MARKER)
+                },
+            )
             return result
 
         has_field_schema_owners = False
+        _references: dict[int, tuple[JsonSchemaValue, _CoreSchemaOrField]]
+        _unwritable_refs: set[str]
+        _reference_unions: list[tuple[JsonSchemaValue, core_schema.UnionSchema]]
 
         def generate(self, schema: Any, mode: Any = "validation") -> dict[str, Any]:
             self.has_field_schema_owners = False
+            self._references = {}
+            self._unwritable_refs = set()
+            self._reference_unions = []
             result = super().generate(schema, mode=mode)
             type(self).has_field_schema_owners = self.has_field_schema_owners
             return result
 
+        @override
+        def generate_inner(self, schema: _CoreSchemaOrField) -> JsonSchemaValue:
+            """Record each reference with the innermost core schema that wrote it, for its union to bind it."""
+            result = super().generate_inner(schema)
+            if len(result) == 1 and isinstance(result.get("$ref"), str):
+                self._references.setdefault(id(result), (result, schema))
+            return result
+
+        @override
+        def _garbage_collect_definitions(self, schema: JsonSchemaValue) -> None:
+            """Drop the definitions nothing refers to once the classes with no JSON Schema are written in place."""
+            self._write_classes_in_place(schema)
+            super()._garbage_collect_definitions(schema)
+
+        def _write_classes_in_place(self, schema: JsonSchemaValue) -> None:
+            """Write each reference to the definition of a class with no JSON Schema in place.
+
+            Such a definition is the marker written for the core schema of its ``ref`` (``_mark_unwritable``), so the
+            class's own schema is the one Pydantic cannot write, which the output wrote as a class of no value.
+            Once every definition is written, each reference to one, in the schema and in each definition, reads as
+            Pydantic writes the class without a ``ref``, beside the reference's own keys, so the field takes the
+            class it is annotated with; the definition, referenced nowhere then, goes with Pydantic's unused ones. A
+            definition holding the class beside other schema keeps its references. A reference written in place in a
+            union binds to its choice, like a marker the union holds (``union_schema``).
+            """
+            if not (
+                classes := {
+                    json_ref: definition
+                    for json_ref, defs_ref in self.json_to_defs_refs.items()
+                    if self.defs_to_core_refs[defs_ref][0] in self._unwritable_refs
+                    and (definition := self.definitions.get(defs_ref)) is not None
+                    and definition.get(_UNSERIALIZABLE_MARKER)
+                }
+            ):
+                return
+            in_place: dict[int, _CoreSchemaOrField] = {}
+            for node in [*_iter_json_refs(schema), *_iter_json_refs(list(self.definitions.values()))]:
+                if (definition := classes.get(node.get("$ref", ""))) is None:
+                    continue
+                keys = {key: value for key, value in node.items() if key != "$ref"}
+                node.clear()
+                node.update(deepcopy(definition))
+                node.update(keys)
+                if (reference := self._references.get(id(node))) is not None:
+                    in_place[id(node)] = reference[1]
+            for result, union in self._reference_unions:
+                _bind_union_choices(
+                    union,
+                    {
+                        id(in_place[id(item)]): branch
+                        for branch in result.get("anyOf", [result])
+                        for item in _iter_schema_nodes(branch)
+                        if id(item) in in_place
+                    },
+                )
+
         def _named_required_fields_schema(self, named_required_fields: Any) -> dict[str, Any]:
-            for _name, _required, field in named_required_fields:
-                if self.by_alias and field.get("validation_alias") is not None:
-                    break
-            else:
-                return super()._named_required_fields_schema(named_required_fields)
+            """Mark the properties Pydantic writes with the field it writes each for (``_FieldSchemaOwner``).
 
-            schema_names: set[str] = set()
-            duplicates: set[str] = set()
-            for name, _required, field in named_required_fields:
-                schema_name = self._get_alias_name(field, name)
-                if schema_name in schema_names:
-                    duplicates.add(schema_name)
-                schema_names.add(schema_name)
-            if not duplicates:
-                return super()._named_required_fields_schema(named_required_fields)
-
-            field_names = {
-                id(field): name
+            A property is named as Pydantic names it, and its owner is the last field written under that name, as the
+            last one's schema is the one Pydantic keeps; a field Pydantic omits writes nothing. ``duplicate`` marks one
+            of several fields of its name in a class with a validation alias. Only where fields share a name does the
+            write record which field each property last took (``_write_owned_fields``).
+            """
+            schema_names = {
+                id(field): (name, self._get_alias_name(field, name) if self.by_alias else name)
                 for name, _required, field in named_required_fields
-                if self._get_alias_name(field, name) in duplicates
             }
+            shared = {name for name, count in Counter(name for _, name in schema_names.values()).items() if count > 1}
+            duplicates = (
+                shared
+                if self.by_alias
+                and any(field.get("validation_alias") is not None for _name, _required, field in named_required_fields)
+                else set()
+            )
+            owners: dict[str, str] = {}
+            if shared:
+                result = self._write_owned_fields(named_required_fields, schema_names, owners)
+            else:
+                owners.update((schema_name, field_name) for field_name, schema_name in schema_names.values())
+                result = super()._named_required_fields_schema(named_required_fields)
+            properties = result["properties"]
+            for schema_name, field_name in owners.items():
+                if (prop := properties.get(schema_name)) is not None:
+                    prop[_FIELD_SCHEMA_NAME] = _FieldSchemaOwner(
+                        field_name,
+                        prop.get(_FIELD_SCHEMA_NAME, _MISSING_FIELD_SCHEMA_NAME),
+                        duplicate=schema_name in duplicates,
+                    )
+                    self.has_field_schema_owners = True
+            return result
+
+        def _write_owned_fields(
+            self,
+            named_required_fields: Sequence[tuple[str, bool, _CoreSchemaField]],
+            schema_names: dict[int, tuple[str, str]],
+            owners: dict[str, str],
+        ) -> JsonSchemaValue:
+            """Write the fields of a class, recording in ``owners`` the field each written property name last took."""
             previous_generate_inner = self.generate_inner
             previous_override = self.__dict__.get("generate_inner")
 
             def generate_owned_field(schema: Any) -> dict[str, Any]:
                 result = previous_generate_inner(schema)
-                if (field_name := field_names.get(id(schema))) is None:
-                    return result
-                self.has_field_schema_owners = True
-                return {
-                    **result,
-                    _FIELD_SCHEMA_NAME: _FieldSchemaOwner(
-                        field_name, result.get(_FIELD_SCHEMA_NAME, _MISSING_FIELD_SCHEMA_NAME)
-                    ),
-                }
+                if (names := schema_names.get(id(schema))) is not None:
+                    field_name, schema_name = names
+                    owners[schema_name] = field_name
+                return result
 
             # Keep any definition-identity hook in the delegate, and intercept only
-            # this affected field group. Remove the instance binding afterwards.
+            # this field group. Remove the instance binding afterwards.
             self.__dict__["generate_inner"] = generate_owned_field
             try:
                 return super()._named_required_fields_schema(named_required_fields)
@@ -511,13 +621,19 @@ def _get_input_model_json_schema_class(
                 else:
                     self.__dict__["generate_inner"] = previous_override
 
+        def _mark_unwritable(self, schema: _CoreSchemaOrField) -> None:
+            """Count a schema Pydantic cannot write, and record its ``ref``: the definition of a class of no schema."""
+            self._unserializable_count += 1
+            if (ref := schema.get("ref")) is not None:
+                self._unwritable_refs.add(ref)
+
         def handle_invalid_for_json_schema(
             self,
             schema: Any,
             error_info: Any,  # noqa: ARG002
         ) -> dict[str, Any]:
             """Catch ALL types that Pydantic can't serialize to JSON Schema."""
-            self._unserializable_count += 1
+            self._mark_unwritable(schema)
             return {
                 "type": "object",
                 _UNSERIALIZABLE_MARKER: (
@@ -530,7 +646,7 @@ def _get_input_model_json_schema_class(
             schema: Any,
         ) -> dict[str, Any]:
             """Handle Callable types - these raise before handle_invalid_for_json_schema."""
-            self._unserializable_count += 1
+            self._mark_unwritable(schema)
             return {
                 "type": "string",
                 _UNSERIALIZABLE_MARKER: id(schema),
@@ -721,6 +837,27 @@ def _bind_union_choice(value: Any, targets: dict[int, dict[str, Any]], index: in
             _bind_union_choice(item, targets, index)
 
 
+def _bind_union_choices(union: core_schema.UnionSchema, targets: dict[int, JsonSchemaValue]) -> None:
+    """Bind each branch of a union's schema in ``targets``, keyed by a core schema its choice holds, to the choice."""
+    for index, choice in enumerate(union["choices"]):
+        _bind_union_choice(choice, targets, index)
+
+
+def _iter_json_refs(value: object) -> Iterator[JsonSchemaValue]:
+    """Yield each schema of a JSON Schema with a ``$ref``: every dict with a string ``$ref`` at any depth.
+
+    That is where Pydantic finds the references to its definitions when it drops the unused ones.
+    """
+    if isinstance(value, dict):
+        if isinstance(value.get("$ref"), str):
+            yield value
+        for item in value.values():
+            yield from _iter_json_refs(item)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _iter_json_refs(item)
+
+
 def _needs_arbitrary_types(schema: dict[str, object]) -> bool:
     """Return whether a core schema is the instance check Pydantic builds only with ``arbitrary_types_allowed``.
 
@@ -764,6 +901,33 @@ def _remove_union_markers(prop: dict[str, object]) -> None:
             _remove_unserializable_markers(branches)
 
 
+_CONTAINER_PARTS: dict[object, tuple[str, int]] = {
+    **dict.fromkeys(
+        (list, set, frozenset, deque, tuple, AbstractSet, ABCMutableSet, ABCSequence, ABCMutableSequence), ("items", 0)
+    ),
+    **dict.fromkeys((dict, defaultdict, OrderedDict, ABCMapping, ABCMutableMapping), ("additionalProperties", 1)),
+}
+"""The position Pydantic writes the items or the values of a container at, and the argument that types them, by the
+container's origin; a tuple is one of a single item type (``tuple[X, ...]``)."""
+
+
+def _part_annotations(prop: JsonSchemaValue, annotation: object) -> Iterator[tuple[JsonSchemaValue, object]]:
+    """Pair each part of a container's schema with the annotation of what it holds.
+
+    The parts are the items of a list, a set, a sequence or a tuple of one item type, the values of a mapping and each
+    item of a tuple of fixed items. The schema an ``x-python-type`` of a container fits types the container's items
+    from the item schemas, so an item that Pydantic cannot write takes the Python type of its own annotation there. A
+    container of another class has no part.
+    """
+    while get_origin(annotation) is Annotated:
+        annotation = get_args(annotation)[0]
+    origin, args = get_origin(annotation), get_args(annotation)
+    if origin is tuple and (len(args) != _VARIADIC_TUPLE_ARGS or args[1] is not Ellipsis):
+        yield from zip(prop.get("prefixItems", ()), args, strict=False)
+    elif (position := _CONTAINER_PARTS.get(origin)) is not None and isinstance(part := prop.get(position[0]), dict):
+        yield part, args[position[1]]
+
+
 def _process_unserializable_property(
     prop: dict[str, Any],
     annotation: object,
@@ -805,6 +969,10 @@ def _process_unserializable_property(
         prop["x-python-type"] = _serialize_python_type_full(
             annotation, expression_collector, arbitrary_types=_names_arbitrary_type(prop, expression_collector)
         )
+        for part, part_annotation in _part_annotations(prop, annotation):
+            _process_unserializable_property(
+                part, part_annotation, expression_collector, released_typed_root_forms=released_typed_root_forms
+            )
         _remove_unserializable_markers(prop)
     elif not in_union and not released_typed_root_forms and get_origin(annotation) is type:
         prop["x-python-type"] = _serialize_python_type_full(annotation, expression_collector)
@@ -827,8 +995,9 @@ def _iter_owned_properties(
 ) -> Iterator[tuple[Any, dict[str, Any]]]:
     """Pair each field with its property, skipping a property that another field of the same wire name owns.
 
-    The owner is the field the schema marks (``InputModelJsonSchema``), else the last field of the wire name, whose
-    schema Pydantic writes for the property.
+    The wire name is the one the validation alias predicts (``_input_model_field_wire_name``). The owner is the field
+    the schema marks as one of several of the property's name (``_FieldSchemaOwner.duplicate``), else the last field
+    of the wire name, whose schema Pydantic writes for the property.
     """
     wire_names = {name: _input_model_field_wire_name(name, field_info) for name, field_info in model_fields.items()}
     last_fields = {wire_name: name for name, wire_name in wire_names.items()}
@@ -836,7 +1005,9 @@ def _iter_owned_properties(
         if (prop := properties.get(wire_name := wire_names[field_name])) is None:
             continue
         owner = prop.get(_FIELD_SCHEMA_NAME)
-        if (owner.field_name if isinstance(owner, _FieldSchemaOwner) else last_fields[wire_name]) == field_name:
+        if (
+            owner.field_name if isinstance(owner, _FieldSchemaOwner) and owner.duplicate else last_fields[wire_name]
+        ) == field_name:
             yield field_info, prop
 
 
@@ -851,10 +1022,10 @@ def _add_python_type_for_unserializable(
     """Add x-python-type to ALL fields marked as unserializable.
 
     The root is ``model``; a definition is the class the schema generation recorded for its name in ``schema_types``
-    (``_get_input_model_json_schema_class``), whatever its kind and whatever other class shares its name. A marker no
-    field is paired with is removed: it never leaves the schema. Those are the fields of a Pydantic dataclass read by
-    name, not by alias, and of a generic dataclass or TypedDict, whose recorded class is the unspecialised one, with
-    type variables in its annotations.
+    (``_get_input_model_json_schema_class``), whatever its kind and whatever other class shares its name. Each field is
+    paired with the property the generator wrote for it (``_model_properties``), under whatever name Pydantic wrote it.
+    A marker no field is paired with is removed: it never leaves the schema. Those are the fields of a generic
+    dataclass or TypedDict, whose recorded class is the unspecialised one, with type variables in its annotations.
 
     ``released_typed_root_forms`` keeps the forms a dataclass or TypedDict root wrote on the reuse path before these
     types were added: a ``type[...]`` field stays ``Any``, and a union with another branch than ``None`` keeps its
@@ -869,7 +1040,7 @@ def _add_python_type_for_unserializable(
     ]
     for definition, definition_type in [(schema, model), *classes]:
         if properties := definition.get("properties"):
-            for annotation, prop in _model_properties(properties, definition_type):
+            for annotation, prop in _model_properties(properties, definition_type, "written"):
                 if released_typed_root_forms:
                     _remove_union_markers(prop)
                 _process_unserializable_property(
@@ -1041,19 +1212,40 @@ def _model_field_annotations(model: type, *, raw: bool = False) -> dict[str, Any
     return getattr(model, "__annotations__", {}) if raw else _get_type_hints_safe(model)
 
 
-def _model_properties(properties: dict[str, Any], model: type) -> Iterator[tuple[type, dict[str, Any]]]:
+_PropertyPairing: TypeAlias = Literal["written", "legacy-input-model-validation-alias-property"]
+"""How ``_model_properties`` pairs a field with its property: by the owner the generator wrote on the property, or as
+the row predicts it."""
+
+
+def _model_properties(
+    properties: dict[str, Any], model: type, pairing: _PropertyPairing
+) -> Iterator[tuple[type, dict[str, Any]]]:
     """Pair each field of a class with the property its schema writes, yielding the annotation and the property.
 
     A Pydantic model is read by its fields, a Pydantic dataclass too when the load reads dataclass fields by alias;
-    any other class by its type hints, keyed by field name.
+    any other class by its type hints, keyed by field name. ``written`` pairs a property with the field the generator
+    marked it written for (``_FieldSchemaOwner``). Row ``legacy-input-model-validation-alias-property`` pairs the
+    fields Pydantic holds with the property their validation alias names (``_iter_owned_properties``), and any other
+    class's by field name, which misses the property of a field Pydantic writes under another name.
     """
-    if (model_fields := _pydantic_fields(model, dataclass_fields=_READ_DATACLASS_FIELDS_BY_ALIAS.get())) is not None:
-        for field_info, prop in _iter_owned_properties(properties, model_fields):
-            yield field_info.annotation, prop
+    model_fields = _pydantic_fields(model, dataclass_fields=_READ_DATACLASS_FIELDS_BY_ALIAS.get())
+    if pairing == "legacy-input-model-validation-alias-property":
+        if model_fields is not None:
+            for field_info, prop in _iter_owned_properties(properties, model_fields):
+                yield field_info.annotation, prop
+            return
+        for field_name, annotation in _get_type_hints_safe(model).items():
+            if (prop := properties.get(field_name)) is not None:
+                yield annotation, prop
         return
-    for field_name, annotation in _get_type_hints_safe(model).items():
-        if (prop := properties.get(field_name)) is not None:
-            yield annotation, prop
+    annotations = (
+        {name: field_info.annotation for name, field_info in model_fields.items()}
+        if model_fields is not None
+        else _get_type_hints_safe(model)
+    )
+    for prop in properties.values():
+        if isinstance(owner := prop.get(_FIELD_SCHEMA_NAME), _FieldSchemaOwner) and owner.field_name in annotations:
+            yield annotations[owner.field_name], prop
 
 
 def _clear_field_schema_names(schema: dict[str, Any]) -> None:
@@ -1084,7 +1276,7 @@ def _add_python_type_to_model_properties(
     generic_names: dict[type, str] | None,
 ) -> None:
     """Supplement one definition using the fields of its actual Python model."""
-    for annotation, prop in _model_properties(properties, model):
+    for annotation, prop in _model_properties(properties, model, "legacy-input-model-validation-alias-property"):
         if serialized := _serialize_python_type(
             annotation,
             expression_collector,

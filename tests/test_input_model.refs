@@ -1494,6 +1494,29 @@ external-cli-Nested	input_model/union_caller_extensions[external-cli-Nested].txt
 external-cli-Serializable	input_model/union_caller_extensions[external-cli-Serializable].runtime.txt	= input_model/union_caller_extensions[builtin-api-Serializable].runtime.txt
 external-cli-Serializable	input_model/union_caller_extensions[external-cli-Serializable].schema.txt	= input_model/union_caller_extensions[builtin-api-Serializable].schema.txt
 external-cli-Serializable	input_model/union_caller_extensions[external-cli-Serializable].txt	= input_model/union_caller_extensions[builtin-cli-Serializable].txt
+[test_input_model_unserializable_field_of_written_property]
+alias-choices	input_model/unserializable_field_of_written_property[alias-choices].txt
+alias-generator	input_model/unserializable_field_of_written_property[alias-generator].txt
+alias-names-other-field	input_model/unserializable_field_of_written_property[alias-names-other-field].txt
+arbitrary-class	input_model/unserializable_field_of_written_property[arbitrary-class].txt
+both-modes	input_model/unserializable_field_of_written_property[both-modes].txt
+by-name	input_model/unserializable_field_of_written_property[by-name].txt
+by-name-dataclass	input_model/unserializable_field_of_written_property[by-name-dataclass].txt
+by-name-msgspec	input_model/unserializable_field_of_written_property[by-name-msgspec].txt
+by-name-reuse-all	input_model/unserializable_field_of_written_property[by-name-reuse-all].txt	= input_model/unserializable_field_of_written_property[by-name].txt
+containers	input_model/unserializable_field_of_written_property[containers].txt
+duplicate-property	input_model/unserializable_field_of_written_property[duplicate-property].txt
+inherited	input_model/unserializable_field_of_written_property[inherited].txt
+inherited-override	input_model/unserializable_field_of_written_property[inherited-override].txt
+nested-config	input_model/unserializable_field_of_written_property[nested-config].txt
+nested-config-reuse-all	input_model/unserializable_field_of_written_property[nested-config-reuse-all].txt
+no-alias	input_model/unserializable_field_of_written_property[no-alias].txt
+omitted-field	input_model/unserializable_field_of_written_property[omitted-field].txt
+pydantic-dataclass	input_model/unserializable_field_of_written_property[pydantic-dataclass].txt
+pydantic-dataclass-by-alias	input_model/unserializable_field_of_written_property[pydantic-dataclass-by-alias].txt	= input_model/unserializable_field_of_written_property[pydantic-dataclass].txt
+serialization-schema	input_model/unserializable_field_of_written_property[serialization-schema].txt
+set-beside-callable	input_model/unserializable_field_of_written_property[set-beside-callable].txt
+stdlib-dataclass-typeddict	input_model/unserializable_field_of_written_property[stdlib-dataclass-typeddict].txt
 [test_input_model_unserializable_fields_of_held_classes]
 generic-dataclass	input_model/unserializable_fields_of_held_classes[generic-dataclass].txt
 held-classes	input_model/unserializable_fields_of_held_classes[held-classes].txt
@@ -1543,6 +1566,15 @@ union-in-failing-root	input_model/unserializable_fields_of_typed_roots[union-in-
 working-type	input_model/unserializable_fields_of_typed_roots[working-type].txt
 working-union	input_model/unserializable_fields_of_typed_roots[working-union].txt
 working-union-typeddict	input_model/unserializable_fields_of_typed_roots[working-union-typeddict].txt
+[test_input_model_unserializable_types_validate]
+arbitrary-class	input_model/unserializable_types_validate[arbitrary-class].txt	= input_model/unserializable_field_of_written_property[arbitrary-class].txt
+by-name	input_model/unserializable_types_validate[by-name].txt	= input_model/unserializable_field_of_written_property[by-name].txt
+containers	input_model/unserializable_types_validate[containers].txt
+containers-without-ref	input_model/unserializable_types_validate[containers-without-ref].txt	= input_model/arbitrary_class_fields[containers-only].txt
+issue	input_model/unserializable_types_validate[issue].txt
+mutual-recursion	input_model/unserializable_types_validate[mutual-recursion].txt
+twice	input_model/unserializable_types_validate[twice].txt
+two-modules	input_model/unserializable_types_validate[two-modules].txt
 [test_input_model_validation_property_winners]
 builtin-api-AllSkipped	input_model/validation_property_winners[builtin-api-AllSkipped].py
 builtin-api-AllSkipped	input_model/validation_property_winners[builtin-api-AllSkipped].runtime.txt
@@ -1766,6 +1798,32 @@ external-cli-SkippedList	input_model/validation_property_winners[external-cli-Sk
 external-cli-SkippedList	input_model/validation_property_winners[external-cli-SkippedList].txt	= input_model/validation_property_winners[builtin-cli-SkippedList].txt
 external-cli-UserExtensions	input_model/validation_property_winners[external-cli-UserExtensions].runtime.txt	= input_model/validation_property_winners[builtin-api-UserExtensions].runtime.txt
 external-cli-UserExtensions	input_model/validation_property_winners[external-cli-UserExtensions].txt	= input_model/validation_property_winners[builtin-cli-UserExtensions].txt
+[test_input_model_value_definition_with_ref]
+container-shapes	input_model/value_definition_with_ref[container-shapes].txt
+containers	input_model/value_definition_with_ref[containers].txt	= input_model/unserializable_types_validate[containers].txt
+held-root	input_model/value_definition_with_ref[held-root].txt
+issue	input_model/value_definition_with_ref[issue].txt	= input_model/unserializable_types_validate[issue].txt
+issue-dataclass	input_model/value_definition_with_ref[issue-dataclass].txt
+issue-msgspec	input_model/value_definition_with_ref[issue-msgspec].txt
+issue-pydantic-dataclass	input_model/value_definition_with_ref[issue-pydantic-dataclass].txt
+issue-reuse-all	input_model/value_definition_with_ref[issue-reuse-all].txt	= input_model/unserializable_types_validate[issue].txt
+issue-reuse-foreign	input_model/value_definition_with_ref[issue-reuse-foreign].txt	= input_model/unserializable_types_validate[issue].txt
+issue-typeddict	input_model/value_definition_with_ref[issue-typeddict].txt
+mutual-recursion	input_model/value_definition_with_ref[mutual-recursion].txt	= input_model/unserializable_types_validate[mutual-recursion].txt
+mutual-recursion-reuse-all	input_model/value_definition_with_ref[mutual-recursion-reuse-all].txt
+nested	input_model/value_definition_with_ref[nested].txt
+others	input_model/value_definition_with_ref[others].txt
+pydantic-dataclass-root	input_model/value_definition_with_ref[pydantic-dataclass-root].txt
+stdlib-dataclass-root	input_model/value_definition_with_ref[stdlib-dataclass-root].txt
+stdlib-dataclass-root-keep	input_model/value_definition_with_ref[stdlib-dataclass-root-keep].txt	= input_model/value_definition_with_ref[stdlib-dataclass-root].txt
+twice	input_model/value_definition_with_ref[twice].txt	= input_model/unserializable_types_validate[twice].txt
+twice-reuse-all	input_model/value_definition_with_ref[twice-reuse-all].txt	= input_model/unserializable_types_validate[twice].txt
+two-modules	input_model/value_definition_with_ref[two-modules].txt	= input_model/unserializable_types_validate[two-modules].txt
+two-modules-exact-imports	input_model/value_definition_with_ref[two-modules-exact-imports].txt	= input_model/unserializable_types_validate[two-modules].txt
+two-modules-reuse-all	input_model/value_definition_with_ref[two-modules-reuse-all].txt
+two-modules-reuse-model	input_model/value_definition_with_ref[two-modules-reuse-model].txt	= input_model/unserializable_types_validate[two-modules].txt
+type-aliases	input_model/value_definition_with_ref[type-aliases].txt
+typeddict-root	input_model/value_definition_with_ref[typeddict-root].txt
 [test_input_model_variadic_tuple_as_written]
 option	input_model/variadic_tuple_as_written[option].txt
 released	input_model/variadic_tuple_as_written[released].txt
@@ -3575,7 +3633,7 @@ builtin-api-after	input_model/validation_property_owner_scope[builtin-api-after]
 builtin-api-after	input_model/validation_property_owner_scope[builtin-api-after].duplicate_runtime.txt
 builtin-api-after	input_model/validation_property_owner_scope[builtin-api-after].plain_runtime.txt
 builtin-api-after	input_model/validation_property_owner_scope[builtin-api-after].py
-builtin-api-before	input_model/validation_property_owner_scope[builtin-api-before].counts.txt	= input_model/validation_property_owner_scope[builtin-api-after].counts.txt
+builtin-api-before	input_model/validation_property_owner_scope[builtin-api-before].counts.txt
 builtin-api-before	input_model/validation_property_owner_scope[builtin-api-before].duplicate_runtime.txt	= input_model/validation_property_owner_scope[builtin-api-after].duplicate_runtime.txt
 builtin-api-before	input_model/validation_property_owner_scope[builtin-api-before].plain_runtime.txt	= input_model/validation_property_owner_scope[builtin-api-after].plain_runtime.txt
 builtin-api-before	input_model/validation_property_owner_scope[builtin-api-before].py
@@ -3598,7 +3656,7 @@ builtin-cli-after	input_model/validation_property_owner_scope[builtin-cli-after]
 builtin-cli-after	input_model/validation_property_owner_scope[builtin-cli-after].duplicate_runtime.txt	= input_model/validation_property_owner_scope[builtin-api-after].duplicate_runtime.txt
 builtin-cli-after	input_model/validation_property_owner_scope[builtin-cli-after].plain_runtime.txt	= input_model/validation_property_owner_scope[builtin-api-after].plain_runtime.txt
 builtin-cli-after	input_model/validation_property_owner_scope[builtin-cli-after].txt
-builtin-cli-before	input_model/validation_property_owner_scope[builtin-cli-before].counts.txt	= input_model/validation_property_owner_scope[builtin-api-after].counts.txt
+builtin-cli-before	input_model/validation_property_owner_scope[builtin-cli-before].counts.txt	= input_model/validation_property_owner_scope[builtin-api-before].counts.txt
 builtin-cli-before	input_model/validation_property_owner_scope[builtin-cli-before].duplicate_runtime.txt	= input_model/validation_property_owner_scope[builtin-api-after].duplicate_runtime.txt
 builtin-cli-before	input_model/validation_property_owner_scope[builtin-cli-before].plain_runtime.txt	= input_model/validation_property_owner_scope[builtin-api-after].plain_runtime.txt
 builtin-cli-before	input_model/validation_property_owner_scope[builtin-cli-before].txt
@@ -3621,7 +3679,7 @@ external-api-after	input_model/validation_property_owner_scope[external-api-afte
 external-api-after	input_model/validation_property_owner_scope[external-api-after].duplicate_runtime.txt	= input_model/validation_property_owner_scope[builtin-api-after].duplicate_runtime.txt
 external-api-after	input_model/validation_property_owner_scope[external-api-after].plain_runtime.txt	= input_model/validation_property_owner_scope[builtin-api-after].plain_runtime.txt
 external-api-after	input_model/validation_property_owner_scope[external-api-after].py	= input_model/validation_property_owner_scope[builtin-api-after].py
-external-api-before	input_model/validation_property_owner_scope[external-api-before].counts.txt	= input_model/validation_property_owner_scope[builtin-api-after].counts.txt
+external-api-before	input_model/validation_property_owner_scope[external-api-before].counts.txt	= input_model/validation_property_owner_scope[builtin-api-before].counts.txt
 external-api-before	input_model/validation_property_owner_scope[external-api-before].duplicate_runtime.txt	= input_model/validation_property_owner_scope[builtin-api-after].duplicate_runtime.txt
 external-api-before	input_model/validation_property_owner_scope[external-api-before].plain_runtime.txt	= input_model/validation_property_owner_scope[builtin-api-after].plain_runtime.txt
 external-api-before	input_model/validation_property_owner_scope[external-api-before].py	= input_model/validation_property_owner_scope[builtin-api-before].py
@@ -3644,7 +3702,7 @@ external-cli-after	input_model/validation_property_owner_scope[external-cli-afte
 external-cli-after	input_model/validation_property_owner_scope[external-cli-after].duplicate_runtime.txt	= input_model/validation_property_owner_scope[builtin-api-after].duplicate_runtime.txt
 external-cli-after	input_model/validation_property_owner_scope[external-cli-after].plain_runtime.txt	= input_model/validation_property_owner_scope[builtin-api-after].plain_runtime.txt
 external-cli-after	input_model/validation_property_owner_scope[external-cli-after].txt	= input_model/validation_property_owner_scope[builtin-cli-after].txt
-external-cli-before	input_model/validation_property_owner_scope[external-cli-before].counts.txt	= input_model/validation_property_owner_scope[builtin-api-after].counts.txt
+external-cli-before	input_model/validation_property_owner_scope[external-cli-before].counts.txt	= input_model/validation_property_owner_scope[builtin-api-before].counts.txt
 external-cli-before	input_model/validation_property_owner_scope[external-cli-before].duplicate_runtime.txt	= input_model/validation_property_owner_scope[builtin-api-after].duplicate_runtime.txt
 external-cli-before	input_model/validation_property_owner_scope[external-cli-before].plain_runtime.txt	= input_model/validation_property_owner_scope[builtin-api-after].plain_runtime.txt
 external-cli-before	input_model/validation_property_owner_scope[external-cli-before].txt	= input_model/validation_property_owner_scope[builtin-cli-before].txt
