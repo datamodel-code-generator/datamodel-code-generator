@@ -188,6 +188,23 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         frozenset[str], ...) like one without; without it an
                         aliased field of a Pydantic dataclass takes the type
                         its JSON Schema spells (list[int]), as in 0.89.0
+  --read-one-member-combinators-as-their-member, --no-read-one-member-combinators-as-their-member
+                        Read an allOf of one schema (beside true or members
+                        that write only metadata), or an anyOf or oneOf of one
+                        schema, as that schema with the keywords beside the
+                        combinator applied, at every position, so the site is
+                        typed and constrained as the schema written in its
+                        place: the bounds of a referenced type are kept under
+                        --field-constraints and --collapse-root-models, the
+                        items of a wrapped array keep their constraints, a
+                        bound beside the combinator applies, and a type beside
+                        an allOf of true or {} applies. A member that is a
+                        $ref to a model (where an allOf of it is a subclass),
+                        a $ref with value keywords beside it, a $dynamicRef or
+                        $recursiveRef, and a $ref beside nullable only keep
+                        their form. Without it such a site keeps a union,
+                        model or wrapper of its own that may leave those
+                        keywords out, as in 0.108.0.
   --read-ref-siblings-in-closed-allof-members, --no-read-ref-siblings-in-closed-allof-members
                         Read every keyword beside a $ref of the allOf members
                         an unevaluatedProperties: false allOf member evaluates

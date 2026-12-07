@@ -8,7 +8,7 @@ This documentation is auto-generated from test cases.
 
 | Category | Options | Description |
 |----------|---------|-------------|
-| 📁 [Base Options](base-options.md) | 25 | Input/output configuration |
+| 📁 [Base Options](base-options.md) | 26 | Input/output configuration |
 | 🔧 [Typing Customization](typing-customization.md) | 69 | Type annotation and import behavior |
 | 🏷️ [Field Customization](field-customization.md) | 47 | Field naming and docstring behavior |
 | 🏗️ [Model Customization](model-customization.md) | 84 | Model generation behavior |
@@ -367,6 +367,7 @@ These links are generated from CLI option metadata and summarize options that im
 - [`--read-msgspec-union-bounds-exactly`](field-customization.md#read-msgspec-union-bounds-exactly)
 - [`--read-nullable-beside-type-list`](model-customization.md#read-nullable-beside-type-list)
 - [`--read-object-keywords-by-type`](field-customization.md#read-object-keywords-by-type)
+- [`--read-one-member-combinators-as-their-member`](base-options.md#read-one-member-combinators-as-their-member)
 - [`--read-only-write-only-model-type`](openapi-only-options.md#read-only-write-only-model-type)
 - [`--read-ref-siblings-in-closed-allof-members`](base-options.md#read-ref-siblings-in-closed-allof-members)
 - [`--read-refs-in-their-resources`](base-options.md#read-refs-in-their-resources)

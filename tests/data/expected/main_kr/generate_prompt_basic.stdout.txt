@@ -25,6 +25,7 @@
 - `--no-read-escaped-ref-pointers`
 - `--no-read-ids-with-empty-fragment`
 - `--no-read-input-model-dataclass-fields-by-alias`
+- `--no-read-one-member-combinators-as-their-member`
 - `--no-read-ref-siblings-in-closed-allof-members`
 - `--no-read-refs-in-their-resources`
 - `--no-read-schema-version-per-document`
@@ -37,6 +38,7 @@
 - `--read-escaped-ref-pointers`: Read the escapes of a `$ref` JSON pointer as the characters they encode.
 - `--read-ids-with-empty-fragment`: Read an `$id` that ends with an empty fragment as the document that declares...
 - `--read-input-model-dataclass-fields-by-alias`: Read the fields of a Pydantic dataclass by their aliases with ...
+- `--read-one-member-combinators-as-their-member`: Read an allOf, anyOf or oneOf of one schema as that schema wi...
 - `--read-ref-siblings-in-closed-allof-members`: Read every keyword beside a `$ref` that a closed allOf member e...
 - `--read-refs-in-their-resources`: Read each `$ref` in the schema resource that encloses it, and every `$id`, `...
 - `--read-schema-version-per-document`: Read each document by the schema version it declares.
@@ -678,6 +680,23 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         frozenset[str], ...) like one without; without it an
                         aliased field of a Pydantic dataclass takes the type
                         its JSON Schema spells (list[int]), as in 0.89.0
+  --read-one-member-combinators-as-their-member, --no-read-one-member-combinators-as-their-member
+                        Read an allOf of one schema (beside true or members
+                        that write only metadata), or an anyOf or oneOf of one
+                        schema, as that schema with the keywords beside the
+                        combinator applied, at every position, so the site is
+                        typed and constrained as the schema written in its
+                        place: the bounds of a referenced type are kept under
+                        --field-constraints and --collapse-root-models, the
+                        items of a wrapped array keep their constraints, a
+                        bound beside the combinator applies, and a type beside
+                        an allOf of true or {} applies. A member that is a
+                        $ref to a model (where an allOf of it is a subclass),
+                        a $ref with value keywords beside it, a $dynamicRef or
+                        $recursiveRef, and a $ref beside nullable only keep
+                        their form. Without it such a site keeps a union,
+                        model or wrapper of its own that may leave those
+                        keywords out, as in 0.108.0.
   --read-ref-siblings-in-closed-allof-members, --no-read-ref-siblings-in-closed-allof-members
                         Read every keyword beside a $ref of the allOf members
                         an unevaluatedProperties: false allOf member evaluates

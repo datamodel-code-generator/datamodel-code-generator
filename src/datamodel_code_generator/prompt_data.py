@@ -197,6 +197,7 @@ OPTION_DESCRIPTIONS: dict[str, str] = {
     "--read-msgspec-union-bounds-exactly": "Decide the bounds of the int member of a msgspec union on the bounds th...",
     "--read-nullable-beside-type-list": "Write the null that `nullable: true` declares beside a `type` list into th...",
     "--read-object-keywords-by-type": "Read the keywords that constrain objects only beside an `anyOf` or `oneOf` f...",
+    "--read-one-member-combinators-as-their-member": "Read an allOf, anyOf or oneOf of one schema as that schema wi...",
     "--read-only-write-only-model-type": "Generate separate request and response models for readOnly/writeOnly fields.",
     "--read-ref-siblings-in-closed-allof-members": "Read every keyword beside a `$ref` that a closed allOf member e...",
     "--read-refs-in-their-resources": "Read each `$ref` in the schema resource that encloses it, and every `$id`, `...",
