@@ -137,6 +137,7 @@
   "keep_constrained_root_models_in_every_container",
   "keep_content_parameter_refs",
   "keep_defaults_of_inherited_required_fields",
+  "keep_discriminators_on_collapsed_root_models",
   "keep_enum_literal_aliases",
   "keep_enum_member_values",
   "keep_false_dataclass_arguments",
@@ -147,6 +148,7 @@
   "keep_null_of_nullable_items",
   "keep_reference_null_on_collapsed_root_models",
   "keep_reference_null_on_merged_models",
+  "keep_root_model_bases_of_fieldless_children",
   "keep_self_referencing_array_items",
   "keep_shared_members_on_collapsed_root_models",
   "keep_string_keywords_beside_formats",
@@ -201,6 +203,7 @@
   "read_msgspec_union_bounds_exactly",
   "read_nullable_beside_type_list",
   "read_object_keywords_by_type",
+  "read_one_member_combinators_as_their_member",
   "read_only_write_only_model_type",
   "read_ref_siblings_in_closed_allof_members",
   "read_refs_in_their_resources",
@@ -631,7 +634,8 @@
    "aliases": [],
    "choices": [
     "decimal",
-    "enum"
+    "enum",
+    "model"
    ]
   },
   "--diff-against": {
@@ -970,6 +974,12 @@
    ],
    "choices": null
   },
+  "--keep-discriminators-on-collapsed-root-models": {
+   "aliases": [
+    "--no-keep-discriminators-on-collapsed-root-models"
+   ],
+   "choices": null
+  },
   "--keep-enum-literal-aliases": {
    "aliases": [
     "--no-keep-enum-literal-aliases"
@@ -1025,6 +1035,12 @@
   "--keep-reference-null-on-merged-models": {
    "aliases": [
     "--no-keep-reference-null-on-merged-models"
+   ],
+   "choices": null
+  },
+  "--keep-root-model-bases-of-fieldless-children": {
+   "aliases": [
+    "--no-keep-root-model-bases-of-fieldless-children"
    ],
    "choices": null
   },
@@ -1320,6 +1336,7 @@
     "practical-py310-20261125",
     "practical-py310-20261127",
     "practical-py310-20261128",
+    "practical-py310-20261206",
     "practical-py311-20260619",
     "practical-py311-20260826",
     "practical-py311-20260909",
@@ -1338,6 +1355,7 @@
     "practical-py311-20261125",
     "practical-py311-20261127",
     "practical-py311-20261128",
+    "practical-py311-20261206",
     "practical-py312-20260619",
     "practical-py312-20260826",
     "practical-py312-20260909",
@@ -1356,6 +1374,7 @@
     "practical-py312-20261125",
     "practical-py312-20261127",
     "practical-py312-20261128",
+    "practical-py312-20261206",
     "practical-py313-20260619",
     "practical-py313-20260826",
     "practical-py313-20260909",
@@ -1374,6 +1393,7 @@
     "practical-py313-20261125",
     "practical-py313-20261127",
     "practical-py313-20261128",
+    "practical-py313-20261206",
     "practical-py314-20260619",
     "practical-py314-20260826",
     "practical-py314-20260909",
@@ -1392,6 +1412,7 @@
     "practical-py314-20261125",
     "practical-py314-20261127",
     "practical-py314-20261128",
+    "practical-py314-20261206",
     "practical-py315-20261015",
     "practical-py315-20261017",
     "practical-py315-20261027",
@@ -1407,6 +1428,7 @@
     "practical-py315-20261125",
     "practical-py315-20261127",
     "practical-py315-20261128",
+    "practical-py315-20261206",
     "standard-py310-20260619",
     "standard-py310-20260826",
     "standard-py310-20260909",
@@ -1425,6 +1447,7 @@
     "standard-py310-20261125",
     "standard-py310-20261127",
     "standard-py310-20261128",
+    "standard-py310-20261206",
     "standard-py311-20260619",
     "standard-py311-20260826",
     "standard-py311-20260909",
@@ -1443,6 +1466,7 @@
     "standard-py311-20261125",
     "standard-py311-20261127",
     "standard-py311-20261128",
+    "standard-py311-20261206",
     "standard-py312-20260619",
     "standard-py312-20260826",
     "standard-py312-20260909",
@@ -1461,6 +1485,7 @@
     "standard-py312-20261125",
     "standard-py312-20261127",
     "standard-py312-20261128",
+    "standard-py312-20261206",
     "standard-py313-20260619",
     "standard-py313-20260826",
     "standard-py313-20260909",
@@ -1479,6 +1504,7 @@
     "standard-py313-20261125",
     "standard-py313-20261127",
     "standard-py313-20261128",
+    "standard-py313-20261206",
     "standard-py314-20260619",
     "standard-py314-20260826",
     "standard-py314-20260909",
@@ -1497,6 +1523,7 @@
     "standard-py314-20261125",
     "standard-py314-20261127",
     "standard-py314-20261128",
+    "standard-py314-20261206",
     "standard-py315-20261015",
     "standard-py315-20261017",
     "standard-py315-20261027",
@@ -1511,7 +1538,8 @@
     "standard-py315-20261124",
     "standard-py315-20261125",
     "standard-py315-20261127",
-    "standard-py315-20261128"
+    "standard-py315-20261128",
+    "standard-py315-20261206"
    ]
   },
   "--profile": {
@@ -1611,6 +1639,12 @@
   "--read-object-keywords-by-type": {
    "aliases": [
     "--no-read-object-keywords-by-type"
+   ],
+   "choices": null
+  },
+  "--read-one-member-combinators-as-their-member": {
+   "aliases": [
+    "--no-read-one-member-combinators-as-their-member"
    ],
    "choices": null
   },
@@ -2606,6 +2640,20 @@
    "standard-py313-20261128": "ad1c2cb3ff78d7fd",
    "standard-py314-20261128": "ad1c2cb3ff78d7fd",
    "standard-py315-20261128": "ad1c2cb3ff78d7fd"
+  },
+  "20261206": {
+   "practical-py310-20261206": "96f2e8a6624ced6c",
+   "practical-py311-20261206": "5a3f7fd026c38cbd",
+   "practical-py312-20261206": "5a3f7fd026c38cbd",
+   "practical-py313-20261206": "5a3f7fd026c38cbd",
+   "practical-py314-20261206": "5a3f7fd026c38cbd",
+   "practical-py315-20261206": "5a3f7fd026c38cbd",
+   "standard-py310-20261206": "bd6e5b860499b254",
+   "standard-py311-20261206": "5a41cc6b8da1b4cc",
+   "standard-py312-20261206": "5a41cc6b8da1b4cc",
+   "standard-py313-20261206": "5a41cc6b8da1b4cc",
+   "standard-py314-20261206": "5a41cc6b8da1b4cc",
+   "standard-py315-20261206": "5a41cc6b8da1b4cc"
   }
  },
  "python_api": [
@@ -2682,8 +2730,8 @@
   "load_pyproject_config"
  ],
  "recommender_rules": {
-  "digest": "e7b491b23ddfff9d",
-  "revision": "2026-12-02"
+  "digest": "8755b6e0d6bfa31d",
+  "revision": "2026-12-07"
  },
  "templates": [
   "Enum.jinja2",
