@@ -3830,6 +3830,8 @@ class GenerationStore
     @staticmethod
     def set_type_discriminator(data_type: DataType, discriminator: str | None) -> None
     @staticmethod
+    def set_inlined_discriminator(data_type: DataType, discriminator: str, site: object) -> None
+    @staticmethod
     def drop_union_operator(data_type: DataType) -> None
     @staticmethod
     def use_typing_generics(data_type: DataType) -> None
@@ -3945,6 +3947,7 @@ class GraphBuilder
     def set_module_models(self, models: list[DataModel], members: Iterable[DataModel]) -> None
     def set_nested_data_types(self, data_type: DataType, nested_data_types: Iterable[DataType]) -> None
     def set_type_discriminator(self, data_type: DataType, discriminator: str | None) -> None
+    def set_inlined_discriminator(self, data_type: DataType, discriminator: str, site: object) -> None
     def swap_data_type(self, data_type: DataType, new_data_type: DataType, *, refresh: Refresh='now') -> None
     def take_explicit_field_extras(self, field_: DataModelFieldBase) -> Collection[str]
     def update_model_reference(self, model: DataModel, *, new_path: str | None=None, new_file_path: Path | None=None) -> None
@@ -3974,7 +3977,7 @@ class ModelRename
     new_class_name: str
     scheme: RenameScheme | None
     reference_name: str
-NO_SITE_EFFECT: frozenset[str] = frozenset(<set of 58>)
+NO_SITE_EFFECT: frozenset[str] = frozenset(<set of 59>)
 OrderedSet: TypeAlias = dict[_OrderedSetItem, None]
     uses _OrderedSetItem = TypeVar('_OrderedSetItem')
 OwnerModels = typing.Any
