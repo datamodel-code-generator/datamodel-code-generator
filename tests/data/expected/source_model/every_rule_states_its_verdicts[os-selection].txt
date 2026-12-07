@@ -312,6 +312,10 @@ references/method_receiver_by_position: method_receiver_by_position.py:27-27: C.
 references/method_receiver_by_position: method_receiver_by_position.py:32-32: C.none
 references/nested_scope_shadows: nested_scope_shadows.py:5-17: outer
 references/nested_scope_shadows: nested_scope_shadows.py:6-15: outer.<locals>.nested
+references/newest_preset_release_read: newest_preset_release_read.py::test_newest
+references/newest_preset_release_read: newest_preset_release_read.py::test_other
+references/newest_preset_release_read: newest_preset_release_read.py:8-8: test_newest
+references/newest_preset_release_read: newest_preset_release_read.py:12-12: test_other
 references/output_policy_by_origin: output_policy_by_origin.py:22-24: rewrite_schema
 references/output_policy_by_origin: output_policy_by_origin.py:28-30: rewrite_shared_schema
 references/parameter_shadows_global: parameter_shadows_global.py:8-8: f

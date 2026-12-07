@@ -1,0 +1,10 @@
+== references
+3:0 PRESET_RELEASES store in <module> -> local <module> @3
+4:0 OTHER store in <module> -> local <module> @4
+8:11 max load in test_newest -> builtin; origin builtins.max
+8:15 PRESET_RELEASES load in test_newest -> global <module> @3; origin forms.references.newest_preset_release_read.PRESET_RELEASES
+12:11 max load in test_other -> builtin; origin builtins.max
+12:15 OTHER load in test_other -> global <module> @4; origin forms.references.newest_preset_release_read.OTHER
+uses of <module>:PRESET_RELEASES@3: argument@8
+uses of <module>:OTHER@4: argument@12
+== code objects: one per scope that compiles on this Python

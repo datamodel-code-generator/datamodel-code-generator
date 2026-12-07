@@ -74,6 +74,9 @@ bindings/match_captures: match_captures.py:14: f reads tests.match_captures.Colo
 bindings/match_mapping_rest_reads_keys: match_mapping_rest_reads_keys.py:6: Color reads enum, enum.Enum
 bindings/match_mapping_rest_reads_keys: match_mapping_rest_reads_keys.py:10: f reads tests.match_mapping_rest_reads_keys.Color
 bindings/name_mangling: name_mangling.py:6: Parser reads tests.name_mangling.Parser
+bindings/preset_alias_not_a_subscript: preset_alias_not_a_subscript.py: ['standard-20260101']
+bindings/preset_alias_not_a_subscript: preset_alias_not_a_subscript.py:7: Other reads typing.Literal, typing.TypeAlias
+bindings/preset_alias_not_a_subscript: preset_alias_not_a_subscript.py:5: PresetName reads typing.Literal
 bindings/walrus_in_comprehension_module: walrus_in_comprehension_module.py:4: FOUND reads tests.walrus_in_comprehension_module.VALUES, tests.walrus_in_comprehension_module.last
 bindings/walrus_in_comprehension_module: walrus_in_comprehension_module.py:5: GEN reads tests.walrus_in_comprehension_module.VALUES
 bindings/walrus_in_comprehension_module: walrus_in_comprehension_module.py:6: NESTED reads tests.walrus_in_comprehension_module.VALUES
@@ -247,6 +250,8 @@ references/literal_constants_and_late_writes: literal_constants_and_late_writes.
 references/literal_constants_and_late_writes: literal_constants_and_late_writes.py:25: READ_ONLY reads types.MappingProxyType
 references/literal_constants_and_late_writes: literal_constants_and_late_writes.py:19: STARRED reads tests.literal_constants_and_late_writes.PLAIN
 references/nested_scope_shadows: nested_scope_shadows.py:4: outer reads json
+references/newest_preset_release_read: newest_preset_release_read.py:7: test_newest reads max(PRESET_RELEASES), tests.newest_preset_release_read.PRESET_RELEASES
+references/newest_preset_release_read: newest_preset_release_read.py:11: test_other reads tests.newest_preset_release_read.OTHER
 references/output_policy_by_origin: output_policy_by_origin.py:9: Config reads datamodel_code_generator.model.typed_dict, datamodel_code_generator.model.typed_dict.TypedDict, datamodel_code_generator.parser.LiteralType
 references/output_policy_by_origin: output_policy_by_origin.py:17: OUTPUT_FAMILY reads datamodel_code_generator.DataModelType, datamodel_code_generator.DataModelType.MsgspecStruct
 references/output_policy_by_origin: output_policy_by_origin.py:18: OUTPUT_NAMING reads datamodel_code_generator.reference.ModelType, datamodel_code_generator.reference.ModelType.PYDANTIC
