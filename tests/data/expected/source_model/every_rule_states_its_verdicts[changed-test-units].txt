@@ -9,6 +9,8 @@ references/expected_paths_through_bindings: expected_paths_through_bindings.py:9
 references/flaky_markers_by_origin: flaky_markers_by_origin.py:19-24: test_marked
 references/flaky_markers_by_origin: flaky_markers_by_origin.py:27-30: test_parameter
 references/flaky_markers_by_origin: flaky_markers_by_origin.py:33-36: test_local
+references/newest_preset_release_read: newest_preset_release_read.py:7-8: test_newest
+references/newest_preset_release_read: newest_preset_release_read.py:11-12: test_other
 references/portable_names_in_paths: portable_names_in_paths.py:54-56: test_parametrized
 references/portable_names_in_paths: portable_names_in_paths.py:59-62: test_parametrized_pairs
 references/posix_only_across_modules: cases.py:10-11: test_through_the_module

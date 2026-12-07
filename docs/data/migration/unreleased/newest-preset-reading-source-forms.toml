@@ -1,0 +1,11 @@
+[[change]]
+id = "newest-preset-reading-source-forms"
+category = "harness"
+title = "Source forms for the newest-preset reading"
+summary = "Two source forms of the test-tooling model rules add stored findings; the package writes the same output."
+covers = [
+    "source_model/every_rule_states_its_verdicts[changed-test-units].txt",
+    "source_model/every_rule_states_its_verdicts[ci-test-targets].txt",
+    "source_model/every_rule_states_its_verdicts[os-selection].txt",
+    "source_model/every_rule_states_its_verdicts[public-api-record].txt",
+]

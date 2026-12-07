@@ -253,6 +253,10 @@ bindings/nested_names: nested_names.py::rebased
 bindings/nonlocal_bound_later: nonlocal_bound_later.py::chain
 bindings/nonlocal_bound_later: nonlocal_bound_later.py::outer
 bindings/nonlocal_in_class_body: nonlocal_in_class_body.py::f
+bindings/preset_alias_not_a_subscript: preset_alias_not_a_subscript.py::Literal
+bindings/preset_alias_not_a_subscript: preset_alias_not_a_subscript.py::Other
+bindings/preset_alias_not_a_subscript: preset_alias_not_a_subscript.py::PresetName
+bindings/preset_alias_not_a_subscript: preset_alias_not_a_subscript.py::TypeAlias
 bindings/reexport_forms: reexport_forms.py::Counter
 bindings/reexport_forms: reexport_forms.py::OrderedDict
 bindings/reexport_forms: reexport_forms.py::Thing
@@ -590,6 +594,10 @@ references/method_receiver_by_position: method_receiver_by_position.py::C::posit
 references/method_receiver_by_position: method_receiver_by_position.py::C::renamed
 references/method_receiver_by_position: method_receiver_by_position.py::C::value
 references/nested_scope_shadows: nested_scope_shadows.py::outer
+references/newest_preset_release_read: newest_preset_release_read.py::OTHER
+references/newest_preset_release_read: newest_preset_release_read.py::PRESET_RELEASES
+references/newest_preset_release_read: newest_preset_release_read.py::test_newest
+references/newest_preset_release_read: newest_preset_release_read.py::test_other
 references/output_policy_by_origin: output_policy_by_origin.py::Config
 references/output_policy_by_origin: output_policy_by_origin.py::Config::literal_type
 references/output_policy_by_origin: output_policy_by_origin.py::Config::output_type

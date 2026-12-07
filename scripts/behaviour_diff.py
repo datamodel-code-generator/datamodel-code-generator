@@ -143,7 +143,6 @@ from scripts._behaviour_classify import (  # ruff: ignore[module-import-not-at-t
     Allowlist,
     CellEvidence,
     Side,
-    SourceModule,
     Verdict,
     change_lines,
     classify_base_skipped,
@@ -163,11 +162,13 @@ from scripts._change_records import (  # ruff: ignore[module-import-not-at-top-o
     FAMILY_SPACE,
     FIXTURE_SPACE,
     PAYLOAD_SPACE,
+    PRESET_NAMES,
     PRESET_OPTION,
     PROJECT_SPACE,
     Category,
     owner_of,
     parse_entry,
+    preset_names,
     read_records,
     resolved_record,
     rule_problems,
@@ -224,8 +225,6 @@ SNIPPET_LINES = 40
 OPT_IN_TRIES = 5
 FRAGMENTS = "docs/data/migration/unreleased"
 RELEASES = "docs/data/migration/releases.toml"
-PRESET_NAMES = "src/datamodel_code_generator/preset_names.py"
-PRESET_ALIAS = "PresetName"
 EXPECTED = "tests/data/expected/"
 ORACLE_FILES = (
     "scripts/_behaviour_classify.py",
@@ -1324,15 +1323,7 @@ def _fragment_ids(texts: dict[str, str]) -> set[str]:
 def tag_presets(repo: Path, commit: str) -> list[str]:
     """Return the preset names a tag ships: its `preset_names.py`, read through the source model (none: no file)."""
     text = compare_release.git(repo, "show", f"{commit}:{PRESET_NAMES}").stdout
-    if not text:
-        return []
-    module = SourceModule(text, PRESET_NAMES)
-    names: list[str] = []
-    for binding in module.scopes[0].bindings.get(PRESET_ALIAS, []):
-        if isinstance(value := binding.value, ast.Subscript):
-            literal = _literal(value.slice)
-            names += [name for name in (literal if isinstance(literal, tuple) else (literal,)) if isinstance(name, str)]
-    return names
+    return preset_names(text) if text else []
 
 
 def _released_ids(candidate: Candidate, tag: str, commit: str | None) -> set[str] | None:

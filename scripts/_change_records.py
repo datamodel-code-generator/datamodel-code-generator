@@ -27,6 +27,7 @@ from typing import TYPE_CHECKING, Any, TypeGuard
 
 import tomllib
 
+from scripts._newest_preset_runs import PRESET_NAMES, preset_names
 from scripts.compare_release import DEFAULT_TYPES
 
 if TYPE_CHECKING:
@@ -416,9 +417,13 @@ RULES: Mapping[Category, Rule] = MappingProxyType({
 })
 """The rule of each category.
 
-`new-surface` covers listings and the model output of runs that set a surface item the latest release lacks, so only
-model outputs the latest release does not have; a dated preset only bundles released options, so a `preset:` item
-covers listings only and the model output a new preset changes carries the category of the released option's change.
+`new-surface` covers listings and the model output of runs that set a surface item the latest release lacks: the model
+outputs the latest release does not have, and, while that release lacks the newest dated preset, those of the labels
+every test item of which runs that preset (`NEWEST_PRESET_TESTS`). A `preset:` item covers listings only: a preset the
+latest release lacks may bundle options it lacks too, and the model output that changes where such an option joins the
+preset is covered by the `new-surface` record of that option. Stored outputs do not record their arguments, so this
+check admits `new-surface` for any model output of those runs; the behaviour gate's cells, run against the tag, hold a
+released option's change to its own category.
 `notice` covers warnings, standard error and error messages, `api` the public API output and listings; a model change
 beside either needs its own record. An `experimental` change of a feature other than the generated clients and
 servers, and an `api` change the deprecation registry does not schedule, need the owner's `decision`.
@@ -532,6 +537,24 @@ def owner_of(nodeid: str, label: str) -> Owner:
         ),
         Owner.MODELS,
     )
+
+
+NEWEST_PRESET_TESTS: tuple[str, ...] = (
+    "tests/api_generation/test_fastapi_cli.py::test_fastapi_cli_nested_models_example",
+    "tests/api_generation/test_fastapi_server.py::test_docs_client_howto",
+    "tests/api_generation/test_fastapi_server.py::test_docs_project",
+    "tests/api_generation/test_fastapi_server.py::test_docs_tutorial_client",
+    "tests/main/test_preset_opt_in_options.py::test_preset_option_turned_off",
+)
+"""The test functions whose runs select the newest dated preset of the tree and hold model output, as `path::name`.
+
+A stored output does not record the arguments of its run, so this table says which runs follow the newest preset: while
+the latest release lacks that preset, their model output is surface the release lacks, though the release has their
+labels. `tests/test_declared_changes_script.py` checks that it lists exactly the test functions holding model output
+that reach a reader of the newest preset (`scripts/_newest_preset_runs.py`). A listed function stores model output only
+from runs of the newest preset: a test that also stores the output of another run is split, so the other run keeps the
+release's rule.
+"""
 
 
 @dataclass(frozen=True)
@@ -1046,8 +1069,10 @@ __all__ = [
     "FAMILY_SPACE",
     "FIXTURE_SPACE",
     "LABEL_SPACES",
+    "NEWEST_PRESET_TESTS",
     "OWNERS",
     "PAYLOAD_SPACE",
+    "PRESET_NAMES",
     "PRESET_OPTION",
     "PRESET_SURFACE",
     "PROJECT_SPACE",
@@ -1073,6 +1098,7 @@ __all__ = [
     "label_space",
     "owner_of",
     "parse_entry",
+    "preset_names",
     "read_records",
     "resolved_record",
     "rule_problems",

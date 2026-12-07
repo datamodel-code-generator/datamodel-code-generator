@@ -1,0 +1,433 @@
+verdict problems: none
+undeclared questions: none
+bindings/annotation_without_value: annotation_without_value.py:9: f reads tests.annotation_without_value.count
+bindings/annotation_without_value: annotation_without_value.py:14: g reads tests.annotation_without_value.count
+bindings/assignment_targets_destructured: assignment_targets_destructured.py:7: value reads tests.assignment_targets_destructured.pairs
+bindings/assignment_targets_take: assignment_targets_take.py:21: found reads tests.assignment_targets_take.found
+bindings/assignment_targets_take: assignment_targets_take.py:17: total reads tests.assignment_targets_take.total
+bindings/augmented_assignment: augmented_assignment.py:3: TOTAL reads tests.augmented_assignment.TOTAL
+bindings/binding_of_a_node: binding_of_a_node.py:15: _json reads json, os.path, typing.cast
+bindings/binding_of_a_node: binding_of_a_node.py:13: load reads json, os.path, typing.cast
+bindings/class_bases_and_parameter_annotations: class_bases_and_parameter_annotations.py:14: A reads tests.class_bases_and_parameter_annotations.T, typing.Protocol
+bindings/class_bases_and_parameter_annotations: class_bases_and_parameter_annotations.py:18: B reads tests.class_bases_and_parameter_annotations.T, tests.models, tests.models.Base, tests.models.Sub, typing, typing.Generic, typing.Protocol
+bindings/class_bases_and_parameter_annotations: class_bases_and_parameter_annotations.py:22: C reads tests.class_bases_and_parameter_annotations.C, tests.models, tests.models.Host
+bindings/class_bases_and_parameter_annotations: class_bases_and_parameter_annotations.py:11: T reads typing.TypeVar
+bindings/class_members_cited: class_members_cited.py:12: Sequence reads typing.TYPE_CHECKING
+bindings/comprehension_in_annotation: comprehension_in_annotation.py:13: Box reads typing.Annotated
+bindings/comprehension_in_annotation: comprehension_in_annotation.py:17: TOP reads typing.Annotated
+bindings/comprehension_in_annotation: comprehension_in_annotation.py:9: f reads typing.Annotated, typing.Literal
+bindings/comprehension_in_annotation_lambda: comprehension_in_annotation_lambda.py:14: Order reads pydantic.BaseModel, pydantic.Field, typing.Annotated
+bindings/comprehension_in_annotation_lambda: comprehension_in_annotation_lambda.py:28: TOP reads typing.Annotated
+bindings/comprehension_in_annotation_lambda: comprehension_in_annotation_lambda.py:24: pick reads typing.Literal
+bindings/comprehension_in_annotation_lambda: comprehension_in_annotation_lambda.py:20: read reads fastapi.Query, typing.Annotated
+bindings/comprehension_in_local_annotation: comprehension_in_local_annotation.py:9: collect reads typing.Annotated
+bindings/comprehension_targets_local: comprehension_targets_local.py:6: f reads tests.comprehension_targets_local.item
+bindings/conditional_def_try_else: conditional_def_try_else.py:4: foo reads foo, foo.x
+bindings/conditional_def_try_else: conditional_def_try_else.py:6: helper reads foo, foo.x
+bindings/conditional_module_bindings: conditional_module_bindings.py:14: LIMIT reads sys, sys.version_info
+bindings/decorators_rebind: decorators_rebind.py:17: g reads functools, functools.cache, functools.wraps, tests.decorators_rebind.g
+bindings/dynamic_namespace_writes: dynamic_namespace_writes.py:12: f reads importlib, importlib.import_module
+bindings/global_declared_anywhere: global_declared_anywhere.py:10: JsonConfig reads tests.global_declared_anywhere.JsonConfig, tests.global_declared_anywhere._CONFIGS
+bindings/global_declared_anywhere: global_declared_anywhere.py:13: _LATE reads tests.global_declared_anywhere.JsonConfig, tests.global_declared_anywhere._CONFIGS
+bindings/global_declared_anywhere: global_declared_anywhere.py:6: _define reads tests.global_declared_anywhere.JsonConfig, tests.global_declared_anywhere._CONFIGS
+bindings/global_declared_anywhere: global_declared_anywhere.py:17: reader reads tests.global_declared_anywhere.JsonConfig, tests.global_declared_anywhere._LATE
+bindings/host_private_access_binding_forms: host_private_access_binding_forms.py:9: FixtureHost reads typing.Protocol
+bindings/host_private_access_binding_forms: host_private_access_binding_forms.py:37: annotated_assignment reads tests.host_private_access_binding_forms.FixtureHost, tests.host_private_access_binding_forms.FixtureParser
+bindings/host_private_access_binding_forms: host_private_access_binding_forms.py:17: assignment reads tests.host_private_access_binding_forms.FixtureHost, tests.host_private_access_binding_forms.FixtureParser
+bindings/host_private_access_binding_forms: host_private_access_binding_forms.py:29: augmented_assignment reads tests.host_private_access_binding_forms.FixtureHost
+bindings/host_private_access_binding_forms: host_private_access_binding_forms.py:206: class_bodies reads tests.host_private_access_binding_forms.FixtureHost, tests.host_private_access_binding_forms.FixtureParser
+bindings/host_private_access_binding_forms: host_private_access_binding_forms.py:58: comprehension_targets reads tests.host_private_access_binding_forms.FixtureHost, tests.host_private_access_binding_forms.FixtureParser
+bindings/host_private_access_binding_forms: host_private_access_binding_forms.py:115: def_and_class_names reads tests.host_private_access_binding_forms.FixtureHost
+bindings/host_private_access_binding_forms: host_private_access_binding_forms.py:174: delete_target reads tests.host_private_access_binding_forms.FixtureHost
+bindings/host_private_access_binding_forms: host_private_access_binding_forms.py:76: except_name reads tests.host_private_access_binding_forms.FixtureHost
+bindings/host_private_access_binding_forms: host_private_access_binding_forms.py:49: for_target reads tests.host_private_access_binding_forms.FixtureHost, tests.host_private_access_binding_forms.FixtureParser
+bindings/host_private_access_binding_forms: host_private_access_binding_forms.py:183: global_and_nonlocal reads tests.host_private_access_binding_forms.FixtureHost, tests.host_private_access_binding_forms.FixtureParser
+bindings/host_private_access_binding_forms: host_private_access_binding_forms.py:86: import_names reads parser, parser._state, sys, sys._state, tests.host_private_access_binding_forms.FixtureHost, tests.models.model, tests.models.model._state, tests.models.parser, tests.models.parser._state
+bindings/host_private_access_binding_forms: host_private_access_binding_forms.py:135: match_captures reads tests.host_private_access_binding_forms.FixtureHost, tests.host_private_access_binding_forms.FixtureParser
+bindings/host_private_access_binding_forms: host_private_access_binding_forms.py:157: walrus_targets reads tests.host_private_access_binding_forms.FixtureHost, tests.host_private_access_binding_forms.FixtureParser
+bindings/host_private_access_binding_forms: host_private_access_binding_forms.py:68: with_target reads tests.host_private_access_binding_forms.FixtureHost, tests.host_private_access_binding_forms.FixtureParser
+bindings/host_private_access_concern: host_private_access_concern.py:15: FixtureBaseHost reads typing.Protocol
+bindings/host_private_access_concern: host_private_access_concern.py:19: FixtureHost reads tests.host_private_access_concern.FixtureBaseHost, typing.Protocol
+bindings/host_private_access_concern: host_private_access_concern.py:30: FixtureNotProtocolHost reads tests.host_private_access_concern.FixtureBaseHost
+bindings/host_private_access_concern: host_private_access_concern.py:34: FixtureParser reads tests.host_private_access_concern.FixtureParser
+bindings/host_private_access_concern: host_private_access_concern.py:26: FixtureView reads typing.Protocol
+bindings/host_private_access_concern: host_private_access_concern.py:96: MODULE_STATE reads tests.host_private_access_concern.FixtureParser
+bindings/host_private_access_concern: host_private_access_concern.py:12: _shared reads typing.TYPE_CHECKING
+bindings/host_private_access_concern: host_private_access_concern.py:45: declared reads tests._passes._shared, tests._passes._shared.GraphBuilderHost, tests.host_private_access_concern.FixtureHost
+bindings/host_private_access_concern: host_private_access_concern.py:91: declared_async reads tests.host_private_access_concern.FixtureHost
+bindings/host_private_access_concern: host_private_access_concern.py:99: other_annotations reads tests._passes._shared, tests._passes._shared.Missing, tests.host_private_access_concern.FixtureHost, tests.host_private_access_concern.FixtureParser
+bindings/host_private_access_concern: host_private_access_concern.py:81: shadowed reads tests.host_private_access_concern.FixtureHost, tests.host_private_access_concern.FixtureParser
+bindings/host_private_access_concern: host_private_access_concern.py:62: undeclared reads sys, sys._getframe, tests._passes._shared.GraphBuilderHost, tests.host_private_access_concern.FixtureHost, tests.host_private_access_concern.FixtureNotProtocolHost, tests.host_private_access_concern.FixtureView
+bindings/host_private_access_receivers: host_private_access_receivers.py:9: FixtureHost reads typing.Protocol
+bindings/host_private_access_receivers: host_private_access_receivers.py:13: FixtureParser reads tests.host_private_access_receivers.FixtureParser
+bindings/host_private_access_receivers: host_private_access_receivers.py:44: module_function reads tests.host_private_access_receivers.FixtureParser
+bindings/host_private_access_receivers: host_private_access_receivers.py:48: module_function_on_a_host reads tests.host_private_access_receivers.FixtureHost
+bindings/host_private_access_unions: host_private_access_unions.py:12: FixtureHost reads typing.Protocol
+bindings/host_private_access_unions: host_private_access_unions.py:16: read reads tests.host_private_access_unions.FixtureHost, typing.Optional
+bindings/import_binding_names: import_binding_names.py:11: f reads collections.Counter, collections.OrderedDict, itertools.chain, json, os, shutil, xml
+bindings/lambda_in_class_annotation_future: lambda_in_class_annotation_future.py:8: M reads typing.Annotated
+bindings/lambda_in_function_annotation: lambda_in_function_annotation.py:9: f reads typing.Annotated
+bindings/match_at_module: match_at_module.py:6: args reads sys, sys.argv
+bindings/match_at_module: match_at_module.py:7: mode reads sys, sys.argv
+bindings/match_captures: match_captures.py:10: Color reads enum, enum.Enum
+bindings/match_captures: match_captures.py:14: f reads tests.match_captures.Color, tests.match_captures.Point
+bindings/match_mapping_rest_reads_keys: match_mapping_rest_reads_keys.py:6: Color reads enum, enum.Enum
+bindings/match_mapping_rest_reads_keys: match_mapping_rest_reads_keys.py:10: f reads tests.match_mapping_rest_reads_keys.Color
+bindings/name_mangling: name_mangling.py:6: Parser reads tests.name_mangling.Parser
+bindings/preset_alias_not_a_subscript: preset_alias_not_a_subscript.py: ['standard-20260101']
+bindings/preset_alias_not_a_subscript: preset_alias_not_a_subscript.py:7: Other reads typing.Literal, typing.TypeAlias
+bindings/preset_alias_not_a_subscript: preset_alias_not_a_subscript.py:5: PresetName reads typing.Literal
+bindings/walrus_in_comprehension_module: walrus_in_comprehension_module.py:4: FOUND reads tests.walrus_in_comprehension_module.VALUES, tests.walrus_in_comprehension_module.last
+bindings/walrus_in_comprehension_module: walrus_in_comprehension_module.py:5: GEN reads tests.walrus_in_comprehension_module.VALUES
+bindings/walrus_in_comprehension_module: walrus_in_comprehension_module.py:6: NESTED reads tests.walrus_in_comprehension_module.VALUES
+bindings/walrus_in_comprehension_module: walrus_in_comprehension_module.py:6: deep reads tests.walrus_in_comprehension_module.VALUES
+bindings/walrus_in_comprehension_module: walrus_in_comprehension_module.py:4: last reads tests.walrus_in_comprehension_module.VALUES, tests.walrus_in_comprehension_module.last
+bindings/walrus_in_comprehension_module: walrus_in_comprehension_module.py:5: total reads tests.walrus_in_comprehension_module.VALUES
+imports/a6_conditional_bindings: a6_conditional_bindings.py:31: Callable reads typing.TYPE_CHECKING
+imports/a6_conditional_bindings: a6_conditional_bindings.py:16: DEFAULT_TARGET reads sys, sys.version_info, sys.version_info.major, sys.version_info.minor
+imports/a6_conditional_bindings: a6_conditional_bindings.py:11: TypeAliasType reads sys, sys.version_info
+imports/a6_conditional_bindings: a6_conditional_bindings.py:58: WATCH_BACKEND reads sys, sys.platform
+imports/a6_conditional_bindings: a6_conditional_bindings.py:36: _BaseModel reads typing.TYPE_CHECKING
+imports/a6_conditional_bindings: a6_conditional_bindings.py:49: get_safe_loader reads yaml.CSafeLoader, yaml.SafeLoader
+imports/a6_conditional_bindings: a6_conditional_bindings.py:26: resolver_kind reads graphql, graphql.TypeFields, graphql.TypeFields.kind, graphql.TypeResolvers
+imports/calls_in_deferred_annotations: calls_in_deferred_annotations.py:10: deferred reads importlib.import_module
+imports/calls_in_deferred_annotations: calls_in_deferred_annotations.py:11: lazy reads importlib.import_module
+imports/calls_in_deferred_annotations: calls_in_deferred_annotations.py:12: loaded reads importlib.import_module
+imports/calls_in_deferred_annotations: calls_in_deferred_annotations.py:15: local reads importlib.import_module
+imports/dynamic_imports: dynamic_imports.py:23: by_name reads importlib, importlib.import_module
+imports/dynamic_imports: dynamic_imports.py:13: escape reads importlib, importlib.import_module
+imports/dynamic_imports: dynamic_imports.py:8: json reads importlib, importlib.import_module
+imports/dynamic_imports: dynamic_imports.py:11: own reads importlib, importlib.import_module
+imports/dynamic_imports: dynamic_imports.py:12: parent reads importlib, importlib.import_module
+imports/dynamic_imports: dynamic_imports.py:9: parser reads importlib.import_module
+imports/dynamic_imports: dynamic_imports.py:10: sibling reads importlib, importlib.import_module
+imports/dynamic_imports: dynamic_imports.py:14: unknown reads importlib, importlib.import_module
+imports/function_and_class_level_imports: function_and_class_level_imports.py:6: Codec reads json
+imports/function_and_class_level_imports: function_and_class_level_imports.py:15: outer reads os.path
+imports/guarded_by_other_conditions: guarded_by_other_conditions.py:12: debugger reads os, os.environ, os.environ.get
+imports/guarded_by_other_conditions: guarded_by_other_conditions.py:8: fast_path reads sys, sys.argv
+imports/guarded_by_other_conditions: guarded_by_other_conditions.py:10: slow_path reads sys, sys.argv
+imports/import_dotted_as: import_dotted_as.py:8: f reads os.path, os.path.join, xml, xml.dom, xml.dom.minidom, xml.etree, xml.etree.ElementTree, xml.etree.ElementTree.parse
+imports/modules_in_written_order: modules_in_written_order/__init__.py:6: PUBLIC reads tests.modules_in_written_order.Models.Pet, tests.modules_in_written_order.views.show
+imports/modules_in_written_order: modules_in_written_order/views.py:6: show reads modules_in_written_order.Models.Pet
+imports/package_binding_before_submodule: package_binding_before_submodule/reader.py:5: PAIR reads package_binding_before_submodule.helper, package_binding_before_submodule.tool
+imports/platform_branches: platform_branches.py:8: WATCH_BACKEND reads sys, sys.platform
+imports/platform_branches: platform_branches.py:15: fcntl reads platform, platform.system
+imports/platform_branches: platform_branches.py:13: msvcrt reads os, os.name
+imports/platform_branches: platform_branches.py:9: winreg reads sys, sys.platform
+imports/redundant_local_imports: redundant_local_imports/cycle.py:4: NAME reads tests.redundant_local_imports.loader
+imports/redundant_local_imports: redundant_local_imports/loader.py:60: Holder reads tests.redundant_local_imports.leaf
+imports/redundant_local_imports: redundant_local_imports/loader.py:48: after_a_try reads tests.redundant_local_imports.optional
+imports/redundant_local_imports: redundant_local_imports/loader.py:36: closes_the_cycle reads tests.redundant_local_imports.cycle
+imports/redundant_local_imports: redundant_local_imports/loader.py:54: deferred reads tests.redundant_local_imports.later
+imports/redundant_local_imports: redundant_local_imports/loader.py:67: nested reads tests.redundant_local_imports.leaf.VALUE
+imports/redundant_local_imports: redundant_local_imports/loader.py:14: newer reads sys, sys.platform, sys.version_info
+imports/redundant_local_imports: redundant_local_imports/loader.py:23: redundant reads tests.redundant_local_imports.leaf, tests.redundant_local_imports.leaf.VALUE
+imports/redundant_local_imports: redundant_local_imports/loader.py:30: several reads tests.redundant_local_imports.cycle, tests.redundant_local_imports.later
+imports/redundant_local_imports: redundant_local_imports/loader.py:12: typing_only reads typing.TYPE_CHECKING
+imports/redundant_local_imports: redundant_local_imports/loader.py:42: under_guards reads tests.redundant_local_imports.newer, tests.redundant_local_imports.typing_only, tests.redundant_local_imports.windows
+imports/redundant_local_imports: redundant_local_imports/loader.py:16: windows reads sys, sys.platform, sys.version_info
+imports/submodule_and_parent_packages: submodule_and_parent_packages/inner/deep.py:6: leaf reads typing.TYPE_CHECKING
+imports/submodule_and_parent_packages: submodule_and_parent_packages/inner/deep.py:9: load reads tests.submodule_and_parent_packages.inner
+imports/try_import_error_by_origin: try_import_error_by_origin.py:17: shadowing reads shadowed
+imports/type_checking_in_boolean_tests: type_checking_in_boolean_tests.py:25: S reads sys, sys.platform
+imports/type_checking_in_boolean_tests: type_checking_in_boolean_tests.py:23: U reads sys, sys.version_info
+imports/type_checking_in_boolean_tests: type_checking_in_boolean_tests.py:21: V reads sys, sys.platform, typing.TYPE_CHECKING
+imports/type_checking_in_boolean_tests: type_checking_in_boolean_tests.py:17: W reads sys, sys.version_info, typing.TYPE_CHECKING
+imports/type_checking_in_boolean_tests: type_checking_in_boolean_tests.py:7: X reads sys, sys.version_info, typing.TYPE_CHECKING
+imports/type_checking_in_boolean_tests: type_checking_in_boolean_tests.py:13: Y reads sys, sys.version_info, typing.TYPE_CHECKING
+imports/type_checking_in_boolean_tests: type_checking_in_boolean_tests.py:15: Z reads sys, sys.version_info, typing.TYPE_CHECKING
+imports/type_checking_spellings: type_checking_spellings.py:11: A reads typing, typing.TYPE_CHECKING
+imports/type_checking_spellings: type_checking_spellings.py:13: B reads typing, typing.TYPE_CHECKING
+imports/type_checking_spellings: type_checking_spellings.py:15: C reads typing.TYPE_CHECKING
+imports/type_checking_spellings: type_checking_spellings.py:17: D reads typing.TYPE_CHECKING
+imports/type_checking_spellings: type_checking_spellings.py:19: E reads typing.TYPE_CHECKING
+imports/type_checking_spellings: type_checking_spellings.py:21: F reads typing.TYPE_CHECKING
+imports/type_checking_spellings: type_checking_spellings.py:9: TYPE reads typing, typing.TYPE_CHECKING
+imports/type_checking_spellings: type_checking_spellings.py:24: local reads g.G
+imports/version_branches: version_branches.py:13: both reads sys, sys.hexversion, sys.version_info, sys.version_info.major
+imports/version_branches: version_branches.py:16: later reads versioned
+imports/version_branches: version_branches.py:10: legacy reads sys, sys.version_info
+imports/version_branches: version_branches.py:8: middle reads sys, sys.version_info
+imports/version_branches: version_branches.py:6: versioned reads sys, sys.version_info
+references/a6_late_module_writes: a6_late_module_writes.py:9: _cls reads tests._home.Exported, tests._home.Other, tests.a6_late_module_writes._cls
+references/a6_lazy_exports: a6_lazy_exports/_values.py:20: __dir__ reads tests.a6_lazy_exports._lazy_exports.module_hooks
+references/a6_lazy_exports: a6_lazy_exports/_values.py:20: __getattr__ reads tests.a6_lazy_exports._lazy_exports.module_hooks
+references/a6_lazy_exports: a6_lazy_exports/table.py:46: Chosen reads tests.a6_lazy_exports._values.Base, tests.a6_lazy_exports._values.LIMIT, tests.a6_lazy_exports._values.Other
+references/a6_lazy_exports: a6_lazy_exports/table.py:9: Hidden reads typing.TYPE_CHECKING
+references/a6_lazy_exports: a6_lazy_exports/table.py:51: Public reads tests.a6_lazy_exports._values.Base, tests.a6_lazy_exports._values.Other
+references/a6_lazy_exports: a6_lazy_exports/table.py:33: _TABLE reads tests.a6_lazy_exports._values.LIMIT, tests.a6_lazy_exports.table._load_class, tests.a6_lazy_exports.table._load_module
+references/a6_lazy_exports: a6_lazy_exports/table.py:43: __dir__ reads tests.a6_lazy_exports._lazy_exports.module_hooks, tests.a6_lazy_exports.table._TABLE
+references/a6_lazy_exports: a6_lazy_exports/table.py:43: __getattr__ reads tests.a6_lazy_exports._lazy_exports.module_hooks, tests.a6_lazy_exports.table._TABLE
+references/a6_lazy_exports: a6_lazy_exports/table.py:14: _load_class reads tests.a6_lazy_exports._values.Base, tests.a6_lazy_exports._values.LIMIT
+references/a6_lazy_exports: a6_lazy_exports/table.py:27: _load_module reads tests.a6_lazy_exports._values
+references/aliased_library_names: aliased_library_names.py:9: TC reads typing, typing.TYPE_CHECKING
+references/aliased_library_names: aliased_library_names.py:15: f reads importlib.import_module, tests.aliased_library_names.first, typing, typing.Any, typing.cast, typing.no_type_check
+references/aliased_library_names: aliased_library_names.py:10: first reads tests.aliased_library_names.second
+references/aliased_library_names: aliased_library_names.py:8: no_check reads typing, typing.no_type_check
+references/aliased_library_names: aliased_library_names.py:11: second reads tests.aliased_library_names.first
+references/aliases_of_names_bound_twice: aliases_of_names_bound_twice.py:14: load reads importlib.import_module, sys.exit
+references/aliases_of_names_bound_twice: aliases_of_names_bound_twice.py:10: loader reads importlib, importlib.import_module, sys, sys.exit, sys.platform
+references/aliases_of_names_bound_twice: aliases_of_names_bound_twice.py:17: read reads sys.modules
+references/aliases_of_names_bound_twice: aliases_of_names_bound_twice.py:15: registry reads sys, sys.modules
+references/all_augmented: all_augmented.py:8: __all__ reads tests.all_augmented.__all__
+references/annotation_modes: annotation_modes.py:15: f reads typing.Annotated
+references/annotations_and_string_reads: annotations_and_string_reads.py:11: Alias reads collections.abc.Mapping, tests.annotations_and_string_reads.Later, typing.TypeAlias
+references/annotations_and_string_reads: annotations_and_string_reads.py:19: Later reads collections.abc.Mapping, tests.annotations_and_string_reads.Later
+references/annotations_and_string_reads: annotations_and_string_reads.py:9: Mapping reads typing.TYPE_CHECKING
+references/annotations_and_string_reads: annotations_and_string_reads.py:13: chosen reads typing.Literal
+references/annotations_and_string_reads: annotations_and_string_reads.py:12: plain reads tests.annotations_and_string_reads.Later
+references/backend_strings_and_modules: backend_strings_and_modules.py:15: BACKEND_MODULE_ALIAS reads tests.backend_strings_and_modules.BACKEND_MODULE
+references/backend_strings_and_modules: backend_strings_and_modules.py:16: TYPED_BACKEND_MODULE_ALIAS reads tests.backend_strings_and_modules.BACKEND_MODULE
+references/backend_strings_and_modules: backend_strings_and_modules.py:45: build_backend reads tests.backend_strings_and_modules.BACKEND_MODULE
+references/backend_strings_and_modules: backend_strings_and_modules.py:32: inspect_backend reads datamodel_code_generator.model.msgspec, tests.backend_strings_and_modules.RootModel
+references/backend_strings_and_modules: backend_strings_and_modules.py:83: inspect_typed_dict_requirements reads datamodel_code_generator._requirements.python_target_meets
+references/backend_strings_and_modules: backend_strings_and_modules.py:22: load_backends reads importlib, importlib.import_module, tests.backend_strings_and_modules.BACKEND_MODULE
+references/backend_strings_and_modules: backend_strings_and_modules.py:28: load_private_facade_helper reads datamodel_code_generator, datamodel_code_generator._source
+references/backend_strings_and_modules: backend_strings_and_modules.py:67: neutral_output_capabilities reads datamodel_code_generator.model.output._model_field_name_collisions, datamodel_code_generator.reference.ModelType, datamodel_code_generator.reference.ModelType.CLASS, datamodel_code_generator.reference.ModelType.ENUM
+references/backend_strings_and_modules: backend_strings_and_modules.py:60: select_output_policy reads datamodel_code_generator.enums.DataModelType, datamodel_code_generator.enums.DataModelType.MsgspecStruct, datamodel_code_generator.reference.ModelType, datamodel_code_generator.reference.ModelType.MSGSPEC, datamodel_code_generator.reference.ModelType.PYDANTIC
+references/builtin_shadowed_and_spelled: builtin_shadowed_and_spelled.py:10: module_rebinding reads tests.builtin_shadowed_and_spelled.open
+references/builtins_of_some_platforms_and_versions: builtins_of_some_platforms_and_versions.py:16: CYCLE reads sys, sys.version_info
+references/builtins_of_some_platforms_and_versions: builtins_of_some_platforms_and_versions.py:14: EMPTY reads sys, sys.version_info
+references/builtins_of_some_platforms_and_versions: builtins_of_some_platforms_and_versions.py:11: FINALIZING reads sys, sys.version_info
+references/builtins_of_some_platforms_and_versions: builtins_of_some_platforms_and_versions.py:17: LAZY reads sys, sys.version_info
+references/builtins_of_some_platforms_and_versions: builtins_of_some_platforms_and_versions.py:15: MISSING reads sys, sys.version_info
+references/builtins_of_some_platforms_and_versions: builtins_of_some_platforms_and_versions.py:6: NATIVE_ERRORS reads sys, sys.platform
+references/call_arguments_by_parameter: call_arguments_by_parameter.py:9: cut reads warnings, warnings.filterwarnings
+references/check_main_calls: check_main_calls.py:27: helper reads scripts.check_nested, scripts.check_nested.main
+references/check_main_calls: check_main_calls.py:23: test_discarded reads scripts.check_tree, scripts.check_tree.main
+references/check_main_calls: check_main_calls.py:14: test_fixture reads scripts.check_tree, scripts.check_tree.main
+references/check_main_calls: check_main_calls.py:31: test_nested reads scripts.check_nested, scripts.check_nested.main
+references/check_main_calls: check_main_calls.py:18: test_rooted reads scripts.check_rooted, scripts.check_rooted.main
+references/check_main_calls: check_main_calls.py:8: test_tree reads scripts, scripts.check_alias, scripts.check_alias.main, scripts.check_spelled, scripts.check_spelled.main, scripts.check_tree, scripts.check_tree.main
+references/class_body_comprehension: class_body_comprehension.py:6: C reads tests.class_body_comprehension.n
+references/class_body_reads_later_binding: class_body_reads_later_binding.py:6: C reads tests.class_body_reads_later_binding.x
+references/class_body_rebinds_global: class_body_rebinds_global.py:6: C reads tests.class_body_rebinds_global._limit
+references/class_cell_and_super: class_cell_and_super.py:9: Child reads tests.class_cell_and_super.Base
+references/class_scope_skipped: class_scope_skipped.py:6: C reads tests.class_scope_skipped.y
+references/comprehension_shadows_parameter: comprehension_shadows_parameter.py:18: except_name reads os
+references/conditional_expression_guards: conditional_expression_guards.py:22: chained reads importlib, importlib.import_module, sys, sys.platform, tests.conditional_expression_guards.CONFIG
+references/conditional_expression_guards: conditional_expression_guards.py:17: fcntl reads importlib, importlib.import_module, sys, sys.platform
+references/conditional_expression_guards: conditional_expression_guards.py:19: late reads importlib, importlib.import_module, tests.conditional_expression_guards.CONFIG
+references/conditional_expression_guards: conditional_expression_guards.py:20: newer reads importlib, importlib.import_module, sys, sys.version_info
+references/conditional_expression_guards: conditional_expression_guards.py:18: posix reads importlib, importlib.import_module, sys, sys.platform
+references/conditional_expression_guards: conditional_expression_guards.py:16: resource reads importlib, importlib.import_module, sys, sys.platform
+references/conditional_expression_guards: conditional_expression_guards.py:21: typed reads typing.TYPE_CHECKING
+references/consumers_of_expressions: consumers_of_expressions.py:16: SORTED reads tests.consumers_of_expressions.REGISTRY
+references/consumers_of_expressions: consumers_of_expressions.py:9: _name reads tests.consumers_of_expressions.REGISTRY, tests.consumers_of_expressions._name
+references/decorator_origins: decorator_origins.py:21: aliased reads contextlib.contextmanager
+references/decorator_origins: decorator_origins.py:16: arecorded reads contextlib.asynccontextmanager
+references/decorator_origins: decorator_origins.py:26: cached_value reads functools.lru_cache
+references/decorator_origins: decorator_origins.py:7: manager reads contextlib, contextlib.contextmanager
+references/decorator_origins: decorator_origins.py:11: recorded reads contextlib, contextlib.contextmanager
+references/entrypoint_parser_private_access: entrypoint_parser_private_access.py:8: mutate_parser reads tests.entrypoint_parser_private_access.PRIVATE_ATTRIBUTE
+references/expected_paths_through_bindings: expected_paths_through_bindings.py:5: EXPECTED reads pathlib.Path
+references/expected_paths_through_bindings: expected_paths_through_bindings.py:6: TEXTS reads tests.expected_paths_through_bindings.EXPECTED
+references/expected_paths_through_bindings: expected_paths_through_bindings.py:9: test_reads reads pathlib.Path, tests.expected_paths_through_bindings.EXPECTED
+references/flaky_markers_by_origin: flaky_markers_by_origin.py:16: pytestmark reads pytest, pytest.mark, pytest.mark.flaky
+references/flaky_markers_by_origin: flaky_markers_by_origin.py:33: test_local reads pytest.mark, pytest.mark.slow
+references/flaky_markers_by_origin: flaky_markers_by_origin.py:20: test_marked reads flaky.flaky, pytest.mark, pytest.mark.flaky, time, time.sleep
+references/floor_syntax_oldest_grammar: floor_syntax_oldest_grammar.py:20: group reads contextlib, contextlib.nullcontext
+references/global_declared_in_middle_scope: global_declared_in_middle_scope.py:6: a reads tests.global_declared_in_middle_scope.x
+references/globals_registry_shapes: globals_registry_shapes.py:11: ITEMS reads builtins, builtins.globals
+references/globals_registry_shapes: globals_registry_shapes.py:13: KEYS reads builtins.globals
+references/globals_registry_shapes: globals_registry_shapes.py:12: SPREAD reads builtins.globals
+references/hash_split_receivers: hash_split_receivers.py:9: builtin reads builtins.str, builtins.str.rpartition, builtins.str.split
+references/late_attribute_writes: late_attribute_writes.py:11: value reads tests.late_attribute_writes.A, tests.late_attribute_writes.B, tests.late_attribute_writes.value
+references/lazy_table_module_getattr: lazy_table_module_getattr.py:19: __dir__ reads tests.lazy_table_module_getattr._LAZY_IMPORTS
+references/lazy_table_module_getattr: lazy_table_module_getattr.py:13: __getattr__ reads importlib.import_module, tests.lazy_table_module_getattr._LAZY_IMPORTS
+references/legacy_row_reading_lines: legacy_row_reading_lines/reader.py:5: AT_IMPORT reads tests.legacy_row_reading_lines.rows.KEPT
+references/legacy_row_reading_lines: legacy_row_reading_lines/reader.py:8: read reads tests.legacy_row_reading_lines.rows.DOCUMENTED, tests.legacy_row_reading_lines.rows.KEPT
+references/legacy_row_reading_lines: legacy_row_reading_lines/reader.py:14: read_attribute reads tests.legacy_row_reading_lines.rows, tests.legacy_row_reading_lines.rows.ATTRIBUTE_READ
+references/legacy_row_reading_lines: legacy_row_reading_lines/rows.py:6: DOCUMENTED reads typing.Literal, typing.TypeAlias
+references/legacy_row_reading_lines: legacy_row_reading_lines/rows.py:55: branch reads tests.legacy_row_reading_lines.rows.TABLE, tests.legacy_row_reading_lines.rows.hand
+references/legacy_row_reading_lines: legacy_row_reading_lines/rows.py:47: collect reads tests.legacy_row_reading_lines.rows.TABLE
+references/legacy_row_reading_lines: legacy_row_reading_lines/rows.py:20: decide reads tests.legacy_row_reading_lines.rows.KEPT
+references/legacy_row_reading_lines: legacy_row_reading_lines/rows.py:33: documented reads tests.legacy_row_reading_lines.rows.DOCUMENTED
+references/legacy_row_reading_lines: legacy_row_reading_lines/rows.py:63: hand reads typing.Literal
+references/literal_constants_and_late_writes: literal_constants_and_late_writes.py:11: FINAL reads typing.Final
+references/literal_constants_and_late_writes: literal_constants_and_late_writes.py:26: OPAQUE reads tests.literal_constants_and_late_writes.PLAIN, types.MappingProxyType
+references/literal_constants_and_late_writes: literal_constants_and_late_writes.py:25: READ_ONLY reads types.MappingProxyType
+references/literal_constants_and_late_writes: literal_constants_and_late_writes.py:19: STARRED reads tests.literal_constants_and_late_writes.PLAIN
+references/nested_scope_shadows: nested_scope_shadows.py:4: outer reads json
+references/newest_preset_release_read: newest_preset_release_read.py:7: test_newest reads max(PRESET_RELEASES), tests.newest_preset_release_read.PRESET_RELEASES
+references/newest_preset_release_read: newest_preset_release_read.py:11: test_other reads tests.newest_preset_release_read.OTHER
+references/output_policy_by_origin: output_policy_by_origin.py:9: Config reads datamodel_code_generator.model.typed_dict, datamodel_code_generator.model.typed_dict.TypedDict, datamodel_code_generator.parser.LiteralType
+references/output_policy_by_origin: output_policy_by_origin.py:17: OUTPUT_FAMILY reads datamodel_code_generator.DataModelType, datamodel_code_generator.DataModelType.MsgspecStruct
+references/output_policy_by_origin: output_policy_by_origin.py:18: OUTPUT_NAMING reads datamodel_code_generator.reference.ModelType, datamodel_code_generator.reference.ModelType.PYDANTIC
+references/output_policy_by_origin: output_policy_by_origin.py:21: rewrite_schema reads datamodel_code_generator.parser.mcp._rewrite_schema_refs
+references/output_policy_by_origin: output_policy_by_origin.py:27: rewrite_shared_schema reads datamodel_code_generator._json_schema._rewrite_schema_refs
+references/parameter_shadows_global: parameter_shadows_global.py:11: g reads tests.parameter_shadows_global._USED
+references/pass_spec_arguments: pass_spec_arguments.py:12: PIPELINE reads tests.pass_spec_arguments.PassSpec, tests.pass_spec_arguments.step
+references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:28: Store reads tests.pipeline_calls_and_parser_members.decorate
+references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:45: warns reads warnings.warn
+references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:56: warns_later reads warnings.warn
+references/portable_names_by_key: portable_names_by_key.py:26: run reads pathlib.Path, tests.portable_names_by_key.CASES, tests.portable_names_by_key.count, tests.portable_names_by_key.write
+references/portable_names_by_key: portable_names_by_key.py:32: run_through_a_name reads pathlib.Path, tests.portable_names_by_key.KEY, tests.portable_names_by_key.write
+references/portable_names_in_paths: portable_names_in_paths.py:36: RENAMED reads tests.portable_names_in_paths.NAME
+references/portable_names_in_paths: portable_names_in_paths.py:17: build reads os, os.path, os.path.join, pathlib.Path
+references/portable_names_in_paths: portable_names_in_paths.py:39: from_variables reads tests.portable_names_in_paths.FILES, tests.portable_names_in_paths.NAME
+references/portable_names_in_paths: portable_names_in_paths.py:55: test_parametrized reads pytest, pytest.mark, pytest.mark.parametrize
+references/portable_names_in_paths: portable_names_in_paths.py:60: test_parametrized_pairs reads pytest, pytest.mark, pytest.mark.parametrize, pytest.param
+references/posix_only_across_modules: posix_only_across_modules/cases.py:35: test_marked reads scripts.posix_only_across_modules.script, scripts.posix_only_across_modules.script.main, tests.capabilities.needs
+references/posix_only_across_modules: posix_only_across_modules/cases.py:30: test_package_only reads scripts.posix_only_across_modules
+references/posix_only_across_modules: posix_only_across_modules/cases.py:22: test_passed_on reads scripts.posix_only_across_modules.script, scripts.posix_only_across_modules.script.run
+references/posix_only_across_modules: posix_only_across_modules/cases.py:26: test_portable_function reads scripts.posix_only_across_modules.script, scripts.posix_only_across_modules.script.portable
+references/posix_only_across_modules: posix_only_across_modules/cases.py:18: test_through_a_class reads scripts.posix_only_across_modules.script, scripts.posix_only_across_modules.script.Runner
+references/posix_only_across_modules: posix_only_across_modules/cases.py:14: test_through_a_from_import reads scripts.posix_only_across_modules.script.main
+references/posix_only_across_modules: posix_only_across_modules/cases.py:10: test_through_the_module reads scripts.posix_only_across_modules.script, scripts.posix_only_across_modules.script.main
+references/posix_only_across_modules: posix_only_across_modules/script.py:22: Runner reads tests.posix_only_across_modules.script.worker
+references/posix_only_across_modules: posix_only_across_modules/script.py:14: main reads tests.posix_only_across_modules.script.run
+references/posix_only_across_modules: posix_only_across_modules/script.py:10: run reads tests.posix_only_across_modules.script.worker
+references/posix_only_across_modules: posix_only_across_modules/script.py:6: worker reads os, os.fork
+references/posix_only_at_import: posix_only_at_import.py:31: Holder reads signal.SIGKILL
+references/posix_only_at_import: posix_only_at_import.py:28: LATE reads importlib, importlib.import_module
+references/posix_only_at_import: posix_only_at_import.py:26: OTHER reads os.mkfifo
+references/posix_only_at_import: posix_only_at_import.py:25: PIPE reads os, os.mkfifo
+references/posix_only_at_import: posix_only_at_import.py:38: lazy reads fcntl
+references/posix_only_at_import: posix_only_at_import.py:18: resource reads sys, sys.platform
+references/posix_only_fixtures_by_pytest: posix_only_fixtures_by_pytest/cases.py:20: test_marked reads tests.capabilities.needs
+references/posix_only_fixtures_by_pytest: posix_only_fixtures_by_pytest/cases.py:15: test_usefixtures reads pytest, pytest.mark, pytest.mark.usefixtures
+references/posix_only_fixtures_by_pytest: posix_only_fixtures_by_pytest/conftest.py:7: pipe reads os, os.mkfifo, pytest, pytest.fixture
+references/posix_only_fixtures_by_pytest: posix_only_fixtures_by_pytest/conftest.py:13: pipe_user reads pytest, pytest.fixture
+references/posix_only_fixtures_by_pytest: posix_only_fixtures_by_pytest/conftest.py:18: portable reads pytest, pytest.fixture
+references/posix_only_fixtures_by_pytest: posix_only_fixtures_by_pytest/conftest.py:23: unused reads os, os.mkfifo, pytest, pytest.fixture
+references/posix_only_fixtures_by_pytest: posix_only_fixtures_by_pytest/quiet/cases.py:9: test_marked reads tests.capabilities.needs
+references/posix_only_fixtures_by_pytest: posix_only_fixtures_by_pytest/quiet/conftest.py:7: pipe_everywhere reads os, os.mkfifo, pytest, pytest.fixture
+references/posix_only_in_tests: posix_only_in_tests.py:183: TestAutouse reads os, os.mkfifo, pytest, pytest.fixture
+references/posix_only_in_tests: posix_only_in_tests.py:160: TestInherits reads tests.posix_only_in_tests.TestSelf
+references/posix_only_in_tests: posix_only_in_tests.py:100: TestMarked reads os, os.fork, tests.capabilities.needs
+references/posix_only_in_tests: posix_only_in_tests.py:107: TestPlain reads os, os.fork
+references/posix_only_in_tests: posix_only_in_tests.py:146: TestSelf reads os, os.fork
+references/posix_only_in_tests: posix_only_in_tests.py:176: TestUsefixturesMark reads pytest, pytest.mark, pytest.mark.usefixtures
+references/posix_only_in_tests: posix_only_in_tests.py:130: lock reads fcntl, fcntl.LOCK_EX, fcntl.flock
+references/posix_only_in_tests: posix_only_in_tests.py:125: lock_when_present reads fcntl, fcntl.LOCK_EX, fcntl.flock
+references/posix_only_in_tests: posix_only_in_tests.py:23: make_pipe reads os, os.mkfifo
+references/posix_only_in_tests: posix_only_in_tests.py:121: peak reads resource, resource.RUSAGE_SELF, resource.getrusage
+references/posix_only_in_tests: posix_only_in_tests.py:32: pipe_dir reads os, os.mkfifo, pytest, pytest.fixture
+references/posix_only_in_tests: posix_only_in_tests.py:113: resource reads sys, sys.platform
+references/posix_only_in_tests: posix_only_in_tests.py:70: test_from_import reads os.fork
+references/posix_only_in_tests: posix_only_in_tests.py:83: test_guarded reads os, os.fork, sys, sys.platform
+references/posix_only_in_tests: posix_only_in_tests.py:134: test_guarded_import_does_not_guard_its_readers reads tests.posix_only_in_tests.peak
+references/posix_only_in_tests: posix_only_in_tests.py:47: test_linux reads tests.capabilities.needs, tests.posix_only_in_tests.through_a_helper
+references/posix_only_in_tests: posix_only_in_tests.py:76: test_nested reads os, os.fork
+references/posix_only_in_tests: posix_only_in_tests.py:52: test_one_capability_excludes_windows reads os, os.mkfifo, tests.capabilities.needs
+references/posix_only_in_tests: posix_only_in_tests.py:42: test_posix reads tests.capabilities.needs, tests.posix_only_in_tests.through_a_helper
+references/posix_only_in_tests: posix_only_in_tests.py:57: test_python_version_is_no_platform reads os, os.mkfifo, tests.capabilities.needs
+references/posix_only_in_tests: posix_only_in_tests.py:142: test_read_of_a_name_that_may_be_none reads tests.posix_only_in_tests.lock
+references/posix_only_in_tests: posix_only_in_tests.py:138: test_read_under_a_test_of_the_name reads tests.posix_only_in_tests.lock_when_present
+references/posix_only_in_tests: posix_only_in_tests.py:62: test_unknown_capability reads os, os.mkfifo, tests.capabilities.needs
+references/posix_only_in_tests: posix_only_in_tests.py:37: test_unmarked reads tests.posix_only_in_tests.through_a_helper
+references/posix_only_in_tests: posix_only_in_tests.py:166: test_usefixtures_decorator reads pytest, pytest.mark, pytest.mark.usefixtures
+references/posix_only_in_tests: posix_only_in_tests.py:172: test_usefixtures_marked reads pytest, pytest.mark, pytest.mark.usefixtures, tests.capabilities.needs
+references/posix_only_in_tests: posix_only_in_tests.py:27: through_a_helper reads tests.posix_only_in_tests.make_pipe
+references/posix_only_in_tests: posix_only_in_tests.py:96: unused_helper reads os, os.fork
+references/private_globals_read_or_shadowed: private_globals_read_or_shadowed.py:43: Holder reads tests.private_globals_read_or_shadowed._CLASS_BODY
+references/private_globals_read_or_shadowed: private_globals_read_or_shadowed.py:11: _COUNTER reads tests.private_globals_read_or_shadowed._COUNTER
+references/private_globals_read_or_shadowed: private_globals_read_or_shadowed.py:18: __all__ reads tests.private_globals_read_or_shadowed.__all__
+references/private_globals_read_or_shadowed: private_globals_read_or_shadowed.py:39: annotated reads builtins.int
+references/private_globals_read_or_shadowed: private_globals_read_or_shadowed.py:34: bump reads tests.private_globals_read_or_shadowed._COUNTER
+references/private_globals_read_or_shadowed: private_globals_read_or_shadowed.py:30: comprehension reads tests.private_globals_read_or_shadowed._ANNOTATED
+references/private_globals_read_or_shadowed: private_globals_read_or_shadowed.py:47: late reads tests.private_globals_read_or_shadowed._LATE
+references/private_globals_read_or_shadowed: private_globals_read_or_shadowed.py:22: reader reads tests.private_globals_read_or_shadowed._FIRST, tests.private_globals_read_or_shadowed._READ
+references/private_names_by_string_argument: private_names_by_string_argument.py:9: read reads operator, operator.attrgetter
+references/pytest_fixtures_by_decorator_origin: pytest_fixtures_by_decorator_origin.py:55: TestGroup reads pytest.fixture, pytest.mark, pytest.mark.usefixtures
+references/pytest_fixtures_by_decorator_origin: pytest_fixtures_by_decorator_origin.py:18: either reads pytest, pytest.__version__, pytest.fixture, pytest.mark, pytest.mark.skip
+references/pytest_fixtures_by_decorator_origin: pytest_fixtures_by_decorator_origin.py:15: shared reads pytest, pytest.fixture
+references/pytest_fixtures_by_decorator_origin: pytest_fixtures_by_decorator_origin.py:39: test_aliased reads pytest.fixture
+references/pytest_fixtures_by_decorator_origin: pytest_fixtures_by_decorator_origin.py:34: test_bare reads pytest.fixture
+references/pytest_fixtures_by_decorator_origin: pytest_fixtures_by_decorator_origin.py:24: test_data reads pytest, pytest.fixture
+references/pytest_fixtures_by_decorator_origin: pytest_fixtures_by_decorator_origin.py:44: test_either reads pytest.fixture, pytest.mark.skip
+references/pytest_fixtures_by_decorator_origin: pytest_fixtures_by_decorator_origin.py:29: test_session_data reads pytest, pytest.fixture
+references/pytest_fixtures_by_decorator_origin: pytest_fixtures_by_decorator_origin.py:50: test_value reads functools, functools.lru_cache, pytest.mark, pytest.mark.parametrize
+references/qualified_enum_receivers: qualified_enum_receivers.py:10: FIRST reads datamodel_code_generator.enums, datamodel_code_generator.enums.DataModelType, datamodel_code_generator.enums.DataModelType.PydanticV2BaseModel
+references/qualified_enum_receivers: qualified_enum_receivers.py:11: SECOND reads datamodel_code_generator.enums, datamodel_code_generator.enums.DataModelType, datamodel_code_generator.enums.DataModelType.PydanticV2BaseModel
+references/reexport_chain_across_modules: reexport_chain_across_modules/__init__.py:11: One reads tests.reexport_chain_across_modules._format_types.LiteralType
+references/reexport_chain_across_modules: reexport_chain_across_modules/_format_types.py:8: LiteralType reads enum, enum.Enum
+references/reexport_chain_across_modules: reexport_chain_across_modules/format.py:15: Choice reads tests.reexport_chain_across_modules._format_types.LiteralType
+references/reexport_chain_across_modules: reexport_chain_across_modules/format.py:8: DEFAULT_LINE_LENGTH reads tests.reexport_chain_across_modules._format_types, tests.reexport_chain_across_modules._format_types.DEFAULT_LINE_LENGTH
+references/reexport_chain_across_modules: reexport_chain_across_modules/format.py:9: LiteralType reads tests.reexport_chain_across_modules._format_types, tests.reexport_chain_across_modules._format_types.LiteralType
+references/reexport_chain_across_modules: reexport_chain_across_modules/format.py:10: SEP reads os, os.sep
+references/reexport_chain_across_modules: reexport_chain_across_modules/format.py:12: Versioned reads sys, sys.version_info
+references/reexport_chain_across_modules: reexport_chain_across_modules/other.py:6: late reads tests.reexport_chain_across_modules.loop, tests.reexport_chain_across_modules.loop.missing
+references/reexport_chain_across_modules: reexport_chain_across_modules/sub/__init__.py:5: READER reads importlib, importlib.import_module
+references/reexported_names_by_origin: reexported_names_by_origin.py:11: OUTPUT_FAMILY reads datamodel_code_generator.base_config.DataModelType, datamodel_code_generator.base_config.DataModelType.PydanticV2BaseModel
+references/reexported_names_by_origin: reexported_names_by_origin.py:14: load reads datamodel_code_generator.format.import_module, tests.reexported_names_by_origin.BACKEND
+references/reference_backend_definitions: reference_backend_definitions.py:19: build_dataclass_resolver reads datamodel_code_generator.model.field_name.MsgspecFieldNameResolver, datamodel_code_generator.model.typed_dict, msgspec
+references/reference_backend_definitions: reference_backend_definitions.py:23: load_backend reads importlib, importlib.import_module, tests.reference_backend_definitions.BACKEND_MODULE, tests.reference_backend_definitions.EXTERNAL_BACKEND_MODULE
+references/relative_dynamic_imports_by_origin: relative_dynamic_imports_by_origin.py:13: aliased reads importlib.import_module
+references/relative_dynamic_imports_by_origin: relative_dynamic_imports_by_origin.py:17: two_packages reads importlib, importlib.import_module, tests.relative_dynamic_imports_by_origin.package
+references/shared_model_dynamic_import_neutral: shared_model_dynamic_import_neutral.py:12: load_module reads importlib, importlib.import_module
+references/shared_model_dynamic_import_neutral: shared_model_dynamic_import_neutral.py:25: neutral_loader reads tests.shared_model_dynamic_import_neutral.neutral_provider
+references/shared_model_dynamic_import_neutral: shared_model_dynamic_import_neutral.py:24: neutral_provider reads tests.shared_model_dynamic_import_neutral.NeutralImporter
+references/shared_model_dynamic_import_neutral: shared_model_dynamic_import_neutral.py:15: use_shadowed_alias reads collections.abc.Callable, tests.shared_model_dynamic_import_neutral.CONCRETE_BACKEND
+references/shared_model_dynamic_import_neutral: shared_model_dynamic_import_neutral.py:29: use_shadowed_provider reads tests.shared_model_dynamic_import_neutral.CONCRETE_BACKEND, tests.shared_model_dynamic_import_neutral.NeutralImporter
+references/shared_model_dynamic_import_providers: shared_model_dynamic_import_providers.py:21: annotated_provider reads importlib
+references/shared_model_dynamic_import_providers: shared_model_dynamic_import_providers.py:37: conditional_provider reads tests.shared_model_dynamic_import_providers.enabled
+references/shared_model_dynamic_import_providers: shared_model_dynamic_import_providers.py:42: inspect_conditional_provider reads importlib, importlib.import_module, sys, sys.import_module, tests.shared_model_dynamic_import_providers.CONCRETE_BACKEND
+references/shared_model_dynamic_import_providers: shared_model_dynamic_import_providers.py:29: inspect_forward_provider reads importlib, importlib.import_module, tests.shared_model_dynamic_import_providers.CONCRETE_BACKEND
+references/shared_model_dynamic_import_providers: shared_model_dynamic_import_providers.py:14: load_module reads importlib, importlib.import_module
+references/shared_model_dynamic_import_providers: shared_model_dynamic_import_providers.py:19: provider_alias reads importlib
+references/shared_model_dynamic_import_providers: shared_model_dynamic_import_providers.py:23: provider_import reads builtins, builtins.__import__
+references/shared_model_dynamic_import_providers: shared_model_dynamic_import_providers.py:17: provider_load_module reads importlib, importlib.import_module
+references/shared_model_dynamic_import_providers: shared_model_dynamic_import_providers.py:46: rebound_provider reads tests.shared_model_dynamic_import_providers.ReboundImporter
+references/skip_markers_by_origin: skip_markers_by_origin.py:24: TestCase reads unittest, unittest.TestCase, unittest.skipIf
+references/skip_markers_by_origin: skip_markers_by_origin.py:19: test_aliased reads pytest, pytest.importorskip, pytest.mark.skipif, pytest.skip, sys, sys.platform
+references/skip_markers_by_origin: skip_markers_by_origin.py:14: when reads pytest.mark, pytest.mark.skipif
+references/star_import_hides_dynamic_imports: star_import_hides_dynamic_imports.py:14: shadowed reads tests.star_import_hides_dynamic_imports.CONCRETE_BACKEND
+references/store_writes_through_bindings: store_writes_through_bindings.py:67: import_rebinds reads extras
+references/string_annotation_forward: string_annotation_forward.py:15: Fwd reads tests.string_annotation_forward.Fwd
+references/string_annotation_forward: string_annotation_forward.py:8: Later reads typing.TYPE_CHECKING
+references/string_annotation_forward: string_annotation_forward.py:11: f reads m.Later, tests.string_annotation_forward.Fwd, typing.Optional
+references/string_annotation_type_positions: string_annotation_type_positions.py:8: f reads typing.Annotated, typing.Any, typing.Literal
+references/syntax_read_by_origin: syntax_read_by_origin.py:41: Finder reads ast, ast.Call, ast.Lambda, ast.NodeVisitor
+references/syntax_read_by_origin: syntax_read_by_origin.py:29: built reads ast, ast.Load, ast.Name, ast.expr
+references/syntax_read_by_origin: syntax_read_by_origin.py:37: comment reads tokenize, tokenize.COMMENT, tokenize.TokenInfo
+references/syntax_read_by_origin: syntax_read_by_origin.py:25: definitions reads ast, ast.FunctionDef, ast.Module, ast.stmt, ast.walk
+references/syntax_read_by_origin: syntax_read_by_origin.py:14: stores reads ast, ast.Call, ast.Module, ast.Name, ast.Store, ast.walk
+references/syntax_read_by_origin: syntax_read_by_origin.py:33: table reads symtable, symtable.symtable
+references/sys_modules_registry_neutral: sys_modules_registry_neutral.py:44: ClassScope reads sys, sys.modules, tests.sys_modules_registry_neutral.CONCRETE_BACKEND, tests.sys_modules_registry_neutral.registry
+references/sys_modules_registry_neutral: sys_modules_registry_neutral.py:19: conditional_neutral_backend reads sys, sys.modules
+references/sys_modules_registry_neutral: sys_modules_registry_neutral.py:36: first_sibling reads sys, sys.modules
+references/sys_modules_registry_neutral: sys_modules_registry_neutral.py:11: rebuild_namespace reads sys, sys.modules
+references/sys_modules_registry_neutral: sys_modules_registry_neutral.py:40: second_sibling reads tests.sys_modules_registry_neutral.CONCRETE_BACKEND
+references/sys_modules_registry_neutral: sys_modules_registry_neutral.py:27: shadowed_import_aliases reads other, other.modules, tests.sys_modules_registry_neutral.CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:117: BaseEvaluatedClass reads sys.modules, sys.modules.get, tests.sys_modules_registry_reads.CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:169: CLEARED_LATER_BACKEND reads tests.sys_modules_registry_reads.CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:135: CLEARED_MODULE_BACKEND reads tests.sys_modules_registry_reads.CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:19: CONCRETE_BACKEND_ALIAS reads tests.sys_modules_registry_reads.CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:121: ClassBackend reads sys, sys.modules, tests.sys_modules_registry_reads.CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:113: DecoratedClass reads sys.modules, sys.modules.get, tests.sys_modules_registry_reads.CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:126: ForwardModuleClass reads sys, sys.modules, tests.sys_modules_registry_reads.CLASS_LATER_CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:137: REASSIGNED_MODULE_BACKEND reads tests.sys_modules_registry_reads.CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:20: TYPED_CONCRETE_BACKEND reads tests.sys_modules_registry_reads.CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:163: cleared_later_module_constant reads sys, sys.modules, tests.sys_modules_registry_reads.CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:153: cleared_module_constant reads sys, sys.modules, tests.sys_modules_registry_reads.CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:31: inspect_backend reads builtins.__import__, importlib, importlib.import_module, sys, sys.modules, sys.modules.get, tests.sys_modules_registry_reads.CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:93: inspect_conditional_backend reads sys, sys.modules, tests.sys_modules_registry_reads.CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:82: inspect_conditional_later_module_constant reads sys, sys.modules, tests.sys_modules_registry_reads.CONDITIONAL_LATER_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:86: inspect_conditional_registry reads sys, sys.modules, tests.sys_modules_registry_reads.CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:108: inspect_decorator reads sys.modules, sys.modules.get, tests.sys_modules_registry_reads.CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:103: inspect_default reads sys.modules, sys.modules.get, tests.sys_modules_registry_reads.CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:78: inspect_later_module_constant reads sys, sys.modules, tests.sys_modules_registry_reads.LATER_CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:73: inspect_local_dynamic_alias reads importlib.import_module, tests.sys_modules_registry_reads.CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:49: inspect_local_import_aliases reads sys, sys.modules, sys.modules.get, tests.sys_modules_registry_reads.CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:42: inspect_local_registry reads sys, sys.modules, tests.sys_modules_registry_reads.CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:60: inspect_local_strings reads sys, sys.modules, sys.modules.get
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:68: inspect_registry_rebinding reads sys, sys.modules, sys.modules.get, tests.sys_modules_registry_reads.CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:21: module_registry reads sys.modules
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:158: reassigned_module_constant reads sys, sys.modules, tests.sys_modules_registry_reads.CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:140: reassigned_registry reads sys, sys.modules, tests.sys_modules_registry_reads.CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:146: reassigned_string reads sys, sys.modules, tests.sys_modules_registry_reads.CONCRETE_BACKEND
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:22: runtime_modules reads sys, sys.modules
+references/sys_modules_registry_reads: sys_modules_registry_reads.py:23: typed_registry reads sys.modules
+references/type_expressions_and_any_aliases: type_expressions_and_any_aliases.py:19: Config reads typing.Any, typing.TypeAlias
+references/type_expressions_and_any_aliases: type_expressions_and_any_aliases.py:21: Payload reads typing.Any, typing.TypeAlias
+references/type_expressions_and_any_aliases: type_expressions_and_any_aliases.py:20: Plain reads typing.Any
+references/type_expressions_and_any_aliases: type_expressions_and_any_aliases.py:15: Table reads typing.Any, typing.TYPE_CHECKING, typing.TypeAlias
+references/type_expressions_and_any_aliases: type_expressions_and_any_aliases.py:24: read reads collections.abc.Mapping, tests.type_expressions_and_any_aliases.Payload, typing, typing.Annotated, typing.Any, typing.Literal, typing.Mapping, typing.cast
+references/typevar_string_bound_and_cast: typevar_string_bound_and_cast.py:7: Alias reads tests.typevar_string_bound_and_cast.Later, typing.TypeAlias
+references/typevar_string_bound_and_cast: typevar_string_bound_and_cast.py:6: S reads tests.typevar_string_bound_and_cast.Later, typing.TypeVar
+references/typevar_string_bound_and_cast: typevar_string_bound_and_cast.py:5: T reads tests.typevar_string_bound_and_cast.Later, typing.TypeVar
+references/typevar_string_bound_and_cast: typevar_string_bound_and_cast.py:11: f reads tests.typevar_string_bound_and_cast.Later, typing.cast
+references/writes_through_a_name: writes_through_a_name.py:16: read reads tests.writes_through_a_name.FROZEN, tests.writes_through_a_name.JUSTIFIED_VIOLATIONS
