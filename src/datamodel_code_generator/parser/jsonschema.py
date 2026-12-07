@@ -5344,13 +5344,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         The target is read at the reference's key under --read-single-allof-refs-in-their-documents, else by row
         ``legacy-all-of-ref-in-parsed-document``.
         """
-        if len(obj.allOf) != 1 or obj.properties:
-            return None
-
-        single_obj = obj.allOf[0]
-        if not (
-            isinstance(single_obj, JsonSchemaObject)
-            and single_obj.ref
+        if (single_obj := _all_of_values.one_member_site(self, obj).ref_member) is None or not (
+            single_obj.ref
             and _schema_refs.is_local_ref(self, single_obj.ref)
             and not (
                 self._root_validates_literals
@@ -6769,7 +6764,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         item, name, path, singular_name = site.obj, site.name, site.path, site.singular_name
         if _lightweight_types.contains_false_schema(self, item.allOf):
             _all_of_values.raise_unsatisfiable_schema(self, item, get_special_path("allOf", path), "allOf")
-        if (member := self._all_of_lone_member(item)) is not None:
+        one_member = _all_of_values.one_member_site(self, item)
+        if (member := one_member.lone_member) is not None:
             return self.parse_item(name, member, path, singular_name=singular_name, parent=site.parent)
         all_of_path = [self.model_resolver.resolve_ref(get_special_path("allOf", path))]
         if not _all_of_values.schema_requires_model_type(self, item) and not _all_of_values.allof_requires_model_type(
@@ -6785,7 +6781,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                     root_model_name, value_union.with_schema_location(item.schema_location), all_of_path
                 )
             return self.parse_root_type(root_model_name, item, all_of_path)
-        if (ref := self._all_of_member_ref(item)) is not None:
+        if (ref := one_member.member_ref) is not None:
             reference_site = self._all_of_ref_site_form(values := _all_of_values.ValueSite(self, item), ref)
             if isinstance(reference_site, JsonSchemaObject):
                 with self.model_resolver.yielding_new_references():
@@ -6981,41 +6977,27 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
     def _types_all_of_site(self, site: _Site) -> Iterable[TypedChild[JsonSchemaObject]]:
         """Type what an allOf site parses into, or nothing where it names an imported class as its one class.
 
-        A site parsed as its one schema member (``_all_of_lone_member``) types what that member types. A site of one
-        ``$ref`` member types nothing where ``get_ref_data_type`` types it as that member (``_all_of_ref_site_form``)
-        by an import. Beside other members, the site's one ``$ref`` member (``_all_of_class_ref``) types it as
-        ``_type_imported_references_without_model`` types the reference the site parses into.
+        A site parsed as its one schema member (``OneMemberSite.lone_member``) types what that member types. A site of
+        one ``$ref`` member types nothing where ``get_ref_data_type`` types it as that member
+        (``_all_of_ref_site_form``) by an import. Beside other members, the site's one ``$ref`` member
+        (``OneMemberSite.class_ref``) types it as ``_type_imported_references_without_model`` types the reference the
+        site parses into.
         """
         obj, defining_ref = site.obj, site.path[0]
-        if (member := self._all_of_lone_member(obj)) is not None:
+        one_member = _all_of_values.one_member_site(self, obj)
+        if (member := one_member.lone_member) is not None:
             return _rw_split.typed_field_site(self, member, defining_ref, parent=site.parent)
-        if (ref := self._all_of_member_ref(obj)) is not None:
+        if (ref := one_member.member_ref) is not None:
             if self._import_types_ref(ref, defining_ref):
                 with self._inherited_ref_context(defining_ref):
                     if self._all_of_ref_site_form(_all_of_values.ValueSite(self, obj), ref) is True:
                         return ()
-        elif (ref := self._all_of_class_ref(obj)) is not None and self._import_types_ref(
-            ref, defining_ref, one_class=True
-        ):
+        elif (ref := one_member.class_ref) is not None and self._import_types_ref(ref, defining_ref, one_class=True):
             return ()
         return self._types_site_model(site)
 
-    def _all_of_lone_member(self, obj: JsonSchemaObject) -> JsonSchemaObject | None:  # noqa: PLR6301
-        """Return the one schema member an allOf site is parsed as in its place, beside boolean members only.
-
-        A site that writes ``properties`` has none.
-        """
-        members = [member for member in obj.allOf if isinstance(member, JsonSchemaObject)]
-        return members[0] if len(members) == 1 and len(members) != len(obj.allOf) and not obj.properties else None
-
-    def _all_of_member_ref(self, obj: JsonSchemaObject) -> str | None:  # noqa: PLR6301
-        """Return the ``$ref`` of an allOf site's one member, where the site writes no ``properties``, else None."""
-        if len(obj.allOf) != 1 or obj.properties or not isinstance(member := obj.allOf[0], JsonSchemaObject):
-            return None
-        return member.ref
-
     def _all_of_ref_site_form(self, site: _all_of_values.ValueSite, ref: str) -> JsonSchemaObject | bool:
-        """Return the form of an allOf site whose one member is the ``$ref`` ``ref`` (``_all_of_member_ref``).
+        """Return the form of an allOf site whose one member is the ``$ref`` ``ref`` (``OneMemberSite.member_ref``).
 
         The schema of the root model the site leaves that reference for (``reference_site_schema``); else True where
         ``get_ref_data_type`` types the site as the reference, and False where the site requires a name the model the
@@ -7026,23 +7008,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         return not self._adds_required_names(
             self._get_inline_required_names(site.obj), partial(self._ref_required_names, ref)
         )
-
-    def _all_of_class_ref(self, obj: JsonSchemaObject) -> str | None:
-        """Return the ``$ref`` an allOf site names as its one class, or ``None`` where the site may build a model.
-
-        It is the site's one member with a ``$ref``, written with metadata and ``nullable`` only, beside members and
-        site keywords that are metadata and ``nullable`` only too, where no schema validator rule keeps the site a
-        model of its own.
-        """
-        if obj._writes_schema_keywords_besides({"allOf", "nullable"}) or self._keeps_schema_validator_model(obj):  # noqa: SLF001
-            return None
-        refs: list[str] = []
-        for item in obj.allOf:
-            if not isinstance(item, JsonSchemaObject) or item._writes_schema_keywords_besides({"ref", "nullable"}):  # noqa: SLF001
-                return None
-            if item.ref:
-                refs.append(item.ref)
-        return refs[0] if len(refs) == 1 else None
 
     def _import_types_ref(self, ref: str, defining_ref: str, *, one_class: bool = False) -> bool:
         """Return whether an import types the ``$ref`` ``ref`` of a site in the schema at ``defining_ref``.
