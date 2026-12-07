@@ -299,6 +299,27 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
     ),
     DecisionHome(
         decision=(
+            "the form of a one-member combinator site: the one schema member an allOf site is parsed as in its place "
+            "beside boolean members only, the member and `$ref` of an allOf of one schema member, none of them where "
+            "the site writes `properties`, and the `$ref` an allOf site names as its one class where its other members "
+            "and its own keywords are metadata and `nullable` only and no schema validator rule keeps it a model"
+        ),
+        homes=(
+            Home("parser/_all_of_values.py", "one_member_site"),
+            Home("parser/_all_of_values.py", "OneMemberSite"),
+        ),
+        core=(
+            "`parser/_all_of_values.py`: `one_member_site` (`OneMemberSite`: `lone_member`, `ref_member`, "
+            "`member_ref`, `class_ref`)"
+        ),
+        callers=(
+            Caller("parser/jsonschema.py", "JsonSchemaParser._parse_all_of_single_ref"),
+            Caller("parser/jsonschema.py", "JsonSchemaParser._parse_all_of_field_item"),
+            Caller("parser/jsonschema.py", "JsonSchemaParser._types_all_of_site"),
+        ),
+    ),
+    DecisionHome(
+        decision=(
             "where a schema object's null comes from (a `type` of null or a `type` list holding null, an "
             "`anyOf`/`oneOf` member typed null, `nullable`, a null `enum` value) and what each L1 site reads from it; "
             "OpenAPI passes `nullable` under `--strict-nullable` as a fact (a marker the first `_get_data_type` call "
