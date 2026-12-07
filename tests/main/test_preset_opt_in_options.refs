@@ -20,6 +20,8 @@ keep-bases-beside-generic-base-class-command-line	main/preset_opt_in_options/pre
 keep-bases-beside-generic-base-class-pyproject	main/preset_opt_in_options/preset_option_turned_off[keep-bases-beside-generic-base-class-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[keep-bases-beside-generic-base-class-command-line].model.py
 keep-constrained-map-roots-as-classes-command-line	main/preset_opt_in_options/preset_option_turned_off[keep-constrained-map-roots-as-classes-command-line].model.py
 keep-constrained-map-roots-as-classes-pyproject	main/preset_opt_in_options/preset_option_turned_off[keep-constrained-map-roots-as-classes-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[keep-constrained-map-roots-as-classes-command-line].model.py
+keep-discriminators-on-collapsed-root-models-command-line	main/preset_opt_in_options/preset_option_turned_off[keep-discriminators-on-collapsed-root-models-command-line].model.py
+keep-discriminators-on-collapsed-root-models-pyproject	main/preset_opt_in_options/preset_option_turned_off[keep-discriminators-on-collapsed-root-models-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[keep-discriminators-on-collapsed-root-models-command-line].model.py
 keep-null-of-nullable-items-command-line	main/preset_opt_in_options/preset_option_turned_off[keep-null-of-nullable-items-command-line].model.py
 keep-null-of-nullable-items-pyproject	main/preset_opt_in_options/preset_option_turned_off[keep-null-of-nullable-items-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[keep-null-of-nullable-items-command-line].model.py
 keep-root-model-bases-of-fieldless-children-command-line	main/preset_opt_in_options/preset_option_turned_off[keep-root-model-bases-of-fieldless-children-command-line].model.py
@@ -119,6 +121,8 @@ keep-content-parameter-refs-practical	main/preset_opt_in_options/preset_sets_opt
 keep-content-parameter-refs-standard	main/preset_opt_in_options/preset_sets_opt_in_option[keep-content-parameter-refs-standard].model.py
 keep-defaults-of-inherited-required-fields-practical	main/preset_opt_in_options/preset_sets_opt_in_option[keep-defaults-of-inherited-required-fields-practical].model.py
 keep-defaults-of-inherited-required-fields-standard	main/preset_opt_in_options/preset_sets_opt_in_option[keep-defaults-of-inherited-required-fields-standard].model.py
+keep-discriminators-on-collapsed-root-models-practical	main/preset_opt_in_options/preset_sets_opt_in_option[keep-discriminators-on-collapsed-root-models-practical].model.py
+keep-discriminators-on-collapsed-root-models-standard	main/preset_opt_in_options/preset_sets_opt_in_option[keep-discriminators-on-collapsed-root-models-standard].model.py	= main/preset_opt_in_options/preset_sets_opt_in_option[keep-discriminators-on-collapsed-root-models-practical].model.py
 keep-enum-literal-aliases-practical	main/preset_opt_in_options/preset_sets_opt_in_option[keep-enum-literal-aliases-practical].model.py
 keep-enum-literal-aliases-standard	main/preset_opt_in_options/preset_sets_opt_in_option[keep-enum-literal-aliases-standard].model.py	= main/preset_opt_in_options/preset_sets_opt_in_option[keep-enum-literal-aliases-practical].model.py
 keep-enum-member-values-practical	main/preset_opt_in_options/preset_sets_opt_in_option[keep-enum-member-values-practical].model.py

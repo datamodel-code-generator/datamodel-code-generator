@@ -30,6 +30,7 @@
 | [`--keep-bases-of-typed-dicts-listed-before-their-parents`](#keep-bases-of-typed-dicts-listed-before-their-parents) | Keep the generated bases of a TypedDict listed before its pa... |
 | [`--keep-constrained-root-models-in-every-container`](#keep-constrained-root-models-in-every-container) | Keep constrained root models named in every container of a h... |
 | [`--keep-defaults-of-inherited-required-fields`](#keep-defaults-of-inherited-required-fields) | Keep under `--use-default` the default of a property only an... |
+| [`--keep-discriminators-on-collapsed-root-models`](#keep-discriminators-on-collapsed-root-models) | Keep the discriminator of a discriminated union root model w... |
 | [`--keep-enum-literal-aliases`](#keep-enum-literal-aliases) | Keep a named enum written as a Literal type alias named unde... |
 | [`--keep-false-dataclass-arguments`](#keep-false-dataclass-arguments) | Write every dataclass decorator argument set to false. |
 | [`--keep-field-defaults-off-branch-roots`](#keep-field-defaults-off-branch-roots) | Leave a property's default off the root models extracted fro... |
@@ -4425,6 +4426,235 @@ dataclasses and msgspec make the required fields after it keyword-only, as for a
             own: Own | None = None
             grandchild: Grandchild | None = None
             inline_member: InlineMember | None = None
+        ```
+
+        <!-- fmt: on -->
+
+---
+
+## `--keep-discriminators-on-collapsed-root-models` {#keep-discriminators-on-collapsed-root-models}
+
+Keep the discriminator of a discriminated union root model wherever collapse inlines it.
+
+`--collapse-root-models` writes the union of a root model with a `discriminator` at each site that names it. A field
+that names the root model, and a list item, keep `Field(discriminator=...)`; earlier releases wrote the plain union
+at every other site: beside null (`anyOf: [$ref, {type: null}]`) or other types, as a map value, or as a list item
+that admits null. Pydantic then tries each variant in turn, reports every variant's error for a wrong tag, and the
+JSON Schema of the model has no discriminator. With this option those sites write
+`Annotated[A | B, Field(discriminator='kind')]`, so Pydantic picks the variant by its tag and reports
+`union_tag_invalid` or `union_tag_not_found`. Valid payloads parse to the same values.
+
+!!! tip "Usage"
+
+    ```bash
+    datamodel-codegen --input collapse_nested_discriminators.yaml --collapse-root-models --keep-discriminators-on-collapsed-root-models # (1)!
+    ```
+
+    1. :material-arrow-left: `--keep-discriminators-on-collapsed-root-models` - the option documented here
+
+??? example "Examples"
+
+    **Input Schema:**
+
+    ```yaml
+    openapi: 3.1.0
+    info: {title: Collapsed discriminated unions at nested sites, version: "1"}
+    paths: {}
+    components:
+      schemas:
+        A:
+          type: object
+          required: [kind]
+          properties:
+            kind: {const: a}
+        B:
+          type: object
+          required: [kind]
+          properties:
+            kind: {const: b}
+        D:
+          oneOf:
+            - $ref: '#/components/schemas/A'
+            - $ref: '#/components/schemas/B'
+          discriminator: {propertyName: kind}
+        Mapped:
+          oneOf:
+            - $ref: '#/components/schemas/A'
+            - $ref: '#/components/schemas/B'
+          discriminator:
+            propertyName: kind
+            mapping:
+              a: '#/components/schemas/A'
+              b: '#/components/schemas/B'
+        WithNull:
+          oneOf:
+            - $ref: '#/components/schemas/A'
+            - $ref: '#/components/schemas/B'
+            - type: "null"
+          discriminator: {propertyName: kind}
+        Alias:
+          $ref: '#/components/schemas/D'
+        Note:
+          type: object
+          properties:
+            text: {type: string}
+        Row:
+          type: object
+          properties:
+            f:
+              anyOf:
+                - $ref: '#/components/schemas/D'
+                - type: "null"
+        Sites:
+          type: object
+          properties:
+            plain:
+              $ref: '#/components/schemas/D'
+            items:
+              type: array
+              items: {$ref: '#/components/schemas/D'}
+            oneOfNull:
+              oneOf:
+                - $ref: '#/components/schemas/D'
+                - type: "null"
+            mappedNull:
+              anyOf:
+                - $ref: '#/components/schemas/Mapped'
+                - type: "null"
+            ownNull:
+              anyOf:
+                - $ref: '#/components/schemas/WithNull'
+                - type: "null"
+            aliasNull:
+              anyOf:
+                - $ref: '#/components/schemas/Alias'
+                - type: "null"
+            nullableItems:
+              type: array
+              items:
+                anyOf:
+                  - $ref: '#/components/schemas/D'
+                  - type: "null"
+            values:
+              type: object
+              additionalProperties: {$ref: '#/components/schemas/D'}
+            nullableValues:
+              type: object
+              additionalProperties:
+                anyOf:
+                  - $ref: '#/components/schemas/D'
+                  - type: "null"
+            aliasValues:
+              type: object
+              additionalProperties: {$ref: '#/components/schemas/Alias'}
+            besideString:
+              anyOf:
+                - $ref: '#/components/schemas/D'
+                - type: string
+            besideModel:
+              anyOf:
+                - $ref: '#/components/schemas/D'
+                - $ref: '#/components/schemas/Note'
+    ```
+
+    **Output:**
+
+    === "With Option"
+
+        <!-- fmt: off -->
+
+        ```python
+        # generated by datamodel-codegen:
+        #   filename:  collapse_nested_discriminators.yaml
+
+        from __future__ import annotations
+
+        from typing import Annotated, Literal
+
+        from pydantic import BaseModel, Field
+
+
+        class A(BaseModel):
+            kind: Literal['a']
+
+
+        class B(BaseModel):
+            kind: Literal['b']
+
+
+        class Note(BaseModel):
+            text: str | None = None
+
+
+        class Row(BaseModel):
+            f: Annotated[A | B, Field(discriminator='kind')] | None = None
+
+
+        class Sites(BaseModel):
+            plain: A | B | None = Field(None, discriminator='kind')
+            items: list[Annotated[A | B, Field(discriminator='kind')]] | None = None
+            oneOfNull: Annotated[A | B, Field(discriminator='kind')] | None = None
+            mappedNull: Annotated[A | B, Field(discriminator='kind')] | None = None
+            ownNull: Annotated[A | B, Field(discriminator='kind')] | None = None
+            aliasNull: Annotated[A | B, Field(discriminator='kind')] | None = None
+            nullableItems: list[Annotated[A | B, Field(discriminator='kind')] | None] | None = (
+                None
+            )
+            values: dict[str, Annotated[A | B, Field(discriminator='kind')]] | None = None
+            nullableValues: (
+                dict[str, Annotated[A | B, Field(discriminator='kind')] | None] | None
+            ) = None
+            aliasValues: dict[str, Annotated[A | B, Field(discriminator='kind')]] | None = None
+            besideString: str | Annotated[A | B, Field(discriminator='kind')] | None = None
+            besideModel: Note | Annotated[A | B, Field(discriminator='kind')] | None = None
+        ```
+
+        <!-- fmt: on -->
+
+    === "Without Option"
+
+        <!-- fmt: off -->
+
+        ```python
+        # generated by datamodel-codegen:
+        #   filename:  collapse_nested_discriminators.yaml
+
+        from __future__ import annotations
+
+        from typing import Annotated, Literal
+
+        from pydantic import BaseModel, Field
+
+
+        class A(BaseModel):
+            kind: Literal['a']
+
+
+        class B(BaseModel):
+            kind: Literal['b']
+
+
+        class Note(BaseModel):
+            text: str | None = None
+
+
+        class Row(BaseModel):
+            f: A | B | None = None
+
+
+        class Sites(BaseModel):
+            plain: A | B | None = Field(None, discriminator='kind')
+            items: list[Annotated[A | B, Field(discriminator='kind')]] | None = None
+            oneOfNull: A | B | None = None
+            mappedNull: A | B | None = None
+            ownNull: A | B | None = None
+            aliasNull: A | B | None = None
+            nullableItems: list[A | B | None] | None = None
+            values: dict[str, A | B] | None = None
+            nullableValues: dict[str, A | B | None] | None = None
+            aliasValues: dict[str, A | B] | None = None
+            besideString: str | A | B | None = None
+            besideModel: Note | A | B | None = None
         ```
 
         <!-- fmt: on -->

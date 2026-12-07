@@ -1,0 +1,17 @@
+[[change]]
+id = "collapse-shared-member-map-keys"
+category = "harness"
+title = "Pin the map key union that --keep-shared-members-on-collapsed-root-models keeps"
+summary = "Tests only: a map keyed by a root union whose member names another root model, under --collapse-root-models with and without --keep-shared-members-on-collapsed-root-models, with the verdicts of its payloads; the package writes the same output."
+refs = ["#1"]
+covers = [
+    "main/jsonschema/collapse_shared_members/collapse_shared_member_map_keys[keep].payloads.txt",
+    "main/jsonschema/collapse_shared_members/collapse_shared_member_map_keys[keep].py",
+    "main/jsonschema/collapse_shared_members/collapse_shared_member_map_keys[released].payloads.txt",
+    "main/jsonschema/collapse_shared_members/collapse_shared_member_map_keys[released].py",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_j~cd9c81d2.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_jsonschema_~6dc1d106.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~3111e1a7.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_collapse_shared_member_map_keys.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_collapse_shared_member_map_keys.json].errors.txt",
+]

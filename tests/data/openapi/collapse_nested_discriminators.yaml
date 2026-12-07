@@ -1,0 +1,98 @@
+openapi: 3.1.0
+info: {title: Collapsed discriminated unions at nested sites, version: "1"}
+paths: {}
+components:
+  schemas:
+    A:
+      type: object
+      required: [kind]
+      properties:
+        kind: {const: a}
+    B:
+      type: object
+      required: [kind]
+      properties:
+        kind: {const: b}
+    D:
+      oneOf:
+        - $ref: '#/components/schemas/A'
+        - $ref: '#/components/schemas/B'
+      discriminator: {propertyName: kind}
+    Mapped:
+      oneOf:
+        - $ref: '#/components/schemas/A'
+        - $ref: '#/components/schemas/B'
+      discriminator:
+        propertyName: kind
+        mapping:
+          a: '#/components/schemas/A'
+          b: '#/components/schemas/B'
+    WithNull:
+      oneOf:
+        - $ref: '#/components/schemas/A'
+        - $ref: '#/components/schemas/B'
+        - type: "null"
+      discriminator: {propertyName: kind}
+    Alias:
+      $ref: '#/components/schemas/D'
+    Note:
+      type: object
+      properties:
+        text: {type: string}
+    Row:
+      type: object
+      properties:
+        f:
+          anyOf:
+            - $ref: '#/components/schemas/D'
+            - type: "null"
+    Sites:
+      type: object
+      properties:
+        plain:
+          $ref: '#/components/schemas/D'
+        items:
+          type: array
+          items: {$ref: '#/components/schemas/D'}
+        oneOfNull:
+          oneOf:
+            - $ref: '#/components/schemas/D'
+            - type: "null"
+        mappedNull:
+          anyOf:
+            - $ref: '#/components/schemas/Mapped'
+            - type: "null"
+        ownNull:
+          anyOf:
+            - $ref: '#/components/schemas/WithNull'
+            - type: "null"
+        aliasNull:
+          anyOf:
+            - $ref: '#/components/schemas/Alias'
+            - type: "null"
+        nullableItems:
+          type: array
+          items:
+            anyOf:
+              - $ref: '#/components/schemas/D'
+              - type: "null"
+        values:
+          type: object
+          additionalProperties: {$ref: '#/components/schemas/D'}
+        nullableValues:
+          type: object
+          additionalProperties:
+            anyOf:
+              - $ref: '#/components/schemas/D'
+              - type: "null"
+        aliasValues:
+          type: object
+          additionalProperties: {$ref: '#/components/schemas/Alias'}
+        besideString:
+          anyOf:
+            - $ref: '#/components/schemas/D'
+            - type: string
+        besideModel:
+          anyOf:
+            - $ref: '#/components/schemas/D'
+            - $ref: '#/components/schemas/Note'

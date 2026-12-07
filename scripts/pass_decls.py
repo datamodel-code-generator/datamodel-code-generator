@@ -607,7 +607,7 @@ COLLAPSE_ROOT_MODELS = PassDecl(
     Phase.MODULES,
     Scope.MODULE,
     PassKind.TRANSFORM,
-    reads=_facts(Fact.FIELD_TYPES, Fact.CONSTRAINTS, Fact.MODEL_KIND, RenderFact.PLANS),
+    reads=_facts(Fact.FIELD_TYPES, Fact.CONSTRAINTS, Fact.MODEL_KIND, Fact.DISCRIMINATOR_TAGS, RenderFact.PLANS),
     writes=_facts(
         Fact.FIELD_TYPES,
         Fact.CONSTRAINTS,

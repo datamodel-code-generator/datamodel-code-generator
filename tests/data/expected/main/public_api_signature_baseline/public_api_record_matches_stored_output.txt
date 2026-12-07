@@ -325,7 +325,7 @@ class DirectoryChangedFile(NamedTuple)
     diff_lines: list[str]
 EXCLUDED_CONFIG_OPTIONS: frozenset[str] = COMMAND_DESTS | {'check', 'diff_against', 'debug', 'disable_warnings', 'list_deprecations', 'list_experimental', 'watch', 'watch_delay'}
     uses COMMAND_DESTS: Final = frozenset((option.dest for option in OPTIONS if not option.config))
-    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 330>
+    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 331>
     uses JSON_SCHEMA_NAMES: Final = tuple(_JSON_SCHEMAS)
     uses DEFAULT_WATCH_DELAY: Final = 0.5
     uses _JSON_SCHEMAS: Final[Mapping[str, _JsonSchemaSource]] = MappingProxyType({'config': _JsonSchemaSource('json_config', 'json_config_json_schema', 'argv'), 'generate-prompt': _JsonSchemaSource('prompt', 'generate_prompt_json_schema', 'parsed'), 'generation': _JsonSchemaSource('_structured_output', 'generation_output_json_schema', 'argv'), 'model-metadata': _JsonSchemaSource('model_metadata', 'model_metadata_json_schema', 'argv'), 'recommend-options': _JsonSchemaSource('_structured_output', 'recommend_options_json_schema', 'main'), 'structured-output': _JsonSchemaSource('_structured_output', 'structured_output_json_schema', 'argv')})
@@ -605,6 +605,7 @@ class BaseGenerateConfig(BaseModel)
     keep_enum_literal_aliases: bool = False
     keep_reference_null_on_collapsed_root_models: bool = False
     keep_shared_members_on_collapsed_root_models: bool = False
+    keep_discriminators_on_collapsed_root_models: bool = False
     collapse_constrained_root_models_as_annotated: bool = False
     remove_unused_models_beside_type_overrides: bool = False
     keep_self_referencing_array_items: bool = False
@@ -744,7 +745,7 @@ class CLIOptionMeta
     requires: tuple[CLIOptionRelation, ...] = ()
     conflicts: tuple[CLIOptionRelation, ...] = ()
 CLI_OPTION_META: dict[str, CLIOptionMeta] = _with_relation_rows(_documented_options(OPTIONS))
-    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 330>
+    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 331>
     uses JSON_SCHEMA_NAMES: Final = tuple(_JSON_SCHEMAS)
     uses DEFAULT_WATCH_DELAY: Final = 0.5
     uses _JSON_SCHEMAS: Final[Mapping[str, _JsonSchemaSource]] = MappingProxyType({'config': _JsonSchemaSource('json_config', 'json_config_json_schema', 'argv'), 'generate-prompt': _JsonSchemaSource('prompt', 'generate_prompt_json_schema', 'parsed'), 'generation': _JsonSchemaSource('_structured_output', 'generation_output_json_schema', 'argv'), 'model-metadata': _JsonSchemaSource('model_metadata', 'model_metadata_json_schema', 'argv'), 'recommend-options': _JsonSchemaSource('_structured_output', 'recommend_options_json_schema', 'main'), 'structured-output': _JsonSchemaSource('_structured_output', 'structured_output_json_schema', 'argv')})
@@ -994,6 +995,7 @@ class ParserConfig(BaseModel)
     keep_enum_literal_aliases: bool = False
     keep_reference_null_on_collapsed_root_models: bool = False
     keep_shared_members_on_collapsed_root_models: bool = False
+    keep_discriminators_on_collapsed_root_models: bool = False
     collapse_constrained_root_models_as_annotated: bool = False
     remove_unused_models_beside_type_overrides: bool = False
     keep_self_referencing_array_items: bool = False
@@ -3492,6 +3494,7 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT])
     self.keep_enum_literal_aliases
     self.keep_reference_null_on_collapsed_root_models
     self.keep_shared_members_on_collapsed_root_models
+    self.keep_discriminators_on_collapsed_root_models
     self.collapse_constrained_root_models_as_annotated
     self.remove_unused_models_beside_type_overrides
     self.keep_self_referencing_array_items
@@ -5180,7 +5183,7 @@ class OptionMetadataPayload(_Payload)
     deprecated_message: str | None
 PROMPT_EXCLUDED_OPTIONS: frozenset[str] = COMMAND_DESTS - {'profile', 'job', 'all_jobs', 'ignore_pyproject', 'fail_on_multi_module_stdout'}
     uses COMMAND_DESTS: Final = frozenset((option.dest for option in OPTIONS if not option.config))
-    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 330>
+    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 331>
     uses JSON_SCHEMA_NAMES: Final = tuple(_JSON_SCHEMAS)
     uses DEFAULT_WATCH_DELAY: Final = 0.5
     uses _JSON_SCHEMAS: Final[Mapping[str, _JsonSchemaSource]] = MappingProxyType({'config': _JsonSchemaSource('json_config', 'json_config_json_schema', 'argv'), 'generate-prompt': _JsonSchemaSource('prompt', 'generate_prompt_json_schema', 'parsed'), 'generation': _JsonSchemaSource('_structured_output', 'generation_output_json_schema', 'argv'), 'model-metadata': _JsonSchemaSource('model_metadata', 'model_metadata_json_schema', 'argv'), 'recommend-options': _JsonSchemaSource('_structured_output', 'recommend_options_json_schema', 'main'), 'structured-output': _JsonSchemaSource('_structured_output', 'structured_output_json_schema', 'argv')})
@@ -5202,7 +5205,7 @@ def option_arguments(field: str, value: object, *, negative: Callable[[str], str
     # identity datamodel_code_generator._option_names.option_arguments
 
 [datamodel_code_generator.prompt_data]
-OPTION_DESCRIPTIONS: dict[str, str] = <dict of 326>
+OPTION_DESCRIPTIONS: dict[str, str] = <dict of 327>
 
 [datamodel_code_generator.python_literal]
 class PythonCode(str)
@@ -6229,6 +6232,7 @@ class ParserConfigDict(TypedDict)
     keep_enum_literal_aliases: NotRequired[bool]
     keep_reference_null_on_collapsed_root_models: NotRequired[bool]
     keep_shared_members_on_collapsed_root_models: NotRequired[bool]
+    keep_discriminators_on_collapsed_root_models: NotRequired[bool]
     collapse_constrained_root_models_as_annotated: NotRequired[bool]
     remove_unused_models_beside_type_overrides: NotRequired[bool]
     keep_self_referencing_array_items: NotRequired[bool]
@@ -6675,6 +6679,7 @@ class BaseGenerateConfig(TypedDict)
     keep_enum_literal_aliases: NotRequired[bool]
     keep_reference_null_on_collapsed_root_models: NotRequired[bool]
     keep_shared_members_on_collapsed_root_models: NotRequired[bool]
+    keep_discriminators_on_collapsed_root_models: NotRequired[bool]
     collapse_constrained_root_models_as_annotated: NotRequired[bool]
     remove_unused_models_beside_type_overrides: NotRequired[bool]
     keep_self_referencing_array_items: NotRequired[bool]

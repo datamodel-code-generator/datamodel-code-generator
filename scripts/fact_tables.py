@@ -432,7 +432,7 @@ ATTRIBUTE_FACTS: tuple[AttributeFact, ...] = (
         FactKind.FACT,
         (Fact.DISCRIMINATOR_TAGS,),
         Phase.MODULES,
-        store_ops=("drop_field_discriminator", "set_type_discriminator"),
+        store_ops=("drop_field_discriminator", "set_inlined_discriminator", "set_type_discriminator"),
     ),
     AttributeFact(
         "DataType",

@@ -83,6 +83,7 @@ from datamodel_code_generator.model.base import (
 )
 from datamodel_code_generator.parser._facts import Phase
 from datamodel_code_generator.parser._passes._keys import (
+    _INLINED_SITE_KEY,
     _RAW_SCHEMA_DEFAULT_KEY,
     _RAW_SCHEMA_DEFAULT_UNDEFINED,
     _RAW_SCHEMA_EXPLICIT_FIELD_EXTRAS_KEY,
@@ -237,6 +238,7 @@ NO_SITE_EFFECT: frozenset[str] = frozenset({
     "set_field_extras",
     "set_field_identity",
     "set_field_runtime_default",
+    "set_inlined_discriminator",
     "set_module_models",
     "set_type_discriminator",
     "set_type_expressions",
@@ -2065,6 +2067,16 @@ class GenerationStore:  # noqa: PLR0904
         bump_node(data_type)
 
     @staticmethod
+    def set_inlined_discriminator(data_type: DataType, discriminator: str, site: object) -> None:
+        """Write the discriminator of the union collapse inlines as ``data_type`` and the union site it is of.
+
+        Every holder of the type sees both; ``inlined_site`` reads the site.
+        """
+        data_type.discriminator = discriminator
+        data_type.__dict__[_INLINED_SITE_KEY] = site
+        bump_node(data_type)
+
+    @staticmethod
     def drop_union_operator(data_type: DataType) -> None:
         """Join the members of a data type with ``Union`` instead of ``|``, which every holder of the type sees."""
         data_type.use_union_operator = False
@@ -2890,6 +2902,10 @@ class GraphBuilder:
     def set_type_discriminator(self, data_type: DataType, discriminator: str | None) -> None:
         """Write the discriminator of a data type, or none, which every holder of the type sees."""
         self._store.set_type_discriminator(data_type, discriminator)
+
+    def set_inlined_discriminator(self, data_type: DataType, discriminator: str, site: object) -> None:
+        """Write the discriminator of the union collapse inlines as ``data_type`` and the union site it is of."""
+        self._store.set_inlined_discriminator(data_type, discriminator, site)
 
     def swap_data_type(self, data_type: DataType, new_data_type: DataType, *, refresh: Refresh = "now") -> None:
         """Put ``new_data_type`` where ``data_type`` is in its parent: a field's type or a member of a data type."""

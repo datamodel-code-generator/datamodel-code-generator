@@ -3300,6 +3300,29 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         ),
     ),
     LegacyRow(
+        "legacy-collapse-discriminator-in-list-items-only",
+        (
+            "without `--keep-discriminators-on-collapsed-root-models`, the union of a discriminated union root model "
+            "that `--collapse-root-models` inlines keeps `discriminator=` only as a list item, so beside null or "
+            "other types, as a map value or as a list item admitting null it is the plain union `A | B` "
+            "(`parser/_passes/modules.py:inlined_root_discriminator`)"
+        ),
+        fix=KEEP,
+        witness=(
+            "--input",
+            "tests/data/openapi/collapse_nested_discriminators.yaml",
+            "--input-file-type",
+            "openapi",
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--collapse-root-models",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+        ),
+        option="--keep-discriminators-on-collapsed-root-models",
+    ),
+    LegacyRow(
         "legacy-inherited-enum-by-default-name",
         (
             "the check of a discriminated union finds the Enum typing the tag field a variant inherits by the Python "
