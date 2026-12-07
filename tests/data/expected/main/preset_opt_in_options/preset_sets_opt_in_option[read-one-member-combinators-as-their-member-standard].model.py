@@ -77,4 +77,8 @@ class Model(BaseModel):
         Choice | None, Field(alias='sameEnum', description='the same choice')
     ] = None
     subset_enum: Annotated[Literal['a'] | None, Field(alias='subsetEnum')] = None
+    true_only: Annotated[str | None, Field(alias='trueOnly', max_length=3)] = None
+    meta_only: Annotated[
+        int | None, Field(alias='metaOnly', description='a bounded integer', le=3)
+    ] = None
     node: Annotated[Node | None, Field(description='a node')] = None

@@ -83,5 +83,8 @@ class Model(BaseModel):
     same_enum: Annotated[Choice | None, Field(alias='sameEnum')] = None
     """the same choice"""
     subset_enum: Annotated[Literal['a'] | None, Field(alias='subsetEnum')] = None
+    true_only: Annotated[str | None, Field(alias='trueOnly', max_length=3)] = None
+    meta_only: Annotated[int | None, Field(alias='metaOnly', le=3)] = None
+    """a bounded integer"""
     node: Node | None = None
     """a node"""

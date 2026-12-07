@@ -1408,6 +1408,8 @@ to a model (an allOf of it is a subclass), a `$ref` with value keywords beside i
         "refEnum": {"allOf": [{"$ref": "#/$defs/Choice", "enum": ["a"]}]},
         "sameEnum": {"allOf": [{"$ref": "#/$defs/Choice"}], "enum": ["a", "b"], "description": "the same choice"},
         "subsetEnum": {"allOf": [{"$ref": "#/$defs/Choice"}], "enum": ["a"]},
+        "trueOnly": {"allOf": [true], "type": "string", "maxLength": 3},
+        "metaOnly": {"oneOf": [{"description": "an inner note"}], "type": "integer", "maximum": 3, "description": "a bounded integer"},
         "node": {"anyOf": [{"$dynamicRef": "#node"}], "description": "a node"}
       },
       "$defs": {
@@ -1493,6 +1495,8 @@ to a model (an allOf of it is a subclass), a `$ref` with value keywords beside i
             refEnum: Choice | None = None
             sameEnum: Choice | None = Field(None, description='the same choice')
             subsetEnum: SubsetEnum | None = None
+            trueOnly: str | None = Field(None, max_length=3)
+            metaOnly: int | None = Field(None, description='a bounded integer', le=3)
             node: Node | None = Field(None, description='a node')
         ```
 
@@ -1555,6 +1559,8 @@ to a model (an allOf of it is a subclass), a `$ref` with value keywords beside i
             refEnum: Choice | None = None
             sameEnum: Choice | None = Field(None, description='the same choice')
             subsetEnum: Choice | None = None
+            trueOnly: str | None = Field(None, max_length=3)
+            metaOnly: int | None = Field(None, description='a bounded integer')
             node: Node | None = Field(None, description='a node')
         ```
 
