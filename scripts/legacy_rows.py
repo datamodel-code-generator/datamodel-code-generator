@@ -3334,7 +3334,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "sites keep that form too: a "
             "`$ref` member to a model (an allOf of it is a subclass), a `$ref` member with value keywords beside it, a "
             "`$dynamicRef` or `$recursiveRef` member, and a `$ref` member beside `nullable` only, whose site would "
-            "lose the target's bounds under `--strict-nullable` (#7846)"
+            "lose the target's bounds under `--strict-nullable` (#7846); an allOf of one `patternProperties` object "
+            "is written as an empty model without it, and with it as the pattern-key dict the object is written as in "
+            "its place, which rejects keys no pattern names unless `--generate-schema-validators` is given"
         ),
         fix=KEEP,
         witness=(

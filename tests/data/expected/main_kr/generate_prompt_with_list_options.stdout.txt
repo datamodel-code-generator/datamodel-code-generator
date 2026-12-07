@@ -692,9 +692,13 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         --field-constraints and --collapse-root-models, the
                         items of a wrapped array keep their constraints, a
                         bound beside the combinator applies, and a type beside
-                        an allOf of true or {} applies. A member that is a
-                        $ref to a model (where an allOf of it is a subclass),
-                        a $ref with value keywords beside it, a $dynamicRef or
+                        an allOf of true or {} applies. An allOf of one
+                        patternProperties object is written as the pattern-key
+                        dict the object is written as in its place, which
+                        rejects keys no pattern names unless --generate-
+                        schema-validators is given. A member that is a $ref to
+                        a model (where an allOf of it is a subclass), a $ref
+                        with value keywords beside it, a $dynamicRef or
                         $recursiveRef, and a $ref beside nullable only keep
                         their form. Without it such a site keeps a union,
                         model or wrapper of its own that may leave those
