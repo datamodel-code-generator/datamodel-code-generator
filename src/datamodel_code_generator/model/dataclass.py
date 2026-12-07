@@ -6,18 +6,18 @@ Generates Python dataclasses using the @dataclass decorator.
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, Literal, Optional, cast
+from typing import TYPE_CHECKING, Any, ClassVar, Final, Literal, Optional, cast
 
 from typing_extensions import final, override
 
 from datamodel_code_generator._container_kinds import MAPPINGS
+from datamodel_code_generator._copy_on_change import unchanged
 from datamodel_code_generator._format_types import (
     DateClassType,
     DatetimeClassType,
     PythonVersion,
     PythonVersionMin,
 )
-from datamodel_code_generator._python_syntax import call_text, keyword_argument
 from datamodel_code_generator._records import record
 from datamodel_code_generator._reference_graph import EdgeKind, GraphSnapshot, walk_graph
 from datamodel_code_generator.model import DataModel, DataModelFieldBase, _rebuild_model_with_datamodel_namespace
@@ -51,24 +51,36 @@ from datamodel_code_generator.model._render_plan import (
     written_text,
 )
 from datamodel_code_generator.model.base import (
+    _UNTAKEN,
     UNDEFINED,
+    _ArrayValue,
+    _BuildRow,
+    _built_default,
+    _built_row,
+    _built_sources,
+    _BuiltModel,
     _classify_field_assignment,
-    _default_factory_type_name,
     _default_state,
+    _DefaultConstruction,
+    _DefaultWalker,
     _has_field_assignment,
+    _holds_mutable_part,
+    _MemberUse,
     _model_key_of_model,
     _nested_model_factory,
     _NestedModelFactory,
+    _SelectedValues,
+    _untaken_item,
     _ValueFactory,
     get_effective_fields,
 )
 from datamodel_code_generator.model.imports import IMPORT_DATACLASS, IMPORT_FIELD
 from datamodel_code_generator.model.types import DataTypeManager as _DataTypeManager
-from datamodel_code_generator.python_literal import represent_python_value
+from datamodel_code_generator.types import _takes_json_scalar
 
 if TYPE_CHECKING:
     from collections import defaultdict
-    from collections.abc import Collection, Iterator, Mapping, Sequence
+    from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
     from pathlib import Path
 
     from datamodel_code_generator.enums import DataclassArguments
@@ -147,79 +159,196 @@ def _iter_nested_mapping_default_sources(model: DataClass) -> Iterator[DataClass
             yield from _nested_dataclass_sources(field.data_type)
 
 
-def _has_recursive_nested_mapping_default(model: DataClass) -> bool:
+def _has_recursive_nested_mapping_default(
+    model: DataClass, materialized: Callable[[DataClass], Iterable[DataClass]] = _iter_nested_mapping_default_sources
+) -> bool:
     """Return whether materializing model defaults would recurse through mapping factories.
 
     True when a mapping-default edge path from model reaches a model path already on it: when a walk through the
-    snapshot of the models that mapping defaults materialize meets two models of one path, or one model twice.
+    snapshot of the models that mapping defaults materialize meets two models of one path, or one model twice. The
+    models the defaults of a model materialize are those ``materialized`` yields for it.
     """
     walk = walk_graph(
         GraphSnapshot.MAPPING_DEFAULTS,
         EdgeKind.MAPPING_DEFAULT,
         (model,),
         _model_key_of_model,
-        _iter_nested_mapping_default_sources,
+        materialized,
     )
     return walk.graph.meets_a_group_twice(walk.node_of, lambda key: walk.node_of[key].path, (EdgeKind.MAPPING_DEFAULT,))
 
 
-@final
-@record(eq=False)
-class _NestedDataclassFactory:
-    """The default factory that builds a nested dataclass from a mapping default: ``lambda: Model(a=1)``.
-
-    Its text names the model as the module finally names it.
-    """
-
-    data_type: DataType
-    arguments: tuple[str, ...]
-
-    @override
-    def __str__(self) -> str:
-        """Return the factory as the field's call writes it."""
-        return f"lambda: {call_text(_default_factory_type_name(self.data_type), self.arguments)}"
-
-
 def _build_nested_dataclass_default_factory(
-    data_type: DataType, default: dict[Any, Any]
-) -> _NestedDataclassFactory | None:
-    """Build one valid dataclass constructor factory candidate."""
+    data_type: DataType, default: dict[Any, Any], *, schema_names_only: bool = False
+) -> tuple[DataClass, tuple[tuple[DataModelFieldBase, object], ...]] | None:
+    """Return the dataclass a node of a type names and the field each item of an object default sets, if it builds one.
+
+    The object builds the dataclass when each of its keys names a constructor field of it once, it sets every field
+    without a default, and building the defaults of the dataclass's fields does not build the dataclass again
+    (``_has_recursive_nested_mapping_default``). A key names a field by its schema name, or, unless
+    ``schema_names_only``, by its own name (row ``legacy-defaults-build-only-the-field-model``).
+    """
     if not (data_type.reference and isinstance(source := data_type.reference.source, DataClass)):
         return None
-    field_names: dict[str, str] = {}
-    original_names: dict[str, str] | None = None
+    fields: dict[str, DataModelFieldBase] = {}
     required_names: set[str] = set()
     has_nested_mapping_default = False
     for model_field in get_effective_fields(source):
         if model_field.name is None or not field_participates_in_constructor(model_field):
             continue
-        field_names[model_field.name] = model_field.name
-        if model_field.original_name is not None:
-            if original_names is None:
-                original_names = {}
-            original_names[model_field.original_name] = model_field.name
+        fields[model_field.name] = model_field
         if not _has_constructor_default(model_field):
             required_names.add(model_field.name)
         has_nested_mapping_default = has_nested_mapping_default or (
             isinstance(model_field.default, dict) and bool(_nested_dataclass_sources(model_field.data_type))
         )
-    arguments: list[str] = []
+    names = {name: name for name, field in fields.items() if not schema_names_only or field.original_name is None}
+    names.update({field.original_name: name for name, field in fields.items() if field.original_name is not None})
+    arguments: list[tuple[DataModelFieldBase, object]] = []
     used_field_names: set[str] | None = set() if len(default) > 1 else None
     for name, value in default.items():
-        field_name = original_names.get(name) if original_names is not None else None
-        if field_name is None and (field_name := field_names.get(name)) is None:
+        if (field_name := names.get(name)) is None:
             return None
         if used_field_names is not None:
             if field_name in used_field_names:
                 return None
             used_field_names.add(field_name)
         required_names.discard(field_name)
-        arguments.append(keyword_argument(field_name, represent_python_value(value)))
+        arguments.append((fields[field_name], value))
     if required_names:
         return None
     if has_nested_mapping_default and _has_recursive_nested_mapping_default(source):
         return None
-    return _NestedDataclassFactory(data_type, tuple(arguments))
+    return source, tuple(arguments)
+
+
+@final
+@record(eq=False)
+class _DataclassConstruction(_DefaultConstruction):
+    """How a dataclass module takes a default: as the Python values that build the dataclasses it holds.
+
+    Nothing validates the default, so the module writes the values the field's type reads. Read whole (every depth,
+    ``--deserialize-default-values model``): an object for a dataclass is the call that builds it (``_BuiltModel``)
+    where its keys name the dataclass's constructor fields by their schema names, each once, and set every field
+    without a default (``_build_nested_dataclass_default_factory``), each argument read the same way; an enum value is
+    its member where ``enum`` is selected (``_MemberUse``); a leaf takes the Python value a selected descriptor's
+    recipe gives (``selected``), else the values of its JSON kind (``_takes_json_scalar``). A union takes the value one
+    member builds something of, or as it is where no member builds and one takes it; an object beside a mapping member
+    is read by the mapping members alone. An array of a tuple type is a tuple, a tuple with a type per position takes
+    an array of its length. A value another kind of type reads, or one no member takes, is ``_UNTAKEN``.
+    """
+
+    selected: _SelectedValues
+
+    @override
+    def enum_value(self, node: DataType, target: DataModel, value: object) -> object:
+        """Return the member the value names where ``enum`` is selected, the value itself otherwise."""
+        return value if (member := self.selected.enum_member(target, value)) is None else _MemberUse(member, node)
+
+    @override
+    def object_value(self, walk: _DefaultWalker, node: DataType, target: DataModel, value: object) -> object:
+        """Return the call that builds the dataclass from the object, or ``_UNTAKEN`` where it builds none."""
+        if (
+            not isinstance(value, dict)
+            or (found := _build_nested_dataclass_default_factory(node, value, schema_names_only=True)) is None
+        ):
+            return _UNTAKEN
+        arguments: list[tuple[DataModelFieldBase, object]] = []
+        for field, item in found[1]:
+            if (argument := walk.read(field.data_type, item, found[0])) is _UNTAKEN:
+                return _UNTAKEN
+            arguments.append((field, argument))
+        return _BuiltModel(node, found[0], tuple(arguments), "every-depth")
+
+    @override
+    def member_value(
+        self, walk: _DefaultWalker, members: Sequence[DataType], value: object, holder: DataModel
+    ) -> object:
+        """Return the value as the one member that builds something of it reads it, a mapping one for an object."""
+        if isinstance(value, dict) and (mappings := [member for member in members if member in MAPPINGS]):
+            members = mappings
+        if len(members) == 1:
+            return walk.read(members[0], value, holder)
+        taken = [read for member in members if (read := walk.read(member, value, holder)) is not _UNTAKEN]
+        if not (built := [read for read in taken if read is not value]):
+            return value if taken else _UNTAKEN
+        return built[0] if len(built) == 1 else _UNTAKEN
+
+    @override
+    def places_value(
+        self, walk: _DefaultWalker, places: Sequence[DataType], value: _ArrayValue, holder: DataModel
+    ) -> object:
+        """Return the tuple of the items read by the types of their positions, for an array of their number."""
+        if len(places) != len(value):
+            return _UNTAKEN
+        items = [walk.read(place, item, holder) for place, item in zip(places, value, strict=True)]
+        return _built_items(value, items, as_tuple=True)
+
+    @override
+    def copied_items(self, node: DataType, value: _ArrayValue, items: list[object]) -> object:
+        """Return the array of the items as read, a tuple for a tuple type (``_built_items``)."""
+        return _built_items(value, items, as_tuple=node.is_tuple)
+
+    @override
+    def other_kind_value(self, walk: _DefaultWalker, node: DataType, value: object, holder: DataModel) -> object:
+        """Return ``_UNTAKEN``: an array or mapping type does not take a value of another kind."""
+        return _UNTAKEN
+
+    @override
+    def leaf_value(self, node: DataType, value: object, holder: DataModel) -> object:
+        """Return the Python value of a selected descriptor's recipe, else the value where its JSON kind fits."""
+        if (converted := self.selected.leaf_value(node, value)) is not None:
+            return converted
+        return value if _takes_json_scalar(node, value) else _UNTAKEN
+
+    @override
+    def released_value(self, field: DataModelFieldBase) -> _BuiltModel | None:
+        """Return the call that builds the dataclass of an object default of a field, as released, if one builds.
+
+        Row ``legacy-defaults-build-only-the-field-model`` (released since 0.72.0): only a default that is one object,
+        of a field whose type is no mapping and has no mapping member, and only where exactly one of the type's members
+        (the type itself where it has none) names a dataclass the object builds by the keys' schema names or own names
+        (``_build_nested_dataclass_default_factory``); the object's values are written as they are.
+        """
+        if not isinstance(default := field.default, dict) or _mapping_annotation(field.data_type):
+            return None
+        built: _BuiltModel | None = None
+        for node in field.data_type.data_types or (field.data_type,):
+            if (found := _build_nested_dataclass_default_factory(node, default)) is None:
+                continue
+            if built is not None:
+                return None
+            built = _BuiltModel(node, found[0], found[1], "legacy-defaults-build-only-the-field-model")
+        return built
+
+    @override
+    def builds_again(self, model: DataModel, read_values: Mapping[int, object]) -> bool:
+        """Return whether building the dataclass builds it again through the released mapping defaults and the values.
+
+        ``_has_recursive_nested_mapping_default`` over the models the released mapping defaults of a dataclass build
+        and those the values read of its fields build: ``__init__`` runs the factory of each field, of an ``init=False``
+        field too.
+        """
+
+        def materialized(source: DataClass) -> Iterator[DataClass]:
+            yield from _iter_nested_mapping_default_sources(source)
+            for field in get_effective_fields(source):
+                if (value := read_values.get(id(field))) is not None:
+                    yield from (built for built in _built_sources(value) if isinstance(built, DataClass))
+
+        return isinstance(model, DataClass) and _has_recursive_nested_mapping_default(model, materialized)
+
+
+def _built_items(value: _ArrayValue, items: list[object], *, as_tuple: bool) -> object:
+    """Return ``_UNTAKEN`` where an item is, else the items as read in the container the type reads.
+
+    That is a tuple where ``as_tuple`` tells the type is one, else a container of ``value``'s own kind; ``value``
+    itself where it is that container and every item is its own.
+    """
+    if _untaken_item(items):
+        return _UNTAKEN
+    kind = tuple if as_tuple else type(value)
+    return value if type(value) is kind and unchanged(items, value) else kind(items)
 
 
 _FIELD_CALL = Why(RuleId("D11.dataclass.field-call"))
@@ -228,6 +357,16 @@ _FIELD_ARGUMENT = RuleId("D11.dataclass.field-argument")
 _KEPT_NONE_DEFAULT = Why(RuleId("D4.default.none-beside-arguments"), keyword="default")
 """A ``None`` default goes into a ``field(...)`` other arguments need, unless ``--strip-default-none`` strips it."""
 _NESTED_MAPPING_FACTORY = Why(RuleId("D4.default.nested-dataclass-from-mapping"), keyword="default")
+_MODEL_INSTANCES_FACTORY = Why(
+    RuleId("D4.default.model-instances"), keyword="default", option="--deserialize-default-values model"
+)
+"""A default holding objects for dataclasses is written as a factory that builds them at every depth."""
+_VALUE_FACTORY_WHY: Final[Mapping[_BuildRow | None, Why]] = {
+    None: MUTABLE_FACTORY,
+    "every-depth": _MODEL_INSTANCES_FACTORY,
+    "legacy-defaults-build-only-the-field-model": _NESTED_MAPPING_FACTORY,
+}
+"""Why a mutable default is written as a factory: by the row of the dataclasses it builds, if any (``_BuiltModel``)."""
 _UNBOUND_FACTORY = Why(RuleId("D4.default.unbound-field-factory"))
 """A field that hides a type its class names writes its default through a factory, so ``dataclasses`` unbinds it."""
 _REQUIRED_INHERITED_INIT_KEY = "_required_inherited_init"
@@ -314,6 +453,12 @@ class DataClass(_DataclassReuseMixin, DataModel):
         with slots is built anew once the name is unbound, and a string would find the slot of that name instead.
         """
         return not self._holds_slots()
+
+    @classmethod
+    @override
+    def _default_construction(cls, selected: _SelectedValues) -> _DataclassConstruction:
+        """Return the construction of dataclass defaults: the module builds the dataclasses a default holds."""
+        return _DataclassConstruction(selected)
 
     @classmethod
     @override
@@ -427,35 +572,29 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         """
         return _nested_model_factory(self, DataClass)
 
-    def _get_default_factory_for_nested_value(self, default: dict[Any, Any]) -> _NestedDataclassFactory | None:
-        """Return the factory that builds a nested dataclass from a mapping default, if exactly one can."""
-        if _mapping_annotation(self.data_type):
-            return None
-        default_factory: _NestedDataclassFactory | None = None
-        for data_type in self.data_type.data_types or (self.data_type,):
-            if (factory := _build_nested_dataclass_default_factory(data_type, default)) is None:
-                continue
-            if default_factory is not None:
-                return None
-            default_factory = factory
-        return default_factory
-
     def _nested_model_factory_argument(self) -> _NestedModelFactory | None:
         """Return the nested model's factory the field writes: optional, no declared factory, a factory found."""
         if self._takes_nested_model_factory() and not self.has_default_factory:
             return self._get_default_factory_for_nested_model()
         return None
 
+    def _written_default(self) -> object:
+        """Return the default the built-in renderer writes: the call that builds its dataclass as released, if any.
+
+        ``self.default`` keeps the object a custom template reads (``_built_default``).
+        """
+        return self.default if (built := _built_default(self)) is None else built
+
     def _field_items(self, nested: _NestedModelFactory | None) -> DataclassItems:
         """Return which ``field()`` arguments the field writes (``dataclass_field_items``) with ``nested`` found."""
-        default = self.default
+        default = self._written_default()
         return dataclass_field_items(
             DataclassItemInputs(
                 extra_keys=tuple(key for key in self.extras if key in self._FIELD_KEYS),
                 init_excluded=excluded_from_init(self),
                 nested_model_factory=nested is not None,
                 default=_default_state(default),
-                container_default=isinstance(default, (list, dict, set)),
+                container_default=_holds_mutable_part(default),
                 strip_default_none=self.strip_default_none,
                 required=requires_value(self),
                 unbound=bool(self.__dict__.get(_UNBOUND_FIELD_KEY)),
@@ -483,12 +622,8 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
                 case "default":
                     args.put(name, self.default, DEFAULT_VALUE)
                 case "value-factory":
-                    if isinstance(self.default, dict) and (
-                        nested_factory := self._get_default_factory_for_nested_value(self.default)
-                    ):
-                        args.put(name, nested_factory, _NESTED_MAPPING_FACTORY)
-                    else:
-                        args.put(name, _ValueFactory(self.default), MUTABLE_FACTORY)
+                    default = self._written_default()
+                    args.put(name, _ValueFactory(default), _VALUE_FACTORY_WHY[_built_row(default)])
                 case _:
                     args.put(name, _ValueFactory(self.default, always_lambda=True), _UNBOUND_FACTORY)
         return args

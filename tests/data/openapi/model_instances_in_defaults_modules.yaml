@@ -1,0 +1,70 @@
+openapi: 3.1.0
+info:
+  title: Model instances in defaults across modules
+  version: 1.0.0
+paths: {}
+components:
+  schemas:
+    shared.Address:
+      type: object
+      properties:
+        city:
+          type: string
+    routes.Route:
+      type: object
+      properties:
+        name:
+          type: string
+        stops:
+          type: array
+          items:
+            $ref: '#/components/schemas/shared.Address'
+    routes.Hop:
+      type: object
+      properties:
+        at:
+          type: string
+    routes.Line:
+      type: object
+      properties:
+        name:
+          type: string
+        hops:
+          type: array
+          items:
+            $ref: '#/components/schemas/routes.Hop'
+    routes.Network:
+      type: object
+      properties:
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/routes.Line'
+          default:
+            - name: L1
+              hops:
+                - at: Umeda
+    orders.Order:
+      type: object
+      properties:
+        primary:
+          $ref: '#/components/schemas/shared.Address'
+        routes:
+          type: array
+          items:
+            $ref: '#/components/schemas/routes.Route'
+          default:
+            - name: Loop
+              stops:
+                - city: Kobe
+    trips.Trip:
+      type: object
+      properties:
+        legs:
+          type: array
+          items:
+            $ref: '#/components/schemas/routes.Route'
+          default:
+            - name: Coast
+              stops:
+                - city: Akashi

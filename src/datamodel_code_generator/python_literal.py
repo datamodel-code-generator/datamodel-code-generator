@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta, timezone, tzinfo
 from functools import partial
@@ -48,6 +49,24 @@ class PythonCode(str):  # noqa: FURB189 - must behave as str for regex consumers
     def __repr__(self) -> str:
         """Render the wrapped expression."""
         return self.code
+
+
+class _ValueCall(ABC):
+    """A parser-owned value written as a call of other values: the dataclass a default builds (``_BuiltModel``).
+
+    The runtime expressions among its values are imported (``runtime_expression_imports``) and take the aliases of
+    their imports (``rewrite_runtime_expressions``) as those of a list do.
+    """
+
+    __slots__ = ()
+
+    @abstractmethod
+    def call_values(self) -> tuple[object, ...]:
+        """Return the values the call writes, in order."""
+
+    @abstractmethod
+    def with_call_values(self, values: tuple[object, ...]) -> _ValueCall:
+        """Return the call with ``values`` in place of its values, in order."""
 
 
 @dataclass(frozen=True, slots=True, eq=False, init=False)
@@ -174,6 +193,8 @@ def _runtime_expression_container_items(value: object) -> Iterable[object] | Non
     """Return only exact built-in literal containers eligible for recursive handling."""
     if type(value) is dict:
         return value.items()
+    if isinstance(value, _ValueCall):
+        return value.call_values()
     return cast("Iterable[object]", value) if type(value) in _RUNTIME_EXPRESSION_CONTAINERS else None
 
 
@@ -235,6 +256,8 @@ def rewrite_runtime_expressions(
     rewritten = tuple(rewrite_runtime_expressions(item, aliases) for item in items)
     if unchanged(rewritten, items):
         return value
+    if isinstance(value, _ValueCall):
+        return value.with_call_values(rewritten)
     return rewritten if type(value) is tuple else type(value)(rewritten)
 
 

@@ -1,0 +1,1 @@
+readme: dict(title='README')

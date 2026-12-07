@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "$defs": {
+    "Loop": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "next": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Loop"
+          },
+          "default": [
+            {
+              "name": "x"
+            }
+          ]
+        }
+      }
+    },
+    "Ping": {
+      "type": "object",
+      "properties": {
+        "pongs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Pong"
+          },
+          "default": [
+            {}
+          ]
+        }
+      }
+    },
+    "Pong": {
+      "type": "object",
+      "properties": {
+        "pings": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Ping"
+          },
+          "default": {
+            "a": {}
+          }
+        }
+      }
+    },
+    "Base": {
+      "type": "object",
+      "properties": {
+        "cityName": {
+          "type": "string"
+        }
+      }
+    },
+    "Child": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Base"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "zip-code": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "Knot": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "next": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Knot"
+          },
+          "init": false,
+          "default": [
+            {
+              "name": "y"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "properties": {
+    "loops": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Loop"
+      },
+      "default": [
+        {
+          "name": "a"
+        }
+      ]
+    },
+    "ping": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Ping"
+      },
+      "default": [
+        {}
+      ]
+    },
+    "children": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Child"
+      },
+      "default": [
+        {
+          "cityName": "T",
+          "zip-code": "1"
+        }
+      ]
+    },
+    "children_by_py_name": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Child"
+      },
+      "default": [
+        {
+          "city_name": "T"
+        }
+      ]
+    },
+    "knots": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Knot"
+      },
+      "default": [
+        {
+          "name": "b"
+        }
+      ]
+    }
+  }
+}

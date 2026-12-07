@@ -1,0 +1,3 @@
+[
+  "/paints/0/color enum null: invalid, model accepts"
+]

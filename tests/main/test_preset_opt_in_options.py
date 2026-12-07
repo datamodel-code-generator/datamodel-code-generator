@@ -187,6 +187,9 @@ OPT_IN_OPTIONS_20261127: tuple[str, ...] = _argv(_added_options("20261125", "202
 OPT_IN_OPTIONS_20261128: tuple[str, ...] = _argv(_added_options("20261127", "20261128"))
 """The options the 20261128 presets set beyond the 20261127 presets, from the rows that join them."""
 
+OPT_IN_OPTIONS_20261206: tuple[str, ...] = _argv(_added_options("20261128", "20261206"))
+"""The options the 20261206 presets set beyond the 20261128 presets, from the rows that join them."""
+
 
 class CaseFile(TypedDict):
     """A case file: the option, its input under tests/data and the arguments of the two tests that generate it.
@@ -274,6 +277,7 @@ PRESET_RELEASES: dict[str, tuple[str, tuple[str, ...]]] = {
     "20261125": ("20261124", OPT_IN_OPTIONS_20261125),
     "20261127": ("20261125", OPT_IN_OPTIONS_20261127),
     "20261128": ("20261127", OPT_IN_OPTIONS_20261128),
+    "20261206": ("20261128", OPT_IN_OPTIONS_20261206),
 }
 """The preset before each dated preset and the options it adds to it."""
 
@@ -1143,17 +1147,19 @@ def test_preset_option_turned_off(
 ) -> None:
     """Turn off one option of the newest standard py312 preset: the output is that of the preset without the option.
 
-    The --no- form on the command line, or false for the option in the pyproject.toml that selects the preset, gives
-    the output of the 20261017 preset plus every option the dated presets after it add but that one; an alias of the
-    option has a --no- form and a key too.
+    The --no- form on the command line, or false (no items for an option that takes values) for the option in the
+    pyproject.toml that selects the preset, gives the output of the 20261017 preset plus every option the dated presets
+    after it add but that one; an alias of the option has a --no- form and a key too.
     """
     project = tmp_path / "project"
     project.mkdir()
     preset = f"standard-py312-{max(PRESET_RELEASES)}"
     preset_args = ["--preset", preset, off]
     if source == "pyproject":
+        cleared = "[]" if " " in option else "false"
         (project / "pyproject.toml").write_text(
-            f'[tool.datamodel-codegen]\npreset = "{preset}"\n{off.removeprefix("--no-")} = false\n', encoding="utf-8"
+            f'[tool.datamodel-codegen]\npreset = "{preset}"\n{off.removeprefix("--no-")} = {cleared}\n',
+            encoding="utf-8",
         )
         preset_args = []
     common = ["--output-model-type", "pydantic_v2.BaseModel", "--disable-timestamp", *extra_args]

@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "$defs": {
+    "Geo": {"type": "object", "properties": {"lat": {"type": "number"}}},
+    "Address": {
+      "type": "object",
+      "properties": {
+        "city": {"type": "string"},
+        "postal-code": {"type": "string"},
+        "geo": {"$ref": "#/$defs/Geo", "default": {"lat": 35.0}}
+      }
+    },
+    "Point": {"type": "object", "properties": {"x": {"type": "integer"}}, "required": ["x"]},
+    "Note": {"type": "object", "properties": {"text": {"type": "string"}}},
+    "Color": {"type": "string", "enum": ["red", "blue"]},
+    "Route": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string"},
+        "color": {"$ref": "#/$defs/Color"},
+        "stops": {"type": "array", "items": {"$ref": "#/$defs/Address"}}
+      }
+    },
+    "Node": {
+      "type": "object",
+      "properties": {
+        "label": {"type": "string"},
+        "children": {"type": "array", "items": {"$ref": "#/$defs/Node"}, "default": [{"label": "leaf"}]}
+      }
+    },
+    "Depot": {
+      "type": "object",
+      "properties": {
+        "byName": {"type": "object", "additionalProperties": {"$ref": "#/$defs/Address"}, "default": {"main": {"city": "Kobe"}}}
+      }
+    },
+    "Stops": {"type": "array", "items": {"$ref": "#/$defs/Address"}},
+    "Scalar": {"anyOf": [{"$ref": "#/$defs/Text"}, {"type": "integer"}]},
+    "Text": {"anyOf": [{"$ref": "#/$defs/Scalar"}, {"type": "string"}]}
+  },
+  "properties": {
+    "home": {"$ref": "#/$defs/Address", "default": {"city": "Osaka"}},
+    "stops": {"type": "array", "items": {"$ref": "#/$defs/Address"}, "default": [{"city": "Tokyo", "postal-code": "100-0001"}]},
+    "byName": {"type": "object", "additionalProperties": {"$ref": "#/$defs/Address"}, "default": {"home": {"city": "Osaka"}}},
+    "grid": {"type": "array", "items": {"type": "array", "items": {"$ref": "#/$defs/Address"}}, "default": [[{"city": "Kyoto"}]]},
+    "pair": {
+      "type": "array",
+      "prefixItems": [{"$ref": "#/$defs/Address"}, {"$ref": "#/$defs/Point"}],
+      "minItems": 2,
+      "maxItems": 2,
+      "default": [{"city": "Nara"}, {"x": 1}]
+    },
+    "shortPair": {
+      "type": "array",
+      "prefixItems": [{"$ref": "#/$defs/Address"}, {"$ref": "#/$defs/Point"}],
+      "minItems": 2,
+      "maxItems": 2,
+      "default": [{"city": "Nara"}]
+    },
+    "corners": {"type": "array", "items": {"$ref": "#/$defs/Point"}, "minItems": 2, "maxItems": 2, "default": [{"x": 0}, {"x": 9}]},
+    "mixed": {"type": "array", "items": {"anyOf": [{"$ref": "#/$defs/Address"}, {"$ref": "#/$defs/Point"}]}, "default": [{"x": 2}]},
+    "ambiguous": {"type": "array", "items": {"anyOf": [{"$ref": "#/$defs/Address"}, {"$ref": "#/$defs/Note"}]}, "default": [{}]},
+    "unmatched": {"type": "array", "items": {"anyOf": [{"$ref": "#/$defs/Address"}, {"$ref": "#/$defs/Point"}]}, "default": [{"city": "Nara", "x": 1}]},
+    "labels": {"type": "array", "items": {"anyOf": [{"$ref": "#/$defs/Note"}, {"type": "string"}]}, "default": ["plain", {"text": "rich"}]},
+    "routes": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/Route"},
+      "default": [{"name": "Loop", "color": "red", "stops": [{"city": "Kobe"}]}]
+    },
+    "route": {"$ref": "#/$defs/Route", "default": {"name": "Express", "stops": [{"city": "Sendai"}]}},
+    "badRoutes": {"type": "array", "items": {"$ref": "#/$defs/Route"}, "default": [{"name": "Lost", "stops": [{"town": "Nowhere"}]}]},
+    "missing": {"type": "array", "items": {"$ref": "#/$defs/Point"}, "default": [{"x": 1}, {}]},
+    "empty": {"type": "array", "items": {"$ref": "#/$defs/Address"}, "default": []},
+    "maybe": {"type": "array", "items": {"anyOf": [{"$ref": "#/$defs/Address"}, {"type": "null"}]}, "default": [null, {"city": "Sendai"}]},
+    "aliased": {"$ref": "#/$defs/Stops", "default": [{"city": "Fukuoka"}]},
+    "scalars": {"type": "array", "items": {"anyOf": [{"$ref": "#/$defs/Scalar"}, {"$ref": "#/$defs/Note"}]}, "default": [{"text": "t"}, "s"]},
+    "colors": {"type": "array", "items": {"$ref": "#/$defs/Color"}, "default": ["red"]},
+    "tree": {"type": "array", "items": {"$ref": "#/$defs/Node"}, "default": [{"label": "root"}]},
+    "single": {"anyOf": [{"$ref": "#/$defs/Address"}, {"type": "array", "items": {"$ref": "#/$defs/Address"}}], "default": {"city": "Nagoya"}},
+    "many": {
+      "anyOf": [
+        {"type": "object", "additionalProperties": {"$ref": "#/$defs/Address"}},
+        {"type": "array", "items": {"$ref": "#/$defs/Address"}}
+      ],
+      "default": [{"city": "Naha"}]
+    },
+    "loose": {"anyOf": [{"$ref": "#/$defs/Address"}, {"type": "object", "additionalProperties": true}], "default": {"city": "Kyoto"}},
+    "depots": {"type": "array", "items": {"$ref": "#/$defs/Depot"}, "default": [{}]},
+    "names": {"type": "array", "items": {"type": "string"}, "default": ["a"]}
+  }
+}

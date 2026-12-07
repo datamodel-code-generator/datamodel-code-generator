@@ -1,0 +1,5 @@
+loops: [dict(name='a')]
+ping: [dict()]
+children: [dict(cityName='T', zip-code='1')]
+children_by_py_name: [dict(city_name='T')]
+knots: [dict(name='b')]

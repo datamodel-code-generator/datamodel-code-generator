@@ -1,0 +1,188 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "$defs": {
+    "Cat": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "Dog": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "Pt": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer"
+        }
+      }
+    }
+  },
+  "properties": {
+    "pet": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Cat"
+        },
+        {
+          "$ref": "#/$defs/Dog"
+        }
+      ],
+      "default": {
+        "name": "x"
+      }
+    },
+    "pets": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Pt"
+      },
+      "default": {
+        "a": {
+          "x": 1
+        },
+        "b": {
+          "y": 2
+        }
+      }
+    },
+    "pair": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/Pt"
+        },
+        {
+          "$ref": "#/$defs/Pt"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2,
+      "default": [
+        {
+          "x": 1
+        }
+      ]
+    },
+    "ints": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "integer"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2,
+      "default": [
+        1,
+        2
+      ]
+    },
+    "repeated": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "default": [
+        3,
+        4
+      ]
+    },
+    "mixed": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        {
+          "type": "string",
+          "format": "decimal"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2,
+      "default": [
+        [
+          1
+        ],
+        "2.5"
+      ]
+    },
+    "nested": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "integer"
+        }
+      },
+      "minItems": 1,
+      "maxItems": 1,
+      "default": [
+        [
+          5
+        ]
+      ]
+    },
+    "keyed": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Pt"
+          }
+        }
+      ],
+      "default": {
+        "a": {
+          "x": 1
+        }
+      }
+    },
+    "either_map": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Cat"
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Dog"
+          }
+        }
+      ],
+      "default": {
+        "a": {
+          "name": "x"
+        }
+      }
+    }
+  }
+}

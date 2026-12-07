@@ -2190,9 +2190,30 @@ OPTIONS: Final[tuple[Option, ...]] = (
     value(
         (Section.TEMPLATE, _C.FIELD),
         "--deserialize-default-values",
-        help="Deserialize serialized schema defaults for selected generated types. Supported values: decimal, enum.",
+        help="Deserialize serialized schema defaults for selected generated types. Supported values: decimal, enum, "
+        "model. With model, dataclasses.dataclass output builds the models a default holds at every depth, in lists, "
+        "tuples and maps and in the fields of a model, so `stops: list[Address] | None = field(default_factory=lambda: "
+        "[Address(city='Tokyo')])` gives Address instances, and decimal and enum, where selected, are applied at every "
+        "depth of every list, tuple, set and map default, whether or not it holds a model (`dict[str, Level]` "
+        "default `{'a': 2}` gives `{'a': Level.integer_2}`), and in the fields of a built model. Without model only "
+        "a default that is one object for the field's model is built, and the fields of that object keep their JSON "
+        "values, enum and decimal values included; the others stay dicts, as in 0.108.0. A default holding an object "
+        "that builds no model or more than one, or a model the field's module does not name, is written as without "
+        "model; the other output types are not changed.",
         choices=_values(DefaultValueType),
         nargs="+",
+        preset=PresetJoin(
+            "20261206",
+            {"deserialize_default_values": (DefaultValueType.Decimal, DefaultValueType.Enum, DefaultValueType.Model)},
+            title="Model instances in dataclass defaults",
+            description=(
+                "A dataclass default holding objects for models builds those models at every depth, in lists, tuples "
+                "and maps too, instead of leaving them dicts, and the Decimal and enum values of every list, tuple, "
+                "set and map default, also one that holds no model, are deserialized at every depth, in the fields "
+                "of a built model as well."
+            ),
+            output_model_types=frozenset({DataModelType.DataclassesDataclass}),
+        ),
     ),
     clear(
         (Section.TEMPLATE, _C.FIELD),

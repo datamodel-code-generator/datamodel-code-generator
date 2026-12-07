@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model",
+  "type": "object",
+  "properties": {
+    "complete": {
+      "$ref": "#/$defs/Nested",
+      "default": {
+        "required_value": "preset",
+        "stripped_none": null
+      }
+    },
+    "empty": {
+      "$ref": "#/$defs/Nested",
+      "default": {}
+    },
+    "unknown_key": {
+      "$ref": "#/$defs/Nested",
+      "default": {
+        "required_value": "preset",
+        "stripped_none": null,
+        "unknown": "invalid"
+      }
+    },
+    "not_initialized_key": {
+      "$ref": "#/$defs/Nested",
+      "default": {
+        "required_value": "preset",
+        "stripped_none": null,
+        "not_initialized": "invalid"
+      }
+    },
+    "nested_union": {
+      "anyOf": [
+        {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        {
+          "$ref": "#/$defs/Nested"
+        }
+      ],
+      "default": {
+        "required_value": "preset",
+        "stripped_none": null
+      }
+    }
+  },
+  "$defs": {
+    "Leaf": {
+      "type": "object",
+      "properties": {}
+    },
+    "Nested": {
+      "type": "object",
+      "required": [
+        "required_value",
+        "defaulted_value",
+        "not_initialized"
+      ],
+      "properties": {
+        "required_value": {
+          "type": "string"
+        },
+        "defaulted_value": {
+          "type": "string",
+          "default": "fallback"
+        },
+        "not_initialized": {
+          "type": "string",
+          "init": false
+        },
+        "stripped_none": {
+          "type": "string",
+          "default": null
+        },
+        "factory_value": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": []
+        },
+        "child": {
+          "$ref": "#/$defs/Leaf",
+          "default": {}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+pet: dict(name='x')
+pets: dict(a=dict(x=1), b=dict(y=2))
+pair: [dict(x=1)]
+ints: (1, 2)
+repeated: (3, 4)
+mixed: ([1], Decimal('2.5'))
+nested: ([5])
+keyed: dict(a=Pt(x=1))
+either_map: dict(a=dict(name='x'))

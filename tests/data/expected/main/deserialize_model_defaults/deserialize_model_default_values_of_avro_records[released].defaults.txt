@@ -1,0 +1,2 @@
+stops: [dict(city='Tokyo')]
+byName: dict(home=dict(city='Osaka'))

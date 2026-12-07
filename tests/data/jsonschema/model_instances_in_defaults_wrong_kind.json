@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "$defs": {
+    "Day": {
+      "type": "object",
+      "properties": {
+        "on": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    }
+  },
+  "properties": {
+    "days": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Day"
+      },
+      "default": {
+        "on": "2020-01-01"
+      }
+    },
+    "bymonth": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Day"
+      },
+      "default": [
+        {
+          "on": "2020-02-01"
+        }
+      ]
+    }
+  }
+}

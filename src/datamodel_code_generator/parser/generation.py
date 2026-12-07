@@ -73,6 +73,8 @@ from datamodel_code_generator._records import mutable_record, record
 from datamodel_code_generator._reference_graph import EdgeKind, reference_graph
 from datamodel_code_generator.model._decisions.union_assembly import MEMBER, MemberFacts, UnionPolicy, assemble_union
 from datamodel_code_generator.model.base import (
+    _BUILT_DEFAULT_KEY,
+    _DEFAULT_NAMED_TYPES_KEY,
     _HINT_ALIAS_VALUES_KEY,
     _HINT_BODY_TYPES_KEY,
     NULLABLE_WITHOUT_DEFAULT_KEY,
@@ -111,7 +113,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator._user_keys import ClassScope
     from datamodel_code_generator.imports import Import
     from datamodel_code_generator.model._decisions.literal_default import LiteralDefault
-    from datamodel_code_generator.model.base import BaseClassDataType, DataModel, DataModelFieldBase
+    from datamodel_code_generator.model.base import BaseClassDataType, DataModel, DataModelFieldBase, _BuiltModel
     from datamodel_code_generator.model.enum import Member
     from datamodel_code_generator.parser._field_rows import FieldIdentity
     from datamodel_code_generator.parser._graph_ids import KeyedModels
@@ -211,6 +213,8 @@ NO_SITE_EFFECT: frozenset[str] = frozenset({
     "name_reference",
     "omit_field_default",
     "record_alias_resolution_scope",
+    "record_built_default",
+    "record_default_named_types",
     "record_dropped_multiple_of",
     "record_hint_alias_values",
     "record_hint_body_types",
@@ -1968,6 +1972,29 @@ class GenerationStore:  # noqa: PLR0904
         bump_field(field_)
 
     @staticmethod
+    def record_default_named_types(field_: DataModelFieldBase, data_types: Iterable[DataType]) -> None:
+        """Give a field a copy of each type of another field's type that its default names a model or an enum by.
+
+        The field's default writes each such name through the copy (``_BuiltModel``), which its own module names, so
+        the expression the module of the type's own field writes is left as it is.
+        """
+        field_.__dict__[_DEFAULT_NAMED_TYPES_KEY] = {
+            id(data_type): _copy_data_type(data_type, register_references=False, link_parents=False)
+            for data_type in data_types
+        }
+        bump_field(field_)
+
+    @staticmethod
+    def record_built_default(field_: DataModelFieldBase, built: _BuiltModel) -> None:
+        """Give a field the call that builds the dataclass of its object default as released, beside the default.
+
+        The built-in renderer writes the call in place of the object (row
+        ``legacy-defaults-build-only-the-field-model``); ``field.default`` keeps the object a custom template reads.
+        """
+        field_.__dict__[_BUILT_DEFAULT_KEY] = built
+        bump_field(field_)
+
+    @staticmethod
     def record_raw_schema_default(field_: DataModelFieldBase) -> None:
         """Record that the property a field is built from declares no default, which ``--default-values`` gives."""
         field_.__dict__[_RAW_SCHEMA_DEFAULT_KEY] = _RAW_SCHEMA_DEFAULT_UNDEFINED
@@ -2817,6 +2844,14 @@ class GraphBuilder:
     def record_hint_body_types(self, field_: DataModelFieldBase, data_types: Iterable[DataType]) -> None:
         """Give a field a copy of each type naming a model that its hint writes from alias bodies through the store."""
         self._store.record_hint_body_types(field_, data_types)
+
+    def record_default_named_types(self, field_: DataModelFieldBase, data_types: Iterable[DataType]) -> None:
+        """Give a field a copy of each type that its default names a model or an enum by, through the store."""
+        self._store.record_default_named_types(field_, data_types)
+
+    def record_built_default(self, field_: DataModelFieldBase, built: _BuiltModel) -> None:
+        """Give a field the call that builds the dataclass of its object default as released, through the store."""
+        self._store.record_built_default(field_, built)
 
     def record_raw_schema_default(self, field_: DataModelFieldBase) -> None:
         """Record that the property a field is built from declares no default, through the store."""

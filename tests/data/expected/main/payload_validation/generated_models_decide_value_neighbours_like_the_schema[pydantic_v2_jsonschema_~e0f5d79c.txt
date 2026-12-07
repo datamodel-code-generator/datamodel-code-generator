@@ -1,0 +1,4 @@
+[
+  "/one enum null: invalid, model accepts",
+  "/route/color enum null: invalid, model accepts"
+]

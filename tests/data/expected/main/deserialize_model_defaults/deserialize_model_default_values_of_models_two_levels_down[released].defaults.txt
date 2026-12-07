@@ -1,0 +1,10 @@
+orders.Order
+local: [dict(street='s')]
+remote: [dict(city='c', geo=dict(lat=1.5))]
+one: Address(city='c', geo=dict(lat=1.5))
+wrapped: Wrapper(inner=dict(n=1))
+remote_by_name: dict(home=dict(city='c'))
+pets: [dict(kind='dog', bark='woof'), dict(kind='cat')]
+trips.Trip
+inner: None
+wrapped_by_name: dict(k=dict(inner=dict(n=2)))

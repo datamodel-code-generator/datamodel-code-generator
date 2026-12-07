@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "$defs": {
+    "Color": {
+      "type": "string",
+      "enum": [
+        "red",
+        "blue"
+      ]
+    },
+    "Route": {
+      "type": "object",
+      "properties": {
+        "color": {
+          "$ref": "#/$defs/Color"
+        },
+        "price": {
+          "type": "string",
+          "format": "decimal"
+        }
+      }
+    },
+    "Pt": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "integer"
+        }
+      }
+    }
+  },
+  "properties": {
+    "c0": {
+      "$ref": "#/$defs/Color",
+      "default": "red"
+    },
+    "clist": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Color"
+      },
+      "default": [
+        "red"
+      ]
+    },
+    "cmap": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/Color"
+      },
+      "default": {
+        "a": "red"
+      }
+    },
+    "cnest": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/Color"
+        }
+      },
+      "default": [
+        [
+          "red"
+        ]
+      ]
+    },
+    "d0": {
+      "type": "string",
+      "format": "decimal",
+      "default": "1.50"
+    },
+    "dlist": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "format": "decimal"
+      },
+      "default": [
+        "1.50"
+      ]
+    },
+    "dmap": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "format": "decimal"
+      },
+      "default": {
+        "a": "1.50"
+      }
+    },
+    "route": {
+      "$ref": "#/$defs/Route",
+      "default": {
+        "color": "blue",
+        "price": "2.5"
+      }
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Route"
+      },
+      "default": [
+        {
+          "color": "red",
+          "price": "1.50"
+        }
+      ]
+    },
+    "pair": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "$ref": "#/$defs/Pt"
+        },
+        {
+          "$ref": "#/$defs/Pt"
+        }
+      ],
+      "items": false,
+      "minItems": 2,
+      "maxItems": 2,
+      "default": [
+        {
+          "x": 1
+        },
+        {
+          "x": 2
+        }
+      ]
+    }
+  }
+}

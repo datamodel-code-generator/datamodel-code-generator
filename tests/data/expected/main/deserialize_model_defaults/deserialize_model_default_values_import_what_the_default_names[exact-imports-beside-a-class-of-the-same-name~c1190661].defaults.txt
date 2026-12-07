@@ -1,0 +1,3 @@
+orders.Order
+spots: [Geo(label='Home')]
+stops: [Address(city='Tokyo', geo=Geo(lat=1.5, shade=<Color.blue: 'blue'>))]

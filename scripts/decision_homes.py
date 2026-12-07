@@ -2367,7 +2367,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
         ),
         callers=(
             Caller("parser/_avro_defaults.py"),
-            Caller("parser/_passes/render_prep.py"),
+            Caller("parser/_passes/_default_reading.py"),
             Caller("parser/_xmlschema_literals.py"),
             Caller("parser/xmlschema.py"),
         ),
@@ -2381,6 +2381,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
         core="`python_literal.py:_text_constructor_expression`",
         callers=(
             Caller("model/pydantic_v2/base_model.py"),
+            Caller("parser/_passes/_default_reading.py"),
             Caller("parser/_passes/_shared.py"),
             Caller("parser/_passes/render_prep.py"),
         ),
@@ -2521,9 +2522,10 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
         core="`_copy_on_change.py:unchanged`",
         callers=(
             Caller("_python_type_annotation.py"),
+            Caller("model/dataclass.py"),
             Caller("parser/_imports_plan.py"),
             Caller("parser/_inherited_schemas.py"),
-            Caller("parser/_passes/render_prep.py"),
+            Caller("parser/_passes/_default_reading.py"),
             Caller("python_literal.py"),
         ),
     ),

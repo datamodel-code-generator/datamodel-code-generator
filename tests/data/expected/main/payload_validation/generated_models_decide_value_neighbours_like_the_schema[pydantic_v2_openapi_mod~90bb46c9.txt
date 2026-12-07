@@ -1,0 +1,3 @@
+[
+  "/stops/0/geo/shade enum null: invalid, model accepts"
+]
