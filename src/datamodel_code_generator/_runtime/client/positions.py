@@ -99,6 +99,7 @@ if TYPE_CHECKING:
 
 
 CREDENTIAL_HEADERS: Final = frozenset({"authorization", "proxy-authorization", "cookie", "cookie2"})
+_HANDLED_BY_HTTPX2: Final = frozenset({"authorization", "cookie"})
 _PLACED: Final[ContextVar[list[str]]] = ContextVar("placed_credentials")
 
 
@@ -165,23 +166,25 @@ def secret_names(schemes: tuple[CredentialPosition, ...]) -> tuple[frozenset[str
 def protected_positions(
     schemes: tuple[CredentialPosition, ...],
 ) -> tuple[frozenset[str], frozenset[str], frozenset[str]]:
-    """Return the lowercase header names, query names, and cookie names of a package's declared security schemes.
+    """Return the lowercase header names, query names, and cookie names whose credentials a followed redirect forwards.
 
-    The Authorization header is left out, since HTTPX2 drops it from a redirect to another origin itself.
+    They are the credential headers and the positions of a package's declared security schemes, except the two headers
+    HTTPX2 handles itself on every release the client supports: Authorization, which it drops from a redirect to
+    another origin, and Cookie, which it replaces with the matching cookies of its jar on every redirect.
     """
     return (
-        frozenset(
-            name
-            for scheme in schemes
-            if scheme.location == "header" and (name := scheme.wire_name.lower()) != "authorization"
-        ),
+        frozenset({
+            *CREDENTIAL_HEADERS,
+            *(scheme.wire_name.lower() for scheme in schemes if scheme.location == "header"),
+        })
+        - _HANDLED_BY_HTTPX2,
         frozenset(scheme.wire_name for scheme in schemes if scheme.location == "query"),
         frozenset(scheme.wire_name for scheme in schemes if scheme.location == "cookie"),
     )
 
 
 def credentialed(request: httpx2.Request, schemes: tuple[CredentialPosition, ...]) -> bool:
-    """Return whether a request carries a value at a declared scheme's header, query, or cookie, Authorization aside."""
+    """Return whether a request carries a credential a followed redirect would forward to another origin."""
     headers, query, cookies = protected_positions(schemes)
     sent = request.headers
     if any(name in sent for name in headers) or (query and any(name in request.url.params for name in query)):

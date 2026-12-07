@@ -261,19 +261,19 @@ def _hooked(package: ModuleType, options: ModuleType, lines: list[str]) -> None:
 
 
 def _origins(package: ModuleType, options: ModuleType, lines: list[str]) -> None:
-    """Drop Authorization and the Cookie header across origins, as HTTPX2 does, while other headers go on."""
+    """Send no credential to another origin on a followed redirect, on every HTTPX2 release the client supports.
+
+    HTTPX2 drops Authorization across origins and replaces the Cookie header on every redirect while other headers go
+    on; a request carrying Proxy-Authorization, which HTTPX2 before 2.18 forwards, is not redirected and its 3xx is the
+    final response.
+    """
     exchange = Exchange(lines)
     outcome = partial(_outcome, error_type=importlib.import_module(f"{package.__name__}.errors").SDKError)
     with (
         exchange.client(follow_redirects=True) as native,
         package.Client(
             http_client=native,
-            default_headers={
-                "Authorization": "original-secret",
-                "Proxy-Authorization": "proxy-secret",
-                "Cookie": "private=1",
-                "X-Client": "kept",
-            },
+            default_headers={"Authorization": "original-secret", "Cookie": "private=1", "X-Client": "kept"},
             retry=options.RetryOptions(initial_delay=0),
         ) as api,
     ):
@@ -283,6 +283,11 @@ def _origins(package: ModuleType, options: ModuleType, lines: list[str]) -> None
             _response(200),
         )
         record(lines, "origin chain returns to initial", lambda: outcome(api.retry.with_response.get_safe))
+        proxied = api.with_options(default_headers={"Proxy-Authorization": "proxy-secret"})
+        exchange.respond(_response(302, (("Location", "https://other.example.com/next"),)), _response(200))
+        record(lines, "proxy credential not redirected", lambda: outcome(proxied.retry.with_response.get_safe))
+        lines.append(f"    unused={len(exchange.responders)}")
+        exchange.responders.clear()
 
 
 def _downgrade(package: ModuleType, lines: list[str]) -> None:
