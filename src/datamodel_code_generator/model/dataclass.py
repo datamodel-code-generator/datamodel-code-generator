@@ -189,22 +189,19 @@ def _build_nested_dataclass_default_factory(
     if not (data_type.reference and isinstance(source := data_type.reference.source, DataClass)):
         return None
     fields: dict[str, DataModelFieldBase] = {}
-    original_names: dict[str, str] = {}
     required_names: set[str] = set()
     has_nested_mapping_default = False
     for model_field in get_effective_fields(source):
         if model_field.name is None or not field_participates_in_constructor(model_field):
             continue
         fields[model_field.name] = model_field
-        if model_field.original_name is not None:
-            original_names[model_field.original_name] = model_field.name
         if not _has_constructor_default(model_field):
             required_names.add(model_field.name)
         has_nested_mapping_default = has_nested_mapping_default or (
             isinstance(model_field.default, dict) and bool(_nested_dataclass_sources(model_field.data_type))
         )
     names = {name: name for name, field in fields.items() if not schema_names_only or field.original_name is None}
-    names.update(original_names)
+    names.update({field.original_name: name for name, field in fields.items() if field.original_name is not None})
     arguments: list[tuple[DataModelFieldBase, object]] = []
     used_field_names: set[str] | None = set() if len(default) > 1 else None
     for name, value in default.items():
