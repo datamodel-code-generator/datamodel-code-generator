@@ -2375,11 +2375,21 @@ class OneMemberSite:
         if self._adds_no_value_keyword(holder, target):
             metadata = {key: value for key, value in holder.items() if self._is_metadata(key, value)}
             return self._located({**member_dump, **metadata})
+        return self._merged_ref_site(ref, holder_obj, target)
+
+    def _merged_ref_site(
+        self, ref: str, holder_obj: JsonSchemaObject, target: JsonSchemaObject
+    ) -> JsonSchemaObject | None:
+        """Return the ``$ref`` ``ref`` merged with the keywords ``holder_obj`` beside it, else None.
+
+        None keeps the combinator: for a target that brings an import (``x-python-import``), whose type a merge would
+        lose, and for a merge that still holds a reference.
+        """
         if "x-python-import" in target.extras:
             return None
         conjunction = holder_obj.model_copy(update={"ref": ref})
         _schema_refs.mark_conjunction_parts(conjunction)
-        merged = _schema_refs.merge_ref_with_schema(parser, conjunction)
+        merged = _schema_refs.merge_ref_with_schema(self.parser, conjunction)
         return None if merged.ref else merged.with_schema_location(self.obj.schema_location)
 
     def _adds_no_value_keyword(self, holder: Mapping[str, object], target: JsonSchemaObject) -> bool:
