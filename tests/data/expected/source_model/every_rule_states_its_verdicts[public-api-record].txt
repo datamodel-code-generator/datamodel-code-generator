@@ -179,6 +179,9 @@ bindings/nested_names: nested_names.py:22: def rebased()  [built by outer()]
 bindings/nonlocal_bound_later: nonlocal_bound_later.py:14: def chain()
 bindings/nonlocal_bound_later: nonlocal_bound_later.py:4: def outer()
 bindings/nonlocal_in_class_body: nonlocal_in_class_body.py:4: def f()
+bindings/preset_alias_not_a_subscript: preset_alias_not_a_subscript.py:7: Other: TypeAlias = Literal['x']
+bindings/preset_alias_not_a_subscript: preset_alias_not_a_subscript.py:5: PresetName = builtins.str
+    PresetName = Literal['standard-20260101']
 bindings/reexport_forms: reexport_forms.py:10: Counter = collections.Counter
 bindings/reexport_forms: reexport_forms.py:15: Thing = form.sub.Thing
 bindings/reexport_forms: reexport_forms.py:8: json = json
@@ -599,6 +602,10 @@ references/method_receiver_by_position: method_receiver_by_position.py:7: class 
         def closure(self)
         def none()
 references/nested_scope_shadows: nested_scope_shadows.py:4: def outer(result, error, json)
+references/newest_preset_release_read: newest_preset_release_read.py:4: OTHER = {'a': 1}
+references/newest_preset_release_read: newest_preset_release_read.py:3: PRESET_RELEASES = {'standard-20260101': '0.1.0', 'standard-20260201': '0.2.0'}
+references/newest_preset_release_read: newest_preset_release_read.py:7: def test_newest()
+references/newest_preset_release_read: newest_preset_release_read.py:11: def test_other()
 references/output_policy_by_origin: output_policy_by_origin.py:9: class Config
         output_type = output_backend.TypedDict
         literal_type = LiteralType

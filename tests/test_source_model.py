@@ -24,6 +24,7 @@ from coverage.python import PythonParser
 from scripts import _behaviour_classify as behaviour_classify
 from scripts import _decision_home_reads as home_reads
 from scripts import _import_cycles as import_cycles
+from scripts import _newest_preset_runs as newest_preset_runs
 from scripts import _package_layers as package_layers
 from scripts import _source_model as source_model
 from scripts import (
@@ -1202,6 +1203,44 @@ def _heki_contract_classes(form: Path) -> list[Finding]:
         return found
 
 
+def _newest_preset_reads(form: Path) -> list[Finding]:
+    """Return what each module-level definition of a form reads, as the newest-preset reading reads a test module.
+
+    The form's modules stand as modules of ``tests/`` in a repository that holds nothing else, so no parameter names a
+    conftest fixture; a definition is reported at its first binding, with the definitions it reads. A module that lists
+    preset names in a ``PresetName`` alias is reported too, as the dated presets of a ``preset_names.py`` are read.
+    """
+    found = [
+        Finding("preset-names", _site(form, name, 1), f"{name}: {names}")
+        for name, text in _form_files(form)
+        if (names := newest_preset_runs.preset_names(text))
+    ]
+    with tempfile.TemporaryDirectory() as folder:
+        root = Path(folder)
+        for path in sorted(form.rglob("*.py")) if form.is_dir() else [form]:
+            target = (
+                root
+                / "tests"
+                / (form.name / path.relative_to(form) if form.is_dir() else path.name.removesuffix(".txt"))
+            )
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
+        tree = source_model.SourceTree(root, ["tests"], verify=False)
+        known: dict[str, frozenset[str]] = {}
+        for module in tree.paths:
+            model = tree.module(module)
+            place = tree.paths[module].relative_to(root / "tests").as_posix()
+            for owner, read in sorted(newest_preset_runs.definition_reads(tree, module, {}, known).items()):
+                name = owner.removeprefix(f"{module}.")
+                line = min(binding.line for binding in model.module_scope.bindings[name])
+                found.append(
+                    Finding(
+                        "reads", _site(form, place, line), f"{place}:{line}: {name} reads {', '.join(sorted(read))}"
+                    )
+                )
+    return found
+
+
 RULES: dict[str, RuleRun] = {
     "source-model-compiler-check": RuleRun(
         "scripts._source_model", frozenset({"bindings", "references"}), _compiler_check
@@ -1268,6 +1307,9 @@ RULES: dict[str, RuleRun] = {
     ),
     "heki-contract-classes": RuleRun(
         "scripts.build_heki_contracts", frozenset({"bindings", "references"}), _heki_contract_classes
+    ),
+    "newest-preset-runs": RuleRun(
+        "scripts._newest_preset_runs", frozenset({"bindings", "references", "imports"}), _newest_preset_reads
     ),
 }
 """Every rule that reads Python through the model; `verdicts.toml` states its verdict on each form of its questions."""

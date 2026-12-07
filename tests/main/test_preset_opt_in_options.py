@@ -23,7 +23,8 @@ import pytest
 import tomllib
 
 from datamodel_code_generator import chdir
-from datamodel_code_generator.preset import get_preset_infos
+from datamodel_code_generator.format import PythonVersion
+from datamodel_code_generator.preset import get_preset_infos, latest_preset_name
 from tests.main.conftest import (
     ASYNC_API_DATA_PATH,
     DATA_PATH,
@@ -1153,7 +1154,7 @@ def test_preset_option_turned_off(
     """
     project = tmp_path / "project"
     project.mkdir()
-    preset = f"standard-py312-{max(PRESET_RELEASES)}"
+    preset = latest_preset_name("standard", PythonVersion.PY_312)
     preset_args = ["--preset", preset, off]
     if source == "pyproject":
         cleared = "[]" if " " in option else "false"

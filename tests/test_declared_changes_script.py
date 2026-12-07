@@ -16,8 +16,10 @@ from typing import TYPE_CHECKING, Any
 import pytest
 
 from scripts import declared_changes
+from scripts._change_records import NEWEST_PRESET_TESTS, PRESET_NAMES, Owner, owner_of
+from scripts._newest_preset_runs import newest_preset_runs
 from tests.conftest import assert_output
-from tests.units import REFS_HEADER
+from tests.units import REFS_HEADER, REFS_SUFFIX, parse_refs
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -198,6 +200,23 @@ FAST_PATH = {
     f"{EXPECTED}/{FAST_PATH_REFUSAL}": "2\nError: --skill-scope requires --install-skill\n",
 }
 """The stored module list of a CLI fast path (internal output) and the exit code and message of one of its refusals."""
+TURNED_OFF = "main/preset_opt_in_options/preset_option_turned_off[x].model.py"
+
+
+def _presets(*dates: str) -> dict[str, str]:
+    names = ", ".join(f'"standard-py312-{date}"' for date in dates)
+    alias = f"PresetName: TypeAlias = Literal[{names}]\n"
+    return {PRESET_NAMES: f"from typing import Literal, TypeAlias\n\n{alias}"}
+
+
+NEWEST_PRESET_RUN = _presets("20260101") | {
+    "tests/main/test_preset_opt_in_options.refs": _sidecar({"test_preset_option_turned_off": [f"x\t{TURNED_OFF}"]}),
+    f"{EXPECTED}/{TURNED_OFF}": "A = 1\n",
+}
+"""A release with one dated preset and the stored output of a test that runs the newest preset."""
+NEWEST_PRESET_MOVED = {f"{EXPECTED}/{TURNED_OFF}": "A = 2\n"}
+
+
 CASES: dict[str, dict[str, Any]] = {
     "changed without a record": {"head": SRC | {f"{EXPECTED}/models/b.py": "B = 2\n"}, "origin": True},
     "changed with a record": {
@@ -650,6 +669,33 @@ CASES: dict[str, dict[str, Any]] = {
         "layer": [SRC, NEW_OUTPUT | _record("new-output", ["models/new.py"], **OUTPUT_TEXT)],
         "head": {f"{FRAGMENTS}/new-output.toml": None},
     },
+    "a run of the newest preset is new surface while the release lacks the preset": {
+        "release": NEWEST_PRESET_RUN,
+        "head": _presets("20260101", "20260201")
+        | NEWEST_PRESET_MOVED
+        | _record("opt", [TURNED_OFF], category="new-surface", surface=["--x"]),
+    },
+    "a run of the newest preset the release has keeps the release's output": {
+        "release": NEWEST_PRESET_RUN,
+        "head": SRC | NEWEST_PRESET_MOVED | _record("opt", [TURNED_OFF], category="new-surface", surface=["--x"]),
+    },
+    "an undeclared run of the newest preset may take a new-surface record": {
+        "release": NEWEST_PRESET_RUN,
+        "head": _presets("20260101", "20260201") | NEWEST_PRESET_MOVED,
+    },
+    "a label another run holds too keeps the release's output beside a new preset": {
+        "release": NEWEST_PRESET_RUN
+        | {"tests/test_models.refs": _sidecar(REFS | {"test_other": [f"x\t{TURNED_OFF}"]})},
+        "head": _presets("20260101", "20260201")
+        | NEWEST_PRESET_MOVED
+        | _record("opt", [TURNED_OFF], category="new-surface", surface=["--x"]),
+    },
+    "other runs keep the release's output beside a new preset": {
+        "release": NEWEST_PRESET_RUN,
+        "head": _presets("20260101", "20260201")
+        | {f"{EXPECTED}/models/b.py": "B = 2\n"}
+        | _record("opt", ["models/b.py"], category="new-surface", surface=["--x"]),
+    },
     "many outputs": {
         "head": SRC
         | {"tests/test_many.refs": _sidecar({"test_many": [f"{index}\tmany/{index:02}.py" for index in range(25)]})}
@@ -922,6 +968,32 @@ def test_declared_changes_declare_renamed_output(case: str, tmp_path: Path, caps
     assert_output("\n".join(output))
 
 
+def _model_output_holders() -> set[str]:
+    """Return the test functions whose `.refs` sidecars record model output, as `path::name`."""
+    found = set()
+    for sidecar in declared_changes.ROOT.glob("tests/**/*.refs"):
+        path = sidecar.relative_to(declared_changes.ROOT).as_posix().removesuffix(REFS_SUFFIX)
+        lines, _ = parse_refs(sidecar.read_text(encoding="utf-8"), historical=True)
+        found |= {
+            f"{path}.py::{line.function}"
+            for line in lines
+            if owner_of(f"{path}.py::{line.item}", line.label) == Owner.MODELS
+        }
+    return found
+
+
+@pytest.mark.allow_direct_assert(
+    "a table pinned to a reading of the tests fails on its own, never through a stored output"
+)
+def test_newest_preset_tests_are_the_runs_of_the_newest_preset_with_model_output() -> None:
+    """`NEWEST_PRESET_TESTS` lists exactly the test functions that hold model output and reach the newest preset.
+
+    A run the reading cannot follow (a dynamic import, the CLI's recommender: src is not read, and the outputs of its
+    tests are listings today) is outside its reach, and the check then refuses its record as before.
+    """
+    assert sorted(newest_preset_runs(declared_changes.ROOT) & _model_output_holders()) == sorted(NEWEST_PRESET_TESTS)
+
+
 def test_declared_changes_errors(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """A revision that does not exist, a repository without a tag or without origin/main stops with exit 2.
 
@@ -966,6 +1038,8 @@ CHECK_TREE = {
         "scripts/declared_changes.py",
         "scripts/_change_records.py",
         "scripts/compare_release.py",
+        "scripts/_source_model.py",
+        "scripts/_newest_preset_runs.py",
         "tests/__init__.py",
         "tests/units.py",
     )
