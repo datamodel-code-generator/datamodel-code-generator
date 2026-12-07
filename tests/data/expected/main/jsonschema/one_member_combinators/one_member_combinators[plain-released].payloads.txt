@@ -1,0 +1,35 @@
+{"plain": 1}: schema invalid, model rejected
+{"plain": 3}: schema valid, model accepted
+{"plain": 5}: schema invalid, model rejected
+{"anyRef": 1}: schema invalid, model rejected
+{"anyRef": 3}: schema valid, model accepted
+{"anyRef": 5}: schema invalid, model rejected
+{"oneRef": 1}: schema invalid, model rejected
+{"oneRef": 3}: schema valid, model accepted
+{"oneRef": 5}: schema invalid, model rejected
+{"allRef": 1}: schema invalid, model rejected
+{"allRef": 3}: schema valid, model accepted
+{"allRef": 5}: schema invalid, model rejected
+{"refMax": 3}: schema valid, model accepted
+{"refMax": 4}: schema invalid, model rejected
+{"anyRefMax": 3}: schema valid, model accepted
+{"anyRefMax": 4}: schema invalid, model accepted
+{"loneMax": 1}: schema invalid, model rejected
+{"loneMax": 3}: schema valid, model accepted
+{"loneMax": 4}: schema invalid, model accepted
+{"arrDirect": ["abc"]}: schema valid, model accepted
+{"arrDirect": ["abcd"]}: schema invalid, model rejected
+{"allArr": ["abc"]}: schema valid, model accepted
+{"allArr": ["abcd"]}: schema invalid, model rejected
+{"strDirect": "abc"}: schema valid, model accepted
+{"strDirect": "abcd"}: schema invalid, model rejected
+{"strDirect": 1}: schema invalid, model rejected
+{"trueType": "abc"}: schema valid, model accepted
+{"trueType": "abcd"}: schema invalid, model accepted
+{"trueType": 1}: schema invalid, model accepted
+{"sub": {"a": "x"}}: schema valid, model accepted
+{"sub": {"a": 1}}: schema invalid, model rejected
+{"refEnum": "a"}: schema valid, model accepted
+{"refEnum": "b"}: schema invalid, model accepted
+{"node": {"v": 1}}: schema valid, model accepted
+{"node": {"v": "x"}}: schema invalid, model rejected

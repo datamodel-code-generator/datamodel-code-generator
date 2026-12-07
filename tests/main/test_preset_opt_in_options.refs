@@ -44,6 +44,8 @@ read-mapping-keys-by-schema-tag-type-command-line	main/preset_opt_in_options/pre
 read-mapping-keys-by-schema-tag-type-pyproject	main/preset_opt_in_options/preset_option_turned_off[read-mapping-keys-by-schema-tag-type-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[read-mapping-keys-by-schema-tag-type-command-line].model.py
 read-object-keywords-by-type-command-line	main/preset_opt_in_options/preset_option_turned_off[read-object-keywords-by-type-command-line].model.py
 read-object-keywords-by-type-pyproject	main/preset_opt_in_options/preset_option_turned_off[read-object-keywords-by-type-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[read-object-keywords-by-type-command-line].model.py
+read-one-member-combinators-as-their-member-command-line	main/preset_opt_in_options/preset_option_turned_off[read-one-member-combinators-as-their-member-command-line].model.py
+read-one-member-combinators-as-their-member-pyproject	main/preset_opt_in_options/preset_option_turned_off[read-one-member-combinators-as-their-member-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[read-one-member-combinators-as-their-member-command-line].model.py
 read-ref-siblings-in-closed-allof-members-command-line	main/preset_opt_in_options/preset_option_turned_off[read-ref-siblings-in-closed-allof-members-command-line].model.py
 read-ref-siblings-in-closed-allof-members-pyproject	main/preset_opt_in_options/preset_option_turned_off[read-ref-siblings-in-closed-allof-members-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[read-ref-siblings-in-closed-allof-members-command-line].model.py
 read-refs-in-their-resources-command-line	main/preset_opt_in_options/preset_option_turned_off[read-refs-in-their-resources-command-line].model.py
@@ -203,6 +205,8 @@ read-nullable-beside-type-list-practical	main/preset_opt_in_options/preset_sets_
 read-nullable-beside-type-list-standard	main/preset_opt_in_options/preset_sets_opt_in_option[read-nullable-beside-type-list-standard].model.py
 read-object-keywords-by-type-practical	main/preset_opt_in_options/preset_sets_opt_in_option[read-object-keywords-by-type-practical].model.py
 read-object-keywords-by-type-standard	main/preset_opt_in_options/preset_sets_opt_in_option[read-object-keywords-by-type-standard].model.py	= main/preset_opt_in_options/preset_sets_opt_in_option[read-object-keywords-by-type-practical].model.py
+read-one-member-combinators-as-their-member-practical	main/preset_opt_in_options/preset_sets_opt_in_option[read-one-member-combinators-as-their-member-practical].model.py
+read-one-member-combinators-as-their-member-standard	main/preset_opt_in_options/preset_sets_opt_in_option[read-one-member-combinators-as-their-member-standard].model.py
 read-ref-siblings-in-closed-allof-members-practical	main/preset_opt_in_options/preset_sets_opt_in_option[read-ref-siblings-in-closed-allof-members-practical].model.py
 read-ref-siblings-in-closed-allof-members-standard	main/preset_opt_in_options/preset_sets_opt_in_option[read-ref-siblings-in-closed-allof-members-standard].model.py	= main/preset_opt_in_options/preset_sets_opt_in_option[read-ref-siblings-in-closed-allof-members-practical].model.py
 read-refs-in-their-resources-practical	main/preset_opt_in_options/preset_sets_opt_in_option[read-refs-in-their-resources-practical].model.py

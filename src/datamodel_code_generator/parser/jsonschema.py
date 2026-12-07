@@ -424,7 +424,6 @@ from datamodel_code_generator.parser._schema_reading import (
     _declares_key_keywords,
     _enum_without_positions,
     _get_model_by_decoded_path,
-    _intersect_parts,
     _merges_ref_siblings,
     _numeric_type_domain,
     unescape_json_pointer_segment,
@@ -841,10 +840,6 @@ def _field_union_row(
 
 def _parse_no_object_kind(parser: JsonSchemaParser, site: _Site) -> None:
     """Parse nothing: the schema of the site is not of an object kind."""
-
-
-def _without_nullable(dump: dict[str, Any]) -> dict[str, Any]:
-    return {key: value for key, value in dump.items() if key != "nullable"}
 
 
 def _mark_copied_nullable(
@@ -4179,18 +4174,9 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         the row's value stays, so the union reads the null of a copied ``nullable`` as the null rule does (row
         ``combined-branch`` of ``parser/_null_facts.py``).
         """
-        row = all_of_member_row(outer, branch, intersect_bounds=False)
         if "legacy-combined-branch-row" in self._legacy_intersection:
-            return row
-        intersection = _intersect_parts(
-            self,
-            [_without_nullable(outer), _without_nullable(branch)],
-            _without_nullable(row),
-            where=where,
-            parts=(f"the keywords beside its {keyword} and its own keywords",),
-            own_last=False,
-        )
-        return intersection.keywords | ({"nullable": row["nullable"]} if "nullable" in row else {})
+            return all_of_member_row(outer, branch, intersect_bounds=False)
+        return _all_of_values.intersected_member_row(self, outer, branch, where, keyword)
 
     def parse_combined_schema(
         self,

@@ -175,16 +175,16 @@ classDiagram
 
 | Config model | Field count | Purpose |
 | --- | ---: | --- |
-| `BaseGenerateConfig` | 295 | Shared generation options. |
-| `GenerateConfig` | 310 | Public `generate()` configuration. |
-| `ParserConfig` | 247 | Base parser dependency injection and parser options. |
-| `JSONSchemaParserConfig` | 249 | JSON Schema parser options. |
-| `OpenAPIParserConfig` | 260 | OpenAPI-specific parser options. |
-| `AsyncAPIParserConfig` | 263 | AsyncAPI-specific parser options. |
-| `XMLSchemaParserConfig` | 250 | XML Schema-specific parser options. |
-| `ProtobufParserConfig` | 250 | Protocol Buffers-specific parser options. |
-| `AvroParserConfig` | 249 | Avro-specific parser options. |
-| `GraphQLParserConfig` | 250 | GraphQL-specific parser options. |
+| `BaseGenerateConfig` | 296 | Shared generation options. |
+| `GenerateConfig` | 311 | Public `generate()` configuration. |
+| `ParserConfig` | 248 | Base parser dependency injection and parser options. |
+| `JSONSchemaParserConfig` | 250 | JSON Schema parser options. |
+| `OpenAPIParserConfig` | 261 | OpenAPI-specific parser options. |
+| `AsyncAPIParserConfig` | 264 | AsyncAPI-specific parser options. |
+| `XMLSchemaParserConfig` | 251 | XML Schema-specific parser options. |
+| `ProtobufParserConfig` | 251 | Protocol Buffers-specific parser options. |
+| `AvroParserConfig` | 250 | Avro-specific parser options. |
+| `GraphQLParserConfig` | 251 | GraphQL-specific parser options. |
 
 ### Formatter Names
 
@@ -1882,6 +1882,7 @@ A table or collection of rows, an annotation, and a class or module docstring re
 | `legacy-collapse-python-name-mode` | the union that `--collapse-root-models` inlines as list items is checked by the Python names of its variants' tag fields, where L5 checks one that writes `discriminator=` by the schema's names; it writes `discriminator=` by the Python name the property takes in any class, which a union whose choices do not all carry that tag replaces, once every module wrote its tags, by the decision of its site (`parser/_tag_plan.py:iter_unbuildable_inlined_unions`) | keep |
 | `legacy-collapse-any-discriminator` | the union that `--collapse-root-models` inlines as list items keeps `discriminator=` where its discriminator is written as a string or names an empty property (`parser/_tag_plan.py:collapsed_item_site`), which L5 reads as no union site (`union_site`) and never tags | keep |
 | `legacy-collapse-discriminator-in-list-items-only` | without `--keep-discriminators-on-collapsed-root-models`, the union of a discriminated union root model that `--collapse-root-models` inlines keeps `discriminator=` only as a list item, so beside null or other types, as a map value or as a list item admitting null it is the plain union `A \| B` (`parser/_passes/modules.py:inlined_root_discriminator`) | keep |
+| `legacy-one-member-site-keeps-its-combinator` | without `--read-one-member-combinators-as-their-member`, an allOf of one schema (beside `true` or metadata-only members) or an anyOf or oneOf of one schema keeps a union, model or wrapper of its own, which may leave out the bounds of a referenced type under `--field-constraints` and `--collapse-root-models`, the item constraints of a wrapped array, a bound beside the combinator and a `type` beside an allOf of `true` (`parser/_all_of_values.py:one_member_site_schema`); with it these sites keep that form too: a `$ref` member to a model (an allOf of it is a subclass), a `$ref` member with value keywords beside it, a `$dynamicRef` or `$recursiveRef` member, and a `$ref` member beside `nullable` only, whose site would lose the target's bounds under `--strict-nullable` (#7846) | keep |
 | `legacy-inherited-enum-by-default-name` | the check of a discriminated union finds the Enum typing the tag field a variant inherits by the Python name the property takes in any class (`parser/_tag_plan.py:_find_tag_enum`), where L5 writes the tag by the name the variants share (`shared_site_names`): a base whose field is named otherwise, as a property named like its Enum is, types no tag in the check; the union such a base gives variants with one tag is now written without `discriminator=` (`settle_site`, `dropped-shared-tag`), so its module imports, and its variants keep the tag field with every member | #6865 |
 | `legacy-root-most-first` | the tag fields a variant inherits are read from the root-most ancestor down (`parser/_tag_plan.py:_inherited_models`, the order of `DataModel.iter_all_fields`) for the Python name the variants of a union share, the tag and tag field of a variant a nested choice gives a union, the tag field of the one variant a union names and the tags an inline variant inherits (read before its own), where the generated class has the field of the nearest ancestor and the other readers take that one (`nearest-first`); a union whose nested variant thus keeps an optional tag in the field its class has is now written without `discriminator=` (`settle_site`, `dropped-nested-untagged`), so its module imports, and the variant keeps its tag fields (#6875) | keep |
 | `legacy-direct-bases-first` | the Enum typing the tag field a variant inherits is read from its direct bases in their order, then from the other ancestors nearest first (`parser/_tag_plan.py:_inherited_tag_enum`), so a later direct base comes before the ancestors of an earlier one, which the generated class resolves first | keep |

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model",
+  "type": "object",
+  "properties": {
+    "plain": {"$ref": "#/$defs/Rating"},
+    "anyRef": {"anyOf": [{"$ref": "#/$defs/Rating"}], "description": "a rating"},
+    "oneRef": {"oneOf": [{"$ref": "#/$defs/Rating"}]},
+    "allRef": {"allOf": [{"$ref": "#/$defs/Rating"}], "description": "a rating"},
+    "refMax": {"$ref": "#/$defs/Rating", "maximum": 3},
+    "anyRefMax": {"anyOf": [{"$ref": "#/$defs/Rating"}], "maximum": 3},
+    "loneMax": {"allOf": [true, {"type": "integer", "minimum": 2, "maximum": 4}], "maximum": 3},
+    "arrDirect": {"type": "array", "items": {"type": "string", "maxLength": 3}},
+    "allArr": {"allOf": [{"type": "array", "items": {"type": "string", "maxLength": 3}}]},
+    "strDirect": {"type": "string", "maxLength": 3},
+    "trueType": {"type": "string", "maxLength": 3, "allOf": [{"$ref": "#/$defs/Anything"}]},
+    "sub": {"$ref": "#/$defs/Sub"},
+    "refEnum": {"allOf": [{"$ref": "#/$defs/Choice", "enum": ["a"]}]},
+    "node": {"anyOf": [{"$dynamicRef": "#node"}], "description": "a node"}
+  },
+  "$defs": {
+    "Rating": {"type": "integer", "minimum": 2, "maximum": 4},
+    "Anything": true,
+    "Obj": {"type": "object", "properties": {"a": {"type": "string"}}},
+    "Sub": {"allOf": [{"$ref": "#/$defs/Obj"}], "description": "a subclass of Obj"},
+    "Choice": {"type": "string", "enum": ["a", "b"]},
+    "Node": {"$dynamicAnchor": "node", "type": "object", "properties": {"v": {"type": "integer"}}},
+    "Capped": {"anyOf": [{"$ref": "#/$defs/Rating"}], "maximum": 3}
+  }
+}

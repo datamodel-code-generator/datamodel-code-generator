@@ -3323,6 +3323,35 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         option="--keep-discriminators-on-collapsed-root-models",
     ),
     LegacyRow(
+        "legacy-one-member-site-keeps-its-combinator",
+        (
+            "without `--read-one-member-combinators-as-their-member`, an allOf of one schema (beside `true` or "
+            "metadata-only members) or an anyOf or oneOf of one schema keeps a union, model or wrapper of its own, "
+            "which may leave out the bounds of a referenced type under `--field-constraints` and "
+            "`--collapse-root-models`, the item constraints of a wrapped array, a bound beside the combinator and a "
+            "`type` beside an allOf of `true` (`parser/_all_of_values.py:one_member_site_schema`); with it these "
+            "sites keep that form too: a "
+            "`$ref` member to a model (an allOf of it is a subclass), a `$ref` member with value keywords beside it, a "
+            "`$dynamicRef` or `$recursiveRef` member, and a `$ref` member beside `nullable` only, whose site would "
+            "lose the target's bounds under `--strict-nullable` (#7846)"
+        ),
+        fix=KEEP,
+        witness=(
+            "--input",
+            "tests/data/jsonschema/one_member_combinators.json",
+            "--input-file-type",
+            "jsonschema",
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--field-constraints",
+            "--collapse-root-models",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+        ),
+        option="--read-one-member-combinators-as-their-member",
+    ),
+    LegacyRow(
         "legacy-inherited-enum-by-default-name",
         (
             "the check of a discriminated union finds the Enum typing the tag field a variant inherits by the Python "

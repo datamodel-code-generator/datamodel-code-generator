@@ -2609,6 +2609,28 @@ OPTIONS: Final[tuple[Option, ...]] = (
     ),
     toggle(
         Section.BASE,
+        "--read-one-member-combinators-as-their-member",
+        help="Read an allOf of one schema (beside true or members that write only metadata), or an anyOf or oneOf of "
+        "one schema, as that schema with the keywords beside the combinator applied, at every position, so the site "
+        "is typed and constrained as the schema written in its place: the bounds of a referenced type are kept under "
+        "--field-constraints and --collapse-root-models, the items of a wrapped array keep their constraints, a bound "
+        "beside the combinator applies, and a type beside an allOf of true or {} applies. A member that is a $ref to "
+        "a model (where an allOf of it is a subclass), a $ref with value keywords beside it, a $dynamicRef or "
+        "$recursiveRef, and a $ref beside nullable only keep their form. Without it such a site keeps a union, model "
+        "or wrapper of its own that may leave those keywords out, as in 0.108.0.",
+        preset=PresetJoin(
+            "20261206",
+            {"read_one_member_combinators_as_their_member": True},
+            title="One-member combinators read as their member",
+            description=(
+                "An allOf, anyOf or oneOf of one schema is typed and constrained as that schema with the keywords "
+                "beside it, so a referenced type's bounds, a wrapped array's item constraints and a bound beside the "
+                "combinator are kept."
+            ),
+        ),
+    ),
+    toggle(
+        Section.BASE,
         "--ignore-ref-siblings-by-schema-version",
         help="Read a $ref as its target alone where the schema version ignores the keywords beside it (JSON Schema "
         "draft 4, 6 and 7, OpenAPI 3.0, AsyncAPI 2), as those versions specify: a $ref with a sibling format: binary "

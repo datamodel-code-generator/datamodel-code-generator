@@ -143,6 +143,7 @@ class BaseGenerateConfig(TypedDict):
     read_refs_in_their_resources: NotRequired[bool]
     read_single_allof_refs_in_their_documents: NotRequired[bool]
     read_ref_siblings_in_closed_allof_members: NotRequired[bool]
+    read_one_member_combinators_as_their_member: NotRequired[bool]
     ignore_ref_siblings_by_schema_version: NotRequired[bool]
     read_yaml_1_1_numbers_as_text: NotRequired[bool]
     use_msgspec_tagged_unions: NotRequired[bool]

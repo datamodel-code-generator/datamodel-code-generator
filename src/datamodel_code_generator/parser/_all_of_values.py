@@ -444,7 +444,7 @@ def schema_has_own_value_keywords(parser: AllOfValuesHost, schema: JsonSchemaObj
 def without_allof_keywords(parser: AllOfValuesHost, schema: JsonSchemaObject) -> JsonSchemaObject:
     schema_dict = schema.model_dump(exclude_unset=True, by_alias=True)
     schema_dict.pop("allOf", None)
-    return parser._schema_object(schema_dict)
+    return schema_of_row(parser, schema_dict)
 
 
 def is_all_of_value_part(parser: AllOfValuesHost, schema: JsonSchemaObject) -> bool:
@@ -2276,9 +2276,10 @@ def site_schema(
 ) -> JsonSchemaObject:
     """Return ``obj`` as a site reads it: an array ``allOf`` as one value schema, a false allOf as ``false``.
 
-    With ``merge_ref_siblings``, a ``$ref`` whose sibling keywords are parts of it is merged with them first.
+    A one-member combinator is first read as its member (``one_member_site_schema``). With ``merge_ref_siblings``, a
+    ``$ref`` whose sibling keywords are parts of it is merged with them first.
     """
-    site = array_all_of_site_schema(parser, obj)
+    site = array_all_of_site_schema(parser, one_member_site_schema(parser, obj))
     if merge_ref_siblings:
         site = _with_ref_siblings(parser, site)
     return read_false_all_of_values(parser, site)
@@ -2329,6 +2330,150 @@ class OneMemberSite:
             if item.ref:
                 refs.append(item.ref)
         return refs[0] if len(refs) == 1 else None
+
+    def as_member(self, merged_refs: frozenset[str]) -> tuple[JsonSchemaObject, frozenset[str]] | None:
+        """Return the site read as its one combinator member and the ``$ref`` targets merged so far, else None.
+
+        The member is the one schema of an allOf beside ``true`` or members that write only metadata, or of an anyOf
+        or oneOf of one member, read with the keywords beside the combinator: a ``$ref`` member beside metadata only
+        is that ``$ref`` with the holder's metadata, beside value keywords the conjunction of its target and them; an
+        inline member is its keyword-by-keyword intersection with them; ``true``, ``{}`` (also as a ``$ref`` target)
+        and metadata-only members leave the holder alone. None where the site keeps its combinator: no such member, a
+        ``$ref`` member to a model (an allOf of it is a subclass), with value keywords beside it, beside ``nullable``
+        only, to a false or an already merged target, or kept a site model by --use-site-models-for-constrained-refs,
+        and a ``$dynamicRef`` or ``$recursiveRef`` member.
+        """
+        if (found := self._combinator_member()) is None:
+            return None
+        keyword, member = found
+        holder = self.obj.model_dump(exclude_unset=True, by_alias=True)
+        del holder[keyword]
+        if member is None:
+            return self._located(holder), merged_refs
+        if (ref := member.ref) is None:
+            return self._located(self._inline_member_row(keyword, member, holder)), merged_refs
+        if ref in merged_refs or (site := self._ref_member_site(keyword, ref, member, holder)) is None:
+            return None
+        return site, merged_refs | {ref}
+
+    def _combinator_member(self) -> tuple[str, JsonSchemaObject | None] | None:
+        """Return the one combinator of the site and its one schema member (None for ``true`` and metadata only)."""
+        obj = self.obj
+        combinators = [
+            (keyword, members)
+            for keyword, members in (("allOf", obj.allOf), ("anyOf", obj.anyOf), ("oneOf", obj.oneOf))
+            if members
+        ]
+        if len(combinators) != 1 or obj.ref or obj.properties or obj.discriminator:
+            return None
+        ((keyword, members),) = combinators
+        if (keyword != "allOf" and len(members) != 1) or any(
+            member is False or (isinstance(member, JsonSchemaObject) and (member.dynamicRef or member.recursiveRef))
+            for member in members
+        ):
+            return None
+        schemas = [
+            member
+            for member in members
+            if isinstance(member, JsonSchemaObject) and _writes_keywords_besides(member, set())
+        ]
+        return None if len(schemas) > 1 else (keyword, schemas[0] if schemas else None)
+
+    def _located(self, row: Mapping[str, object]) -> JsonSchemaObject:
+        """Return ``row`` as a schema at the site's location."""
+        return schema_of_row(self.parser, row).with_schema_location(self.obj.schema_location)
+
+    def _ref_member_site(
+        self, keyword: str, ref: str, member: JsonSchemaObject, holder: dict[str, object]
+    ) -> JsonSchemaObject | None:
+        """Return the site of the ``$ref`` member ``member`` read with the keywords ``holder`` beside it, else None."""
+        parser = self.parser
+        target = _schema_refs.load_ref_schema_object(parser, ref)
+        if (
+            _writes_keywords_besides(member, {"ref"})
+            or target.is_boolean_schema_false
+            or allof_requires_model_type(parser, [target], resolve_ref=True)
+        ):
+            return None
+        if not _writes_keywords_besides(target, set()):
+            return self._located(holder)
+        member_dump = member.model_dump(exclude_unset=True, by_alias=True)
+        holder_obj = self._located(holder)
+        if not _writes_keywords_besides(holder_obj, {"nullable"}):
+            return None if "nullable" in holder else self._located({**member_dump, **holder})
+        if parser.config.use_site_models_for_constrained_refs:
+            return None if keyword == "allOf" else self._located({**holder, "allOf": [member_dump]})
+        conjunction = holder_obj.model_copy(update={"ref": ref})
+        _schema_refs.mark_conjunction_parts(conjunction)
+        merged = _schema_refs.merge_ref_with_schema(parser, conjunction)
+        return None if merged.ref else merged.with_schema_location(self.obj.schema_location)
+
+    def _inline_member_row(
+        self, keyword: str, member: JsonSchemaObject, holder: dict[str, object]
+    ) -> Mapping[str, object]:
+        """Return the inline member ``member`` intersected keyword by keyword with the keywords ``holder`` beside it."""
+        member_dump = member.model_dump(exclude_unset=True, by_alias=True)
+        if not _writes_keywords_besides(self._located(holder), set()):
+            return {**member_dump, **holder}
+        return intersected_member_row(
+            self.parser, holder, member_dump, named_location(self.obj.schema_location, keyword), keyword
+        )
+
+
+def intersected_member_row(
+    parser: AllOfValuesHost, outer: Mapping[str, object], member: Mapping[str, object], where: str, keyword: str
+) -> dict[str, object]:
+    """Return a member of ``keyword`` read with the keywords ``outer`` beside it: their keyword-by-keyword intersection.
+
+    The intersection is taken over their merge (``all_of_member_row`` without bounds, the member's value of a keyword
+    winning), with a warning naming ``where`` for keywords without a common value; neither is the site's own, so a
+    ``type`` keeps null only where each of them that has a ``type`` declares it. ``nullable`` is no part of it: the
+    merge's value stays, so the union reads the null of a copied ``nullable`` as the null rule does (row
+    ``combined-branch`` of ``parser/_null_facts.py``).
+    """
+    row = all_of_member_row(outer, member, intersect_bounds=False)
+    intersection = _intersect_parts(
+        parser,
+        [_without_nullable(outer), _without_nullable(member)],
+        _without_nullable(row),
+        where=where,
+        parts=(f"the keywords beside its {keyword} and its own keywords",),
+        own_last=False,
+    )
+    return intersection.keywords | ({"nullable": row["nullable"]} if "nullable" in row else {})
+
+
+def _without_nullable(row: Mapping[str, object]) -> dict[str, object]:
+    """Return ``row`` without its ``nullable``, which the intersection of a member and its holder leaves out."""
+    return {keyword: value for keyword, value in row.items() if keyword != "nullable"}
+
+
+def schema_of_row(parser: AllOfValuesHost, row: Mapping[str, object]) -> JsonSchemaObject:
+    """Return a dumped schema ``row`` validated as the parser's schema object."""
+    return parser._schema_object(row)
+
+
+OneMemberForm: TypeAlias = Literal["member", "legacy-one-member-site-keeps-its-combinator"]
+"""How a one-member combinator site is read: as its member, or with its combinator as in 0.108.0."""
+
+
+def one_member_site_schema(parser: AllOfValuesHost, obj: JsonSchemaObject) -> JsonSchemaObject:
+    """Return ``obj`` with each one-member combinator read as its member (``OneMemberSite.as_member``).
+
+    Under --read-one-member-combinators-as-their-member, step by step until no such site is left; a ``$ref`` target
+    merged once is not merged again. Without it the row ``legacy-one-member-site-keeps-its-combinator`` keeps ``obj``.
+    """
+    form: OneMemberForm = (
+        "member"
+        if parser.config.read_one_member_combinators_as_their_member
+        else "legacy-one-member-site-keeps-its-combinator"
+    )
+    if form == "legacy-one-member-site-keeps-its-combinator":
+        return obj
+    merged_refs: frozenset[str] = frozenset()
+    while (step := one_member_site(parser, obj).as_member(merged_refs)) is not None:
+        obj, merged_refs = step
+    return obj
 
 
 def _writes_keywords_besides(schema: JsonSchemaObject, ignored: set[str]) -> bool:
