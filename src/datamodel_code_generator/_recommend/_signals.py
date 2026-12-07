@@ -905,7 +905,7 @@ class _Walker:
 
         The form is the parser's: ``JsonSchemaObject.one_combinator_member`` names the combinator and its member, and
         a site whose member is a ``$ref`` the option keeps the combinator of
-        (``JsonSchemaObject.keeps_combinator_as_ref_member``: a model target, value keywords beside the
+        (``JsonSchemaObject.keeps_combinator_as_ref_member``: a ``false`` or model target, value keywords beside the
         ``$ref``, ``nullable`` only beside the combinator) is not counted. A ``$ref`` that names no local schema is
         counted. A schema that does not validate as a schema object is read as nothing.
         """
@@ -916,12 +916,14 @@ class _Walker:
                 return False
             if (member := found[1]) is None or member.ref is None:
                 return True
-            if not isinstance(target := self._local_target(member.ref), dict):
+            if (target := self._local_target(member.ref)) is not False and not isinstance(target, dict):
                 return True
             holder = {key: value for key, value in node.items() if key not in {"allOf", "anyOf", "oneOf"}}
             return not member.keeps_combinator_as_ref_member(
                 schema_object.model_validate(holder),
-                schema_object.model_validate(target),
+                schema_object.model_validate(target)
+                if isinstance(target, dict)
+                else schema_object(is_boolean_schema_false=True),
                 target_is_model=self._requires_model(target),
             )
         except ValidationError:
