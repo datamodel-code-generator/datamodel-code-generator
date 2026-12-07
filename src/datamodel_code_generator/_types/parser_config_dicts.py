@@ -190,6 +190,7 @@ class ParserConfigDict(TypedDict):
     keep_enum_literal_aliases: NotRequired[bool]
     keep_reference_null_on_collapsed_root_models: NotRequired[bool]
     keep_shared_members_on_collapsed_root_models: NotRequired[bool]
+    keep_discriminators_on_collapsed_root_models: NotRequired[bool]
     collapse_constrained_root_models_as_annotated: NotRequired[bool]
     remove_unused_models_beside_type_overrides: NotRequired[bool]
     keep_self_referencing_array_items: NotRequired[bool]

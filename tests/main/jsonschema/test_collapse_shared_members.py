@@ -67,6 +67,23 @@ def test_collapse_shared_members(output_file: Path, output_model_type: str, opti
     _store_payload_verdicts(output_file, "collapse_shared_members")
 
 
+@pytest.mark.parametrize("option_set", OPTION_SETS)
+def test_collapse_shared_member_map_keys(output_file: Path, option_set: str) -> None:
+    """Keep both members of a map key union whose second member names another root model under the option (#7429).
+
+    The key is a copy of ``Either``'s root type sharing the member ``Long``, which collapses after it. Without the
+    option the key writes only the pattern string, as in 0.90.0, so the valid key ``"long1"`` is rejected; with it the
+    key writes both members and accepts it.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "collapse_shared_member_map_keys.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[*COMMON_ARGS, *OPTION_SETS[option_set]],
+    )
+    _store_payload_verdicts(output_file, "collapse_shared_member_map_keys")
+
+
 @pytest.mark.parametrize("option_set", NULLABLE_OPTION_SETS)
 def test_collapse_shared_nullable_members(output_file: Path, option_set: str) -> None:
     """Keep the null of a nullable member at every site that shares it under both options.

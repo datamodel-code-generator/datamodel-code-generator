@@ -27,7 +27,6 @@ __all__ = [
     "is_unique_items_set",
     "raw_schema_default",
     "site_constraints",
-    "with_inlined_site",
     "with_type_list_unique_items",
     "with_unique_items_set",
 ]
@@ -69,12 +68,6 @@ def site_constraints(data_type: object) -> dict[str, Any]:
     to the type it inlines in its place. Empty for every other type.
     """
     return data_type.__dict__.get(_SITE_CONSTRAINTS_KEY, {})
-
-
-def with_inlined_site(data_type: Any, site: object) -> Any:
-    """Record on ``data_type`` the site whose union collapse inlined as it with a ``discriminator=``; return it."""
-    data_type.__dict__[_INLINED_SITE_KEY] = site
-    return data_type
 
 
 def inlined_site(data_type: object) -> Any:

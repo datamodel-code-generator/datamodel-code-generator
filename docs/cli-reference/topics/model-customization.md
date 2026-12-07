@@ -11,7 +11,7 @@ Options are grouped from shared CLI metadata and link back to their generated re
 | [Model Naming](#model-naming) | 12 | Class names, suffixes, prefixes, and duplicate-name behavior. |
 | [Model Reuse](#model-reuse) | 4 | Schema deduplication and shared generated modules. |
 | [Model Shape](#model-shape) | 11 | Output model family and compatibility targets. |
-| [Root Model](#root-model) | 14 | Root model creation, collapse, and alias behavior. |
+| [Root Model](#root-model) | 15 | Root model creation, collapse, and alias behavior. |
 
 ## Model Naming {#model-naming}
 
@@ -72,6 +72,7 @@ Root model creation, collapse, and alias behavior.
 | [`--collapse-root-models-name-strategy`](../model-customization.md#collapse-root-models-name-strategy) | Select which name to keep when collapsing root models with object references. |
 | [`--collapse-shared-parent-wrappers`](../model-customization.md#collapse-shared-parent-wrappers) | Collapse a parent-strategy wrapper in every model that references it. |
 | [`--keep-constrained-root-models-in-every-container`](../model-customization.md#keep-constrained-root-models-in-every-container) | Keep constrained root models named in every container of a holder. |
+| [`--keep-discriminators-on-collapsed-root-models`](../model-customization.md#keep-discriminators-on-collapsed-root-models) | Keep the discriminator of a discriminated union root model wherever collapse inl... |
 | [`--keep-enum-literal-aliases`](../model-customization.md#keep-enum-literal-aliases) | Keep a named enum written as a Literal type alias named under collapse. |
 | [`--keep-reference-null-on-collapsed-root-models`](../model-customization.md#keep-reference-null-on-collapsed-root-models) | Keep the null of a root model that admits null where `--collapse-root-models` in... |
 | [`--keep-root-model-bases-of-fieldless-children`](../model-customization.md#keep-root-model-bases-of-fieldless-children) | Keep the root model of a model that inherits it and adds no field or other base. |

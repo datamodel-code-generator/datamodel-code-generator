@@ -1,0 +1,41 @@
+valid {"plain": {"kind": "a"}, "items": [{"kind": "b"}], "oneOfNull": null, "mappedNull": {"kind": "b"}, "ownNull": null, "aliasNull": {"kind": "a"}, "nullableItems": [null, {"kind": "a"}], "values": {"x": {"kind": "b"}}, "nullableValues": {"x": null, "y": {"kind": "a"}}, "aliasValues": {"x": {"kind": "a"}}, "besideString": "text", "besideModel": {"text": "t"}}: accepted {"plain": {"kind": "a"}, "items": [{"kind": "b"}], "mappedNull": {"kind": "b"}, "aliasNull": {"kind": "a"}, "nullableItems": [null, {"kind": "a"}], "values": {"x": {"kind": "b"}}, "nullableValues": {"x": null, "y": {"kind": "a"}}, "aliasValues": {"x": {"kind": "a"}}, "besideString": "text", "besideModel": {"text": "t"}}
+valid {"oneOfNull": {"kind": "b"}, "ownNull": {"kind": "a"}, "besideString": {"kind": "b"}, "besideModel": {"kind": "a"}}: accepted {"oneOfNull": {"kind": "b"}, "ownNull": {"kind": "a"}, "besideString": {"kind": "b"}, "besideModel": {"kind": "a"}}
+invalid {"plain": {"kind": "c"}}: rejected union_tag_invalid
+invalid {"plain": {}}: rejected union_tag_not_found
+invalid {"oneOfNull": {"kind": "c"}}: rejected union_tag_invalid
+invalid {"oneOfNull": {}}: rejected union_tag_not_found
+invalid {"mappedNull": {"kind": "c"}}: rejected union_tag_invalid
+invalid {"mappedNull": {}}: rejected union_tag_not_found
+invalid {"ownNull": {"kind": "c"}}: rejected union_tag_invalid
+invalid {"ownNull": {}}: rejected union_tag_not_found
+invalid {"aliasNull": {"kind": "c"}}: rejected union_tag_invalid
+invalid {"aliasNull": {}}: rejected union_tag_not_found
+invalid {"items": [{"kind": "c"}]}: rejected union_tag_invalid
+invalid {"items": [{}]}: rejected union_tag_not_found
+invalid {"nullableItems": [{"kind": "c"}]}: rejected union_tag_invalid
+invalid {"nullableItems": [{}]}: rejected union_tag_not_found
+invalid {"values": {"x": {"kind": "c"}}}: rejected union_tag_invalid
+invalid {"values": {"x": {}}}: rejected union_tag_not_found
+invalid {"nullableValues": {"x": {"kind": "c"}}}: rejected union_tag_invalid
+invalid {"nullableValues": {"x": {}}}: rejected union_tag_not_found
+invalid {"aliasValues": {"x": {"kind": "c"}}}: rejected union_tag_invalid
+invalid {"aliasValues": {"x": {}}}: rejected union_tag_not_found
+invalid {"besideString": {"kind": "c"}}: rejected string_type,union_tag_invalid
+invalid {"besideString": {}}: rejected string_type,union_tag_not_found
+invalid {"besideModel": {"kind": "c"}}: accepted {"besideModel": {}}
+invalid {"besideModel": {}}: accepted {"besideModel": {}}
+schema plain: True
+schema oneOfNull: True
+schema mappedNull: True
+schema ownNull: True
+schema aliasNull: True
+schema items: True
+schema nullableItems: True
+schema values: True
+schema nullableValues: True
+schema aliasValues: True
+schema besideString: True
+schema besideModel: True
+Row {"f": null}: accepted {}
+Row {"f": {"kind": "a"}}: accepted {"f": {"kind": "a"}}
+Row {"f": {"kind": "c"}}: rejected union_tag_invalid

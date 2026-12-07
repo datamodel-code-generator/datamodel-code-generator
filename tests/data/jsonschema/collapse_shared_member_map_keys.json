@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model",
+  "type": "object",
+  "properties": {
+    "e": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/Either"},
+      "additionalProperties": {"type": "integer"}
+    }
+  },
+  "$defs": {
+    "Either": {"anyOf": [{"type": "string", "pattern": "^x"}, {"$ref": "#/$defs/Long"}]},
+    "Long": {"type": "string", "minLength": 4}
+  }
+}

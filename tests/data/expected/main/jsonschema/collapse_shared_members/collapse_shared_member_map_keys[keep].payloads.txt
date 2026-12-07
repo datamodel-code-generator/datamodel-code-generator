@@ -1,0 +1,4 @@
+valid {"e": {"x1": 1}}: accepted
+valid {"e": {"long1": 2}}: accepted
+invalid {"e": {"ab": 3}}: rejected
+invalid {"e": {"x1": "a"}}: rejected

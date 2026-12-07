@@ -259,6 +259,7 @@ How do I convert enums to Literal types?
 - `--keep-bases-of-typed-dicts-listed-before-their-parents`: Keep the generated bases of a TypedDict listed befo...
 - `--keep-constrained-root-models-in-every-container`: Keep constrained root models named in every container of ...
 - `--keep-defaults-of-inherited-required-fields`: Keep under `--use-default` the default of a property only an i...
+- `--keep-discriminators-on-collapsed-root-models`: Keep the discriminator of a discriminated union root model w...
 - `--keep-enum-literal-aliases`: Keep a named enum written as a Literal type alias named under collapse.
 - `--keep-false-dataclass-arguments`: Write every dataclass decorator argument set to false.
 - `--keep-field-defaults-off-branch-roots`: Leave a property's default off the root models extracted from its `a...
@@ -290,6 +291,7 @@ How do I convert enums to Literal types?
 - `--no-keep-bases-of-typed-dicts-listed-before-their-parents`
 - `--no-keep-constrained-root-models-in-every-container`
 - `--no-keep-defaults-of-inherited-required-fields`
+- `--no-keep-discriminators-on-collapsed-root-models`
 - `--no-keep-enum-literal-aliases`
 - `--no-keep-false-dataclass-arguments`
 - `--no-keep-field-defaults-off-branch-roots`
@@ -1748,6 +1750,17 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         there; without it such a root model is inlined into
                         those containers and its constraints are lost, as in
                         0.89.0
+  --keep-discriminators-on-collapsed-root-models, --no-keep-discriminators-on-collapsed-root-models
+                        Under --collapse-root-models, keep the discriminator
+                        of a discriminated union root model wherever a holder
+                        takes its type: beside null or other types in a union,
+                        as a map value, or as a list item that admits null
+                        (`Annotated[A | B, Field(discriminator='kind')] |
+                        None`, `dict[str, Annotated[A | B,
+                        Field(discriminator='kind')]]`), as a field or list
+                        item that names it keeps it; without it only those
+                        keep it and the other sites write the plain union, as
+                        in 0.108.0
   --keep-enum-literal-aliases, --no-keep-enum-literal-aliases
                         Under --collapse-root-models, keep a named enum that
                         the output writes as a `Literal` type alias named at

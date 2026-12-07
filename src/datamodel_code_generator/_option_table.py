@@ -646,6 +646,25 @@ OPTIONS: Final[tuple[Option, ...]] = (
     ),
     toggle(
         (Section.MODEL, _G.ROOT_MODEL),
+        "--keep-discriminators-on-collapsed-root-models",
+        help="Under --collapse-root-models, keep the discriminator of a discriminated union root model wherever a "
+        "holder takes its type: beside null or other types in a union, as a map value, or as a list item that admits "
+        "null (`Annotated[A | B, Field(discriminator='kind')] | None`, `dict[str, Annotated[A | B, "
+        "Field(discriminator='kind')]]`), as a field or list item that names it keeps it; without it only those keep "
+        "it and the other sites write the plain union, as in 0.108.0",
+        preset=PresetJoin(
+            "20261206",
+            {"keep_discriminators_on_collapsed_root_models": True},
+            title="Discriminators of collapsed root models",
+            description=(
+                "A discriminated union root model that --collapse-root-models inlines beside null or other types, as "
+                "a map value or as a list item admitting null keeps its discriminator there, as it does as a field or "
+                "a list item, so Pydantic picks the variant by its tag."
+            ),
+        ),
+    ),
+    toggle(
+        (Section.MODEL, _G.ROOT_MODEL),
         "--collapse-constrained-root-models-as-annotated",
         help="Under --collapse-root-models with --use-annotated, inline a root model of a string with constraints into "
         "the union, list, dict or other container of its holder as `Annotated[str, Field(...)]`, which keeps the "

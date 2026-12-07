@@ -1,0 +1,41 @@
+valid {"plain": {"kind": "a"}, "items": [{"kind": "b"}], "oneOfNull": null, "mappedNull": {"kind": "b"}, "ownNull": null, "aliasNull": {"kind": "a"}, "nullableItems": [null, {"kind": "a"}], "values": {"x": {"kind": "b"}}, "nullableValues": {"x": null, "y": {"kind": "a"}}, "aliasValues": {"x": {"kind": "a"}}, "besideString": "text", "besideModel": {"text": "t"}}: accepted {"plain": {"kind": "a"}, "items": [{"kind": "b"}], "mappedNull": {"kind": "b"}, "aliasNull": {"kind": "a"}, "nullableItems": [null, {"kind": "a"}], "values": {"x": {"kind": "b"}}, "nullableValues": {"x": null, "y": {"kind": "a"}}, "aliasValues": {"x": {"kind": "a"}}, "besideString": "text", "besideModel": {"text": "t"}}
+valid {"oneOfNull": {"kind": "b"}, "ownNull": {"kind": "a"}, "besideString": {"kind": "b"}, "besideModel": {"kind": "a"}}: accepted {"oneOfNull": {"kind": "b"}, "ownNull": {"kind": "a"}, "besideString": {"kind": "b"}, "besideModel": {"kind": "a"}}
+invalid {"plain": {"kind": "c"}}: rejected union_tag_invalid
+invalid {"plain": {}}: rejected union_tag_not_found
+invalid {"oneOfNull": {"kind": "c"}}: rejected literal_error
+invalid {"oneOfNull": {}}: rejected missing
+invalid {"mappedNull": {"kind": "c"}}: rejected literal_error
+invalid {"mappedNull": {}}: rejected missing
+invalid {"ownNull": {"kind": "c"}}: rejected literal_error
+invalid {"ownNull": {}}: rejected missing
+invalid {"aliasNull": {"kind": "c"}}: rejected literal_error
+invalid {"aliasNull": {}}: rejected missing
+invalid {"items": [{"kind": "c"}]}: rejected union_tag_invalid
+invalid {"items": [{}]}: rejected union_tag_not_found
+invalid {"nullableItems": [{"kind": "c"}]}: rejected literal_error
+invalid {"nullableItems": [{}]}: rejected missing
+invalid {"values": {"x": {"kind": "c"}}}: rejected literal_error
+invalid {"values": {"x": {}}}: rejected missing
+invalid {"nullableValues": {"x": {"kind": "c"}}}: rejected literal_error
+invalid {"nullableValues": {"x": {}}}: rejected missing
+invalid {"aliasValues": {"x": {"kind": "c"}}}: rejected literal_error
+invalid {"aliasValues": {"x": {}}}: rejected missing
+invalid {"besideString": {"kind": "c"}}: rejected literal_error,string_type
+invalid {"besideString": {}}: rejected missing,string_type
+invalid {"besideModel": {"kind": "c"}}: accepted {"besideModel": {}}
+invalid {"besideModel": {}}: accepted {"besideModel": {}}
+schema plain: True
+schema oneOfNull: False
+schema mappedNull: False
+schema ownNull: False
+schema aliasNull: False
+schema items: True
+schema nullableItems: False
+schema values: False
+schema nullableValues: False
+schema aliasValues: False
+schema besideString: False
+schema besideModel: False
+Row {"f": null}: accepted {}
+Row {"f": {"kind": "a"}}: accepted {"f": {"kind": "a"}}
+Row {"f": {"kind": "c"}}: rejected literal_error

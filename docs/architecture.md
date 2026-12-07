@@ -175,16 +175,16 @@ classDiagram
 
 | Config model | Field count | Purpose |
 | --- | ---: | --- |
-| `BaseGenerateConfig` | 294 | Shared generation options. |
-| `GenerateConfig` | 309 | Public `generate()` configuration. |
-| `ParserConfig` | 246 | Base parser dependency injection and parser options. |
-| `JSONSchemaParserConfig` | 248 | JSON Schema parser options. |
-| `OpenAPIParserConfig` | 259 | OpenAPI-specific parser options. |
-| `AsyncAPIParserConfig` | 262 | AsyncAPI-specific parser options. |
-| `XMLSchemaParserConfig` | 249 | XML Schema-specific parser options. |
-| `ProtobufParserConfig` | 249 | Protocol Buffers-specific parser options. |
-| `AvroParserConfig` | 248 | Avro-specific parser options. |
-| `GraphQLParserConfig` | 249 | GraphQL-specific parser options. |
+| `BaseGenerateConfig` | 295 | Shared generation options. |
+| `GenerateConfig` | 310 | Public `generate()` configuration. |
+| `ParserConfig` | 247 | Base parser dependency injection and parser options. |
+| `JSONSchemaParserConfig` | 249 | JSON Schema parser options. |
+| `OpenAPIParserConfig` | 260 | OpenAPI-specific parser options. |
+| `AsyncAPIParserConfig` | 263 | AsyncAPI-specific parser options. |
+| `XMLSchemaParserConfig` | 250 | XML Schema-specific parser options. |
+| `ProtobufParserConfig` | 250 | Protocol Buffers-specific parser options. |
+| `AvroParserConfig` | 249 | Avro-specific parser options. |
+| `GraphQLParserConfig` | 250 | GraphQL-specific parser options. |
 
 ### Formatter Names
 
@@ -839,7 +839,7 @@ and a table entry.
 | MODULES | `set_reference_default_value_to_field` | module | transform | DEFAULTS | DEFAULTS, FIELD_TYPES | After `replace_unique_list_to_set`: turns defaults into references after unique lists became sets. |
 | MODULES | `reuse_model` | module | transform | BASES, FIELD_SET, FIELD_TYPES, MODELS_EXIST, NULLABLE, PLANS | every Fact, FIELD_ORDER, PLANS | Replaces duplicates of the module by empty subclasses, or removes them and redirects their users. Runs when: reuse_model without the tree scope. After `set_reference_default_value_to_field`: compares models with their final defaults. After `extract_inherited_enum`: compares models after inherited enums became models of their own. |
 | MODULES | `replace_merged_unique_list_to_set` | module | transform | BACKEND_CONFIG, CONTAINERS, DEFAULTS, FIELD_TYPES | BACKEND_CONFIG, BASES, CONSTRAINTS, DEFAULTS, FIELD_TYPES, MODELS_EXIST, NULLABLE, REQUIRED | Writes the other uniqueItems arrays as sets where every model merged into the model declares them. Runs when: use_unique_items_as_set, not by value. After `reuse_model`: converts the arrays reuse compares as lists once every merge into its model is known. |
-| MODULES | `collapse_root_models` | module | transform | CLASS_NAMES, CONSTRAINTS, DEFAULTS, DISCRIMINATOR_TAGS, FIELD_TYPES, METADATA, MODELS_EXIST, MODULE_IMPORTS, NULLABLE, PLANS, REQUIRED | CONSTRAINTS, FIELD_TYPES, MODEL_KIND, PLANS | Inlines the root models the module references. Runs when: collapse_root_models. After `reuse_model`: inlines the root models that reuse keeps. After `replace_merged_unique_list_to_set`: inlines root models into the sets written after reuse. |
+| MODULES | `collapse_root_models` | module | transform | CLASS_NAMES, CONSTRAINTS, DEFAULTS, DISCRIMINATOR_TAGS, FIELD_TYPES, METADATA, MODELS_EXIST, MODULE_IMPORTS, NULLABLE, PLANS, REQUIRED | CONSTRAINTS, DISCRIMINATOR_TAGS, FIELD_TYPES, MODEL_KIND, PLANS | Inlines the root models the module references. Runs when: collapse_root_models. After `reuse_model`: inlines the root models that reuse keeps. After `replace_merged_unique_list_to_set`: inlines root models into the sets written after reuse. |
 | MODULES | `replace_unhashable_unique_set_to_list` | module | transform | BACKEND_CONFIG, CONTAINERS, DEFAULTS, FIELD_TYPES | BACKEND_CONFIG, BASES, CONSTRAINTS, CONTAINERS, DEFAULTS, FIELD_TYPES, MODEL_KIND, NULLABLE, REQUIRED | Writes back as lists the uniqueItems sets that cannot hold their items once root models collapsed. Runs when: use_unique_items_as_set, not by value. After `collapse_root_models`: reads the models the items of a set name once collapse inlined root models. |
 | MODULES | `set_default_enum_member` | module | transform | DEFAULTS | DEFAULTS, FIELD_TYPES | Runs when: set_default_enum_member, or enum members among deserialize_default_value_types. After `collapse_root_models`: writes enum members as defaults of the types collapse inlined. After `replace_merged_unique_list_to_set`: writes enum members as defaults of the sets written after reuse. After `replace_unhashable_unique_set_to_list`: writes enum members as defaults of the sets that stay sets after collapse. |
 | MODULES | `sort_models` | module | transform | MODEL_ORDER | BASES, FIELD_TYPES, MODEL_ORDER | Runs when: keep_model_order. |
@@ -1881,6 +1881,7 @@ A table or collection of rows, an annotation, and a class or module docstring re
 | `legacy-predicted-tag-names` | L4 layout flattening reads a superset of the msgspec tag fields (`possible_tag_names`) | keep |
 | `legacy-collapse-python-name-mode` | the union that `--collapse-root-models` inlines as list items is checked by the Python names of its variants' tag fields, where L5 checks one that writes `discriminator=` by the schema's names; it writes `discriminator=` by the Python name the property takes in any class, which a union whose choices do not all carry that tag replaces, once every module wrote its tags, by the decision of its site (`parser/_tag_plan.py:iter_unbuildable_inlined_unions`) | keep |
 | `legacy-collapse-any-discriminator` | the union that `--collapse-root-models` inlines as list items keeps `discriminator=` where its discriminator is written as a string or names an empty property (`parser/_tag_plan.py:collapsed_item_site`), which L5 reads as no union site (`union_site`) and never tags | keep |
+| `legacy-collapse-discriminator-in-list-items-only` | without `--keep-discriminators-on-collapsed-root-models`, the union of a discriminated union root model that `--collapse-root-models` inlines keeps `discriminator=` only on a field that names the root and on a list item, so beside null or other types, as a map value or as a list item admitting null it is the plain union `A \| B` (`parser/_passes/modules.py:inlined_root_discriminator`) | keep |
 | `legacy-inherited-enum-by-default-name` | the check of a discriminated union finds the Enum typing the tag field a variant inherits by the Python name the property takes in any class (`parser/_tag_plan.py:_find_tag_enum`), where L5 writes the tag by the name the variants share (`shared_site_names`): a base whose field is named otherwise, as a property named like its Enum is, types no tag in the check; the union such a base gives variants with one tag is now written without `discriminator=` (`settle_site`, `dropped-shared-tag`), so its module imports, and its variants keep the tag field with every member | #6865 |
 | `legacy-root-most-first` | the tag fields a variant inherits are read from the root-most ancestor down (`parser/_tag_plan.py:_inherited_models`, the order of `DataModel.iter_all_fields`) for the Python name the variants of a union share, the tag and tag field of a variant a nested choice gives a union, the tag field of the one variant a union names and the tags an inline variant inherits (read before its own), where the generated class has the field of the nearest ancestor and the other readers take that one (`nearest-first`); a union whose nested variant thus keeps an optional tag in the field its class has is now written without `discriminator=` (`settle_site`, `dropped-nested-untagged`), so its module imports, and the variant keeps its tag fields (#6875) | keep |
 | `legacy-direct-bases-first` | the Enum typing the tag field a variant inherits is read from its direct bases in their order, then from the other ancestors nearest first (`parser/_tag_plan.py:_inherited_tag_enum`), so a later direct base comes before the ancestors of an earlier one, which the generated class resolves first | keep |

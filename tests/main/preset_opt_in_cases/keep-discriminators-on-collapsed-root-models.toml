@@ -1,0 +1,5 @@
+option = "--keep-discriminators-on-collapsed-root-models"
+input = "openapi/collapse_nested_discriminators.yaml"
+input_file_type = "openapi"
+args = ["--output-model-type", "pydantic_v2.BaseModel"]
+off_args = []
