@@ -1,0 +1,14 @@
+[[change]]
+id = "proxy-authorization-redirects"
+category = "experimental"
+title = "A generated client does not redirect a request carrying Proxy-Authorization"
+summary = "A request of a generated client that carries a Proxy-Authorization header, from default_headers, extra_headers or a patch, is no longer redirected: its 3xx is the final response, as for a request carrying an API key of a declared security scheme. Before, HTTPX2 2.13 to 2.17 followed the redirect and sent the header to another origin; HTTPX2 2.18 drops it there. The client now behaves the same on every supported HTTPX2 release."
+refs = ["#1"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-client"] }
+covers = [
+    "api_generation/client_publication/client_capabilities[minimal].txt",
+    "api_generation/client_runtime/client_runtime[redirects].txt",
+]
