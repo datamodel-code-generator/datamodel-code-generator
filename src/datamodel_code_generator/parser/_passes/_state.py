@@ -312,6 +312,8 @@ class _StructureState:
     model_path_to_module_name: _ModuleNames = dataclasses.field(init=False)
     internal_modules: set[ModulePath] = dataclasses.field(default_factory=set)
     forwarder_map: ForwarderMap = dataclasses.field(default_factory=dict)
+    model_identities: Mapping[DataModel, str] | None = None
+    """The reference path each model was parsed from, for the model metadata (``SettleRun.model_identities``)."""
 
 
 @final

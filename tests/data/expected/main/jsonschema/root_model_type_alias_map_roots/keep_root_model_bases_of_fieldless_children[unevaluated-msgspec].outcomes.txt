@@ -1,0 +1,18 @@
+default
+Model valid one key of a typed map: accepted {'typed': {}} as Model
+Model invalid three keys of a typed map: accepted {'typed': {}} as Model
+Model valid lower case key of a pattern map: accepted {'pattern': {}} as Model
+Model invalid upper case key of a pattern map: accepted {'pattern': {}} as Model
+Model valid empty map of named keys: accepted {'names': {}} as Model
+Model invalid one key of named keys: accepted {'names': {}} as Model
+Model valid one key through a middle: accepted {'chain': {}} as Model
+Model invalid three keys through a middle: accepted {'chain': {}} as Model
+option
+Model valid one key of a typed map: accepted {'typed': {'a': 'x'}} as Model
+Model invalid three keys of a typed map: rejected: Expected `object` of length <= 2 - at `$.typed`
+Model valid lower case key of a pattern map: accepted {'pattern': {'a': 'x'}} as Model
+Model invalid upper case key of a pattern map: accepted {'pattern': {'A': 'x'}} as Model
+Model valid empty map of named keys: accepted {'names': {}} as Model
+Model invalid one key of named keys: accepted {'names': {}} as Model
+Model valid one key through a middle: accepted {'chain': {'a': 'x'}} as Model
+Model invalid three keys through a middle: rejected: Expected `object` of length <= 2 - at `$.chain`

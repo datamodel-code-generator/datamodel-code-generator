@@ -1,0 +1,6 @@
+default
+Model valid empty: accepted {'labels': {}} as dict
+Model invalid one key: rejected: extra_forbidden
+option
+Model valid empty: accepted {'labels': {}} as dict
+Model invalid one key: rejected: extra_forbidden

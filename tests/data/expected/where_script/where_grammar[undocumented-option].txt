@@ -16,9 +16,9 @@ option --treat-dot-as-module (config field treat_dot_as_module)
     src/datamodel_code_generator/_target_binding.py .treat_dot_as_module x1
     src/datamodel_code_generator/model/msgspec.py .treat_dot_as_module x1
     src/datamodel_code_generator/parser/_inherited_schemas.py .treat_dot_as_module x1
+    src/datamodel_code_generator/parser/_passes/_shared.py .treat_dot_as_module x1
     src/datamodel_code_generator/parser/_passes/cross_module.py .treat_dot_as_module x1
     src/datamodel_code_generator/parser/_passes/imports.py .treat_dot_as_module x12
-    src/datamodel_code_generator/parser/_passes/modules.py .treat_dot_as_module x1
     src/datamodel_code_generator/parser/_passes/structure.py .treat_dot_as_module x1
     src/datamodel_code_generator/parser/_rw_split.py .treat_dot_as_module x1
     src/datamodel_code_generator/parser/_stdout_repair.py .treat_dot_as_module x3

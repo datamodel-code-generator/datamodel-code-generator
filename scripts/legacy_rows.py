@@ -1161,11 +1161,12 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
     LegacyRow(
         "legacy-configured-root-model-leaves-every-child",
         (
-            "a root model in the configured representation leaves the bases of every model that inherits it, also of "
-            "one that adds no field and no other base, so `{description, allOf: [$ref Labels]}` over a map root is an "
-            "empty class that parses `{'a': 'x'}` to `{}`, while a root model class written in its place (under "
-            "`--use-root-model-type-alias`) stays the base of such a child and leaves only the children Pydantic "
-            "refuses as its subclass (`parser/_passes/structure.py:_drop_root_model_bases`)"
+            "without `--keep-root-model-bases-of-fieldless-children`, a root model in the configured representation "
+            "leaves the bases of every model that inherits it, also of one that adds no field and no other base, so "
+            "`{description, allOf: [$ref Labels]}` over a map root is an empty class that parses `{'a': 'x'}` to "
+            "`{}`, while a root model class written in its place (under `--use-root-model-type-alias`) stays the base "
+            "of such a child, also of one whose schema forbids other keys "
+            "(`parser/_passes/_shared.py:root_model_base_hold`)"
         ),
         fix=7628,
         witness=(
@@ -1179,6 +1180,7 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
             "--formatters",
             "builtin",
         ),
+        option="--keep-root-model-bases-of-fieldless-children",
     ),
     LegacyRow(
         "legacy-nullable-as-type-list",

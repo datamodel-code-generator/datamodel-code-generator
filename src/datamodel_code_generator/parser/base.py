@@ -1452,6 +1452,7 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
         self.use_typed_map_values_beside_other_types = config.use_typed_map_values_beside_other_types
         self.use_single_dict_for_object_maps = config.use_single_dict_for_object_maps
         self.keep_constrained_map_roots_as_classes = config.keep_constrained_map_roots_as_classes
+        self.keep_root_model_bases_of_fieldless_children = config.keep_root_model_bases_of_fieldless_children
         self.read_unevaluated_properties = config.read_unevaluated_properties
         self.read_kubernetes_extensions = config.read_kubernetes_extensions
         self.read_yaml_1_1_numbers_as_text = config.read_yaml_1_1_numbers_as_text
@@ -2415,19 +2416,24 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
         sorted_data_models: SortedDataModels,
         module_split_mode: ModuleSplitMode | None,
         all_exports_scope: AllExportsScope | None,
+        model_identities: Mapping[DataModel, str] | None = None,
     ) -> tuple[
         ModuleModels,
         set[ModulePath],
         ForwarderMap,
         dict[DataModel, tuple[ModulePath, list[DataModel]]],
         dict[str, str],
+        Mapping[DataModel, str] | None,
     ]:
         """Build module structure from sorted models.
 
         Reuse compares the tags of discriminated unions as their mappings give them before any model is merged,
-        since merging redirects the variants of a union to models that its mapping does not name.
+        since merging redirects the variants of a union to models that its mapping does not name. The reference path
+        of each model (``model_identities``, for the model metadata) is returned with the model that replaces it.
         """
-        state = _StructureState(sorted_data_models, module_split_mode, all_exports_scope)
+        state = _StructureState(
+            sorted_data_models, module_split_mode, all_exports_scope, model_identities=model_identities
+        )
         self.__runner().run_steps(STRUCTURE_BODY, self, state)
         return (
             state.module_models,
@@ -2435,6 +2441,7 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
             state.forwarder_map,
             state.model_to_module_models,
             state.model_path_to_module_name,
+            state.model_identities,
         )
 
     def _process_single_module(  # noqa: PLR0917
@@ -2870,8 +2877,8 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
 
         A root the configured representation cannot write, such as a constrained root under
         ``--use-root-model-type-alias``, is written as a root model class instead (``_concrete_root_model_type``,
-        ``write_rule_aliases_as_classes``). A model that keeps a root model class as its base and adds nothing to it
-        (``keeps_root_model_base``) is one to Pydantic too, so a chain of such models is read through its bases. The
+        ``write_rule_aliases_as_classes``). A model that keeps a root model class as its base
+        (``root_model_base_hold``) is one to Pydantic too, so a chain of such models is read through its bases. The
         readers that keep a root model out of a role only an object model takes, a base of a model Pydantic refuses as
         its subclass or the user of a generated base class, read both forms. A chain that comes back to a model it
         passed (an inheritance cycle) reaches no root model class.
@@ -2886,9 +2893,15 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
             reference = next((base.reference for base in model.base_classes if base.reference is not None), None)
             if (
                 reference is None
-                or not _shared.keeps_root_model_base(model, reference)
                 or not isinstance(base_model := reference.source, DataModel)
-                or self._is_root_model(base_model)
+                or _shared.root_model_base_hold(
+                    model,
+                    base_model,
+                    configured=self._is_root_model(base_model),
+                    fieldless_children=self.keep_root_model_bases_of_fieldless_children,
+                    data_type_manager=self.data_type_manager,
+                )
+                != "base"
             ):
                 return None
             model = base_model

@@ -1,0 +1,9 @@
+[[change]]
+id = "keep-root-model-bases-of-fieldless-children-input-count"
+category = "docs-text"
+title = "Schema files the payload test discovers after the fieldless child cases"
+summary = "The count of discovered schema files grows by the inputs of the fieldless child cases; the package writes the same output."
+refs = ["#7628"]
+covers = [
+    "main/payload_validation/cases_cover_discovered_schema_files.txt",
+]

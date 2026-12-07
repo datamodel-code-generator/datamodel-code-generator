@@ -1,0 +1,12 @@
+default
+Model valid empty closed leaf: accepted {'mid': None, 'closed_leaf': {}, 'closed_mid': None, 'open_leaf': None} as Model
+Model invalid one key closed leaf: accepted {'mid': None, 'closed_leaf': {}, 'closed_mid': None, 'open_leaf': None} as Model
+Model invalid one key under a closed middle: accepted {'mid': None, 'closed_leaf': None, 'closed_mid': None, 'open_leaf': {}} as Model
+Model valid one key open middle: accepted {'mid': {}, 'closed_leaf': None, 'closed_mid': None, 'open_leaf': None} as Model
+Model invalid three keys open middle: accepted {'mid': {}, 'closed_leaf': None, 'closed_mid': None, 'open_leaf': None} as Model
+option
+Model valid empty closed leaf: accepted {'mid': None, 'closed_leaf': {}, 'closed_mid': None, 'open_leaf': None} as Model
+Model invalid one key closed leaf: accepted {'mid': None, 'closed_leaf': {}, 'closed_mid': None, 'open_leaf': None} as Model
+Model invalid one key under a closed middle: accepted {'mid': None, 'closed_leaf': None, 'closed_mid': None, 'open_leaf': {}} as Model
+Model valid one key open middle: accepted {'mid': {'a': 'x'}, 'closed_leaf': None, 'closed_mid': None, 'open_leaf': None} as Model
+Model invalid three keys open middle: accepted {'mid': {'a': 'x', 'b': 'y', 'c': 'z'}, 'closed_leaf': None, 'closed_mid': None, 'open_leaf': None} as Model

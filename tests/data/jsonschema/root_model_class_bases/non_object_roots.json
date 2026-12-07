@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "closed_tags": {"$ref": "#/$defs/ClosedTags"},
+    "sealed_tags": {"$ref": "#/$defs/SealedTags"},
+    "closed_code": {"$ref": "#/$defs/ClosedCode"}
+  },
+  "$defs": {
+    "Tags": {"type": "array", "items": {"type": "string"}, "maxItems": 2},
+    "Code": {"type": "string", "maxLength": 3},
+    "ClosedTags": {"allOf": [{"$ref": "#/$defs/Tags"}], "additionalProperties": false},
+    "SealedTags": {"allOf": [{"$ref": "#/$defs/Tags"}], "unevaluatedProperties": false},
+    "ClosedCode": {"allOf": [{"$ref": "#/$defs/Code"}], "additionalProperties": false}
+  }
+}

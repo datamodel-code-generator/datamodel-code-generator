@@ -1,0 +1,8 @@
+default
+Model valid one key: accepted {'labels': {}} as dict
+Model invalid three keys: accepted {'labels': {}} as dict
+Model invalid long key: accepted {'labels': {}} as dict
+option
+Model valid one key: accepted {'labels': {'a': 'x'}} as dict
+Model invalid three keys: accepted {'labels': {'a': 'x', 'b': 'y', 'c': 'z'}} as dict
+Model invalid long key: accepted {'labels': {'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk': 'x'}} as dict

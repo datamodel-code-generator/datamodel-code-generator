@@ -1,0 +1,116 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "class_name": "Labels",
+      "name": "Labels",
+      "module": "",
+      "source_ref": "chain.json#/$defs/Labels",
+      "source_path": [
+        "$defs",
+        "Labels"
+      ],
+      "title": null,
+      "fields": [
+        {
+          "name": "",
+          "alias": "",
+          "original_name": null,
+          "type": "dict[str, str]",
+          "required": true
+        }
+      ]
+    },
+    {
+      "class_name": "Mid",
+      "name": "Mid",
+      "module": "",
+      "source_ref": "chain.json#/$defs/Mid",
+      "source_path": [
+        "$defs",
+        "Mid"
+      ],
+      "title": null,
+      "fields": [
+        {
+          "name": "",
+          "alias": "",
+          "original_name": null,
+          "type": "Labels",
+          "required": true
+        }
+      ]
+    },
+    {
+      "class_name": "Leaf",
+      "name": "Leaf",
+      "module": "",
+      "source_ref": "chain.json#/$defs/Leaf",
+      "source_path": [
+        "$defs",
+        "Leaf"
+      ],
+      "title": null,
+      "fields": [
+        {
+          "name": "x",
+          "alias": "x",
+          "original_name": "x",
+          "type": "str | None",
+          "required": false
+        }
+      ]
+    },
+    {
+      "class_name": "Tagged",
+      "name": "Tagged",
+      "module": "",
+      "source_ref": "chain.json#/$defs/Tagged",
+      "source_path": [
+        "$defs",
+        "Tagged"
+      ],
+      "title": null,
+      "fields": [
+        {
+          "name": "",
+          "alias": "",
+          "original_name": null,
+          "type": "Mid",
+          "required": true
+        }
+      ]
+    },
+    {
+      "class_name": "Model",
+      "name": "Model",
+      "module": "",
+      "source_ref": "chain.json#",
+      "source_path": [],
+      "title": null,
+      "fields": [
+        {
+          "name": "mid",
+          "alias": "mid",
+          "original_name": "mid",
+          "type": "Mid | None",
+          "required": false
+        },
+        {
+          "name": "leaf",
+          "alias": "leaf",
+          "original_name": "leaf",
+          "type": "Leaf | None",
+          "required": false
+        },
+        {
+          "name": "tagged",
+          "alias": "tagged",
+          "original_name": "tagged",
+          "type": "Tagged | None",
+          "required": false
+        }
+      ]
+    }
+  ]
+}

@@ -22,6 +22,8 @@ keep-constrained-map-roots-as-classes-command-line	main/preset_opt_in_options/pr
 keep-constrained-map-roots-as-classes-pyproject	main/preset_opt_in_options/preset_option_turned_off[keep-constrained-map-roots-as-classes-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[keep-constrained-map-roots-as-classes-command-line].model.py
 keep-null-of-nullable-items-command-line	main/preset_opt_in_options/preset_option_turned_off[keep-null-of-nullable-items-command-line].model.py
 keep-null-of-nullable-items-pyproject	main/preset_opt_in_options/preset_option_turned_off[keep-null-of-nullable-items-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[keep-null-of-nullable-items-command-line].model.py
+keep-root-model-bases-of-fieldless-children-command-line	main/preset_opt_in_options/preset_option_turned_off[keep-root-model-bases-of-fieldless-children-command-line].model.py
+keep-root-model-bases-of-fieldless-children-pyproject	main/preset_opt_in_options/preset_option_turned_off[keep-root-model-bases-of-fieldless-children-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[keep-root-model-bases-of-fieldless-children-command-line].model.py
 keep-string-keywords-beside-formats-command-line	main/preset_opt_in_options/preset_option_turned_off[keep-string-keywords-beside-formats-command-line].model.py
 keep-string-keywords-beside-formats-pyproject	main/preset_opt_in_options/preset_option_turned_off[keep-string-keywords-beside-formats-pyproject].model.py	= main/preset_opt_in_options/preset_option_turned_off[keep-string-keywords-beside-formats-command-line].model.py
 keep-typed-input-model-root-python-types-command-line	main/preset_opt_in_options/preset_option_turned_off[keep-typed-input-model-root-python-types-command-line].model.py
@@ -135,6 +137,8 @@ keep-reference-null-on-collapsed-root-models-practical	main/preset_opt_in_option
 keep-reference-null-on-collapsed-root-models-standard	main/preset_opt_in_options/preset_sets_opt_in_option[keep-reference-null-on-collapsed-root-models-standard].model.py	= main/preset_opt_in_options/preset_sets_opt_in_option[keep-reference-null-on-collapsed-root-models-practical].model.py
 keep-reference-null-on-merged-models-practical	main/preset_opt_in_options/preset_sets_opt_in_option[keep-reference-null-on-merged-models-practical].model.py
 keep-reference-null-on-merged-models-standard	main/preset_opt_in_options/preset_sets_opt_in_option[keep-reference-null-on-merged-models-standard].model.py
+keep-root-model-bases-of-fieldless-children-practical	main/preset_opt_in_options/preset_sets_opt_in_option[keep-root-model-bases-of-fieldless-children-practical].model.py
+keep-root-model-bases-of-fieldless-children-standard	main/preset_opt_in_options/preset_sets_opt_in_option[keep-root-model-bases-of-fieldless-children-standard].model.py	= main/preset_opt_in_options/preset_option_turned_off[keep-root-model-bases-of-fieldless-children-command-line].model.py
 keep-self-referencing-array-items-practical	main/preset_opt_in_options/preset_sets_opt_in_option[keep-self-referencing-array-items-practical].model.py
 keep-self-referencing-array-items-standard	main/preset_opt_in_options/preset_sets_opt_in_option[keep-self-referencing-array-items-standard].model.py	= main/preset_opt_in_options/preset_sets_opt_in_option[keep-self-referencing-array-items-practical].model.py
 keep-shared-members-on-collapsed-root-models-practical	main/preset_opt_in_options/preset_sets_opt_in_option[keep-shared-members-on-collapsed-root-models-practical].model.py

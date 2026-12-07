@@ -1,0 +1,12 @@
+default
+Model valid one tag: rejected: dataclass_type
+Model invalid three tags: rejected: dataclass_type
+Model invalid three sealed tags: rejected: dataclass_type
+Model valid short code: rejected: dataclass_type
+Model invalid long code: rejected: dataclass_type
+option
+Model valid one tag: accepted {'closed_tags': ['x'], 'sealed_tags': ['x'], 'closed_code': None} as Model
+Model invalid three tags: rejected: too_long
+Model invalid three sealed tags: rejected: too_long
+Model valid short code: accepted {'closed_tags': None, 'sealed_tags': None, 'closed_code': 'ab'} as Model
+Model invalid long code: rejected: string_too_long

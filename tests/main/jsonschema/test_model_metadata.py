@@ -131,6 +131,18 @@ def test_root_model_metadata_names(output_file: Path, entry_point: str, emit_met
             id="schema-validator-alias-class",
         ),
         pytest.param(
+            JSON_SCHEMA_DATA_PATH / "root_model_class_bases" / "chain.json",
+            "jsonschema",
+            ["--output-model-type", "dataclasses.dataclass", "--keep-root-model-bases-of-fieldless-children"],
+            id="fieldless-child-aliases",
+        ),
+        pytest.param(
+            JSON_SCHEMA_DATA_PATH / "root_model_class_bases" / "chain.json",
+            "jsonschema",
+            ["--use-type-alias", "--generate-schema-validators", "--keep-root-model-bases-of-fieldless-children"],
+            id="fieldless-child-alias-classes",
+        ),
+        pytest.param(
             OPEN_API_DATA_PATH / "schema_location.yaml",
             "openapi",
             ["--openapi-scopes", "schemas", "paths", "parameters", "webhooks"],
@@ -157,7 +169,9 @@ def test_schema_location_metadata(
     YAML loader, and GraphQL, which has no JSON document, keeps its reference paths. A model whose parse path collides
     with another schema object's (the anyOf branches of the allOf members in ``all_of_any_of_base_class_ref.json``)
     keeps its reference path instead of a pointer that could disagree with its content. A type alias written as a class
-    for its schema validator rules (``labels``) keeps the location of its schema.
+    for its schema validator rules (``labels``) keeps the location of its schema. So does a model that adds nothing to
+    a root written as a type alias, which ``--keep-root-model-bases-of-fieldless-children`` writes as an alias of it
+    (``Mid`` and ``Tagged`` of ``chain.json``), also where its rules then write the alias as a class.
     """
     metadata_path = output_file.with_suffix(".metadata.json")
     run_main_and_assert(

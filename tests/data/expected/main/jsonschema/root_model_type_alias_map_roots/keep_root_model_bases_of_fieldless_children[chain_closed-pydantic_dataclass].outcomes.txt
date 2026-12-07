@@ -1,0 +1,12 @@
+default
+Model valid empty closed leaf: accepted {'mid': None, 'closed_leaf': {}, 'closed_mid': None, 'open_leaf': None} as Model
+Model invalid one key closed leaf: rejected: unexpected_keyword_argument
+Model invalid one key under a closed middle: rejected: unexpected_keyword_argument
+Model valid one key open middle: accepted {'mid': {}, 'closed_leaf': None, 'closed_mid': None, 'open_leaf': None} as Model
+Model invalid three keys open middle: accepted {'mid': {}, 'closed_leaf': None, 'closed_mid': None, 'open_leaf': None} as Model
+option
+Model valid empty closed leaf: accepted {'mid': None, 'closed_leaf': {}, 'closed_mid': None, 'open_leaf': None} as Model
+Model invalid one key closed leaf: rejected: unexpected_keyword_argument
+Model invalid one key under a closed middle: rejected: unexpected_keyword_argument
+Model valid one key open middle: accepted {'mid': {'a': 'x'}, 'closed_leaf': None, 'closed_mid': None, 'open_leaf': None} as Model
+Model invalid three keys open middle: rejected: too_long

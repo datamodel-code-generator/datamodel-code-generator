@@ -1,0 +1,6 @@
+default
+Model valid empty: accepted {'labels': {}} as Model
+Model invalid one key: rejected: unexpected_keyword_argument
+option
+Model valid empty: accepted {'labels': {}} as Model
+Model invalid one key: rejected: unexpected_keyword_argument

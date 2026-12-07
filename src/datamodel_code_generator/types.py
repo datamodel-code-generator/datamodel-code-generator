@@ -2264,6 +2264,15 @@ def _import_paths(module: ModuleType) -> frozenset[str]:
     )
 
 
+def _type_manager_writes_import(path: str, known_imports: Iterable[ModuleType]) -> bool:
+    """Return whether a type manager writes the import of the type at ``path`` itself, naming no class of the user's.
+
+    It does for no path and for a path that a module of its ``known_imports`` (``DataTypeManager.KNOWN_TYPE_IMPORTS``)
+    declares.
+    """
+    return not path or any(path in _import_paths(module) for module in known_imports)
+
+
 def _copied_node(data_type: DataType) -> DataType:
     """Copy one node of a DataType tree with lists and ``kwargs`` of its own and the private state of the original.
 
@@ -3019,7 +3028,7 @@ class DataTypeManager(ABC):
             )
         ) is not None:
             return keywords
-        if not path or any(path in _import_paths(module) for module in cls.KNOWN_TYPE_IMPORTS):
+        if _type_manager_writes_import(path, cls.KNOWN_TYPE_IMPORTS):
             return _applicability.unlisted_type_keywords(known=True)
         from datamodel_code_generator._python_type_import_registry import (  # noqa: PLC0415
             is_known_python_type_path,

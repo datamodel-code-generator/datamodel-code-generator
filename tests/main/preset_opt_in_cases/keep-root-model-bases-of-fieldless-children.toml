@@ -1,0 +1,5 @@
+option = "--keep-root-model-bases-of-fieldless-children"
+input = "jsonschema/root_model_class_bases/pod_labels.json"
+input_file_type = "jsonschema"
+args = ["--output-model-type", "pydantic_v2.BaseModel"]
+off_args = []

@@ -96,6 +96,7 @@ reviewed-safe keep_model_order
 reviewed-safe keep_null_of_nullable_items
 reviewed-safe keep_reference_null_on_collapsed_root_models
 reviewed-safe keep_reference_null_on_merged_models
+reviewed-safe keep_root_model_bases_of_fieldless_children
 reviewed-safe keep_self_referencing_array_items
 reviewed-safe keep_shared_members_on_collapsed_root_models
 reviewed-safe keep_string_keywords_beside_formats

@@ -1,0 +1,16 @@
+default
+Model valid one key: accepted {'both': {}, 'mixed': {}, 'grand': {}} as Model
+Model invalid three keys: accepted {'both': {}} as Model
+Model invalid long key: accepted {'both': {}} as Model
+Model invalid two keys of mixed: accepted {'mixed': {}} as Model
+Model invalid long key of mixed: accepted {'mixed': {}} as Model
+Model invalid long key of grand: accepted {'grand': {}} as Model
+Model invalid three keys of grand: accepted {'grand': {}} as Model
+option
+Model valid one key: accepted {'both': {}, 'mixed': {}, 'grand': {}} as Model
+Model invalid three keys: accepted {'both': {}} as Model
+Model invalid long key: accepted {'both': {}} as Model
+Model invalid two keys of mixed: accepted {'mixed': {}} as Model
+Model invalid long key of mixed: accepted {'mixed': {}} as Model
+Model invalid long key of grand: accepted {'grand': {}} as Model
+Model invalid three keys of grand: accepted {'grand': {}} as Model

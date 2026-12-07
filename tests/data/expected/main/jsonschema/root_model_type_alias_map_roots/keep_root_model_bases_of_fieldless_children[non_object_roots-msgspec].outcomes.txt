@@ -1,0 +1,12 @@
+default
+Model valid one tag: rejected: Expected `object`, got `array` - at `$.closed_tags`
+Model invalid three tags: rejected: Expected `object`, got `array` - at `$.closed_tags`
+Model invalid three sealed tags: rejected: Expected `object`, got `array` - at `$.sealed_tags`
+Model valid short code: rejected: Expected `object`, got `str` - at `$.closed_code`
+Model invalid long code: rejected: Expected `object`, got `str` - at `$.closed_code`
+option
+Model valid one tag: accepted {'closed_tags': ['x'], 'sealed_tags': ['x']} as Model
+Model invalid three tags: rejected: Expected `array` of length <= 2 - at `$.closed_tags`
+Model invalid three sealed tags: rejected: Expected `array` of length <= 2 - at `$.sealed_tags`
+Model valid short code: accepted {'closed_code': 'ab'} as Model
+Model invalid long code: rejected: Expected `str` of length <= 3 - at `$.closed_code`

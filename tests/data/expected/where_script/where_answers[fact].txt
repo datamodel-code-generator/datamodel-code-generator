@@ -2,12 +2,13 @@ exit status 0
 fact Fact.BASES
   freezes at B1 (facts-final)
   final after its last declared writer: apply_generic_base_class (CROSS_MODULE)
-  read by 35 passes, first sort_data_models (SETTLE), last render_modules (RENDER)
-  attribute rows (2):
+  read by 36 passes, first sort_data_models (SETTLE), last render_modules (RENDER)
+  attribute rows (3):
     DataModel.base_classes fact, final after CROSS_MODULE, frozen at B1; store ops: reset_base_classes, set_base_classes
     DataModel.custom_base_class fact, final after PARSE, frozen at B1; store ops: -
-  written by (pipeline order) (12):
-    ... 4 earlier (--all)
+    DataModel._schema_base_count fact, final after PARSE, frozen at B1; store ops: -
+  written by (pipeline order) (13):
+    ... 5 earlier (--all)
     flatten_conflicting_base_layouts (PLAN)
     reuse_model (MODULES)
     apply_base_class_type_overrides (MODULES)

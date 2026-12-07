@@ -44,24 +44,24 @@ importers-12 = ["datamodel_code_generator.preset", "datamodel_code_generator.pre
 importers-13 = ["datamodel_code_generator.remote_lock", "datamodel_code_generator.resources", "datamodel_code_generator.types", "datamodel_code_generator.util", "datamodel_code_generator.validators", "datamodel_code_generator.watch", "datamodel_code_generator.watch_dependencies"]
 targets-10 = ["datamodel_code_generator.model.base.DataModel._append_internal_template_data", "datamodel_code_generator.model.base.DataModelFieldBase.is_pydantic_extra_field", "datamodel_code_generator._format_types.PythonVersion.has_typed_dict_closed", "datamodel_code_generator._format_types.PythonVersion.has_typed_dict_non_required"]
 allowed-readers-1 = ["datamodel_code_generator.parser._facts:*", "datamodel_code_generator.parser._intersection:*", "datamodel_code_generator.parser._model_shapes:*", "datamodel_code_generator.parser._naming:*", "datamodel_code_generator.parser._null_facts:*", "datamodel_code_generator.parser._schema_dispatch:*", "datamodel_code_generator.parser._schema_graph:*"]
-write-universe-1 = ["AnnotatedConstraintDataType.constrained_base", "BaseModel._validator_bindings", "DataModel._additional_imports", "DataModel._builtin_name_bindings", "DataModel._custom_template_dir", "DataModel._field_name_bindings", "DataModel._internal_template_data", "DataModel._nested_model_default_factory_order", "DataModel._nested_model_default_factory_recursive_keys", "DataModel._nullable", "DataModel._treat_dot_as_module", "DataModel.base_classes", "DataModel.class_name", "DataModel.custom_base_class", "DataModel.dataclass_arguments", "DataModel.decorators", "DataModel.default", "DataModel.description", "DataModel.discriminator_tag", "DataModel.extra_template_data", "DataModel.fields", "DataModel.file_path", "DataModel.frozen", "DataModel.has_forward_reference", "DataModel.keyword_only", "DataModel.methods", "DataModel.reused_reference", "DataModel.serialized_as_any", "DataModel.target_python_version", "DataModelFieldBase._alias_resolution_class_name", "DataModelFieldBase._built_default", "DataModelFieldBase._default_named_types", "DataModelFieldBase._forced_field_assignment", "DataModelFieldBase._hint_alias_values", "DataModelFieldBase._hint_body_types", "DataModelFieldBase._member_untaken_constraints", "DataModelFieldBase._nullable_without_default", "DataModelFieldBase._overridden_constraints", "DataModelFieldBase._raw_schema_default", "DataModelFieldBase._raw_schema_explicit_field_extras", "DataModelFieldBase._runtime_expression_imports", "DataModelFieldBase._type_dependent_constraints", "DataModelFieldBase._unbound_field", "DataModelFieldBase._unconstrained_union_members", "DataModelFieldBase._union_sibling_constraints", "DataModelFieldBase._untaken_constraints", "DataModelFieldBase.alias", "DataModelFieldBase.const", "DataModelFieldBase.constraints", "DataModelFieldBase.data_type", "DataModelFieldBase.default", "DataModelFieldBase.extras", 'DataModelFieldBase.extras["_compiled_python_pattern"]', 'DataModelFieldBase.extras["default_factory"]', 'DataModelFieldBase.extras["discriminator"]', 'DataModelFieldBase.extras["init"]', 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["kw_only"]', 'DataModelFieldBase.extras["union_mode"]', 'DataModelFieldBase.extras["validate_default"]', "DataModelFieldBase.has_default", "DataModelFieldBase.name", "DataModelFieldBase.nullable", "DataModelFieldBase.order_constructor_fields_by_written_defaults", "DataModelFieldBase.original_name", "DataModelFieldBase.read_only", "DataModelFieldBase.required", "DataModelFieldBase.serialization_alias", "DataModelFieldBase.strip_default_none", "DataModelFieldBase.target_python_version", "DataModelFieldBase.type_has_null", "DataModelFieldBase.use_annotated", "DataModelFieldBase.use_default_factory_for_optional_nested_models", "DataModelFieldBase.use_default_kwarg", "DataModelFieldBase.use_default_with_required", "DataModelFieldBase.use_field_description", "DataModelFieldBase.use_field_description_example", "DataModelFieldBase.use_frozen_field", "DataModelFieldBase.use_inline_field_description", "DataModelFieldBase.use_missing_sentinel", "DataModelFieldBase.use_one_literal_as_default", "DataModelFieldBase.use_serialization_alias", "DataModelFieldBase.use_serialize_as_any", "DataModelFieldBase.validation_aliases", "DataModelFieldBase.write_only", "DataType._enum_member_literal_reference", "DataType._is_forward_reference", "DataType._literal_import", "DataType._runtime_expression_imports", "DataType._site_constraints", "DataType._type_null", "DataType.alias", "DataType.data_types", "DataType.dict_key", "DataType.discriminator", "DataType.enum_member_literals", "DataType.enum_member_tag_values", "DataType.given_container", "DataType.import_", "DataType.is_custom_type", "DataType.is_dict", "DataType.is_frozen_set", "DataType.is_func", "DataType.is_list", "DataType.is_mapping", "DataType.is_object_python_type_root", "DataType.is_optional", "DataType.is_sequence", "DataType.is_set", "DataType.is_tuple", "DataType.kwargs", "DataType.literals", "DataType.names_unknown_class", "DataType.needs_arbitrary_types", "DataType.preserve_union_member_order", "DataType.python_type", "DataType.python_version", "DataType.reference", "DataType.strict", "DataType.treat_dot_as_module", "DataType.tuple_item_count", "DataType.type", "DataType.use_generic_container", "DataType.use_serialize_as_any", "DataType.use_standard_collections", "DataType.use_union_operator", "GenerationStore.phase", "Member.alias", "ModuleContext.imports", "ModuleContext.models", "Parser._naming_plan", "Parser._recursion_facts", "Parser._reuse_groups", "Parser._tag_plan", "Parser.results", "Reference.duplicate_name", "Reference.name", "Reference.original_name", "Reference.path", "RootModel._literal_values", "RootModel._requires_literal_validation", "TypedDict.use_total_false_for_typed_dict", "_MetaAnnotatedType.meta", "_MetaType.meta_keywords"]
+write-universe-1 = ["AnnotatedConstraintDataType.constrained_base", "BaseModel._validator_bindings", "DataModel._additional_imports", "DataModel._builtin_name_bindings", "DataModel._custom_template_dir", "DataModel._field_name_bindings", "DataModel._internal_template_data", "DataModel._nested_model_default_factory_order", "DataModel._nested_model_default_factory_recursive_keys", "DataModel._nullable", "DataModel._schema_base_count", "DataModel._treat_dot_as_module", "DataModel.base_classes", "DataModel.class_name", "DataModel.custom_base_class", "DataModel.dataclass_arguments", "DataModel.decorators", "DataModel.default", "DataModel.description", "DataModel.discriminator_tag", "DataModel.extra_template_data", "DataModel.fields", "DataModel.file_path", "DataModel.frozen", "DataModel.has_forward_reference", "DataModel.keyword_only", "DataModel.methods", "DataModel.reused_reference", "DataModel.serialized_as_any", "DataModel.target_python_version", "DataModelFieldBase._alias_resolution_class_name", "DataModelFieldBase._built_default", "DataModelFieldBase._default_named_types", "DataModelFieldBase._forced_field_assignment", "DataModelFieldBase._hint_alias_values", "DataModelFieldBase._hint_body_types", "DataModelFieldBase._member_untaken_constraints", "DataModelFieldBase._nullable_without_default", "DataModelFieldBase._overridden_constraints", "DataModelFieldBase._raw_schema_default", "DataModelFieldBase._raw_schema_explicit_field_extras", "DataModelFieldBase._runtime_expression_imports", "DataModelFieldBase._type_dependent_constraints", "DataModelFieldBase._unbound_field", "DataModelFieldBase._unconstrained_union_members", "DataModelFieldBase._union_sibling_constraints", "DataModelFieldBase._untaken_constraints", "DataModelFieldBase.alias", "DataModelFieldBase.const", "DataModelFieldBase.constraints", "DataModelFieldBase.data_type", "DataModelFieldBase.default", "DataModelFieldBase.extras", 'DataModelFieldBase.extras["_compiled_python_pattern"]', 'DataModelFieldBase.extras["default_factory"]', 'DataModelFieldBase.extras["discriminator"]', 'DataModelFieldBase.extras["init"]', 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["kw_only"]', 'DataModelFieldBase.extras["union_mode"]', 'DataModelFieldBase.extras["validate_default"]', "DataModelFieldBase.has_default", "DataModelFieldBase.name", "DataModelFieldBase.nullable", "DataModelFieldBase.order_constructor_fields_by_written_defaults", "DataModelFieldBase.original_name", "DataModelFieldBase.read_only", "DataModelFieldBase.required", "DataModelFieldBase.serialization_alias", "DataModelFieldBase.strip_default_none", "DataModelFieldBase.target_python_version", "DataModelFieldBase.type_has_null", "DataModelFieldBase.use_annotated", "DataModelFieldBase.use_default_factory_for_optional_nested_models", "DataModelFieldBase.use_default_kwarg", "DataModelFieldBase.use_default_with_required", "DataModelFieldBase.use_field_description", "DataModelFieldBase.use_field_description_example", "DataModelFieldBase.use_frozen_field", "DataModelFieldBase.use_inline_field_description", "DataModelFieldBase.use_missing_sentinel", "DataModelFieldBase.use_one_literal_as_default", "DataModelFieldBase.use_serialization_alias", "DataModelFieldBase.use_serialize_as_any", "DataModelFieldBase.validation_aliases", "DataModelFieldBase.write_only", "DataType._enum_member_literal_reference", "DataType._is_forward_reference", "DataType._literal_import", "DataType._runtime_expression_imports", "DataType._site_constraints", "DataType._type_null", "DataType.alias", "DataType.data_types", "DataType.dict_key", "DataType.discriminator", "DataType.enum_member_literals", "DataType.enum_member_tag_values", "DataType.given_container", "DataType.import_", "DataType.is_custom_type", "DataType.is_dict", "DataType.is_frozen_set", "DataType.is_func", "DataType.is_list", "DataType.is_mapping", "DataType.is_object_python_type_root", "DataType.is_optional", "DataType.is_sequence", "DataType.is_set", "DataType.is_tuple", "DataType.kwargs", "DataType.literals", "DataType.names_unknown_class", "DataType.needs_arbitrary_types", "DataType.preserve_union_member_order", "DataType.python_type", "DataType.python_version", "DataType.reference", "DataType.strict", "DataType.treat_dot_as_module", "DataType.tuple_item_count", "DataType.type", "DataType.use_generic_container", "DataType.use_serialize_as_any", "DataType.use_standard_collections", "DataType.use_union_operator", "GenerationStore.phase", "Member.alias", "ModuleContext.imports", "ModuleContext.models", "Parser._naming_plan", "Parser._recursion_facts", "Parser._reuse_groups", "Parser._tag_plan", "Parser.results", "Reference.duplicate_name", "Reference.name", "Reference.original_name", "Reference.path", "RootModel._literal_values", "RootModel._requires_literal_validation", "TypedDict.use_total_false_for_typed_dict", "_MetaAnnotatedType.meta", "_MetaType.meta_keywords"]
 allow-writes-1 = ["DataModel._nested_model_default_factory_order", "DataModel._nested_model_default_factory_recursive_keys", "DataModelFieldBase._built_default", "DataModelFieldBase._default_named_types"]
 allow-writes-2 = ["BaseModel._validator_bindings", "DataModel._additional_imports", "DataModel._builtin_name_bindings", "DataModel._custom_template_dir", "DataModel._field_name_bindings", "DataModel._treat_dot_as_module", "DataModel.class_name", "DataModel.decorators", "DataModel.file_path", "DataModel.has_forward_reference", "DataModel.keyword_only", "DataModel.methods", "DataModel.target_python_version", "DataModelFieldBase._forced_field_assignment", "DataModelFieldBase._hint_alias_values", "DataModelFieldBase._hint_body_types", "DataModelFieldBase._runtime_expression_imports", "DataModelFieldBase._unbound_field", 'DataModelFieldBase.extras["_compiled_python_pattern"]', 'DataModelFieldBase.extras["kw_only"]', 'DataModelFieldBase.extras["validate_default"]', "DataModelFieldBase.order_constructor_fields_by_written_defaults", "DataModelFieldBase.strip_default_none", "DataModelFieldBase.target_python_version", "DataModelFieldBase.use_annotated", "DataModelFieldBase.use_default_factory_for_optional_nested_models", "DataModelFieldBase.use_default_kwarg", "DataModelFieldBase.use_field_description", "DataModelFieldBase.use_field_description_example", "DataModelFieldBase.use_frozen_field", "DataModelFieldBase.use_inline_field_description", "DataModelFieldBase.use_missing_sentinel", "DataModelFieldBase.use_one_literal_as_default", "DataModelFieldBase.use_serialization_alias", "DataModelFieldBase.use_serialize_as_any", "DataType._is_forward_reference", "DataType._literal_import", "DataType._runtime_expression_imports", "DataType._type_null", "DataType.alias", "DataType.preserve_union_member_order", "DataType.python_version", "DataType.treat_dot_as_module", "DataType.use_generic_container", "DataType.use_serialize_as_any", "DataType.use_standard_collections", "DataType.use_union_operator", "Member.alias", "ModuleContext.imports", "ModuleContext.models", "Reference.duplicate_name", "Reference.name", "Reference.original_name", "Reference.path", "RootModel._requires_literal_validation", "TypedDict.use_total_false_for_typed_dict"]
 allow-writes-3 = ["DataModel.dataclass_arguments", "DataModel.extra_template_data", "DataModel.frozen"]
 allow-writes-4 = ["Parser._naming_plan", "Parser._reuse_groups"]
 allow-writes-5 = ["Parser._recursion_facts", "Parser._tag_plan"]
-allow-writes-6 = ["DataModelFieldBase._nullable_without_default", "DataModelFieldBase.nullable"]
-allow-writes-7 = ["DataModelFieldBase._raw_schema_default", "DataModelFieldBase.has_default"]
-allow-writes-8 = ["DataModelFieldBase._alias_resolution_class_name", "DataModelFieldBase.original_name", "DataModelFieldBase.serialization_alias", "DataModelFieldBase.validation_aliases"]
-allow-writes-9 = ["DataModelFieldBase.alias", "DataModelFieldBase.name"]
-allow-writes-10 = ["DataModelFieldBase.required", "DataModelFieldBase.use_default_with_required"]
-allow-writes-11 = ["DataType.is_dict", "DataType.is_frozen_set", "DataType.is_list", "DataType.is_mapping", "DataType.is_sequence", "DataType.is_set", "DataType.is_tuple", "DataType.tuple_item_count"]
-allow-writes-12 = ["DataModelFieldBase._raw_schema_explicit_field_extras", "DataModelFieldBase.extras", 'DataModelFieldBase.extras["union_mode"]', "DataModelFieldBase.read_only", "DataModelFieldBase.write_only"]
-allow-writes-13 = ['DataModelFieldBase.extras["discriminator"]', "DataType.discriminator"]
-allow-writes-14 = ["DataType.enum_member_literals", "DataType.python_type", "DataType.type"]
-allow-writes-15 = ["DataModelFieldBase.const", "DataType._enum_member_literal_reference", "DataType.dict_key", "DataType.enum_member_tag_values", "DataType.literals", "DataType.reference"]
-allow-writes-16 = ["DataModelFieldBase.data_type", "DataType.data_types"]
-allow-writes-17 = ["DataModelFieldBase._member_untaken_constraints", "DataModelFieldBase._overridden_constraints", "DataModelFieldBase._type_dependent_constraints", "DataModelFieldBase._unconstrained_union_members", "DataModelFieldBase._union_sibling_constraints", "DataModelFieldBase._untaken_constraints", "DataModelFieldBase.constraints", "DataType._site_constraints"]
+allow-writes-6 = ["DataModelFieldBase._raw_schema_default", "DataModelFieldBase.has_default"]
+allow-writes-7 = ["DataModelFieldBase._alias_resolution_class_name", "DataModelFieldBase.original_name", "DataModelFieldBase.serialization_alias", "DataModelFieldBase.validation_aliases"]
+allow-writes-8 = ["DataModelFieldBase.alias", "DataModelFieldBase.name"]
+allow-writes-9 = ["DataModelFieldBase.required", "DataModelFieldBase.use_default_with_required"]
+allow-writes-10 = ["DataType.is_dict", "DataType.is_frozen_set", "DataType.is_list", "DataType.is_mapping", "DataType.is_sequence", "DataType.is_set", "DataType.is_tuple", "DataType.tuple_item_count"]
+allow-writes-11 = ["DataModelFieldBase._raw_schema_explicit_field_extras", "DataModelFieldBase.extras", 'DataModelFieldBase.extras["union_mode"]', "DataModelFieldBase.read_only", "DataModelFieldBase.write_only"]
+allow-writes-12 = ['DataModelFieldBase.extras["discriminator"]', "DataType.discriminator"]
+allow-writes-13 = ["DataType.enum_member_literals", "DataType.python_type", "DataType.type"]
+allow-writes-14 = ["DataModelFieldBase.const", "DataType._enum_member_literal_reference", "DataType.dict_key", "DataType.enum_member_tag_values", "DataType.literals", "DataType.reference"]
+allow-writes-15 = ["DataModelFieldBase.data_type", "DataType.data_types"]
+allow-writes-16 = ["DataModelFieldBase._member_untaken_constraints", "DataModelFieldBase._overridden_constraints", "DataModelFieldBase._type_dependent_constraints", "DataModelFieldBase._unconstrained_union_members", "DataModelFieldBase._union_sibling_constraints", "DataModelFieldBase._untaken_constraints", "DataModelFieldBase.constraints", "DataType._site_constraints"]
+allow-writes-17 = ["DataModelFieldBase._nullable_without_default", "DataModelFieldBase.nullable"]
 allow-writes-18 = ["AnnotatedConstraintDataType.constrained_base", "DataType.is_custom_type", "DataType.is_func", "DataType.is_object_python_type_root", "DataType.names_unknown_class", "DataType.needs_arbitrary_types", "DataType.strict"]
 
 [groups.pass-when-state]
@@ -76,7 +76,7 @@ forbid-cached-property-on = ["AnnotatedConstraintDataType", "BaseModel", "Constr
 
 [[write-owners]]
 name = "fact:no store operation"
-targets = ["AnnotatedConstraintDataType.constrained_base", "DataModel._nullable", "DataModel.custom_base_class", "DataModel.default", "DataModel.description", "DataModel.discriminator_tag", "DataModel.reused_reference", "DataModelFieldBase._member_untaken_constraints", "DataModelFieldBase._overridden_constraints", "DataModelFieldBase._unconstrained_union_members", "DataModelFieldBase._untaken_constraints", "DataModelFieldBase.const", 'DataModelFieldBase.extras["default_factory"]', 'DataModelFieldBase.extras["init"]', 'DataModelFieldBase.extras["union_mode"]', "DataModelFieldBase.has_default", "DataModelFieldBase.read_only", "DataModelFieldBase.type_has_null", "DataModelFieldBase.write_only", "DataType._enum_member_literal_reference", "DataType.enum_member_tag_values", "DataType.given_container", "DataType.is_custom_type", "DataType.is_dict", "DataType.is_frozen_set", "DataType.is_func", "DataType.is_list", "DataType.is_mapping", "DataType.is_object_python_type_root", "DataType.is_sequence", "DataType.is_set", "DataType.is_tuple", "DataType.literals", "DataType.names_unknown_class", "DataType.needs_arbitrary_types", "DataType.strict", "DataType.tuple_item_count", "RootModel._literal_values", "_MetaAnnotatedType.meta", "_MetaType.meta_keywords"]
+targets = ["AnnotatedConstraintDataType.constrained_base", "DataModel._nullable", "DataModel._schema_base_count", "DataModel.custom_base_class", "DataModel.default", "DataModel.description", "DataModel.discriminator_tag", "DataModel.reused_reference", "DataModelFieldBase._member_untaken_constraints", "DataModelFieldBase._overridden_constraints", "DataModelFieldBase._unconstrained_union_members", "DataModelFieldBase._untaken_constraints", "DataModelFieldBase.const", 'DataModelFieldBase.extras["default_factory"]', 'DataModelFieldBase.extras["init"]', 'DataModelFieldBase.extras["union_mode"]', "DataModelFieldBase.has_default", "DataModelFieldBase.read_only", "DataModelFieldBase.type_has_null", "DataModelFieldBase.write_only", "DataType._enum_member_literal_reference", "DataType.enum_member_tag_values", "DataType.given_container", "DataType.is_custom_type", "DataType.is_dict", "DataType.is_frozen_set", "DataType.is_func", "DataType.is_list", "DataType.is_mapping", "DataType.is_object_python_type_root", "DataType.is_sequence", "DataType.is_set", "DataType.is_tuple", "DataType.literals", "DataType.names_unknown_class", "DataType.needs_arbitrary_types", "DataType.strict", "DataType.tuple_item_count", "RootModel._literal_values", "_MetaAnnotatedType.meta", "_MetaType.meta_keywords"]
 allowed-writers = ["datamodel_code_generator.parser.generation:*", "@allowed-writers-1", "@allowed-writers-2"]
 
 [[write-owners]]
@@ -1936,7 +1936,7 @@ allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_templ
 name = "pass:sort_base_classes_for_mro"
 scopes = ["datamodel_code_generator.parser._passes.settle:sort_base_classes_for_mro"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.type_has_null", "@allow-writes-6", "DataType.is_optional", "DataModelFieldBase.default", "DataModel.reused_reference", "@allow-writes-7", 'DataModelFieldBase.extras["default_factory"]', "DataModel.fields", "@allow-writes-8", "@allow-writes-9", 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-10", "@allow-writes-11", "DataModel.base_classes", "@allow-writes-12", "@allow-writes-13", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16", "@allow-writes-17", "Parser.results"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "DataModel.reused_reference", "@allow-writes-6", 'DataModelFieldBase.extras["default_factory"]', "DataModel.fields", "@allow-writes-7", "@allow-writes-8", 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-9", "@allow-writes-10", "DataModel.base_classes", "@allow-writes-11", "@allow-writes-12", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15", "@allow-writes-16", "DataModelFieldBase.type_has_null", "@allow-writes-17", "DataType.is_optional", "Parser.results"]
 
 [[effect-boundaries]]
 name = "pass:group_models_by_module"
@@ -1960,13 +1960,19 @@ allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_templ
 name = "pass:delete_duplicate_models"
 scopes = ["datamodel_code_generator.parser._passes.structure:delete_duplicate_models"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.type_has_null", "@allow-writes-6", "DataType.is_optional", "DataModelFieldBase.default", "DataModel.reused_reference", "@allow-writes-7", 'DataModelFieldBase.extras["default_factory"]', "DataModel.fields", "@allow-writes-8", "@allow-writes-9", 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-10", "@allow-writes-11", "DataModel.base_classes", "@allow-writes-12", "@allow-writes-13", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16", "@allow-writes-17"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "DataModel.reused_reference", "@allow-writes-6", 'DataModelFieldBase.extras["default_factory"]', "DataModel.fields", "@allow-writes-7", "@allow-writes-8", 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-9", "@allow-writes-10", "DataModel.base_classes", "@allow-writes-11", "@allow-writes-12", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15", "@allow-writes-16", "DataModelFieldBase.type_has_null", "@allow-writes-17", "DataType.is_optional"]
 
 [[effect-boundaries]]
 name = "pass:replace_duplicate_name_in_module"
 scopes = ["datamodel_code_generator.parser._passes.structure:replace_duplicate_name_in_module"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.type_has_null", "@allow-writes-6", "DataType.is_optional"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.type_has_null", "@allow-writes-17", "DataType.is_optional"]
+
+[[effect-boundaries]]
+name = "pass:alias_fieldless_children_of_root_aliases"
+scopes = ["datamodel_code_generator.parser._passes.structure:alias_fieldless_children_of_root_aliases"]
+write-universe = ["@write-universe-1"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "DataModel.reused_reference", "@allow-writes-6", 'DataModelFieldBase.extras["default_factory"]', "DataModel.fields", "@allow-writes-7", "@allow-writes-8", 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-9", "@allow-writes-10", "DataModel.base_classes", "@allow-writes-11", "@allow-writes-12", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15", "@allow-writes-16", "DataModelFieldBase.type_has_null", "@allow-writes-17", "DataType.is_optional"]
 
 [[effect-boundaries]]
 name = "pass:apply_forced_invalid_dotted_stdout_repair"
@@ -1984,7 +1990,7 @@ allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_templ
 name = "pass:reuse_model_tree_scope"
 scopes = ["datamodel_code_generator.parser._passes.structure:apply_reuse_model_tree_scope"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-5", "DataModelFieldBase.type_has_null", "@allow-writes-6", "DataType.is_optional", "DataModelFieldBase.default", "DataModel.reused_reference", "@allow-writes-7", 'DataModelFieldBase.extras["default_factory"]', "DataModel.fields", "@allow-writes-8", "@allow-writes-9", 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-10", "@allow-writes-11", "DataModel.base_classes", "@allow-writes-12", "@allow-writes-13", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16", "@allow-writes-17"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-5", "DataModelFieldBase.default", "DataModel.reused_reference", "@allow-writes-6", 'DataModelFieldBase.extras["default_factory"]', "DataModel.fields", "@allow-writes-7", "@allow-writes-8", 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-9", "@allow-writes-10", "DataModel.base_classes", "@allow-writes-11", "@allow-writes-12", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15", "@allow-writes-16", "DataModelFieldBase.type_has_null", "@allow-writes-17", "DataType.is_optional"]
 
 [[effect-boundaries]]
 name = "pass:resolve_circular_imports"
@@ -2014,13 +2020,13 @@ allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_templ
 name = "pass:flatten_conflicting_base_layouts"
 scopes = ["datamodel_code_generator.parser._passes.plans:flatten_conflicting_base_layouts"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.type_has_null", "@allow-writes-6", "DataType.is_optional", "DataModelFieldBase.default", "DataModel.reused_reference", "@allow-writes-7", 'DataModelFieldBase.extras["default_factory"]', "DataModel.fields", "@allow-writes-8", "@allow-writes-9", 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-10", "@allow-writes-11", "DataModel.base_classes", "@allow-writes-12", "@allow-writes-13", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16", "@allow-writes-17"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "DataModel.reused_reference", "@allow-writes-6", 'DataModelFieldBase.extras["default_factory"]', "DataModel.fields", "@allow-writes-7", "@allow-writes-8", 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-9", "@allow-writes-10", "DataModel.base_classes", "@allow-writes-11", "@allow-writes-12", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15", "@allow-writes-16", "DataModelFieldBase.type_has_null", "@allow-writes-17", "DataType.is_optional"]
 
 [[effect-boundaries]]
 name = "pass:unconstrain_union_members"
 scopes = ["datamodel_code_generator.parser._passes.plans:unconstrain_union_members_in_modules"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16", "@allow-writes-17"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15", "@allow-writes-16"]
 
 [[effect-boundaries]]
 name = "pass:set_circular_root_model_paths"
@@ -2044,25 +2050,25 @@ allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_templ
 name = "pass:alias_shadowed_imports"
 scopes = ["datamodel_code_generator.parser._passes._import_aliases:alias_module_shadowed_imports"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "DataType.kwargs", "@allow-writes-14", "DataType.import_"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "DataType.kwargs", "@allow-writes-13", "DataType.import_"]
 
 [[effect-boundaries]]
 name = "pass:override_required_field"
 scopes = ["datamodel_code_generator.parser._passes._shared:override_required_field"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "@allow-writes-7", 'DataModelFieldBase.extras["default_factory"]', "DataModel.fields", "@allow-writes-8", "@allow-writes-9", 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-10"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "@allow-writes-6", 'DataModelFieldBase.extras["default_factory"]', "DataModel.fields", "@allow-writes-7", "@allow-writes-8", 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-9"]
 
 [[effect-boundaries]]
 name = "pass:replace_unique_list_to_set"
 scopes = ["datamodel_code_generator.parser._passes.modules:replace_unique_list_to_set"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "@allow-writes-7", 'DataModelFieldBase.extras["default_factory"]', "@allow-writes-11", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "@allow-writes-6", 'DataModelFieldBase.extras["default_factory"]', "@allow-writes-10", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15"]
 
 [[effect-boundaries]]
 name = "pass:change_from_import"
 scopes = ["datamodel_code_generator.parser._passes.modules:change_from_import"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.type_has_null", "@allow-writes-6", "DataType.is_optional", "DataType.kwargs", "@allow-writes-14", "DataType.import_"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "DataModelFieldBase.type_has_null", "@allow-writes-17", "DataType.is_optional"]
 
 [[effect-boundaries]]
 name = "pass:extract_inherited_enum"
@@ -2080,37 +2086,37 @@ allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_templ
 name = "pass:set_reference_default_value_to_field"
 scopes = ["datamodel_code_generator.parser._passes.modules:set_reference_default_value_to_field"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "@allow-writes-7", 'DataModelFieldBase.extras["default_factory"]']
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "@allow-writes-6", 'DataModelFieldBase.extras["default_factory"]']
 
 [[effect-boundaries]]
 name = "pass:reuse_model"
 scopes = ["datamodel_code_generator.parser._passes.modules:reuse_model"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-5", "DataModelFieldBase.type_has_null", "@allow-writes-6", "DataType.is_optional", "DataModelFieldBase.default", "DataModel.reused_reference", "@allow-writes-7", 'DataModelFieldBase.extras["default_factory"]', "DataModel.fields", "@allow-writes-8", "@allow-writes-9", 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-10", "@allow-writes-11", "DataModel.base_classes", "@allow-writes-12", "@allow-writes-13", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16", "@allow-writes-17"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-5", "DataModelFieldBase.default", "DataModel.reused_reference", "@allow-writes-6", 'DataModelFieldBase.extras["default_factory"]', "DataModel.fields", "@allow-writes-7", "@allow-writes-8", 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-9", "@allow-writes-10", "DataModel.base_classes", "@allow-writes-11", "@allow-writes-12", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15", "@allow-writes-16", "DataModelFieldBase.type_has_null", "@allow-writes-17", "DataType.is_optional"]
 
 [[effect-boundaries]]
 name = "pass:replace_merged_unique_list_to_set"
 scopes = ["datamodel_code_generator.parser._passes.modules:replace_merged_unique_list_to_set"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "@allow-writes-7", 'DataModelFieldBase.extras["default_factory"]', "@allow-writes-11", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "@allow-writes-6", 'DataModelFieldBase.extras["default_factory"]', "@allow-writes-10", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15"]
 
 [[effect-boundaries]]
 name = "pass:collapse_root_models"
 scopes = ["datamodel_code_generator.parser._passes.modules:collapse_module_root_models"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-5", "DataModelFieldBase.type_has_null", "@allow-writes-6", "DataType.is_optional", "DataModelFieldBase.default", "DataModel.reused_reference", "@allow-writes-7", 'DataModelFieldBase.extras["default_factory"]', 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-10", "@allow-writes-12", "@allow-writes-13", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16", "@allow-writes-17"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-5", "DataModelFieldBase.default", "DataModel.reused_reference", "@allow-writes-6", 'DataModelFieldBase.extras["default_factory"]', 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-9", "@allow-writes-11", "@allow-writes-12", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15", "@allow-writes-16", "DataModelFieldBase.type_has_null", "@allow-writes-17", "DataType.is_optional"]
 
 [[effect-boundaries]]
 name = "pass:replace_unhashable_unique_set_to_list"
 scopes = ["datamodel_code_generator.parser._passes.modules:replace_unhashable_unique_set_to_list"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "@allow-writes-7", 'DataModelFieldBase.extras["default_factory"]', "@allow-writes-11", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "@allow-writes-6", 'DataModelFieldBase.extras["default_factory"]', "@allow-writes-10", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15"]
 
 [[effect-boundaries]]
 name = "pass:set_default_enum_member"
 scopes = ["datamodel_code_generator.parser._passes.modules:set_default_enum_member"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "@allow-writes-7", 'DataModelFieldBase.extras["default_factory"]']
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "@allow-writes-6", 'DataModelFieldBase.extras["default_factory"]']
 
 [[effect-boundaries]]
 name = "pass:sort_models"
@@ -2122,31 +2128,31 @@ allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_templ
 name = "pass:change_field_name"
 scopes = ["datamodel_code_generator.parser._passes.modules:change_field_name"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-8", "@allow-writes-9", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-7", "@allow-writes-8", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15"]
 
 [[effect-boundaries]]
 name = "pass:restore_inherited_field_names_for_unique_aliases"
 scopes = ["datamodel_code_generator.parser._passes.modules:restore_inherited_field_names_for_unique_aliases"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-8", "@allow-writes-9"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-7", "@allow-writes-8"]
 
 [[effect-boundaries]]
 name = "pass:apply_discriminator_type"
 scopes = ["datamodel_code_generator.parser._passes.modules:apply_discriminator_type"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.type_has_null", "@allow-writes-6", "DataType.is_optional", "DataModelFieldBase.default", "@allow-writes-7", 'DataModelFieldBase.extras["default_factory"]', "DataModel.fields", 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-10", "@allow-writes-13", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16", "@allow-writes-17"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "@allow-writes-6", 'DataModelFieldBase.extras["default_factory"]', "DataModel.fields", 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-9", "@allow-writes-12", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15", "@allow-writes-16", "DataModelFieldBase.type_has_null", "@allow-writes-17", "DataType.is_optional"]
 
 [[effect-boundaries]]
 name = "pass:type_const_narrowed_values"
 scopes = ["datamodel_code_generator.parser._passes.modules:type_const_narrowed_values"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15"]
 
 [[effect-boundaries]]
 name = "pass:set_one_literal_on_default"
 scopes = ["datamodel_code_generator.parser._passes.modules:set_one_literal_on_default"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.type_has_null", "@allow-writes-6", "DataType.is_optional", "DataModelFieldBase.default", "@allow-writes-7", 'DataModelFieldBase.extras["default_factory"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-10"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "@allow-writes-6", 'DataModelFieldBase.extras["default_factory"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-9", "DataModelFieldBase.type_has_null", "@allow-writes-17", "DataType.is_optional"]
 
 [[effect-boundaries]]
 name = "pass:refresh_field_config"
@@ -2158,7 +2164,7 @@ allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_templ
 name = "pass:rename_fields_hiding_types"
 scopes = ["datamodel_code_generator.parser._passes.modules:rename_fields_hiding_types"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-8", "@allow-writes-9", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-7", "@allow-writes-8", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15"]
 
 [[effect-boundaries]]
 name = "pass:remove_overridden_models"
@@ -2170,19 +2176,19 @@ allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_templ
 name = "pass:apply_field_type_overrides"
 scopes = ["datamodel_code_generator.parser._passes.modules:apply_field_type_overrides"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16", "@allow-writes-17"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15", "@allow-writes-16"]
 
 [[effect-boundaries]]
 name = "pass:type_dict_keys_by_root_types"
 scopes = ["datamodel_code_generator.parser._passes.modules:type_dict_keys_by_root_types"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16", "@allow-writes-17"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15", "@allow-writes-16"]
 
 [[effect-boundaries]]
 name = "pass:fix_constructor_field_ordering_early"
 scopes = ["datamodel_code_generator.parser._passes.render_prep:fix_constructor_field_ordering"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModel.fields", 'DataModelFieldBase.extras["init"]', "@allow-writes-10"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModel.fields", 'DataModelFieldBase.extras["init"]', "@allow-writes-9"]
 
 [[effect-boundaries]]
 name = "pass:snapshot_module_unused_models"
@@ -2194,55 +2200,55 @@ allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_templ
 name = "pass:apply_base_class_type_overrides"
 scopes = ["datamodel_code_generator.parser._passes.modules:apply_base_class_type_overrides"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.type_has_null", "@allow-writes-6", "DataType.is_optional", "DataModelFieldBase.default", "DataModel.reused_reference", "@allow-writes-7", 'DataModelFieldBase.extras["default_factory"]', "DataModel.fields", "@allow-writes-8", "@allow-writes-9", 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-10", "@allow-writes-11", "DataModel.base_classes", "@allow-writes-12", "@allow-writes-13", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16", "@allow-writes-17"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "DataModel.reused_reference", "@allow-writes-6", 'DataModelFieldBase.extras["default_factory"]', "DataModel.fields", "@allow-writes-7", "@allow-writes-8", 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-9", "@allow-writes-10", "DataModel.base_classes", "@allow-writes-11", "@allow-writes-12", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15", "@allow-writes-16", "DataModelFieldBase.type_has_null", "@allow-writes-17", "DataType.is_optional"]
 
 [[effect-boundaries]]
 name = "pass:follow_hiding_field_renames"
 scopes = ["datamodel_code_generator.parser._passes.modules:follow_hiding_field_renames"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-8", "@allow-writes-9"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-7", "@allow-writes-8"]
 
 [[effect-boundaries]]
 name = "pass:settle_kept_parent_roots"
 scopes = ["datamodel_code_generator.parser._passes.modules:settle_kept_parent_roots"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModel.reused_reference", "DataType.kwargs", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModel.reused_reference", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15"]
 
 [[effect-boundaries]]
 name = "pass:write_rule_aliases_as_classes"
 scopes = ["datamodel_code_generator.parser._passes.modules:write_rule_aliases_as_classes"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-14", "DataType.import_"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-13", "DataType.import_"]
 
 [[effect-boundaries]]
 name = "pass:name_inner_models_in_rules"
 scopes = ["datamodel_code_generator.parser._passes.modules:name_inner_models_in_rules"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15"]
 
 [[effect-boundaries]]
 name = "pass:apply_base_stand_in_imports"
 scopes = ["datamodel_code_generator.parser._passes.modules:apply_base_stand_in_imports"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.type_has_null", "@allow-writes-6", "DataType.is_optional", "DataModelFieldBase.default", "DataModel.reused_reference", "@allow-writes-7", 'DataModelFieldBase.extras["default_factory"]', "DataModel.fields", "@allow-writes-8", "@allow-writes-9", 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-10", "@allow-writes-11", "DataModel.base_classes", "@allow-writes-12", "@allow-writes-13", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16", "@allow-writes-17"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "DataModel.reused_reference", "@allow-writes-6", 'DataModelFieldBase.extras["default_factory"]', "DataModel.fields", "@allow-writes-7", "@allow-writes-8", 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-9", "@allow-writes-10", "DataModel.base_classes", "@allow-writes-11", "@allow-writes-12", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15", "@allow-writes-16", "DataModelFieldBase.type_has_null", "@allow-writes-17", "DataType.is_optional"]
 
 [[effect-boundaries]]
 name = "pass:settle_discriminated_unions"
 scopes = ["datamodel_code_generator.parser._passes.modules:settle_discriminated_unions"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", 'DataModelFieldBase.extras["is_classvar"]', "@allow-writes-13", "DataModel.discriminator_tag"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", 'DataModelFieldBase.extras["is_classvar"]', "@allow-writes-12", "DataModel.discriminator_tag"]
 
 [[effect-boundaries]]
 name = "pass:constrain_fields_by_their_reference_sites"
 scopes = ["datamodel_code_generator.parser._passes.modules:constrain_fields_by_their_reference_sites"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-17"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-16"]
 
 [[effect-boundaries]]
 name = "pass:type_users_of_looping_ref_chains_by_any"
 scopes = ["datamodel_code_generator.parser._passes.modules:type_users_of_looping_ref_chains_by_any"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15"]
 
 [[effect-boundaries]]
 name = "pass:write_plain_aliases_for_recursive_models"
@@ -2254,25 +2260,25 @@ allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_templ
 name = "pass:tag_fields_of_tagged_bases"
 scopes = ["datamodel_code_generator.parser._passes.cross_module:tag_fields_of_tagged_bases"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-6", "DataType.is_optional", "DataModelFieldBase.default", "@allow-writes-7", "DataModel.fields", "@allow-writes-9", 'DataModelFieldBase.extras["is_classvar"]', "@allow-writes-10", "@allow-writes-11", "DataModel.base_classes", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-14", "DataType.import_", "DataModel.serialized_as_any", "@allow-writes-16"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "@allow-writes-6", "DataModel.fields", "@allow-writes-8", 'DataModelFieldBase.extras["is_classvar"]', "@allow-writes-9", "@allow-writes-10", "DataModel.base_classes", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "DataModel.serialized_as_any", "@allow-writes-15", "@allow-writes-17", "DataType.is_optional"]
 
 [[effect-boundaries]]
 name = "pass:flatten_conflicting_final_layouts"
 scopes = ["datamodel_code_generator.parser._passes.cross_module:flatten_conflicting_final_layouts"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-6", "DataType.is_optional", "DataModelFieldBase.default", "@allow-writes-7", "DataModel.fields", "@allow-writes-9", 'DataModelFieldBase.extras["is_classvar"]', "@allow-writes-10", "@allow-writes-11", "DataModel.base_classes", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-14", "DataType.import_", "DataModel.serialized_as_any", "@allow-writes-16"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "@allow-writes-6", "DataModel.fields", "@allow-writes-8", 'DataModelFieldBase.extras["is_classvar"]', "@allow-writes-9", "@allow-writes-10", "DataModel.base_classes", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "DataModel.serialized_as_any", "@allow-writes-15", "@allow-writes-17", "DataType.is_optional"]
 
 [[effect-boundaries]]
 name = "pass:flatten_narrowed_inherited_fields"
 scopes = ["datamodel_code_generator.parser._passes.cross_module:flatten_narrowed_inherited_fields"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-6", "DataType.is_optional", "DataModelFieldBase.default", "@allow-writes-7", "DataModel.fields", "@allow-writes-9", 'DataModelFieldBase.extras["is_classvar"]', "@allow-writes-10", "@allow-writes-11", "DataModel.base_classes", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-14", "DataType.import_", "DataModel.serialized_as_any", "@allow-writes-16"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "@allow-writes-6", "DataModel.fields", "@allow-writes-8", 'DataModelFieldBase.extras["is_classvar"]', "@allow-writes-9", "@allow-writes-10", "DataModel.base_classes", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "DataModel.serialized_as_any", "@allow-writes-15", "@allow-writes-17", "DataType.is_optional"]
 
 [[effect-boundaries]]
 name = "pass:write_enum_member_tags_as_values"
 scopes = ["datamodel_code_generator.parser._passes.cross_module:write_enum_member_tags_as_values"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-14", "DataType.import_", "DataModel.serialized_as_any", "@allow-writes-16"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-13", "DataType.import_", "DataModel.serialized_as_any", "@allow-writes-15"]
 
 [[effect-boundaries]]
 name = "pass:warn_enums_admitting_other_values"
@@ -2284,25 +2290,25 @@ allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_templ
 name = "pass:import_removed_reuse_canonicals"
 scopes = ["datamodel_code_generator.parser._passes.cross_module:import_removed_reuse_canonicals"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-14", "DataType.import_"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-13", "DataType.import_"]
 
 [[effect-boundaries]]
 name = "pass:import_renamed_types"
 scopes = ["datamodel_code_generator.parser._passes.cross_module:import_renamed_types"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-14", "DataType.import_"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-13", "DataType.import_"]
 
 [[effect-boundaries]]
 name = "pass:import_enum_member_literal_classes"
 scopes = ["datamodel_code_generator.parser._passes.cross_module:import_enum_member_literal_classes"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-14", "DataType.import_", "DataModel.serialized_as_any", "@allow-writes-16"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "DataModel.serialized_as_any", "@allow-writes-15"]
 
 [[effect-boundaries]]
 name = "pass:apply_generic_base_class"
 scopes = ["datamodel_code_generator.parser._passes.cross_module:apply_generic_base_class"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-6", "DataType.is_optional", "DataModelFieldBase.default", "@allow-writes-7", "DataModel.fields", "@allow-writes-9", 'DataModelFieldBase.extras["is_classvar"]', "@allow-writes-10", "@allow-writes-11", "DataModel.base_classes", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-14", "DataType.import_", "DataModel.serialized_as_any", "@allow-writes-16"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "@allow-writes-6", "DataModel.fields", "@allow-writes-8", 'DataModelFieldBase.extras["is_classvar"]', "@allow-writes-9", "@allow-writes-10", "DataModel.base_classes", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "DataModel.serialized_as_any", "@allow-writes-15", "@allow-writes-17", "DataType.is_optional"]
 
 [[effect-boundaries]]
 name = "pass:assign_forward_reference_fields"
@@ -2314,7 +2320,7 @@ allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_templ
 name = "pass:fix_constructor_field_ordering"
 scopes = ["datamodel_code_generator.parser._passes._tables:_models_before_override_removal", "datamodel_code_generator.parser._passes.render_prep:InheritedFieldCopies", "datamodel_code_generator.parser._passes.render_prep:fix_constructor_field_ordering_bases_first"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModel.fields", "DataType.kwargs", "@allow-writes-14", "DataType.import_"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModel.fields", "DataType.kwargs", "@allow-writes-13", "DataType.import_"]
 
 [[effect-boundaries]]
 name = "pass:settle_module_unused_models"
@@ -2332,7 +2338,7 @@ allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_templ
 name = "pass:update_type_aliases"
 scopes = ["datamodel_code_generator.parser._passes.render_prep:update_module_type_aliases"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.is_optional", "@allow-writes-16"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-15", "DataType.is_optional"]
 
 [[effect-boundaries]]
 name = "pass:collect_live_models"
@@ -2344,7 +2350,7 @@ allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_templ
 name = "pass:set_validate_default_on_fields"
 scopes = ["datamodel_code_generator.parser._passes.render_prep:set_validate_default_on_fields"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "DataType.kwargs", "@allow-writes-14", "DataType.import_"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "DataType.kwargs", "@allow-writes-13", "DataType.import_"]
 
 [[effect-boundaries]]
 name = "pass:warn_required_assignments_after_defaults"
@@ -2380,13 +2386,13 @@ allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_templ
 name = "pass:prepare_type_alias_fields"
 scopes = ["datamodel_code_generator.parser._passes.render_prep:prepare_type_alias_fields"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-16"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-15"]
 
 [[effect-boundaries]]
 name = "pass:finalize_type_alias_users"
 scopes = ["datamodel_code_generator.parser._passes.render_prep:finalize_type_alias_users"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-14", "DataType.import_"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-13", "DataType.import_"]
 
 [[effect-boundaries]]
 name = "pass:decide_nested_model_default_factories"
@@ -2398,7 +2404,7 @@ allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_templ
 name = "pass:build_default_values"
 scopes = ["datamodel_code_generator.parser._passes.render_prep:build_default_values"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "DataType.kwargs", "@allow-writes-14", "DataType.import_"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "DataType.kwargs", "@allow-writes-13", "DataType.import_"]
 
 [[effect-boundaries]]
 name = "pass:mark_set_item_models_hashable"
@@ -2410,13 +2416,13 @@ allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_templ
 name = "pass:apply_decided_import_aliases"
 scopes = ["datamodel_code_generator.parser._passes._import_aliases:apply_decided_import_aliases"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "DataType.kwargs", "@allow-writes-14", "DataType.import_"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "DataType.kwargs", "@allow-writes-13", "DataType.import_"]
 
 [[effect-boundaries]]
 name = "pass:finalize_structured_imports"
 scopes = ["datamodel_code_generator.parser.avro:AvroParser._finalize_structured_imports", "datamodel_code_generator.parser.base:Parser._finalize_structured_imports"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "DataType.kwargs", "@allow-writes-14", "DataType.import_"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "DataType.kwargs", "@allow-writes-13", "DataType.import_"]
 
 [[effect-boundaries]]
 name = "pass:finalize_sequence_interface"
@@ -2488,25 +2494,25 @@ allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_templ
 name = "pass:resolve_module_import_conflicts"
 scopes = ["datamodel_code_generator.parser._passes.imports:resolve_module_import_conflicts"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-14", "DataType.import_"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-13", "DataType.import_"]
 
 [[effect-boundaries]]
 name = "pass:alias_builtin_shadowing_module_imports"
 scopes = ["datamodel_code_generator.parser._passes.imports:alias_builtin_shadowing_module_imports"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-14", "DataType.import_"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-13", "DataType.import_"]
 
 [[effect-boundaries]]
 name = "pass:alias_builtins_hidden_by_submodules"
 scopes = ["datamodel_code_generator.parser._passes.imports:alias_builtins_hidden_by_submodules"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-14", "DataType.import_"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-13", "DataType.import_"]
 
 [[effect-boundaries]]
 name = "pass:bind_module_field_names"
 scopes = ["datamodel_code_generator.parser._passes.imports:bind_module_field_names"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-14", "DataType.import_"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-13", "DataType.import_"]
 
 [[effect-boundaries]]
 name = "pass:change_imported_model_name"
@@ -2518,7 +2524,7 @@ allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_templ
 name = "pass:import_models_of_hidden_submodules"
 scopes = ["datamodel_code_generator.parser._passes.imports:import_models_of_hidden_submodules"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-14", "DataType.import_"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-13", "DataType.import_"]
 
 [[effect-boundaries]]
 name = "pass:name_final_classes_of_additional_properties"
@@ -2650,47 +2656,47 @@ allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_templ
 name = "pass:omit_held_null"
 scopes = ["datamodel_code_generator.parser._held_null:_omit_held_null"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["DataModel._nullable", "@allow-writes-18", "@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.type_has_null", "@allow-writes-6", "DataType.is_optional", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16"]
+allow-writes = ["DataModel._nullable", "@allow-writes-18", "@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15", "DataModelFieldBase.type_has_null", "@allow-writes-17", "DataType.is_optional"]
 
 [[effect-boundaries]]
 name = "pass:omit_untaken_union_constraints"
 scopes = ["datamodel_code_generator.parser._union_constraints:_omit_untaken_union_constraints"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-18", "RootModel._literal_values", "_MetaAnnotatedType.meta", "_MetaType.meta_keywords", "@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16", "@allow-writes-17"]
+allow-writes = ["@allow-writes-18", "RootModel._literal_values", "_MetaAnnotatedType.meta", "_MetaType.meta_keywords", "@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15", "@allow-writes-16"]
 
 [[effect-boundaries]]
 name = "pass:serialize_as_any_for_every_subclass"
 scopes = ["datamodel_code_generator.parser._serialize_as_any:_serialize_as_any_for_every_subclass"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-18", "@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16"]
+allow-writes = ["@allow-writes-18", "@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15"]
 
 [[effect-boundaries]]
 name = "pass:write_unique_items_as_sets"
 scopes = ["datamodel_code_generator.parser._unique_sets:_write_unique_items_as_sets"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-18", "@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "@allow-writes-7", 'DataModelFieldBase.extras["default_factory"]', "@allow-writes-11", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16", "DataType.given_container", "DataModel.default"]
+allow-writes = ["@allow-writes-18", "@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "@allow-writes-6", 'DataModelFieldBase.extras["default_factory"]', "@allow-writes-10", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15", "DataType.given_container", "DataModel.default"]
 
 [[effect-boundaries]]
 name = "pass:omit_incomplete_model_defaults"
 scopes = ["datamodel_code_generator.parser._incomplete_defaults:_omit_incomplete_model_defaults"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["DataModel._nullable", "@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.type_has_null", "@allow-writes-6", "DataType.is_optional", "DataModelFieldBase.default", "@allow-writes-7", 'DataModelFieldBase.extras["default_factory"]', "DataModel.default"]
+allow-writes = ["DataModel._nullable", "@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "@allow-writes-6", 'DataModelFieldBase.extras["default_factory"]', "DataModelFieldBase.type_has_null", "@allow-writes-17", "DataType.is_optional", "DataModel.default"]
 
 [[effect-boundaries]]
 name = "pass:merge_msgspec_str_like_union_members"
 scopes = ["datamodel_code_generator.parser._str_like_unions:_merge_msgspec_str_like_union_members"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-18", "@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16"]
+allow-writes = ["@allow-writes-18", "@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15"]
 
 [[effect-boundaries]]
 name = "pass:order_bool_before_float_union_members"
 scopes = ["datamodel_code_generator.parser._union_member_order:_order_bool_before_float_union_members"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-18", "@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-14", "DataType.import_", "@allow-writes-15", "DataModel.serialized_as_any", "@allow-writes-16"]
+allow-writes = ["@allow-writes-18", "@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15"]
 
 [[effect-boundaries]]
 name = "pass-glue"
 scopes = ["datamodel_code_generator.parser._passes.decide:*", "datamodel_code_generator.parser._passes.modules:process_each_module", "datamodel_code_generator.parser._passes.structure:build_structure", "datamodel_code_generator.parser._pipeline:*", "datamodel_code_generator.parser.base:Parser._build_module_structure", "datamodel_code_generator.parser.base:Parser._finalize_modules", "datamodel_code_generator.parser.base:Parser._process_single_module"]
 forbid = ["writes-targets"]
-write-targets = ["AnnotatedConstraintDataType.constrained_base", "DataModel._nullable", "DataModel.base_classes", "DataModel.custom_base_class", "DataModel.default", "DataModel.description", "DataModel.discriminator_tag", "DataModel.fields", "DataModel.reused_reference", "DataModel.serialized_as_any", "DataModelFieldBase._alias_resolution_class_name", "DataModelFieldBase._member_untaken_constraints", "DataModelFieldBase._nullable_without_default", "DataModelFieldBase._overridden_constraints", "DataModelFieldBase._raw_schema_default", "DataModelFieldBase._raw_schema_explicit_field_extras", "DataModelFieldBase._type_dependent_constraints", "DataModelFieldBase._unconstrained_union_members", "DataModelFieldBase._union_sibling_constraints", "DataModelFieldBase._untaken_constraints", "DataModelFieldBase.alias", "DataModelFieldBase.const", "DataModelFieldBase.constraints", "DataModelFieldBase.data_type", "DataModelFieldBase.default", "DataModelFieldBase.extras", 'DataModelFieldBase.extras["default_factory"]', 'DataModelFieldBase.extras["discriminator"]', 'DataModelFieldBase.extras["init"]', 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["union_mode"]', "DataModelFieldBase.has_default", "DataModelFieldBase.name", "DataModelFieldBase.nullable", "DataModelFieldBase.original_name", "DataModelFieldBase.read_only", "DataModelFieldBase.required", "DataModelFieldBase.serialization_alias", "DataModelFieldBase.type_has_null", "DataModelFieldBase.use_default_with_required", "DataModelFieldBase.validation_aliases", "DataModelFieldBase.write_only", "DataType._enum_member_literal_reference", "DataType._site_constraints", "DataType.data_types", "DataType.dict_key", "DataType.discriminator", "DataType.enum_member_literals", "DataType.enum_member_tag_values", "DataType.given_container", "DataType.import_", "DataType.is_custom_type", "DataType.is_dict", "DataType.is_frozen_set", "DataType.is_func", "DataType.is_list", "DataType.is_mapping", "DataType.is_object_python_type_root", "DataType.is_optional", "DataType.is_sequence", "DataType.is_set", "DataType.is_tuple", "DataType.kwargs", "DataType.literals", "DataType.names_unknown_class", "DataType.needs_arbitrary_types", "DataType.python_type", "DataType.reference", "DataType.strict", "DataType.tuple_item_count", "DataType.type", "Parser._naming_plan", "Parser._recursion_facts", "Parser._reuse_groups", "Parser._tag_plan", "Parser.results", "RootModel._literal_values", "_MetaAnnotatedType.meta", "_MetaType.meta_keywords"]
+write-targets = ["AnnotatedConstraintDataType.constrained_base", "DataModel._nullable", "DataModel._schema_base_count", "DataModel.base_classes", "DataModel.custom_base_class", "DataModel.default", "DataModel.description", "DataModel.discriminator_tag", "DataModel.fields", "DataModel.reused_reference", "DataModel.serialized_as_any", "DataModelFieldBase._alias_resolution_class_name", "DataModelFieldBase._member_untaken_constraints", "DataModelFieldBase._nullable_without_default", "DataModelFieldBase._overridden_constraints", "DataModelFieldBase._raw_schema_default", "DataModelFieldBase._raw_schema_explicit_field_extras", "DataModelFieldBase._type_dependent_constraints", "DataModelFieldBase._unconstrained_union_members", "DataModelFieldBase._union_sibling_constraints", "DataModelFieldBase._untaken_constraints", "DataModelFieldBase.alias", "DataModelFieldBase.const", "DataModelFieldBase.constraints", "DataModelFieldBase.data_type", "DataModelFieldBase.default", "DataModelFieldBase.extras", 'DataModelFieldBase.extras["default_factory"]', 'DataModelFieldBase.extras["discriminator"]', 'DataModelFieldBase.extras["init"]', 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["union_mode"]', "DataModelFieldBase.has_default", "DataModelFieldBase.name", "DataModelFieldBase.nullable", "DataModelFieldBase.original_name", "DataModelFieldBase.read_only", "DataModelFieldBase.required", "DataModelFieldBase.serialization_alias", "DataModelFieldBase.type_has_null", "DataModelFieldBase.use_default_with_required", "DataModelFieldBase.validation_aliases", "DataModelFieldBase.write_only", "DataType._enum_member_literal_reference", "DataType._site_constraints", "DataType.data_types", "DataType.dict_key", "DataType.discriminator", "DataType.enum_member_literals", "DataType.enum_member_tag_values", "DataType.given_container", "DataType.import_", "DataType.is_custom_type", "DataType.is_dict", "DataType.is_frozen_set", "DataType.is_func", "DataType.is_list", "DataType.is_mapping", "DataType.is_object_python_type_root", "DataType.is_optional", "DataType.is_sequence", "DataType.is_set", "DataType.is_tuple", "DataType.kwargs", "DataType.literals", "DataType.names_unknown_class", "DataType.needs_arbitrary_types", "DataType.python_type", "DataType.reference", "DataType.strict", "DataType.tuple_item_count", "DataType.type", "Parser._naming_plan", "Parser._recursion_facts", "Parser._reuse_groups", "Parser._tag_plan", "Parser.results", "RootModel._literal_values", "_MetaAnnotatedType.meta", "_MetaType.meta_keywords"]
 message = "The pipeline between the passes writes no fact: move the write into a pass and declare it."

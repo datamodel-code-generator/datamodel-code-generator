@@ -116,6 +116,10 @@ COVERAGE_RUNS = (
         "--input tests/data/openapi/discriminator_msgspec_tagged_base_redefined_field.yaml --input-file-type openapi "
         "--output-model-type msgspec.Struct"
     ),
+    (
+        "--input tests/data/jsonschema/root_model_class_bases/chain.json --input-file-type jsonschema "
+        "--output-model-type dataclasses.dataclass --keep-root-model-bases-of-fieldless-children"
+    ),
 )
 """Runs that reach the passes no golden run reaches, each under the condition it names."""
 

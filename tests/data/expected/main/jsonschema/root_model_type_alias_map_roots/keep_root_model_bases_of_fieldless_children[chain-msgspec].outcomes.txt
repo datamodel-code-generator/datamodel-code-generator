@@ -1,0 +1,12 @@
+default
+Model valid maps and property: accepted {'mid': {}, 'leaf': {'x': 's'}, 'tagged': {}} as Model
+Model invalid three keys: accepted {'mid': {}} as Model
+Model invalid three keys two levels down: accepted {'tagged': {}} as Model
+Model invalid int property: rejected: Expected `str`, got `int` - at `$.leaf.x`
+Model invalid long key two levels down: accepted {'tagged': {}} as Model
+option
+Model valid maps and property: accepted {'mid': {'a': 'x'}, 'leaf': {'x': 's'}, 'tagged': {'a': 'x'}} as Model
+Model invalid three keys: rejected: Expected `object` of length <= 2 - at `$.mid`
+Model invalid three keys two levels down: rejected: Expected `object` of length <= 2 - at `$.tagged`
+Model invalid int property: rejected: Expected `str`, got `int` - at `$.leaf.x`
+Model invalid long key two levels down: accepted {'tagged': {'kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk': 'x'}} as Model

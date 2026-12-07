@@ -322,6 +322,29 @@ REPLACE_DUPLICATE_NAME_IN_MODULE = PassDecl(
     after=(After("delete_duplicate_models", "renames the duplicates that deletion keeps"),),
     summary="Makes class names unique within a module; row legacy-l3-import-nullability writes nullability first.",
 )
+ALIAS_FIELDLESS_CHILDREN_OF_ROOT_ALIASES = PassDecl(
+    "alias_fieldless_children_of_root_aliases",
+    Phase.STRUCTURE,
+    Scope.GLOBAL,
+    PassKind.TRANSFORM,
+    reads=_facts(
+        Fact.MODELS_EXIST,
+        Fact.MODEL_KIND,
+        Fact.BASES,
+        Fact.FIELD_SET,
+        Fact.FIELD_TYPES,
+        Fact.CONTAINERS,
+        RenderFact.BACKEND_CONFIG,
+        RenderFact.MODULE_MEMBERSHIP,
+    ),
+    writes=_facts(Fact.MODELS_EXIST, Fact.MODEL_KIND, Fact.BASES, Fact.FIELD_SET, Fact.FIELD_TYPES),
+    summary=(
+        "Rebuilds each model that adds nothing to a root model written as a type alias as an alias of that root, "
+        "in its place in its module."
+    ),
+    condition="--keep-root-model-bases-of-fieldless-children",
+    after=(After("delete_duplicate_models", "reads the roots deduplication settled and the children it left on them"),),
+)
 APPLY_FORCED_INVALID_DOTTED_STDOUT_REPAIR = PassDecl(
     "apply_forced_invalid_dotted_stdout_repair",
     Phase.STRUCTURE,
@@ -329,7 +352,10 @@ APPLY_FORCED_INVALID_DOTTED_STDOUT_REPAIR = PassDecl(
     PassKind.TRANSFORM,
     reads=_facts(RenderFact.MODULE_MEMBERSHIP, RenderFact.CLASS_NAMES),
     writes=_facts(RenderFact.MODULE_MEMBERSHIP, RenderFact.CLASS_NAMES),
-    after=(After("replace_duplicate_name_in_module", "flattens invalid roots under the names deduplication gave"),),
+    after=(
+        After("replace_duplicate_name_in_module", "flattens invalid roots under the names deduplication gave"),
+        After("alias_fieldless_children_of_root_aliases", "regroups the module lists that hold the rebuilt aliases"),
+    ),
     summary="Flattens the modules of dotted stdout output that a retry found invalid, then regroups.",
 )
 RENAME_SUBMODULES_HIDDEN_BY_CLASSES = PassDecl(
@@ -344,6 +370,7 @@ RENAME_SUBMODULES_HIDDEN_BY_CLASSES = PassDecl(
             "apply_forced_invalid_dotted_stdout_repair",
             "reads the class names and module paths of the repaired layout",
         ),
+        After("alias_fieldless_children_of_root_aliases", "regroups the module lists that hold the rebuilt aliases"),
     ),
     summary=(
         "Renames each submodule named like a class of its package, by the names an earlier attempt found the package "
@@ -370,6 +397,7 @@ REUSE_MODEL_TREE_SCOPE = PassDecl(
     after=(
         After("apply_forced_invalid_dotted_stdout_repair", "shares the duplicates of the repaired module layout"),
         After("rename_submodules_hidden_by_classes", "shares the duplicates of the renamed submodules"),
+        After("alias_fieldless_children_of_root_aliases", "compares the children as the aliases they became"),
     ),
     summary=(
         "Moves models duplicated across modules into a shared module, whose canonicals of one name take distinct "
@@ -391,6 +419,7 @@ RESOLVE_CIRCULAR_IMPORTS = PassDecl(
             "breaks the cycles of the modules tree-scope reuse leaves, its shared module included",
         ),
         After("rename_submodules_hidden_by_classes", "merges the renamed submodules under the names the merge gives"),
+        After("alias_fieldless_children_of_root_aliases", "reads the aliases, which name their roots instead of bases"),
     ),
     summary=(
         "Merges modules that import each other, or whose import an earlier attempt found to fail, into _internal "
@@ -1272,7 +1301,13 @@ APPLY_GENERIC_BASE_CLASS = PassDecl(
     Phase.CROSS_MODULE,
     Scope.GLOBAL,
     PassKind.TRANSFORM,
-    reads=_facts(Fact.BASES, RenderFact.CLASS_NAMES, RenderFact.MODULE_IMPORTS, RenderFact.IMPORT_ALIASES),
+    reads=_facts(
+        Fact.BASES,
+        RenderFact.BACKEND_CONFIG,
+        RenderFact.CLASS_NAMES,
+        RenderFact.MODULE_IMPORTS,
+        RenderFact.IMPORT_ALIASES,
+    ),
     writes=_facts(Fact.BASES, Fact.MODELS_EXIST),
     summary=(
         "Inserts the generated base model, in the module an earlier attempt seeded where its import failed, "
@@ -2143,6 +2178,7 @@ PASS_DECLS: tuple[PassDecl, ...] = in_execution_order(
     SNAPSHOT_UNION_TAGS,
     DELETE_DUPLICATE_MODELS,
     REPLACE_DUPLICATE_NAME_IN_MODULE,
+    ALIAS_FIELDLESS_CHILDREN_OF_ROOT_ALIASES,
     APPLY_FORCED_INVALID_DOTTED_STDOUT_REPAIR,
     RENAME_SUBMODULES_HIDDEN_BY_CLASSES,
     REUSE_MODEL_TREE_SCOPE,

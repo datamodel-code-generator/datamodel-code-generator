@@ -1,0 +1,12 @@
+default
+Model valid empty closed leaf: accepted {'closed_leaf': {}} as dict
+Model invalid one key closed leaf: rejected: extra_forbidden
+Model invalid one key under a closed middle: rejected: extra_forbidden
+Model valid one key open middle: accepted {'mid': {}} as dict
+Model invalid three keys open middle: accepted {'mid': {}} as dict
+option
+Model valid empty closed leaf: accepted {'closed_leaf': {}} as dict
+Model invalid one key closed leaf: rejected: extra_forbidden
+Model invalid one key under a closed middle: rejected: extra_forbidden
+Model valid one key open middle: accepted {'mid': {'a': 'x'}} as dict
+Model invalid three keys open middle: accepted {'mid': {'a': 'x', 'b': 'y', 'c': 'z'}} as dict

@@ -12,7 +12,7 @@ from collections import defaultdict
 from itertools import count, groupby
 from keyword import iskeyword
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal, TypeAlias, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from typing_extensions import Protocol
 
@@ -37,15 +37,18 @@ from datamodel_code_generator.parser._passes._shared import (
     BaseStandInHost,
     DataModelTypeHost,
     DeduplicationHost,
+    RebuildHost,
     RecursionFactsHost,
     RootModelTypeHost,
     TargetPythonVersionHost,
     _sort_models_by_class_body_references,
+    carried_model_identities,
     compared_models,
-    keeps_root_model_base,
     merge_duplicate,
+    rebuilt_as,
     removes_reuse_duplicate,
     require_update_action,
+    root_model_base_hold,
     subclass_duplicate,
     without_stand_ins,
 )
@@ -55,13 +58,14 @@ from datamodel_code_generator.reference import _module_prefix_and_class, schema_
 from datamodel_code_generator.util import camel_to_snake
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Sequence
+    from collections.abc import Callable, Iterable, Mapping, Sequence
     from collections.abc import Set as AbstractSet
 
     from datamodel_code_generator._format_types import PythonVersion
     from datamodel_code_generator._model_keys import ModelKey
     from datamodel_code_generator.config import ParserConfig
     from datamodel_code_generator.format import CodeFormatter, Formatter
+    from datamodel_code_generator.model.base import DataModelFieldBase
     from datamodel_code_generator.parser._model_shapes import ModelShapes
     from datamodel_code_generator.parser._naming import NamingPlan
     from datamodel_code_generator.parser._passes._import_edges import ImportCycleSeeds
@@ -80,6 +84,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "StructureHost",
+    "alias_fieldless_children_of_root_aliases",
     "apply_forced_invalid_dotted_stdout_repair",
     "apply_reuse_model_tree_scope",
     "build_structure",
@@ -101,6 +106,7 @@ class StructureHost(
     BaseStandInHost,
     DeduplicationHost,
     DataModelTypeHost,
+    RebuildHost,
     RootModelTypeHost,
     TargetPythonVersionHost,
     TagPlanHost,
@@ -157,16 +163,24 @@ class StructureHost(
         """The configured formatters."""
 
     @property
+    def data_model_field_type(self) -> type[DataModelFieldBase]:
+        """The field type of the output."""
+
+    @property
+    def data_model_root_type(self) -> type[DataModel]:
+        """The configured root model representation of the output."""
+
+    @property
+    def data_type(self) -> type[DataType]:
+        """The data type class of the type manager."""
+
+    @property
     def model_resolver(self) -> ModelResolver:
         """The resolver of class names, whose reserved names the per-module renames keep."""
 
     @property
     def shared_module_name(self) -> str:
         """The name of the module tree-scope reuse moves shared models to."""
-
-    @property
-    def treat_dot_as_module(self) -> bool | None:
-        """Whether dots in schema names make modules."""
 
     def _apply_forced_invalid_dotted_stdout_repair(
         self, module_models: ModuleModels, module_split_mode: ModuleSplitMode | None
@@ -181,14 +195,16 @@ class StructureHost(
         sorted_data_models: SortedDataModels,
         module_split_mode: ModuleSplitMode | None,
         all_exports_scope: AllExportsScope | None,
+        model_identities: Mapping[DataModel, str] | None = None,
     ) -> tuple[
         ModuleModels,
         set[ModulePath],
         ForwarderMap,
         dict[DataModel, tuple[ModulePath, list[DataModel]]],
         dict[str, str],
+        Mapping[DataModel, str] | None,
     ]:
-        """Return the output modules of the sorted models."""
+        """Return the output modules of the sorted models, and ``model_identities`` carried to the replacing models."""
 
     def _get_duplicate_root_reference(
         self, model: DataModel, root_data_type: DataType, models_set: set[DataModel]
@@ -305,25 +321,43 @@ def renders_as_duplicate(
     )
 
 
-RootModelBasesRow: TypeAlias = Literal["refused-subclasses", "legacy-configured-root-model-leaves-every-child"]
+def settled_root_form(parser: StructureHost, model: DataModel) -> RootModelForm | None:
+    """Return how deduplication takes a model as a root model (``Parser._root_model_form``), if it does.
 
-
-def _drop_root_model_bases(parser: StructureHost, model: DataModel, form: RootModelForm) -> None:
-    """Remove a root model from the bases of the models Pydantic refuses as its subclass, which keep their default base.
-
-    Pydantic refuses a subclass of a root model that declares its own fields or takes another base, so a root model
-    class (``form`` ``class``, ``Parser._root_model_form``) leaves the bases of such a child and stays the base of a
-    child that adds nothing (``keeps_root_model_base``), which is then a root model class too and writes no config
-    item one refuses (``mark_root_model_subclass``), whether or not its schema closes it. Row
-    ``legacy-configured-root-model-leaves-every-child``: a root model in the configured representation leaves the bases
-    of every child, also of one that adds nothing, which then has no field and parses none of the root's values.
+    A stand-in of a schema whose ``x-python-import`` declares the class is no root model to it, whatever it is built as.
     """
-    row: RootModelBasesRow = (
-        "legacy-configured-root-model-leaves-every-child" if form == "configured" else "refused-subclasses"
-    )
+    if model_key_of(model.reference) in parser._declared_class_stand_ins:
+        return None
+    return parser._root_model_form(model)
+
+
+def _drop_root_model_bases(
+    parser: StructureHost, model: DataModel, form: RootModelForm, *, retired: bool = False
+) -> None:
+    """Remove a root model from the bases of the models that do not hold it, which keep their default base.
+
+    How a child holds it is ``root_model_base_hold``'s answer: Pydantic refuses a subclass of a root model class that
+    declares its own fields or takes another base, so only a child that adds nothing stays on it, which is then a root
+    model class too and writes no config item one refuses (``mark_root_model_subclass``); a child that becomes an alias
+    of it keeps it until ``alias_fieldless_children_of_root_aliases`` rebuilds the child. A ``retired`` root model
+    leaves the output, so it leaves the bases of every child.
+    """
     builder = parser._graph_builder
     for child in model.reference.iter_data_model_children():
-        if row != "legacy-configured-root-model-leaves-every-child" and keeps_root_model_base(child, model.reference):
+        hold = (
+            None
+            if retired
+            else root_model_base_hold(
+                child,
+                model,
+                configured=form == "configured",
+                fieldless_children=parser.keep_root_model_bases_of_fieldless_children,
+                data_type_manager=parser.data_type_manager,
+            )
+        )
+        if hold == "alias":
+            continue
+        if hold == "base":
             builder.mark_root_model_subclass(child)
             continue
         builder.set_base_classes(
@@ -347,7 +381,7 @@ def _drop_duplicate_root_model(parser: StructureHost, model: DataModel, root_ref
     parser._graph_builder.detach_model_data_type_refs(model)
     if root_reference is model.reference:
         parser._self_named_root_models.append(model)
-        _drop_root_model_bases(parser, model, "configured")
+        _drop_root_model_bases(parser, model, "configured", retired=True)
     parser._graph_builder.retire_model(model)
 
 
@@ -366,9 +400,7 @@ def delete_duplicate_models(parser: StructureHost, models: list[DataModel]) -> N
     )
     for model in parser._reuse_groups.site_models_last(models):
         reuse_allowed = reuse_constraint is None or reuse_constraint(model)
-        if (form := parser._root_model_form(model)) is not None and (
-            model_key_of(model.reference) not in parser._declared_class_stand_ins
-        ):
+        if (form := settled_root_form(parser, model)) is not None:
             # backward compatible
             # Remove duplicated root model
             if (
@@ -1003,6 +1035,71 @@ def _regroup_live_models(parser: StructureHost, state: _StructureState, live_mod
     )
 
 
+def alias_fieldless_children_of_root_aliases(parser: StructureHost, state: _StructureState) -> None:
+    """Rebuild each child that holds a root model written as a type alias as an alias of that root.
+
+    No class inherits a type alias, so a child that ``root_model_base_hold`` answers ``alias`` for, which
+    ``_drop_root_model_bases`` left on the root, becomes a root model of the configured representation under its own
+    reference, name and module, whose value names the root (``PodLabels: TypeAlias = Labels``), and holds the root's
+    values. The new alias is such a root in turn: a child of it that declares fields leaves it, and a child that adds
+    nothing becomes an alias of it. Deduplication settled the roots of every module first, so the child keeps the place
+    in its module's list, and the run's sorted models take the alias in its place. The schema validator rules the child
+    holds (``--generate-schema-validators``) go to the alias's template data, where ``write_rule_aliases_as_classes``
+    reads them and writes the alias as a root model class with its rules. The reference path the child was parsed
+    from goes to its alias (``carried_model_identities``), so ``--emit-model-metadata`` describes the alias.
+    """
+    live_models = [model for _, models in state.module_models for model in models]
+    if not (roots := [model for model in live_models if settled_root_form(parser, model) == "configured"]):
+        return
+    live_ids = set(map(id, live_models))
+    builder = parser.generation_store.builder()
+    aliases: dict[int, DataModel] = {}
+    while roots:
+        root = roots.pop()
+        for child in [*root.reference.iter_data_model_children()]:
+            if (
+                id(child) not in live_ids
+                or root_model_base_hold(
+                    child,
+                    root,
+                    configured=True,
+                    fieldless_children=parser.keep_root_model_bases_of_fieldless_children,
+                    data_type_manager=parser.data_type_manager,
+                )
+                != "alias"
+            ):
+                continue
+            live_ids.discard(id(child))
+            builder.set_base_classes(child, [])
+            alias = rebuilt_as(
+                parser,
+                child,
+                parser.data_model_root_type,
+                fields=[
+                    parser.data_model_field_type(
+                        data_type=parser.data_type(reference=root.reference),
+                        name=None,
+                        required=True,
+                        target_python_version=parser.target_python_version,
+                    )
+                ],
+                held_rules=child.schema_runtime_validation,
+            )
+            builder.replace_model(child, alias)
+            aliases[id(child)] = alias
+            _drop_root_model_bases(parser, alias, "configured")
+            roots.append(alias)
+    if not aliases:
+        return
+    for _, models in state.module_models:
+        builder.set_module_models(models, [aliases.get(id(model), model) for model in models])
+    state.model_identities = carried_model_identities(state.model_identities, aliases)
+    state.sorted_data_models.update([
+        (key, alias) for key, model in state.sorted_data_models.items() if (alias := aliases.get(id(model))) is not None
+    ])
+    _index_module_models(state)
+
+
 def apply_forced_invalid_dotted_stdout_repair(parser: StructureHost, state: _StructureState) -> None:
     """Apply the repair of invalid dotted stdout modules, and group the models again when it applied."""
     if not parser._apply_forced_invalid_dotted_stdout_repair(state.module_models, state.module_split_mode):
@@ -1155,7 +1252,10 @@ def build_structure(parser: StructureHost, run: StructuredRun[Any]) -> None:
         run.forwarder_map,
         run.model_to_module_models,
         run.model_path_to_module_name,
-    ) = parser._build_module_structure(run.sorted_data_models, run.args.module_split_mode, run.args.all_exports_scope)
+        run.model_identities,
+    ) = parser._build_module_structure(
+        run.sorted_data_models, run.args.module_split_mode, run.args.all_exports_scope, run.model_identities
+    )
 
 
 def configure_code_formatter(

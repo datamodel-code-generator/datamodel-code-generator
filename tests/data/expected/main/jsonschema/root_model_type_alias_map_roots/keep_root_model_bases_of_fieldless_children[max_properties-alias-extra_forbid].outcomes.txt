@@ -1,0 +1,6 @@
+default
+Model valid one key: rejected: extra_forbidden
+Model invalid three keys: rejected: extra_forbidden
+option
+Model valid one key: accepted {'labels': {'a': 'x'}} as Model
+Model invalid three keys: accepted {'labels': {'a': 'x', 'b': 'y', 'c': 'z'}} as Model

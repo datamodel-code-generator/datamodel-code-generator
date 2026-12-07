@@ -38,6 +38,7 @@
 | [`--keep-null-of-nullable-items`](#keep-null-of-nullable-items) | Write the null that `nullable: true` declares on an array it... |
 | [`--keep-reference-null-on-collapsed-root-models`](#keep-reference-null-on-collapsed-root-models) | Keep the null of a root model that admits null where `--coll... |
 | [`--keep-reference-null-on-merged-models`](#keep-reference-null-on-merged-models) | Keep the null a reference's schema admits when its model is ... |
+| [`--keep-root-model-bases-of-fieldless-children`](#keep-root-model-bases-of-fieldless-children) | Keep the root model of a model that inherits it and adds no ... |
 | [`--keep-self-referencing-array-items`](#keep-self-referencing-array-items) | Keep the items of an array whose items name the array itself... |
 | [`--keep-shared-members-on-collapsed-root-models`](#keep-shared-members-on-collapsed-root-models) | Keep each member of a root type that collapse inlined at sev... |
 | [`--keyword-only`](#keyword-only) | Generate dataclasses with keyword-only fields (Python 3.10+)... |
@@ -5861,6 +5862,124 @@ cases.
             home: Home
             homes: list[Home | None] | None = None
             work: Work
+        ```
+
+        <!-- fmt: on -->
+
+---
+
+## `--keep-root-model-bases-of-fieldless-children` {#keep-root-model-bases-of-fieldless-children}
+
+Keep the root model of a model that inherits it and adds no field or other base.
+
+A schema such as `PodLabels: {description: ..., allOf: [{$ref: Labels}]}` over a map whose keys `propertyNames`
+constrains is a model that adds nothing to `Labels`. By default it is an empty class, `class PodLabels(BaseModel)`,
+which parses every map to `{}` and keeps neither the values nor the key rules of `Labels`, as in 0.108.0. With this
+option it stays `class PodLabels(Labels)`, a root model of the same values, as a root model class written under
+`--use-root-model-type-alias` already does. An output whose root is a type alias (`dataclasses.dataclass`,
+`typing.TypedDict`, `msgspec.Struct`, `pydantic_v2.dataclass`, `--use-type-alias`) writes the model as an alias of
+that root, `PodLabels: TypeAlias = Labels`. The alias is the type of `Labels` and is checked as that type is: the
+Pydantic outputs (a `TypeAliasType`) check the value type, the key length and the entry count, msgspec the value type
+and the entry count, and dataclasses and `TypedDict` check nothing at run time. Under `--generate-schema-validators`
+a rule of the model's own schema is kept in a root model class of the alias. A model whose own schema admits no key
+of an object (`additionalProperties: false`, or `unevaluatedProperties: false` where no `allOf` member evaluates
+other keys) is a class of its own, not a subclass or an alias of a root model whose value may be an object. Pydantic
+models reject every key, as its schema does, and a `TypedDict` is written `closed=True` for the checkers that read
+it, while dataclasses and msgspec ignore the keys a class does not declare and parse every map to an empty instance.
+Its schema accepts `{}` only where the root allows an empty object (not under `minProperties: 1`), which the class
+does not check. `--extra-fields forbid` does not
+count. An `unevaluatedProperties: false` beside a map whose `additionalProperties` or `patternProperties` evaluate its
+keys keeps the root, and so does any closing keyword over an array root or a scalar root (a string of any format, a
+number, a boolean), whose values no property keyword constrains. A model with a field of its own keeps its default
+base, which Pydantic requires beside a root model. The option does not apply to a model whose schema names another
+base, such as `{allOf: [{$ref: A}, {$ref: B}]}` over two map roots: it is written as without the option, as an empty
+class or, where a root model class written under `--use-root-model-type-alias` was its base already, as its
+subclass, and takes no root the option keeps, which would drop the rules of the other.
+
+Python code that uses such a model changes with it. Where the model becomes an alias it is no longer a class of its
+own, and `isinstance(x, PodLabels)` raises `TypeError`. Calling it depends on the alias: an alias of
+`dict[str, str]` (dataclasses, `TypedDict`, msgspec) returns `{}`, and a Pydantic `TypeAliasType` raises `TypeError`.
+Where it stays a root model class it is built from the root value, `PodLabels(root={...})`, and no longer as an empty
+model.
+
+**Related:** [`--keep-constrained-map-roots-as-classes`](typing-customization.md#keep-constrained-map-roots-as-classes), [`--use-root-model-type-alias`](typing-customization.md#use-root-model-type-alias)
+
+!!! tip "Usage"
+
+    ```bash
+    datamodel-codegen --input pod_labels.json --keep-root-model-bases-of-fieldless-children # (1)!
+    ```
+
+    1. :material-arrow-left: `--keep-root-model-bases-of-fieldless-children` - the option documented here
+
+??? example "Examples"
+
+    **Input Schema:**
+
+    ```json
+    {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {"labels": {"$ref": "#/$defs/PodLabels"}},
+      "$defs": {
+        "Labels": {"type": "object", "additionalProperties": {"type": "string"}, "propertyNames": {"maxLength": 63}, "maxProperties": 2},
+        "PodLabels": {"description": "Labels of a pod.", "allOf": [{"$ref": "#/$defs/Labels"}]}
+      }
+    }
+    ```
+
+    **Output:**
+
+    === "With Option"
+
+        <!-- fmt: off -->
+
+        ```python
+        # generated by datamodel-codegen:
+        #   filename:  pod_labels.json
+
+        from __future__ import annotations
+
+        from pydantic import BaseModel, Field, RootModel, constr
+
+
+        class Labels(RootModel[dict[constr(max_length=63), str]]):
+            root: dict[constr(max_length=63), str] = Field(..., max_length=2)
+
+
+        class PodLabels(Labels):
+            pass
+
+
+        class Model(BaseModel):
+            labels: PodLabels | None = None
+        ```
+
+        <!-- fmt: on -->
+
+    === "Without Option"
+
+        <!-- fmt: off -->
+
+        ```python
+        # generated by datamodel-codegen:
+        #   filename:  pod_labels.json
+
+        from __future__ import annotations
+
+        from pydantic import BaseModel, Field, RootModel, constr
+
+
+        class Labels(RootModel[dict[constr(max_length=63), str]]):
+            root: dict[constr(max_length=63), str] = Field(..., max_length=2)
+
+
+        class PodLabels(BaseModel):
+            pass
+
+
+        class Model(BaseModel):
+            labels: PodLabels | None = None
         ```
 
         <!-- fmt: on -->

@@ -42,8 +42,9 @@ from datamodel_code_generator._records import record
 from datamodel_code_generator._reference_graph import EdgeKind, GraphSnapshot, reference_graph
 from datamodel_code_generator._target_unicode import target_pattern
 from datamodel_code_generator._user_keys import class_field_key, model_type_override, type_override_classes
-from datamodel_code_generator.imports import Import, _override_module
+from datamodel_code_generator.imports import Import, _import_path, _override_module
 from datamodel_code_generator.model._decisions.assignment import requires_value
+from datamodel_code_generator.model._decisions.extra_keys import schema_closes_object
 from datamodel_code_generator.model._decisions.hashability import SetItemFacts, set_items_can_hash
 from datamodel_code_generator.model._decisions.tag_value import (
     FieldTag,
@@ -100,10 +101,12 @@ from datamodel_code_generator.reference import (
     unique_items_of,
 )
 from datamodel_code_generator.types import (
+    ANY,
     NONE,
     DataType,
     DefaultValueRecipe,
     _sole_member,
+    _type_manager_writes_import,
     _union_members,
     _written_union_members,
     union_members,
@@ -112,6 +115,7 @@ from datamodel_code_generator.types import (
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
     from collections.abc import Set as AbstractSet
+    from pathlib import Path
 
     from typing_extensions import Unpack
 
@@ -119,11 +123,18 @@ if TYPE_CHECKING:
     from datamodel_code_generator._format_types import PythonVersion
     from datamodel_code_generator._model_keys import ModelKey
     from datamodel_code_generator._user_keys import ClassScope
-    from datamodel_code_generator.enums import AllOfMergeMode, DefaultValueType, ReuseScope, TargetPydanticVersion
+    from datamodel_code_generator.enums import (
+        AllOfMergeMode,
+        DataclassArguments,
+        DefaultValueType,
+        ReuseScope,
+        TargetPydanticVersion,
+    )
     from datamodel_code_generator.imports import Imports
     from datamodel_code_generator.model._decisions.tag_value import EnumTagMembers, FieldTagSite, TagFieldMatch
     from datamodel_code_generator.model._render_plan import AssignmentFacts
     from datamodel_code_generator.model.base import DataModelFieldBase
+    from datamodel_code_generator.model.runtime_validation import SchemaRuntimeValidation
     from datamodel_code_generator.parser._field_rows import FieldCopyFacts, FieldIdentity, InheritedCopyOptions
     from datamodel_code_generator.parser._graph_ids import KeyedModels
     from datamodel_code_generator.parser._imports_plan import ModuleImportLedger
@@ -415,14 +426,229 @@ def keeps_root_model_base(child: DataModel, root: Reference) -> bool:
     return not child.fields and all(base.reference is root for base in child.base_classes)
 
 
+class SchemaBasesHost(Protocol):
+    """A model with the number of bases its schema names, which the bases a later step drops do not change."""
+
+    @property
+    def schema_base_count(self) -> int:
+        """The number of bases the schema of the model names, its ``allOf`` references, when it was parsed."""
+
+
+def names_other_bases(model: SchemaBasesHost) -> bool:
+    """Return whether the schema of ``model`` names more than one base, such as two root models in its ``allOf``."""
+    return model.schema_base_count > 1
+
+
+RootModelHold: TypeAlias = Literal["base", "alias"]
+"""How a child holds the values of the root model it adds nothing to: as its subclass, or as an alias of it."""
+
+
+def root_model_base_hold(
+    child: DataModel,
+    base: DataModel,
+    *,
+    configured: bool,
+    fieldless_children: bool,
+    data_type_manager: DataTypeManager,
+) -> RootModelHold | None:
+    """Return how ``child`` holds ``base``, a root model or a model on the way to one, or None where it leaves it.
+
+    A child holds it only where it adds nothing to it (``keeps_root_model_base``): Pydantic refuses a subclass of a
+    root model class that declares its own fields or takes another base. A root model class written in place of the
+    ``configured`` representation keeps such a child as its subclass (``base``). Under
+    ``--keep-root-model-bases-of-fieldless-children`` (``fieldless_children``) the configured representation keeps it
+    too where it is a class (``IS_ROOT_MODEL``), and where it is no class, as a type alias, which no class inherits,
+    the child becomes an alias of it (``alias``, ``alias_fieldless_children_of_root_aliases``); no root model holds a
+    child whose schema admits no key of an object (``schema_closes_object``) where a value of the root may be an object
+    (``root_value_may_be_object``, which reads the leaf types by the imports of ``data_type_manager``): the root would
+    accept its keys, while the child alone accepts only ``{}``, as its schema does. Where no value of the root is an
+    object (an array, a string), the keywords that close the child constrain none of its values, and the child holds
+    the root. Row
+    ``legacy-configured-root-model-leaves-every-child``: without the option the configured representation leaves every
+    child, which then has no field and parses none of the root's values, and a root model class keeps a child whatever
+    its schema forbids. A child whose schema names another base beside ``base`` (``names_other_bases``), such as a
+    second root model in its ``allOf``, holds under the option only what the row lets it hold: a root model class
+    written in place of the configured representation, not a model that holds a root model (a link of a chain), which
+    is one only through the option. Each root leaves the bases of a child that has another base, so the last of the
+    child's roots finds it alone, and holding the child there would drop the rules of the roots that left.
+    """
+    if not keeps_root_model_base(child, base.reference):
+        return None
+    row: Literal["fieldless-children", "legacy-configured-root-model-leaves-every-child"] = (
+        "fieldless-children" if fieldless_children else "legacy-configured-root-model-leaves-every-child"
+    )
+    if row == "fieldless-children" and names_other_bases(child):
+        return "base" if not configured and base.IS_ROOT_MODEL else None
+    if row == "legacy-configured-root-model-leaves-every-child":
+        return None if configured else "base"
+    if schema_closes_object(child.extra_template_data) and root_value_may_be_object(base, data_type_manager):
+        return None
+    return "base" if not configured or base.IS_ROOT_MODEL else "alias"
+
+
+_UNTYPED_VALUE_TYPES: Final = frozenset({ANY, "object"})
+"""The types the type managers write for a value the schema leaves untyped, the values of an object among them:
+``Any``, which such a value keeps whatever ``--untyped-value-type`` writes, or ``object`` (``--use-object-type``)."""
+
+
+def _leaf_may_be_object(data_type: DataType, data_type_manager: DataTypeManager) -> bool:
+    """Return whether a type without members, a reference or ``Literal`` values may be a JSON object.
+
+    Such a type is a scalar only where ``data_type_manager`` writes it for the type of a schema: it has no import or
+    one the type manager writes itself (``_type_manager_writes_import``), as for a string, a number, an integer, a
+    boolean or a null, whatever its format and constraints, and it is no untyped value (``_UNTYPED_VALUE_TYPES``).
+    Any other type may be one: a class of another module (the class of a mapped external ``$ref``, a
+    ``customTypePath`` class, an input model's class), the text of an ``x-python-type`` or of ``--type-overrides``
+    (``python_type``), and a type that names nothing.
+    """
+    return (
+        data_type.type is None
+        or data_type.type in _UNTYPED_VALUE_TYPES
+        or data_type.is_custom_type
+        or data_type.python_type is not None
+        or data_type.needs_arbitrary_types
+        or (
+            (import_ := data_type.import_) is not None
+            and not _type_manager_writes_import(_import_path(import_), data_type_manager.KNOWN_TYPE_IMPORTS)
+        )
+    )
+
+
+def root_value_may_be_object(root: DataModel, data_type_manager: DataTypeManager) -> bool:
+    """Return whether a value of ``root``, a root model or a model on the way to one, may be a JSON object.
+
+    The value is read through its type: a mapping may be an object and an array is none; a union is none where no
+    member is one; a ``Literal`` and an enum are none, and any other type is one where ``_leaf_may_be_object`` says
+    so for ``data_type_manager``. A root model or a type alias it names, and a model that adds nothing to the one it
+    inherits (a link of a chain of root model classes), are read through their value, each once. Any other model (an
+    object model) may be one, and so may a reference that names no model.
+    """
+    pending: list[DataModel | DataType] = [root]
+    seen: set[int] = set()
+    while pending:
+        node = pending.pop()
+        if isinstance(node, DataType):
+            if node in MAPPINGS:
+                return True
+            if node in ARRAYS or node.literals:
+                continue
+            if (reference := node.reference) is not None and isinstance(source := reference.source, DataModel):
+                pending.append(source)
+            elif reference is None and node.data_types:
+                pending.extend(node.data_types)
+            elif reference is not None or _leaf_may_be_object(node, data_type_manager):
+                return True
+            continue
+        if id(node) in seen or node.form == "enum":
+            continue
+        seen.add(id(node))
+        if node.form != "object" and len(node.fields) == 1:
+            pending.append(node.fields[0].data_type)
+        elif (
+            node.form == "object"
+            and len(node.base_classes) == 1
+            and (base := node.base_classes[0].reference) is not None
+            and keeps_root_model_base(node, base)
+            and isinstance(base.source, DataModel)
+        ):
+            pending.append(base.source)
+        else:
+            return True
+    return False
+
+
 class RootModelHost(Protocol):
     """The hooks that tell whether a model uses the configured root model representation, or is a root model at all."""
+
+    @property
+    def keep_root_model_bases_of_fieldless_children(self) -> bool:
+        """Whether a child that adds nothing to a root model in the configured representation holds its values."""
+
+    @property
+    def data_type_manager(self) -> DataTypeManager:
+        """The type manager of the output model, whose imports tell which root values may be objects."""
 
     def _is_root_model(self, model: DataModel) -> bool:
         """Return whether a model uses the configured root model representation."""
 
     def _root_model_form(self, model: DataModel) -> RootModelForm | None:
         """Return how a model is a root model, in the configured representation or as a root model class, if it is."""
+
+
+class RebuildHost(Protocol):
+    """The options and the hook of the parser that rebuilding a model as another model type reads and calls."""
+
+    @property
+    def custom_template_dir(self) -> Path | None:
+        """The directory of custom templates, if configured."""
+
+    @property
+    def dataclass_arguments(self) -> DataclassArguments | None:
+        """The arguments of the dataclass decorator, if configured."""
+
+    @property
+    def keyword_only(self) -> bool:
+        """Whether the models take keyword-only arguments."""
+
+    @property
+    def treat_dot_as_module(self) -> bool | None:
+        """Whether dots in schema names make modules."""
+
+    def _create_data_model(self, model_type: type[DataModel] | None = None, **kwargs: Any) -> DataModel:
+        """Create a model of ``model_type``, the model type of the output by default."""
+
+
+def carried_model_identities(
+    identities: Mapping[DataModel, str] | None, replacements: Mapping[int, DataModel]
+) -> dict[DataModel, str] | None:
+    """Return the reference path each model was parsed from, given to the models that replace others.
+
+    ``replacements`` maps the id of each replaced model to the model in its place; the model metadata
+    (``--emit-model-metadata``) describes only the models the paths are recorded for. A model replaced twice (the alias
+    of a child, then its class) keeps its path through both. None, where no metadata is collected, stays None.
+    """
+    if identities is None:
+        return None
+    return {replacements.get(id(model), model): identity for model, identity in identities.items()}
+
+
+def rebuilt_as(
+    host: RebuildHost,
+    model: DataModel,
+    model_type: type[DataModel],
+    *,
+    fields: list[DataModelFieldBase] | None = None,
+    held_rules: SchemaRuntimeValidation | None = None,
+) -> DataModel:
+    """Return a model of ``model_type`` built from ``model``: its reference, options and template data.
+
+    It takes the fields of ``model``, or ``fields`` where given. ``held_rules``, the schema validator rules ``model``
+    holds in its class, go to the template data of the new model, where an alias keeps rules its class cannot write
+    (``DataModel._unwritable_runtime_rules``); the new model then has a template data of its own, not the parser's
+    entry at the path of ``model``.
+    """
+    return host._create_data_model(
+        model_type=model_type,
+        reference=model.reference,
+        fields=model.fields if fields is None else fields,
+        decorators=model.decorators,
+        custom_base_class=model.custom_base_class,
+        custom_template_dir=host.custom_template_dir,
+        extra_template_data=defaultdict(
+            dict,
+            {
+                model.path: model.extra_template_data
+                if held_rules is None
+                else {**model.extra_template_data, "schema_runtime_validation": held_rules}
+            },
+        ),
+        path=model.file_path,
+        description=model.description,
+        nullable=model.nullable,
+        keyword_only=host.keyword_only,
+        treat_dot_as_module=host.treat_dot_as_module,
+        dataclass_arguments=host.dataclass_arguments,
+    )
 
 
 def site_display_name(host: RootModelHost, model: DataModel, field: DataModelFieldBase) -> str:

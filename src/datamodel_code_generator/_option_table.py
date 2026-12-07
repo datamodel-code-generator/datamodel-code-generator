@@ -667,6 +667,35 @@ OPTIONS: Final[tuple[Option, ...]] = (
         "`list`; without it the array is written as a bare `list`, as in 0.90.0",
     ),
     toggle(
+        (Section.MODEL, _G.ROOT_MODEL),
+        "--keep-root-model-bases-of-fieldless-children",
+        help="Keep the root model of a model that inherits it and adds no field and no other base, such as "
+        "`{description, allOf: [$ref Labels]}` over a map whose keys propertyNames constrains: a root model class "
+        "stays its base (`class PodLabels(Labels)`, as a root model class written under --use-root-model-type-alias "
+        "already is) and an output whose root is a type alias (dataclasses, TypedDict, msgspec, Pydantic "
+        "dataclasses, --use-type-alias) writes it as an alias of that root (`PodLabels: TypeAlias = Labels`), so its "
+        "values are those of the root; a model whose schema forbids the keys it does not declare "
+        "(additionalProperties: false) stays a class of its own under a root model whose value may be an object, "
+        "whose Pydantic forms reject every key as its schema does and whose TypedDict is written closed=True "
+        "(dataclasses and msgspec drop the keys); "
+        "without it such a model is an empty class that parses every map to `{}`, and one under a root model class "
+        "accepts the keys its schema forbids, as in 0.108.0. A model whose schema names another base, such as a "
+        "second root model, is written as without the option. Where the model becomes an alias it is no longer a "
+        "class of its own, so "
+        "`PodLabels()` builds no empty instance and `isinstance(x, PodLabels)` no longer works; where it stays a "
+        "root model class it is built from the root value, `PodLabels(root={...})`",
+        preset=PresetJoin(
+            "20261206",
+            {"keep_root_model_bases_of_fieldless_children": True},
+            title="Root models kept by their fieldless children",
+            description=(
+                "A model that inherits a root model and adds no field and no other base keeps the values of that root "
+                "model, as a subclass of the root model class or as an alias of the root type, instead of an empty "
+                "class that parses every map to `{}`."
+            ),
+        ),
+    ),
+    toggle(
         (Section.MODEL, _G.MODEL_REUSE),
         "--collapse-reuse-models",
         help="When used with --reuse-model, collapse duplicate models by replacing references instead of creating "
