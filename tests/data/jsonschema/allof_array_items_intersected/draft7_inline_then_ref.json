@@ -1,0 +1,34 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Code": {
+      "type": "string",
+      "maxLength": 3
+    },
+    "Tags": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 2
+      }
+    },
+    "ShortTags": {
+      "allOf": [
+        {
+          "$ref": "#/definitions/Tags"
+        },
+        {
+          "items": {
+            "$ref": "#/definitions/Code"
+          }
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "properties": {
+    "tags": {
+      "$ref": "#/definitions/ShortTags"
+    }
+  }
+}

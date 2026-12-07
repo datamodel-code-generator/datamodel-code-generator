@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Code": {
+      "type": "string",
+      "maxLength": 3
+    },
+    "Word": {
+      "type": "string",
+      "minLength": 2
+    },
+    "Labels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "$ref": "#/$defs/Code"
+          }
+        }
+      }
+    },
+    "ShortTags": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Labels"
+        },
+        {
+          "items": {
+            "properties": {
+              "label": {
+                "$ref": "#/$defs/Word"
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "properties": {
+    "tags": {
+      "$ref": "#/$defs/ShortTags"
+    }
+  }
+}

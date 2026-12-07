@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Rank": {
+      "type": "integer",
+      "minimum": 5
+    },
+    "ShortTags": {
+      "allOf": [
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Rank"
+          }
+        },
+        {
+          "items": {
+            "minimum": 3,
+            "maximum": 9
+          }
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "properties": {
+    "tags": {
+      "$ref": "#/$defs/ShortTags"
+    }
+  }
+}

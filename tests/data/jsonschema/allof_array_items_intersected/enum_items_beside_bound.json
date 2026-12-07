@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "ShortTags": {
+      "allOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "enum": [
+              1,
+              5
+            ]
+          }
+        },
+        {
+          "items": {
+            "type": "integer",
+            "maximum": 3
+          }
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "properties": {
+    "tags": {
+      "$ref": "#/$defs/ShortTags"
+    }
+  }
+}

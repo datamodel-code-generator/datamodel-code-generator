@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.com/tags/root.json",
+  "$defs": {
+    "Code": {
+      "type": "string",
+      "pattern": "^A"
+    },
+    "Nested": {
+      "$id": "https://example.com/tags/nested.json",
+      "$defs": {
+        "Code": {
+          "type": "string",
+          "maxLength": 2
+        },
+        "ShortCodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Code"
+          }
+        }
+      }
+    },
+    "ShortTags": {
+      "allOf": [
+        {
+          "$ref": "https://example.com/tags/nested.json#/$defs/ShortCodes"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Code"
+          }
+        }
+      ]
+    }
+  },
+  "type": "object",
+  "properties": {
+    "tags": {
+      "$ref": "#/$defs/ShortTags"
+    }
+  }
+}

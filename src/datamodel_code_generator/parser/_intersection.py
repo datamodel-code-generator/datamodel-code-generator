@@ -30,7 +30,8 @@ The row's value stays for keywords not intersected here yet: literal filtering (
 values it writes), ``format`` (the static ``(type, format)`` table), tuple positions (``prefixItems``, array
 ``items``), ``anyOf``, ``oneOf``, ``not`` and ``if`` (combinator parts), ``contains`` groups (each part keeps its own
 group; the parser turns a referenced group into item bounds), ``dependentRequired`` and ``dependentSchemas``, and a
-``$ref`` that the row replaces by another.
+``$ref`` that the row replaces by another. The item schemas of several parts are merged only where each holds nothing
+but :data:`SCALAR_ITEM_KEYWORDS` (``_all_of_values.py:conjoined_item_schemas``).
 
 Legacy row *sibling enum before 2019-09*: where the document's dialect (JSON Schema draft 7 or earlier, OpenAPI 3.0)
 does not read ``$ref`` siblings as parts, a sibling ``enum`` that the document writes does not narrow the referenced
@@ -86,6 +87,8 @@ __all__ = [
     "INTERSECTED_KEYWORDS",
     "LEGACY_ROWS",
     "POSITIONAL_SCHEMA_KEYWORDS",
+    "SCALAR_ITEM_KEYWORDS",
+    "SCALAR_ITEM_TYPES",
     "InheritedRow",
     "KeywordIntersection",
     "all_of_member_row",
@@ -155,6 +158,39 @@ INTERSECTED_KEYWORDS: Final = _BOUNDS.union((
     "enum",
     "nullable",
 ))
+SCALAR_ITEM_KEYWORDS: Final = frozenset({
+    "title",
+    "description",
+    "examples",
+    "default",
+    "deprecated",
+    "readOnly",
+    "writeOnly",
+    "$comment",
+    "type",
+    "enum",
+    "const",
+    "minLength",
+    "maxLength",
+    "pattern",
+    "minimum",
+    "maximum",
+    "exclusiveMinimum",
+    "exclusiveMaximum",
+    "multipleOf",
+})
+"""The keywords an array item schema may hold to be merged with the item schemas of the other parts of an allOf.
+
+Annotations, ``type`` (of ``SCALAR_ITEM_TYPES`` only) and the value keywords of a string or a number. ``format`` is not
+one of them: the writer takes the type of a ``format`` and drops the bounds beside it (``{"format": "email"}`` with
+``{"maxLength": 5}`` writes ``EmailStr`` alone). Nor is ``$ref``: the merge would keep one reference beside the other
+members' keywords, which a reader takes as siblings that may replace the target's, and one spelling of it may name
+another schema in each ``$id`` scope. Any other keyword (an object keyword, a nested array, a combinator) is applied to
+the merged item schema by the writer as to one hand-written schema, not as each member's, so the merge could accept a
+value a member rejects: such an item schema leaves the allOf as it is.
+"""
+SCALAR_ITEM_TYPES: Final = frozenset({"string", "number", "integer", "boolean", "null"})
+"""The ``type`` values of an item schema that is merged (``SCALAR_ITEM_KEYWORDS``)."""
 LEGACY_ROWS: Final[Mapping[str, Mapping[str, str]]] = {
     "intersect_allof_keywords": {
         "legacy-merge-row": "a `$ref` with sibling keywords and an inherited property override are their earlier merge",

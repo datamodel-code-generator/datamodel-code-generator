@@ -537,6 +537,8 @@ typing.TypedDict	main/openapi/main_openapi/all_exports_scope_package_cycle_outpu
 	main/openapi/main_openapi/all_of_required.py
 [test_main_openapi_all_of_with_relative_ref]
 	main/openapi/main_openapi/all_of_with_relative_ref.py	= main/openapi/all_of_with_relative_ref.py
+[test_main_openapi_allof_array_ref_items_intersected]
+	main/openapi/main_openapi/allof_array_ref_items_intersected.py
 [test_main_openapi_allof_array_ref_no_duplicate_model]
 	main/openapi/main_openapi/allof_array_ref_no_duplicate_model.py
 [test_main_openapi_allof_boolean_member]
