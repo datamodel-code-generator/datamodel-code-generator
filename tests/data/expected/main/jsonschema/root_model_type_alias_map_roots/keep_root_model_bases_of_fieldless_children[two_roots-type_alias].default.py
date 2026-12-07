@@ -23,5 +23,28 @@ class Both(BaseModel):
     pass
 
 
+FewKeys = TypeAliasType("FewKeys", Annotated[dict[str, str], Field(..., max_length=2)])
+
+
+OneKey = TypeAliasType(
+    "OneKey",
+    Annotated[dict[Annotated[str, Field(max_length=8)], str], Field(..., max_length=1)],
+)
+
+
+class Mixed(BaseModel):
+    pass
+
+
+class MidKeys(BaseModel):
+    pass
+
+
+class Grand(MidKeys):
+    pass
+
+
 class Model(BaseModel):
     both: Both | None = None
+    mixed: Mixed | None = None
+    grand: Grand | None = None

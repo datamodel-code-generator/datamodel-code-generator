@@ -1807,17 +1807,22 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         stays its base (`class PodLabels(Labels)`, as a root
                         model class written under --use-root-model-type-alias
                         already is) and an output whose root is a type alias
-                        (dataclasses, TypedDict, msgspec, --use-type-alias)
-                        writes it as an alias of that root (`PodLabels:
-                        TypeAlias = Labels`), so its values are those of the
-                        root; a model whose schema forbids the keys it does
-                        not declare (additionalProperties: false) stays a
-                        class of its own under any root model, which accepts
-                        only `{}` as its schema does; without it such a model
-                        is an empty class that parses every map to `{}`, and
-                        one under a root model class accepts the keys its
-                        schema forbids, as in 0.108.0. Where the model becomes
-                        an alias it is no longer a class of its own, so
+                        (dataclasses, TypedDict, msgspec, Pydantic
+                        dataclasses, --use-type-alias) writes it as an alias
+                        of that root (`PodLabels: TypeAlias = Labels`), so its
+                        values are those of the root; a model whose schema
+                        forbids the keys it does not declare
+                        (additionalProperties: false) stays a class of its own
+                        under a root model whose value may be an object, whose
+                        Pydantic forms reject every key as its schema does and
+                        whose TypedDict is written closed=True (dataclasses
+                        and msgspec drop the keys); without it such a model is
+                        an empty class that parses every map to `{}`, and one
+                        under a root model class accepts the keys its schema
+                        forbids, as in 0.108.0. A model whose schema names
+                        another base, such as a second root model, is written
+                        as without the option. Where the model becomes an
+                        alias it is no longer a class of its own, so
                         `PodLabels()` builds no empty instance and
                         `isinstance(x, PodLabels)` no longer works; where it
                         stays a root model class it is built from the root

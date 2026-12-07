@@ -14,9 +14,31 @@ class ShortKeys(RootModel[dict[constr(max_length=3), str]]):
     root: dict[constr(max_length=3), str]
 
 
-class Both(ShortKeys):
+class Both(BaseModel):
+    pass
+
+
+class FewKeys(RootModel[dict[str, str]]):
+    root: dict[str, str] = Field(..., max_length=2)
+
+
+class OneKey(RootModel[dict[constr(max_length=8), str]]):
+    root: dict[constr(max_length=8), str] = Field(..., max_length=1)
+
+
+class Mixed(BaseModel):
+    pass
+
+
+class MidKeys(ShortKeys):
+    pass
+
+
+class Grand(BaseModel):
     pass
 
 
 class Model(BaseModel):
     both: Both | None = None
+    mixed: Mixed | None = None
+    grand: Grand | None = None

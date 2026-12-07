@@ -17,5 +17,25 @@ class Both(TypedDict):
     pass
 
 
+FewKeys: TypeAlias = dict[str, str]
+
+
+OneKey: TypeAlias = dict[str, str]
+
+
+class Mixed(TypedDict):
+    pass
+
+
+class MidKeys(TypedDict):
+    pass
+
+
+class Grand(MidKeys):
+    pass
+
+
 class Model(TypedDict):
     both: NotRequired[Both]
+    mixed: NotRequired[Mixed]
+    grand: NotRequired[Grand]

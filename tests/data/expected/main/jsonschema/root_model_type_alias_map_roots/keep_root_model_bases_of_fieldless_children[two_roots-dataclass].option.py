@@ -12,9 +12,32 @@ Labels: TypeAlias = dict[str, str]
 ShortKeys: TypeAlias = dict[str, str]
 
 
-Both: TypeAlias = ShortKeys
+@dataclass
+class Both:
+    pass
+
+
+FewKeys: TypeAlias = dict[str, str]
+
+
+OneKey: TypeAlias = dict[str, str]
+
+
+@dataclass
+class Mixed:
+    pass
+
+
+MidKeys: TypeAlias = ShortKeys
+
+
+@dataclass
+class Grand:
+    pass
 
 
 @dataclass
 class Model:
     both: Both | None = None
+    mixed: Mixed | None = None
+    grand: Grand | None = None

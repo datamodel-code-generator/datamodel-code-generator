@@ -1020,6 +1020,7 @@ ATTRIBUTE_FACTS: tuple[AttributeFact, ...] = (
         access=Access.CONTAINER,
     ),
     AttributeFact("DataModel", "custom_base_class", FactKind.FACT, (Fact.BASES,), Phase.PARSE),
+    AttributeFact("DataModel", "_schema_base_count", FactKind.FACT, (Fact.BASES,), Phase.PARSE),
     AttributeFact(
         "DataModel",
         "file_path",

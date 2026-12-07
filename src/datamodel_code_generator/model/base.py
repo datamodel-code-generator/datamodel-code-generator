@@ -3046,6 +3046,7 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
             self.base_classes: list[BaseClassDataType] = [BaseClassDataType(reference=b) for b in base_classes]
         else:
             self.set_base_class()
+        self._schema_base_count: int = len(base_classes) if base_classes else 0
 
         self.file_path: Path | None = path
         self.reference: Reference = reference
@@ -4054,6 +4055,11 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
     def custom_template_dir(self) -> Path | None:
         """Return the custom template directory used by this model."""
         return self._custom_template_dir
+
+    @property
+    def schema_base_count(self) -> int:
+        """Return the number of bases the schema of this model names, its ``allOf`` references, when it was parsed."""
+        return self._schema_base_count
 
     @property
     @override

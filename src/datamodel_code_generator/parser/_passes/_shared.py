@@ -426,6 +426,19 @@ def keeps_root_model_base(child: DataModel, root: Reference) -> bool:
     return not child.fields and all(base.reference is root for base in child.base_classes)
 
 
+class SchemaBasesHost(Protocol):
+    """A model with the number of bases its schema names, which the bases a later step drops do not change."""
+
+    @property
+    def schema_base_count(self) -> int:
+        """The number of bases the schema of the model names, its ``allOf`` references, when it was parsed."""
+
+
+def names_other_bases(model: SchemaBasesHost) -> bool:
+    """Return whether the schema of ``model`` names more than one base, such as two root models in its ``allOf``."""
+    return model.schema_base_count > 1
+
+
 RootModelHold: TypeAlias = Literal["base", "alias"]
 """How a child holds the values of the root model it adds nothing to: as its subclass, or as an alias of it."""
 
@@ -453,13 +466,19 @@ def root_model_base_hold(
     the root. Row
     ``legacy-configured-root-model-leaves-every-child``: without the option the configured representation leaves every
     child, which then has no field and parses none of the root's values, and a root model class keeps a child whatever
-    its schema forbids.
+    its schema forbids. A child whose schema names another base beside ``base`` (``names_other_bases``), such as a
+    second root model in its ``allOf``, holds under the option only what the row lets it hold: a root model class
+    written in place of the configured representation, not a model that holds a root model (a link of a chain), which
+    is one only through the option. Each root leaves the bases of a child that has another base, so the last of the
+    child's roots finds it alone, and holding the child there would drop the rules of the roots that left.
     """
     if not keeps_root_model_base(child, base.reference):
         return None
     row: Literal["fieldless-children", "legacy-configured-root-model-leaves-every-child"] = (
         "fieldless-children" if fieldless_children else "legacy-configured-root-model-leaves-every-child"
     )
+    if row == "fieldless-children" and names_other_bases(child):
+        return "base" if not configured and base.IS_ROOT_MODEL else None
     if row == "legacy-configured-root-model-leaves-every-child":
         return None if configured else "base"
     if schema_closes_object(child.extra_template_data) and root_value_may_be_object(base, data_type_manager):

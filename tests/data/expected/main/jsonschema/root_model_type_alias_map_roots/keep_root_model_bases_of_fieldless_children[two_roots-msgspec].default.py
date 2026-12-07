@@ -17,5 +17,25 @@ class Both(Struct):
     pass
 
 
+FewKeys: TypeAlias = Annotated[dict[str, str], Meta(max_length=2)]
+
+
+OneKey: TypeAlias = Annotated[dict[str, str], Meta(max_length=1)]
+
+
+class Mixed(Struct):
+    pass
+
+
+class MidKeys(Struct):
+    pass
+
+
+class Grand(MidKeys):
+    pass
+
+
 class Model(Struct):
     both: Both | UnsetType = UNSET
+    mixed: Mixed | UnsetType = UNSET
+    grand: Grand | UnsetType = UNSET

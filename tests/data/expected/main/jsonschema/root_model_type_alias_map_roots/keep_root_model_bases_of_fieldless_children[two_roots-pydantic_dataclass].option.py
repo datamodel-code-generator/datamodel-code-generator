@@ -20,9 +20,35 @@ Labels = TypeAliasType(
 ShortKeys = TypeAliasType("ShortKeys", dict[Annotated[str, Field(max_length=3)], str])
 
 
-Both = TypeAliasType("Both", ShortKeys)
+@dataclass
+class Both:
+    pass
+
+
+FewKeys = TypeAliasType("FewKeys", Annotated[dict[str, str], Field(..., max_length=2)])
+
+
+OneKey = TypeAliasType(
+    "OneKey",
+    Annotated[dict[Annotated[str, Field(max_length=8)], str], Field(..., max_length=1)],
+)
+
+
+@dataclass
+class Mixed:
+    pass
+
+
+MidKeys = TypeAliasType("MidKeys", ShortKeys)
+
+
+@dataclass
+class Grand:
+    pass
 
 
 @dataclass
 class Model:
     both: Both | None = None
+    mixed: Mixed | None = None
+    grand: Grand | None = None
