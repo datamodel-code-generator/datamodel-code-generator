@@ -37,6 +37,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from datamodel_code_generator._regex_syntax import conjoin_patterns
+from datamodel_code_generator.parser._all_of_values import _without_nullable
 from datamodel_code_generator.parser._inherited_schemas import _dump_drops_inherited_null
 from datamodel_code_generator.parser._intersection import (
     all_of_member_row,
@@ -46,7 +47,7 @@ from datamodel_code_generator.parser._intersection import (
 )
 from datamodel_code_generator.parser._null_facts import _declares_null, dump_null_sources
 from datamodel_code_generator.parser._schema_reading import _intersect_dumps
-from datamodel_code_generator.parser.jsonschema import JsonSchemaObject, _without_nullable
+from datamodel_code_generator.parser.jsonschema import JsonSchemaObject
 from tests.main.payload_validation import SchemaCase, source_schema_validator
 from tests.main.payload_validation.schema import _apply_nullable
 
