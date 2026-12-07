@@ -7,7 +7,8 @@
     "closed_id": {"$ref": "#/$defs/ClosedId"},
     "closed_kind": {"$ref": "#/$defs/ClosedKind"},
     "closed_untyped": {"$ref": "#/$defs/ClosedUntyped"},
-    "closed_thing": {"$ref": "#/$defs/ClosedThing"}
+    "closed_thing": {"$ref": "#/$defs/ClosedThing"},
+    "closed_mapped": {"$ref": "#/$defs/ClosedMapped"}
   },
   "$defs": {
     "Day": {"type": "string", "format": "date"},
@@ -18,11 +19,13 @@
     "Thing": {"type": "object", "properties": {"name": {"type": "string"}}},
     "KindAlias": {"$ref": "#/$defs/Kind", "description": "A kind."},
     "ThingAlias": {"$ref": "#/$defs/Thing", "description": "A thing."},
+    "MappedAlias": {"$ref": "formatted_roots_shared.json#/$defs/OrderedDict", "description": "A mapped map."},
     "ClosedDay": {"allOf": [{"$ref": "#/$defs/Day"}], "additionalProperties": false},
     "ClosedMoment": {"allOf": [{"$ref": "#/$defs/Moment"}], "additionalProperties": false},
     "ClosedId": {"allOf": [{"$ref": "#/$defs/Id"}], "unevaluatedProperties": false},
     "ClosedKind": {"allOf": [{"$ref": "#/$defs/KindAlias"}], "additionalProperties": false},
     "ClosedUntyped": {"allOf": [{"$ref": "#/$defs/Untyped"}], "additionalProperties": false},
-    "ClosedThing": {"allOf": [{"$ref": "#/$defs/ThingAlias"}], "additionalProperties": false}
+    "ClosedThing": {"allOf": [{"$ref": "#/$defs/ThingAlias"}], "additionalProperties": false},
+    "ClosedMapped": {"allOf": [{"$ref": "#/$defs/MappedAlias"}], "additionalProperties": false}
   }
 }

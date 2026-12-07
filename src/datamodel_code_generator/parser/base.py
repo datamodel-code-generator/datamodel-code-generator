@@ -2899,6 +2899,7 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
                     base_model,
                     configured=self._is_root_model(base_model),
                     fieldless_children=self.keep_root_model_bases_of_fieldless_children,
+                    data_type_manager=self.data_type_manager,
                 )
                 != "base"
             ):

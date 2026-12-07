@@ -352,6 +352,7 @@ def _drop_root_model_bases(
                 model,
                 configured=form == "configured",
                 fieldless_children=parser.keep_root_model_bases_of_fieldless_children,
+                data_type_manager=parser.data_type_manager,
             )
         )
         if hold == "alias":
@@ -1063,6 +1064,7 @@ def alias_fieldless_children_of_root_aliases(parser: StructureHost, state: _Stru
                     root,
                     configured=True,
                     fieldless_children=parser.keep_root_model_bases_of_fieldless_children,
+                    data_type_manager=parser.data_type_manager,
                 )
                 != "alias"
             ):

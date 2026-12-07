@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from collections import OrderedDict
 from datetime import date
 from enum import Enum
 from typing import Any
@@ -44,6 +45,10 @@ class ThingAlias(RootModel[Thing]):
     root: Thing = Field(..., description='A thing.')
 
 
+class MappedAlias(RootModel[OrderedDict]):
+    root: OrderedDict = Field(..., description='A mapped map.')
+
+
 class ClosedDay(Day):
     pass
 
@@ -72,6 +77,12 @@ class ClosedThing(BaseModel):
     )
 
 
+class ClosedMapped(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+
+
 class Model(BaseModel):
     closed_day: ClosedDay | None = None
     closed_moment: ClosedMoment | None = None
@@ -79,3 +90,4 @@ class Model(BaseModel):
     closed_kind: ClosedKind | None = None
     closed_untyped: ClosedUntyped | None = None
     closed_thing: ClosedThing | None = None
+    closed_mapped: ClosedMapped | None = None

@@ -335,6 +335,8 @@ ROOT_MODEL_CLASS_BASES_PAYLOADS: dict[str, dict[str, object]] = {
         "invalid object of an untyped root": {"closed_untyped": {"a": 1}},
         "valid empty object of an object root": {"closed_thing": {}},
         "invalid key of an object root": {"closed_thing": {"name": "x"}},
+        "valid empty object of a mapped root": {"closed_mapped": {}},
+        "invalid key of a mapped root": {"closed_mapped": {"x": "a"}},
     },
 }
 """The payloads ``Model`` of each input parses: the label says whether the schema accepts it."""
@@ -468,6 +470,10 @@ FIELDLESS_CHILD_LONG_KEYS: dict[str, dict[str, object]] = {
 """Payloads with a key longer than the root's ``propertyNames`` allow, added to ``ROOT_MODEL_CLASS_BASES_PAYLOADS``."""
 
 
+FORMATTED_ROOTS_MAPPING = ("--external-ref-mapping", "formatted_roots_shared.json=collections")
+"""Map the document of ``MappedAlias`` in ``formatted_roots`` to ``collections``: its ``OrderedDict`` holds objects."""
+
+
 def _fieldless_child_case(
     input_name: str, form: str, *extra_args: str, output_model_type: str = PYDANTIC_V2_BASE_MODEL
 ) -> object:
@@ -556,9 +562,9 @@ model.""",
         _fieldless_child_case("unevaluated", "alias", USE_ROOT_MODEL_TYPE_ALIAS),
         _fieldless_child_case("non_object_roots", "class"),
         _fieldless_child_case("non_object_roots", "alias", USE_ROOT_MODEL_TYPE_ALIAS),
-        _fieldless_child_case("formatted_roots", "class"),
-        _fieldless_child_case("formatted_roots", "alias", USE_ROOT_MODEL_TYPE_ALIAS),
-        _fieldless_child_case("formatted_roots", "type_alias", "--use-type-alias"),
+        _fieldless_child_case("formatted_roots", "class", *FORMATTED_ROOTS_MAPPING),
+        _fieldless_child_case("formatted_roots", "alias", USE_ROOT_MODEL_TYPE_ALIAS, *FORMATTED_ROOTS_MAPPING),
+        _fieldless_child_case("formatted_roots", "type_alias", "--use-type-alias", *FORMATTED_ROOTS_MAPPING),
         _fieldless_child_case("own_rule", "class-validators", SCHEMA_VALIDATORS),
         _fieldless_child_case("own_rule", "alias-validators", USE_ROOT_MODEL_TYPE_ALIAS, SCHEMA_VALIDATORS),
         _fieldless_child_case("own_rule", "type_alias-validators", "--use-type-alias", SCHEMA_VALIDATORS),
@@ -617,8 +623,9 @@ def test_keep_root_model_bases_of_fieldless_children(
     empty class. So does a string of a format (``formatted_roots``: a date, a date-time and a uuid), whatever class
     the output writes for it: the option accepts the valid date and rejects the object, which the default accepts as
     an empty class. A root of an enum (``ClosedKind``) holds no object either, while an untyped root
-    (``ClosedUntyped``) and a root of an object model (``ClosedThing``) may hold one, so their closed children stay
-    empty classes that accept only ``{}``.
+    (``ClosedUntyped``), a root of an object model (``ClosedThing``) and a root of a class the type manager does not
+    import itself (``ClosedMapped``, whose ``$ref`` ``--external-ref-mapping`` maps to ``collections.OrderedDict``) may
+    hold one, so their closed children stay empty classes that accept only ``{}``.
 
     The outputs that write the root as a type alias (``TYPE_ALIAS_OUTPUTS``), which no class inherits, write such a
     model as an alias of the root with the option, ``PodLabels: TypeAlias = Labels``, or ``TypeAliasType`` for
