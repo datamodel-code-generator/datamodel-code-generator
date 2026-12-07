@@ -1406,6 +1406,8 @@ to a model (an allOf of it is a subclass), a `$ref` with value keywords beside i
         "trueType": {"type": "string", "maxLength": 3, "allOf": [{"$ref": "#/$defs/Anything"}]},
         "sub": {"$ref": "#/$defs/Sub"},
         "refEnum": {"allOf": [{"$ref": "#/$defs/Choice", "enum": ["a"]}]},
+        "sameEnum": {"allOf": [{"$ref": "#/$defs/Choice"}], "enum": ["a", "b"], "description": "the same choice"},
+        "subsetEnum": {"allOf": [{"$ref": "#/$defs/Choice"}], "enum": ["a"]},
         "node": {"anyOf": [{"$dynamicRef": "#node"}], "description": "a node"}
       },
       "$defs": {
@@ -1444,6 +1446,10 @@ to a model (an allOf of it is a subclass), a `$ref` with value keywords beside i
 
         class AllArrItem(RootModel[str]):
             root: str = Field(..., max_length=3)
+
+
+        class SubsetEnum(Enum):
+            a = 'a'
 
 
         class Anything(RootModel[Any]):
@@ -1485,6 +1491,8 @@ to a model (an allOf of it is a subclass), a `$ref` with value keywords beside i
             trueType: str | None = Field(None, max_length=3)
             sub: Sub | None = None
             refEnum: Choice | None = None
+            sameEnum: Choice | None = Field(None, description='the same choice')
+            subsetEnum: SubsetEnum | None = None
             node: Node | None = Field(None, description='a node')
         ```
 
@@ -1545,6 +1553,8 @@ to a model (an allOf of it is a subclass), a `$ref` with value keywords beside i
             trueType: Any | None = None
             sub: Sub | None = None
             refEnum: Choice | None = None
+            sameEnum: Choice | None = Field(None, description='the same choice')
+            subsetEnum: Choice | None = None
             node: Node | None = Field(None, description='a node')
         ```
 

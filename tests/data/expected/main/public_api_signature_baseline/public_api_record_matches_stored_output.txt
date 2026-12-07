@@ -4219,6 +4219,11 @@ class JsonSchemaObject(BaseModel)
     def has_ref_with_schema_keywords(self) -> bool
     @cached_property
     def is_ref_with_nullable_only(self) -> bool
+    @property
+    def is_dynamic_ref(self) -> bool
+    @property
+    def has_model_shape(self) -> bool
+    def keeps_combinator_as_ref_member(self, holder: JsonSchemaObject, target: JsonSchemaObject, *, target_is_model: bool) -> bool
 @snooper_to_methods()
 class JsonSchemaParser(Parser['JSONSchemaParserConfig', 'JsonSchemaFeatures'])
     SCHEMA_PATHS: ClassVar[list[str]] = list(_DEFAULT_SCHEMA_PATHS)
