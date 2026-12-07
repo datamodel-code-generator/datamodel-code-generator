@@ -95,6 +95,7 @@ jsonschema-naming-strategy-set	main/main_recommend_options/recommend_options_for
 number-or-boolean	main/main_recommend_options/recommend_options_for_schemas[number-or-boolean].stdout.txt
 number-or-boolean-pydantic-2-8	main/main_recommend_options/recommend_options_for_schemas[number-or-boolean-pydantic-2-8].stdout.txt
 older-preset	main/main_recommend_options/recommend_options_for_schemas[older-preset].stdout.txt
+one-member-combinators-as-their-member	main/main_recommend_options/recommend_options_for_schemas[one-member-combinators-as-their-member].stdout.txt
 openapi-schema-key-component	main/main_recommend_options/recommend_options_for_schemas[openapi-schema-key-component].stdout.txt
 openapi-scopes	main/main_recommend_options/recommend_options_for_schemas[openapi-scopes].stdout.txt
 paths-bodies-api-scope	main/main_recommend_options/recommend_options_for_schemas[paths-bodies-api-scope].stdout.txt

@@ -1,4 +1,4 @@
-Option recommendations (experimental; quick mode; rules 2026-12-02)
+Option recommendations (experimental; quick mode; rules 2026-12-07)
 
 Schema  OpenAPI 3.1.0 (OpenAPI scopes: paths, webhooks)
   components                       0, 4 operations

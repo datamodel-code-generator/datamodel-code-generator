@@ -5433,6 +5433,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Caller("parser/_all_of_values.py"),
             Caller("parser/_inherited_schemas.py"),
             Caller("parser/_intersection.py"),
+            Caller("parser/_schema_object.py"),
             Caller("parser/_schema_validators.py"),
             Caller("parser/_value_keywords.py"),
             Caller("parser/jsonschema.py"),

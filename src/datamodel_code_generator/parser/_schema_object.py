@@ -24,7 +24,7 @@ from pydantic_core import core_schema
 from typing_extensions import override
 
 from datamodel_code_generator._format_types import NEWEST_TARGET
-from datamodel_code_generator._json_schema import DEFINITION_KEYS, non_null_types, schema_positions
+from datamodel_code_generator._json_schema import DEFINITION_KEYS, declared_types, non_null_types, schema_positions
 from datamodel_code_generator._regex_syntax import read_pattern
 from datamodel_code_generator.parser._null_facts import null_sources, resolve_null_facts
 from datamodel_code_generator.parser._schema_graph import SCHEMA_GRAPH, canonical_ref_spelling, validate_resolved_ref
@@ -776,6 +776,79 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
         """
         return (
             bool(self.ref) and self.nullable is True and not self._writes_schema_keywords_besides({"ref", "nullable"})
+        )
+
+    @property
+    def is_dynamic_ref(self) -> bool:
+        """Check if the schema is a ``$dynamicRef`` or ``$recursiveRef``, which keeps the combinator of its site."""
+        return bool(self.dynamicRef or self.recursiveRef)
+
+    @property
+    def has_model_shape(self) -> bool:
+        """Check if a schema that is no ``$ref`` writes a keyword of a model-shaped object."""
+        return bool(
+            self.properties is not None
+            or self.patternProperties is not None
+            or self.propertyNames is not None
+            or self.additionalProperties is not None
+            or self.unevaluatedProperties is not None
+            or self.required
+            or self.minProperties is not None
+            or self.maxProperties is not None
+            or "object" in declared_types(self.type)
+        )
+
+    @property
+    def writes_schema_keywords(self) -> bool:
+        """Check if the schema writes a keyword that affects it, that is one besides the metadata ones."""
+        return self._writes_schema_keywords_besides(set())
+
+    @property
+    def one_combinator_member(self) -> tuple[str, JsonSchemaObject | None] | None:
+        """Return the one combinator of this site and its one schema member, else None (the site is no such form).
+
+        The site holds one of ``allOf``, ``anyOf`` and ``oneOf`` and no ``$ref``, ``properties`` or ``discriminator``;
+        an anyOf or oneOf holds one member, an allOf any number of members. Where the combinator holds a ``false``
+        member or a ``$dynamicRef`` or ``$recursiveRef`` member the site is no such form, and neither where more than
+        one member writes keywords. The member is None for ``true`` and members that write metadata only.
+        """
+        combinators = [
+            (keyword, members)
+            for keyword, members in (("allOf", self.allOf), ("anyOf", self.anyOf), ("oneOf", self.oneOf))
+            if members
+        ]
+        if len(combinators) != 1 or self.ref or self.properties or self.discriminator:
+            return None
+        ((keyword, members),) = combinators
+        if (keyword != "allOf" and len(members) != 1) or any(
+            member is False or (isinstance(member, JsonSchemaObject) and member.is_dynamic_ref) for member in members
+        ):
+            return None
+        schemas = [
+            member for member in members if isinstance(member, JsonSchemaObject) and member.writes_schema_keywords
+        ]
+        return None if len(schemas) > 1 else (keyword, schemas[0] if schemas else None)
+
+    def keeps_combinator_as_ref_member(
+        self, holder: JsonSchemaObject, target: JsonSchemaObject, *, target_is_model: bool
+    ) -> bool:
+        """Check if the site of this ``$ref`` member keeps its combinator whatever the option reads.
+
+        ``holder`` holds the keywords beside the combinator and ``target`` is the schema the member names. The site
+        keeps its form where the member has value keywords beside its ``$ref``, its target is false or a model
+        (``target_is_model``; an allOf of it is a subclass), or ``nullable`` is the only keyword beside the
+        combinator that is no metadata and the target writes keywords that ``nullable`` would then leave out under
+        ``--strict-nullable``.
+        """
+        return (
+            self._writes_schema_keywords_besides({"ref"})
+            or target.is_boolean_schema_false
+            or target_is_model
+            or (
+                target._writes_schema_keywords_besides(set())
+                and "nullable" in holder.model_fields_set
+                and not holder._writes_schema_keywords_besides({"nullable"})
+            )
         )
 
     def _writes_schema_keywords_besides(self, ignored: set[str]) -> bool:

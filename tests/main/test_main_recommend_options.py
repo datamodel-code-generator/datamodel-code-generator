@@ -213,6 +213,11 @@ def test_recommend_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
         ),
         pytest.param("property_counts_draft07.json", [], id="property-counts-beside-ignored-ref"),
         pytest.param(
+            "one_member_sites.json",
+            ["--preset", "standard-py314-20261017"],
+            id="one-member-combinators-as-their-member",
+        ),
+        pytest.param(
             "redundant_constraints.json",
             ["--preset", "standard-py314-20261017"],
             id="redundant-constraints",
@@ -307,7 +312,8 @@ def test_recommend_options_for_schemas(
     extra package or dump a mask suggest reading formats as annotations for Pydantic output only. A union of a number
     and a boolean, by a type list or by anyOf members, suggests writing bool before float only for
     ``--target-pydantic-version 2``, which reaches the Pydantic releases whose union serializer dumps such a bool as a
-    float.
+    float. An allOf, anyOf or oneOf of one schema, beside no property, reference or discriminator, is a one-member
+    site, which suggests reading it as its member for a preset that does not set that.
     """
     extra = [] if "--preset" in args else ["--target-python-version", "3.14"]
     _recommend(tmp_path, capsys, ["--input", source, *extra, *args], inputs=_inputs(INPUT_PATH / source))

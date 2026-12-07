@@ -1,4 +1,4 @@
-Option recommendations (experimental; quick mode; rules 2026-12-02)
+Option recommendations (experimental; quick mode; rules 2026-12-07)
 
 Schema  OpenAPI 3.2.0 (OpenAPI scopes: paths)
   components                       0, 2 operations

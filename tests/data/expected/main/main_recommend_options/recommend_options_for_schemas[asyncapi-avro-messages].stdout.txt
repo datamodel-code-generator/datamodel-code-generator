@@ -1,4 +1,4 @@
-Option recommendations (experimental; quick mode; rules 2026-12-02)
+Option recommendations (experimental; quick mode; rules 2026-12-07)
 
 Schema  AsyncAPI 2.6.0
   components                       3, 2 operations

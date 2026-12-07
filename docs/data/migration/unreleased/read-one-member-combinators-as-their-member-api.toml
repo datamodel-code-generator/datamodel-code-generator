@@ -1,0 +1,14 @@
+[[change]]
+id = "read-one-member-combinators-as-their-member-api"
+category = "api"
+title = "Config field for --read-one-member-combinators-as-their-member"
+summary = "The option adds its config field read_one_member_combinators_as_their_member (default False) to the generate config and the parser config. Nothing is removed or changed."
+refs = ["#7852"]
+decision = ["#7852"]
+source = "release-note"
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.config.GenerateConfig", "datamodel_code_generator.generate"] }
+covers = [
+    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
+]

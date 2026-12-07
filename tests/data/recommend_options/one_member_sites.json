@@ -1,0 +1,230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Rated",
+  "type": "object",
+  "$defs": {
+    "Rating": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "Obj": {
+      "type": "object",
+      "properties": {
+        "a": {
+          "type": "string"
+        }
+      }
+    },
+    "Choice": {
+      "type": "string",
+      "enum": [
+        "a",
+        "b"
+      ]
+    },
+    "RatingAlias": {
+      "$ref": "#/$defs/Rating"
+    },
+    "ObjAlias": {
+      "$ref": "#/$defs/Obj"
+    },
+    "ObjBehindTrue": {
+      "allOf": [
+        true,
+        {
+          "$ref": "#/$defs/ObjAlias"
+        }
+      ]
+    },
+    "Dangling": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Nowhere"
+        }
+      ]
+    },
+    "Misspelled": {
+      "required": "name"
+    },
+    "BehindMisspelled": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Misspelled"
+        }
+      ]
+    },
+    "Ping": {
+      "$ref": "#/$defs/Pong"
+    },
+    "Pong": {
+      "$ref": "#/$defs/Ping"
+    },
+    "Chained": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ChainedBase"
+        }
+      ]
+    },
+    "ChainedBase": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    },
+    "Never": false,
+    "Date": {
+      "x-python-import": {
+        "module": "datetime",
+        "name": "date"
+      }
+    }
+  },
+  "properties": {
+    "rating": {
+      "description": "The rating given",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Rating"
+        }
+      ]
+    },
+    "tags": {
+      "allOf": [
+        {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 8
+          }
+        }
+      ]
+    },
+    "name": {
+      "type": "string"
+    },
+    "sub": {
+      "description": "A subclass of Obj",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Obj"
+        }
+      ]
+    },
+    "chosen": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Choice",
+          "enum": [
+            "a"
+          ]
+        }
+      ]
+    },
+    "next": {
+      "anyOf": [
+        {
+          "$dynamicRef": "#node"
+        }
+      ]
+    },
+    "aliased": {
+      "description": "A rating through an alias",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/RatingAlias"
+        }
+      ]
+    },
+    "behindTrue": {
+      "description": "A subclass behind true",
+      "allOf": [
+        {
+          "$ref": "#/$defs/ObjBehindTrue"
+        }
+      ]
+    },
+    "dangling": {
+      "description": "A reference to nothing",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Dangling"
+        }
+      ]
+    },
+    "behindMisspelled": {
+      "description": "A schema that does not validate",
+      "oneOf": [
+        {
+          "$ref": "#/$defs/BehindMisspelled"
+        }
+      ]
+    },
+    "misspelled": {
+      "description": "A member that does not validate",
+      "anyOf": [
+        {
+          "required": "name"
+        }
+      ]
+    },
+    "circular": {
+      "description": "References that name each other",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Ping"
+        }
+      ]
+    },
+    "falseMember": {
+      "description": "A false member",
+      "allOf": [
+        false,
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "metadataMember": {
+      "allOf": [
+        {
+          "description": "A note"
+        },
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "chained": {
+      "description": "A reference to a chain of allOf",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Chained"
+        }
+      ]
+    },
+    "never": {
+      "description": "A reference to false",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Never"
+        }
+      ]
+    },
+    "imported": {
+      "description": "A reference to an import",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Date"
+        }
+      ]
+    }
+  }
+}

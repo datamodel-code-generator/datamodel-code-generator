@@ -1,0 +1,50 @@
+{"plain": 1}: schema invalid, model rejected
+{"plain": 3}: schema valid, model accepted
+{"plain": 5}: schema invalid, model rejected
+{"anyRef": 1}: schema invalid, model rejected
+{"anyRef": 3}: schema valid, model accepted
+{"anyRef": 5}: schema invalid, model rejected
+{"oneRef": 1}: schema invalid, model rejected
+{"oneRef": 3}: schema valid, model accepted
+{"oneRef": 5}: schema invalid, model rejected
+{"allRef": 1}: schema invalid, model rejected
+{"allRef": 3}: schema valid, model accepted
+{"allRef": 5}: schema invalid, model rejected
+{"refMax": 3}: schema valid, model accepted
+{"refMax": 4}: schema invalid, model rejected
+{"anyRefMax": 3}: schema valid, model accepted
+{"anyRefMax": 4}: schema invalid, model accepted
+{"loneMax": 1}: schema invalid, model rejected
+{"loneMax": 3}: schema valid, model accepted
+{"loneMax": 4}: schema invalid, model accepted
+{"arrDirect": ["abc"]}: schema valid, model accepted
+{"arrDirect": ["abcd"]}: schema invalid, model rejected
+{"allArr": ["abc"]}: schema valid, model accepted
+{"allArr": ["abcd"]}: schema invalid, model rejected
+{"strDirect": "abc"}: schema valid, model accepted
+{"strDirect": "abcd"}: schema invalid, model rejected
+{"strDirect": 1}: schema invalid, model rejected
+{"trueType": "abc"}: schema valid, model accepted
+{"trueType": "abcd"}: schema invalid, model accepted
+{"trueType": 1}: schema invalid, model accepted
+{"sub": {"a": "x"}}: schema valid, model accepted
+{"sub": {"a": 1}}: schema invalid, model rejected
+{"refEnum": "a"}: schema valid, model accepted
+{"refEnum": "b"}: schema invalid, model accepted
+{"sameEnum": "a"}: schema valid, model accepted
+{"sameEnum": "b"}: schema valid, model accepted
+{"sameEnum": "c"}: schema invalid, model rejected
+{"subsetEnum": "a"}: schema valid, model accepted
+{"subsetEnum": "b"}: schema invalid, model accepted
+{"trueOnly": "abc"}: schema valid, model accepted
+{"trueOnly": "abcd"}: schema invalid, model rejected
+{"trueOnly": 1}: schema invalid, model rejected
+{"metaOnly": 3}: schema valid, model accepted
+{"metaOnly": 4}: schema invalid, model rejected
+{"metaOnly": "x"}: schema invalid, model rejected
+{"node": {"v": 1}}: schema valid, model accepted
+{"node": {"v": "x"}}: schema invalid, model rejected
+{"dated": "2026-12-08"}: schema valid, model accepted
+{"dated": "not a date"}: schema valid, model rejected
+{"datedMax": "2026-12-08"}: schema valid, model accepted
+{"datedMax": "not a date"}: schema valid, model rejected

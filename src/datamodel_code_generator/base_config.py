@@ -430,6 +430,7 @@ class BaseGenerateConfig(BaseModel):
     read_refs_in_their_resources: bool = False
     read_single_allof_refs_in_their_documents: bool = False
     read_ref_siblings_in_closed_allof_members: bool = False
+    read_one_member_combinators_as_their_member: bool = False
     ignore_ref_siblings_by_schema_version: bool = False
     read_yaml_1_1_numbers_as_text: bool = False
     use_msgspec_tagged_unions: bool = False
