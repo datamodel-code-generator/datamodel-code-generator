@@ -2,7 +2,7 @@
 id = "keep-root-model-bases-of-fieldless-children"
 category = "new-surface"
 title = "Keep the values of a root model's fieldless children with `--keep-root-model-bases-of-fieldless-children`"
-summary = "A model that inherits a root model through one allOf `$ref` and adds no field and no other base, such as a `PodLabels` that only adds a description to a `Labels` map whose keys propertyNames constrains, was written as an empty class that parses every map to `{}`, and under --use-root-model-type-alias as a root model class that accepts the keys its schema forbids. With --keep-root-model-bases-of-fieldless-children a root model class stays its base (`class PodLabels(Labels)`), and an output whose root is a type alias (dataclasses, TypedDict, msgspec, --use-type-alias) writes the model as an alias of that root (`PodLabels: TypeAlias = Labels`), with the rules of its own schema kept under --generate-schema-validators; a model whose schema forbids the keys it does not declare stays a class of its own. For Python code that uses the model, an alias is no longer a class of its own: `PodLabels()` builds no empty instance and `isinstance(x, PodLabels)` no longer works; a root model class is built from the root value, `PodLabels(root={...})`, not as an empty model. The default output is unchanged. The option joins the 20261206 presets."
+summary = "A model that inherits a root model through one allOf `$ref` and adds no field and no other base, such as a `PodLabels` that only adds a description to a `Labels` map whose keys propertyNames constrains, was written as an empty class that parses every map to `{}`, and under --use-root-model-type-alias as a root model class that accepts the keys its schema forbids. With --keep-root-model-bases-of-fieldless-children a root model class stays its base (`class PodLabels(Labels)`), and an output whose root is a type alias (dataclasses, TypedDict, msgspec, --use-type-alias) writes the model as an alias of that root (`PodLabels: TypeAlias = Labels`), with the rules of its own schema kept under --generate-schema-validators; a model whose schema forbids the keys it does not declare stays a class of its own. For Python code that uses the model, an alias is no longer a class of its own: `isinstance(x, PodLabels)` raises `TypeError`, and calling it returns `{}` for an alias of `dict[str, str]` and raises `TypeError` for a Pydantic `TypeAliasType`; a root model class is built from the root value, `PodLabels(root={...})`, not as an empty model. The default output is unchanged. The option joins the 20261206 presets."
 refs = ["#7628"]
 surface = ["--keep-root-model-bases-of-fieldless-children"]
 covers = [
@@ -82,6 +82,15 @@ covers = [
     "main/jsonschema/root_model_type_alias_map_roots/keep_root_model_bases_of_fieldless_children[closed_member-alias].default.py",
     "main/jsonschema/root_model_type_alias_map_roots/keep_root_model_bases_of_fieldless_children[closed_member-alias].option.py",
     "main/jsonschema/root_model_type_alias_map_roots/keep_root_model_bases_of_fieldless_children[closed_member-alias].outcomes.txt",
+    "main/jsonschema/root_model_type_alias_map_roots/keep_root_model_bases_of_fieldless_children[formatted_roots-alias].default.py",
+    "main/jsonschema/root_model_type_alias_map_roots/keep_root_model_bases_of_fieldless_children[formatted_roots-alias].option.py",
+    "main/jsonschema/root_model_type_alias_map_roots/keep_root_model_bases_of_fieldless_children[formatted_roots-alias].outcomes.txt",
+    "main/jsonschema/root_model_type_alias_map_roots/keep_root_model_bases_of_fieldless_children[formatted_roots-class].default.py",
+    "main/jsonschema/root_model_type_alias_map_roots/keep_root_model_bases_of_fieldless_children[formatted_roots-class].option.py",
+    "main/jsonschema/root_model_type_alias_map_roots/keep_root_model_bases_of_fieldless_children[formatted_roots-class].outcomes.txt",
+    "main/jsonschema/root_model_type_alias_map_roots/keep_root_model_bases_of_fieldless_children[formatted_roots-type_alias].default.py",
+    "main/jsonschema/root_model_type_alias_map_roots/keep_root_model_bases_of_fieldless_children[formatted_roots-type_alias].option.py",
+    "main/jsonschema/root_model_type_alias_map_roots/keep_root_model_bases_of_fieldless_children[formatted_roots-type_alias].outcomes.txt",
     "main/jsonschema/root_model_type_alias_map_roots/keep_root_model_bases_of_fieldless_children[max_properties-alias-extra_forbid].default.py",
     "main/jsonschema/root_model_type_alias_map_roots/keep_root_model_bases_of_fieldless_children[max_properties-alias-extra_forbid].option.py",
     "main/jsonschema/root_model_type_alias_map_roots/keep_root_model_bases_of_fieldless_children[max_properties-alias-extra_forbid].outcomes.txt",

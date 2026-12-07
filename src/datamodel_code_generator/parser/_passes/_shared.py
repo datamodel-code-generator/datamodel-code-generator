@@ -47,7 +47,6 @@ from datamodel_code_generator.model._decisions.assignment import requires_value
 from datamodel_code_generator.model._decisions.extra_keys import schema_closes_object
 from datamodel_code_generator.model._decisions.hashability import SetItemFacts, set_items_can_hash
 from datamodel_code_generator.model._decisions.tag_value import (
-    SCALAR_TAG_TYPES,
     FieldTag,
     enum_tag_literal,
     enum_tag_members,
@@ -102,7 +101,7 @@ from datamodel_code_generator.reference import (
     unique_items_of,
 )
 from datamodel_code_generator.types import (
-    JSON_SCALAR_VALUE_TYPES,
+    ANY,
     NONE,
     DataType,
     DefaultValueRecipe,
@@ -461,18 +460,36 @@ def root_model_base_hold(
     return "base" if not configured or base.IS_ROOT_MODEL else "alias"
 
 
-_SCALAR_LEAF_TYPES: Final = frozenset({*JSON_SCALAR_VALUE_TYPES, *SCALAR_TAG_TYPES, "constr", "StrictStr"})
-"""The types the builtin type managers write for a string, an integer, a number, a boolean or a null schema, by name."""
+_UNTYPED_VALUE_TYPES: Final = frozenset({ANY, "object"})
+"""The types the type managers write for a value the schema leaves untyped, the values of an object among them:
+``Any``, which such a value keeps whatever ``--untyped-value-type`` writes, or ``object`` (``--use-object-type``)."""
+
+
+def _leaf_may_be_object(data_type: DataType) -> bool:
+    """Return whether a type without members, a reference or ``Literal`` values may be a JSON object.
+
+    The type managers write such a type for the type of a schema: an untyped value (``_UNTYPED_VALUE_TYPES``) may be
+    one, while the type of a string, a number, an integer, a boolean or a null, whatever its format and constraints,
+    is none. A class no type manager writes may be one: a ``customTypePath`` class, the text of an ``x-python-type`` or
+    of ``--type-overrides`` (``python_type``), an input model's class (``needs_arbitrary_types``); so may a type that
+    names nothing.
+    """
+    return (
+        data_type.type is None
+        or data_type.type in _UNTYPED_VALUE_TYPES
+        or data_type.is_custom_type
+        or data_type.python_type is not None
+        or data_type.needs_arbitrary_types
+    )
 
 
 def root_value_may_be_object(root: DataModel) -> bool:
     """Return whether a value of ``root``, a root model or a model on the way to one, may be a JSON object.
 
     The value is read through its type: a mapping may be an object and an array is none; a union is none where no
-    member is one; a ``Literal``, an enum and a type of ``_SCALAR_LEAF_TYPES`` are none. A root model or a type alias
-    it names, and a model that adds nothing to the one it inherits (a link of a chain of root model classes), are read
-    through their value, each once. Any other type (``Any``, an object model, a type of a format or an override) may be
-    one.
+    member is one; a ``Literal`` and an enum are none, and any other type is one where ``_leaf_may_be_object`` says
+    so. A root model or a type alias it names, and a model that adds nothing to the one it inherits (a link of a chain
+    of root model classes), are read through their value, each once. Any other model (an object model) may be one.
     """
     pending: list[DataModel | DataType] = [root]
     seen: set[int] = set()
@@ -489,7 +506,7 @@ def root_value_may_be_object(root: DataModel) -> bool:
                 pending.append(source)
             elif node.data_types:
                 pending.extend(node.data_types)
-            elif node.type not in _SCALAR_LEAF_TYPES:
+            elif _leaf_may_be_object(node):
                 return True
             continue
         if id(node) in seen or node.form == "enum":

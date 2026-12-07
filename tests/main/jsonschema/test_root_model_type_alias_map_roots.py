@@ -322,6 +322,20 @@ ROOT_MODEL_CLASS_BASES_PAYLOADS: dict[str, dict[str, object]] = {
         "valid short code": {"closed_code": "ab"},
         "invalid long code": {"closed_code": "abcd"},
     },
+    "formatted_roots": {
+        "valid date": {"closed_day": "2026-12-07"},
+        "invalid date": {"closed_day": "not a date"},
+        "invalid object for a date": {"closed_day": {}},
+        "valid date-time": {"closed_moment": "2026-12-07T10:00:00Z"},
+        "valid uuid": {"closed_id": "12345678-1234-5678-1234-567812345678"},
+        "invalid uuid": {"closed_id": "x"},
+        "valid kind": {"closed_kind": "a"},
+        "invalid kind": {"closed_kind": "c"},
+        "valid empty object of an untyped root": {"closed_untyped": {}},
+        "invalid object of an untyped root": {"closed_untyped": {"a": 1}},
+        "valid empty object of an object root": {"closed_thing": {}},
+        "invalid key of an object root": {"closed_thing": {"name": "x"}},
+    },
 }
 """The payloads ``Model`` of each input parses: the label says whether the schema accepts it."""
 ROOT_MODEL_CLASS_BASES_OPEN_API_INPUTS = {"openapi_closed": "root_model_class_bases_closed.yaml"}
@@ -482,17 +496,22 @@ which parses every map to `{}` and keeps neither the values nor the key rules of
 option it stays `class PodLabels(Labels)`, a root model of the same values, as a root model class written under
 `--use-root-model-type-alias` already does. An output whose root is a type alias (`dataclasses.dataclass`,
 `typing.TypedDict`, `msgspec.Struct`, `--use-type-alias`) writes the model as an alias of that root,
-`PodLabels: TypeAlias = Labels`, which holds the values and rules of `Labels`; under `--generate-schema-validators` a
-rule of the model's own schema is kept in a root model class of the alias. A model whose own schema admits no key of
-an object (`additionalProperties: false`, or `unevaluatedProperties: false` where no `allOf` member evaluates other
-keys) stays a class of its own under a root model whose value may be an object and accepts only `{}`, as its schema
-does; `--extra-fields forbid` does not count. An `unevaluatedProperties: false` beside a map whose
+`PodLabels: TypeAlias = Labels`. The alias checks what the type of `Labels` checks: its value type, and only the key
+and size rules that the output writes into that type (the Pydantic `TypeAliasType` keeps the key length and the entry
+count, msgspec only the entry count, dataclasses and `TypedDict` neither). Under `--generate-schema-validators` a rule
+of the model's own schema is kept in a root model class of the alias. A model whose own schema admits no key of an
+object (`additionalProperties: false`, or `unevaluatedProperties: false` where no `allOf` member evaluates other keys)
+stays a class of its own under a root model whose value may be an object, and accepts only `{}`. Its schema accepts
+`{}` only where the root allows an empty object (not under `minProperties: 1`), which the class does not check.
+`--extra-fields forbid` does not count. An `unevaluatedProperties: false` beside a map whose
 `additionalProperties` or `patternProperties` evaluate its keys keeps the root, and so does any closing keyword over an
-array or a string root, whose values no property keyword constrains. A model with a field of its own or another base
+array root or a scalar root (a string of any format, a number, a boolean), whose values no property keyword
+constrains. A model with a field of its own or another base
 keeps its default base, which Pydantic requires beside a root model.
 
 Python code that uses such a model changes with it. Where the model becomes an alias it is no longer a class of its
-own: `PodLabels()` builds no empty instance and `isinstance(x, PodLabels)` no longer works (it is the root's type).
+own, and `isinstance(x, PodLabels)` raises `TypeError`. Calling it depends on the alias: an alias of
+`dict[str, str]` (dataclasses, `TypedDict`, msgspec) returns `{}`, and a Pydantic `TypeAliasType` raises `TypeError`.
 Where it stays a root model class it is built from the root value, `PodLabels(root={...})`, and no longer as an empty
 model.""",
     input_schema="jsonschema/root_model_class_bases/pod_labels.json",
@@ -537,6 +556,9 @@ model.""",
         _fieldless_child_case("unevaluated", "alias", USE_ROOT_MODEL_TYPE_ALIAS),
         _fieldless_child_case("non_object_roots", "class"),
         _fieldless_child_case("non_object_roots", "alias", USE_ROOT_MODEL_TYPE_ALIAS),
+        _fieldless_child_case("formatted_roots", "class"),
+        _fieldless_child_case("formatted_roots", "alias", USE_ROOT_MODEL_TYPE_ALIAS),
+        _fieldless_child_case("formatted_roots", "type_alias", "--use-type-alias"),
         _fieldless_child_case("own_rule", "class-validators", SCHEMA_VALIDATORS),
         _fieldless_child_case("own_rule", "alias-validators", USE_ROOT_MODEL_TYPE_ALIAS, SCHEMA_VALIDATORS),
         _fieldless_child_case("own_rule", "type_alias-validators", "--use-type-alias", SCHEMA_VALIDATORS),
@@ -592,7 +614,11 @@ def test_keep_root_model_bases_of_fieldless_children(
     keywords
     constrain no value of an array (``ClosedTags``, ``SealedTags``) or a string root (``ClosedCode``), so the option
     keeps the root and accepts the valid list and string, which the default rejects where it writes the model as an
-    empty class.
+    empty class. So does a string of a format (``formatted_roots``: a date, a date-time and a uuid), whatever class
+    the output writes for it: the option accepts the valid date and rejects the object, which the default accepts as
+    an empty class. A root of an enum (``ClosedKind``) holds no object either, while an untyped root
+    (``ClosedUntyped``) and a root of an object model (``ClosedThing``) may hold one, so their closed children stay
+    empty classes that accept only ``{}``.
 
     The outputs that write the root as a type alias (``TYPE_ALIAS_OUTPUTS``), which no class inherits, write such a
     model as an alias of the root with the option, ``PodLabels: TypeAlias = Labels``, or ``TypeAliasType`` for

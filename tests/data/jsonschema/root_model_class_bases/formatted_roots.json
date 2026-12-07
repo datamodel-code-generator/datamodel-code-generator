@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "closed_day": {"$ref": "#/$defs/ClosedDay"},
+    "closed_moment": {"$ref": "#/$defs/ClosedMoment"},
+    "closed_id": {"$ref": "#/$defs/ClosedId"},
+    "closed_kind": {"$ref": "#/$defs/ClosedKind"},
+    "closed_untyped": {"$ref": "#/$defs/ClosedUntyped"},
+    "closed_thing": {"$ref": "#/$defs/ClosedThing"}
+  },
+  "$defs": {
+    "Day": {"type": "string", "format": "date"},
+    "Moment": {"type": "string", "format": "date-time"},
+    "Id": {"type": "string", "format": "uuid"},
+    "Kind": {"type": "string", "enum": ["a", "b"]},
+    "Untyped": {"description": "Any value."},
+    "Thing": {"type": "object", "properties": {"name": {"type": "string"}}},
+    "KindAlias": {"$ref": "#/$defs/Kind", "description": "A kind."},
+    "ThingAlias": {"$ref": "#/$defs/Thing", "description": "A thing."},
+    "ClosedDay": {"allOf": [{"$ref": "#/$defs/Day"}], "additionalProperties": false},
+    "ClosedMoment": {"allOf": [{"$ref": "#/$defs/Moment"}], "additionalProperties": false},
+    "ClosedId": {"allOf": [{"$ref": "#/$defs/Id"}], "unevaluatedProperties": false},
+    "ClosedKind": {"allOf": [{"$ref": "#/$defs/KindAlias"}], "additionalProperties": false},
+    "ClosedUntyped": {"allOf": [{"$ref": "#/$defs/Untyped"}], "additionalProperties": false},
+    "ClosedThing": {"allOf": [{"$ref": "#/$defs/ThingAlias"}], "additionalProperties": false}
+  }
+}

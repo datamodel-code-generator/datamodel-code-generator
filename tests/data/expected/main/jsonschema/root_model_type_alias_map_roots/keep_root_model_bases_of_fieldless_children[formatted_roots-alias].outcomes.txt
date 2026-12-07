@@ -1,0 +1,26 @@
+default
+Model valid date: rejected: model_type
+Model invalid date: rejected: model_type
+Model invalid object for a date: accepted {'closed_day': {}, 'closed_moment': None, 'closed_id': None, 'closed_kind': None, 'closed_untyped': None, 'closed_thing': None} as Model
+Model valid date-time: rejected: model_type
+Model valid uuid: rejected: model_type
+Model invalid uuid: rejected: model_type
+Model valid kind: rejected: model_type
+Model invalid kind: rejected: model_type
+Model valid empty object of an untyped root: accepted {'closed_day': None, 'closed_moment': None, 'closed_id': None, 'closed_kind': None, 'closed_untyped': {}, 'closed_thing': None} as Model
+Model invalid object of an untyped root: rejected: extra_forbidden
+Model valid empty object of an object root: accepted {'closed_day': None, 'closed_moment': None, 'closed_id': None, 'closed_kind': None, 'closed_untyped': None, 'closed_thing': {}} as Model
+Model invalid key of an object root: rejected: extra_forbidden
+option
+Model valid date: accepted {'closed_day': datetime.date(2026, 12, 7), 'closed_moment': None, 'closed_id': None, 'closed_kind': None, 'closed_untyped': None, 'closed_thing': None} as Model
+Model invalid date: rejected: date_from_datetime_parsing
+Model invalid object for a date: rejected: date_type
+Model valid date-time: accepted {'closed_day': None, 'closed_moment': datetime.datetime(2026, 12, 7, 10, 0, tzinfo=TzInfo(0)), 'closed_id': None, 'closed_kind': None, 'closed_untyped': None, 'closed_thing': None} as Model
+Model valid uuid: accepted {'closed_day': None, 'closed_moment': None, 'closed_id': UUID('12345678-1234-5678-1234-567812345678'), 'closed_kind': None, 'closed_untyped': None, 'closed_thing': None} as Model
+Model invalid uuid: rejected: uuid_parsing
+Model valid kind: accepted {'closed_day': None, 'closed_moment': None, 'closed_id': None, 'closed_kind': <Kind.a: 'a'>, 'closed_untyped': None, 'closed_thing': None} as Model
+Model invalid kind: rejected: enum
+Model valid empty object of an untyped root: accepted {'closed_day': None, 'closed_moment': None, 'closed_id': None, 'closed_kind': None, 'closed_untyped': {}, 'closed_thing': None} as Model
+Model invalid object of an untyped root: rejected: extra_forbidden
+Model valid empty object of an object root: accepted {'closed_day': None, 'closed_moment': None, 'closed_id': None, 'closed_kind': None, 'closed_untyped': None, 'closed_thing': {}} as Model
+Model invalid key of an object root: rejected: extra_forbidden
