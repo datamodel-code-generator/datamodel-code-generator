@@ -7,6 +7,21 @@
       "type": "integer",
       "minimum": 1,
       "maximum": 5
+    },
+    "Obj": {
+      "type": "object",
+      "properties": {
+        "a": {
+          "type": "string"
+        }
+      }
+    },
+    "Choice": {
+      "type": "string",
+      "enum": [
+        "a",
+        "b"
+      ]
     }
   },
   "properties": {
@@ -31,6 +46,31 @@
     },
     "name": {
       "type": "string"
+    },
+    "sub": {
+      "description": "A subclass of Obj",
+      "allOf": [
+        {
+          "$ref": "#/$defs/Obj"
+        }
+      ]
+    },
+    "chosen": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Choice",
+          "enum": [
+            "a"
+          ]
+        }
+      ]
+    },
+    "next": {
+      "anyOf": [
+        {
+          "$dynamicRef": "#node"
+        }
+      ]
     }
   }
 }

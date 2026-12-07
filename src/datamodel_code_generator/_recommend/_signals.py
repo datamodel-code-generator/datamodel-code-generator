@@ -51,6 +51,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
     from collections.abc import Set as AbstractSet
 
+    from datamodel_code_generator.parser.jsonschema import JsonSchemaObject
     from datamodel_code_generator.parser.schema_version import SchemaKind
 
 SignalName: TypeAlias = Literal[
@@ -237,18 +238,21 @@ def _member_types(node: Mapping[str, object]) -> frozenset[str]:
     )
 
 
-def _one_member_site(node: Mapping[str, Any]) -> bool:
-    """Return whether a schema holds one combinator of one schema member and no property, reference or tag."""
+def _one_member_combinator(node: Mapping[str, object]) -> Mapping[str, object] | None:
+    """Return the one schema member of a schema that holds one combinator of one schema member and no property.
+
+    A schema with a reference or a tag has none.
+    """
     combinators = [
         (keyword, members)
         for keyword in ("allOf", "anyOf", "oneOf")
         if isinstance(members := node.get(keyword), list) and members
     ]
     if len(combinators) != 1 or "$ref" in node or "properties" in node or "discriminator" in node:
-        return False
+        return None
     ((keyword, members),) = combinators
     schemas = [member for member in members if isinstance(member, dict)]
-    return len(schemas) == 1 and (keyword == "allOf" or len(members) == 1)
+    return schemas[0] if len(schemas) == 1 and (keyword == "allOf" or len(members) == 1) else None
 
 
 def _title(node: Mapping[str, Any]) -> str:
@@ -474,15 +478,21 @@ def _operation_schemas(
         yield key, schema
 
 
+def _schema_object_type() -> type[JsonSchemaObject]:
+    """Return the parser's schema object, imported when a signal first reads a schema as the parser does."""
+    from datamodel_code_generator.parser.jsonschema import JsonSchemaObject  # noqa: PLC0415
+
+    return JsonSchemaObject
+
+
 def _is_inline_object_body(schema: object) -> bool:
     """Return whether ``--openapi-as-definitions paths-bodies`` changes the model of a paths or webhooks body."""
-    from datamodel_code_generator.parser.jsonschema import JsonSchemaObject  # noqa: PLC0415
     from datamodel_code_generator.parser.openapi import is_inline_object_body, is_object_map_body  # noqa: PLC0415
 
     if not isinstance(schema, dict):
         return False
     try:
-        obj = JsonSchemaObject.model_validate(schema)
+        obj = _schema_object_type().model_validate(schema)
         return is_inline_object_body(obj) or is_object_map_body(obj)
     except ValidationError:
         return False
@@ -798,7 +808,7 @@ class _Walker:
 
     def walk_children(self, node: Mapping[str, Any], *, parent: str, name: str, depth: int, component: str) -> None:
         """Walk the subschemas of one schema object."""
-        self.counts["one_member_sites"] += _one_member_site(node)
+        self.counts["one_member_sites"] += self.is_read_as_its_member(node)
         if not self.dialect.ref_siblings and isinstance(members := node.get("allOf"), list):
             self.counts["property_counts_beside_ignored_ref"] += sum(
                 isinstance(member, dict) and "$ref" in member and not member.keys().isdisjoint(_PROPERTY_COUNTS)
@@ -906,6 +916,67 @@ class _Walker:
             for name, value in as_mapping(branch.get("properties")).items()
             if (literal := _single_literal(value)) is not None
         }
+
+    def is_read_as_its_member(self, node: Mapping[str, object]) -> bool:
+        """Return whether ``--read-one-member-combinators-as-their-member`` reads the schema as its one member.
+
+        A site whose member is a ``$dynamicRef`` or ``$recursiveRef``, or a ``$ref`` the option keeps the combinator
+        of (``JsonSchemaObject.keeps_combinator_as_ref_member``: a model target, value keywords beside the ``$ref``,
+        ``nullable`` only beside the combinator), is not counted. A ``$ref`` that names no local schema is counted.
+        """
+        if (member := _one_member_combinator(node)) is None:
+            return False
+        schema_object = _schema_object_type()
+        holder = {key: value for key, value in node.items() if key not in {"allOf", "anyOf", "oneOf"}}
+        try:
+            member_object = schema_object.model_validate(member)
+            if member_object.is_dynamic_ref:
+                return False
+            if member_object.ref is None or not isinstance(target := self._local_target(member_object.ref), dict):
+                return True
+            return not member_object.keeps_combinator_as_ref_member(
+                schema_object.model_validate(holder),
+                schema_object.model_validate(target),
+                target_is_model=self._requires_model(target),
+            )
+        except ValidationError:
+            return True
+
+    def _local_target(self, ref: object) -> object:
+        """Return the node a local reference names, following a reference that names a reference."""
+        target = _resolve_local(self.document, ref)
+        for _ in range(_TAG_REFERENCE_DEPTH):
+            if not (isinstance(target, dict) and "$ref" in target and len(target) == 1):
+                break
+            target = _resolve_local(self.document, target["$ref"])
+        return target
+
+    def _requires_model(self, node: object, depth: int = 0) -> bool:
+        """Return whether a schema describes a model-shaped object, as ``allof_requires_model_type`` reads it.
+
+        A local ``$ref`` is read as its target; one that names no local schema is no model here.
+        """
+        if depth > _TAG_REFERENCE_DEPTH or not isinstance(node, dict):
+            return False
+        if "$ref" in node:
+            return self._requires_shape(_resolve_local(self.document, node["$ref"]), depth + 1)
+        return self._requires_shape(node, depth) or any(
+            self._requires_model(member, depth + 1)
+            for keyword in ("allOf", "anyOf", "oneOf")
+            if isinstance(members := node.get(keyword), list)
+            for member in members
+        )
+
+    def _requires_shape(self, node: object, depth: int) -> bool:
+        """Return whether the schema ``node``, read through its references, has the shape of a model."""
+        if depth > _TAG_REFERENCE_DEPTH or not isinstance(node, dict):
+            return False
+        if "$ref" in node:
+            return self._requires_shape(_resolve_local(self.document, node["$ref"]), depth + 1)
+        try:
+            return _schema_object_type().model_validate(node).has_model_shape
+        except ValidationError:
+            return False
 
     def tagged_behind_ref(self, branch: Mapping[str, Any], depth: int = 0) -> bool:
         """Return whether a schema the branch references or merges through allOf declares a literal tag."""

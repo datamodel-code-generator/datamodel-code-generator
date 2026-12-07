@@ -1,7 +1,7 @@
 Option recommendations (experimental; quick mode; rules 2026-12-07)
 
 Schema  JSON Schema (https://json-schema.org/draft/2020-12/schema)
-  components                       1, 0 operations
+  components                       3, 0 operations
   inline objects / enums           0 / 0, nesting depth 0
   shared property names            0 (none)
   inline names = component names   0
@@ -10,7 +10,7 @@ Schema  JSON Schema (https://json-schema.org/draft/2020-12/schema)
   inline titles                    0 objects, most repeated 0 (none)
   unions                           0 oneOf/anyOf, 0 with a discriminator, 0 inline variants
   union branch tags                0 tagged, 0 single required key, 0 tagged only through allOf $ref, 0 copy their parent
-  component keys                   PascalCase (1 of 1); 0 dotted in 0 namespaces
+  component keys                   PascalCase (3 of 3); 0 dotted in 0 namespaces
   constraint keywords              uniqueItems 0, patternProperties 0 (0 beyond a typed map), multipleOf 0, OpenAPI 3.0 nullable 0, boolean exclusive bounds 0
   formats                          0 (none), decimal 0; int32/int64 0, ranges not enforced
   integer/number/boolean schemas   1

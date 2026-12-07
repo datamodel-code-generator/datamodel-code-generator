@@ -403,17 +403,7 @@ def schema_requires_model_type(
         ):
             return True
         return schema_requires_model_type(parser, target[0], resolve_ref=True, visited_refs=target[1])
-    return bool(
-        item.properties is not None
-        or item.patternProperties is not None
-        or item.propertyNames is not None
-        or item.additionalProperties is not None
-        or item.unevaluatedProperties is not None
-        or item.required
-        or item.minProperties is not None
-        or item.maxProperties is not None
-        or "object" in declared_types(item.type)
-    )
+    return item.has_model_shape
 
 
 def allof_requires_model_type(
@@ -2369,8 +2359,7 @@ class OneMemberSite:
             return None
         ((keyword, members),) = combinators
         if (keyword != "allOf" and len(members) != 1) or any(
-            member is False or (isinstance(member, JsonSchemaObject) and (member.dynamicRef or member.recursiveRef))
-            for member in members
+            member is False or (isinstance(member, JsonSchemaObject) and member.is_dynamic_ref) for member in members
         ):
             return None
         schemas = [
@@ -2390,18 +2379,16 @@ class OneMemberSite:
         """Return the site of the ``$ref`` member ``member`` read with the keywords ``holder`` beside it, else None."""
         parser = self.parser
         target = _schema_refs.load_ref_schema_object(parser, ref)
-        if (
-            _writes_keywords_besides(member, {"ref"})
-            or target.is_boolean_schema_false
-            or allof_requires_model_type(parser, [target], resolve_ref=True)
+        holder_obj = self._located(holder)
+        if member.keeps_combinator_as_ref_member(
+            holder_obj, target, target_is_model=allof_requires_model_type(parser, [target], resolve_ref=True)
         ):
             return None
         if not _writes_keywords_besides(target, set()):
             return self._located(holder)
         member_dump = member.model_dump(exclude_unset=True, by_alias=True)
-        holder_obj = self._located(holder)
         if not _writes_keywords_besides(holder_obj, {"nullable"}):
-            return None if "nullable" in holder else self._located({**member_dump, **holder})
+            return self._located({**member_dump, **holder})
         if parser.config.use_site_models_for_constrained_refs:
             return None if keyword == "allOf" else self._located({**holder, "allOf": [member_dump]})
         if self._adds_no_value_keyword(holder, target):

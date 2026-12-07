@@ -608,7 +608,7 @@ allowed-callers = ["datamodel_code_generator._client.pagination:*", "datamodel_c
 [[call-owners]]
 name = "home:_json_schema.py:declared_types"
 targets = ["datamodel_code_generator._json_schema.declared_types"]
-allowed-callers = ["datamodel_code_generator._json_schema:*", "datamodel_code_generator._recommend._signals:*", "datamodel_code_generator.parser._all_of_values:*", "datamodel_code_generator.parser._inherited_schemas:*", "datamodel_code_generator.parser._intersection:*", "datamodel_code_generator.parser._schema_validators:*", "datamodel_code_generator.parser._value_keywords:*", "datamodel_code_generator.parser.jsonschema:*"]
+allowed-callers = ["datamodel_code_generator._json_schema:*", "datamodel_code_generator._recommend._signals:*", "datamodel_code_generator.parser._all_of_values:*", "datamodel_code_generator.parser._inherited_schemas:*", "datamodel_code_generator.parser._intersection:*", "datamodel_code_generator.parser._schema_object:*", "datamodel_code_generator.parser._schema_validators:*", "datamodel_code_generator.parser._value_keywords:*", "datamodel_code_generator.parser.jsonschema:*"]
 
 [[call-owners]]
 name = "home:_json_schema.py:definition_ref"

@@ -24,7 +24,7 @@ from pydantic_core import core_schema
 from typing_extensions import override
 
 from datamodel_code_generator._format_types import NEWEST_TARGET
-from datamodel_code_generator._json_schema import DEFINITION_KEYS, non_null_types, schema_positions
+from datamodel_code_generator._json_schema import DEFINITION_KEYS, declared_types, non_null_types, schema_positions
 from datamodel_code_generator._regex_syntax import read_pattern
 from datamodel_code_generator.parser._null_facts import null_sources, resolve_null_facts
 from datamodel_code_generator.parser._schema_graph import SCHEMA_GRAPH, canonical_ref_spelling, validate_resolved_ref
@@ -776,6 +776,48 @@ class JsonSchemaObject(BaseModel):  # noqa: PLR0904
         """
         return (
             bool(self.ref) and self.nullable is True and not self._writes_schema_keywords_besides({"ref", "nullable"})
+        )
+
+    @property
+    def is_dynamic_ref(self) -> bool:
+        """Check if the schema is a ``$dynamicRef`` or ``$recursiveRef``, which keeps the combinator of its site."""
+        return bool(self.dynamicRef or self.recursiveRef)
+
+    @property
+    def has_model_shape(self) -> bool:
+        """Check if a schema that is no ``$ref`` writes a keyword of a model-shaped object."""
+        return bool(
+            self.properties is not None
+            or self.patternProperties is not None
+            or self.propertyNames is not None
+            or self.additionalProperties is not None
+            or self.unevaluatedProperties is not None
+            or self.required
+            or self.minProperties is not None
+            or self.maxProperties is not None
+            or "object" in declared_types(self.type)
+        )
+
+    def keeps_combinator_as_ref_member(
+        self, holder: JsonSchemaObject, target: JsonSchemaObject, *, target_is_model: bool
+    ) -> bool:
+        """Check if the site of this ``$ref`` member keeps its combinator whatever the option reads.
+
+        ``holder`` holds the keywords beside the combinator and ``target`` is the schema the member names. The site
+        keeps its form where the member has value keywords beside its ``$ref``, its target is false or a model
+        (``target_is_model``; an allOf of it is a subclass), or ``nullable`` is the only keyword beside the
+        combinator that is no metadata and the target writes keywords that ``nullable`` would then leave out under
+        ``--strict-nullable``.
+        """
+        return (
+            self._writes_schema_keywords_besides({"ref"})
+            or target.is_boolean_schema_false
+            or target_is_model
+            or (
+                target._writes_schema_keywords_besides(set())
+                and "nullable" in holder.model_fields_set
+                and not holder._writes_schema_keywords_besides({"nullable"})
+            )
         )
 
     def _writes_schema_keywords_besides(self, ignored: set[str]) -> bool:
