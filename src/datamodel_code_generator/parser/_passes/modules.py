@@ -146,6 +146,7 @@ from datamodel_code_generator.parser._passes._shared import (
     _written_type_names,
     additional_properties_holder,
     aliases_first,
+    carried_model_identities,
     class_body_references,
     compared_models,
     enum_site_override_import,
@@ -3324,8 +3325,7 @@ def _replace_aliases(
         parser._graph_builder.set_module_models(model_list, [replacements.get(id(m), m) for m in model_list])
     for model in aliases:
         parser._graph_builder.replace_model(model, replacements[id(model)])
-    if (identities := run.model_identities) is not None:
-        run.model_identities = {replacements.get(id(model), model): identity for model, identity in identities.items()}
+    run.model_identities = carried_model_identities(run.model_identities, replacements)
 
 
 def _recursive_class_of_alias(model: DataModel) -> DataModel | None:

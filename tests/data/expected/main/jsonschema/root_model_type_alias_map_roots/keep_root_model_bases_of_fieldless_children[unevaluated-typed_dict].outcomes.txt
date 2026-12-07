@@ -1,0 +1,18 @@
+default
+Model valid one key of a typed map: accepted {'typed': {}} as dict
+Model invalid three keys of a typed map: accepted {'typed': {}} as dict
+Model valid lower case key of a pattern map: accepted {'pattern': {}} as dict
+Model invalid upper case key of a pattern map: accepted {'pattern': {}} as dict
+Model valid empty map of named keys: accepted {'names': {}} as dict
+Model invalid one key of named keys: rejected: extra_forbidden
+Model valid one key through a middle: accepted {'chain': {}} as dict
+Model invalid three keys through a middle: accepted {'chain': {}} as dict
+option
+Model valid one key of a typed map: accepted {'typed': {'a': 'x'}} as dict
+Model invalid three keys of a typed map: accepted {'typed': {'a': 'x', 'b': 'y', 'c': 'z'}} as dict
+Model valid lower case key of a pattern map: accepted {'pattern': {'a': 'x'}} as dict
+Model invalid upper case key of a pattern map: accepted {'pattern': {'A': 'x'}} as dict
+Model valid empty map of named keys: accepted {'names': {}} as dict
+Model invalid one key of named keys: rejected: extra_forbidden
+Model valid one key through a middle: accepted {'chain': {'a': 'x'}} as dict
+Model invalid three keys through a middle: accepted {'chain': {'a': 'x', 'b': 'y', 'c': 'z'}} as dict

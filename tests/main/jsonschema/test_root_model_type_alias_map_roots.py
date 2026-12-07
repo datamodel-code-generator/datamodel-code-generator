@@ -8,6 +8,7 @@ import msgspec
 import pytest
 from pydantic import RootModel, TypeAdapter, ValidationError
 
+from tests.capabilities import holds
 from tests.conftest import assert_output
 from tests.main.conftest import (
     DATA_PATH,
@@ -304,6 +305,23 @@ ROOT_MODEL_CLASS_BASES_PAYLOADS: dict[str, dict[str, object]] = {
         "invalid empty map": {},
         "invalid upper case key": {"A": "x"},
     },
+    "unevaluated": {
+        "valid one key of a typed map": {"typed": {"a": "x"}},
+        "invalid three keys of a typed map": {"typed": THREE_LABELS},
+        "valid lower case key of a pattern map": {"pattern": {"a": "x"}},
+        "invalid upper case key of a pattern map": {"pattern": {"A": "x"}},
+        "valid empty map of named keys": {"names": {}},
+        "invalid one key of named keys": {"names": {"a": "x"}},
+        "valid one key through a middle": {"chain": {"a": "x"}},
+        "invalid three keys through a middle": {"chain": THREE_LABELS},
+    },
+    "non_object_roots": {
+        "valid one tag": {"closed_tags": ["x"], "sealed_tags": ["x"]},
+        "invalid three tags": {"closed_tags": ["x", "y", "z"]},
+        "invalid three sealed tags": {"sealed_tags": ["x", "y", "z"]},
+        "valid short code": {"closed_code": "ab"},
+        "invalid long code": {"closed_code": "abcd"},
+    },
 }
 """The payloads ``Model`` of each input parses: the label says whether the schema accepts it."""
 ROOT_MODEL_CLASS_BASES_OPEN_API_INPUTS = {"openapi_closed": "root_model_class_bases_closed.yaml"}
@@ -420,9 +438,10 @@ def test_root_model_classes_as_bases(tmp_path: Path, input_name: str, extra_args
 
 
 PYDANTIC_V2_BASE_MODEL = "pydantic_v2.BaseModel"
+TYPED_DICT = "typing.TypedDict"
 TYPE_ALIAS_OUTPUTS: dict[str, tuple[str, ...]] = {
     "dataclass": ("dataclasses.dataclass",),
-    "typed_dict": ("typing.TypedDict",),
+    "typed_dict": (TYPED_DICT,),
     "msgspec": ("msgspec.Struct",),
     "pydantic_dataclass": ("pydantic_v2.dataclass",),
     "type_alias": (PYDANTIC_V2_BASE_MODEL, "--use-type-alias"),
@@ -464,10 +483,13 @@ option it stays `class PodLabels(Labels)`, a root model of the same values, as a
 `--use-root-model-type-alias` already does. An output whose root is a type alias (`dataclasses.dataclass`,
 `typing.TypedDict`, `msgspec.Struct`, `--use-type-alias`) writes the model as an alias of that root,
 `PodLabels: TypeAlias = Labels`, which holds the values and rules of `Labels`; under `--generate-schema-validators` a
-rule of the model's own schema is kept in a root model class of the alias. A model whose own schema forbids the keys it
-does not declare (`additionalProperties: false`) stays a class of its own under any root model and accepts only `{}`,
-as its schema does; `--extra-fields forbid` does not count. A model with a field of its own or another base keeps its
-default base, which Pydantic requires beside a root model.
+rule of the model's own schema is kept in a root model class of the alias. A model whose own schema admits no key of
+an object (`additionalProperties: false`, or `unevaluatedProperties: false` where no `allOf` member evaluates other
+keys) stays a class of its own under a root model whose value may be an object and accepts only `{}`, as its schema
+does; `--extra-fields forbid` does not count. An `unevaluatedProperties: false` beside a map whose
+`additionalProperties` or `patternProperties` evaluate its keys keeps the root, and so does any closing keyword over an
+array or a string root, whose values no property keyword constrains. A model with a field of its own or another base
+keeps its default base, which Pydantic requires beside a root model.
 
 Python code that uses such a model changes with it. Where the model becomes an alias it is no longer a class of its
 own: `PodLabels()` builds no empty instance and `isinstance(x, PodLabels)` no longer works (it is the root's type).
@@ -511,6 +533,10 @@ model.""",
         _fieldless_child_case("two_roots", "alias", USE_ROOT_MODEL_TYPE_ALIAS),
         _fieldless_child_case("property_names_allof_ref", "class"),
         _fieldless_child_case("property_names_allof_ref", "alias", USE_ROOT_MODEL_TYPE_ALIAS),
+        _fieldless_child_case("unevaluated", "class"),
+        _fieldless_child_case("unevaluated", "alias", USE_ROOT_MODEL_TYPE_ALIAS),
+        _fieldless_child_case("non_object_roots", "class"),
+        _fieldless_child_case("non_object_roots", "alias", USE_ROOT_MODEL_TYPE_ALIAS),
         _fieldless_child_case("own_rule", "class-validators", SCHEMA_VALIDATORS),
         _fieldless_child_case("own_rule", "alias-validators", USE_ROOT_MODEL_TYPE_ALIAS, SCHEMA_VALIDATORS),
         _fieldless_child_case("own_rule", "type_alias-validators", "--use-type-alias", SCHEMA_VALIDATORS),
@@ -525,6 +551,8 @@ model.""",
                 "max_properties",
                 "two_roots",
                 "property_names_allof_ref",
+                "unevaluated",
+                "non_object_roots",
             )
             for form, (output_model_type, *extra_args) in TYPE_ALIAS_OUTPUTS.items()
         ),
@@ -555,6 +583,17 @@ def test_keep_root_model_bases_of_fieldless_children(
     ``property_names_allof_ref`` still accepts the empty map its ``minProperties`` rejects and ``Both`` accepts the
     three keys ``Labels`` rejects.
 
+    ``unevaluatedProperties: false`` closes a model only where the schemas it evaluates evaluate no other key: in
+    ``unevaluated`` the map roots whose ``additionalProperties`` (``SealedLabels``, ``SealedMid`` through ``Mid``) or
+    ``patternProperties`` (``SealedPatternLabels``) evaluate their keys keep the root with the option and accept the
+    one key, which the default rejects as a class with ``extra='forbid'`` (in the class form, and for the pattern map
+    under ``--use-root-model-type-alias``) or parses to ``{}``, while ``SealedNamedKeys``, whose root's
+    ``propertyNames`` evaluates no key, stays such a class and accepts only ``{}``. In ``non_object_roots`` the closing
+    keywords
+    constrain no value of an array (``ClosedTags``, ``SealedTags``) or a string root (``ClosedCode``), so the option
+    keeps the root and accepts the valid list and string, which the default rejects where it writes the model as an
+    empty class.
+
     The outputs that write the root as a type alias (``TYPE_ALIAS_OUTPUTS``), which no class inherits, write such a
     model as an alias of the root with the option, ``PodLabels: TypeAlias = Labels``, or ``TypeAliasType`` for
     Pydantic, where by default it is an empty class that parses every map to ``{}``: it holds the root's values and
@@ -568,8 +607,12 @@ def test_keep_root_model_bases_of_fieldless_children(
     its own ``maxProperties: 1``, and ``Mid`` of ``chain``, whose rule repeats the one of ``Labels``, are written as
     ``RootModel`` classes of the alias with their rule (``--use-type-alias``), so the one key is accepted and the two
     keys are rejected, as the class and ``--use-root-model-type-alias`` forms do.
+
+    Pydantic validates a ``typing.TypedDict`` only from Python 3.12 on, so the ``TypedDict`` cases decode their
+    payloads there (``typed-dict-validation``) and compare only the generated outputs before.
     """
     input_path, input_file_type = _root_model_class_bases_input(input_name)
+    decodes = output_model_type != TYPED_DICT or holds("typed-dict-validation")
     outcomes = ""
     for name, option_args in (("default", []), ("option", [KEEP_ROOT_MODEL_BASES_OF_FIELDLESS_CHILDREN])):
         output_path = tmp_path / f"{name}.py"
@@ -585,6 +628,8 @@ def test_keep_root_model_bases_of_fieldless_children(
             ],
             name=name,
         )
+        if not decodes:
+            continue
         with _generated_model(output_path, f"keep_root_model_bases_{input_name}_{name}", "Model") as model:
             outcomes += f"{name}\n" + "".join(
                 f"Model {label}: {_decoded_outcome(output_model_type, model, payload)}\n"
@@ -593,4 +638,9 @@ def test_keep_root_model_bases_of_fieldless_children(
                     **FIELDLESS_CHILD_LONG_KEYS.get(input_name, {}),
                 }.items()
             )
-    assert_output(outcomes, name="outcomes")
+    if decodes:
+        assert_output(
+            outcomes,
+            name="outcomes",
+            varies_with=("typed-dict-validation",) if output_model_type == TYPED_DICT else (),
+        )

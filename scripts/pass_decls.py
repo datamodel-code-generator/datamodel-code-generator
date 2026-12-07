@@ -332,6 +332,8 @@ ALIAS_FIELDLESS_CHILDREN_OF_ROOT_ALIASES = PassDecl(
         Fact.MODEL_KIND,
         Fact.BASES,
         Fact.FIELD_SET,
+        Fact.FIELD_TYPES,
+        Fact.CONTAINERS,
         RenderFact.BACKEND_CONFIG,
         RenderFact.MODULE_MEMBERSHIP,
     ),

@@ -44,9 +44,10 @@ from datamodel_code_generator._target_unicode import target_pattern
 from datamodel_code_generator._user_keys import class_field_key, model_type_override, type_override_classes
 from datamodel_code_generator.imports import Import, _override_module
 from datamodel_code_generator.model._decisions.assignment import requires_value
-from datamodel_code_generator.model._decisions.extra_keys import schema_forbids_extra
+from datamodel_code_generator.model._decisions.extra_keys import schema_closes_object
 from datamodel_code_generator.model._decisions.hashability import SetItemFacts, set_items_can_hash
 from datamodel_code_generator.model._decisions.tag_value import (
+    SCALAR_TAG_TYPES,
     FieldTag,
     enum_tag_literal,
     enum_tag_members,
@@ -101,6 +102,7 @@ from datamodel_code_generator.reference import (
     unique_items_of,
 )
 from datamodel_code_generator.types import (
+    JSON_SCALAR_VALUE_TYPES,
     NONE,
     DataType,
     DefaultValueRecipe,
@@ -439,8 +441,10 @@ def root_model_base_hold(
     ``--keep-root-model-bases-of-fieldless-children`` (``fieldless_children``) the configured representation keeps it
     too where it is a class (``IS_ROOT_MODEL``), and where it is no class, as a type alias, which no class inherits,
     the child becomes an alias of it (``alias``, ``alias_fieldless_children_of_root_aliases``); no root model holds a
-    child whose schema forbids the keys it does not declare (``schema_forbids_extra``): the root would accept them,
-    while the child alone accepts only ``{}``, as its schema does. Row
+    child whose schema admits no key of an object (``schema_closes_object``) where a value of the root may be an object
+    (``root_value_may_be_object``): the root would accept its keys, while the child alone accepts only ``{}``, as its
+    schema does. Where no value of the root is an object (an array, a string), the keywords that close the child
+    constrain none of its values, and the child holds the root. Row
     ``legacy-configured-root-model-leaves-every-child``: without the option the configured representation leaves every
     child, which then has no field and parses none of the root's values, and a root model class keeps a child whatever
     its schema forbids.
@@ -452,9 +456,58 @@ def root_model_base_hold(
     )
     if row == "legacy-configured-root-model-leaves-every-child":
         return None if configured else "base"
-    if schema_forbids_extra(child.extra_template_data):
+    if schema_closes_object(child.extra_template_data) and root_value_may_be_object(base):
         return None
     return "base" if not configured or base.IS_ROOT_MODEL else "alias"
+
+
+_SCALAR_LEAF_TYPES: Final = frozenset({*JSON_SCALAR_VALUE_TYPES, *SCALAR_TAG_TYPES, "constr", "StrictStr"})
+"""The types the builtin type managers write for a string, an integer, a number, a boolean or a null schema, by name."""
+
+
+def root_value_may_be_object(root: DataModel) -> bool:
+    """Return whether a value of ``root``, a root model or a model on the way to one, may be a JSON object.
+
+    The value is read through its type: a mapping may be an object and an array is none; a union is none where no
+    member is one; a ``Literal``, an enum and a type of ``_SCALAR_LEAF_TYPES`` are none. A root model or a type alias
+    it names, and a model that adds nothing to the one it inherits (a link of a chain of root model classes), are read
+    through their value, each once. Any other type (``Any``, an object model, a type of a format or an override) may be
+    one.
+    """
+    pending: list[DataModel | DataType] = [root]
+    seen: set[int] = set()
+    while pending:
+        node = pending.pop()
+        if isinstance(node, DataType):
+            if node in MAPPINGS:
+                return True
+            if node in ARRAYS or node.literals:
+                continue
+            if node.reference is not None:
+                if not isinstance(source := node.reference.source, DataModel):
+                    return True
+                pending.append(source)
+            elif node.data_types:
+                pending.extend(node.data_types)
+            elif node.type not in _SCALAR_LEAF_TYPES:
+                return True
+            continue
+        if id(node) in seen or node.form == "enum":
+            continue
+        seen.add(id(node))
+        if node.form != "object" and len(node.fields) == 1:
+            pending.append(node.fields[0].data_type)
+        elif (
+            node.form == "object"
+            and len(node.base_classes) == 1
+            and (base := node.base_classes[0].reference) is not None
+            and keeps_root_model_base(node, base)
+            and isinstance(base.source, DataModel)
+        ):
+            pending.append(base.source)
+        else:
+            return True
+    return False
 
 
 class RootModelHost(Protocol):
@@ -492,6 +545,20 @@ class RebuildHost(Protocol):
 
     def _create_data_model(self, model_type: type[DataModel] | None = None, **kwargs: Any) -> DataModel:
         """Create a model of ``model_type``, the model type of the output by default."""
+
+
+def carried_model_identities(
+    identities: Mapping[DataModel, str] | None, replacements: Mapping[int, DataModel]
+) -> dict[DataModel, str] | None:
+    """Return the reference path each model was parsed from, given to the models that replace others.
+
+    ``replacements`` maps the id of each replaced model to the model in its place; the model metadata
+    (``--emit-model-metadata``) describes only the models the paths are recorded for. A model replaced twice (the alias
+    of a child, then its class) keeps its path through both. None, where no metadata is collected, stays None.
+    """
+    if identities is None:
+        return None
+    return {replacements.get(id(model), model): identity for model, identity in identities.items()}
 
 
 def rebuilt_as(

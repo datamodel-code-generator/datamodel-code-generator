@@ -42,6 +42,7 @@ from datamodel_code_generator.parser._passes._shared import (
     RootModelTypeHost,
     TargetPythonVersionHost,
     _sort_models_by_class_body_references,
+    carried_model_identities,
     compared_models,
     merge_duplicate,
     rebuilt_as,
@@ -57,7 +58,7 @@ from datamodel_code_generator.reference import _module_prefix_and_class, schema_
 from datamodel_code_generator.util import camel_to_snake
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Sequence
+    from collections.abc import Callable, Iterable, Mapping, Sequence
     from collections.abc import Set as AbstractSet
 
     from datamodel_code_generator._format_types import PythonVersion
@@ -194,14 +195,16 @@ class StructureHost(
         sorted_data_models: SortedDataModels,
         module_split_mode: ModuleSplitMode | None,
         all_exports_scope: AllExportsScope | None,
+        model_identities: Mapping[DataModel, str] | None = None,
     ) -> tuple[
         ModuleModels,
         set[ModulePath],
         ForwarderMap,
         dict[DataModel, tuple[ModulePath, list[DataModel]]],
         dict[str, str],
+        Mapping[DataModel, str] | None,
     ]:
-        """Return the output modules of the sorted models."""
+        """Return the output modules of the sorted models, and ``model_identities`` carried to the replacing models."""
 
     def _get_duplicate_root_reference(
         self, model: DataModel, root_data_type: DataType, models_set: set[DataModel]
@@ -1041,7 +1044,8 @@ def alias_fieldless_children_of_root_aliases(parser: StructureHost, state: _Stru
     nothing becomes an alias of it. Deduplication settled the roots of every module first, so the child keeps the place
     in its module's list, and the run's sorted models take the alias in its place. The schema validator rules the child
     holds (``--generate-schema-validators``) go to the alias's template data, where ``write_rule_aliases_as_classes``
-    reads them and writes the alias as a root model class with its rules.
+    reads them and writes the alias as a root model class with its rules. The reference path the child was parsed
+    from goes to its alias (``carried_model_identities``), so ``--emit-model-metadata`` describes the alias.
     """
     live_models = [model for _, models in state.module_models for model in models]
     if not (roots := [model for model in live_models if settled_root_form(parser, model) == "configured"]):
@@ -1087,6 +1091,7 @@ def alias_fieldless_children_of_root_aliases(parser: StructureHost, state: _Stru
         return
     for _, models in state.module_models:
         builder.set_module_models(models, [aliases.get(id(model), model) for model in models])
+    state.model_identities = carried_model_identities(state.model_identities, aliases)
     state.sorted_data_models.update([
         (key, alias) for key, model in state.sorted_data_models.items() if (alias := aliases.get(id(model))) is not None
     ])
@@ -1245,7 +1250,10 @@ def build_structure(parser: StructureHost, run: StructuredRun[Any]) -> None:
         run.forwarder_map,
         run.model_to_module_models,
         run.model_path_to_module_name,
-    ) = parser._build_module_structure(run.sorted_data_models, run.args.module_split_mode, run.args.all_exports_scope)
+        run.model_identities,
+    ) = parser._build_module_structure(
+        run.sorted_data_models, run.args.module_split_mode, run.args.all_exports_scope, run.model_identities
+    )
 
 
 def configure_code_formatter(

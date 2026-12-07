@@ -1,0 +1,18 @@
+default
+Model valid one key of a typed map: accepted {'typed': {}, 'pattern': None, 'names': None, 'chain': None} as Model
+Model invalid three keys of a typed map: accepted {'typed': {}, 'pattern': None, 'names': None, 'chain': None} as Model
+Model valid lower case key of a pattern map: accepted {'typed': None, 'pattern': {}, 'names': None, 'chain': None} as Model
+Model invalid upper case key of a pattern map: accepted {'typed': None, 'pattern': {}, 'names': None, 'chain': None} as Model
+Model valid empty map of named keys: accepted {'typed': None, 'pattern': None, 'names': {}, 'chain': None} as Model
+Model invalid one key of named keys: accepted {'typed': None, 'pattern': None, 'names': {}, 'chain': None} as Model
+Model valid one key through a middle: accepted {'typed': None, 'pattern': None, 'names': None, 'chain': {}} as Model
+Model invalid three keys through a middle: accepted {'typed': None, 'pattern': None, 'names': None, 'chain': {}} as Model
+option
+Model valid one key of a typed map: accepted {'typed': {'a': 'x'}, 'pattern': None, 'names': None, 'chain': None} as Model
+Model invalid three keys of a typed map: accepted {'typed': {'a': 'x', 'b': 'y', 'c': 'z'}, 'pattern': None, 'names': None, 'chain': None} as Model
+Model valid lower case key of a pattern map: accepted {'typed': None, 'pattern': {'a': 'x'}, 'names': None, 'chain': None} as Model
+Model invalid upper case key of a pattern map: accepted {'typed': None, 'pattern': {'A': 'x'}, 'names': None, 'chain': None} as Model
+Model valid empty map of named keys: accepted {'typed': None, 'pattern': None, 'names': {}, 'chain': None} as Model
+Model invalid one key of named keys: accepted {'typed': None, 'pattern': None, 'names': {}, 'chain': None} as Model
+Model valid one key through a middle: accepted {'typed': None, 'pattern': None, 'names': None, 'chain': {'a': 'x'}} as Model
+Model invalid three keys through a middle: accepted {'typed': None, 'pattern': None, 'names': None, 'chain': {'a': 'x', 'b': 'y', 'c': 'z'}} as Model

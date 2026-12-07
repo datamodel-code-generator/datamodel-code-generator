@@ -1,0 +1,12 @@
+default
+Model valid one tag: rejected: dict_type
+Model invalid three tags: rejected: dict_type
+Model invalid three sealed tags: rejected: dict_type
+Model valid short code: rejected: dict_type
+Model invalid long code: rejected: dict_type
+option
+Model valid one tag: accepted {'closed_tags': ['x'], 'sealed_tags': ['x']} as dict
+Model invalid three tags: accepted {'closed_tags': ['x', 'y', 'z']} as dict
+Model invalid three sealed tags: accepted {'sealed_tags': ['x', 'y', 'z']} as dict
+Model valid short code: accepted {'closed_code': 'ab'} as dict
+Model invalid long code: accepted {'closed_code': 'abcd'} as dict

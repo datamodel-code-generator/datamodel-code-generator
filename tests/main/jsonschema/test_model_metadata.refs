@@ -50,6 +50,10 @@ asyncapi	main/jsonschema/model_metadata/schema_location_metadata[asyncapi].metad
 asyncapi	main/jsonschema/model_metadata/schema_location_metadata[asyncapi].py
 colliding-parse-paths	main/jsonschema/model_metadata/schema_location_metadata[colliding-parse-paths].metadata.txt
 colliding-parse-paths	main/jsonschema/model_metadata/schema_location_metadata[colliding-parse-paths].py
+fieldless-child-alias-classes	main/jsonschema/model_metadata/schema_location_metadata[fieldless-child-alias-classes].metadata.txt
+fieldless-child-alias-classes	main/jsonschema/model_metadata/schema_location_metadata[fieldless-child-alias-classes].py	= main/jsonschema/root_model_type_alias_map_roots/keep_root_model_bases_of_fieldless_children[chain-type_alias-validators].option.py
+fieldless-child-aliases	main/jsonschema/model_metadata/schema_location_metadata[fieldless-child-aliases].metadata.txt
+fieldless-child-aliases	main/jsonschema/model_metadata/schema_location_metadata[fieldless-child-aliases].py	= main/jsonschema/root_model_type_alias_map_roots/keep_root_model_bases_of_fieldless_children[chain-dataclass].option.py
 graphql	main/jsonschema/model_metadata/schema_location_metadata[graphql].metadata.txt
 graphql	main/jsonschema/model_metadata/schema_location_metadata[graphql].py
 jsonschema	main/jsonschema/model_metadata/schema_location_metadata[jsonschema].metadata.txt

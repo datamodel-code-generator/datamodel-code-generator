@@ -1,0 +1,18 @@
+default
+Model valid one key of a typed map: accepted {'typed': {'a': 'x'}, 'pattern': None, 'names': None, 'chain': None} as Model
+Model invalid three keys of a typed map: rejected: too_long
+Model valid lower case key of a pattern map: rejected: extra_forbidden
+Model invalid upper case key of a pattern map: rejected: extra_forbidden
+Model valid empty map of named keys: accepted {'typed': None, 'pattern': None, 'names': {}, 'chain': None} as Model
+Model invalid one key of named keys: rejected: extra_forbidden
+Model valid one key through a middle: accepted {'typed': None, 'pattern': None, 'names': None, 'chain': {'a': 'x'}} as Model
+Model invalid three keys through a middle: rejected: too_long
+option
+Model valid one key of a typed map: accepted {'typed': {'a': 'x'}, 'pattern': None, 'names': None, 'chain': None} as Model
+Model invalid three keys of a typed map: rejected: too_long
+Model valid lower case key of a pattern map: accepted {'typed': None, 'pattern': {'a': 'x'}, 'names': None, 'chain': None} as Model
+Model invalid upper case key of a pattern map: rejected: string_pattern_mismatch
+Model valid empty map of named keys: accepted {'typed': None, 'pattern': None, 'names': {}, 'chain': None} as Model
+Model invalid one key of named keys: rejected: extra_forbidden
+Model valid one key through a middle: accepted {'typed': None, 'pattern': None, 'names': None, 'chain': {'a': 'x'}} as Model
+Model invalid three keys through a middle: rejected: too_long

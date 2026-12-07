@@ -8,7 +8,7 @@ apply_forced_invalid_dotted_stdout_repair reads MODULE_MEMBERSHIP before rename_
 alias_fieldless_children_of_root_aliases reads MODULE_MEMBERSHIP before rename_submodules_hidden_by_classes writes it (regroups the module lists that hold the rebuilt aliases)
 apply_forced_invalid_dotted_stdout_repair reads CLASS_NAMES, MODULE_MEMBERSHIP before reuse_model_tree_scope writes it (shares the duplicates of the repaired module layout)
 rename_submodules_hidden_by_classes reads CLASS_NAMES, MODULE_MEMBERSHIP before reuse_model_tree_scope writes it (shares the duplicates of the renamed submodules)
-alias_fieldless_children_of_root_aliases reads BASES, FIELD_SET, MODELS_EXIST, MODULE_MEMBERSHIP before reuse_model_tree_scope writes it (compares the children as the aliases they became)
+alias_fieldless_children_of_root_aliases reads BASES, FIELD_SET, FIELD_TYPES, MODELS_EXIST, MODULE_MEMBERSHIP before reuse_model_tree_scope writes it (compares the children as the aliases they became)
 reuse_model_tree_scope reads CLASS_NAMES, MODULE_MEMBERSHIP before resolve_circular_imports writes it (breaks the cycles of the modules tree-scope reuse leaves, its shared module included)
 rename_submodules_hidden_by_classes reads CLASS_NAMES, MODULE_MEMBERSHIP before resolve_circular_imports writes it (merges the renamed submodules under the names the merge gives)
 alias_fieldless_children_of_root_aliases reads MODULE_MEMBERSHIP before resolve_circular_imports writes it (reads the aliases, which name their roots instead of bases)

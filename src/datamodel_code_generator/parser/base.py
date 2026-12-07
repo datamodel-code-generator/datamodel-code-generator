@@ -2416,19 +2416,24 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
         sorted_data_models: SortedDataModels,
         module_split_mode: ModuleSplitMode | None,
         all_exports_scope: AllExportsScope | None,
+        model_identities: Mapping[DataModel, str] | None = None,
     ) -> tuple[
         ModuleModels,
         set[ModulePath],
         ForwarderMap,
         dict[DataModel, tuple[ModulePath, list[DataModel]]],
         dict[str, str],
+        Mapping[DataModel, str] | None,
     ]:
         """Build module structure from sorted models.
 
         Reuse compares the tags of discriminated unions as their mappings give them before any model is merged,
-        since merging redirects the variants of a union to models that its mapping does not name.
+        since merging redirects the variants of a union to models that its mapping does not name. The reference path
+        of each model (``model_identities``, for the model metadata) is returned with the model that replaces it.
         """
-        state = _StructureState(sorted_data_models, module_split_mode, all_exports_scope)
+        state = _StructureState(
+            sorted_data_models, module_split_mode, all_exports_scope, model_identities=model_identities
+        )
         self.__runner().run_steps(STRUCTURE_BODY, self, state)
         return (
             state.module_models,
@@ -2436,6 +2441,7 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
             state.forwarder_map,
             state.model_to_module_models,
             state.model_path_to_module_name,
+            state.model_identities,
         )
 
     def _process_single_module(  # noqa: PLR0917

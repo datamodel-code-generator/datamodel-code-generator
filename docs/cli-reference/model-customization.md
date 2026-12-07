@@ -5879,10 +5879,13 @@ option it stays `class PodLabels(Labels)`, a root model of the same values, as a
 `--use-root-model-type-alias` already does. An output whose root is a type alias (`dataclasses.dataclass`,
 `typing.TypedDict`, `msgspec.Struct`, `--use-type-alias`) writes the model as an alias of that root,
 `PodLabels: TypeAlias = Labels`, which holds the values and rules of `Labels`; under `--generate-schema-validators` a
-rule of the model's own schema is kept in a root model class of the alias. A model whose own schema forbids the keys it
-does not declare (`additionalProperties: false`) stays a class of its own under any root model and accepts only `{}`,
-as its schema does; `--extra-fields forbid` does not count. A model with a field of its own or another base keeps its
-default base, which Pydantic requires beside a root model.
+rule of the model's own schema is kept in a root model class of the alias. A model whose own schema admits no key of
+an object (`additionalProperties: false`, or `unevaluatedProperties: false` where no `allOf` member evaluates other
+keys) stays a class of its own under a root model whose value may be an object and accepts only `{}`, as its schema
+does; `--extra-fields forbid` does not count. An `unevaluatedProperties: false` beside a map whose
+`additionalProperties` or `patternProperties` evaluate its keys keeps the root, and so does any closing keyword over an
+array or a string root, whose values no property keyword constrains. A model with a field of its own or another base
+keeps its default base, which Pydantic requires beside a root model.
 
 Python code that uses such a model changes with it. Where the model becomes an alias it is no longer a class of its
 own: `PodLabels()` builds no empty instance and `isinstance(x, PodLabels)` no longer works (it is the root's type).

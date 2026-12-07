@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "typed": {"$ref": "#/$defs/SealedLabels"},
+    "pattern": {"$ref": "#/$defs/SealedPatternLabels"},
+    "names": {"$ref": "#/$defs/SealedNamedKeys"},
+    "chain": {"$ref": "#/$defs/SealedMid"}
+  },
+  "$defs": {
+    "Labels": {"type": "object", "additionalProperties": {"type": "string"}, "propertyNames": {"maxLength": 63}, "maxProperties": 2},
+    "PatternLabels": {"type": "object", "patternProperties": {"^[a-z]+$": {"type": "string"}}},
+    "NamedKeys": {"type": "object", "propertyNames": {"maxLength": 3}},
+    "Mid": {"description": "Labels on the way.", "allOf": [{"$ref": "#/$defs/Labels"}]},
+    "SealedLabels": {"allOf": [{"$ref": "#/$defs/Labels"}], "unevaluatedProperties": false},
+    "SealedPatternLabels": {"allOf": [{"$ref": "#/$defs/PatternLabels"}], "unevaluatedProperties": false},
+    "SealedNamedKeys": {"allOf": [{"$ref": "#/$defs/NamedKeys"}], "unevaluatedProperties": false},
+    "SealedMid": {"allOf": [{"$ref": "#/$defs/Mid"}], "unevaluatedProperties": false}
+  }
+}
