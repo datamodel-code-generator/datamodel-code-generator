@@ -22,6 +22,7 @@ from datamodel_code_generator._json_schema import (
     DEFINITION_KEYS,
     INSTANCE_DATA_KEYWORDS,
     SINGLE_SCHEMA_SHAPES,
+    json_value_key,
     non_null_types,
     schema_positions,
 )
@@ -2428,10 +2429,13 @@ class OneMemberSite:
 
 
 def _same_keyword_value(keyword: str, value: object, other: object) -> bool:
-    """Return whether two values of the schema keyword ``keyword`` are equal, ``enum`` as a set of values."""
+    """Return whether two values of the schema keyword ``keyword`` are equal as JSON, ``enum`` as a set of values.
+
+    JSON equality keeps ``1`` and ``true`` apart, which Python's ``==`` does not.
+    """
     if keyword == "enum" and isinstance(value, list) and isinstance(other, list):
-        return all(item in other for item in value) and all(item in value for item in other)
-    return value == other
+        return {json_value_key(item) for item in value} == {json_value_key(item) for item in other}
+    return json_value_key(value) == json_value_key(other)
 
 
 def intersected_member_row(
