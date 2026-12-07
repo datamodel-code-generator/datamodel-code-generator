@@ -369,6 +369,11 @@ FINALIZE_SEGMENTS: tuple[StepLike[PipelineHost, _FinalizeState[Any]], ...] = (
                 when=lambda self, _: self.data_model_field_type.PREPARE_TYPE_ALIAS_FIELD is not None,
             ),
             PassSpec("finalize_type_alias_users", late(render_prep.finalize_type_alias_users)),
+            PassSpec(
+                "decide_nested_model_default_factories",
+                late(render_prep.decide_nested_model_default_factories),
+                when=lambda self, _: self.use_default_factory_for_optional_nested_models,
+            ),
             PassSpec("build_default_values", late(render_prep.build_default_values)),
             PassSpec(
                 "mark_set_item_models_hashable",
@@ -380,11 +385,6 @@ FINALIZE_SEGMENTS: tuple[StepLike[PipelineHost, _FinalizeState[Any]], ...] = (
                 "finalize_sequence_interface",
                 lambda _, s: render_prep.finalize_sequence_interface(s),
                 when=lambda self, _: self.use_root_model_sequence_interface,
-            ),
-            PassSpec(
-                "decide_nested_model_default_factories",
-                late(render_prep.decide_nested_model_default_factories),
-                when=lambda self, _: self.use_default_factory_for_optional_nested_models,
             ),
             PassSpec(
                 "order_constructor_fields_by_decided_nested_factories",

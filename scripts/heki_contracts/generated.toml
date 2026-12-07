@@ -2384,6 +2384,12 @@ write-universe = ["@write-universe-1"]
 allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataType.kwargs", "@allow-writes-14", "DataType.import_"]
 
 [[effect-boundaries]]
+name = "pass:decide_nested_model_default_factories"
+scopes = ["datamodel_code_generator.parser._passes.render_prep:decide_nested_model_default_factories"]
+write-universe = ["@write-universe-1"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3"]
+
+[[effect-boundaries]]
 name = "pass:build_default_values"
 scopes = ["datamodel_code_generator.parser._passes.render_prep:build_default_values"]
 write-universe = ["@write-universe-1"]
@@ -2410,12 +2416,6 @@ allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_templ
 [[effect-boundaries]]
 name = "pass:finalize_sequence_interface"
 scopes = ["datamodel_code_generator.parser._passes.render_prep:finalize_sequence_interface"]
-write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3"]
-
-[[effect-boundaries]]
-name = "pass:decide_nested_model_default_factories"
-scopes = ["datamodel_code_generator.parser._passes.render_prep:decide_nested_model_default_factories"]
 write-universe = ["@write-universe-1"]
 allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3"]
 

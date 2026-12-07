@@ -1551,7 +1551,8 @@ BUILD_DEFAULT_VALUES = PassDecl(
         "(`read_default`) into the default; else the released row that builds the field's model from one object "
         "default, kept beside the default, which a custom template still reads as the object (`_built_default`); "
         "each field keeps its copy of the types of other fields' types its default names a model or an enum by, which "
-        "its module imports."
+        "its module imports. A field the decided nested factories (decide_nested_model_default_factories, before) "
+        "give a factory has a default an object need not set."
     ),
     condition="an output model type that builds the models of defaults (dataclasses.dataclass)",
     after=(After("finalize_type_alias_users", "the field types and the models their references name are final"),),
@@ -1621,7 +1622,7 @@ DECIDE_NESTED_MODEL_DEFAULT_FACTORIES = PassDecl(
     Phase.RENDER_PREPARATION,
     Scope.GLOBAL,
     PassKind.PLAN,
-    reads=_facts(Fact.DEFAULTS, Fact.FIELD_TYPES, Fact.MODELS_EXIST, RenderFact.MODEL_ORDER),
+    reads=_facts(Fact.FIELD_TYPES, Fact.MODELS_EXIST, RenderFact.MODEL_ORDER),
     condition="use_default_factory_for_optional_nested_models",
     summary=(
         "Decides, from the final model order and reference cycles, the default factories of optional nested models"
@@ -2212,12 +2213,12 @@ PASS_DECLS: tuple[PassDecl, ...] = in_execution_order(
     COLLECT_ALL_MODELS,
     PREPARE_TYPE_ALIAS_FIELDS,
     FINALIZE_TYPE_ALIAS_USERS,
+    DECIDE_NESTED_MODEL_DEFAULT_FACTORIES,
     BUILD_DEFAULT_VALUES,
     MARK_SET_ITEM_MODELS_HASHABLE,
     APPLY_DECIDED_IMPORT_ALIASES,
     FINALIZE_STRUCTURED_IMPORTS,
     FINALIZE_SEQUENCE_INTERFACE,
-    DECIDE_NESTED_MODEL_DEFAULT_FACTORIES,
     ORDER_CONSTRUCTOR_FIELDS_BY_DECIDED_NESTED_FACTORIES,
     FREEZE_FIELD_RENDER_PLANS,
     SNAPSHOT_MODEL_IMPORTS,
