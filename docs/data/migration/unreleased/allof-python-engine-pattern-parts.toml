@@ -67,6 +67,13 @@ options = "*"
 aspects = ["kind", "type", "constraints", "name-added", "name-removed", "payload-verdict", "probe"]
 
 [[change.cells]]
+input = ["tests/data/jsonschema/compound_property_names"]
+backends = "*"
+options = "*"
+aspects = ["kind", "type", "constraints", "name-added", "name-removed", "payload-verdict", "probe"]
+match = "allof_lookbehind:"
+
+[[change.cells]]
 input = [
     "payload:jsonschema/allof_site_constraints_python_engine.json",
     "payload:jsonschema/compound_property_names/allof_lookbehind.json",
