@@ -104,6 +104,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "datamodel_code_generator"
 RELEASE = re.compile(r"\d+(?:\.\d+)+")
 """A base that is a released version, installed from the package index; any other base is a git revision."""
+NAME_SEPARATORS = re.compile(r"[-_.]+")
 TRACEBACK_FRAMES = re.compile(r"^Traceback \(most recent call last\):\n(?:[ \t].*(?:\n|\Z))*", re.MULTILINE)
 PASSED_VARIABLES = (
     "PATH",
@@ -1408,6 +1409,11 @@ def _candidate_packages(candidate: Path) -> tuple[str, list[str]]:
 def _environment_name(base: str, python_version: str, pins: list[str]) -> str:
     key = hashlib.sha256(json.dumps([base, python_version, pins]).encode()).hexdigest()[:12]
     return f"{base}-py{python_version}-{key}"
+
+
+def normalized_name(name: str) -> str:
+    """Return a distribution name as PEP 503 normalizes it: lower case, each run of `-`, `_` and `.` one `-`."""
+    return NAME_SEPARATORS.sub("-", name).lower()
 
 
 def built(root: Path, build: Callable[[], object]) -> Path:

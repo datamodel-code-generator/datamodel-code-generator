@@ -122,6 +122,25 @@ SELECTOR_CASES: dict[str, dict[str, object]] = {
         SELECTOR | {"input": ["tests/data/jsonschema/plain.json", "payload:jsonschema/plain.json"]},
     ),
     "a glob outside every label space is a path": _entry("output-text", SELECTOR | {"input": ["**/plain.json"]}),
+    "requires of one pin": _entry("notice", SELECTOR | {"requires": ["inflect==7.6.0"]}),
+    "requires of pins sorted by name": _entry(
+        "notice", SELECTOR | {"requires": ["black==24.1.0rc1", "inflect==7.6.0", "isort==5.13.2.post1"]}
+    ),
+    "requires as a string": _entry("notice", SELECTOR | {"requires": "inflect==7.6.0"}),
+    "empty requires": _entry("notice", SELECTOR | {"requires": []}),
+    "requires of no strings": _entry("notice", SELECTOR | {"requires": [1]}),
+    "requires of a range and a wildcard": _entry("notice", SELECTOR | {"requires": ["black==24.*", "inflect>=7.6"]}),
+    "requires of names not normalized": _entry(
+        "notice", SELECTOR | {"requires": ["Inflect==7.6.0", "jaraco.functools==4.4.0"]}
+    ),
+    "requires of a local version": _entry("notice", SELECTOR | {"requires": ["inflect==7.6.0+local"]}),
+    "requires not sorted": _entry("notice", SELECTOR | {"requires": ["jaraco-functools==4.4.0", "inflect==7.6.0"]}),
+    "requires of one name twice": _entry("notice", SELECTOR | {"requires": ["inflect==7.5.0", "inflect==7.6.0"]}),
+    "requires of the generator": _entry("notice", SELECTOR | {"requires": ["datamodel-code-generator==0.1.0"]}),
+    "requires of payload cells": _entry(
+        "notice",
+        SELECTOR | {"input": ["payload:jsonschema/*"], "input_file_type": "jsonschema", "requires": ["inflect==7.6.0"]},
+    ),
 }
 
 
@@ -399,6 +418,10 @@ OWNER_CASES: dict[str, tuple[str, str]] = {
     "the list of the builtin templates is a listing": (
         "tests/model/test_compiled_templates.py::test_template_inventory_is_derived_from_all_builtin_sources[client]",
         "model/compiled_templates/template_inventory_is_derived_from_all_builtin_sources[client].txt",
+    ),
+    "the deprecation lists are a listing": (
+        "tests/main/test_main_general.py::test_list_scheduled_deprecations[json]",
+        "main/main_general/list_scheduled_deprecations[json].stdout.txt",
     ),
     "the rendering of real models through the compiled templates stays model output": (
         "tests/model/test_compiled_templates.py::test_model_rendering_uses_generated_renderers_with_real_model_objects",

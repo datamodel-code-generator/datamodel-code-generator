@@ -1,0 +1,6 @@
+{
+ "cells": null,
+ "problems": [
+  "entry x: cells 1: requires is not sorted by name with one pin per name"
+ ]
+}
