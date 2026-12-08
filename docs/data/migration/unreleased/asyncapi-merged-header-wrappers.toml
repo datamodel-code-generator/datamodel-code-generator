@@ -12,8 +12,10 @@ affects = { experimental = ["input-format.asyncapi"], input_file_types = ["async
 covers = [
     "main/asyncapi/main_asyncapi/merge_message_trait_headers_in_schema_format_wrapper_of_another_document.py",
     "main/asyncapi/main_asyncapi/merge_message_trait_headers_in_schema_format_wrappers.py",
+    "main/asyncapi/main_asyncapi/merge_message_trait_headers_of_one_mapped_reference.py",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_merged_trait_headers_external_api.yaml].txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_merged_trait_headers_external_traits.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_merged_trait_headers_mapped_single_layer.yaml].txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_merged_trait_headers_wrapped.yaml].txt",
 ]
 

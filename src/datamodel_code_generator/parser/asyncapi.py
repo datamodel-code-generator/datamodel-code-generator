@@ -684,7 +684,8 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         """Return the schemas of a message: its payload, its headers, those of its traits and its bindings.
 
         Under ``--merge-message-trait-headers`` the headers of a message with two or more sources of them are those of
-        its traits and its own merged in order (``_message_headers``); else row ``legacy-one-inline-trait-headers``.
+        its traits and its own merged in order (``_message_headers``), each read as a header schema is
+        (``_merged_header_layer``); else row ``legacy-one-inline-trait-headers``, where a single source is not read.
         """
         if (schemas := self._follow(message, name, seen_paths, self._iter_message_payload_schemas)) is not None:
             return schemas
@@ -702,7 +703,8 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         trait_headers_name = None if "headers" in message else headers_name
         if self.config.merge_message_trait_headers and len(headers := self._message_headers(message)) > 1:
             trait_headers_name = None
-            if (merged := reduce(partial(_merge_patch, deref=self._dereferenced), headers)) is not None:
+            merged = reduce(partial(_merge_patch, deref=self._dereferenced), map(self._merged_header_layer, headers))
+            if merged is not None:
                 schemas.extend(self._merged_headers_schemas(headers_name, merged, message, path))
         else:
             schemas.extend(self._member_format_schemas(message, "headers", headers_name, path))
@@ -724,12 +726,12 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
 
         Under ``--merge-message-trait-headers`` they are merged in this order (``trait_layers``), a JSON Merge Patch
         each; a trait that is a reference is its target. The message's own headers win under AsyncAPI 2 as well (row
-        ``legacy-own-headers-win-v2``), where AsyncAPI 2 lets each trait's win over the message's. Headers are read as
-        a header schema is (``_merged_header_layer``), so a Multi Format Schema Object merges as the schema it holds.
+        ``legacy-own-headers-win-v2``), where AsyncAPI 2 lets each trait's win over the message's. The layers are as
+        written; only a message with two or more of them reads them (``_merged_header_layer``).
         """
         traits = (self._dereferenced(trait, siblings=True) for trait, _ in _iter_trait_items(message.get("traits"), []))
         layers = trait_layers(message, (trait for trait in traits if isinstance(trait, dict)), own_wins=True)
-        return [self._merged_header_layer(layer["headers"]) for layer in layers if "headers" in layer]
+        return [layer["headers"] for layer in layers if "headers" in layer]
 
     def _merged_header_layer(self, headers: YamlValue) -> YamlValue:
         """Return the headers of a message or trait as they merge, where they are, else as written.

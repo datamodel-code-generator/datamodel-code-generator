@@ -842,6 +842,28 @@ def test_main_asyncapi_merge_message_trait_headers_in_schema_format_wrapper_of_a
     )
 
 
+def test_main_asyncapi_merge_message_trait_headers_of_one_mapped_reference(output_file: Path) -> None:
+    """Import the class a mapped `$ref` names for the one source of a message's headers, without reading its document.
+
+    Only a message with two or more sources of headers merges them under ``--merge-message-trait-headers``; a message
+    whose own headers, or whose one trait's headers, are a reference to a document of ``--external-ref-mapping`` is
+    typed by the import as it is without the option, and the document, which does not exist, is not read (#7395).
+    """
+    run_main_and_assert(
+        input_path=ASYNC_API_DATA_PATH / "merged_trait_headers" / "mapped_single_layer.yaml",
+        output_path=output_file,
+        input_file_type="asyncapi",
+        extra_args=[
+            *PY310_TARGET_ARGS,
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--merge-message-trait-headers",
+            "--external-ref-mapping",
+            "missing.yaml=pkg",
+        ],
+    )
+
+
 def test_main_asyncapi_component_schema_plain_name_anchors(output_file: Path) -> None:
     """Resolve a reference to the plain-name `$id` or `$anchor` of a component schema, as OpenAPI input does (#6841)."""
     run_main_and_assert(
