@@ -313,6 +313,8 @@ named	main/avro/main_avro/fixed_type_overrides_keep_physical_defaults[named].py	
 [test_main_avro_infer_input_file_type]
 	main/avro/main_avro/infer_input_file_type.py	= main/avro/main_avro/constructs.py
 	main/avro/main_avro/infer_input_file_type.py	@python>=3.14	= main/avro/main_avro/constructs@python-ge-3.14.py
+[test_main_avro_model_override_of_the_only_record_skips_its_module_in_a_directory]
+	main/avro/main_avro/model_override_of_the_only_record_skips_its_module_in_a_directory/
 [test_main_avro_named_type_field_defaults]
 default	main/avro/main_avro/named_type_field_defaults[default].py
 ignore-ref-siblings	main/avro/main_avro/named_type_field_defaults[ignore-ref-siblings].py	= main/avro/main_avro/named_type_field_defaults[default].py

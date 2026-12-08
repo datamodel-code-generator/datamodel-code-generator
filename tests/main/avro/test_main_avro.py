@@ -1471,6 +1471,66 @@ def test_main_avro_root_record_type_overrides_write_one_class(
     )
 
 
+def test_main_avro_model_override_of_the_only_record_finds_no_models(
+    tmp_path: Path, output_file: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Stop with "Models not found" when a model-level override replaces the only record of a file (#7812).
+
+    The record is written once, as the root model, so the override leaves nothing to write, as it does for the same
+    JSON Schema document. It no longer writes the original record again under a numbered name.
+    """
+    input_path = tmp_path / "stop.avsc"
+    input_path.write_text(
+        json.dumps({"type": "record", "name": "Stop", "fields": [{"name": "n", "type": "int"}]}), encoding="utf-8"
+    )
+
+    run_main_and_assert(
+        input_path=input_path,
+        output_path=output_file,
+        input_file_type="avro",
+        extra_args=["--type-overrides", json.dumps({"Stop": "builtins.dict"}), "--disable-timestamp"],
+        expected_exit=Exit.ERROR,
+        capsys=capsys,
+        expected_stderr_contains="Models not found in the input data",
+    )
+
+
+def test_main_avro_model_override_of_the_only_record_skips_its_module_in_a_directory(
+    tmp_path: Path, output_dir: Path
+) -> None:
+    """Write no module for an Avro file whose only record a model-level override replaces (#7812).
+
+    The stored output of the directory lists the module of the other file only, as for a directory of JSON Schema
+    documents.
+    """
+    input_dir = tmp_path / "schemas"
+    input_dir.mkdir()
+    for name, field in (("money", "cents"), ("order", "id")):
+        (input_dir / f"{name}.avsc").write_text(
+            json.dumps({
+                "type": "record",
+                "name": name.capitalize(),
+                "fields": [{"name": field, "type": "int"}],
+            }),
+            encoding="utf-8",
+        )
+
+    run_main_and_assert(
+        input_path=input_dir,
+        output_path=output_dir,
+        input_file_type="avro",
+        extra_args=[
+            "--type-overrides",
+            json.dumps({"Money": "decimal.Decimal"}),
+            "--target-python-version",
+            "3.10",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+        ],
+    )
+
+
 def test_main_avro_record_default_with_a_key_the_record_does_not_declare(tmp_path: Path, output_file: Path) -> None:
     """Keep a record default as written when it holds a key that the record does not declare."""
     input_path = tmp_path / "stale_default_key.avsc"
