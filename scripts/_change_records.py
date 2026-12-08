@@ -451,6 +451,7 @@ OWNERS: tuple[tuple[str, str, Owner], ...] = (
     ("tests/main/test_migration_warnings.py::*", "*", Owner.NOTICE),
     ("tests/main/test_main_general.py::test_show_help*", "*", Owner.LISTING),
     ("tests/main/test_main_general.py::test_list_experimental*", "*", Owner.LISTING),
+    ("tests/main/test_main_general.py::test_list_*deprecations*", "*", Owner.LISTING),
     ("tests/main/test_main_general.py::test_invalid_cli_option_suggestions*", "*", Owner.LISTING),
     ("tests/main/test_main_recommend_options.py::*", "*", Owner.LISTING),
     ("tests/main/test_main_write_pyproject_config.py::*", "*", Owner.LISTING),

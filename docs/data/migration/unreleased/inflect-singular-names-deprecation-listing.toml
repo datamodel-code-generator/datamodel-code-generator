@@ -5,5 +5,10 @@ title = "The deprecation registry lists the item name notice"
 summary = "The deprecation registry and its listings name behavior.inflect-singular-names, the notice of the item names that change when inflect leaves the dependencies."
 refs = ["#7900"]
 covers = [
+    "main/main_general/list_deprecations.stdout.txt",
+    "main/main_general/list_deprecations_json.stdout.txt",
+    "main/main_general/list_scheduled_deprecations[json].stdout.txt",
+    "main/main_general/list_scheduled_deprecations[markdown].stdout.txt",
+    "main/main_general/list_scheduled_deprecations[table].stdout.txt",
     "main_kr/output_format_json_list_deprecations.stdout.txt",
 ]
