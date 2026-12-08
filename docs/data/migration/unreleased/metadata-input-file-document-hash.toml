@@ -3,8 +3,8 @@ id = "metadata-input-file-document-hash"
 category = "default-fix"
 title = "The model metadata names the document of a single input file # whether its input type is given or detected"
 summary = "--emit-model-metadata (and generate_with_metadata()) wrote the source_ref of a single input file's document as # when the input type was detected and as <file>#, with its definitions as <file>#/$defs/X, when --input-file-type (or input_file_type=) named it. Both forms now write #, #/$defs/X, #/components/schemas/X or #/definitions/X for every input type (JSON Schema, OpenAPI, AsyncAPI, Avro, XML Schema), so generate_with_metadata() finds root_model for a file given with its input type. A $ref that names the input file by its own name (a.json#/$defs/X, or common.yaml pointing back to api.yaml) is the same document and moves to # too, also under detection. Other files keep their names (b.json#), and directory, list and URL inputs keep theirs. Only source_ref moves: the generated code, source_path, class names and fields are unchanged, and --model-name-map keeps matching the keys it matched."
-refs = ["#1", "#7889"]
-decision = ["#1"]
+refs = ["#7895", "#7889"]
+decision = ["#7895"]
 kind = "default-output"
 action = "review"
 source = "release-note"
