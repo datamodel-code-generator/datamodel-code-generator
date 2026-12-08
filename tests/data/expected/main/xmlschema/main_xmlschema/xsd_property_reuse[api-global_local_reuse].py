@@ -6,14 +6,16 @@ from __future__ import annotations
 from pydantic import BaseModel, Field, RootModel, conint
 
 
+class Code(RootModel[conint(ge=-2147483648, le=2147483647)]):
+    root: conint(ge=-2147483648, le=2147483647) = Field(..., title='Code')
+
+
 class Root(BaseModel):
-    code: conint(ge=-2147483648, le=2147483647)
+    code: list[Code | conint(ge=-2147483648, le=2147483647)] = Field(
+        ..., max_length=2, min_length=2
+    )
 
 
 class Model(BaseModel):
     code: conint(ge=-2147483648, le=2147483647) = Field(..., title='Code')
     root: Root = Field(..., title='Root')
-
-
-class Code(RootModel[conint(ge=-2147483648, le=2147483647)]):
-    root: conint(ge=-2147483648, le=2147483647) = Field(..., title='Code')

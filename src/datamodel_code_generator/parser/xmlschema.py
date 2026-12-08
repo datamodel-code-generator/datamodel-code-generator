@@ -118,9 +118,99 @@ class _OccurrenceContext(NamedTuple):
     repeating: bool = False
     min_items: int | None = None
     max_items: int | None = 1  # Multiplicative identity; None denotes an unbounded maximum.
+    path: tuple[ET.Element, ...] = ()
 
 
 DEFAULT_OCCURRENCE = _OccurrenceContext()
+
+
+class _ElementDeclaration(NamedTuple):
+    """One declaration of an element name in a content model, as the particle walk reads it.
+
+    ``path`` holds the particles and group references from the content model down to the declaration, ``schema`` the
+    property schema of the declaration alone, ``required`` whether every document holds the element, and
+    ``expanded_name`` the namespace and local name of the XML element it declares.
+    """
+
+    path: tuple[ET.Element, ...]
+    schema: JsonSchema
+    required: bool
+    expanded_name: QNameKey
+
+
+def _occurs_array_schema(items: JsonSchema, minimum: int, maximum: int | None) -> JsonSchema:
+    """Return the list schema of an element that occurs ``minimum`` to ``maximum`` times (None: unbounded)."""
+    array_schema: JsonSchema = {"type": "array", "items": items}
+    if minimum:
+        array_schema["minItems"] = minimum
+    if maximum is not None:
+        array_schema["maxItems"] = maximum
+    array_schema[INTERNAL_OCCURS_ARRAY] = True
+    return array_schema
+
+
+def _is_occurs_array(schema: JsonSchema) -> bool:
+    """Whether a property schema is the list that minOccurs and maxOccurs make, not a list-typed value."""
+    return schema.get("type") == "array" and bool(schema.get(INTERNAL_OCCURS_ARRAY))
+
+
+def _declaration_count(declaration: _ElementDeclaration) -> tuple[int, int | None]:
+    """How many values one declaration adds to a document: the minimum and the maximum, None when unbounded.
+
+    The minimum of a list counts only where the declaration is required: its minItems holds when the element occurs,
+    and a choice or an optional particle above it may leave the element out.
+    """
+    schema = declaration.schema
+    if _is_occurs_array(schema):
+        return (schema.get("minItems", 0) if declaration.required else 0), schema.get("maxItems")
+    return int(declaration.required), 1
+
+
+def _particle_count(declarations: Sequence[_ElementDeclaration], depth: int) -> tuple[int, int | None]:
+    """How many values the declarations below one particle add up to: the minimum and the maximum, None when unbounded.
+
+    The declarations share their path up to ``depth``. A choice holds one of its branches, so it takes the smallest
+    minimum and the largest maximum of the branches that declare the name; a sequence, an all group and a group
+    reference hold all of theirs, so they add the counts up. Each count already holds the occurs of every particle
+    above its declaration, a factor that both the sums and the choice's minimum and maximum keep.
+    """
+    counts: list[tuple[int, int | None]] = []
+    branches: dict[int, list[_ElementDeclaration]] = {}
+    for declaration in declarations:
+        if len(declaration.path) == depth:
+            counts.append(_declaration_count(declaration))
+        else:
+            branches.setdefault(id(declaration.path[depth]), []).append(declaration)
+    counts.extend(_particle_count(branch, depth + 1) for branch in branches.values())
+    minimums = [minimum for minimum, _ in counts]
+    maximums = [maximum for _, maximum in counts if maximum is not None]
+    unbounded = len(maximums) < len(counts)
+    if depth and _is_xsd_element(declarations[0].path[depth - 1], "choice"):
+        return min(minimums), None if unbounded else max(maximums)
+    return sum(minimums), None if unbounded else sum(maximums)
+
+
+def _fold_declarations(declarations: Sequence[_ElementDeclaration]) -> JsonSchema:
+    """Return the property schema that holds every declaration of one element name in a content model.
+
+    Declarations of other XML names under the same local name (another namespace or form) give way to the last one,
+    as one property holds one XML name. The declarations of the last one's name that a document can hold together
+    are one list with the bounds they add up to, the schema minOccurs and maxOccurs give one declaration; alternatives
+    in a choice hold one value and keep the last declaration's schema.
+    """
+    last = declarations[-1]
+    kept = [declaration for declaration in declarations if declaration.expanded_name == last.expanded_name]
+    if len(kept) == 1:
+        return last.schema
+    minimum, maximum = _particle_count(kept, 0)
+    if maximum is not None and maximum <= 1 and not any(_is_occurs_array(declaration.schema) for declaration in kept):
+        return last.schema
+    items: list[JsonSchema] = []
+    for declaration in kept:
+        item = declaration.schema["items"] if _is_occurs_array(declaration.schema) else declaration.schema
+        if item not in items:
+            items.append(item)
+    return _occurs_array_schema(items[0] if len(items) == 1 else {"anyOf": items}, minimum, maximum)
 
 
 class _Occurs(NamedTuple):
@@ -486,6 +576,7 @@ class _XMLSchemaConverter:
         self.local_elements: set[QNameKey] = set()
         self._loaded_locations: set[tuple[Path, str | None]] = set()
         self._element_namespaces: dict[int, dict[str, str]] = {}
+        self._local_element_keys: dict[int, QNameKey] = {}
         self._building_definitions: set[DefinitionKey] = set()
         self._built_definitions: dict[DefinitionKey, JsonSchema] = {}
         self._definitions: dict[str, JsonSchema] = {}
@@ -716,9 +807,15 @@ class _XMLSchemaConverter:
             if _is_xsd_element(child, "redefine", "override"):
                 self._collect_schema_declarations(child, schema_namespace, replace=True, is_root=is_root)
         self._collect_schema_declarations(root, schema_namespace, replace=False, is_root=is_root)
+        global_declarations = {id(child) for child in root}
         for child in root.iter():
-            if _is_xsd_element(child, "element") and (ref := child.get("ref")):
+            if not _is_xsd_element(child, "element"):
+                continue
+            if ref := child.get("ref"):
                 self.referenced_elements.add(self._qname_key(ref, child))
+            elif (name := child.get("name")) and id(child) not in global_declarations:
+                qualified = (child.get("form") or root.get("elementFormDefault")) == "qualified"
+                self._local_element_keys[id(child)] = (schema_namespace if qualified else None, name)
 
     def _collect_schema_declarations(
         self,
@@ -908,15 +1005,8 @@ class _XMLSchemaConverter:
         if not occurs.repeats:
             return schema
         min_occurs = (_safe_int(occurs.min_occurs) or 0) if occurs.min_occurs else 1
-        array_schema: JsonSchema = {"type": "array", "items": schema}
-        if min_occurs:
-            array_schema["minItems"] = min_occurs
-        if (max_occurs := cast("str", occurs.max_occurs)) != UNBOUNDED:  # a repeating particle writes maxOccurs
-            max_items = _safe_int(max_occurs)
-            if max_items is not None:
-                array_schema["maxItems"] = max_items
-        array_schema[INTERNAL_OCCURS_ARRAY] = True
-        return array_schema
+        max_occurs = cast("str", occurs.max_occurs)  # a repeating particle writes maxOccurs
+        return _occurs_array_schema(schema, min_occurs, None if max_occurs == UNBOUNDED else _safe_int(max_occurs))
 
     def _convert_simple_type(self, simple_type: ET.Element) -> JsonSchema:
         schema: JsonSchema
@@ -1097,9 +1187,15 @@ class _XMLSchemaConverter:
         *,
         mixed_owners: tuple[ET.Element, ...] | None = None,
     ) -> JsonSchema:
-        schema: JsonSchema = {"type": "object", "properties": {}}
+        properties: JsonSchema = {}
+        schema: JsonSchema = {"type": "object", "properties": properties}
         self._apply_open_content(owner, schema)
-        self._apply_model_group(owner, schema)
+        declarations: dict[str, list[_ElementDeclaration]] = {}
+        self._apply_model_group(owner, schema, declarations)
+        for name, name_declarations in declarations.items():
+            properties[name] = _fold_declarations(name_declarations)
+            if any(declaration.required for declaration in name_declarations):
+                schema.setdefault("required", []).append(name)
         self._apply_attributes(owner, schema)
         if mixed_owners:
             mixed_owner, *additional_owners = mixed_owners
@@ -1216,33 +1312,48 @@ class _XMLSchemaConverter:
         self,
         owner: ET.Element,
         schema: JsonSchema,
+        declarations: dict[str, list[_ElementDeclaration]],
         *,
         occurrence: _OccurrenceContext = DEFAULT_OCCURRENCE,
         particle: bool = False,
     ) -> None:
         for child in owner:
             if _is_xsd_element(child, "sequence", "all", "choice"):
-                self._apply_particle(child, schema, occurrence=occurrence)
+                self._apply_particle(child, schema, declarations, occurrence=occurrence)
             elif _is_xsd_element(child, "group"):
-                self._apply_group(child, schema, occurrence=occurrence)
+                self._apply_group(child, schema, declarations, occurrence=occurrence)
             elif particle and _is_xsd_element(child, "element"):
-                self._add_property_from_element(child, schema, occurrence=occurrence)
+                self._add_property_from_element(child, declarations, occurrence=occurrence)
             elif particle and _is_xsd_element(child, "any") and _occurs(child).may_occur:
                 schema["additionalProperties"] = True
 
-    def _apply_particle(self, particle: ET.Element, schema: JsonSchema, *, occurrence: _OccurrenceContext) -> None:
+    def _apply_particle(
+        self,
+        particle: ET.Element,
+        schema: JsonSchema,
+        declarations: dict[str, list[_ElementDeclaration]],
+        *,
+        occurrence: _OccurrenceContext,
+    ) -> None:
         if (child_occurrence := self._child_occurrence(particle, occurrence)) is not None:
-            self._apply_model_group(particle, schema, occurrence=child_occurrence, particle=True)
+            self._apply_model_group(particle, schema, declarations, occurrence=child_occurrence, particle=True)
 
-    def _apply_group(self, group: ET.Element, schema: JsonSchema, *, occurrence: _OccurrenceContext) -> None:
+    def _apply_group(
+        self,
+        group: ET.Element,
+        schema: JsonSchema,
+        declarations: dict[str, list[_ElementDeclaration]],
+        *,
+        occurrence: _OccurrenceContext,
+    ) -> None:
         if (child_occurrence := self._child_occurrence(group, occurrence)) is None:
             return
         if not (ref := group.get("ref")):
-            self._apply_particle(group, schema, occurrence=child_occurrence)
+            self._apply_particle(group, schema, declarations, occurrence=child_occurrence)
             return
         with self._redefinable("group", self.groups, ref, group) as target:
             if target is not None:
-                self._apply_model_group(target, schema, occurrence=child_occurrence)
+                self._apply_model_group(target, schema, declarations, occurrence=child_occurrence)
 
     def _child_occurrence(self, owner: ET.Element, occurrence: _OccurrenceContext) -> _OccurrenceContext | None:
         """Combine a particle's or group's occurs with its parent's; None when it may not occur."""
@@ -1256,7 +1367,11 @@ class _XMLSchemaConverter:
         )
         max_items = self._combine_max_items(occurrence.max_items, occurs.max_occurs if repeating else None)
         return _OccurrenceContext(
-            required, occurrence.repeating or repeating, min_items if required else None, max_items
+            required,
+            occurrence.repeating or repeating,
+            min_items if required else None,
+            max_items,
+            (*occurrence.path, owner),
         )
 
     @contextlib.contextmanager
@@ -1277,7 +1392,7 @@ class _XMLSchemaConverter:
     def _add_property_from_element(
         self,
         element: ET.Element,
-        schema: JsonSchema,
+        declarations: dict[str, list[_ElementDeclaration]],
         *,
         occurrence: _OccurrenceContext,
     ) -> None:
@@ -1287,7 +1402,6 @@ class _XMLSchemaConverter:
         name = element.get("name") or _local_name(element.get("ref", ""))
         if not name:
             return
-        properties = schema.setdefault("properties", {})
         property_schema = self._convert_element(element)
         if occurrence.repeating:
             property_schema = self._repeat_property_schema(
@@ -1295,9 +1409,16 @@ class _XMLSchemaConverter:
                 min_items=None if occurs.optional else occurrence.min_items,
                 max_items=occurrence.max_items,
             )
-        properties[name] = property_schema
-        if occurrence.required and not occurs.optional:
-            schema.setdefault("required", []).append(name)
+        expanded_name = (
+            self._resolve_key(ref, self.elements, element=element)
+            if (ref := element.get("ref"))
+            else self._local_element_keys[id(element)]
+        )
+        declarations.setdefault(name, []).append(
+            _ElementDeclaration(
+                occurrence.path, property_schema, occurrence.required and not occurs.optional, expanded_name
+            )
+        )
 
     def _apply_attributes(
         self, owner: ET.Element, schema: JsonSchema, *, inherited_required: frozenset[str] | None = None
@@ -1411,7 +1532,7 @@ class _XMLSchemaConverter:
         min_items: int | None,
         max_items: int | None,
     ) -> JsonSchema:
-        occurs_array = schema.get("type") == "array" and schema.get(INTERNAL_OCCURS_ARRAY)
+        occurs_array = _is_occurs_array(schema)
         if not occurs_array:
             array_schema: JsonSchema = {"type": "array", "items": schema, INTERNAL_OCCURS_ARRAY: True}
         else:

@@ -1544,5 +1544,445 @@
         "valid": false
       }
     ]
+  },
+  {
+    "name": "repeated_name_sequence",
+    "samples": [
+      {
+        "xml": "<Root><item>x</item><other>x</other><item>x</item></Root>",
+        "data": {
+          "item": [
+            "x",
+            "x"
+          ],
+          "other": "x"
+        },
+        "valid": true
+      },
+      {
+        "xml": "<Root><item>x</item><other>x</other></Root>",
+        "data": {
+          "item": [
+            "x"
+          ],
+          "other": "x"
+        },
+        "valid": false
+      },
+      {
+        "xml": "<Root><item>x</item><other>x</other><item>x</item><item>x</item></Root>",
+        "data": {
+          "item": [
+            "x",
+            "x",
+            "x"
+          ],
+          "other": "x"
+        },
+        "valid": false
+      },
+      {
+        "xml": "<Root><item>x</item><other>x</other></Root>",
+        "data": {
+          "item": "x",
+          "other": "x"
+        },
+        "valid": false
+      }
+    ]
+  },
+  {
+    "name": "repeated_name_nested",
+    "samples": [
+      {
+        "xml": "<Root><item>x</item><other>x</other><item>x</item></Root>",
+        "data": {
+          "item": [
+            "x",
+            "x"
+          ],
+          "other": "x"
+        },
+        "valid": true
+      },
+      {
+        "xml": "<Root><item>x</item><other>x</other></Root>",
+        "data": {
+          "item": [
+            "x"
+          ],
+          "other": "x"
+        },
+        "valid": false
+      }
+    ]
+  },
+  {
+    "name": "repeated_name_group",
+    "samples": [
+      {
+        "xml": "<Root><item>x</item><sep>x</sep><item>x</item></Root>",
+        "data": {
+          "item": [
+            "x",
+            "x"
+          ],
+          "sep": "x"
+        },
+        "valid": true
+      },
+      {
+        "xml": "<Root><item>x</item><sep>x</sep></Root>",
+        "data": {
+          "item": [
+            "x"
+          ],
+          "sep": "x"
+        },
+        "valid": false
+      }
+    ]
+  },
+  {
+    "name": "repeated_name_optional",
+    "samples": [
+      {
+        "xml": "<Root><item>x</item><other>x</other><item>x</item></Root>",
+        "data": {
+          "item": [
+            "x",
+            "x"
+          ],
+          "other": "x"
+        },
+        "valid": true
+      },
+      {
+        "xml": "<Root><item>x</item><other>x</other></Root>",
+        "data": {
+          "item": [
+            "x"
+          ],
+          "other": "x"
+        },
+        "valid": true
+      },
+      {
+        "xml": "<Root><other>x</other></Root>",
+        "data": {
+          "other": "x"
+        },
+        "valid": false
+      }
+    ]
+  },
+  {
+    "name": "repeated_name_both_optional",
+    "samples": [
+      {
+        "xml": "<Root><item>x</item><other>x</other><item>x</item></Root>",
+        "data": {
+          "item": [
+            "x",
+            "x"
+          ],
+          "other": "x"
+        },
+        "valid": true
+      },
+      {
+        "xml": "<Root><other>x</other></Root>",
+        "data": {
+          "other": "x"
+        },
+        "valid": true
+      },
+      {
+        "xml": "<Root><item>x</item><other>x</other></Root>",
+        "data": {
+          "item": [
+            "x"
+          ],
+          "other": "x"
+        },
+        "valid": true
+      },
+      {
+        "xml": "<Root><item>x</item><other>x</other><item>x</item><item>x</item></Root>",
+        "data": {
+          "item": [
+            "x",
+            "x",
+            "x"
+          ],
+          "other": "x"
+        },
+        "valid": false
+      }
+    ]
+  },
+  {
+    "name": "repeated_name_repeated_sequence",
+    "samples": [
+      {
+        "xml": "<Root><item>x</item><other>x</other><item>x</item></Root>",
+        "data": {
+          "item": [
+            "x",
+            "x"
+          ],
+          "other": [
+            "x"
+          ]
+        },
+        "valid": true
+      },
+      {
+        "xml": "<Root><item>x</item><other>x</other><item>x</item><item>x</item><other>x</other><item>x</item><item>x</item><other>x</other><item>x</item></Root>",
+        "data": {
+          "item": [
+            "x",
+            "x",
+            "x",
+            "x",
+            "x",
+            "x"
+          ],
+          "other": [
+            "x",
+            "x",
+            "x"
+          ]
+        },
+        "valid": true
+      },
+      {
+        "xml": "<Root><item>x</item><other>x</other><item>x</item><item>x</item><other>x</other><item>x</item><item>x</item><other>x</other><item>x</item><item>x</item><other>x</other><item>x</item></Root>",
+        "data": {
+          "item": [
+            "x",
+            "x",
+            "x",
+            "x",
+            "x",
+            "x",
+            "x",
+            "x"
+          ],
+          "other": [
+            "x",
+            "x",
+            "x",
+            "x"
+          ]
+        },
+        "valid": false
+      }
+    ]
+  },
+  {
+    "name": "repeated_name_choice",
+    "samples": [
+      {
+        "xml": "<Root><p>x</p><p>x</p></Root>",
+        "data": {
+          "p": [
+            "x",
+            "x"
+          ]
+        },
+        "valid": true
+      },
+      {
+        "xml": "<Root><p>x</p><q>x</q></Root>",
+        "data": {
+          "p": [
+            "x"
+          ],
+          "q": "x"
+        },
+        "valid": true
+      },
+      {
+        "xml": "<Root><q>x</q></Root>",
+        "data": {
+          "q": "x"
+        },
+        "valid": false
+      }
+    ]
+  },
+  {
+    "name": "repeated_name_choice_branches",
+    "samples": [
+      {
+        "xml": "<Root><b>x</b><v>1</v><v>1</v></Root>",
+        "data": {
+          "b": "x",
+          "v": [
+            1,
+            1
+          ]
+        },
+        "valid": true
+      },
+      {
+        "xml": "<Root><a>x</a><v>1</v></Root>",
+        "data": {
+          "a": "x",
+          "v": [
+            1
+          ]
+        },
+        "valid": true
+      },
+      {
+        "xml": "<Root><b>x</b></Root>",
+        "data": {
+          "b": "x"
+        },
+        "valid": true
+      },
+      {
+        "xml": "<Root><b>x</b><v>1</v><v>1</v><v>1</v><v>1</v></Root>",
+        "data": {
+          "b": "x",
+          "v": [
+            1,
+            1,
+            1,
+            1
+          ]
+        },
+        "valid": false
+      }
+    ]
+  },
+  {
+    "name": "repeated_name_choice_run",
+    "samples": [
+      {
+        "xml": "<Root><table>x</table><sep>x</sep><p>x</p></Root>",
+        "data": {
+          "table": "x",
+          "sep": "x",
+          "p": [
+            "x"
+          ]
+        },
+        "valid": true
+      },
+      {
+        "xml": "<Root><p>x</p><sep>x</sep><p>x</p></Root>",
+        "data": {
+          "p": [
+            "x",
+            "x"
+          ],
+          "sep": "x"
+        },
+        "valid": true
+      },
+      {
+        "xml": "<Root><p>x</p><p>x</p><sep>x</sep><p>x</p></Root>",
+        "data": {
+          "p": [
+            "x",
+            "x",
+            "x"
+          ],
+          "sep": "x"
+        },
+        "valid": true
+      },
+      {
+        "xml": "<Root><table>x</table><sep>x</sep></Root>",
+        "data": {
+          "table": "x",
+          "sep": "x"
+        },
+        "valid": false
+      }
+    ]
+  },
+  {
+    "name": "repeated_name_optional_block",
+    "samples": [
+      {
+        "xml": "<Root><sep>x</sep><item>x</item></Root>",
+        "data": {
+          "sep": "x",
+          "item": [
+            "x"
+          ]
+        },
+        "valid": true
+      },
+      {
+        "xml": "<Root><head>x</head><item>x</item><sep>x</sep><item>x</item></Root>",
+        "data": {
+          "head": "x",
+          "item": [
+            "x",
+            "x"
+          ],
+          "sep": "x"
+        },
+        "valid": true
+      },
+      {
+        "xml": "<Root><head>x</head><item>x</item><item>x</item><sep>x</sep><item>x</item></Root>",
+        "data": {
+          "head": "x",
+          "item": [
+            "x",
+            "x",
+            "x"
+          ],
+          "sep": "x"
+        },
+        "valid": true
+      },
+      {
+        "xml": "<Root><head>x</head><sep>x</sep></Root>",
+        "data": {
+          "head": "x",
+          "sep": "x"
+        },
+        "valid": false
+      }
+    ]
+  },
+  {
+    "name": "repeated_name_group_anonymous_type",
+    "samples": [
+      {
+        "xml": "<Root><addr><street>x</street></addr><sep>x</sep><addr><street>x</street></addr></Root>",
+        "data": {
+          "addr": [
+            {
+              "street": "x"
+            },
+            {
+              "street": "x"
+            }
+          ],
+          "sep": "x"
+        },
+        "valid": true
+      },
+      {
+        "xml": "<Root><addr><street>x</street></addr><sep>x</sep></Root>",
+        "data": {
+          "addr": [
+            {
+              "street": "x"
+            }
+          ],
+          "sep": "x"
+        },
+        "valid": false
+      }
+    ]
   }
 ]

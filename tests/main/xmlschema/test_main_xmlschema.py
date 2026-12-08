@@ -1185,6 +1185,7 @@ XSD_PROPERTY_CONTROLS = (
     "repeated_refs",
     "group_reuse",
     "choice_reuse",
+    "choice_ref_local",
     "inherited_override",
     "nested_scope",
     "simple_content",
@@ -1223,10 +1224,15 @@ def test_native_xsd_property_names(name: str) -> None:
         schema.assertValid(etree.parse(str(invalid)))
 
 
-@pytest.mark.parametrize("name", [*XSD_PROPERTY_CONTROLS, "unused"])
+@pytest.mark.parametrize("name", [*XSD_PROPERTY_CONTROLS, "element_attribute", "unused"])
 @pytest.mark.parametrize("entrypoint", ["cli", "api"])
 def test_xsd_property_reuse(name: str, entrypoint: str, output_file: Path) -> None:
-    """Preserve baseline output for legal reuse, scope changes, and ordinary fields."""
+    """Hold every value of an element name declared more than once in one field, and keep scope and ordinary fields.
+
+    Declarations a document holds together (a repeated ``ref``, a group used twice, a ``ref`` beside a local
+    declaration) are one list field with the bounds they add up to (#7717); alternatives in a ``choice`` stay one
+    single-value field, also when their schemas differ, and an attribute of the same name still takes the field.
+    """
     source = XML_SCHEMA_DATA_PATH / "field_name_collisions" / f"{name}.xsd"
     if entrypoint == "cli":
         run_main_and_assert(

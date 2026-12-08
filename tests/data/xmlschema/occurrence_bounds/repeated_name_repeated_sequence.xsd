@@ -1,0 +1,1 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="Root"><xs:complexType><xs:sequence maxOccurs="3"><xs:element name="item" type="xs:string"/><xs:element name="other" type="xs:string"/><xs:element name="item" type="xs:string"/></xs:sequence></xs:complexType></xs:element></xs:schema>

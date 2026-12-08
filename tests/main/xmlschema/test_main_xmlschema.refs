@@ -192,6 +192,28 @@ occurrence_bounds-nested_unbounded_finite-api	main/xmlschema/main_xmlschema/xmls
 occurrence_bounds-nested_unbounded_finite-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-nested_unbounded_finite-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-nested_unbounded_finite-api].py
 occurrence_bounds-ref_unbounded_finite-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-ref_unbounded_finite-api].py
 occurrence_bounds-ref_unbounded_finite-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-ref_unbounded_finite-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-ref_unbounded_finite-api].py
+occurrence_bounds-repeated_name_both_optional-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_both_optional-api].py
+occurrence_bounds-repeated_name_both_optional-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_both_optional-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_both_optional-api].py
+occurrence_bounds-repeated_name_choice-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_choice-api].py
+occurrence_bounds-repeated_name_choice-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_choice-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_choice-api].py
+occurrence_bounds-repeated_name_choice_branches-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_choice_branches-api].py
+occurrence_bounds-repeated_name_choice_branches-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_choice_branches-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_choice_branches-api].py
+occurrence_bounds-repeated_name_choice_run-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_choice_run-api].py
+occurrence_bounds-repeated_name_choice_run-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_choice_run-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_choice_run-api].py
+occurrence_bounds-repeated_name_group-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_group-api].py
+occurrence_bounds-repeated_name_group-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_group-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_group-api].py
+occurrence_bounds-repeated_name_group_anonymous_type-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_group_anonymous_type-api].py
+occurrence_bounds-repeated_name_group_anonymous_type-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_group_anonymous_type-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_group_anonymous_type-api].py
+occurrence_bounds-repeated_name_nested-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_nested-api].py
+occurrence_bounds-repeated_name_nested-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_nested-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_nested-api].py
+occurrence_bounds-repeated_name_optional-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_optional-api].py
+occurrence_bounds-repeated_name_optional-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_optional-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_optional-api].py
+occurrence_bounds-repeated_name_optional_block-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_optional_block-api].py
+occurrence_bounds-repeated_name_optional_block-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_optional_block-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_optional_block-api].py
+occurrence_bounds-repeated_name_repeated_sequence-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_repeated_sequence-api].py
+occurrence_bounds-repeated_name_repeated_sequence-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_repeated_sequence-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_repeated_sequence-api].py
+occurrence_bounds-repeated_name_sequence-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_sequence-api].py
+occurrence_bounds-repeated_name_sequence-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_sequence-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-repeated_name_sequence-api].py
 occurrence_bounds-sequence_0_2-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-sequence_0_2-api].py
 occurrence_bounds-sequence_0_2-cli	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-sequence_0_2-cli].py	= main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-sequence_0_2-api].py
 occurrence_bounds-sequence_1_1-api	main/xmlschema/main_xmlschema/xmlschema_composed_content[occurrence_bounds-sequence_1_1-api].py
@@ -398,9 +420,11 @@ cli-DataModelType.TypingTypedDict	main/xmlschema/main_xmlschema/xsd_ordinary_fie
 cli-DataModelType.TypingTypedDict	main/xmlschema/main_xmlschema/xsd_ordinary_fields_runtime[cli-DataModelType.TypingTypedDict].typeddict_item.txt	?	= main/xmlschema/main_xmlschema/xsd_ordinary_fields_runtime[api-DataModelType.DataclassesDataclass].txt
 [test_xsd_property_reuse]
 api-chameleon_reuse	main/xmlschema/main_xmlschema/xsd_property_reuse[api-chameleon_reuse].py
+api-choice_ref_local	main/xmlschema/main_xmlschema/xsd_property_reuse[api-choice_ref_local].py
 api-choice_reuse	main/xmlschema/main_xmlschema/xsd_property_reuse[api-choice_reuse].py
 api-default_namespace_alias_reuse	main/xmlschema/main_xmlschema/xsd_property_reuse[api-default_namespace_alias_reuse].py
 api-default_namespace_reuse	main/xmlschema/main_xmlschema/xsd_property_reuse[api-default_namespace_reuse].py
+api-element_attribute	main/xmlschema/main_xmlschema/xsd_property_reuse[api-element_attribute].py
 api-empty_namespace_reuse	main/xmlschema/main_xmlschema/xsd_property_reuse[api-empty_namespace_reuse].py
 api-global_elements	main/xmlschema/main_xmlschema/xsd_property_reuse[api-global_elements].py
 api-global_local_reuse	main/xmlschema/main_xmlschema/xsd_property_reuse[api-global_local_reuse].py
@@ -412,9 +436,11 @@ api-repeated_refs	main/xmlschema/main_xmlschema/xsd_property_reuse[api-repeated_
 api-simple_content	main/xmlschema/main_xmlschema/xsd_property_reuse[api-simple_content].py
 api-unused	main/xmlschema/main_xmlschema/xsd_property_reuse[api-unused].py
 cli-chameleon_reuse	main/xmlschema/main_xmlschema/xsd_property_reuse[cli-chameleon_reuse].py	= main/xmlschema/main_xmlschema/xsd_property_reuse[api-chameleon_reuse].py
+cli-choice_ref_local	main/xmlschema/main_xmlschema/xsd_property_reuse[cli-choice_ref_local].py	= main/xmlschema/main_xmlschema/xsd_property_reuse[api-choice_ref_local].py
 cli-choice_reuse	main/xmlschema/main_xmlschema/xsd_property_reuse[cli-choice_reuse].py	= main/xmlschema/main_xmlschema/xsd_property_reuse[api-choice_reuse].py
 cli-default_namespace_alias_reuse	main/xmlschema/main_xmlschema/xsd_property_reuse[cli-default_namespace_alias_reuse].py	= main/xmlschema/main_xmlschema/xsd_property_reuse[api-default_namespace_alias_reuse].py
 cli-default_namespace_reuse	main/xmlschema/main_xmlschema/xsd_property_reuse[cli-default_namespace_reuse].py	= main/xmlschema/main_xmlschema/xsd_property_reuse[api-default_namespace_reuse].py
+cli-element_attribute	main/xmlschema/main_xmlschema/xsd_property_reuse[cli-element_attribute].py	= main/xmlschema/main_xmlschema/xsd_property_reuse[api-element_attribute].py
 cli-empty_namespace_reuse	main/xmlschema/main_xmlschema/xsd_property_reuse[cli-empty_namespace_reuse].py	= main/xmlschema/main_xmlschema/xsd_property_reuse[api-empty_namespace_reuse].py
 cli-global_elements	main/xmlschema/main_xmlschema/xsd_property_reuse[cli-global_elements].py	= main/xmlschema/main_xmlschema/xsd_property_reuse[api-global_elements].py
 cli-global_local_reuse	main/xmlschema/main_xmlschema/xsd_property_reuse[cli-global_local_reuse].py	= main/xmlschema/main_xmlschema/xsd_property_reuse[api-global_local_reuse].py

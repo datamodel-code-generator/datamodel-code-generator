@@ -1,0 +1,4 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:element name="code" type="xs:int"/>
+  <xs:element name="root"><xs:complexType><xs:choice><xs:sequence><xs:element name="left"/><xs:element ref="code"/></xs:sequence><xs:sequence><xs:element name="right"/><xs:element name="code" type="xs:int" default="0"/></xs:sequence></xs:choice></xs:complexType></xs:element>
+</xs:schema>

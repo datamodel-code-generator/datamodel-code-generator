@@ -1,0 +1,1 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:group name="Entry"><xs:sequence><xs:element name="item" type="xs:string"/></xs:sequence></xs:group><xs:element name="Root"><xs:complexType><xs:sequence><xs:group ref="Entry"/><xs:element name="sep" type="xs:string"/><xs:group ref="Entry"/></xs:sequence></xs:complexType></xs:element></xs:schema>

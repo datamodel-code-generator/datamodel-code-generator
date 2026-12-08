@@ -85,10 +85,17 @@ This does not add generated validators or change the Pydantic requirement for ot
 XSD inputs or input formats. Upgrading only the environment that runs
 datamodel-code-generator does not upgrade the generated code's runtime.
 
-Python properties use XML local names. Generation fails when distinct XML names
-would overwrite the same property, such as an element and attribute named `code`,
-or elements named `code` in different namespaces. Repeated uses of the same XML
-name remain supported.
+Python properties use XML local names. An element declared more than once in a
+content model that can hold it more than once (twice in a `sequence`, in a group
+used twice, or as a `ref` beside a local declaration) is one list field that holds
+every value, with the bounds the declarations add up to, as for one declaration
+with `minOccurs` and `maxOccurs`. Its item class is named as for `maxOccurs`
+(`AddrItem` for an anonymous type of `addr`). Declarations in different branches
+of a `choice` are alternatives: the field holds as many values as the largest
+branch, so it stays a single-value field when each branch holds one. Distinct XML
+names with one local name,
+such as an element and attribute named `code`, or elements named `code` in
+different namespaces, share one property that keeps the last declaration.
 
 ## 📖 See Also
 
