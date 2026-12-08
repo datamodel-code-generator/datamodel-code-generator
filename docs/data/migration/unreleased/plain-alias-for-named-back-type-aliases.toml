@@ -51,10 +51,12 @@ input = [
     "tests/data/jsonschema/recursive_model_alias_kept.json",
     "tests/data/jsonschema/recursive_model_alias_named_back.json",
     "tests/data/jsonschema/recursive_model_alias_named_back_after.json",
+    "tests/data/openapi/collapse_shared_nullable_members.yaml",
     "tests/data/openapi/cross_module_evaluated_alias.yaml",
     "tests/data/openapi/cross_module_evaluated_alias_other_import.yaml",
     "tests/data/openapi/cross_module_evaluated_alias_own_name.yaml",
     "tests/data/openapi/cross_module_evaluated_alias_same_import.yaml",
+    "tests/data/openapi/ref_siblings_recursive_target",
 ]
 backends = ["pydantic_v2.dataclass"]
 options = [["--preset", "standard-py310-20261206"], ["--preset", "standard-py314-20261206"], ["--preset", "practical-py310-20261206"], ["--preset", "practical-py314-20261206"]]
