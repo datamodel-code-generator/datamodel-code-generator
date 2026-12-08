@@ -62,8 +62,11 @@ def _inflect_singular_noun(text: str) -> str | Literal[False]:
     return import_module("inflect").engine().singular_noun(text)
 
 
-def warn_singular_name_changes(changes: Mapping[str, tuple[str, str]]) -> None:
-    """Warn of the names whose item model the built-in rules name otherwise: each with its name now and then."""
-    if changes:
-        listed = "; ".join(f"{name} gives {now} now and {then} then" for name, (now, then) in sorted(changes.items()))
+def warn_singular_name_changes(changes: Mapping[str | None, Mapping[str, tuple[str, str]]]) -> None:
+    """Warn of the names whose item model the built-in rules name otherwise: each with its name now and then.
+
+    ``changes`` holds them by the path of the model that asked for each (``ModelResolver.singular_name_changes``).
+    """
+    if named := {name: change for by_name in changes.values() for name, change in by_name.items()}:
+        listed = "; ".join(f"{name} gives {now} now and {then} then" for name, (now, then) in sorted(named.items()))
         warn_deprecated("behavior.inflect-singular-names", details=f"Item names that change: {listed}.")

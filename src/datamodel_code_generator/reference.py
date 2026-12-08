@@ -73,6 +73,7 @@ from datamodel_code_generator._user_keys import (
     first_given,
     first_present,
     model_name_path_keys,
+    names_model_by_schema,
 )
 from datamodel_code_generator.enums import ClassNameAffixScope, HTTPBackend, NamingStrategy
 from datamodel_code_generator.python_literal import stable_repr
@@ -1230,8 +1231,11 @@ class ModelResolver:  # noqa: PLR0904
         )
         self.singularize_last_word_of_item_names = singularize_last_word_of_item_names
         self.keep_singular_words_in_item_names = keep_singular_words_in_item_names
-        self.singular_name_changes: dict[str, tuple[str, str]] = {}
-        """The names whose item model the installed inflect names otherwise than the built-in rules: now, then."""
+        self.singular_name_changes: dict[str | None, dict[str, tuple[str, str]]] = {}
+        """The names whose item model the installed inflect names otherwise than the built-in rules: now, then.
+
+        They are kept by the path of the model that asked for each, None where it gave none.
+        """
         self.read_ids_with_empty_fragment = read_ids_with_empty_fragment
         self._empty_fragment_id_targets: dict[str, tuple[str, str]] = {}
         """The URLs a reference resolved to that are an `$id` of its document written with an empty fragment."""
@@ -1540,7 +1544,9 @@ class ModelResolver:  # noqa: PLR0904
         A class name key that renamed a model gave its name away, so the next model generated under that name matches
         the key again and its rename is used. When ``regenerate`` is given, such a model is named without that name
         instead: the generated name of the model the key renamed stays reserved from then on. A name that is not made
-        unique yet stays as it is.
+        unique yet stays as it is. A key that names the model whatever name it is generated with
+        (``names_model_by_schema``) gives it the same name under every singular rule, so the item names the model
+        recorded (``singular_name_changes``) are dropped.
         """
         previously_matched = class_name.name in self._matched_model_name_keys
         if (
@@ -1570,6 +1576,8 @@ class ModelResolver:  # noqa: PLR0904
         if mapped_name != class_name.name:
             self._model_name_map_paths.add(path)
             self._model_name_map_keys[path] = key
+        if names_model_by_schema(key, original_name, self._model_name_keys):
+            self.singular_name_changes.pop(path, None)
         return ClassName(name=mapped_name, duplicate_name=None)
 
     def _reset_for_reuse(self, exclude_names: set[str]) -> None:
@@ -2270,7 +2278,7 @@ class ModelResolver:  # noqa: PLR0904
             # TODO: create a validate for module name
             name = self.get_valid_field_name(name, model_type=ModelType.CLASS)
             if singular_name:
-                name = self._singular_name(name, singular_name_suffix)
+                name = self._singular_name(name, singular_name_suffix, joined_path)
             elif unique:
                 unique_name = self._get_unique_name(name, path=joined_path)
                 if unique_name != name:
@@ -2533,7 +2541,7 @@ class ModelResolver:  # noqa: PLR0904
         class_name = self._generate_class_name(class_name, preserve_name=preserve_name)
 
         if singular_name:
-            class_name = self._singular_name(class_name, singular_name_suffix)
+            class_name = self._singular_name(class_name, singular_name_suffix, path)
 
         if not skip_affix:
             class_name = self._apply_class_name_affix(class_name, model_type=model_type, is_root=is_root)
@@ -2551,21 +2559,22 @@ class ModelResolver:  # noqa: PLR0904
             class_name = unique_name
         return ClassName(name=f"{prefix}{class_name}", duplicate_name=duplicate_name)
 
-    def _singular_name(self, name: str, suffix: str | None) -> str:
+    def _singular_name(self, name: str, suffix: str | None, path: str | None) -> str:
         """Return the item name of ``name``, or ``name`` with the suffix where it has no singular.
 
         The whole name is singularized as one word (row ``legacy-whole-name-singular``), or only its last word under
         ``--singularize-last-word-of-item-names``. A word with no plural form is singularized too (row
         ``legacy-singular-of-singular-words``) unless ``--keep-singular-words-in-item-names`` keeps it. Where neither
         form of that option is given, the name is the one the installed inflect writes, and one that the built-in
-        rules write otherwise is recorded in ``singular_name_changes`` (``_inflect_migration``).
+        rules write otherwise is recorded in ``singular_name_changes`` under ``path``, that of the model it names
+        (``_inflect_migration``).
         """
         suffix = suffix or self.singular_name_suffix
         item_name = get_last_word_singular_name if self.singularize_last_word_of_item_names else get_singular_name
         if (keep := self.keep_singular_words_in_item_names) is not None:
             return item_name(name, suffix, rules=singular_noun_keeping_singular_words if keep else singular_noun)
         if (now := item_name(name, suffix, rules=installed_singular_noun())) != (then := item_name(name, suffix)):
-            self.singular_name_changes[name] = (now, then)
+            self.singular_name_changes.setdefault(path, {})[name] = (now, then)
         return now
 
     def _get_unique_name(

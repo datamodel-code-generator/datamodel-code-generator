@@ -466,3 +466,72 @@ def test_item_name_notice_names_the_words_of_each_job_in_a_cli_batch(
             for notice in _generate_item_names(input_path)[1]
         ]
     assert_output("\n".join(notice.rpartition("Item names that change: ")[2] for notice in notices))
+
+
+ITEMS_A_MAP_NAMES = """\
+openapi: 3.1.0
+info: {title: item names a map gives, version: '1'}
+paths: {}
+components:
+  schemas:
+    Venue:
+      type: object
+      properties:
+        equipment:
+          type: array
+          items: {type: object, properties: {serial: {type: integer}}}
+        address:
+          type: array
+          items: {type: object, properties: {city: {type: string}}}
+        progress:
+          type: [object, 'null']
+          additionalProperties:
+            type: array
+            items: {type: object, properties: {percent: {type: integer}}}
+    Truck:
+      type: object
+      properties:
+        equipment:
+          type: array
+          items: {type: object, properties: {weight: {type: number}}}
+"""
+"""Item models of words with no plural form: ``equipment`` in two models, ``address``, and ``progress`` in a map."""
+
+
+def _item_key(model: str, field: str, *, map_values: bool = False) -> str:
+    """Return the ``--model-name-map`` path key of the item model of the array ``field``, or of its map's arrays."""
+    special = "#-datamodel-code-generator-#-{}-#-special-#".format
+    values = f"{special('object')}{special('additionalProperties')}" if map_values else ""
+    return f"#/components/schemas/{model}/{field}{values}{special('array')}/0{special('object')}"
+
+
+@pytest.mark.parametrize(
+    "model_name_map",
+    [
+        pytest.param({_item_key("Venue", "equipment"): "Gear"}, id="path-of-one"),
+        pytest.param({_item_key("Venue", "equipment"): "Gear", _item_key("Truck", "equipment"): "Load"}, id="paths"),
+        pytest.param({"address": "Place"}, id="original-name"),
+        pytest.param({"AddressItem": "Place"}, id="generated-name"),
+        pytest.param({_item_key("Venue", "progress", map_values=True): "Step"}, id="map-value-path"),
+        pytest.param({"ProgressItem": "Step"}, id="map-value-final-name"),
+    ],
+)
+def test_item_name_notice_leaves_out_items_a_map_names_by_schema(
+    model_name_map: dict[str, str], inflect_install: Callable[[str, str], None], tmp_path: Path
+) -> None:
+    """Leave out of the item name notice a model that ``--model-name-map`` names by its path or original name.
+
+    Such a key gives the model one name under either singular rule; a key of the generated name matches under one
+    only, so that name stays listed, and so does a name another model still asks for (``Equipment`` of ``Truck``).
+    The item model of a typed map value gives its name way until the parse ends: a path key names it as it is
+    created, a key of its final name only at the end, so that name stays listed.
+    """
+    inflect_install("7.6.0", BLOCKED_INFLECT)
+    (input_path := tmp_path / "items.yaml").write_text(ITEMS_A_MAP_NAMES, encoding="utf-8")
+    models, notices = _generate_item_names(
+        input_path, model_name_map=model_name_map, use_typed_nullable_map_values=True
+    )
+    classes = " ".join(
+        line.removeprefix("class ").partition("(")[0] for line in models.splitlines() if line.startswith("class ")
+    )
+    assert_output("\n".join([classes, *(notice.rpartition("Item names that change: ")[2] for notice in notices)]))

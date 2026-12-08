@@ -10,6 +10,12 @@ source = "release-note"
 covers = [
     "main/migration_warnings/item_name_notice_in_every_generation[api].txt",
     "main/migration_warnings/item_name_notice_in_every_generation[cli].txt",
+    "main/migration_warnings/item_name_notice_leaves_out_items_a_map_names_by_schema[generated-name].txt",
+    "main/migration_warnings/item_name_notice_leaves_out_items_a_map_names_by_schema[map-value-final-name].txt",
+    "main/migration_warnings/item_name_notice_leaves_out_items_a_map_names_by_schema[map-value-path].txt",
+    "main/migration_warnings/item_name_notice_leaves_out_items_a_map_names_by_schema[original-name].txt",
+    "main/migration_warnings/item_name_notice_leaves_out_items_a_map_names_by_schema[path-of-one].txt",
+    "main/migration_warnings/item_name_notice_leaves_out_items_a_map_names_by_schema[paths].txt",
     "main/migration_warnings/item_name_notice_names_the_words_of_each_job_in_a_cli_batch.txt",
     "main/migration_warnings/item_names_by_the_option_read_no_inflect[no-option].models.py",
     "main/migration_warnings/item_names_by_the_option_read_no_inflect[no-option].reads.txt",
