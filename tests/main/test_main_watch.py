@@ -16,7 +16,7 @@ from importlib import import_module
 from importlib.util import find_spec
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
-from typing import TYPE_CHECKING, NoReturn, TextIO
+from typing import TYPE_CHECKING, NoReturn, TextIO, overload
 
 import pytest
 
@@ -257,6 +257,34 @@ def _watch_cli_output(stdout_lines: list[str], stderr_lines: list[str]) -> str:
     return f"stdout:\n{''.join(stdout_lines)}\n\nstderr:\n{''.join(stderr_lines)}"
 
 
+@dataclass(frozen=True)
+class _OutputCondition:
+    """A wait condition on the text of files the watch process publishes.
+
+    Only ``_wait_for_watch_cli`` evaluates it, and only after a ``Done.`` line it has not used yet: the watch process
+    publishes by replacing the file, and on Windows a reader that holds the file open makes that replacement fail
+    with ``Access is denied`` (the watcher then waits for a change that never comes). After a ``Done.`` nothing
+    publishes until the test changes something again. ``streams`` is a predicate on the process output streams: it may
+    arrive after the ``Done.`` line, so the wait polls it on every poll, never reading the files again.
+    """
+
+    paths: tuple[Path, ...]
+    predicate: Callable[[tuple[str, ...]], bool]
+    streams: Callable[[], bool] | None = None
+
+    def __bool__(self) -> bool:
+        msg = "evaluate output conditions through _wait_for_watch_cli"
+        raise TypeError(msg)
+
+    def holds(self) -> bool:
+        return self.predicate(tuple(_watched_text(path) for path in self.paths))
+
+
+def _completed_generations(stdout_lines: list[str]) -> int:
+    return sum(line.strip() == "Done." for line in list(stdout_lines))
+
+
+@overload
 def _wait_for_watch_cli(
     process: subprocess.Popen[str],
     stdout_lines: list[str],
@@ -264,18 +292,68 @@ def _wait_for_watch_cli(
     condition: Callable[[], bool],
     description: str,
     *,
+    change: Callable[[], None] | None = None,
+    timeout: float | None = None,
+) -> None: ...
+
+
+@overload
+def _wait_for_watch_cli(
+    process: subprocess.Popen[str],
+    stdout_lines: list[str],
+    stderr_lines: list[str],
+    condition: _OutputCondition,
+    description: str,
+    *,
+    change: Callable[[], None],
+    timeout: float | None = None,
+) -> None: ...
+
+
+def _wait_for_watch_cli(
+    process: subprocess.Popen[str],
+    stdout_lines: list[str],
+    stderr_lines: list[str],
+    condition: Callable[[], bool] | _OutputCondition,
+    description: str,
+    *,
+    change: Callable[[], None] | None = None,
     timeout: float | None = None,
 ) -> None:
-    """Wait until the condition holds, failing when the process exits first or ``timeout`` seconds pass.
+    """Run ``change``, then wait until the condition holds, failing when the process exits first or time runs out.
+
+    Windows refuses a change that replaces a file the watch process has open for reading: ``change`` is retried on each
+    poll until it succeeds, and a condition is not evaluated before.
+
+    A stream condition is evaluated on every poll. The file part of an output condition is read only after a ``Done.``
+    line that ``change`` or later work caused, so the test never reads a file the watch process is about to replace;
+    its stream part is polled on every poll.
 
     The default, ``WATCH_CLI_TIMEOUT_SECONDS`` as it is when the wait starts, bounds a reaction of the watcher. The
     start waits ``WATCH_CLI_STARTUP_TIMEOUT_SECONDS``: it covers the process's initial generation, whose first run under
     the coverage tracer takes seconds on a loaded runner.
     """
     end = time.monotonic() + (WATCH_CLI_TIMEOUT_SECONDS if timeout is None else timeout)
+    if isinstance(condition, _OutputCondition) and change is None:
+        msg = "an output condition waits for the Done line of a change: pass the write as change="
+        raise TypeError(msg)
+    seen = _completed_generations(stdout_lines)
+    files_hold = False
+    pending_change = change
     while time.monotonic() < end:
-        if condition():
-            return
+        if pending_change is not None:
+            with suppress(PermissionError):
+                pending_change()
+                pending_change = None
+        if pending_change is None:
+            if isinstance(condition, _OutputCondition):
+                if (completed := _completed_generations(stdout_lines)) > seen:
+                    seen = completed
+                    files_hold = condition.holds()
+                if files_hold and (condition.streams is None or condition.streams()):
+                    return
+            elif condition():
+                return
         if (return_code := process.poll()) is not None:
             pytest.fail(
                 f"watch CLI exited with {return_code} before {description}\n"
@@ -291,28 +369,24 @@ def _write_watch_cli_input_and_wait(
     stderr_lines: list[str],
     input_file: Path,
     content: str,
-    condition: Callable[[], bool],
+    condition: Callable[[], bool] | _OutputCondition,
     description: str,
 ) -> None:
     """Replace the watched file with the content and wait for the condition.
 
     Windows refuses to replace a file while the watch process has it open for reading, which only means the watcher is
-    still reading the previous version: the replacement is retried on each poll of the wait, within its timeout.
+    still reading the previous version: the wait retries the replacement on each poll, within its timeout.
     """
     pending_input = input_file.with_name(f".{input_file.name}.pending")
     pending_input.write_text(content, encoding="utf-8")
-    replaced = False
 
-    def condition_after_write() -> bool:
-        nonlocal replaced
+    def replace_input() -> None:
+        pending_input.replace(input_file)
 
-        if not replaced:
-            with suppress(PermissionError):
-                pending_input.replace(input_file)
-                replaced = True
-        return replaced and condition()
-
-    _wait_for_watch_cli(process, stdout_lines, stderr_lines, condition_after_write, description)
+    if isinstance(condition, _OutputCondition):
+        _wait_for_watch_cli(process, stdout_lines, stderr_lines, condition, description, change=replace_input)
+    else:
+        _wait_for_watch_cli(process, stdout_lines, stderr_lines, condition, description, change=replace_input)
 
 
 def _lines_contain(lines: list[str], expected_text: str) -> bool:
@@ -330,8 +404,12 @@ def _watched_text(path: Path) -> str:
         return ""
 
 
-def _file_contains(path: Path, expected_text: str) -> bool:
-    return expected_text in _watched_text(path)
+def _file_contains(path: Path, expected_text: str) -> _OutputCondition:
+    return _OutputCondition((path,), lambda texts: expected_text in texts[0])
+
+
+def _file_lacks(path: Path, unexpected_text: str) -> _OutputCondition:
+    return _OutputCondition((path,), lambda texts: unexpected_text not in texts[0])
 
 
 @dataclass
@@ -345,17 +423,22 @@ class _WatchedOutput:
     path: Path
     text: str = ""
 
-    def contains(self, included: str, excluded: str | None = None) -> Callable[[], bool]:
-        """Return a wait condition that keeps the file's text once it has the included and not the excluded text."""
+    def contains(
+        self, included: str, excluded: str | None = None, *, also: Callable[[], bool] | None = None
+    ) -> _OutputCondition:
+        """Return a wait condition that keeps the file's text once it has the included and not the excluded text.
 
-        def condition() -> bool:
-            text = _watched_text(self.path)
+        ``also`` is a stream predicate the wait polls after the file part held at a ``Done.`` line.
+        """
+
+        def predicate(texts: tuple[str, ...]) -> bool:
+            text = texts[0]
             if included not in text or (excluded is not None and excluded in text):
                 return False
             self.text = text
             return True
 
-        return condition
+        return _OutputCondition((self.path,), predicate, streams=also)
 
 
 def _batch_pyproject(jobs: list[tuple[str, Path, Path, Path | None]]) -> str:
@@ -491,7 +574,10 @@ def test_watch_cli_helpers_report_process_output(tmp_path: Path) -> None:
     """Test watch CLI helper predicates cover missing files and captured output."""
     output = _watch_cli_output(["out"], ["err"])
     assert output == "stdout:\nout\n\nstderr:\nerr"
-    assert not _file_contains(tmp_path / "missing.py", "age")
+    assert not _file_contains(tmp_path / "missing.py", "age").holds()
+    assert not _WatchedOutput(tmp_path / "missing.py").contains("age").holds()
+    with pytest.raises(TypeError, match="through _wait_for_watch_cli"):
+        bool(_file_contains(tmp_path / "missing.py", "age"))
 
 
 def test_wait_for_watch_cli_reports_process_exit() -> None:
@@ -507,6 +593,109 @@ def test_wait_for_watch_cli_reports_process_exit() -> None:
             lambda: False,
             "ready",
         )
+
+
+@pytest.mark.allow_direct_assert("compares the generations that had completed when the helper read the file")
+def test_wait_for_watch_cli_reads_outputs_only_after_a_new_done_line(tmp_path: Path) -> None:
+    """An output condition never reads files while the watch process may still be publishing them."""
+    output_file = tmp_path / "output.py"
+    output_file.write_text("ready\n", encoding="utf-8")
+    stdout_lines = ["Done.\n"]
+    completed_when_read: list[int] = []
+
+    def holds(texts: tuple[str, ...]) -> bool:
+        completed_when_read.append(len(stdout_lines))
+        return texts[0] == "ready\n"
+
+    timer = threading.Timer(0.2, stdout_lines.append, args=("Done.\n",))
+    timer.start()
+    process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"], text=True)
+    try:
+        _wait_for_watch_cli(
+            process,
+            stdout_lines,
+            [],
+            _OutputCondition((output_file,), holds),
+            "a regeneration",
+            change=lambda: None,
+        )
+    finally:
+        process.kill()
+        process.wait()
+        timer.join()
+
+    assert completed_when_read == [2]
+
+
+@pytest.mark.allow_direct_assert("counts the file reads the helper made")
+def test_wait_for_watch_cli_waits_for_a_stream_part_that_arrives_after_the_done_line(tmp_path: Path) -> None:
+    """A stream part of an output condition is polled after the Done line, while the file is read only once."""
+    output_file = tmp_path / "output.py"
+    output_file.write_text("ready\n", encoding="utf-8")
+    stdout_lines: list[str] = []
+    stderr_lines: list[str] = []
+    file_reads: list[int] = []
+
+    def holds(texts: tuple[str, ...]) -> bool:
+        file_reads.append(len(stdout_lines))
+        return texts[0] == "ready\n"
+
+    timers = [
+        threading.Timer(0.2, stdout_lines.append, args=("Done.\n",)),
+        threading.Timer(0.5, stderr_lines.append, args=("notice\n",)),
+    ]
+    for timer in timers:
+        timer.start()
+    process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"], text=True)
+    try:
+        _wait_for_watch_cli(
+            process,
+            stdout_lines,
+            stderr_lines,
+            _OutputCondition((output_file,), holds, streams=lambda: _lines_contain(stderr_lines, "notice")),
+            "a notice after the Done line",
+            change=lambda: None,
+            timeout=3,
+        )
+    finally:
+        process.kill()
+        process.wait()
+        for timer in timers:
+            timer.join()
+
+    assert file_reads == [1]
+
+
+def test_wait_for_watch_cli_refuses_an_output_condition_without_a_change(tmp_path: Path) -> None:
+    """A write made before the wait may finish its generation first: an output condition needs the write as change."""
+    process = subprocess.Popen([sys.executable, "-c", "pass"], text=True)
+    try:
+        with pytest.raises(TypeError, match="pass the write as change="):
+            _wait_for_watch_cli(process, [], [], _file_contains(tmp_path / "output.py", "ready"), "a regeneration")
+    finally:
+        process.wait()
+
+
+@pytest.mark.allow_direct_assert("counts the attempts the helper made before the change went through")
+def test_wait_for_watch_cli_retries_a_change_windows_refuses() -> None:
+    """A change refused with PermissionError, as Windows refuses replacing a file another process reads, is retried."""
+    attempts: list[int] = []
+    stdout_lines: list[str] = []
+
+    def change() -> None:
+        attempts.append(len(attempts))
+        if len(attempts) == 1:
+            raise PermissionError
+        stdout_lines.append("Done.\n")
+
+    process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"], text=True)
+    try:
+        _wait_for_watch_cli(process, stdout_lines, [], lambda: bool(stdout_lines), "a regeneration", change=change)
+    finally:
+        process.kill()
+        process.wait()
+
+    assert attempts == [0, 1]
 
 
 @pytest.mark.allow_direct_assert
@@ -891,7 +1080,7 @@ def test_watch_cli_regenerates_file_output_on_change(tmp_path: Path) -> None:
             stderr_lines,
             input_file,
             WATCH_SCHEMA_CHANGED,
-            lambda: _file_contains(output_file, "age: int | None = None"),
+            _file_contains(output_file, "age: int | None = None"),
             "file output to be regenerated",
         )
         assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
@@ -923,7 +1112,7 @@ def test_watch_cli_keeps_watching_beside_an_unreadable_directory(tmp_path: Path)
                 stderr_lines,
                 input_file,
                 WATCH_SCHEMA_CHANGED,
-                lambda: _file_contains(output_file, "age: int | None = None"),
+                _file_contains(output_file, "age: int | None = None"),
                 "file output to be regenerated",
             )
             assert_output(output_file.read_text(encoding="utf-8"))
@@ -984,7 +1173,6 @@ def test_watch_cli_announces_implied_settings_once(tmp_path: Path) -> None:
     def notices(text: str) -> int:
         return sum(text in line for line in stderr_lines)
 
-    regenerated = router.contains("Page size of a listing.")
     try:
         _write_watch_cli_input_and_wait(
             process,
@@ -992,7 +1180,7 @@ def test_watch_cli_announces_implied_settings_once(tmp_path: Path) -> None:
             stderr_lines,
             input_file,
             (source / "cli" / "pets-baseline.yaml").read_text(encoding="utf-8"),
-            lambda: regenerated() and notices("Add the runtime dependencies") == 2,
+            router.contains("Page size of a listing.", also=lambda: notices("Add the runtime dependencies") == 2),
             "the server package to be regenerated with its notice",
         )
         assert_output(
@@ -1091,35 +1279,27 @@ def test_watch_cli_regenerates_for_consecutive_input_changes_without_restart(
     )
 
     try:
-        completed_before_first_change = sum(line.strip() == "Done." for line in stdout_lines)
         first_update = tmp_path / "schema-first-update.json"
         first_update.write_text((file_change_data_path / "changed.json").read_text(encoding="utf-8"), encoding="utf-8")
-        first_update.replace(input_file)
         _wait_for_watch_cli(
             process,
             stdout_lines,
             stderr_lines,
-            lambda: (
-                _file_contains(output_file, "age: int | None = None")
-                and sum(line.strip() == "Done." for line in stdout_lines) > completed_before_first_change
-            ),
+            _file_contains(output_file, "age: int | None = None"),
             "the first consecutive input change to regenerate",
+            change=lambda: first_update.replace(input_file),
         )
         assert_output(output_file.read_text(encoding="utf-8"), name="changed", suffix=".py")
-        completed_before_second_change = sum(line.strip() == "Done." for line in stdout_lines)
         time.sleep(0.05)
         second_update = tmp_path / "schema-second-update.json"
         second_update.write_text((file_change_data_path / "initial.json").read_text(encoding="utf-8"), encoding="utf-8")
-        second_update.replace(input_file)
         _wait_for_watch_cli(
             process,
             stdout_lines,
             stderr_lines,
-            lambda: (
-                not _file_contains(output_file, "age: int | None = None")
-                and sum(line.strip() == "Done." for line in stdout_lines) > completed_before_second_change
-            ),
+            _file_lacks(output_file, "age: int | None = None"),
             "the second consecutive input change to regenerate without re-sending it",
+            change=lambda: second_update.replace(input_file),
         )
         assert_output(output_file.read_text(encoding="utf-8"), name="initial", suffix=".py")
     finally:
@@ -1147,13 +1327,17 @@ def test_watch_cli_regenerates_when_a_symlinked_input_is_repointed(tmp_path: Pat
     try:
         replacement_link = tmp_path / "input-replacement.json"
         replacement_link.symlink_to(second_input.relative_to(tmp_path))
-        replacement_link.replace(input_link)
+
+        def change() -> None:
+            replacement_link.replace(input_link)
+
         _wait_for_watch_cli(
             process,
             stdout_lines,
             stderr_lines,
-            lambda: _file_contains(output_file, "age: int | None = None"),
+            _file_contains(output_file, "age: int | None = None"),
             "the repointed symlink input to regenerate",
+            change=change,
         )
         assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
     finally:
@@ -1185,14 +1369,18 @@ def test_watch_cli_regenerates_when_a_symlinked_input_directory_is_repointed(tmp
     )
 
     try:
-        input_link.unlink()
-        input_link.symlink_to(second_directory.relative_to(tmp_path), target_is_directory=True)
+
+        def change() -> None:
+            input_link.unlink()
+            input_link.symlink_to(second_directory.relative_to(tmp_path), target_is_directory=True)
+
         _wait_for_watch_cli(
             process,
             stdout_lines,
             stderr_lines,
-            lambda: _file_contains(output_file, "age: int | None = None"),
+            _file_contains(output_file, "age: int | None = None"),
             "the repointed symlink ancestor input to regenerate",
+            change=change,
         )
         assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
     finally:
@@ -1248,13 +1436,17 @@ def test_watch_cli_reloads_custom_formatter_module_after_edit(
         os.utime(formatter_file, (formatter_timestamp, formatter_timestamp))
         os.utime(formatter_update, (formatter_timestamp, formatter_timestamp))
         assert formatter_update.stat().st_size == formatter_file.stat().st_size
-        formatter_update.replace(formatter_file)
+
+        def change() -> None:
+            formatter_update.replace(formatter_file)
+
         _wait_for_watch_cli(
             process,
             stdout_lines,
             stderr_lines,
-            lambda: _file_contains(output_file, 'formatter_revision = "changed"'),
+            _file_contains(output_file, 'formatter_revision = "changed"'),
             "the edited custom formatter module to be reloaded",
+            change=change,
         )
         assert_output(output_file.read_text(encoding="utf-8"), name="changed", suffix=".py")
     finally:
@@ -1308,13 +1500,17 @@ def test_watch_cli_reloads_custom_formatter_package_after_refactor(
         )
         os.utime(helper_update, (formatter_timestamp, formatter_timestamp))
         assert helper_update.stat().st_size == helper_file.stat().st_size
-        helper_update.replace(helper_file)
+
+        def change() -> None:
+            helper_update.replace(helper_file)
+
         _wait_for_watch_cli(
             process,
             stdout_lines,
             stderr_lines,
-            lambda: _file_contains(output_file, 'formatter_revision = "changed"'),
+            _file_contains(output_file, 'formatter_revision = "changed"'),
             "the edited custom formatter helper to be reloaded",
+            change=change,
         )
         assert_output(output_file.read_text(encoding="utf-8"), name="changed", suffix=".py")
         assert_output(execution_marker.read_text(encoding="utf-8"), name="changed_marker")
@@ -1328,14 +1524,18 @@ def test_watch_cli_reloads_custom_formatter_package_after_refactor(
             WATCH_DATA_PATH.parent / "python/custom_formatters/reloadable_watch_package/package_refactored.py",
             package_update,
         )
-        package_update.replace(package_directory / "__init__.py")
-        helper_file.unlink()
+
+        def change() -> None:
+            package_update.replace(package_directory / "__init__.py")
+            helper_file.unlink()
+
         _wait_for_watch_cli(
             process,
             stdout_lines,
             stderr_lines,
-            lambda: _file_contains(output_file, 'formatter_revision = "refactored"'),
+            _file_contains(output_file, 'formatter_revision = "refactored"'),
             "the refactored custom formatter package to be reloaded",
+            change=change,
         )
         assert_output(output_file.read_text(encoding="utf-8"), name="refactored", suffix=".py")
         assert_output(execution_marker.read_text(encoding="utf-8"), name="refactored_marker")
@@ -3372,7 +3572,7 @@ def test_watch_cli_regenerates_directory_output_on_change(tmp_path: Path, layout
             stderr_lines,
             input_file,
             WATCH_SCHEMA_CHANGED,
-            lambda: _file_contains(output_file, "age: int | None = None"),
+            _file_contains(output_file, "age: int | None = None"),
             "directory output to be regenerated",
         )
         assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
@@ -3399,7 +3599,7 @@ def test_watch_cli_regenerates_on_nested_reference_change(tmp_path: Path) -> Non
             stderr_lines,
             referenced_file,
             (schema_dir / "child_changed.json").read_text(encoding="utf-8"),
-            lambda: _file_contains(output_file, "age: int | None = None"),
+            _file_contains(output_file, "age: int | None = None"),
             "nested reference output to be regenerated",
         )
         assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
@@ -3427,7 +3627,7 @@ def test_watch_cli_regenerates_on_xmlschema_include_change(tmp_path: Path) -> No
             stderr_lines,
             included_file,
             (schema_dir / "child_changed.xsd").read_text(encoding="utf-8"),
-            lambda: _file_contains(output_file, "age: conint(ge=-2147483648, le=2147483647) | None = None"),
+            _file_contains(output_file, "age: conint(ge=-2147483648, le=2147483647) | None = None"),
             "included XML Schema output to be regenerated",
         )
         assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
@@ -3456,7 +3656,7 @@ def test_watch_cli_regenerates_on_protobuf_import_change(tmp_path: Path) -> None
             stderr_lines,
             imported_file,
             (schema_dir / "child_changed.proto").read_text(encoding="utf-8"),
-            lambda: _file_contains(output_file, "age: int | None = 0"),
+            _file_contains(output_file, "age: int | None = 0"),
             "imported Protocol Buffers output to be regenerated",
         )
         assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
@@ -3524,7 +3724,7 @@ def test_watch_cli_regenerates_on_custom_header_change(tmp_path: Path) -> None:
             stderr_lines,
             header_file,
             "# updated header",
-            lambda: _file_contains(output_file, "# updated header"),
+            _file_contains(output_file, "# updated header"),
             "custom header output to be regenerated",
         )
     finally:
@@ -3549,20 +3749,13 @@ def test_watch_cli_regenerates_on_top_level_custom_template_change(tmp_path: Pat
     )
 
     try:
-        _wait_for_watch_cli(
-            process,
-            stdout_lines,
-            stderr_lines,
-            lambda: _file_contains(output_file, 'template_revision = "initial"'),
-            "initial custom template output",
-        )
         _write_watch_cli_input_and_wait(
             process,
             stdout_lines,
             stderr_lines,
             template_file,
             (WATCH_DATA_PATH / "custom_templates/changed/BaseModel.jinja2").read_text(encoding="utf-8"),
-            lambda: _file_contains(output_file, 'template_revision = "changed"'),
+            _file_contains(output_file, 'template_revision = "changed"'),
             "custom template output to be regenerated",
         )
     finally:
@@ -3596,16 +3789,18 @@ def test_watch_cli_regenerates_when_external_custom_template_directory_is_create
             stderr_lines,
             template_file,
             (WATCH_DATA_PATH / "custom_templates/initial/BaseModel.jinja2").read_text(encoding="utf-8"),
-            lambda: _file_contains(output_file, 'template_revision = "initial"'),
+            _file_contains(output_file, 'template_revision = "initial"'),
             "created custom template directory output to be regenerated",
         )
-        shutil.rmtree(template_dir)
         _wait_for_watch_cli(
             process,
             stdout_lines,
             stderr_lines,
-            lambda: output_file.is_file() and not _file_contains(output_file, 'template_revision = "initial"'),
+            _OutputCondition(
+                (output_file,), lambda texts: bool(texts[0]) and 'template_revision = "initial"' not in texts[0]
+            ),
             "deleted custom template directory output to be regenerated",
+            change=lambda: shutil.rmtree(template_dir),
         )
         template_dir.mkdir()
         _write_watch_cli_input_and_wait(
@@ -3614,7 +3809,7 @@ def test_watch_cli_regenerates_when_external_custom_template_directory_is_create
             stderr_lines,
             template_file,
             (WATCH_DATA_PATH / "custom_templates/changed/BaseModel.jinja2").read_text(encoding="utf-8"),
-            lambda: _file_contains(output_file, 'template_revision = "changed"'),
+            _file_contains(output_file, 'template_revision = "changed"'),
             "recreated custom template directory output to be regenerated",
         )
     finally:
@@ -3641,7 +3836,7 @@ def test_watch_cli_regenerates_on_alias_configuration_change(tmp_path: Path) -> 
             stderr_lines,
             aliases_file,
             '{"name": "updated_name"}\n',
-            lambda: _file_contains(output_file, "updated_name: str"),
+            _file_contains(output_file, "updated_name: str"),
             "alias configuration output to be regenerated",
         )
     finally:
@@ -3672,13 +3867,17 @@ def test_watch_cli_recovers_when_missing_alias_configuration_is_created(tmp_path
             lambda: _lines_contain(stderr_lines, "Unable to load alias mapping"),
             "the missing aliases replan to fail",
         )
-        aliases_file.write_text('{"name": "first_name"}\n', encoding="utf-8")
+
+        def create_aliases() -> None:
+            aliases_file.write_text('{"name": "first_name"}\n', encoding="utf-8")
+
         _wait_for_watch_cli(
             process,
             stdout_lines,
             stderr_lines,
-            lambda: _file_contains(output_file, "first_name: str"),
+            _file_contains(output_file, "first_name: str"),
             "the created aliases file to recover generation",
+            change=create_aliases,
         )
         assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
     finally:
@@ -3715,13 +3914,17 @@ def test_watch_cli_recovers_when_missing_custom_formatter_is_created(
             lambda: _lines_contain(stderr_lines, "No module named 'future_formatter'"),
             "the missing custom formatter generation to fail",
         )
-        shutil.copyfile(WATCH_DATA_PATH.parent / "python/custom_formatters/reloadable_watch.py", formatter_file)
+
+        def create_formatter() -> None:
+            shutil.copyfile(WATCH_DATA_PATH.parent / "python/custom_formatters/reloadable_watch.py", formatter_file)
+
         _wait_for_watch_cli(
             process,
             stdout_lines,
             stderr_lines,
-            lambda: _file_contains(output_file, 'formatter_revision = "initial"'),
+            _file_contains(output_file, 'formatter_revision = "initial"'),
             "the created custom formatter to recover generation",
+            change=create_formatter,
         )
         assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
     finally:
@@ -3748,7 +3951,7 @@ def test_watch_cli_reloads_pyproject_configuration(tmp_path: Path) -> None:
             stderr_lines,
             pyproject_file,
             "[tool.datamodel-codegen]\nclass-name = 'UpdatedModel'\n",
-            lambda: _file_contains(output_file, "class UpdatedModel(BaseModel):"),
+            _file_contains(output_file, "class UpdatedModel(BaseModel):"),
             "pyproject configuration output to be regenerated",
         )
     finally:
@@ -3773,7 +3976,7 @@ def test_watch_cli_update_lock_does_not_trigger_its_own_regeneration(
 """,
         encoding="utf-8",
     )
-    process, stdout_lines, stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
+    process, stdout_lines, _stderr_lines, stdout_thread, stderr_thread = _start_watch_cli_until_ready(
         input_file,
         output_file,
         [
@@ -3787,13 +3990,6 @@ def test_watch_cli_update_lock_does_not_trigger_its_own_regeneration(
     )
 
     try:
-        _wait_for_watch_cli(
-            process,
-            stdout_lines,
-            stderr_lines,
-            lambda: lockfile.is_file() and output_file.is_file(),
-            "the initial remote lock to be published",
-        )
         assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
         time.sleep(WATCH_CLI_CHANGE_RETRY_SECONDS * 2)
         done_count = sum(line.strip() == "Done." for line in stdout_lines)
@@ -3828,7 +4024,7 @@ def test_watch_cli_update_lock_watches_the_input_an_argument_gives(tmp_path: Pat
             stderr_lines,
             input_file,
             '{"title": "Second", "type": "object", "properties": {"added": {"type": "string"}}}\n',
-            lambda: _file_contains(output_file, "added: str | None = None"),
+            _file_contains(output_file, "added: str | None = None"),
             "the input of the argument to be regenerated",
         )
         assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
@@ -3945,8 +4141,6 @@ def test_watch_cli_locked_lock_recovery_after_external_deletion(
 
     try:
         deletion_error_count = len(stderr_lines)
-        lockfile.unlink()
-        lockfile.parent.rmdir()
         _wait_for_watch_cli(
             process,
             stdout_lines,
@@ -3956,10 +4150,10 @@ def test_watch_cli_locked_lock_recovery_after_external_deletion(
                 and _lines_contain(stderr_lines[deletion_error_count:], "Remote lock file not found")
             ),
             "the locked watch to report external lock deletion",
+            change=lockfile.unlink,
         )
         assert_output(output_file.read_text(encoding="utf-8"), name="output", suffix=".py")
         completed_before_restore = sum(line.strip() == "Done." for line in stdout_lines)
-        lockfile.parent.mkdir()
         _write_watch_cli_input_and_wait(
             process,
             stdout_lines,
@@ -4510,7 +4704,9 @@ def test_batch_watch_all_jobs_replans_membership_from_pyproject(tmp_path: Path) 
             stderr_lines,
             pyproject_file,
             _batch_pyproject([first_job, ("second", second_input, second_output, None)]),
-            lambda: second_output.is_file() and first_output.read_text(encoding="utf-8") != "stale\n",
+            _OutputCondition(
+                (second_output, first_output), lambda texts: bool(texts[0]) and texts[1] not in {"", "stale\n"}
+            ),
             "all-jobs membership to be replanned",
         )
         assert_output(first_output.read_text(encoding="utf-8"), name="first", suffix=".py")
@@ -4614,16 +4810,19 @@ def test_watch_cli_catches_up_changes_queued_while_restarting_roots(
                 encoding="utf-8",
             )
             caught_up_pyproject.replace(pyproject_file)
-        release_file.touch()
         _wait_for_watch_cli(
             process,
             stdout_lines,
             stderr_lines,
-            lambda: (
-                _file_contains(output_file, "age: int | None = None")
-                and _lines_contain(stdout_lines, "Detected changes while restarting the watcher")
+            _OutputCondition(
+                (output_file,),
+                lambda texts: (
+                    "age: int | None = None" in texts[0]
+                    and _lines_contain(stdout_lines, "Detected changes while restarting the watcher")
+                ),
             ),
             "the queued input change to be caught up after the watcher restart",
+            change=release_file.touch,
         )
         assert_output(output_file.read_text(encoding="utf-8"), name="changed", suffix=".py")
     finally:
@@ -4741,7 +4940,7 @@ def test_watch_migration_notice_is_not_repeated(notice: str, tmp_path: Path) -> 
             stderr_lines,
             input_file,
             (JSON_SCHEMA_DATA_PATH / "migration_notice_changed.json").read_text(encoding="utf-8"),
-            lambda: _file_contains(output_file, "age: int | None = None"),
+            _file_contains(output_file, "age: int | None = None"),
             "changed model output",
         )
         prefix = "Default formatters" if notice == "default" else "Black/isort"
@@ -4818,13 +5017,17 @@ def test_watch_cli_keeps_input_changes_during_generation(
         original_status = input_file.stat()
         os.utime(input_update, ns=(original_status.st_atime_ns, original_status.st_mtime_ns))
         input_update.replace(input_file)
-        release_file.touch()
+
+        def change() -> None:
+            release_file.touch()
+
         _wait_for_watch_cli(
             process,
             stdout_lines,
             stderr_lines,
-            lambda: _file_contains(output_file, "age: int | None = None"),
+            _file_contains(output_file, "age: int | None = None"),
             "the input changed during formatting to regenerate",
+            change=change,
         )
         assert_output(output_file.read_text(encoding="utf-8"), name="changed", suffix=".py")
     finally:
