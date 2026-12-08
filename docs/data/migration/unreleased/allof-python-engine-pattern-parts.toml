@@ -6,8 +6,8 @@ action = "review"
 source = "release-note"
 title = "An allOf part whose pattern needs Python's re keeps the keywords of the other parts"
 summary = "An allOf part with a lookaround or a counted repetition past pydantic-core's compiled-size limit, such as allOf: [{$ref: Base}, {maxLength: 100}] where Base has pattern ^(?=x)x+$, kept the earlier form of its site, so the field dropped the keywords of the other parts. A $ref part now keeps its pattern in the type it names and the field writes the other parts' keywords beside it (msgspec, pydantic_v2.dataclass, --use-type-alias, --collapse-root-models and the presets), as the same input with a plain pattern does; msgspec also merges such an inline part. A named definition whose own maxLength (or another keyword) sits beside a lone $ref to a type with such a pattern is now written as TypeAliasType(\"Named\", Annotated[Base, Field(..., max_length=...)]) on pydantic_v2.dataclass and with --use-type-alias, which Pydantic before 2.10 cannot build (it fails at import, as the same output with a plain pattern already does); Pydantic 2.10 and later build it. Pydantic outputs keep the earlier form where the pattern would leave the referenced type for the field, so the regex engine of the model holding the field does not change. Apart from the allOf of two string references below, no class or field is renamed or removed, required-ness is unchanged and valid payloads parse to the same values; under the presets a site may add the alias of its value as the plain pattern does (dataclasses.dataclass writes dict[Root1, int] for a propertyNames allOf). Values the schema rejects for the dropped keywords are now rejected."
-refs = ["#7894", "#7872"]
-decision = ["#7894"]
+refs = ["#7896", "#7872"]
+decision = ["#7896"]
 covers = [
     "main/jsonschema/allof_site_constraints/python_engine[msgspec-default-allof_site_constraints_python_engine].payloads.txt",
     "main/jsonschema/allof_site_constraints/python_engine[msgspec-default-allof_site_constraints_python_engine].py",
