@@ -81,4 +81,4 @@ input = [
 backends = "*"
 options = "*"
 input_file_type = "jsonschema"
-aspects = ["kind", "type", "payload-verdict", "parsed-value"]
+aspects = ["kind", "type", "constraints", "payload-verdict", "parsed-value", "probe"]
