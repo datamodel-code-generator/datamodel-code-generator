@@ -175,16 +175,16 @@ classDiagram
 
 | Config model | Field count | Purpose |
 | --- | ---: | --- |
-| `BaseGenerateConfig` | 296 | Shared generation options. |
-| `GenerateConfig` | 311 | Public `generate()` configuration. |
-| `ParserConfig` | 248 | Base parser dependency injection and parser options. |
-| `JSONSchemaParserConfig` | 250 | JSON Schema parser options. |
-| `OpenAPIParserConfig` | 261 | OpenAPI-specific parser options. |
-| `AsyncAPIParserConfig` | 264 | AsyncAPI-specific parser options. |
-| `XMLSchemaParserConfig` | 251 | XML Schema-specific parser options. |
-| `ProtobufParserConfig` | 251 | Protocol Buffers-specific parser options. |
-| `AvroParserConfig` | 250 | Avro-specific parser options. |
-| `GraphQLParserConfig` | 251 | GraphQL-specific parser options. |
+| `BaseGenerateConfig` | 297 | Shared generation options. |
+| `GenerateConfig` | 312 | Public `generate()` configuration. |
+| `ParserConfig` | 249 | Base parser dependency injection and parser options. |
+| `JSONSchemaParserConfig` | 251 | JSON Schema parser options. |
+| `OpenAPIParserConfig` | 262 | OpenAPI-specific parser options. |
+| `AsyncAPIParserConfig` | 265 | AsyncAPI-specific parser options. |
+| `XMLSchemaParserConfig` | 252 | XML Schema-specific parser options. |
+| `ProtobufParserConfig` | 252 | Protocol Buffers-specific parser options. |
+| `AvroParserConfig` | 251 | Avro-specific parser options. |
+| `GraphQLParserConfig` | 252 | GraphQL-specific parser options. |
 
 ### Formatter Names
 
@@ -1865,6 +1865,7 @@ A table or collection of rows, an annotation, and a class or module docstring re
 | `legacy-one-inline-trait-headers` | an AsyncAPI message's headers are its own, else those of the one trait that is no reference and defines them, else those of a referenced trait, which keep their component model; a second inline trait with headers is an error (`AsyncAPIParser._iter_trait_schemas`), unless `--merge-message-trait-headers` merges the headers of every trait in order and then the message's own, as JSON Merge Patches (`_merge_patch`) | keep |
 | `legacy-own-headers-win-v2` | under `--merge-message-trait-headers` the headers of an AsyncAPI 2 message's own win over those of its traits, as under AsyncAPI 3 (`AsyncAPIParser._message_headers` passes `own_wins=True` to `_document_reader.py:trait_layers`), where AsyncAPI 2 merges each trait into the message by JSON Merge Patch and the connection reader lets the trait win (`_asyncapi_connections.py:_layers`) | keep |
 | `legacy-whole-name-singular` | the item model of an array is named by singularizing its whole name as one word (`actions_caches` names `ActionsCach`, `ModelResolver._singular_name`), unless `--singularize-last-word-of-item-names` singularizes only its last word (`ActionsCache`) | keep |
+| `legacy-singular-of-singular-words` | the item model of an array whose name ends in a word with no plural form is named by singularizing that word as inflect 7.5.0 does (`home_address` names `HomeAddres`, `equipment` names `EquipmentItem`, `ModelResolver._singular_name`); until inflect leaves the dependencies an install of inflect 7.6.0 or later, or before 5.6.2, keeps the names that inflect gives, unless `--keep-singular-words-in-item-names` keeps the word (`HomeAddressItem`, `Equipment`) | keep |
 | `legacy-module-suffix-model` | the `module` scheme of L3 `replace_duplicate_name_in_module` gives a taken name the suffix `Model` without reading the `--duplicate-name-suffix` map, unless `--use-duplicate-name-suffix-for-every-collision` reads it (row `map-or-model`) | keep |
 | `legacy-variant-takes-parent-name` | a branch of a union that no tag, title or `--infer-union-variant-names` names takes the union's name (`composed_name`, role `variant-parent`), so its model is numbered after the union's, or prefixed with it under `--naming-strategy full-path` (`StreamEventStreamEvent`) | #4826 |
 | `legacy-first-come` | the first model to ask the L1 resolver for a name takes it and a later one is numbered, in the order L1 reaches them, whatever each is (a definition, an inline model, a variant), so a definition can be numbered after an inline model of its name (`ModelResolver.add`) | #4825 |

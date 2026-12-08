@@ -52,7 +52,7 @@ from datamodel_code_generator._paths import working_directory
 from datamodel_code_generator._python_target_names import target_builtin_type_attributes
 from datamodel_code_generator._records import record
 from datamodel_code_generator._shared_types import Error
-from datamodel_code_generator._singular_noun import singular_noun
+from datamodel_code_generator._singular_noun import singular_noun, singular_noun_keeping_singular_words
 from datamodel_code_generator._target_unicode import (
     is_identifier,
     is_nfkc,
@@ -82,6 +82,7 @@ if TYPE_CHECKING:
     from collections.abc import Set as AbstractSet
     from typing import Literal, TypeAlias
 
+    from datamodel_code_generator._singular_noun import SingularNoun
     from datamodel_code_generator._user_keys import ClassKeyRow, ModelNameKeys, ModelNames
 
     DEFAULT_FIELD_NAME_RESOLVERS: dict[ModelType, type[FieldNameResolver]]
@@ -1209,6 +1210,8 @@ class ModelResolver:  # noqa: PLR0904
         capitalise_numbered_enum_members: bool = False,  # noqa: FBT001, FBT002
         singularize_last_word_of_item_names: bool = False,  # noqa: FBT001, FBT002
         read_ids_with_empty_fragment: bool = False,  # noqa: FBT001, FBT002
+        *,
+        keep_singular_words_in_item_names: bool | None = None,
     ) -> None:
         """Initialize model resolver with naming and resolution options."""
         self.references: dict[str, Reference] = {}
@@ -1225,6 +1228,7 @@ class ModelResolver:  # noqa: PLR0904
             singular_name_suffix if isinstance(singular_name_suffix, str) else SINGULAR_NAME_SUFFIX
         )
         self.singularize_last_word_of_item_names = singularize_last_word_of_item_names
+        self.keep_singular_words_in_item_names = keep_singular_words_in_item_names
         self.read_ids_with_empty_fragment = read_ids_with_empty_fragment
         self._empty_fragment_id_targets: dict[str, tuple[str, str]] = {}
         """The URLs a reference resolved to that are an `$id` of its document written with an empty fragment."""
@@ -1370,6 +1374,7 @@ class ModelResolver:  # noqa: PLR0904
         self.__dict__.setdefault("_reserved_names", {})
         self.__dict__.setdefault("model_name_record", None)
         self.__dict__.setdefault("singularize_last_word_of_item_names", False)
+        self.__dict__.setdefault("keep_singular_words_in_item_names", None)
         self.__dict__.setdefault("read_ids_with_empty_fragment", False)
         self.__dict__.setdefault("_empty_fragment_id_targets", {})
         self.__dict__.setdefault("_records_name_requests", False)
@@ -2546,12 +2551,13 @@ class ModelResolver:  # noqa: PLR0904
         """Return the item name of ``name``, or ``name`` with the suffix where it has no singular.
 
         The whole name is singularized as one word (row ``legacy-whole-name-singular``), or only its last word under
-        ``--singularize-last-word-of-item-names``.
+        ``--singularize-last-word-of-item-names``. A word with no plural form is singularized too (row
+        ``legacy-singular-of-singular-words``) unless ``--keep-singular-words-in-item-names`` keeps it.
         """
         suffix = suffix or self.singular_name_suffix
-        if self.singularize_last_word_of_item_names:
-            return get_last_word_singular_name(name, suffix)
-        return get_singular_name(name, suffix)
+        item_name = get_last_word_singular_name if self.singularize_last_word_of_item_names else get_singular_name
+        rules = singular_noun_keeping_singular_words if self.keep_singular_words_in_item_names else singular_noun
+        return item_name(name, suffix, rules=rules)
 
     def _get_unique_name(
         self,
@@ -2762,23 +2768,25 @@ class ModelResolver:  # noqa: PLR0904
 
 
 @lru_cache(maxsize=4096)
-def get_singular_name(name: str, suffix: str = SINGULAR_NAME_SUFFIX) -> str:
-    """Convert a plural name to singular form."""
-    singular_name = singular_noun(name)
+def get_singular_name(name: str, suffix: str = SINGULAR_NAME_SUFFIX, *, rules: SingularNoun = singular_noun) -> str:
+    """Convert a plural name to singular form by ``rules``, the built-in rules of inflect 7.5.0 by default."""
+    singular_name = rules(name)
     if singular_name is False:
         singular_name = f"{name}{suffix}"
     return singular_name
 
 
 @lru_cache(maxsize=4096)
-def get_last_word_singular_name(name: str, suffix: str = SINGULAR_NAME_SUFFIX) -> str:
+def get_last_word_singular_name(
+    name: str, suffix: str = SINGULAR_NAME_SUFFIX, *, rules: SingularNoun = singular_noun
+) -> str:
     """Convert a plural name to singular form by its last word, split as ``camel_to_snake`` splits words.
 
     ``ActionsCaches`` gives ``ActionsCache`` and ``PaymentStatus``, whose last word has no singular,
     ``PaymentStatusItem``.
     """
     last_word = last_camel_word(name) or name
-    return f"{name[: len(name) - len(last_word)]}{get_singular_name(last_word, suffix)}"
+    return f"{name[: len(name) - len(last_word)]}{get_singular_name(last_word, suffix, rules=rules)}"
 
 
 def _module_prefix_and_class(name: str) -> tuple[str, str]:

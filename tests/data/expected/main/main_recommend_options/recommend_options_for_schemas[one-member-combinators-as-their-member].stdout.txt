@@ -60,7 +60,7 @@ Optional (policy; not in the command)
       rejected
 
 Your configuration
-  --preset standard-py314-20261017: a newer preset is available, standard-py314-20261206
+  --preset standard-py314-20261017: a newer preset is available, standard-py314-20261208
 
 Command
   datamodel-codegen --class-name OneMemberSites --input one_member_sites.json --preset standard-py314-20261017 --read-one-member-combinators-as-their-member

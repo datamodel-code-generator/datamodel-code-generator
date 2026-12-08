@@ -1,0 +1,5 @@
+option = "--keep-singular-words-in-item-names"
+input = "openapi/keep_singular_words_in_item_names.yaml"
+input_file_type = "openapi"
+args = ["--output-model-type", "pydantic_v2.BaseModel"]
+off_args = []

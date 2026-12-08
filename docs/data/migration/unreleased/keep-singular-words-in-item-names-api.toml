@@ -1,0 +1,14 @@
+[[change]]
+id = "keep-singular-words-in-item-names-api"
+category = "api"
+title = "Public names for --keep-singular-words-in-item-names"
+summary = "ModelResolver takes the keyword-only argument keep_singular_words_in_item_names, the value of --keep-singular-words-in-item-names, and get_singular_name and get_last_word_singular_name take the keyword-only argument rules, the function that gives the singular of a word (the built-in rules of inflect 7.5.0 by default). Nothing is removed or changed."
+refs = ["#1"]
+decision = ["#1"]
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.reference.ModelResolver", "datamodel_code_generator.reference.get_last_word_singular_name", "datamodel_code_generator.reference.get_singular_name"] }
+source = "release-note"
+covers = [
+    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
+]

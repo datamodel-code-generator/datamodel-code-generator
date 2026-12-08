@@ -16,7 +16,7 @@ Schema  JSON Schema (https://json-schema.org/draft/2020-12/schema)
   integer/number/boolean schemas   4
   root schema                      object model 1, title words 0
 
-Start from  --preset standard-py314-20261206
+Start from  --preset standard-py314-20261208
   already sets --omit-redundant-constraints   [constraints.omit-redundant]
 
 Add (1 option)
@@ -48,11 +48,11 @@ Notes
   - The rules were calibrated on the 20261017 presets.
 
 Command
-  datamodel-codegen --class-name NumberOrBoolean --input number_or_boolean.json --preset standard-py314-20261206 --target-python-version 3.14
+  datamodel-codegen --class-name NumberOrBoolean --input number_or_boolean.json --preset standard-py314-20261208 --target-python-version 3.14
 
 pyproject.toml
   [tool.datamodel-codegen]
   class-name = "NumberOrBoolean"
   input = "number_or_boolean.json"
-  preset = "standard-py314-20261206"
+  preset = "standard-py314-20261208"
   target-python-version = "3.14"

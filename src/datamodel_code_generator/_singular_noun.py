@@ -1,7 +1,9 @@
-"""The singular of a plural noun, as inflect 7.5.0 finds it.
+"""The singular of a plural noun, as inflect 7.5.0 finds it, or with the two rules inflect 7.6.0 added.
 
 This is a port of the ``singular_noun`` path of inflect 7.5.0 (https://github.com/jaraco/inflect, ``engine``'s
-``singular_noun``, ``_sinoun`` and the tables they read). inflect is MIT licensed, Copyright (C) 2010 Paul Dyson;
+``singular_noun``, ``_sinoun`` and the tables they read) and two rules of 7.6.0, which keep a word that has no plural
+form (``keep_singular_words``): a word ending in ``ss`` has no singular, and seven more uncountable endings are their
+own singular. inflect is MIT licensed, Copyright (C) 2010 Paul Dyson;
 its licence text is in ``LICENSES/inflect.txt`` at the root of this project and in the installed distribution's
 licence files.
 
@@ -18,6 +20,10 @@ from typing import TYPE_CHECKING, Final, Literal
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from typing import TypeAlias
+
+    SingularNoun: TypeAlias = Callable[[str], str | Literal[False]]
+    """A function giving the singular of a plural noun, or ``False`` where it has none."""
 
 _SI_SB_OIS_OI_CASE: Final = frozenset({"Bolshois", "Hanois"})
 _PL_SB_UNINFLECTED_COMPLETE: Final = frozenset({
@@ -619,6 +625,9 @@ _PL_SB_UNINFLECTED_ENDINGS: Final = (
     "ois",
     "measles",
 )
+_UNCOUNTABLE_ENDINGS: Final = ("equipment", "luggage", "baggage", "jewelry", "machinery", "cutlery", "livestock")
+"""The uncountable endings inflect 7.6.0 adds to ``_PL_SB_UNINFLECTED_ENDINGS``."""
+_KEPT_UNINFLECTED_ENDINGS: Final = (*_PL_SB_UNINFLECTED_ENDINGS, *_UNCOUNTABLE_ENDINGS)
 _SI_SB_U_MAN_MANS: Final = (
     "atamans",
     "caimans",
@@ -992,28 +1001,37 @@ _SIBILANT_ES: Final = _SI_SB_SINGULAR_S_COMPLETE | _SI_SB_Z_ZES | _SI_SB_ZZES_ZZ
 class _Words:
     """A word with its lower-cased form, its whitespace-separated parts and the last of them (inflect's ``Words``).
 
-    A word of whitespace only raises ``IndexError`` as inflect's does.
+    ``keep_singular_words`` says whether the rules of inflect 7.6.0 that keep a word with no plural form apply. A word
+    of whitespace only raises ``IndexError`` as inflect's does.
     """
 
-    __slots__ = ("last", "lowered", "split_")
+    __slots__ = ("keep_singular_words", "last", "lowered", "split_")
 
-    def __init__(self, word: str) -> None:
+    def __init__(self, word: str, *, keep_singular_words: bool) -> None:
         self.lowered = word.lower()
         self.split_ = word.split()
         self.last = self.split_[-1]
+        self.keep_singular_words = keep_singular_words
 
 
-def singular_noun(text: str) -> str | Literal[False]:
+def singular_noun(text: str, *, keep_singular_words: bool = False) -> str | Literal[False]:
     """Return the singular of the plural noun ``text`` with its surrounding whitespace, or ``False`` where it has none.
 
-    A text of whitespace only (or none) comes back unchanged.
+    Under ``keep_singular_words`` a word ending in ``ss`` has none (``Address``) and the uncountable endings of
+    inflect 7.6.0 are their own singular (``Equipment``), as inflect 7.6.0 answers. A text of whitespace only (or
+    none) comes back unchanged.
     """
     if (found := _PARTITION_WORD.search(text)) is None:
         return text
     word = found.group(2)
-    if (singular := _sinoun(word)) is False:
+    if (singular := _sinoun(word, keep_singular_words=keep_singular_words)) is False:
         return False
     return f"{found.group(1)}{_postprocess(word, singular)}{found.group(3)}"
+
+
+def singular_noun_keeping_singular_words(text: str) -> str | Literal[False]:
+    """Return the singular of ``text`` as inflect 7.6.0 finds it: ``singular_noun`` under ``keep_singular_words``."""
+    return singular_noun(text, keep_singular_words=True)
 
 
 def _postprocess(orig: str, inflected: str) -> str:
@@ -1036,13 +1054,13 @@ def _postprocess(orig: str, inflected: str) -> str:
     return " ".join(result)
 
 
-def _sinoun(word: str) -> str | Literal[False]:
+def _sinoun(word: str, *, keep_singular_words: bool) -> str | Literal[False]:
     """Return the singular of ``word`` (its case fixed by the caller) or ``False``; the first rule answering decides."""
     if not word:
         return word
     if word in _SI_SB_OIS_OI_CASE:
         return word[:-1]
-    words = _Words(word)
+    words = _Words(word, keep_singular_words=keep_singular_words)
     for rule in _RULES:
         if (singular := rule(word, words)) is not None:
             return singular
@@ -1055,7 +1073,8 @@ def _uninflected(word: str, words: _Words) -> str | Literal[False] | None:
         if len(words.split_) >= _LONG_COMPOUND_WORDS:
             return _long_compound(words) or word
         return word
-    if word in _PL_SB_UNINFLECTED_CAPS or words.lowered.endswith(_PL_SB_UNINFLECTED_ENDINGS):
+    endings = _KEPT_UNINFLECTED_ENDINGS if words.keep_singular_words else _PL_SB_UNINFLECTED_ENDINGS
+    if word in _PL_SB_UNINFLECTED_CAPS or words.lowered.endswith(endings):
         return word
     if words.last.lower() in _PL_SB_C_US_US:
         return False
@@ -1070,7 +1089,7 @@ def _long_compound(words: _Words) -> str | None:
     parts = words.split_
     for index in range(len(parts) - 1):
         if parts[index + 1] in _PL_PREP_LIST_DA:
-            if (singular := _sinoun(parts[index])) is False:
+            if (singular := _sinoun(parts[index], keep_singular_words=words.keep_singular_words)) is False:
                 msg = f"sequence item {index}: expected str instance, bool found"
                 raise TypeError(msg)
             return " ".join([*parts[:index], singular, *parts[index + 1 :]])
@@ -1080,14 +1099,16 @@ def _long_compound(words: _Words) -> str | None:
 def _compound(word: str, words: _Words) -> str | None:
     """Compounds: a postfix adjective (``Governors General``) or a prepositional phrase (``mothers-in-law``)."""
     if (found := _PL_SB_POSTFIX_ADJ_STEMS_RE.search(word)) and found.group(2):
-        return f"{_sinoun(found.group(1))}{found.group(2)}"
+        return f"{_sinoun(found.group(1), keep_singular_words=words.keep_singular_words)}{found.group(2)}"
     for separator in (" ", "-"):
-        if (singular := _prepositional_phrase(words.lowered, separator)) is not None:
+        if (
+            singular := _prepositional_phrase(words.lowered, separator, keep_singular_words=words.keep_singular_words)
+        ) is not None:
             return singular
     return None
 
 
-def _prepositional_phrase(phrase: str, separator: str) -> str | None:
+def _prepositional_phrase(phrase: str, separator: str, *, keep_singular_words: bool) -> str | None:
     """Return ``phrase`` with the word before its first preposition singularized, or ``None`` without one.
 
     The parts before that word are joined by spaces, as inflect joins them.
@@ -1098,7 +1119,7 @@ def _prepositional_phrase(phrase: str, separator: str) -> str | None:
     pivot = next((index for index in range(1, len(parts) - 1) if parts[index] in _PL_PREP_LIST_DA), None)
     if pivot is None:
         return None
-    transformed = _sinoun(parts[pivot - 1]) or parts[pivot - 1]
+    transformed = _sinoun(parts[pivot - 1], keep_singular_words=keep_singular_words) or parts[pivot - 1]
     head = " ".join([*parts[: pivot - 1], separator.join([transformed, parts[pivot], ""])])
     return head + " ".join(parts[pivot + 1 :])
 
@@ -1241,8 +1262,11 @@ def _y(word: str, words: _Words) -> str | None:
     return None
 
 
-def _o(word: str, words: _Words) -> str | None:
-    """Plurals of ``-o`` words, the ``-es`` plurals of ``-is`` words and, at last, any other ``s``."""
+def _o(word: str, words: _Words) -> str | Literal[False] | None:
+    """Plurals of ``-o`` words, the ``-es`` plurals of ``-is`` words and, at last, any other ``s``.
+
+    Under ``keep_singular_words`` a word ending in ``ss`` has no singular.
+    """
     lowered = words.lowered
     if lowered.endswith("os") and (
         words.last.lower() in _SI_SB_U_O_OS_COMPLETE
@@ -1253,6 +1277,8 @@ def _o(word: str, words: _Words) -> str | None:
         return word[:-2]
     if word in _SI_SB_ES_IS:
         return f"{word[:-2]}is"
+    if words.keep_singular_words and lowered.endswith("ss"):
+        return False
     if lowered.endswith("s"):
         return word[:-1]
     return None

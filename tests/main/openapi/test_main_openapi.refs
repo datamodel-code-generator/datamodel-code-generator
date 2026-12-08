@@ -1571,6 +1571,11 @@ pydantic_v2-kept	main/openapi/main_openapi/keep_first_character_of_path_keys[pyd
 typed_dict-kept	main/openapi/main_openapi/keep_first_character_of_path_keys[typed_dict-kept].py
 [test_main_openapi_keep_model_order_same_short_name_in_another_module]
 	main/openapi/main_openapi/keep_model_order_same_short_name_in_another_module/
+[test_main_openapi_keep_singular_words_in_item_names]
+keep	main/openapi/main_openapi/keep_singular_words_in_item_names[keep].py
+keep-last-word	main/openapi/main_openapi/keep_singular_words_in_item_names[keep-last-word].py	= main/openapi/main_openapi/keep_singular_words_in_item_names[keep].py
+no-keep	main/openapi/main_openapi/keep_singular_words_in_item_names[no-keep].py
+no-keep-last-word	main/openapi/main_openapi/keep_singular_words_in_item_names[no-keep-last-word].py	= main/openapi/main_openapi/keep_singular_words_in_item_names[no-keep].py
 [test_main_openapi_keyword_only_dataclass]
 	main/openapi/main_openapi/keyword_only_dataclass.py
 [test_main_openapi_keyword_only_msgspec]

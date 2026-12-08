@@ -11,7 +11,7 @@ This documentation is auto-generated from test cases.
 | 📁 [Base Options](base-options.md) | 26 | Input/output configuration |
 | 🔧 [Typing Customization](typing-customization.md) | 69 | Type annotation and import behavior |
 | 🏷️ [Field Customization](field-customization.md) | 47 | Field naming and docstring behavior |
-| 🏗️ [Model Customization](model-customization.md) | 84 | Model generation behavior |
+| 🏗️ [Model Customization](model-customization.md) | 85 | Model generation behavior |
 | 🎨 [Template Customization](template-customization.md) | 30 | Output formatting and custom rendering |
 | 📘 [OpenAPI-only Options](openapi-only-options.md) | 15 | OpenAPI-specific features |
 | 📋 [GraphQL-only Options](graphql-only-options.md) | 1 |  |
@@ -25,7 +25,7 @@ Use these pages when you know the workflow area but not the exact option name.
 
 | Topic | Options | Groups |
 |-------|---------|--------|
-| [Model Customization](topics/model-customization.md) | 42 | Model Naming, Model Reuse, Model Shape, Root Model |
+| [Model Customization](topics/model-customization.md) | 43 | Model Naming, Model Reuse, Model Shape, Root Model |
 | [Template Customization](topics/template-customization.md) | 23 | Custom Templates, Generated Output, Imports, Output Formatting |
 | [Typing Customization](topics/typing-customization.md) | 45 | Imports, Collection Types, Type Alias, Type Mapping, Type Syntax |
 | [OpenAPI](topics/openapi.md) | 14 | OpenAPI Naming, OpenAPI Paths, OpenAPI Scopes, Read Only Write Only |
@@ -282,6 +282,7 @@ These links are generated from CLI option metadata and summarize options that im
 - [`--keep-root-model-bases-of-fieldless-children`](model-customization.md#keep-root-model-bases-of-fieldless-children)
 - [`--keep-self-referencing-array-items`](model-customization.md#keep-self-referencing-array-items)
 - [`--keep-shared-members-on-collapsed-root-models`](model-customization.md#keep-shared-members-on-collapsed-root-models)
+- [`--keep-singular-words-in-item-names`](model-customization.md#keep-singular-words-in-item-names)
 - [`--keep-string-keywords-beside-formats`](field-customization.md#keep-string-keywords-beside-formats)
 - [`--keep-typed-input-model-root-python-types`](base-options.md#keep-typed-input-model-root-python-types)
 - [`--keyword-only`](model-customization.md#keyword-only)

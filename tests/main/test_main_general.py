@@ -1911,6 +1911,7 @@ def test_boolean_optional_option_sets_are_pinned() -> None:
         "collapse_reuse_models",
         "use_root_model_any_for_custom_type_path",
         "singularize_last_word_of_item_names",
+        "keep_singular_words_in_item_names",
         "disable_timestamp",
         "keep_false_dataclass_arguments",
         "tag_msgspec_by_payload_name",
