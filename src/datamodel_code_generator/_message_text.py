@@ -5,8 +5,8 @@ there are (``listed_with_more``), writes a word or a counted noun in its form fo
 ``counted``), names an extra of the generator or the pip command that installs it (``extra_requirement``,
 ``install_command``), a text report wraps a paragraph into lines (``wrapped_lines``), and a message writes text that may
 hold a lone surrogate, such as a schema location, as a stream can print it (``printable_text``). Whether the package of
-an extra is installed, which decides whether a message names the extra, is read in one place (``is_installed``). The
-module imports only the standard library, so every layer can import it.
+an extra is installed is read in one place (``is_installed``), and a feature whose package is not installed raises the
+error naming its extra (``require_extra``). The module imports only the standard library, so every layer can import it.
 """
 
 from __future__ import annotations
@@ -30,6 +30,7 @@ __all__ = [
     "is_installed",
     "listed_with_more",
     "printable_text",
+    "require_extra",
     "wrapped_lines",
 ]
 
@@ -105,6 +106,17 @@ def is_installed(package: str) -> bool:
             raise
         return False
     return True
+
+
+def require_extra(package: str, use: str) -> None:
+    """Raise the error naming the extra that installs ``package`` when it is not installed; ``use`` is what needs it.
+
+    The error is the ``ModuleNotFoundError`` of ``package`` with the pip command of the extra of the same name:
+    ``Please run `pip install 'datamodel-code-generator[genson]'` to <use>.``
+    """
+    if not is_installed(package):
+        msg = f"Please run {install_command(package)} to {use}."
+        raise ModuleNotFoundError(msg, name=package)
 
 
 def wrapped_lines(text: str, indent: str, subsequent_indent: str | None = None) -> list[str]:

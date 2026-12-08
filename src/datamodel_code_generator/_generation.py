@@ -39,6 +39,7 @@ from typing import (
 from urllib.parse import ParseResult
 
 from datamodel_code_generator._generation_timestamp import current_timestamp
+from datamodel_code_generator._message_text import require_extra
 from datamodel_code_generator._paths import (
     MODULAR_OUTPUT_FILE_ERROR,
     absolute_form,
@@ -893,10 +894,11 @@ def _resolve_schema_version(input_file_type: InputFileType, schema_version: str 
         raise Error(msg) from None
 
 
-def _warn_genson_optional() -> None:
-    """Announce that Genson, which infers a schema from raw data, becomes optional."""
+def _require_genson() -> None:
+    """Require Genson, which infers a schema from raw data, then announce that it becomes optional."""
     from datamodel_code_generator.deprecations import warn_undeclared_extra  # noqa: PLC0415
 
+    require_extra("genson", "generate from JSON, YAML, CSV or dict data")
     warn_undeclared_extra("dependency.genson-optional", "genson")
 
 
@@ -910,7 +912,7 @@ def _normalize_raw_input(  # noqa: PLR0912
     if not _INPUT_TYPES[input_file_type].genson:
         return input_text
 
-    _warn_genson_optional()
+    _require_genson()
     try:
         if isinstance(input_, Path) and input_.is_dir():
             msg = f"Input must be a file for {input_file_type}"

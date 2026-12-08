@@ -99,6 +99,7 @@ from tests.main.conftest import (
     DATA_PATH,
     DEFAULT_VALUES_DATA_PATH,
     GRAPHQL_DATA_PATH,
+    JSON_DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
     PROTOBUF_DATA_PATH,
@@ -6378,6 +6379,33 @@ def test_missing_formatter_names_its_extra(
             output=output_file,
             formatters=formatters,
         )
+
+
+@pytest.mark.parametrize("entrypoint", ["cli", "api"])
+def test_missing_genson_names_its_extra(
+    entrypoint: str,
+    missing_packages: Callable[..., None],
+    output_file: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Test the CLI and generate() name the genson extra for data input when Genson is not installed."""
+    missing_packages("genson")
+    message = (
+        "Please run `pip install 'datamodel-code-generator[genson]'` to generate from JSON, YAML, CSV or dict data."
+    )
+    if entrypoint == "cli":
+        run_main_and_assert(
+            input_path=JSON_DATA_PATH / "pet.json",
+            output_path=output_file,
+            input_file_type="json",
+            expected_exit=Exit.ERROR,
+            output_should_not_exist=True,
+            capsys=capsys,
+            expected_stderr_contains=f"ModuleNotFoundError: {message}\n",
+        )
+        return
+    with pytest.raises(ModuleNotFoundError, match=f"^{re.escape(message)}$"):
+        generate({"name": "dog", "age": 2}, input_file_type=InputFileType.Dict, output=output_file)
 
 
 def test_ruff_batch_formatting_directory(output_dir: Path) -> None:

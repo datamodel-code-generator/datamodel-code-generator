@@ -9,6 +9,7 @@
     "datamodel_code_generator._generation",
     "datamodel_code_generator._generation_timestamp",
     "datamodel_code_generator._lazy_exports",
+    "datamodel_code_generator._message_text",
     "datamodel_code_generator._module_paths",
     "datamodel_code_generator._paths",
     "datamodel_code_generator._process_state",
