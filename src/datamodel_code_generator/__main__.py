@@ -278,9 +278,16 @@ def _command_header(args: Sequence[str]) -> str:
 signal.signal(signal.SIGINT, sig_int_handler)
 
 
-def _unsupported_black_message(python_version: PythonVersion) -> str:
-    from datamodel_code_generator.format import unsupported_black_message  # noqa: PLC0415
+def _black_target_refusal(python_version: PythonVersion) -> str | None:
+    """Return the refusal of a target Python version the installed black cannot format, none where black formats it.
 
+    Without black there is no installed version to refuse: the run reaches the formatter, whose error names the extra
+    that installs black.
+    """
+    from datamodel_code_generator.format import _is_formatter_available, unsupported_black_message  # noqa: PLC0415
+
+    if not _is_formatter_available(Formatter.BLACK) or is_supported_in_black(python_version):
+        return None
     return unsupported_black_message(python_version)
 
 
@@ -1353,8 +1360,8 @@ def _apply_model_run_options(config: Config) -> Exit | None:
     """
     record: RunOptions = config._run_options  # noqa: SLF001
     uses_black_formatter = config.formatters is None or Formatter.BLACK in config.formatters
-    if uses_black_formatter and not is_supported_in_black(config.target_python_version):
-        print(_unsupported_black_message(config.target_python_version), file=sys.stderr)
+    if uses_black_formatter and (refusal := _black_target_refusal(config.target_python_version)) is not None:
+        print(refusal, file=sys.stderr)
         return Exit.ERROR
 
     if config.debug:

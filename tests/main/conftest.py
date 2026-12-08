@@ -308,6 +308,24 @@ def directory_listing(monkeypatch: pytest.MonkeyPatch) -> Callable[..., Abstract
 
 
 @pytest.fixture
+def missing_packages(monkeypatch: pytest.MonkeyPatch) -> Callable[..., None]:
+    """Return a function that makes packages unimportable for the test, as on an install without them.
+
+    The packages and their submodules leave ``sys.modules`` and each package's entry becomes ``None``, so importing it
+    or a submodule raises ``ModuleNotFoundError`` naming the package, as the import system does for a package that is
+    not installed.
+    """
+
+    def remove(*packages: str) -> None:
+        for name in [name for name in sys.modules if name.partition(".")[0] in packages]:
+            monkeypatch.delitem(sys.modules, name)
+        for package in packages:
+            monkeypatch.setitem(sys.modules, package, None)
+
+    return remove
+
+
+@pytest.fixture
 def extreme_large_schema(tmp_path: Path) -> Path:  # pragma: no cover - perf-only fixture
     """Generate a deterministic large schema with 2000 models."""
     definitions: dict[str, object] = {}

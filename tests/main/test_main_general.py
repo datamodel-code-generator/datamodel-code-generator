@@ -115,6 +115,8 @@ from tests.main.conftest import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from pytest_mock import MockerFixture
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
@@ -6315,6 +6317,66 @@ def test_black_without_target_support_names_black_requirement(
             input_file_type=InputFileType.JsonSchema,
             output=output_file,
             target_python_version=PythonVersion.PY_315,
+        )
+
+
+@pytest.mark.parametrize("entrypoint", ["cli", "api"])
+@pytest.mark.parametrize(
+    ("missing", "formatters", "message"),
+    [
+        pytest.param(
+            ("black", "isort"),
+            None,
+            "black and isort are not installed but were requested as output formatters. Install them "
+            "(datamodel-code-generator[black,isort]), or use the built-in formatter with --formatters builtin "
+            "(formatters=[Formatter.BUILTIN] in the Python API).",
+            id="default-formatters",
+        ),
+        pytest.param(
+            ("black",),
+            [Formatter.BLACK],
+            "black is not installed but was requested as an output formatter. Install it "
+            "(datamodel-code-generator[black]), or use the built-in formatter with --formatters builtin "
+            "(formatters=[Formatter.BUILTIN] in the Python API).",
+            id="black",
+        ),
+    ],
+)
+def test_missing_formatter_names_its_extra(
+    entrypoint: str,
+    missing: tuple[str, ...],
+    formatters: list[Formatter] | None,
+    message: str,
+    missing_packages: Callable[..., None],
+    output_file: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Test the CLI and generate() name the extra of a requested formatter that is not installed."""
+    missing_packages(*missing)
+    if entrypoint == "cli":
+        formatter_args = [] if formatters is None else ["--formatters", *(formatter.value for formatter in formatters)]
+        run_main_with_args(
+            [
+                "--input",
+                str(JSON_SCHEMA_DATA_PATH / "simple_string.json"),
+                "--input-file-type",
+                "jsonschema",
+                "--output",
+                str(output_file),
+                *formatter_args,
+            ],
+            expected_exit=Exit.ERROR,
+            capsys=capsys,
+            expected_stderr_contains=f"ImportError: {message}\n",
+            use_builtin_default_formatter=False,
+        )
+        return
+    with pytest.raises(ImportError, match=f"^{re.escape(message)}$"):
+        generate(
+            JSON_SCHEMA_DATA_PATH / "simple_string.json",
+            input_file_type=InputFileType.JsonSchema,
+            output=output_file,
+            formatters=formatters,
         )
 
 
