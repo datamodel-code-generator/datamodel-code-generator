@@ -9,6 +9,11 @@ updates:
     - heki
   # Move only uv.lock: the ranges in pyproject.toml are what users install.
   versioning-strategy: lockfile-only
+  # One pull request per day for the lock, like the actions group, instead of one per package.
+  groups:
+    uv:
+      patterns:
+      - "*"
   schedule:
     interval: daily
     time: "10:00"
