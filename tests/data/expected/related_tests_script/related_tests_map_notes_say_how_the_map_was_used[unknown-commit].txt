@@ -1,0 +1,2 @@
+exit status 0
+map: commit 0000000000000000000000000000000000000000 is not in this repository: selection without it

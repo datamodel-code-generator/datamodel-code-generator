@@ -1,0 +1,9 @@
+exit status 0
+tests/api_generation/test_client_typing.py::test_one
+tests/api_generation/test_client_typing.py::test_two
+tests/test_guide.py::test_one
+map stale: <map> built 2026-01-01T00:00Z (older than 7 days)
+map: 1 tests added
+exit status 0
+map stale: <map> built 2026-01-01T00:00Z (older than 7 days)
+map: 1 tests added

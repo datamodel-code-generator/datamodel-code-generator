@@ -1,0 +1,8 @@
+exit status 0
+tests/test_guide.py::test_one
+map stale: <map> built 2026-01-01T00:00Z (older than 7 days)
+map: 1 tests added, environments typing-nocov-e2e
+exit status 0
+typing-nocov-e2e	map
+map stale: <map> built 2026-01-01T00:00Z (older than 7 days)
+map: 1 tests added, environments typing-nocov-e2e
