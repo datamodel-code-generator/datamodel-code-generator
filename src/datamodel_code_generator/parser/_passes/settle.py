@@ -203,7 +203,8 @@ def sort_data_models(  # noqa: PLR0912, PLR0914, PLR0915
     Models, their references and the models needing a reference update action are keyed by model key; ``keyed``
     holds the models the paths that models list themselves resolve against (by default the sorted and unsorted ones).
     Each model's reference keys are read once; up to ``recursion_count`` more passes place the models whose references
-    a pass placed.
+    a pass placed. The models still unresolved then follow their base-class dependencies, each placed by the index of
+    its bases in that list.
     ``legacy_request_response`` ends the message of the error for models that cannot be ordered with the option that
     decides the read/write variants from the schema graph; the references it lists are sorted.
     """
@@ -258,11 +259,9 @@ def sort_data_models(  # noqa: PLR0912, PLR0914, PLR0915
         recursion_count -= 1
 
     if unresolved_references:
-        # sort on base_class dependency
         seen_orderings: set[tuple[ModelKey, ...]] = set()
         while True:
             ordered_models: list[tuple[int, DataModel]] = []
-            # Build lookup dict for O(1) index access instead of O(n) list.index()
             key_to_index = {model_key_of(m.reference): idx for idx, m in enumerate(unresolved_references)}
             for model in unresolved_references:
                 indexes = [
