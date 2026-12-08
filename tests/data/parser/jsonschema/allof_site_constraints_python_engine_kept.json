@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model",
+  "type": "object",
+  "properties": {
+    "suffix": {"allOf": [{"$ref": "#/$defs/Base", "pattern": "x$"}, {"maxLength": 5}]},
+    "slug": {"allOf": [{"$ref": "#/$defs/Slug"}, {"minLength": 2}]},
+    "choice": {"allOf": [{"$ref": "#/$defs/Base"}, {"enum": ["xx", "xxxxxxx"]}]},
+    "branch": {"allOf": [{"maxLength": 5}, {"anyOf": [{"type": "string", "pattern": "^x+$"}, {"type": "integer"}]}]},
+    "pair": {"allOf": [{"$ref": "#/$defs/Base"}, {"$ref": "#/$defs/Limit"}]},
+    "other": {"type": "string", "pattern": "^\\d+$"}
+  },
+  "$defs": {
+    "Slug": {"type": "string", "pattern": "^[\\w-]{1,300}$"},
+    "Base": {"type": "string", "pattern": "^(?=x)x+$"},
+    "Limit": {"type": "string", "maxLength": 5}
+  }
+}

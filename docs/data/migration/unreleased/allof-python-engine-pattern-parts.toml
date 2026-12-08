@@ -1,0 +1,77 @@
+[[change]]
+id = "allof-python-engine-pattern-parts"
+category = "default-fix"
+kind = "default-output"
+action = "review"
+source = "release-note"
+title = "An allOf part whose pattern needs Python's re keeps the keywords of the other parts"
+summary = "An allOf part with a lookaround or a counted repetition past pydantic-core's compiled-size limit, such as allOf: [{$ref: Base}, {maxLength: 100}] where Base has pattern ^(?=x)x+$, kept the earlier form of its site, so the field dropped the keywords of the other parts. A $ref part now keeps its pattern in the type it names and the field writes the other parts' keywords beside it (msgspec, pydantic_v2.dataclass, --use-type-alias, --collapse-root-models and the presets), as the same input with a plain pattern does; msgspec also merges such an inline part. Pydantic outputs keep the earlier form where the pattern would leave the referenced type for the field, so the regex engine of the model holding the field does not change. No class or field is renamed or removed, required-ness is unchanged and valid payloads parse to the same values; under the presets a site may add the alias of its value as the plain pattern does (dataclasses.dataclass writes dict[Root1, int] for a propertyNames allOf). Values the schema rejects for the dropped keywords are now rejected."
+refs = ["#1"]
+decision = ["#1"]
+covers = [
+    "main/jsonschema/allof_site_constraints/python_engine[msgspec-default-allof_site_constraints_python_engine].payloads.txt",
+    "main/jsonschema/allof_site_constraints/python_engine[msgspec-default-allof_site_constraints_python_engine].py",
+    "main/jsonschema/allof_site_constraints/python_engine[msgspec-default-allof_site_constraints_python_engine_kept].payloads.txt",
+    "main/jsonschema/allof_site_constraints/python_engine[msgspec-default-allof_site_constraints_python_engine_kept].py",
+    "main/jsonschema/allof_site_constraints/python_engine[msgspec-preset-allof_site_constraints_python_engine].payloads.txt",
+    "main/jsonschema/allof_site_constraints/python_engine[msgspec-preset-allof_site_constraints_python_engine].py",
+    "main/jsonschema/allof_site_constraints/python_engine[msgspec-preset-allof_site_constraints_python_engine_kept].payloads.txt",
+    "main/jsonschema/allof_site_constraints/python_engine[msgspec-preset-allof_site_constraints_python_engine_kept].py",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-collapse-allof_site_constraints_python_engine].payloads.txt",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-collapse-allof_site_constraints_python_engine].py",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-collapse-allof_site_constraints_python_engine_kept].payloads.txt",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-collapse-allof_site_constraints_python_engine_kept].py",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-collapse_preset-allof_site_constraints_python_engine].payloads.txt",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-collapse_preset-allof_site_constraints_python_engine].py",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-collapse_preset-allof_site_constraints_python_engine_kept].payloads.txt",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-collapse_preset-allof_site_constraints_python_engine_kept].py",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-default-allof_site_constraints_python_engine].payloads.txt",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-default-allof_site_constraints_python_engine].py",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-default-allof_site_constraints_python_engine_kept].payloads.txt",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-default-allof_site_constraints_python_engine_kept].py",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-preset-allof_site_constraints_python_engine].payloads.txt",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-preset-allof_site_constraints_python_engine].py",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-preset-allof_site_constraints_python_engine_kept].payloads.txt",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-preset-allof_site_constraints_python_engine_kept].py",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-type_alias-allof_site_constraints_python_engine].payloads.txt",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-type_alias-allof_site_constraints_python_engine].py",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-type_alias-allof_site_constraints_python_engine_kept].payloads.txt",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-type_alias-allof_site_constraints_python_engine_kept].py",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-type_alias_preset-allof_site_constraints_python_engine].payloads.txt",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-type_alias_preset-allof_site_constraints_python_engine].py",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-type_alias_preset-allof_site_constraints_python_engine_kept].payloads.txt",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2-type_alias_preset-allof_site_constraints_python_engine_kept].py",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2_dataclass-default-allof_site_constraints_python_engine].payloads.txt",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2_dataclass-default-allof_site_constraints_python_engine].py",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2_dataclass-default-allof_site_constraints_python_engine_kept].payloads.txt",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2_dataclass-default-allof_site_constraints_python_engine_kept].py",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2_dataclass-preset-allof_site_constraints_python_engine].payloads.txt",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2_dataclass-preset-allof_site_constraints_python_engine].py",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2_dataclass-preset-allof_site_constraints_python_engine_kept].payloads.txt",
+    "main/jsonschema/allof_site_constraints/python_engine[pydantic_v2_dataclass-preset-allof_site_constraints_python_engine_kept].py",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_jsonschema_allo~409da773.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_j~9f41212b.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_jsonschema_~91cafe79.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~3d12cd90.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_allof_sit~04086686.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_allof_site_constraints_python_engine.json].errors.txt",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/allof_site_constraints_python_engine.json",
+    "tests/data/jsonschema/compound_property_names/allof_lookbehind.json",
+]
+backends = "*"
+options = "*"
+aspects = ["kind", "type", "name-added", "payload-verdict"]
+
+[[change.cells]]
+input = [
+    "payload:jsonschema/allof_site_constraints_python_engine.json",
+    "payload:jsonschema/compound_property_names/allof_lookbehind.json",
+]
+backends = "*"
+options = "*"
+input_file_type = "jsonschema"
+aspects = ["kind", "type", "payload-verdict", "parsed-value"]

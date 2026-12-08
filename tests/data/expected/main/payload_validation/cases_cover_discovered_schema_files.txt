@@ -1,5 +1,5 @@
 {
-  "jsonschema": 1268,
+  "jsonschema": 1269,
   "openapi": 2543,
   "openapi generated as a package": 245,
   "openapi skipped for an unresolved internal $ref": 20,

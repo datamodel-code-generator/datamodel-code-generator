@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from contextlib import nullcontext
 from typing import TYPE_CHECKING, Any
 
 import msgspec
@@ -68,6 +69,74 @@ def test_allof_site_constraints(output_file: Path, case: str) -> None:
         *((f"invalid {json.dumps(payload)}", payload) for payload in payloads["invalid"]),
     ]
     with _generated_model(output_file, "allof_site_constraints_model", "Model") as model:
+        assert_output(
+            "".join(f"{label}: {_verdict(model, document)}\n" for label, document in documents), name="payloads"
+        )
+
+
+PRESET = ("--preset", "standard-py311-20261128")
+PYTHON_ENGINE_CASES = {
+    "msgspec-default": ("msgspec.Struct",),
+    "msgspec-preset": ("msgspec.Struct", *PRESET),
+    "pydantic_v2_dataclass-default": ("pydantic_v2.dataclass",),
+    "pydantic_v2_dataclass-preset": ("pydantic_v2.dataclass", *PRESET),
+    "pydantic_v2-default": ("pydantic_v2.BaseModel",),
+    "pydantic_v2-preset": ("pydantic_v2.BaseModel", *PRESET),
+    "pydantic_v2-type_alias": ("pydantic_v2.BaseModel", "--use-type-alias"),
+    "pydantic_v2-type_alias_preset": ("pydantic_v2.BaseModel", "--use-type-alias", *PRESET),
+    "pydantic_v2-collapse": ("pydantic_v2.BaseModel", "--collapse-root-models"),
+    "pydantic_v2-collapse_preset": ("pydantic_v2.BaseModel", "--collapse-root-models", *PRESET),
+}
+
+
+PYTHON_ENGINE_INPUTS = {
+    "allof_site_constraints_python_engine": JSON_SCHEMA_DATA_PATH,
+    "allof_site_constraints_python_engine_kept": DATA_PATH / "parser" / "jsonschema",
+}
+
+
+@pytest.mark.parametrize("name", PYTHON_ENGINE_INPUTS)
+@pytest.mark.parametrize("case", PYTHON_ENGINE_CASES)
+def test_allof_site_constraints_python_engine(output_file: Path, case: str, name: str) -> None:
+    """Merge allOf parts whose pattern needs Python's ``re`` where the regex engine of no other model moves (#7872).
+
+    An allOf part with a lookaround (``Base``) or a counted repetition past pydantic-core's compiled-size limit
+    (``Slug``) kept the earlier form of its site, so ``code`` lost its ``minLength`` on msgspec, and ``name``,
+    ``slug`` and ``tags`` lost the length beside their ``$ref`` wherever the field writes no class, as the plain
+    pattern of ``plain`` does not. A ``$ref`` part now keeps its pattern in the type it names, and the site writes the
+    other parts' keywords beside it. Pydantic outputs keep the earlier form where the pattern would leave that type
+    for the field, since its engine would then apply to the other patterns of the model that holds the field: ``code``
+    there, and ``pair``, whose two references no type keeps. ``other``, whose ``$`` takes a trailing newline only on
+    Python's ``re``, shows the engine of ``Model``, which stays as it was: the default engine, or ``python-re`` where
+    a Pydantic dataclass reads the patterns of the types its fields name, so ``name`` checks the lookaround and the
+    length at run time. Patterns that no single engine conjoins alike keep the earlier form: a lookaround beside
+    another pattern (``short``), and a ``$ref`` member's own pattern, which its merge would fold with the lookaround
+    of its target (``suffix``; the preset warns about the fold), where pydantic would check ``x$`` in place of the
+    lookaround and accept ``"ax"``. ``choice`` keeps the referenced type rather than become an enum of the values the
+    parts admit together under the preset. The branches of an ``anyOf`` beside a length (``branch``, a pattern string
+    or an integer) read their patterns as before.
+    """
+    output_model_type, *options = PYTHON_ENGINE_CASES[case]
+    with (
+        pytest.warns(UserWarning, match=r"properties/suffix: no single regular expression checks `x\$`")
+        if "--preset" in options and name.endswith("_kept")
+        else nullcontext()
+    ):
+        run_main_and_assert(
+            input_path=PYTHON_ENGINE_INPUTS[name] / f"{name}.json",
+            output_path=output_file,
+            input_file_type="jsonschema",
+            extra_args=[
+                *("--output-model-type", output_model_type, "--formatters", "builtin", "--disable-timestamp"),
+                *options,
+            ],
+        )
+    payloads = json.loads((DATA_PATH / "payloads" / f"{name}.json").read_text())
+    documents = [
+        *((f"valid {json.dumps(payload)}", payload) for payload in payloads["valid"]),
+        *((f"invalid {json.dumps(payload)}", payload) for payload in payloads["invalid"]),
+    ]
+    with _generated_model(output_file, f"{name}_model", "Model") as model:
         assert_output(
             "".join(f"{label}: {_verdict(model, document)}\n" for label, document in documents), name="payloads"
         )

@@ -1600,20 +1600,29 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "rejects counts for the pattern of a string type or a `Literal`, which Pydantic compiles, the string types "
             "read from the constraint table; a verbose pattern is read when it starts with `(?x)` and any other keeps "
             "the default engine), row `adapter` (a schema validator's adapter: also a pattern the scan cannot read, a "
-            "verbose pattern; `is_portable_pattern`, a pattern it leaves on the default engine, is what the allOf "
-            "intersection and the pattern conjunction read); the rows disagree only on a verbose pattern that Rust "
-            "accepts; row `legacy-dataclass-overwrites-engine` (a `pydantic_v2.dataclass` replaces an engine its "
-            "config names); row `legacy-dataclass-follows-every-reference` (a `pydantic_v2.dataclass` also reads the "
-            "patterns of every model its fields reach); a lone surrogate selects the engine only where every other "
-            "pattern the config builds holds one too or needs the engine (#6320), otherwise the config keeps the "
+            "verbose pattern; `is_portable_pattern`, a pattern it leaves on the default engine, is what the pattern "
+            "conjunction and the allOf value parts read through `patterns_conjoin_on_every_engine`, and the allOf "
+            "branch conjunctions as their legacy reading); an allOf value part written at its site, or a value that "
+            "leaves out a referenced type, keeps the earlier form where its pattern selects an engine in row `model` "
+            "of an output whose models pick one (`pattern_selects_holder_engine`); the rows disagree only on a "
+            "verbose pattern that Rust accepts; row `legacy-dataclass-overwrites-engine` (a `pydantic_v2.dataclass` "
+            "replaces an engine its config names); row `legacy-dataclass-follows-every-reference` (a "
+            "`pydantic_v2.dataclass` also reads the patterns of every model its fields reach); a lone surrogate "
+            "selects the engine only where every other pattern the config builds holds one too or needs the engine "
+            "(#6320), otherwise the config keeps the "
             "default engine and warns"
         ),
         homes=(
             Home("_regex_syntax.py", "pattern_engine"),
             Home("_regex_syntax.py", "selects_python_engine"),
             Home("_regex_syntax.py", "is_portable_pattern"),
+            Home("_regex_syntax.py", "patterns_conjoin_on_every_engine"),
+            Home("parser/_all_of_values.py", "pattern_selects_holder_engine"),
         ),
-        core="`_regex_syntax.py`: `pattern_engine`, `selects_python_engine`, `is_portable_pattern`",
+        core=(
+            "`_regex_syntax.py`: `pattern_engine`, `selects_python_engine`, `is_portable_pattern`, "
+            "`patterns_conjoin_on_every_engine`; `parser/_all_of_values.py`: `pattern_selects_holder_engine`"
+        ),
         callers=(
             Caller("model/pydantic_v2/base_model.py"),
             Caller("model/runtime_validation.py"),

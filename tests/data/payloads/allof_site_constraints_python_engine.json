@@ -1,0 +1,15 @@
+{
+  "valid": [
+    {"code": "xxx", "name": "xxxxx", "tags": ["x", "xxxxx"], "short": "xx", "plain": "xx", "other": "12"}
+  ],
+  "invalid": [
+    {"code": "xx"},
+    {"code": "abc"},
+    {"name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"},
+    {"name": "ab"},
+    {"tags": ["xxxxxx"]},
+    {"short": "xxxx"},
+    {"plain": "xxxxxx"},
+    {"other": "12\n"}
+  ]
+}
