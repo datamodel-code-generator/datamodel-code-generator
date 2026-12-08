@@ -183,7 +183,7 @@ def generate_with_metadata(
         )
         raise ValueError(msg)
     code, metadata, identities = _generate_in_memory_with_metadata(input_, config)
-    metadata = metadata if metadata is not None else {"version": 1, "models": []}
+    assert metadata is not None
     models_by_source_ref = _models_by_source_ref(metadata, identities)
     return GeneratedCode(
         code=code,
