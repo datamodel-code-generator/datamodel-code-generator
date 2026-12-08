@@ -64,7 +64,7 @@ input = [
 ]
 backends = "*"
 options = "*"
-aspects = ["kind", "type", "constraints", "name-added", "name-removed", "payload-verdict"]
+aspects = ["kind", "type", "constraints", "name-added", "name-removed", "payload-verdict", "probe"]
 
 [[change.cells]]
 input = [
