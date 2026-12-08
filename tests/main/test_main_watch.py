@@ -616,6 +616,28 @@ def test_wait_for_watch_cli_reads_outputs_only_after_a_new_done_line(tmp_path: P
     assert completed_when_read == [2]
 
 
+@pytest.mark.allow_direct_assert("counts the attempts the helper made before the change went through")
+def test_wait_for_watch_cli_retries_a_change_windows_refuses() -> None:
+    """A change refused with PermissionError, as Windows refuses replacing a file another process reads, is retried."""
+    attempts: list[int] = []
+    stdout_lines: list[str] = []
+
+    def change() -> None:
+        attempts.append(len(attempts))
+        if len(attempts) == 1:
+            raise PermissionError
+        stdout_lines.append("Done.\n")
+
+    process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"], text=True)
+    try:
+        _wait_for_watch_cli(process, stdout_lines, [], lambda: bool(stdout_lines), "a regeneration", change=change)
+    finally:
+        process.kill()
+        process.wait()
+
+    assert attempts == [0, 1]
+
+
 @pytest.mark.allow_direct_assert
 def test_wait_for_watch_cli_reports_timeout(monkeypatch: pytest.MonkeyPatch) -> None:
     class RunningProcess:
