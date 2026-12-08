@@ -55,7 +55,6 @@ compiled built-in templates:
 - `datamodel-code-generator`
 - `genson`
 - `graphql-core`
-- `inflect`
 - `pydantic`
 - `pyyaml`
 
@@ -72,6 +71,13 @@ to render their built-in templates:
 
 - `jinja2`
 - `markupsafe`
+
+### Releases before the built-in singular-noun port
+
+The version selector installs this package only for releases that find the
+singular of a name with `inflect` instead of the built-in port:
+
+- `inflect`
 
 The static playground shell is generated at build time with `tdom`. Older
 version assets that still use `app.py` may install it for compatibility.

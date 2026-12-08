@@ -8,7 +8,7 @@ Options are grouped from shared CLI metadata and link back to their generated re
 
 | Group | Options | Description |
 |-------|---------|-------------|
-| [Model Naming](#model-naming) | 12 | Class names, suffixes, prefixes, and duplicate-name behavior. |
+| [Model Naming](#model-naming) | 13 | Class names, suffixes, prefixes, and duplicate-name behavior. |
 | [Model Reuse](#model-reuse) | 4 | Schema deduplication and shared generated modules. |
 | [Model Shape](#model-shape) | 11 | Output model family and compatibility targets. |
 | [Root Model](#root-model) | 15 | Root model creation, collapse, and alias behavior. |
@@ -25,6 +25,7 @@ Class names, suffixes, prefixes, and duplicate-name behavior.
 | [`--class-name-prefix`](../model-customization.md#class-name-prefix) | Add a prefix to all generated class names. |
 | [`--class-name-suffix`](../model-customization.md#class-name-suffix) | Add a suffix to all generated class names. |
 | [`--duplicate-name-suffix`](../model-customization.md#duplicate-name-suffix) | Customize suffix for duplicate model names. |
+| [`--keep-singular-words-in-item-names`](../model-customization.md#keep-singular-words-in-item-names) | Keep the name of an item model whose name ends in a word with no plural form. |
 | [`--model-name-map`](../model-customization.md#model-name-map) | Rename generated model classes from a JSON mapping. |
 | [`--name-converted-payloads-by-message`](../model-customization.md#name-converted-payloads-by-message) | Name a converted payload that names no type of its own after its message. |
 | [`--naming-strategy`](../model-customization.md#naming-strategy) | Choose how models are named and how duplicate model names are told apart. |

@@ -1,0 +1,37 @@
+openapi: 3.0.3
+info: {title: singular words, version: "1"}
+paths: {}
+components:
+  schemas:
+    Venue:
+      type: object
+      properties:
+        address:
+          type: array
+          items:
+            type: object
+            properties:
+              city: {type: string}
+        home_address:
+          type: array
+          items:
+            type: object
+            properties:
+              street: {type: string}
+        equipment:
+          type: array
+          items:
+            type: object
+            properties:
+              serial: {type: integer}
+        access:
+          type: array
+          items:
+            type: string
+            enum: [public, staff]
+        users:
+          type: array
+          items:
+            type: object
+            properties:
+              id: {type: integer}

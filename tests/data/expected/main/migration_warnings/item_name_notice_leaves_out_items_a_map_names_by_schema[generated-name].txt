@@ -1,0 +1,2 @@
+Equipment Place ProgressItem Venue Equipment1 Truck
+Address gives AddressItem now and Addres then; Equipment gives Equipment now and EquipmentItem then; Progress gives ProgressItem now and Progres then.

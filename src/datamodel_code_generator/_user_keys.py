@@ -93,6 +93,7 @@ __all__ = [
     "model_level_type_override",
     "model_name_path_keys",
     "model_type_override",
+    "names_model_by_schema",
     "record_written_as",
     "scoped_key",
     "template_data_keys",
@@ -404,6 +405,18 @@ _DISPLACED_MATCH: Final = 4
 def model_name_path_keys(path: str) -> tuple[str, ...]:
     """Return the ``--model-name-map`` keys that name the model at schema ``path``: the path, then its ``#fragment``."""
     return (path,) if (fragment := fragment_part(path)) is None else (path, f"{_PATH_KEY_MARKER}{fragment}")
+
+
+def names_model_by_schema(key: str, original_name: str, keys: ModelNameKeys | None) -> bool:
+    """Return whether the ``--model-name-map`` key ``key`` names its model whatever name the model is generated with.
+
+    The key the user wrote does where it is a schema path or ``original_name``, the name the schema gives the model;
+    a class-name key the run applies by schema path (``keys``, ``translate_class_keys``) is read as the user wrote it.
+    """
+    written = (
+        key if keys is None else next((user for user, applied in keys.applied_keys.items() if applied == key), key)
+    )
+    return _PATH_KEY_MARKER in written or written == original_name
 
 
 def _class_key_target(key: str, record: ModelNameRecord, eligible: Mapping[str, None]) -> tuple[str, int] | None:

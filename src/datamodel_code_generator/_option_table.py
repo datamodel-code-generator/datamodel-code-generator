@@ -762,6 +762,28 @@ OPTIONS: Final[tuple[Option, ...]] = (
         "(ActionsCach, PaymentStatu), as in 0.88.0",
     ),
     toggle(
+        (Section.MODEL, _G.MODEL_NAMING),
+        "--keep-singular-words-in-item-names",
+        help="Name the item model of an array whose name ends in a word with no plural form as inflect 7.6.0 does: a "
+        "word ending in ss keeps its name with the Item suffix (home_address gives HomeAddressItem) and an uncountable "
+        "word ending in equipment, luggage, baggage, jewelry, machinery, cutlery or livestock keeps its name "
+        "(equipment gives Equipment). With --no-keep-singular-words-in-item-names such a word is singularized like "
+        "any other (HomeAddres, EquipmentItem), as inflect 7.5.0 does. Without either form the installed inflect "
+        "decides, with a warning where its names differ from the built-in ones, until inflect leaves the dependencies "
+        "in the first release on or after 2027-02-12; from then on the default is that of "
+        "--no-keep-singular-words-in-item-names",
+        preset=PresetJoin(
+            "20261208",
+            {"keep_singular_words_in_item_names": True},
+            title="Item names of words with no plural form",
+            description=(
+                "Keep the name of an item model whose name ends in a word with no plural form: a word ending in ss "
+                "takes the Item suffix (AddressItem) and an uncountable word such as equipment keeps its name "
+                "(Equipment), as inflect 7.6.0 names them."
+            ),
+        ),
+    ),
+    toggle(
         (Section.MODEL, _C.TEMPLATE, _G.GENERATED_OUTPUT),
         "--disable-timestamp",
         help="Disable timestamp on file headers",

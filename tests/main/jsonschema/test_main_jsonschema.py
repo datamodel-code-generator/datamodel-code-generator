@@ -44551,3 +44551,30 @@ def test_main_jsonschema_bool_before_float_union_mode(
     with _generated_model(output_file, f"bool_before_float_union_{union_mode}", "Reading") as reading:
         values = tuple(reading.model_validate_json(f'{{"value": {raw}}}').value for raw in BOOL_BEFORE_FLOAT_PAYLOADS)
         assert [(value, type(value)) for value in values] == [(value, type(value)) for value in decoded]
+
+
+@pytest.mark.parametrize(
+    "extra_args",
+    [pytest.param(["--keep-singular-words-in-item-names"], id="keep"), pytest.param([], id="default")],
+)
+def test_main_jsonschema_singular_words_kept_by_inflect_7_6(output_file: Path, extra_args: list[str]) -> None:
+    """Name the item models of every word inflect 7.6.0 keeps as inflect 7.6.0 does under the option.
+
+    The words are the 15 names of the tests and a public corpus of schemas whose singular inflect 7.6.0 changed, 13
+    ending in ``ss`` and 2 in ``equipment``, and the other 6 uncountable endings it added: with the option a word
+    ending in ``ss`` gets the ``Item`` suffix (``ClassItem``) and an uncountable one keeps its name (``Livestock``),
+    the names inflect 7.6.0 gives, which the test environment cannot install beside inflect 7.5.0.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "singular_words_kept_by_inflect_7_6.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            *extra_args,
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+        ],
+    )

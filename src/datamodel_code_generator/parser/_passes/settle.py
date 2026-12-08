@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Any
 from typing_extensions import Protocol, TypeVar
 
 from datamodel_code_generator._document_reader import nesting_limit
+from datamodel_code_generator._inflect_migration import warn_singular_name_changes
 from datamodel_code_generator._message_text import counted
 from datamodel_code_generator._model_keys import ModelKey, model_key_of
 from datamodel_code_generator._shared_types import Error
@@ -202,7 +203,8 @@ def sort_data_models(  # noqa: PLR0912, PLR0914, PLR0915
     Models, their references and the models needing a reference update action are keyed by model key; ``keyed``
     holds the models the paths that models list themselves resolve against (by default the sorted and unsorted ones).
     Each model's reference keys are read once; up to ``recursion_count`` more passes place the models whose references
-    a pass placed.
+    a pass placed. The models still unresolved then follow their base-class dependencies, each placed by the index of
+    its bases in that list.
     ``legacy_request_response`` ends the message of the error for models that cannot be ordered with the option that
     decides the read/write variants from the schema graph; the references it lists are sorted.
     """
@@ -257,11 +259,9 @@ def sort_data_models(  # noqa: PLR0912, PLR0914, PLR0915
         recursion_count -= 1
 
     if unresolved_references:
-        # sort on base_class dependency
         seen_orderings: set[tuple[ModelKey, ...]] = set()
         while True:
             ordered_models: list[tuple[int, DataModel]] = []
-            # Build lookup dict for O(1) index access instead of O(n) list.index()
             key_to_index = {model_key_of(m.reference): idx for idx, m in enumerate(unresolved_references)}
             for model in unresolved_references:
                 indexes = [
@@ -420,11 +420,16 @@ def settle_yielding_names(parser: SettleHost[Any], _run: SettleRun[Any]) -> None
 
 
 def report_parse_diagnostics(parser: SettleHost[Any], run: SettleRun[Any]) -> None:
-    """Report the parse diagnostics once per generation run: a retry repeats none that an earlier parse reported."""
+    """Report the parse diagnostics once per generation run: a retry repeats none that an earlier parse reported.
+
+    They include the item names the installed inflect writes otherwise than the built-in rules, once the models are
+    named.
+    """
     if run.suppress_settle_diagnostics:
         parser._run_with_suppressed_warnings(parser._report_parse_diagnostics)
     else:
         parser._report_parse_diagnostics()
+        warn_singular_name_changes(parser.model_resolver.singular_name_changes)
         mark_settle_diagnostics_reported()
 
 

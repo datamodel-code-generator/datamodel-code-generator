@@ -18,7 +18,6 @@ from itertools import chain, count, zip_longest
 from keyword import iskeyword
 from pathlib import Path, PurePath
 from re import Pattern
-from threading import RLock
 from typing import (
     TYPE_CHECKING,
     Any,
@@ -45,6 +44,7 @@ from datamodel_code_generator._format_types import (
 )
 from datamodel_code_generator._free_names import Numbering, candidate_at, first_free, is_numbered
 from datamodel_code_generator._graph_links import data_model_children, data_type_children
+from datamodel_code_generator._inflect_migration import installed_singular_noun
 from datamodel_code_generator._json_pointer import document_part, is_pointer_fragment, join_pointer
 from datamodel_code_generator._lazy_exports import module_hooks as _module_hooks
 from datamodel_code_generator._message_text import printable_text
@@ -53,6 +53,7 @@ from datamodel_code_generator._paths import working_directory
 from datamodel_code_generator._python_target_names import target_builtin_type_attributes
 from datamodel_code_generator._records import record
 from datamodel_code_generator._shared_types import Error
+from datamodel_code_generator._singular_noun import singular_noun, singular_noun_keeping_singular_words
 from datamodel_code_generator._target_unicode import (
     is_identifier,
     is_nfkc,
@@ -72,6 +73,7 @@ from datamodel_code_generator._user_keys import (
     first_given,
     first_present,
     model_name_path_keys,
+    names_model_by_schema,
 )
 from datamodel_code_generator.enums import ClassNameAffixScope, HTTPBackend, NamingStrategy
 from datamodel_code_generator.python_literal import stable_repr
@@ -82,8 +84,7 @@ if TYPE_CHECKING:
     from collections.abc import Set as AbstractSet
     from typing import Literal, TypeAlias
 
-    import inflect
-
+    from datamodel_code_generator._singular_noun import SingularNoun
     from datamodel_code_generator._user_keys import ClassKeyRow, ModelNameKeys, ModelNames
 
     DEFAULT_FIELD_NAME_RESOLVERS: dict[ModelType, type[FieldNameResolver]]
@@ -1211,6 +1212,8 @@ class ModelResolver:  # noqa: PLR0904
         capitalise_numbered_enum_members: bool = False,  # noqa: FBT001, FBT002
         singularize_last_word_of_item_names: bool = False,  # noqa: FBT001, FBT002
         read_ids_with_empty_fragment: bool = False,  # noqa: FBT001, FBT002
+        *,
+        keep_singular_words_in_item_names: bool | None = None,
     ) -> None:
         """Initialize model resolver with naming and resolution options."""
         self.references: dict[str, Reference] = {}
@@ -1227,6 +1230,12 @@ class ModelResolver:  # noqa: PLR0904
             singular_name_suffix if isinstance(singular_name_suffix, str) else SINGULAR_NAME_SUFFIX
         )
         self.singularize_last_word_of_item_names = singularize_last_word_of_item_names
+        self.keep_singular_words_in_item_names = keep_singular_words_in_item_names
+        self.singular_name_changes: dict[str | None, dict[str, tuple[str, str]]] = {}
+        """The names whose item model the installed inflect names otherwise than the built-in rules: now, then.
+
+        They are kept by the path of the model that asked for each, None where it gave none.
+        """
         self.read_ids_with_empty_fragment = read_ids_with_empty_fragment
         self._empty_fragment_id_targets: dict[str, tuple[str, str]] = {}
         """The URLs a reference resolved to that are an `$id` of its document written with an empty fragment."""
@@ -1372,6 +1381,8 @@ class ModelResolver:  # noqa: PLR0904
         self.__dict__.setdefault("_reserved_names", {})
         self.__dict__.setdefault("model_name_record", None)
         self.__dict__.setdefault("singularize_last_word_of_item_names", False)
+        self.__dict__.setdefault("keep_singular_words_in_item_names", None)
+        self.__dict__.setdefault("singular_name_changes", {})
         self.__dict__.setdefault("read_ids_with_empty_fragment", False)
         self.__dict__.setdefault("_empty_fragment_id_targets", {})
         self.__dict__.setdefault("_records_name_requests", False)
@@ -1533,7 +1544,9 @@ class ModelResolver:  # noqa: PLR0904
         A class name key that renamed a model gave its name away, so the next model generated under that name matches
         the key again and its rename is used. When ``regenerate`` is given, such a model is named without that name
         instead: the generated name of the model the key renamed stays reserved from then on. A name that is not made
-        unique yet stays as it is.
+        unique yet stays as it is. A key that names the model whatever name it is generated with
+        (``names_model_by_schema``) gives it the same name under every singular rule, so the item names the model
+        recorded (``singular_name_changes``) are dropped.
         """
         previously_matched = class_name.name in self._matched_model_name_keys
         if (
@@ -1563,6 +1576,8 @@ class ModelResolver:  # noqa: PLR0904
         if mapped_name != class_name.name:
             self._model_name_map_paths.add(path)
             self._model_name_map_keys[path] = key
+        if names_model_by_schema(key, original_name, self._model_name_keys):
+            self.singular_name_changes.pop(path, None)
         return ClassName(name=mapped_name, duplicate_name=None)
 
     def _reset_for_reuse(self, exclude_names: set[str]) -> None:
@@ -2263,7 +2278,7 @@ class ModelResolver:  # noqa: PLR0904
             # TODO: create a validate for module name
             name = self.get_valid_field_name(name, model_type=ModelType.CLASS)
             if singular_name:
-                name = self._singular_name(name, singular_name_suffix)
+                name = self._singular_name(name, singular_name_suffix, joined_path)
             elif unique:
                 unique_name = self._get_unique_name(name, path=joined_path)
                 if unique_name != name:
@@ -2526,7 +2541,7 @@ class ModelResolver:  # noqa: PLR0904
         class_name = self._generate_class_name(class_name, preserve_name=preserve_name)
 
         if singular_name:
-            class_name = self._singular_name(class_name, singular_name_suffix)
+            class_name = self._singular_name(class_name, singular_name_suffix, path)
 
         if not skip_affix:
             class_name = self._apply_class_name_affix(class_name, model_type=model_type, is_root=is_root)
@@ -2544,16 +2559,23 @@ class ModelResolver:  # noqa: PLR0904
             class_name = unique_name
         return ClassName(name=f"{prefix}{class_name}", duplicate_name=duplicate_name)
 
-    def _singular_name(self, name: str, suffix: str | None) -> str:
+    def _singular_name(self, name: str, suffix: str | None, path: str | None) -> str:
         """Return the item name of ``name``, or ``name`` with the suffix where it has no singular.
 
         The whole name is singularized as one word (row ``legacy-whole-name-singular``), or only its last word under
-        ``--singularize-last-word-of-item-names``.
+        ``--singularize-last-word-of-item-names``. A word with no plural form is singularized too (row
+        ``legacy-singular-of-singular-words``) unless ``--keep-singular-words-in-item-names`` keeps it. Where neither
+        form of that option is given, the name is the one the installed inflect writes, and one that the built-in
+        rules write otherwise is recorded in ``singular_name_changes`` under ``path``, that of the model it names
+        (``_inflect_migration``).
         """
         suffix = suffix or self.singular_name_suffix
-        if self.singularize_last_word_of_item_names:
-            return get_last_word_singular_name(name, suffix)
-        return get_singular_name(name, suffix)
+        item_name = get_last_word_singular_name if self.singularize_last_word_of_item_names else get_singular_name
+        if (keep := self.keep_singular_words_in_item_names) is not None:
+            return item_name(name, suffix, rules=singular_noun_keeping_singular_words if keep else singular_noun)
+        if (now := item_name(name, suffix, rules=installed_singular_noun())) != (then := item_name(name, suffix)):
+            self.singular_name_changes.setdefault(path, {})[name] = (now, then)
+        return now
 
     def _get_unique_name(
         self,
@@ -2763,104 +2785,26 @@ class ModelResolver:  # noqa: PLR0904
         return original_default, has_default
 
 
-_inflect_engine: inflect.engine | None = None
-_PRIVATE_INFLECT_MODULE = "datamodel_code_generator._inflect"
-_INFLECT_IMPORT_LOCK = RLock()
-
-
-def _noop_typechecked(target: Any = None, **_: Any) -> Any:
-    """Return a no-op replacement for typeguard.typechecked."""
-    if target is None:
-        return lambda wrapped: wrapped
-    return target
-
-
-def _load_private_inflect() -> Any:
-    """Execute inflect bytecode with a private package and module-local import policy."""
-    import builtins  # ruff: ignore[import-outside-top-level]
-    import copy  # ruff: ignore[import-outside-top-level]
-    import importlib.util  # ruff: ignore[import-outside-top-level]
-    import sys  # ruff: ignore[import-outside-top-level]
-    import types  # ruff: ignore[import-outside-top-level]
-
-    source_spec = importlib.util.find_spec("inflect")
-    if source_spec is None or (get_code := getattr(source_spec.loader, "get_code", None)) is None:
-        msg = "inflect loader does not expose Python code"
-        raise ImportError(msg)
-    code = get_code("inflect")
-    private_spec = copy.copy(source_spec)
-    private_spec.name = _PRIVATE_INFLECT_MODULE
-    inflect_module = importlib.util.module_from_spec(private_spec)
-    typeguard_stub = types.ModuleType("typeguard")
-    typeguard_stub.__dict__["typechecked"] = _noop_typechecked
-    original_import = builtins.__import__
-
-    def import_without_typeguard(name: str, *args: Any, **kwargs: Any) -> Any:
-        if name == "typeguard":
-            return typeguard_stub
-        return original_import(name, *args, **kwargs)
-
-    inflect_module.__dict__["__builtins__"] = {**vars(builtins), "__import__": import_without_typeguard}
-    sys.modules[_PRIVATE_INFLECT_MODULE] = inflect_module
-    exec(code, inflect_module.__dict__)  # ruff: ignore[exec-builtin]
-    return inflect_module
-
-
-def _import_inflect_without_typeguard_instrumentation() -> Any:
-    """Load a private inflect package without changing public dependency modules."""
-    import importlib  # ruff: ignore[import-outside-top-level]
-    import sys  # ruff: ignore[import-outside-top-level]
-
-    from datamodel_code_generator._module_paths import is_within_name  # ruff: ignore[import-outside-top-level]
-
-    with _INFLECT_IMPORT_LOCK:
-        if sys.modules.get("inflect") is None:
-            if (inflect_module := sys.modules.get(_PRIVATE_INFLECT_MODULE)) is not None:
-                return inflect_module
-
-            try:
-                inflect_module = _load_private_inflect()
-            except BaseException as error:
-                # Failed imports must not leave a reusable partial private package.
-                for module_name in tuple(sys.modules):
-                    if is_within_name(module_name, _PRIVATE_INFLECT_MODULE):
-                        sys.modules.pop(module_name, None)
-                if not isinstance(error, (AttributeError, ImportError, TypeError)):
-                    raise
-            else:
-                return inflect_module
-    # Public import hooks may reenter generation; do not hold our lock while waiting.
-    return importlib.import_module("inflect")
-
-
-def _get_inflect_engine() -> inflect.engine:
-    """Get or create the inflect engine lazily."""
-    global _inflect_engine  # noqa: PLW0603
-    if _inflect_engine is None:
-        inflect = _import_inflect_without_typeguard_instrumentation()
-
-        _inflect_engine = inflect.engine()
-    return _inflect_engine
-
-
 @lru_cache(maxsize=4096)
-def get_singular_name(name: str, suffix: str = SINGULAR_NAME_SUFFIX) -> str:
-    """Convert a plural name to singular form."""
-    singular_name = _get_inflect_engine().singular_noun(cast("inflect.Word", name))  # ty: ignore[redundant-cast]
+def get_singular_name(name: str, suffix: str = SINGULAR_NAME_SUFFIX, *, rules: SingularNoun = singular_noun) -> str:
+    """Convert a plural name to singular form by ``rules``, the built-in rules of inflect 7.5.0 by default."""
+    singular_name = rules(name)
     if singular_name is False:
         singular_name = f"{name}{suffix}"
     return singular_name
 
 
 @lru_cache(maxsize=4096)
-def get_last_word_singular_name(name: str, suffix: str = SINGULAR_NAME_SUFFIX) -> str:
+def get_last_word_singular_name(
+    name: str, suffix: str = SINGULAR_NAME_SUFFIX, *, rules: SingularNoun = singular_noun
+) -> str:
     """Convert a plural name to singular form by its last word, split as ``camel_to_snake`` splits words.
 
     ``ActionsCaches`` gives ``ActionsCache`` and ``PaymentStatus``, whose last word has no singular,
     ``PaymentStatusItem``.
     """
     last_word = last_camel_word(name) or name
-    return f"{name[: len(name) - len(last_word)]}{get_singular_name(last_word, suffix)}"
+    return f"{name[: len(name) - len(last_word)]}{get_singular_name(last_word, suffix, rules=rules)}"
 
 
 def _module_prefix_and_class(name: str) -> tuple[str, str]:

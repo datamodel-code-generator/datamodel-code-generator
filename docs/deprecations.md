@@ -7,6 +7,7 @@ This page lists deprecations and scheduled breaking changes.
 | ID | Status | Kind | Target | Since | Removal | Replacement |
 |----|--------|------|--------|-------|---------|-------------|
 | `format.default-formatters` | active | behavior | `Default formatters` | 0.52.0 | TBD | Set formatters explicitly, for example black and isort or builtin. |
+| `behavior.inflect-singular-names` | active | behavior | `Item model names from the installed inflect` | 0.110.0 | TBD | Pass --keep-singular-words-in-item-names or --no-keep-singular-words-in-item-names. |
 | `behavior.pydantic-v2-use-annotated-default` | active | behavior | `Pydantic v2 default for --use-annotated` | 0.52.1 | TBD | Explicitly pass --use-annotated or --no-use-annotated. |
 | `behavior.remote-ref-default` | active | behavior | `Remote $ref fetching without --allow-remote-refs` | 0.56.0 | TBD | Pass --allow-remote-refs for trusted remote schemas, or --no-allow-remote-refs to block HTTP(S) $ref fetching. |
 | `cli.allow-extra-fields` | active | cli-option | `--allow-extra-fields` | 0.31.0 | TBD | --extra-fields=allow |
@@ -42,6 +43,20 @@ This page lists deprecations and scheduled breaking changes.
 Default formatters will change to builtin no earlier than three months after 0.92.0. Set --formatters or --preset explicitly; see "Dependency migration notices" in the documentation. Run datamodel-codegen with --recommend-options on one schema to pick a preset and options for it (experimental).
 
 Black and isort stay the default in 0.92.0; the default changes no earlier than three months later.
+
+### `behavior.inflect-singular-names`
+
+- **Status:** active
+- **Kind:** behavior
+- **Target:** `Item model names from the installed inflect`
+- **Since:** 0.110.0
+- **Planned removal:** TBD
+- **Warning category:** `FutureWarning`
+- **Replacement:** Pass --keep-singular-words-in-item-names or --no-keep-singular-words-in-item-names.
+
+Item model names will no longer come from the installed inflect: from the first release on or after 2027-02-12 the built-in rules of inflect 7.5.0 name them. --keep-singular-words-in-item-names keeps the names inflect 7.6.0 gives a word with no plural form, --model-name-map keeps any other name, and --no-keep-singular-words-in-item-names writes the new names now.
+
+Only a generation that names an item model otherwise than the built-in rules warns, with inflect 7.6.0 or later or before 5.6.2 installed, and the warning lists those names. inflect stays a dependency until then.
 
 ### `behavior.pydantic-v2-use-annotated-default`
 

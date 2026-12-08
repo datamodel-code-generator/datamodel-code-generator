@@ -3032,7 +3032,6 @@ def _preload_heavy_modules() -> None:
     as each worker only pays the import cost once at session start.
     """
     import black  # noqa: F401
-    import inflect  # noqa: F401
     import isort  # noqa: F401
     import msgspec  # noqa: F401
     import pydantic_core  # noqa: F401

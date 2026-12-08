@@ -1,0 +1,2 @@
+Equipment AddressItem Step Venue Equipment1 Truck
+Address gives AddressItem now and Addres then; Equipment gives Equipment now and EquipmentItem then.

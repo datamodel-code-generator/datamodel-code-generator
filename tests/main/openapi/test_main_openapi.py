@@ -43,14 +43,12 @@ from datamodel_code_generator import (
     inferred_message,
     load_data_from_path,
 )
-from datamodel_code_generator import reference as reference_module
 from datamodel_code_generator.__main__ import Exit
 from datamodel_code_generator.config import GenerateConfig
 from datamodel_code_generator.enums import NamingStrategy
 from datamodel_code_generator.format import Formatter
 from datamodel_code_generator.model import base as model_base
 from datamodel_code_generator.parser.openapi import OpenAPIParser
-from datamodel_code_generator.reference import get_singular_name
 from tests.capabilities import needs
 from tests.conftest import (
     HttpxGetMockFactory,
@@ -146,20 +144,6 @@ def test_main_openapi_array_type_union_constraints(output_file: Path) -> None:
             invalid_json=invalid_json,
             expected_error_type=expected_error_type,
         )
-
-
-def test_main_inflect_import_without_typeguard_leak(output_file: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """OpenAPI generation should keep expected output when inflect starts cold."""
-    monkeypatch.delitem(sys.modules, "inflect", raising=False)
-    monkeypatch.delitem(sys.modules, "typeguard", raising=False)
-    monkeypatch.setattr(reference_module, "_inflect_engine", None)
-    get_singular_name.cache_clear()
-
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-    )
 
 
 def test_main_openapi_fixed_length_array_tuples_disabled(output_file: Path) -> None:
@@ -17710,6 +17694,63 @@ def test_main_openapi_singularize_last_word_of_item_names(
             invalid_json=json.dumps({"actions_caches": [{"id": "x"}]}),
             expected_error_type="int_parsing",
         )
+
+
+@pytest.mark.cli_doc(
+    options=["--keep-singular-words-in-item-names"],
+    option_description="""Keep the name of an item model whose name ends in a word with no plural form.
+
+The item model of an array property is named by singularizing the property name. A word with no plural form is
+singularized too: `address` gives `Addres` and `equipment`, which has no singular, gives `EquipmentItem`. With
+`--keep-singular-words-in-item-names` such a word keeps its name as inflect 7.6.0 does: a word ending in `ss` takes
+the `Item` suffix, `AddressItem`, and an uncountable word ending in equipment, luggage, baggage, jewelry, machinery,
+cutlery or livestock is its own singular, `Equipment`. An enum item takes the `Enum` suffix the same way
+(`AccessEnum`). The option applies to the last word too under `--singularize-last-word-of-item-names`.
+
+Until inflect leaves the dependencies, in the first release on or after 2027-02-12, a run that gives neither form of
+the option names item models as the installed inflect does, and warns where those names differ from the built-in
+ones; `--no-keep-singular-words-in-item-names` writes the names of the built-in rules now.""",
+    input_schema="openapi/keep_singular_words_in_item_names.yaml",
+    cli_args=["--keep-singular-words-in-item-names"],
+    golden_output="main/openapi/main_openapi/keep_singular_words_in_item_names[keep].py",
+    comparison_output="main/openapi/main_openapi/keep_singular_words_in_item_names[no-keep].py",
+    related_options=["--singularize-last-word-of-item-names"],
+)
+@pytest.mark.parametrize(
+    "extra_args",
+    [
+        pytest.param(["--keep-singular-words-in-item-names"], id="keep"),
+        pytest.param(["--no-keep-singular-words-in-item-names"], id="no-keep"),
+        pytest.param(
+            ["--keep-singular-words-in-item-names", "--singularize-last-word-of-item-names"], id="keep-last-word"
+        ),
+        pytest.param(
+            ["--no-keep-singular-words-in-item-names", "--singularize-last-word-of-item-names"], id="no-keep-last-word"
+        ),
+    ],
+)
+def test_main_openapi_keep_singular_words_in_item_names(output_file: Path, extra_args: list[str]) -> None:
+    """Keep the name of a word with no plural form in an item model's name under the option.
+
+    ``address`` and ``home_address`` give ``AddressItem`` and ``HomeAddressItem``, ``equipment`` gives ``Equipment``
+    and the enum item of ``access`` ``AccessEnum`` with the option, in whole-name and last-word mode alike; with its
+    ``--no-`` form they give ``Addres``, ``HomeAddres``, ``EquipmentItem`` and ``Acces``. ``users`` gives ``User``
+    either way.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "keep_singular_words_in_item_names.yaml",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            *extra_args,
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+        ],
+        force_exec_validation=True,
+    )
 
 
 @pytest.mark.parametrize(

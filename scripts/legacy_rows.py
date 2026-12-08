@@ -2987,6 +2987,29 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         option="--singularize-last-word-of-item-names",
     ),
     LegacyRow(
+        "legacy-singular-of-singular-words",
+        (
+            "the item model of an array whose name ends in a word with no plural form is named by singularizing that "
+            "word as inflect 7.5.0 does (`home_address` names `HomeAddres`, `equipment` names `EquipmentItem`, "
+            "`ModelResolver._singular_name`); until inflect leaves the dependencies an install of inflect 7.6.0 or "
+            "later, or before 5.6.2, keeps the names that inflect gives, unless "
+            "`--keep-singular-words-in-item-names` keeps the word (`HomeAddressItem`, `Equipment`)"
+        ),
+        fix=KEEP,
+        witness=(
+            "--input",
+            "tests/data/openapi/keep_singular_words_in_item_names.yaml",
+            "--input-file-type",
+            "openapi",
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+        ),
+        option="--keep-singular-words-in-item-names",
+    ),
+    LegacyRow(
         "legacy-module-suffix-model",
         (
             "the `module` scheme of L3 `replace_duplicate_name_in_module` gives a taken name the suffix `Model` "
@@ -4741,6 +4764,7 @@ UNTESTED: Final[frozenset[str]] = frozenset({
     "legacy-rw-extra-items-as-written",
     "legacy-same-name-dedup",
     "legacy-self-reference-array-untyped",
+    "legacy-singular-of-singular-words",
     "legacy-spelled-union-takes-schema-type",
     "legacy-stale-dedup-keys",
     "legacy-stdlib-annotated",

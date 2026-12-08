@@ -447,8 +447,6 @@ True	main/openapi/main_openapi/main_custom_file_header_with_docstring_and_import
 	main/openapi/main_openapi/main_http_openapi.py
 [test_main_http_openapi_with_custom_port]
 	main/openapi/main_openapi/main_http_openapi_with_custom_port.py
-[test_main_inflect_import_without_typeguard_leak]
-	main/openapi/main_openapi/main_inflect_import_without_typeguard_leak.py	= main/openapi/custom_file_header_empty.py
 [test_main_invalid_dotted_conflicting_models_stdout]
 	main/openapi/main_openapi/main_invalid_dotted_conflicting_models_stdout.py
 	main/openapi/main_openapi/main_invalid_dotted_conflicting_models_stdout.stderr.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
@@ -1573,6 +1571,11 @@ pydantic_v2-kept	main/openapi/main_openapi/keep_first_character_of_path_keys[pyd
 typed_dict-kept	main/openapi/main_openapi/keep_first_character_of_path_keys[typed_dict-kept].py
 [test_main_openapi_keep_model_order_same_short_name_in_another_module]
 	main/openapi/main_openapi/keep_model_order_same_short_name_in_another_module/
+[test_main_openapi_keep_singular_words_in_item_names]
+keep	main/openapi/main_openapi/keep_singular_words_in_item_names[keep].py
+keep-last-word	main/openapi/main_openapi/keep_singular_words_in_item_names[keep-last-word].py	= main/openapi/main_openapi/keep_singular_words_in_item_names[keep].py
+no-keep	main/openapi/main_openapi/keep_singular_words_in_item_names[no-keep].py
+no-keep-last-word	main/openapi/main_openapi/keep_singular_words_in_item_names[no-keep-last-word].py	= main/openapi/main_openapi/keep_singular_words_in_item_names[no-keep].py
 [test_main_openapi_keyword_only_dataclass]
 	main/openapi/main_openapi/keyword_only_dataclass.py
 [test_main_openapi_keyword_only_msgspec]

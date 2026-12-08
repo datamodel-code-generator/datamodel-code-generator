@@ -469,6 +469,7 @@ class BaseGenerateConfig(BaseModel):
     enable_faux_immutability: bool = False
     disable_appending_item_suffix: bool = False
     singularize_last_word_of_item_names: bool = False
+    keep_singular_words_in_item_names: bool | None = None
     empty_enum_field_name: str | None = None
     field_extra_keys: set[str] | None = None
     field_include_all_keys: bool = False

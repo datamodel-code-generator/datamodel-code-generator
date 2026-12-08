@@ -8424,6 +8424,9 @@ pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/single_value_enum_as_const
 [test_main_jsonschema_single_value_enum_as_const_titles]
 msgspec.Struct	main/jsonschema/main_jsonschema/single_value_enum_as_const_titles[msgspec.Struct].py
 pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/single_value_enum_as_const_titles[pydantic_v2.BaseModel].py
+[test_main_jsonschema_singular_words_kept_by_inflect_7_6]
+default	main/jsonschema/main_jsonschema/singular_words_kept_by_inflect_7_6[default].py
+keep	main/jsonschema/main_jsonschema/singular_words_kept_by_inflect_7_6[keep].py
 [test_main_jsonschema_special_enum]
 	main/jsonschema/main_jsonschema/special_enum.py
 [test_main_jsonschema_special_enum_empty_enum_field_name]

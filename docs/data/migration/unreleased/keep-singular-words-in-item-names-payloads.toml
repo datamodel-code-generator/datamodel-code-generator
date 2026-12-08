@@ -1,0 +1,7 @@
+[[change]]
+id = "keep-singular-words-in-item-names-payloads"
+extends = "keep-singular-words-in-item-names"
+covers = [
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_o~30c04fac.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~ec65356b.txt",
+]
