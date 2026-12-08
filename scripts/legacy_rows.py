@@ -1051,6 +1051,28 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         option="--intersect-merged-allof-members",
     ),
     LegacyRow(
+        "legacy-all-of-literal-keeps-python-re-reference",
+        (
+            "under `--use-site-models-for-constrained-refs`, an allOf site that adds an `enum` or `const` to a `$ref` "
+            "whose `pattern` needs Python's `re` (a lookaround, or syntax Rust rejects) keeps the referenced type and "
+            "does not enforce the listed values, on every output, where the site of a pattern the default engine runs "
+            "becomes an enum of them (`parser/_all_of_values.py:drops_holder_engine_reference`)"
+        ),
+        fix=7887,
+        witness=(
+            "--input",
+            "tests/data/parser/jsonschema/allof_site_constraints_python_engine_kept.json",
+            "--input-file-type",
+            "jsonschema",
+            "--output-model-type",
+            "msgspec.Struct",
+            "--use-site-models-for-constrained-refs",
+            "--formatters",
+            "builtin",
+            "--disable-timestamp",
+        ),
+    ),
+    LegacyRow(
         "legacy-map-union-of-dicts",
         (
             "without `--use-single-dict-for-object-maps`, patternProperties give a union of dicts, one per rendered "

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model",
+  "type": "object",
+  "properties": {
+    "code": {"allOf": [{"type": "string", "minLength": 3}, {"type": "string", "pattern": "^(?=x)x+$"}]},
+    "name": {"allOf": [{"$ref": "#/$defs/Base"}, {"maxLength": 100}]},
+    "tags": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/Base"}, {"maxLength": 5}]}},
+    "short": {"allOf": [{"$ref": "#/$defs/Base"}, {"pattern": "^x{1,3}$"}]},
+    "plain": {"allOf": [{"$ref": "#/$defs/Plain"}, {"maxLength": 5}]},
+    "other": {"type": "string", "pattern": "^\\d+$"}
+  },
+  "$defs": {
+    "Base": {"type": "string", "pattern": "^(?=x)x+$"},
+    "Plain": {"type": "string", "pattern": "^x+$"}
+  }
+}

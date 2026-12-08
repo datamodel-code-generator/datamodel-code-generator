@@ -35,6 +35,7 @@ __all__ = [
     "pattern_admits",
     "pattern_engine",
     "pattern_implies",
+    "patterns_conjoin_on_every_engine",
     "python_rejects",
     "read_pattern",
     "scan_regex_syntax",
@@ -1237,17 +1238,30 @@ def _meet_at_one_position(patterns: Sequence[str]) -> bool:
     )
 
 
+def patterns_conjoin_on_every_engine(patterns: Sequence[str]) -> bool:
+    """Return whether the conjunction of patterns runs alike on every engine: all are literal or all portable.
+
+    A literal pattern (``literal_pattern_value``) conjoins with others as a search for its text; any other pattern
+    has to run on the default engine of every supported pydantic (``is_portable_pattern``). The allOf value parts
+    (``parser/_all_of_values.py:collect_all_of_value_parts``) and the pattern conjunction (``conjoin_patterns``)
+    read it.
+    """
+    return all(literal_pattern_value(pattern) is not None for pattern in patterns) or all(
+        map(is_portable_pattern, patterns)
+    )
+
+
 def conjoin_patterns(patterns: Sequence[str]) -> PatternConjunction:
     r"""Return the pattern a string meets exactly when it meets each of ``patterns``, searched as JSON Schema does.
 
     Equal patterns are one, and the lookaheads ``(?=p1)(?=p2)`` stay where they meet at one position
     (``_meet_at_one_position``). Other patterns get ``\A(?=[\s\S]*?(?:p1))(?=[\s\S]*?(?:p2))``, literal patterns
     ``\A(?=[\s\S]*a)(?=[\s\S]*b)``. Patterns no single expression conjoins (``_conjoinable``), or that do not run
-    on every engine (``is_portable_pattern``), keep the first, listing the others as untaken.
+    on every engine (``patterns_conjoin_on_every_engine``), keep the first, listing the others as untaken.
     """
     distinct = list(dict.fromkeys(patterns))
     literal = all(literal_pattern_value(pattern) is not None for pattern in distinct)
-    if not (literal or (all(map(is_portable_pattern, distinct)) and _conjoinable(distinct))):
+    if not (patterns_conjoin_on_every_engine(distinct) and (literal or _conjoinable(distinct))):
         return PatternConjunction(patterns[0], tuple(pattern for pattern in distinct if pattern != patterns[0]))
     if _meet_at_one_position(distinct):
         return PatternConjunction(pairwise_patterns(patterns))

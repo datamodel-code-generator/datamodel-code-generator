@@ -1,0 +1,9 @@
+[[change]]
+id = "allof-python-engine-pattern-input-count"
+category = "docs-text"
+title = "Schema files the payload test discovers after the allOf cases with a Python re pattern"
+summary = "The count of discovered schema files grows by the input of the allOf site cases whose pattern needs Python's re; the package writes the same output."
+refs = ["#7896"]
+covers = [
+    "main/payload_validation/cases_cover_discovered_schema_files.txt",
+]

@@ -27,7 +27,11 @@ from datamodel_code_generator._json_schema import (
     schema_positions,
 )
 from datamodel_code_generator._model_keys import FIELDLESS_SITE_KEY
-from datamodel_code_generator._regex_syntax import is_portable_pattern
+from datamodel_code_generator._regex_syntax import (
+    is_portable_pattern,
+    pattern_engine,
+    patterns_conjoin_on_every_engine,
+)
 from datamodel_code_generator._shared_types import SchemaParseError
 from datamodel_code_generator._url_redaction import named_location
 from datamodel_code_generator.enums import AllOfClassHierarchy, AllOfMergeMode
@@ -107,6 +111,7 @@ __all__ = [
     "checks_decoded_text",
     "collect_all_of_value_parts",
     "conjoined_declarations",
+    "drops_holder_engine_reference",
     "handle_allof_root_model_with_constraints",
     "holds_union_member",
     "intersect_all_of_value_parts",
@@ -125,6 +130,7 @@ __all__ = [
     "merged_enum_fails",
     "one_member_site",
     "output_enforced_value_keywords",
+    "pattern_selects_holder_engine",
     "patterns_need_holder_engine",
     "raise_unsatisfiable_schema",
     "read_false_all_of_array_positions",
@@ -163,6 +169,11 @@ _OBJECT_KEYWORDS: Final = frozenset({*schema_positions("object"), "required", "m
 """The keywords that constrain objects only, which the values beside the object branches of an allOf do not meet."""
 _ValueConjunction: TypeAlias = tuple[tuple[JsonSchemaObject, ...], tuple[str, ...]]
 """The value parts of one combination of branches, and the ``$ref`` its members and branches write themselves."""
+_PartPatterns: TypeAlias = Literal["inline", "reference", "portable"]
+"""How an allOf value part reads its ``pattern`` (``is_all_of_value_part``)."""
+_LiteralSiteRow: TypeAlias = Literal["literals-written", "legacy-all-of-literal-keeps-python-re-reference"]
+"""How an allOf site that writes an ``enum`` or ``const`` reads the pattern of a type it references
+(``_literal_site_row``)."""
 
 
 def _keeps(parser: AllOfValuesHost, row: str) -> bool:
@@ -438,10 +449,16 @@ def without_allof_keywords(parser: AllOfValuesHost, schema: JsonSchemaObject) ->
     return schema_of_row(parser, schema_dict)
 
 
-def is_all_of_value_part(parser: AllOfValuesHost, schema: JsonSchemaObject) -> bool:
+def is_all_of_value_part(parser: AllOfValuesHost, schema: JsonSchemaObject, *, patterns: _PartPatterns) -> bool:
     """Return whether an allOf member is a schema of one value whose keywords the intersection table reads.
 
-    A ``pattern`` the static scanner cannot certify as portable keeps the earlier form of the site.
+    ``patterns`` tells how its ``pattern`` is read. An ``inline`` part, written at the site, keeps the earlier form
+    of the site where its pattern selects a regex engine of the model that holds the field
+    (``pattern_selects_holder_engine``), as that engine would apply to the model's other patterns. A ``reference``
+    part, a ``$ref`` member merged with its siblings, takes any: the pattern stays in the type it names
+    (``drops_holder_engine_reference`` keeps the sites whose value would write it without that type). ``portable``,
+    the legacy reading of the branch conjunctions (``_value_conjunctions``), keeps the earlier form for a pattern the
+    static scanner cannot certify as portable (``is_portable_pattern``).
     """
     return not (
         schema.ref
@@ -454,8 +471,40 @@ def is_all_of_value_part(parser: AllOfValuesHost, schema: JsonSchemaObject) -> b
         or schema.custom_type_path
         or _ALL_OF_VALUE_PART_EXCLUDED_EXTRAS.intersection(schema.extras)
         or schema_requires_model_type(parser, schema)
-        or (schema.pattern is not None and not is_portable_pattern(schema.pattern))
+        or (schema.pattern is not None and not _reads_part_pattern(parser, schema.pattern, patterns))
     )
+
+
+def _reads_part_pattern(parser: AllOfValuesHost, pattern: str, patterns: _PartPatterns) -> bool:
+    """Return whether an allOf value part with ``pattern`` is read as ``patterns`` says (``is_all_of_value_part``)."""
+    if patterns == "reference":
+        return True
+    if patterns == "portable":
+        return is_portable_pattern(pattern)
+    return not pattern_selects_holder_engine(parser, pattern)
+
+
+def pattern_selects_holder_engine(parser: AllOfValuesHost, pattern: str) -> bool:
+    """Return whether a pattern written into a field selects a regex engine in the config of the model holding it.
+
+    Only an output whose models pick a regex engine (``REGEX_ENGINES`` holds ``rust``) selects one, for a pattern the
+    default engine does not run as written (``pattern_engine``, row ``model``).
+    """
+    return "rust" in parser.data_type_manager.REGEX_ENGINES and pattern_engine(pattern, row="model") != "default"
+
+
+def _folds_unconjoinable_patterns(parser: AllOfValuesHost, item: JsonSchemaObject, member: JsonSchemaObject) -> bool:
+    """Return whether a ``$ref`` member's own ``pattern`` and those of the schema it names do not conjoin as one.
+
+    ``member`` is ``item`` merged with the schema it names. Where the member's pattern differs from those of the
+    referenced schema (``reference_value_parts``), the merge folds them into one; the site keeps its earlier form
+    where the fold, or a pattern it folds, does not conjoin on every engine (``patterns_conjoin_on_every_engine``).
+    """
+    if item.pattern is None or item.ref is None:
+        return False
+    targets = [part.pattern for part in reference_value_parts(parser, item.ref) or () if part.pattern is not None]
+    folded = [item.pattern, *targets, *([member.pattern] if member.pattern is not None else [])]
+    return targets != [item.pattern] and not patterns_conjoin_on_every_engine(folded)
 
 
 def collect_all_of_value_parts(
@@ -465,8 +514,12 @@ def collect_all_of_value_parts(
 
     A member that is itself an allOf contributes its parts, and with ``resolve_refs`` a ``$ref`` member contributes
     those of the schema it references, merged with its siblings. The own keywords are a part when they write a
-    value keyword or an item schema. Return False when a part is no schema of one value.
+    value keyword or an item schema. Return False when a part is no schema of one value (``is_all_of_value_part``),
+    when a ``$ref`` member's own pattern does not conjoin with those of the schema it names
+    (``_folds_unconjoinable_patterns``), and when the parts hold two or more patterns that do not conjoin on every
+    engine (``patterns_conjoin_on_every_engine``).
     """
+    start = len(parts)
     for item in schema.allOf:
         if item is True:
             continue
@@ -477,7 +530,9 @@ def collect_all_of_value_parts(
             if resolve_refs
             else item
         )
-        if not is_all_of_value_part(parser, member):
+        if not is_all_of_value_part(parser, member, patterns="reference" if item.ref else "inline") or (
+            item.ref and _folds_unconjoinable_patterns(parser, item, member)
+        ):
             return False
         if member.allOf:
             if not collect_all_of_value_parts(parser, member, parts, resolve_refs=resolve_refs):
@@ -485,10 +540,11 @@ def collect_all_of_value_parts(
         else:
             parts.append(member)
     if _writes_value_part(parser, schema):
-        if not is_all_of_value_part(parser, own := without_allof_keywords(parser, schema)):
+        if not is_all_of_value_part(parser, own := without_allof_keywords(parser, schema), patterns="inline"):
             return False
         parts.append(own)
-    return True
+    patterns = list(dict.fromkeys(part.pattern for part in parts[start:] if part.pattern is not None))
+    return len(patterns) <= 1 or patterns_conjoin_on_every_engine(patterns)
 
 
 def _writes_value_part(parser: AllOfValuesHost, schema: JsonSchemaObject) -> bool:
@@ -773,7 +829,9 @@ def reference_site_value(
     (``_intersects_value_parts``), and for one whose parts have no value in common (warned about) where that form
     does not fail. The value is the reference alone when the intersection enforces nothing beyond the referenced
     schema, the reference with the intersection's other constraints layered on it where the output writes field
-    constraints and takes them exactly, else the intersection.
+    constraints and takes them exactly, else the intersection; the site keeps its earlier form where the intersection
+    would move a pattern that selects a regex engine of the model holding the field out of the referenced type
+    (``drops_holder_engine_reference``).
     """
     obj = site.obj
     if (
@@ -817,7 +875,7 @@ def reference_site_value(
         and layers_on_reference(parser, target, added)
     ):
         return parts, {"allOf": [{"$ref": refs[0]}], **added}
-    return parts, value
+    return None if drops_holder_engine_reference(parser, refs, value) else (parts, value)
 
 
 def _added_constraints(intersection: JsonSchemaObject, target: Mapping[str, Any]) -> dict[str, Any]:
@@ -1762,7 +1820,8 @@ def all_of_root_value_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSc
     all reject; the site schema is then marked as one (``FIELDLESS_SITE_KEY``) and admits null as a JSON Schema
     null (``null_member``). Such a site keeps the model where a pattern of the intersection needs a regex engine of
     the models that use its type (``_patterns_need_holder_engine``): that engine would apply to their other
-    patterns.
+    patterns. Every site keeps its form where its value would move a pattern that selects a regex engine of the
+    model holding the field out of the type that holds it now (``drops_holder_engine_reference``).
     """
     obj, legacy, item_schemas = site.obj, _keeps(parser, "legacy-all-of-site-form"), not site.obj.is_array
     if (
@@ -1780,13 +1839,11 @@ def all_of_root_value_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSc
     if legacy and patterns_need_holder_engine(parser, intersection):
         return None
     refs = tuple(item.ref for item in obj.allOf if isinstance(item, JsonSchemaObject) and item.ref)
-    value = all_of_site_schema(
-        parser,
-        obj,
-        parts,
-        _value_or_reference(parser, intersection, refs, item_schemas=item_schemas),
-        null_member=legacy,
-    )
+    if drops_holder_engine_reference(
+        parser, refs, written := _value_or_reference(parser, intersection, refs, item_schemas=item_schemas)
+    ):
+        return None
+    value = all_of_site_schema(parser, obj, parts, written, null_member=legacy)
     if legacy:
         value.__dict__[FIELDLESS_SITE_KEY] = True
     return value
@@ -1874,7 +1931,9 @@ def _member_conjunctions(
     if skips_objects and not (branch or in_branch) and _OBJECT_KEYWORDS.intersection(item.model_fields_set):
         item = parser._schema_object(item.model_dump(exclude=_OBJECT_KEYWORDS, exclude_unset=True, by_alias=True))
     if not (item.allOf or item.anyOf or item.oneOf):
-        conjunctions: list[_ValueConjunction] | None = [((item,), refs)] if is_all_of_value_part(parser, item) else None
+        conjunctions: list[_ValueConjunction] | None = (
+            [((item,), refs)] if is_all_of_value_part(parser, item, patterns="portable") else None
+        )
     elif (
         conjunctions := _value_conjunctions(
             parser, item, where, skips_objects=skips_objects, in_branch=branch or in_branch
@@ -1905,6 +1964,7 @@ def _value_conjunctions(
     if not is_all_of_value_part(
         parser,
         own := parser._schema_object(schema.model_dump(exclude=excluded, exclude_unset=True, by_alias=True)),
+        patterns="portable",
     ):
         return None
     slots: list[list[_ValueConjunction]] = []
@@ -2062,6 +2122,44 @@ def patterns_need_holder_engine(parser: AllOfValuesHost, schema: JsonSchemaObjec
                 pending.extend(pattern_properties.values())
                 pending.extend(item for key, item in value.items() if key not in _PATTERN_SCAN_SKIPPED_KEYWORDS)
     return False
+
+
+def drops_holder_engine_reference(parser: AllOfValuesHost, refs: Sequence[str], value: Mapping[str, object]) -> bool:
+    """Return whether the value written for an allOf site leaves out a referenced type whose pattern needs ``re``.
+
+    Such a pattern selects a regex engine of the model that holds the field (``pattern_selects_holder_engine``),
+    which would apply to the model's other patterns. ``value`` leaves the type out where it writes no ``$ref``, at its
+    top or as an allOf member, while a part of the schema one of ``refs`` names holds such a pattern
+    (``reference_value_parts``): the pattern would move from that type into the field. A value that writes an
+    ``enum`` or ``const`` counts on every output for such a pattern (``_literal_site_row``).
+    """
+    members = value.get("allOf")
+    if "$ref" in value or (
+        isinstance(members, list) and any(isinstance(member, dict) and "$ref" in member for member in members)
+    ):
+        return False
+    literals = "enum" in value or "const" in value
+    return any(
+        pattern_selects_holder_engine(parser, pattern)
+        or (literals and _literal_site_row(pattern) == "legacy-all-of-literal-keeps-python-re-reference")
+        for ref in refs
+        for part in reference_value_parts(parser, ref) or ()
+        if (pattern := part.pattern) is not None
+    )
+
+
+def _literal_site_row(pattern: str) -> _LiteralSiteRow:
+    """Return how an allOf site that writes an ``enum`` or ``const`` reads a pattern of the type it references.
+
+    Row ``legacy-all-of-literal-keeps-python-re-reference``: a pattern that needs Python's ``re`` in row ``model``
+    (``pattern_engine``) keeps the referenced type rather than the site become an enum of the other values, as
+    released, on every output; the same site over a pattern the default engine runs becomes that enum.
+    """
+    return (
+        "legacy-all-of-literal-keeps-python-re-reference"
+        if pattern_engine(pattern, row="model") != "default"
+        else "literals-written"
+    )
 
 
 def reference_site_schema(

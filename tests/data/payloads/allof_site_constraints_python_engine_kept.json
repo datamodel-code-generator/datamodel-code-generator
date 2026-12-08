@@ -1,0 +1,23 @@
+{
+  "valid": [
+    {"suffix": "xx", "other": "12"},
+    {"pair": "xxxxx"},
+    {"slug": "a-b", "choice": "xx"},
+    {"choice": "xxxxxxx"},
+    {"branch": "xx"},
+    {"branch": 7}
+  ],
+  "invalid": [
+    {"suffix": "ax"},
+    {"suffix": "xxxxxx"},
+    {"pair": "xxxxxx"},
+    {"pair": "ab"},
+    {"other": "12\n"},
+    {"slug": "a"},
+    {"slug": "a b"},
+    {"choice": "x"},
+    {"choice": "xxx"},
+    {"branch": "ab"},
+    {"branch": "xxxxxx"}
+  ]
+}

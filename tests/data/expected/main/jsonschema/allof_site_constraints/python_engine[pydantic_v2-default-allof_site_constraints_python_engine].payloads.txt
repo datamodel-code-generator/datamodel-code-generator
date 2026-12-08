@@ -1,0 +1,9 @@
+valid {"code": "xxx", "name": "xxxxx", "tags": ["x", "xxxxx"], "short": "xx", "plain": "xx", "other": "12"}: accepted
+invalid {"code": "xx"}: rejected
+invalid {"code": "abc"}: rejected
+invalid {"name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"}: accepted
+invalid {"name": "ab"}: rejected
+invalid {"tags": ["xxxxxx"]}: accepted
+invalid {"short": "xxxx"}: accepted
+invalid {"plain": "xxxxxx"}: accepted
+invalid {"other": "12\n"}: rejected

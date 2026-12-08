@@ -1,0 +1,17 @@
+valid {"suffix": "xx", "other": "12"}: accepted
+valid {"pair": "xxxxx"}: rejected
+valid {"slug": "a-b", "choice": "xx"}: accepted
+valid {"choice": "xxxxxxx"}: accepted
+valid {"branch": "xx"}: accepted
+valid {"branch": 7}: accepted
+invalid {"suffix": "ax"}: rejected
+invalid {"suffix": "xxxxxx"}: accepted
+invalid {"pair": "xxxxxx"}: rejected
+invalid {"pair": "ab"}: rejected
+invalid {"other": "12\n"}: accepted
+invalid {"slug": "a"}: rejected
+invalid {"slug": "a b"}: rejected
+invalid {"choice": "x"}: accepted
+invalid {"choice": "xxx"}: accepted
+invalid {"branch": "ab"}: rejected
+invalid {"branch": "xxxxxx"}: rejected
