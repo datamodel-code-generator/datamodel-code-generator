@@ -2985,9 +2985,9 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
         ),
         core="`reference.py`: `_special_path`, `_is_special_path`, `_special_token_pattern`",
         callers=(
+            Caller("_generation.py"),
             Caller("_recommend/_metrics.py"),
             Caller("_target_binding.py"),
-            Caller("dynamic.py"),
             Caller("parser/_all_of_values.py"),
             Caller("parser/_api_reference.py"),
             Caller("parser/_inherited_schemas.py"),

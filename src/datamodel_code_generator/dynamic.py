@@ -28,27 +28,22 @@ from pydantic import BaseModel
 
 from datamodel_code_generator._document_reader import refuse_oversized_document
 from datamodel_code_generator._facade import generate
-from datamodel_code_generator._generation import _prepare_generate_facade_config, _run_generation_with_metadata
+from datamodel_code_generator._generation import _generate_in_memory_with_metadata, _models_by_source_ref
 from datamodel_code_generator._graph import stable_toposort
 from datamodel_code_generator._message_text import english_list
 from datamodel_code_generator._module_paths import dotted_module, is_package_init, module_parts
 from datamodel_code_generator._option_stages import _resolve_run_options
-from datamodel_code_generator._paths import working_directory
-from datamodel_code_generator._process_state import ABSENT, PROCESS_STATE_LOCK, restore_entry
+from datamodel_code_generator._process_state import ABSENT, restore_entry
 from datamodel_code_generator._shared_types import Error
 from datamodel_code_generator._source import is_asyncapi, is_openapi
 from datamodel_code_generator.config import GenerateConfig, _rebuild_generate_config
 from datamodel_code_generator.enums import DataModelType, InputFileType
 from datamodel_code_generator.python_literal import stable_repr
-from datamodel_code_generator.reference import _is_special_path
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Mapping, Sequence
+    from collections.abc import Callable, Mapping, Sequence
 
-    from datamodel_code_generator._shared_types import GeneratedModules
-    from datamodel_code_generator.model_metadata import ModelMetadata
-
-    _GeneratedCode = tuple[str | GeneratedModules | None, ModelMetadata | None, tuple[str, ...]]
+    from datamodel_code_generator._generation import _CodeAndMetadata
 
 
 @dataclass(frozen=True, eq=False, slots=True, kw_only=True)
@@ -84,7 +79,7 @@ class _ImportBeforeRunningError(Exception):
     code then without generating it again.
     """
 
-    def __init__(self, module_name: str, generated: _GeneratedCode) -> None:
+    def __init__(self, module_name: str, generated: _CodeAndMetadata) -> None:
         super().__init__(module_name)
         self.module_name = module_name
         self.generated = generated
@@ -515,7 +510,7 @@ def _without_default_formatting(config: GenerateConfig) -> GenerateConfig:
 
 def _generate_code(
     input_: Mapping[str, Any], config: GenerateConfig, *, collect_model_metadata: bool
-) -> _GeneratedCode:
+) -> _CodeAndMetadata:
     """Return the code generate() writes for ``config``, beside the model metadata and identity paths of the run.
 
     The code is not formatted unless the config or its preset selects formatters. The metadata are collected only
@@ -524,32 +519,7 @@ def _generate_code(
     config = _without_default_formatting(config)
     if not collect_model_metadata:
         return generate(input_=input_, config=config), None, ()
-    config = _prepare_generate_facade_config(config)
-    with PROCESS_STATE_LOCK:
-        caller_cwd = working_directory()
-    return _run_generation_with_metadata(input_, config, caller_cwd, use_output_cwd=False, collect_model_metadata=True)
-
-
-def _models_by_source_ref(entries: Iterable[tuple[str, str, type | None]]) -> dict[str, type]:
-    """Map each schema location to the class generated from it.
-
-    ``entries`` are ``(source_ref, identity, class)`` for every generated model: its location, the reference path it
-    was parsed under, and its class, or None when it is no class at runtime (a type alias, or one left out of
-    ``models``). A location gets the one model at it, or else the one model among them parsed under the location
-    itself, which is the model a ``$ref`` to it names; it gets no key when there is no such model or the model has no
-    class, so a helper class never stands in for it. Paths that name a place inside a generated model, not in a
-    document, are no locations.
-    """
-    models_at: dict[str, list[tuple[str, type | None]]] = {}
-    for source_ref, identity, cls in entries:
-        if not _is_special_path(source_ref):
-            models_at.setdefault(source_ref, []).append((identity, cls))
-    models: dict[str, type] = {}
-    for source_ref, at in models_at.items():
-        chosen = at if len(at) == 1 else [entry for entry in at if entry[0] == source_ref]
-        if len(chosen) == 1 and (cls := chosen[0][1]) is not None:
-            models[source_ref] = cls
-    return models
+    return _generate_in_memory_with_metadata(input_, config)
 
 
 def _build_dynamic_module(
@@ -560,7 +530,7 @@ def _build_dynamic_module(
     collect_model_metadata: bool,
     module_spec: ModuleSpec | None = None,
     register: bool = False,
-    generated: _GeneratedCode | None = None,
+    generated: _CodeAndMetadata | None = None,
 ) -> DynamicModule:
     """Generate the code of ``config``, execute it, and return its classes; with ``collect_model_metadata`` by location.
 
@@ -599,10 +569,11 @@ def _build_dynamic_module(
     models_by_source_ref = (
         {}
         if metadata is None
-        else _models_by_source_ref(
-            (model["source_ref"], identity, models_by_module.get(model["module"], {}).get(model["class_name"]))
-            for model, identity in zip(metadata["models"], identities, strict=True)
-        )
+        else {
+            source_ref: cls
+            for source_ref, model in _models_by_source_ref(metadata, identities).items()
+            if (cls := models_by_module.get(model["module"], {}).get(model["class_name"])) is not None
+        }
     )
     return DynamicModule(
         models=models,
