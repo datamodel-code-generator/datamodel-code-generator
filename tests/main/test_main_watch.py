@@ -264,11 +264,13 @@ class _OutputCondition:
     Only ``_wait_for_watch_cli`` evaluates it, and only after a ``Done.`` line it has not used yet: the watch process
     publishes by replacing the file, and on Windows a reader that holds the file open makes that replacement fail
     with ``Access is denied`` (the watcher then waits for a change that never comes). After a ``Done.`` nothing
-    publishes until the test changes something again.
+    publishes until the test changes something again. ``streams`` is a predicate on the process output streams: it may
+    arrive after the ``Done.`` line, so the wait polls it on every poll, never reading the files again.
     """
 
     paths: tuple[Path, ...]
     predicate: Callable[[tuple[str, ...]], bool]
+    streams: Callable[[], bool] | None = None
 
     def __bool__(self) -> bool:
         msg = "evaluate output conditions through _wait_for_watch_cli"
@@ -323,8 +325,9 @@ def _wait_for_watch_cli(
     Windows refuses a change that replaces a file the watch process has open for reading: ``change`` is retried on each
     poll until it succeeds, and a condition is not evaluated before.
 
-    A stream condition is evaluated on every poll. An output condition is evaluated only after a ``Done.`` line that
-    ``change`` or later work caused, so the test never reads a file the watch process is about to replace.
+    A stream condition is evaluated on every poll. The file part of an output condition is read only after a ``Done.``
+    line that ``change`` or later work caused, so the test never reads a file the watch process is about to replace;
+    its stream part is polled on every poll.
 
     The default, ``WATCH_CLI_TIMEOUT_SECONDS`` as it is when the wait starts, bounds a reaction of the watcher. The
     start waits ``WATCH_CLI_STARTUP_TIMEOUT_SECONDS``: it covers the process's initial generation, whose first run under
@@ -332,6 +335,7 @@ def _wait_for_watch_cli(
     """
     end = time.monotonic() + (WATCH_CLI_TIMEOUT_SECONDS if timeout is None else timeout)
     seen = _completed_generations(stdout_lines)
+    files_hold = False
     pending_change = change
     while time.monotonic() < end:
         if pending_change is not None:
@@ -342,8 +346,9 @@ def _wait_for_watch_cli(
             if isinstance(condition, _OutputCondition):
                 if (completed := _completed_generations(stdout_lines)) > seen:
                     seen = completed
-                    if condition.holds():
-                        return
+                    files_hold = condition.holds()
+                if files_hold and (condition.streams is None or condition.streams()):
+                    return
             elif condition():
                 return
         if (return_code := process.poll()) is not None:
@@ -418,16 +423,19 @@ class _WatchedOutput:
     def contains(
         self, included: str, excluded: str | None = None, *, also: Callable[[], bool] | None = None
     ) -> _OutputCondition:
-        """Return a wait condition that keeps the file's text once it has the included and not the excluded text."""
+        """Return a wait condition that keeps the file's text once it has the included and not the excluded text.
+
+        ``also`` is a stream predicate the wait polls after the file part held at a ``Done.`` line.
+        """
 
         def predicate(texts: tuple[str, ...]) -> bool:
             text = texts[0]
-            if included not in text or (excluded is not None and excluded in text) or (also is not None and not also()):
+            if included not in text or (excluded is not None and excluded in text):
                 return False
             self.text = text
             return True
 
-        return _OutputCondition((self.path,), predicate)
+        return _OutputCondition((self.path,), predicate, streams=also)
 
 
 def _batch_pyproject(jobs: list[tuple[str, Path, Path, Path | None]]) -> str:
@@ -614,6 +622,45 @@ def test_wait_for_watch_cli_reads_outputs_only_after_a_new_done_line(tmp_path: P
         timer.join()
 
     assert completed_when_read == [2]
+
+
+@pytest.mark.allow_direct_assert("counts the file reads the helper made")
+def test_wait_for_watch_cli_waits_for_a_stream_part_that_arrives_after_the_done_line(tmp_path: Path) -> None:
+    """A stream part of an output condition is polled after the Done line, while the file is read only once."""
+    output_file = tmp_path / "output.py"
+    output_file.write_text("ready\n", encoding="utf-8")
+    stdout_lines: list[str] = []
+    stderr_lines: list[str] = []
+    file_reads: list[int] = []
+
+    def holds(texts: tuple[str, ...]) -> bool:
+        file_reads.append(len(stdout_lines))
+        return texts[0] == "ready\n"
+
+    timers = [
+        threading.Timer(0.2, stdout_lines.append, args=("Done.\n",)),
+        threading.Timer(0.5, stderr_lines.append, args=("notice\n",)),
+    ]
+    for timer in timers:
+        timer.start()
+    process = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"], text=True)
+    try:
+        _wait_for_watch_cli(
+            process,
+            stdout_lines,
+            stderr_lines,
+            _OutputCondition((output_file,), holds, streams=lambda: _lines_contain(stderr_lines, "notice")),
+            "a notice after the Done line",
+            change=lambda: None,
+            timeout=3,
+        )
+    finally:
+        process.kill()
+        process.wait()
+        for timer in timers:
+            timer.join()
+
+    assert file_reads == [1]
 
 
 @pytest.mark.allow_direct_assert("counts the attempts the helper made before the change went through")
