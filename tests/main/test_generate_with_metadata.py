@@ -152,6 +152,10 @@ CASES: dict[str, tuple[dict[str, object] | str | Path | list[Path], GenerateConf
         DATA_PATH / "dynamic_models" / "source_ref_files" / "schema.json",
         JSON_SCHEMA.model_copy(update={"input_file_type": InputFileType.Auto}),
     ),
+    "file_with_referenced_files_and_input_file_type": (
+        DATA_PATH / "dynamic_models" / "source_ref_files" / "schema.json",
+        JSON_SCHEMA,
+    ),
     "file_with_helper_models": (
         JSON_SCHEMA_DATA_PATH / "all_of_any_of_base_class_ref.json",
         JSON_SCHEMA.model_copy(update={"input_file_type": InputFileType.Auto}),

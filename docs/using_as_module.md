@@ -378,8 +378,9 @@ model generated from it, or the model parsed under the location itself when it h
 none is. The map is read-only, but its values are the entries of `metadata["models"]` themselves, not copies; an entry
 is named by its `module` and `class_name` together, since split output can repeat a class name. `root_model` is
 `None` for OpenAPI and AsyncAPI documents, under `skip_root_model`, when the document is split into `Request` and
-`Response` models, and for a directory or a list of files, whose documents are keyed `"<file>#"` (for example
-`"user.json#"`).
+`Response` models, for a directory or a list of files, whose documents are keyed `"<file>#"` (for example
+`"user.json#"`), and for a URL, whose document is keyed by the URL. A single input file is the document `#` whether
+its input type is given or detected; the files it references keep their names.
 
 Unlike `DynamicModule.root_class`, `root_model` also reports a root that is not a class:
 `root_model["class_name"]` then names a module attribute that is a type alias, such as a `TypeAliasType` under

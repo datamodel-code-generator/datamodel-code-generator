@@ -24,6 +24,7 @@ from tests.conftest import (
 )
 from tests.main.conftest import (
     ASYNC_API_DATA_PATH,
+    DATA_PATH,
     GRAPHQL_DATA_PATH,
     JSON_DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
@@ -39,6 +40,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator.model import DataModel
     from datamodel_code_generator.reference import SchemaLocation
     from datamodel_code_generator.types import DataType
+    from tests.main.conftest import InputFileTypeLiteral
 
 
 @pytest.mark.parametrize("entry_point", ["cli", "api"])
@@ -115,6 +117,21 @@ def test_root_model_metadata_names(output_file: Path, entry_point: str, emit_met
         f"{json.dumps(runtime, indent=2)}\n",
         name="runtime",
     )
+
+
+@pytest.mark.parametrize("input_file_type", ["jsonschema", None], ids=["given", "detected"])
+def test_emit_model_metadata_names_the_input_file_document_hash(
+    output_file: Path, input_file_type: InputFileTypeLiteral | None
+) -> None:
+    """The document of the input file is ``#`` whether its input type is given or detected; other files keep names."""
+    metadata_path = output_file.with_suffix(".metadata.json")
+    run_main_and_assert(
+        input_path=DATA_PATH / "dynamic_models" / "source_ref_files" / "schema.json",
+        output_path=output_file,
+        input_file_type=input_file_type,
+        extra_args=["--disable-timestamp", "--emit-model-metadata", str(metadata_path)],
+    )
+    assert_output(metadata_path.read_text(encoding="utf-8"), name="metadata")
 
 
 @pytest.mark.parametrize(

@@ -5,7 +5,7 @@
       "class_name": "Owner",
       "name": "Owner",
       "module": "",
-      "source_ref": "schema_location.yaml#/components/schemas/Pet/properties/owner",
+      "source_ref": "#/components/schemas/Pet/properties/owner",
       "source_path": [
         "components",
         "schemas",
@@ -28,7 +28,7 @@
       "class_name": "Pet",
       "name": "Pet",
       "module": "",
-      "source_ref": "schema_location.yaml#/components/schemas/Pet",
+      "source_ref": "#/components/schemas/Pet",
       "source_path": [
         "components",
         "schemas",
@@ -63,7 +63,7 @@
       "class_name": "PetRequest",
       "name": "PetRequest",
       "module": "",
-      "source_ref": "schema_location.yaml#/components/schemas/PetRequest",
+      "source_ref": "#/components/schemas/PetRequest",
       "source_path": [
         "components",
         "schemas",
@@ -84,7 +84,7 @@
       "class_name": "FooBar",
       "name": "FooBar",
       "module": "",
-      "source_ref": "schema_location.yaml#/components/schemas/Foo~1Bar",
+      "source_ref": "#/components/schemas/Foo~1Bar",
       "source_path": [
         "components",
         "schemas",
@@ -105,7 +105,7 @@
       "class_name": "TildeName",
       "name": "TildeName",
       "module": "",
-      "source_ref": "schema_location.yaml#/components/schemas/Tilde~0Name",
+      "source_ref": "#/components/schemas/Tilde~0Name",
       "source_path": [
         "components",
         "schemas",
@@ -126,7 +126,7 @@
       "class_name": "AnyValue",
       "name": "AnyValue",
       "module": "",
-      "source_ref": "schema_location.yaml#/components/schemas/AnyValue",
+      "source_ref": "#/components/schemas/AnyValue",
       "source_path": [
         "components",
         "schemas",
@@ -147,7 +147,7 @@
       "class_name": "Filter",
       "name": "Filter",
       "module": "",
-      "source_ref": "schema_location.yaml#/paths/~1pets~1{id}/get/parameters/0/schema",
+      "source_ref": "#/paths/~1pets~1{id}/get/parameters/0/schema",
       "source_path": [
         "paths",
         "/pets/{id}",
@@ -171,7 +171,7 @@
       "class_name": "PetsIdGetParametersQuery",
       "name": "PetsIdGetParametersQuery",
       "module": "",
-      "source_ref": "schema_location.yaml#/paths/~1pets~1{id}/get",
+      "source_ref": "#/paths/~1pets~1{id}/get",
       "source_path": [
         "paths",
         "/pets/{id}",
@@ -192,7 +192,7 @@
       "class_name": "PetsIdGetResponse",
       "name": "PetsIdGetResponse",
       "module": "",
-      "source_ref": "schema_location.yaml#/paths/~1pets~1{id}/get/responses/200/content/application~1json/schema",
+      "source_ref": "#/paths/~1pets~1{id}/get/responses/200/content/application~1json/schema",
       "source_path": [
         "paths",
         "/pets/{id}",
@@ -218,7 +218,7 @@
       "class_name": "PetsIdGetResponse1",
       "name": "PetsIdGetResponse1",
       "module": "",
-      "source_ref": "schema_location.yaml#/components/responses/NotFound/content/application~1json/schema",
+      "source_ref": "#/components/responses/NotFound/content/application~1json/schema",
       "source_path": [
         "components",
         "responses",
@@ -242,7 +242,7 @@
       "class_name": "PetsIdPostRequest",
       "name": "PetsIdPostRequest",
       "module": "",
-      "source_ref": "schema_location.yaml#/components/requestBodies/PetBody/content/application~1json/schema",
+      "source_ref": "#/components/requestBodies/PetBody/content/application~1json/schema",
       "source_path": [
         "components",
         "requestBodies",
@@ -266,7 +266,7 @@
       "class_name": "Q",
       "name": "Q",
       "module": "",
-      "source_ref": "schema_location.yaml#/components/pathItems/Owners/get/parameters/0/schema",
+      "source_ref": "#/components/pathItems/Owners/get/parameters/0/schema",
       "source_path": [
         "components",
         "pathItems",
@@ -291,7 +291,7 @@
       "class_name": "OwnersGetParametersQuery",
       "name": "OwnersGetParametersQuery",
       "module": "",
-      "source_ref": "schema_location.yaml#/components/pathItems/Owners/get",
+      "source_ref": "#/components/pathItems/Owners/get",
       "source_path": [
         "components",
         "pathItems",
@@ -313,7 +313,7 @@
       "class_name": "OwnersGetResponse",
       "name": "OwnersGetResponse",
       "module": "",
-      "source_ref": "schema_location.yaml#/components/pathItems/Owners/get/responses/200/content/application~1json/schema",
+      "source_ref": "#/components/pathItems/Owners/get/responses/200/content/application~1json/schema",
       "source_path": [
         "components",
         "pathItems",
@@ -340,7 +340,7 @@
       "class_name": "StreamsGetParametersQuery",
       "name": "StreamsGetParametersQuery",
       "module": "",
-      "source_ref": "schema_location.yaml#/paths/~1streams/get",
+      "source_ref": "#/paths/~1streams/get",
       "source_path": [
         "paths",
         "/streams",
@@ -361,7 +361,7 @@
       "class_name": "StreamsGetResponseItem",
       "name": "StreamsGetResponseItem",
       "module": "",
-      "source_ref": "schema_location.yaml#/paths/~1streams/get/responses/200/content/application~1jsonl/itemSchema",
+      "source_ref": "#/paths/~1streams/get/responses/200/content/application~1jsonl/itemSchema",
       "source_path": [
         "paths",
         "/streams",
@@ -387,7 +387,7 @@
       "class_name": "StreamsGetResponse",
       "name": "StreamsGetResponse",
       "module": "",
-      "source_ref": "schema_location.yaml#/paths/~1streams/get/responses/200/content/application~1jsonl",
+      "source_ref": "#/paths/~1streams/get/responses/200/content/application~1jsonl",
       "source_path": [
         "paths",
         "/streams",
@@ -412,7 +412,7 @@
       "class_name": "NewPetPostRequest",
       "name": "NewPetPostRequest",
       "module": "",
-      "source_ref": "schema_location.yaml#/webhooks/newPet/post/requestBody/content/application~1json/schema",
+      "source_ref": "#/webhooks/newPet/post/requestBody/content/application~1json/schema",
       "source_path": [
         "webhooks",
         "newPet",

@@ -5,7 +5,7 @@
       "class_name": "Owner",
       "name": "Owner",
       "module": "",
-      "source_ref": "schema_location_alias.yaml#/components/schemas/Cat/properties/owner",
+      "source_ref": "#/components/schemas/Cat/properties/owner",
       "source_path": [
         "components",
         "schemas",
@@ -28,7 +28,7 @@
       "class_name": "Cat",
       "name": "Cat",
       "module": "",
-      "source_ref": "schema_location_alias.yaml#/components/schemas/Cat",
+      "source_ref": "#/components/schemas/Cat",
       "source_path": [
         "components",
         "schemas",
@@ -56,7 +56,7 @@
       "class_name": "Dog",
       "name": "Dog",
       "module": "",
-      "source_ref": "schema_location_alias.yaml#/components/schemas/Dog",
+      "source_ref": "#/components/schemas/Dog",
       "source_path": [
         "components",
         "schemas",
@@ -84,7 +84,7 @@
       "class_name": "Inner",
       "name": "Inner",
       "module": "",
-      "source_ref": "schema_location_alias.yaml#/components/schemas/A/properties/inner",
+      "source_ref": "#/components/schemas/A/properties/inner",
       "source_path": [
         "components",
         "schemas",
@@ -107,7 +107,7 @@
       "class_name": "A",
       "name": "A",
       "module": "",
-      "source_ref": "schema_location_alias.yaml#/components/schemas/A",
+      "source_ref": "#/components/schemas/A",
       "source_path": [
         "components",
         "schemas",
@@ -135,7 +135,7 @@
       "class_name": "B",
       "name": "B",
       "module": "",
-      "source_ref": "schema_location_alias.yaml#/components/schemas/B",
+      "source_ref": "#/components/schemas/B",
       "source_path": [
         "components",
         "schemas",
@@ -163,7 +163,7 @@
       "class_name": "Pet",
       "name": "Pet",
       "module": "",
-      "source_ref": "schema_location_alias.yaml#/components/schemas/Pet",
+      "source_ref": "#/components/schemas/Pet",
       "source_path": [
         "components",
         "schemas",

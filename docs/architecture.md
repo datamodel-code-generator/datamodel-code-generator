@@ -2262,7 +2262,9 @@ for that payload is stored in `src/datamodel_code_generator/resources/model_meta
 
 `source_ref` is the document as reference paths name it, `#`, and the RFC 6901 JSON Pointer of the schema object from
 that document's root (`~` as `~0`, `/` as `~1`, no percent-encoding): a JSON Pointer string, not a URI fragment, never
-relative to an `$id` and never a parse path. `source_path` holds the decoded tokens. Several models can share one
+relative to an `$id` and never a parse path. The document of a single input file is written as the empty name, whether
+the parser read the file or got its text after detecting its type (`parser/base.py:_metadata_location`, which also
+names the identity paths `generate_with_metadata()` matches against). `source_path` holds the decoded tokens. Several models can share one
 location (read and write variants of one schema, models copied through a `$ref`, a combined class and its branch), so
 `module` and `class_name` identify a model. Converted inputs (Avro, XML Schema, Protocol Buffers, payloads AsyncAPI
 converts) point into the converted JSON Schema; a converted AsyncAPI payload is located at the payload it comes from.

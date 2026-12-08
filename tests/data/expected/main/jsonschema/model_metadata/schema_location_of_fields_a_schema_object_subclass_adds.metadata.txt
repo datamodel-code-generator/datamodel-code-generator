@@ -5,7 +5,7 @@
       "class_name": "ModelChild0",
       "name": "ModelChild0",
       "module": "",
-      "source_ref": "extension.json#/children/0",
+      "source_ref": "#/children/0",
       "source_path": [
         "children",
         "0"
@@ -25,7 +25,7 @@
       "class_name": "Model",
       "name": "Model",
       "module": "",
-      "source_ref": "extension.json#",
+      "source_ref": "#",
       "source_path": [],
       "title": null,
       "fields": [

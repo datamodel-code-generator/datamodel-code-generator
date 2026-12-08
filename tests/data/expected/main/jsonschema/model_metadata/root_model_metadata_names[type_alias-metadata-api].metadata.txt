@@ -5,7 +5,7 @@
       "class_name": "StringRoot",
       "name": "StringRoot",
       "module": "",
-      "source_ref": "root_model_metadata.json#/$defs/StringRoot",
+      "source_ref": "#/$defs/StringRoot",
       "source_path": [
         "$defs",
         "StringRoot"
@@ -25,7 +25,7 @@
       "class_name": "NullableRoot",
       "name": "NullableRoot",
       "module": "",
-      "source_ref": "root_model_metadata.json#/$defs/NullableRoot",
+      "source_ref": "#/$defs/NullableRoot",
       "source_path": [
         "$defs",
         "NullableRoot"
@@ -45,7 +45,7 @@
       "class_name": "ArrayRoot",
       "name": "ArrayRoot",
       "module": "",
-      "source_ref": "root_model_metadata.json#/$defs/ArrayRoot",
+      "source_ref": "#/$defs/ArrayRoot",
       "source_path": [
         "$defs",
         "ArrayRoot"
@@ -65,7 +65,7 @@
       "class_name": "NormalObject",
       "name": "NormalObject",
       "module": "",
-      "source_ref": "root_model_metadata.json#/$defs/NormalObject",
+      "source_ref": "#/$defs/NormalObject",
       "source_path": [
         "$defs",
         "NormalObject"
@@ -99,7 +99,7 @@
       "class_name": "RootMetadata",
       "name": "RootMetadata",
       "module": "",
-      "source_ref": "root_model_metadata.json#",
+      "source_ref": "#",
       "source_path": [],
       "title": "RootMetadata",
       "fields": [

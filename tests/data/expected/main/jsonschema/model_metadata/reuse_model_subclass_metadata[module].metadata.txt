@@ -5,7 +5,7 @@
       "class_name": "A",
       "name": "A",
       "module": "",
-      "source_ref": "reuse_model_subclass_metadata.json#/properties/a",
+      "source_ref": "#/properties/a",
       "source_path": [
         "properties",
         "a"
@@ -25,7 +25,7 @@
       "class_name": "B",
       "name": "B",
       "module": "",
-      "source_ref": "reuse_model_subclass_metadata.json#/properties/b",
+      "source_ref": "#/properties/b",
       "source_path": [
         "properties",
         "b"
@@ -37,7 +37,7 @@
       "class_name": "Model",
       "name": "Model",
       "module": "",
-      "source_ref": "reuse_model_subclass_metadata.json#",
+      "source_ref": "#",
       "source_path": [],
       "title": null,
       "fields": [
