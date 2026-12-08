@@ -130,7 +130,7 @@ Write a separate JSON map from the final generated models, modules, fields, and 
           "class_name": "RootTitle",
           "name": "RootTitle",
           "module": "root_title",
-          "source_ref": "model_metadata.json#",
+          "source_ref": "#",
           "source_path": [],
           "title": "Root title",
           "fields": [
@@ -154,7 +154,7 @@ Write a separate JSON map from the final generated models, modules, fields, and 
           "class_name": "MetadataPayload",
           "name": "MetadataPayload",
           "module": "metadata_payload",
-          "source_ref": "model_metadata.json#/$defs/MetadataPayload",
+          "source_ref": "#/$defs/MetadataPayload",
           "source_path": [
             "$defs",
             "MetadataPayload"

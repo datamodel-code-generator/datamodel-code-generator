@@ -1417,6 +1417,182 @@ def test_main_avro_named_type_field_defaults(output_file: Path, extra_args: list
     )
 
 
+@pytest.mark.parametrize(
+    ("output_model_type", "extra_args", "model_name"),
+    [
+        pytest.param(DataModelType.PydanticV2BaseModel, [], "Stop", id="pydantic_v2"),
+        pytest.param(DataModelType.DataclassesDataclass, [], "Stop", id="dataclass"),
+        pytest.param(DataModelType.MsgspecStruct, [], "Stop", id="msgspec"),
+        pytest.param(
+            DataModelType.PydanticV2BaseModel,
+            ["--model-name-map", json.dumps({"Stop": "Route"})],
+            "Route",
+            id="model-name-map",
+        ),
+    ],
+)
+def test_main_avro_root_record_type_overrides_write_one_class(
+    output_file: Path, output_model_type: DataModelType, extra_args: list[str], model_name: str
+) -> None:
+    """Write the root record of an Avro file once when type overrides name its fields (#7812).
+
+    The record is the root model, and its own references (Optional, and through a record in a list) name that class,
+    so the overrides reach every place the record is used and no copy with the original types is written.
+    """
+    run_main_and_assert(
+        input_path=AVRO_DATA_PATH / "root_record_type_overrides.avsc",
+        output_path=output_file,
+        input_file_type="avro",
+        extra_args=[
+            *extra_args,
+            "--output-model-type",
+            output_model_type.value,
+            "--type-overrides",
+            json.dumps({f"{model_name}.day": "builtins.int", f"{model_name}.count": "builtins.float"}),
+            "--target-python-version",
+            "3.10",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+        ],
+        force_exec_validation=True,
+    )
+    if output_model_type == DataModelType.MsgspecStruct:
+        return
+    assert_generated_model_json_validation(
+        output_file,
+        module_name=f"avro_root_record_type_overrides_{output_model_type.name}_{model_name}",
+        model_name=model_name,
+        valid_json='{"day": 3, "count": 1.5, "next": {"day": 4}, "legs": [{"stop": {"day": 5, "count": 2.5}}]}',
+        invalid_json='{"day": 3, "next": {"day": "1970-01-05"}}',
+        expected_error_type="int_parsing",
+        expected_attribute_path=("next", "day"),
+        expected_attribute_value=4,
+    )
+
+
+@pytest.mark.parametrize(
+    ("output_model_type", "extra_args", "model_name"),
+    [
+        pytest.param(
+            DataModelType.PydanticV2BaseModel,
+            ["--class-name", "Stop", "--class-name-prefix", "X"],
+            "Stop",
+            id="pydantic_v2",
+        ),
+        pytest.param(
+            DataModelType.DataclassesDataclass,
+            ["--class-name", "Stop", "--class-name-prefix", "X"],
+            "Stop",
+            id="dataclass",
+        ),
+        pytest.param(
+            DataModelType.MsgspecStruct, ["--class-name", "Stop", "--class-name-prefix", "X"], "Stop", id="msgspec"
+        ),
+        pytest.param(DataModelType.PydanticV2BaseModel, ["--class-name-prefix", "X"], "XStop", id="prefixed-root"),
+    ],
+)
+def test_main_avro_root_record_default_names_root_class(
+    output_file: Path, output_model_type: DataModelType, extra_args: list[str], model_name: str
+) -> None:
+    """Resolve a default that names the root record with the type overrides of the root class (#7812).
+
+    ``--class-name Stop`` names the root model apart from the prefix of the other classes, so the root is ``Stop`` and
+    its other records are ``XLeg``. A default of ``Stop`` found in the root (``next``) or in ``XLeg`` (``stop``) is a
+    value of the root class, whose ``day`` the override makes an int: the default holds ``0``, not a date.
+    """
+    run_main_and_assert(
+        input_path=AVRO_DATA_PATH / "root_record_default_names_root.avsc",
+        output_path=output_file,
+        input_file_type="avro",
+        extra_args=[
+            *extra_args,
+            "--output-model-type",
+            output_model_type.value,
+            "--type-overrides",
+            json.dumps({f"{model_name}.day": "builtins.int"}),
+            "--target-python-version",
+            "3.10",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+        ],
+        force_exec_validation=True,
+    )
+    if output_model_type == DataModelType.MsgspecStruct:
+        return
+    assert_generated_model_json_validation(
+        output_file,
+        module_name=f"avro_root_record_default_names_root_class_{output_model_type.name}_{model_name}",
+        model_name=model_name,
+        valid_json='{"day": 3}',
+        invalid_json='{"day": "1970-01-04"}',
+        expected_error_type="int_parsing",
+        expected_attribute_path=("next", "day"),
+        expected_attribute_value=0,
+    )
+
+
+def test_main_avro_model_override_of_the_only_record_finds_no_models(
+    tmp_path: Path, output_file: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Stop with "Models not found" when a model-level override replaces the only record of a file (#7812).
+
+    The record is written once, as the root model, so the override leaves nothing to write, as it does for the same
+    JSON Schema document. It no longer writes the original record again under a numbered name.
+    """
+    input_path = tmp_path / "stop.avsc"
+    input_path.write_text(
+        json.dumps({"type": "record", "name": "Stop", "fields": [{"name": "n", "type": "int"}]}), encoding="utf-8"
+    )
+
+    run_main_and_assert(
+        input_path=input_path,
+        output_path=output_file,
+        input_file_type="avro",
+        extra_args=["--type-overrides", json.dumps({"Stop": "builtins.dict"}), "--disable-timestamp"],
+        expected_exit=Exit.ERROR,
+        capsys=capsys,
+        expected_stderr_contains="Models not found in the input data",
+    )
+
+
+def test_main_avro_model_override_of_the_only_record_skips_its_module_in_a_directory(
+    tmp_path: Path, output_dir: Path
+) -> None:
+    """Write no module for an Avro file whose only record a model-level override replaces (#7812).
+
+    The stored output of the directory lists the module of the other file only, as for a directory of JSON Schema
+    documents.
+    """
+    input_dir = tmp_path / "schemas"
+    input_dir.mkdir()
+    for name, field in (("money", "cents"), ("order", "id")):
+        (input_dir / f"{name}.avsc").write_text(
+            json.dumps({
+                "type": "record",
+                "name": name.capitalize(),
+                "fields": [{"name": field, "type": "int"}],
+            }),
+            encoding="utf-8",
+        )
+
+    run_main_and_assert(
+        input_path=input_dir,
+        output_path=output_dir,
+        input_file_type="avro",
+        extra_args=[
+            "--type-overrides",
+            json.dumps({"Money": "decimal.Decimal"}),
+            "--target-python-version",
+            "3.10",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+        ],
+    )
+
+
 def test_main_avro_record_default_with_a_key_the_record_does_not_declare(tmp_path: Path, output_file: Path) -> None:
     """Keep a record default as written when it holds a key that the record does not declare."""
     input_path = tmp_path / "stale_default_key.avsc"

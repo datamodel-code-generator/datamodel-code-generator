@@ -1129,8 +1129,8 @@ _STANDARD_20261104_OPTION_GROUPS: tuple[PresetOptionGroup, ...] = (
         title="Plain aliases of recursive models",
         config=PresetConfig(use_plain_alias_for_recursive_models=True),
         description=(
-            "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain "
-            "TypeAlias, which every model that uses it builds."
+            "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the "
+            "aliases between, as a plain TypeAlias, which every model that uses it builds."
         ),
     ),
     PresetOptionGroup(

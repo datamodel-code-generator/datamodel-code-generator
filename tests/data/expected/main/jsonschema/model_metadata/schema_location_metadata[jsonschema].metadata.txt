@@ -5,7 +5,7 @@
       "class_name": "Nested",
       "name": "Nested",
       "module": "",
-      "source_ref": "schema_location.json#/properties/nested",
+      "source_ref": "#/properties/nested",
       "source_path": [
         "properties",
         "nested"
@@ -25,7 +25,7 @@
       "class_name": "ListItem",
       "name": "ListItem",
       "module": "",
-      "source_ref": "schema_location.json#/properties/list/items",
+      "source_ref": "#/properties/list/items",
       "source_path": [
         "properties",
         "list",
@@ -46,7 +46,7 @@
       "class_name": "TupleItem",
       "name": "TupleItem",
       "module": "",
-      "source_ref": "schema_location.json#/properties/tuple/prefixItems/0",
+      "source_ref": "#/properties/tuple/prefixItems/0",
       "source_path": [
         "properties",
         "tuple",
@@ -68,7 +68,7 @@
       "class_name": "Map",
       "name": "Map",
       "module": "",
-      "source_ref": "schema_location.json#/properties/map/additionalProperties",
+      "source_ref": "#/properties/map/additionalProperties",
       "source_path": [
         "properties",
         "map",
@@ -89,7 +89,7 @@
       "class_name": "PatternMap",
       "name": "PatternMap",
       "module": "",
-      "source_ref": "schema_location.json#/properties/patternMap/patternProperties/^x~1y~0z$",
+      "source_ref": "#/properties/patternMap/patternProperties/^x~1y~0z$",
       "source_path": [
         "properties",
         "patternMap",
@@ -111,7 +111,7 @@
       "class_name": "Union",
       "name": "Union",
       "module": "",
-      "source_ref": "schema_location.json#/properties/union/oneOf/0",
+      "source_ref": "#/properties/union/oneOf/0",
       "source_path": [
         "properties",
         "union",
@@ -133,7 +133,7 @@
       "class_name": "Union1",
       "name": "Union1",
       "module": "",
-      "source_ref": "schema_location.json#/properties/union/oneOf/1",
+      "source_ref": "#/properties/union/oneOf/1",
       "source_path": [
         "properties",
         "union",
@@ -155,7 +155,7 @@
       "class_name": "Kind",
       "name": "Kind",
       "module": "",
-      "source_ref": "schema_location.json#/properties/kind",
+      "source_ref": "#/properties/kind",
       "source_path": [
         "properties",
         "kind"
@@ -182,7 +182,7 @@
       "class_name": "ConstEnum",
       "name": "ConstEnum",
       "module": "",
-      "source_ref": "schema_location.json#/properties/constEnum",
+      "source_ref": "#/properties/constEnum",
       "source_path": [
         "properties",
         "constEnum"
@@ -209,7 +209,7 @@
       "class_name": "Inner",
       "name": "Inner",
       "module": "",
-      "source_ref": "schema_location.json#/$defs/Base/properties/inner",
+      "source_ref": "#/$defs/Base/properties/inner",
       "source_path": [
         "$defs",
         "Base",
@@ -231,7 +231,7 @@
       "class_name": "Local",
       "name": "Local",
       "module": "",
-      "source_ref": "schema_location.json#/properties/merged/properties/local",
+      "source_ref": "#/properties/merged/properties/local",
       "source_path": [
         "properties",
         "merged",
@@ -253,7 +253,7 @@
       "class_name": "Merged",
       "name": "Merged",
       "module": "",
-      "source_ref": "schema_location.json#/properties/merged",
+      "source_ref": "#/properties/merged",
       "source_path": [
         "properties",
         "merged"
@@ -280,7 +280,7 @@
       "class_name": "SiblingUnion",
       "name": "SiblingUnion",
       "module": "",
-      "source_ref": "schema_location.json#/$defs/Choice/oneOf/0",
+      "source_ref": "#/$defs/Choice/oneOf/0",
       "source_path": [
         "$defs",
         "Choice",
@@ -302,7 +302,7 @@
       "class_name": "SiblingUnion1",
       "name": "SiblingUnion1",
       "module": "",
-      "source_ref": "schema_location.json#/$defs/Choice/oneOf/1",
+      "source_ref": "#/$defs/Choice/oneOf/1",
       "source_path": [
         "$defs",
         "Choice",
@@ -324,7 +324,7 @@
       "class_name": "SiblingUnion2",
       "name": "SiblingUnion2",
       "module": "",
-      "source_ref": "schema_location.json#/properties/siblingUnion/oneOf/0",
+      "source_ref": "#/properties/siblingUnion/oneOf/0",
       "source_path": [
         "properties",
         "siblingUnion",
@@ -346,7 +346,7 @@
       "class_name": "TypeList",
       "name": "TypeList",
       "module": "",
-      "source_ref": "schema_location.json#/properties/typeList",
+      "source_ref": "#/properties/typeList",
       "source_path": [
         "properties",
         "typeList"
@@ -408,7 +408,7 @@
       "class_name": "Base",
       "name": "Base",
       "module": "",
-      "source_ref": "schema_location.json#/$defs/Base",
+      "source_ref": "#/$defs/Base",
       "source_path": [
         "$defs",
         "Base"
@@ -428,7 +428,7 @@
       "class_name": "Choice1",
       "name": "Choice1",
       "module": "",
-      "source_ref": "schema_location.json#/$defs/Choice/oneOf/0",
+      "source_ref": "#/$defs/Choice/oneOf/0",
       "source_path": [
         "$defs",
         "Choice",
@@ -450,7 +450,7 @@
       "class_name": "Choice2",
       "name": "Choice2",
       "module": "",
-      "source_ref": "schema_location.json#/$defs/Choice/oneOf/1",
+      "source_ref": "#/$defs/Choice/oneOf/1",
       "source_path": [
         "$defs",
         "Choice",
@@ -472,7 +472,7 @@
       "class_name": "Choice",
       "name": "Choice",
       "module": "",
-      "source_ref": "schema_location.json#/$defs/Choice",
+      "source_ref": "#/$defs/Choice",
       "source_path": [
         "$defs",
         "Choice"
@@ -492,7 +492,7 @@
       "class_name": "SlashName",
       "name": "SlashName",
       "module": "",
-      "source_ref": "schema_location.json#/$defs/Slash~1Name",
+      "source_ref": "#/$defs/Slash~1Name",
       "source_path": [
         "$defs",
         "Slash/Name"
@@ -512,7 +512,7 @@
       "class_name": "TildeName",
       "name": "TildeName",
       "module": "",
-      "source_ref": "schema_location.json#/$defs/Tilde~0Name",
+      "source_ref": "#/$defs/Tilde~0Name",
       "source_path": [
         "$defs",
         "Tilde~Name"
@@ -532,7 +532,7 @@
       "class_name": "Anything",
       "name": "Anything",
       "module": "",
-      "source_ref": "schema_location.json#/$defs/Anything",
+      "source_ref": "#/$defs/Anything",
       "source_path": [
         "$defs",
         "Anything"
@@ -552,7 +552,7 @@
       "class_name": "E",
       "name": "E",
       "module": "",
-      "source_ref": "schema_location.json#/$defs/Embedded/properties/e",
+      "source_ref": "#/$defs/Embedded/properties/e",
       "source_path": [
         "$defs",
         "Embedded",
@@ -574,7 +574,7 @@
       "class_name": "Embedded",
       "name": "Embedded",
       "module": "",
-      "source_ref": "schema_location.json#/$defs/Embedded",
+      "source_ref": "#/$defs/Embedded",
       "source_path": [
         "$defs",
         "Embedded"
@@ -594,7 +594,7 @@
       "class_name": "A",
       "name": "A",
       "module": "",
-      "source_ref": "schema_location.json#/$defs/A",
+      "source_ref": "#/$defs/A",
       "source_path": [
         "$defs",
         "A"
@@ -614,7 +614,7 @@
       "class_name": "B",
       "name": "B",
       "module": "",
-      "source_ref": "schema_location.json#/$defs/B",
+      "source_ref": "#/$defs/B",
       "source_path": [
         "$defs",
         "B"
@@ -634,7 +634,7 @@
       "class_name": "CommonUnion1",
       "name": "CommonUnion1",
       "module": "",
-      "source_ref": "schema_location.json#/$defs/CommonUnion/anyOf/0",
+      "source_ref": "#/$defs/CommonUnion/anyOf/0",
       "source_path": [
         "$defs",
         "CommonUnion",
@@ -656,7 +656,7 @@
       "class_name": "CommonUnion2",
       "name": "CommonUnion2",
       "module": "",
-      "source_ref": "schema_location.json#/$defs/CommonUnion/anyOf/1",
+      "source_ref": "#/$defs/CommonUnion/anyOf/1",
       "source_path": [
         "$defs",
         "CommonUnion",
@@ -678,7 +678,7 @@
       "class_name": "CommonUnion",
       "name": "CommonUnion",
       "module": "",
-      "source_ref": "schema_location.json#/$defs/CommonUnion",
+      "source_ref": "#/$defs/CommonUnion",
       "source_path": [
         "$defs",
         "CommonUnion"
@@ -698,7 +698,7 @@
       "class_name": "MergedRoot",
       "name": "MergedRoot",
       "module": "",
-      "source_ref": "schema_location.json#/$defs/MergedRoot",
+      "source_ref": "#/$defs/MergedRoot",
       "source_path": [
         "$defs",
         "MergedRoot"
@@ -718,7 +718,7 @@
       "class_name": "Meta",
       "name": "Meta",
       "module": "",
-      "source_ref": "schema_location.json#/$defs/Tree/properties/meta",
+      "source_ref": "#/$defs/Tree/properties/meta",
       "source_path": [
         "$defs",
         "Tree",
@@ -740,7 +740,7 @@
       "class_name": "Tree",
       "name": "Tree",
       "module": "",
-      "source_ref": "schema_location.json#/$defs/Tree",
+      "source_ref": "#/$defs/Tree",
       "source_path": [
         "$defs",
         "Tree"
@@ -767,7 +767,7 @@
       "class_name": "Slash1Name",
       "name": "Slash1Name",
       "module": "",
-      "source_ref": "schema_location.json#/$defs/Slash~1Name",
+      "source_ref": "#/$defs/Slash~1Name",
       "source_path": [
         "$defs",
         "Slash/Name"
@@ -787,7 +787,7 @@
       "class_name": "Tilde0Name",
       "name": "Tilde0Name",
       "module": "",
-      "source_ref": "schema_location.json#/$defs/Tilde~0Name",
+      "source_ref": "#/$defs/Tilde~0Name",
       "source_path": [
         "$defs",
         "Tilde~Name"
@@ -807,7 +807,7 @@
       "class_name": "AllOfProp",
       "name": "AllOfProp",
       "module": "",
-      "source_ref": "schema_location.json#/properties/allOfProp",
+      "source_ref": "#/properties/allOfProp",
       "source_path": [
         "properties",
         "allOfProp"
@@ -827,7 +827,7 @@
       "class_name": "Root",
       "name": "Root",
       "module": "",
-      "source_ref": "schema_location.json#",
+      "source_ref": "#",
       "source_path": [],
       "title": "Root",
       "fields": [

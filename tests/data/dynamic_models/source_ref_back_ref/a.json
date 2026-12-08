@@ -1,0 +1,11 @@
+{
+  "title": "A",
+  "type": "object",
+  "properties": {
+    "b": {"$ref": "b.json"},
+    "pet": {"$ref": "#/$defs/Pet"}
+  },
+  "$defs": {
+    "Pet": {"type": "object", "properties": {"name": {"type": "string"}}}
+  }
+}

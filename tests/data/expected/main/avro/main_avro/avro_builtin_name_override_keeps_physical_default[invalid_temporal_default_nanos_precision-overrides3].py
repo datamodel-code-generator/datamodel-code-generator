@@ -5,12 +5,8 @@ from __future__ import annotations
 
 from typing import Optional
 
-from pydantic import AwareDatetime, BaseModel
+from pydantic import BaseModel
 
 
 class Invalid(BaseModel):
     value: Optional[int] | None = 1
-
-
-class Invalid1(BaseModel):
-    value: AwareDatetime | None = 1

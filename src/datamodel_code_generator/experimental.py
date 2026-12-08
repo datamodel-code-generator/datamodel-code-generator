@@ -43,6 +43,7 @@ ExperimentalFeatureId = Literal[
     "input-format.protobuf",
     "input-format.xmlschema",
     "python-api.generate-dynamic-module",
+    "python-api.generate-with-metadata",
 ]
 
 
@@ -437,6 +438,20 @@ EXPERIMENTAL_FEATURES: dict[ExperimentalFeatureId, ExperimentalFeature] = {
             "into another class has no entry). With register_module=True, it "
             "keeps the module of the classes registered in sys.modules, so that the classes and their instances "
             "pickle. generate_dynamic_models() is not experimental."
+        ),
+    ),
+    "python-api.generate-with-metadata": ExperimentalFeature(
+        id="python-api.generate-with-metadata",
+        kind="python-api",
+        target="generate_with_metadata() and GeneratedCode",
+        message="generate_with_metadata() is experimental; its parameters and the GeneratedCode attributes may change.",
+        since_version="0.110.0",
+        note=(
+            "generate_with_metadata() returns the code generate() returns without an output, with the model metadata "
+            "of the same run, the metadata entry of the document itself and the entry of each schema location, chosen "
+            "by the rule of generate_dynamic_module(). A root written as a type alias is reported, so its class_name "
+            "may name an alias rather than a class. It refuses output, emit_model_metadata, generate_server and "
+            "generate_client."
         ),
     ),
 }

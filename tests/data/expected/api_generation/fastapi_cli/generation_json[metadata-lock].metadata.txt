@@ -5,7 +5,7 @@
       "class_name": "Order",
       "name": "store.Order",
       "module": "store",
-      "source_ref": "modular.yaml#/components/schemas/store.Order",
+      "source_ref": "#/components/schemas/store.Order",
       "source_path": [
         "components",
         "schemas",
@@ -26,7 +26,7 @@
       "class_name": "Pet",
       "name": "pets.Pet",
       "module": "pets",
-      "source_ref": "modular.yaml#/components/schemas/pets.Pet",
+      "source_ref": "#/components/schemas/pets.Pet",
       "source_path": [
         "components",
         "schemas",
@@ -47,7 +47,7 @@
       "class_name": "OrdersGetResponse",
       "name": "OrdersGetResponse",
       "module": "",
-      "source_ref": "modular.yaml#/paths/~1orders/get/responses/200/content/application~1json/schema",
+      "source_ref": "#/paths/~1orders/get/responses/200/content/application~1json/schema",
       "source_path": [
         "paths",
         "/orders",

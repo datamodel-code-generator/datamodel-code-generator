@@ -5,25 +5,10 @@ from __future__ import annotations
 
 import datetime as datetime_module
 from builtins import bytes, int
-from datetime import date, time, timedelta
+from datetime import date, time
 from decimal import Decimal
 
-from pydantic import AwareDatetime, BaseModel, Field, NaiveDatetime
-
-
-class MappedDefaults1(BaseModel):
-    day: date | None = datetime_module.date.fromisoformat('1970-01-02')
-    clock: time | None = datetime_module.time.fromisoformat('00:00:01')
-    instant: AwareDatetime | None = datetime_module.datetime.fromisoformat(
-        '1970-01-01T00:00:00.000001+00:00'
-    )
-    local: NaiveDatetime | None = datetime_module.datetime.fromisoformat(
-        '1970-01-01T00:00:00.000001'
-    )
-    amount: Decimal | None = Decimal('123E-2')
-    elapsed: timedelta | None = Field(timedelta(milliseconds=1000), title='Elapsed')
-    elapsed_again: timedelta | None = timedelta(milliseconds=1000)
-    amounts: list[Decimal] | None = [Decimal('123E-2')]
+from pydantic import BaseModel, Field
 
 
 class MappedDefaults(BaseModel):

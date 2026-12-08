@@ -5,7 +5,7 @@
       "class_name": "Anything",
       "name": "Anything",
       "module": "",
-      "source_ref": "schema_location.yaml#/components/schemas/Anything",
+      "source_ref": "#/components/schemas/Anything",
       "source_path": [
         "components",
         "schemas",
@@ -26,7 +26,7 @@
       "class_name": "Settings",
       "name": "Settings",
       "module": "",
-      "source_ref": "schema_location.yaml#/components/schemas/Profile/properties/settings",
+      "source_ref": "#/components/schemas/Profile/properties/settings",
       "source_path": [
         "components",
         "schemas",
@@ -49,7 +49,7 @@
       "class_name": "Profile",
       "name": "Profile",
       "module": "",
-      "source_ref": "schema_location.yaml#/components/schemas/Profile",
+      "source_ref": "#/components/schemas/Profile",
       "source_path": [
         "components",
         "schemas",
@@ -70,7 +70,7 @@
       "class_name": "Address",
       "name": "Address",
       "module": "",
-      "source_ref": "schema_location.yaml#/channels/user~1signup/messages/userSignedUp/payload/properties/address",
+      "source_ref": "#/channels/user~1signup/messages/userSignedUp/payload/properties/address",
       "source_path": [
         "channels",
         "user/signup",
@@ -95,7 +95,7 @@
       "class_name": "Tag",
       "name": "Tag",
       "module": "",
-      "source_ref": "schema_location.yaml#/channels/user~1signup/messages/userSignedUp/payload/properties/tags/items",
+      "source_ref": "#/channels/user~1signup/messages/userSignedUp/payload/properties/tags/items",
       "source_path": [
         "channels",
         "user/signup",
@@ -121,7 +121,7 @@
       "class_name": "UserSignupUserSignedUpPayload",
       "name": "UserSignupUserSignedUpPayload",
       "module": "",
-      "source_ref": "schema_location.yaml#/channels/user~1signup/messages/userSignedUp/payload",
+      "source_ref": "#/channels/user~1signup/messages/userSignedUp/payload",
       "source_path": [
         "channels",
         "user/signup",
@@ -151,7 +151,7 @@
       "class_name": "UserSignupUserSignedUpHeaders",
       "name": "UserSignupUserSignedUpHeaders",
       "module": "",
-      "source_ref": "schema_location.yaml#/channels/user~1signup/messages/userSignedUp/headers",
+      "source_ref": "#/channels/user~1signup/messages/userSignedUp/headers",
       "source_path": [
         "channels",
         "user/signup",
@@ -174,7 +174,7 @@
       "class_name": "AuditEventsAuditEventPayload",
       "name": "AuditEventsAuditEventPayload",
       "module": "",
-      "source_ref": "schema_location.yaml#/channels/audit~1events/messages/auditEvent/payload/schema",
+      "source_ref": "#/channels/audit~1events/messages/auditEvent/payload/schema",
       "source_path": [
         "channels",
         "audit/events",

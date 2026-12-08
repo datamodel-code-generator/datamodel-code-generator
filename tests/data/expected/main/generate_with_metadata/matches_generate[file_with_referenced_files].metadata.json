@@ -1,0 +1,12 @@
+{
+  "code_equals_generate": true,
+  "metadata_equals_emitted_file": true,
+  "root_model": ":Top",
+  "models_by_source_ref": {
+    "sub/other.json#/$defs/X/properties/inner": ":Inner",
+    "sub/other.json#/$defs/X": ":X",
+    "whole.json#": ":Whole",
+    "#": ":Top"
+  },
+  "values_are_metadata_entries": true
+}

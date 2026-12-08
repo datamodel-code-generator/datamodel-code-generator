@@ -1,0 +1,21 @@
+{
+  "type": "record",
+  "name": "Stop",
+  "fields": [
+    {"name": "day", "type": {"type": "int", "logicalType": "date"}},
+    {"name": "count", "type": "int", "default": 1},
+    {"name": "next", "type": ["null", "Stop"], "default": null},
+    {
+      "name": "legs",
+      "type": {
+        "type": "array",
+        "items": {
+          "type": "record",
+          "name": "Leg",
+          "fields": [{"name": "stop", "type": ["null", "Stop"], "default": null}]
+        }
+      },
+      "default": []
+    }
+  ]
+}

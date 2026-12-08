@@ -1860,10 +1860,12 @@ OPTIONS: Final[tuple[Option, ...]] = (
     toggle(
         (Section.TYPING, _G.TYPE_ALIAS),
         "--use-plain-alias-for-recursive-models",
-        help="Pydantic output only: write a type alias whose whole value is a model that names itself as `Alias: "
-        "TypeAlias = Node`, which Pydantic builds for every model that uses it; without it the alias is "
+        help="Pydantic output only: write a type alias of a model that names itself or names the alias back, and the "
+        "aliases between, as `Alias: TypeAlias = Node`, which Pydantic builds for every model that uses it; an alias "
+        "that the model names back is written right after the model. Without it the alias is "
         '`TypeAliasType("Alias", Node)` (or `type Alias = Node`) as in 0.89.0, which Pydantic 2 refuses once two '
-        "models use it. The alias then has no entry of its own in `model_json_schema()` `$defs`",
+        "models use it, and on which Pydantic 2.11 to 2.13 can crash where the model names it back. The alias then "
+        "has no entry of its own in `model_json_schema()` `$defs`",
     ),
     flag((Section.TYPING, _G.IMPORTS), "--disable-future-imports", help="Disable __future__ imports"),
     value(

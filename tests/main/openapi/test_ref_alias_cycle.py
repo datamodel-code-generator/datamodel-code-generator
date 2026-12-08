@@ -38,11 +38,16 @@ if TYPE_CHECKING:
     [
         ["--output-model-type", "pydantic_v2.dataclass"],
         ["--output-model-type", "pydantic_v2.BaseModel", "--use-type-alias"],
+        ["--output-model-type", "pydantic_v2.dataclass", "--use-plain-alias-for-recursive-models"],
+        ["--output-model-type", "pydantic_v2.BaseModel", "--use-type-alias", "--use-plain-alias-for-recursive-models"],
     ],
-    ids=["pydantic-dataclass", "base-model-type-alias"],
+    ids=["pydantic-dataclass", "base-model-type-alias", "pydantic-dataclass-plain", "base-model-type-alias-plain"],
 )
 def test_ref_alias_cycle_no_class_uses(output_file: Path, extra_args: list[str]) -> None:
-    """Keep the aliases of a cycle that no class reaches beside a class that uses other aliases and a class."""
+    """Keep the aliases of a cycle that no class reaches beside a class that uses other aliases and a class.
+
+    ``--use-plain-alias-for-recursive-models`` follows no chain of aliases round the cycle and keeps them too.
+    """
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "ref_alias_cycle_unused.yaml",
         output_path=output_file,

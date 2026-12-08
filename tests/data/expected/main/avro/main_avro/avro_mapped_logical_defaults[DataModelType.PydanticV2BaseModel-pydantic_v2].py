@@ -3,11 +3,7 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field, RootModel
-
-
-class Elapsed(RootModel[bytes]):
-    root: bytes = Field(..., title='Elapsed')
+from pydantic import BaseModel, Field
 
 
 class MappedDefaults(BaseModel):

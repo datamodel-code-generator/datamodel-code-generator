@@ -32,6 +32,7 @@ __all__ = [
     'DynamicModule',
     'Error',
     'FieldTypeCollisionStrategy',
+    'GeneratedCode',
     'GeneratedModules',
     'GraphQLScope',
     'HTTPBackend',
@@ -72,6 +73,7 @@ __all__ = [
     'generate',
     'generate_dynamic_models',
     'generate_dynamic_module',
+    'generate_with_metadata',
     'GenerateConfig',
     'load_pyproject_config',
 ]
@@ -112,6 +114,12 @@ class Error(Exception)
 FieldTypeCollisionStrategy = datamodel_code_generator.enums.FieldTypeCollisionStrategy
 Formatter = datamodel_code_generator.format.Formatter  [lazy]
 GenerateConfig = datamodel_code_generator.config.GenerateConfig  [lazy]
+@dataclass(frozen=True, eq=False, slots=True, kw_only=True)
+class GeneratedCode
+    code: str | GeneratedModules | None
+    metadata: ModelMetadata
+    root_model: GeneratedModelMetadata | None
+    models_by_source_ref: Mapping[str, GeneratedModelMetadata]
 GeneratedModules: TypeAlias = dict[tuple[str, ...], str]
 GraphQLScope = datamodel_code_generator.enums.GraphQLScope
 HTTPBackend = datamodel_code_generator.enums.HTTPBackend
@@ -181,6 +189,7 @@ def enable_parsed_source_cache() -> Callable[[], None]
 def generate(input_: Path | str | ParseResult | Mapping[str, Any] | list[Any], *, config: GenerateConfig | None=None, **options: Unpack[GenerateConfigDict]) -> str | GeneratedModules | None
 generate_dynamic_models = datamodel_code_generator.dynamic.generate_dynamic_models  [lazy]
 generate_dynamic_module = datamodel_code_generator.dynamic.generate_dynamic_module  [lazy]
+def generate_with_metadata(input_: GenerationInput, *, config: GenerateConfig | None=None, **options: Unpack[GenerateConfigDict]) -> GeneratedCode
 def get_first_file(path: Path, encoding: str='utf-8') -> Path
 def get_version() -> str
 @contextmanager
@@ -1400,7 +1409,7 @@ class XMLSchemaVersion(Enum)
     Auto = 'auto'
 
 [datamodel_code_generator.experimental]
-EXPERIMENTAL_FEATURES: dict[ExperimentalFeatureId, ExperimentalFeature] = <dict of 23>
+EXPERIMENTAL_FEATURES: dict[ExperimentalFeatureId, ExperimentalFeature] = <dict of 24>
 @dataclass(frozen=True)
 class ExperimentalFeature
     id: ExperimentalFeatureId
@@ -1411,7 +1420,7 @@ class ExperimentalFeature
     tracking_issue: str | None = None
     note: str | None = None
 ExperimentalFeatureFormat = Literal['table', 'json', 'markdown']
-ExperimentalFeatureId = Literal[<tuple of 23>]
+ExperimentalFeatureId = Literal[<tuple of 24>]
 ExperimentalFeatureKind = Literal['input-format', 'formatter', 'cli-option', 'python-api', 'behavior', 'extra']
 def experimental_feature_as_dict(feature: ExperimentalFeature) -> dict[str, str | None]
 fill = textwrap.fill

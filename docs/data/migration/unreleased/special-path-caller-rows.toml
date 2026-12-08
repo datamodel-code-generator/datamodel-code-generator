@@ -1,0 +1,8 @@
+[[change]]
+id = "special-path-caller-rows"
+category = "internal"
+title = "The special-path location rule is called from _generation.py instead of dynamic.py"
+refs = ["#7894"]
+covers = [
+    "where_script/where_grammar[definition-in-a-conditional-block].txt",
+]

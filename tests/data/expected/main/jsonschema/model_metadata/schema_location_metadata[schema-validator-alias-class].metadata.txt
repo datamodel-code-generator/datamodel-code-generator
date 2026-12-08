@@ -5,7 +5,7 @@
       "class_name": "Headers",
       "name": "Headers",
       "module": "",
-      "source_ref": "strict_pattern_maps.json#/properties/headers",
+      "source_ref": "#/properties/headers",
       "source_path": [
         "properties",
         "headers"
@@ -25,7 +25,7 @@
       "class_name": "Labels",
       "name": "Labels",
       "module": "",
-      "source_ref": "strict_pattern_maps.json#/properties/labels",
+      "source_ref": "#/properties/labels",
       "source_path": [
         "properties",
         "labels"
@@ -45,7 +45,7 @@
       "class_name": "Model",
       "name": "Model",
       "module": "",
-      "source_ref": "strict_pattern_maps.json#",
+      "source_ref": "#",
       "source_path": [],
       "title": "Model",
       "fields": [

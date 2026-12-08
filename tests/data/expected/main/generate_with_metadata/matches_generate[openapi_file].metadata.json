@@ -1,0 +1,19 @@
+{
+  "code_equals_generate": true,
+  "metadata_equals_emitted_file": true,
+  "root_model": null,
+  "models_by_source_ref": {
+    "#/components/schemas/Pet": ":Pet",
+    "#/components/schemas/Pets": ":Pets",
+    "#/components/schemas/Users/items": ":User",
+    "#/components/schemas/Users": ":Users",
+    "#/components/schemas/Id": ":Id",
+    "#/components/schemas/Rules": ":Rules",
+    "#/components/schemas/Error": ":Error",
+    "#/components/schemas/apis/items": ":Api",
+    "#/components/schemas/apis": ":Apis",
+    "#/components/schemas/Event": ":Event",
+    "#/components/schemas/Result": ":Result"
+  },
+  "values_are_metadata_entries": true
+}

@@ -11,7 +11,7 @@ from decimal import Decimal
 from pydantic import AwareDatetime, BaseModel, Field, NaiveDatetime
 
 
-class MappedDefaults1(BaseModel):
+class MappedDefaults(BaseModel):
     day: date | None = datetime_module.date.fromisoformat('1970-01-02')
     clock: time | None = datetime_module.time.fromisoformat('00:00:01')
     instant: AwareDatetime | None = 1000
@@ -24,7 +24,7 @@ class MappedDefaults1(BaseModel):
     amounts: list[Decimal] | None = [Decimal('123E-2')]
 
 
-class MappedDefaults(BaseModel):
+class Mapped(BaseModel):
     day: date | None = datetime_module.date.fromisoformat('1970-01-02')
     clock: time | None = datetime_module.time.fromisoformat('00:00:01')
     instant: int | None = 1000

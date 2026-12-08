@@ -8552,7 +8552,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -8953,7 +8953,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -9354,7 +9354,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -9755,7 +9755,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -10156,7 +10156,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -10557,7 +10557,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -10951,7 +10951,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -11381,7 +11381,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -11811,7 +11811,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -12241,7 +12241,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -12671,7 +12671,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -13101,7 +13101,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -13524,7 +13524,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -14072,7 +14072,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -14620,7 +14620,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -15168,7 +15168,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -15716,7 +15716,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -16264,7 +16264,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -16805,7 +16805,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -17382,7 +17382,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -17959,7 +17959,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -18536,7 +18536,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -19113,7 +19113,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -19690,7 +19690,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -20260,7 +20260,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -20815,7 +20815,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -21370,7 +21370,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -21925,7 +21925,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -22480,7 +22480,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -23035,7 +23035,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -23583,7 +23583,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -24167,7 +24167,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -24751,7 +24751,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -25335,7 +25335,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -25919,7 +25919,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -26503,7 +26503,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -27080,7 +27080,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -27642,7 +27642,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -28204,7 +28204,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -28766,7 +28766,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -29328,7 +29328,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -29890,7 +29890,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -30445,7 +30445,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -31036,7 +31036,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -31627,7 +31627,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -32218,7 +32218,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -32809,7 +32809,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -33400,7 +33400,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -33984,7 +33984,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -34609,7 +34609,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -35234,7 +35234,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -35859,7 +35859,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -36484,7 +36484,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -37109,7 +37109,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -37727,7 +37727,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -38388,7 +38388,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -39049,7 +39049,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -39710,7 +39710,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -40371,7 +40371,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -41032,7 +41032,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -41686,7 +41686,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -42332,7 +42332,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -42978,7 +42978,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -43624,7 +43624,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -44270,7 +44270,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -44916,7 +44916,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -45555,7 +45555,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -46237,7 +46237,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -46919,7 +46919,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -47601,7 +47601,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -48283,7 +48283,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -48965,7 +48965,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -49640,7 +49640,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -50293,7 +50293,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -50946,7 +50946,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -51599,7 +51599,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -52252,7 +52252,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -52905,7 +52905,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -53551,7 +53551,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -54240,7 +54240,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -54929,7 +54929,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -55618,7 +55618,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -56307,7 +56307,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -56996,7 +56996,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -57678,7 +57678,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -58415,7 +58415,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -59152,7 +59152,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -59889,7 +59889,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -60626,7 +60626,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -61363,7 +61363,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -62093,7 +62093,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -62866,7 +62866,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -63639,7 +63639,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -64412,7 +64412,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -65185,7 +65185,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -65958,7 +65958,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -66724,7 +66724,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -67475,7 +67475,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -68226,7 +68226,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -68977,7 +68977,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -69728,7 +69728,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -70479,7 +70479,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -71223,7 +71223,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -72010,7 +72010,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -72797,7 +72797,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -73584,7 +73584,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -74371,7 +74371,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -75158,7 +75158,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -75938,7 +75938,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -76696,7 +76696,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -77454,7 +77454,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -78212,7 +78212,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -78970,7 +78970,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -79728,7 +79728,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -80479,7 +80479,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -81273,7 +81273,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -82067,7 +82067,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -82861,7 +82861,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -83655,7 +83655,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -84449,7 +84449,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -85236,7 +85236,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -86008,7 +86008,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -86780,7 +86780,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -87552,7 +87552,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -88324,7 +88324,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -89096,7 +89096,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -89861,7 +89861,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -90669,7 +90669,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -91477,7 +91477,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -92285,7 +92285,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -93093,7 +93093,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -93901,7 +93901,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -94702,7 +94702,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -95495,7 +95495,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -96288,7 +96288,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -97081,7 +97081,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -97874,7 +97874,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -98667,7 +98667,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -99453,7 +99453,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -100282,7 +100282,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -101111,7 +101111,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -101940,7 +101940,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -102769,7 +102769,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -103598,7 +103598,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -104420,7 +104420,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -105241,7 +105241,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -106062,7 +106062,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -106883,7 +106883,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -107704,7 +107704,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -108525,7 +108525,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -109339,7 +109339,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -110196,7 +110196,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -111053,7 +111053,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -111910,7 +111910,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -112767,7 +112767,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],
@@ -113624,7 +113624,7 @@
         "title": "Enum literal aliases kept"
       },
       {
-        "description": "In Pydantic output, write a type alias whose whole value is a model that names itself as a plain TypeAlias, which every model that uses it builds.",
+        "description": "In Pydantic output, write a type alias of a model that names itself or names the alias back, and the aliases between, as a plain TypeAlias, which every model that uses it builds.",
         "options": [
           "--use-plain-alias-for-recursive-models"
         ],

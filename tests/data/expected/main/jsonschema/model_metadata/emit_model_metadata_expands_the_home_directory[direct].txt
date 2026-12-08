@@ -5,7 +5,7 @@
       "class_name": "Person",
       "name": "Person",
       "module": "",
-      "source_ref": "person.json#",
+      "source_ref": "#",
       "source_path": [],
       "title": "Person",
       "fields": [
