@@ -17,6 +17,7 @@ from typing_extensions import Unpack, override
 from datamodel_code_generator._debug import snooper_to_methods
 from datamodel_code_generator._document_reader import (
     CHANNEL_OPERATIONS,
+    SCHEMA_OBJECT_KINDS,
     as_mapping,
     held_schema,
     schema_format_media_type,
@@ -101,7 +102,6 @@ SCHEMA_FORMAT_KIND_BY_MEDIA_TYPE: dict[str, str] = {
     **dict.fromkeys(XML_SCHEMA_FORMATS, "xmlschema"),
 }
 INTERNAL_SCHEMA_CONTAINER = "x-datamodel-code-generator-asyncapi-schemas"
-_SCHEMA_OBJECT_KINDS: frozenset[str] = frozenset({"asyncapi", "jsonschema", "openapi"})
 _LAZY_EXPORTS = {
     "convert_avro_schema_data": "datamodel_code_generator.parser.avro",
     "convert_protobuf_schema_data": "datamodel_code_generator.parser.protobuf",
@@ -255,7 +255,7 @@ def _held_schema_object(value: YamlValue) -> YamlValue:
         (held := held_schema(value)) is None
         or not isinstance(schema := held[0], dict | bool)
         or not isinstance(schema_format := as_mapping(value).get("schemaFormat"), str | None)
-        or schema_format_kind(schema_format or None) not in _SCHEMA_OBJECT_KINDS
+        or schema_format_kind(schema_format or None) not in SCHEMA_OBJECT_KINDS
     ):
         return value
     return schema
@@ -502,7 +502,7 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
             and (wrapper := self._component_reference_target(raw_schema)) is not None
             and (hop := self._read_ref_object(raw_schema, set())) is not None
             and (wrapped := held_schema(wrapper.value, inherited_schema_format)) is not None
-            and schema_format_kind(wrapped[1] if isinstance(wrapped[1], str) else None) in _SCHEMA_OBJECT_KINDS
+            and schema_format_kind(wrapped[1] if isinstance(wrapped[1], str) else None) in SCHEMA_OBJECT_KINDS
         ):
             read_as = raw_schema if hop.path != wrapper.path else self._held_schema_reference(raw_schema, location)
             with self._asyncapi_context(hop.context):
@@ -518,7 +518,7 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
             location = location and location.child("schema")
 
         match schema_format_kind(schema_format):
-            case "asyncapi" | "jsonschema" | "openapi":
+            case kind if kind in SCHEMA_OBJECT_KINDS:
                 if not isinstance(raw_schema, (dict, bool)):
                     msg = (
                         f"AsyncAPI schemaFormat {stable_repr(schema_format or 'default AsyncAPI schema')} requires a "

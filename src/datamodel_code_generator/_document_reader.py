@@ -271,6 +271,11 @@ def trait_layers(own: _T, traits: Iterable[_T], *, own_wins: bool) -> list[_T]:
     return [*traits, own] if own_wins else [own, *traits]
 
 
+SCHEMA_OBJECT_KINDS: Final = frozenset(("asyncapi", "jsonschema", "openapi"))
+"""The kinds of `schemaFormat` (the parser's `schema_format_kind`) whose schema is a JSON-family schema object that is
+read in place, not one converted from Avro, Protocol Buffers or XML Schema."""
+
+
 def schema_format_media_type(schema_format: str) -> str:
     """Return the media type an AsyncAPI ``schemaFormat`` or ``contentType`` names: its essence, lowercased."""
     return schema_format.split(";", maxsplit=1)[0].strip().lower()

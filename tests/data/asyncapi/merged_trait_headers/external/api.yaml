@@ -1,0 +1,33 @@
+asyncapi: 3.0.0
+info:
+  title: Message trait headers in a Multi Format Schema Object of another document merged
+  version: 1.0.0
+channels:
+  notes:
+    address: notes
+    messages:
+      note:
+        payload:
+          type: string
+        headers:
+          type: object
+          required:
+            - id
+          properties:
+            id:
+              type: integer
+        traits:
+          - headers:
+              $ref: ./traits.yaml#/components/schemas/TraceWrapper
+operations:
+  receiveNotes:
+    action: receive
+    channel:
+      $ref: '#/channels/notes'
+components:
+  schemas:
+    TraceId:
+      type: object
+      properties:
+        notThisOne:
+          type: integer

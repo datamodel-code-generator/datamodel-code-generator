@@ -27,6 +27,7 @@ from typing import TYPE_CHECKING, Final, Literal, TypeAlias
 
 from datamodel_code_generator._document_reader import (
     CHANNEL_OPERATIONS,
+    SCHEMA_OBJECT_KINDS,
     as_mapping,
     held_schema,
     schema_format_media_type,
@@ -95,9 +96,6 @@ WebSocket's `wss` is TLS, as `https` is, and its `ws` plain, as `http` is."""
 _V2_ACTIONS: Final[dict[str, Action]] = {"publish": "receive", "subscribe": "send"}
 """What the application does with the messages of an AsyncAPI 2 channel's operation, by the operation's field; the
 operations are read in the parser's order (`CHANNEL_OPERATIONS`)."""
-_CODED_FORMATS: Final = frozenset(("asyncapi", "jsonschema", "openapi"))
-"""The kinds of `schemaFormat`, the parser's, whose payloads a client codes: those it reads in place, not the Avro,
-Protocol Buffers and XML Schema ones it converts; the format a trait gives, which the parser does not read, too."""
 _SCHEME: Final = re.compile(r"[A-Za-z][A-Za-z0-9+.-]*://")
 _DEFAULT_MEDIA: Final = "application/json"
 _TRAIT_FIELDS: Final = frozenset(("contentType", "schemaFormat", "security"))
@@ -1095,7 +1093,7 @@ class _Reader:
         schema_format = message.get("schemaFormat")
         if (held := held_schema(payload, schema_format)) is not None:
             payload, schema_format = held
-        if isinstance(schema_format, str) and schema_format_kind(schema_format) not in _CODED_FORMATS:
+        if isinstance(schema_format, str) and schema_format_kind(schema_format) not in SCHEMA_OBJECT_KINDS:
             skips.append(("message_content_types", f"the payload of message {pointer} is a {schema_format} schema"))
             return
         if payload is None or (at := walked.payload) is None:

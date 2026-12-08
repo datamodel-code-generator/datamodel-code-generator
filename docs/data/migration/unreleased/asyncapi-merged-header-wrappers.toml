@@ -2,7 +2,7 @@
 id = "asyncapi-merged-header-wrappers"
 category = "experimental"
 title = "Merged AsyncAPI message headers read a Multi Format Schema Object as the schema it holds"
-summary = "Under `--merge-message-trait-headers` (and the dated presets that set it), headers of a message trait or of the message given as a Multi Format Schema Object (`schemaFormat` + `schema`, or `schema` alone), inline or through a `$ref`, are merged as the AsyncAPI, JSON Schema or OpenAPI schema they hold. The message's own headers and those of the other traits were dropped before, or the wrapper's were when the wrapper had no `schemaFormat`. A wrapper in another format (Avro, Protocol Buffers, XML Schema) is merged as before."
+summary = "Under `--merge-message-trait-headers` (and the dated presets that set it), headers of a message trait or of the message given as a Multi Format Schema Object (`schemaFormat` + `schema`, or `schema` alone), inline or through a `$ref`, are merged as the AsyncAPI, JSON Schema or OpenAPI schema they hold. The message's own headers and those of the other traits were dropped before, or the wrapper's were when the wrapper had no `schemaFormat`. A wrapper in another format (Avro, Protocol Buffers, XML Schema) is merged as before. A trait wrapper `$ref` into another document whose schema is a top-level `$ref` no longer writes that document's unused components, and the message's headers class is a `BaseModel` instead of a `RootModel`, as for the plain schema."
 refs = ["#1"]
 decision = ["#1"]
 kind = "experimental"
@@ -10,6 +10,18 @@ action = "review"
 source = "release-note"
 affects = { experimental = ["input-format.asyncapi"], input_file_types = ["asyncapi"], options = ["--merge-message-trait-headers"] }
 covers = [
+    "main/asyncapi/main_asyncapi/merge_message_trait_headers_in_schema_format_wrapper_of_another_document.py",
     "main/asyncapi/main_asyncapi/merge_message_trait_headers_in_schema_format_wrappers.py",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_merged_trait_headers_external_api.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_merged_trait_headers_external_traits.yaml].txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[asyncapi_merged_trait_headers_wrapped.yaml].txt",
 ]
+
+[[change.cells]]
+input = [
+    "tests/data/asyncapi/merged_trait_headers",
+    "tests/data/asyncapi/merged_trait_headers/wrapped.yaml",
+    "tests/data/asyncapi/merged_trait_headers/external/api.yaml",
+]
+backends = "*"
+options = "*"

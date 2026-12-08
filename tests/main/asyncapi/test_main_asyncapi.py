@@ -814,6 +814,34 @@ def test_main_asyncapi_merge_message_trait_headers_in_schema_format_wrappers(out
     )
 
 
+def test_main_asyncapi_merge_message_trait_headers_in_schema_format_wrapper_of_another_document(
+    output_file: Path,
+) -> None:
+    """Merge a trait's headers that are a wrapper of another document whose schema is a `$ref` there (#7395).
+
+    The reference is read in the wrapper's own document, and that document's other components are not written.
+    """
+    run_main_and_assert(
+        input_path=ASYNC_API_DATA_PATH / "merged_trait_headers" / "external" / "api.yaml",
+        output_path=output_file,
+        input_file_type="asyncapi",
+        extra_args=[
+            *PY310_TARGET_ARGS,
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--merge-message-trait-headers",
+        ],
+    )
+    assert_generated_model_json_validation(
+        output_file,
+        module_name="asyncapi_merge_message_trait_headers_in_schema_format_wrapper_of_another_document",
+        model_name="NotesNoteHeaders",
+        valid_json='{"id": 1, "traceId": "123e4567-e89b-12d3-a456-426614174000"}',
+        invalid_json='{"traceId": "123e4567-e89b-12d3-a456-426614174000"}',
+        expected_error_type="missing",
+    )
+
+
 def test_main_asyncapi_component_schema_plain_name_anchors(output_file: Path) -> None:
     """Resolve a reference to the plain-name `$id` or `$anchor` of a component schema, as OpenAPI input does (#6841)."""
     run_main_and_assert(

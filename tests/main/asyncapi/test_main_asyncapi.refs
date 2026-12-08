@@ -53,6 +53,8 @@ v2-merged	main/asyncapi/main_asyncapi/merge_message_trait_headers[v2-merged].py
 v2-released	main/asyncapi/main_asyncapi/merge_message_trait_headers[v2-released].py
 v3-merged	main/asyncapi/main_asyncapi/merge_message_trait_headers[v3-merged].py
 v3-released	main/asyncapi/main_asyncapi/merge_message_trait_headers[v3-released].py
+[test_main_asyncapi_merge_message_trait_headers_in_schema_format_wrapper_of_another_document]
+	main/asyncapi/main_asyncapi/merge_message_trait_headers_in_schema_format_wrapper_of_another_document.py
 [test_main_asyncapi_merge_message_trait_headers_in_schema_format_wrappers]
 	main/asyncapi/main_asyncapi/merge_message_trait_headers_in_schema_format_wrappers.py
 [test_main_asyncapi_merge_message_trait_headers_of_two_inline_traits]
