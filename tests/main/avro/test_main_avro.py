@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import operator
+import warnings
 from contextlib import nullcontext
 from decimal import Inexact, Rounded, localcontext
 from typing import TYPE_CHECKING, cast
@@ -607,7 +608,24 @@ def test_main_avro_temporal_defaults_unused_by_typed_dict(output_file: Path) -> 
     )
 
 
-@pytest.mark.parametrize("type_overrides", [{}, {"Other.value": "builtins.int"}])
+@pytest.mark.parametrize(
+    "type_options",
+    [
+        pytest.param(["--type-overrides", "{}"], id="type_overrides0"),
+        pytest.param(["--type-overrides", json.dumps({"Other.value": "builtins.int"})], id="type_overrides1"),
+        pytest.param(
+            [
+                "--class-name",
+                "Renamed",
+                "--aliases",
+                json.dumps({"Renamed.value": "count"}),
+                "--type-overrides",
+                json.dumps({"Renamed.count": "builtins.int"}),
+            ],
+            id="override_of_the_root_class",
+        ),
+    ],
+)
 @pytest.mark.parametrize(
     ("fixture", "message"),
     [
@@ -630,15 +648,19 @@ def test_main_avro_unrepresentable_temporal_default(
     capsys: pytest.CaptureFixture[str],
     fixture: str,
     message: str,
-    type_overrides: dict[str, str],
+    type_options: list[str],
 ) -> None:
-    """Report only temporal range and exactness errors through the real CLI."""
+    """Report only temporal range and exactness errors through the real CLI.
+
+    Also where an override names another class, or only the root model that ``--class-name`` names apart from the
+    root type: the type's own class keeps the logical type, which cannot hold the default.
+    """
     run_main_and_assert(
         input_path=AVRO_DATA_PATH / f"invalid_temporal_default_{fixture}.avsc",
         output_path=output_file,
         input_file_type="avro",
         expected_exit=Exit.ERROR,
-        extra_args=["--type-overrides", json.dumps(type_overrides)],
+        extra_args=type_options,
         capsys=capsys,
         expected_stderr_contains=message,
     )
@@ -775,9 +797,7 @@ def test_main_avro_fixed_type_overrides_keep_physical_defaults(output_file: Path
                     "decimal=binary",
                     *(["--deserialize-default-values", "decimal"] if deserialize else []),
                 ],
-                "1 Decimal default value could not be deserialized"
-                if deserialize
-                else "1 Decimal default value was emitted as serialized data",
+                None,
                 id=f"logical_override_mapping-{'deserialized' if deserialize else 'serialized'}",
             )
             for deserialize in (False, True)
@@ -785,10 +805,18 @@ def test_main_avro_fixed_type_overrides_keep_physical_defaults(output_file: Path
     ],
 )
 def test_main_avro_decimal_default_controls(
-    output_file: Path, fixture: str, extra_args: list[str], warning: str
+    output_file: Path, fixture: str, extra_args: list[str], warning: str | None
 ) -> None:
-    """Keep ordinary bytes, unsupported metadata and default-free logical schemas unchanged."""
-    with pytest.warns(DefaultValueTypeWarning, match=warning):
+    """Keep ordinary bytes, unsupported metadata and default-free logical schemas unchanged.
+
+    A ``decimal.Decimal`` override of a decimal that ``--type-mappings`` maps to bytes takes the decimal itself, which
+    needs no warning.
+    """
+    with (
+        pytest.warns(DefaultValueTypeWarning, match=warning)
+        if warning
+        else warnings.catch_warnings(action="error", category=DefaultValueTypeWarning)
+    ):
         run_main_and_assert(
             input_path=AVRO_DATA_PATH / f"{fixture}.avsc",
             output_path=output_file,

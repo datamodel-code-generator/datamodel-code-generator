@@ -119,6 +119,8 @@ Decimal defaults decode the bytes or fixed value as a signed big-endian integer 
 
 Duration defaults with zero months and zero days preserve the milliseconds component as `timedelta`. Nonzero calendar components produce an error because their meaning depends on the calendar and cannot be represented exactly by `timedelta`. Encoded duration defaults must contain exactly 12 bytes.
 
+A field that `--type-overrides` or `--type-mappings` turns into a builtin type gets the default in that type: a `str` field the ISO string, an `int` or `bytes` field (or another builtin) the value Avro encodes, such as `19000` for a date. A default that cannot be represented produces its error only where the field keeps the logical type.
+
 A union field's default is read against the first branch it fits (Avro 1.12), so `["null", "bytes"]` with the default `"A"` gives `b'A'`. A default fits a branch when it is a valid value of it: a symbol of an enum, a string of exactly the size of a fixed, a string of code points 0 through 255 for a `bytes` or a fixed, an `int` within 32 bits or a `long` within 64 bits, a record that holds every field without a default with each field it holds valid, an array and a map whose items are all valid. A default that fits no branch is read against the first one.
 
 Avro-specific metadata is preserved in generated JSON Schema extensions such as `x-avro-fullname`, `x-avro-namespace`, `x-avro-aliases`, and `x-avro-logicalType` before model generation.

@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Any, Final, TypeAlias, cast
 
 from typing_extensions import Protocol
 
-from datamodel_code_generator._container_kinds import GENERIC_CONTAINERS, ITEM_CONTAINERS, SETS
+from datamodel_code_generator._container_kinds import GENERIC_CONTAINERS, ITEM_CONTAINERS, MAPPINGS, SETS
 from datamodel_code_generator._graph import reach, reaching
 from datamodel_code_generator._graph_links import type_children
 from datamodel_code_generator._message_text import english_list, for_count
@@ -39,6 +39,7 @@ from datamodel_code_generator.model.base import (
     _default_state,
     _DefaultConstruction,
     _effective_field_owners,
+    _field_source_name,
     _hint_body_named_types,
     _hint_types_beyond_fields,
     _model_key_of_model,
@@ -56,6 +57,7 @@ from datamodel_code_generator.parser._passes._default_reading import (
     PydanticValidation,
     SelectedValues,
     copied_items,
+    copied_mapping,
     deserialized_value,
     read_default,
 )
@@ -102,6 +104,7 @@ from datamodel_code_generator.python_literal import (
     PythonRuntimeExpression,
     _LogicalDefault,
     _text_constructor_expression,
+    _UnrepresentableDefault,
     represent_python_value,
     runtime_expression_imports,
 )
@@ -1335,11 +1338,15 @@ def write_converted_defaults_in_final_types(parser: RenderPrepHost, state: _Fina
     """Write each default that a schema converter read as a logical value in the form its field's final type takes.
 
     An XML Schema converter writes a date, time, dateTime or dayTimeDuration default as the expression that builds the
-    logical object and keeps the text it read (``_LogicalDefault``). The type a field is written as is final only after
-    the output's mappings and ``--type-overrides`` (``apply_field_type_overrides``), so it is read here
-    (``written_builtins``): a field written as ``str``, alone or in a union of builtins, takes the text; any other keeps
-    the expression. The items of a list default are read by the item types. A field that no longer writes an
-    expression no longer imports what it named.
+    logical object and keeps the text it read (``_LogicalDefault``); an Avro converter writes a date, time, timestamp,
+    decimal or duration default so and keeps its text and the physical value it encodes, or that value and the error
+    met where the logical class cannot hold it (``_UnrepresentableDefault``). The type a field is written as is final
+    only after the output's mappings and ``--type-overrides`` (``apply_field_type_overrides``), so it is read here
+    (``written_builtins``): a field written as ``str``, alone or in a union of builtins, takes the text, one written as
+    other builtins the physical value where there is one; any other keeps the expression, or raises the error. The
+    items of a list default are read by the item types, the values of a mapping by the value types of the first
+    mapping member, and the keys of an object by the fields of the first model a member names, by their schema names.
+    A field that no longer writes an expression no longer imports what it named.
     """
     builder = parser.generation_store.builder()
     for ctx in state.contexts:
@@ -1357,15 +1364,50 @@ def _converted_default_in_types(value: object, data_types: Sequence[DataType]) -
 
     The value itself where nothing changes.
     """
-    if isinstance(value, _LogicalDefault):
-        return value.text if "str" in (written_builtins(data_types) or ()) else value
-    if not isinstance(value, list):
-        return value
-    item_types = [
-        item for member in written_members(data_types) if member in ITEM_CONTAINERS for item in member.data_types
-    ]
-    items = [_converted_default_in_types(item, item_types) for item in value]
-    return copied_items(value, items)
+    if isinstance(value, _LogicalDefault | _UnrepresentableDefault):
+        return _logical_default_in(value, written_builtins(data_types))
+    if isinstance(value, list):
+        item_types = [
+            item for member in written_members(data_types) if member in ITEM_CONTAINERS for item in member.data_types
+        ]
+        return copied_items(value, [_converted_default_in_types(item, item_types) for item in value])
+    if isinstance(value, dict) and (value_types := _mapping_value_types(written_members(data_types), value)):
+        return copied_mapping(
+            value, {key: _converted_default_in_types(item, value_types[key]) for key, item in value.items()}
+        )
+    return value
+
+
+def _logical_default_in(value: _LogicalDefault | _UnrepresentableDefault, builtins: frozenset[str] | None) -> object:
+    """Return a logical default as a type written as the builtins ``builtins`` takes it, None for any other type.
+
+    ``str`` among them takes the text, other builtins the physical value where the schema has one; any other type the
+    logical object, which a default the logical class cannot hold has not: its error is raised.
+    """
+    if builtins and isinstance(value, _LogicalDefault) and "str" in builtins:
+        return value.text
+    if builtins and value.physical is not None:
+        return value.physical
+    if isinstance(value, _UnrepresentableDefault):
+        raise value.error
+    return value
+
+
+def _mapping_value_types(members: Iterable[DataType], value: dict[str, object]) -> dict[str, Sequence[DataType]] | None:
+    """Return the types each value of a mapping default is read by, by key; None where no member holds a mapping.
+
+    The first member that does: a mapping reads every value by its value types, an object model each value by the type
+    of the field the schema names by the key (none for a key it does not name).
+    """
+    for member in members:
+        if member in MAPPINGS:
+            return dict.fromkeys(value, member.data_types)
+        if (reference := member.reference) is not None and (
+            (target := _model_of_reference(reference)) is not None and target.form == "object"
+        ):
+            fields = {_field_source_name(field): (field.data_type,) for field in target.effective_fields}
+            return {key: fields.get(key, ()) for key in value}
+    return None
 
 
 def build_default_values(parser: RenderPrepHost, state: _FinalizeState[ModuleContextView]) -> None:

@@ -412,6 +412,48 @@ def test_main_asyncapi_avro_date_default_with_type_override_on_the_record_name(
     assert_warnings_contain(recorded, "--type-overrides: 1 key matched no generated model or field: 'Root.d'")
 
 
+@pytest.mark.parametrize(
+    ("output_model_type", "override"),
+    [
+        pytest.param(DataModelType.DataclassesDataclass, "builtins.int", id="dataclass-int"),
+        pytest.param(DataModelType.MsgspecStruct, "builtins.int", id="msgspec-int"),
+        pytest.param(DataModelType.PydanticV2BaseModel, "builtins.int", id="pydantic-int"),
+        pytest.param(DataModelType.PydanticV2BaseModel, "builtins.str", id="pydantic-str"),
+    ],
+)
+def test_main_asyncapi_avro_date_default_takes_the_overridden_type(
+    monkeypatch: pytest.MonkeyPatch,
+    output_file: Path,
+    output_model_type: DataModelType,
+    override: str,
+) -> None:
+    """Write the date default of an embedded Avro schema in the type ``--type-overrides`` gives its field (#7811).
+
+    The override names the class the AsyncAPI document gives the payload: ``int`` takes the value Avro encodes the
+    date as and ``str`` its ISO text, as for an Avro file.
+    """
+    run_main_and_assert(
+        stdin_path=ASYNC_API_DATA_PATH / "avro-date-default.yaml",
+        monkeypatch=monkeypatch,
+        output_path=output_file,
+        input_file_type="asyncapi",
+        extra_args=[
+            *PY310_TARGET_ARGS,
+            "--output-model-type",
+            output_model_type.value,
+            "--formatters",
+            "builtin",
+            "--type-overrides",
+            json.dumps({"CmPayloadPayload.d": override}),
+        ],
+        force_exec_validation=True,
+    )
+    module_name = f"asyncapi_avro_date_default_overridden_{output_model_type.name}_{override.replace('.', '_')}"
+    with _generated_model(output_file, module_name, "CmPayloadPayload") as model:
+        rendered = repr(model())
+    assert_output(f"{rendered}\n", name="defaults")
+
+
 def test_main_asyncapi_avro_temporal_defaults_with_type_mappings(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, output_file: Path
 ) -> None:

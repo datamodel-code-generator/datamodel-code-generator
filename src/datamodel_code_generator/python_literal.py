@@ -127,24 +127,41 @@ class PythonRuntimeExpression:
 
 @dataclass(frozen=True, slots=True, eq=False, init=False, repr=False)
 class _LogicalDefault(PythonRuntimeExpression):
-    """A default a schema converter read as a logical value: the expression that builds it, and the text it was.
+    """A default a schema converter read as a logical value: the expression that builds it, its text and physical value.
 
     The converter cannot know the type a field is written as: the output's mappings and ``--type-overrides`` decide
-    it later. A field whose final type is written as ``str`` takes the text
-    (``render_prep.write_converted_defaults_in_final_types``); any other keeps the expression.
+    it later (``render_prep.write_converted_defaults_in_final_types``). A field whose final type is written as ``str``
+    takes the text, one written as other builtins the physical value the schema encodes it as (an Avro ``int``,
+    ``long``, ``bytes`` or ``fixed`` value; None for XML Schema, which has none); any other keeps the expression.
     """
 
     text: str
+    physical: object
 
-    def __init__(self, import_: Import, prefix: str, suffix: str, value: str | None = None, *, text: str) -> None:
-        """Retain the expression's import identity and the ``text`` the converter read the value from."""
-        super().__init__(import_, prefix, suffix, value)
+    def __init__(self, import_: Import, prefix: str, suffix: str, *, text: str, physical: object = None) -> None:
+        """Retain the expression's import identity, the ``text`` the value was read from and its ``physical`` value."""
+        super().__init__(import_, prefix, suffix)
         object.__setattr__(self, "text", text)
+        object.__setattr__(self, "physical", physical)
 
     @override
     def _with_import(self, import_: Import) -> Self:
-        """Return the default with ``import_`` in place of its expression's import, keeping its text."""
-        return self.__class__(import_, self.prefix, self.suffix, self._value, text=self.text)
+        """Return the default with ``import_`` in place of its expression's import, keeping its other forms."""
+        return self.__class__(import_, self.prefix, self.suffix, text=self.text, physical=self.physical)
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _UnrepresentableDefault:
+    """A default a schema converter read as a logical value that the logical class cannot hold, and its physical value.
+
+    An Avro ``timestamp-nanos`` below microsecond precision, a temporal value outside Python's range, a decimal over its
+    precision or a duration with months or days: a field whose final type is written as builtins other than ``str``
+    takes the ``physical`` value (``render_prep.write_converted_defaults_in_final_types``); any other raises ``error``,
+    the error the conversion met.
+    """
+
+    physical: object
+    error: Exception
 
 
 def _datetime_expression(suffix: str, *, prefix: str = "") -> PythonRuntimeExpression:
@@ -157,9 +174,12 @@ def _isoformat_expression(kind: str, text: str) -> PythonRuntimeExpression:
     return _datetime_expression(call_text(f".{kind}.fromisoformat", (stable_repr(text),)))
 
 
-def _logical_default(expression: PythonRuntimeExpression, text: str) -> _LogicalDefault:
-    """Return ``expression``, which writes no value of its own, as the default a converter read from ``text``."""
-    return _LogicalDefault(expression.import_, expression.prefix, expression.suffix, text=text)
+def _logical_default(expression: PythonRuntimeExpression, text: str, physical: object = None) -> _LogicalDefault:
+    """Return ``expression``, which writes no value of its own, as the default a converter read from ``text``.
+
+    ``physical`` is the value the schema encodes it as, None where the schema has none.
+    """
+    return _LogicalDefault(expression.import_, expression.prefix, expression.suffix, text=text, physical=physical)
 
 
 _RFC3339_DATE: Final = r"([0-9]{4})-([0-9]{2})-([0-9]{2})"

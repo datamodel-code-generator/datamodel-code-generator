@@ -1561,12 +1561,23 @@ WRITE_CONVERTED_DEFAULTS_IN_FINAL_TYPES = PassDecl(
     Phase.RENDER_PREPARATION,
     Scope.GLOBAL,
     PassKind.TRANSFORM,
-    reads=_facts(Fact.DEFAULTS, Fact.FIELD_TYPES, RenderFact.DEFAULT_EXPRESSION),
+    reads=_facts(
+        Fact.DEFAULTS,
+        Fact.FIELD_TYPES,
+        Fact.MODEL_KIND,
+        Fact.BASES,
+        Fact.FIELD_SET,
+        Fact.FIELD_NAMES,
+        RenderFact.DEFAULT_EXPRESSION,
+    ),
     writes=_facts(Fact.DEFAULTS, RenderFact.DEFAULT_EXPRESSION, RenderFact.MODULE_IMPORTS),
     summary=(
         "Writes each default a schema converter read as a logical value (an XML Schema date, time, dateTime or "
-        "dayTimeDuration) in the form the field's final type takes: the text it read where the type is written as "
-        "`str`, else the expression that builds the logical object; the imports of an expression left out leave."
+        "dayTimeDuration; an Avro date, time, timestamp, decimal or duration) in the form the field's final type "
+        "takes: the text it read where the type is written as `str`, the physical value Avro encodes it as where "
+        "it is written as other builtins, else the expression that builds the logical object, or the conversion's "
+        "error where the logical class cannot hold the value; the values in a list, a mapping or an object default "
+        "are read by the item, value and field types; the imports of an expression left out leave."
     ),
     after=(After("finalize_type_alias_users", "the field types the mappings and type overrides give are final"),),
 )
@@ -1656,7 +1667,7 @@ FINALIZE_STRUCTURED_IMPORTS = PassDecl(
         After("apply_decided_import_aliases", "aliases imports after the types written late took the decided aliases"),
         After("build_default_values", "aliases imports after the defaults built imported what they name"),
     ),
-    summary="Aliases imports that runtime default expressions shadow (Avro also aligns shared defaults).",
+    summary="Aliases imports that runtime default expressions shadow.",
     target=Phase.IMPORTS,
 )
 FINALIZE_SEQUENCE_INTERFACE = PassDecl(

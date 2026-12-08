@@ -224,8 +224,6 @@ nanos	main/avro/main_avro/avro_overridden_logical_defaults[nanos].py
 nanos	main/avro/main_avro/avro_overridden_logical_defaults[nanos].runtime.txt
 nested	main/avro/main_avro/avro_overridden_logical_defaults[nested].py
 nested	main/avro/main_avro/avro_overridden_logical_defaults[nested].runtime.txt
-renamed	main/avro/main_avro/avro_overridden_logical_defaults[renamed].py
-renamed	main/avro/main_avro/avro_overridden_logical_defaults[renamed].runtime.txt
 representable	main/avro/main_avro/avro_overridden_logical_defaults[representable].py
 representable	main/avro/main_avro/avro_overridden_logical_defaults[representable].runtime.txt
 representable_class_name	main/avro/main_avro/avro_overridden_logical_defaults[representable_class_name].auxiliary.txt
@@ -233,6 +231,8 @@ representable_class_name	main/avro/main_avro/avro_overridden_logical_defaults[re
 representable_class_name	main/avro/main_avro/avro_overridden_logical_defaults[representable_class_name].runtime.txt	= main/avro/main_avro/avro_overridden_logical_defaults[representable_default_override].runtime.txt
 representable_default_override	main/avro/main_avro/avro_overridden_logical_defaults[representable_default_override].py
 representable_default_override	main/avro/main_avro/avro_overridden_logical_defaults[representable_default_override].runtime.txt
+text	main/avro/main_avro/avro_overridden_logical_defaults[text].py
+text	main/avro/main_avro/avro_overridden_logical_defaults[text].runtime.txt
 [test_avro_temporal_defaults]
 temporal_defaults-api-DataModelType.DataclassesDataclass-dataclass-None	main/avro/main_avro/avro_temporal_defaults[temporal_defaults-api-DataModelType.DataclassesDataclass-dataclass-None].py
 temporal_defaults-api-DataModelType.DataclassesDataclass-dataclass-None	main/avro/main_avro/avro_temporal_defaults[temporal_defaults-api-DataModelType.DataclassesDataclass-dataclass-None].runtime.txt

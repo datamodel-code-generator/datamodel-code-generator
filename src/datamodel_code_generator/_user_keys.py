@@ -107,10 +107,9 @@ _SCOPE_SEPARATOR: Final = "."
 _PATH_KEY_MARKER: Final = "#"
 ScopedKeyRow: TypeAlias = Literal["first-dot", "every-dot"]
 ClassKeyRow: TypeAlias = Literal["predicted", "reference-name", "original-name", "class-name"]
-TypeOverrideRow: TypeAlias = Literal["class-name", "predicted-class-name"]
+TypeOverrideRow: TypeAlias = Literal["class-name"]
 _TYPE_OVERRIDE_CLASS_KEYS: Final[dict[TypeOverrideRow, ClassKeyRow]] = {
     "class-name": "class-name",
-    "predicted-class-name": "predicted",
 }
 
 
@@ -232,21 +231,17 @@ def model_level_type_override(key: str) -> bool:
     return not scoped_key(key, row="every-dot")
 
 
-def model_type_override(
-    overrides: Mapping[str, _ValueT], model: ModelNames | str, *, row: TypeOverrideRow
-) -> _ValueT | None:
+def model_type_override(overrides: Mapping[str, _ValueT], model: ModelNames, *, row: TypeOverrideRow) -> _ValueT | None:
     """Return the value of the model-level ``--type-overrides`` key that names a model, or None, by row.
 
     Row ``class-name`` compares the keys with the class name of the model, without the module a dotted name gives
     it: the model L5 ``remove_overridden_models`` drops, the references and bases the override replaces, the site
-    models built from it and the base layouts read one name. Row ``predicted-class-name`` compares them with the class
-    name a parser gives before the resolver allocates it, passed as ``model`` (the Avro fixed types).
+    models built from it and the base layouts read one name.
     """
     if not overrides:
         return None
     key = class_key(_TYPE_OVERRIDE_CLASS_KEYS[row], model)
-    if not isinstance(model, str):
-        record_written_as(overrides, model.original_name, key)
+    record_written_as(overrides, model.original_name, key)
     return overrides.get(key)
 
 
