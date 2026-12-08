@@ -321,6 +321,7 @@ HEKI_RULES = {
     "unshielded-cleanup-checkpoint": "EFF118",
     "yield-in-cancel-scope": "EFF119",
     "input-error-escapes-entry": "EFF121",
+    "retry-repeats-effects": "EFF124",
     "unretained-async-task": "EFF107",
     "effect-boundary-violation": "EFF201",
     "path-boundary-violation": "EFF202",
