@@ -6490,6 +6490,15 @@ def test_missing_jinja2_names_its_extra_for_client_templates(
     )
 
 
+def test_missing_argcomplete_ends_completion_quietly(
+    missing_packages: Callable[..., None], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Test a shell completion request without argcomplete ends at once, without output, before parsing arguments."""
+    missing_packages("argcomplete")
+    monkeypatch.setenv("_ARGCOMPLETE", "1")
+    run_main_with_args(["--help"], expected_exit=Exit.ERROR, capsys=capsys, assert_no_stderr=True)
+
+
 def test_ruff_batch_formatting_directory(output_dir: Path) -> None:
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / "all_exports_multi_file",

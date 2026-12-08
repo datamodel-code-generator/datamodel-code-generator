@@ -17,6 +17,7 @@ from datamodel_code_generator._debug import enable_debug_message
 from datamodel_code_generator._facade import generate
 from datamodel_code_generator._generation import _validate_generation_path_conflicts, get_version
 from datamodel_code_generator._generation_timestamp import current_timestamp
+from datamodel_code_generator._message_text import is_installed
 from datamodel_code_generator._shared_types import (
     Error,
     InvalidClassNameError,
@@ -2067,10 +2068,12 @@ def _main(
     """
     _reset_namespace(namespace)
 
-    if "_ARGCOMPLETE" in os.environ:  # pragma: no cover
-        import argcomplete  # noqa: PLC0415
+    if "_ARGCOMPLETE" in os.environ:
+        if is_installed("argcomplete"):  # pragma: no cover - argcomplete answers the shell and ends the process
+            import argcomplete  # noqa: PLC0415
 
-        argcomplete.autocomplete(arg_parser)
+            argcomplete.autocomplete(arg_parser)
+        return Exit.ERROR
 
     if args is None:
         args = sys.argv[1:]
