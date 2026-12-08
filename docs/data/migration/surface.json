@@ -22,7 +22,8 @@
   "input-format.mcp-tools": "0.60.0",
   "input-format.protobuf": "0.59.0",
   "input-format.xmlschema": "0.59.0",
-  "python-api.generate-dynamic-module": "0.92.0"
+  "python-api.generate-dynamic-module": "0.92.0",
+  "python-api.generate-with-metadata": "0.110.0"
  },
  "generate_config": [
   "additional_imports",
@@ -151,6 +152,7 @@
   "keep_root_model_bases_of_fieldless_children",
   "keep_self_referencing_array_items",
   "keep_shared_members_on_collapsed_root_models",
+  "keep_singular_words_in_item_names",
   "keep_string_keywords_beside_formats",
   "keep_typed_input_model_root_python_types",
   "keyword_only",
@@ -1056,6 +1058,12 @@
    ],
    "choices": null
   },
+  "--keep-singular-words-in-item-names": {
+   "aliases": [
+    "--no-keep-singular-words-in-item-names"
+   ],
+   "choices": null
+  },
   "--keep-string-keywords-beside-formats": {
    "aliases": [
     "--no-keep-string-keywords-beside-formats"
@@ -1337,6 +1345,7 @@
     "practical-py310-20261127",
     "practical-py310-20261128",
     "practical-py310-20261206",
+    "practical-py310-20261208",
     "practical-py311-20260619",
     "practical-py311-20260826",
     "practical-py311-20260909",
@@ -1356,6 +1365,7 @@
     "practical-py311-20261127",
     "practical-py311-20261128",
     "practical-py311-20261206",
+    "practical-py311-20261208",
     "practical-py312-20260619",
     "practical-py312-20260826",
     "practical-py312-20260909",
@@ -1375,6 +1385,7 @@
     "practical-py312-20261127",
     "practical-py312-20261128",
     "practical-py312-20261206",
+    "practical-py312-20261208",
     "practical-py313-20260619",
     "practical-py313-20260826",
     "practical-py313-20260909",
@@ -1394,6 +1405,7 @@
     "practical-py313-20261127",
     "practical-py313-20261128",
     "practical-py313-20261206",
+    "practical-py313-20261208",
     "practical-py314-20260619",
     "practical-py314-20260826",
     "practical-py314-20260909",
@@ -1413,6 +1425,7 @@
     "practical-py314-20261127",
     "practical-py314-20261128",
     "practical-py314-20261206",
+    "practical-py314-20261208",
     "practical-py315-20261015",
     "practical-py315-20261017",
     "practical-py315-20261027",
@@ -1429,6 +1442,7 @@
     "practical-py315-20261127",
     "practical-py315-20261128",
     "practical-py315-20261206",
+    "practical-py315-20261208",
     "standard-py310-20260619",
     "standard-py310-20260826",
     "standard-py310-20260909",
@@ -1448,6 +1462,7 @@
     "standard-py310-20261127",
     "standard-py310-20261128",
     "standard-py310-20261206",
+    "standard-py310-20261208",
     "standard-py311-20260619",
     "standard-py311-20260826",
     "standard-py311-20260909",
@@ -1467,6 +1482,7 @@
     "standard-py311-20261127",
     "standard-py311-20261128",
     "standard-py311-20261206",
+    "standard-py311-20261208",
     "standard-py312-20260619",
     "standard-py312-20260826",
     "standard-py312-20260909",
@@ -1486,6 +1502,7 @@
     "standard-py312-20261127",
     "standard-py312-20261128",
     "standard-py312-20261206",
+    "standard-py312-20261208",
     "standard-py313-20260619",
     "standard-py313-20260826",
     "standard-py313-20260909",
@@ -1505,6 +1522,7 @@
     "standard-py313-20261127",
     "standard-py313-20261128",
     "standard-py313-20261206",
+    "standard-py313-20261208",
     "standard-py314-20260619",
     "standard-py314-20260826",
     "standard-py314-20260909",
@@ -1524,6 +1542,7 @@
     "standard-py314-20261127",
     "standard-py314-20261128",
     "standard-py314-20261206",
+    "standard-py314-20261208",
     "standard-py315-20261015",
     "standard-py315-20261017",
     "standard-py315-20261027",
@@ -1539,7 +1558,8 @@
     "standard-py315-20261125",
     "standard-py315-20261127",
     "standard-py315-20261128",
-    "standard-py315-20261206"
+    "standard-py315-20261206",
+    "standard-py315-20261208"
    ]
   },
   "--profile": {
@@ -2654,6 +2674,20 @@
    "standard-py313-20261206": "5a41cc6b8da1b4cc",
    "standard-py314-20261206": "5a41cc6b8da1b4cc",
    "standard-py315-20261206": "5a41cc6b8da1b4cc"
+  },
+  "20261208": {
+   "practical-py310-20261208": "060c45d339b8ffeb",
+   "practical-py311-20261208": "41a7b5df7b5bb8ef",
+   "practical-py312-20261208": "41a7b5df7b5bb8ef",
+   "practical-py313-20261208": "41a7b5df7b5bb8ef",
+   "practical-py314-20261208": "41a7b5df7b5bb8ef",
+   "practical-py315-20261208": "41a7b5df7b5bb8ef",
+   "standard-py310-20261208": "21a9fb2765c07e54",
+   "standard-py311-20261208": "dc9cbe84476c2c06",
+   "standard-py312-20261208": "dc9cbe84476c2c06",
+   "standard-py313-20261208": "dc9cbe84476c2c06",
+   "standard-py314-20261208": "dc9cbe84476c2c06",
+   "standard-py315-20261208": "dc9cbe84476c2c06"
   }
  },
  "python_api": [
@@ -2685,6 +2719,7 @@
   "Error",
   "FieldTypeCollisionStrategy",
   "GenerateConfig",
+  "GeneratedCode",
   "GeneratedModules",
   "GraphQLScope",
   "HTTPBackend",
@@ -2727,6 +2762,7 @@
   "generate",
   "generate_dynamic_models",
   "generate_dynamic_module",
+  "generate_with_metadata",
   "load_pyproject_config"
  ],
  "recommender_rules": {

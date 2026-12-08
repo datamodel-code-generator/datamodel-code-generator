@@ -1,9 +1,0 @@
-[[change]]
-id = "keep-singular-words-in-item-names-input-count"
-category = "docs-text"
-title = "Schema files the payload test discovers after the singular word cases"
-summary = "The count of discovered schema files grows by the inputs of the item names of words with no plural form; the package writes the same output."
-refs = ["#7900"]
-covers = [
-    "main/payload_validation/cases_cover_discovered_schema_files.txt",
-]

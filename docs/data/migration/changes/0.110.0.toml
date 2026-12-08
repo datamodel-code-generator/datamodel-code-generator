@@ -1,0 +1,170 @@
+# The changes of 0.110.0, moved from docs/data/migration/unreleased/ when the release was stamped.
+
+[[change]]
+id = "allof-python-engine-pattern-parts"
+category = "default-fix"
+kind = "default-output"
+action = "review"
+source = "release-note"
+title = "An allOf part whose pattern needs Python's re keeps the keywords of the other parts"
+summary = "An allOf part with a lookaround or a counted repetition past pydantic-core's compiled-size limit, such as allOf: [{$ref: Base}, {maxLength: 100}] where Base has pattern ^(?=x)x+$, kept the earlier form of its site, so the field dropped the keywords of the other parts. A $ref part now keeps its pattern in the type it names and the field writes the other parts' keywords beside it (msgspec, pydantic_v2.dataclass, --use-type-alias, --collapse-root-models and the presets), as the same input with a plain pattern does; msgspec also merges such an inline part. A named definition whose own maxLength (or another keyword) sits beside a lone $ref to a type with such a pattern is now written as TypeAliasType(\"Named\", Annotated[Base, Field(..., max_length=...)]) on pydantic_v2.dataclass and with --use-type-alias, which Pydantic before 2.10 cannot build (it fails at import, as the same output with a plain pattern already does); Pydantic 2.10 and later build it. Pydantic outputs keep the earlier form where the pattern would leave the referenced type for the field, so the regex engine of the model holding the field does not change. Apart from the allOf of two string references below, no class or field is renamed or removed, required-ness is unchanged and valid payloads parse to the same values; under the presets a site may add the alias of its value as the plain pattern does (dataclasses.dataclass writes dict[Root1, int] for a propertyNames allOf). On msgspec under the presets (20261027 and later), a definition that only such allOf sites use is no longer written, as with a plain pattern: for tags: {items: {allOf: [{$ref: Base}, {maxLength: 5}]}} the output writes the item alias Tag (with max_length=5) and no Base, so code that imports Base breaks. Values the schema rejects for the dropped keywords are now rejected."
+refs = ["#7896", "#7872"]
+decision = ["#7896"]
+
+[[change]]
+id = "allof-python-engine-pattern-references"
+category = "default-fix"
+kind = "default-output"
+action = "review"
+source = "release-note"
+title = "An allOf of string references, one with a pattern that needs Python's re, is written as a type alias"
+summary = "A property such as f: {allOf: [{$ref: Base}, {$ref: Limit}]}, where Base is a string with pattern ^(?=x)x+$ and Limit a string with maxLength 5, wrote an empty class F (a pass body) on msgspec.Struct, dataclasses.dataclass and typing.TypedDict, which rejected every string. F is now a type alias of the string with the keywords of both parts, as the same input with a plain pattern writes (#5406); the presets inline it into the field. Code that uses F as a class (F(), isinstance, subclassing) breaks; the objects the empty class accepted are rejected, and strings that meet both parts are accepted. Pydantic outputs keep the empty class, so the regex engine of the model holding the field does not change."
+refs = ["#7896", "#7872"]
+decision = ["#7896"]
+
+[[change]]
+id = "asyncapi-merged-header-wrappers"
+category = "experimental"
+title = "Merged AsyncAPI message headers read a Multi Format Schema Object as the schema it holds"
+summary = "Under `--merge-message-trait-headers` (and the dated presets that set it), headers of a message trait or of the message given as a Multi Format Schema Object (`schemaFormat` + `schema`, or `schema` alone), inline or through a `$ref`, are merged as the AsyncAPI, JSON Schema or OpenAPI schema they hold. The message's own headers and those of the other traits were dropped before, or the wrapper's were when the wrapper had no `schemaFormat`. A wrapper in another format (Avro, Protocol Buffers, XML Schema) is merged as before. A trait wrapper `$ref` into another document whose schema is a top-level `$ref` no longer writes that document's unused components, and the message's headers class is a `BaseModel` instead of a `RootModel`, as for the plain schema."
+refs = ["#7882"]
+decision = ["#7882"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["input-format.asyncapi"], input_file_types = ["asyncapi"], options = ["--merge-message-trait-headers"] }
+
+[[change]]
+id = "avro-root-record-written-once"
+category = "experimental"
+title = "The root record of an Avro file is written once"
+summary = "An Avro file converts its root record to the document root and also to a definition, and the two classes were merged only while no `--type-overrides` or `--model-name-map` key named the class. A type override on a field of the root record therefore also wrote a numbered copy of the record (`Stop1`, or `NodeModel` for a record that refers to itself) with the original types and defaults, and the record's own references could name that copy; a model-level override of the root record left only the copy. The root record is now converted once, as the document root, and its references name the root model, so the overrides reach every place the record is used, and a default value that names the root record is converted with the overrides of the root class. The numbered copy is no longer written, so code that imports it (`Stop1`, `NodeModel`) fails. A `--model-name-map` on a record that refers to itself now renames the one class: the class under the record's own name is gone, and a key `#/definitions/<record>` matches no model any more (it warns that the key matched nothing; the key `#` names the record). A model-level override of an Avro file's only named type now stops with \"Models not found in the input data\" and exit code 2 (it exited 0 and wrote the copy), like the same JSON Schema document; in a directory input the module of such a file is not written, as for JSON Schema documents. Two outputs without these options lose leftovers of the second copy: a `model_rebuild()` call that a model defined after the classes it refers to does not need, and under `--collapse-root-models` (which every dated preset sets) the root model of a named type that no field uses once the fields of the root record are collapsed: a fixed type, or an enum written as a `Literal`, and in TypedDict output its type alias (`D`, `Elapsed`, `MD5`). Code that imports such a class fails. A `--class-name` that differs from the record's name still writes the record's class beside the root model. Class names of the kept classes, field names, required-ness and the values of valid payloads stay the same."
+refs = ["#7886", "#7812"]
+decision = ["#7886"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["input-format.avro"] }
+
+[[change]]
+id = "generate-with-metadata-api"
+category = "api"
+title = "generate_with_metadata() and GeneratedCode"
+summary = "The package root exports generate_with_metadata(), which returns the code generate() returns without an output together with the model metadata of the same run, the metadata entry of the document itself and the entry of each schema location, as a GeneratedCode. Both are experimental. Nothing is removed or changed."
+refs = ["#7894"]
+decision = ["#7894"]
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.generate_with_metadata", "datamodel_code_generator.GeneratedCode"] }
+source = "release-note"
+
+[[change]]
+id = "inflect-singular-names-notice"
+category = "notice"
+kind = "warning"
+action = "warn"
+title = "A generation warns of the item names that change when inflect leaves the dependencies"
+summary = "inflect leaves the dependencies in the first release on or after 2027-02-12, and item model names come from the built-in rules of inflect 7.5.0 from then on. Until then, a generation that gives neither form of --keep-singular-words-in-item-names names item models as the installed inflect does, and where that differs from the built-in rules, which happens only with inflect 7.6.0 or later or before 5.6.2 installed, it warns once with a FutureWarning (behavior.inflect-singular-names) that lists each such name with its item name now and then (`HomeAddress gives HomeAddressItem now and HomeAddres then`). One CLI invocation, batch and watch included, warns once for each distinct list of names. Installs of inflect 5.6.2 to 7.5 neither warn nor import inflect, and neither form of the option reads the installed inflect."
+refs = ["#7900", "#7891"]
+source = "release-note"
+
+[[change]]
+id = "keep-singular-words-in-item-names-api"
+category = "api"
+title = "Public names for --keep-singular-words-in-item-names"
+summary = "ModelResolver takes the keyword-only argument keep_singular_words_in_item_names, the value of --keep-singular-words-in-item-names, and get_singular_name and get_last_word_singular_name take the keyword-only argument rules, the function that gives the singular of a word. Called without it, they keep giving the singular of the installed inflect, the one ModelResolver names item models by, until inflect leaves the dependencies in the first release on or after 2027-02-12: inflect 7.6.0 and later its names, which keep a word with no plural form, inflect before 5.6.2 its own answers, any other install the built-in rules of inflect 7.5.0. ModelResolver records in singular_name_changes the names whose item model the installed inflect names otherwise than the built-in rules, and the deprecation registry gets behavior.inflect-singular-names. Nothing is removed or changed."
+refs = ["#7900"]
+decision = ["#7900"]
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.reference.ModelResolver", "datamodel_code_generator.reference.get_last_word_singular_name", "datamodel_code_generator.reference.get_singular_name"] }
+source = "release-note"
+
+[[change]]
+id = "list-experimental-under-server-options"
+category = "experimental"
+title = "--list-experimental lists generate_with_metadata() under the server options too"
+summary = "The information command run with the --generate-server options prints the experimental features, which now include generate_with_metadata(); the server and its models are unchanged."
+refs = ["#7894"]
+kind = "experimental"
+action = "none"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-server"] }
+
+[[change]]
+id = "metadata-input-file-document-hash-encoding-error"
+category = "notice"
+title = "The encoding error of a model metadata file that its output encoding cannot hold names the position the shorter source_ref # gives"
+summary = "The error that --emit-model-metadata (and generate_with_metadata()) shows when the metadata holds a character the output encoding cannot encode names the position of that character in the metadata. The source_ref of a single input file's document is written as # now, so a character after it sits earlier. Only the position in the message moves."
+refs = ["#7897", "#7889"]
+kind = "error"
+action = "none"
+source = "release-note"
+
+[[change]]
+id = "metadata-input-file-document-hash"
+category = "default-fix"
+title = "The model metadata names the document of a single input file # whether its input type is given or detected"
+summary = "--emit-model-metadata (and generate_with_metadata()) wrote the source_ref of a single input file's document as # when the input type was detected and as <file>#, with its definitions as <file>#/$defs/X, when --input-file-type (or input_file_type=) named it. Both forms now write #, #/$defs/X, #/components/schemas/X or #/definitions/X for every input type (JSON Schema, OpenAPI, AsyncAPI, Avro, XML Schema), so generate_with_metadata() finds root_model for a file given with its input type. A $ref that names the input file by its own name (a.json#/$defs/X, or common.yaml pointing back to api.yaml) is the same document and moves to # too, also under detection. Other files keep their names (b.json#), and directory, list and URL inputs keep theirs. Only source_ref moves: the generated code, source_path, class names and fields are unchanged, and --model-name-map keeps matching the keys it matched."
+refs = ["#7897", "#7889"]
+decision = ["#7897"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+
+[[change]]
+id = "named-back-type-alias-warning"
+category = "notice"
+kind = "warning"
+action = "warn"
+title = "A Pydantic type alias that its model names back is warned about"
+summary = "pydantic_v2.dataclass output and pydantic_v2.BaseModel output with --use-type-alias write a type alias of a model as `TypeAliasType` (or a `type` statement). Where the model names the alias back, also through a chain of aliases (`Event.parents: list[EventRef]` for `EventRef = TypeAliasType(\"EventRef\", \"Event\")`), Pydantic 2.11 to 2.13 can crash with a stack overflow as they build the model, and 2.10 and 2.14 can refuse the alias in the second other class that uses it. Each such alias now gets a warning that names the model, the aliases between and, when two or more other classes use it, those classes. An alias of the alias of a model that names itself (`Alias2 -> Alias -> Node`) that two or more classes use now gets the warning that the alias of such a model already got. The generated modules are unchanged; --use-plain-alias-for-recursive-models writes these aliases as plain aliases."
+refs = ["#7888"]
+source = "release-note"
+affects = { output_model_types = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"] }
+
+[[change]]
+id = "pattern-size-limit-warning"
+category = "notice"
+title = "A pattern Pydantic may refuse for its compiled size gets a warning"
+summary = "A Pydantic v2 model or dataclass whose config builds a pattern with the default regex engine that Pydantic may refuse at import for its compiled size, from Pydantic 2.10 on if not earlier (such as ^[\\w-]{1,212}$ or ^\\d{1,2100}$, which Pydantic 2.8 and 2.9 compile), is written as before, with one warning per field that names the model or field and the pattern. A base whose own config keeps the default engine gets it even where a subclass selects python-re. Patterns that compile on every Pydantic and patterns only configs selecting python-re build get no warning."
+refs = ["#7898"]
+kind = "warning"
+action = "none"
+source = "release-note"
+
+[[change]]
+id = "plain-alias-for-named-back-type-aliases"
+category = "decided-change"
+decision = ["#7888"]
+kind = "default-output"
+action = "review"
+title = "`--use-plain-alias-for-recursive-models` writes a type alias that its model names back, and alias chains, as plain aliases"
+summary = "With --use-plain-alias-for-recursive-models, a Pydantic type alias whose model names the alias back (`EventRef = TypeAliasType(\"EventRef\", \"Event\")` for `Event.parents: list[EventRef]`), also through a chain of aliases (`Ref3 -> Ref2 -> Ref1 -> Node` with `Node.next: Ref3`), was kept as a `TypeAliasType` (or `type` statement): Pydantic 2.11 to 2.13 can crash with a stack overflow as they build the model, and 2.10 and 2.14 can refuse the alias in the second other class that uses it. Such an alias and every alias between it and the model are now plain aliases (`EventRef: TypeAlias = Event`) written right after the model, which takes `Event.model_rebuild()` on BaseModel output, as the same schema listing the alias after the model writes it. An alias of the alias of a model that names itself (`Alias2 -> Alias -> Node`) is now plain too, as `Alias` already was. An alias that nobody names back, such as the root alias of the model or the head of a chain to an alias the model names, keeps its form. Class names, fields, field types, required-ness, field order and parsed values are unchanged; the converted aliases are the model itself at run time and have no entry of their own in `model_json_schema()` `$defs`. On BaseModel output with --use-type-alias --target-pydantic-version 2, the converted aliases no longer get the warning that the models need pydantic>=2.10, which a `TypeAliasType` of a model needs. Applies to pydantic_v2.dataclass output and to pydantic_v2.BaseModel output with --use-type-alias, and to the dated presets that set the option."
+refs = ["#7888"]
+source = "release-note"
+affects = { output_model_types = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"], options = ["--use-plain-alias-for-recursive-models"] }
+keep = { note = "Leave out --use-plain-alias-for-recursive-models to keep the TypeAliasType form; the run then warns about each such alias." }
+
+[[change]]
+id = "pydantic-before-2-10-unsupported"
+category = "api"
+title = "Pydantic 2.8 and 2.9 are no longer supported"
+summary = "Pydantic 2.8 and 2.9 are no longer supported: they still install, but failures that only they show are not fixed. The first release on or after 2027-02-12 raises the requirement to pydantic>=2.10.3."
+refs = ["#7900", "#7892"]
+decision = ["#7892"]
+kind = "runtime"
+action = "review"
+source = "release-note"
+
+[[change]]
+id = "singular-names-from-inflect-port"
+category = "decided-change"
+title = "Item model names come from built-in rules instead of the installed inflect"
+summary = "The name of the model of an inline array item (and of an enum item) is the singular that a port of inflect 7.5.0's singular_noun gives, which datamodel-code-generator ships (MIT, licence text in LICENSES/inflect.txt). Installs with inflect 5.6.2 to 7.5 write the same names as before and no longer import inflect; no output changes for them. Until inflect leaves the dependencies in the first release on or after 2027-02-12, installs with inflect 7.6.0 or later, or before 5.6.2, keep the names their inflect gives and warn of each that changes then (behavior.inflect-singular-names): with 7.6.0, 13 of the 4,535 names singularized on the public schemas and the tests that end in `ss` (`ClassItem` becomes `Clas`) and 2 that end in `Equipment` (`Equipment` becomes `EquipmentItem`); with 4.1 to 5.0, `Status` becomes `StatusItem` and `InformationItem` becomes `Information`; with 5.2 to 5.6.1, `Status` becomes `StatusItem`. The private loader that imported inflect without typeguard's instrumentation is removed."
+refs = ["#7900"]
+decision = ["#7900"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+keep = { note = "--keep-singular-words-in-item-names keeps the names inflect 7.6.0 gives a word with no plural form; --model-name-map sets any other class name explicitly." }

@@ -1,9 +1,0 @@
-[[change]]
-id = "playground-installs-inflect-for-older-releases"
-category = "docs-text"
-title = "The playground installs inflect only for releases that need it"
-summary = "The browser playground installs inflect only for releases before the built-in singular-noun port; the current version and later releases no longer install it."
-refs = ["#7891"]
-covers = [
-    "build_playground_assets_script/playground_template_runtime_contract.txt",
-]

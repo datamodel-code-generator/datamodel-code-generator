@@ -22,6 +22,7 @@
 "20261127" = "0.104.0"
 "20261128" = "0.105.0"
 "20261206" = "0.109.0"
+"20261208" = "0.110.0"
 
 [options]
 "--apply-default-values-to-true-properties" = "0.102.0"
@@ -37,6 +38,7 @@
 "--keep-inherited-dataclass-config" = "0.104.0"
 "--keep-null-of-nullable-items" = "0.101.0"
 "--keep-root-model-bases-of-fieldless-children" = "0.109.0"
+"--keep-singular-words-in-item-names" = "0.110.0"
 "--keep-string-keywords-beside-formats" = "0.101.0"
 "--keep-typed-input-model-root-python-types" = "0.104.0"
 "--merge-config-of-generated-bases" = "0.105.0"
