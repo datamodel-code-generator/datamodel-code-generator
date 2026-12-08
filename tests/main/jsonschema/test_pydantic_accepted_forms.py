@@ -343,6 +343,32 @@ def test_size_limit_of_repetitions_together_and_of_unicode_classes(
     assert_output(outcomes, name="outcomes")
 
 
+@pytest.mark.parametrize("output_model_type", ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"])
+def test_patterns_pydantic_2_10_may_refuse_for_size_warn(
+    output_file: Path, recwarn: pytest.WarningsRecorder, output_model_type: str
+) -> None:
+    r"""Write as given, with a warning, a pattern Pydantic 2.10 and later may refuse for its compiled size (#6909).
+
+    Pydantic 2.8 and 2.9 compile ``^[\\w-]{1,212}$`` and ``^\\d{1,2100}$`` with the default engine, and later Pydantic
+    may refuse them at import: the warning names the root model or the field of each, its own pattern or an item's, also
+    verbose ones and one beside ``^\\p{L}{1,250}$``. A config that selects ``python-re`` (a lookahead beside) builds
+    them with Python's ``re``, and a scoped ``(?x:...)`` is not read. A base keeps the warning where a subclass selects
+    ``python-re`` for a lookahead of its own: the base's config still builds the base's pattern with the default engine.
+    Patterns that compile on every Pydantic give no warning: classes of Cyrillic, Han, kana and Latin-1 letters, names,
+    negated classes under ``(?i)``, a ``\\u`` escape in a counted group, ``^.{1,10000}$`` and ``^[^\\n]{1,10000}$``.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "pattern_size_releases.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=["--output-model-type", output_model_type, "--formatters", "builtin", "--disable-timestamp"],
+    )
+    assert_output(
+        "".join(f"{warning.message}\n" for warning in recwarn if "regex engine" in str(warning.message)),
+        name="warnings",
+    )
+
+
 @pytest.mark.parametrize(
     "extra_args",
     [

@@ -13,24 +13,27 @@ from functools import cache
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Literal, TypeAlias, cast
 
-from typing_extensions import final
+from typing_extensions import TypeIs, final
 
 from datamodel_code_generator._python_syntax import holds_lone_surrogate
 from datamodel_code_generator._records import record
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Iterator, Sequence
+    from collections.abc import Iterable, Iterator, Mapping, Sequence
 
 __all__ = [
     "EngineRow",
     "PatternConjunction",
     "PatternEngine",
+    "asks_python_engine",
+    "asks_surrogate_engine",
     "conjoin_patterns",
     "control_escapes_keep_meaning",
     "has_lookaround",
     "is_portable_pattern",
     "literal_pattern_value",
     "lookahead_patterns",
+    "may_exceed_size_limit",
     "pairwise_patterns",
     "pattern_admits",
     "pattern_engine",
@@ -38,6 +41,7 @@ __all__ = [
     "patterns_conjoin_on_every_engine",
     "python_rejects",
     "read_pattern",
+    "runs_on_default_engine",
     "scan_regex_syntax",
     "selects_python_engine",
 ]
@@ -52,7 +56,9 @@ _LOOKAROUND_PATTERN: Final = r"\(\?<?[=!]"
 _WHITE_SPACE_CHARACTERS = "\t-\r \x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000"
 _UNICODE_WHITE_SPACE = f"[{_WHITE_SPACE_CHARACTERS}]*"
 _VERBOSE_SPACE = rf"(?:[{_WHITE_SPACE_CHARACTERS}]|#[^\n]*(?=\n|\Z))*"
+_VERBOSE_SPACE_RUN = rf"(?:[{_WHITE_SPACE_CHARACTERS}]|#[^\n]*)+"
 _CODE_ESCAPE: Final = r"\\u[0-9A-Fa-f]{4}|\\U[0-9A-Fa-f]{8}|\\[xuU]\{[0-9A-Fa-f]+\}"
+_HEXADECIMAL_ESCAPE: Final = rf"{_CODE_ESCAPE}|\\x[0-9A-Fa-f]{{2}}"
 _REGEX_ESCAPE_TOKENS = (
     rf"(?P<code>{_CODE_ESCAPE})"
     r"|\\[pPxuUbB]\{[^}]*\}?|\\(?P<escape>.)?|(?P<open>\[\^?\]?)"
@@ -159,24 +165,48 @@ def scan_regex_syntax(pattern: str, *, read_verbose: bool = False) -> tuple[bool
     """
     if (tokens := _scan_tokens(pattern, read_verbose=read_verbose)) is None:
         return None
-    rejected, minimum_python, depth, verbose = tokens
-    return (rejected or (depth > 0 if verbose else _rust_rejects_beyond_tokens(pattern)), minimum_python)
+    return (
+        tokens.rejected or (tokens.depth > 0 if tokens.verbose else _rust_rejects_beyond_tokens(pattern)),
+        tokens.minimum_python,
+    )
 
 
-def _scan_tokens(pattern: str, *, read_verbose: bool) -> tuple[bool, tuple[int, int], int, bool] | None:
-    """Return what the token scan of ``scan_regex_syntax`` finds: rejection, oldest Python, open classes, verbosity."""
+@record
+class _TokenScan:
+    """What the token scan of ``scan_regex_syntax`` finds in a pattern.
+
+    ``compact`` is the pattern as Rust reads it without its whitespace and comments: the pattern itself unless it is
+    verbose, else its tokens with the ``x`` flag left out of its flag group. Rust drops whitespace and comments inside
+    a class too, and reads a counted repetition with whitespace in it (``a{1, 3}``) as a count.
+    """
+
+    rejected: bool
+    minimum_python: tuple[int, int]
+    depth: int
+    verbose: bool
+    compact: str
+
+
+def _scan_tokens(pattern: str, *, read_verbose: bool) -> _TokenScan | None:
+    """Return what the token scan of ``scan_regex_syntax`` finds (``_TokenScan``)."""
     rejected = False
     minimum_python = _PY_310
     depth = 0
     position = 0
-    verbose = False
     token, class_token = _REGEX_TOKEN, _REGEX_CLASS_TOKEN
-    if read_verbose and (start := _compiled(_VERBOSE_FLAGS).match(pattern)) is not None:
-        verbose = True
+    if not read_verbose or (start := _compiled(_VERBOSE_FLAGS).match(pattern)) is None:
+        compact = None
+    else:
         rejected = not _RUST_REJECTED_FLAGS.isdisjoint(start["flags"])
+        flags = start["flags"].replace("x", "")
+        compact = [f"(?{flags})" if flags else ""]
         position = start.end()
         token, class_token = _REGEX_VERBOSE_TOKEN, _REGEX_VERBOSE_CLASS_TOKEN
     while (match := _compiled(class_token if depth else token).search(pattern, position)) is not None:
+        if compact is not None:
+            counted = not depth and match["lower"] is not None
+            text = "" if match["comment"] else _without_space(match.group()) if counted else match.group()
+            compact += (_without_space(pattern[position : match.start()]), text)
         position = match.end()
         if depth or match["open"]:
             depth += bool(match["open"]) - bool(depth and match["close"])
@@ -187,7 +217,20 @@ def _scan_tokens(pattern: str, *, read_verbose: bool) -> tuple[bool, tuple[int, 
             return None
         rejected |= requirements[0]
         minimum_python = max(minimum_python, requirements[1])
-    return rejected, minimum_python, depth, verbose
+    if verbose := compact is not None:
+        compact.append(_without_space(pattern[position:]))
+    return _TokenScan(
+        rejected=rejected,
+        minimum_python=minimum_python,
+        depth=depth,
+        verbose=verbose,
+        compact="".join(compact) if compact is not None else pattern,
+    )
+
+
+def _without_space(text: str) -> str:
+    """Return the text of a verbose pattern without the whitespace and comments Rust drops from it."""
+    return _compiled(_VERBOSE_SPACE_RUN).sub("", text)
 
 
 _ESCAPE: Final = r"(?s)\\(?:[pP](?:\{[^}]*\}|.?)|[xuU]\{|.)"
@@ -202,8 +245,8 @@ _CLASS_ITEM: Final = (
     rf"(?s:{_CODE_ESCAPE}|"
     r"\\(?:x[0-9A-Fa-f]{2}|[0-3][0-7]{2}|[0-7]{1,2}|N\{[^}]*\}|[pP](?:\{[^}]*\}|.?)|.?)|.)"
 )
-_CLASS_PART: Final = rf"(?s)({_CLASS_ITEM})(?:-(\\.|[^\\]))?"
-r"""A member of a class: an item (a character or an escape, ``\pL``, ``\p{L}``, ``\x41`` whole) or a range from it."""
+_CLASS_RANGE: Final = rf"(?s)({_CLASS_ITEM})(?:-({_CLASS_ITEM}))?"
+r"""A member of a class: an item (a character or an escape, ``\pL``, ``\p{L}``, ``\x41`` whole) or a range of two."""
 _SIZE_THRESHOLDS: Final = MappingProxyType({
     "w": 218,
     "W": 233,
@@ -279,10 +322,175 @@ The uppercase and the lowercase letters (``pLu``, ``pLl``), which ``(?i)`` turns
 cheaper, and the unions of general categories and class escapes that schemas write (``pL pN`` is ``[\p{L}\p{N}]``,
 named by its members): a union compiles to more than its largest member, by an amount only a measured row bounds.
 """
+_STRICT_THRESHOLDS: Final = MappingProxyType({
+    "w": 210,
+    "W": 226,
+    "d": 2060,
+    "D": 827,
+    "s": 17247,
+    "S": 5772,
+    "pL": 245,
+    "PL": 245,
+    "pM": 559,
+    "PM": 387,
+    "pN": 1078,
+    "PN": 515,
+    "pP": 905,
+    "PP": 466,
+    "pS": 674,
+    "PS": 498,
+    "pZ": 18279,
+    "PZ": 5890,
+    "pC": 244,
+    "PC": 207,
+    "dot": 10877,
+    "pLu": 396,
+    "pLl": 380,
+    "pL pN": 220,
+    "pL pN pZ": 220,
+    "pL pM pN pP pS pZ": 207,
+    "pL pM pN pP pS": 207,
+    "d pL pM": 215,
+    "pL pN pP": 210,
+    "pL pM pN pP pS s": 206,
+    "d pL": 235,
+    "pL pN s": 220,
+    "d pP": 734,
+    "pN s": 1040,
+    "d s": 1872,
+    "pL pM s": 221,
+    "pL pM pN": 204,
+    "pL pM pP": 215,
+    "pL pN pP s": 209,
+    "pL pM": 222,
+    "pL pP": 225,
+    "pL pS": 208,
+    "pLl pLu": 1073,
+    "pP s": 896,
+    "pL s": 244,
+    "pL pM pN s": 203,
+    "pHan pHiragana pKatakana": 2097,
+    "pLatin s": 3209,
+    "pHan": 2891,
+    "pHiragana": 14133,
+    "pKatakana": 8584,
+    "pHangul": 7195,
+    "pCyrillic": 8427,
+    "pGreek": 4668,
+    "pLatin": 3681,
+    "pArabic": 2923,
+    "pHebrew": 17894,
+    "pThai": 45197,
+    "pDevanagari": 19563,
+    "pCn": 247,
+    "PCn": 206,
+    "pAssigned": 206,
+    "PAssigned": 247,
+    "pID_Continue": 212,
+    "PID_Continue": 229,
+    "pXID_Continue": 210,
+    "PXID_Continue": 227,
+    "pID_Start": 244,
+    "PID_Start": 244,
+    "pXID_Start": 242,
+    "PXID_Start": 243,
+    "pAlphabetic": 223,
+    "PAlphabetic": 236,
+    "pLowercase": 372,
+    "PLowercase": 328,
+    "pUppercase": 388,
+    "PUppercase": 341,
+    "pWhite_Space": 15420,
+    "PWhite_Space": 5449,
+    "pEmoji": 1372,
+    "PEmoji": 1016,
+    "pDefault_Ignorable_Code_Point": 7105,
+    "PDefault_Ignorable_Code_Point": 2495,
+    "pChanges_When_Casefolded": 418,
+    "PChanges_When_Casefolded": 367,
+    "pChanges_When_Lowercased": 428,
+    "PChanges_When_Lowercased": 374,
+    "pLm": 2101,
+    "PLm": 977,
+    "pLo": 307,
+    "PLo": 285,
+    "pMn": 541,
+    "PMn": 363,
+    "pMc": 1015,
+    "PMc": 657,
+    "pNl": 9421,
+    "PNl": 3295,
+    "pNo": 2051,
+    "PNo": 952,
+    "pPd": 7527,
+    "PPd": 2902,
+    "pPs": 2876,
+    "PPs": 1734,
+    "pPo": 934,
+    "PPo": 486,
+    "pSm": 2645,
+    "PSm": 1507,
+    "pSc": 6078,
+    "PSc": 2220,
+    "pSo": 800,
+    "PSo": 618,
+    "pZs": 18332,
+    "PZs": 5768,
+    "pCf": 5873,
+    "PCf": 2194,
+    "pCo": 12137,
+    "PCo": 8768,
+    "pLt": 18996,
+    "PLt": 6183,
+    "pCommon": 830,
+    "PCommon": 673,
+    "pInherited": 4350,
+    "PInherited": 1940,
+    "pGrapheme_Base": 189,
+    "PGrapheme_Base": 209,
+    "pGrapheme_Extend": 518,
+    "PGrapheme_Extend": 353,
+    "pMath": 1460,
+    "PMath": 1120,
+    "pDash": 6425,
+    "PDash": 2603,
+    "pCase_Ignorable": 427,
+    "PCase_Ignorable": 300,
+    "pCased": 1009,
+    "PCased": 843,
+    "pEmoji_Presentation": 2170,
+    "PEmoji_Presentation": 1533,
+    "pExtended_Pictographic": 2062,
+    "PExtended_Pictographic": 1497,
+    "pAny": 10878,
+    "PAny": 163837,
+    "pASCII": 145633,
+    "PASCII": 11300,
+    "PHan": 2886,
+    "PLatin": 2135,
+})
+r"""The copies of the smallest atom of a kind from which pydantic-core 2.27.0 to 2.50.5 refuse a pattern (``_STRICT``).
+
+The releases of Pydantic 2.10 to 2.14 refuse from the same count, from 1 to 10 % fewer copies than 2.20 and 2.23
+(Pydantic 2.8 and 2.9), whose counts ``_CERTAIN_THRESHOLDS`` holds; each count is measured as there, on 2.27.0 and
+2.50.5: the kinds of ``_CERTAIN_THRESHOLDS`` and of ``_CASED_THRESHOLDS`` and more unions of them, named by their
+members, without their ASCII characters; scripts (``pHan`` is ``\p{Han}``) and other properties and their negations
+alone, with them, as no ASCII range of theirs is counted on top.
+"""
+_STRICT_FOLDED_THRESHOLDS: Final = MappingProxyType({"pLu": 980, "pLl": 1086})
+r"""The counts of ``_STRICT_THRESHOLDS`` that a flag folding case lowers, measured as ``(?i)^\p{Lu}{1,N}$``.
+
+Under it ``\p{Lu}`` and ``\p{Ll}`` are every cased letter, which compiles to less; every other kind keeps its row.
+"""
 _LIMIT_BYTES: Final = 10 * 1024 * 1024
 """Rust's compiled-size limit in bytes, which pydantic-core keeps."""
 _SIZE_LIMIT: Final = math.lcm(
-    _LIMIT_BYTES, *_SIZE_THRESHOLDS.values(), *_CERTAIN_THRESHOLDS.values(), *_CASED_THRESHOLDS.values()
+    _LIMIT_BYTES,
+    *_SIZE_THRESHOLDS.values(),
+    *_CERTAIN_THRESHOLDS.values(),
+    *_CASED_THRESHOLDS.values(),
+    *_STRICT_THRESHOLDS.values(),
+    *_STRICT_FOLDED_THRESHOLDS.values(),
 )
 """Rust's compiled-size limit, in a unit that makes a byte and the size of one copy of every kind a whole number."""
 _RANGE_BYTES: Final = 34
@@ -322,6 +530,18 @@ _RANGE_SIZE: Final = _SIZE_LIMIT // _LIMIT_BYTES * _RANGE_BYTES
 """The size an ASCII range adds to one copy of an atom (``_RANGE_BYTES``)."""
 _OPTIONAL_SIZE: Final = _SIZE_LIMIT // _LIMIT_BYTES * _OPTIONAL_BYTES
 """The size an optional copy adds to a counted repetition (``_OPTIONAL_BYTES``)."""
+_BYTE_SIZE: Final = _SIZE_LIMIT // _LIMIT_BYTES
+"""The size of one byte of a compiled pattern."""
+_STRICT_OPTIONAL_SIZE: Final = 40 * _BYTE_SIZE
+"""The size an optional copy adds in the strict reading: 40 bytes on 2.27.0 and 2.50.5 (``a+`` is ``a`` and 40)."""
+_STRICT_RANGE_SIZE: Final = 36 * _BYTE_SIZE
+"""The size each ASCII range of an atom adds in the strict reading: 36 bytes on 2.27.0 and 2.50.5, measured."""
+_CLASS_SIZE: Final = 64 * _BYTE_SIZE
+"""The size of a class of two ASCII characters or more before its ranges: 64 bytes, measured."""
+_ASCII_CLASS_RANGE_SIZE: Final = 8 * _BYTE_SIZE
+"""The size each range of a class of ASCII characters alone adds (``[a-z]`` 72 bytes, ``[a-zA-Z0-9]`` 88)."""
+_LITERAL_SIZE: Final = 32 * _BYTE_SIZE
+"""The size of one ASCII character, a literal or a class of it (``a`` 32 bytes), measured."""
 _ASCII: Final = (1 << 128) - 1
 """The ASCII characters as bits, bit ``n`` for code point ``n``."""
 _ASCII_MEMBERS: Final = MappingProxyType({
@@ -358,8 +578,8 @@ _PYTHON_GRAMMAR_PART: Final = (
 """A part of Python's grammar outside a class: an escape whole, a class, a group's start or end, a repetition."""
 _PYTHON_REPEATS: Final = MappingProxyType({"*": (0, math.inf), "+": (1, math.inf), "?": (0, 1)})
 """The least and the greatest count of each repetition of one character."""
-_SIZE_ESCAPE: Final = rf"{_ESCAPE}|\\"
-"""An escape (``_ESCAPE``), or the backslash that ends a pattern alone."""
+_SIZE_ESCAPE: Final = rf"(?s){_HEXADECIMAL_ESCAPE}|\\(?:[pP](?:\{{[^}}]*\}}|.?)|.)|\\"
+"""An escape, a hexadecimal one whole (``\\u00e9``), or the backslash that ends a pattern alone."""
 _ZERO_WIDTH_ESCAPES: Final = frozenset("bBAzZ<>")
 """The letters after a backslash of an atom that matches no character, which Rust compiles to no copy of one."""
 _ZERO_WIDTH: Final = frozenset("^$")
@@ -369,8 +589,8 @@ _SEQUENCE_ENDS: Final = frozenset({"", "|", ")"})
 _GROUP_PREFIX: Final = r"\((?:\?(?:<?[=!]|P?<[^>]*>|[A-Za-z-]*:|>))?"
 _BRANCH_START: Final = r"[0-9A-Za-z]"
 """The letter or digit a branch of an alternation starts with."""
-_UNCERTAIN_CLASS: Final = r"\[|&&|--|~~|\\[xuU]"
-"""What may make a class smaller than its members: a nested or POSIX class, a set operation, a hexadecimal escape."""
+_SET_SYNTAX: Final = r"\[|&&|--|~~"
+"""What may make a class smaller than its members: a nested or POSIX class, a set operation."""
 _ANCHORED: Final = r"\A\^|(?<!\\)(?:\\\\)*\$\Z"
 """A pattern that starts with ``^`` or ends with ``$``: with an assertion in it, Rust compiles all of the pattern."""
 _LITERAL_SEARCH: Final = r"\||[?*+}]\?|\(\?[A-Za-z-]*U"
@@ -594,21 +814,55 @@ def _rust_rejects_beyond_tokens(pattern: str) -> bool:
     )
 
 
+@record
+class _SizeReading:
+    r"""How ``_SizeScan`` prices a pattern against Rust's compiled-size limit: today's reading or the strict one.
+
+    ``sizes`` and ``folded_sizes`` hold the least size of one copy of each kind, its own and under a flag that folds
+    case; ``held`` the members a member holds, which a class of both drops. A union with no row of its own counts
+    nothing, or the sum of its members' rows where ``sums_unions``; a property with no row makes its class count
+    nothing, or adds ``unknown_member``. Each ASCII range adds ``range_size``, also under a flag that folds case where
+    ``folds``. ``code_points`` prices the ASCII characters of a class, a literal and a ``\\u`` escape, and those beyond
+    ASCII nothing; without it a class holding one beyond ASCII or a hexadecimal escape counts nothing. ``optional_size``
+    is what each optional copy adds, ``loop_optional`` the optional copies ``+``, ``*`` and ``?`` add. ``branches_add``
+    adds every branch of an alternation; without it only branches that start with different letters or digits add, else
+    the largest counts. ``counts_last_copy`` counts a single copy that ends a branch; ``searches_literals`` zeroes a
+    pattern Rust may search as literals (``_LITERAL_SEARCH``); ``reads_alone`` also compares each repetition read alone
+    with ``_SIZE_THRESHOLDS``. A pattern passes the limit from ``limit``.
+    """
+
+    sizes: Mapping[str, int]
+    folded_sizes: Mapping[str, int]
+    held: Mapping[str, frozenset[str]]
+    sums_unions: bool
+    unknown_member: int | None
+    range_size: int
+    folds: bool
+    code_points: bool
+    optional_size: int
+    loop_optional: int
+    branches_add: bool
+    counts_last_copy: bool
+    searches_literals: bool
+    reads_alone: bool
+    limit: int
+
+
 class _SizeScan:
     """Read what Rust compiles for a pattern against its compiled-size limit, in units of ``_SIZE_LIMIT``.
 
     Each part of the pattern has three sizes: its largest atom (``_SIZES``), its largest repetition read alone, and
-    its certain size, the sum of the repetitions of its atoms whose least size is measured (``_CERTAIN_SIZES``, and
-    ``_CASED_SIZES`` where no flag folds case). The flags of the whole pattern decide what ``.`` matches and whether
-    the ASCII ranges of an atom count (``_RANGE_BYTES``).
+    its certain size, the sum of the copies of its atoms as the reading (``_SizeReading``) prices them. The flags of
+    the whole pattern decide what ``.`` matches and whether a flag folds case.
     """
 
-    def __init__(self, pattern: str) -> None:
+    def __init__(self, pattern: str, reading: _SizeReading) -> None:
         self.pattern = pattern
+        self.reading = reading
         self.position = 0
         flags = {letter for group in _compiled(_FLAG_GROUP).finditer(pattern) for letter in group["flags"]}
-        self.cased = "i" not in flags
-        self.sizes = _CASED_SIZES if self.cased else _CERTAIN_SIZES
+        self.folded = "i" in flags
+        self.sizes = reading.folded_sizes if self.folded else reading.sizes
         self.dot = _ASCII if "s" in flags else _ASCII & ~(1 << ord("\n"))
 
     def _peek(self) -> str:
@@ -618,7 +872,8 @@ class _SizeScan:
         """Return the three sizes of an alternation, and whether each branch holds an atom of a kind outside a group.
 
         Rust compiles what every branch starts with once, so only the largest branch is certain, unless two branches
-        start with different letters or digits: then no branch shares a part and their certain sizes add up.
+        start with different letters or digits: then no branch shares a part and their certain sizes add up. A reading
+        whose branches add (``branches_add``) adds them all.
         """
         starts: set[str] = set()
         atom = alone = largest = together = 0
@@ -633,7 +888,7 @@ class _SizeScan:
             together += certain
             held &= branch_held
             if self._peek() != "|":
-                return atom, alone, together if len(starts) > 1 else largest, held
+                return atom, alone, together if self.reading.branches_add or len(starts) > 1 else largest, held
             self.position += 1
 
     def _sequence(self) -> tuple[int, int, int, bool]:
@@ -641,8 +896,8 @@ class _SizeScan:
 
         A counted repetition read alone is its copies of the largest atom it repeats. The certain size adds each
         group, once per copy, and each atom that a repetition copies twice or more or that another part follows,
-        with each optional copy (``_OPTIONAL_BYTES``): Rust may compile a single copy that ends a branch into one class
-        with the branches beside it.
+        with each optional copy (``optional_size``): Rust may compile a single copy that ends a branch into one class
+        with the branches beside it, which a reading that counts it (``counts_last_copy``) still counts.
         """
         atom = alone = certain = 0
         held = False
@@ -650,8 +905,10 @@ class _SizeScan:
             part, part_alone, part_certain = self._atom()
             copies, counted, optional = self._quantifier()
             alone = max(alone, part_alone * copies, part * copies * counted)
-            if part_certain and (character == "(" or copies > 1 or self._peek() not in _SEQUENCE_ENDS):
-                certain += part_certain * copies + _OPTIONAL_SIZE * optional
+            if part_certain and (
+                self.reading.counts_last_copy or character == "(" or copies > 1 or self._peek() not in _SEQUENCE_ENDS
+            ):
+                certain += part_certain * copies + self.reading.optional_size * optional
             held |= character != "(" and part_certain * copies > 0
             atom = max(atom, part * bool(copies))
         return atom, alone, certain, held
@@ -659,13 +916,14 @@ class _SizeScan:
     def _quantifier(self) -> tuple[int, bool, int]:
         """Return how many copies of the atom Rust compiles, whether a count asks for them, and how many are optional.
 
-        An open-ended repetition (``a{N,}``) compiles at least its ``N`` mandatory copies.
+        An open-ended repetition (``a{N,}``) compiles at least its ``N`` mandatory copies; ``+``, ``*`` and ``?`` add
+        the reading's optional copies (``loop_optional``).
         """
         if (match := _compiled(_SIZE_QUANTIFIER).match(self.pattern, self.position)) is None:
             return 1, False, 0
         self.position = match.end()
         if match["lower"] is None:
-            return 1, False, 0
+            return 1, False, self.reading.loop_optional
         if match["comma"] is None:
             return int(match["lower"]), True, 0
         if match["upper"]:
@@ -675,7 +933,8 @@ class _SizeScan:
     def _atom(self) -> tuple[int, int, int]:
         """Return the three sizes of one atom, none for one that matches no character.
 
-        An atom that is no group holds no repetition, and its certain size is the least size of one copy.
+        An atom that is no group holds no repetition, and its certain size is the least size of one copy: a class, an
+        escape and a character are each read as the members of a class (``_class_size``).
         """
         character = self._peek()
         if character == "(":
@@ -684,29 +943,120 @@ class _SizeScan:
             end, _ = _class_end(self.pattern, self.position)
             body = self.pattern[self.position : end]
             self.position = end
-            return _SIZES[_class_kind(body)], 0, self._copy(*_certain_class(body, cased=self.cased))
+            negated = body.startswith("[^")
+            return _SIZES[_class_kind(body)], 0, self._class_size(body[1 + negated : -1], negated=negated)
         if character == "\\":
             escape = cast("re.Match[str]", _compiled(_SIZE_ESCAPE).match(self.pattern, self.position)).group()
             self.position += len(escape)
             letter = escape[1:2]
             if letter in _ZERO_WIDTH_ESCAPES:
                 return 0, 0, 0
-            kind = _member(escape)
-            return _SIZES[letter if letter in _CLASS_ESCAPES else "literal"], 0, self._copy(kind, _member_ascii(kind))
+            return _SIZES[letter if letter in _CLASS_ESCAPES else "literal"], 0, self._class_size(escape, negated=False)
         self.position += 1
-        if character in _ZERO_WIDTH:
-            return 0, 0, 0
-        return (_SIZES["dot"], 0, self._copy("dot", self.dot)) if character == "." else (_SIZES["literal"], 0, 0)
+        if character == ".":
+            return _SIZES["dot"], 0, self._copy(self.sizes.get("dot", 0), self.dot, dot=True)
+        return (0, 0, 0) if character in _ZERO_WIDTH else (_SIZES["literal"], 0, self._literal_size(ord(character)))
 
-    def _copy(self, kind: str, characters: int) -> int:
-        """Return the least size of one copy of an atom of a kind that matches the ASCII ``characters`` (bits).
+    def _literal_size(self, code: int) -> int:
+        """Return the least size of one copy of a character, a class of its code point: none beyond ASCII."""
+        return self._members_size(set(), 0, 1 << code & _ASCII, negated=False)
 
-        Each ASCII range counts, past the one of every character for ``dot``, where no flag folds case.
+    def _class_size(self, members: str, *, negated: bool) -> int:
+        r"""Return the least size of one copy of a class of ``members``, negated or not.
+
+        A nested or POSIX class and a set operation (``_SET_SYNTAX``) may make a class smaller than its members, so
+        such a class counts nothing, and so does one holding a character beyond ASCII or a hexadecimal escape where
+        the reading prices no classes of characters (``code_points``). Each member is a kind (``_member``), a property
+        without a row, or a range of code points (``_code_point``), whose ASCII characters count; those beyond ASCII
+        count nothing, as what they compile to depends on how their UTF-8 sequences share bytes.
         """
-        size = self.sizes.get(kind, 0)
-        if size and self.cased:
-            size += _RANGE_SIZE * ((characters & ~(characters << 1)).bit_count() - (kind == "dot"))
-        return size
+        if _compiled(_SET_SYNTAX).search(members) is not None or (
+            not self.reading.code_points
+            and (not members.isascii() or _compiled(_HEXADECIMAL_ESCAPE).search(members) is not None)
+        ):
+            return 0
+        kinds: set[str] = set()
+        unknown = 0
+        characters = 0
+        for part in _compiled(_CLASS_RANGE).finditer(members):
+            start = _code_point(part[1])
+            end = start if part[2] is None else _code_point(part[2])
+            if start is None or end is None:
+                member = _member(part[1])
+                if member in self.reading.sizes:
+                    kinds.add(member)
+                else:
+                    unknown += member.startswith(("p", "P"))
+                characters |= _member_ascii(member)
+            else:
+                characters |= ((1 << end + 1) - (1 << start)) & _ASCII
+        return self._members_size(kinds, unknown, characters, negated=negated)
+
+    def _members_size(self, kinds: set[str], unknown: int, characters: int, *, negated: bool) -> int:
+        r"""Return the least size of one copy of a class of kinds, unknown properties and ASCII ``characters`` (bits).
+
+        A class that is not negated and holds a kind with its negation (``[\s\S]``) is every character (``dot``).
+        A kind another member holds adds nothing (``held``), and a negated class is read as ``_negated_size`` reads
+        it. A union is its own row, or the sum of its members' rows (``sums_unions``); a class of no kind is a class of
+        its ASCII characters (``_ascii_class_size``).
+        """
+        reading = self.reading
+        if unknown and reading.unknown_member is None:
+            return 0
+        if not negated and any(_negation(kind) in kinds for kind in kinds):
+            return self._copy(self.sizes.get("dot", 0), characters, dot=True)
+        for kind in tuple(kinds):
+            kinds -= reading.held.get(kind, frozenset())
+        if negated:
+            return self._negated_size(kinds, unknown, characters)
+        unknown_size = unknown * (reading.unknown_member or 0)
+        if not kinds:
+            return unknown_size + self._ascii_class_size(characters)
+        size = self.sizes.get(" ".join(sorted(kinds)))
+        if size is None:
+            size = sum(self.sizes[kind] for kind in kinds) if reading.sums_unions else 0
+        return self._copy(size + unknown_size, characters, dot=False)
+
+    def _negated_size(self, kinds: set[str], unknown: int, characters: int) -> int:
+        """Return the least size of one copy of a negated class of kinds, unknown properties and ASCII ``characters``.
+
+        A class of one kind is its negation, and one of code points alone is every character (``dot``) less its ASCII
+        ranges, where no flag folds case or the reading folds (``folds``); any other one counts nothing. The ranges are
+        those of the ASCII characters the class leaves.
+        """
+        left = _ASCII & ~characters
+        if len(kinds) > 1 or unknown:
+            return 0
+        if kinds:
+            return self._copy(self.sizes.get(_negation(next(iter(kinds))), 0), left, dot=False)
+        return self._copy(self.sizes.get("dot", 0), left, dot=True) if self._counts_ranges() else 0
+
+    def _ascii_class_size(self, characters: int) -> int:
+        """Return the least size of one copy of a class of ASCII ``characters`` (bits), none without them.
+
+        None without a reading of classes of characters (``code_points``). One character is a literal
+        (``_LITERAL_SIZE``), any other class a class and its ranges (``_ASCII_CLASS_RANGE_SIZE``). A flag that folds
+        case adds nothing: what it adds is not counted.
+        """
+        if not self.reading.code_points or not characters:
+            return 0
+        if characters & (characters - 1) == 0:
+            return _LITERAL_SIZE
+        return _CLASS_SIZE + _ASCII_CLASS_RANGE_SIZE * _range_count(characters)
+
+    def _copy(self, size: int, characters: int, *, dot: bool) -> int:
+        """Return the least size of one copy of an atom of ``size`` that matches the ASCII ``characters`` (bits).
+
+        Each ASCII range counts (``range_size``), past the one of every character for ``dot``, where no flag folds
+        case or the reading folds (``folds``).
+        """
+        if not size or not self._counts_ranges():
+            return size
+        return size + self.reading.range_size * (_range_count(characters) - dot)
+
+    def _counts_ranges(self) -> bool:
+        """Return whether ASCII ranges count: where no flag folds case, or the reading folds (``folds``)."""
+        return not self.folded or self.reading.folds
 
     def _group(self) -> tuple[int, int, int]:
         """Return the three sizes of a group; a group that only sets flags has none."""
@@ -771,83 +1121,141 @@ def _class_character(part: str) -> int | None:
     return None if len(letter) != 1 or letter.isalnum() else ord(letter)
 
 
+def _code_point(item: str) -> int | None:
+    r"""Return the code point an item of a class names (``_class_character``), also as a hexadecimal escape.
+
+    ``\x41``, ``\x{41}``, ``A``, ``\u{41}`` and ``\U00000041``; None for an escape of a set or past U+10FFFF.
+    """
+    if _compiled(_HEXADECIMAL_ESCAPE).fullmatch(item) is None:
+        return _class_character(item)
+    return code if (code := int(item[2:].strip("{}"), 16)) <= _LAST_CODE_POINT else None
+
+
 @cache
 def _ascii_characters(members: str) -> int:
-    """Return the ASCII characters that the members of a class hold, as bits.
-
-    A range with an escape of a set at either end, which Rust refuses, counts its first member alone.
-    """
+    """Return the ASCII characters that a class of plain characters and ranges of them holds, as bits."""
     held = 0
-    for part in _compiled(_CLASS_PART).finditer(members):
-        start = _class_character(part[1])
-        end = start if part[2] is None else _class_character(part[2])
-        if start is None or end is None:
-            held |= _member_ascii(_member(part[1]))
-        else:
-            held |= (1 << end + 1) - (1 << start)
+    for part in _compiled(r"(?s)(.)(?:-(.))?").finditer(members):
+        held |= (1 << ord(part[2] or part[1]) + 1) - (1 << ord(part[1]))
     return held & _ASCII
 
 
-def _certain_class(body: str, *, cased: bool) -> tuple[str, int]:
-    r"""Return the kind whose least size a class certainly compiles to, or no kind, and its ASCII characters (bits).
-
-    A class of one class escape or general category and ASCII characters is that kind, its negation if the class is
-    negated (``[^\p{C}]`` is ``\P{C}``): the ASCII characters only change its ASCII ranges. A class that is not
-    negated and holds a member with its negation (``[\s\S]``, ``[\P{M}\p{M}]``) is every character, and so is a
-    negated class of characters alone (``[^<>]``) that leaves an ASCII character, where no flag folds case
-    (``cased``). Beside ``\w``, ``\d`` adds nothing (``[\w\d]`` is ``\w``, as ``\d`` is inside ``\w``), and a class
-    of ``\w`` and ``\s`` that is not negated is at least ``\w`` (measured: every release refuses ``[\w\s]`` from fewer
-    copies than the count of ``w``, also without any ASCII character). A class of several members that is not negated
-    is the union of ``_CASED_THRESHOLDS`` they name, if any. Any other class has no kind, as it may compile to less
-    than a member: other unions (``[\S ]`` beside ``\S``, ``[\p{L}\p{C}]``), another property, a character beyond
-    ASCII or what ``_UNCERTAIN_CLASS`` reads (``[\w&&[a-z]]``).
-    """
-    inner = body[1:-1]
-    members = {_member(escape) for escape in _escapes(inner)}
-    kinds = members & _CASED_SIZES.keys()
-    if (
-        not inner.isascii()
-        or _compiled(_UNCERTAIN_CLASS).search(inner) is not None
-        or any(member.startswith(("p", "P")) for member in members - kinds)
-    ):
-        return "", 0
-    negated = inner.startswith("^")
-    characters = _ascii_characters(inner[negated:]) ^ (_ASCII if negated else 0)
-    if not negated and any(_negation(kind) in kinds for kind in kinds):
-        return "dot", characters
-    if "w" in kinds:
-        kinds -= {"d"} if negated else {"d", "s"}
-    if len(kinds) == 1:
-        (kind,) = kinds
-        return _negation(kind) if negated else kind, characters
-    if negated:
-        return "dot" if cased and not kinds and characters else "", characters
-    return " ".join(sorted(kinds)), characters
+def _range_count(characters: int) -> int:
+    """Return how many ranges the ASCII characters (bits) make."""
+    return (characters & ~(characters << 1)).bit_count()
 
 
-def _exceeds_compiled_size(pattern: str) -> bool:
-    r"""Return whether the counted repetitions of a pattern reach the size Rust refuses to compile.
+_LOOSE: Final = _SizeReading(
+    sizes=MappingProxyType({**_CASED_SIZES, "s w": _CASED_SIZES["w"]}),
+    folded_sizes=MappingProxyType({**_CERTAIN_SIZES, "s w": _CERTAIN_SIZES["w"]}),
+    held=MappingProxyType({"w": frozenset({"d"})}),
+    sums_unions=False,
+    unknown_member=None,
+    range_size=_RANGE_SIZE,
+    folds=False,
+    code_points=False,
+    optional_size=_OPTIONAL_SIZE,
+    loop_optional=0,
+    branches_add=False,
+    counts_last_copy=False,
+    searches_literals=True,
+    reads_alone=True,
+    limit=_CERTAIN_LIMIT,
+)
+r"""Today's reading, shipped since 0.92.0: refused on every supported release (``_exceeds_compiled_size``).
 
-    One repetition does, read alone, when it reaches the copies of its atom (``_SIZE_THRESHOLDS``): the copies of a
-    repetition inside another multiply, and a repetition of a group counts as its cheapest atom. Several do together
-    when their certain sizes pass the limit by its margin (``_CERTAIN_THRESHOLDS``, ``_CERTAIN_LIMIT``,
-    ``_SizeScan``): a lower bound of what Rust compiles, which leaves a pattern that passes the limit by what it does
-    not count to fail at import. It counts only where Rust compiles all of the pattern: one anchored at either end, one
-    without what ``_LITERAL_SEARCH`` reads, or one whose every branch holds an atom of a kind outside any group, whose
-    many characters leave no literal Rust could search alone. It does not model what Rust compiles to nothing: a
-    repetition of no copy (``\w{120}\w{120}{0}``) and a part that matches nothing (``x(?:[^\s\S]\w{120}\w{120})?``).
-    A pattern with a group that turns Unicode off, where ``\w`` and ``.`` are ASCII, is not read.
+``[\w\s]`` counts as ``\w`` (measured: every release refuses it from fewer copies than ``\w``)."""
+_STRICT_SIZES: Final = MappingProxyType({kind: _SIZE_LIMIT // count for kind, count in _STRICT_THRESHOLDS.items()})
+"""The least size of one copy of each kind of ``_STRICT_THRESHOLDS``."""
+_STRICT: Final = _SizeReading(
+    sizes=_STRICT_SIZES,
+    folded_sizes=MappingProxyType({
+        **_STRICT_SIZES,
+        **{
+            kind: _SIZE_LIMIT // count - _STRICT_OPTIONAL_SIZE - _STRICT_RANGE_SIZE * _range_count(_member_ascii(kind))
+            for kind, count in _STRICT_FOLDED_THRESHOLDS.items()
+        },
+    }),
+    held=MappingProxyType({
+        "w": frozenset({"d", "pL", "pLu", "pLl", "pM"}),
+        "pL": frozenset({"pLu", "pLl"}),
+        "pN": frozenset({"d"}),
+        "S": frozenset({"w", "d", "pL", "pLu", "pLl", "pM", "pN", "pP", "pS"}),
+    }),
+    sums_unions=True,
+    unknown_member=min(_STRICT_SIZES.values()),
+    range_size=_STRICT_RANGE_SIZE,
+    folds=True,
+    code_points=True,
+    optional_size=_STRICT_OPTIONAL_SIZE,
+    loop_optional=1,
+    branches_add=True,
+    counts_last_copy=True,
+    searches_literals=False,
+    reads_alone=False,
+    limit=_SIZE_LIMIT,
+)
+r"""The strict reading: refused on some supported release, which pydantic-core 2.27.0 to 2.50.5 bound.
+
+Each kind counts its row (``_STRICT_THRESHOLDS``, under a flag that folds case ``_STRICT_FOLDED_THRESHOLDS``), a
+union of kinds its row or the sum of its members' rows, a property without a row the cheapest row, as what is not
+measured never counts more than the least it may compile to; the ASCII characters of a class, a literal and a
+``\u`` escape count as measured (``_ascii_class_size``), those beyond ASCII nothing, as what they compile to depends
+on how their UTF-8 sequences share bytes; every branch adds, ``+``, ``*`` and ``?`` add an optional copy, and nothing is
+zeroed for a literal search. Each row is the first count pydantic-core refuses, as the reading only warns. Measured
+on 2.27.0 and 2.50.5 (equal) over the issue's patterns and realistic ones (names, slugs, emails, host names, ``.``,
+``\p{Han}``, Latin-1): each passes within 1 % of the count pydantic-core first refuses. Past 10,000 copies a class of
+characters beyond ASCII passes late or never (Cyrillic with ``\s`` from 13,871, refused from 10,878;
+``[\u0020-\uFFFD]`` refused from 13,507), and an alternation passes well before or after it. It is no proof: a
+shape it does not read, such as an alternation of loops copied thousands of times, may compile to more than it counts.
+"""
+
+
+def _passes_size_limit(pattern: str, reading: _SizeReading) -> bool:
+    r"""Return whether the counted repetitions of a pattern reach the size Rust refuses to compile, as read.
+
+    One repetition does, read alone, when it reaches the copies of its atom (``_SIZE_THRESHOLDS``, ``reads_alone``):
+    the copies of a repetition inside another multiply, and a repetition of a group counts as its cheapest atom.
+    Several do together when their certain sizes pass the reading's limit (``_SizeScan``). Where a reading zeroes a
+    literal search (``searches_literals``), the certain size counts only where Rust compiles all of the pattern: one
+    anchored at either end, one without what ``_LITERAL_SEARCH`` reads, or one whose every branch holds an atom of a
+    kind outside any group, whose many characters leave no literal Rust could search alone. It does not model what
+    Rust compiles to nothing: a repetition of no copy (``\w{120}\w{120}{0}``) and a part that matches nothing
+    (``x(?:[^\s\S]\w{120}\w{120})?``). A pattern with a group that turns Unicode off, where ``\w`` and ``.`` are
+    ASCII, is not read.
     """
     if _compiled(_ASCII_FLAG_GROUP).search(pattern) is not None:
         return False
-    _, alone, certain, held = _SizeScan(pattern).alternation()
+    _, alone, certain, held = _SizeScan(pattern, reading).alternation()
     if (
-        not held
+        reading.searches_literals
+        and not held
         and _compiled(_ANCHORED).search(pattern) is None
         and _compiled(_LITERAL_SEARCH).search(pattern) is not None
     ):
         certain = 0
-    return alone >= _SIZE_LIMIT or certain >= _CERTAIN_LIMIT
+    return (reading.reads_alone and alone >= _SIZE_LIMIT) or certain >= reading.limit
+
+
+def _exceeds_compiled_size(pattern: str) -> bool:
+    """Return whether Rust refuses a pattern for its compiled size on every supported release (``_LOOSE``).
+
+    A lower bound of what Rust compiles (``_CERTAIN_THRESHOLDS``, ``_CERTAIN_LIMIT``), which leaves a pattern that
+    passes the limit by what it does not count to fail at import.
+    """
+    return _passes_size_limit(pattern, _LOOSE)
+
+
+@cache
+def may_exceed_size_limit(pattern: str) -> bool:
+    """Return whether Rust may refuse a pattern for its compiled size on some supported release (``_STRICT``).
+
+    The pattern is read in the form Rust reads (``_TokenScan``'s ``compact``): a verbose pattern without its whitespace
+    and comments. A pattern the token scan does not read, such as one with a scoped ``(?x:...)``, is not read.
+    """
+    return (tokens := _scan_tokens(pattern, read_verbose=True)) is not None and _passes_size_limit(
+        tokens.compact, _STRICT
+    )
 
 
 def pattern_engine(pattern: str, *, row: EngineRow, compiled: bool = True) -> PatternEngine | None:
@@ -878,6 +1286,25 @@ def pattern_engine(pattern: str, *, row: EngineRow, compiled: bool = True) -> Pa
     return "surrogate" if holds_lone_surrogate(pattern) else "default"
 
 
+def asks_python_engine(engine: PatternEngine | None) -> TypeIs[Literal["python"]]:
+    """Return whether a pattern that asks ``engine`` of its config (``pattern_engine``) needs Python's ``re``.
+
+    Its syntax needs the engine (``python``): the config selects ``python-re`` for it whatever else it builds, and a
+    pattern ``re.compile`` wraps runs on Python's ``re`` whatever the config.
+    """
+    return engine == "python"
+
+
+def asks_surrogate_engine(engine: PatternEngine | None) -> TypeIs[Literal["surrogate"]]:
+    """Return whether a pattern that asks ``engine`` holds a lone surrogate the default engine reads as U+FFFD."""
+    return engine == "surrogate"
+
+
+def runs_on_default_engine(engine: PatternEngine | None) -> TypeIs[Literal["default"]]:
+    """Return whether the default engine runs a pattern that asks ``engine`` as written, and it asks for no other."""
+    return engine == "default"
+
+
 def _rust_rejects(pattern: str) -> bool:
     """Return whether Rust rejects a pattern for certain: a lookaround, syntax the scan reports, or a class left open.
 
@@ -885,9 +1312,7 @@ def _rust_rejects(pattern: str) -> bool:
     """
     return has_lookaround(pattern) or (
         (scan := scan_regex_syntax(pattern)) is not None
-        and (
-            scan[0] or cast("tuple[bool, tuple[int, int], int, bool]", _scan_tokens(pattern, read_verbose=False))[2] > 0
-        )
+        and (scan[0] or cast("_TokenScan", _scan_tokens(pattern, read_verbose=False)).depth > 0)
     )
 
 
@@ -965,7 +1390,7 @@ def control_escapes_keep_meaning(pattern: str) -> bool:
 
 def is_portable_pattern(pattern: str) -> bool:
     """Return whether a pattern runs on the default regex engine of every supported pydantic (row ``adapter``)."""
-    return pattern_engine(pattern, row="adapter") == "default"
+    return runs_on_default_engine(pattern_engine(pattern, row="adapter"))
 
 
 _REGEX_META_CHARACTERS: Final = frozenset(r"\.^$*+?{}[]|()")

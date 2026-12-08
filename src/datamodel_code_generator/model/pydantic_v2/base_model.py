@@ -36,7 +36,11 @@ from datamodel_code_generator._model_keys import (
 from datamodel_code_generator._python_syntax import call_text, holds_lone_surrogate, subscript_text
 from datamodel_code_generator._reference_graph import EdgeKind
 from datamodel_code_generator._regex_syntax import (
+    asks_python_engine,
+    asks_surrogate_engine,
+    may_exceed_size_limit,
     pattern_engine,
+    runs_on_default_engine,
     selects_python_engine,
 )
 from datamodel_code_generator._requirements import CONFIG_KEY_REQUIREMENTS, REQUIREMENTS, form_path
@@ -82,6 +86,7 @@ from datamodel_code_generator.model.base import (
     _base_walk,
     _builtin_renderer,
     _class_body_fields,
+    _constraint_owner,
     _default_state,
     _find_base_classes,
     _get_template_with_custom_dir,
@@ -772,7 +777,7 @@ def _pattern_needs_holder_engine(
 
     if not issubclass(root_type, TypeAliasBase) or not alias_keeps_string_pattern(pattern, target_pydantic):
         return False
-    return pattern_engine(pattern, row="model") != "default"
+    return not runs_on_default_engine(pattern_engine(pattern, row="model"))
 
 
 def _remove_compiled_pattern_metadata(args: _FieldArguments) -> None:
@@ -894,7 +899,7 @@ class DataModelField(_PydanticBaseDataModelField):
         return call is not None and any(
             argument.name == "pattern"
             and isinstance(pattern := argument.value, str)
-            and pattern_engine(pattern, row="model") == "python"
+            and asks_python_engine(pattern_engine(pattern, row="model"))
             for argument in call.kwargs
         )
 
@@ -918,7 +923,7 @@ class DataModelField(_PydanticBaseDataModelField):
             minimum = REQUIREMENTS["pydantic.encoded_text_constraints"].minimum
             messages.append(
                 f"Pydantic before {minimum} does not check {', '.join(checked)} on "
-                f"base64 text, so {self._constraint_owner} checks {for_count(len(checked), 'it', 'them')} only on "
+                f"base64 text, so {_constraint_owner(self)} checks {for_count(len(checked), 'it', 'them')} only on "
                 f"Pydantic {minimum} or later."
             )
         return " ".join(message for message in messages if message) or None
@@ -1381,7 +1386,7 @@ def _model_pattern_engine(pattern: str, data_type: DataType, field: DataModelFie
 
 def _needs_python_regex_engine(pattern: str, data_type: DataType, field: DataModelFieldBase) -> bool:
     """Return whether the syntax of a pattern emitted for ``field`` needs Python's ``re``."""
-    return _model_pattern_engine(pattern, data_type, field) == "python"
+    return asks_python_engine(_model_pattern_engine(pattern, data_type, field))
 
 
 if TYPE_CHECKING:
@@ -2021,7 +2026,7 @@ def _select_surrogate_regex_engines(models: list[DataModel], alias_users: type[D
         model
         for model in models
         if isinstance(model, TypeAliasBase)
-        and any(engine == "surrogate" for _, engine in _alias_pattern_engines(model))
+        and any(asks_surrogate_engine(engine) for _, engine in _alias_pattern_engines(model))
     ]
     reached = _reaching_aliases(models, surrogate_aliases) if surrogate_aliases else set()
     takers: defaultdict[int, list[_PydanticV2Model]] = defaultdict(list)
@@ -2035,12 +2040,12 @@ def _select_surrogate_regex_engines(models: list[DataModel], alias_users: type[D
             pattern
             for scope in model._surrogate_pattern_scopes()  # noqa: SLF001
             for pattern, engine in _pattern_engines(scope)
-            if engine == "surrogate"
+            if asks_surrogate_engine(engine)
         ]
         if not (own or through_alias):
             continue
         engines = list(_config_pattern_engines(model))
-        if any(engine == "python" for _, engine in engines):
+        if any(asks_python_engine(engine) for _, engine in engines):
             continue
         family = reach((model,), lambda current: takers[id(current)], key=id)
         blocker = next(
@@ -2048,20 +2053,71 @@ def _select_surrogate_regex_engines(models: list[DataModel], alias_users: type[D
                 pattern
                 for member in family
                 for pattern, engine in (engines if member is model else _config_pattern_engines(member))
-                if engine == "default"
+                if runs_on_default_engine(engine)
             ),
             None,
         )
         if blocker is None:
             _select_python_engine(model, through_alias=through_alias)
             continue
-        surrogate = next(chain(own, (pattern for pattern, engine in engines if engine == "surrogate")))
+        surrogate = next(chain(own, (pattern for pattern, engine in engines if asks_surrogate_engine(engine))))
         warn(
             f"Pydantic's default regex engine reads the lone surrogate in the pattern {stable_repr(surrogate)} as "
             f"U+FFFD, so {model.class_name} accepts text the schema rejects: its config keeps that engine for the "
             f"pattern {stable_repr(blocker)}, which Python's engine reads otherwise.",
             stacklevel=2,
         )
+
+
+def _warn_about_pattern_sizes(models: list[DataModel], python_engine: Collection[int]) -> None:
+    """Warn once per field whose string patterns Pydantic's default regex engine may refuse for their size (#6909).
+
+    The config a model applies builds the patterns of the model, of the bases it inherits and of the type aliases it
+    reaches (``_config_scopes``); a type alias that no model reaches is built with the default config of its use. A
+    config that selects ``python-re`` (``python_engine``, by ``id``) builds them with Python's ``re``, as it does a
+    pattern ``re.compile`` wraps, so only the string patterns a config keeping the default engine builds count
+    (``may_exceed_size_limit``), and of them only those Rust reads: one whose syntax Rust rejects
+    (``asks_python_engine``) fails for that on every release. The output writes them as given; the warning names each as
+    plain text, whatever form the output writes it in.
+    """
+    aliases = {id(alias) for alias in _type_aliases(models)}
+    sized = [
+        (model, field, patterns)
+        for model in models
+        for field in model.fields
+        if (
+            patterns := list(
+                dict.fromkeys(
+                    str(pattern)
+                    for pattern, engine in _pattern_engines(
+                        (field,),
+                        include_compiled=False,
+                        counts=alias_pattern_counter(model) if id(model) in aliases else _counts_every_pattern,
+                    )
+                    if not asks_python_engine(engine) and may_exceed_size_limit(pattern)
+                )
+            )
+        )
+    ]
+    if not sized:
+        return
+    reached: set[int] = set()
+    built: set[int] = set()
+    for model in models:
+        if isinstance(model, _PydanticV2Model):
+            scopes = {id(current) for current, _ in _config_scopes(model)}
+            reached |= scopes
+            if id(model) not in python_engine:
+                built |= scopes
+    for model, field, patterns in sized:
+        if id(model) in built or (id(model) in aliases and id(model) not in reached):
+            warn(
+                f"Pydantic may refuse {for_count(len(patterns), 'the pattern', 'the patterns')} "
+                f"{', '.join(map(stable_repr, patterns))} of {_constraint_owner(field)}: "
+                f"{for_count(len(patterns), 'its', 'their')} compiled size may pass the limit of Pydantic's default "
+                "regex engine from Pydantic 2.10 on, if not earlier.",
+                stacklevel=2,
+            )
 
 
 def _explicit_alias_conflicts_with_pydantic(field: DataModelFieldBase, name: str) -> bool:
@@ -2160,7 +2216,9 @@ class _PydanticV2Model(DataModel):
         bases keep their output (#7452). With ``--merge-config-of-generated-bases`` a base whose own config applies the
         default engine is not marked either, nor what the model reaches only through it: the model redeclares its
         fields the same way, and the base keeps its patterns (#7579). Row
-        ``legacy-python-engine-marks-every-built-base``: without it every base is marked.
+        ``legacy-python-engine-marks-every-built-base``: without it every base is marked. A string pattern that a config
+        keeping the default engine builds and that Pydantic may refuse for its compiled size gets a warning
+        (``_warn_about_pattern_sizes``), decided on the config of each model, not on those marks.
 
         Then a model whose final field types hold a class that Pydantic builds only with ``arbitrary_types_allowed``
         allows it (``_allow_arbitrary_types``). With ``--merge-config-of-generated-bases`` a model with generated bases
@@ -2178,8 +2236,10 @@ class _PydanticV2Model(DataModel):
         for_bases: set[int] = set()
         cls._select_engines_for_bases(models, for_bases)
         built: dict[int, DataModel] = {}
+        python_engine: set[int] = set()
         for model in models:
             if isinstance(model, _PydanticV2Model) and model._builds_patterns_with_python_engine():  # noqa: SLF001
+                python_engine.add(id(model))
                 if id(model) in for_bases:
                     built[id(model)] = model
                     continue
@@ -2191,6 +2251,7 @@ class _PydanticV2Model(DataModel):
             for field in current.fields:
                 field.invalidate_semantic_caches()
         cls._redeclare_rejected_patterns(models, for_bases, built)
+        _warn_about_pattern_sizes(models, python_engine)
         cls._allow_arbitrary_types(models)
         cls._merge_extra_of_bases(models)
         cls._store_inherited_configs(models)

@@ -1,0 +1,10 @@
+Pydantic may refuse the pattern '^[\\w-]{1,212}$' of Slug: its compiled size may pass the limit of Pydantic's default regex engine from Pydantic 2.10 on, if not earlier.
+Pydantic may refuse the pattern '^\\d{1,2100}$' of Digits: its compiled size may pass the limit of Pydantic's default regex engine from Pydantic 2.10 on, if not earlier.
+Pydantic may refuse the pattern '(?x)^ [\\w-]{1,212} $' of VerboseSlug: its compiled size may pass the limit of Pydantic's default regex engine from Pydantic 2.10 on, if not earlier.
+Pydantic may refuse the pattern '(?x)^[\\w -]{1,212}$' of SpacedSlug: its compiled size may pass the limit of Pydantic's default regex engine from Pydantic 2.10 on, if not earlier.
+Pydantic may refuse the pattern '^\\p{L}{1,250}$' of Name: its compiled size may pass the limit of Pydantic's default regex engine from Pydantic 2.10 on, if not earlier.
+Pydantic may refuse the pattern '^[\\w-]{1,212}$' of Profile.handle: its compiled size may pass the limit of Pydantic's default regex engine from Pydantic 2.10 on, if not earlier.
+Pydantic may refuse the pattern '^\\d{1,2100}$' of Profile.tags: its compiled size may pass the limit of Pydantic's default regex engine from Pydantic 2.10 on, if not earlier.
+Pydantic may refuse the pattern '^\\p{L}{1,250}$' of Account.name: its compiled size may pass the limit of Pydantic's default regex engine from Pydantic 2.10 on, if not earlier.
+Pydantic may refuse the pattern '^[\\w-]{1,212}$' of Account.slug: its compiled size may pass the limit of Pydantic's default regex engine from Pydantic 2.10 on, if not earlier.
+Pydantic may refuse the pattern '^[\\w-]{1,212}$' of SizeBase.slug: its compiled size may pass the limit of Pydantic's default regex engine from Pydantic 2.10 on, if not earlier.
