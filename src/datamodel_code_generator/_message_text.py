@@ -4,12 +4,14 @@ A message lists items with a conjunction (``english_list``), names the first ite
 there are (``listed_with_more``), writes a word or a counted noun in its form for a number (``for_count``,
 ``counted``), names an extra of the generator or the pip command that installs it (``extra_requirement``,
 ``install_command``), a text report wraps a paragraph into lines (``wrapped_lines``), and a message writes text that may
-hold a lone surrogate, such as a schema location, as a stream can print it (``printable_text``). The module imports
-only the standard library, so every layer can import it.
+hold a lone surrogate, such as a schema location, as a stream can print it (``printable_text``). Whether the package of
+an extra is installed is read in one place (``is_installed``), and a feature whose package is not installed raises the
+error naming its extra (``require_extra``). The module imports only the standard library, so every layer can import it.
 """
 
 from __future__ import annotations
 
+from importlib import import_module
 from textwrap import wrap
 from typing import TYPE_CHECKING, Literal, TypeAlias
 
@@ -25,8 +27,10 @@ __all__ = [
     "extra_requirement",
     "for_count",
     "install_command",
+    "is_installed",
     "listed_with_more",
     "printable_text",
+    "require_extra",
     "wrapped_lines",
 ]
 
@@ -88,6 +92,31 @@ def install_command(extra: str, *, row: InstallRow = "code") -> str:
     """
     command = f"pip install '{extra_requirement(extra)}'"
     return command if row == "plain" else f"`{command}`"
+
+
+def is_installed(package: str) -> bool:
+    """Return whether ``package``, which an extra of the generator installs, can be imported.
+
+    A package that is installed but imports a module that is not raises that module's ``ModuleNotFoundError``.
+    """
+    try:
+        import_module(package)
+    except ModuleNotFoundError as exc:
+        if exc.name != package:
+            raise
+        return False
+    return True
+
+
+def require_extra(package: str, use: str) -> None:
+    """Raise the error naming the extra that installs ``package`` when it is not installed; ``use`` is what needs it.
+
+    The error is the ``ModuleNotFoundError`` of ``package`` with the pip command of the extra of the same name:
+    ``Please run `pip install 'datamodel-code-generator[genson]'` to <use>.``
+    """
+    if not is_installed(package):
+        msg = f"Please run {install_command(package)} to {use}."
+        raise ModuleNotFoundError(msg, name=package)
 
 
 def wrapped_lines(text: str, indent: str, subsequent_indent: str | None = None) -> list[str]:

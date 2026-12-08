@@ -3749,7 +3749,7 @@ def test_formatter_transitive_import_error_is_not_reported_as_missing(
         msg = "No module named 'formatter_dependency'"
         raise ModuleNotFoundError(msg, name="formatter_dependency")
 
-    monkeypatch.setattr(format_module, "import_module", fake_import_module)
+    monkeypatch.setattr("datamodel_code_generator._message_text.import_module", fake_import_module)
 
     with pytest.raises(ModuleNotFoundError, match="formatter_dependency"):
         CodeFormatter(PythonVersionMin, formatters=[formatter])

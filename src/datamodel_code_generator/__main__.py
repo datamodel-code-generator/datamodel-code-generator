@@ -17,6 +17,7 @@ from datamodel_code_generator._debug import enable_debug_message
 from datamodel_code_generator._facade import generate
 from datamodel_code_generator._generation import _validate_generation_path_conflicts, get_version
 from datamodel_code_generator._generation_timestamp import current_timestamp
+from datamodel_code_generator._message_text import is_installed
 from datamodel_code_generator._shared_types import (
     Error,
     InvalidClassNameError,
@@ -278,9 +279,16 @@ def _command_header(args: Sequence[str]) -> str:
 signal.signal(signal.SIGINT, sig_int_handler)
 
 
-def _unsupported_black_message(python_version: PythonVersion) -> str:
-    from datamodel_code_generator.format import unsupported_black_message  # noqa: PLC0415
+def _black_target_refusal(python_version: PythonVersion) -> str | None:
+    """Return the refusal of a target Python version the installed black cannot format, none where black formats it.
 
+    Without black there is no installed version to refuse: the run reaches the formatter, whose error names the extra
+    that installs black.
+    """
+    from datamodel_code_generator.format import _is_formatter_available, unsupported_black_message  # noqa: PLC0415
+
+    if not _is_formatter_available(Formatter.BLACK) or is_supported_in_black(python_version):
+        return None
     return unsupported_black_message(python_version)
 
 
@@ -1353,8 +1361,8 @@ def _apply_model_run_options(config: Config) -> Exit | None:
     """
     record: RunOptions = config._run_options  # noqa: SLF001
     uses_black_formatter = config.formatters is None or Formatter.BLACK in config.formatters
-    if uses_black_formatter and not is_supported_in_black(config.target_python_version):
-        print(_unsupported_black_message(config.target_python_version), file=sys.stderr)
+    if uses_black_formatter and (refusal := _black_target_refusal(config.target_python_version)) is not None:
+        print(refusal, file=sys.stderr)
         return Exit.ERROR
 
     if config.debug:
@@ -2060,10 +2068,12 @@ def _main(
     """
     _reset_namespace(namespace)
 
-    if "_ARGCOMPLETE" in os.environ:  # pragma: no cover
-        import argcomplete  # noqa: PLC0415
+    if "_ARGCOMPLETE" in os.environ:
+        if is_installed("argcomplete"):  # pragma: no cover - argcomplete answers the shell and ends the process
+            import argcomplete  # noqa: PLC0415
 
-        argcomplete.autocomplete(arg_parser)
+            argcomplete.autocomplete(arg_parser)
+        return Exit.ERROR
 
     if args is None:
         args = sys.argv[1:]

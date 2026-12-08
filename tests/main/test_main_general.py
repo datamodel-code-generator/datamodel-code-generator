@@ -99,6 +99,7 @@ from tests.main.conftest import (
     DATA_PATH,
     DEFAULT_VALUES_DATA_PATH,
     GRAPHQL_DATA_PATH,
+    JSON_DATA_PATH,
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
     PROTOBUF_DATA_PATH,
@@ -115,6 +116,8 @@ from tests.main.conftest import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from pytest_mock import MockerFixture
 
     from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
@@ -6316,6 +6319,184 @@ def test_black_without_target_support_names_black_requirement(
             output=output_file,
             target_python_version=PythonVersion.PY_315,
         )
+
+
+@pytest.mark.parametrize("entrypoint", ["cli", "api"])
+@pytest.mark.parametrize(
+    ("missing", "formatters", "message"),
+    [
+        pytest.param(
+            ("black", "isort"),
+            None,
+            "black and isort are not installed but were requested as output formatters. Install them "
+            "(datamodel-code-generator[black,isort]), or use the built-in formatter with --formatters builtin "
+            "(formatters=[Formatter.BUILTIN] in the Python API).",
+            id="default-formatters",
+        ),
+        pytest.param(
+            ("black",),
+            [Formatter.BLACK],
+            "black is not installed but was requested as an output formatter. Install it "
+            "(datamodel-code-generator[black]), or use the built-in formatter with --formatters builtin "
+            "(formatters=[Formatter.BUILTIN] in the Python API).",
+            id="black",
+        ),
+    ],
+)
+def test_missing_formatter_names_its_extra(
+    entrypoint: str,
+    missing: tuple[str, ...],
+    formatters: list[Formatter] | None,
+    message: str,
+    missing_packages: Callable[..., None],
+    output_file: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Test the CLI and generate() name the extra of a requested formatter that is not installed."""
+    missing_packages(*missing)
+    if entrypoint == "cli":
+        formatter_args = [] if formatters is None else ["--formatters", *(formatter.value for formatter in formatters)]
+        run_main_with_args(
+            [
+                "--input",
+                str(JSON_SCHEMA_DATA_PATH / "simple_string.json"),
+                "--input-file-type",
+                "jsonschema",
+                "--output",
+                str(output_file),
+                *formatter_args,
+            ],
+            expected_exit=Exit.ERROR,
+            capsys=capsys,
+            expected_stderr_contains=f"ImportError: {message}\n",
+            use_builtin_default_formatter=False,
+        )
+        return
+    with pytest.raises(ImportError, match=f"^{re.escape(message)}$"):
+        generate(
+            JSON_SCHEMA_DATA_PATH / "simple_string.json",
+            input_file_type=InputFileType.JsonSchema,
+            output=output_file,
+            formatters=formatters,
+        )
+
+
+@pytest.mark.parametrize("entrypoint", ["cli", "api"])
+def test_missing_genson_names_its_extra(
+    entrypoint: str,
+    missing_packages: Callable[..., None],
+    output_file: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Test the CLI and generate() name the genson extra for data input when Genson is not installed."""
+    missing_packages("genson")
+    message = (
+        "Please run `pip install 'datamodel-code-generator[genson]'` to generate from JSON, YAML, CSV or dict data."
+    )
+    if entrypoint == "cli":
+        run_main_and_assert(
+            input_path=JSON_DATA_PATH / "pet.json",
+            output_path=output_file,
+            input_file_type="json",
+            expected_exit=Exit.ERROR,
+            output_should_not_exist=True,
+            capsys=capsys,
+            expected_stderr_contains=f"ModuleNotFoundError: {message}\n",
+        )
+        return
+    with pytest.raises(ModuleNotFoundError, match=f"^{re.escape(message)}$"):
+        generate({"name": "dog", "age": 2}, input_file_type=InputFileType.Dict, output=output_file)
+
+
+@pytest.mark.parametrize("entrypoint", ["cli", "api"])
+@pytest.mark.parametrize(
+    "template_source",
+    [pytest.param("templates_extensions", id="root-template"), pytest.param(None, id="no-root-template")],
+)
+def test_missing_jinja2_names_its_extra(
+    entrypoint: str,
+    template_source: str | None,
+    missing_packages: Callable[..., None],
+    output_file: Path,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Test the CLI and generate() name the jinja2 extra for a custom template directory when Jinja2 is not installed.
+
+    A directory overriding the model's own template and one that does not each load Jinja2 first.
+    """
+    templates = tmp_path / "templates"
+    if template_source is None:
+        templates.mkdir()
+    else:
+        shutil.copytree(DATA_PATH / template_source, templates)
+    missing_packages("jinja2")
+    message = "Please run `pip install 'datamodel-code-generator[jinja2]'` to render custom templates."
+    if entrypoint == "cli":
+        run_main_and_assert(
+            input_path=JSON_SCHEMA_DATA_PATH / "simple_string.json",
+            output_path=output_file,
+            input_file_type="jsonschema",
+            extra_args=["--custom-template-dir", str(templates)],
+            expected_exit=Exit.ERROR,
+            output_should_not_exist=True,
+            capsys=capsys,
+            expected_stderr_contains=f"ModuleNotFoundError: {message}\n",
+        )
+        return
+    with pytest.raises(ModuleNotFoundError, match=f"^{re.escape(message)}$"):
+        generate(
+            JSON_SCHEMA_DATA_PATH / "simple_string.json",
+            input_file_type=InputFileType.JsonSchema,
+            output=output_file,
+            custom_template_dir=templates,
+        )
+
+
+def test_missing_jinja2_names_its_extra_for_client_templates(
+    missing_packages: Callable[..., None],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Test a client run names the jinja2 extra when a client template is the first template Jinja2 would render.
+
+    An API without schemas renders no model, so the client's template override loads Jinja2 first.
+    """
+    monkeypatch.chdir(tmp_path)
+    Path("api.yaml").write_text(
+        "openapi: 3.0.3\ninfo:\n  title: Ping\n  version: '1'\nservers:\n  - url: https://example.com\n"
+        "paths:\n  /ping:\n    get:\n      operationId: ping\n      responses:\n        '204':\n"
+        "          description: No content\n",
+        encoding="utf-8",
+    )
+    (templates := Path("templates", "client")).mkdir(parents=True)
+    (templates / "readme.jinja2").write_text("Ping client\n", encoding="utf-8")
+    missing_packages("jinja2")
+    message = "Please run `pip install 'datamodel-code-generator[jinja2]'` to render custom templates."
+    run_main_and_assert(
+        input_path=Path("api.yaml"),
+        output_path=Path("models.py"),
+        input_file_type="openapi",
+        extra_args=[
+            *("--openapi-scopes", "schemas", "api", "--formatters", "builtin"),
+            *("--generate-client", "httpx2", "--client-package", "client", "--client-model-package", "models"),
+            *("--client-output", "client", "--custom-template-dir", "templates", "--disable-timestamp"),
+        ],
+        expected_exit=Exit.ERROR,
+        output_should_not_exist=True,
+        capsys=capsys,
+        expected_stderr_contains=f"ModuleNotFoundError: {message}\n",
+    )
+
+
+def test_missing_argcomplete_ends_completion_quietly(
+    missing_packages: Callable[..., None], monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Test a shell completion request without argcomplete ends at once, without output, before parsing arguments."""
+    missing_packages("argcomplete")
+    monkeypatch.setenv("_ARGCOMPLETE", "1")
+    run_main_with_args(["--help"], expected_exit=Exit.ERROR, capsys=capsys, assert_no_stderr=True)
 
 
 def test_ruff_batch_formatting_directory(output_dir: Path) -> None:
