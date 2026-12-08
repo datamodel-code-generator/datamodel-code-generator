@@ -49,4 +49,5 @@ covers = [
 input = ["tests/data/openapi/keep_singular_words_in_item_names.yaml"]
 backends = ["pydantic_v2.BaseModel"]
 options = [[]]
+requires = ["inflect==7.6.0"]
 match = "^\\[warning\\] added builtins\\.FutureWarning: Item model names will no longer come from the installed inflect"
