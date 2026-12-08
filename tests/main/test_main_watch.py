@@ -334,6 +334,9 @@ def _wait_for_watch_cli(
     the coverage tracer takes seconds on a loaded runner.
     """
     end = time.monotonic() + (WATCH_CLI_TIMEOUT_SECONDS if timeout is None else timeout)
+    if isinstance(condition, _OutputCondition) and change is None:
+        msg = "an output condition waits for the Done line of a change: pass the write as change="
+        raise TypeError(msg)
     seen = _completed_generations(stdout_lines)
     files_hold = False
     pending_change = change
@@ -661,6 +664,16 @@ def test_wait_for_watch_cli_waits_for_a_stream_part_that_arrives_after_the_done_
             timer.join()
 
     assert file_reads == [1]
+
+
+def test_wait_for_watch_cli_refuses_an_output_condition_without_a_change(tmp_path: Path) -> None:
+    """A write made before the wait may finish its generation first: an output condition needs the write as change."""
+    process = subprocess.Popen([sys.executable, "-c", "pass"], text=True)
+    try:
+        with pytest.raises(TypeError, match="pass the write as change="):
+            _wait_for_watch_cli(process, [], [], _file_contains(tmp_path / "output.py", "ready"), "a regeneration")
+    finally:
+        process.wait()
 
 
 @pytest.mark.allow_direct_assert("counts the attempts the helper made before the change went through")
@@ -3854,13 +3867,17 @@ def test_watch_cli_recovers_when_missing_alias_configuration_is_created(tmp_path
             lambda: _lines_contain(stderr_lines, "Unable to load alias mapping"),
             "the missing aliases replan to fail",
         )
-        aliases_file.write_text('{"name": "first_name"}\n', encoding="utf-8")
+
+        def create_aliases() -> None:
+            aliases_file.write_text('{"name": "first_name"}\n', encoding="utf-8")
+
         _wait_for_watch_cli(
             process,
             stdout_lines,
             stderr_lines,
             _file_contains(output_file, "first_name: str"),
             "the created aliases file to recover generation",
+            change=create_aliases,
         )
         assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
     finally:
@@ -3897,13 +3914,17 @@ def test_watch_cli_recovers_when_missing_custom_formatter_is_created(
             lambda: _lines_contain(stderr_lines, "No module named 'future_formatter'"),
             "the missing custom formatter generation to fail",
         )
-        shutil.copyfile(WATCH_DATA_PATH.parent / "python/custom_formatters/reloadable_watch.py", formatter_file)
+
+        def create_formatter() -> None:
+            shutil.copyfile(WATCH_DATA_PATH.parent / "python/custom_formatters/reloadable_watch.py", formatter_file)
+
         _wait_for_watch_cli(
             process,
             stdout_lines,
             stderr_lines,
             _file_contains(output_file, 'formatter_revision = "initial"'),
             "the created custom formatter to recover generation",
+            change=create_formatter,
         )
         assert_output(output_file.read_text(encoding="utf-8"), suffix=".py")
     finally:
