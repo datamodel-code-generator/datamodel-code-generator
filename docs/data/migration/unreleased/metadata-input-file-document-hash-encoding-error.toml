@@ -1,0 +1,18 @@
+[[change]]
+id = "metadata-input-file-document-hash-encoding-error"
+category = "notice"
+title = "The encoding error of a model metadata file that its output encoding cannot hold names the position the shorter source_ref # gives"
+summary = "The error that --emit-model-metadata (and generate_with_metadata()) shows when the metadata holds a character the output encoding cannot encode names the position of that character in the metadata. The source_ref of a single input file's document is written as # now, so a character after it sits earlier. Only the position in the message moves."
+refs = ["#7897", "#7889"]
+kind = "error"
+action = "none"
+source = "release-note"
+covers = [
+    "api_generation/target_generation/target_render[encoding-errors].txt",
+]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/unencodable_title.json"]
+backends = ["pydantic_v2.BaseModel"]
+options = [["--encoding", "latin-1", "--emit-model-metadata", "model-map.json", "--disable-timestamp"]]
+match = "position"

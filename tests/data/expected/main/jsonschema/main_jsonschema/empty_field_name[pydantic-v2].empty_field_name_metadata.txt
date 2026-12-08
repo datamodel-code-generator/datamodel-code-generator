@@ -5,7 +5,7 @@
       "class_name": "RequiredEmpty",
       "name": "RequiredEmpty",
       "module": "",
-      "source_ref": "empty_field_name.json#/$defs/RequiredEmpty",
+      "source_ref": "#/$defs/RequiredEmpty",
       "source_path": [
         "$defs",
         "RequiredEmpty"
@@ -32,7 +32,7 @@
       "class_name": "OptionalEmpty",
       "name": "OptionalEmpty",
       "module": "",
-      "source_ref": "empty_field_name.json#/$defs/OptionalEmpty",
+      "source_ref": "#/$defs/OptionalEmpty",
       "source_path": [
         "$defs",
         "OptionalEmpty"
@@ -59,7 +59,7 @@
       "class_name": "AllOfRequiredEmpty",
       "name": "AllOfRequiredEmpty",
       "module": "",
-      "source_ref": "empty_field_name.json#/$defs/AllOfRequiredEmpty",
+      "source_ref": "#/$defs/AllOfRequiredEmpty",
       "source_path": [
         "$defs",
         "AllOfRequiredEmpty"
@@ -86,7 +86,7 @@
       "class_name": "AllOfOverrideEmpty",
       "name": "AllOfOverrideEmpty",
       "module": "",
-      "source_ref": "empty_field_name.json#/$defs/AllOfOverrideEmpty",
+      "source_ref": "#/$defs/AllOfOverrideEmpty",
       "source_path": [
         "$defs",
         "AllOfOverrideEmpty"
@@ -106,7 +106,7 @@
       "class_name": "ReadWriteEmptyRequest",
       "name": "ReadWriteEmptyRequest",
       "module": "",
-      "source_ref": "empty_field_name.json#/$defs/ReadWriteEmpty",
+      "source_ref": "#/$defs/ReadWriteEmpty",
       "source_path": [
         "$defs",
         "ReadWriteEmpty"
@@ -133,7 +133,7 @@
       "class_name": "ReadWriteEmptyResponse",
       "name": "ReadWriteEmptyResponse",
       "module": "",
-      "source_ref": "empty_field_name.json#/$defs/ReadWriteEmpty",
+      "source_ref": "#/$defs/ReadWriteEmpty",
       "source_path": [
         "$defs",
         "ReadWriteEmpty"
@@ -160,7 +160,7 @@
       "class_name": "ReadWriteEmpty",
       "name": "ReadWriteEmpty",
       "module": "",
-      "source_ref": "empty_field_name.json#/$defs/ReadWriteEmpty",
+      "source_ref": "#/$defs/ReadWriteEmpty",
       "source_path": [
         "$defs",
         "ReadWriteEmpty"
@@ -194,7 +194,7 @@
       "class_name": "EmptyFieldRoot",
       "name": "EmptyFieldRoot",
       "module": "",
-      "source_ref": "empty_field_name.json#",
+      "source_ref": "#",
       "source_path": [],
       "title": "EmptyFieldRoot",
       "fields": [

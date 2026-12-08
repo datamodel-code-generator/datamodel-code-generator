@@ -79,7 +79,7 @@ ENCODING_ERRORS = pytest.mark.parametrize(
 )
 UNENCODABLE_METADATA_ERROR = (
     "Unable to encode output using encoding 'latin-1': "
-    "'latin-1' codec can't encode character '\\u6f22' in position 258: ordinal not in range(256)"
+    "'latin-1' codec can't encode character '\\u6f22' in position 236: ordinal not in range(256)"
 )
 
 ERROR_CASES: tuple[tuple[str, InputFileTypeLiteral, str], ...] = (

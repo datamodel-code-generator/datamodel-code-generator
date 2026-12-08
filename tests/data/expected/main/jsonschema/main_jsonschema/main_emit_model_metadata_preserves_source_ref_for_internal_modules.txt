@@ -5,7 +5,7 @@
       "class_name": "Friend",
       "name": "Friend",
       "module": "_internal",
-      "source_ref": "use_generic_base_class_circular.json#/$defs/Friend",
+      "source_ref": "#/$defs/Friend",
       "source_path": [
         "$defs",
         "Friend"
@@ -32,7 +32,7 @@
       "class_name": "Person",
       "name": "Person",
       "module": "_internal",
-      "source_ref": "use_generic_base_class_circular.json#/$defs/Person",
+      "source_ref": "#/$defs/Person",
       "source_path": [
         "$defs",
         "Person"
@@ -59,7 +59,7 @@
       "class_name": "Model",
       "name": "Model",
       "module": "model",
-      "source_ref": "use_generic_base_class_circular.json#",
+      "source_ref": "#",
       "source_path": [],
       "title": null,
       "fields": []
