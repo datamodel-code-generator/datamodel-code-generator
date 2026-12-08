@@ -1,0 +1,62 @@
+asyncapi: 3.0.0
+info:
+  title: Message trait headers in Multi Format Schema Objects merged
+  version: 1.0.0
+channels:
+  c:
+    address: c
+    messages:
+      inlineWrapper:
+        payload:
+          type: string
+        headers:
+          type: object
+          properties:
+            own:
+              type: string
+        traits:
+          - headers:
+              schemaFormat: application/schema+json;version=draft-07
+              schema:
+                type: object
+                properties:
+                  trace:
+                    type: string
+      refWrapper:
+        payload:
+          type: string
+        headers:
+          type: object
+          required:
+            - id
+          properties:
+            id:
+              type: integer
+        traits:
+          - headers:
+              $ref: '#/components/schemas/TraceHeaders'
+      ownWrapper:
+        payload:
+          type: string
+        headers:
+          schema:
+            type: object
+            properties:
+              retry:
+                type: boolean
+        traits:
+          - headers:
+              type: object
+              properties:
+                trace:
+                  type: string
+components:
+  schemas:
+    TraceHeaders:
+      schemaFormat: application/vnd.oai.openapi;version=3.0.0
+      schema:
+        type: object
+        properties:
+          traceId:
+            type: string
+            format: uuid

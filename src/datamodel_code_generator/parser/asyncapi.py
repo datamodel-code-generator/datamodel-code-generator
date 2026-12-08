@@ -17,6 +17,7 @@ from typing_extensions import Unpack, override
 from datamodel_code_generator._debug import snooper_to_methods
 from datamodel_code_generator._document_reader import (
     CHANNEL_OPERATIONS,
+    SCHEMA_OBJECT_KINDS,
     as_mapping,
     held_schema,
     schema_format_media_type,
@@ -241,6 +242,23 @@ def _check_multi_format_schema_object(raw_schema: YamlValue, path: list[str]) ->
             raise Error(msg) from error
         msg = f"AsyncAPI schemaFormat must be a string at {_path_to_string(path)}"
         raise Error(msg) from error
+
+
+def _held_schema_object(value: YamlValue) -> YamlValue:
+    """Return the schema object a Multi Format Schema Object holds where it is read as one, else ``value``.
+
+    That is a schema object or a boolean schema in an AsyncAPI, JSON Schema or OpenAPI ``schemaFormat`` (or none), as
+    ``_iter_schema_format_schemas`` reads it. A wrapper it refuses (no ``schema`` object, a ``schemaFormat`` that is no
+    string) or converts from another format, and any other value, is ``value`` itself.
+    """
+    if (
+        (held := held_schema(value)) is None
+        or not isinstance(schema := held[0], dict | bool)
+        or not isinstance(schema_format := as_mapping(value).get("schemaFormat"), str | None)
+        or schema_format_kind(schema_format or None) not in SCHEMA_OBJECT_KINDS
+    ):
+        return value
+    return schema
 
 
 def _unsupported_schema_format_error(schema_format: str, path: list[str]) -> Error:
@@ -484,8 +502,7 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
             and (wrapper := self._component_reference_target(raw_schema)) is not None
             and (hop := self._read_ref_object(raw_schema, set())) is not None
             and (wrapped := held_schema(wrapper.value, inherited_schema_format)) is not None
-            and schema_format_kind(wrapped[1] if isinstance(wrapped[1], str) else None)
-            in {"asyncapi", "jsonschema", "openapi"}
+            and schema_format_kind(wrapped[1] if isinstance(wrapped[1], str) else None) in SCHEMA_OBJECT_KINDS
         ):
             read_as = raw_schema if hop.path != wrapper.path else self._held_schema_reference(raw_schema, location)
             with self._asyncapi_context(hop.context):
@@ -501,7 +518,7 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
             location = location and location.child("schema")
 
         match schema_format_kind(schema_format):
-            case "asyncapi" | "jsonschema" | "openapi":
+            case kind if kind in SCHEMA_OBJECT_KINDS:
                 if not isinstance(raw_schema, (dict, bool)):
                     msg = (
                         f"AsyncAPI schemaFormat {stable_repr(schema_format or 'default AsyncAPI schema')} requires a "
@@ -667,7 +684,8 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         """Return the schemas of a message: its payload, its headers, those of its traits and its bindings.
 
         Under ``--merge-message-trait-headers`` the headers of a message with two or more sources of them are those of
-        its traits and its own merged in order (``_message_headers``); else row ``legacy-one-inline-trait-headers``.
+        its traits and its own merged in order (``_message_headers``), each read as a header schema is
+        (``_merged_header_layer``); else row ``legacy-one-inline-trait-headers``, where a single source is not read.
         """
         if (schemas := self._follow(message, name, seen_paths, self._iter_message_payload_schemas)) is not None:
             return schemas
@@ -685,7 +703,8 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
         trait_headers_name = None if "headers" in message else headers_name
         if self.config.merge_message_trait_headers and len(headers := self._message_headers(message)) > 1:
             trait_headers_name = None
-            if (merged := reduce(partial(_merge_patch, deref=self._dereferenced), headers)) is not None:
+            merged = reduce(partial(_merge_patch, deref=self._dereferenced), map(self._merged_header_layer, headers))
+            if merged is not None:
                 schemas.extend(self._merged_headers_schemas(headers_name, merged, message, path))
         else:
             schemas.extend(self._member_format_schemas(message, "headers", headers_name, path))
@@ -707,11 +726,21 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
 
         Under ``--merge-message-trait-headers`` they are merged in this order (``trait_layers``), a JSON Merge Patch
         each; a trait that is a reference is its target. The message's own headers win under AsyncAPI 2 as well (row
-        ``legacy-own-headers-win-v2``), where AsyncAPI 2 lets each trait's win over the message's.
+        ``legacy-own-headers-win-v2``), where AsyncAPI 2 lets each trait's win over the message's. The layers are as
+        written; only a message with two or more of them reads them (``_merged_header_layer``).
         """
         traits = (self._dereferenced(trait, siblings=True) for trait, _ in _iter_trait_items(message.get("traits"), []))
         layers = trait_layers(message, (trait for trait in traits if isinstance(trait, dict)), own_wins=True)
         return [layer["headers"] for layer in layers if "headers" in layer]
+
+    def _merged_header_layer(self, headers: YamlValue) -> YamlValue:
+        """Return the headers of a message or trait as they merge, where they are, else as written.
+
+        Read through references, a Multi Format Schema Object that holds a schema object merges as that schema
+        (``_held_schema_object``); any other value merges as written, and ``_merge_patch`` reads its references.
+        """
+        read = self._dereferenced(headers)
+        return headers if (held := _held_schema_object(read)) is read else held
 
     def _merged_headers_schemas(
         self, name: str, merged: YamlValue, message: dict[str, Any], path: list[str]

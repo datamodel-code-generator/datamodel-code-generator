@@ -1,0 +1,24 @@
+asyncapi: 3.0.0
+info:
+  title: Shared header schemas
+  version: 1.0.0
+channels: {}
+components:
+  schemas:
+    TraceWrapper:
+      schemaFormat: application/schema+json;version=draft-07
+      schema:
+        $ref: '#/components/schemas/TraceId'
+    TraceId:
+      type: object
+      required:
+        - traceId
+      properties:
+        traceId:
+          type: string
+          format: uuid
+    Unused:
+      type: object
+      properties:
+        x:
+          type: integer

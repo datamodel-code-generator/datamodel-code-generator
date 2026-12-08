@@ -1,0 +1,19 @@
+asyncapi: 3.0.0
+info:
+  title: A single header layer that is a reference to a mapped document
+  version: 1.0.0
+channels:
+  c:
+    address: c
+    messages:
+      ownMapped:
+        payload:
+          type: string
+        headers:
+          $ref: missing.yaml#/components/schemas/H
+      traitMapped:
+        payload:
+          type: string
+        traits:
+          - headers:
+              $ref: missing.yaml#/components/schemas/H
