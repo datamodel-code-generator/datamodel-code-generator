@@ -2,7 +2,7 @@
 id = "generate-with-metadata"
 category = "new-surface"
 title = "generate_with_metadata() returns the code with its model metadata"
-refs = ["#1"]
+refs = ["#7894"]
 surface = ["generate_with_metadata"]
 covers = [
     "main/generate_with_metadata/agrees_with_dynamic_module[any_of_root].json",
