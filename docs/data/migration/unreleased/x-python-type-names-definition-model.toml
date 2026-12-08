@@ -43,9 +43,9 @@ input = [
     "tests/data/jsonschema/x_python_type_names_definition_modular.json",
 ]
 backends = "*"
-options = [["--formatters", "builtin"]]
+options = "*"
 
 [[change.cells]]
 input = ["tests/data/openapi/x_python_type_names_definition.yaml"]
 backends = "*"
-options = [["--formatters", "builtin"]]
+options = "*"

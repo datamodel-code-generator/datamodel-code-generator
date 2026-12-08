@@ -1,0 +1,8 @@
+[[change]]
+id = "x-python-type-names-definition-model-input-count"
+category = "docs-text"
+title = "Schema files the payload test discovers after the x-python-type definition name cases"
+summary = "The count of discovered schema files grows by the inputs of the x-python-type texts that name a definition; the package writes the same output."
+covers = [
+    "main/payload_validation/cases_cover_discovered_schema_files.txt",
+]
