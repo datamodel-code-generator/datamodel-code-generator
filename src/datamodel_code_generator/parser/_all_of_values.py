@@ -1818,8 +1818,7 @@ def all_of_root_value_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSc
     null (``null_member``). Such a site keeps the model where a pattern of the intersection needs a regex engine of
     the models that use its type (``_patterns_need_holder_engine``): that engine would apply to their other
     patterns. Every site keeps its form where its value would move a pattern that selects a regex engine of the
-    model holding the field out of the type that holds it now (``drops_holder_engine_reference``), on every output for
-    a pattern that needs Python's ``re``.
+    model holding the field out of the type that holds it now (``drops_holder_engine_reference``).
     """
     obj, legacy, item_schemas = site.obj, _keeps(parser, "legacy-all-of-site-form"), not site.obj.is_array
     if (
@@ -1838,10 +1837,7 @@ def all_of_root_value_schema(parser: AllOfValuesHost, site: ValueSite) -> JsonSc
         return None
     refs = tuple(item.ref for item in obj.allOf if isinstance(item, JsonSchemaObject) and item.ref)
     if drops_holder_engine_reference(
-        parser,
-        refs,
-        written := _value_or_reference(parser, intersection, refs, item_schemas=item_schemas),
-        every_output=True,
+        parser, refs, written := _value_or_reference(parser, intersection, refs, item_schemas=item_schemas)
     ):
         return None
     value = all_of_site_schema(parser, obj, parts, written, null_member=legacy)
@@ -2125,9 +2121,7 @@ def patterns_need_holder_engine(parser: AllOfValuesHost, schema: JsonSchemaObjec
     return False
 
 
-def drops_holder_engine_reference(
-    parser: AllOfValuesHost, refs: Sequence[str], value: Mapping[str, object], *, every_output: bool = False
-) -> bool:
+def drops_holder_engine_reference(parser: AllOfValuesHost, refs: Sequence[str], value: Mapping[str, object]) -> bool:
     """Return whether the value written for an allOf site leaves out a referenced type whose pattern needs ``re``.
 
     Such a pattern selects a regex engine of the model that holds the field (``pattern_selects_holder_engine``),
@@ -2135,19 +2129,17 @@ def drops_holder_engine_reference(
     top or as an allOf member, while a part of the schema one of ``refs`` names holds such a pattern
     (``reference_value_parts``): the pattern would move from that type into the field. A value that writes an
     ``enum`` or ``const`` counts on every output, for a pattern that needs Python's ``re`` in row ``model``
-    (``pattern_engine``): its site keeps the referenced type rather than become an enum of other values. So does
-    any value with ``every_output``, the value of a site that keeps a model without fields otherwise
-    (``all_of_root_value_schema``).
+    (``pattern_engine``): its site keeps the referenced type rather than become an enum of other values.
     """
     members = value.get("allOf")
     if "$ref" in value or (
         isinstance(members, list) and any(isinstance(member, dict) and "$ref" in member for member in members)
     ):
         return False
-    every_output = every_output or "enum" in value or "const" in value
+    literals = "enum" in value or "const" in value
     return any(
         pattern_selects_holder_engine(parser, pattern)
-        or (every_output and pattern_engine(pattern, row="model") != "default")
+        or (literals and pattern_engine(pattern, row="model") != "default")
         for ref in refs
         for part in reference_value_parts(parser, ref) or ()
         if (pattern := part.pattern) is not None

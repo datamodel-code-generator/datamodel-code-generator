@@ -10,6 +10,9 @@ from msgspec import UNSET, Meta, Struct, UnsetType
 Branch: TypeAlias = Any
 
 
+Pair: TypeAlias = Annotated[str, Meta(max_length=5, pattern='^(?=x)x+$')]
+
+
 Slug: TypeAlias = Annotated[str, Meta(pattern='^[\\w-]{1,300}$')]
 
 
@@ -17,10 +20,6 @@ Base: TypeAlias = Annotated[str, Meta(pattern='^(?=x)x+$')]
 
 
 Limit: TypeAlias = Annotated[str, Meta(max_length=5)]
-
-
-class Pair(Struct):
-    pass
 
 
 class Model(Struct):

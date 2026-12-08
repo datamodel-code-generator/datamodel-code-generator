@@ -13,10 +13,6 @@ Branch1: TypeAlias = Annotated[str, Meta(max_length=5, pattern='^x+$')]
 Limit: TypeAlias = Annotated[str, Meta(max_length=5)]
 
 
-class Pair(Struct):
-    pass
-
-
 class Model(Struct):
     suffix: Annotated[str, Meta(pattern='^(?=x)x+$')] | UnsetType = UNSET
     slug: Annotated[str, Meta(min_length=2, pattern='^[\\w-]{1,300}$')] | UnsetType = (
@@ -24,5 +20,5 @@ class Model(Struct):
     )
     choice: Annotated[str, Meta(pattern='^(?=x)x+$')] | UnsetType = UNSET
     branch: Branch1 | int | UnsetType = UNSET
-    pair: Pair | UnsetType = UNSET
+    pair: Annotated[str, Meta(max_length=5, pattern='^(?=x)x+$')] | UnsetType = UNSET
     other: Annotated[str, Meta(pattern='^\\d+$')] | UnsetType = UNSET
