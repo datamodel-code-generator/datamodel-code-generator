@@ -1471,6 +1471,68 @@ def test_main_avro_root_record_type_overrides_write_one_class(
     )
 
 
+@pytest.mark.parametrize(
+    ("output_model_type", "extra_args", "model_name"),
+    [
+        pytest.param(
+            DataModelType.PydanticV2BaseModel,
+            ["--class-name", "Stop", "--class-name-prefix", "X"],
+            "Stop",
+            id="pydantic_v2",
+        ),
+        pytest.param(
+            DataModelType.DataclassesDataclass,
+            ["--class-name", "Stop", "--class-name-prefix", "X"],
+            "Stop",
+            id="dataclass",
+        ),
+        pytest.param(
+            DataModelType.MsgspecStruct, ["--class-name", "Stop", "--class-name-prefix", "X"], "Stop", id="msgspec"
+        ),
+        pytest.param(DataModelType.PydanticV2BaseModel, ["--class-name-prefix", "X"], "XStop", id="prefixed-root"),
+    ],
+)
+def test_main_avro_root_record_default_names_root_class(
+    output_file: Path, output_model_type: DataModelType, extra_args: list[str], model_name: str
+) -> None:
+    """Resolve a default that names the root record with the type overrides of the root class (#7812).
+
+    ``--class-name Stop`` names the root model apart from the prefix of the other classes, so the root is ``Stop`` and
+    its other records are ``XLeg``. A default of ``Stop`` found in the root (``next``) or in ``XLeg`` (``stop``) is a
+    value of the root class, whose ``day`` the override makes an int: the default holds ``0``, not a date.
+    """
+    run_main_and_assert(
+        input_path=AVRO_DATA_PATH / "root_record_default_names_root.avsc",
+        output_path=output_file,
+        input_file_type="avro",
+        extra_args=[
+            *extra_args,
+            "--output-model-type",
+            output_model_type.value,
+            "--type-overrides",
+            json.dumps({f"{model_name}.day": "builtins.int"}),
+            "--target-python-version",
+            "3.10",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+        ],
+        force_exec_validation=True,
+    )
+    if output_model_type == DataModelType.MsgspecStruct:
+        return
+    assert_generated_model_json_validation(
+        output_file,
+        module_name=f"avro_root_record_default_names_root_class_{output_model_type.name}_{model_name}",
+        model_name=model_name,
+        valid_json='{"day": 3}',
+        invalid_json='{"day": "1970-01-04"}',
+        expected_error_type="int_parsing",
+        expected_attribute_path=("next", "day"),
+        expected_attribute_value=0,
+    )
+
+
 def test_main_avro_model_override_of_the_only_record_finds_no_models(
     tmp_path: Path, output_file: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

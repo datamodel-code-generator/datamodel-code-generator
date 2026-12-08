@@ -1,0 +1,23 @@
+{
+  "type": "record",
+  "name": "Stop",
+  "fields": [
+    {"name": "day", "type": {"type": "int", "logicalType": "date"}},
+    {"name": "next", "type": ["Stop", "null"], "default": {"day": 0, "next": null, "legs": []}},
+    {
+      "name": "legs",
+      "type": {
+        "type": "array",
+        "items": {
+          "type": "record",
+          "name": "Leg",
+          "fields": [
+            {"name": "when", "type": {"type": "int", "logicalType": "date"}, "default": 1},
+            {"name": "stop", "type": ["Stop", "null"], "default": {"day": 3, "next": null, "legs": []}}
+          ]
+        }
+      },
+      "default": [{"when": 5, "stop": {"day": 6, "next": null, "legs": []}}]
+    }
+  ]
+}

@@ -414,14 +414,22 @@ class _AvroSchemaConverter:
         self.definitions[definition_key] = converted
         return _copy_schema(converted) if as_root else converted
 
+    def _class_type_overrides(self, fullname: str, schema: JsonSchema, *, as_root: bool = False) -> dict[str, Import]:
+        """Return the type overrides of the class the named type ``fullname`` is written as, to convert its defaults.
+
+        The document root type is the class of the root model wherever a default names it, since its references point
+        at the root: a default of a reference to it resolves with the root's class name, as the root's own fields do.
+        """
+        if self._default_type_overrides is None:
+            return {}
+        return self._default_type_overrides(
+            self.definition_names[fullname], schema, as_root or fullname == self._document_root_type
+        )
+
     def _convert_record(self, schema: JsonSchema, fullname: str, *, as_root: bool = False) -> JsonSchema:
         name_info = self.names[fullname]
         fields = schema.get("fields", [])
-        overrides = (
-            self._default_type_overrides(self.definition_names[fullname], schema, as_root)
-            if self._default_type_overrides is not None
-            else None
-        )
+        overrides = self._class_type_overrides(fullname, schema, as_root=as_root)
 
         properties: dict[str, JsonSchema] = {}
         required: list[str] = []
@@ -671,8 +679,8 @@ class _AvroSchemaConverter:
         ``fullname`` is the full name of the named ``fixed`` schema, decided where it was found; None for bytes.
         """
         value = self._decode_bytes_default(value)
-        if type_override is None and self._default_type_overrides is not None and fullname is not None:
-            type_override = self._default_type_overrides(self.definition_names[fullname], schema, False).get("")  # ruff: ignore[boolean-positional-value-in-call]
+        if type_override is None and fullname is not None:
+            type_override = self._class_type_overrides(fullname, schema).get("")
         if self._logical_default_enabled is not None and not self._logical_default_enabled(
             self._logical_format(schema["logicalType"], schema["type"]), type_override
         ):
@@ -743,8 +751,7 @@ class _AvroSchemaConverter:
         overrides = None
         if fullname is not None:
             namespace = self.names[fullname].namespace
-            if self._default_type_overrides is not None:
-                overrides = self._default_type_overrides(self.definition_names[fullname], schema, False)  # ruff: ignore[boolean-positional-value-in-call]
+            overrides = self._class_type_overrides(fullname, schema)
             field_types = {field["name"]: field.get("type") for field in _record_fields(schema)}
         converted = value
         for name, item in value.items():

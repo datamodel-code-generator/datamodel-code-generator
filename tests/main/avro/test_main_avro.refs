@@ -402,6 +402,11 @@ type-overrides	main/avro/main_avro/record_default_from_another_namespace[type-ov
 type-overrides	main/avro/main_avro/record_default_from_another_namespace[type-overrides].txt
 [test_main_avro_record_default_with_a_key_the_record_does_not_declare]
 	main/avro/main_avro/record_default_with_a_key_the_record_does_not_declare.py
+[test_main_avro_root_record_default_names_root_class]
+dataclass	main/avro/main_avro/root_record_default_names_root_class[dataclass].py
+msgspec	main/avro/main_avro/root_record_default_names_root_class[msgspec].py
+prefixed-root	main/avro/main_avro/root_record_default_names_root_class[prefixed-root].py
+pydantic_v2	main/avro/main_avro/root_record_default_names_root_class[pydantic_v2].py
 [test_main_avro_root_record_type_overrides_write_one_class]
 dataclass	main/avro/main_avro/root_record_type_overrides_write_one_class[dataclass].py
 model-name-map	main/avro/main_avro/root_record_type_overrides_write_one_class[model-name-map].py
