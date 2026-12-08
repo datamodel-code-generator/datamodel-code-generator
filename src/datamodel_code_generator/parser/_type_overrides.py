@@ -768,9 +768,11 @@ def apply_override_to_data_type(parser: TypeOverridesHost, data_type: DataType) 
 
     A base class takes a class: a class path, or an annotation that is a bare class name such as ``str`` or
     ``Decimal``. Any other annotation, such as ``typing.Literal[1, 2]``, ``list[int]``, ``str | None`` or ``None``, is
-    no class, and replacing a base class with it is an error.
+    no class, and replacing a base class with it is an error. The type an annotation replaces holds the types naming
+    the model of each definition the annotation names (``bound_python_type_data_type``), as the annotation does.
     """
     overridden = False
+    nested_types = tuple(type_children(data_type))
     if (reference := data_type.reference) and (
         override_import := parser._base_stand_in_imports.get(model_key_of(reference))
         or model_type_override(parser._model_type_override_imports, reference, row="class-name")
@@ -783,19 +785,19 @@ def apply_override_to_data_type(parser: TypeOverridesHost, data_type: DataType) 
             name, value = message_repr(reference.name), message_repr(_import_path(override_import))
             msg = f"--type-overrides {name}: {value} {refusal}, so it cannot replace {reference.name} as a base class"
             raise Error(msg)
+        builder = parser._graph_builder
         if annotation is None:
-            parser._graph_builder.override_type_import(data_type, override_import)
-            parser._graph_builder.name_reference(data_type, override_import.binding_name)
-            parser._graph_builder.detach_data_type_ref(data_type)
+            builder.override_type_import(data_type, override_import)
+            builder.name_reference(data_type, override_import.binding_name)
+            builder.detach_data_type_ref(data_type)
         else:
-            parser._graph_builder.name_reference(data_type, annotation.type_hint)
-            parser._graph_builder.detach_data_type_ref(data_type)
-            parser._graph_builder.set_type_expressions(
-                data_type, type_=annotation.type, python_type=annotation.python_type
-            )
+            builder.name_reference(data_type, annotation.type_hint)
+            builder.detach_data_type_ref(data_type)
+            builder.set_type_expressions(data_type, type_=annotation.type, python_type=annotation.python_type)
+            builder.set_nested_data_types(data_type, annotation.data_types)
         _drop_site_constraints(parser, data_type)
         overridden = True
-    # Handle nested types (List[CustomType], Optional[CustomType], etc.)
-    for nested in type_children(data_type):
+    # Handle nested types (List[CustomType], Optional[CustomType], etc.) the type held before an annotation replaced it
+    for nested in nested_types:
         overridden = apply_override_to_data_type(parser, nested) or overridden
     return overridden

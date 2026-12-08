@@ -29617,6 +29617,47 @@ def test_x_python_type_names_definition_collapse_root_models(output_file: Path) 
 
 @pytest.mark.allow_direct_assert("the generated model's parsed values are the payload facts under test")
 @pytest.mark.parametrize("output_model", _NAMES_DEFINITION_BACKENDS)
+@pytest.mark.parametrize(
+    ("annotation", "payload"),
+    [
+        pytest.param("list[Feature]", {"boundary": [{"type": "Feature"}]}, id="list"),
+        pytest.param("dict[str, Feature]", {"boundary": {"b": {"type": "Feature"}}}, id="dict"),
+        pytest.param("Feature | None", {"boundary": {"type": "Feature"}}, id="optional"),
+    ],
+)
+def test_type_overrides_model_annotation_names_definition(
+    annotation: str, payload: dict[str, object], output_model: str, output_file: Path
+) -> None:
+    """Write a model-level ``--type-overrides`` annotation that names a definition as a ``$ref`` to it does (#7866).
+
+    ``{"FeatureCollection": "list[Feature]"}`` writes the field ``boundary`` that named ``FeatureCollection`` as
+    ``list[Feature] | None``, as 0.109.0 writes it, and so do ``dict[str, Feature]`` and ``Feature | None``: the type
+    the override writes holds a type naming the model ``Feature``, as the type of an x-python-type naming it does.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "type_overrides_external_lib.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--output-model-type",
+            output_model,
+            "--type-overrides",
+            json.dumps({"FeatureCollection": annotation}),
+            "--formatters",
+            "builtin",
+            "--disable-timestamp",
+        ],
+        force_exec_validation=True,
+    )
+    with _generated_model(output_file, "_generated_override_names_definition", "Place") as model:
+        if output_model == "pydantic_v2.BaseModel":
+            assert model.model_validate(payload).model_dump(exclude_none=True) == payload
+        elif output_model == "msgspec.Struct":
+            assert msgspec.to_builtins(msgspec.convert(payload, model)) == payload
+
+
+@pytest.mark.allow_direct_assert("the generated model's parsed values are the payload facts under test")
+@pytest.mark.parametrize("output_model", _NAMES_DEFINITION_BACKENDS)
 def test_x_python_type_names_definition_modular(output_model: str, output_dir: Path) -> None:
     """Import the model of a definition that an x-python-type names from another module, as a ``$ref`` does (#7866).
 

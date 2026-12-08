@@ -15187,6 +15187,22 @@ extra_args2	main/jsonschema/main_jsonschema/treat_dot_as_module_complex_refs[ext
 None	main/jsonschema/main_jsonschema/treat_dot_as_module_version_style[None]/	= main/jsonschema/no_treat_dot_single//*.py
 extra_args0	main/jsonschema/main_jsonschema/treat_dot_as_module_version_style[extra_args0]/
 extra_args2	main/jsonschema/main_jsonschema/treat_dot_as_module_version_style[extra_args2]/	= main/jsonschema/no_treat_dot_single//*.py
+[test_type_overrides_model_annotation_names_definition]
+dict-dataclasses.dataclass	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[dict-dataclasses.dataclass].py
+dict-msgspec.Struct	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[dict-msgspec.Struct].py
+dict-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[dict-pydantic_v2.BaseModel].py
+dict-pydantic_v2.dataclass	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[dict-pydantic_v2.dataclass].py
+dict-typing.TypedDict	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[dict-typing.TypedDict].py
+list-dataclasses.dataclass	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[list-dataclasses.dataclass].py
+list-msgspec.Struct	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[list-msgspec.Struct].py
+list-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[list-pydantic_v2.BaseModel].py
+list-pydantic_v2.dataclass	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[list-pydantic_v2.dataclass].py
+list-typing.TypedDict	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[list-typing.TypedDict].py
+optional-dataclasses.dataclass	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[optional-dataclasses.dataclass].py
+optional-msgspec.Struct	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[optional-msgspec.Struct].py
+optional-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[optional-pydantic_v2.BaseModel].py
+optional-pydantic_v2.dataclass	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[optional-pydantic_v2.dataclass].py
+optional-typing.TypedDict	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[optional-typing.TypedDict].py
 [test_type_union_constraint_options]
 api-annotated-array_minimum_field	main/jsonschema/main_jsonschema/type_union_constraint_options[api-annotated-array_minimum_field].py
 api-annotated-array_minimum_field	main/jsonschema/main_jsonschema/type_union_constraint_options[api-annotated-array_minimum_field].runtime.txt
