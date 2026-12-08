@@ -427,7 +427,7 @@ _SI_SB_OES_OE_CASE: Final = frozenset({
     "McEnroes",
     "Moes",
     "Monroes",
-    "Noes",
+    "Noes",  # codespell:ignore noes
     "Poes",
     "Roscoes",
     "Tahoes",
@@ -602,7 +602,7 @@ _SI_SB_ES_IS: Final = frozenset({
     "syntheses",
     "taxes",
     "telekineses",
-    "theses",
+    "theses",  # codespell:ignore theses
     "thromboses",
     "tuberculoses",
     "urinalyses",
@@ -622,7 +622,7 @@ _PL_SB_UNINFLECTED_ENDINGS: Final = (
     "mese",
     "pox",
     "craft",
-    "ois",
+    "ois",  # codespell:ignore ois
     "measles",
 )
 _UNCOUNTABLE_ENDINGS: Final = ("equipment", "luggage", "baggage", "jewelry", "machinery", "cutlery", "livestock")
@@ -871,7 +871,7 @@ _SI_SB_U_O_OS_ENDINGS: Final = (
     "violoncellos",
     "Virgos",
     "weirdos",
-    "WHOs",
+    "WHOs",  # codespell:ignore whos
     "WTOs",
     "Yamoussoukros",
     "yo-yos",

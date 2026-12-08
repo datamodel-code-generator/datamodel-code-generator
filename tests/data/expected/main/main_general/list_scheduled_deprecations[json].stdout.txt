@@ -12,6 +12,18 @@
     "warning_since": "0.52.0"
   },
   {
+    "id": "behavior.inflect-singular-names",
+    "kind": "behavior",
+    "message": "Item model names will no longer come from the installed inflect: from the first release on or after 2027-02-12 the built-in rules of inflect 7.5.0 name them. --keep-singular-words-in-item-names keeps the names inflect 7.6.0 gives a word with no plural form, --model-name-map keeps any other name, and --no-keep-singular-words-in-item-names writes the new names now.",
+    "note": "Only a generation that names an item model otherwise than the built-in rules warns, with inflect 7.6.0 or later or before 5.6.2 installed, and the warning lists those names. inflect stays a dependency until then.",
+    "removal_version": null,
+    "replacement": "Pass --keep-singular-words-in-item-names or --no-keep-singular-words-in-item-names.",
+    "status": "active",
+    "target": "Item model names from the installed inflect",
+    "warning_category": "FutureWarning",
+    "warning_since": "0.110.0"
+  },
+  {
     "id": "behavior.pydantic-v2-use-annotated-default",
     "kind": "behavior",
     "message": "Pydantic v2 with --use-annotated is recommended for correct type annotations. In a future version, --use-annotated will be enabled by default for Pydantic v2.",
