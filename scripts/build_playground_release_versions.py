@@ -11,7 +11,9 @@ from typing import Any
 
 PLAYGROUND_RUNTIME_PATH = "docs/assets/playground/runtime.py"
 COMPILED_TEMPLATE_REGISTRY_PATH = "src/datamodel_code_generator/model/_compiled_templates/registry.py"
+SINGULAR_NOUN_PATH = "src/datamodel_code_generator/_singular_noun.py"
 LEGACY_RUNTIME_PACKAGES = ("jinja2>=2.10.1,<4",)
+INFLECT_RUNTIME_PACKAGES = ("inflect>=4.1,<8",)
 
 
 def run_gh(args: list[str], *, check: bool = True) -> subprocess.CompletedProcess[str]:
@@ -64,7 +66,11 @@ def _uses_compiled_templates(repo: str, tag: str) -> bool:
     return _has_file(repo, tag, COMPILED_TEMPLATE_REGISTRY_PATH)
 
 
-def _release_version(tag: str, *, uses_compiled_templates: bool) -> dict[str, Any]:
+def _ships_singular_noun(repo: str, tag: str) -> bool:
+    return _has_file(repo, tag, SINGULAR_NOUN_PATH)
+
+
+def _release_version(tag: str, *, uses_compiled_templates: bool, ships_singular_noun: bool) -> dict[str, Any]:
     version = {
         "id": tag,
         "label": tag,
@@ -76,8 +82,13 @@ def _release_version(tag: str, *, uses_compiled_templates: bool) -> dict[str, An
         },
         "app": "runtime.py",
     }
+    runtime_packages = []
     if not uses_compiled_templates:
-        version["runtime_packages"] = list(LEGACY_RUNTIME_PACKAGES)
+        runtime_packages.extend(LEGACY_RUNTIME_PACKAGES)
+    if not ships_singular_noun:
+        runtime_packages.extend(INFLECT_RUNTIME_PACKAGES)
+    if runtime_packages:
+        version["runtime_packages"] = runtime_packages
     return version
 
 
@@ -86,7 +97,13 @@ def _build_release_versions(repo: str, limit: int) -> list[dict[str, Any]]:
     for tag in _release_tags(repo, limit):
         if not _has_playground_runtime(repo, tag):
             continue
-        versions.append(_release_version(tag, uses_compiled_templates=_uses_compiled_templates(repo, tag)))
+        versions.append(
+            _release_version(
+                tag,
+                uses_compiled_templates=_uses_compiled_templates(repo, tag),
+                ships_singular_noun=_ships_singular_noun(repo, tag),
+            )
+        )
     return versions
 
 

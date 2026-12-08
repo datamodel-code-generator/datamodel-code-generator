@@ -5,11 +5,16 @@
   },
   "release_runtime_packages": {
     "compiled": [],
+    "compiled_before_singular_noun": [
+      "inflect>=4.1,<8"
+    ],
     "legacy": [
-      "jinja2>=2.10.1,<4"
+      "jinja2>=2.10.1,<4",
+      "inflect>=4.1,<8"
     ]
   },
   "worker": {
+    "current_installs_inflect": false,
     "current_installs_jinja2": false,
     "merges_version_runtime_packages": true,
     "standard_packages_declared": true

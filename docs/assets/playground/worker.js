@@ -4,7 +4,6 @@ import { loadPyodide } from "https://cdn.jsdelivr.net/pyodide/v314.0.0/full/pyod
 const PYODIDE_VERSION = "314.0.0";
 const PYODIDE_INDEX = "https://cdn.jsdelivr.net/pyodide/v314.0.0/full/";
 const STANDARD_RUNTIME_PACKAGES = [
-  "inflect>=4.1,<8",
   "pydantic>=2.12,<3",
   "pyyaml>=6.0.1",
 ];

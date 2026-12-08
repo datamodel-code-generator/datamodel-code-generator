@@ -40,14 +40,18 @@ def test_playground_template_runtime_contract() -> None:
             "unsupported_reason": custom_template_option["unsupported_reason"],
         },
         "release_runtime_packages": {
-            "compiled": build_playground_release_versions._release_version("v9.9.9", uses_compiled_templates=True).get(
-                "runtime_packages", []
-            ),
-            "legacy": build_playground_release_versions._release_version("v0.0.1", uses_compiled_templates=False).get(
-                "runtime_packages", []
-            ),
+            "compiled": build_playground_release_versions._release_version(
+                "v9.9.9", uses_compiled_templates=True, ships_singular_noun=True
+            ).get("runtime_packages", []),
+            "compiled_before_singular_noun": build_playground_release_versions._release_version(
+                "v0.109.0", uses_compiled_templates=True, ships_singular_noun=False
+            ).get("runtime_packages", []),
+            "legacy": build_playground_release_versions._release_version(
+                "v0.0.1", uses_compiled_templates=False, ships_singular_noun=False
+            ).get("runtime_packages", []),
         },
         "worker": {
+            "current_installs_inflect": "inflect" in standard_packages,
             "current_installs_jinja2": "jinja2" in standard_packages,
             "standard_packages_declared": standard_packages_marker in worker_source,
             "merges_version_runtime_packages": (
