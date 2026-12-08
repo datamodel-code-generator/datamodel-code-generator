@@ -40,6 +40,7 @@ render pydantic_v2.BaseModel
   models/__init__.py
   models/a.py
 render pydantic_v2.dataclass
+  warning UserWarning: The class Event names its own type alias EventRef. Pydantic 2.11 to 2.13 can crash with a stack overflow as they build Event. Pass --use-plain-alias-for-recursive-models to write it as a plain TypeAlias.
   client/README.md
   client/__init__.py
   client/_async_client.py
