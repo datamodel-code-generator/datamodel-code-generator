@@ -4,6 +4,10 @@
 direct	main/jsonschema/model_metadata/emit_model_metadata_expands_the_home_directory[direct].txt
 staged	main/jsonschema/model_metadata/emit_model_metadata_expands_the_home_directory[staged].txt	= main/jsonschema/model_metadata/emit_model_metadata_expands_the_home_directory[direct].txt
 [test_emit_model_metadata_names_the_input_file_document_hash]
+back-ref-detected	main/jsonschema/model_metadata/emit_model_metadata_names_the_input_file_document_hash[back-ref-detected].metadata.txt
+back-ref-detected	main/jsonschema/model_metadata/emit_model_metadata_names_the_input_file_document_hash[back-ref-detected].py
+back-ref-given	main/jsonschema/model_metadata/emit_model_metadata_names_the_input_file_document_hash[back-ref-given].metadata.txt	= main/jsonschema/model_metadata/emit_model_metadata_names_the_input_file_document_hash[back-ref-detected].metadata.txt
+back-ref-given	main/jsonschema/model_metadata/emit_model_metadata_names_the_input_file_document_hash[back-ref-given].py	= main/jsonschema/model_metadata/emit_model_metadata_names_the_input_file_document_hash[back-ref-detected].py
 detected	main/jsonschema/model_metadata/emit_model_metadata_names_the_input_file_document_hash[detected].metadata.txt
 detected	main/jsonschema/model_metadata/emit_model_metadata_names_the_input_file_document_hash[detected].py
 given	main/jsonschema/model_metadata/emit_model_metadata_names_the_input_file_document_hash[given].metadata.txt	= main/jsonschema/model_metadata/emit_model_metadata_names_the_input_file_document_hash[detected].metadata.txt

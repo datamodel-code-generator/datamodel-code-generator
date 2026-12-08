@@ -119,14 +119,24 @@ def test_root_model_metadata_names(output_file: Path, entry_point: str, emit_met
     )
 
 
-@pytest.mark.parametrize("input_file_type", ["jsonschema", None], ids=["given", "detected"])
+@pytest.mark.parametrize(
+    ("input_path", "input_file_type"),
+    [
+        pytest.param(DATA_PATH / "dynamic_models" / "source_ref_files" / "schema.json", "jsonschema", id="given"),
+        pytest.param(DATA_PATH / "dynamic_models" / "source_ref_files" / "schema.json", None, id="detected"),
+        pytest.param(
+            DATA_PATH / "dynamic_models" / "source_ref_back_ref" / "a.json", "jsonschema", id="back-ref-given"
+        ),
+        pytest.param(DATA_PATH / "dynamic_models" / "source_ref_back_ref" / "a.json", None, id="back-ref-detected"),
+    ],
+)
 def test_emit_model_metadata_names_the_input_file_document_hash(
-    output_file: Path, input_file_type: InputFileTypeLiteral | None
+    output_file: Path, input_path: Path, input_file_type: InputFileTypeLiteral | None
 ) -> None:
-    """The document of the input file is ``#`` whether its input type is given or detected; other files keep names."""
+    """The input file's document is ``#`` given or detected, also in a ``$ref`` naming it; other files keep names."""
     metadata_path = output_file.with_suffix(".metadata.json")
     run_main_and_assert(
-        input_path=DATA_PATH / "dynamic_models" / "source_ref_files" / "schema.json",
+        input_path=input_path,
         output_path=output_file,
         input_file_type=input_file_type,
         extra_args=["--disable-timestamp", "--emit-model-metadata", str(metadata_path)],

@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "class_name": "Pet",
+      "name": "Pet",
+      "module": "",
+      "source_ref": "#/$defs/Pet",
+      "source_path": [
+        "$defs",
+        "Pet"
+      ],
+      "title": null,
+      "fields": [
+        {
+          "name": "name",
+          "alias": "name",
+          "original_name": "name",
+          "type": "str | None",
+          "required": false
+        }
+      ]
+    },
+    {
+      "class_name": "A",
+      "name": "A",
+      "module": "",
+      "source_ref": "#",
+      "source_path": [],
+      "title": "A",
+      "fields": [
+        {
+          "name": "b",
+          "alias": "b",
+          "original_name": "b",
+          "type": "B | None",
+          "required": false
+        },
+        {
+          "name": "pet",
+          "alias": "pet",
+          "original_name": "pet",
+          "type": "Pet | None",
+          "required": false
+        }
+      ]
+    },
+    {
+      "class_name": "B",
+      "name": "B",
+      "module": "",
+      "source_ref": "b.json#",
+      "source_path": [],
+      "title": "B",
+      "fields": [
+        {
+          "name": "pet",
+          "alias": "pet",
+          "original_name": "pet",
+          "type": "Pet | None",
+          "required": false
+        },
+        {
+          "name": "root",
+          "alias": "root",
+          "original_name": "root",
+          "type": "A | None",
+          "required": false
+        }
+      ]
+    }
+  ]
+}
