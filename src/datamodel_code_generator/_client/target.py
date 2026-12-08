@@ -431,7 +431,12 @@ def _tools(
     """
     model_config = request.model_config
     schema = model_config.use_schema_description
-    tools, left_out = plan_tools(plan, coded, schema=schema and not model_config.untrusted_input)
+    tools, left_out = plan_tools(
+        plan,
+        coded,
+        schema=schema and not model_config.untrusted_input,
+        describe_arguments=config.describe_arguments and not model_config.untrusted_input,
+    )
     output = shown(config.output, request.shown_root).as_posix()
     if schema and model_config.untrusted_input:
         warn(

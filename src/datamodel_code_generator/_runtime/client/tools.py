@@ -290,11 +290,15 @@ class ToolCodec(ArgumentCodec, Protocol):
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ToolArgument:
-    """One argument of a tool: its name, the keyword of its method, the codec of its model type, and requiredness."""
+    """One argument of a tool: its name, the keyword of its method, the codec of its model type, and requiredness.
+
+    `description` is what the document says of the argument's parameter, which its JSON schema states.
+    """
 
     name: str
     codec: ArgumentCodec
     required: bool = False
+    description: str = ""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -437,15 +441,24 @@ class _Table(Generic[ClientT]):
             schema_generator=self._generator,
         )
         properties: dict[str, JSONValue] = {
-            argument.name: {**_json_object(schemas[argument.name, "validation"]), "default": argument.default}
-            if isinstance(argument, DefaultedArgument)
-            else _json_object(schemas[argument.name, "validation"])
+            argument.name: self._described(
+                {**_json_object(schemas[argument.name, "validation"]), "default": argument.default}
+                if isinstance(argument, DefaultedArgument)
+                else _json_object(schemas[argument.name, "validation"]),
+                argument,
+            )
             for argument in arguments
         }
         schema: dict[str, JSONValue] = {"type": "object", "properties": properties, "additionalProperties": False}
         if required := [argument.name for argument in arguments if argument.required]:
             schema["required"] = [*required]
         return {**schema, **_json_object(definitions)}
+
+    def _described(self, schema: dict[str, JSONValue], argument: ToolArgument) -> dict[str, JSONValue]:
+        """Return an argument's schema with its parameter's description, which a table without `prose` leaves out."""
+        if not argument.description or not self.prose:
+            return schema
+        return {**schema, "description": argument.description}
 
     @property
     def _generator(self) -> type[GenerateJsonSchema]:

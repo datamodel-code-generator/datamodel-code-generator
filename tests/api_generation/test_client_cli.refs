@@ -105,6 +105,12 @@ client-deep-object-brackets	api_generation/client_cli/options[client-deep-object
 client-deep-object-brackets	api_generation/client_cli/options[client-deep-object-brackets].py
 client-default-base-url	api_generation/client_cli/options[client-default-base-url].client.py
 client-default-base-url	api_generation/client_cli/options[client-default-base-url].py
+client-describe-arguments	api_generation/client_cli/options[client-describe-arguments].client.py
+client-describe-arguments	api_generation/client_cli/options[client-describe-arguments].py
+client-describe-arguments-schema-description	api_generation/client_cli/options[client-describe-arguments-schema-description].client.py
+client-describe-arguments-schema-description	api_generation/client_cli/options[client-describe-arguments-schema-description].py	= api_generation/client_cli/options[client-describe-arguments].py
+client-describe-arguments-tools	api_generation/client_cli/options[client-describe-arguments-tools].client.py
+client-describe-arguments-tools	api_generation/client_cli/options[client-describe-arguments-tools].py	= api_generation/client_cli/options[client-describe-arguments].py
 client-model-package	api_generation/client_cli/options[client-model-package].client.py	= api_generation/client_cli/generate.client.py
 client-model-package	api_generation/client_cli/options[client-model-package].py	= main/generation_platform/client/cli/options/models.py
 client-operations	api_generation/client_cli/options[client-operations].client.py

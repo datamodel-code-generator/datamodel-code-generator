@@ -15,6 +15,10 @@
     "browser_supported": false,
     "unsupported_reason": "Server and client packages are not generated in the browser playground."
   },
+  "client_describe_arguments": {
+    "browser_supported": false,
+    "unsupported_reason": "Server and client packages are not generated in the browser playground."
+  },
   "client_model_package": {
     "browser_supported": false,
     "unsupported_reason": "Server and client packages are not generated in the browser playground."

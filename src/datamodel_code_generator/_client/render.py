@@ -24,6 +24,7 @@ from datamodel_code_generator._client._compiled_templates import tools as tools_
 from datamodel_code_generator._client._compiled_templates import types as types_template
 from datamodel_code_generator._client.caching import CacheSpec
 from datamodel_code_generator._client.codec_render import render_model_bindings
+from datamodel_code_generator._client.docstrings import sections
 from datamodel_code_generator._client.facade import Attribute, Lazy, Subclass, facade_module, name_set
 from datamodel_code_generator._client.naming import (
     CLIENT_KEYWORDS,
@@ -1391,6 +1392,7 @@ class _Resources(_Typing):
         raw_body: RawBody = "multipart",
         use_schema_description: bool = False,
         use_single_line_docstring: bool = False,
+        describe_arguments: bool = False,
     ) -> None:
         """Keep the typing context, unpacked methods' TypedDicts, protocol helpers, and the bodies raw calls take.
 
@@ -1398,7 +1400,8 @@ class _Resources(_Typing):
         unprefixed.
 
         An operation method's docstring is its configured description, else, with `use_schema_description`, the
-        operation's summary and description, else its route, formatted as the models' docstrings are.
+        operation's summary and description, else its route, formatted as the models' docstrings are;
+        `describe_arguments` adds the sections of `--client-describe-arguments` after it.
         """
         super().__init__(plan, accessors, types=types)
         self.records = _Records(self) if unpacked else None
@@ -1409,6 +1412,7 @@ class _Resources(_Typing):
         self.raw_body: RawBody = raw_body
         self.use_schema_description = use_schema_description
         self.use_single_line_docstring = use_single_line_docstring
+        self.describe_arguments = describe_arguments
         self.docstrings: dict[int, str] = {}
 
     def defaults(self, module: TargetModule) -> Plan:
@@ -1947,19 +1951,25 @@ class _Resources(_Typing):
             spec.name,
             view,
             asynchronous and view != "streaming",
-            self.docstring(spec),
+            self.docstring(spec, tuple(argument.name for argument in implementation.parameters)),
             signatures[:-1],
             signatures[-1],
             check,
             _core_call(module, spec, media=media, values=values),
         )
 
-    def docstring(self, spec: OperationSpec) -> str:
-        """Return the docstring of an operation's methods, formatted once for every view of either client."""
+    def docstring(self, spec: OperationSpec, names: tuple[str, ...] = ()) -> str:
+        """Return the docstring of an operation's methods, formatted once for every view of either client.
+
+        `names` are the keyword arguments of the method, which `describe_arguments` documents.
+        """
         if (found := self.docstrings.get(spec.index)) is None:
             text = operation_docstring(
                 spec.contract, schema=self.use_schema_description, verb=CLIENT.verb, description=spec.description
             )
+            if self.describe_arguments:
+                routed = text == f"{CLIENT.verb} {_label(spec.contract)}."
+                text = f"{text}\n\n{sections(spec, names, route=not routed)}"
             found = self.docstrings[spec.index] = format_docstring(
                 text, 8, use_single_line_docstring=self.use_single_line_docstring
             )
@@ -2258,6 +2268,7 @@ class _Tools:
                                     ("name", stable_repr(item.name)),
                                     ("codec", self.resources.codec(module, item.use)),
                                     *((("required", "True"),) if item.required else ()),
+                                    *((("description", stable_repr(item.description)),) if item.description else ()),
                                 ),
                             )
                             for item in tool.arguments
@@ -3790,6 +3801,7 @@ class ClientRenderer:
             raw_body=capabilities.raw_body,
             use_schema_description=self.use_schema_description,
             use_single_line_docstring=self.use_single_line_docstring,
+            describe_arguments=self.config.describe_arguments,
         )
         registry = _Registry(self.plan, self.accessors, types=self.types)
         webhooks = tuple(self.file(path, "webhooks", module) for path, module in self.webhooks(self.accessors))

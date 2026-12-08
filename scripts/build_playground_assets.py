@@ -106,6 +106,7 @@ BROWSER_UNAVAILABLE_OPTIONS = {
             "client_default_base_url",
             "client_server_base_url",
             "client_deep_object_brackets",
+            "client_describe_arguments",
             "client_asyncapi_perspective",
             "client_protocols",
             "client_tools",

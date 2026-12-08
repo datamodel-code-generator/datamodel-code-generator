@@ -36,6 +36,7 @@ OPTION_DESCRIPTIONS: dict[str, str] = {
     "--client-body-arguments": "Choose how operation methods take request bodies (experimental).",
     "--client-deep-object-brackets": "Write deepObject values in brackets: a[]=v, a=v, a[k][k]=v (experimental).",
     "--client-default-base-url": "Set the server URL of operations that declare no servers (experimental).",
+    "--client-describe-arguments": "Document each operation's arguments, responses and route (experimental).",
     "--client-model-package": "Name the import path of the models the client package imports (experimental).",
     "--client-operations": "Set the client settings of single operations (experimental).",
     "--client-output": "Write the client package to this directory (experimental).",

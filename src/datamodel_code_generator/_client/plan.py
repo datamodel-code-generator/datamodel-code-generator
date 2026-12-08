@@ -192,7 +192,8 @@ class MediaSpec:
 class ParameterSpec:
     """One effective parameter: its location and names, requiredness, type use, and wire plan.
 
-    `argument` is the type its argument takes: the model type, with each alias and root model by the type it stands
+    `description` and `deprecated` are what the parameter's declaration says of it. `argument` is the type its argument
+    takes: the model type, with each alias and root model by the type it stands
     for. A call `converts` an argument that stands for a root model into it before it encodes it, and sends any other
     as given. `default` is the schema's default of a builtin scalar argument.
     """
@@ -206,6 +207,8 @@ class ParameterSpec:
     argument: TypeView | None = None
     default: LiteralScalar | None = None
     converts: bool = False
+    description: str = ""
+    deprecated: bool = False
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -673,6 +676,8 @@ class Planner:
                     converts=use is not None
                     and use.type is not None
                     and argument != self.facts.argument(use.type, is_alias),
+                    description=described if isinstance(described := fact(declaration, "description"), str) else "",
+                    deprecated=fact(declaration, "deprecated") is True,
                 )
             )
         self.problems.extend(

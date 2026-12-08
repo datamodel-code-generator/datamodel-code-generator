@@ -3019,6 +3019,12 @@ OPTIONS: Final[tuple[Option, ...]] = (
         "of objects as name[index][key]=value, and a value that may be a scalar or an object as the one a call gives, "
         "instead of leaving its operation out (experimental).",
     ),
+    toggle(
+        Section.TARGET,
+        "--client-describe-arguments",
+        help="Document each operation method's arguments, request body, success responses, and route in its "
+        "docstring, and put each parameter's description in the JSON schema of its tool argument (experimental).",
+    ),
     value(
         Section.TARGET,
         "--client-asyncapi-perspective",

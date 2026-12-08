@@ -14,6 +14,7 @@ from ast import literal_eval
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final
 
+from datamodel_code_generator._client.docstrings import parameter_description
 from datamodel_code_generator._client.plan import STREAMED
 from datamodel_code_generator._regex_syntax import python_rejects
 from datamodel_code_generator._runtime.client.positions import protected_positions, secret_names
@@ -50,11 +51,15 @@ _RESULTS: Final = frozenset({"json", "text"})
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ToolArgumentSpec:
-    """One argument of a tool: its name, the keyword of the operation's method, its type use, and requiredness."""
+    """One argument of a tool: its name, the keyword of the operation's method, its type use, and requiredness.
+
+    `description` is what the document says of its parameter, which `--client-describe-arguments` puts in its schema.
+    """
 
     name: str
     use: TypeUseBinding
     required: bool
+    description: str = ""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -75,13 +80,14 @@ class ToolSpec:
 
 
 def plan_tools(
-    plan: ClientPlan, coded: Container[TypeUseId], *, schema: bool
+    plan: ClientPlan, coded: Container[TypeUseId], *, schema: bool, describe_arguments: bool = False
 ) -> tuple[tuple[ToolSpec, ...], list[tuple[str, str]]]:
     """Return the tools of a client plan's operations, and each operation left out with why, in operation order.
 
     `coded` holds the uses that have a codec, through which a tool validates an argument, and `schema` puts the
     operation's summary and description in its tool's, as `--use-schema-description` does in docstrings. An operation
-    whose `tool` setting is False has no tool and takes no tool name, without a reason.
+    whose `tool` setting is False has no tool and takes no tool name, without a reason. With `describe_arguments`
+    each argument of a parameter carries the parameter's description.
     """
     headers, queries = secret_names(plan.security_schemes)
     cookies = protected_positions(plan.security_schemes)[2]
@@ -97,7 +103,15 @@ def plan_tools(
             item
             for parameter in spec.parameters
             if not _credential(parameter, secret)
-            and (item := _argument(parameter.python_name, parameter.use, coded, required=parameter.required))
+            and (
+                item := _argument(
+                    parameter.python_name,
+                    parameter.use,
+                    coded,
+                    required=parameter.required,
+                    description=parameter_description(parameter) if describe_arguments else "",
+                )
+            )
         ]
         body = None if spec.body is None else _body_media(spec)
         reasons = list(_reasons(spec, arguments, body, coded, secret))
@@ -179,12 +193,17 @@ def _written(value: TypeArgument) -> object:
 
 
 def _argument(
-    name: str, use: TypeUseBinding | None, coded: Container[TypeUseId], *, required: bool = False
+    name: str,
+    use: TypeUseBinding | None,
+    coded: Container[TypeUseId],
+    *,
+    required: bool = False,
+    description: str = "",
 ) -> ToolArgumentSpec | None:
     """Return the argument of a type use that has a codec, or None."""
     if use is None or use.type is None or use.id not in coded:
         return None
-    return ToolArgumentSpec(name=name, use=use, required=required)
+    return ToolArgumentSpec(name=name, use=use, required=required, description=description)
 
 
 def _credential(parameter: ParameterSpec, secret: dict[str, frozenset[str]]) -> bool:

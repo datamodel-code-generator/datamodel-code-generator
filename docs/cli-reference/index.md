@@ -16,7 +16,7 @@ This documentation is auto-generated from test cases.
 | 📘 [OpenAPI-only Options](openapi-only-options.md) | 16 | OpenAPI-specific features |
 | 📋 [GraphQL-only Options](graphql-only-options.md) | 1 |  |
 | ⚙️ [General Options](general-options.md) | 28 | Utilities and meta options |
-| 🚀 [Target Generation Options](target-generation-options.md) | 28 | Server and client generation with the models (experimental) |
+| 🚀 [Target Generation Options](target-generation-options.md) | 29 | Server and client generation with the models (experimental) |
 | 📝 [Utility Options](utility-options.md) | 16 | Help, version, debug options |
 
 ## 🎯 Focused Topics
@@ -78,6 +78,7 @@ These links are generated from CLI option metadata and summarize options that im
 | [`--client-body-arguments`](target-generation-options.md#client-body-arguments) | Requires | Always | [`--generate-client`](target-generation-options.md#generate-client) | `--client-body-arguments` requires `--generate-client httpx2`. |
 | [`--client-deep-object-brackets`](target-generation-options.md#client-deep-object-brackets) | Requires | Always | [`--generate-client`](target-generation-options.md#generate-client) | `--client-deep-object-brackets` requires `--generate-client httpx2`. |
 | [`--client-default-base-url`](target-generation-options.md#client-default-base-url) | Requires | Always | [`--generate-client`](target-generation-options.md#generate-client) | `--client-default-base-url` requires `--generate-client httpx2`. |
+| [`--client-describe-arguments`](target-generation-options.md#client-describe-arguments) | Requires | Always | [`--generate-client`](target-generation-options.md#generate-client) | `--client-describe-arguments` requires `--generate-client httpx2`. |
 | [`--client-model-package`](target-generation-options.md#client-model-package) | Requires | Always | [`--generate-client`](target-generation-options.md#generate-client) | `--client-model-package` requires `--generate-client httpx2`. |
 | [`--client-operations`](target-generation-options.md#client-operations) | Requires | Always | [`--generate-client`](target-generation-options.md#generate-client) | `--client-operations` requires `--generate-client httpx2`. |
 | [`--client-output`](target-generation-options.md#client-output) | Requires | Always | [`--generate-client`](target-generation-options.md#generate-client) | `--client-output` requires `--generate-client httpx2`. |
@@ -154,6 +155,7 @@ These links are generated from CLI option metadata and summarize options that im
 - [`--client-body-arguments`](target-generation-options.md#client-body-arguments)
 - [`--client-deep-object-brackets`](target-generation-options.md#client-deep-object-brackets)
 - [`--client-default-base-url`](target-generation-options.md#client-default-base-url)
+- [`--client-describe-arguments`](target-generation-options.md#client-describe-arguments)
 - [`--client-model-package`](target-generation-options.md#client-model-package)
 - [`--client-operations`](target-generation-options.md#client-operations)
 - [`--client-output`](target-generation-options.md#client-output)

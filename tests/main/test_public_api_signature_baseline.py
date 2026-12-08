@@ -413,6 +413,7 @@ def _baseline_generate(
     client_default_base_url: str | None = None,
     client_server_base_url: str | None = None,
     client_deep_object_brackets: bool | None = None,
+    client_describe_arguments: bool | None = None,
     client_asyncapi_perspective: ClientAsyncAPIPerspective | None = None,
     client_protocols: Mapping[str, Any] | None = None,
     client_tools: ClientTools | None = None,

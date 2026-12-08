@@ -463,6 +463,7 @@
 - `--client-body-arguments`: Choose how operation methods take request bodies (experimental).
 - `--client-deep-object-brackets`: Write deepObject values in brackets: a[]=v, a=v, a[k][k]=v (experimental).
 - `--client-default-base-url`: Set the server URL of operations that declare no servers (experimental).
+- `--client-describe-arguments`: Document each operation's arguments, responses and route (experimental).
 - `--client-model-package`: Name the import path of the models the client package imports (experimental).
 - `--client-operations`: Set the client settings of single operations (experimental).
 - `--client-output`: Write the client package to this directory (experimental).
@@ -475,6 +476,7 @@
 - `--generate-client`: Generate an HTTPX2 client package for the models (experimental).
 - `--generate-server`: Generate a FastAPI server package for the models (experimental).
 - `--no-client-deep-object-brackets`
+- `--no-client-describe-arguments`
 - `--no-server-include-request`
 - `--server-body-mode`: Choose how service methods receive request bodies (experimental).
 - `--server-body-modes`: Set the body mode of single operations (experimental).
@@ -2547,6 +2549,11 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
   --client-default-base-url CLIENT_DEFAULT_BASE_URL
                         Server URL of the operations that declare no servers
                         (experimental).
+  --client-describe-arguments, --no-client-describe-arguments
+                        Document each operation method's arguments, request
+                        body, success responses, and route in its docstring,
+                        and put each parameter's description in the JSON
+                        schema of its tool argument (experimental).
   --client-model-package CLIENT_MODEL_PACKAGE
                         Import path of the models that --output generates
                         (experimental).

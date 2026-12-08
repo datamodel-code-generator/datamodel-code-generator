@@ -1,0 +1,27 @@
+[[change]]
+id = "client-describe-arguments"
+category = "new-surface"
+title = "Document client method arguments, responses and routes with --client-describe-arguments"
+summary = "--client-describe-arguments adds Args, Returns and HTTP sections to each generated client method's docstring from the parameter, body and response descriptions of the document, and puts each parameter's description in the JSON schema of its tool argument with --client-tools. The default output is unchanged."
+surface = ["--client-describe-arguments"]
+covers = [
+    "api_generation/client_cli/options[client-describe-arguments-schema-description].client.py",
+    "api_generation/client_cli/options[client-describe-arguments-schema-description].py",
+    "api_generation/client_cli/options[client-describe-arguments-tools].client.py",
+    "api_generation/client_cli/options[client-describe-arguments-tools].py",
+    "api_generation/client_cli/options[client-describe-arguments].client.py",
+    "api_generation/client_cli/options[client-describe-arguments].py",
+    "api_generation/client_runtime/client_runtime[tools-described-untrusted].txt",
+    "api_generation/client_runtime/client_runtime[tools-described].txt",
+    "build_playground_assets_script/playground_target_options_unsupported.txt",
+    "input_model/config_class.txt",
+    "main/main_general/show_help[False].txt",
+    "main/main_general/show_help[True].txt",
+    "main_kr/generate_prompt_basic.stdout.txt",
+    "main_kr/generate_prompt_json.stdout.txt",
+    "main_kr/generate_prompt_with_list_options.stdout.txt",
+    "main_kr/generate_prompt_with_options.stdout.txt",
+    "main_kr/generate_prompt_with_question.stdout.txt",
+    "main_kr/help_shows_new_options.txt",
+    "prompt/generate_prompt_uses_default_parser_for_text_output.txt",
+]

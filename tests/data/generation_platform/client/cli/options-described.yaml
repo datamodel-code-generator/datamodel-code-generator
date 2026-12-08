@@ -1,0 +1,69 @@
+openapi: 3.1.0
+info:
+  title: Pets
+  version: 1.0.0
+servers:
+  - url: https://api.example.com
+paths:
+  /pets/{petId}:
+    put:
+      operationId: updatePet
+      tags: [pets]
+      summary: Update a pet
+      description: Replace the pet's name and tags.
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          description: The pet's id.
+          schema: {type: integer}
+        - name: dryRun
+          in: query
+          schema:
+            type: boolean
+            description: Validate only; change nothing.
+        - name: X-Request-Note
+          in: header
+          deprecated: true
+          schema: {type: string}
+      requestBody:
+        required: true
+        description: |-
+          The new pet.
+          Every field is replaced.
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/Pet'}
+      responses:
+        '200':
+          description: The updated pet.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/Pet'}
+        '404':
+          description: No such pet.
+  /pets:
+    get:
+      operationId: listPets
+      tags: [pets]
+      deprecated: true
+      parameters:
+        - {name: limit, in: query, description: At most this many pets., schema: {type: integer, default: 20}}
+      responses:
+        '200':
+          description: The pets.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: {$ref: '#/components/schemas/Pet'}
+components:
+  schemas:
+    Pet:
+      type: object
+      required: [name]
+      properties:
+        name: {type: string}
+        tags:
+          type: array
+          items: {type: string}
