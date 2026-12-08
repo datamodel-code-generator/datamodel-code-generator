@@ -2,7 +2,7 @@
 id = "plain-alias-for-named-back-type-aliases-help"
 title = "Help and preset text of --use-plain-alias-for-recursive-models name the aliases a model names back"
 summary = "The option help, the preset group description and the prompt and preset listings built from them say that the option also writes an alias that its model names back, and the aliases between, as plain aliases; the package writes the same output for every other run."
-refs = ["#1"]
+refs = ["#7888"]
 category = "docs-text"
 covers = [
     "build_preset_docs_script/build_preset_docs_json_format.txt",

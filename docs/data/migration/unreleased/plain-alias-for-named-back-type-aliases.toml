@@ -1,12 +1,12 @@
 [[change]]
 id = "plain-alias-for-named-back-type-aliases"
 category = "decided-change"
-decision = ["#1"]
+decision = ["#7888"]
 kind = "default-output"
 action = "review"
 title = "`--use-plain-alias-for-recursive-models` writes a type alias that its model names back, and alias chains, as plain aliases"
 summary = "With --use-plain-alias-for-recursive-models, a Pydantic type alias whose model names the alias back (`EventRef = TypeAliasType(\"EventRef\", \"Event\")` for `Event.parents: list[EventRef]`), also through a chain of aliases (`Ref3 -> Ref2 -> Ref1 -> Node` with `Node.next: Ref3`), was kept as a `TypeAliasType` (or `type` statement): Pydantic 2.11 to 2.13 can crash with a stack overflow as they build the model, and 2.10 and 2.14 can refuse the alias in the second other class that uses it. Such an alias and every alias between it and the model are now plain aliases (`EventRef: TypeAlias = Event`) written right after the model, which takes `Event.model_rebuild()` on BaseModel output, as the same schema listing the alias after the model writes it. An alias of the alias of a model that names itself (`Alias2 -> Alias -> Node`) is now plain too, as `Alias` already was. An alias that nobody names back, such as the root alias of the model or the head of a chain to an alias the model names, keeps its form. Class names, fields, field types, required-ness, field order and parsed values are unchanged; the converted aliases are the model itself at run time and have no entry of their own in `model_json_schema()` `$defs`. On BaseModel output with --use-type-alias --target-pydantic-version 2, the converted aliases no longer get the warning that the models need pydantic>=2.10, which a `TypeAliasType` of a model needs. Applies to pydantic_v2.dataclass output and to pydantic_v2.BaseModel output with --use-type-alias, and to the dated presets that set the option."
-refs = ["#1"]
+refs = ["#7888"]
 source = "release-note"
 affects = { output_model_types = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"], options = ["--use-plain-alias-for-recursive-models"] }
 keep = { note = "Leave out --use-plain-alias-for-recursive-models to keep the TypeAliasType form; the run then warns about each such alias." }

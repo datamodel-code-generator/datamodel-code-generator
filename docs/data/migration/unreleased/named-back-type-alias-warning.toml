@@ -5,7 +5,7 @@ kind = "warning"
 action = "warn"
 title = "A Pydantic type alias that its model names back is warned about"
 summary = "pydantic_v2.dataclass output and pydantic_v2.BaseModel output with --use-type-alias write a type alias of a model as `TypeAliasType` (or a `type` statement). Where the model names the alias back, also through a chain of aliases (`Event.parents: list[EventRef]` for `EventRef = TypeAliasType(\"EventRef\", \"Event\")`), Pydantic 2.11 to 2.13 can crash with a stack overflow as they build the model, and 2.10 and 2.14 can refuse the alias in the second other class that uses it. Each such alias now gets a warning that names the model, the aliases between and, when two or more other classes use it, those classes. An alias of the alias of a model that names itself (`Alias2 -> Alias -> Node`) that two or more classes use now gets the warning that the alias of such a model already got. The generated modules are unchanged; --use-plain-alias-for-recursive-models writes these aliases as plain aliases."
-refs = ["#1"]
+refs = ["#7888"]
 source = "release-note"
 affects = { output_model_types = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"] }
 covers = [
@@ -44,4 +44,4 @@ input = [
 ]
 backends = ["pydantic_v2.dataclass"]
 options = [[], ["--strip-default-none"], ["--strip-default-none", "--keyword-only"], ["--strip-default-none", "--use-default-factory-for-optional-nested-models"]]
-match = "^\\[warning\\] added builtins\\.UserWarning: (The class \\w+ names its own type alias \\w+|Pydantic refuses the type alias \\w+ \\(through )|^\\[message\\] (added|removed) first attempt: \\{\"code\": 2, \"handled\": \\[\"datamodel_code_generator\\.Error\"\\], \"messages\": \"Modular references require an output directory"
+match = "^\\[warning\\] added builtins\\.UserWarning: (The class \\w+ names its own type alias \\w+|Pydantic refuses the type alias \\w+ \\(through )|^\\[message\\] removed first attempt: \\{\"code\": 2, \"handled\": \\[\"datamodel_code_generator\\.Error\"\\], \"messages\": \"Modular references require an output directory|^\\[message\\] added first attempt: \\{\"code\": 2, \"handled\": \\[\"datamodel_code_generator\\.Error\"\\], \"messages\": \"Modular references require an output directory.*\\[\"builtins\\.UserWarning\", \"(The class \\w+ names its own type alias \\w+|Pydantic refuses the type alias \\w+ \\(through )"
