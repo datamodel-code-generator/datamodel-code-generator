@@ -7221,5 +7221,9 @@
     "input": "tools.yaml",
     "model": {"openapi_include_paths": ["/none"]},
     "config": {"tools": "mcp"}
+  },
+  "bound-text-import-overrides": {
+    "input": "bound-text-import-overrides.yaml",
+    "model": {"import_overrides": {"Mapping": "typing_extensions", "Sequence": "typing_extensions"}}
   }
 }

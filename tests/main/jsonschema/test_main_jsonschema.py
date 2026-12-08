@@ -29562,6 +29562,41 @@ def test_x_python_type_names_definition(
 
 
 @pytest.mark.allow_direct_assert("the generated model's parsed values are the payload facts under test")
+@pytest.mark.parametrize(
+    ("output_model", "options"),
+    [
+        pytest.param("msgspec.Struct", [], id="msgspec"),
+        pytest.param("msgspec.Struct", ["--no-use-union-operator"], id="msgspec-no-union-operator"),
+        pytest.param("pydantic_v2.BaseModel", ["--no-use-union-operator"], id="pydantic-no-union-operator"),
+    ],
+)
+def test_x_python_type_names_definition_union(output_model: str, options: list[str], output_file: Path) -> None:
+    """Write an x-python-type that names two definitions as its text, which is no union of them (#7866).
+
+    ``amounts: dict[str, Price | Quantity] | None`` keeps the dict and both constrained members: msgspec does not spread
+    the members into the field or drop the bounds of ``Quantity``, and no unused ``Union`` is imported, so 20, which
+    neither member takes, is rejected.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_names_definition_union.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=["--output-model-type", output_model, *options, "--formatters", "builtin", "--disable-timestamp"],
+        force_exec_validation=True,
+    )
+    valid, invalid = {"amounts": {"a": 2}}, {"amounts": {"a": 20}}
+    with _generated_model(output_file, "_generated_names_definition_union", "Basket") as model:
+        if output_model == "msgspec.Struct":
+            assert msgspec.to_builtins(msgspec.convert(valid, model)) == valid
+            with pytest.raises(msgspec.ValidationError):
+                msgspec.convert(invalid, model)
+        else:
+            assert model.model_validate(valid).model_dump(exclude_none=True) == {"amounts": {"a": 2.0}}
+            with pytest.raises(ValidationError):
+                model.model_validate(invalid)
+
+
+@pytest.mark.allow_direct_assert("the generated model's parsed values are the payload facts under test")
 def test_x_python_type_names_definition_collapse_root_models(output_file: Path) -> None:
     """Keep the class of a root model that an x-python-type names under --collapse-root-models (#7866).
 

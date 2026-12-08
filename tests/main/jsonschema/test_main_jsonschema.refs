@@ -16605,6 +16605,10 @@ msgspec.Struct	main/jsonschema/main_jsonschema/x_python_type_names_definition_mo
 pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/x_python_type_names_definition_modular[pydantic_v2.BaseModel]/
 pydantic_v2.dataclass	main/jsonschema/main_jsonschema/x_python_type_names_definition_modular[pydantic_v2.dataclass]/
 typing.TypedDict	main/jsonschema/main_jsonschema/x_python_type_names_definition_modular[typing.TypedDict]/
+[test_x_python_type_names_definition_union]
+msgspec	main/jsonschema/main_jsonschema/x_python_type_names_definition_union[msgspec].py
+msgspec-no-union-operator	main/jsonschema/main_jsonschema/x_python_type_names_definition_union[msgspec-no-union-operator].py
+pydantic-no-union-operator	main/jsonschema/main_jsonschema/x_python_type_names_definition_union[pydantic-no-union-operator].py
 [test_x_python_type_nested_imports]
 	main/jsonschema/main_jsonschema/x_python_type_nested_imports.py
 [test_x_python_type_nested_unknown_type]

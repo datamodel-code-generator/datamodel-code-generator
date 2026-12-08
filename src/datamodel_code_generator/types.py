@@ -1031,7 +1031,7 @@ class DataType(_BaseModel):  # noqa: PLR0904
         use_standard_collections = self.use_standard_collections
         if self.admits_none and not use_union_operator:
             imports.append(IMPORT_OPTIONAL)
-        if len(self.data_types) > 1 and not use_union_operator:
+        if self.is_union and not use_union_operator:
             imports.append(IMPORT_UNION)
         if (self.literals or self.enum_member_literals) and not self.alias:
             imports.append(self._literal_import)
