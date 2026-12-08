@@ -3,11 +3,9 @@
 
 from __future__ import annotations
 
-from typing import Annotated, TypeAlias
+from typing import Annotated
 
 from msgspec import Meta, Struct, UnsetType, field
-
-Elapsed: TypeAlias = Annotated[bytes, Meta(title='Elapsed')]
 
 
 class MappedDefaults(Struct):

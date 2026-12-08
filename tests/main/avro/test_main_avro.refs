@@ -197,18 +197,22 @@ strings	main/avro/main_avro/avro_mapped_temporal_strings[strings].runtime.txt	= 
 api	main/avro/main_avro/avro_namespace_reference_precedence[api].py
 cli	main/avro/main_avro/avro_namespace_reference_precedence[cli].py	= main/avro/main_avro/avro_namespace_reference_precedence[api].py
 [test_avro_overridden_logical_defaults]
-decimal	main/avro/main_avro/avro_overridden_logical_defaults[decimal].auxiliary.txt
 decimal	main/avro/main_avro/avro_overridden_logical_defaults[decimal].py
 decimal	main/avro/main_avro/avro_overridden_logical_defaults[decimal].runtime.txt
+decimal_class_name	main/avro/main_avro/avro_overridden_logical_defaults[decimal_class_name].auxiliary.txt
+decimal_class_name	main/avro/main_avro/avro_overridden_logical_defaults[decimal_class_name].py
+decimal_class_name	main/avro/main_avro/avro_overridden_logical_defaults[decimal_class_name].runtime.txt
 decimal_default_override	main/avro/main_avro/avro_overridden_logical_defaults[decimal_default_override].auxiliary.txt
 decimal_default_override	main/avro/main_avro/avro_overridden_logical_defaults[decimal_default_override].py
-decimal_default_override	main/avro/main_avro/avro_overridden_logical_defaults[decimal_default_override].runtime.txt	= main/avro/main_avro/avro_overridden_logical_defaults[decimal].runtime.txt
-decimal_mapped	main/avro/main_avro/avro_overridden_logical_defaults[decimal_mapped].auxiliary.txt
+decimal_default_override	main/avro/main_avro/avro_overridden_logical_defaults[decimal_default_override].runtime.txt	= main/avro/main_avro/avro_overridden_logical_defaults[decimal_class_name].runtime.txt
 decimal_mapped	main/avro/main_avro/avro_overridden_logical_defaults[decimal_mapped].py
 decimal_mapped	main/avro/main_avro/avro_overridden_logical_defaults[decimal_mapped].runtime.txt
+decimal_mapped_class_name	main/avro/main_avro/avro_overridden_logical_defaults[decimal_mapped_class_name].auxiliary.txt	= main/avro/main_avro/avro_overridden_logical_defaults[decimal_mapped].runtime.txt
+decimal_mapped_class_name	main/avro/main_avro/avro_overridden_logical_defaults[decimal_mapped_class_name].py
+decimal_mapped_class_name	main/avro/main_avro/avro_overridden_logical_defaults[decimal_mapped_class_name].runtime.txt
 duration	main/avro/main_avro/avro_overridden_logical_defaults[duration].py
 duration	main/avro/main_avro/avro_overridden_logical_defaults[duration].runtime.txt
-logical	main/avro/main_avro/avro_overridden_logical_defaults[logical].py
+logical	main/avro/main_avro/avro_overridden_logical_defaults[logical].py	= main/avro/temporal_defaults_simple_pydantic_v2.py
 logical	main/avro/main_avro/avro_overridden_logical_defaults[logical].runtime.txt
 mixed	main/avro/main_avro/avro_overridden_logical_defaults[mixed].py
 mixed	main/avro/main_avro/avro_overridden_logical_defaults[mixed].runtime.txt
@@ -222,11 +226,13 @@ nested	main/avro/main_avro/avro_overridden_logical_defaults[nested].py
 nested	main/avro/main_avro/avro_overridden_logical_defaults[nested].runtime.txt
 renamed	main/avro/main_avro/avro_overridden_logical_defaults[renamed].py
 renamed	main/avro/main_avro/avro_overridden_logical_defaults[renamed].runtime.txt
-representable	main/avro/main_avro/avro_overridden_logical_defaults[representable].auxiliary.txt
 representable	main/avro/main_avro/avro_overridden_logical_defaults[representable].py
 representable	main/avro/main_avro/avro_overridden_logical_defaults[representable].runtime.txt
+representable_class_name	main/avro/main_avro/avro_overridden_logical_defaults[representable_class_name].auxiliary.txt
+representable_class_name	main/avro/main_avro/avro_overridden_logical_defaults[representable_class_name].py
+representable_class_name	main/avro/main_avro/avro_overridden_logical_defaults[representable_class_name].runtime.txt	= main/avro/main_avro/avro_overridden_logical_defaults[representable_default_override].runtime.txt
 representable_default_override	main/avro/main_avro/avro_overridden_logical_defaults[representable_default_override].py
-representable_default_override	main/avro/main_avro/avro_overridden_logical_defaults[representable_default_override].runtime.txt	= main/avro/main_avro/avro_overridden_logical_defaults[representable].runtime.txt
+representable_default_override	main/avro/main_avro/avro_overridden_logical_defaults[representable_default_override].runtime.txt
 [test_avro_temporal_defaults]
 temporal_defaults-api-DataModelType.DataclassesDataclass-dataclass-None	main/avro/main_avro/avro_temporal_defaults[temporal_defaults-api-DataModelType.DataclassesDataclass-dataclass-None].py
 temporal_defaults-api-DataModelType.DataclassesDataclass-dataclass-None	main/avro/main_avro/avro_temporal_defaults[temporal_defaults-api-DataModelType.DataclassesDataclass-dataclass-None].runtime.txt
@@ -394,6 +400,11 @@ type-overrides	main/avro/main_avro/record_default_from_another_namespace[type-ov
 type-overrides	main/avro/main_avro/record_default_from_another_namespace[type-overrides].txt
 [test_main_avro_record_default_with_a_key_the_record_does_not_declare]
 	main/avro/main_avro/record_default_with_a_key_the_record_does_not_declare.py
+[test_main_avro_root_record_type_overrides_write_one_class]
+dataclass	main/avro/main_avro/root_record_type_overrides_write_one_class[dataclass].py
+model-name-map	main/avro/main_avro/root_record_type_overrides_write_one_class[model-name-map].py
+msgspec	main/avro/main_avro/root_record_type_overrides_write_one_class[msgspec].py
+pydantic_v2	main/avro/main_avro/root_record_type_overrides_write_one_class[pydantic_v2].py
 [test_main_avro_schema_declaration_forms]
 name_suffix_collision.avsc-True	main/avro/main_avro/schema_declaration_forms[name_suffix_collision.avsc-True].py
 name_suffix_collision.avsc-True	main/avro/main_avro/schema_declaration_forms[name_suffix_collision.avsc-True].py	@python>=3.14	= main/avro/main_avro/schema_declaration_forms[name_suffix_collision.avsc-True]@python-ge-3.14.py

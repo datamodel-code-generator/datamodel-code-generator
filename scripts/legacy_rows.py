@@ -2403,9 +2403,9 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         fix=KEEP,
         witness=(
             "--input",
-            "tests/data/avro/official_schema_pass/fixed.avsc",
+            "tests/data/openapi/same_name_objects.yaml",
             "--input-file-type",
-            "avro",
+            "openapi",
             "--target-python-version",
             "3.14",
             "--formatters",

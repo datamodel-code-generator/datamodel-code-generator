@@ -1417,6 +1417,60 @@ def test_main_avro_named_type_field_defaults(output_file: Path, extra_args: list
     )
 
 
+@pytest.mark.parametrize(
+    ("output_model_type", "extra_args", "model_name"),
+    [
+        pytest.param(DataModelType.PydanticV2BaseModel, [], "Stop", id="pydantic_v2"),
+        pytest.param(DataModelType.DataclassesDataclass, [], "Stop", id="dataclass"),
+        pytest.param(DataModelType.MsgspecStruct, [], "Stop", id="msgspec"),
+        pytest.param(
+            DataModelType.PydanticV2BaseModel,
+            ["--model-name-map", json.dumps({"Stop": "Route"})],
+            "Route",
+            id="model-name-map",
+        ),
+    ],
+)
+def test_main_avro_root_record_type_overrides_write_one_class(
+    output_file: Path, output_model_type: DataModelType, extra_args: list[str], model_name: str
+) -> None:
+    """Write the root record of an Avro file once when type overrides name its fields (#7812).
+
+    The record is the root model, and its own references (Optional, and through a record in a list) name that class,
+    so the overrides reach every place the record is used and no copy with the original types is written.
+    """
+    run_main_and_assert(
+        input_path=AVRO_DATA_PATH / "root_record_type_overrides.avsc",
+        output_path=output_file,
+        input_file_type="avro",
+        extra_args=[
+            *extra_args,
+            "--output-model-type",
+            output_model_type.value,
+            "--type-overrides",
+            json.dumps({f"{model_name}.day": "builtins.int", f"{model_name}.count": "builtins.float"}),
+            "--target-python-version",
+            "3.10",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+        ],
+        force_exec_validation=True,
+    )
+    if output_model_type == DataModelType.MsgspecStruct:
+        return
+    assert_generated_model_json_validation(
+        output_file,
+        module_name=f"avro_root_record_type_overrides_{output_model_type.name}_{model_name}",
+        model_name=model_name,
+        valid_json='{"day": 3, "count": 1.5, "next": {"day": 4}, "legs": [{"stop": {"day": 5, "count": 2.5}}]}',
+        invalid_json='{"day": 3, "next": {"day": "1970-01-05"}}',
+        expected_error_type="int_parsing",
+        expected_attribute_path=("next", "day"),
+        expected_attribute_value=4,
+    )
+
+
 def test_main_avro_record_default_with_a_key_the_record_does_not_declare(tmp_path: Path, output_file: Path) -> None:
     """Keep a record default as written when it holds a key that the record does not declare."""
     input_path = tmp_path / "stale_default_key.avsc"

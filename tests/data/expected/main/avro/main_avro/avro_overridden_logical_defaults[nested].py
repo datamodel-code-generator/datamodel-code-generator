@@ -6,19 +6,11 @@ from __future__ import annotations
 from builtins import bytes
 from datetime import timedelta as timedelta_aliased
 
-from pydantic import BaseModel, Field, RootModel, conbytes
-
-
-class Elapsed(RootModel[timedelta_aliased]):
-    root: timedelta_aliased = Field(..., title='Elapsed')
+from pydantic import BaseModel, Field, conbytes
 
 
 class Frame(BaseModel):
     elapsed: bytes = Field(..., title='Elapsed')
-
-
-class Raw(RootModel[conbytes(min_length=12, max_length=12)]):
-    root: conbytes(min_length=12, max_length=12) = Field(..., title='Raw')
 
 
 class DurationDefaults(BaseModel):

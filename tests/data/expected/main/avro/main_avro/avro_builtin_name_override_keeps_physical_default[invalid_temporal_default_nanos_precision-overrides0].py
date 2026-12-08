@@ -3,12 +3,8 @@
 
 from __future__ import annotations
 
-from pydantic import AwareDatetime, BaseModel
+from pydantic import BaseModel
 
 
 class Invalid(BaseModel):
     value: int | None = 1
-
-
-class Invalid1(BaseModel):
-    value: AwareDatetime | None = 1

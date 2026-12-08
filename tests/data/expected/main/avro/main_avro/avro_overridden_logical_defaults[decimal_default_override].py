@@ -9,14 +9,14 @@ from decimal import Decimal
 from pydantic import BaseModel
 
 
-class DecimalDefaults(BaseModel):
+class Decimals(BaseModel):
     positive: bytes | None = b'\x01\x02'
     negative: Decimal | None = Decimal('-258E-2')
     zero: Decimal | None = Decimal('0E-4')
     trailing: Decimal | None = Decimal('1200E-2')
 
 
-class DecimalDefaults1(BaseModel):
+class DecimalDefaults(BaseModel):
     positive: Decimal | None = Decimal('3')
     negative: Decimal | None = Decimal('-258E-2')
     zero: Decimal | None = Decimal('0E-4')

@@ -1,0 +1,56 @@
+[[change]]
+id = "avro-root-record-written-once"
+category = "experimental"
+title = "The root record of an Avro file is written once under --type-overrides and --model-name-map"
+summary = "An Avro file converts its root record to the document root and also to a definition, and the two classes were merged only while no `--type-overrides` or `--model-name-map` key named the class. A type override on a field of the root record therefore also wrote a numbered copy of the record (`Stop1`, or `NodeModel` for a record that refers to itself) with the original types and defaults, and the record's own references could name that copy; a model-level override of the root record left only the copy. The root record is now converted once, as the document root, and its references name the root model, so the overrides reach every place the record is used. A model-level override of an Avro file's only named type now stops with \"Models not found in the input data\", like the same JSON Schema document. Two outputs without these options lose leftovers of the second copy: a `model_rebuild()` call that a model defined after the classes it refers to does not need, and under `--collapse-root-models` a fixed type's root model that no field uses. A `--class-name` that differs from the record's name still writes the record's class beside the root model. Class names of the kept classes, field names, required-ness and the values of valid payloads stay the same."
+refs = ["#1"]
+decision = ["#1"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["input-format.avro"] }
+covers = [
+    "main/avro/main_avro/avro_builtin_name_override_keeps_physical_default[decimal_defaults_simple-overrides1].py",
+    "main/avro/main_avro/avro_builtin_name_override_keeps_physical_default[decimal_defaults_simple-overrides4].py",
+    "main/avro/main_avro/avro_builtin_name_override_keeps_physical_default[decimal_defaults_simple-overrides5].py",
+    "main/avro/main_avro/avro_builtin_name_override_keeps_physical_default[decimal_defaults_simple-overrides6].py",
+    "main/avro/main_avro/avro_builtin_name_override_keeps_physical_default[decimal_defaults_simple-overrides7].py",
+    "main/avro/main_avro/avro_builtin_name_override_keeps_physical_default[invalid_temporal_default_nanos_precision-overrides0].py",
+    "main/avro/main_avro/avro_builtin_name_override_keeps_physical_default[invalid_temporal_default_nanos_precision-overrides2].py",
+    "main/avro/main_avro/avro_builtin_name_override_keeps_physical_default[invalid_temporal_default_nanos_precision-overrides3].py",
+    "main/avro/main_avro/avro_mapped_logical_defaults[DataModelType.DataclassesDataclass-dataclass].py",
+    "main/avro/main_avro/avro_mapped_logical_defaults[DataModelType.MsgspecStruct-msgspec].py",
+    "main/avro/main_avro/avro_mapped_logical_defaults[DataModelType.PydanticV2BaseModel-pydantic_v2].py",
+    "main/avro/main_avro/avro_overridden_logical_defaults[decimal].auxiliary.txt",
+    "main/avro/main_avro/avro_overridden_logical_defaults[decimal].py",
+    "main/avro/main_avro/avro_overridden_logical_defaults[decimal_class_name].auxiliary.txt",
+    "main/avro/main_avro/avro_overridden_logical_defaults[decimal_class_name].py",
+    "main/avro/main_avro/avro_overridden_logical_defaults[decimal_class_name].runtime.txt",
+    "main/avro/main_avro/avro_overridden_logical_defaults[decimal_default_override].auxiliary.txt",
+    "main/avro/main_avro/avro_overridden_logical_defaults[decimal_default_override].py",
+    "main/avro/main_avro/avro_overridden_logical_defaults[decimal_default_override].runtime.txt",
+    "main/avro/main_avro/avro_overridden_logical_defaults[decimal_mapped].auxiliary.txt",
+    "main/avro/main_avro/avro_overridden_logical_defaults[decimal_mapped].py",
+    "main/avro/main_avro/avro_overridden_logical_defaults[decimal_mapped_class_name].auxiliary.txt",
+    "main/avro/main_avro/avro_overridden_logical_defaults[decimal_mapped_class_name].py",
+    "main/avro/main_avro/avro_overridden_logical_defaults[decimal_mapped_class_name].runtime.txt",
+    "main/avro/main_avro/avro_overridden_logical_defaults[duration].py",
+    "main/avro/main_avro/avro_overridden_logical_defaults[logical].py",
+    "main/avro/main_avro/avro_overridden_logical_defaults[mixed].py",
+    "main/avro/main_avro/avro_overridden_logical_defaults[nanos].py",
+    "main/avro/main_avro/avro_overridden_logical_defaults[nested].py",
+    "main/avro/main_avro/avro_overridden_logical_defaults[representable].auxiliary.txt",
+    "main/avro/main_avro/avro_overridden_logical_defaults[representable].py",
+    "main/avro/main_avro/avro_overridden_logical_defaults[representable_class_name].auxiliary.txt",
+    "main/avro/main_avro/avro_overridden_logical_defaults[representable_class_name].py",
+    "main/avro/main_avro/avro_overridden_logical_defaults[representable_class_name].runtime.txt",
+    "main/avro/main_avro/avro_overridden_logical_defaults[representable_default_override].py",
+    "main/avro/main_avro/avro_overridden_logical_defaults[representable_default_override].runtime.txt",
+    "main/avro/main_avro/decimal_default_controls[logical_override_mapping-deserialized].py",
+    "main/avro/main_avro/decimal_default_controls[logical_override_mapping-serialized].py",
+    "main/avro/main_avro/official_c_schema_pass_corpus[namespace_fullname].py",
+    "main/avro/main_avro/root_record_type_overrides_write_one_class[dataclass].py",
+    "main/avro/main_avro/root_record_type_overrides_write_one_class[model-name-map].py",
+    "main/avro/main_avro/root_record_type_overrides_write_one_class[msgspec].py",
+    "main/avro/main_avro/root_record_type_overrides_write_one_class[pydantic_v2].py",
+]
