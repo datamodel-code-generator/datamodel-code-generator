@@ -16,6 +16,7 @@ from datamodel_code_generator.model._compiled_template_runtime import render as 
 from datamodel_code_generator.model.base import (
     ALL_MODEL,
     _build_environment,
+    _require_jinja2,
 )
 from datamodel_code_generator.python_literal import stable_repr
 
@@ -94,6 +95,7 @@ class TemplateOverlay:
     @cached_property
     def environment(self) -> Environment:
         """Return the Jinja environment of the model templates, loading this directory before the builtin roles."""
+        _require_jinja2()
         from jinja2 import ChoiceLoader, FileSystemLoader  # noqa: PLC0415
 
         loader = ChoiceLoader([FileSystemLoader(str(self.directory)), FileSystemLoader(str(self.BUILTIN))])
@@ -105,10 +107,11 @@ class TemplateOverlay:
         A template that does not parse or render is reported with its path in the custom template directory and, when
         Jinja knows it, its line.
         """
+        environment = self.environment
         from jinja2 import TemplateError, TemplateNotFound  # noqa: PLC0415
 
         try:
-            return self.environment.get_template(template).render(**values)
+            return environment.get_template(template).render(**values)
         except TemplateNotFound as error:
             message = f"{PurePosixPath(self.SUBDIR, template)}: template {stable_repr(error.name)} not found"
             raise APIGenerationError((self.problem(message),)) from None
