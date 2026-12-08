@@ -15,4 +15,3 @@ class Z(BaseModel):
 
 
 Y.model_rebuild()
-Z.model_rebuild()

@@ -14,10 +14,3 @@ class DecimalDefaults(BaseModel):
     negative: Decimal | None = Decimal('-258E-2')
     zero: Decimal | None = Decimal('0E-4')
     trailing: Decimal | None = Decimal('1200E-2')
-
-
-class DecimalDefaults1(BaseModel):
-    positive: Decimal | None = Decimal('258E-2')
-    negative: Decimal | None = Decimal('-258E-2')
-    zero: Decimal | None = Decimal('0E-4')
-    trailing: Decimal | None = Decimal('1200E-2')

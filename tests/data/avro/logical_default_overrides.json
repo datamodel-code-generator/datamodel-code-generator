@@ -15,9 +15,21 @@
     "overrides": {
       "DecimalDefaults.positive": "builtins.bytes"
     },
-    "args": [],
+    "args": []
+  },
+  {
+    "name": "decimal_class_name",
+    "fixture": "decimal_defaults_simple",
+    "model": "Decimals",
+    "overrides": {
+      "Decimals.positive": "builtins.bytes"
+    },
+    "args": [
+      "--class-name",
+      "Decimals"
+    ],
     "auxiliary_models": [
-      "DecimalDefaults1"
+      "DecimalDefaults"
     ]
   },
   {
@@ -113,26 +125,45 @@
     },
     "args": [
       "--collapse-root-models"
+    ]
+  },
+  {
+    "name": "representable_class_name",
+    "fixture": "mapped_logical_defaults_representable",
+    "model": "Mapped",
+    "overrides": {
+      "Mapped.instant": "builtins.int",
+      "Mapped.local": "builtins.int",
+      "Mapped.amount": "builtins.bytes",
+      "Mapped.elapsed": "builtins.bytes",
+      "Mapped.elapsed_again": "builtins.bytes"
+    },
+    "args": [
+      "--class-name",
+      "Mapped",
+      "--collapse-root-models"
     ],
     "auxiliary_models": [
-      "MappedDefaults1"
+      "MappedDefaults"
     ]
   },
   {
     "name": "decimal_default_override",
     "fixture": "decimal_defaults_simple",
-    "model": "DecimalDefaults",
+    "model": "Decimals",
     "overrides": {
-      "DecimalDefaults.positive": "builtins.bytes"
+      "Decimals.positive": "builtins.bytes"
     },
     "args": [
+      "--class-name",
+      "Decimals",
       "--default-values",
-      "{\"DecimalDefaults1.positive\":3}",
+      "{\"DecimalDefaults.positive\":3}",
       "--deserialize-default-values",
       "decimal"
     ],
     "auxiliary_models": [
-      "DecimalDefaults1"
+      "DecimalDefaults"
     ]
   },
   {
@@ -145,26 +176,42 @@
     "args": [
       "--type-mappings",
       "decimal=binary"
+    ]
+  },
+  {
+    "name": "decimal_mapped_class_name",
+    "fixture": "decimal_defaults_simple",
+    "model": "Decimals",
+    "overrides": {
+      "Decimals.positive": "builtins.bytes"
+    },
+    "args": [
+      "--class-name",
+      "Decimals",
+      "--type-mappings",
+      "decimal=binary"
     ],
     "auxiliary_models": [
-      "DecimalDefaults1"
+      "DecimalDefaults"
     ]
   },
   {
     "name": "representable_default_override",
     "fixture": "mapped_logical_defaults_representable",
-    "model": "MappedDefaults",
+    "model": "Mapped",
     "overrides": {
-      "MappedDefaults.instant": "builtins.int",
-      "MappedDefaults.local": "builtins.int",
-      "MappedDefaults.amount": "builtins.bytes",
-      "MappedDefaults.elapsed": "builtins.bytes",
-      "MappedDefaults.elapsed_again": "builtins.bytes"
+      "Mapped.instant": "builtins.int",
+      "Mapped.local": "builtins.int",
+      "Mapped.amount": "builtins.bytes",
+      "Mapped.elapsed": "builtins.bytes",
+      "Mapped.elapsed_again": "builtins.bytes"
     },
     "args": [
+      "--class-name",
+      "Mapped",
       "--collapse-root-models",
       "--default-values",
-      "{\"MappedDefaults1.instant\":1000}"
+      "{\"MappedDefaults.instant\":1000}"
     ],
     "auxiliary_models": []
   }
