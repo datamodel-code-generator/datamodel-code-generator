@@ -3,7 +3,7 @@ id = "selector-requires-test-pins"
 category = "harness"
 title = "Show the requires key in the parsed cell selectors"
 summary = "Stored outputs of the change record tests, which print each parsed selector with its new requires field."
-refs = ["#1"]
+refs = ["#7902"]
 covers = [
     "change_records/parse_entry_cells[a glob outside every label space is a path].txt",
     "change_records/parse_entry_cells[every backend and option set].txt",
