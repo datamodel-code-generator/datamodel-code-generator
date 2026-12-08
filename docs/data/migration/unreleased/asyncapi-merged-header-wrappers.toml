@@ -3,8 +3,8 @@ id = "asyncapi-merged-header-wrappers"
 category = "experimental"
 title = "Merged AsyncAPI message headers read a Multi Format Schema Object as the schema it holds"
 summary = "Under `--merge-message-trait-headers` (and the dated presets that set it), headers of a message trait or of the message given as a Multi Format Schema Object (`schemaFormat` + `schema`, or `schema` alone), inline or through a `$ref`, are merged as the AsyncAPI, JSON Schema or OpenAPI schema they hold. The message's own headers and those of the other traits were dropped before, or the wrapper's were when the wrapper had no `schemaFormat`. A wrapper in another format (Avro, Protocol Buffers, XML Schema) is merged as before. A trait wrapper `$ref` into another document whose schema is a top-level `$ref` no longer writes that document's unused components, and the message's headers class is a `BaseModel` instead of a `RootModel`, as for the plain schema."
-refs = ["#1"]
-decision = ["#1"]
+refs = ["#7882"]
+decision = ["#7882"]
 kind = "experimental"
 action = "review"
 source = "release-note"
@@ -24,4 +24,32 @@ input = [
     "tests/data/asyncapi/merged_trait_headers/external/api.yaml",
 ]
 backends = "*"
-options = "*"
+options = [
+    ["--merge-message-trait-headers"],
+    ["--preset", "practical-py310-20261206"],
+    ["--preset", "practical-py312-20261106"],
+    ["--preset", "practical-py312-20261111"],
+    ["--preset", "practical-py312-20261112"],
+    ["--preset", "practical-py312-20261113"],
+    ["--preset", "practical-py312-20261118"],
+    ["--preset", "practical-py312-20261120"],
+    ["--preset", "practical-py312-20261123"],
+    ["--preset", "practical-py312-20261124"],
+    ["--preset", "practical-py312-20261125"],
+    ["--preset", "practical-py312-20261127"],
+    ["--preset", "practical-py312-20261128"],
+    ["--preset", "practical-py314-20261206"],
+    ["--preset", "standard-py310-20261206"],
+    ["--preset", "standard-py312-20261106"],
+    ["--preset", "standard-py312-20261111"],
+    ["--preset", "standard-py312-20261112"],
+    ["--preset", "standard-py312-20261113"],
+    ["--preset", "standard-py312-20261118"],
+    ["--preset", "standard-py312-20261120"],
+    ["--preset", "standard-py312-20261123"],
+    ["--preset", "standard-py312-20261124"],
+    ["--preset", "standard-py312-20261125"],
+    ["--preset", "standard-py312-20261127"],
+    ["--preset", "standard-py312-20261128"],
+    ["--preset", "standard-py314-20261206"],
+]
