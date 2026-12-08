@@ -1,0 +1,1 @@
+The class Chain names its own type alias ChainAlias. Pydantic 2.11 to 2.13 can crash with a stack overflow as they build Chain, and Pydantic 2.10 and 2.14 can refuse the alias in the second of the other classes that use it (A, B): the module fails to import, or that class fails to validate. Pass --use-plain-alias-for-recursive-models to write it as a plain TypeAlias.

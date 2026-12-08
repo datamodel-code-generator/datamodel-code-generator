@@ -1070,11 +1070,11 @@ WRITE_PLAIN_ALIASES_FOR_RECURSIVE_MODELS = PassDecl(
     Scope.GLOBAL,
     PassKind.TRANSFORM,
     reads=_facts(Fact.MODELS_EXIST, Fact.MODEL_KIND, Fact.FIELD_TYPES, RenderFact.MODULE_MEMBERSHIP),
-    writes=_facts(Fact.MODEL_KIND, RenderFact.STDERR),
+    writes=_facts(Fact.MODEL_KIND, RenderFact.MODEL_ORDER, RenderFact.PLANS, RenderFact.STDERR),
     summary=(
-        "After every module is processed: writes each Pydantic type alias whose whole value is a class that names "
-        "itself as a plain `TypeAlias` under --use-plain-alias-for-recursive-models, and warns about each one two or "
-        "more classes use without it."
+        "After every module is processed: writes each Pydantic type alias of a class that names itself or names the "
+        "alias, and the aliases between, as a plain `TypeAlias` under --use-plain-alias-for-recursive-models, the "
+        "aliases the class names back right after it, and warns about them without it."
     ),
     condition="Pydantic output",
     after=(

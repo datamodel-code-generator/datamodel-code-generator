@@ -1036,6 +1036,8 @@ pydantic_v2-dataclass	main/openapi/main_openapi/cross_module_evaluated_alias[pyd
 pydantic_v2-dataclass	main/openapi/main_openapi/cross_module_evaluated_alias[pydantic_v2-dataclass]/
 pydantic_v2-dataclass-exact-imports	main/openapi/main_openapi/cross_module_evaluated_alias[pydantic_v2-dataclass-exact-imports].payloads.txt	= main/openapi/main_openapi/cross_module_evaluated_alias[pydantic_v2-dataclass].payloads.txt
 pydantic_v2-dataclass-exact-imports	main/openapi/main_openapi/cross_module_evaluated_alias[pydantic_v2-dataclass-exact-imports]/
+pydantic_v2-type-alias-plain	main/openapi/main_openapi/cross_module_evaluated_alias[pydantic_v2-type-alias-plain].payloads.txt
+pydantic_v2-type-alias-plain	main/openapi/main_openapi/cross_module_evaluated_alias[pydantic_v2-type-alias-plain]/
 same-import-dataclasses-exact-imports	main/openapi/main_openapi/cross_module_evaluated_alias[same-import-dataclasses-exact-imports].payloads.txt
 same-import-dataclasses-exact-imports	main/openapi/main_openapi/cross_module_evaluated_alias[same-import-dataclasses-exact-imports]/
 typed-dict	main/openapi/main_openapi/cross_module_evaluated_alias[typed-dict].payloads.txt

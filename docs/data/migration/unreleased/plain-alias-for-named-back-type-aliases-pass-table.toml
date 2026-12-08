@@ -1,0 +1,10 @@
+[[change]]
+id = "plain-alias-for-named-back-type-aliases-pass-table"
+title = "The pass table lists the model order and recursion facts that writing plain aliases writes"
+summary = "The where tool lists the facts write_plain_aliases_for_recursive_models now writes (the model order and the reference update actions); no package output changes."
+refs = ["#1"]
+category = "internal"
+covers = [
+    "where_script/where_grammar[ambiguous-name].txt",
+    "where_script/where_grammar[kind-fact].txt",
+]

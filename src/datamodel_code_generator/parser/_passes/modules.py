@@ -718,11 +718,18 @@ class RuleAliasHost(ImportFromHost, DataModelTypeHost, RebuildHost, Protocol):
 
 
 class PlainAliasHost(RuleAliasHost, Protocol):
-    """The option of the parser that writing the aliases of self-referencing classes as plain aliases reads."""
+    """The option of the parser that writing the aliases of recursive classes as plain aliases reads."""
 
     @property
     def use_plain_alias_for_recursive_models(self) -> bool:
-        """Whether a Pydantic alias whose value is a class that names itself is a plain ``TypeAlias``."""
+        """Whether a Pydantic alias of a class that names itself or names the alias is a plain ``TypeAlias``."""
+
+
+class PlainAliasMoveHost(PlainAliasHost, RecursionFactsHost, Protocol):
+    """The parser that writes the aliases of recursive classes as plain aliases and moves those the class names back.
+
+    The classes the aliases move after take the reference update action (``require_update_action``).
+    """
 
 
 class ModuleStateView(ModuleScopeView, ModuleImportsView, Protocol):
@@ -3344,8 +3351,12 @@ def _replace_aliases(
     run: ProcessingRun[Any, ModuleContextView, Any],
     aliases: Sequence[DataModel],
     replacements: Mapping[int, DataModel],
+    follows: Mapping[int, DataModel],
 ) -> None:
-    """Put each replacement of ``aliases``, by the id of the alias, in its place in every model list of the run."""
+    """Put each replacement of ``aliases``, by the id of the alias, in its place in every model list of the run.
+
+    ``follows`` maps the id of a replacement to the class it is written right after, in each list that holds both.
+    """
     prepared_modules = parser._prepared_modules
     for model_list in chain(
         (ctx.models for ctx in run.contexts),
@@ -3353,73 +3364,171 @@ def _replace_aliases(
         (prepared.model_list for prepared in prepared_modules),
         (prepared.model_list_before_override_removal for prepared in prepared_modules),
     ):
-        parser._graph_builder.set_module_models(model_list, [replacements.get(id(m), m) for m in model_list])
+        parser._graph_builder.set_module_models(
+            model_list, _after_their_classes([replacements.get(id(m), m) for m in model_list], follows)
+        )
     for model in aliases:
         parser._graph_builder.replace_model(model, replacements[id(model)])
     run.model_identities = carried_model_identities(run.model_identities, replacements)
 
 
-def _recursive_class_of_alias(model: DataModel) -> DataModel | None:
-    """Return the class that a ``TypeAliasType`` alias writes as its whole value, where the class names itself.
+def _after_their_classes(models: list[DataModel], follows: Mapping[int, DataModel]) -> list[DataModel]:
+    """Return ``models`` with each one that ``follows`` maps to a class of ``models`` moved right after that class.
 
-    The value may carry metadata (``Annotated``). A class whose fields name the alias as well builds it through its own
-    cycle; it is no such class.
+    The models move in the order of ``follows``, each after those that moved after the same class before it.
     """
-    if not isinstance(model, TypeAliasBase) or not model._WRITES_REFERENCE_ALIAS_TYPE or len(model.fields) != 1:
-        return None
-    data_type = model.fields[0].data_type
-    if (
-        (reference := data_type.reference) is None
-        or not isinstance(target := reference.source, DataModel)
-        or target.IS_ALIAS
-        or model.fields[0].type_hint.strip("\"'") != _written_name(data_type, reference)
-    ):
-        return None
-    named = {id(nested.reference) for field in target.fields for nested in field.data_type.all_data_types}
-    return target if id(reference) in named and id(model.reference) not in named else None
+    present = {id(model) for model in models}
+    movers = {key: model for model in models if (key := id(model)) in follows and id(follows[key]) in present}
+    order = [model for model in models if id(model) not in movers]
+    for key in (key for key in follows if key in movers):
+        position = next(index for index, model in enumerate(order) if model is follows[key]) + 1
+        while position < len(order) and id(order[position]) in movers:
+            position += 1
+        order.insert(position, movers[key])
+    return order
+
+
+def _alias_chain(model: DataModel) -> tuple[DataModel, tuple[DataModel, ...]] | None:
+    """Return the class a Pydantic type alias writes through its chain of aliases, and the aliases of the chain.
+
+    Each alias of the chain is a ``TypeAliasType`` whose whole value, which may carry metadata (``Annotated``), is the
+    next alias or the class; the aliases come outermost first, ``model`` among them. A chain that comes back to an
+    alias it walked names no class: ``reject_alias_cycles_without_schema`` refuses such a loop where a class uses it.
+    """
+    links: list[DataModel] = []
+    current = model
+    while all(current is not link for link in links):
+        if (
+            not isinstance(current, TypeAliasBase)
+            or not current._WRITES_REFERENCE_ALIAS_TYPE
+            or len(current.fields) != 1
+        ):
+            return None
+        data_type = current.fields[0].data_type
+        if (
+            (reference := data_type.reference) is None
+            or not isinstance(target := reference.source, DataModel)
+            or current.fields[0].type_hint.strip("\"'") != _written_name(data_type, reference)
+        ):
+            return None
+        links.append(current)
+        if not target.IS_ALIAS:
+            return target, tuple(links)
+        current = target
+    return None
+
+
+def _names(model: DataModel) -> set[int]:
+    """Return the ids of the references that the fields of ``model`` name anywhere in their types."""
+    return {id(nested.reference) for field in model.fields for nested in field.data_type.all_data_types}
 
 
 def write_plain_aliases_for_recursive_models(
-    parser: PlainAliasHost, run: ProcessingRun[Any, ModuleContextView, Any]
+    parser: PlainAliasMoveHost, run: ProcessingRun[Any, ModuleContextView, Any]
 ) -> None:
-    """Write each Pydantic type alias whose whole value is a class that names itself as a plain ``TypeAlias``.
+    """Write each Pydantic type alias of a class that names itself or the alias as a plain ``TypeAlias``.
 
-    Pydantic 2 builds the schema of such a ``TypeAliasType`` (or ``type`` statement) for the first model that uses
-    it and refuses it in the next one: as a circular reference (``circular-reference-schema``), so the module fails to
-    import, or, where the value carries metadata, as a recursion loop as that model validates. A plain alias is the
-    class itself, which every model builds; the module order writes it after the class, as it writes every alias
-    after the models its value names. With ``--use-plain-alias-for-recursive-models`` every such alias takes that
-    form; without it, each one that two or more classes use is warned about. Every module is processed: the alias
+    The alias's value is the class or an alias of the chain down to it (``_alias_chain``). Pydantic 2 builds the
+    schema of such a ``TypeAliasType`` (or ``type`` statement) of a class that names itself for the first model that
+    uses it and refuses it in the next one: as a circular reference (``circular-reference-schema``), so the module
+    fails to import, or, where the value carries metadata, as a recursion loop as that model validates. Where the class
+    names the alias back, Pydantic 2.11 to 2.13 can crash as they build the class. A plain alias is the class itself,
+    which every model builds. The module order writes the alias of a class that names itself after the class, as it
+    writes every alias after the models its value names; an alias that the class names back, every alias of its chain
+    and every alias whose chain runs through it move right after the class, nearest the class first, so that each
+    value names a class already written, and the class takes the reference update action that this order gives.
+
+    With ``--use-plain-alias-for-recursive-models`` every such alias takes that form; without it, each alias the class
+    names back is warned about, and each alias of a class that names itself that two or more classes use. An alias
+    of the chain of one that the class names back is not warned about by itself. Every module is processed: the alias
     values that collapse and reuse rewrite, and the aliases written as classes, are final.
     """
     written = run_unused_models(parser, run).written(_context_models(run.contexts))
-    if not (aliases := [(alias, target) for alias in written if (target := _recursive_class_of_alias(alias))]):
-        return
+    chains = {id(alias): (alias, *found) for alias in written if (found := _alias_chain(alias))}
+    names = {id(target): _names(target) for _, target, _ in chains.values()}
+    named_back = {key for key, (alias, target, _) in chains.items() if id(alias.reference) in names[id(target)]}
+    names_itself = {
+        key
+        for key, (_, target, _) in chains.items()
+        if key not in named_back and id(target.reference) in names[id(target)]
+    }
     if not parser.use_plain_alias_for_recursive_models:
-        for alias, target in aliases:
-            users = [
-                model.class_name
-                for model in written
-                if not model.IS_ALIAS
-                and any(
-                    nested.reference is alias.reference
-                    for field in model.fields
-                    for nested in field.data_type.all_data_types
-                )
-            ]
-            if len(users) > 1:
+        for key, (alias, target, links) in chains.items():
+            if key in named_back:
                 warn_as_parser_base(
-                    _recursive_alias_message(alias.class_name, target.class_name, users), UserWarning, stacklevel=2
+                    _named_back_alias_message(written, chains, alias, target, links), UserWarning, stacklevel=2
+                )
+            elif key in names_itself and len(users := _users(written, {id(alias.reference)})) > 1:
+                warn_as_parser_base(
+                    _recursive_alias_message(alias.class_name, links, target.class_name, users),
+                    UserWarning,
+                    stacklevel=2,
                 )
         return
-    replacements = {id(alias): rebuilt_as(parser, alias, PlainTypeAlias) for alias, _ in aliases}
-    _replace_aliases(parser, run, [alias for alias, _ in aliases], replacements)
+    converted = names_itself.union(id(link) for key in named_back for link in chains[key][2])
+    if not (plain := {key: alias for key, (alias, _, _) in chains.items() if key in converted}):
+        return
+    depths = {
+        id(link): depth
+        for key, (_, _, links) in chains.items()
+        if key in plain and any(id(link) in named_back for link in links)
+        for depth, link in enumerate(reversed(links))
+    }
+    replacements = {key: rebuilt_as(parser, alias, PlainTypeAlias) for key, alias in plain.items()}
+    follows = {
+        id(replacements[id(model)]): chains[id(model)][1]
+        for model in sorted((model for model in written if id(model) in depths), key=lambda model: depths[id(model)])
+    }
+    _replace_aliases(parser, run, list(plain.values()), replacements, follows)
+    moved: dict[int, DataModel] = {}
+    for ctx in run.contexts:
+        present = {id(model) for model in ctx.models}
+        moved.update(
+            (id(target), target) for key, target in follows.items() if key in present and id(target) in present
+        )
+    require_update_action(parser, list(moved.values()))
 
 
-def _recursive_alias_message(alias: str, target: str, users: Sequence[str]) -> str:
+def _named_back_alias_message(
+    written: Sequence[DataModel],
+    chains: Mapping[int, tuple[DataModel, DataModel, tuple[DataModel, ...]]],
+    alias: DataModel,
+    target: DataModel,
+    links: Sequence[DataModel],
+) -> str:
+    """Describe a type alias that its class names back, naming the other classes that use it or an alias of it."""
+    reaching = {
+        id(model.reference) for model, _, chain_links in chains.values() if any(link is alias for link in chain_links)
+    }
+    outside = [user for user in _users(written, reaching) if user != target.class_name]
+    refused = (
+        f", and Pydantic 2.10 and 2.14 can refuse the alias in the second of the other classes that use it "
+        f"({', '.join(outside)}): the module fails to import, or that class fails to validate"
+        if len(outside) > 1
+        else ""
+    )
+    return (
+        f"The class {target.class_name} names its own type alias {alias.class_name}{_through(links)}. Pydantic 2.11 "
+        f"to 2.13 can crash with a stack overflow as they build {target.class_name}{refused}. Pass "
+        "--use-plain-alias-for-recursive-models to write it as a plain TypeAlias."
+    )
+
+
+def _through(links: Sequence[DataModel]) -> str:
+    """Name the aliases of a chain between its first alias and its class, if any."""
+    return f" (through {', '.join(link.class_name for link in links[1:])})" if len(links) > 1 else ""
+
+
+def _users(written: Sequence[DataModel], references: set[int]) -> list[str]:
+    """Return the names of the written classes whose fields name one of ``references`` anywhere in their types."""
+    return [model.class_name for model in written if not model.IS_ALIAS and _names(model) & references]
+
+
+def _recursive_alias_message(alias: str, links: Sequence[DataModel], target: str, users: Sequence[str]) -> str:
     """Describe a type alias of a self-referencing class that Pydantic refuses in the second class that uses it."""
     return (
-        f"Pydantic refuses the type alias {alias} of the class {target}, which names itself, in the second of the "
+        f"Pydantic refuses the type alias {alias}{_through(links)} of the class {target}, which names itself, in the "
+        "second of the "
         f"classes that use it ({', '.join(users)}): the module fails to import, or that class fails to validate. Pass "
         "--use-plain-alias-for-recursive-models to write it as a plain TypeAlias."
     )
@@ -3447,7 +3556,7 @@ def write_rule_aliases_as_classes(parser: RuleAliasHost, run: ProcessingRun[Any,
         "Callable[[], type[DataModel]]", parser.data_model_type.SCHEMA_RUNTIME_VALIDATION_ROOT_MODEL
     )()
     replacements = {id(model): rebuilt_as(parser, model, root_model_type) for model in aliases}
-    _replace_aliases(parser, run, aliases, replacements)
+    _replace_aliases(parser, run, aliases, replacements, {})
     classes = {id(model) for model in replacements.values()}
     for ctx in run.contexts:
         members = module_member_keys(parser, ctx.models, row="members")

@@ -13996,6 +13996,12 @@ _CROSS_MODULE_ALIAS_PAYLOADS: dict[str, dict[str, tuple[tuple[str, dict[str, obj
         pytest.param("cross_module_evaluated_alias", "pydantic_v2.BaseModel", [], id="pydantic_v2"),
         pytest.param(
             "cross_module_evaluated_alias",
+            "pydantic_v2.BaseModel",
+            ["--use-type-alias", "--use-plain-alias-for-recursive-models"],
+            id="pydantic_v2-type-alias-plain",
+        ),
+        pytest.param(
+            "cross_module_evaluated_alias",
             "dataclasses.dataclass",
             ["--use-type-alias-type"],
             id="dataclasses-type-alias-type",
@@ -14054,7 +14060,9 @@ def test_main_openapi_cross_module_evaluated_alias(
     as it always did, and keeps the alias; one that binds ``Event`` to another class, its own or an import of another
     module's, writes ``a.Event`` too, under the name its import of ``a.Event`` takes (#7678), as does one that imports
     only one of the names a value quotes (``Union["Event", "Other"]``). The type statement,
-    ``TypeAliasType`` and ``BaseModel`` outputs resolve the name in the alias's module and stay as they were.
+    ``TypeAliasType`` and ``BaseModel`` outputs resolve the name in the alias's module and stay as they were. With
+    ``--use-plain-alias-for-recursive-models`` the alias that ``a.Event`` names back is the plain ``EventRef:
+    TypeAlias = Event``, written after the class, which the holders of ``b`` and ``c`` build (#7673).
     """
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / f"{input_name}.yaml",

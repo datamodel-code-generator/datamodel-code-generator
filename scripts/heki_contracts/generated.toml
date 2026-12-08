@@ -2254,7 +2254,7 @@ allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_templ
 name = "pass:write_plain_aliases_for_recursive_models"
 scopes = ["datamodel_code_generator.parser._passes.modules:write_plain_aliases_for_recursive_models"]
 write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-5"]
 
 [[effect-boundaries]]
 name = "pass:tag_fields_of_tagged_bases"

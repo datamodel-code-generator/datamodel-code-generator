@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$ref": "#/$defs/Event",
+  "$defs": {
+    "EventRef": {"$ref": "#/$defs/Event"},
+    "Described": {"$ref": "#/$defs/Event", "description": "An event that another one describes."},
+    "Event": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string"},
+        "parents": {"type": "array", "items": {"$ref": "#/$defs/EventRef"}},
+        "parent": {"anyOf": [{"$ref": "#/$defs/EventRef"}, {"type": "null"}]},
+        "children": {"type": "object", "additionalProperties": {"$ref": "#/$defs/EventRef"}},
+        "either": {"anyOf": [{"$ref": "#/$defs/EventRef"}, {"type": "string"}]},
+        "described": {"$ref": "#/$defs/Described"}
+      },
+      "required": ["name"]
+    },
+    "Ref3": {"$ref": "#/$defs/Ref2"},
+    "Ref2": {"$ref": "#/$defs/Ref1"},
+    "Ref1": {"$ref": "#/$defs/Node"},
+    "Node": {
+      "type": "object",
+      "properties": {"value": {"type": "integer"}, "next": {"$ref": "#/$defs/Ref3"}},
+      "required": ["value"]
+    },
+    "Inner2": {"$ref": "#/$defs/Inner1"},
+    "Inner1": {"$ref": "#/$defs/Leaf"},
+    "Leaf": {"type": "object", "properties": {"inner": {"$ref": "#/$defs/Inner1"}}},
+    "RingRef": {"$ref": "#/$defs/Ring"},
+    "Ring": {"type": "object", "properties": {"link": {"$ref": "#/$defs/Link"}}},
+    "Link": {"type": "object", "properties": {"ring": {"$ref": "#/$defs/RingRef"}}},
+    "Alias2": {"$ref": "#/$defs/Alias"},
+    "Alias": {"$ref": "#/$defs/SelfNode"},
+    "SelfNode": {"type": "object", "properties": {"next": {"$ref": "#/$defs/SelfNode"}}},
+    "A": {
+      "type": "object",
+      "properties": {
+        "event": {"$ref": "#/$defs/EventRef"},
+        "described": {"$ref": "#/$defs/Described"},
+        "ref": {"$ref": "#/$defs/Ref3"},
+        "inner": {"$ref": "#/$defs/Inner2"},
+        "ring": {"$ref": "#/$defs/RingRef"},
+        "alias": {"$ref": "#/$defs/Alias2"}
+      }
+    },
+    "B": {
+      "type": "object",
+      "properties": {
+        "event": {"$ref": "#/$defs/EventRef"},
+        "described": {"$ref": "#/$defs/Described"},
+        "ref": {"$ref": "#/$defs/Ref3"},
+        "inner": {"$ref": "#/$defs/Inner2"},
+        "ring": {"$ref": "#/$defs/RingRef"},
+        "alias": {"$ref": "#/$defs/Alias2"}
+      }
+    }
+  }
+}
