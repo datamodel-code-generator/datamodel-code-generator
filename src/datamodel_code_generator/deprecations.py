@@ -33,6 +33,7 @@ DeprecationStatus = Literal["active", "scheduled"]
 DeprecationFormat = Literal["table", "json", "markdown"]
 _COLUMNS = ("ID", "Status", "Kind", "Target", "Since", "Removal", "Replacement")
 DeprecationId = Literal[
+    "behavior.inflect-singular-names",
     "behavior.pydantic-v2-use-annotated-default",
     "behavior.remote-ref-default",
     "cli.allow-extra-fields",
@@ -113,6 +114,25 @@ DEPRECATIONS: dict[DeprecationId, Deprecation] = {
         warning_since="0.24.0",
         removal_version=None,
         replacement="--field-constraints",
+    ),
+    "behavior.inflect-singular-names": Deprecation(
+        id="behavior.inflect-singular-names",
+        kind="behavior",
+        target="Item model names from the installed inflect",
+        message=(
+            "Item model names will no longer come from the installed inflect: from the first release on or after "
+            "2027-02-12 the built-in rules of inflect 7.5.0 name them. --keep-singular-words-in-item-names keeps the "
+            "names inflect 7.6.0 gives a word with no plural form, --model-name-map keeps any other name, and "
+            "--no-keep-singular-words-in-item-names writes the new names now."
+        ),
+        warning_since="0.110.0",
+        removal_version=None,
+        replacement="Pass --keep-singular-words-in-item-names or --no-keep-singular-words-in-item-names.",
+        warning_category="FutureWarning",
+        note=(
+            "Only a generation that names an item model otherwise than the built-in rules warns, with inflect 7.6.0 or "
+            "later or before 5.6.2 installed, and the warning lists those names. inflect stays a dependency until then."
+        ),
     ),
     "behavior.pydantic-v2-use-annotated-default": Deprecation(
         id="behavior.pydantic-v2-use-annotated-default",
@@ -326,6 +346,7 @@ _WARNING_CATEGORIES: dict[str, type[Warning]] = {
 
 
 _MIGRATION_WARNINGS = frozenset({
+    "behavior.inflect-singular-names",
     "format.default-formatters",
     "dependency.external-formatters-optional",
     "dependency.jinja2-optional",

@@ -9,6 +9,37 @@ marker	main/migration_warnings/genson_notice_for_installed_requirements[marker].
 no-extra	main/migration_warnings/genson_notice_for_installed_requirements[no-extra].notices.txt	= main/migration_warnings/optional_dependency_notices_real_generation[api-csv].notices.txt
 other-extra	main/migration_warnings/genson_notice_for_installed_requirements[other-extra].notices.txt	= main/migration_warnings/optional_dependency_notices_real_generation[api-csv].notices.txt
 own-extra	main/migration_warnings/genson_notice_for_installed_requirements[own-extra].notices.txt	= main/migration_warnings/optional_dependency_notices_real_generation[api-csv].notices.txt
+[test_item_name_notice_in_every_generation]
+api	main/migration_warnings/item_name_notice_in_every_generation[api].txt
+cli	main/migration_warnings/item_name_notice_in_every_generation[cli].txt
+[test_item_names_by_the_option_read_no_inflect]
+no-option	main/migration_warnings/item_names_by_the_option_read_no_inflect[no-option].models.py
+no-option	main/migration_warnings/item_names_by_the_option_read_no_inflect[no-option].reads.txt
+option	main/migration_warnings/item_names_by_the_option_read_no_inflect[option].models.py
+option	main/migration_warnings/item_names_by_the_option_read_no_inflect[option].reads.txt	= main/migration_warnings/item_names_by_the_option_read_no_inflect[no-option].reads.txt
+preset	main/migration_warnings/item_names_by_the_option_read_no_inflect[preset].models.py
+preset	main/migration_warnings/item_names_by_the_option_read_no_inflect[preset].reads.txt	= main/migration_warnings/item_names_by_the_option_read_no_inflect[no-option].reads.txt
+unset	main/migration_warnings/item_names_by_the_option_read_no_inflect[unset].models.py	= main/migration_warnings/item_names_by_the_option_read_no_inflect[option].models.py
+unset	main/migration_warnings/item_names_by_the_option_read_no_inflect[unset].reads.txt
+[test_item_names_of_the_installed_inflect]
+5.0	main/migration_warnings/item_names_of_the_installed_inflect[5.0].imported.txt	= main/migration_warnings/migration_api_warning_filters[ignore].file.txt
+5.0	main/migration_warnings/item_names_of_the_installed_inflect[5.0].models.py
+5.0	main/migration_warnings/item_names_of_the_installed_inflect[5.0].notices.txt
+5.6.2	main/migration_warnings/item_names_of_the_installed_inflect[5.6.2].imported.txt	= main/migration_warnings/file-error.txt
+5.6.2	main/migration_warnings/item_names_of_the_installed_inflect[5.6.2].models.py	= main/migration_warnings/item_names_by_the_option_read_no_inflect[no-option].models.py
+5.6.2	main/migration_warnings/item_names_of_the_installed_inflect[5.6.2].notices.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+7.10	main/migration_warnings/item_names_of_the_installed_inflect[7.10].imported.txt	= main/migration_warnings/file-error.txt
+7.10	main/migration_warnings/item_names_of_the_installed_inflect[7.10].models.py	= main/migration_warnings/item_names_by_the_option_read_no_inflect[option].models.py
+7.10	main/migration_warnings/item_names_of_the_installed_inflect[7.10].notices.txt
+7.6	main/migration_warnings/item_names_of_the_installed_inflect[7.6].imported.txt	= main/migration_warnings/file-error.txt
+7.6	main/migration_warnings/item_names_of_the_installed_inflect[7.6].models.py	= main/migration_warnings/item_names_by_the_option_read_no_inflect[option].models.py
+7.6	main/migration_warnings/item_names_of_the_installed_inflect[7.6].notices.txt	= main/migration_warnings/item_names_of_the_installed_inflect[7.10].notices.txt
+7.6-equal-words	main/migration_warnings/item_names_of_the_installed_inflect[7.6-equal-words].imported.txt	= main/migration_warnings/file-error.txt
+7.6-equal-words	main/migration_warnings/item_names_of_the_installed_inflect[7.6-equal-words].models.py
+7.6-equal-words	main/migration_warnings/item_names_of_the_installed_inflect[7.6-equal-words].notices.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
+installed-7.5	main/migration_warnings/item_names_of_the_installed_inflect[installed-7.5].imported.txt	= main/migration_warnings/file-error.txt
+installed-7.5	main/migration_warnings/item_names_of_the_installed_inflect[installed-7.5].models.py	= main/migration_warnings/item_names_by_the_option_read_no_inflect[no-option].models.py
+installed-7.5	main/migration_warnings/item_names_of_the_installed_inflect[installed-7.5].notices.txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt
 [test_migration_api_warning_filters]
 error	main/migration_warnings/migration_api_warning_filters[error].file.txt	= main/migration_warnings/file-error.txt
 error	main/migration_warnings/migration_api_warning_filters[error].txt	= main/jsonschema/optional_nested_factory_requirements/no_warnings.txt

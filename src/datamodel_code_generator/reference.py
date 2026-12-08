@@ -44,6 +44,7 @@ from datamodel_code_generator._format_types import (
 )
 from datamodel_code_generator._free_names import Numbering, candidate_at, first_free, is_numbered
 from datamodel_code_generator._graph_links import data_model_children, data_type_children
+from datamodel_code_generator._inflect_migration import installed_singular_noun
 from datamodel_code_generator._json_pointer import document_part, is_pointer_fragment, join_pointer
 from datamodel_code_generator._lazy_exports import module_hooks as _module_hooks
 from datamodel_code_generator._message_text import printable_text
@@ -1229,6 +1230,8 @@ class ModelResolver:  # noqa: PLR0904
         )
         self.singularize_last_word_of_item_names = singularize_last_word_of_item_names
         self.keep_singular_words_in_item_names = keep_singular_words_in_item_names
+        self.singular_name_changes: dict[str, tuple[str, str]] = {}
+        """The names whose item model the installed inflect names otherwise than the built-in rules: now, then."""
         self.read_ids_with_empty_fragment = read_ids_with_empty_fragment
         self._empty_fragment_id_targets: dict[str, tuple[str, str]] = {}
         """The URLs a reference resolved to that are an `$id` of its document written with an empty fragment."""
@@ -1375,6 +1378,7 @@ class ModelResolver:  # noqa: PLR0904
         self.__dict__.setdefault("model_name_record", None)
         self.__dict__.setdefault("singularize_last_word_of_item_names", False)
         self.__dict__.setdefault("keep_singular_words_in_item_names", None)
+        self.__dict__.setdefault("singular_name_changes", {})
         self.__dict__.setdefault("read_ids_with_empty_fragment", False)
         self.__dict__.setdefault("_empty_fragment_id_targets", {})
         self.__dict__.setdefault("_records_name_requests", False)
@@ -2552,12 +2556,17 @@ class ModelResolver:  # noqa: PLR0904
 
         The whole name is singularized as one word (row ``legacy-whole-name-singular``), or only its last word under
         ``--singularize-last-word-of-item-names``. A word with no plural form is singularized too (row
-        ``legacy-singular-of-singular-words``) unless ``--keep-singular-words-in-item-names`` keeps it.
+        ``legacy-singular-of-singular-words``) unless ``--keep-singular-words-in-item-names`` keeps it. Where neither
+        form of that option is given, the name is the one the installed inflect writes, and one that the built-in
+        rules write otherwise is recorded in ``singular_name_changes`` (``_inflect_migration``).
         """
         suffix = suffix or self.singular_name_suffix
         item_name = get_last_word_singular_name if self.singularize_last_word_of_item_names else get_singular_name
-        rules = singular_noun_keeping_singular_words if self.keep_singular_words_in_item_names else singular_noun
-        return item_name(name, suffix, rules=rules)
+        if (keep := self.keep_singular_words_in_item_names) is not None:
+            return item_name(name, suffix, rules=singular_noun_keeping_singular_words if keep else singular_noun)
+        if (now := item_name(name, suffix, rules=installed_singular_noun())) != (then := item_name(name, suffix)):
+            self.singular_name_changes[name] = (now, then)
+        return now
 
     def _get_unique_name(
         self,

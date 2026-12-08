@@ -1,0 +1,9 @@
+[[change]]
+id = "inflect-singular-names-deprecation-listing"
+category = "docs-text"
+title = "The deprecation registry lists the item name notice"
+summary = "The deprecation registry and its listings name behavior.inflect-singular-names, the notice of the item names that change when inflect leaves the dependencies."
+refs = ["#1"]
+covers = [
+    "main_kr/output_format_json_list_deprecations.stdout.txt",
+]

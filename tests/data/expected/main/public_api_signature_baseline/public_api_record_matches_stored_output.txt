@@ -1128,7 +1128,7 @@ class XMLSchemaParserConfig(JSONSchemaParserConfig)  [built by _define_format_pa
 def validate_schema_validator_base_class_name(value: str | None) -> str | None
 
 [datamodel_code_generator.deprecations]
-DEPRECATIONS: dict[DeprecationId, Deprecation] = <dict of 20>
+DEPRECATIONS: dict[DeprecationId, Deprecation] = <dict of 21>
 @dataclass(frozen=True)
 class Deprecation
     id: DeprecationId
@@ -1142,7 +1142,7 @@ class Deprecation
     warning_category: str = 'DeprecationWarning'
     note: str | None = None
 DeprecationFormat = Literal['table', 'json', 'markdown']
-DeprecationId = Literal[<tuple of 20>]
+DeprecationId = Literal[<tuple of 21>]
 DeprecationKind = Literal['cli-option', 'python-api', 'config', 'behavior', 'schema', 'dependency']
 DeprecationStatus = Literal['active', 'scheduled']
 def cli_deprecations() -> dict[str, str]
@@ -5423,6 +5423,7 @@ class ModelResolver
     self.singular_name_suffix
     self.singularize_last_word_of_item_names
     self.keep_singular_words_in_item_names
+    self.singular_name_changes
     self.read_ids_with_empty_fragment
     self.class_name_generator
     self.remove_suffix_number

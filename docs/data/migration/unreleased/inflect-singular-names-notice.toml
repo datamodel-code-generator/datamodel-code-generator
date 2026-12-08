@@ -1,0 +1,45 @@
+[[change]]
+id = "inflect-singular-names-notice"
+category = "notice"
+kind = "warning"
+action = "warn"
+title = "A generation warns of the item names that change when inflect leaves the dependencies"
+summary = "inflect leaves the dependencies in the first release on or after 2027-02-12, and item model names come from the built-in rules of inflect 7.5.0 from then on. Until then, a generation that gives neither form of --keep-singular-words-in-item-names names item models as the installed inflect does, and where that differs from the built-in rules, which happens only with inflect 7.6.0 or later or before 5.6.2 installed, it warns once with a FutureWarning (behavior.inflect-singular-names) that lists each such name with its item name now and then (`HomeAddress gives HomeAddressItem now and HomeAddres then`). One CLI invocation warns once, batch and watch included. Installs of inflect 5.6.2 to 7.5 neither warn nor import inflect, and neither form of the option reads the installed inflect."
+refs = ["#1", "#7891"]
+source = "release-note"
+covers = [
+    "main/migration_warnings/item_name_notice_in_every_generation[api].txt",
+    "main/migration_warnings/item_name_notice_in_every_generation[cli].txt",
+    "main/migration_warnings/item_names_by_the_option_read_no_inflect[no-option].models.py",
+    "main/migration_warnings/item_names_by_the_option_read_no_inflect[no-option].reads.txt",
+    "main/migration_warnings/item_names_by_the_option_read_no_inflect[option].models.py",
+    "main/migration_warnings/item_names_by_the_option_read_no_inflect[option].reads.txt",
+    "main/migration_warnings/item_names_by_the_option_read_no_inflect[preset].models.py",
+    "main/migration_warnings/item_names_by_the_option_read_no_inflect[preset].reads.txt",
+    "main/migration_warnings/item_names_by_the_option_read_no_inflect[unset].models.py",
+    "main/migration_warnings/item_names_by_the_option_read_no_inflect[unset].reads.txt",
+    "main/migration_warnings/item_names_of_the_installed_inflect[5.0].imported.txt",
+    "main/migration_warnings/item_names_of_the_installed_inflect[5.0].models.py",
+    "main/migration_warnings/item_names_of_the_installed_inflect[5.0].notices.txt",
+    "main/migration_warnings/item_names_of_the_installed_inflect[5.6.2].imported.txt",
+    "main/migration_warnings/item_names_of_the_installed_inflect[5.6.2].models.py",
+    "main/migration_warnings/item_names_of_the_installed_inflect[5.6.2].notices.txt",
+    "main/migration_warnings/item_names_of_the_installed_inflect[7.10].imported.txt",
+    "main/migration_warnings/item_names_of_the_installed_inflect[7.10].models.py",
+    "main/migration_warnings/item_names_of_the_installed_inflect[7.10].notices.txt",
+    "main/migration_warnings/item_names_of_the_installed_inflect[7.6-equal-words].imported.txt",
+    "main/migration_warnings/item_names_of_the_installed_inflect[7.6-equal-words].models.py",
+    "main/migration_warnings/item_names_of_the_installed_inflect[7.6-equal-words].notices.txt",
+    "main/migration_warnings/item_names_of_the_installed_inflect[7.6].imported.txt",
+    "main/migration_warnings/item_names_of_the_installed_inflect[7.6].models.py",
+    "main/migration_warnings/item_names_of_the_installed_inflect[7.6].notices.txt",
+    "main/migration_warnings/item_names_of_the_installed_inflect[installed-7.5].imported.txt",
+    "main/migration_warnings/item_names_of_the_installed_inflect[installed-7.5].models.py",
+    "main/migration_warnings/item_names_of_the_installed_inflect[installed-7.5].notices.txt",
+]
+
+[[change.cells]]
+input = ["tests/data/openapi/keep_singular_words_in_item_names.yaml"]
+backends = ["pydantic_v2.BaseModel"]
+options = [[]]
+match = "^\\[warning\\] added builtins\\.FutureWarning: Item model names will no longer come from the installed inflect"
