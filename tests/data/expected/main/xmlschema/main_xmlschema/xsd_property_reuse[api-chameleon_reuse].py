@@ -11,7 +11,9 @@ class Code(RootModel[conint(ge=-2147483648, le=2147483647)]):
 
 
 class Root(BaseModel):
-    code: Code
+    code: list[conint(ge=-2147483648, le=2147483647) | Code] = Field(
+        ..., max_length=2, min_length=2
+    )
 
 
 class Model(BaseModel):

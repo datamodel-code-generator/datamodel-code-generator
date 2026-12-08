@@ -3,8 +3,12 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, conint
+from pydantic import BaseModel, Field, RootModel, conint
+
+
+class CodeItem(RootModel[conint(ge=-2147483648, le=2147483647)]):
+    root: conint(ge=-2147483648, le=2147483647)
 
 
 class Root(BaseModel):
-    code: conint(ge=-2147483648, le=2147483647)
+    code: list[CodeItem] = Field(..., max_length=2, min_length=2)
