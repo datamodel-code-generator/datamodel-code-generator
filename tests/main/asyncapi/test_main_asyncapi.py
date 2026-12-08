@@ -787,6 +787,33 @@ def test_main_asyncapi_merge_message_trait_headers_of_two_inline_traits(output_f
     )
 
 
+def test_main_asyncapi_merge_message_trait_headers_in_schema_format_wrappers(output_file: Path) -> None:
+    """Merge headers given as Multi Format Schema Objects as the schemas they hold (#7395).
+
+    A trait's headers in a ``schemaFormat`` wrapper, inline or through a ``$ref`` to a component wrapper, and a
+    message's own headers in a ``schema`` wrapper keep the other side's properties instead of replacing them.
+    """
+    run_main_and_assert(
+        input_path=ASYNC_API_DATA_PATH / "merged_trait_headers" / "wrapped.yaml",
+        output_path=output_file,
+        input_file_type="asyncapi",
+        extra_args=[
+            *PY310_TARGET_ARGS,
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--merge-message-trait-headers",
+        ],
+    )
+    assert_generated_model_json_validation(
+        output_file,
+        module_name="asyncapi_merge_message_trait_headers_in_schema_format_wrappers",
+        model_name="CRefWrapperHeaders",
+        valid_json='{"id": 1, "traceId": "123e4567-e89b-12d3-a456-426614174000"}',
+        invalid_json='{"traceId": "123e4567-e89b-12d3-a456-426614174000"}',
+        expected_error_type="missing",
+    )
+
+
 def test_main_asyncapi_component_schema_plain_name_anchors(output_file: Path) -> None:
     """Resolve a reference to the plain-name `$id` or `$anchor` of a component schema, as OpenAPI input does (#6841)."""
     run_main_and_assert(

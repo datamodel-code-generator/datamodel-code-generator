@@ -101,6 +101,7 @@ SCHEMA_FORMAT_KIND_BY_MEDIA_TYPE: dict[str, str] = {
     **dict.fromkeys(XML_SCHEMA_FORMATS, "xmlschema"),
 }
 INTERNAL_SCHEMA_CONTAINER = "x-datamodel-code-generator-asyncapi-schemas"
+_SCHEMA_OBJECT_KINDS: frozenset[str] = frozenset({"asyncapi", "jsonschema", "openapi"})
 _LAZY_EXPORTS = {
     "convert_avro_schema_data": "datamodel_code_generator.parser.avro",
     "convert_protobuf_schema_data": "datamodel_code_generator.parser.protobuf",
@@ -241,6 +242,23 @@ def _check_multi_format_schema_object(raw_schema: YamlValue, path: list[str]) ->
             raise Error(msg) from error
         msg = f"AsyncAPI schemaFormat must be a string at {_path_to_string(path)}"
         raise Error(msg) from error
+
+
+def _held_schema_object(value: YamlValue) -> YamlValue:
+    """Return the schema object a Multi Format Schema Object holds where it is read as one, else ``value``.
+
+    That is a schema object or a boolean schema in an AsyncAPI, JSON Schema or OpenAPI ``schemaFormat`` (or none), as
+    ``_iter_schema_format_schemas`` reads it. A wrapper it refuses (no ``schema`` object, a ``schemaFormat`` that is no
+    string) or converts from another format, and any other value, is ``value`` itself.
+    """
+    if (
+        (held := held_schema(value)) is None
+        or not isinstance(schema := held[0], dict | bool)
+        or not isinstance(schema_format := as_mapping(value).get("schemaFormat"), str | None)
+        or schema_format_kind(schema_format or None) not in _SCHEMA_OBJECT_KINDS
+    ):
+        return value
+    return schema
 
 
 def _unsupported_schema_format_error(schema_format: str, path: list[str]) -> Error:
@@ -484,8 +502,7 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
             and (wrapper := self._component_reference_target(raw_schema)) is not None
             and (hop := self._read_ref_object(raw_schema, set())) is not None
             and (wrapped := held_schema(wrapper.value, inherited_schema_format)) is not None
-            and schema_format_kind(wrapped[1] if isinstance(wrapped[1], str) else None)
-            in {"asyncapi", "jsonschema", "openapi"}
+            and schema_format_kind(wrapped[1] if isinstance(wrapped[1], str) else None) in _SCHEMA_OBJECT_KINDS
         ):
             read_as = raw_schema if hop.path != wrapper.path else self._held_schema_reference(raw_schema, location)
             with self._asyncapi_context(hop.context):
@@ -707,11 +724,21 @@ class AsyncAPIParser(AvroConvertingParser, OpenAPIParser):
 
         Under ``--merge-message-trait-headers`` they are merged in this order (``trait_layers``), a JSON Merge Patch
         each; a trait that is a reference is its target. The message's own headers win under AsyncAPI 2 as well (row
-        ``legacy-own-headers-win-v2``), where AsyncAPI 2 lets each trait's win over the message's.
+        ``legacy-own-headers-win-v2``), where AsyncAPI 2 lets each trait's win over the message's. Headers are read as
+        a header schema is (``_merged_header_layer``), so a Multi Format Schema Object merges as the schema it holds.
         """
         traits = (self._dereferenced(trait, siblings=True) for trait, _ in _iter_trait_items(message.get("traits"), []))
         layers = trait_layers(message, (trait for trait in traits if isinstance(trait, dict)), own_wins=True)
-        return [layer["headers"] for layer in layers if "headers" in layer]
+        return [self._merged_header_layer(layer["headers"]) for layer in layers if "headers" in layer]
+
+    def _merged_header_layer(self, headers: YamlValue) -> YamlValue:
+        """Return the headers of a message or trait as they merge, where they are, else as written.
+
+        Read through references, a Multi Format Schema Object that holds a schema object merges as that schema
+        (``_held_schema_object``); any other value merges as written, and ``_merge_patch`` reads its references.
+        """
+        read = self._dereferenced(headers)
+        return headers if (held := _held_schema_object(read)) is read else held
 
     def _merged_headers_schemas(
         self, name: str, merged: YamlValue, message: dict[str, Any], path: list[str]
