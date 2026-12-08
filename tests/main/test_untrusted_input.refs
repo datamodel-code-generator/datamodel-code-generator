@@ -9,6 +9,16 @@ untrusted-default_engine_patterns	main/untrusted_input/untrusted_input[untrusted
 untrusted-embedded_id_resource	main/untrusted_input/untrusted_input[untrusted-embedded_id_resource].py	= main/jsonschema/local_id_ref.py
 untrusted-refs_through_the_input_file	main/untrusted_input/untrusted_input[untrusted-refs_through_the_input_file].py	= main/jsonschema/main_jsonschema/anchor_at_any_position.py
 untrusted-xml_schema_decimal	main/untrusted_input/untrusted_input[untrusted-xml_schema_decimal].py	= main/untrusted_input/untrusted_input[released-xml_schema_decimal].py
+[test_untrusted_input_decides_schema_patterns_with_pydantic_core]
+declared_key	main/untrusted_input/decides_schema_patterns_with_pydantic_core[declared_key].models.txt
+declared_key_undecided	main/untrusted_input/decides_schema_patterns_with_pydantic_core[declared_key_undecided].models.txt
+declared_value	main/untrusted_input/decides_schema_patterns_with_pydantic_core[declared_value].models.txt
+declared_value_undecided	main/untrusted_input/decides_schema_patterns_with_pydantic_core[declared_value_undecided].models.txt
+literal	main/untrusted_input/decides_schema_patterns_with_pydantic_core[literal].models.txt
+literal_oversized	main/untrusted_input/decides_schema_patterns_with_pydantic_core[literal_oversized].models.txt
+literal_undecided	main/untrusted_input/decides_schema_patterns_with_pydantic_core[literal_undecided].models.txt
+tag	main/untrusted_input/decides_schema_patterns_with_pydantic_core[tag].models.txt
+tag_undecided	main/untrusted_input/decides_schema_patterns_with_pydantic_core[tag_undecided].models.txt
 [test_untrusted_input_directory]
 released	main/untrusted_input/directory[released]/
 untrusted	main/untrusted_input/directory[untrusted]/	= main/untrusted_input/directory[released]/

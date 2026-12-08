@@ -37,6 +37,7 @@ from urllib.parse import ParseResult
 from warnings import warn
 
 from pydantic import BaseModel, ConfigDict
+from pydantic_core import SchemaValidator, core_schema
 from typing_extensions import Unpack, final
 
 from datamodel_code_generator._caches import cached_path_exists as cached_path_exists
@@ -77,6 +78,7 @@ from datamodel_code_generator._reference_graph import (
     EdgeKind,
     GraphSnapshot,
 )
+from datamodel_code_generator._regex_syntax import PATTERN_SEARCH
 from datamodel_code_generator._requirements import REQUIREMENTS as REQUIREMENTS
 from datamodel_code_generator._shared_types import (
     DefaultPutDict,
@@ -327,6 +329,15 @@ _TOP_LEVEL_RELATIVE_IMPORT_PATTERN: Final = re.compile(r"(?m)^from \.")
 
 _ADDITIONAL_IMPORTS: Final = ImportProducer("additional-imports")
 _DEFERRED_ANNOTATIONS: Final = ImportProducer("deferred-annotations")
+
+
+def _pydantic_core_search(pattern: str, value: str) -> bool:
+    """Return whether pydantic-core's default engine finds a pattern in a string, as ``re.search`` finds it.
+
+    The engine runs in time linear in the string: the parse searches the patterns of a schema read under
+    ``--untrusted-input`` with it (``PATTERN_SEARCH``).
+    """
+    return SchemaValidator(core_schema.str_schema(pattern=pattern, strict=True)).isinstance_python(value)
 
 
 def _get_model_field_constructor(
@@ -2996,6 +3007,7 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
                 RENDER_READY: RenderReady(type(self), self.generation_store._memo),  # noqa: SLF001
                 PARSE_MEMO: self.generation_store._memo,  # noqa: SLF001
                 PARSE_CALLER: parse_caller(),
+                PATTERN_SEARCH: _pydantic_core_search if self.untrusted_input else None,
             }),
             yaml_number_reading(as_text=True) if self.read_yaml_1_1_numbers_as_text else contextlib.nullcontext(),
         ):
