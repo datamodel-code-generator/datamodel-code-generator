@@ -833,9 +833,15 @@ models = generate_dynamic_models(schema, config=GenerateConfig(untrusted_input=T
   larger than pydantic-core's engine compiles, a lone surrogate, or patterns dcg combines from an `allOf` or XML
   Schema facets. Pydantic's default engine runs in linear time; Python's backtracks, so such a pattern could make one
   validation run for hours. A config that `extra_template_data` gives `regex_engine='python-re'` is refused on a model
-  with patterns too. The error names the pattern and where the schema writes it: skip that schema, remove the
-  pattern from it and generate again, or generate without the switch when the schema is trusted. msgspec output
-  matches every pattern with Python's `re`, as `msgspec.Meta(pattern=...)` does.
+  with patterns too. With `generate_schema_validators=True`, the validators match property names against the
+  `patternProperties` patterns, also below the model, and `contains` items against their `pattern` with
+  pydantic-core's engine instead of Python's `re.search`. They accept and reject the same names and items, except
+  that `$` before a final newline matches only at the very end, as in ECMA-262, and that `\s`, `\w` and `\b` read a
+  few characters beyond ASCII otherwise, as in every other pattern the models check. Such a pattern that
+  pydantic-core's engine cannot compile, or reads otherwise than Python's `re` (a `[` inside a class, a POSIX class, a
+  repetition written `{2, 3}`), is refused the same way. The error names the pattern and where the schema writes it:
+  skip that schema, remove the pattern from it and generate again, or generate without the switch when the schema is
+  trusted. msgspec output matches every pattern with Python's `re`, as `msgspec.Meta(pattern=...)` does.
 - A schema that nests objects and arrays more than 100 levels deep, or holds more than 2,000,000 of them (a YAML alias
   counts at each use), is refused before anything reads it, with an error that names the limit and how far the schema
   went. Real schemas stay far below both: the deepest of thousands of public OpenAPI and JSON Schema documents nest 33

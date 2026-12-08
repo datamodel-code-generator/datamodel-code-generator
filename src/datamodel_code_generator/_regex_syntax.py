@@ -43,6 +43,7 @@ __all__ = [
     "read_pattern",
     "runs_on_default_engine",
     "scan_regex_syntax",
+    "searches_alike",
     "selects_python_engine",
 ]
 
@@ -1577,6 +1578,17 @@ def _reads_alike(pattern: str) -> bool:
         return False
     structure = _structure(pattern)
     return structure.read_alike and all(position == 0 for position in structure.global_flags)
+
+
+def searches_alike(pattern: str) -> bool:
+    r"""Return whether pydantic-core's default engine can find a pattern in strings in place of ``re.search``.
+
+    It runs the pattern as written (``is_portable_pattern``), and every engine reads it alike (``_reads_alike``) or
+    Python's ``re`` rejects it on every Python (``python_rejects``), so that ``re.search`` decides no string. The
+    engines then differ only on a ``$`` before a final newline, which Python's ``re`` also matches there, and on the
+    characters beyond ASCII that ``\s \w \b`` read otherwise (``pattern_admits``).
+    """
+    return is_portable_pattern(pattern) and (_reads_alike(pattern) or python_rejects(pattern))
 
 
 def pattern_admits(pattern: str, value: str) -> bool | None:

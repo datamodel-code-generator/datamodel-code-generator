@@ -36,7 +36,11 @@ class {{ schema_runtime_validation_base_class_name }}(BaseModel):
                     continue
 {%- endif %}
                 if any(
+{%- if matches_with_pydantic_core %}
+                    cls._json_schema_pattern_search(pattern, key) for pattern in rule['rejected_patterns']
+{%- else %}
                     re.search(pattern, key) for pattern in rule['rejected_patterns']
+{%- endif %}
                 ):
                     raise ValueError(
                         f'Property {key!r} is not allowed by patternProperties'
@@ -45,7 +49,11 @@ class {{ schema_runtime_validation_base_class_name }}(BaseModel):
                 for index, (pattern, value_type) in enumerate(
                     rule['pattern_properties'],
                 ):
+{%- if matches_with_pydantic_core %}
+                    if not cls._json_schema_pattern_search(pattern, key):
+{%- else %}
                     if not re.search(pattern, key):
+{%- endif %}
                         continue
                     matched = True
                     if pattern_adapters is None:
@@ -141,7 +149,11 @@ class {{ schema_runtime_validation_base_class_name }}(BaseModel):
                 if not (isinstance(value, dict) or isinstance(value, _Mapping)):
                     return
                 for name, item in value.items():
+{%- if matches_with_pydantic_core %}
+                    if cls._json_schema_pattern_search(pattern, name):
+{%- else %}
                     if re.search(pattern, name):
+{%- endif %}
                         cls._validate_json_schema_unique_items_path(item, path, position + 1)
             case ('__json_schema_mapping_additional_values__', tuple() as declared_name_groups, tuple() as patterns):
                 if not (isinstance(value, dict) or isinstance(value, _Mapping)):
@@ -156,7 +168,11 @@ class {{ schema_runtime_validation_base_class_name }}(BaseModel):
                         if name == declared_name:
                             break
                     else:
+{%- if matches_with_pydantic_core %}
+                        if any(cls._json_schema_pattern_search(pattern, name) for pattern in patterns):
+{%- else %}
                         if any(re.search(pattern, name) for pattern in patterns):
+{%- endif %}
                             continue
                         cls._validate_json_schema_unique_items_path(item, path, position + 1)
 {%- endif %}

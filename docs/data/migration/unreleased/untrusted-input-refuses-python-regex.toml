@@ -2,13 +2,13 @@
 id = "untrusted-input-refuses-python-regex"
 category = "experimental"
 title = "--untrusted-input refuses patterns that need Python's regex engine"
-summary = "--untrusted-input now refuses a schema whose patterns would run on Python's backtracking regex engine (python-re): lookarounds, backreferences, oversized repetitions, lone surrogates and combined allOf / XML Schema patterns. A config that --extra-template-data gives regex_engine python-re is refused on a model with patterns too. The error names the pattern, its field and its schema location. Without --untrusted-input the output is unchanged."
-refs = ["#7931"]
-decision = ["#7931"]
+summary = "--untrusted-input now refuses a schema whose patterns would run on Python's backtracking regex engine (python-re): lookarounds, backreferences, oversized repetitions, lone surrogates and combined allOf / XML Schema patterns. A config that --extra-template-data gives regex_engine python-re is refused on a model with patterns too. With --generate-schema-validators, the validators match property names against patternProperties patterns, also below the model, and contains items against their pattern with pydantic-core's engine instead of re.search; such a pattern that engine cannot compile or reads otherwise than Python's re is refused. The error names the pattern, its field and its schema location. Without --untrusted-input the output is unchanged."
+refs = ["#7931", "#1"]
+decision = ["#7931", "#1"]
 kind = "experimental"
 action = "review"
 source = "release-note"
-affects = { experimental = ["cli-option.untrusted-input"] }
+affects = { experimental = ["cli-option.untrusted-input", "cli-option.generate-schema-validators"] }
 covers = [
     "api_generation/fastapi_cli/information.stdout.txt",
     "main/main_general/list_experimental.stdout.txt",
@@ -56,6 +56,14 @@ covers = [
     "main/untrusted_input/refuses_python_regex[type_alias_items].refused.txt",
     "main/untrusted_input/refuses_python_regex[xml_schema_two_facets].models.txt",
     "main/untrusted_input/refuses_python_regex[xml_schema_two_facets].refused.txt",
+    "main/untrusted_input/schema_validators_match_with_pydantic_core[closed_paths].models.txt",
+    "main/untrusted_input/schema_validators_match_with_pydantic_core[pattern_sites].models.txt",
+    "main/untrusted_input/schema_validators_refuse_python_regex[class_bracket_key].refused.txt",
+    "main/untrusted_input/schema_validators_refuse_python_regex[contains].refused.txt",
+    "main/untrusted_input/schema_validators_refuse_python_regex[pattern_properties_key].refused.txt",
+    "main/untrusted_input/schema_validators_refuse_python_regex[rejected_key].refused.txt",
+    "main/untrusted_input/schema_validators_refuse_python_regex[spaced_repetition_key].refused.txt",
+    "main/untrusted_input/schema_validators_refuse_python_regex[unique_items_key].refused.txt",
     "main/untrusted_input/untrusted_input[released-default_engine_patterns].py",
     "main/untrusted_input/untrusted_input[untrusted-default_engine_patterns].py",
     "main_kr/generate_prompt_basic.stdout.txt",

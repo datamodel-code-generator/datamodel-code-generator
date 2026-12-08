@@ -41,6 +41,7 @@ from datamodel_code_generator._regex_syntax import (
     may_exceed_size_limit,
     pattern_engine,
     runs_on_default_engine,
+    searches_alike,
     selects_python_engine,
 )
 from datamodel_code_generator._requirements import CONFIG_KEY_REQUIREMENTS, REQUIREMENTS, form_path
@@ -158,7 +159,9 @@ from datamodel_code_generator.model.runtime_validation import (
     _counted_engine,
     _counts_every_pattern,
     _is_internal_schema_runtime_validation,
+    _matches_with_pydantic_core,
     _python_re_adapter_patterns,
+    _searched_patterns,
     alias_keeps_string_pattern,
     alias_pattern_counter,
     conditional_value_uses_json_equality,
@@ -337,6 +340,12 @@ _CONFIG_ITEMS_TEMPLATE_DATA_KEY = "config_items"
 _TEMPLATE_DATA_EXTRA_KEY = "template_data_sets_extra"
 _RENDERED_NONE = "None"
 _IMPORT_RE_COMPILE = Import.from_full_path("re.compile")
+_IMPORT_RE = Import(import_="re")
+_PATTERN_SEARCH_IMPORTS: tuple[Import, ...] = (
+    Import(from_="pydantic_core", import_="SchemaValidator", alias="_SchemaValidator", keep_unaliased=True),
+    Import(from_="pydantic_core", import_="core_schema", alias="_core_schema", keep_unaliased=True),
+)
+"""The imports of the schema validators' members that find a pattern with pydantic-core's engine."""
 _NEUTRALIZE_ROOT_MODEL_EXTRA_CONFIG_TEMPLATE_DATA_KEY = "neutralize_root_model_extra_config"
 _ROOT_MODEL_SUBCLASS_TEMPLATE_DATA_KEY = "root_model_subclass"
 _MIN_QUOTED_STRING_LENGTH = 2
@@ -1772,7 +1781,7 @@ def _core_helper_facts(
     A helper template a user overrides gets the facts of 0.106.0 and nothing is written beside it: the checks this
     release adds go into the built-in template only (the parser makes no rule for them under an override).
     """
-    facts = _helper_template_facts(runtime_validations)
+    facts = _helper_template_facts(runtime_validations, custom_helper=custom_helper)
     if not custom_helper:
         return {fact: value for fact, value in facts.items() if fact not in _CORE_RULE_FACTS}, facts
     return {
@@ -1797,8 +1806,25 @@ def _core_helper_facts(
     }, {}
 
 
-def _helper_template_facts(runtime_validations: list[SchemaRuntimeValidation]) -> dict[str, bool]:
-    """Return what the schema validator helpers write for the rules of a module's models; imports read it too."""
+def _searches_with_pydantic_core(
+    runtime_validations: Iterable[SchemaRuntimeValidation], *, custom_helper: bool
+) -> bool:
+    """Return whether the schema validators of a module find patterns in names and items with pydantic-core's engine.
+
+    They do where the parser recorded it on the rules (``--untrusted-input``), unless the module renders a helper
+    template the user overrides: that template finds them with ``re.search`` as 0.106.0's did, and the layers beside
+    it do too, so that one engine holds for the module.
+    """
+    return not custom_helper and any(map(_matches_with_pydantic_core, runtime_validations))
+
+
+def _helper_template_facts(
+    runtime_validations: list[SchemaRuntimeValidation], *, custom_helper: bool
+) -> dict[str, bool]:
+    """Return what the schema validator helpers write for the rules of a module's models; imports read it too.
+
+    ``custom_helper`` tells whether the module renders a helper template the user overrides.
+    """
     facts = {
         "has_pattern_properties": any(
             runtime_validation.pattern_properties for runtime_validation in runtime_validations
@@ -1847,6 +1873,8 @@ def _helper_template_facts(runtime_validations: list[SchemaRuntimeValidation]) -
         facts["has_pattern_property_intersections"] = True
     if any(rule.python_regex_types for validation in runtime_validations for rule in validation.pattern_properties):
         facts["has_python_regex_types"] = True
+    if _searches_with_pydantic_core(runtime_validations, custom_helper=custom_helper):
+        facts["matches_with_pydantic_core"] = True
     return facts
 
 
@@ -3016,11 +3044,24 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
 
     @override
     def patterns_matched_with_python_re(self) -> Iterator[tuple[str, DataModelFieldBase | None, DataType | None]]:
-        """Also yield the patterns the schema validators' adapters build with ``python-re`` (``python_regex_types``)."""
+        """Also yield the patterns the schema validators match with Python's ``re``.
+
+        Those their adapters build with ``python-re`` (``python_regex_types``), and those they find in names and items
+        (``_searched_patterns``): every one where they find them with ``re.search``; where they find them with
+        pydantic-core's engine (``_searches_with_pydantic_core``), only those it does not find where ``re.search`` does
+        (``searches_alike``), which only Python's ``re`` reads as written.
+        """
         yield from super().patterns_matched_with_python_re()
-        if (validation := self.schema_runtime_validation) is not None:
-            for rule in validation.pattern_properties:
-                yield from ((pattern, None, data_type) for pattern, data_type in _python_re_adapter_patterns(rule))
+        if (validation := self.schema_runtime_validation) is None:
+            return
+        for rule in validation.pattern_properties:
+            yield from ((pattern, None, data_type) for pattern, data_type in _python_re_adapter_patterns(rule))
+        pydantic_core = _searches_with_pydantic_core(
+            (validation,), custom_helper=_overrides_runtime_validation_helper(self.custom_template_dir)
+        )
+        for pattern in _searched_patterns(validation):
+            if not (pydantic_core and searches_alike(pattern)):
+                yield pattern, None, None
 
     @override
     def _pydantic_constructs(self) -> Iterator[tuple[PydanticConstruct, str | None]]:
@@ -3065,8 +3106,9 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
         has_local_core_helper, _, has_local_constant_types_helper, _, *has_local_path_helpers = local_helpers
         additional_imports = model._additional_imports  # noqa: SLF001
         helper_imports = (IMPORT_MODEL_VALIDATOR, IMPORT_ANY, IMPORT_CLASSVAR)
-        facts = _helper_template_facts(runtime_validations)
-        if any(local_helpers[1:]) or not _overrides_runtime_validation_helper(model.custom_template_dir):
+        custom_helper = _overrides_runtime_validation_helper(model.custom_template_dir)
+        facts = _helper_template_facts(runtime_validations, custom_helper=custom_helper)
+        if any(local_helpers[1:]) or not custom_helper:
             helper_imports += (
                 Import(from_="collections.abc", import_="Mapping", alias="_Mapping", keep_unaliased=True),
             )
@@ -3077,7 +3119,7 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
             or any(has_local_path_helpers)
             or (has_local_core_helper and (facts["has_pattern_properties"] or facts["has_unique_items_regex_paths"]))
         ):
-            helper_imports += (Import(import_="re"),)
+            helper_imports += _PATTERN_SEARCH_IMPORTS if facts.get("matches_with_pydantic_core") else (_IMPORT_RE,)
         if has_local_core_helper and facts["has_pattern_properties"]:
             helper_imports += (IMPORT_TYPE_ADAPTER,)
         if has_local_core_helper and facts["has_json_value"]:
@@ -3269,12 +3311,13 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
         released_condition = _overrides_runtime_validation_helper(
             next((model.custom_template_dir for model in models if model.custom_template_dir is not None), None)
         )
+        matches_with_pydantic_core = _searches_with_pydantic_core(runtime_validations, custom_helper=released_condition)
         layer_renderers = (
             render_property_count_validation_base,
-            render_constant_types_validation_base,
+            partial(render_constant_types_validation_base, matches_with_pydantic_core=matches_with_pydantic_core),
             partial(render_conditional_bounds_validation_base, released_condition=released_condition),
-            render_contains_validation_base,
-            render_required_group_paths_validation_base,
+            partial(render_contains_validation_base, matches_with_pydantic_core=matches_with_pydantic_core),
+            partial(render_required_group_paths_validation_base, matches_with_pydantic_core=matches_with_pydantic_core),
         )
 
         names = dict(helper_base_class_names)

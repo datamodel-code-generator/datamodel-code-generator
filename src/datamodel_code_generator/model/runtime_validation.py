@@ -5,6 +5,7 @@ from __future__ import annotations
 from copy import copy
 from dataclasses import field
 from functools import partial
+from itertools import chain
 from typing import TYPE_CHECKING, Any, Final, Literal, Protocol, TypeAlias, cast
 
 from typing_extensions import Sentinel
@@ -316,29 +317,30 @@ class ContainsRule:
 
 def _matcher_uses_json_equality(matcher: object) -> bool:
     """Return whether a contains matcher, or one its object keywords nest, has ``const`` or ``enum``."""
-    return isinstance(matcher, tuple) and any(
-        isinstance(pair, tuple) and _keyword_uses_json_equality(*pair) for pair in matcher
-    )
+    return any(keyword in CONTAINS_EQUALITY_KEYWORDS for keyword, _ in _matcher_keywords(matcher))
 
 
-def _keyword_uses_json_equality(keyword: object, value: object) -> bool:
-    """Return whether one (keyword, value) pair of a contains matcher compares with JSON values, also in its matchers.
+def _matcher_keywords(matcher: object) -> Iterator[tuple[object, object]]:
+    """Yield each (keyword, value) pair of a contains matcher and of the matchers its object keywords nest.
 
     ``properties`` holds (name, matcher) pairs, ``additionalProperties`` (declared names, matcher) and ``allOf``
-    matchers.
+    matchers; a ``$ref`` names a matcher of the rule's ``refs``, read on its own.
     """
-    if keyword in CONTAINS_EQUALITY_KEYWORDS:
-        return True
-    if not isinstance(value, tuple):
-        return False
-    match keyword:
-        case "properties":
-            return any(isinstance(entry, tuple) and _matcher_uses_json_equality(entry[-1]) for entry in value)
-        case "additionalProperties":
-            return _matcher_uses_json_equality(value[-1])
-        case "allOf":
-            return any(_matcher_uses_json_equality(member) for member in value)
-    return False
+    if not isinstance(matcher, tuple):
+        return
+    for keyword, value in (pair for pair in matcher if isinstance(pair, tuple)):
+        yield keyword, value
+        if not isinstance(value, tuple):
+            continue
+        match keyword:
+            case "properties":
+                yield from chain.from_iterable(
+                    _matcher_keywords(entry[-1]) for entry in value if isinstance(entry, tuple)
+                )
+            case "additionalProperties":
+                yield from _matcher_keywords(value[-1])
+            case "allOf":
+                yield from chain.from_iterable(map(_matcher_keywords, value))
 
 
 def unique_items_path_uses_regex(path: UniqueItemsPath) -> bool:
@@ -350,6 +352,20 @@ def unique_items_path_uses_regex(path: UniqueItemsPath) -> bool:
             case (marker, tuple(), tuple()) if marker == UNIQUE_ITEMS_MAPPING_ADDITIONAL_VALUES_PATH_STEP:
                 return True
     return False
+
+
+def _path_patterns(path: UniqueItemsPath) -> Iterator[str]:
+    """Yield the patterns that the steps of a compact path select the names of a mapping with.
+
+    A pattern step selects the names its pattern finds; an additional-values step the names no declared property and
+    none of its patterns take.
+    """
+    for step in path:
+        match step:
+            case (marker, str() as pattern, None) if marker == UNIQUE_ITEMS_MAPPING_PATTERN_VALUES_PATH_STEP:
+                yield pattern
+            case (marker, tuple(), tuple() as patterns) if marker == UNIQUE_ITEMS_MAPPING_ADDITIONAL_VALUES_PATH_STEP:
+                yield from patterns
 
 
 @mutable_record
@@ -426,9 +442,14 @@ class SchemaRuntimeValidation:
 
 
 class _InternalSchemaRuntimeValidation(SchemaRuntimeValidation):
-    """A parser-owned runtime-validation value safe for built-in templates."""
+    """A parser-owned runtime-validation value safe for built-in templates.
 
-    __slots__ = ()
+    ``matches_with_pydantic_core`` records that the validators find patterns in names and items with pydantic-core's
+    engine instead of ``re.search``: the parser records it from ``--untrusted-input``, which is final from the start,
+    where it builds the rules (``_record_pattern_matcher``).
+    """
+
+    __slots__ = ("matches_with_pydantic_core",)
 
     def __init__(
         self,
@@ -449,6 +470,7 @@ class _InternalSchemaRuntimeValidation(SchemaRuntimeValidation):
             property_count=property_count,
             unique_items=[] if unique_items is None else unique_items,
         )
+        self.matches_with_pydantic_core = False
 
 
 def _make_internal_schema_runtime_validation(
@@ -458,7 +480,7 @@ def _make_internal_schema_runtime_validation(
     conditional_required: list[ConditionalRequiredRule] | None = None,
     property_count: PropertyCountRule | None = None,
     unique_items: list[UniqueItemsRule] | None = None,
-) -> SchemaRuntimeValidation:
+) -> _InternalSchemaRuntimeValidation:
     """Create parser-owned runtime validation metadata for built-in rendering."""
     return _InternalSchemaRuntimeValidation(
         _INTERNAL_SCHEMA_RUNTIME_VALIDATION_TOKEN,
@@ -473,3 +495,41 @@ def _make_internal_schema_runtime_validation(
 def _is_internal_schema_runtime_validation(value: object) -> bool:
     """Return whether a value was created by the parser-owned factory."""
     return isinstance(value, _InternalSchemaRuntimeValidation)
+
+
+def _record_pattern_matcher(
+    validation: _InternalSchemaRuntimeValidation, *, matches_with_pydantic_core: bool
+) -> _InternalSchemaRuntimeValidation:
+    """Record on parser-owned rules whether their validators find patterns with pydantic-core's engine; return them."""
+    validation.matches_with_pydantic_core = matches_with_pydantic_core
+    return validation
+
+
+def _matches_with_pydantic_core(validation: SchemaRuntimeValidation) -> bool:
+    """Return whether the parser recorded that the validators of these rules match by pattern with pydantic-core."""
+    return isinstance(validation, _InternalSchemaRuntimeValidation) and validation.matches_with_pydantic_core
+
+
+def _searched_patterns(validation: SchemaRuntimeValidation) -> Iterator[str]:
+    """Yield each pattern the schema validators of the rules match names or items with.
+
+    The ``patternProperties`` keys and the keys no property may take, those the steps of the rules' raw paths select
+    names with (``_path_patterns``), and the ``pattern`` of a ``contains`` matcher, of one it nests or of its targets.
+    """
+    for rule in validation.pattern_properties:
+        yield from rule.rejected_patterns
+        yield from (pattern for pattern, _ in rule.pattern_properties)
+    for path_rule in (
+        *validation.unique_items,
+        *validation.constant_types,
+        *validation.contains,
+        *validation.required_group_paths,
+    ):
+        yield from _path_patterns(path_rule.path)
+    for contains in validation.contains:
+        for matcher in (contains.matcher, *contains.refs):
+            yield from (
+                value
+                for keyword, value in _matcher_keywords(matcher)
+                if keyword == "pattern" and isinstance(value, str)
+            )
