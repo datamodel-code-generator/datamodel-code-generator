@@ -1,0 +1,14 @@
+[[change]]
+id = "generate-with-metadata-api"
+category = "api"
+title = "generate_with_metadata() and GeneratedCode"
+summary = "The package root exports generate_with_metadata(), which returns the code generate() returns without an output together with the model metadata of the same run, the metadata entry of the document itself and the entry of each schema location, as a GeneratedCode. Both are experimental. Nothing is removed or changed."
+refs = ["#1"]
+decision = ["#1"]
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.generate_with_metadata", "datamodel_code_generator.GeneratedCode"] }
+source = "release-note"
+covers = [
+    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
+]

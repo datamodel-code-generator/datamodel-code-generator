@@ -13,7 +13,9 @@ from datamodel_code_generator._debug import DEFAULT_MAX_VARIABLE_LENGTH as DEFAU
 from datamodel_code_generator._debug import T as T
 from datamodel_code_generator._debug import enable_debug_message as enable_debug_message
 from datamodel_code_generator._debug import snooper_to_methods as snooper_to_methods
+from datamodel_code_generator._facade import GeneratedCode as GeneratedCode
 from datamodel_code_generator._facade import generate as generate
+from datamodel_code_generator._facade import generate_with_metadata as generate_with_metadata
 from datamodel_code_generator._generation import (
     _COMMENT_ONLY_HEADER_FAST_PATH_LIMIT as _COMMENT_ONLY_HEADER_FAST_PATH_LIMIT,
 )
@@ -227,6 +229,7 @@ __all__ = [
     "DynamicModule",  # noqa: F822
     "Error",
     "FieldTypeCollisionStrategy",
+    "GeneratedCode",
     "GeneratedModules",
     "GraphQLScope",
     "HTTPBackend",
@@ -267,6 +270,7 @@ __all__ = [
     "generate",
     "generate_dynamic_models",  # noqa: F822
     "generate_dynamic_module",  # noqa: F822
+    "generate_with_metadata",
 ]
 
 __all__ += ["GenerateConfig"]

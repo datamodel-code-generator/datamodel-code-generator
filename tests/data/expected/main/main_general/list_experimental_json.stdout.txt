@@ -205,5 +205,14 @@
     "since_version": "0.92.0",
     "target": "generate_dynamic_module(), DynamicModule, and register_module=True",
     "tracking_issue": null
+  },
+  {
+    "id": "python-api.generate-with-metadata",
+    "kind": "python-api",
+    "message": "generate_with_metadata() is experimental; its parameters and the GeneratedCode attributes may change.",
+    "note": "generate_with_metadata() returns the code generate() returns without an output, with the model metadata of the same run, the metadata entry of the document itself and the entry of each schema location, chosen by the rule of generate_dynamic_module(). A root written as a type alias is reported, so its class_name may name an alias rather than a class. It refuses output, emit_model_metadata, generate_server and generate_client.",
+    "since_version": "0.110.0",
+    "target": "generate_with_metadata() and GeneratedCode",
+    "tracking_issue": null
   }
 ]

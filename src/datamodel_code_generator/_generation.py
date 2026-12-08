@@ -117,7 +117,7 @@ if TYPE_CHECKING:
         ParserConfig,
     )
     from datamodel_code_generator.model import DataModelSet
-    from datamodel_code_generator.model_metadata import ModelMetadata
+    from datamodel_code_generator.model_metadata import GeneratedModelMetadata, ModelMetadata
     from datamodel_code_generator.parser.base import ParserRunContext, Result
     from datamodel_code_generator.remote_lock import RemoteReferenceLock
 
@@ -139,6 +139,7 @@ if TYPE_CHECKING:
     _ReparseCaches: TypeAlias = tuple[DefaultPutDict[str, str], Any | None, Path]
     _Attempt: TypeAlias = tuple[Any, _ParserResults]
     _ParsedGeneration: TypeAlias = tuple[_ParserResults, ModelMetadata | None, tuple[str, ...], str]
+    _CodeAndMetadata: TypeAlias = tuple[str | GeneratedModules | None, ModelMetadata | None, tuple[str, ...]]
 
 
 ParserConfigT = TypeVar("ParserConfigT", bound="ParserConfig")
@@ -2301,7 +2302,7 @@ def _run_generation_with_metadata(
     use_output_cwd: bool,
     capture: GenerationCaptureSession[object] | None = None,
     collect_model_metadata: bool = False,
-) -> tuple[str | GeneratedModules | None, ModelMetadata | None, tuple[str, ...]]:
+) -> _CodeAndMetadata:
     """Generate models like ``_run_generation``, and return the model metadata and its identity paths beside them.
 
     They are collected when ``collect_model_metadata`` is set or the config emits the metadata; otherwise they are
@@ -2326,6 +2327,40 @@ def _run_generation_with_metadata(
             with contextlib.suppress(BaseException):
                 capture.close()
         raise
+
+
+def _generate_in_memory_with_metadata(input_: _GenerationInput, config: GenerateConfig) -> _CodeAndMetadata:
+    """Return the code generate() returns for ``config`` without an output, beside the model metadata of the run.
+
+    ``config`` writes nothing and selects no server or client. The identity paths of the metadata models come last,
+    in the same order.
+    """
+    config = _prepare_generate_facade_config(config)
+    with PROCESS_STATE_LOCK:
+        caller_cwd = working_directory()
+    return _run_generation_with_metadata(input_, config, caller_cwd, use_output_cwd=False, collect_model_metadata=True)
+
+
+def _models_by_source_ref(metadata: ModelMetadata, identities: tuple[str, ...]) -> dict[str, GeneratedModelMetadata]:
+    """Map each schema location to the metadata entry of the model generated from it.
+
+    ``identities`` are the reference paths the models of ``metadata`` were parsed under, in the same order. A location
+    gets the one model at it, or else the one model among them parsed under the location itself, which is the model a
+    ``$ref`` to it names; it gets no key when there is no such model, so a helper model never stands in for it. Paths
+    that name a place inside a generated model, not in a document, are no locations.
+    """
+    from datamodel_code_generator.reference import _is_special_path  # noqa: PLC0415
+
+    models_at: dict[str, list[tuple[str, GeneratedModelMetadata]]] = {}
+    for model, identity in zip(metadata["models"], identities, strict=True):
+        if not _is_special_path(source_ref := model["source_ref"]):
+            models_at.setdefault(source_ref, []).append((identity, model))
+    models: dict[str, GeneratedModelMetadata] = {}
+    for source_ref, at in models_at.items():
+        chosen = at if len(at) == 1 else [entry for entry in at if entry[0] == source_ref]
+        if len(chosen) == 1:
+            models[source_ref] = chosen[0][1]
+    return models
 
 
 def _parse_run(  # noqa: PLR0914

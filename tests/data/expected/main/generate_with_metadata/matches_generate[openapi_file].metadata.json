@@ -1,0 +1,19 @@
+{
+  "code_equals_generate": true,
+  "metadata_equals_emitted_file": true,
+  "root_model": null,
+  "models_by_source_ref": {
+    "api.yaml#/components/schemas/Pet": ":Pet",
+    "api.yaml#/components/schemas/Pets": ":Pets",
+    "api.yaml#/components/schemas/Users/items": ":User",
+    "api.yaml#/components/schemas/Users": ":Users",
+    "api.yaml#/components/schemas/Id": ":Id",
+    "api.yaml#/components/schemas/Rules": ":Rules",
+    "api.yaml#/components/schemas/Error": ":Error",
+    "api.yaml#/components/schemas/apis/items": ":Api",
+    "api.yaml#/components/schemas/apis": ":Apis",
+    "api.yaml#/components/schemas/Event": ":Event",
+    "api.yaml#/components/schemas/Result": ":Result"
+  },
+  "values_are_metadata_entries": true
+}

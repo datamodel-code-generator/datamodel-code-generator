@@ -29,6 +29,7 @@ This page lists features that are available but still experimental.
 | `input-format.protobuf` | input-format | `--input-file-type protobuf` | 0.59.0 | - |
 | `input-format.xmlschema` | input-format | `--input-file-type xmlschema` | 0.59.0 | - |
 | `python-api.generate-dynamic-module` | python-api | `generate_dynamic_module(), DynamicModule, and register_module=True` | 0.92.0 | - |
+| `python-api.generate-with-metadata` | python-api | `generate_with_metadata() and GeneratedCode` | 0.110.0 | - |
 
 ## Details
 
@@ -261,3 +262,13 @@ The parser focuses on model generation from XSD documents, not full XML instance
 Dynamic module generation is experimental; its parameters, the DynamicModule attributes, the schema locations it keys classes by, and the module registration rules may change.
 
 generate_dynamic_module() generates the classes like generate_dynamic_models() and also returns the class of the document itself, if it has one (None for an OpenAPI document or with skip_root_model), and the class of each schema location that becomes a class (a location written as a type alias or merged into another class has no entry). With register_module=True, it keeps the module of the classes registered in sys.modules, so that the classes and their instances pickle. generate_dynamic_models() is not experimental.
+
+### `python-api.generate-with-metadata`
+
+- **Kind:** python-api
+- **Target:** `generate_with_metadata() and GeneratedCode`
+- **Since:** 0.110.0
+
+generate_with_metadata() is experimental; its parameters and the GeneratedCode attributes may change.
+
+generate_with_metadata() returns the code generate() returns without an output, with the model metadata of the same run, the metadata entry of the document itself and the entry of each schema location, chosen by the rule of generate_dynamic_module(). A root written as a type alias is reported, so its class_name may name an alias rather than a class. It refuses output, emit_model_metadata, generate_server and generate_client.

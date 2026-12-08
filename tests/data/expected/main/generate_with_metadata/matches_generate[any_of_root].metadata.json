@@ -1,0 +1,11 @@
+{
+  "code_equals_generate": true,
+  "metadata_equals_emitted_file": true,
+  "root_model": ":Root",
+  "models_by_source_ref": {
+    "#/anyOf/0": ":Root1",
+    "#/anyOf/1": ":Root2",
+    "#": ":Root"
+  },
+  "values_are_metadata_entries": true
+}

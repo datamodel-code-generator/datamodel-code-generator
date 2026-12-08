@@ -96,6 +96,11 @@ which class each schema location became. The parameters are those of `generate_d
 
 See [Root Class and Schema Locations](#root-class-and-schema-locations).
 
+To check or store the generated source before running it, use
+[`generate_with_metadata()`](using_as_module.md#getting-the-code-with-its-model-metadata): it returns the code
+`generate()` returns with its model metadata, the root model and the model of each location by the same rule, and
+runs nothing.
+
 **Returns:** `DynamicModule` - a frozen object with these attributes:
 
 | Attribute | Type | Description |

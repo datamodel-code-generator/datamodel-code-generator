@@ -1,0 +1,10 @@
+{
+  "code_equals_generate": true,
+  "metadata_equals_emitted_file": true,
+  "root_model": ":Items",
+  "models_by_source_ref": {
+    "#/$defs/Item": ":Item",
+    "#": ":Items"
+  },
+  "values_are_metadata_entries": true
+}

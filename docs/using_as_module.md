@@ -328,6 +328,76 @@ no effect without their selector, as their `pyproject.toml` keys do.
 
 ---
 
+### Getting the Code With Its Model Metadata
+
+!!! warning "Experimental"
+    `generate_with_metadata()` and `GeneratedCode` are experimental. Their parameters and attributes may change. See
+    [Experimental Features](experimental.md).
+
+`generate_with_metadata()` takes the arguments of `generate()` and returns the code with the
+[model metadata](cli-reference/base-options.md#emit-model-metadata) of the same run, so you can check and store the
+source before you run it, and find the model of the document without guessing it from titles or class names:
+
+```python
+from datamodel_code_generator import InputFileType, generate_with_metadata
+
+schema = {
+    "title": "Root",
+    "type": "object",
+    "properties": {"child": {"$ref": "#/$defs/Child"}},
+    "$defs": {"Child": {"type": "object", "properties": {"parent": {"$ref": "#"}}}},
+}
+
+result = generate_with_metadata(schema, input_file_type=InputFileType.JsonSchema)
+assert result.root_model["class_name"] == "Root"
+assert result.models_by_source_ref["#/$defs/Child"]["class_name"] == "Child"
+
+namespace = {}
+exec(result.code, namespace)
+root = namespace[result.root_model["class_name"]]
+root.model_validate({"child": {"parent": {}}})
+```
+
+It returns a frozen `GeneratedCode`:
+
+| Attribute | Type | Description |
+|-----------|------|-------------|
+| `code` | `str \| GeneratedModules \| None` | What `generate()` returns for the same input and options without `output` |
+| `metadata` | `ModelMetadata` | The payload `emit_model_metadata` writes, as a new dictionary for each call |
+| `root_model` | `GeneratedModelMetadata \| None` | The metadata entry of the model of the document itself (location `#`), or `None` |
+| `models_by_source_ref` | `Mapping[str, GeneratedModelMetadata]` | A read-only map from a schema location to the entry of its model |
+
+`code` is the text `generate()` returns, formatters included. `generate(output=...)` runs the formatters with the
+output folder as their working directory, so a `pyproject.toml` near the output can format the written files
+differently. `json.loads()` of the file `emit_model_metadata` writes equals `metadata`, and
+`dump_model_metadata(result.metadata) + "\n"` (from `datamodel_code_generator.model_metadata`) is that file's text.
+
+The root and the locations follow the rule of
+[`generate_dynamic_module()`](dynamic-model-generation.md#root-class-and-schema-locations): a location keys the one
+model generated from it, or the model parsed under the location itself when it holds several, and no model when
+none is. The map is read-only, but its values are the entries of `metadata["models"]` themselves, not copies; an entry
+is named by its `module` and `class_name` together, since split output can repeat a class name. `root_model` is
+`None` for OpenAPI and AsyncAPI documents, under `skip_root_model`, when the document is split into `Request` and
+`Response` models, and for a directory or a list of files, whose documents are keyed `"<file>#"` (for example
+`"user.json#"`).
+
+Unlike `DynamicModule.root_class`, `root_model` also reports a root that is not a class:
+`root_model["class_name"]` then names a module attribute that is a type alias, such as a `TypeAliasType` under
+`use_type_alias`, `Items = list[Item]` for an array in dataclass or `TypedDict` output, or a `Literal` alias for an
+enum in `TypedDict` output. Validate
+with `pydantic.TypeAdapter(namespace[result.root_model["class_name"]])`, which takes classes and aliases alike, or
+check `isinstance(obj, type)` first. A location whose model is such an alias has a key here and none in
+`generate_dynamic_module()`.
+
+With split output, `code` is `GeneratedModules` and an entry's `module` names its key: `""` is `("__init__.py",)`,
+`"pkg"` is `("pkg", "__init__.py")` and `"pkg.sub"` is `("pkg", "sub.py")`.
+
+`output`, `emit_model_metadata`, `generate_server` and `generate_client` raise `ValueError` before the input is read:
+call `generate()` to write files or generate a server or client package. `lockfile` and `update_lock` work as in
+`generate()` without `output`; `update_lock` still writes the lock file.
+
+---
+
 ## 🔧 Using the Parser Directly
 
 You can also call the parser directly for more control. Parser classes also support the `config` parameter similar to `generate()`.
@@ -444,6 +514,9 @@ class Model(BaseModel):
 
 With `generate_server` or `generate_client`, `generate()` returns `None` with an `output` and `GeneratedModules` with
 every model and package file without one (see [Generating a Server or Client Package](#generating-a-server-or-client-package)).
+
+`generate_with_metadata()` returns a `GeneratedCode` whose `code` is what `generate()` returns without `output` (see
+[Getting the Code With Its Model Metadata](#getting-the-code-with-its-model-metadata)).
 
 ---
 
