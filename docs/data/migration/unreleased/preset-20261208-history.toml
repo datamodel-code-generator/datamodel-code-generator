@@ -3,7 +3,7 @@ id = "preset-20261208-history"
 category = "docs-text"
 title = "The preset history lists the 20261208 presets"
 summary = "The preset history page of the preset docs script lists the 20261208 presets; the package writes the same output."
-refs = ["#7899"]
+refs = ["#7900"]
 covers = [
     "build_preset_docs_script/preset_metadata_renderers.preset_history_markdown.txt",
 ]
