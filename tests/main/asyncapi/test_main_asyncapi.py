@@ -854,7 +854,6 @@ def test_main_asyncapi_merge_message_trait_headers_of_one_mapped_reference(outpu
         output_path=output_file,
         input_file_type="asyncapi",
         extra_args=[
-            *PY310_TARGET_ARGS,
             "--output-model-type",
             "pydantic_v2.BaseModel",
             "--merge-message-trait-headers",
