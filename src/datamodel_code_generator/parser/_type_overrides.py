@@ -4,8 +4,8 @@ It names a user-named type path for the target (an error for a type the target l
 binds the names and imports of a Python type annotation, replaces the type of a field or of a model's references by the
 type an override names, and decides which constraints the replaced type kept that the override type takes. Each
 function takes the parser through ``TypeOverridesHost``, which ``Parser`` satisfies structurally, and the parser and the
-passes call these functions; ``Parser._resolve_type_import_from_defs``, which ``JsonSchemaParser`` overrides, stays a
-parser method.
+passes call these functions; ``Parser._resolve_type_name_from_definitions``, which ``JsonSchemaParser`` overrides,
+stays a parser method.
 """
 
 from __future__ import annotations
@@ -45,6 +45,7 @@ from datamodel_code_generator.parser._passes._shared import (
 )
 from datamodel_code_generator.parser._passes._warnings import warn_as_parser_base
 from datamodel_code_generator.python_literal import message_repr
+from datamodel_code_generator.reference import Reference
 from datamodel_code_generator.types import _copy_data_type, _value_members
 
 if TYPE_CHECKING:
@@ -58,6 +59,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator.model.base import DataModelFieldBase
     from datamodel_code_generator.parser._passes._state import ModuleContextView
     from datamodel_code_generator.parser.generation import GraphBuilder
+    from datamodel_code_generator.reference import ModelResolver
     from datamodel_code_generator.types import DataType, DataTypeManager
 
 PythonTypeReading = Literal["proven", "assumed", "known"]
@@ -107,6 +109,10 @@ class TypeOverridesHost(TypeOverrideHost, Protocol):
         """The imports every module of the output takes."""
 
     @property
+    def model_resolver(self) -> ModelResolver:
+        """The resolver of the references and names of the models."""
+
+    @property
     def target_pydantic_version(self) -> TargetPydanticVersion | None:
         """The Pydantic version the output targets (``--target-pydantic-version``)."""
 
@@ -126,8 +132,11 @@ class TypeOverridesHost(TypeOverrideHost, Protocol):
     def _unavailable_imports(self) -> dict[tuple[str | None, str], str]:
         """The imports of types the target lacks, with the error each raises once output imports it."""
 
-    def _resolve_type_import_from_defs(self, type_name: str) -> Import | PythonTypeExpr | None:
-        """Resolve a type name by the ``$defs`` of the document, which only a JSON Schema document has."""
+    def _resolve_type_name_from_definitions(self, type_name: str) -> Import | PythonTypeExpr | Reference | None:
+        """Resolve a type name by the definitions of the document, which only a JSON Schema document has.
+
+        A definition binds the name to its x-python-import, else to its Reference.
+        """
 
 
 _QUALIFIED_PYTHON_TYPE_IMPORT_ALIASES = {
@@ -275,7 +284,7 @@ def bind_python_type(parser: TypeOverridesHost, expression: PythonTypeExpr) -> B
 
     imports: dict[Import, None] = {}
     bound_imports: dict[_ImportKey, Import] = {}
-    resolved_name_imports: dict[str, Import | PythonTypeExpr | None] = {}
+    resolved_name_imports: dict[str, Import | PythonTypeExpr | Reference | None] = {}
     resolving_names: set[str] | None = None
 
     def bind_import(import_: Import) -> tuple[Import, str]:
@@ -288,19 +297,23 @@ def bind_python_type(parser: TypeOverridesHost, expression: PythonTypeExpr) -> B
         imports.setdefault(import_, None)
         return import_, name
 
-    def resolve_name(name: str) -> Import | PythonTypeExpr | None:
-        """Return what a bare name binds: nothing for a builtin, else the registry's import or the schema's."""
+    def resolve_name(name: str) -> Import | PythonTypeExpr | Reference | None:
+        """Return what a bare name binds: nothing for a builtin, else the registry's import or the schema's.
+
+        The schema binds a name that its definitions name: to a definition's x-python-import, else to the definition's
+        Reference (``_resolve_type_name_from_definitions``).
+        """
         if name not in resolved_name_imports:
             try:
                 is_builtin = is_target_python_builtin_type(parser, name)
                 import_ = None if is_builtin else resolve_type_import(parser, name)
             except Error:
-                if not (import_ := parser._resolve_type_import_from_defs(name)):
+                if not (import_ := parser._resolve_type_name_from_definitions(name)):
                     raise
                 resolved_name_imports[name] = import_
             else:
                 resolved_name_imports[name] = (
-                    None if is_builtin else import_ or parser._resolve_type_import_from_defs(name)
+                    None if is_builtin else import_ or parser._resolve_type_name_from_definitions(name)
                 )
         return resolved_name_imports[name]
 
@@ -339,7 +352,7 @@ def bind_python_type(parser: TypeOverridesHost, expression: PythonTypeExpr) -> B
                         )
                     finally:
                         resolving_names.remove(name)
-                if resolved:
+                if isinstance(resolved, Import):
                     import_, bound_name = bind_import(resolved)
                     return PythonTypeBoundName(bound_name, import_.from_, import_.import_)
         return item
@@ -349,6 +362,9 @@ def bind_python_type(parser: TypeOverridesHost, expression: PythonTypeExpr) -> B
             read_literal_enum_members(_write_refused_literal_values(parser, expression), names_class), bind_leaf
         ),
         tuple(imports),
+        tuple(
+            (name, binding.path) for name, binding in resolved_name_imports.items() if isinstance(binding, Reference)
+        ),
     )
 
 
@@ -378,11 +394,15 @@ def bound_python_type_data_type(
     (``needs_arbitrary_types``). A text on an object schema that names a class the generator does not know is assumed
     to need it: a field type records it as ``names_unknown_class``, the root of a class that held only that text
     (``root``) as ``needs_arbitrary_types``. Such a root of any text, known class or not, is marked
-    ``is_object_python_type_root``.
+    ``is_object_python_type_root``. The type holds a type naming the model of each definition the expression names
+    (``BoundPythonType.definitions``), as a ``$ref`` to it would: the models are sorted, imported and named for it.
     """
     from datamodel_code_generator._python_type_annotation import render_python_type_expr  # noqa: PLC0415
 
     return parser.data_type(
+        data_types=[
+            parser.data_type(reference=parser.model_resolver.references[path]) for _, path in bound_type.definitions
+        ],
         type=render_python_type_expr(bound_type.expression),
         python_type=bound_type,
         is_optional=is_optional,

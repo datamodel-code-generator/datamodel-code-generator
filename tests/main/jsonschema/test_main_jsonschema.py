@@ -29502,6 +29502,108 @@ def test_x_python_type_object_root_mapping_holds_its_values_msgspec(output_file:
             msgspec.convert({"counts": {"a": "x"}}, holder)
 
 
+_NAMES_DEFINITION_BACKENDS = [
+    "pydantic_v2.BaseModel",
+    "dataclasses.dataclass",
+    "typing.TypedDict",
+    "msgspec.Struct",
+    "pydantic_v2.dataclass",
+]
+
+
+@pytest.mark.allow_direct_assert("the generated model's parsed values are the payload facts under test")
+@pytest.mark.parametrize("output_model", _NAMES_DEFINITION_BACKENDS)
+@pytest.mark.parametrize(
+    ("schema", "model_name", "payload"),
+    [
+        pytest.param(
+            "x_python_type_names_definition.json",
+            "Shelf",
+            {
+                "maybePets": {"rex": {"name": "Rex"}},
+                "lookup": {"a": {"id": 1}},
+                "lookups": {"l": {"b": {"id": 2}}},
+                "team": {"lead": {"teams": {"t": {}}}},
+            },
+            id="defs",
+        ),
+        pytest.param(
+            "x_python_type_names_definition_draft7.json",
+            "Catalog",
+            {"entries": {"e": {"sku": "x"}}, "tags": {"t": {"label": "l"}}},
+            id="definitions",
+        ),
+    ],
+)
+def test_x_python_type_names_definition(
+    schema: str, model_name: str, payload: dict[str, object], output_model: str, output_file: Path
+) -> None:
+    """Name the model of a definition that an x-python-type names as a ``$ref`` to it does (#7866).
+
+    ``Lookup: dict[str, Item]``, declared before ``Item``, is written after it, so the type aliases of dataclasses,
+    TypedDict, msgspec and pydantic dataclasses no longer raise NameError at import. A definition keyed ``pet`` is
+    written as its class ``Pet`` in ``dict[str, pet] | None``, so pydantic and msgspec resolve it at first use. A model
+    that names another by ``$ref`` (``Team.lead``) and is named back by an x-python-type (``Member.teams``) is a cycle
+    the pydantic output rebuilds, as a ``$ref`` cycle. Under draft-07 the definitions are ``definitions``. The field
+    ``pets``, whose x-python-type the schema's object takes, is written as before.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / schema,
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=["--output-model-type", output_model, "--formatters", "builtin", "--disable-timestamp"],
+        force_exec_validation=True,
+    )
+    with _generated_model(output_file, f"_generated_names_definition_{Path(schema).stem}", model_name) as model:
+        if output_model == "pydantic_v2.BaseModel":
+            assert model.model_validate(payload).model_dump(exclude_none=True) == payload
+        elif output_model == "msgspec.Struct":
+            assert msgspec.to_builtins(msgspec.convert(payload, model)) == payload
+
+
+@pytest.mark.allow_direct_assert("the generated model's parsed values are the payload facts under test")
+def test_x_python_type_names_definition_collapse_root_models(output_file: Path) -> None:
+    """Keep the class of a root model that an x-python-type names under --collapse-root-models (#7866).
+
+    The ``$ref`` field ``lookup`` takes the root type of ``Lookup``, and ``lookups: dict[str, Lookup] | None`` still
+    names the class, which is written: the output dropped it while the text named it, and failed at first use.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_names_definition.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=["--collapse-root-models", "--formatters", "builtin", "--disable-timestamp"],
+        force_exec_validation=True,
+    )
+    payload = {"lookup": {"a": {"id": 1}}, "lookups": {"l": {"b": {"id": 2}}}}
+    with _generated_model(output_file, "_generated_names_definition_collapse", "Shelf") as model:
+        assert model.model_validate(payload).model_dump(exclude_none=True) == payload
+
+
+@pytest.mark.allow_direct_assert("the generated model's parsed values are the payload facts under test")
+@pytest.mark.parametrize("output_model", _NAMES_DEFINITION_BACKENDS)
+def test_x_python_type_names_definition_modular(output_model: str, output_dir: Path) -> None:
+    """Import the model of a definition that an x-python-type names from another module, as a ``$ref`` does (#7866).
+
+    ``orders.Order`` names ``Line``, the class of the dotted key ``catalog.Line``, and ``Note``, a definition written
+    to ``__init__.py``: each is written as the ``$ref`` field ``first`` writes its model (``catalog.Line`` under
+    ``from . import catalog``, ``Note`` under ``from . import Note``), and the type alias ``orders.Totals`` imports.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "x_python_type_names_definition_modular.json",
+        output_path=output_dir,
+        input_file_type="jsonschema",
+        extra_args=["--output-model-type", output_model, "--formatters", "builtin", "--disable-timestamp"],
+        force_exec_validation=True,
+    )
+    payload = {"lines": {}, "extras": {"a": {"qty": 1}}, "notes": {"n": {"text": "t"}}, "first": {"qty": 2}}
+    with _generated_package_module(output_dir, "orders") as module:
+        if output_model == "pydantic_v2.BaseModel":
+            assert module.Order.model_validate(payload).model_dump(exclude_none=True) == payload
+        elif output_model == "msgspec.Struct":
+            assert msgspec.to_builtins(msgspec.convert(payload, module.Order)) == payload
+
+
 @pytest.mark.parametrize(
     ("schema", "extra_args"),
     [

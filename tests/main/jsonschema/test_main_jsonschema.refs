@@ -16586,6 +16586,25 @@ typed-dict	main/jsonschema/main_jsonschema/x_python_type_binding_collisions[type
 	main/jsonschema/main_jsonschema/x_python_type_fqpath.py
 [test_x_python_type_late_import_collision]
 	main/jsonschema/main_jsonschema/x_python_type_late_import_collision/
+[test_x_python_type_names_definition]
+definitions-dataclasses.dataclass	main/jsonschema/main_jsonschema/x_python_type_names_definition[definitions-dataclasses.dataclass].py
+definitions-msgspec.Struct	main/jsonschema/main_jsonschema/x_python_type_names_definition[definitions-msgspec.Struct].py
+definitions-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/x_python_type_names_definition[definitions-pydantic_v2.BaseModel].py
+definitions-pydantic_v2.dataclass	main/jsonschema/main_jsonschema/x_python_type_names_definition[definitions-pydantic_v2.dataclass].py
+definitions-typing.TypedDict	main/jsonschema/main_jsonschema/x_python_type_names_definition[definitions-typing.TypedDict].py
+defs-dataclasses.dataclass	main/jsonschema/main_jsonschema/x_python_type_names_definition[defs-dataclasses.dataclass].py
+defs-msgspec.Struct	main/jsonschema/main_jsonschema/x_python_type_names_definition[defs-msgspec.Struct].py
+defs-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/x_python_type_names_definition[defs-pydantic_v2.BaseModel].py
+defs-pydantic_v2.dataclass	main/jsonschema/main_jsonschema/x_python_type_names_definition[defs-pydantic_v2.dataclass].py
+defs-typing.TypedDict	main/jsonschema/main_jsonschema/x_python_type_names_definition[defs-typing.TypedDict].py
+[test_x_python_type_names_definition_collapse_root_models]
+	main/jsonschema/main_jsonschema/x_python_type_names_definition_collapse_root_models.py
+[test_x_python_type_names_definition_modular]
+dataclasses.dataclass	main/jsonschema/main_jsonschema/x_python_type_names_definition_modular[dataclasses.dataclass]/
+msgspec.Struct	main/jsonschema/main_jsonschema/x_python_type_names_definition_modular[msgspec.Struct]/
+pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/x_python_type_names_definition_modular[pydantic_v2.BaseModel]/
+pydantic_v2.dataclass	main/jsonschema/main_jsonschema/x_python_type_names_definition_modular[pydantic_v2.dataclass]/
+typing.TypedDict	main/jsonschema/main_jsonschema/x_python_type_names_definition_modular[typing.TypedDict]/
 [test_x_python_type_nested_imports]
 	main/jsonschema/main_jsonschema/x_python_type_nested_imports.py
 [test_x_python_type_nested_unknown_type]

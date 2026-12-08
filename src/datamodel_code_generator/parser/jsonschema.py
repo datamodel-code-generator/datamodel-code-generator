@@ -135,7 +135,6 @@ from datamodel_code_generator._json_schema import (
     REF_PRE_PASS_FIELDS,
     REF_PRE_PASS_POSITIONS,
     SCHEMA_MAP_KEYS,
-    definition_ref,
     non_null_types,
     subschema_entries,
 )
@@ -3097,23 +3096,47 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         raise Error(msg)
 
     @override
-    def _resolve_type_import_from_defs(self, type_name: str) -> Import | PythonTypeExpr | None:
-        """Resolve import for a type name from $defs with x-python-import."""
+    def _resolve_type_name_from_definitions(self, type_name: str) -> Import | PythonTypeExpr | Reference | None:
+        """Resolve a type name by the definition it names (``_python_type_definition``).
+
+        A definition with an x-python-import binds the name to that import; any other binds it to its Reference, which
+        the type then names as a ``$ref`` to the definition does.
+        """
+        if (definition := self._python_type_definition(type_name)) is None:
+            return None
+        ref, ref_schema = definition
+        x_python_import = ref_schema.extras.get("x-python-import")
+        if isinstance(x_python_import, dict) and (full_path := self._get_x_python_import_path(x_python_import)):
+            return self._get_x_python_import_expression(
+                x_python_import, self._ref_path(ref)
+            ) or self._get_x_python_import(full_path)
+        return self._add_ref(ref)
+
+    def _python_type_definition(self, type_name: str) -> tuple[str, JsonSchemaObject] | None:
+        """Return the reference to the definition a bare name of an x-python-type names, with its schema; None if none.
+
+        The definitions are those a ``$ref`` of the document reaches, container by container in ``schema_paths``
+        (``$defs`` and ``definitions``, ``components/schemas`` in OpenAPI): the one keyed by the name, else the one
+        dotted key that ends in it (``a.Item``, the class ``Item`` of the module ``a``); a name that several dotted keys
+        end in names none of them.
+        """
+        source = _schema_documents.document_root(self, self.model_resolver.current_root)
         try:
-            spelled = definition_ref("$defs", type_name)
-            ref = _schema_refs.derived_ref(
-                self,
-                spelled,
-                _schema_documents.document_root(self, self.model_resolver.current_root),
-                "x-python-type",
-                spelled,
-            )
-            ref_schema = self._load_ref_schema_object(ref)
-            x_python_import = ref_schema.extras.get("x-python-import")
-            if isinstance(x_python_import, dict) and (full_path := self._get_x_python_import_path(x_python_import)):
-                return self._get_x_python_import_expression(
-                    x_python_import, self._ref_path(ref)
-                ) or self._get_x_python_import(full_path)
+            for container, _ in self.schema_paths:
+                resolved = self._ref_path(_schema_refs.derived_ref(self, container, source, "x-python-type", container))
+                if not self._ref_schema_exists(resolved) or not isinstance(
+                    definitions := self._get_ref_raw_schema(resolved), dict
+                ):
+                    continue
+                if type_name in definitions:
+                    key = type_name
+                elif len(keys := [key for key in definitions if key.rpartition(".")[2] == type_name]) == 1:
+                    key = keys[0]
+                else:
+                    continue
+                spelled = f"{container}/{escape_token(key)}"
+                ref = _schema_refs.derived_ref(self, spelled, source, "x-python-type", spelled)
+                return ref, self._load_ref_schema_object(ref)
         except (Error, RecursionError):
             raise
         except Exception:  # noqa: BLE001, S110

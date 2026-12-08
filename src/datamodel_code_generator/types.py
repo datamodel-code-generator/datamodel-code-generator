@@ -663,9 +663,10 @@ def _sole_member(members: Sequence[DataType]) -> DataType | None:
 def _union_members(data_type: DataType) -> Sequence[DataType]:
     """Return the members of the union a type is at its top level, or nothing when it is no union there.
 
-    A container of several items is no union at its top level: it writes the union of its items inside it.
+    A container of several items is no union at its top level: it writes the union of its items inside it. Nor is a
+    Python type, which is written as its text (``DataType.is_union``).
     """
-    if len(data_type.data_types) < 2 or data_type in CONTAINERS:  # noqa: PLR2004
+    if not data_type.is_union or data_type in CONTAINERS:
         return ()
     return data_type.data_types
 
@@ -1458,8 +1459,11 @@ class DataType(_BaseModel):  # noqa: PLR0904
 
     @property
     def is_union(self) -> bool:
-        """Return whether this DataType represents a union of multiple types."""
-        return len(self.data_types) > 1
+        """Return whether this DataType represents a union of multiple types.
+
+        A Python type is written as its text: the types naming the models its text names are no union.
+        """
+        return len(self.data_types) > 1 and self.python_type is None
 
     @property
     def _consumed_constraints(self) -> frozenset[str]:
@@ -1794,6 +1798,8 @@ def _render_apply(expr: TypeApply) -> tuple[str, NullSource | None]:
         text, member_null, merged_null = _render_form(expr)
     elif node.reference is not None and text == node.alias:
         text = node._get_wrapped_alias_type_hint(text)  # noqa: SLF001
+    elif (python_type := node.python_type) is not None and python_type.definitions and text == node.type:
+        text = _python_type_text(node, python_type)
     if (container := expr.container) is not None:
         if member_null:
             text = node._optional_hint(text, use_union_operator=node.use_union_operator)  # noqa: SLF001
@@ -1813,6 +1819,32 @@ def _render_apply(expr: TypeApply) -> tuple[str, NullSource | None]:
     if not expr.base and node.is_func and node.kwargs:
         return call_text(text, (keyword_argument(k, represent_python_value(v)) for k, v in node.kwargs.items())), null
     return text, null
+
+
+def _python_type_text(node: DataType, python_type: BoundPythonType) -> str:
+    """Write the Python type of ``node`` with each name of a definition as the type naming its model names the model.
+
+    That type is the member of ``node`` at the position of the definition (``BoundPythonType.definitions``): its alias
+    where the module names the model by one (``catalog.Line`` of a module import), else the model's class name.
+    """
+    from datamodel_code_generator._python_type_annotation import (  # noqa: PLC0415
+        PythonTypeName,
+        PythonTypeOpaqueText,
+        render_python_type_expr,
+        rewrite_python_type_expr,
+    )
+
+    written = {
+        name: member.alias or (member.reference.short_name if member.reference else member.type_hint)
+        for (name, _), member in zip(python_type.definitions, node.data_types, strict=True)
+    }
+
+    def leaf(expression: PythonTypeExpr) -> PythonTypeExpr:
+        if isinstance(expression, PythonTypeName) and (name := written.get(expression.value)) is not None:
+            return PythonTypeOpaqueText(name)
+        return expression
+
+    return render_python_type_expr(rewrite_python_type_expr(python_type.expression, leaf))
 
 
 def _render_form(expr: TypeApply) -> tuple[str, bool, bool]:

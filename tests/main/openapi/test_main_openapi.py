@@ -18656,6 +18656,39 @@ def test_x_python_type_object_component_holds_its_value(output_file: Path) -> No
             basket.model_validate({"thing": {}, "requiredNullable": None})
 
 
+@pytest.mark.allow_direct_assert("the generated model's parsed values are the payload facts under test")
+@pytest.mark.parametrize(
+    "output_model",
+    [
+        "pydantic_v2.BaseModel",
+        "dataclasses.dataclass",
+        "typing.TypedDict",
+        "msgspec.Struct",
+        "pydantic_v2.dataclass",
+    ],
+)
+def test_x_python_type_names_definition(output_model: str, output_file: Path) -> None:
+    """Name the model of a component that an x-python-type names as a ``$ref`` to it does (#7866).
+
+    ``Stock: dict[str, Product]``, declared before ``Product``, is written after it, so the type aliases no longer raise
+    NameError at import, and the component keyed ``supplier`` is written as its class ``Supplier`` in
+    ``dict[str, supplier] | None``, so pydantic and msgspec resolve it at first use.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "x_python_type_names_definition.yaml",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=["--output-model-type", output_model, "--formatters", "builtin", "--disable-timestamp"],
+        force_exec_validation=True,
+    )
+    payload = {"stock": {"p": {"code": "c"}}, "suppliers": {"s": {"name": "n"}}}
+    with _generated_model(output_file, "_generated_names_definition_openapi", "Warehouse") as model:
+        if output_model == "pydantic_v2.BaseModel":
+            assert model.model_validate(payload).model_dump(exclude_none=True) == payload
+        elif output_model == "msgspec.Struct":
+            assert msgspec.to_builtins(msgspec.convert(payload, model)) == payload
+
+
 @pytest.mark.allow_direct_assert("the generated modules' classes and values are the payload facts under test")
 def test_x_python_type_object_class_holders_modular(output_dir: Path) -> None:
     """Allow arbitrary types in a module's model holding an x-python-type class of another module (#7624).

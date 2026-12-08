@@ -1,0 +1,51 @@
+[[change]]
+id = "x-python-type-names-definition-model"
+category = "crash-fix"
+title = "A definition that an `x-python-type` names is named as a `$ref` to it names it"
+summary = "A bare name in an `x-python-type` text that names a definition of the document (`$defs`, draft-07 `definitions`, OpenAPI `components/schemas`, or the one dotted key such as `catalog.Line` that ends in the name) was written as text only, so the model order, the imports and the class name never saw it. Since 0.107.0 a definition such as `Lookup: {type: object, x-python-type: \"dict[str, Item]\"}` declared before `Item` was written before `Item`, and the type alias of dataclasses, TypedDict, msgspec and Pydantic dataclass output raised NameError at import. A definition keyed `item` was written as `item` beside its class `Item`, and in a modular output a model of another module was written without its import; Pydantic models then raised PydanticUserError at first use. The name now binds to the definition's model as a `$ref` to it does: the text is written after the model, with the model's class name and the import and module prefix a `$ref` writes there (`dict[str, catalog.Line]` under `from . import catalog`). Under `--collapse-root-models` a root model that a text names keeps its class, which an output that collapsed its other references dropped while the text still named it. In outputs that already imported, a class whose text names a later definition moves after it, and a model that names another by `$ref` while the text of that other names it back is a cycle: Pydantic output calls `model_rebuild()` for it, as for a `$ref` cycle. Class names, fields, types and the values of valid payloads stay the same. A definition with `x-python-import` keeps binding the name to its import, now also under `definitions` and `components/schemas`."
+refs = ["#1"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+covers = [
+    "main/jsonschema/main_jsonschema/x_python_type_names_definition[definitions-dataclasses.dataclass].py",
+    "main/jsonschema/main_jsonschema/x_python_type_names_definition[definitions-msgspec.Struct].py",
+    "main/jsonschema/main_jsonschema/x_python_type_names_definition[definitions-pydantic_v2.BaseModel].py",
+    "main/jsonschema/main_jsonschema/x_python_type_names_definition[definitions-pydantic_v2.dataclass].py",
+    "main/jsonschema/main_jsonschema/x_python_type_names_definition[definitions-typing.TypedDict].py",
+    "main/jsonschema/main_jsonschema/x_python_type_names_definition[defs-dataclasses.dataclass].py",
+    "main/jsonschema/main_jsonschema/x_python_type_names_definition[defs-msgspec.Struct].py",
+    "main/jsonschema/main_jsonschema/x_python_type_names_definition[defs-pydantic_v2.BaseModel].py",
+    "main/jsonschema/main_jsonschema/x_python_type_names_definition[defs-pydantic_v2.dataclass].py",
+    "main/jsonschema/main_jsonschema/x_python_type_names_definition[defs-typing.TypedDict].py",
+    "main/jsonschema/main_jsonschema/x_python_type_names_definition_collapse_root_models.py",
+    "main/jsonschema/main_jsonschema/x_python_type_names_definition_modular[dataclasses.dataclass]/",
+    "main/jsonschema/main_jsonschema/x_python_type_names_definition_modular[msgspec.Struct]/",
+    "main/jsonschema/main_jsonschema/x_python_type_names_definition_modular[pydantic_v2.BaseModel]/",
+    "main/jsonschema/main_jsonschema/x_python_type_names_definition_modular[pydantic_v2.dataclass]/",
+    "main/jsonschema/main_jsonschema/x_python_type_names_definition_modular[typing.TypedDict]/",
+    "main/openapi/main_openapi/x_python_type_names_definition[dataclasses.dataclass].py",
+    "main/openapi/main_openapi/x_python_type_names_definition[msgspec.Struct].py",
+    "main/openapi/main_openapi/x_python_type_names_definition[pydantic_v2.BaseModel].py",
+    "main/openapi/main_openapi/x_python_type_names_definition[pydantic_v2.dataclass].py",
+    "main/openapi/main_openapi/x_python_type_names_definition[typing.TypedDict].py",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_x_python_typ~830ad707.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[openapi_x_python_typ~ab98e7d5.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_x_python_type_na~19a52db5.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[openapi_x_python_type_na~9364949e.errors.txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_x_python_type_names_definition.yaml].txt",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/x_python_type_names_definition.json",
+    "tests/data/jsonschema/x_python_type_names_definition_draft7.json",
+    "tests/data/jsonschema/x_python_type_names_definition_modular.json",
+]
+backends = "*"
+options = [["--formatters", "builtin"]]
+
+[[change.cells]]
+input = ["tests/data/openapi/x_python_type_names_definition.yaml"]
+backends = "*"
+options = [["--formatters", "builtin"]]

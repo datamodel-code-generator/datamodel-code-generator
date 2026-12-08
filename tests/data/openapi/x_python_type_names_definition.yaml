@@ -1,0 +1,28 @@
+openapi: 3.1.0
+info:
+  title: Inventory
+  version: "1"
+paths: {}
+components:
+  schemas:
+    Stock:
+      type: object
+      x-python-type: dict[str, Product]
+    Product:
+      type: object
+      properties:
+        code:
+          type: string
+    Warehouse:
+      type: object
+      properties:
+        stock:
+          $ref: "#/components/schemas/Stock"
+        suppliers:
+          type: [object, "null"]
+          x-python-type: dict[str, supplier] | None
+    supplier:
+      type: object
+      properties:
+        name:
+          type: string

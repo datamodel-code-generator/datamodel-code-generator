@@ -18,7 +18,7 @@ from functools import partial
 from itertools import chain
 from typing import TYPE_CHECKING, Any, Final, Literal, TypeAlias, cast, get_args
 
-from typing_extensions import Protocol, Unpack
+from typing_extensions import Protocol, Unpack, override
 
 from datamodel_code_generator._constraint_applicability import (
     ITEM_COUNT_KEYWORDS,
@@ -416,6 +416,7 @@ class ModulesHost(
         """The imports of the types that override models and fields, by model name or scoped field name."""
 
     @property
+    @override
     def model_resolver(self) -> ModelResolver:
         """The resolver of model and field names."""
 
@@ -1537,6 +1538,7 @@ def collapse_site_facts(
             row="class-name",
         )
         is not None,
+        named_by_python_type=isinstance(parent := data_type.parent, DataType) and parent.python_type is not None,
         circular=model_key_of(root_model.reference) in circular_root_models,
         runtime_object_validation=root_model.has_runtime_object_validation,
         unhashable_set_item=isinstance(holder := data_type.parent, DataType)
