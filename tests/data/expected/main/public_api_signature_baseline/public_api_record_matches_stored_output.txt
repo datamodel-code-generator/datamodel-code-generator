@@ -5506,10 +5506,10 @@ def enum_literal_of(data_type: object) -> bool
 def field_origin_of(field: object) -> FieldOrigin | None
 def get_inferred_module_name(name: str, *, treat_dot_as_module: bool | None, strict_dotted_module_names: bool=False, target_python_version: PythonVersion | None=None) -> str
 @lru_cache(maxsize=4096)
-def get_last_word_singular_name(name: str, suffix: str=SINGULAR_NAME_SUFFIX, *, rules: SingularNoun=singular_noun) -> str
+def get_last_word_singular_name(name: str, suffix: str=SINGULAR_NAME_SUFFIX, *, rules: SingularNoun | None=None) -> str
 def get_relative_path(base_path: PurePath, target_path: PurePath) -> PurePath
 @lru_cache(maxsize=4096)
-def get_singular_name(name: str, suffix: str=SINGULAR_NAME_SUFFIX, *, rules: SingularNoun=singular_noun) -> str
+def get_singular_name(name: str, suffix: str=SINGULAR_NAME_SUFFIX, *, rules: SingularNoun | None=None) -> str
 def keep_node_records(copy: object, source: object) -> None
 def location_of(reference: Reference) -> SchemaLocation | None
 def model_key_of(reference: object) -> ModelKey

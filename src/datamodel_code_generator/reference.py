@@ -2573,7 +2573,8 @@ class ModelResolver:  # noqa: PLR0904
         item_name = get_last_word_singular_name if self.singularize_last_word_of_item_names else get_singular_name
         if (keep := self.keep_singular_words_in_item_names) is not None:
             return item_name(name, suffix, rules=singular_noun_keeping_singular_words if keep else singular_noun)
-        if (now := item_name(name, suffix, rules=installed_singular_noun())) != (then := item_name(name, suffix)):
+        now = item_name(name, suffix, rules=installed_singular_noun())
+        if now != (then := item_name(name, suffix, rules=singular_noun)):
             self.singular_name_changes.setdefault(path, {})[name] = (now, then)
         return now
 
@@ -2786,9 +2787,13 @@ class ModelResolver:  # noqa: PLR0904
 
 
 @lru_cache(maxsize=4096)
-def get_singular_name(name: str, suffix: str = SINGULAR_NAME_SUFFIX, *, rules: SingularNoun = singular_noun) -> str:
-    """Convert a plural name to singular form by ``rules``, the built-in rules of inflect 7.5.0 by default."""
-    singular_name = rules(name)
+def get_singular_name(name: str, suffix: str = SINGULAR_NAME_SUFFIX, *, rules: SingularNoun | None = None) -> str:
+    """Convert a plural name to singular form by ``rules``.
+
+    Without ``rules``, it is the singular the installed inflect names item models by until inflect leaves the
+    dependencies (``_inflect_migration.installed_singular_noun``), read at the first call for each name.
+    """
+    singular_name = (installed_singular_noun() if rules is None else rules)(name)
     if singular_name is False:
         singular_name = f"{name}{suffix}"
     return singular_name
@@ -2796,12 +2801,12 @@ def get_singular_name(name: str, suffix: str = SINGULAR_NAME_SUFFIX, *, rules: S
 
 @lru_cache(maxsize=4096)
 def get_last_word_singular_name(
-    name: str, suffix: str = SINGULAR_NAME_SUFFIX, *, rules: SingularNoun = singular_noun
+    name: str, suffix: str = SINGULAR_NAME_SUFFIX, *, rules: SingularNoun | None = None
 ) -> str:
     """Convert a plural name to singular form by its last word, split as ``camel_to_snake`` splits words.
 
     ``ActionsCaches`` gives ``ActionsCache`` and ``PaymentStatus``, whose last word has no singular,
-    ``PaymentStatusItem``.
+    ``PaymentStatusItem``. ``rules`` is that of ``get_singular_name``.
     """
     last_word = last_camel_word(name) or name
     return f"{name[: len(name) - len(last_word)]}{get_singular_name(last_word, suffix, rules=rules)}"
