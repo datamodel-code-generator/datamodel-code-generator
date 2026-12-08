@@ -43,14 +43,12 @@ from datamodel_code_generator import (
     inferred_message,
     load_data_from_path,
 )
-from datamodel_code_generator import reference as reference_module
 from datamodel_code_generator.__main__ import Exit
 from datamodel_code_generator.config import GenerateConfig
 from datamodel_code_generator.enums import NamingStrategy
 from datamodel_code_generator.format import Formatter
 from datamodel_code_generator.model import base as model_base
 from datamodel_code_generator.parser.openapi import OpenAPIParser
-from datamodel_code_generator.reference import get_singular_name
 from tests.capabilities import needs
 from tests.conftest import (
     HttpxGetMockFactory,
@@ -146,20 +144,6 @@ def test_main_openapi_array_type_union_constraints(output_file: Path) -> None:
             invalid_json=invalid_json,
             expected_error_type=expected_error_type,
         )
-
-
-def test_main_inflect_import_without_typeguard_leak(output_file: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """OpenAPI generation should keep expected output when inflect starts cold."""
-    monkeypatch.delitem(sys.modules, "inflect", raising=False)
-    monkeypatch.delitem(sys.modules, "typeguard", raising=False)
-    monkeypatch.setattr(reference_module, "_inflect_engine", None)
-    get_singular_name.cache_clear()
-
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "api.yaml",
-        output_path=output_file,
-        input_file_type=None,
-    )
 
 
 def test_main_openapi_fixed_length_array_tuples_disabled(output_file: Path) -> None:

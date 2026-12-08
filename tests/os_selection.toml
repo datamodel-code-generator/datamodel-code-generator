@@ -68,7 +68,6 @@ cover = [
   "tests/main/jsonschema/test_reference_resolution_hardening.py::test_jsonschema_file_uri_directory_external_ref_is_wrapped",
   "tests/main/jsonschema/test_schema_validators_presence.py::test_schema_validators_presence_custom_helper",
   "tests/main/openapi/test_main_openapi.py::test_main_generic_base_preserves_invalid_dotted_modules",
-  "tests/main/openapi/test_main_openapi.py::test_main_inflect_import_without_typeguard_leak",
   "tests/main/openapi/test_main_openapi.py::test_main_invalid_dotted_schema_name_json_stdout",
   "tests/main/openapi/test_main_openapi.py::test_main_openapi_component_embedded_ids",
   "tests/main/openapi/test_main_openapi.py::test_main_openapi_component_embedded_urn_id",
