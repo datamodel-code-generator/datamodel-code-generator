@@ -448,6 +448,20 @@ def test_main_asyncapi_xml_schema_temporal_defaults(output_file: Path) -> None:
     assert_output(f"{rendered}\n")
 
 
+def test_main_asyncapi_xml_schema_temporal_defaults_as_text(output_file: Path) -> None:
+    """Write the date and time defaults of an embedded XML Schema as their text where the fields are ``str`` (#7809)."""
+    run_main_and_assert(
+        input_path=ASYNC_API_DATA_PATH / "xml-schema-temporal-defaults.yaml",
+        output_path=output_file,
+        input_file_type="asyncapi",
+        extra_args=[*PY310_TARGET_ARGS, "--formatters", "builtin", "--output-model-type", "dataclasses.dataclass"],
+        force_exec_validation=True,
+    )
+    with _generated_model(output_file, "asyncapi_xml_schema_temporal_defaults_as_text", "TripsTripPayload") as model:
+        rendered = repr(model())
+    assert_output(f"{rendered}\n")
+
+
 def test_main_asyncapi_v2_message_schema_format(output_file: Path) -> None:
     """Apply AsyncAPI 2.x message-level schemaFormat to the payload schema."""
     run_main_and_assert(

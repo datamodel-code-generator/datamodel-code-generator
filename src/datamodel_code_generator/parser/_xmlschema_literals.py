@@ -15,6 +15,8 @@ from datamodel_code_generator.python_literal import (
     _converted_float,
     _datetime_expression,
     _isoformat_expression,
+    _logical_default,
+    _LogicalDefault,
 )
 
 XML_DATE_PATTERN = re.compile(r"^(?P<date>-?\d{4,}-\d{2}-\d{2})(?:Z|[+-]\d{2}:\d{2})?$")
@@ -79,31 +81,32 @@ def _normalize_timezone(value: str) -> str:
     return f"{value[:-1]}+00:00" if value.endswith("Z") else value
 
 
-def _safe_isoformat_expression(kind: str, value: str) -> _PythonExpression | None:
-    """Return the expression that builds ``kind`` from a value Python reads, with ``Z`` as ``+00:00``."""
-    normalized = _normalize_timezone(value.strip(XSD_WHITESPACE_CHARS))
+def _safe_isoformat_expression(kind: str, value: str) -> _LogicalDefault | None:
+    """Return the default that builds ``kind`` from a value Python reads, with ``Z`` as ``+00:00``, and its text."""
+    text = value.strip(XSD_WHITESPACE_CHARS)
+    normalized = _normalize_timezone(text)
     with contextlib.suppress(ValueError):
         getattr(dt, kind).fromisoformat(normalized)
-        return _isoformat_expression(kind, normalized)
+        return _logical_default(_isoformat_expression(kind, normalized), text)
     return None
 
 
-def _safe_date_expression(value: str) -> _PythonExpression | None:
+def _safe_date_expression(value: str) -> _LogicalDefault | None:
     value = value.strip(XSD_WHITESPACE_CHARS)
     if (date_match := XML_DATE_PATTERN.match(value)) is None or value != date_match["date"]:
         return None
     return _safe_isoformat_expression("date", value)
 
 
-def _safe_time_expression(value: str) -> _PythonExpression | None:
+def _safe_time_expression(value: str) -> _LogicalDefault | None:
     return _safe_isoformat_expression("time", value)
 
 
-def _safe_datetime_expression(value: str) -> _PythonExpression | None:
+def _safe_datetime_expression(value: str) -> _LogicalDefault | None:
     return _safe_isoformat_expression("datetime", value)
 
 
-def _safe_day_time_duration_expression(value: str) -> _PythonExpression | None:
+def _safe_day_time_duration_expression(value: str) -> _LogicalDefault | None:
     value = value.strip(XSD_WHITESPACE_CHARS)
     duration_match = DAY_TIME_DURATION_PATTERN.match(value)
     if duration_match is None:
@@ -128,9 +131,11 @@ def _safe_day_time_duration_expression(value: str) -> _PythonExpression | None:
         if microseconds:
             arguments.append(f"microseconds={microseconds}")
 
-    return _datetime_expression(
-        call_text(".timedelta", arguments or ("0",)),
-        prefix="-" if duration_match["sign"] else "",
+    return _logical_default(
+        _datetime_expression(
+            call_text(".timedelta", arguments or ("0",)), prefix="-" if duration_match["sign"] else ""
+        ),
+        value,
     )
 
 

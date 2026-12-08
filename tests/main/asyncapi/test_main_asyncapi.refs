@@ -128,3 +128,6 @@ per-document	main/asyncapi/main_asyncapi/v2_converted_payload_ref_siblings[per-d
 [test_main_asyncapi_xml_schema_temporal_defaults]
 	main/asyncapi/main_asyncapi/xml_schema_temporal_defaults.py
 	main/asyncapi/main_asyncapi/xml_schema_temporal_defaults.txt
+[test_main_asyncapi_xml_schema_temporal_defaults_as_text]
+	main/asyncapi/main_asyncapi/xml_schema_temporal_defaults_as_text.py
+	main/asyncapi/main_asyncapi/xml_schema_temporal_defaults_as_text.txt

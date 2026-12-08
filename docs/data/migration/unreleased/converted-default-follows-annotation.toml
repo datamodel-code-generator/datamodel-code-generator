@@ -1,0 +1,35 @@
+[[change]]
+id = "converted-default-follows-annotation"
+category = "experimental"
+title = "A converted XML Schema default is written in the type of its field"
+summary = "A date, time, dateTime or dayTimeDuration default of an XML Schema input, also one an AsyncAPI document embeds, is now written in the type its field is annotated with. Dataclass and msgspec output write `xs:date`, `xs:time` and `xs:dateTimeStamp` as `str`, and the default was the `datetime` object (`day: str | None = datetime_module.date.fromisoformat('2022-01-08')`, since 0.60.0): it is now the text the schema writes (`day: str | None = '2022-01-08'`). The same holds where `--type-mappings` maps the format to `string` or a `--type-overrides` value makes the field a `str` (`builtins.str`, `str | None`), for the items of an `xs:list` default and for a union of builtins such as `str | bool`. A module whose defaults no longer build a `datetime` object no longer imports `datetime`, so TypedDict output, which writes no defaults, drops the unused import where its fields are written as `str`. A field of the date, time, datetime or timedelta type keeps the object. Class names, field names, annotations, required-ness and the values of valid payloads that set the field stay the same; only the value an absent field takes changes, to one of its annotated type."
+refs = ["#1", "#7809"]
+decision = ["#1"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["input-format.xmlschema", "input-format.asyncapi"], input_file_types = ["xmlschema", "asyncapi"], options = ["--type-overrides", "--type-mappings"] }
+covers = [
+    "main/asyncapi/main_asyncapi/xml_schema_temporal_defaults_as_text.py",
+    "main/asyncapi/main_asyncapi/xml_schema_temporal_defaults_as_text.txt",
+    "main/xmlschema/main_xmlschema/converted_defaults_take_the_type_of_their_field[dataclass].py",
+    "main/xmlschema/main_xmlschema/converted_defaults_take_the_type_of_their_field[dataclass].txt",
+    "main/xmlschema/main_xmlschema/converted_defaults_take_the_type_of_their_field[msgspec].py",
+    "main/xmlschema/main_xmlschema/converted_defaults_take_the_type_of_their_field[msgspec].txt",
+    "main/xmlschema/main_xmlschema/converted_defaults_take_the_type_of_their_field[pydantic-date-mapping].py",
+    "main/xmlschema/main_xmlschema/converted_defaults_take_the_type_of_their_field[pydantic-date-mapping].txt",
+    "main/xmlschema/main_xmlschema/converted_defaults_take_the_type_of_their_field[pydantic-str-overrides].py",
+    "main/xmlschema/main_xmlschema/converted_defaults_take_the_type_of_their_field[pydantic-str-overrides].txt",
+    "main/xmlschema/main_xmlschema/converted_defaults_take_the_type_of_their_field[pydantic].py",
+    "main/xmlschema/main_xmlschema/converted_defaults_take_the_type_of_their_field[pydantic].txt",
+]
+
+[[change.cells]]
+input = ["tests/data/xmlschema/temporal_default_import_alias.xsd", "tests/data/asyncapi/xml-schema-temporal-defaults.yaml"]
+backends = ["dataclasses.dataclass", "msgspec.Struct", "typing.TypedDict"]
+options = "*"
+
+[[change.cells]]
+input = ["tests/data/xmlschema/temporal_default_long_names.xsd", "tests/data/xmlschema/temporal_default_types.xsd", "tests/data/xmlschema/temporal_defaults.xsd"]
+backends = ["dataclasses.dataclass", "msgspec.Struct"]
+options = "*"

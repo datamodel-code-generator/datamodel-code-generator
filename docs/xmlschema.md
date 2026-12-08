@@ -65,6 +65,7 @@ model definitions:
 | `xs:sequence`, `xs:choice`, `xs:all` | Generates fields from model particles |
 | `minOccurs`, `maxOccurs`, `nillable` | Preserves optionality, lists, and nullability |
 | Attributes | Generates model fields for XML attributes |
+| `default` values | Writes a default in the type its field is written as: a date, time, dateTime or dayTimeDuration default is the Python object for a field of that type and the text as the schema writes it for a field written as `str` (dataclass and msgspec output, `--type-mappings`, `--type-overrides`) |
 | `xs:include`, `xs:import`, `xs:redefine`, `xs:override` | Resolves local schema composition |
 | Namespaces | Uses namespace context to avoid name collisions |
 | Substitution groups and wildcards | Generates compatible model shapes where possible |

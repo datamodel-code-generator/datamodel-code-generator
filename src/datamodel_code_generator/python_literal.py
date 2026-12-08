@@ -104,6 +104,10 @@ class PythonRuntimeExpression:
         """Return self unless module-wide import resolution changed a referenced binding."""
         if (import_ := aliases.get(_import_key(self.import_))) is None or import_ is self.import_:
             return self
+        return self._with_import(import_)
+
+    def _with_import(self, import_: Import) -> Self:
+        """Return the expression with ``import_`` in place of its import."""
         return self.__class__(import_, self.prefix, self.suffix, self._value)
 
     def __str__(self) -> str:
@@ -121,6 +125,28 @@ class PythonRuntimeExpression:
         return self
 
 
+@dataclass(frozen=True, slots=True, eq=False, init=False, repr=False)
+class _LogicalDefault(PythonRuntimeExpression):
+    """A default a schema converter read as a logical value: the expression that builds it, and the text it was.
+
+    The converter cannot know the type a field is written as: the output's mappings and ``--type-overrides`` decide
+    it later. A field whose final type is written as ``str`` takes the text
+    (``render_prep.write_converted_defaults_in_final_types``); any other keeps the expression.
+    """
+
+    text: str
+
+    def __init__(self, import_: Import, prefix: str, suffix: str, value: str | None = None, *, text: str) -> None:
+        """Retain the expression's import identity and the ``text`` the converter read the value from."""
+        super().__init__(import_, prefix, suffix, value)
+        object.__setattr__(self, "text", text)
+
+    @override
+    def _with_import(self, import_: Import) -> Self:
+        """Return the default with ``import_`` in place of its expression's import, keeping its text."""
+        return self.__class__(import_, self.prefix, self.suffix, self._value, text=self.text)
+
+
 def _datetime_expression(suffix: str, *, prefix: str = "") -> PythonRuntimeExpression:
     """Return an expression on the ``datetime`` module, which generated code imports under one alias."""
     return PythonRuntimeExpression(IMPORT_DATETIME_MODULE, prefix, suffix)
@@ -129,6 +155,11 @@ def _datetime_expression(suffix: str, *, prefix: str = "") -> PythonRuntimeExpre
 def _isoformat_expression(kind: str, text: str) -> PythonRuntimeExpression:
     """Return the expression that builds the ``datetime`` module's ``kind`` (date, time, datetime) from ISO ``text``."""
     return _datetime_expression(call_text(f".{kind}.fromisoformat", (stable_repr(text),)))
+
+
+def _logical_default(expression: PythonRuntimeExpression, text: str) -> _LogicalDefault:
+    """Return ``expression``, which writes no value of its own, as the default a converter read from ``text``."""
+    return _LogicalDefault(expression.import_, expression.prefix, expression.suffix, text=text)
 
 
 _RFC3339_DATE: Final = r"([0-9]{4})-([0-9]{2})-([0-9]{2})"

@@ -24,7 +24,7 @@ from datamodel_code_generator._constraint_applicability import (
     resplit_overridden_constraints,
     untaken_minimums,
 )
-from datamodel_code_generator._container_kinds import ARRAYS, CONTAINER_FLAGS, MAPPINGS
+from datamodel_code_generator._container_kinds import ARRAYS, CONTAINER_FLAGS, CONTAINERS, MAPPINGS
 from datamodel_code_generator._graph_links import type_children
 from datamodel_code_generator._message_text import for_count
 from datamodel_code_generator._model_keys import model_key_of
@@ -46,10 +46,10 @@ from datamodel_code_generator.parser._passes._shared import (
 from datamodel_code_generator.parser._passes._warnings import warn_as_parser_base
 from datamodel_code_generator.python_literal import message_repr
 from datamodel_code_generator.reference import Reference
-from datamodel_code_generator.types import _copy_data_type, _value_members
+from datamodel_code_generator.types import _copy_data_type, _union_members, _value_members, _written_member
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Mapping, Sequence
+    from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 
     from datamodel_code_generator._format_types import PythonVersion
     from datamodel_code_generator._python_type_annotation import PythonTypeExpr
@@ -86,6 +86,8 @@ __all__ = [
     "reject_unavailable_imports",
     "resolve_qualified_type_import",
     "resolve_type_import",
+    "written_builtins",
+    "written_members",
 ]
 
 
@@ -497,6 +499,64 @@ def override_spells_builtin(override_import: Import | None, names: frozenset[str
     ``Union[bytes, None]`` spell ``bytes``. A union of two builtins, ``bytes | Decimal``, ``list[bytes]`` and a class
     path such as ``module.bytes`` spell none.
     """
+    return (
+        override_import is not None
+        and (spelled := _spelled_names(_import_path(override_import))) is not None
+        and len(spelled) == 1
+        and spelled <= names
+    )
+
+
+_WRITTEN_BUILTINS: Final = frozenset({"str", "int", "bytes", "bool", "float"})
+"""The builtin scalar classes ``written_builtins`` tells a type is written as."""
+
+
+def written_builtins(data_types: Iterable[DataType]) -> frozenset[str] | None:
+    """Return the builtins (str, int, bytes, bool, float) the union of final types is written as, ``None`` aside.
+
+    None when a member of the union is written as anything else: a class such as ``date``, ``Any``, a model or a
+    container. Every spelling of the final type is read here: the class a ``--type-overrides`` value names, kept as the
+    type's import (``builtins.str``), an annotation it spells, kept as the type's text (``int | None``,
+    ``typing.Optional[bytes]``), and the type the output's mappings give a format (``str`` for an ``xs:date`` in
+    dataclass output, or under ``--type-mappings string+date=string``).
+    """
+    written: set[str] = set()
+    for member in written_members(data_types):
+        annotation = _import_path(member.import_) if member.import_ is not None else member.type
+        if (
+            member in CONTAINERS
+            or member.reference is not None
+            or annotation is None
+            or (names := _spelled_names(annotation)) is None
+            or not names <= _WRITTEN_BUILTINS
+        ):
+            return None
+        written |= names
+    return frozenset(written)
+
+
+def written_members(data_types: Iterable[DataType]) -> Iterator[DataType]:
+    """Yield the members the union of ``data_types`` is written as, in order.
+
+    A node that writes nothing of its own and holds one member is written as that member; the members of a union at its
+    top level are spread. A container is one member.
+    """
+    for data_type in data_types:
+        if members := _union_members(member := _written_member(data_type)):
+            yield from written_members(members)
+        else:
+            yield member
+
+
+def _spelled_names(annotation: str) -> frozenset[str] | None:
+    """Return the names an annotation spells, ``None`` aside; None when it spells more than names and their unions.
+
+    An annotation that does not parse spells none, as an expression of another kind does.
+
+    ``bytes``, ``builtins.bytes``, ``bytes | None``, ``None | bytes``, ``typing.Optional[bytes]`` and
+    ``Union[bytes, None]`` spell ``bytes``, and ``int | str`` spells ``int`` and ``str``. ``list[bytes]`` and a class
+    path such as ``module.bytes`` spell none.
+    """
     from datamodel_code_generator._python_type_annotation import (  # noqa: PLC0415
         PythonTypeName,
         PythonTypeQualifiedName,
@@ -504,22 +564,20 @@ def override_spells_builtin(override_import: Import | None, names: frozenset[str
         python_type_expr_arguments,
     )
 
-    if override_import is None or (expression := _parse_override_annotation(_import_path(override_import))) is None:
-        return False
     spelled: set[str] = set()
-    pending = [expression]
+    pending = [_parse_override_annotation(annotation)]
     while pending:
         member = pending.pop()
-        if is_union_python_type_expr(member):
-            pending.extend(python_type_expr_arguments(member))
-        elif isinstance(member, PythonTypeName):
+        if isinstance(member, PythonTypeName):
             spelled.add(member.value)
         elif isinstance(member, PythonTypeQualifiedName) and member.parts[:-1] == ("builtins",):
             spelled.add(member.parts[-1])
+        elif member is not None and is_union_python_type_expr(member):
+            pending.extend(python_type_expr_arguments(member))
         else:
-            return False
+            return None
     spelled.discard("None")
-    return len(spelled) == 1 and spelled <= names
+    return frozenset(spelled)
 
 
 def apply_override_to_field(parser: TypeOverridesHost, field: DataModelFieldBase, override_import: Import) -> None:

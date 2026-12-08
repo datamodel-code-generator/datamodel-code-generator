@@ -1556,6 +1556,20 @@ FINALIZE_TYPE_ALIAS_USERS = PassDecl(
     ),
     after=(After("prepare_type_alias_fields", "the alias bodies, whose patterns the copies leave out, are final"),),
 )
+WRITE_CONVERTED_DEFAULTS_IN_FINAL_TYPES = PassDecl(
+    "write_converted_defaults_in_final_types",
+    Phase.RENDER_PREPARATION,
+    Scope.GLOBAL,
+    PassKind.TRANSFORM,
+    reads=_facts(Fact.DEFAULTS, Fact.FIELD_TYPES, RenderFact.DEFAULT_EXPRESSION),
+    writes=_facts(Fact.DEFAULTS, RenderFact.DEFAULT_EXPRESSION, RenderFact.MODULE_IMPORTS),
+    summary=(
+        "Writes each default a schema converter read as a logical value (an XML Schema date, time, dateTime or "
+        "dayTimeDuration) in the form the field's final type takes: the text it read where the type is written as "
+        "`str`, else the expression that builds the logical object; the imports of an expression left out leave."
+    ),
+    after=(After("finalize_type_alias_users", "the field types the mappings and type overrides give are final"),),
+)
 BUILD_DEFAULT_VALUES = PassDecl(
     "build_default_values",
     Phase.RENDER_PREPARATION,
@@ -1590,7 +1604,10 @@ BUILD_DEFAULT_VALUES = PassDecl(
         "give a factory has a default an object need not set."
     ),
     condition="an output model type that builds the models of defaults (dataclasses.dataclass)",
-    after=(After("finalize_type_alias_users", "the field types and the models their references name are final"),),
+    after=(
+        After("finalize_type_alias_users", "the field types and the models their references name are final"),
+        After("write_converted_defaults_in_final_types", "reads the converted defaults in the form their types take"),
+    ),
 )
 MARK_SET_ITEM_MODELS_HASHABLE = PassDecl(
     "mark_set_item_models_hashable",
@@ -2265,6 +2282,7 @@ PASS_DECLS: tuple[PassDecl, ...] = in_execution_order(
     PREPARE_TYPE_ALIAS_FIELDS,
     FINALIZE_TYPE_ALIAS_USERS,
     DECIDE_NESTED_MODEL_DEFAULT_FACTORIES,
+    WRITE_CONVERTED_DEFAULTS_IN_FINAL_TYPES,
     BUILD_DEFAULT_VALUES,
     MARK_SET_ITEM_MODELS_HASHABLE,
     APPLY_DECIDED_IMPORT_ALIASES,

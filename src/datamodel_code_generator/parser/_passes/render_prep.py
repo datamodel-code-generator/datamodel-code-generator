@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Any, Final, TypeAlias, cast
 
 from typing_extensions import Protocol
 
-from datamodel_code_generator._container_kinds import GENERIC_CONTAINERS, SETS
+from datamodel_code_generator._container_kinds import GENERIC_CONTAINERS, ITEM_CONTAINERS, SETS
 from datamodel_code_generator._graph import reach, reaching
 from datamodel_code_generator._graph_links import type_children
 from datamodel_code_generator._message_text import english_list, for_count
@@ -55,6 +55,7 @@ from datamodel_code_generator.parser._passes._default_reading import (
     DefaultConstructionHost,
     PydanticValidation,
     SelectedValues,
+    copied_items,
     deserialized_value,
     read_default,
 )
@@ -95,9 +96,11 @@ from datamodel_code_generator.parser._passes._shared import (
     takes_positional_place,
 )
 from datamodel_code_generator.parser._passes._warnings import warn_as_parser_base
+from datamodel_code_generator.parser._type_overrides import written_builtins, written_members
 from datamodel_code_generator.python_literal import (
     PythonCode,
     PythonRuntimeExpression,
+    _LogicalDefault,
     _text_constructor_expression,
     represent_python_value,
     runtime_expression_imports,
@@ -1326,6 +1329,43 @@ def finalize_type_alias_users(parser: RenderPrepHost, state: _FinalizeState[Modu
             members=module_member_keys(parser, ctx.models, row="members"),
             producer=ImportProducer("redeclared-python-rejected-copies", model),
         )
+
+
+def write_converted_defaults_in_final_types(parser: RenderPrepHost, state: _FinalizeState[ModuleContextView]) -> None:
+    """Write each default that a schema converter read as a logical value in the form its field's final type takes.
+
+    An XML Schema converter writes a date, time, dateTime or dayTimeDuration default as the expression that builds the
+    logical object and keeps the text it read (``_LogicalDefault``). The type a field is written as is final only after
+    the output's mappings and ``--type-overrides`` (``apply_field_type_overrides``), so it is read here
+    (``written_builtins``): a field written as ``str``, alone or in a union of builtins, takes the text; any other keeps
+    the expression. The items of a list default are read by the item types. A field that no longer writes an
+    expression no longer imports what it named.
+    """
+    builder = parser.generation_store.builder()
+    for ctx in state.contexts:
+        for model in ctx.models:
+            for field in model.fields:
+                if (written := _converted_default_in_types(field.default, (field.data_type,))) is field.default:
+                    continue
+                stale = runtime_expression_imports(field.default)
+                kept = tuple(import_ for import_ in field.runtime_expression_imports if import_ not in stale)
+                builder.set_field_runtime_default(field, written, (*kept, *runtime_expression_imports(written)))
+
+
+def _converted_default_in_types(value: object, data_types: Sequence[DataType]) -> object:
+    """Return ``value`` with each logical default in it written as the union of ``data_types`` takes it.
+
+    The value itself where nothing changes.
+    """
+    if isinstance(value, _LogicalDefault):
+        return value.text if "str" in (written_builtins(data_types) or ()) else value
+    if not isinstance(value, list):
+        return value
+    item_types = [
+        item for member in written_members(data_types) if member in ITEM_CONTAINERS for item in member.data_types
+    ]
+    items = [_converted_default_in_types(item, item_types) for item in value]
+    return copied_items(value, items)
 
 
 def build_default_values(parser: RenderPrepHost, state: _FinalizeState[ModuleContextView]) -> None:

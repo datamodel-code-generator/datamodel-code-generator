@@ -1,0 +1,13 @@
+[[change]]
+id = "converted-defaults-pass-listing"
+category = "internal"
+title = "List the pass that writes converted defaults in their field's type"
+covers = [
+    "parser/fact_finality/reports_passes_in_a_later_phase.txt",
+    "parser/pipeline/tables_follow_the_rules.provisional_reads.txt",
+    "parser/pipeline/trace_matches_golden[jsonschema].txt",
+    "parser/pipeline/trace_matches_golden[msgspec-tree-reuse].txt",
+    "parser/pipeline/trace_matches_golden[openapi-modules].txt",
+    "parser/pipeline/trace_matches_golden[renamed-sequence-roots].txt",
+    "parser/pipeline/trace_matches_golden[typed-dict-import-overrides].txt",
+]
