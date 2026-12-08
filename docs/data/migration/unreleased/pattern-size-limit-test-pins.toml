@@ -1,0 +1,10 @@
+[[change]]
+id = "pattern-size-limit-test-pins"
+category = "harness"
+title = "Pin the output of patterns near the compiled-size limit"
+summary = "Stored outputs of the size-limit warning test, whose bytes the base package already writes."
+refs = ["#1"]
+covers = [
+    "main/jsonschema/pydantic_accepted_forms/patterns_pydantic_2_10_may_refuse_for_size_warn[pydantic_v2.BaseModel].py",
+    "main/jsonschema/pydantic_accepted_forms/patterns_pydantic_2_10_may_refuse_for_size_warn[pydantic_v2.dataclass].py",
+]

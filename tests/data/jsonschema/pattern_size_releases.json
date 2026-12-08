@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Slug": {"type": "string", "pattern": "^[\\w-]{1,212}$"},
+    "Digits": {"type": "string", "pattern": "^\\d{1,2100}$"},
+    "VerboseSlug": {"type": "string", "pattern": "(?x)^ [\\w-]{1,212} $"},
+    "SpacedSlug": {"type": "string", "pattern": "(?x)^[\\w -]{1,212}$"},
+    "ScopedSlug": {"type": "string", "pattern": "(?x:^ [\\w-]{1,212} $)"},
+    "Name": {"type": "string", "pattern": "^\\p{L}{1,250}$"},
+    "Profile": {
+      "type": "object",
+      "properties": {
+        "handle": {"type": "string", "pattern": "^[\\w-]{1,212}$"},
+        "tags": {"type": "array", "items": {"type": "string", "pattern": "^\\d{1,2100}$"}},
+        "slug": {"$ref": "#/$defs/Slug"}
+      }
+    },
+    "Account": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string", "pattern": "^\\p{L}{1,250}$"},
+        "slug": {"type": "string", "pattern": "^[\\w-]{1,212}$"}
+      }
+    },
+    "Post": {
+      "type": "object",
+      "properties": {
+        "title": {"type": "string", "pattern": "^(?=\\S).{1,200}$"},
+        "slug": {"type": "string", "pattern": "^[\\w-]{1,212}$"}
+      }
+    },
+    "SizeBase": {
+      "type": "object",
+      "properties": {"slug": {"type": "string", "pattern": "^[\\w-]{1,212}$"}}
+    },
+    "SizeChild": {
+      "allOf": [
+        {"$ref": "#/$defs/SizeBase"},
+        {"type": "object", "properties": {"title": {"type": "string", "pattern": "^(?=\\S).{1,20}$"}}}
+      ]
+    },
+    "CyrillicName": {"type": "string", "pattern": "^[а-яА-ЯёЁ\\s-]{1,255}$"},
+    "HanName": {"type": "string", "pattern": "^\\p{Han}{1,250}$"},
+    "KanaName": {"type": "string", "pattern": "^[ぁ-んァ-ヶー]{1,255}$"},
+    "LatinName": {"type": "string", "pattern": "^[À-ÿ]{1,1000}$"},
+    "PersonName": {"type": "string", "pattern": "^[\\p{L}\\p{M}\\s'-]{1,200}$"},
+    "Text": {"type": "string", "pattern": "(?i)^[^<>]{1,255}$"},
+    "Email": {"type": "string", "pattern": "(?i)^[^\\s@]+@[^\\s@]{1,255}$"},
+    "Phrase": {"type": "string", "pattern": "^(?:caf\\u00e9 ){1,200}$"},
+    "Description": {"type": "string", "pattern": "^.{1,10000}$"},
+    "Line": {"type": "string", "pattern": "^[^\\n]{1,10000}$"},
+    "Body": {"type": "string", "pattern": "^[\\s\\S]{1,10000}$"},
+    "Token": {"type": "string", "pattern": "^[^\\s]{1,255}$"},
+    "Word": {"type": "string", "pattern": "^[^\\s\\d]{1,255}$"},
+    "Printable": {"type": "string", "pattern": "^[\\u0020-\\uFFFD]{1,255}$"},
+    "HostLabel": {"type": "string", "pattern": "^[a-z0-9-]{1,63}$"},
+    "EuropeanName":{"type": "string", "pattern": "^[A-Za-zÀ-ÖØ-öø-ÿĀ-ž' -]{1,255}$"},
+    "Emoji":{"type": "string", "pattern": "^[😀-🙏🌀-🗿]{1,50}$"}
+  }
+}

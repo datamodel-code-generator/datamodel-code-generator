@@ -11,7 +11,7 @@ from typing_extensions import Sentinel
 
 from datamodel_code_generator._python_syntax import holds_lone_surrogate
 from datamodel_code_generator._records import mutable_record, record
-from datamodel_code_generator._regex_syntax import pattern_engine, selects_python_engine
+from datamodel_code_generator._regex_syntax import pattern_engine, runs_on_default_engine, selects_python_engine
 from datamodel_code_generator._requirements import pydantic_target_meets
 from datamodel_code_generator.python_literal import stable_repr
 
@@ -112,7 +112,7 @@ def _counted_engine(engine: PatternEngine | None, pattern: str, counts: Callable
     A pattern ``counts`` leaves out asks for no engine, but still runs on the engine of that config or adapter: one
     that the default engine runs as written counts.
     """
-    return engine if engine is not None and (counts(pattern) or engine == "default") else None
+    return engine if engine is not None and (counts(pattern) or runs_on_default_engine(engine)) else None
 
 
 def alias_pattern_counter(alias: _AliasModel) -> Callable[[str], bool]:

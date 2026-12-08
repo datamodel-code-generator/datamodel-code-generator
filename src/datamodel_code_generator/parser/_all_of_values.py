@@ -31,6 +31,7 @@ from datamodel_code_generator._regex_syntax import (
     is_portable_pattern,
     pattern_engine,
     patterns_conjoin_on_every_engine,
+    runs_on_default_engine,
 )
 from datamodel_code_generator._shared_types import SchemaParseError
 from datamodel_code_generator._url_redaction import named_location
@@ -490,7 +491,9 @@ def pattern_selects_holder_engine(parser: AllOfValuesHost, pattern: str) -> bool
     Only an output whose models pick a regex engine (``REGEX_ENGINES`` holds ``rust``) selects one, for a pattern the
     default engine does not run as written (``pattern_engine``, row ``model``).
     """
-    return "rust" in parser.data_type_manager.REGEX_ENGINES and pattern_engine(pattern, row="model") != "default"
+    return "rust" in parser.data_type_manager.REGEX_ENGINES and not runs_on_default_engine(
+        pattern_engine(pattern, row="model")
+    )
 
 
 def _folds_unconjoinable_patterns(parser: AllOfValuesHost, item: JsonSchemaObject, member: JsonSchemaObject) -> bool:
@@ -2157,7 +2160,7 @@ def _literal_site_row(pattern: str) -> _LiteralSiteRow:
     """
     return (
         "legacy-all-of-literal-keeps-python-re-reference"
-        if pattern_engine(pattern, row="model") != "default"
+        if not runs_on_default_engine(pattern_engine(pattern, row="model"))
         else "literals-written"
     )
 

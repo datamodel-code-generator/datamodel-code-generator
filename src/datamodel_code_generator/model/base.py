@@ -625,6 +625,12 @@ TYPENAME_PROPERTY_KEY: Final = "typename_property"
 """The internal template data key marking a GraphQL object type, whose class also writes a ``__typename`` property."""
 
 
+def _constraint_owner(field: DataModelFieldBase) -> str:
+    """Return the model and field that a constraint warning names; the field of a root model is its model."""
+    owner = getattr(field.parent, "class_name", "")
+    return f"{owner}.{field.name}" if field.name and not getattr(field.parent, "IS_ROOT_MODEL", False) else owner
+
+
 class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
     """Base class for model field representation and rendering; ``validation_aliases`` are Pydantic v2 AliasChoices."""
 
@@ -742,15 +748,9 @@ class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
     def _generated_without_constraints(self, reason: str, count: int) -> str:
         """Return the dropped constraints warning for ``reason``, naming the model and field that leave them out."""
         return (
-            f"{reason}; {self._constraint_owner} is generated without "
+            f"{reason}; {_constraint_owner(self)} is generated without "
             f"{for_count(count, 'this constraint', 'these constraints')}."
         )
-
-    @property
-    def _constraint_owner(self) -> str:
-        """Return the model and field that a constraint warning names; the field of a root model is its model."""
-        owner = getattr(self.parent, "class_name", "")
-        return f"{owner}.{self.name}" if self.name and not getattr(self.parent, "IS_ROOT_MODEL", False) else owner
 
     @property
     def written_constraints(self) -> Mapping[str, Any]:
