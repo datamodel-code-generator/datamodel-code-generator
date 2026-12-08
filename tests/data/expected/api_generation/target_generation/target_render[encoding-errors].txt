@@ -6,7 +6,7 @@ generate
 check
   Error: Unable to encode output using encoding 'latin-1': 'latin-1' codec can't encode character '/u6f22' in position 1364: ordinal not in range(256)
 generate
-  Error: Unable to encode output using encoding 'latin-1': 'latin-1' codec can't encode character '/u6f22' in position 270: ordinal not in range(256)
+  Error: Unable to encode output using encoding 'latin-1': 'latin-1' codec can't encode character '/u6f22' in position 257: ordinal not in range(256)
 generate
   Error: Unable to encode output using encoding 'nosuch': unknown encoding: nosuch
 generate

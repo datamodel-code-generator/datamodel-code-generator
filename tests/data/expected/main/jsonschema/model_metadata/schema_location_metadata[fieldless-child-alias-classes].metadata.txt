@@ -5,7 +5,7 @@
       "class_name": "Labels",
       "name": "Labels",
       "module": "",
-      "source_ref": "chain.json#/$defs/Labels",
+      "source_ref": "#/$defs/Labels",
       "source_path": [
         "$defs",
         "Labels"
@@ -25,7 +25,7 @@
       "class_name": "Mid",
       "name": "Mid",
       "module": "",
-      "source_ref": "chain.json#/$defs/Mid",
+      "source_ref": "#/$defs/Mid",
       "source_path": [
         "$defs",
         "Mid"
@@ -45,7 +45,7 @@
       "class_name": "Leaf",
       "name": "Leaf",
       "module": "",
-      "source_ref": "chain.json#/$defs/Leaf",
+      "source_ref": "#/$defs/Leaf",
       "source_path": [
         "$defs",
         "Leaf"
@@ -65,7 +65,7 @@
       "class_name": "Tagged",
       "name": "Tagged",
       "module": "",
-      "source_ref": "chain.json#/$defs/Tagged",
+      "source_ref": "#/$defs/Tagged",
       "source_path": [
         "$defs",
         "Tagged"
@@ -85,7 +85,7 @@
       "class_name": "Model",
       "name": "Model",
       "module": "",
-      "source_ref": "chain.json#",
+      "source_ref": "#",
       "source_path": [],
       "title": null,
       "fields": [

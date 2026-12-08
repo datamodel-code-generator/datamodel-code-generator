@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "models": [
+    {
+      "class_name": "Inner",
+      "name": "Inner",
+      "module": "",
+      "source_ref": "sub/other.json#/$defs/X/properties/inner",
+      "source_path": [
+        "$defs",
+        "X",
+        "properties",
+        "inner"
+      ],
+      "title": null,
+      "fields": [
+        {
+          "name": "value",
+          "alias": "value",
+          "original_name": "value",
+          "type": "int | None",
+          "required": false
+        }
+      ]
+    },
+    {
+      "class_name": "X",
+      "name": "X",
+      "module": "",
+      "source_ref": "sub/other.json#/$defs/X",
+      "source_path": [
+        "$defs",
+        "X"
+      ],
+      "title": null,
+      "fields": [
+        {
+          "name": "inner",
+          "alias": "inner",
+          "original_name": "inner",
+          "type": "Inner | None",
+          "required": false
+        }
+      ]
+    },
+    {
+      "class_name": "Whole",
+      "name": "Whole",
+      "module": "",
+      "source_ref": "whole.json#",
+      "source_path": [],
+      "title": "Whole",
+      "fields": [
+        {
+          "name": "note",
+          "alias": "note",
+          "original_name": "note",
+          "type": "str | None",
+          "required": false
+        }
+      ]
+    },
+    {
+      "class_name": "Top",
+      "name": "Top",
+      "module": "",
+      "source_ref": "#",
+      "source_path": [],
+      "title": "Top",
+      "fields": [
+        {
+          "name": "x",
+          "alias": "x",
+          "original_name": "x",
+          "type": "X | None",
+          "required": false
+        },
+        {
+          "name": "w",
+          "alias": "w",
+          "original_name": "w",
+          "type": "Whole | None",
+          "required": false
+        }
+      ]
+    }
+  ]
+}
