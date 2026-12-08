@@ -1,9 +1,0 @@
-[[change]]
-id = "keep-singular-words-in-item-names-preset"
-extends = "keep-singular-words-in-item-names"
-covers = [
-    "main/preset_opt_in_options/preset_option_turned_off[keep-singular-words-in-item-names-command-line].model.py",
-    "main/preset_opt_in_options/preset_option_turned_off[keep-singular-words-in-item-names-pyproject].model.py",
-    "main/preset_opt_in_options/preset_sets_opt_in_option[keep-singular-words-in-item-names-practical].model.py",
-    "main/preset_opt_in_options/preset_sets_opt_in_option[keep-singular-words-in-item-names-standard].model.py",
-]
