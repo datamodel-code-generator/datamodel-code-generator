@@ -25,7 +25,7 @@ from weakref import ReferenceType, WeakKeyDictionary, ref
 from typing_extensions import Sentinel
 
 from datamodel_code_generator import _format_types
-from datamodel_code_generator._message_text import install_command
+from datamodel_code_generator._message_text import install_command, is_installed
 from datamodel_code_generator._module_paths import is_below_name, is_within_name
 from datamodel_code_generator._paths import working_directory
 from datamodel_code_generator._process import run_captured
@@ -389,13 +389,7 @@ def _get_isort() -> Any:
 
 def _is_formatter_available(formatter: Formatter) -> bool:
     """Return True if the external package required by *formatter* can be imported."""
-    try:
-        import_module(formatter.value)
-    except ModuleNotFoundError as exc:
-        if exc.name != formatter.value:
-            raise
-        return False
-    return True
+    return is_installed(formatter.value)
 
 
 def apply_builtin_formatter(
