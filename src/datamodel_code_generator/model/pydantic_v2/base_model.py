@@ -158,6 +158,7 @@ from datamodel_code_generator.model.runtime_validation import (
     _counted_engine,
     _counts_every_pattern,
     _is_internal_schema_runtime_validation,
+    _python_re_adapter_patterns,
     alias_keeps_string_pattern,
     alias_pattern_counter,
     conditional_value_uses_json_equality,
@@ -1515,12 +1516,12 @@ def _field_patterns(fields: Iterable[DataModelFieldBase]) -> Iterator[tuple[str,
                 yield pattern, data_type, field, False
 
 
-def _pattern_engines(
+def _pattern_sites(
     fields: Iterable[DataModelFieldBase],
     *,
     include_compiled: bool = True,
     counts: Callable[[str], bool] = _counts_every_pattern,
-) -> Iterator[tuple[str, PatternEngine]]:
+) -> Iterator[tuple[str, PatternEngine, DataType, DataModelFieldBase]]:
     """Yield each pattern of the fields with what it asks of the config that builds it (``_model_pattern_engine``).
 
     A pattern ``re.compile`` wraps runs on Python's ``re`` whatever the config: it needs that engine where
@@ -1531,9 +1532,26 @@ def _pattern_engines(
     for pattern, data_type, field, compiled in _field_patterns(fields):
         if compiled:
             if include_compiled and counts(pattern) and _needs_python_regex_engine(pattern, data_type, field):
-                yield pattern, "python"
+                yield pattern, "python", data_type, field
         elif (engine := _counted_engine(_model_pattern_engine(pattern, data_type, field), pattern, counts)) is not None:
-            yield pattern, engine
+            yield pattern, engine, data_type, field
+
+
+def _site_engines(
+    sites: Iterable[tuple[str, PatternEngine, DataType, DataModelFieldBase]],
+) -> Iterator[tuple[str, PatternEngine]]:
+    """Return each pattern of ``sites`` with what it asks of the config that builds it."""
+    return ((pattern, engine) for pattern, engine, _, _ in sites)
+
+
+def _pattern_engines(
+    fields: Iterable[DataModelFieldBase],
+    *,
+    include_compiled: bool = True,
+    counts: Callable[[str], bool] = _counts_every_pattern,
+) -> Iterator[tuple[str, PatternEngine]]:
+    """Yield each pattern of the fields with what it asks of the config that builds it (``_pattern_sites``)."""
+    return _site_engines(_pattern_sites(fields, include_compiled=include_compiled, counts=counts))
 
 
 def _followed_fields(fields: list[DataModelFieldBase]) -> Iterator[list[DataModelFieldBase]]:
@@ -1832,12 +1850,17 @@ def _helper_template_facts(runtime_validations: list[SchemaRuntimeValidation]) -
     return facts
 
 
-def _alias_pattern_engines(alias: DataModel) -> Iterator[tuple[str, PatternEngine]]:
-    """Yield what the string patterns of a type alias ask of the config of the models that use it.
+def _alias_pattern_sites(alias: DataModel) -> Iterator[tuple[str, PatternEngine, DataType, DataModelFieldBase]]:
+    """Yield the string patterns of a type alias with what each asks of the config of the models that use it.
 
     A type alias has no config, and keeps the patterns ``alias_keeps_string_pattern`` names strings.
     """
-    return _pattern_engines(alias.fields, include_compiled=False, counts=alias_pattern_counter(alias))
+    return _pattern_sites(alias.fields, include_compiled=False, counts=alias_pattern_counter(alias))
+
+
+def _alias_pattern_engines(alias: DataModel) -> Iterator[tuple[str, PatternEngine]]:
+    """Yield what the string patterns of a type alias ask of the config of the models that use it."""
+    return _site_engines(_alias_pattern_sites(alias))
 
 
 def _reaching_aliases(models: list[DataModel], aliases: Iterable[DataModel]) -> set[int]:
@@ -1986,10 +2009,15 @@ _EXTRA_STRENGTH: Mapping[str | None, int] = {"'allow'": 1, "'forbid'": 2}
 """How strict each ``extra`` is: a key a base rejects stays rejected, one it keeps stays kept where none rejects it."""
 
 
-def _config_pattern_engines(model: DataModel) -> Iterator[tuple[str, PatternEngine]]:
+def _config_pattern_sites(model: DataModel) -> Iterator[tuple[str, PatternEngine, DataType, DataModelFieldBase]]:
     """Yield the patterns that the config a model applies builds (``_config_scopes``), with what each asks of it."""
     for current, alias in _config_scopes(model):
-        yield from _alias_pattern_engines(current) if alias else _pattern_engines(current.fields)
+        yield from _alias_pattern_sites(current) if alias else _pattern_sites(current.fields)
+
+
+def _config_pattern_engines(model: DataModel) -> Iterator[tuple[str, PatternEngine]]:
+    """Yield the patterns that the config a model applies builds, with what each asks of it."""
+    return _site_engines(_config_pattern_sites(model))
 
 
 def _uses_reached_alias(model: _PydanticV2Model, reached: Collection[int]) -> bool:
@@ -2453,6 +2481,19 @@ class _PydanticV2Model(DataModel):
     def _builds_patterns_with_python_engine(self) -> bool:
         """Return whether the config the model applies selects ``python-re``."""
         return self._applied_config_items().get("regex_engine") == '"python-re"'
+
+    @override
+    def patterns_matched_with_python_re(self) -> Iterator[tuple[str, DataModelFieldBase | None, DataType | None]]:
+        """Also yield the patterns the config the model applies builds, where it selects ``python-re``.
+
+        It runs all of them on Python's ``re``: first those that ask for the engine, then the others.
+        """
+        if self._builds_patterns_with_python_engine():
+            for pattern, _, data_type, field in sorted(
+                _config_pattern_sites(self), key=lambda site: runs_on_default_engine(site[1])
+            ):
+                yield pattern, field, data_type
+        yield from super().patterns_matched_with_python_re()
 
     def reads_json_bytes_as_text(self) -> bool:
         """Return whether validating the model reads bytes from JSON text as the text's UTF-8 bytes.
@@ -2972,6 +3013,14 @@ class BaseModel(_PydanticV2Model, BaseModelBase):
             return items, None
         known.update(name for name, _ in own)
         return items, frozenset(known)
+
+    @override
+    def patterns_matched_with_python_re(self) -> Iterator[tuple[str, DataModelFieldBase | None, DataType | None]]:
+        """Also yield the patterns the schema validators' adapters build with ``python-re`` (``python_regex_types``)."""
+        yield from super().patterns_matched_with_python_re()
+        if (validation := self.schema_runtime_validation) is not None:
+            for rule in validation.pattern_properties:
+                yield from ((pattern, None, data_type) for pattern, data_type in _python_re_adapter_patterns(rule))
 
     @override
     def _pydantic_constructs(self) -> Iterator[tuple[PydanticConstruct, str | None]]:

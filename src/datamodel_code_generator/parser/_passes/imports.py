@@ -209,6 +209,7 @@ __all__ = [
     "refresh_sequence_interface_after_renames",
     "reject_class_named_like_submodule",
     "reject_lone_surrogates_pydantic_reads",
+    "reject_python_regex_untrusted_input",
     "reject_unimportable_imports",
     "remap_import_overrides",
     "remove_unused_imports",
@@ -1689,6 +1690,42 @@ def reject_lone_surrogates_pydantic_reads(parser: FinishHost, contexts: Sequence
                     "lone surrogate from the schema or use another --output-model-type."
                 )
                 raise Error(msg)
+
+
+def reject_python_regex_untrusted_input(parser: FinishHost, contexts: Sequence[ModuleContextView]) -> None:
+    """Refuse, under ``--untrusted-input``, Pydantic output that would match a pattern with Python's ``re``.
+
+    Python's ``re`` backtracks, so one payload can make a match take exponential time; Pydantic's default engine
+    matches in linear time. Each model names the patterns it matches with Python's ``re``
+    (``patterns_matched_with_python_re``), read after the last writer of the engine facts: a pattern that needs the
+    engine (a lookaround, a backreference, a repetition the default engine cannot compile, a lone surrogate), one dcg
+    combines with lookaheads (``allOf``, XML Schema facets), and one the caller's config runs on it. The error names
+    the first pattern, its field and the schema location of the schema that holds it.
+    """
+    sites: dict[str, tuple[str, str]] = {}
+    for model in _context_models(contexts):
+        for pattern, field, data_type in model.patterns_matched_with_python_re():
+            owner = model if field is None or field.parent is None else field.parent
+            origin = None if field is None or (built := field_origin_of(field)) is None else built.location
+            location = (None if data_type is None else type_origin_of(data_type)) or origin
+            sites.setdefault(
+                pattern,
+                (
+                    owner.class_name if field is None else site_display_name(parser, owner, field),
+                    named_schema_location(location, owner.reference),
+                ),
+            )
+    if not sites:
+        return
+    (pattern, (site, location)), *others = sites.items()
+    also = f" {counted(len(others), 'other pattern')} would run on it too." if others else ""
+    msg = (
+        f"pattern {stable_repr(pattern)} of {site} at {location} is refused under --untrusted-input: it would run on "
+        "Python's regex engine (python-re), which backtracks, so one payload could make validation take exponential "
+        f"time.{also} Remove the pattern from the schema, or generate without --untrusted-input when the schema is "
+        "trusted."
+    )
+    raise Error(msg)
 
 
 def record_pydantic_floor(parser: FinishHost, contexts: Sequence[ModuleContextView]) -> None:

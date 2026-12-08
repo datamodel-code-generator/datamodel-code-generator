@@ -121,6 +121,10 @@ class PipelineHost(
     def use_root_model_sequence_interface(self) -> bool:
         """Whether root models of sequences render the sequence interface."""
 
+    @property
+    def untrusted_input(self) -> bool:
+        """Whether the input is a schema from an untrusted source (``--untrusted-input``)."""
+
     def _check_model_inheritance(self, contexts: Sequence[Any]) -> None:
         """Reject invalid builtin inheritance."""
 
@@ -817,6 +821,11 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
                 "set_nested_model_default_factory_metadata",
                 lambda self, run: self._set_nested_model_default_factory_metadata(run.contexts),
                 when=lambda self, _: self.use_default_factory_for_optional_nested_models,
+            ),
+            PassSpec(
+                "reject_python_regex_untrusted_input",
+                lambda self, run: imports.reject_python_regex_untrusted_input(self, run.contexts),
+                when=lambda self, _: self.untrusted_input,
             ),
             PassSpec(
                 "record_pydantic_floor",

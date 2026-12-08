@@ -1,0 +1,70 @@
+[[change]]
+id = "untrusted-input-refuses-python-regex"
+category = "experimental"
+title = "--untrusted-input refuses patterns that need Python's regex engine"
+summary = "--untrusted-input now refuses a schema whose patterns would run on Python's backtracking regex engine (python-re): lookarounds, backreferences, oversized repetitions, lone surrogates and combined allOf / XML Schema patterns. A config that --extra-template-data gives regex_engine python-re is refused on a model with patterns too. The error names the pattern, its field and its schema location. Without --untrusted-input the output is unchanged."
+refs = ["#1"]
+decision = ["#1"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.untrusted-input"] }
+covers = [
+    "api_generation/fastapi_cli/information.stdout.txt",
+    "main/main_general/list_experimental.stdout.txt",
+    "main/main_general/list_experimental_json.stdout.txt",
+    "main/main_general/show_help[False].txt",
+    "main/main_general/show_help[True].txt",
+    "main/payload_validation/cases_cover_discovered_schema_files.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_jsonschema_default_engine_pattern_sites.json].txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_j~061b65ef.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_jsonschema_default_engine_pattern_sites.json].txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~0236ed59.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_default_engine_pattern_sites.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_default_engine_pattern_sites.json].errors.txt",
+    "main/untrusted_input/dynamic_refuses_python_regex[allof_patterns].models.txt",
+    "main/untrusted_input/dynamic_refuses_python_regex[allof_patterns].module.txt",
+    "main/untrusted_input/dynamic_refuses_python_regex[lookahead].models.txt",
+    "main/untrusted_input/dynamic_refuses_python_regex[lookahead].module.txt",
+    "main/untrusted_input/refuses[python_regex].py",
+    "main/untrusted_input/refuses[python_regex].refused.txt",
+    "main/untrusted_input/refuses_python_regex[allof_two_patterns].models.txt",
+    "main/untrusted_input/refuses_python_regex[allof_two_patterns].refused.txt",
+    "main/untrusted_input/refuses_python_regex[dataclass].models.txt",
+    "main/untrusted_input/refuses_python_regex[dataclass].refused.txt",
+    "main/untrusted_input/refuses_python_regex[extra_template_data_engine].models.txt",
+    "main/untrusted_input/refuses_python_regex[extra_template_data_engine].refused.txt",
+    "main/untrusted_input/refuses_python_regex[items_backreference].models.txt",
+    "main/untrusted_input/refuses_python_regex[items_backreference].refused.txt",
+    "main/untrusted_input/refuses_python_regex[lone_surrogate].models.txt",
+    "main/untrusted_input/refuses_python_regex[lone_surrogate].refused.txt",
+    "main/untrusted_input/refuses_python_regex[pattern_properties_value].models.txt",
+    "main/untrusted_input/refuses_python_regex[pattern_properties_value].refused.txt",
+    "main/untrusted_input/refuses_python_regex[property_lookahead].models.txt",
+    "main/untrusted_input/refuses_python_regex[property_lookahead].refused.txt",
+    "main/untrusted_input/refuses_python_regex[ref_over_size_limit].models.txt",
+    "main/untrusted_input/refuses_python_regex[ref_over_size_limit].refused.txt",
+    "main/untrusted_input/refuses_python_regex[root_lookahead].models.txt",
+    "main/untrusted_input/refuses_python_regex[root_lookahead].refused.txt",
+    "main/untrusted_input/refuses_python_regex[target_pydantic_2_14].models.txt",
+    "main/untrusted_input/refuses_python_regex[target_pydantic_2_14].refused.txt",
+    "main/untrusted_input/refuses_python_regex[type_alias].models.txt",
+    "main/untrusted_input/refuses_python_regex[type_alias].refused.txt",
+    "main/untrusted_input/refuses_python_regex[type_alias_field_constraints].models.txt",
+    "main/untrusted_input/refuses_python_regex[type_alias_field_constraints].refused.txt",
+    "main/untrusted_input/refuses_python_regex[type_alias_items].models.txt",
+    "main/untrusted_input/refuses_python_regex[type_alias_items].refused.txt",
+    "main/untrusted_input/refuses_python_regex[xml_schema_two_facets].models.txt",
+    "main/untrusted_input/refuses_python_regex[xml_schema_two_facets].refused.txt",
+    "main/untrusted_input/untrusted_input[released-default_engine_patterns].py",
+    "main/untrusted_input/untrusted_input[untrusted-default_engine_patterns].py",
+    "main_kr/generate_prompt_basic.stdout.txt",
+    "main_kr/generate_prompt_json.stdout.txt",
+    "main_kr/generate_prompt_with_list_options.stdout.txt",
+    "main_kr/generate_prompt_with_options.stdout.txt",
+    "main_kr/generate_prompt_with_question.stdout.txt",
+    "main_kr/help_shows_new_options.txt",
+    "main_kr/output_format_json_list_experimental.stdout.txt",
+    "where_script/where_grammar[fact-without-attribute-rows].txt",
+    "where_script/where_runs_only_the_lookups_of_the_kind.txt",
+]

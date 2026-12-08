@@ -148,6 +148,7 @@ from datamodel_code_generator.model._rendered_names import (
     _composed_aliases,
 )
 from datamodel_code_generator.python_literal import (
+    PythonRuntimeExpression,
     _make_internal_type_expression,
     _make_referencing_type_expression,
     _ValueCall,
@@ -190,7 +191,6 @@ if TYPE_CHECKING:
         RenderInputs,
         RenderReady,
     )
-    from datamodel_code_generator.python_literal import PythonRuntimeExpression
     from datamodel_code_generator.reference import FieldOriginKind, SchemaLocation
     from datamodel_code_generator.types import ModelForm
 
@@ -301,6 +301,19 @@ class ResolveReferenceActionCapabilities:
 
 
 _DEFAULT_RESOLVE_REFERENCE_ACTION_CAPABILITIES = ResolveReferenceActionCapabilities()
+
+
+def _compiled_patterns(field: DataModelFieldBase) -> Iterator[tuple[str, DataType]]:
+    """Yield each pattern a field writes compiled with ``re.compile``, with the type that holds it.
+
+    The pattern of its ``Field()`` call (``_COMPILED_PATTERN_KEY``) and those of its constrained types; Pydantic matches
+    a compiled pattern with Python's ``re`` whatever the config selects.
+    """
+    if isinstance(compiled := field.extras.get(_COMPILED_PATTERN_KEY), PythonRuntimeExpression):
+        yield str(compiled), field.data_type
+    for data_type in field.data_type.all_data_types:
+        if isinstance(pattern := (data_type.kwargs or {}).get("pattern"), PythonRuntimeExpression):
+            yield str(pattern), data_type
 
 
 def declare_resolve_reference_action_capabilities(
@@ -3227,6 +3240,19 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
     def _builds_patterns_with_python_engine(self) -> bool:  # noqa: PLR6301
         """Return whether the config the model applies selects ``python-re``: a model with no config does not."""
         return False
+
+    def patterns_matched_with_python_re(self) -> Iterator[tuple[str, DataModelFieldBase | None, DataType | None]]:
+        """Yield each pattern that validating the model matches with Python's ``re``, with its field and type.
+
+        Python's ``re`` backtracks, so a payload can make one match take exponential time; ``--untrusted-input``
+        refuses such output. Here the patterns the fields compile with ``re.compile`` (``_compiled_patterns``); a model
+        with a config also yields the patterns that config builds where it selects ``python-re``, and one with schema
+        validators the patterns their adapters build with ``python-re``. The field is None for a pattern
+        of the model itself, and the type None for one no type holds.
+        """
+        for field in self.fields:
+            for pattern, data_type in _compiled_patterns(field):
+                yield pattern, field, data_type
 
     def _pydantic_constructs(self) -> Iterator[tuple[PydanticConstruct, str | None]]:
         """Yield the Pydantic constructs that the model's rendering writes, each with the field that writes it.

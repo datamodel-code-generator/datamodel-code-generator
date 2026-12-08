@@ -1912,6 +1912,7 @@ class DataModel(TemplateBase, Nullable, ABC)
     def __init__(self, *, reference: Reference, fields: list[DataModelFieldBase], decorators: list[str] | None=None, base_classes: list[Reference] | None=None, custom_base_class: str | list[str] | None=None, custom_template_dir: Path | None=None, extra_template_data: defaultdict[str, dict[str, Any]] | None=None, methods: list[str] | None=None, path: Path | None=None, description: str | None=None, default: Any=UNDEFINED, nullable: bool=False, keyword_only: bool=False, frozen: bool=False, treat_dot_as_module: bool | None=None, dataclass_arguments: DataclassArguments | None=None) -> None
     def iter_all_fields(self, visited: set[ModelKey] | None=None) -> Iterator[DataModelFieldBase]
     def get_dedup_key(self, class_name: str | None=None, *, use_default: bool=True) -> tuple[Any, ...]
+    def patterns_matched_with_python_re(self) -> Iterator[tuple[str, DataModelFieldBase | None, DataType | None]]
     def create_reuse_model(self, base_ref: Reference) -> Self
     def replace_children_in_models(self, models: list[DataModel], new_ref: Reference) -> None
     def set_base_class(self) -> None
@@ -2622,6 +2623,8 @@ class BaseModel(_PydanticV2Model, BaseModelBase)
     def invalidate_render_caches(self) -> None
     @override
     def refresh_field_config(self) -> None
+    @override
+    def patterns_matched_with_python_re(self) -> Iterator[tuple[str, DataModelFieldBase | None, DataType | None]]
     @classmethod
     @override
     def invalidate_module_code_cache(cls, models: list[DataModel]) -> None
@@ -6096,6 +6099,8 @@ class _PydanticV2Model(DataModel)
     @classmethod
     @override
     def finalize_type_alias_users(cls, models: list[DataModel]) -> None
+    @override
+    def patterns_matched_with_python_re(self) -> Iterator[tuple[str, DataModelFieldBase | None, DataType | None]]
     def reads_json_bytes_as_text(self) -> bool
     def applied_config(self) -> tuple[dict[str, str], frozenset[str] | None]
     @override

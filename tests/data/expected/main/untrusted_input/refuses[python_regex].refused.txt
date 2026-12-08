@@ -1,0 +1,1 @@
+pattern r'^(?=.*[A-Z]).+$' of LookaroundUnion at lookaround_union_types.json#/definitions/LookaroundUnion/anyOf/0 is refused under --untrusted-input: it would run on Python's regex engine (python-re), which backtracks, so one payload could make validation take exponential time. Remove the pattern from the schema, or generate without --untrusted-input when the schema is trusted.
