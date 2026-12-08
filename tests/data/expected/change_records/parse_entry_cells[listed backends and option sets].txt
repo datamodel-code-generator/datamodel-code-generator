@@ -19,7 +19,8 @@
     "type",
     "exit"
    ],
-   "match": "^\\[type\\]"
+   "match": "^\\[type\\]",
+   "requires": []
   }
  ],
  "problems": []

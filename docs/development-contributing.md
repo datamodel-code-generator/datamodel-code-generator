@@ -398,6 +398,7 @@ options = "*"
 # input_file_type = "openapi"
 # aspects = ["type"]
 # match = "^\\[type\\] "
+# requires = ["inflect==7.6.0"]
 ```
 
 - `input` (required): a non-empty list of path globs over the head tree (`*` within a path part, `**` across parts);
@@ -418,6 +419,16 @@ options = "*"
   `[aspect] ...` from the behaviour signature diff, plus `[exit] <base> -> <head>`, `[warning] added|removed <text>` and
   `[message] added|removed <line>`. A decision category needs one of the two in every selector, a `notice` needs
   `match`.
+- `requires` (optional, path selectors only): exact pins `name==version`, sorted by name with one pin per package,
+  each with the normalized name (lower case, `-` for `_` and `.`) and a release version (no ranges, wildcards or local
+  versions), never `datamodel-code-generator`. Both sides generate the selector's cells in an environment of the
+  head's packages with those versions, which the gate builds with uv once per run: the pins replace the locked
+  versions, nothing else is resolved, and `uv pip check` must pass, so pin every package a pinned version needs that
+  the environment lacks. Use it for a change that only some installed versions show, such as a notice about an
+  installed dependency: a warning the generator gives only where inflect 7.6.0 or newer is installed is named with
+  `requires = ["inflect==7.6.0"]`, as the locked inflect shows nothing. Only a selector with the same pins, spelled
+  the same way (`7.6` and `7.6.0` are two sets), covers such a cell, and a selector without `requires` covers only the
+  cells of the locked environment. Behaviour signatures and payload draws stay in the locked environment.
 
 The gate prints a starting block for the uncovered cells: one selector per input, `options = "*"` where the cells span
 several option sets, and the first change line as a commented `match`. Write the selector narrow: one selector may name
@@ -428,8 +439,8 @@ selectors, the nightly and release tiers also the `payload:` and `project:` cell
 selector to the nightly.
 A selector may not name unreleased surface: an option, option value, `--preset` date or input type the latest release
 lacks is judged by the stored outputs, so its cells never run. The schema is checked before anything generates:
-unknown keys, an empty `input`, an unknown backend, malformed `options`, an unknown aspect or a `match` that does not
-compile stop the gate. `--stamp` drops `cells` when it moves a record to a release.
+unknown keys, an empty `input`, an unknown backend, malformed `options`, an unknown aspect, a `match` that does not
+compile or a malformed `requires` stop the gate. `--stamp` drops `cells` when it moves a record to a release.
 
 A PR judges the records whose `id` the merge base lacks (the merge base of the PR's base and its head, so a lagging
 branch is judged only by what it changes). A record that exists at the merge base and gains selectors fails: add a
@@ -499,8 +510,8 @@ changes `src/` as a whole.
 
 ### Failures and what to do
 
-The gate prints each failing cell (`violation: <input> | <type> | <options>`) with its reasons, then the problems of
-the records, and exits 1 under `--check`.
+The gate prints each failing cell (`violation: <input> | <type> | <options>`, with `| requires <pins>` for a cell of
+pinned versions) with its reasons, then the problems of the records, and exits 1 under `--check`.
 
 | message | what to do |
 |---|---|
@@ -516,6 +527,10 @@ the records, and exits 1 under `--check`.
 | `entry <id>: cells <n> matches ... (it records #<n>, merged before <base>: ...)` | the record names the cells of a change already on main: move it to a PR that changes nothing under `src/` |
 | `entry <id>: cells <n>: input names cells of <space> and <space>; a selector names one label space` | split the selector, one per label space |
 | `entry <id>: cells <n>: input names <space> cells, which need input_file_type` | add the input type the cells run with (`jsonschema`, `openapi`, ...) |
+| `entry <id>: cells <n>: requires item '<pin>' is not an exact pin name==version ...` | write `name==version` with the normalized name and a release version; the message gives the spelling where only the name is off |
+| `entry <id>: cells <n>: requires is not sorted by name with one pin per name` | sort the pins by name and keep one per package |
+| `entry <id>: cells <n>: requires is for a selector of paths only, ...` | name the input paths; payload, project and family cells run in the locked environment only |
+| `cannot build the environment of requires <pins>: <reason>` | uv cannot install the pins or `uv pip check` fails: pin each package a pinned version needs at a version that fits; with `--base-python` the installed base cannot take other versions, so run the gate without it |
 | `nondeterministic: the head's second run gives other facts` | the output depends on something other than the input: fix that first |
 | `<label>: a harness record covers a changed ... output in a src PR` | see the `harness` rule above |
 

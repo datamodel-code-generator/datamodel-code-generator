@@ -1,0 +1,5 @@
+-e file:///work/checkout
+black==24.1.0
+inflect==7.5.0
+jaraco-functools==4.3.0
+pydantic @ file:///w/p.whl

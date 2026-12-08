@@ -6,6 +6,7 @@
 a Jinja oracle of the builtin templates is internal	change_records/owner_of[a Jinja oracle of the builtin templates is internal].txt
 a payload classification stays model output	change_records/owner_of[a payload classification stays model output].txt
 the count of the discovered schema files is a listing	change_records/owner_of[the count of the discovered schema files is a listing].txt
+the deprecation lists are a listing	change_records/owner_of[the deprecation lists are a listing].txt	= change_records/owner_of[the count of the discovered schema files is a listing].txt
 the list of the builtin templates is a listing	change_records/owner_of[the list of the builtin templates is a listing].txt	= change_records/owner_of[the count of the discovered schema files is a listing].txt
 the other payload outputs stay model output	change_records/owner_of[the other payload outputs stay model output].txt	= change_records/owner_of[a payload classification stays model output].txt
 the rendering of real models through the compiled templates stays model output	change_records/owner_of[the rendering of real models through the compiled templates stays model output].txt	= change_records/owner_of[a payload classification stays model output].txt
@@ -19,6 +20,7 @@ empty aspects	change_records/parse_entry_cells[empty aspects].txt
 empty backends	change_records/parse_entry_cells[empty backends].txt	= change_records/parse_entry_cells[backends as another string].txt
 empty input	change_records/parse_entry_cells[empty input].txt
 empty options	change_records/parse_entry_cells[empty options].txt
+empty requires	change_records/parse_entry_cells[empty requires].txt
 every backend and option set	change_records/parse_entry_cells[every backend and option set].txt
 input as a string	change_records/parse_entry_cells[input as a string].txt	= change_records/parse_entry_cells[empty input].txt
 input file type of no string	change_records/parse_entry_cells[input file type of no string].txt
@@ -32,6 +34,17 @@ options of strings	change_records/parse_entry_cells[options of strings].txt	= ch
 payload cells with their input file type	change_records/parse_entry_cells[payload cells with their input file type].txt
 payload cells without an input file type	change_records/parse_entry_cells[payload cells without an input file type].txt
 project and family cells	change_records/parse_entry_cells[project and family cells].txt
+requires as a string	change_records/parse_entry_cells[requires as a string].txt	= change_records/parse_entry_cells[empty requires].txt
+requires not sorted	change_records/parse_entry_cells[requires not sorted].txt
+requires of a local version	change_records/parse_entry_cells[requires of a local version].txt
+requires of a range and a wildcard	change_records/parse_entry_cells[requires of a range and a wildcard].txt
+requires of names not normalized	change_records/parse_entry_cells[requires of names not normalized].txt
+requires of no strings	change_records/parse_entry_cells[requires of no strings].txt	= change_records/parse_entry_cells[empty requires].txt
+requires of one name twice	change_records/parse_entry_cells[requires of one name twice].txt	= change_records/parse_entry_cells[requires not sorted].txt
+requires of one pin	change_records/parse_entry_cells[requires of one pin].txt
+requires of payload cells	change_records/parse_entry_cells[requires of payload cells].txt
+requires of pins sorted by name	change_records/parse_entry_cells[requires of pins sorted by name].txt
+requires of the generator	change_records/parse_entry_cells[requires of the generator].txt
 two selectors	change_records/parse_entry_cells[two selectors].txt
 unknown aspect	change_records/parse_entry_cells[unknown aspect].txt
 unknown backend	change_records/parse_entry_cells[unknown backend].txt

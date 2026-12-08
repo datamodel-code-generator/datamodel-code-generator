@@ -1,0 +1,6 @@
+{
+ "cells": null,
+ "problems": [
+  "entry x: cells 1: requires item 'inflect==7.6.0+local' is not an exact pin name==version (normalized name, release version)"
+ ]
+}

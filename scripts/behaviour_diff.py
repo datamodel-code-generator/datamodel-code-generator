@@ -74,6 +74,14 @@ their models' schemas (`_stored-module`); `--verdicts OUT` (shard 1) writes the 
 their base and head contents, which `declared_changes.py check --verdicts OUT` reads. The report lists the uncovered
 cells with a starting `[[change.cells]]` block.
 
+A selector of paths may pin other packages (`requires`, exact `name==version` pins) for a change only those versions
+show. Its cells run on both sides in an environment of the candidate's packages with those versions, built with uv
+once per run in a temporary directory (`compare_release.requirement_python`, which runs `uv pip check`); the base is
+resolved on that interpreter as the gate's own (a release installed beside those packages, a revision's tree run by
+it), and its outputs are cached by that environment's packages (`sides_of`). Only a selector of the same pins covers
+such a cell; signatures, payload draws and option inventories stay in the locked environment. A cell whose pins'
+environment cannot be built, or that runs beside an installed base (`--base-python`), is a violation that says why.
+
 scripts/behaviour_diff_allowlist.toml holds `base`, `families` and `[[base_skip]]` entries (a test keeps it free of
 `[[accepted]]` entries: the records judge changes, see docs/development-contributing.md "Declared changes"). A
 `[[base_skip]]` entry (`input` glob, `bases`: releases such as `["0.88.0"]` or a maximum such as `["<=0.88.0"]`,
@@ -401,7 +409,7 @@ class StoredSide(TypedDict, total=False):
 
 @dataclass(frozen=True)
 class Cell:
-    """One input x output model type x option set."""
+    """One input x output model type x option set, in the locked environment or in one of exact pins (`requires`)."""
 
     input: Path
     label: str
@@ -411,11 +419,18 @@ class Cell:
     kind: str = "default"
     payload_key: str | None = None
     stubs: tuple[tuple[str, str], ...] = ()
+    requires: tuple[str, ...] = ()
 
     @property
     def option_label(self) -> str:
         """The option set as one string."""
         return " ".join(self.options) or "default"
+
+    @property
+    def run_label(self) -> str:
+        """The cell as the report names it: input, output model type, option set and the pins of its environment."""
+        pins = f" | requires {' '.join(self.requires)}" if self.requires else ""
+        return f"{self.label} | {self.backend} | {self.option_label}{pins}"
 
     def args(self) -> list[str]:
         """Return the generation arguments without `--output`; a project's own arguments keep its formatters."""
@@ -537,8 +552,37 @@ def project_of(gate: Gate, cell: Cell) -> Project | None:
 
 
 @dataclass
+class Sides:
+    """The runners of a cell's base, head and head's second run in one environment, and its base outputs' cache."""
+
+    base: compare_release.Runner
+    candidate: compare_release.Runner
+    rerun: compare_release.Runner | None
+    cache: compare_release.OutputCache
+
+    def base_outcome(self, schema: Path, args: list[str], tmp: Path) -> compare_release.Outcome:
+        """Return what the base generates for `args`, from the cache where it has it, else generated into `tmp`."""
+        outcome = self.cache.get(schema, args, import_check=False)
+        if outcome is None:
+            outcome = self.base.generate(args, tmp)
+            self.cache.put(schema, args, outcome, import_check=False)
+        return outcome
+
+    def close(self) -> None:
+        """Stop the workers of every runner."""
+        for runner in (self.base, self.candidate, self.rerun):
+            if runner is not None:
+                runner.close()
+
+
+@dataclass
 class Gate:
-    """Everything one gate run needs."""
+    """Everything one gate run needs.
+
+    `sides` holds the sides of each set of pins a cell of the run needs (`sides_of`), or why its environment cannot be
+    built; they are built below `requires_dir`, from `base_spec` (None for an installed base, `--base-python`) and
+    `cache_dir`.
+    """
 
     base: compare_release.Runner
     candidate: compare_release.Runner
@@ -571,6 +615,102 @@ class Gate:
     no_payloads: set[str] = field(default_factory=set)
     verdicts: list[dict[str, str | None]] = field(default_factory=list)
     picked: list[_cell_catalog.CatalogCell] = field(default_factory=list)
+    sides: dict[tuple[str, ...], Sides | str] = field(default_factory=dict)
+    requires_dir: Path | None = None
+    requires_lock: threading.Lock = field(default_factory=threading.Lock)
+    base_spec: str | None = None
+    cache_dir: Path = Path()
+
+
+def environment_sides(
+    base: compare_release.Base,
+    candidate: Candidate,
+    cache: compare_release.OutputCache,
+    limits: tuple[int, int],
+    *,
+    rerun: bool,
+) -> Sides:
+    """Return the sides of a base and of the candidate's tree run by its interpreter (with `rerun`, a second head too).
+
+    `limits` are the timeout of a run in seconds and the cap of its data memory in MB (`compare_release.Runner`).
+    """
+    timeout, memory_mb = limits
+
+    def head() -> compare_release.Runner:
+        side = compare_release.Side("cand", candidate.python, candidate.root / "src", "system")
+        return compare_release.Runner(side, candidate.env, import_check=False, timeout=timeout, memory_mb=memory_mb)
+
+    side = compare_release.Side("base", base.python, base.package, "path")
+    runner = compare_release.Runner(side, base.env(), import_check=False, timeout=timeout, memory_mb=memory_mb)
+    return Sides(runner, head(), head() if rerun else None, cache)
+
+
+def sides_of_locked(gate: Gate) -> Sides:
+    """Return the gate's own sides, those of the locked environment."""
+    return Sides(gate.base, gate.candidate, gate.rerun, gate.cache)
+
+
+def sides_of(gate: Gate, cell: Cell) -> Sides:
+    """Return the sides a cell runs with: the gate's own, or those of the cell's pins (`Cell.requires`).
+
+    The sides of a set of pins are built once per run, at its first cell: the candidate's packages with those versions
+    (`compare_release.requirement_python`), the base resolved on that interpreter as the gate's own on the candidate's
+    (a release installed beside those packages, a revision's tree run by it), the base outputs cached by that
+    environment's packages. Where its environment cannot be built, each of its cells raises
+    `compare_release.RequirementError` with why; so does every set beside an installed base (`--base-python`), which
+    cannot take other versions.
+    """
+    if not cell.requires:
+        return sides_of_locked(gate)
+    with gate.requires_lock:
+        if cell.requires not in gate.sides:
+            gate.sides[cell.requires] = _requirement_sides(gate, cell.requires)
+        found = gate.sides[cell.requires]
+    if isinstance(found, str):
+        raise compare_release.RequirementError(found)
+    return found
+
+
+def _requirement_sides(gate: Gate, requires: tuple[str, ...]) -> Sides | str:
+    """Return the sides of a set of pins (`sides_of`), or why they cannot be built."""
+    if gate.base_spec is None:
+        return "an installed base (--base-python) cannot take other versions of its packages"
+    if gate.requires_dir is None:
+        gate.cache_dir.mkdir(parents=True, exist_ok=True)
+        gate.requires_dir = Path(tempfile.mkdtemp(prefix="requires-", dir=gate.cache_dir))
+    candidate = gate.candidate_info
+    try:
+        python = compare_release.requirement_python(gate.candidate_python, requires, gate.requires_dir)
+        base = compare_release.resolve_base(
+            gate.base_spec, python, gate.cache_dir, candidate.repo, venvs=gate.requires_dir
+        )
+    except compare_release.RequirementError as error:
+        return str(error)
+    except subprocess.CalledProcessError as error:
+        command = Path(error.cmd[0]).name
+        return f"the base {gate.base_spec} cannot be set up beside them: {command} exited with {error.returncode}"
+    cache = compare_release.OutputCache(gate.cache_dir / "outputs" / base.cache_name)
+    limits = (gate.base.timeout, gate.base.memory_mb)
+    return environment_sides(base, replace(candidate, python=python), cache, limits, rerun=gate.rerun is not None)
+
+
+def pinned_sides(gate: Gate) -> list[Sides]:
+    """Return the sides of each set of pins the gate built, read under its lock: other cells may be adding theirs."""
+    with gate.requires_lock:
+        return [sides for sides in gate.sides.values() if isinstance(sides, Sides)]
+
+
+def every_sides(gate: Gate) -> list[Sides]:
+    """Return the gate's own sides and those of each set of pins it built."""
+    return [sides_of_locked(gate), *pinned_sides(gate)]
+
+
+def close_gate(gate: Gate) -> None:
+    """Stop the workers of every side of the gate and remove the environments of its sets of pins."""
+    for sides in every_sides(gate):
+        sides.close()
+    if gate.requires_dir is not None:
+        shutil.rmtree(gate.requires_dir, ignore_errors=True)
 
 
 def repository() -> Path:
@@ -1080,7 +1220,7 @@ def run_base_skipped(gate: Gate, cell: Cell, index: int) -> Result:
     note = f"base skipped: {entry.get('reason', '')} ({entry.get('issue', '')})"
     with tempfile.TemporaryDirectory() as name:
         tmp = Path(name)
-        candidate = gate.candidate.generate(cell.args(), tmp)
+        candidate = sides_of(gate, cell).candidate.generate(cell.args(), tmp)
         sig = cell_signature(gate, cell, candidate.tree, tmp / "sig-cand", None) if candidate.ok else None
     return Result(cell, classify_base_skipped(Side(candidate.ok, candidate.error, sig), note=note), index)
 
@@ -1090,7 +1230,9 @@ def run_cell(gate: Gate, cell: Cell) -> Result:
 
     The release's output is signed where the candidate refuses it too, so a refusal of an output that failed to
     import is told from one of an output that worked. A release that `[[base_skip]]` names for the input does not
-    run at all; the base's output comes from the cache where it has it (`judge_outcomes` judges the two).
+    run at all; the base's output comes from the cache where it has it (`judge_outcomes` judges the two). Both sides
+    run in the cell's environment (`sides_of`); a cell whose pins' environment cannot be built is a violation that says
+    why, its records' verdict too.
     """
     if (project := project_of(gate, cell)) is not None:
         try:
@@ -1099,16 +1241,20 @@ def run_cell(gate: Gate, cell: Cell) -> Result:
             return Result(cell, Verdict("violation", (f"project checkout failed: {exc}",)))
         if not cell.input.exists():
             return Result(cell, Verdict("violation", (f"project input missing in the checkout: {cell.input.name}",)))
+    try:
+        sides = sides_of(gate, cell)
+    except compare_release.RequirementError as error:
+        verdict = Verdict(
+            "violation", (f"cannot build the environment of requires {' '.join(cell.requires)}: {error}",)
+        )
+        return Result(cell, verdict, judged=verdict)
     if (skip := gate.allowlist.skip_for(cell.label, gate.base_version)) is not None:
         return run_base_skipped(gate, cell, skip)
     args = cell.args()
     with tempfile.TemporaryDirectory() as name:
         tmp = Path(name)
-        base = gate.cache.get(cell.input, args, import_check=False)
-        if base is None:
-            base = gate.base.generate(args, tmp)
-            gate.cache.put(cell.input, args, base, import_check=False)
-        return judge_outcomes(gate, cell, (base, gate.candidate.generate(args, tmp)), tmp)
+        base = sides.base_outcome(cell.input, args, tmp)
+        return judge_outcomes(gate, cell, (base, sides.candidate.generate(args, tmp)), tmp)
 
 
 def judge_outcomes(
@@ -1123,8 +1269,7 @@ def judge_outcomes(
     """
     base, candidate = outcomes
     if in_verdict(gate, cell):
-        run = f"{cell.label} | {cell.backend} | {cell.option_label}"
-        gate.evidence.add(input_group(cell), run, base, candidate)
+        gate.evidence.add(input_group(cell), cell.run_label, base, candidate)
     if gate.identity:
         return Result(cell, identity_verdict(base, candidate))
     same = base.ok and candidate.ok and base.tree == candidate.tree
@@ -1194,10 +1339,12 @@ def not_compared(results: list[Result]) -> list[Result]:
 def input_group(cell: Cell) -> str:
     """Return the input group of a cell (`compare_release.Evidence`).
 
-    A cli-doc example, payload case or project job brings its own options, so its group is named by its kind.
+    A cli-doc example, payload case or project job brings its own options, so its group is named by its kind; the pins
+    of a cell's environment join its options, so each set of pins is a group of its own.
     """
     directory = cell.kind if cell.kind == "payload" else Path(cell.label).parent.as_posix()
     options = cell.kind if cell.kind in {"cli-doc", "payload", "project"} else cell.option_label
+    options += "".join(f" {pin}" for pin in cell.requires)
     return compare_release.Evidence.group(cell.input, directory, cell.backend, options)
 
 
@@ -1485,7 +1632,7 @@ def selector_cells(selector: CellSelector, root: Path, presets: list[str]) -> li
     """Return the cells a selector names: its input globs over the candidate's tree x its backends x its option sets.
 
     `options = "*"` names the nightly option sets of each input (`nightly_sets`); a cell's input type is the
-    selector's, or the input's folder below tests/data.
+    selector's, or the input's folder below tests/data; its environment is the one of the selector's pins (`requires`).
     """
     backends = selector.backends or compare_release.DEFAULT_TYPES
     labels = sorted({label for glob in selector.input for label in selector_paths(glob, root)})
@@ -1500,7 +1647,10 @@ def selector_cells(selector: CellSelector, root: Path, presets: list[str]) -> li
             if selector.options is None
             else [(backend, options) for options in selector.options for backend in backends]
         )
-        cells += [Cell(root / label, label, file_type, backend, options, "selector") for backend, options in pairs]
+        cells += [
+            Cell(root / label, label, file_type, backend, options, "selector", requires=selector.requires)
+            for backend, options in pairs
+        ]
     return cells
 
 
@@ -1530,8 +1680,9 @@ def _under(path: str, label: str) -> bool:
 def payload_case_equal(gate: Gate, cell: Cell, case: PayloadCase) -> bool:
     """Return whether one payload case under a cell's input gives equal verdicts and parsed values on both sides.
 
-    The case runs with the cell's options after its own; with `--preset` the case's `--target-python-version` is
-    dropped, as the preset sets the target. Sides that both refuse the case alike give no payload evidence.
+    The case runs with the cell's options after its own, in the cell's environment; with `--preset` the case's
+    `--target-python-version` is dropped, as the preset sets the target. Sides that both refuse the case alike give no
+    payload evidence.
     """
     args = list(case["args"].get(cell.backend, []))
     if PRESET_OPTION in split_options(cell.options):
@@ -1544,14 +1695,13 @@ def payload_case_equal(gate: Gate, cell: Cell, case: PayloadCase) -> bool:
         (*args, *cell.options),
         "payload",
         case["key"],
+        requires=cell.requires,
     )
+    sides = sides_of(gate, probe)
     with tempfile.TemporaryDirectory() as name:
         tmp = Path(name)
-        base = gate.cache.get(probe.input, probe.args(), import_check=False)
-        if base is None:
-            base = gate.base.generate(probe.args(), tmp)
-            gate.cache.put(probe.input, probe.args(), base, import_check=False)
-        head = gate.candidate.generate(probe.args(), tmp)
+        base = sides.base_outcome(probe.input, probe.args(), tmp)
+        head = sides.candidate.generate(probe.args(), tmp)
         if not (base.ok and head.ok):
             if equal := compare_release.cell_facts(base) == compare_release.cell_facts(head):
                 with gate.lock:
@@ -1638,9 +1788,9 @@ def judge_cell(
         return None, ()
     if candidate.stopped():
         return Verdict("violation", (HEAD_STOPPED,)), ()
-    if gate.rerun is not None:
+    if (rerun := sides_of(gate, cell).rerun) is not None:
         with tempfile.TemporaryDirectory() as name:
-            repeated = compare_release.cell_facts(gate.rerun.generate(cell.args(), Path(name)))
+            repeated = compare_release.cell_facts(rerun.generate(cell.args(), Path(name)))
         if repeated != new:
             rows = (f"head: {json.dumps(new)[:300]}", f"rerun: {json.dumps(repeated)[:300]}")
             return Verdict("violation", ("nondeterministic: the head's second run gives other facts", *rows)), ()
@@ -2031,9 +2181,9 @@ def build_cells(ns: argparse.Namespace, gate: Gate, inventory: dict[str, list[st
     if plan is not None:
         plan.spaces = frozenset(spaces)
     cells += picked_cells(gate)
-    unique: dict[tuple[str, str, str, tuple[str, ...]], Cell] = {}
+    unique: dict[tuple[str, str, str, tuple[str, ...], tuple[str, ...]], Cell] = {}
     for cell in cells:
-        unique.setdefault((cell.label, cell.file_type, cell.backend, cell.options), cell)
+        unique.setdefault((cell.label, cell.file_type, cell.backend, cell.options, cell.requires), cell)
     return list(unique.values())
 
 
@@ -2238,6 +2388,7 @@ def cell_row(result: Result) -> dict[str, Any]:
         "file_type": cell.file_type,
         "type": cell.backend,
         "options": cell.option_label,
+        "requires": list(cell.requires),
         "kind": cell.kind,
         "class": verdict.cls,
         "notes": list(verdict.notes),
@@ -2324,7 +2475,7 @@ def report_families(results: list[Result]) -> None:
     for result in results:
         if (verdict := result.verdict).cls not in {"same", "opt-in"}:
             cell = result.cell
-            print(f"family (report only) {verdict.cls}: {cell.label} | {cell.backend} | {cell.option_label}")
+            print(f"family (report only) {verdict.cls}: {cell.run_label}")
             print("".join(f"    {note[:240]}\n" for note in verdict.notes[:6]), end="")
     counts = Counter(result.verdict.cls for result in results)
     classes = ", ".join(f"{name}={counts[name]}" for name in (*CLASSES, UNSIGNED_CLASS) if counts[name])
@@ -2346,8 +2497,7 @@ def _report(results: list[Result], gate: Gate, ns: argparse.Namespace, run: Plac
         used |= result.verdict.accepted_by
         shown = result.final if plan is not None else result.verdict
         if shown.cls == "violation" or (shown.cls == "accepted" and plan is None):
-            cell = result.cell
-            print(f"{shown.cls}: {cell.label} | {cell.backend} | {cell.option_label}")
+            print(f"{shown.cls}: {result.cell.run_label}")
             for note in [*shown.notes, *(result.verdict.notes if shown is not result.verdict else ())][:6]:
                 print(f"    {note[:240]}")
     for index, cells in sorted(skipped.items()):
@@ -2379,7 +2529,7 @@ def _report(results: list[Result], gate: Gate, ns: argparse.Namespace, run: Plac
     print("summary:", ", ".join(f"{name}={count}" for name, count in counts.items()))
     print(
         f"cells: {len(results)} (tier {ns.tier}, shard {ns.shard_index}/{ns.shard_total}), "
-        f"cached base outputs: {gate.cache.hits}"
+        f"cached base outputs: {gate.cache.hits + sum(sides.cache.hits for sides in pinned_sides(gate))}"
     )
     failed = counts["violation"]
     if plan is not None:
@@ -2441,24 +2591,19 @@ def build_gate(ns: argparse.Namespace) -> Gate:
         if ns.identity
         else None
     )
-    gate = Gate(
-        base=compare_release.Runner(
-            compare_release.Side("base", base.python, base.package, "path"),
-            base.env(),
-            import_check=False,
-            timeout=ns.timeout,
-            memory_mb=ns.memory_mb,
-        ),
-        candidate=compare_release.Runner(
-            compare_release.Side("cand", candidate.python, candidate.root / "src", "system"),
-            candidate.env,
-            import_check=False,
-            timeout=ns.timeout,
-            memory_mb=ns.memory_mb,
-        ),
-        cache=compare_release.OutputCache(
+    sides = environment_sides(
+        base,
+        candidate,
+        compare_release.OutputCache(
             cache_dir / "outputs" / base.cache_name, compare_release.measured_key(units, base.python)
         ),
+        (ns.timeout, ns.memory_mb),
+        rerun=plan is not None,
+    )
+    gate = Gate(
+        base=sides.base,
+        candidate=sides.candidate,
+        cache=sides.cache,
         candidate_python=candidate.python,
         allowlist=allowlist if allowlist.base == ns.base else Allowlist(allowlist.base, [], allowlist.base_skips),
         loaded_allowlist=allowlist,
@@ -2473,15 +2618,10 @@ def build_gate(ns: argparse.Namespace) -> Gate:
         identity=ns.identity,
         evidence=compare_release.Evidence(units),
         plan=plan,
+        rerun=sides.rerun,
+        base_spec=None if ns.base_python is not None else spec,
+        cache_dir=cache_dir,
     )
-    if plan is not None:
-        gate.rerun = compare_release.Runner(
-            compare_release.Side("cand", candidate.python, candidate.root / "src", "system"),
-            candidate.env,
-            import_check=False,
-            timeout=ns.timeout,
-            memory_mb=ns.memory_mb,
-        )
     if units is not None:
         gate.base.probes, gate.candidate.probes = units.probes["base"], units.probes["head"]
     gate.picked = pick_rows(ns, candidate, base, units)
@@ -2565,10 +2705,7 @@ def gate_main(ns: argparse.Namespace) -> int:
     else:
         pool.shutdown(wait=True)
     finally:
-        gate.base.close()
-        gate.candidate.close()
-        if gate.rerun is not None:
-            gate.rerun.close()
+        close_gate(gate)
     judge_stored_labels(gate, ns)
     if gate.identity:
         results = not_compared(results)
@@ -2683,10 +2820,7 @@ def record_cell(gate: Gate, cell: Cell, args: list[str], out: Path, environment:
     """Generate one cell with the recorded release and store its signature under `out/signatures`."""
     with tempfile.TemporaryDirectory() as name:
         tmp = Path(name)
-        outcome = gate.cache.get(cell.input, args, import_check=False)
-        if outcome is None:
-            outcome = gate.base.generate(args, tmp)
-            gate.cache.put(cell.input, args, outcome, import_check=False)
+        outcome = sides_of_locked(gate).base_outcome(cell.input, args, tmp)
         if not outcome.ok:
             return {"gen": "fail", "error": redact(outcome.error)[:200]}
         payloads = payloads_for(gate, cell)
@@ -2923,13 +3057,14 @@ def _generate(runner: compare_release.Runner, args: list[str]) -> compare_releas
 def _restoring_options(gate: Gate, cell: Cell, old: compare_release.Outcome, ns: argparse.Namespace) -> list[str]:
     """Return the options that make the candidate reproduce the release's behaviour signature for a cell."""
     candidate = gate.candidate_info
-    new = _generate(gate.candidate, cell.args())
+    head = sides_of(gate, cell).candidate
+    new = _generate(head, cell.args())
     with tempfile.TemporaryDirectory() as name:
         old_signature = cell_signature(gate, cell, old.tree, Path(name) / "old", None)
 
     def restores(option: list[str]) -> str | None:
         args = cell.args() + option
-        outcome = _generate(gate.candidate, args)
+        outcome = _generate(head, args)
         if not outcome.ok or outcome.tree == new.tree:
             return None
         if outcome.tree == old.tree:
@@ -2961,7 +3096,10 @@ def _row_cell(row: dict[str, Any], root: Path) -> Cell:
         str(data / option) if not option.startswith("-") and (data / option).exists() else option
         for option in ([] if row["options"] == "default" else row["options"].split(" "))
     )
-    return Cell(root / row["input"], row["input"], row["file_type"], row["type"], options, row["kind"])
+    requires = tuple(row.get("requires", ()))
+    return Cell(
+        root / row["input"], row["input"], row["file_type"], row["type"], options, row["kind"], requires=requires
+    )
 
 
 def enrich_accepted(gate: Gate, rows: list[dict[str, Any]], data: dict[str, Any], ns: argparse.Namespace) -> None:
@@ -2972,8 +3110,8 @@ def enrich_accepted(gate: Gate, rows: list[dict[str, Any]], data: dict[str, Any]
         if (row := _smallest_fixture(members, root)) is None:
             continue
         cell = _row_cell(row, root)
-        old = _generate(gate.base, cell.args())
-        new = _generate(gate.candidate, cell.args())
+        sides = sides_of(gate, cell)
+        old, new = _generate(sides.base, cell.args()), _generate(sides.candidate, cell.args())
         group["example"] = {
             "input": row["input"],
             "type": row["type"],
@@ -3002,8 +3140,9 @@ def enrich_opt_in(gate: Gate, rows: list[dict[str, Any]], data: dict[str, Any]) 
             members.remove(row)
             cell = _row_cell(row, root)
             rest = without_option(list(cell.options), group["option"], flags)
-            plain = Cell(cell.input, cell.label, cell.file_type, cell.backend, tuple(rest))
-            with_option, without = _generate(gate.candidate, cell.args()), _generate(gate.candidate, plain.args())
+            plain = Cell(cell.input, cell.label, cell.file_type, cell.backend, tuple(rest), requires=cell.requires)
+            head = sides_of(gate, cell).candidate
+            with_option, without = _generate(head, cell.args()), _generate(head, plain.args())
             if with_option.ok and without.ok and with_option.tree != without.tree:
                 group["example"] = {
                     "input": row["input"],
@@ -3061,8 +3200,7 @@ def guide_main(ns: argparse.Namespace) -> int:
         enrich_accepted(gate, rows, data, ns)
         enrich_opt_in(gate, rows, data)
     finally:
-        gate.base.close()
-        gate.candidate.close()
+        close_gate(gate)
     ns.docs.parent.mkdir(parents=True, exist_ok=True)
     ns.docs.write_text(json.dumps(data, indent=1, sort_keys=True) + "\n", encoding="utf-8")
     if ns.notes:

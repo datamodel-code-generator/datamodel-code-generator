@@ -43,6 +43,8 @@ versions	behaviour_diff_script/base_skip_problems[versions].txt	= main/generatio
 	behaviour_diff_script/candidate_payload_path_does_not_import_the_guide_builder.txt
 [test_catalog_refuses_an_interpreter_without_sys_monitoring]
 	behaviour_diff_script/catalog_refuses_an_interpreter_without_sys_monitoring.txt
+[test_cells_of_pinned_versions_in_the_report]
+	behaviour_diff_script/cells_of_pinned_versions_in_the_report.txt
 [test_cells_report]
 fail: an uncovered differing cell	behaviour_diff_script/cells_report[fail_ an uncovered differing cell].txt
 pass: decided-change inside aspects and match	behaviour_diff_script/cells_report[pass_ decided-change inside aspects and match].txt
@@ -175,12 +177,16 @@ another input file type	behaviour_diff_script/covers[another input file type].tx
 every option set	behaviour_diff_script/covers[every option set].txt	= main/generation_platform/api_scope/leaf-mapping.txt
 no input file type, a cell of another type than its folder	behaviour_diff_script/covers[no input file type, a cell of another type than its folder].txt	= behaviour_diff_script/covers[an option set in another order].txt
 no input file type, a cell outside tests/data	behaviour_diff_script/covers[no input file type, a cell outside tests_data].txt	= behaviour_diff_script/covers[an option set in another order].txt
+no pins, a cell of pins	behaviour_diff_script/covers[no pins, a cell of pins].txt	= behaviour_diff_script/covers[an option set in another order].txt
 not a file below a folder by *	behaviour_diff_script/covers[not a file below a folder by _].txt	= behaviour_diff_script/covers[an option set in another order].txt
+pins of another version	behaviour_diff_script/covers[pins of another version].txt	= behaviour_diff_script/covers[an option set in another order].txt
+pins, a cell of the locked environment	behaviour_diff_script/covers[pins, a cell of the locked environment].txt	= behaviour_diff_script/covers[an option set in another order].txt
 the default option set	behaviour_diff_script/covers[the default option set].txt	= main/generation_platform/api_scope/leaf-mapping.txt
 the folder itself by **	behaviour_diff_script/covers[the folder itself by __].txt	= main/generation_platform/api_scope/leaf-mapping.txt
 the input file	behaviour_diff_script/covers[the input file].txt	= main/generation_platform/api_scope/leaf-mapping.txt
 the input file type	behaviour_diff_script/covers[the input file type].txt	= main/generation_platform/api_scope/leaf-mapping.txt
 the input file type named, a cell of another type than its folder	behaviour_diff_script/covers[the input file type named, a cell of another type than its folder].txt	= main/generation_platform/api_scope/leaf-mapping.txt
+the same pins	behaviour_diff_script/covers[the same pins].txt	= main/generation_platform/api_scope/leaf-mapping.txt
 [test_example_value]
 all_of_merged	behaviour_diff_script/example_value[all_of_merged].txt
 any	behaviour_diff_script/example_value[any].txt

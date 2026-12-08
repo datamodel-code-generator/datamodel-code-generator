@@ -8,7 +8,8 @@
    "options": null,
    "input_file_type": "openapi",
    "aspects": null,
-   "match": null
+   "match": null,
+   "requires": []
   },
   {
    "input": [
@@ -18,7 +19,8 @@
    "options": null,
    "input_file_type": "jsonschema",
    "aspects": null,
-   "match": null
+   "match": null,
+   "requires": []
   }
  ],
  "problems": []

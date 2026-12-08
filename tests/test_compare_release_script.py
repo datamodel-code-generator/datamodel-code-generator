@@ -2189,6 +2189,25 @@ def test_cell_catalog_records_code_the_warm_up_ran(tmp_path: Path) -> None:
     assert set(picked) <= set(PLAIN_CELLS), picked
 
 
+FREEZE = ["-e file:///work/checkout", "inflect==7.5.0", "jaraco-functools==4.3.0", "pydantic @ file:///w/p.whl"]
+"""`pip freeze` pins of an environment: an editable checkout, two versions and a package installed from a URL."""
+WITH_REQUIRES_CASES = {
+    "a pinned package at another version": (FREEZE, ["inflect==7.6.0"]),
+    "two pinned packages": (FREEZE, ["inflect==7.6.0", "jaraco-functools==4.4.0"]),
+    "a package the environment lacks": (FREEZE, ["black==24.1.0"]),
+    "a package installed from a URL": (FREEZE, ["pydantic==2.12.0"]),
+    "a name the freeze spells otherwise": (["Jaraco.Functools==4.3.0", "six==1.17.0"], ["jaraco-functools==4.4.0"]),
+    "no pins": (FREEZE, []),
+}
+
+
+@pytest.mark.parametrize("case", sorted(WITH_REQUIRES_CASES))
+def test_with_requires_pins_each_package_at_its_version(case: str) -> None:
+    """A pin replaces its package's line, matched by the normalized name, or joins the pins; an editable line stays."""
+    pins, requires = WITH_REQUIRES_CASES[case]
+    assert_output("\n".join(compare_release.with_requires(pins, requires)) + "\n")
+
+
 OPTION_SET_CASES = {
     "default": "default",
     "simple options": "--snake-case-field --use-annotated",

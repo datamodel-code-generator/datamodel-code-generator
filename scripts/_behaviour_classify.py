@@ -548,6 +548,10 @@ class RunCell(Protocol):
     def options(self) -> tuple[str, ...]:
         """The option set."""
 
+    @property
+    def requires(self) -> tuple[str, ...]:
+        """The exact pins of the environment both sides run in, empty for the locked one (`CellSelector.requires`)."""
+
 
 FACTS_LENGTH = 4
 """The elements of a side's facts: exit status, file hashes, warnings' hash, other facts' hash."""
@@ -646,7 +650,9 @@ def covers(selector: CellSelector, cell: RunCell) -> bool:
     part, `**` across parts: `selector_paths`), its backend and its option set (in either spelling, `split_options`)
     are listed (or every one is, `"*"`), and its input file type is the selector's; a selector that names none covers
     the cells whose type is their folder's below `tests/data/` (a cell that runs its input with another type, such as
-    a cli_doc example, needs a selector that names it).
+    a cli_doc example, needs a selector that names it). The cell runs in the environment the selector pins
+    (`requires`): a selector without pins covers only cells of the locked environment, one with pins only cells of
+    the same pins.
     """
     parts = cell.label.split("/")
     below = parts[2:] if parts[:2] == ["tests", "data"] else []
@@ -656,6 +662,7 @@ def covers(selector: CellSelector, cell: RunCell) -> bool:
         and (selector.backends is None or cell.backend in selector.backends)
         and (selector.options is None or split_options(cell.options) in selector.options)
         and cell.file_type == (folder if selector.input_file_type is None else selector.input_file_type)
+        and cell.requires == selector.requires
     )
 
 
