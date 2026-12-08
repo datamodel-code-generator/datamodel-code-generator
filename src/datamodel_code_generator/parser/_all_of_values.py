@@ -171,6 +171,9 @@ _ValueConjunction: TypeAlias = tuple[tuple[JsonSchemaObject, ...], tuple[str, ..
 """The value parts of one combination of branches, and the ``$ref`` its members and branches write themselves."""
 _PartPatterns: TypeAlias = Literal["inline", "reference", "portable"]
 """How an allOf value part reads its ``pattern`` (``is_all_of_value_part``)."""
+_LiteralSiteRow: TypeAlias = Literal["literals-written", "legacy-all-of-literal-keeps-python-re-reference"]
+"""How an allOf site that writes an ``enum`` or ``const`` reads the pattern of a type it references
+(``_literal_site_row``)."""
 
 
 def _keeps(parser: AllOfValuesHost, row: str) -> bool:
@@ -2128,8 +2131,7 @@ def drops_holder_engine_reference(parser: AllOfValuesHost, refs: Sequence[str], 
     which would apply to the model's other patterns. ``value`` leaves the type out where it writes no ``$ref``, at its
     top or as an allOf member, while a part of the schema one of ``refs`` names holds such a pattern
     (``reference_value_parts``): the pattern would move from that type into the field. A value that writes an
-    ``enum`` or ``const`` counts on every output, for a pattern that needs Python's ``re`` in row ``model``
-    (``pattern_engine``): its site keeps the referenced type rather than become an enum of other values.
+    ``enum`` or ``const`` counts on every output for such a pattern (``_literal_site_row``).
     """
     members = value.get("allOf")
     if "$ref" in value or (
@@ -2139,10 +2141,24 @@ def drops_holder_engine_reference(parser: AllOfValuesHost, refs: Sequence[str], 
     literals = "enum" in value or "const" in value
     return any(
         pattern_selects_holder_engine(parser, pattern)
-        or (literals and pattern_engine(pattern, row="model") != "default")
+        or (literals and _literal_site_row(pattern) == "legacy-all-of-literal-keeps-python-re-reference")
         for ref in refs
         for part in reference_value_parts(parser, ref) or ()
         if (pattern := part.pattern) is not None
+    )
+
+
+def _literal_site_row(pattern: str) -> _LiteralSiteRow:
+    """Return how an allOf site that writes an ``enum`` or ``const`` reads a pattern of the type it references.
+
+    Row ``legacy-all-of-literal-keeps-python-re-reference``: a pattern that needs Python's ``re`` in row ``model``
+    (``pattern_engine``) keeps the referenced type rather than the site become an enum of the other values, as
+    released, on every output; the same site over a pattern the default engine runs becomes that enum.
+    """
+    return (
+        "legacy-all-of-literal-keeps-python-re-reference"
+        if pattern_engine(pattern, row="model") != "default"
+        else "literals-written"
     )
 
 

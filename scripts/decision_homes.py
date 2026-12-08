@@ -1604,7 +1604,9 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "conjunction and the allOf value parts read through `patterns_conjoin_on_every_engine`, and the allOf "
             "branch conjunctions as their legacy reading); an allOf value part written at its site, or a value that "
             "leaves out a referenced type, keeps the earlier form where its pattern selects an engine in row `model` "
-            "of an output whose models pick one (`pattern_selects_holder_engine`); the rows disagree only on a "
+            "of an output whose models pick one (`pattern_selects_holder_engine`), and on every output where the "
+            "value writes an `enum` or `const` (row `legacy-all-of-literal-keeps-python-re-reference`, "
+            "`_literal_site_row`); the rows disagree only on a "
             "verbose pattern that Rust accepts; row `legacy-dataclass-overwrites-engine` (a `pydantic_v2.dataclass` "
             "replaces an engine its config names); row `legacy-dataclass-follows-every-reference` (a "
             "`pydantic_v2.dataclass` also reads the patterns of every model its fields reach); a lone surrogate "
@@ -1618,10 +1620,12 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_regex_syntax.py", "is_portable_pattern"),
             Home("_regex_syntax.py", "patterns_conjoin_on_every_engine"),
             Home("parser/_all_of_values.py", "pattern_selects_holder_engine"),
+            Home("parser/_all_of_values.py", "_literal_site_row"),
         ),
         core=(
             "`_regex_syntax.py`: `pattern_engine`, `selects_python_engine`, `is_portable_pattern`, "
-            "`patterns_conjoin_on_every_engine`; `parser/_all_of_values.py`: `pattern_selects_holder_engine`"
+            "`patterns_conjoin_on_every_engine`; `parser/_all_of_values.py`: `pattern_selects_holder_engine`, "
+            "`_literal_site_row`"
         ),
         callers=(
             Caller("model/pydantic_v2/base_model.py"),

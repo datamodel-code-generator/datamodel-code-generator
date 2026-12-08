@@ -6,8 +6,8 @@ action = "review"
 source = "release-note"
 title = "An allOf of string references, one with a pattern that needs Python's re, is written as a type alias"
 summary = "A property such as f: {allOf: [{$ref: Base}, {$ref: Limit}]}, where Base is a string with pattern ^(?=x)x+$ and Limit a string with maxLength 5, wrote an empty class F (a pass body) on msgspec.Struct, dataclasses.dataclass and typing.TypedDict, which rejected every string. F is now a type alias of the string with the keywords of both parts, as the same input with a plain pattern writes (#5406); the presets inline it into the field. Code that uses F as a class (F(), isinstance, subclassing) breaks; the objects the empty class accepted are rejected, and strings that meet both parts are accepted. Pydantic outputs keep the empty class, so the regex engine of the model holding the field does not change."
-refs = ["#1"]
-decision = ["#1"]
+refs = ["#7894", "#7872"]
+decision = ["#7894"]
 
 [[change.cells]]
 input = ["tests/data/parser/jsonschema/allof_site_constraints_python_engine_kept.json"]
