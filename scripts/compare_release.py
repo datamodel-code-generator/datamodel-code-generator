@@ -105,6 +105,10 @@ PACKAGE = "datamodel_code_generator"
 RELEASE = re.compile(r"\d+(?:\.\d+)+")
 """A base that is a released version, installed from the package index; any other base is a git revision."""
 NAME_SEPARATORS = re.compile(r"[-_.]+")
+FREEZE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*(?=\s*(?:==|@))")
+"""The name of a `pip freeze` line that pins a version or a URL; an editable line (`-e`) has none."""
+UV_CHATTER = ("Using Python ", "Checked ")
+"""The starts of the lines uv prints beside its findings: the environment's path, the count it checked, the time."""
 TRACEBACK_FRAMES = re.compile(r"^Traceback \(most recent call last\):\n(?:[ \t].*(?:\n|\Z))*", re.MULTILINE)
 PASSED_VARIABLES = (
     "PATH",
@@ -1397,9 +1401,21 @@ def _is_generator_requirement(line: str) -> bool:
     return line.lower().replace("_", "-").startswith(("datamodel-code-generator==", "datamodel-code-generator @"))
 
 
+def _python_version(python: Path) -> str:
+    """Return the interpreter's `major.minor` version."""
+    code = "import sys\nprint(f'{sys.version_info[0]}.{sys.version_info[1]}')\n"
+    return subprocess.run(
+        [str(python), "-c", code], capture_output=True, text=True, env=run_environment(None), check=True
+    ).stdout.strip()
+
+
 def _candidate_packages(candidate: Path) -> tuple[str, list[str]]:
-    """Return the candidate's `major.minor` Python version and its packages but the generator, as `pip freeze` pins."""
-    python_version, _ = _probe(candidate)
+    """Return the candidate's `major.minor` Python version and its packages but the generator, as `pip freeze` pins.
+
+    The candidate runs the generator from its tree, so its interpreter need not have it installed: the environment of
+    a set of pins has not (`requirement_python`).
+    """
+    python_version = _python_version(candidate)
     freeze = subprocess.run(
         ["uv", "pip", "freeze", "--python", str(candidate)], capture_output=True, text=True, check=True
     ).stdout
@@ -1414,6 +1430,57 @@ def _environment_name(base: str, python_version: str, pins: list[str]) -> str:
 def normalized_name(name: str) -> str:
     """Return a distribution name as PEP 503 normalizes it: lower case, each run of `-`, `_` and `.` one `-`."""
     return NAME_SEPARATORS.sub("-", name).lower()
+
+
+def _pin_name(line: str) -> str | None:
+    """Return the normalized name a `pip freeze` line pins (`name==version`, `name @ url`); None for an editable one."""
+    return normalized_name(found[0]) if (found := FREEZE_NAME.match(line)) else None
+
+
+def with_requires(pins: Iterable[str], requires: Iterable[str]) -> list[str]:
+    """Return `pip freeze` pins with each package `requires` pins at its version, in place of the pinned one or new."""
+    required = list(requires)
+    names = {_pin_name(pin) for pin in required}
+    return sorted([*(pin for pin in pins if _pin_name(pin) not in names), *required])
+
+
+class RequirementError(Exception):
+    """The environment of a requirement set cannot be built, or its packages do not fit together."""
+
+
+def requirement_python(candidate: Path, requires: Iterable[str], root: Path) -> Path:
+    """Return the interpreter of the candidate's packages with the versions `requires` pins, built once below `root`.
+
+    The environment installs the candidate's `pip freeze` pins with those of `requires` in their place
+    (`with_requires`) on the candidate's interpreter, each alone (`--no-deps`), and `uv pip check` must find the
+    requirements of every package met: a pinned version that needs a package the candidate lacks names it. Its name
+    hashes the pins, like a release's environment. The generator itself is not installed: the candidate runs its tree,
+    so the environment has no `datamodel-code-generator` metadata. The uv commands read the caller's environment
+    (`UV_CACHE_DIR`, `UV_FIND_LINKS`, `UV_OFFLINE`).
+    """
+    python_version, pins = _candidate_packages(candidate)
+    wanted = with_requires(pins, requires)
+    root /= _environment_name("requires", python_version, wanted)
+    return built(root, lambda: _install_requirements(candidate, wanted, root)) / "bin" / "python"
+
+
+def _install_requirements(python: Path, pins: list[str], root: Path) -> None:
+    """Create an environment of `python` with exactly `pins` installed, and check that their requirements are met."""
+    _uv(("venv",), "-q", "--python", str(python), str(root))
+    requirements = root / "pins.txt"
+    requirements.write_text("\n".join(pins) + "\n", encoding="utf-8")
+    interpreter = str(root / "bin" / "python")
+    _uv(("pip", "install"), "-q", "--no-deps", "--python", interpreter, "-r", str(requirements))
+    _uv(("pip", "check"), "--python", interpreter)
+
+
+def _uv(command: tuple[str, ...], *args: str) -> None:
+    """Run a uv command; where it fails, raise `RequirementError` with what uv says, but its paths and timings."""
+    result = subprocess.run(["uv", *command, *args], capture_output=True, text=True, check=False)
+    if result.returncode:
+        said = [line.strip() for line in result.stderr.splitlines() if line.strip() and not line.startswith(UV_CHATTER)]
+        msg = f"uv {' '.join(command)}: {'; '.join(said)}"
+        raise RequirementError(msg)
 
 
 def built(root: Path, build: Callable[[], object]) -> Path:
@@ -1533,14 +1600,14 @@ def installed_base(python: Path) -> Base:
     return Base(python, None, f"python-{hashlib.sha256(identity.encode()).hexdigest()[:12]}")
 
 
-def resolve_base(spec: str, candidate: Path, cache_dir: Path, repo: Path = ROOT) -> Base:
+def resolve_base(spec: str, candidate: Path, cache_dir: Path, repo: Path = ROOT, venvs: Path | None = None) -> Base:
     """Resolve the base a run is compared with, a released version or a git revision of `repo`.
 
-    A release is installed beside the candidate's packages (`_base_python`); a revision's `src/` runs with the
-    candidate's interpreter. Either way only generator changes differ.
+    A release is installed beside the candidate's packages (`_base_python`), below `venvs` (default: `cache_dir`); a
+    revision's `src/` runs with the candidate's interpreter. Either way only generator changes differ.
     """
     if RELEASE.fullmatch(spec):
-        python = _base_python(spec, candidate, cache_dir)
+        python = _base_python(spec, candidate, venvs or cache_dir)
         return Base(python, None, python.parents[1].name, package=python.parents[1])
     if not (revision := commit_of(spec, repo)):
         msg = f"{spec} is neither a released version nor a revision of {repo}"

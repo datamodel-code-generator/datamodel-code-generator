@@ -16,6 +16,7 @@ import re
 import subprocess
 import sys
 import threading
+import zipfile
 from contextlib import contextmanager, redirect_stderr, redirect_stdout
 from dataclasses import asdict, dataclass, field, replace
 from io import StringIO
@@ -610,7 +611,14 @@ def test_report_stale_entries_by_tier(case: str) -> None:
     result = SimpleNamespace(
         cell=cell, verdict=SimpleNamespace(cls="same", accepted_by=set(), notes=[]), base_skip=None
     )
-    gate = SimpleNamespace(allowlist=allowlist, loaded_allowlist=allowlist, cache=SimpleNamespace(hits=0), plan=None)
+    gate = SimpleNamespace(
+        allowlist=allowlist,
+        loaded_allowlist=allowlist,
+        cache=SimpleNamespace(hits=0),
+        sides={},
+        requires_lock=threading.Lock(),
+        plan=None,
+    )
     index, _, total = shard.partition("/")
     ns = SimpleNamespace(
         base="0.86.0",
@@ -713,7 +721,14 @@ def test_report_base_skipped_cells_and_stale_entries(case: str) -> None:
     cell = SimpleNamespace(label="tests/data/a.json", backend="pydantic_v2.BaseModel", option_label="default")
     verdict = SimpleNamespace(cls="base-skipped" if used else "same", accepted_by=set(), notes=[])
     result = SimpleNamespace(cell=cell, verdict=verdict, base_skip=0 if used else None)
-    gate = SimpleNamespace(allowlist=allowlist, loaded_allowlist=allowlist, cache=SimpleNamespace(hits=0), plan=None)
+    gate = SimpleNamespace(
+        allowlist=allowlist,
+        loaded_allowlist=allowlist,
+        cache=SimpleNamespace(hits=0),
+        sides={},
+        requires_lock=threading.Lock(),
+        plan=None,
+    )
     ns = SimpleNamespace(
         base=base,
         tier=tier,
@@ -748,7 +763,14 @@ def test_report_stale_entries_of_a_shard(case: str) -> None:
     verdict = SimpleNamespace(cls="same", accepted_by=set(), notes=[])
     result = SimpleNamespace(cell=cell, verdict=verdict, base_skip=allowlist.skip_for(label, "0.86.0"))
     run = behaviour_diff.place([(name, cell.backend) for name in run_labels], allowlist, "0.86.0")
-    gate = SimpleNamespace(allowlist=allowlist, loaded_allowlist=allowlist, cache=SimpleNamespace(hits=0), plan=None)
+    gate = SimpleNamespace(
+        allowlist=allowlist,
+        loaded_allowlist=allowlist,
+        cache=SimpleNamespace(hits=0),
+        sides={},
+        requires_lock=threading.Lock(),
+        plan=None,
+    )
     index, _, total = shard.partition("/")
     ns = SimpleNamespace(
         base="0.86.0",
@@ -1661,6 +1683,7 @@ PROJECT_RUN_CASES = {
 }
 
 
+@needs("posix")
 @pytest.mark.parametrize("case", sorted(PROJECT_RUN_CASES))
 def test_project_cell_problems_are_violations(case: str, tmp_path: Path) -> None:
     """A project whose checkout fails or lacks the input is one violation, never a crash of the shard."""
@@ -2845,6 +2868,7 @@ for flag in FLAGS:
 CELLS_MAIN = '''import json
 import random
 import warnings
+from importlib.metadata import distributions
 from pathlib import Path
 
 from datamodel_code_generator._behaviour import CHANGES
@@ -2876,6 +2900,13 @@ VALIDATOR = """
 """
 
 
+def installed(pin):
+    """Return whether the first distribution of the pin's name on the path has its version, as the package reads one."""
+    name, _, version = pin.partition("==")
+    found = next(iter(distributions(name=name)), None)
+    return found is not None and found.version == version
+
+
 def main(argv):
     """Write one model of the schema's `type`, changed as the `CHANGES` of its `name` under the given options say.
 
@@ -2898,6 +2929,8 @@ def main(argv):
     for effect in effects:
         if effect.startswith("warn:"):
             warnings.warn(effect.removeprefix("warn:"), UserWarning, stacklevel=1)
+        if effect.startswith("warn-installed:") and installed(pin := effect.removeprefix("warn-installed:")):
+            warnings.warn(f"{pin} is installed", FutureWarning, stacklevel=1)
     kind = next((effect.removeprefix("type:") for effect in effects if effect.startswith("type:")), spec["type"])
     note = "  # note" * ("comment" in effects) + f"  # {random.random()}" * ("random" in effects)
     backend = ns.output_model_type or "pydantic_v2.BaseModel"
@@ -3137,7 +3170,8 @@ class CellsCase:
     many shards, one after another, with the same `--verdicts` file. `shape` names, in words, the rule the case pins or
     the passing shape it keeps. `merged` ends the subject of main's next commit with that pull request, `(#n)`, and
     `released` the release's, as a squash merge writes it. `pushed` are commits before the head, and origin/main
-    points at the head: a push of several pull requests to main.
+    points at the head: a push of several pull requests to main. `wheels` runs the gate where uv finds the stand-in
+    versions of `dcg-gate-probe` offline (`pinned_environment`), for selectors that pin it (`requires`).
     """
 
     verdict: str
@@ -3154,6 +3188,7 @@ class CellsCase:
     merged: str = ""
     released: str = ""
     pushed: tuple[dict[str, str | None], ...] = ()
+    wheels: bool = False
 
 
 COMMENT_PLAIN = _cells_src(("plain", None, "comment"))
@@ -3230,6 +3265,21 @@ BASE_GATE_VERDICTS = """import sys
 sys.exit(any(arg.startswith("--verd") for arg in sys.argv))
 """
 """A base's gate from before `--verdicts`: it refuses the option."""
+PROBE_WHEELS = (("1.0", ()), ("2.0", ()), ("3.0", ("dcg-gate-probe-missing",)))
+"""The stand-in versions of `dcg-gate-probe` a selector pins: with 2.0 installed the head warns (`WARNS_WITH_PROBE`),
+with 1.0 it does not, and 3.0 requires a package no index has."""
+WARNS_WITH_PROBE = _cells_src(("plain", None, "warn-installed:dcg-gate-probe==2.0"))
+"""A head that warns on `plain` only where `dcg-gate-probe` 2.0 is installed, as a package that reads the version of
+a dependency it imports."""
+
+
+def _probe_notice(*requires: str, entry: str = "probe-notice") -> dict[str, str]:
+    """Return a notice of the head's warning on `plain`'s default pydantic cell, in an environment of `requires`."""
+    pins = {"requires": list(requires)} if requires else {}
+    selector = _cells("plain.json", backends=["pydantic_v2.BaseModel"], options=[[]], match="dcg-gate-probe", **pins)
+    return _record(entry, "notice", selector)
+
+
 CELLS_CASES: dict[str, CellsCase] = {
     "pass: no src change": CellsCase("pass", "no src change, the shortcut", {"docs/notes.md": "notes\n"}),
     "pass: a refactor, every cell equal": CellsCase(
@@ -3885,6 +3935,21 @@ CELLS_CASES: dict[str, CellsCase] = {
         "two records, evidence fails on one cell",
         FLOAT_OTHER | OUTPUT_TEXT_OTHER | _record("other-warns", "notice", _cells("other.json", match="float")),
     ),
+    "pass: notice of a cell in an environment of pinned versions": CellsCase(
+        "pass",
+        "requires, a pinned version shows the notice",
+        WARNS_WITH_PROBE | _probe_notice("dcg-gate-probe==2.0"),
+        wheels=True,
+    ),
+    "fail: notice of a pinned version's warning without its pins": CellsCase(
+        "fail", "requires missing, only equal cells", WARNS_WITH_PROBE | _probe_notice()
+    ),
+    "fail: requires of a version that changes nothing": CellsCase(
+        "fail", "requires, only equal cells", WARNS_WITH_PROBE | _probe_notice("dcg-gate-probe==1.0"), wheels=True
+    ),
+    "fail: requires of a range": CellsCase(
+        "fail", "requires, no exact pin", WARNS_WITH_PROBE | _probe_notice("dcg-gate-probe>=2"), records=True
+    ),
 }
 """Every fail-closed rule of the cell gate and every passing shape it must keep, with the verdict it must give."""
 
@@ -4050,13 +4115,13 @@ def shared_runs(root: Path) -> Generator[None, None, None]:
     It wraps the functions installed when it starts, so a test that replaces one keeps its replacement. The second run
     of the head (`Gate.rerun`), which must show a head that generates other output each time, the runs that trace or
     record what they run (`Runner.probes`, `Runner.lines`) and those of a side with no source tree of its own always
-    generate. Every option inventory of these runs reads a revision's tree on `PYTHONPATH` (`run_environment`), which
-    keys it.
+    generate, the second runs of a set of pins too (`behaviour_diff.every_sides`). Every option inventory of these
+    runs reads a revision's tree on `PYTHONPATH` (`run_environment`), which keys it.
     """
     runs = SharedRuns(root)
     signature, stored, inventory = behaviour_diff.signature, behaviour_diff.stored_side, behaviour_diff.option_inventory
     build, generate = behaviour_diff.build_gate, behaviour_diff.compare_release.Runner.generate
-    reruns: list[behaviour_diff.compare_release.Runner] = []
+    gates: list[behaviour_diff.Gate] = []
 
     def shared_signature(
         gate: behaviour_diff.Gate, target: Path, backend: str, payloads: Path | None, *, targets: bool = False
@@ -4080,13 +4145,14 @@ def shared_runs(root: Path) -> Generator[None, None, None]:
 
     def shared_build(ns: argparse.Namespace) -> behaviour_diff.Gate:
         gate = build(ns)
-        reruns.extend([gate.rerun] if gate.rerun is not None else [])
+        gates.append(gate)
         return gate
 
     def shared_generate(
         runner: behaviour_diff.compare_release.Runner, args: list[str], tmp: Path
     ) -> behaviour_diff.compare_release.Outcome:
         package = runner.side.package
+        reruns = [sides.rerun for gate in gates for sides in behaviour_diff.every_sides(gate)]
         if any(runner is rerun for rerun in reruns) or runner.probes is not None or runner.lines or package is None:
             return generate(runner, args, tmp)
         env = sorted((name, value.replace(str(package), "<package>")) for name, value in runner.env.items())
@@ -4117,16 +4183,59 @@ def cells_verdict(case: CellsCase, tmp_path: Path, shared: Path) -> tuple[str, s
         return _cells_verdict(case, tmp_path)
 
 
+def _probe_wheels(directory: Path) -> Path:
+    """Write the stand-in wheels of `dcg-gate-probe` (`PROBE_WHEELS`) into `directory` and return it."""
+    directory.mkdir(exist_ok=True)
+    for version, requires in PROBE_WHEELS:
+        info = f"dcg_gate_probe-{version}.dist-info"
+        metadata = f"Metadata-Version: 2.1\nName: dcg-gate-probe\nVersion: {version}\n"
+        files = {
+            "dcg_gate_probe/__init__.py": "",
+            f"{info}/METADATA": metadata + "".join(f"Requires-Dist: {name}\n" for name in requires),
+            f"{info}/WHEEL": "Wheel-Version: 1.0\nGenerator: tests\nRoot-Is-Purelib: true\nTag: py3-none-any\n",
+        }
+        files[f"{info}/RECORD"] = "".join(f"{name},,\n" for name in (*files, f"{info}/RECORD"))
+        with zipfile.ZipFile(directory / f"dcg_gate_probe-{version}-py3-none-any.whl", "w") as wheel:
+            for name, content in files.items():
+                wheel.writestr(name, content)
+    return directory
+
+
+def pinned_environment(patch: pytest.MonkeyPatch, tmp_path: Path) -> str:
+    """Let uv install the stand-in wheels (`PROBE_WHEELS`) offline, and return a bare interpreter for the candidate.
+
+    An environment of pins reinstalls the candidate's packages, which offline uv finds only where its cache holds their
+    index pages, and the cache CI fills from the lock file holds none. The candidate of the cells harness needs no
+    package, so a bare interpreter leaves uv only the stand-ins, from `UV_FIND_LINKS` and an empty cache of the test.
+    """
+    patch.setenv("UV_FIND_LINKS", str(_probe_wheels(tmp_path / "wheels")))
+    patch.setenv("UV_OFFLINE", "1")
+    patch.setenv("UV_CACHE_DIR", str(tmp_path / "uv-cache"))
+    subprocess.run(["uv", "venv", "-q", "--python", sys.executable, str(bare := tmp_path / "bare")], check=True)
+    return str(bare / "bin" / "python")
+
+
 def _cells_verdict(case: CellsCase, tmp_path: Path) -> tuple[str, str]:
-    repo = tmp_path / "repo"
-    against = _cells_project(case, repo)[case.against]
+    with pytest.MonkeyPatch.context() as patch:
+        return _cells_run(case, tmp_path, pinned_environment(patch, tmp_path) if case.wheels else sys.executable)
+
+
+def _cells_argv(tmp_path: Path, against: str, tier: str, python: str = sys.executable) -> list[str]:
+    """Return the arguments of the gate of the case's repository (`tmp_path / "repo"`) as CI runs it, by `python`."""
     projects = tmp_path / "projects.json"
     projects.write_text('{"projects": []}', encoding="utf-8")
     allowlist = tmp_path / "allowlist.toml"
     allowlist.write_text(f'base = "{CELLS_TAG}"\n', encoding="utf-8")
-    argv = ["gate", against, str(repo), "--tier", case.tier, "--check", "--candidate-python", sys.executable]
+    argv = ["gate", against, str(tmp_path / "repo"), "--tier", tier, "--check", "--candidate-python", python]
     argv += ["--cache-dir", str(tmp_path / "cache"), "--projects", str(projects), "--allowlist", str(allowlist)]
-    argv += ["--verdicts", str(verdicts := tmp_path / "verdicts.json")]
+    return [*argv, "--verdicts", str(tmp_path / "verdicts.json")]
+
+
+def _cells_run(case: CellsCase, tmp_path: Path, python: str) -> tuple[str, str]:
+    repo = tmp_path / "repo"
+    against = _cells_project(case, repo)[case.against]
+    argv = _cells_argv(tmp_path, against, case.tier, python)
+    verdicts = tmp_path / "verdicts.json"
     log = StringIO()
     shards = [
         _cells_exit(
@@ -4253,6 +4362,73 @@ def test_cells_selector_over_the_cell_limit_is_refused(
     assert "narrow its input, backends or options" in log, log
 
 
+PINNED_LINES = ("violation:", "    cannot build", "records:", "covered:", "cells:")
+PINNED_FAILURES = (
+    ("probe-missing", ("dcg-gate-probe==3.0",)),
+    ("probe-unchanged", ("dcg-gate-probe==1.0",)),
+    ("probe-unpinned", ()),
+)
+"""Notices of the head's warning in one run: in a set uv cannot build, in a set without 2.0 and without pins."""
+UV_SAYS = re.compile(r"(?<=: uv pip check: ).*")
+
+
+def _pinned_run(argv: list[str], *, every: bool = True) -> list[str]:
+    """Return the exit status of a gate run and its report lines that name pins, with `every` its other summary lines.
+
+    What uv says is reduced to whether it names the package the set lacks.
+    """
+    log = StringIO()
+    code = _cells_exit(lambda: behaviour_diff.main(argv), log)
+    lines = [
+        UV_SAYS.sub(lambda said: f"... names dcg-gate-probe-missing: {'dcg-gate-probe-missing' in said[0]}", line)
+        for line in log.getvalue().splitlines()
+        if line.startswith(PINNED_LINES) and (every or "requires" in line)
+    ]
+    return [f"exit={code}", *lines]
+
+
+@needs("posix")
+def test_cells_of_pinned_versions_in_the_report(
+    tmp_path: Path, shared_root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The cells of a selector's pins run in their own environment, with base outputs and report lines of their own.
+
+    Two runs on one cache directory give the same lines, the second with every base output from the cache, and the
+    JSON rows carry the pins; the base outputs of the set are cached apart from the locked environment's. A set whose
+    environment uv cannot build (`dcg-gate-probe` 3.0 needs a package no index has) and one beside an installed base
+    (`--base-python`) are violations of their cells that say why; a set whose versions change nothing, like no pins,
+    selects only equal cells.
+    """
+    python = pinned_environment(monkeypatch, tmp_path)
+    output = []
+    with shared_runs(shared_root):
+        case = CellsCase("pass", "requires", WARNS_WITH_PROBE | _probe_notice("dcg-gate-probe==2.0"))
+        revisions = _cells_project(case, tmp_path / "repo")
+        argv = [
+            *_cells_argv(tmp_path, revisions["base"], "pr", python),
+            "-j",
+            "2",
+            "--json",
+            str(rows := tmp_path / "rows"),
+        ]
+        for run in ("first", "second"):
+            output += [f"== {run} run", *_pinned_run(argv)]
+        output += ["== rows", *sorted(rows.read_text(encoding="utf-8").splitlines())]
+        entries = sorted(len(list(cache.iterdir())) for cache in (tmp_path / "cache" / "outputs").iterdir())
+        output += [f"== base outputs cached per environment: {entries}"]
+        (failing := tmp_path / "failing").mkdir()
+        files = dict(WARNS_WITH_PROBE)
+        for entry, pins in PINNED_FAILURES:
+            files |= _probe_notice(*pins, entry=entry)
+        repo = _cells_project(CellsCase("fail", "requires", files), failing / "repo")
+        argv = [*_cells_argv(failing, repo["base"], "pr", python), "-j", "2"]
+        output += ["== sets uv cannot build or that change nothing", *_pinned_run(argv)]
+    installed = ["--base-python", sys.executable, "--types", "pydantic_v2.BaseModel", "-j", "2"]
+    argv = [*_cells_argv(tmp_path, revisions["tag"], "pr"), *installed]
+    output += ["== an installed base", *_pinned_run(argv, every=False)]
+    assert_output("\n".join(output) + "\n")
+
+
 FACTS_BASE = (0, (("model.py", "a1"),), "w1", "o1")
 KINDS_CASES = {
     "equal": FACTS_BASE,
@@ -4338,8 +4514,13 @@ def _cell(
     backend: str = "pydantic_v2.BaseModel",
     options: tuple[str, ...] = (),
     file_type: str = "jsonschema",
+    requires: tuple[str, ...] = (),
 ) -> behaviour_diff.Cell:
-    return behaviour_diff.Cell(ROOT / label, label, file_type, backend, options)
+    return behaviour_diff.Cell(ROOT / label, label, file_type, backend, options, requires=requires)
+
+
+INFLECT_76 = ("inflect==7.6.0",)
+"""The pins of a cell whose sides run with inflect 7.6.0 installed."""
 
 
 COVERS_CASES: dict[str, tuple[CellSelector, behaviour_diff.Cell]] = {
@@ -4373,6 +4554,13 @@ COVERS_CASES: dict[str, tuple[CellSelector, behaviour_diff.Cell]] = {
         _cell("tests/data/jsonschema/plain.json", file_type="openapi"),
     ),
     "no input file type, a cell outside tests/data": (_selector("docs/**"), _cell("docs/plain.json")),
+    "the same pins": (replace(_selector("tests/data/**"), requires=INFLECT_76), _cell(requires=INFLECT_76)),
+    "no pins, a cell of pins": (_selector("tests/data/**"), _cell(requires=INFLECT_76)),
+    "pins, a cell of the locked environment": (replace(_selector("tests/data/**"), requires=INFLECT_76), _cell()),
+    "pins of another version": (
+        replace(_selector("tests/data/**"), requires=INFLECT_76),
+        _cell(requires=("inflect==7.5.0",)),
+    ),
 }
 
 

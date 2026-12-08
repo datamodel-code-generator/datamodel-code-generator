@@ -1,0 +1,2 @@
+jaraco-functools==4.4.0
+six==1.17.0
