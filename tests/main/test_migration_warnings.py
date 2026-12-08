@@ -13,7 +13,7 @@ import subprocess
 import sys
 import warnings
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import pytest
 
@@ -21,6 +21,7 @@ from datamodel_code_generator import chdir, generate
 from datamodel_code_generator.__main__ import generate_cli_command
 from datamodel_code_generator.config import GenerateConfig
 from datamodel_code_generator.deprecations import cli_migration_warning_scope
+from datamodel_code_generator.reference import get_last_word_singular_name, get_singular_name
 from datamodel_code_generator.util import load_toml
 from tests.conftest import assert_output
 from tests.main.conftest import DATA_PATH, run_main_with_args
@@ -409,6 +410,71 @@ def test_item_names_of_the_installed_inflect(
     assert_output(models, name="models", suffix=".py")
     assert_output("\n".join(notices), name="notices")
     assert_output(str("inflect" in sys.modules), name="imported")
+
+
+@pytest.fixture
+def fresh_singular_names() -> Iterator[None]:
+    """Clear the singular helpers' caches, which keep a name's singular by the inflect installed at its first call."""
+    get_singular_name.cache_clear()
+    get_last_word_singular_name.cache_clear()
+    yield
+    get_singular_name.cache_clear()
+    get_last_word_singular_name.cache_clear()
+
+
+def _no_singular(_text: str) -> Literal[False]:
+    """Give no word a singular: the rules of a caller that passes its own."""
+    return False
+
+
+@pytest.mark.allow_direct_assert("the public helpers return names that no generation of an input writes as they are")
+@pytest.mark.usefixtures("fresh_singular_names")
+@pytest.mark.parametrize(
+    ("version", "module", "expected"),
+    [
+        pytest.param(
+            None,
+            BLOCKED_INFLECT,
+            ("Pet", "Addres", "EquipmentItem", "Acces", "HomeAddres", "PetsItem"),
+            id="installed-7.5",
+        ),
+        pytest.param(
+            "7.6.0",
+            BLOCKED_INFLECT,
+            ("Pet", "AddressItem", "Equipment", "AccessItem", "HomeAddressItem", "PetsItem"),
+            id="7.6",
+        ),
+        pytest.param(
+            "5.0.3",
+            INFLECT_BEFORE_5_6_2,
+            ("Pet", "Addres", "EquipmentItem", "Access", "HomeAddres", "PetsItem"),
+            id="5.0",
+        ),
+    ],
+)
+def test_singular_name_helpers_of_the_installed_inflect(
+    version: str | None,
+    module: str,
+    expected: tuple[str, ...],
+    inflect_install: Callable[[str, str], None],
+) -> None:
+    """Without ``rules``, the public singular helpers give the singulars the installed inflect names item models by.
+
+    So a direct caller keeps 0.109.0's names on every install until inflect leaves the dependencies: inflect 7.5 gets
+    the built-in rules, 7.6 keeps a word with no plural form (``AddressItem``, ``Equipment``), an inflect before 5.6.2
+    its own answers (``Access``). A caller's own ``rules`` decide whatever is installed.
+    """
+    if version is not None:
+        inflect_install(version, module)
+    names = (
+        get_singular_name("Pets"),
+        get_singular_name("Address"),
+        get_singular_name("Equipment"),
+        get_singular_name("Access"),
+        get_last_word_singular_name("HomeAddress"),
+        get_singular_name("Pets", rules=_no_singular),
+    )
+    assert names == expected
 
 
 @pytest.mark.parametrize(
