@@ -354,12 +354,17 @@ _MIGRATION_WARNINGS = frozenset({
     "dependency.black-minimum",
     "dependency.isort-minimum",
 })
-_CLI_MIGRATION_WARNINGS: ContextVar[set[DeprecationId] | None] = ContextVar("cli_migration_warnings", default=None)
+_CLI_MIGRATION_WARNINGS: ContextVar[set[tuple[DeprecationId, str | None]] | None] = ContextVar(
+    "cli_migration_warnings", default=None
+)
 
 
 @contextmanager
 def cli_migration_warning_scope() -> Generator[None]:
-    """Deduplicate migration notices within one CLI invocation, including batch/watch, and keep them at the package."""
+    """Deduplicate migration notices within one CLI invocation, including batch/watch, and keep them at the package.
+
+    A notice is the same when its id and its ``details`` are, so one that names other words is shown again.
+    """
     with context_values({_CLI_MIGRATION_WARNINGS: set()}):
         yield
 
@@ -435,14 +440,14 @@ def warn_deprecated(
         return
     cli_seen = _CLI_MIGRATION_WARNINGS.get()
     seen = cli_seen if deprecation_id in _MIGRATION_WARNINGS else None
-    if seen is not None and deprecation_id in seen:
+    if seen is not None and (deprecation_id, details) in seen:
         return
     message = deprecation.message if details is None else f"{deprecation.message} {details}"
     if stacklevel is None:
         stacklevel = 1 if cli_seen is not None else _stacklevel_at_caller()
     warnings.warn(message, _WARNING_CATEGORIES[deprecation.warning_category], stacklevel=stacklevel)
     if seen is not None:
-        seen.add(deprecation_id)
+        seen.add((deprecation_id, details))
 
 
 def _stacklevel_at_caller() -> int:

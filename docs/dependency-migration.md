@@ -20,6 +20,10 @@ makes Jinja2, Genson and argcomplete optional.
 - Pydantic 2.8 and 2.9 are no longer supported: failures that only they show are not fixed. The first release on or
   after 2027-02-12, the one with the other dependency changes, raises the requirement to `pydantic>=2.10.3` (see
   [Runtime Pydantic versus generated-code Pydantic](#runtime-pydantic-versus-generated-code-pydantic)).
+- `inflect` leaves the dependencies in the same release, the first on or after 2027-02-12, and item model names come
+  from the rules datamodel-code-generator ships from then on. Until then, an install whose inflect names an item model
+  otherwise keeps that name and emits the item name notice (see
+  [Item model names without inflect](#item-model-names-without-inflect)).
 
 ## What builtin matches today
 
@@ -110,6 +114,7 @@ output. See [Formatter behavior](formatter-behavior.md) for scope and configurat
 | Genson optional installation | The input type is JSON, YAML, CSV or a dict, whose schema Genson infers. Schema inputs (JSON Schema, OpenAPI, GraphQL and the others) do not warn. Nor does any input once an installed package requires `datamodel-code-generator[genson]` or `[all]` with no environment marker; a requirement with a marker, even `extra == "..."`, does not count. Installing the extra by hand (`pip install`, `uvx --from`, a requirements file) or declaring it in a project that is not installed as a package does not silence the notice. |
 | argcomplete optional installation | Registered without a runtime warning: a shell discards the error output of completion, and a warning promoted to an error would break it. This page, the registry and the release notes carry it. |
 | Old Black/isort support | A selected formatter is below its proposed future minimum, whether the pipeline was implicit or explicit. Merely having it installed does not warn. |
+| Item names from inflect | A generation that gives neither form of `--keep-singular-words-in-item-names` names an item model otherwise than the built-in rules will, which happens only with inflect 7.6.0 or later, or before 5.6.2, installed. The notice lists each such name with the item name it has now and the one it gets then. |
 
 Each notice is registered separately as a `FutureWarning`, except the argcomplete one, which is `scheduled`. The default formatter notice retains its
 original 0.52.0 history, and the formatter and dependency-floor notices are recorded for the planned 0.78.0 release.
@@ -157,8 +162,33 @@ uvx --from 'datamodel-code-generator[jinja2,genson,argcomplete]' datamodel-codeg
 | `--input-file-type json`, `yaml` or `csv`, or `generate()` with a dict | `datamodel-code-generator[genson]` |
 | Shell completion (`register-python-argcomplete`) | `datamodel-code-generator[argcomplete]` |
 
-`inflect`, `pyyaml`, `pydantic` and `typing-extensions` stay mandatory dependencies. When the extras become optional,
-a feature whose extra is missing reports an installation error naming the extra.
+`pyyaml`, `pydantic` and `typing-extensions` stay mandatory dependencies; `inflect` stays one until the first release
+on or after 2027-02-12. When the extras become optional, a feature whose extra is missing reports an installation error
+naming the extra.
+
+## Item model names without inflect
+
+The item model of an array is named by singularizing its name (`users` gives `User`). datamodel-code-generator finds
+the singular with its own port of the rules of inflect 7.5.0 (MIT licensed; the licence text ships as
+`LICENSES/inflect.txt`), so an install with inflect 5.6.2 to 7.5 writes the same names as before and never imports
+inflect. In the first release on or after 2027-02-12, `inflect` and the `typeguard` and `more-itertools` it pulls in
+leave the dependencies; code of yours that imports one of them must then declare it in its own requirements.
+
+Until then, an install whose inflect gives other names keeps them, and a generation that writes one of them warns with
+a `FutureWarning` (`behavior.inflect-singular-names`) that lists each name, the item name it has now and the one it
+gets from then on:
+
+| Installed inflect | Item names that change from then on |
+| --- | --- |
+| 7.6.0 and later | A word ending in `ss` and one ending in an uncountable word inflect 7.6.0 added (equipment, luggage, baggage, jewelry, machinery, cutlery, livestock): `HomeAddressItem` becomes `HomeAddres`, `ClassItem` becomes `Clas`, `Equipment` becomes `EquipmentItem`. |
+| 5.6.2 to 7.5 | None. |
+| 5.2 to 5.6.1 | `Status` becomes `StatusItem`. |
+| 4.1 to 5.0 | `Status` becomes `StatusItem`, `InformationItem` becomes `Information`, `SensitiveInformationItem` becomes `SensitiveInformation`. |
+
+`--keep-singular-words-in-item-names` (the dated presets from 20261208 set it) keeps the names inflect 7.6.0 gives a
+word with no plural form: `AddressItem`, `Equipment`. `--no-keep-singular-words-in-item-names` writes the names of the
+built-in rules now. Either form reads no installed inflect and emits no notice. `--model-name-map` sets any other
+class name explicitly.
 
 ## Proposed future dependency floors
 

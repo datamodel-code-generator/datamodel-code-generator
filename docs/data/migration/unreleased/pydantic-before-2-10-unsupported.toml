@@ -3,7 +3,7 @@ id = "pydantic-before-2-10-unsupported"
 category = "api"
 title = "Pydantic 2.8 and 2.9 are no longer supported"
 summary = "Pydantic 2.8 and 2.9 are no longer supported: they still install, but failures that only they show are not fixed. The first release on or after 2027-02-12 raises the requirement to pydantic>=2.10.3."
-refs = ["#1", "#7892"]
+refs = ["#7899", "#7892"]
 decision = ["#7892"]
 kind = "runtime"
 action = "review"

@@ -444,3 +444,25 @@ def test_item_name_notice_in_every_generation(scope: str, inflect_install: Calla
     with cli_migration_warning_scope() if scope == "cli" else contextlib.nullcontext():
         notices = [notice for _ in range(2) for notice in _generate_item_names(SINGULAR_WORDS_INPUT)[1]]
     assert_output(f"notices: {len(notices)}")
+
+
+def test_item_name_notice_names_the_words_of_each_job_in_a_cli_batch(
+    inflect_install: Callable[[str, str], None], tmp_path: Path
+) -> None:
+    """Two jobs of one CLI invocation that change different words each warn, naming their own words."""
+    inflect_install("7.6.0", BLOCKED_INFLECT)
+    other_words = tmp_path / "progress.yaml"
+    other_words.write_text(
+        "openapi: 3.0.3\ninfo: {title: other words, version: '1'}\npaths: {}\n"
+        "components:\n  schemas:\n    Task:\n      type: object\n      properties:\n"
+        "        progress:\n          type: array\n"
+        "          items: {type: object, properties: {percent: {type: integer}}}\n",
+        encoding="utf-8",
+    )
+    with cli_migration_warning_scope():
+        notices = [
+            notice
+            for input_path in (SINGULAR_WORDS_INPUT, other_words, other_words)
+            for notice in _generate_item_names(input_path)[1]
+        ]
+    assert_output("\n".join(notice.rpartition("Item names that change: ")[2] for notice in notices))

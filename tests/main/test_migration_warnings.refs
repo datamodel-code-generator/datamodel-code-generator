@@ -12,6 +12,8 @@ own-extra	main/migration_warnings/genson_notice_for_installed_requirements[own-e
 [test_item_name_notice_in_every_generation]
 api	main/migration_warnings/item_name_notice_in_every_generation[api].txt
 cli	main/migration_warnings/item_name_notice_in_every_generation[cli].txt
+[test_item_name_notice_names_the_words_of_each_job_in_a_cli_batch]
+	main/migration_warnings/item_name_notice_names_the_words_of_each_job_in_a_cli_batch.txt
 [test_item_names_by_the_option_read_no_inflect]
 no-option	main/migration_warnings/item_names_by_the_option_read_no_inflect[no-option].models.py
 no-option	main/migration_warnings/item_names_by_the_option_read_no_inflect[no-option].reads.txt
