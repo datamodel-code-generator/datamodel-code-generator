@@ -5,11 +5,12 @@ Its `category` says why the stored output changed and decides what the record mu
 and `action` it may have, the facts it names (`refs`, `decision`, `surface`, `affects.experimental`) and the kinds of
 stored output its `covers` may list. Entries of released changes may lack a category; they are guide entries.
 
-A record names the comparator cells its change moves with `[[change.cells]]` selectors (`CellSelector`); the `cells`
-of its category's rule (`CellRule`) say whether it must, may or must not name cells and which kinds of a cell's
-difference it admits, and `scripts/_behaviour_classify.py` judges a differing cell by them. The behaviour gate
-(`scripts/behaviour_diff.py`) judges its cells by the records and asks `rule_problems` for the cells the records a
-change adds must name.
+A record names the comparator cells its change moves with `[[change.cells]]` selectors (`CellSelector`), a selector of
+paths with the exact versions of other packages its cells run with where only those versions show the change
+(`requires`); the `cells` of its category's rule (`CellRule`) say whether it must, may or must not name cells and
+which kinds of a cell's difference it admits, and `scripts/_behaviour_classify.py` judges a differing cell by them.
+The behaviour gate (`scripts/behaviour_diff.py`) judges its cells by the records and asks `rule_problems` for the
+cells the records a change adds must name.
 
 `scripts/build_migration_docs.py` reads every entry through `parse_entry`, and `scripts/declared_changes.py` reads the
 records of any revision the same way. Standard library only, so the static check needs no environment.
@@ -28,7 +29,7 @@ from typing import TYPE_CHECKING, Any, TypeGuard
 import tomllib
 
 from scripts._newest_preset_runs import PRESET_NAMES, preset_names
-from scripts.compare_release import DEFAULT_TYPES
+from scripts.compare_release import DEFAULT_TYPES, normalized_name
 
 if TYPE_CHECKING:
     from collections.abc import Collection, Iterable, Mapping
@@ -149,7 +150,13 @@ ASPECTS = frozenset({
 })
 """The aspects of a cell's change lines: those of the behaviour classifier's changes (`_behaviour_classify.Change`,
 which refuses any other) and `exit`, `warning` and `message` for the other kinds of a cell's difference."""
-SELECTOR_KEYS = frozenset({"input", "backends", "options", "input_file_type", "aspects", "match"})
+SELECTOR_KEYS = frozenset({"input", "backends", "options", "input_file_type", "aspects", "match", "requires"})
+REQUIREMENT_PIN = re.compile(
+    r"(?P<name>[a-z0-9]+(?:-[a-z0-9]+)*)==(?P<version>(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*))*"
+    r"(?:(?:a|b|rc)(?:0|[1-9]\d*))?(?:\.post(?:0|[1-9]\d*))?(?:\.dev(?:0|[1-9]\d*))?)"
+)
+"""An exact pin of a selector's `requires`: a normalized name (PEP 503) and a normalized public version (PEP 440)."""
+GENERATOR_DISTRIBUTION = "datamodel-code-generator"
 EVERY = "*"
 """A selector's `backends` or `options` that names every output model type or option set of its inputs' cells."""
 FIXTURE_SPACE = "fixture"
@@ -232,7 +239,9 @@ class CellSelector:
     `input_file_type`: the input type the cells run with, None for the folder under `tests/data/` (a cell that runs
     its input with another type needs it named); `aspects` and `match`: the change lines of a covered cell a decision's
     selector (any aspect) or a notice's (warning and message lines) explains, by their aspect and a regular expression
-    they hold (searched).
+    they hold (searched); `requires`: the exact pins (`name==version`, sorted by name) both sides generate the
+    selector's cells with, in an environment of the candidate's packages with those versions, empty for the locked
+    environment. Only a selector of paths has them, as only its cells are built from the selector.
     """
 
     input: tuple[str, ...]
@@ -241,6 +250,7 @@ class CellSelector:
     input_file_type: str | None = None
     aspects: tuple[str, ...] | None = None
     match: str | None = None
+    requires: tuple[str, ...] = ()
 
     @property
     def spaces(self) -> frozenset[str]:
@@ -639,7 +649,7 @@ def _shape_problems(where: str, entry: Mapping[str, Any]) -> list[str]:
 
 
 def _selector_problems(where: str, cell: Mapping[str, object]) -> list[str]:
-    """Return why a `[[change.cells]]` table is not a selector: its keys, input globs, backends, options and match."""
+    """Return why a `[[change.cells]]` table is not a selector: keys, globs, backends, options, match, requires."""
     problems = [f"{where}: unknown key {key}" for key in sorted(set(cell) - SELECTOR_KEYS)]
     problems += [f"{where}: missing {key}" for key in ("input", "backends", "options") if key not in cell]
     globs = cell.get("input")
@@ -674,7 +684,37 @@ def _selector_problems(where: str, cell: Mapping[str, object]) -> list[str]:
         problems.append(f"{where}: aspects is not a non-empty list of strings")
     if "match" in cell:
         problems += _match_problems(where, cell["match"])
+    if "requires" in cell:
+        problems += _requires_problems(where, cell)
     return problems
+
+
+def _requires_problems(where: str, cell: Mapping[str, object]) -> list[str]:
+    """Return why a selector's `requires` is not a sorted set of exact pins (`REQUIREMENT_PIN`) of a path selector.
+
+    The generator is the side under test, so no set pins it.
+    """
+    pins = cell["requires"]
+    if not (_strings(pins) and pins):
+        return [f"{where}: requires is not a non-empty list of exact pins"]
+    found = [REQUIREMENT_PIN.fullmatch(pin) for pin in pins]
+    problems = [_pin_problem(where, pin) for pin, match in zip(pins, found, strict=True) if match is None]
+    names = [match["name"] for match in found if match is not None]
+    if names != sorted(set(names)):
+        problems.append(f"{where}: requires is not sorted by name with one pin per name")
+    if GENERATOR_DISTRIBUTION in names:
+        problems.append(f"{where}: requires pins {GENERATOR_DISTRIBUTION}, the side under test")
+    if _strings(globs := cell.get("input")) and any(label_space(glob) != FIXTURE_SPACE for glob in globs):
+        problems.append(f"{where}: requires is for a selector of paths only, whose cells are built from the selector")
+    return problems
+
+
+def _pin_problem(where: str, pin: str) -> str:
+    """Return why a `requires` item is no exact pin, with the spelling to write where only its name is unnormalized."""
+    name, equals, version = pin.partition("==")
+    spelled = f"{normalized_name(name)}=={version}"
+    hint = f"; write {spelled!r}" if equals and spelled != pin and REQUIREMENT_PIN.fullmatch(spelled) else ""
+    return f"{where}: requires item {pin!r} is not an exact pin name==version (normalized name, release version){hint}"
 
 
 def _match_problems(where: str, match: object) -> list[str]:
@@ -738,7 +778,7 @@ def parse_entry(entry: Mapping[str, Any], where: str) -> tuple[Record | None, li
 def _selector(cell: Mapping[str, object]) -> CellSelector:
     """Return the selector of a `[[change.cells]]` table that `_selector_problems` accepts: `"*"` reads None."""
     globs, backends, options, aspects = (cell.get(key) for key in ("input", "backends", "options", "aspects"))
-    file_type, match = cell.get("input_file_type"), cell.get("match")
+    file_type, match, requires = cell.get("input_file_type"), cell.get("match"), cell.get("requires")
     return CellSelector(
         input=tuple(globs) if _strings(globs) else (),
         backends=tuple(backends) if _strings(backends) else None,
@@ -746,6 +786,7 @@ def _selector(cell: Mapping[str, object]) -> CellSelector:
         input_file_type=file_type if isinstance(file_type, str) else None,
         aspects=tuple(aspects) if _strings(aspects) else None,
         match=match if isinstance(match, str) else None,
+        requires=tuple(requires) if _strings(requires) else (),
     )
 
 

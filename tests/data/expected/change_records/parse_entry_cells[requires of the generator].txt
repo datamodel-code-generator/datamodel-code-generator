@@ -1,0 +1,6 @@
+{
+ "cells": null,
+ "problems": [
+  "entry x: cells 1: requires pins datamodel-code-generator, the side under test"
+ ]
+}

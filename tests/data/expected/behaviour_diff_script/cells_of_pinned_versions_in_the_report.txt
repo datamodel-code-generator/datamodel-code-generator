@@ -1,0 +1,29 @@
+== first run
+exit=0
+cells: 5 (tier pr, shard 1/1), cached base outputs: 0
+records: 1 judged; differing cells accepted=1, violation=0
+covered: probe-notice (notice): 1 differing cells
+== second run
+exit=0
+cells: 5 (tier pr, shard 1/1), cached base outputs: 5
+records: 1 judged; differing cells accepted=1, violation=0
+covered: probe-notice (notice): 1 differing cells
+== rows
+{"input": "tests/data/jsonschema/other.json", "file_type": "jsonschema", "type": "msgspec.Struct", "options": "default", "requires": [], "kind": "default", "class": "same", "notes": [], "accepted_by": []}
+{"input": "tests/data/jsonschema/other.json", "file_type": "jsonschema", "type": "pydantic_v2.BaseModel", "options": "default", "requires": [], "kind": "default", "class": "same", "notes": [], "accepted_by": []}
+{"input": "tests/data/jsonschema/plain.json", "file_type": "jsonschema", "type": "msgspec.Struct", "options": "default", "requires": [], "kind": "default", "class": "same", "notes": [], "accepted_by": []}
+{"input": "tests/data/jsonschema/plain.json", "file_type": "jsonschema", "type": "pydantic_v2.BaseModel", "options": "default", "requires": ["dcg-gate-probe==2.0"], "kind": "selector", "class": "same", "notes": [], "accepted_by": []}
+{"input": "tests/data/jsonschema/plain.json", "file_type": "jsonschema", "type": "pydantic_v2.BaseModel", "options": "default", "requires": [], "kind": "default", "class": "same", "notes": [], "accepted_by": []}
+== base outputs cached per environment: [1, 4]
+== sets uv cannot build or that change nothing
+exit=1
+violation: tests/data/jsonschema/plain.json | pydantic_v2.BaseModel | default | requires dcg-gate-probe==3.0
+    cannot build the environment of requires dcg-gate-probe==3.0: uv pip check: ... names dcg-gate-probe-missing: True
+cells: 6 (tier pr, shard 1/1), cached base outputs: 0
+records: 3 judged; differing cells accepted=0, violation=1
+records: entry probe-unchanged: cells 1 matches only equal cells
+records: entry probe-unpinned: cells 1 matches only equal cells
+== an installed base
+exit=1
+violation: tests/data/jsonschema/plain.json | pydantic_v2.BaseModel | default | requires dcg-gate-probe==2.0
+    cannot build the environment of requires dcg-gate-probe==2.0: an installed base (--base-python) cannot take other versions of its packages

@@ -167,3 +167,10 @@ simple options	compare_release_script/option_sets_split_like_a_shell[simple opti
 	compare_release_script/the_record_is_published_by_a_replace.txt
 [test_the_version_lines_read_the_same_on_each_version]
 	compare_release_script/the_version_lines_read_the_same_on_each_version.txt
+[test_with_requires_pins_each_package_at_its_version]
+a name the freeze spells otherwise	compare_release_script/with_requires_pins_each_package_at_its_version[a name the freeze spells otherwise].txt
+a package installed from a URL	compare_release_script/with_requires_pins_each_package_at_its_version[a package installed from a URL].txt
+a package the environment lacks	compare_release_script/with_requires_pins_each_package_at_its_version[a package the environment lacks].txt
+a pinned package at another version	compare_release_script/with_requires_pins_each_package_at_its_version[a pinned package at another version].txt
+no pins	compare_release_script/with_requires_pins_each_package_at_its_version[no pins].txt
+two pinned packages	compare_release_script/with_requires_pins_each_package_at_its_version[two pinned packages].txt

@@ -1,0 +1,7 @@
+{
+ "cells": null,
+ "problems": [
+  "entry x: cells 1: requires item 'Inflect==7.6.0' is not an exact pin name==version (normalized name, release version); write 'inflect==7.6.0'",
+  "entry x: cells 1: requires item 'jaraco.functools==4.4.0' is not an exact pin name==version (normalized name, release version); write 'jaraco-functools==4.4.0'"
+ ]
+}

@@ -1,0 +1,6 @@
+{
+ "cells": null,
+ "problems": [
+  "entry x: cells 1: requires is for a selector of paths only, whose cells are built from the selector"
+ ]
+}

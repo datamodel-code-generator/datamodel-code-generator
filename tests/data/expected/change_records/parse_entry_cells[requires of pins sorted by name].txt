@@ -1,0 +1,20 @@
+{
+ "cells": [
+  {
+   "input": [
+    "tests/data/jsonschema/plain.json"
+   ],
+   "backends": null,
+   "options": null,
+   "input_file_type": null,
+   "aspects": null,
+   "match": null,
+   "requires": [
+    "black==24.1.0rc1",
+    "inflect==7.6.0",
+    "isort==5.13.2.post1"
+   ]
+  }
+ ],
+ "problems": []
+}
