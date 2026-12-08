@@ -17,6 +17,9 @@ makes Jinja2, Genson and argcomplete optional.
   release that changes it beforehand.
 - Until then, when nothing selects a formatter (`--formatters`, `[tool.datamodel-codegen]` `formatters`, a preset or
   the Python API), dcg keeps writing Black/isort output and emits the default formatter notice.
+- Pydantic 2.8 and 2.9 are no longer supported: failures that only they show are not fixed. The first release on or
+  after 2027-02-12, the one with the other dependency changes, raises the requirement to `pydantic>=2.10.3` (see
+  [Runtime Pydantic versus generated-code Pydantic](#runtime-pydantic-versus-generated-code-pydantic)).
 
 ## What builtin matches today
 
@@ -185,6 +188,10 @@ almost nobody will be affected.
 Since 0.106.0 DCG itself needs Pydantic 2.8.2 or later on Python below 3.14 (2.12 or later on Python 3.14 and 2.14
 or later on Python 3.15, as before). pip and uv keep an environment with an older Pydantic on 0.105.x, the last
 release that runs there. The `FutureWarning` that announced this floor in 0.78.0 is no longer emitted.
+
+Pydantic 2.8 and 2.9 are no longer supported: they still install, but failures that only they show are not fixed. The
+first release on or after 2027-02-12, together with the other dependency changes on this page, raises the requirement
+to `pydantic>=2.10.3`.
 
 This floor applies to **DCG's runtime**, not the environment that consumes generated code.
 `--target-pydantic-version` values such as 2, 2.11, 2.12 and 2.14 remain. Code generated for `2` is tested on
