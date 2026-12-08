@@ -1,7 +1,7 @@
 exit status 0
 fact RenderFact.PLANS
   freezes at B1 (facts-final)
-  final after its last declared writer: collapse_root_models (MODULES)
+  final after its last declared writer: write_plain_aliases_for_recursive_models (MODULES)
   the tables disagree: ATTRIBUTE_FACTS rows say CROSS_MODULE, MODULES, SETTLE, the last writer of PASS_DECLS runs in MODULES
   read by 6 passes, first delete_duplicate_models (STRUCTURE), last render_modules (RENDER)
   attribute rows (4):
@@ -9,8 +9,8 @@ fact RenderFact.PLANS
     Parser._recursion_facts fact, final after MODULES, frozen at B1; store ops: -
     Parser._reuse_groups fact, final after SETTLE, frozen at B1; store ops: -
     Parser._naming_plan fact, final after SETTLE, frozen at B1; store ops: -
-  written by (pipeline order) (8):
-    settle_yielding_names (SETTLE)
+  written by (pipeline order) (9):
+    ... 1 earlier (--all)
     name_models (SETTLE)
     sort_data_models (SETTLE)
     snapshot_union_tags (STRUCTURE)
@@ -18,6 +18,7 @@ fact RenderFact.PLANS
     set_circular_root_model_paths (PLAN)
     reuse_model (MODULES)
     collapse_root_models (MODULES)
+    write_plain_aliases_for_recursive_models (MODULES)
 symbol plans
   defined (2):
     src/datamodel_code_generator/_client/render.py:<line> function _Helpers.plans - Return the module of every helper's accessors and plan, then each stream an...

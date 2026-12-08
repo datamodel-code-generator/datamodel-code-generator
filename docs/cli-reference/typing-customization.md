@@ -9393,10 +9393,14 @@ If you need a different datetime class for `date-time` fields, use
 Write the type alias of a model that names itself as a plain alias in Pydantic output.
 
 A type alias whose whole value is a model that names itself, such as `Alias = TypeAliasType("Alias", Node)` for
-`Node.next: Node | None`, is refused by Pydantic 2 in the second model that uses it: the module fails to import
-(circular-reference-schema), or, where the alias carries metadata, that model fails to validate. With
-`--use-plain-alias-for-recursive-models` the alias is written as `Alias: TypeAlias = Node`, the model itself, which
-every model that uses it builds; it then has no entry of its own in `model_json_schema()` `$defs`.
+`Node.next: Node | None`, or an alias of that alias, is refused by Pydantic 2 in the second model that uses it: the
+module fails to import (circular-reference-schema), or, where the alias carries metadata, that model fails to
+validate. A model that names its own alias back (`Event.parents: list[EventRef]` for
+`EventRef = TypeAliasType("EventRef", "Event")`), also through a chain of aliases, can crash Pydantic 2.11 to 2.13
+with a stack overflow as they build it. With `--use-plain-alias-for-recursive-models` such an alias is written as
+`Alias: TypeAlias = Node`, the model itself, which every model that uses it builds; an alias that the model names
+back, and the aliases between it and the model, are written right after the model. The alias then has no entry of
+its own in `model_json_schema()` `$defs`.
 
 !!! tip "Usage"
 
