@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Any, Final, TypeAlias, cast
 
 from typing_extensions import Protocol
 
-from datamodel_code_generator._container_kinds import GENERIC_CONTAINERS, SETS
+from datamodel_code_generator._container_kinds import GENERIC_CONTAINERS, ITEM_CONTAINERS, MAPPINGS, SETS
 from datamodel_code_generator._graph import reach, reaching
 from datamodel_code_generator._graph_links import type_children
 from datamodel_code_generator._message_text import english_list, for_count
@@ -39,6 +39,7 @@ from datamodel_code_generator.model.base import (
     _default_state,
     _DefaultConstruction,
     _effective_field_owners,
+    _field_source_name,
     _hint_body_named_types,
     _hint_types_beyond_fields,
     _model_key_of_model,
@@ -55,6 +56,8 @@ from datamodel_code_generator.parser._passes._default_reading import (
     DefaultConstructionHost,
     PydanticValidation,
     SelectedValues,
+    copied_items,
+    copied_mapping,
     deserialized_value,
     read_default,
 )
@@ -95,10 +98,13 @@ from datamodel_code_generator.parser._passes._shared import (
     takes_positional_place,
 )
 from datamodel_code_generator.parser._passes._warnings import warn_as_parser_base
+from datamodel_code_generator.parser._type_overrides import written_classes, written_members
 from datamodel_code_generator.python_literal import (
     PythonCode,
     PythonRuntimeExpression,
+    _LogicalDefault,
     _text_constructor_expression,
+    _UnrepresentableDefault,
     represent_python_value,
     runtime_expression_imports,
 )
@@ -227,6 +233,14 @@ class RenderPrepHost(
 
 
 _DECIMAL_WARNING_EXAMPLE_LIMIT: Final = 5
+_INTEGER_CLASSES: Final = frozenset({"int", "float", "bool"})
+"""The classes (``written_classes``) that take an integer physical value: an Avro ``int`` or ``long``.
+
+A ``bool`` member reads an integer as Python and Pydantic do (Pydantic takes 0 and 1), so a logical type mapped to
+boolean (``--type-mappings date=boolean``) keeps the encoded integer that main writes.
+"""
+_BYTES_CLASSES: Final = frozenset({"bytes"})
+"""The classes that take a bytes physical value: an Avro ``bytes`` or ``fixed``."""
 
 
 @record
@@ -1326,6 +1340,108 @@ def finalize_type_alias_users(parser: RenderPrepHost, state: _FinalizeState[Modu
             members=module_member_keys(parser, ctx.models, row="members"),
             producer=ImportProducer("redeclared-python-rejected-copies", model),
         )
+
+
+def write_converted_defaults_in_final_types(parser: RenderPrepHost, state: _FinalizeState[ModuleContextView]) -> None:
+    """Write each default that a schema converter read as a logical value in the form its field's final type takes.
+
+    An XML Schema converter writes a date, time, dateTime or dayTimeDuration default as the expression that builds the
+    logical object and keeps the text it read (``_LogicalDefault``); an Avro converter writes a date, time, timestamp,
+    decimal or duration default so and keeps its text and the physical value it encodes, or that value and the error
+    met where the logical class cannot hold it (``_UnrepresentableDefault``). The type a field is written as is final
+    only after the output's mappings and ``--type-overrides`` (``apply_field_type_overrides``), so it is read here
+    (``written_classes``, which reads a root model or a type alias by the type it holds): the default takes the first
+    form a member of the type takes (``_logical_default_in``). The items of a list default are read by the item types,
+    the values of a mapping by the value types of the first mapping member, and the keys of an object by the fields of
+    the first model a member names, by their schema names. A field that no longer writes an expression no longer
+    imports what it named. A generation whose field defaults hold no logical default reads no type.
+    """
+    holders = [
+        field
+        for ctx in state.contexts
+        for model in ctx.models
+        for field in model.fields
+        if _holds_converted_default(field.default)
+    ]
+    if not holders:
+        return
+    builder = parser.generation_store.builder()
+    for field in holders:
+        if (written := _converted_default_in_types(field.default, (field.data_type,))) is field.default:
+            continue
+        stale = runtime_expression_imports(field.default)
+        kept = tuple(import_ for import_ in field.runtime_expression_imports if import_ not in stale)
+        builder.set_field_runtime_default(field, written, (*kept, *runtime_expression_imports(written)))
+
+
+def _holds_converted_default(value: object) -> bool:
+    """Return whether ``value`` is a logical default or a list or mapping default holding one, reading no type."""
+    if isinstance(value, _LogicalDefault | _UnrepresentableDefault):
+        return True
+    if isinstance(value, list):
+        return any(_holds_converted_default(item) for item in value)
+    return isinstance(value, dict) and any(_holds_converted_default(item) for item in value.values())
+
+
+def _converted_default_in_types(value: object, data_types: Sequence[DataType]) -> object:
+    """Return ``value`` with each logical default in it written as the union of ``data_types`` takes it.
+
+    The value itself where nothing changes.
+    """
+    if isinstance(value, _LogicalDefault | _UnrepresentableDefault):
+        return _logical_default_in(value, written_classes(data_types))
+    if isinstance(value, list):
+        item_types = [
+            item for member in written_members(data_types) if member in ITEM_CONTAINERS for item in member.data_types
+        ]
+        return copied_items(value, [_converted_default_in_types(item, item_types) for item in value])
+    if isinstance(value, dict):
+        value_types = _mapping_value_types(written_members(data_types), value)
+        return copied_mapping(
+            value, {key: _converted_default_in_types(item, value_types[key]) for key, item in value.items()}
+        )
+    return value
+
+
+def _logical_default_in(value: _LogicalDefault | _UnrepresentableDefault, classes: frozenset[str]) -> object:
+    """Return a logical default in the first form that a member written as one of ``classes`` takes.
+
+    The forms, in order: the logical object, where a member is its class (``kind``); the text, where a member is
+    ``str``; the physical value the schema encodes it as, where a member is ``int``, ``float`` or ``bool`` for an
+    integer and ``bytes`` for bytes. A default no member takes keeps the logical object, which a default the logical
+    class cannot hold has not: its error is raised.
+    """
+    if isinstance(value, _LogicalDefault) and value.kind in classes:
+        return value
+    if isinstance(value, _LogicalDefault) and "str" in classes:
+        return value.text
+    if value.physical is not None and not classes.isdisjoint(_physical_classes(value.physical)):
+        return value.physical
+    if isinstance(value, _UnrepresentableDefault):
+        raise value.error
+    return value
+
+
+def _physical_classes(physical: object) -> frozenset[str]:
+    """Return the classes that take a physical value: an integer, the integer classes; bytes, the bytes classes."""
+    return _INTEGER_CLASSES if isinstance(physical, int) else _BYTES_CLASSES
+
+
+def _mapping_value_types(members: Iterable[DataType], value: dict[str, object]) -> dict[str, Sequence[DataType]]:
+    """Return the types each value of a mapping default is read by, by key; none where no member holds a mapping.
+
+    The first member that does: a mapping reads every value by its value types, an object model each value by the type
+    of the field the schema names by the key (none for a key it does not name). No member that does: no types.
+    """
+    for member in members:
+        if member in MAPPINGS:
+            return dict.fromkeys(value, member.data_types)
+        if (reference := member.reference) is not None and (
+            (target := _model_of_reference(reference)) is not None and target.form == "object"
+        ):
+            fields = {_field_source_name(field): (field.data_type,) for field in target.effective_fields}
+            return {key: fields.get(key, ()) for key in value}
+    return dict.fromkeys(value, ())
 
 
 def build_default_values(parser: RenderPrepHost, state: _FinalizeState[ModuleContextView]) -> None:

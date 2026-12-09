@@ -1,0 +1,1 @@
+Ledger(amount=Decimal('2.58'), amounts=[2.58], wait=datetime.timedelta(seconds=1), either='2022-01-08')

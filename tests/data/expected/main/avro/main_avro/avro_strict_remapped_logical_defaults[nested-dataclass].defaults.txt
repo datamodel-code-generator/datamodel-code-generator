@@ -1,0 +1,1 @@
+Stop(day=19000, amount=b'\x00\x96', days=[19000, 19001], byName={'a': 19000}, leg=Leg(on=19000, price=b'\x00\x96'), wait=b'\x00\x00\x00\x00\x00\x00\x00\x00\xe8\x03\x00\x00')

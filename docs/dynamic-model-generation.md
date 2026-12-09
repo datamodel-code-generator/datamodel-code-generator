@@ -841,7 +841,7 @@ models = generate_dynamic_models(schema, config=GenerateConfig(untrusted_input=T
   pydantic-core's engine cannot compile, or reads otherwise than Python's `re` (a `[` inside a class, a POSIX class, a
   repetition written `{2, 3}`), is refused the same way. The error names the pattern and where the schema writes it:
   skip that schema, remove the pattern from it and generate again, or generate without the switch when the schema is
-  trusted. msgspec output matches every pattern with Python's `re`, as `msgspec.Meta(pattern=...)` does.
+  trusted. msgspec output checks the patterns it writes with Python's `re`, as `msgspec.Meta(pattern=...)` does.
 - A schema that nests objects and arrays more than 100 levels deep, or holds more than 2,000,000 of them (a YAML alias
   counts at each use), is refused before anything reads it, with an error that names the limit and how far the schema
   went. Real schemas stay far below both: the deepest of thousands of public OpenAPI and JSON Schema documents nest 33

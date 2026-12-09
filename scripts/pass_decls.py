@@ -1556,6 +1556,32 @@ FINALIZE_TYPE_ALIAS_USERS = PassDecl(
     ),
     after=(After("prepare_type_alias_fields", "the alias bodies, whose patterns the copies leave out, are final"),),
 )
+WRITE_CONVERTED_DEFAULTS_IN_FINAL_TYPES = PassDecl(
+    "write_converted_defaults_in_final_types",
+    Phase.RENDER_PREPARATION,
+    Scope.GLOBAL,
+    PassKind.TRANSFORM,
+    reads=_facts(
+        Fact.DEFAULTS,
+        Fact.FIELD_TYPES,
+        Fact.MODEL_KIND,
+        Fact.BASES,
+        Fact.FIELD_SET,
+        Fact.FIELD_NAMES,
+        RenderFact.DEFAULT_EXPRESSION,
+    ),
+    writes=_facts(Fact.DEFAULTS, RenderFact.DEFAULT_EXPRESSION, RenderFact.MODULE_IMPORTS),
+    summary=(
+        "Writes each default a schema converter read as a logical value (an XML Schema date, time, dateTime or "
+        "dayTimeDuration; an Avro date, time, timestamp, decimal or duration) in the first form a member of the "
+        "field's final type takes, a root model or type alias read by the type it holds: the logical object where a "
+        "member is its class, the text it read where one is `str`, the physical value Avro encodes it as where one "
+        "is `int`, `float` or `bool` for an integer or `bytes` for bytes; else the logical object, or the "
+        "conversion's error where the logical class cannot hold the value; the values in a list, a mapping or an "
+        "object default are read by the item, value and field types; the imports of an expression left out leave."
+    ),
+    after=(After("finalize_type_alias_users", "the field types the mappings and type overrides give are final"),),
+)
 BUILD_DEFAULT_VALUES = PassDecl(
     "build_default_values",
     Phase.RENDER_PREPARATION,
@@ -1590,7 +1616,10 @@ BUILD_DEFAULT_VALUES = PassDecl(
         "give a factory has a default an object need not set."
     ),
     condition="an output model type that builds the models of defaults (dataclasses.dataclass)",
-    after=(After("finalize_type_alias_users", "the field types and the models their references name are final"),),
+    after=(
+        After("finalize_type_alias_users", "the field types and the models their references name are final"),
+        After("write_converted_defaults_in_final_types", "reads the converted defaults in the form their types take"),
+    ),
 )
 MARK_SET_ITEM_MODELS_HASHABLE = PassDecl(
     "mark_set_item_models_hashable",
@@ -1639,7 +1668,7 @@ FINALIZE_STRUCTURED_IMPORTS = PassDecl(
         After("apply_decided_import_aliases", "aliases imports after the types written late took the decided aliases"),
         After("build_default_values", "aliases imports after the defaults built imported what they name"),
     ),
-    summary="Aliases imports that runtime default expressions shadow (Avro also aligns shared defaults).",
+    summary="Aliases imports that runtime default expressions shadow.",
     target=Phase.IMPORTS,
 )
 FINALIZE_SEQUENCE_INTERFACE = PassDecl(
@@ -2265,6 +2294,7 @@ PASS_DECLS: tuple[PassDecl, ...] = in_execution_order(
     PREPARE_TYPE_ALIAS_FIELDS,
     FINALIZE_TYPE_ALIAS_USERS,
     DECIDE_NESTED_MODEL_DEFAULT_FACTORIES,
+    WRITE_CONVERTED_DEFAULTS_IN_FINAL_TYPES,
     BUILD_DEFAULT_VALUES,
     MARK_SET_ITEM_MODELS_HASHABLE,
     APPLY_DECIDED_IMPORT_ALIASES,

@@ -1,0 +1,1 @@
+TripsTripPayload(day='2022-01-08', opens='01:02:03', booked='2020-09-13T12:26:40Z')

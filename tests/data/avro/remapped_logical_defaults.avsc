@@ -1,0 +1,50 @@
+{
+  "type": "record",
+  "name": "Ledger",
+  "fields": [
+    {
+      "name": "amount",
+      "type": {
+        "type": "fixed",
+        "name": "Money",
+        "size": 2,
+        "logicalType": "decimal",
+        "precision": 4,
+        "scale": 2
+      },
+      "default": "\u0001\u0002"
+    },
+    {
+      "name": "amounts",
+      "type": {
+        "type": "array",
+        "items": "Money"
+      },
+      "default": ["\u0001\u0002"]
+    },
+    {
+      "name": "wait",
+      "type": {
+        "type": "fixed",
+        "name": "Dur",
+        "size": 12,
+        "logicalType": "duration"
+      },
+      "default": "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000è\u0003\u0000\u0000"
+    },
+    {
+      "name": "either",
+      "type": [
+        {
+          "type": "int",
+          "logicalType": "date"
+        },
+        {
+          "type": "long",
+          "logicalType": "timestamp-millis"
+        }
+      ],
+      "default": 19000
+    }
+  ]
+}

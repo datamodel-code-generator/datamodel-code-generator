@@ -107,10 +107,9 @@ _SCOPE_SEPARATOR: Final = "."
 _PATH_KEY_MARKER: Final = "#"
 ScopedKeyRow: TypeAlias = Literal["first-dot", "every-dot"]
 ClassKeyRow: TypeAlias = Literal["predicted", "reference-name", "original-name", "class-name"]
-TypeOverrideRow: TypeAlias = Literal["class-name", "predicted-class-name"]
+TypeOverrideRow: TypeAlias = Literal["class-name"]
 _TYPE_OVERRIDE_CLASS_KEYS: Final[dict[TypeOverrideRow, ClassKeyRow]] = {
     "class-name": "class-name",
-    "predicted-class-name": "predicted",
 }
 
 
@@ -232,21 +231,17 @@ def model_level_type_override(key: str) -> bool:
     return not scoped_key(key, row="every-dot")
 
 
-def model_type_override(
-    overrides: Mapping[str, _ValueT], model: ModelNames | str, *, row: TypeOverrideRow
-) -> _ValueT | None:
+def model_type_override(overrides: Mapping[str, _ValueT], model: ModelNames, *, row: TypeOverrideRow) -> _ValueT | None:
     """Return the value of the model-level ``--type-overrides`` key that names a model, or None, by row.
 
     Row ``class-name`` compares the keys with the class name of the model, without the module a dotted name gives
     it: the model L5 ``remove_overridden_models`` drops, the references and bases the override replaces, the site
-    models built from it and the base layouts read one name. Row ``predicted-class-name`` compares them with the class
-    name a parser gives before the resolver allocates it, passed as ``model`` (the Avro fixed types).
+    models built from it and the base layouts read one name.
     """
     if not overrides:
         return None
     key = class_key(_TYPE_OVERRIDE_CLASS_KEYS[row], model)
-    if not isinstance(model, str):
-        record_written_as(overrides, model.original_name, key)
+    record_written_as(overrides, model.original_name, key)
     return overrides.get(key)
 
 
@@ -270,11 +265,11 @@ class TypeOverrideLookups:
 class RecordedOverrides(dict[str, _ValueT]):  # ruff: ignore[subclass-builtin]
     """The ``--type-overrides`` keys of a parse, as a dict that records each lookup in its ``TypeOverrideLookups``.
 
-    A lookup by key (``get``, ``in``) is a match attempt: it records the key it compares, and the key as found when
-    the dict holds it. Every lookup returns what the plain dict returns; ``[]``, iteration, ``.values()``, truthiness
-    and equality are those of the dict and record nothing (no lookup site uses ``[]``), so code that only asks whether
-    the option names a key iterates instead of looking it up. A copy (``copy.copy``) shares the record; ``dict(...)``
-    is a plain dict.
+    A lookup by key (``in``, and ``get``, which looks the key up with ``in``) is a match attempt: ``in`` records the
+    key it compares, and the key as found when the dict holds it. Every lookup returns what the plain dict returns;
+    ``[]``, iteration, ``.values()``, truthiness and equality are those of the dict and record nothing (no lookup site
+    uses ``[]``), so code that only asks whether the option names a key iterates instead of looking it up. A copy
+    (``copy.copy``) shares the record; ``dict(...)`` is a plain dict.
     """
 
     __slots__ = ("lookups",)
@@ -284,20 +279,17 @@ class RecordedOverrides(dict[str, _ValueT]):  # ruff: ignore[subclass-builtin]
         super().__init__(items)
         self.lookups = lookups
 
-    def _record(self, key: str) -> None:
-        self.lookups.probed.add(key)
-        if super().__contains__(key):
-            self.lookups.found.add(key)
-
     @override
     def __contains__(self, key: object) -> bool:
-        self._record(cast("str", key))
-        return super().__contains__(key)
+        name = cast("str", key)
+        self.lookups.probed.add(name)
+        if found := super().__contains__(name):
+            self.lookups.found.add(name)
+        return found
 
     @override
     def get(self, key: object, default: object = None, /) -> object:  # ty: ignore[incompatible-method-override]
-        self._record(cast("str", key))
-        return super().get(key, default)
+        return super().__getitem__(cast("str", key)) if key in self else default
 
 
 def record_written_as(overrides: Mapping[str, object], written: str, key: str) -> None:

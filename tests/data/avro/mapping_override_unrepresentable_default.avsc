@@ -1,0 +1,17 @@
+{
+  "type": "record",
+  "name": "Holder",
+  "fields": [
+    {
+      "name": "any_amount",
+      "type": {
+        "type": "record",
+        "name": "Amount",
+        "fields": [
+          {"name": "amt", "type": {"type": "bytes", "logicalType": "decimal", "precision": 2, "scale": 0}}
+        ]
+      },
+      "default": {"amt": "\u0001\u0002"}
+    }
+  ]
+}

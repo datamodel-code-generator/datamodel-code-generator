@@ -289,6 +289,7 @@ collect_all_models
 prepare_type_alias_fields
 finalize_type_alias_users
 decide_nested_model_default_factories
+write_converted_defaults_in_final_types
 build_default_values
 mark_set_item_models_hashable
 apply_decided_import_aliases

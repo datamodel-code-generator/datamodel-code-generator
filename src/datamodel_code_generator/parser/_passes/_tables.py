@@ -383,6 +383,9 @@ FINALIZE_SEGMENTS: tuple[StepLike[PipelineHost, _FinalizeState[Any]], ...] = (
                 late(render_prep.decide_nested_model_default_factories),
                 when=lambda self, _: self.use_default_factory_for_optional_nested_models,
             ),
+            PassSpec(
+                "write_converted_defaults_in_final_types", late(render_prep.write_converted_defaults_in_final_types)
+            ),
             PassSpec("build_default_values", late(render_prep.build_default_values)),
             PassSpec(
                 "mark_set_item_models_hashable",

@@ -18,22 +18,22 @@ from datamodel_code_generator._avro_detection import NAMED_TYPES, PRIMITIVE_TYPE
 from datamodel_code_generator._avro_detection import (
     is_avro_schema_data as _is_avro_schema_data,
 )
-from datamodel_code_generator._json_pointer import document_part
 from datamodel_code_generator._json_schema import definition_ref, json_value_type
 from datamodel_code_generator._lazy_exports import module_hooks as _module_hooks
 from datamodel_code_generator._name_words import first_upper
 from datamodel_code_generator._shared_types import Error
 from datamodel_code_generator._source import YamlValue, load_yaml
-from datamodel_code_generator._user_keys import class_field_key, class_key
 from datamodel_code_generator.parser import _schema_documents
-from datamodel_code_generator.parser._avro_defaults import (
-    AvroConvertingParser,
-    _is_physical_default_override,
-    _logical_default_expression,
-)
+from datamodel_code_generator.parser._avro_defaults import AvroConvertingParser, _logical_default_expression
 from datamodel_code_generator.parser._convert_common import _copy_schema, _name_definitions
 from datamodel_code_generator.parser._null_facts import null_schema
-from datamodel_code_generator.python_literal import stable_repr
+from datamodel_code_generator.python_literal import (
+    PythonCode,
+    _logical_default,
+    _LogicalDefault,
+    _UnrepresentableDefault,
+    stable_repr,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -42,8 +42,7 @@ if TYPE_CHECKING:
 
     from datamodel_code_generator._types import AvroParserConfigDict
     from datamodel_code_generator.config import AvroParserConfig
-    from datamodel_code_generator.imports import Import
-    from datamodel_code_generator.parser.base import ModuleContext, Source
+    from datamodel_code_generator.parser.base import Source
 
 JsonSchema = dict[str, Any]
 
@@ -147,20 +146,23 @@ class _FileClasses(NamedTuple):
     references point at the root. Otherwise, as for a payload model named apart from its type, the root type is
     also a definition.
     """
-    default_type_overrides: Callable[[str, JsonSchema, bool], dict[str, Import]] | None
-    """The type overrides of the class a named type is written as, for its defaults; None without type overrides."""
 
 
 class _AvroSchemaConverter:
     def __init__(
         self,
-        logical_default: Callable[[str, str, str], Any] | None = None,
         *,
         convert_logical_defaults: bool = True,
-        logical_default_enabled: Callable[[str, Import | None], bool] | None = None,
+        register_runtime_expression: Callable[[], None] | None = None,
         file_classes: _FileClasses | None = None,
-        default_converters: dict[str, _AvroSchemaConverter] | None = None,
     ) -> None:
+        """Convert Avro schemas; ``register_runtime_expression`` is the mark of the parser that writes their defaults.
+
+        A parser writes each logical default in the form its field's final type takes
+        (``render_prep.write_converted_defaults_in_final_types``), so a default the logical class cannot hold is
+        kept with its error for that decision (``_UnrepresentableDefault``). Without a parser
+        (``convert_avro_schema_data``) the logical object is the default and such a default raises at once.
+        """
         self.named_schemas: dict[str, JsonSchema] = {}
         self.names: dict[str, _Name] = {}
         self.definition_names: dict[str, str] = {}
@@ -168,14 +170,8 @@ class _AvroSchemaConverter:
         self._building_definitions: set[str] = set()
         self._root_model_takes_name = file_classes.root_model_takes_name if file_classes is not None else None
         self._document_root_type: str | None = None
-        self._logical_default = logical_default
         self._convert_logical_defaults = convert_logical_defaults
-        self._logical_default_enabled = logical_default_enabled
-        self._default_type_overrides = file_classes.default_type_overrides if file_classes is not None else None
-        self._default_converters = default_converters
-        self.overridden_defaults: dict[str, dict[str, tuple[JsonSchema, Any]]] | None = (
-            {} if default_converters is not None else None
-        )
+        self._register_runtime_expression = register_runtime_expression
 
     def convert_raw(self, raw_obj: YamlValue, *, placeholder_title: bool = True) -> dict[str, YamlValue]:
         self._collect_named_schemas(raw_obj)
@@ -189,9 +185,6 @@ class _AvroSchemaConverter:
         return cast("dict[str, YamlValue]", schema)
 
     def convert(self, source: Source) -> dict[str, YamlValue]:
-        if self._default_converters is not None:
-            self._default_converters[source.path.as_posix()] = self
-            self._default_converters = None
         raw_obj = source.raw_data if source.raw_data is not None else load_yaml(source.text)
         return self.convert_raw(raw_obj)
 
@@ -399,7 +392,7 @@ class _AvroSchemaConverter:
         self._building_definitions.add(fullname)
         type_value = raw_schema.get("type")
         if type_value == "record":
-            converted = self._convert_record(raw_schema, fullname, as_root=as_root)
+            converted = self._convert_record(raw_schema, fullname)
         elif type_value == "enum":
             converted = self._convert_enum(raw_schema, fullname)
         elif type_value == "fixed":
@@ -414,22 +407,9 @@ class _AvroSchemaConverter:
         self.definitions[definition_key] = converted
         return _copy_schema(converted) if as_root else converted
 
-    def _class_type_overrides(self, fullname: str, schema: JsonSchema, *, as_root: bool = False) -> dict[str, Import]:
-        """Return the type overrides of the class the named type ``fullname`` is written as, to convert its defaults.
-
-        The document root type is the class of the root model wherever a default names it, since its references point
-        at the root: a default of a reference to it resolves with the root's class name, as the root's own fields do.
-        """
-        if self._default_type_overrides is None:
-            return {}
-        return self._default_type_overrides(
-            self.definition_names[fullname], schema, as_root or fullname == self._document_root_type
-        )
-
-    def _convert_record(self, schema: JsonSchema, fullname: str, *, as_root: bool = False) -> JsonSchema:
+    def _convert_record(self, schema: JsonSchema, fullname: str) -> JsonSchema:
         name_info = self.names[fullname]
         fields = schema.get("fields", [])
-        overrides = self._class_type_overrides(fullname, schema, as_root=as_root)
 
         properties: dict[str, JsonSchema] = {}
         required: list[str] = []
@@ -452,17 +432,8 @@ class _AvroSchemaConverter:
                 field_schema["x-avro-order"] = field["order"]
             if "default" in field:
                 field_schema["default"] = self._convert_default(
-                    field["default"],
-                    field.get("type"),
-                    name_info.namespace,
-                    overrides.get(field_name) if overrides else None,
+                    field["default"], field.get("type"), name_info.namespace
                 )
-                if (
-                    self.overridden_defaults is not None
-                    and overrides
-                    and _is_physical_default_override(overrides.get(field_name))
-                ):
-                    self.overridden_defaults.setdefault(fullname, {})[field_name] = field, field_schema["default"]
             else:
                 required.append(field_name)
             properties[field_name] = field_schema
@@ -540,13 +511,11 @@ class _AvroSchemaConverter:
             for field in _record_fields(schema)
         )
 
-    def _convert_default(
-        self, value: Any, schema: Any, namespace: str | None, type_override: Import | None = None
-    ) -> Any:
+    def _convert_default(self, value: Any, schema: Any, namespace: str | None) -> Any:
         """Decode defaults using the Avro schema's physical and logical types."""
         if not isinstance(value, str | bytes | list | dict):
             return (
-                self._convert_integer_default(value, schema, namespace, type_override)
+                self._convert_integer_default(value, schema, namespace)
                 if type(value) is int and self._convert_logical_defaults
                 else value
             )
@@ -555,9 +524,7 @@ class _AvroSchemaConverter:
                 case {"type": "array", "items": item_schema} if isinstance(value, list):
                     converted = value
                     for index, item in enumerate(value):
-                        if (
-                            converted_item := self._convert_default(item, item_schema, namespace, type_override)
-                        ) is not item:
+                        if (converted_item := self._convert_default(item, item_schema, namespace)) is not item:
                             if converted is value:
                                 converted = value.copy()
                             converted[index] = converted_item
@@ -567,41 +534,44 @@ class _AvroSchemaConverter:
                         value,
                         schema,
                         namespace,
-                        type_override,
                         fullname=self._fullname_from_named_schema(schema, namespace) if avro_type == "record" else None,
                     )
                 case {"type": "bytes" | "fixed" as avro_type, "logicalType": "decimal"} | {
                     "type": "fixed" as avro_type,
                     "logicalType": "duration",
                 } if self._convert_logical_defaults:
-                    return self._convert_logical_bytes_default(
-                        value,
-                        schema,
-                        type_override,
-                        fullname=self._fullname_from_named_schema(schema, namespace) if avro_type == "fixed" else None,
-                    )
+                    return self._convert_logical_bytes_default(value, schema)
             schema = self._schema_below(schema, value, namespace)
-        return self._convert_default_type(value, schema, namespace, type_override)
+        return self._convert_default_type(value, schema, namespace)
 
-    def _convert_integer_default(
-        self, value: int, schema: Any, namespace: str | None, type_override: Import | None = None
-    ) -> Any:
+    def _convert_integer_default(self, value: int, schema: Any, namespace: str | None) -> Any:
         """Inspect only integer defaults for temporal logical types."""
         while isinstance(schema, list | dict):
             match schema:
                 case {"type": "int" | "long" as avro_type, "logicalType": str() as logical_type}:
-                    return self._convert_temporal_default(value, avro_type, logical_type, type_override)
+                    return self._kept_unrepresentable(
+                        value, lambda: self._convert_temporal_default(value, avro_type, logical_type)
+                    )
             schema = self._schema_below(schema, value, namespace)
         return value
 
-    def _convert_temporal_default(
-        self, value: int, avro_type: str, logical_type: str, type_override: Import | None = None
-    ) -> Any:
+    def _kept_unrepresentable(self, physical: object, convert: Callable[[], Any]) -> Any:
+        """Return the logical default ``convert`` gives, or, for a parser, the error it raises kept with ``physical``.
+
+        The parser writes the physical value where a member of the field's final type takes it and raises the error
+        elsewhere (``_UnrepresentableDefault``).
+        """
+        try:
+            return convert()
+        except Error as exc:
+            if self._register_runtime_expression is None:
+                raise
+            return _UnrepresentableDefault(physical, exc)
+
+    def _convert_temporal_default(self, value: int, avro_type: str, logical_type: str) -> Any:
         """Preserve temporal units and timezone semantics without rounding."""
         format_ = self._logical_format(logical_type, avro_type)
-        if (kind := _TEMPORAL_KINDS.get(format_)) is None or (
-            self._logical_default_enabled is not None and not self._logical_default_enabled(format_, type_override)
-        ):
+        if (kind := _TEMPORAL_KINDS.get(format_)) is None:
             return value
 
         from datetime import datetime, timedelta, timezone  # ruff: ignore[import-outside-top-level]
@@ -618,13 +588,13 @@ class _AvroSchemaConverter:
             raise Error(msg) from exc
 
         iso_value = (getattr(converted, kind)() if kind != "datetime" else converted).isoformat()
-        return self._logical_value(kind, format_, iso_value)
+        return self._logical_value(kind, iso_value, value)
 
-    def _logical_value(self, kind: str, format_: str, value: str) -> Any:
-        """Return the default of a logical type: the parser's form when it has one, else the runtime expression."""
-        if self._logical_default is not None:
-            return self._logical_default(kind, format_, value)
-        return _logical_default_expression(kind, value)
+    def _logical_value(self, kind: str, text: str, physical: object) -> _LogicalDefault:
+        """Return the default of a logical type built from ``text``, which the schema encodes as ``physical``."""
+        if self._register_runtime_expression is not None:
+            self._register_runtime_expression()
+        return _logical_default(_logical_default_expression(kind, text), kind, text, physical)
 
     @staticmethod
     def _temporal_microseconds(value: int, logical_type: str) -> int:
@@ -639,9 +609,7 @@ class _AvroSchemaConverter:
             return microseconds
         return value
 
-    def _convert_default_type(
-        self, value: Any, schema: Any, namespace: str | None, type_override: Import | None = None
-    ) -> Any:
+    def _convert_default_type(self, value: Any, schema: Any, namespace: str | None) -> Any:
         """Resolve named defaults in their record scope and decode bytes leaves.
 
         A key of a record default that the record does not declare has no schema: its value is kept as written.
@@ -653,11 +621,11 @@ class _AvroSchemaConverter:
             if (named_schema := self.named_schemas.get(fullname)) is None:
                 return value
             if named_schema.get("type") == "record" and isinstance(value, dict):
-                return self._convert_default_mapping(value, named_schema, namespace, type_override, fullname=fullname)
+                return self._convert_default_mapping(value, named_schema, namespace, fullname=fullname)
             if named_schema.get("type") != "fixed":
                 return value
             if named_schema.get("logicalType") in {"decimal", "duration"} and self._convert_logical_defaults:
-                return self._convert_logical_bytes_default(value, named_schema, type_override, fullname=fullname)
+                return self._convert_logical_bytes_default(value, named_schema)
         return self._decode_bytes_default(value)
 
     @staticmethod
@@ -671,36 +639,23 @@ class _AvroSchemaConverter:
             msg = "Avro bytes and fixed defaults must contain only code points from 0 through 255"
             raise Error(msg) from exc
 
-    def _convert_logical_bytes_default(
-        self, value: Any, schema: JsonSchema, type_override: Import | None = None, *, fullname: str | None
-    ) -> Any:
+    def _convert_logical_bytes_default(self, value: Any, schema: JsonSchema) -> Any:
         """Decode decimal and duration defaults using their distinct byte layouts.
 
-        ``fullname`` is the full name of the named ``fixed`` schema, decided where it was found; None for bytes.
+        The physical value of the logical default is the bytes literal.
         """
-        value = self._decode_bytes_default(value)
-        if type_override is None and fullname is not None:
-            type_override = self._class_type_overrides(fullname, schema).get("")
-        if self._logical_default_enabled is not None and not self._logical_default_enabled(
-            self._logical_format(schema["logicalType"], schema["type"]), type_override
-        ):
-            if _is_physical_default_override(type_override) and isinstance(value, bytes):
-                from datamodel_code_generator.python_literal import PythonCode  # ruff: ignore[import-outside-top-level]
-
-                # This is an intentional physical literal, including in shared Avro definitions.
-                return PythonCode(repr(value))
+        if not isinstance(value := self._decode_bytes_default(value), bytes):
             return value
+        physical = PythonCode(repr(value))
+        return self._kept_unrepresentable(physical, lambda: self._logical_bytes_default(value, schema, physical))
+
+    def _logical_bytes_default(self, value: bytes, schema: JsonSchema, physical: PythonCode) -> Any:
+        """Return the decimal or duration ``value`` encodes, the value itself where the schema's decimal is invalid."""
         if schema["logicalType"] == "duration":
-            return self._convert_duration_default(value, schema)
+            return self._convert_duration_default(value, schema, physical)
         precision = schema.get("precision")
         scale = schema.get("scale", 0)
-        if (
-            not isinstance(value, bytes)
-            or type(precision) is not int
-            or type(scale) is not int
-            or not 0 <= scale <= precision
-            or precision == 0
-        ):
+        if type(precision) is not int or type(scale) is not int or not 0 <= scale <= precision or precision == 0:
             return value
 
         from decimal import MIN_ETINY, Decimal  # ruff: ignore[import-outside-top-level]
@@ -715,12 +670,10 @@ class _AvroSchemaConverter:
         if coefficient.adjusted() >= precision:
             msg = f"Avro decimal default exceeds precision {precision}: {coefficient}"
             raise Error(msg)
-        return self._logical_value("decimal", "decimal", f"{coefficient}E-{scale}")
+        return self._logical_value("decimal", f"{coefficient}E-{scale}", physical)
 
-    def _convert_duration_default(self, value: Any, schema: JsonSchema) -> Any:
+    def _convert_duration_default(self, value: bytes, schema: JsonSchema, physical: PythonCode) -> _LogicalDefault:
         """Preserve fixed milliseconds without approximating calendar components."""
-        if not isinstance(value, bytes):
-            return value
         if schema.get("size") != DURATION_BYTE_LENGTH or len(value) != DURATION_BYTE_LENGTH:
             msg = "Avro duration default requires a fixed size of 12 and exactly 12 encoded bytes"
             raise Error(msg)
@@ -732,14 +685,13 @@ class _AvroSchemaConverter:
                 f"months={months}, days={days}"
             )
             raise Error(msg)
-        return self._logical_value("timedelta", "duration", str(int.from_bytes(value[8:], "little")))
+        return self._logical_value("timedelta", str(int.from_bytes(value[8:], "little")), physical)
 
     def _convert_default_mapping(
         self,
         value: dict[str, Any],
         schema: JsonSchema,
         namespace: str | None,
-        type_override: Import | None = None,
         *,
         fullname: str | None,
     ) -> Any:
@@ -748,19 +700,13 @@ class _AvroSchemaConverter:
         ``fullname`` is the full name of the named record schema, decided where it was found; None for a map.
         """
         field_types = None
-        overrides = None
         if fullname is not None:
             namespace = self.names[fullname].namespace
-            overrides = self._class_type_overrides(fullname, schema)
             field_types = {field["name"]: field.get("type") for field in _record_fields(schema)}
         converted = value
         for name, item in value.items():
             item_schema = field_types.get(name) if field_types is not None else schema.get("values")
-            if (
-                converted_item := self._convert_default(
-                    item, item_schema, namespace, overrides.get(name, type_override) if overrides else type_override
-                )
-            ) is not item:
+            if (converted_item := self._convert_default(item, item_schema, namespace)) is not item:
                 if converted is value:
                     converted = value.copy()
                 converted[name] = converted_item
@@ -917,16 +863,10 @@ class AvroParser(AvroConvertingParser):
 
     def parse_raw(self) -> None:
         """Parse all Avro schema input sources into data models."""
-        self._default_converters: dict[str, _AvroSchemaConverter] | None = {} if self._type_override_imports else None
         _schema_documents.parse_converted_sources(
             self,
             lambda: _AvroSchemaConverter(
-                **self._avro_converter_options(),
-                file_classes=_FileClasses(
-                    self._root_model_takes_name,
-                    self._default_type_overrides if self._type_override_imports else None,
-                ),
-                default_converters=self._default_converters,
+                **self._avro_converter_options(), file_classes=_FileClasses(self._root_model_takes_name)
             ),
         )
 
@@ -937,53 +877,6 @@ class AvroParser(AvroConvertingParser):
         type's own name) they are one class, which the type overrides of that name must reach whole.
         """
         return _schema_documents.resolve_root_model_name(self, {"title": name})[0] == name
-
-    def _finalize_structured_imports(self, contexts: list[ModuleContext]) -> None:
-        """Keep shared logical defaults aligned with the final non-overridden fields."""
-        if self._default_converters:
-            from datamodel_code_generator.python_literal import (  # ruff: ignore[import-outside-top-level]
-                runtime_expression_imports,
-            )
-
-            for context in contexts:
-                for model in context.models:
-                    converter = self._default_converters.get(document_part(model.reference.path) or ".")
-                    fullname = model.extra_template_data.get("extensions", {}).get("x-avro-fullname")
-                    if converter is None or not converter.overridden_defaults:
-                        continue
-                    defaults = converter.overridden_defaults.get(fullname, {})
-                    for field in model.fields:
-                        candidate = defaults.get(field.original_name or "")
-                        if (
-                            candidate is None
-                            or class_field_key(model.class_name, field.name) in self._type_override_imports
-                            or field.data_type.import_ in self._model_type_override_imports.values()
-                        ):
-                            continue
-                        raw_field, physical_default = candidate
-                        _, has_default_override = self.model_resolver.resolve_default_value(
-                            raw_field["name"],
-                            None,
-                            has_default=False,
-                            class_name=class_key("class-name", model.reference),
-                            output_names=self.model_resolver.output_names(model.reference.path),
-                        )
-                        if has_default_override:
-                            continue
-                        try:
-                            default = converter._convert_default(  # ruff: ignore[private-member-access]
-                                raw_field["default"], raw_field["type"], converter.names[fullname].namespace
-                            )
-                        except Error:
-                            # An unrepresentable auxiliary default must not reject a valid physical override.
-                            continue
-                        if repr(default) == repr(physical_default):
-                            continue
-                        field.default = default
-                        field._set_runtime_expression_imports(runtime_expression_imports(default))  # ruff: ignore[private-member-access]
-                        field.invalidate_semantic_caches()
-            self._default_converters = None
-        super()._finalize_structured_imports(contexts)
 
 
 def convert_avro_schema_data(data: YamlValue, *, placeholder_title: bool = True) -> dict[str, YamlValue]:

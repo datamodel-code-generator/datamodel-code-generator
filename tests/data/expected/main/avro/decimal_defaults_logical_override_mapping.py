@@ -9,7 +9,7 @@ from pydantic import BaseModel
 
 
 class DecimalDefaults(BaseModel):
-    positive: Decimal | None = b'\x01\x02'
+    positive: Decimal | None = Decimal('258E-2')
     negative: bytes | None = b'\xfe\xfe'
     zero: bytes | None = b'\x00'
     trailing: bytes | None = b'\x04\xb0'

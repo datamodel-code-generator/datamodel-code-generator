@@ -1,4 +1,4 @@
-"""Check the pure cores of the three decision tables against the oracle each decision stands for, over its domain.
+"""Check the pure cores of the decision tables against the oracle each decision stands for, over its domain.
 
 The decision tables of ``tests/main/test_decision_tables.py`` read the generator's decisions through whole
 generations, a document per row. The cores those decisions call are pure functions over small facts, so their domain
@@ -11,7 +11,9 @@ is enumerated here completely, against the oracle of each table (the reason this
 * null: what each parse site reads from the null sources of a schema object (``resolve_null_facts``) against the
   validator's verdict on null for the keywords the site reads (``SITE_READS``);
 * the tag plan: which unions of msgspec Structs msgspec refuses (``struct_union_refusal``), which values it refuses as
-  a tag (``struct_tag_refused``, ``is_tag_kind``), against msgspec itself.
+  a tag (``struct_tag_refused``, ``is_tag_kind``), against msgspec itself;
+* converted defaults: the class each type a type manager writes for a builtin scalar or a logical type is read as
+  (``written_classes``), against the type managers of every output, with and without strict and constrained types.
 
 A null site's answer that differs from the oracle is no failure where ``KEPT_ANSWERS`` keeps it, cell by cell (the
 site, its row, the answer, the schema object, the mode, the required state and default), each with its reason (the
@@ -29,12 +31,13 @@ import json
 import operator
 from collections import Counter, OrderedDict
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Annotated, Final
+from typing import TYPE_CHECKING, Annotated, Final, TypedDict
 
 import msgspec
 import pytest
 from jsonschema import Draft202012Validator
 
+from datamodel_code_generator import DataModelType, DateClassType, DatetimeClassType
 from datamodel_code_generator._constraint_applicability import (
     META_SCHEMA_KEYWORDS,
     MSGSPEC_OUTPUT,
@@ -46,6 +49,8 @@ from datamodel_code_generator._constraint_applicability import (
     listed_type_keywords,
     meta_keywords,
 )
+from datamodel_code_generator.enums import StrictTypes
+from datamodel_code_generator.model import get_data_model_types
 from datamodel_code_generator.model._decisions.enum_kind import is_tag_kind, literal_value_kind
 from datamodel_code_generator.model._decisions.tag_value import struct_tag_refused, struct_union_refusal
 from datamodel_code_generator.parser._null_facts import (
@@ -55,7 +60,9 @@ from datamodel_code_generator.parser._null_facts import (
     null_sources,
     resolve_null_facts,
 )
+from datamodel_code_generator.parser._type_overrides import written_classes
 from datamodel_code_generator.parser.jsonschema import _RECORDED_TYPE_NULL_SITES
+from datamodel_code_generator.types import Types
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -561,3 +568,87 @@ def test_struct_tag_values_are_the_ones_msgspec_takes() -> None:
         for value in TAG_VALUES
         if (is_tag_kind(literal_value_kind(value)) and not struct_tag_refused(value)) != _msgspec_takes_tag(value)
     ] == [(bool, True)]
+
+
+class _ManagerOptions(TypedDict, total=False):
+    """The options of a type manager that change the class it writes for a scalar or a logical type."""
+
+    strict_types: tuple[StrictTypes, ...]
+    use_non_positive_negative_number_constrained_types: bool
+    use_decimal_for_multiple_of: bool
+    use_pendulum: bool
+    target_date_class: DateClassType
+    target_datetime_class: DatetimeClassType
+
+
+_NUMBER_KEYWORDS: Final[tuple[dict[str, object], ...]] = (
+    {},
+    {"minimum": 1},
+    {"exclusiveMinimum": 0},
+    {"exclusiveMaximum": 0},
+    {"minimum": 0},
+    {"maximum": 0},
+    {"multipleOf": 2},
+)
+WRITTEN_SCALARS: Final[dict[Types, tuple[frozenset[str], tuple[dict[str, object], ...]]]] = {
+    Types.integer: (frozenset({"int"}), _NUMBER_KEYWORDS),
+    Types.number: (frozenset({"float", "decimal"}), _NUMBER_KEYWORDS),
+    Types.decimal: (frozenset({"decimal"}), _NUMBER_KEYWORDS),
+    Types.string: (
+        frozenset({"str"}),
+        ({}, {"maxLength": 3}, {"pattern": "^a"}, {"maxLength": 3, "use_annotated": True}),
+    ),
+    Types.binary: (frozenset({"bytes"}), ({}, {"maxLength": 3})),
+    Types.boolean: (frozenset({"bool"}), ({},)),
+    Types.date: (frozenset({"date", "str"}), ({}, {"string_format": True})),
+    Types.time: (frozenset({"time", "str", "float"}), ({}, {"string_format": True}, {"minimum": 1})),
+    Types.date_time: (frozenset({"datetime", "str"}), ({}, {"string_format": True})),
+    Types.timedelta: (frozenset({"timedelta"}), ({},)),
+}
+"""The classes each type a schema converter writes a default of may be written as, and the keywords it is built with.
+
+A number is a ``Decimal`` under ``--use-decimal-for-multiple-of``; msgspec writes a date or time as ``str``, and
+Pydantic a ``time`` without a string format as its seconds."""
+
+
+@pytest.mark.allow_direct_assert("A pure core is compared with what each type manager writes over every scalar type.")
+@pytest.mark.parametrize("output_model_type", list(DataModelType))
+@pytest.mark.parametrize(
+    "options",
+    [
+        pytest.param({}, id="default"),
+        pytest.param({"strict_types": tuple(StrictTypes)}, id="strict"),
+        pytest.param(
+            {"use_non_positive_negative_number_constrained_types": True, "use_decimal_for_multiple_of": True},
+            id="constrained-forms",
+        ),
+        pytest.param({"use_pendulum": True, "target_date_class": DateClassType.Pastdate}, id="pendulum-past-date"),
+        pytest.param({"target_datetime_class": DatetimeClassType.Awaredatetime}, id="aware-datetime"),
+    ],
+)
+def test_written_classes_read_every_scalar_class_a_type_manager_writes(
+    output_model_type: DataModelType, options: _ManagerOptions
+) -> None:
+    """Read every class a type manager writes for a builtin scalar or a logical type as the class its values are.
+
+    The pass that writes converted defaults knows a class only by ``written_classes``' table, so a strict, constrained
+    or zero-bound class it does not name would take no form of a default: each type, with and without constraints,
+    field constraints and ``Annotated`` constraints, is read as one of its classes.
+    """
+    manager = get_data_model_types(output_model_type).data_type_manager(**options)
+    assert [
+        (types.name, keywords, field_constraints, annotated, data_type.type_hint, sorted(classes))
+        for types, (expected, keyword_sets) in WRITTEN_SCALARS.items()
+        for keywords in keyword_sets
+        for field_constraints in (False, True)
+        for annotated in (False, True)
+        for data_type in (
+            manager.get_data_type(
+                types,
+                field_constraints=field_constraints,
+                **keywords,
+                **({"annotated_constraints": True} if annotated else {}),
+            ),
+        )
+        if not (classes := written_classes((data_type,))) or not classes <= expected
+    ] == []
