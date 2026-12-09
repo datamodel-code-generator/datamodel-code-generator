@@ -1,0 +1,8 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+  <xs:include schemaLocation="address.xsd"/>
+  <xs:complexType name="Customer">
+    <xs:sequence>
+      <xs:element name="address" type="AddressType"/>
+    </xs:sequence>
+  </xs:complexType>
+</xs:schema>

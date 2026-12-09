@@ -1,0 +1,55 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+  <xs:annotation>
+    <xs:documentation>Common types shared by the order schemas.</xs:documentation>
+  </xs:annotation>
+  <xs:annotation>
+    <xs:documentation>Included without a target namespace: its components take the including schema namespace.</xs:documentation>
+  </xs:annotation>
+  <xs:annotation>
+    <xs:documentation>Revision 1: see the change log.</xs:documentation>
+  </xs:annotation>
+  <xs:annotation>
+    <xs:documentation>Revision 2: see the change log.</xs:documentation>
+  </xs:annotation>
+  <xs:annotation>
+    <xs:documentation>Revision 3: see the change log.</xs:documentation>
+  </xs:annotation>
+  <xs:annotation>
+    <xs:documentation>Revision 4: see the change log.</xs:documentation>
+  </xs:annotation>
+  <xs:annotation>
+    <xs:documentation>Revision 5: see the change log.</xs:documentation>
+  </xs:annotation>
+  <xs:annotation>
+    <xs:documentation>Revision 6: see the change log.</xs:documentation>
+  </xs:annotation>
+  <xs:annotation>
+    <xs:documentation>Revision 7: see the change log.</xs:documentation>
+  </xs:annotation>
+  <xs:annotation>
+    <xs:documentation>Revision 8: see the change log.</xs:documentation>
+  </xs:annotation>
+  <xs:annotation>
+    <xs:documentation>Revision 9: see the change log.</xs:documentation>
+  </xs:annotation>
+  <xs:annotation>
+    <xs:documentation>Revision 10: see the change log.</xs:documentation>
+  </xs:annotation>
+  <xs:annotation>
+    <xs:documentation>Revision 11: see the change log.</xs:documentation>
+  </xs:annotation>
+  <xs:annotation>
+    <xs:documentation>Revision 12: see the change log.</xs:documentation>
+  </xs:annotation>
+  <xs:annotation>
+    <xs:documentation>Revision 13: see the change log.</xs:documentation>
+  </xs:annotation>
+  <xs:annotation>
+    <xs:documentation>Revision 14: see the change log.</xs:documentation>
+  </xs:annotation>
+  <xs:complexType name="Customer">
+    <xs:sequence>
+      <xs:element name="name" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+</xs:schema>

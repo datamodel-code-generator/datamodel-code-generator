@@ -1,0 +1,19 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:complexType name="Holder">
+    <xs:sequence>
+      <xs:element name="width" type="Size"/>
+      <xs:element name="height" type="Size"/>
+      <xs:element name="depth" type="Size"/>
+      <xs:element name="weight" type="Size"/>
+      <xs:element name="length" type="Size"/>
+      <xs:element name="radius" type="Size"/>
+      <xs:element name="count" type="Size"/>
+      <xs:element name="level" type="Size"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:simpleType name="Size">
+    <xs:restriction base="xs:int">
+      <xs:maxInclusive value="99"/>
+    </xs:restriction>
+  </xs:simpleType>
+</xs:schema>

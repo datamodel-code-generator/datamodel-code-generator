@@ -1,0 +1,16 @@
+{
+  "customer": {
+    "name": "n",
+    "address": {
+      "street": "s",
+      "zip": 1
+    }
+  },
+  "other": {
+    "name": "m",
+    "address": {
+      "street": "t",
+      "zip": 2
+    }
+  }
+}

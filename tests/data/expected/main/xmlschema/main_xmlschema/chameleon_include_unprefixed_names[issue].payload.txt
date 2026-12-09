@@ -1,0 +1,8 @@
+{
+  "customer": {
+    "address": {
+      "street": "s",
+      "zip": 1
+    }
+  }
+}
