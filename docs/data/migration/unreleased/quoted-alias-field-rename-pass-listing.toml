@@ -8,4 +8,7 @@ covers = [
     "parser/pipeline/trace_matches_golden[renamed-sequence-roots].txt",
     "where_script/where_answers[fact].txt",
     "where_script/where_grammar[all].txt",
+    "where_script/where_grammar[line-in-a-method].txt",
+    "where_script/where_grammar[method-with-users].txt",
+    "where_script/where_grammar[symbol-of-a-file].txt",
 ]

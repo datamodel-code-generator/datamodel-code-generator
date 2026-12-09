@@ -16,7 +16,4 @@ covers = [
     "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes_in_another_module[renamed]/",
     "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes_in_another_module[type-renamed].parsed.txt",
     "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes_in_another_module[type-renamed]/",
-    "where_script/where_grammar[line-in-a-method].txt",
-    "where_script/where_grammar[method-with-users].txt",
-    "where_script/where_grammar[symbol-of-a-file].txt",
 ]
