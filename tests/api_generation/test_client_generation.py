@@ -424,6 +424,16 @@ def test_client_protocols(case: str, tmp_path: Path) -> None:
             )
 
 
+def test_declared_not_modified_with_configured_status(tmp_path: Path) -> None:
+    """Take a declared 304 as a success once, also where the operation configures it, and type its result optional.
+
+    A declared redirect, exact or a range, stays out of the success statuses.
+    """
+    report, rendered = client_render("not-modified", tmp_path)
+    assert_output(report)
+    assert_generated_modules_output(rendered["pydantic_v2_BaseModel"], name="pydantic_v2_BaseModel")
+
+
 @pytest.mark.parametrize(
     ("case", "builtin_sources"),
     [

@@ -1,0 +1,10 @@
+# not-modified pydantic_v2.BaseModel
+  > GET https://api.example.com/moved
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
+  declared 302 ! APIStatusError: Error code: 302 [operation_id='getMoved', status_code=302, body=b'', body_bytes=b'', truncated=False] unexpected_status
+  > GET https://api.example.com/redirected
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
+  declared 3XX ! APIStatusError: Error code: 307 [operation_id='getRedirected', status_code=307, body=b'', body_bytes=b'', truncated=False] unexpected_status
+  > GET https://api.example.com/redirected
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
+  undeclared 304 ! APIStatusError: Error code: 304 [operation_id='getRedirected', status_code=304, body=b'', body_bytes=b'', truncated=False] unexpected_status

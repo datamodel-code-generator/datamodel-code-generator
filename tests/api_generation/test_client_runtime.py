@@ -11,8 +11,13 @@ pytest.importorskip("httpx2")
 from typing import TYPE_CHECKING, Final
 
 from tests.api_generation.scenarios.client_allowreserved import reserved_version_report
+from tests.api_generation.scenarios.client_not_modified import (
+    cache_not_modified,
+    declared_not_modified,
+    declared_redirects,
+)
 from tests.api_generation.support.client_generation import client_readme_report
-from tests.api_generation.support.client_runtime import client_copied_runtime_report
+from tests.api_generation.support.client_runtime import client_copied_runtime_report, generated
 from tests.api_generation.support.client_scenarios import BACKENDS, SCENARIOS, client_runtime_report
 from tests.capabilities import needs
 from tests.conftest import assert_generated_modules_output, assert_output
@@ -67,6 +72,16 @@ PUBLIC_MISSING_CASES: Final = frozenset({
 PUBLIC_MISSING = needs("public-missing-sentinel")
 
 
+def _isolate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep the ambient proxies, certificates and request method out of a client's exchanges."""
+    isolated = {"http_proxy", "https_proxy", "all_proxy", "no_proxy", "ssl_cert_file", "ssl_cert_dir", "request_method"}
+    monkeypatch.setenv("SSL_CERT_FILE", str(tmp_path / "ambient-ca-does-not-exist.pem"))
+    for key in tuple(os.environ):
+        if key.casefold() in isolated:
+            monkeypatch.delenv(key)
+    monkeypatch.setenv("NO_PROXY", "*")
+
+
 @pytest.mark.parametrize(
     "case",
     [
@@ -79,12 +94,7 @@ PUBLIC_MISSING = needs("public-missing-sentinel")
 )
 def test_client_runtime(case: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Generate each client and exercise real TLS exchanges and injected failures in both execution modes."""
-    isolated = {"http_proxy", "https_proxy", "all_proxy", "no_proxy", "ssl_cert_file", "ssl_cert_dir", "request_method"}
-    monkeypatch.setenv("SSL_CERT_FILE", str(tmp_path / "ambient-ca-does-not-exist.pem"))
-    for key in tuple(os.environ):
-        if key.casefold() in isolated:
-            monkeypatch.delenv(key)
-    monkeypatch.setenv("NO_PROXY", "*")
+    _isolate(tmp_path, monkeypatch)
     if case.endswith(("-shorthand", "-unknown")):
         case, _, variant = case.rpartition("-")
         version = "3.10.0" if variant == "unknown" else f"3.{case[-1]}"
@@ -103,3 +113,24 @@ def test_client_readme_examples(case: str, tmp_path: Path) -> None:
     first operation that has a WebSocket or stream helper through that helper, as WebSockets and streams are read.
     """
     assert_output(client_readme_report(case, tmp_path))
+
+
+def test_declared_not_modified_returns_none(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Return None for a 304 an operation declares, with or without content or a configured status, and a 200's model.
+
+    Both execution modes take it, and the response view keeps the 304.
+    """
+    _isolate(tmp_path, monkeypatch)
+    assert_output(generated("not-modified", "pydantic_v2.BaseModel", tmp_path / "package", declared_not_modified))
+
+
+def test_declared_redirect_still_raises(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Raise for a declared exact redirect or 3XX range, and for a 304 the operation does not declare."""
+    _isolate(tmp_path, monkeypatch)
+    assert_output(generated("not-modified", "pydantic_v2.BaseModel", tmp_path / "package", declared_redirects))
+
+
+def test_cache_helper_declared_not_modified(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Revalidate through the cache helper of an operation declaring a 304, which answers from its stored entry."""
+    _isolate(tmp_path, monkeypatch)
+    assert_output(generated("not-modified", "pydantic_v2.BaseModel", tmp_path / "package", cache_not_modified))

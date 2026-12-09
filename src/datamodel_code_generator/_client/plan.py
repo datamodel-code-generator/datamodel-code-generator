@@ -29,6 +29,7 @@ from datamodel_code_generator._runtime.client.options import HTTP_SCHEMES
 from datamodel_code_generator._runtime.client.parts import PartPlan
 from datamodel_code_generator._runtime.model_codecs.media import (
     ERROR_STATUSES,
+    NOT_MODIFIED,
     SUCCESS_STATUSES,
     declaring,
     essence,
@@ -461,11 +462,12 @@ class Planner:
         security = self.security.binding(operation)
         if setting is not None and setting.runtime.idempotency is not None:
             self._idempotency_header(operation, setting, parameters, security)
-        success_statuses = () if runtime is None else runtime.success_statuses
+        configured = () if runtime is None else runtime.success_statuses
+        success_statuses = _success_statuses(operation, configured)
         responses = tuple(
             self.response(operation, declaration, success_statuses) for declaration in operation.responses
         )
-        self.check_statuses(operation, responses, success_statuses)
+        self.check_statuses(operation, responses, configured)
         return OperationSpec(
             contract=operation,
             index=index,
@@ -1205,6 +1207,16 @@ def _default(use: TypeUseBinding | None, argument: TypeView | None) -> LiteralSc
         return None
     literal = use.default
     return literal if literal is not None and literal.kind in _DEFAULTS.get(scalar.name, ()) else None
+
+
+def _success_statuses(operation: OperationContract, configured: tuple[int, ...]) -> tuple[int, ...]:
+    """Return the non-2xx statuses an operation's calls take as a success: the configured ones and a declared 304.
+
+    A 304 answers a conditional request with the stored representation being current, so a response declared under the
+    exact key 304 is a result rather than a failure; a declared redirect is not, as an unfollowed redirect is no answer.
+    """
+    declared = any(declaration.name == str(NOT_MODIFIED) for declaration in operation.responses)
+    return (*configured, NOT_MODIFIED) if declared and NOT_MODIFIED not in configured else configured
 
 
 def _success(status: str, success_statuses: tuple[int, ...]) -> bool:

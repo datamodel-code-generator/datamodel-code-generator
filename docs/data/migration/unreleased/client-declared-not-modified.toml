@@ -1,0 +1,19 @@
+[[change]]
+id = "client-declared-not-modified"
+category = "experimental"
+title = "A 304 an operation declares returns None from a generated client"
+summary = "An operation that declares a response under the exact key 304 takes a 304 as a success: the call returns None, its result type gains `| None` as for a declared 204, and the status stays on the response view. Before, a 304 raised APIStatusError with the reason unexpected_status unless `runtime.success_statuses` named it. A declared redirect (301, 302, 303, 307, 308 or the 3XX range) still raises, as an unfollowed redirect is no result. The cache helper of such an operation revalidates as before; its result type is the operation's, so it also gains `| None`."
+refs = ["#7942"]
+decision = ["#7942"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-client"] }
+covers = [
+    "api_generation/client_generation/declared_not_modified_with_configured_status.pydantic_v2_BaseModel/",
+    "api_generation/client_generation/declared_not_modified_with_configured_status.txt",
+    "api_generation/client_runtime/cache_helper_declared_not_modified.txt",
+    "api_generation/client_runtime/declared_not_modified_returns_none.txt",
+    "api_generation/client_runtime/declared_redirect_still_raises.txt",
+    "api_generation/client_typing/declared_not_modified_result_type.txt",
+]

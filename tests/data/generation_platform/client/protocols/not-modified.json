@@ -1,0 +1,3 @@
+{
+  "item": {"kind": "cache", "operation": "/paths/~1item/get", "validator": "etag", "authenticated": false}
+}

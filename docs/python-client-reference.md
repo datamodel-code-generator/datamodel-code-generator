@@ -1125,7 +1125,9 @@ itself. Its message is `Error code: <status> - <start of the body>`, with at mos
 when it is cut. Its `body` is the payload decoded with the operation's declared error schema for that status, or the raw
 bytes, at most a 64 KiB prefix, when none is declared; a body that does not decode stays raw, and the decode
 failure is the `cause`. A final status declared neither as a success nor as an error, such as an undeclared 3xx or 2xx,
-raises `APIStatusError` with the reason `unexpected_status`.
+raises `APIStatusError` with the reason `unexpected_status`. A response declared under the exact key `304` is a success:
+the call returns `None`, its result type includes `None` as for a declared 204, and `with_response` keeps the status. A
+declared redirect, exact or the `3XX` range, is no result and still raises unless `runtime.success_statuses` names it.
 
 A request `DecodeError` has the reason `unencodable`, with the argument's path as `location` and never its value, or
 `body_not_replayable` at the `location` `("body",)`. A response `DecodeError` has the reason `invalid_syntax`,

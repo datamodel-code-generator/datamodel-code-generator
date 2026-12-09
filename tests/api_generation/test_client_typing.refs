@@ -132,3 +132,5 @@ DataModelType.MsgspecStruct	api_generation/client_typing/webhooks[DataModelType.
 DataModelType.PydanticV2BaseModel	api_generation/client_typing/webhooks[DataModelType.PydanticV2BaseModel].txt	= api_generation/client_typing/webhooks[DataModelType.DataclassesDataclass].txt
 DataModelType.PydanticV2Dataclass	api_generation/client_typing/webhooks[DataModelType.PydanticV2Dataclass].txt	= api_generation/client_typing/webhooks[DataModelType.DataclassesDataclass].txt
 DataModelType.TypingTypedDict	api_generation/client_typing/webhooks[DataModelType.TypingTypedDict].txt	= api_generation/client_typing/webhooks[DataModelType.DataclassesDataclass].txt
+[test_declared_not_modified_result_type]
+	api_generation/client_typing/declared_not_modified_result_type.txt
