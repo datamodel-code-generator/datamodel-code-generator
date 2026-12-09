@@ -3,8 +3,8 @@ id = "client-body-mapping"
 category = "experimental"
 title = "A generated client decodes a JSON object body given as a mapping and sends the model's JSON"
 summary = "The method of an operation whose JSON request body is an object model also takes the JSON object of the body by wire names: `body={\"name\": \"Kiki\", \"tag\": \"bird\"}` beside `body=NewPet(name=\"Kiki\", tag=\"bird\")`, typed as `NewPet | Mapping[str, object]`, `| None` last for a nullable model. A dict body used to be sent as given. Now the client decodes it as the model, as it decodes received JSON, and sends the model's JSON: a key the model does not declare is dropped (unless the schema allows other properties on a backend that keeps them), a Python-name key is rewritten to its wire name or refused, and defaults the dict left out are added as the model adds them. A missing required member, or any other value the model refuses, raises a request DecodeError with the reason unencodable before anything is sent. A model inside the mapping is refused with a message that says the mapping takes JSON values and a model goes as `body=` itself. A pager that writes a body also takes the mapping. A TypedDict body is a mapping already and is unchanged. The generated methods of such operations gain the `Mapping[str, object]` type and the `Mapping` import."
-refs = ["#1"]
-decision = ["#1"]
+refs = ["#7956"]
+decision = ["#7956"]
 kind = "experimental"
 action = "review"
 source = "release-note"

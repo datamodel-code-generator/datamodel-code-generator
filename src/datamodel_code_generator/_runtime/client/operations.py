@@ -306,7 +306,7 @@ class BodyMedia:
         """
         if isinstance(value, FieldBody):
             return codec.assemble(value.fields())
-        if self.mapping and isinstance(value, Mapping):
+        if self.mapping and _is_mapping(value):
             return _mapped(codec, value)
         return value
 
@@ -318,6 +318,10 @@ class BodyMedia:
         """Return a form-data body and the media type it is sent in: an object's members as parts, or a call's parts."""
         form = cast("FormEncoder", self.form)
         return form.encode(value if self.codec is None else self.codec.dump(value), sent)
+
+
+def _is_mapping(value: object) -> TypeIs[Mapping[object, object]]:
+    return isinstance(value, Mapping)
 
 
 def _is_tuple(value: object) -> TypeIs[tuple[object, ...]]:
