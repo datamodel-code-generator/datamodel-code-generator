@@ -101,7 +101,8 @@ A name without a prefix in `ref`, `type`, `base`, `itemType`, `memberTypes` or
 `substitutionGroup` is in the default namespace declared where it is written
 (`xmlns="..."`). Where none is declared, or `xmlns=""` undeclares it, the name is
 in no namespace, and a name in no namespace that only one other namespace declares
-is read as that one.
+is read as that one. In a schema document included without a targetNamespace, such
+a name is in the including schema's target namespace.
 
 ## 📖 See Also
 
