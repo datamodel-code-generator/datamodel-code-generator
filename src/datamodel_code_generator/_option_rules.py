@@ -40,6 +40,7 @@ from __future__ import annotations
 
 import sys
 from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, Final, Literal, TypeAlias, cast
 
 from datamodel_code_generator._requirements import REQUIREMENTS, python_target_meets
@@ -50,6 +51,7 @@ from datamodel_code_generator.enums import (
     AllExportsScope,
     DataModelType,
     InputFileType,
+    OpenEnums,
     ReuseScope,
 )
 
@@ -107,9 +109,9 @@ class OptionRelation:
 
     ``pair`` reads as the reference does; its ``message``, ``value`` and ``when`` are the reference's, and a conflict
     is stated from the other option too, with ``other_message``. Where ``applies`` holds for the config of the stage
-    and the run's record, the run shows ``text`` (else the message), formatted with the config: ``error`` raises the
-    package's ``Error``, ``value-error`` a ``ValueError`` (pydantic's invalid configuration), ``refuse`` prints it and
-    refuses the run, ``warn`` prints it and goes on.
+    and the run's record (at the stage ``parser-options``, the run's input), the run shows ``text`` (else the
+    message), formatted with the config: ``error`` raises the package's ``Error``, ``value-error`` a ``ValueError``
+    (pydantic's invalid configuration), ``refuse`` prints it and refuses the run, ``warn`` prints it and goes on.
     """
 
     pair: tuple[str, Literal["requires", "conflicts"], str]
@@ -122,6 +124,11 @@ class OptionRelation:
     action: Literal["error", "value-error", "refuse", "warn"] = "error"
     text: str | None = None
     documented: bool = True
+
+
+def _several_documents(input_: object) -> bool:
+    """Return whether a run input is a directory or a list of paths: documents that are parsed one after another."""
+    return isinstance(input_, list) or (isinstance(input_, Path) and input_.is_dir())
 
 
 def _before_strenum(config: Any) -> bool:
@@ -260,6 +267,20 @@ OPTION_RELATIONS: Final[tuple[OptionRelation, ...]] = (
             config.union_mode is not None and config.output_model_type != DataModelType.PydanticV2BaseModel
         ),
         text="union_mode is only supported for pydantic_v2.BaseModel",
+    ),
+    OptionRelation(
+        ("--open-enums", "requires", "--read-refs-in-their-resources"),
+        "`--open-enums responses` on a directory or list input requires `--read-refs-in-their-resources`.",
+        value=True,
+        when=OpenEnums.Responses.value,
+        stage="parser-options",
+        applies=lambda config, input_: (
+            config.open_enums is OpenEnums.Responses
+            and not config.read_refs_in_their_resources
+            and _several_documents(input_)
+        ),
+        text="--open-enums responses on a directory or list input requires --read-refs-in-their-resources: the "
+        "operations of every input are read before the first is parsed",
     ),
     OptionRelation(
         ("--use-generic-base-class", "requires", "--output-model-type"),

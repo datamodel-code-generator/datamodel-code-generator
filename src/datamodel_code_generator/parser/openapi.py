@@ -1576,7 +1576,7 @@ class OpenAPIParser(JsonSchemaParser):
     def parse_raw(self) -> None:
         """Parse OpenAPI specification including schemas, paths, and operations.
 
-        Under ``--open-enums responses`` every input specification is read first and the sides its operations reach
+        Under ``--open-enums responses`` the sides the operations of the input specifications reach
         (``_read_usage_sides``) are final before the first is parsed. Operations resolve references outside schema
         parsing, so models specialized for a dynamic scope there are parsed once every specification has been read.
         """
@@ -1587,70 +1587,81 @@ class OpenAPIParser(JsonSchemaParser):
         self._parameter_models.clear()
         with self._parsing_session(self._resolve_specification_targets):
             self._prepare_input_documents()
-            read: dict[str, dict[str, Any]] = {}
             if self.open_enums == "responses":
-                self._usage_sides = self._read_usage_sides(self._read_input_specifications(read))
+                self._usage_sides = self._read_usage_sides(self._prepared_input_specifications())
             for source, path_parts in _schema_documents.get_context_source_path_parts(self):
-                if (specification := read.pop(source.path.as_posix(), None)) is None:
-                    specification = self._read_input_specification(source, path_parts)
-                self.raw_obj = specification
+                if self.validation:
+                    if self.untrusted_input:
+                        msg = (
+                            "--validation is refused under --untrusted-input: its validator resolves the $ref of the "
+                            "document by itself, reading files and URLs that --untrusted-input does not read."
+                        )
+                        raise Error(msg)
+                    if self.allow_remote_refs is False:
+                        msg = (
+                            "--validation is refused under --no-allow-remote-refs: its validator resolves the $ref of "
+                            "the document by itself and fetches the URLs that --no-allow-remote-refs blocks."
+                        )
+                        raise Error(msg)
+                    warn_deprecated("cli.validation")
+
+                    if source.raw_data is not None and not source.text:
+                        warn(
+                            "Warning: Validation was skipped for dict input. "
+                            "The --validation option only works with file or text input.\n",
+                            stacklevel=2,
+                        )
+                    else:
+                        try:
+                            from prance import BaseParser  # noqa: PLC0415
+
+                            BaseParser(
+                                spec_string=source.text,
+                                backend="openapi-spec-validator",
+                                encoding=self.encoding,
+                            )
+                        except ImportError:  # pragma: no cover - the prance extra is not installed
+                            warn(
+                                "Warning: Validation was skipped for OpenAPI. "
+                                "`prance` or `openapi-spec-validator` are not installed.\n"
+                                "To use --validation option after datamodel-code-generator 0.24.0, "
+                                f"Please run {install_command('validation')}.\n",
+                                stacklevel=2,
+                            )
+
+                specification = self._prepare_input_specification(source, self._load_source_dict(source), path_parts)
                 with self.openapi_self_context(specification):
                     self._parse_specification(specification, path_parts)
 
-    def _read_input_specifications(self, read: dict[str, dict[str, Any]]) -> Iterator[dict[str, Any]]:
-        """Read every input specification, each yielded in its context and kept in ``read`` for its parse."""
-        for source, path_parts in _schema_documents.get_context_source_path_parts(self):
-            read[source.path.as_posix()] = specification = self._read_input_specification(source, path_parts)
-            with self.openapi_self_context(specification):
-                yield specification
-
-    def _read_input_specification(self, source: Source, path_parts: list[str]) -> dict[str, Any]:
-        """Validate an input specification where asked, read it and prepare it (L0) as its parse reads it."""
-        if self.validation:
-            if self.untrusted_input:
-                msg = (
-                    "--validation is refused under --untrusted-input: its validator resolves the $ref of the "
-                    "document by itself, reading files and URLs that --untrusted-input does not read."
-                )
-                raise Error(msg)
-            if self.allow_remote_refs is False:
-                msg = (
-                    "--validation is refused under --no-allow-remote-refs: its validator resolves the $ref of "
-                    "the document by itself and fetches the URLs that --no-allow-remote-refs blocks."
-                )
-                raise Error(msg)
-            warn_deprecated("cli.validation")
-
-            if source.raw_data is not None and not source.text:
-                warn(
-                    "Warning: Validation was skipped for dict input. "
-                    "The --validation option only works with file or text input.\n",
-                    stacklevel=2,
-                )
-            else:
-                try:
-                    from prance import BaseParser  # noqa: PLC0415
-
-                    BaseParser(
-                        spec_string=source.text,
-                        backend="openapi-spec-validator",
-                        encoding=self.encoding,
-                    )
-                except ImportError:  # pragma: no cover - the prance extra is not installed
-                    warn(
-                        "Warning: Validation was skipped for OpenAPI. "
-                        "`prance` or `openapi-spec-validator` are not installed.\n"
-                        "To use --validation option after datamodel-code-generator 0.24.0, "
-                        f"Please run {install_command('validation')}.\n",
-                        stacklevel=2,
-                    )
-
-        specification = self._load_source_dict(source)
+    def _prepare_input_specification(
+        self, source: Source, specification: dict[str, Any], path_parts: list[str]
+    ) -> dict[str, Any]:
+        """Return a loaded input specification prepared (L0) as its parse reads it, its body kept for references."""
         _schema_documents.cache_source_ref_body(self, source, specification)
         self.raw_obj = specification
         self.raw_obj = specification = _schema_documents.prepare_schema_resources(self, specification, path_parts)
         self._specification_documents.add(_schema_documents.schema_resource_document(self, path_parts))
         return specification
+
+    def _prepared_input_specifications(self) -> Iterator[dict[str, Any]]:
+        """Yield each input specification the run has prepared when the first is parsed, in its context.
+
+        Those of a directory or list input are the documents ``_prepare_input_documents`` read, which
+        ``--open-enums responses`` requires there (--read-refs-in-their-resources). A single input is read and prepared
+        here as its parse prepares it, and its parse is handed the same dictionary (``_input_documents``).
+        """
+        for source, path_parts in _schema_documents.get_context_source_path_parts(self):
+            document = source.path.as_posix()
+            if not self.model_resolver.after_load_files:
+                self._input_documents[document] = raw = self._load_source_dict(source)
+                specification = self._prepare_input_specification(source, raw, path_parts)
+            elif (raw := self._input_documents.get(document)) is None:
+                continue
+            else:
+                self.raw_obj = raw
+                specification = _schema_documents.prepare_schema_resources(self, raw, path_parts)
+            with self.openapi_self_context(specification):
+                yield specification
 
     def _read_usage_sides(self, specifications: Iterable[dict[str, Any]]) -> dict[SchemaLocation, frozenset[Side]]:
         """Return the sides of the operations of every input specification that reach each schema (``_usage_sides``).

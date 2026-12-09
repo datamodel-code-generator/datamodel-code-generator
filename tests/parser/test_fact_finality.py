@@ -572,6 +572,7 @@ class SideRecordingParser(OpenAPIParser):
 def test_usage_sides_final_before_first_parse() -> None:
     """The sides of the operations of every input are final before the first input is parsed, across documents.
 
+    Under --read-refs-in-their-resources every input of the directory is read before the first is parsed.
     The response of ``a.yaml`` reaches ``Status`` and ``Level`` of ``b.yaml``; the request of ``b.yaml``, which is
     parsed second, reaches ``Status`` as well, and the parse of ``a.yaml`` already reads both sides.
     """
@@ -586,6 +587,7 @@ def test_usage_sides_final_before_first_parse() -> None:
         target_python_version=PythonVersion.PY_311,
         formatters=[Formatter.BUILTIN],
         open_enums=OpenEnums.Responses,
+        read_refs_in_their_resources=True,
     )
     parser.parse()
 

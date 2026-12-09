@@ -529,14 +529,39 @@ def test_open_enums_responses_refused_for_jsonschema(
 
 
 def test_open_enums_responses_directory(output_dir: Path) -> None:
-    """Read the sides of every input document before the first is parsed.
+    """Read the sides of every input document of a directory before the first is parsed.
 
-    A response of ``a.yaml`` reaches ``Status`` and ``Level`` of ``b.yaml`` and a request body of ``b.yaml`` reaches
-    ``Status``: ``Level`` opens and ``Status`` stays closed.
+    Under --read-refs-in-their-resources every input is read first. A response of ``a.yaml`` reaches ``Status`` and
+    ``Level`` of ``b.yaml`` and a request body of ``b.yaml`` reaches ``Status``: ``Level`` opens and ``Status`` stays
+    closed.
     """
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "open_enums_responses_directory",
         output_path=output_dir,
         input_file_type="openapi",
-        extra_args=[*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+        extra_args=[
+            *COMMON,
+            "--open-enums",
+            "responses",
+            "--read-refs-in-their-resources",
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+        ],
+    )
+
+
+def test_open_enums_responses_directory_refused_without_reading_every_input(
+    output_dir: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Refuse ``--open-enums responses`` on a directory input that its documents' parses read one by one."""
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "open_enums_responses_directory",
+        output_path=output_dir,
+        input_file_type="openapi",
+        extra_args=[*COMMON, "--open-enums", "responses"],
+        expected_exit=Exit.ERROR,
+        capsys=capsys,
+        expected_stderr_contains="--open-enums responses on a directory or list input requires "
+        "--read-refs-in-their-resources",
+        output_should_not_exist=True,
     )
