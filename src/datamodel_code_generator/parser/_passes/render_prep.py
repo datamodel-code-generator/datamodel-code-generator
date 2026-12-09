@@ -1354,17 +1354,33 @@ def write_converted_defaults_in_final_types(parser: RenderPrepHost, state: _Fina
     form a member of the type takes (``_logical_default_in``). The items of a list default are read by the item types,
     the values of a mapping by the value types of the first mapping member, and the keys of an object by the fields of
     the first model a member names, by their schema names. A field that no longer writes an expression no longer
-    imports what it named.
+    imports what it named. A generation whose field defaults hold no logical default reads no type.
     """
+    holders = [
+        field
+        for ctx in state.contexts
+        for model in ctx.models
+        for field in model.fields
+        if _holds_converted_default(field.default)
+    ]
+    if not holders:
+        return
     builder = parser.generation_store.builder()
-    for ctx in state.contexts:
-        for model in ctx.models:
-            for field in model.fields:
-                if (written := _converted_default_in_types(field.default, (field.data_type,))) is field.default:
-                    continue
-                stale = runtime_expression_imports(field.default)
-                kept = tuple(import_ for import_ in field.runtime_expression_imports if import_ not in stale)
-                builder.set_field_runtime_default(field, written, (*kept, *runtime_expression_imports(written)))
+    for field in holders:
+        if (written := _converted_default_in_types(field.default, (field.data_type,))) is field.default:
+            continue
+        stale = runtime_expression_imports(field.default)
+        kept = tuple(import_ for import_ in field.runtime_expression_imports if import_ not in stale)
+        builder.set_field_runtime_default(field, written, (*kept, *runtime_expression_imports(written)))
+
+
+def _holds_converted_default(value: object) -> bool:
+    """Return whether ``value`` is a logical default or a list or mapping default holding one, reading no type."""
+    if isinstance(value, _LogicalDefault | _UnrepresentableDefault):
+        return True
+    if isinstance(value, list):
+        return any(_holds_converted_default(item) for item in value)
+    return isinstance(value, dict) and any(_holds_converted_default(item) for item in value.values())
 
 
 def _converted_default_in_types(value: object, data_types: Sequence[DataType]) -> object:
