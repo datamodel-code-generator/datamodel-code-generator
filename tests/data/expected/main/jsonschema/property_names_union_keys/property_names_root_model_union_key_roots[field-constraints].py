@@ -51,4 +51,5 @@ class Either(RootModel[Either1 | Long]):
     root: Either1 | Long
 
 
+Model.model_rebuild()
 Recursive.model_rebuild()

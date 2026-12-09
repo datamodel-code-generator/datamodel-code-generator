@@ -30,3 +30,6 @@ class Ext(RootModel[constr(pattern=r'^x-')]):
 
 class Id(RootModel[UUID]):
     root: UUID
+
+
+Model.model_rebuild()

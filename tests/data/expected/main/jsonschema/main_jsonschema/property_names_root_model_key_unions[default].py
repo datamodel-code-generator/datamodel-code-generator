@@ -22,4 +22,5 @@ class Recursive(RootModel[Union[constr(pattern=r'^r'), list["Recursive"]]]):
     root: Union[constr(pattern=r'^r'), list["Recursive"]]
 
 
+Model.model_rebuild()
 Recursive.model_rebuild()

@@ -20,3 +20,6 @@ class Left(BaseModel):
 
 class Right(Left):
     pass
+
+
+Holder.model_rebuild()

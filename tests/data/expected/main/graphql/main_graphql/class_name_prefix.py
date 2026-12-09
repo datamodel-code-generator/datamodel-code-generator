@@ -181,3 +181,6 @@ class FooVehicle(BaseModel):
 
 FooFilm.model_rebuild()
 FooPerson.model_rebuild()
+FooPlanet.model_rebuild()
+FooSpecies.model_rebuild()
+FooStarship.model_rebuild()

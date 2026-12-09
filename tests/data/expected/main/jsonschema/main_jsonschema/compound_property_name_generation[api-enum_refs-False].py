@@ -18,3 +18,6 @@ class A(Enum):
 
 class B(Enum):
     b = 'b'
+
+
+Root.model_rebuild()

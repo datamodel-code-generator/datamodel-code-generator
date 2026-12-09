@@ -70,3 +70,9 @@ class Pitch(RootModel[confloat(ge=0.0, lt=90.0)]):
 
 class Zoom(RootModel[confloat(ge=0.0, le=25.0)]):
     root: confloat(ge=0.0, le=25.0) = 0
+
+
+MapState2.model_rebuild()
+MapState5.model_rebuild()
+MapState7.model_rebuild()
+MapState.model_rebuild()

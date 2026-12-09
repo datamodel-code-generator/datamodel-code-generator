@@ -43,4 +43,5 @@ class Either(RootModel[constr(pattern=r'^e-') | Long]):
     root: constr(pattern=r'^e-') | Long
 
 
+Model.model_rebuild()
 Recursive.model_rebuild()
