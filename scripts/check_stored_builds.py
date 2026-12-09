@@ -54,6 +54,7 @@ A failure is exempt when a fact the check reads explains it (derived), or when a
 - derived `excerpt`: a unit that does not parse, stored by a test that passes `transform=` (it keeps part of a run);
 - an `[[exempt]]` line: `test` (`path::function`), optional `params` (a glob of the item's parameter id), `objects`
   (the failing objects it covers: `module:Name`, a module for an import failure, `<unit>` for a timeout or crash),
+  `errors` (the exception classes of those failures: the same object failing with another class is not covered),
   `kind` and `reason`. `on-purpose` needs a `quote` of at least `QUOTE_WORDS` words found in one string of the test
   function or its parametrize cases (its docstring too), in its comments, in the test module's docstring, or in a
   stored text file of the unit (beside it or named by the item's `.refs` lines), never in the test's code; `legacy`
@@ -137,8 +138,20 @@ TARGET_TESTS = "tests/api_generation/"
 """The tests of the client and server targets: a stored tree of theirs is one package of a run stored apart."""
 EXPECTED = declared_changes.EXPECTED
 KINDS = {"on-purpose": "quote", "legacy": None, "bug": "issue", "upstream": "version"}
-"""The kinds of an `[[exempt]]` line, with the key each needs besides `test`, `kind`, `objects` and `reason`."""
-KEYS = frozenset({"test", "params", "kind", "objects", "reason", "quote", "option", "preset", "issue", "version"})
+"""The kinds of an `[[exempt]]` line, with the key each needs besides `test`, `kind`, `objects`, `errors` and `reason`."""
+KEYS = frozenset({
+    "test",
+    "params",
+    "kind",
+    "objects",
+    "errors",
+    "reason",
+    "quote",
+    "option",
+    "preset",
+    "issue",
+    "version",
+})
 TIMEOUT_KEYS = frozenset({"test", "params", "seconds", "reason"})
 """The keys of a `[[timeout]]` line: the test item, the seconds its units need and why."""
 DERIVED = {
@@ -1117,7 +1130,7 @@ class Judge:
 
     def entry_problems(self, entry: dict[str, object]) -> list[str]:
         problems = [f"unknown key {key!r}" for key in sorted(set(entry) - KEYS)]
-        problems += [f"needs {key!r}" for key in ("test", "kind", "objects", "reason") if not entry.get(key)]
+        problems += [f"needs {key!r}" for key in ("test", "kind", "objects", "errors", "reason") if not entry.get(key)]
         kind = entry.get("kind")
         if not isinstance(kind, str) or kind not in KINDS:
             return [*problems, f"kind {kind!r} is none of {', '.join(KINDS)}"]
@@ -1322,7 +1335,11 @@ class Judge:
                 continue
             verdict = (UNEXEMPTED, "-")
             for entry in self.entries:
-                if failure.where not in _listed(entry, "objects") or not _names_item(entry, unit):
+                if (
+                    failure.where not in _listed(entry, "objects")
+                    or failure.error not in _listed(entry, "errors")
+                    or not _names_item(entry, unit)
+                ):
                     continue
                 if entry.get("kind") == "on-purpose":
                     texts = self.texts(unit) if texts is None else texts

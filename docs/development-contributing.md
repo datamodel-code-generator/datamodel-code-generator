@@ -562,8 +562,9 @@ is a line of a string of the test or of an input it reads, such as a custom file
 (`test-supplied`), an output kept only in part (`excerpt`), and an output written with `--target-python-version` for a
 newer Python than the one running the check (`newer-target`). Every other refusal needs an
 `[[exempt]]` line in `scripts/stored_build_exemptions.toml` with `test`, optional `params` (a glob of the parameter id),
-`objects` (the failing `module:Name` objects, a module for an import failure), `kind` and `reason`. The kind says why
-the output does not build:
+`objects` (the failing `module:Name` objects, a module for an import failure), `errors` (the exception classes of
+those failures; the same object failing with another class is not covered), `kind` and `reason`. The kind says why the
+output does not build:
 
 - `on-purpose`: the test pins the refusal. The line's `quote`, at least four words, must appear in one string of the
   test function or its parametrize cases (its docstring too), in its comments, in the test module's docstring, or in a

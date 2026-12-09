@@ -493,12 +493,13 @@ def test_exempt_on_purpose_needs_quote(tmp_path: Path, capsys: pytest.CaptureFix
         assert len(problems) == (problem is not None), quote
 
 
-def _line(kind: str, objects: list[str], **keys: str) -> str:
+def _line(kind: str, objects: list[str], errors: tuple[str, ...] = ("TypeError",), **keys: str) -> str:
     fields = {"test": "tests/test_models.py::test_models", "kind": kind, "reason": "r"} | keys
     return (
         "[[exempt]]\n"
         + "".join(f'{key} = "{value}"\n' for key, value in fields.items())
         + f"objects = {objects!r}\n".replace("'", '"')
+        + f"errors = {[*errors]!r}\n".replace("'", '"')
     )
 
 
@@ -521,6 +522,7 @@ def _line(kind: str, objects: list[str], **keys: str) -> str:
         (_line("wish", ["model:Thing"]), "kind 'wish' is none of"),
         (_line("bug", ["model:Thing"], issue="1", note="x"), "unknown key 'note'"),
         (_line("bug", [], issue="1"), "needs 'objects'"),
+        (_line("bug", ["model:Thing"], (), issue="1"), "needs 'errors'"),
     ],
 )
 @pytest.mark.allow_direct_assert("the problem each table line names is compared with the parameter")
@@ -533,6 +535,22 @@ def test_upstream_entry_needs_version(
     code, out, _ = _check(repo, capsys)
     assert code == (1 if problem else 0)
     assert (problem or "PROBLEM") in out if problem else "PROBLEM" not in out
+
+
+@pytest.mark.allow_direct_assert("the verdict each table line gives is compared with the expected one")
+def test_line_covers_the_errors_it_names(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """A line covers a failure of the exception class it names; the same object failing with another class fails."""
+    repo = _repo(tmp_path, {"untagged.py": HEKI_SHAPES["ms_untagged_two"][2]})
+    verdicts = {}
+    for errors in (("TypeError",), ("ValueError",), ("ValueError", "TypeError")):
+        _write(repo, {check_stored_builds.EXEMPTIONS: _line("bug", ["model:Thing"], errors, issue="1")})
+        code, _out, rows = _check(repo, capsys)
+        verdicts[errors] = (code, rows["untagged.py", "model:Thing"][0])
+    assert verdicts == {
+        ("TypeError",): (0, "bug"),
+        ("ValueError",): (1, "unexempted"),
+        ("ValueError", "TypeError"): (0, "bug"),
+    }
 
 
 @pytest.mark.allow_direct_assert("the verdicts of a run on a temporary repository are the contract")
@@ -770,7 +788,9 @@ def test_child_crash_and_timeout(tmp_path: Path, capsys: pytest.CaptureFixture[s
             "fine.py": "VALUE = 1\n",
         },
     )
-    _write(repo, {check_stored_builds.EXEMPTIONS: _line("bug", ["<unit>"], issue="1", params="b")})
+    _write(
+        repo, {check_stored_builds.EXEMPTIONS: _line("bug", ["<unit>"], ("Crash", "Timeout"), issue="1", params="b")}
+    )
     code, _out, rows = _check(repo, capsys, "--all", "--timeout", "3")
     assert code == 1
     assert {key: columns[2:5] for key, columns in rows.items()} == {
