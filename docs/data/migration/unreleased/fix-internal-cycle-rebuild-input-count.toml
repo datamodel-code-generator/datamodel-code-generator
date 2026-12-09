@@ -1,0 +1,8 @@
+[[change]]
+id = "fix-internal-cycle-rebuild-input-count"
+category = "docs-text"
+title = "Schema files the payload test discovers after the single-module rebuild input"
+summary = "The count of discovered schema files grows by the single-module input of the rebuild cases; the package writes the same output."
+covers = [
+    "main/payload_validation/cases_cover_discovered_schema_files.txt",
+]
