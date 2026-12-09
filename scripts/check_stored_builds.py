@@ -676,11 +676,16 @@ def _next(tasks: queue.SimpleQueue[tuple[Unit, Path]]) -> tuple[Unit, Path] | No
 def _drive(tasks: queue.SimpleQueue[tuple[Unit, Path]], budget: float) -> None:
     """Hand units to one worker process until none is left, or until the worker dies.
 
-    A worker that dies fails the unit it was building; the units it would have taken go to the other workers, and a
+    The worker runs isolated (no `PYTHON*` variable, user site or current folder) with a fixed hash seed, so a verdict
+    that depends on the order of a set (msgspec's check of the Structs of a union) is the same in every run. A worker
+    that dies fails the unit it was building; the units it would have taken go to the other workers, and a
     unit no worker took fails as a whole after the run (`run_units`).
     """
-    command = [sys.executable, "-I", "-c", WORKER_CODE, str(ROOT), str(budget)]
-    with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8") as proc:
+    command = [sys.executable, "-s", "-P", "-c", WORKER_CODE, str(ROOT), str(budget)]
+    env = {key: value for key, value in os.environ.items() if not key.startswith("PYTHON")} | {"PYTHONHASHSEED": "0"}
+    with subprocess.Popen(
+        command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8", env=env
+    ) as proc:
         assert proc.stdin is not None
         assert proc.stdout is not None
         while (task := _next(tasks)) is not None:

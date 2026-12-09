@@ -636,6 +636,14 @@ def test_generated_module_under_another_suffix(tmp_path: Path, capsys: pytest.Ca
 
 
 @pytest.mark.allow_direct_assert("the verdicts of a run on a temporary repository are the contract")
+def test_units_build_with_a_fixed_hash_seed(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Every unit builds with the same hash seed, so a verdict that depends on the order of a set never flips."""
+    repo = _repo(tmp_path, {"seeded.py": "import sys\n\nif sys.flags.hash_randomization:\n    raise ValueError\n"})
+    code, _out, rows = _check(repo, capsys)
+    assert (code, rows) == (0, {})
+
+
+@pytest.mark.allow_direct_assert("the verdicts of a run on a temporary repository are the contract")
 def test_worker_death_fails_its_unit_and_the_units_left(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """A unit that kills its worker fails as a whole, and so does every unit no worker was left to build."""
     repo = _repo(

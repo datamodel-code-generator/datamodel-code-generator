@@ -287,7 +287,7 @@ reason = "msgspec cannot decode this self-referencing alias; the test pins the r
 [[exempt]]
 test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_with_circular_ref_to_class_msgspec"
 kind = "on-purpose"
-objects = ["model:Defaults", "model:Either", "model:Span"]
+objects = ["model:Defaults", "model:Either", "model:Span", "model:SpanB"]
 quote = "msgspec cannot decode the union Either: its Struct types SpanB, Span are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
