@@ -11,8 +11,8 @@ each class: `model_rebuild()` for a Pydantic model, `rebuild_dataclass` for a Py
 `msgspec.json.Decoder` for a Struct, a `TypeAdapter` for a standard dataclass or TypedDict; and each module-level type
 alias (`alias_names`): a `msgspec.json.Decoder` when the alias names a Struct, a `TypeAdapter` when it names a Pydantic
 class, else by the library the unit imports. A bare type carries no config, so the caller supplies one: an alias the
-library refuses is built again with the config the unit's Pydantic classes that reach it set (`arbitrary_types_allowed`,
-`regex_engine`), and a standard dataclass or TypedDict with `arbitrary_types_allowed`. A msgspec alias written with
+library refuses is built again with `arbitrary_types_allowed` and the `regex_engine` the unit's Pydantic classes that
+reach it set, and a standard dataclass or TypedDict with `arbitrary_types_allowed`. A msgspec alias written with
 string forward references is resolved in its module first. The value tier (`--values`) draws values from each built
 object's JSON Schema (`scripts._stored_module.drawn`) and validates them: an exception other than the library's
 validation error fails the object. Each object has a draw budget; an object whose budget runs out is reported as not
@@ -27,8 +27,11 @@ A failure is exempt when a fact the check reads explains it (derived), or when a
 
 - derived `fragment`: an import error of a unit that is one part of a run stored apart: a module stored without its
   package (a relative import with no parent), or a module that another unit of the same test item holds;
-- derived `test-supplied`: a missing top-level module whose name a string of the test function (or its parametrize
-  cases) holds, as an option value pointing at a module the test supplies;
+- derived `test-supplied`: a missing top-level module that the test supplies: a string of the test function (or its
+  parametrize cases) holds its name, as an option value; a format string there whose text starts the name builds it;
+  or an input of the test names it (a file under `tests/data`, outside the expected outputs, whose file name or folder
+  below the format folder is such a string, holds the name, as a schema's `customBasePath` or a configuration file
+  does);
 - derived `excerpt`: a unit that does not parse, stored by a test that passes `transform=` (it keeps part of a run);
 - an `[[exempt]]` line: `test` (`path::function`), optional `params` (a glob of the item's parameter id), `objects`
   (the failing objects it covers: `module:Name`, a module for an import failure, `<unit>` for a timeout or crash),
@@ -320,9 +323,9 @@ def _uses(models: dict[str, SourceModule]) -> dict[str, set[str]]:
 
 
 def _config(cls: type) -> dict[str, object]:
-    """Return the settings of a Pydantic class's config that decide whether a bare alias it reaches builds."""
+    """Return the setting of a Pydantic class's config that decides whether a bare alias it reaches builds."""
     config = cls.model_config if issubclass(cls, pydantic.BaseModel) else getattr(cls, "__pydantic_config__", {})
-    return {key: config[key] for key in ("arbitrary_types_allowed", "regex_engine") if config.get(key)}
+    return {"regex_engine": config["regex_engine"]} if config.get("regex_engine") else {}
 
 
 def _complete(rebuild: Callable[[], object], cls: _Class) -> _Class:
@@ -460,7 +463,7 @@ class _Probe:
                     if self.add("alias", where, partial(msgspec.json.Decoder, target)) is not None:
                         self.built.append(_Built(where, _converter(target), target, "msgspec.Struct"))
                     continue
-                config: dict[str, object] = {}
+                config: dict[str, object] = {"arbitrary_types_allowed": True}
                 for key, cls in classes.items():
                     if _is_pydantic(cls) and name in uses.get(key, set()):
                         config |= _config(cls)
@@ -659,6 +662,8 @@ class _TestText:
     source: str
     strings: str
     docstring: str
+    formats: tuple[re.Pattern[str], ...]
+    """The format strings that start with text, as patterns of the names they build."""
 
 
 @cache
@@ -695,7 +700,39 @@ def _test_text(repo: Path, test: str) -> _TestText | None:
         for child in ast.walk(statement)
         if isinstance(child, ast.Constant) and isinstance(child.value, str)
     ]
-    return _TestText("\n".join(segments), "\n".join(strings), ast.get_docstring(model.tree) or "")
+    formats = tuple(
+        re.compile(
+            "".join(re.escape(str(part.value)) if isinstance(part, ast.Constant) else r"\w+" for part in child.values)
+        )
+        for statement in [node, *cases]
+        for child in ast.walk(statement)
+        if isinstance(child, ast.JoinedStr)
+        and child.values
+        and isinstance(start := child.values[0], ast.Constant)
+        and re.match(r"\w\w", str(start.value))
+    )
+    return _TestText("\n".join(segments), "\n".join(strings), ast.get_docstring(model.tree) or "", formats)
+
+
+@cache
+def _inputs(repo: Path) -> dict[str, list[Path]]:
+    """Return the test input files under `tests/data` (outside the expected outputs) by their name and folder names.
+
+    The folders of the input formats (`tests/data/openapi`) are left out: a test names them as an option value.
+    """
+    data, found = repo / "tests" / "data", {}
+    for folder, folders, files in os.walk(data):
+        folders[:] = sorted(name for name in folders if Path(folder, name) != data / "expected")
+        for file in files:
+            path = Path(folder, file)
+            for name in {file, *path.relative_to(data).parts[1:-1]}:
+                found.setdefault(name, []).append(path)
+    return found
+
+
+@cache
+def _input_text(path: Path) -> str:
+    return path.read_text(encoding="utf-8", errors="replace")
 
 
 def _listed(entry: dict[str, object], key: str) -> list[object]:
@@ -798,9 +835,20 @@ class Judge:
         tops = {name.split(".")[0] for name in names if name}
         if self.stored_apart(unit, tops):
             return "fragment"
+        if not (found and found["module"]):
+            return None
         words = [re.compile(rf"\b{re.escape(top)}\b") for top in tops]
-        supplied = bool(found and found["module"]) and any(
-            word.search(text.strings) for word in words for text in texts
+        inputs = _inputs(self.repo)
+        supplied = any(
+            word.search(text.strings)
+            or any(pattern.fullmatch(top) for pattern in text.formats for top in tops)
+            or any(
+                word.search(_input_text(path))
+                for name in set(text.strings.splitlines())
+                for path in inputs.get(name, [])
+            )
+            for word in words
+            for text in texts
         )
         return "test-supplied" if supplied else None
 

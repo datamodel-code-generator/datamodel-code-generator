@@ -539,6 +539,32 @@ record that covered cells with its decision references (`covered: <id> (<categor
 inputs it could only judge by signature (no payload case), and the payload cases both sides refused alike (no payload
 evidence). Its `--identity` mode, used by refactoring steps, ignores records and fails on any difference.
 
+## Stored outputs that must build
+
+`python -m scripts.check_stored_builds --base origin/main` imports every stored Python output that your change adds or
+moves and builds its models with the library they target: `model_rebuild()` for Pydantic models, a decoder for msgspec
+Structs, a `TypeAdapter` for dataclasses, TypedDicts and module-level aliases. `--values` also validates values drawn
+from each built model's JSON Schema. A change to `uv.lock`, the script or its table builds every unit, and `--all` does
+the same on demand.
+
+A refusal fails the check unless a fact explains it. Some facts the check reads itself: a module stored without its
+package or the rest of its run (`fragment`), a module that the test supplies by name, by a format string or through an
+input file it names (`test-supplied`), and an output kept only in part (`excerpt`). Every other refusal needs an
+`[[exempt]]` line in `scripts/stored_build_exemptions.toml` with `test`, optional `params` (a glob of the parameter id),
+`objects` (the failing `module:Name` objects, a module for an import failure), `kind` and `reason`. The kind says why
+the output does not build:
+
+- `on-purpose`: the test pins the refusal. The line's `quote` must appear in the test function, its parametrize cases,
+  the test module's docstring, or a stored text file of the unit, such as its warnings file. If none says it, add one
+  plain docstring sentence to the test first.
+- `legacy`: released default output; the line names the `option` or `preset` under which the test's input builds.
+- `bug`: a defect with an open `issue`. The fix removes the line.
+- `upstream`: a defect of the library itself, with the library `version` it was seen in.
+- `env`: the unit cannot build on the machine that runs the check; give the reason.
+
+`scripts/check_ratchets.py` counts the `bug`, `legacy` and `upstream` lines, so their number only falls. `on-purpose`
+lines are checked by their quote and are not counted.
+
 ## Verifying a change before a commit
 
 Run `python -m scripts.verify` in your checkout before you commit (inside the development environment, on Python 3.12

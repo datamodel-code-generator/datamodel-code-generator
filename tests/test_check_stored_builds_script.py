@@ -6,7 +6,9 @@ compares them; the check imports and builds every unit (or the changed ones) and
 
 from __future__ import annotations
 
+import json
 import subprocess
+import sys
 import textwrap
 from typing import TYPE_CHECKING
 
@@ -38,6 +40,7 @@ CASES = [pytest.param("a", marks=pytest.mark.filterwarnings("ignore:the union st
 def test_models(case):
     """Store every model."""
     run(case, "--custom-base custom_bases.Base", transform=None)
+    run(case, "jsonschema", "base_paths.json", f"mapped_{case}_models")
 
 
 def test_plain():
@@ -576,7 +579,7 @@ def test_lock_change_runs_all(tmp_path: Path, capsys: pytest.CaptureFixture[str]
 def test_alias_of_arbitrary_class_retried_with_config(
     item: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A bare alias builds with the config of the models that reach it; an alias no such model reaches fails."""
+    """A bare alias builds with arbitrary types and the regex engine of the models that reach it, which it needs."""
     repo = _repo(
         tmp_path,
         {
@@ -591,7 +594,8 @@ def test_alias_of_arbitrary_class_retried_with_config(
             ITEM
             Items = list[Item]
             Look = Annotated[str, StringConstraints(pattern=r"^(?=a)\\w+$")]
-            Lonely = TypeAliasType("Lonely", Thing)
+            Bare = TypeAliasType("Bare", Thing)
+            Lonely = TypeAliasType("Lonely", Annotated[str, StringConstraints(pattern=r"^(?=b)\\w+$")])
 
             class Holder(BaseModel):
                 model_config = ConfigDict(arbitrary_types_allowed=True, regex_engine="python-re")
@@ -603,7 +607,7 @@ def test_alias_of_arbitrary_class_retried_with_config(
     code, _out, rows = _check(repo, capsys)
     assert code == 1
     assert list(rows) == [("aliases.py", "model:Lonely")]
-    assert rows["aliases.py", "model:Lonely"][1:5] == ["-", "alias", "model:Lonely", "PydanticSchemaGenerationError"]
+    assert rows["aliases.py", "model:Lonely"][1:5] == ["-", "alias", "model:Lonely", "SchemaError"]
 
 
 @pytest.mark.allow_direct_assert("the verdict of a run on a temporary repository is the contract")
@@ -641,7 +645,11 @@ def test_child_crash_and_timeout(tmp_path: Path, capsys: pytest.CaptureFixture[s
 
 @pytest.mark.allow_direct_assert("the verdicts of a run on a temporary repository are the contract")
 def test_tree_with_relative_imports(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A stored package imports itself; parts of a run stored apart and test-supplied modules are derived exemptions."""
+    """A stored package imports itself; parts of a run stored apart and test-supplied modules are derived exemptions.
+
+    A module counts as test-supplied where the test's strings, a format string of the test or an input file the test
+    names holds its name; an input the test does not name, under a format folder the test names, does not count.
+    """
     repo = _repo(
         tmp_path,
         {
@@ -653,6 +661,8 @@ def test_tree_with_relative_imports(tmp_path: Path, capsys: pytest.CaptureFixtur
             "plain-tree/a.py": "A = 1\n",
             "run[a].client.py": "from .bindings import Pet\n",
             "custom.py": "from custom_bases import Base\n",
+            "from_input.py": "from input_bases import Base\n",
+            "formatted.py": "from mapped_a_models import Base\n",
             "other_missing.py": "from not_supplied import Base\n",
             "excerpt.py": "X0: int\n    x: X0\n",
             "broken.py": "class A(\n",
@@ -661,6 +671,8 @@ def test_tree_with_relative_imports(tmp_path: Path, capsys: pytest.CaptureFixtur
             "test_models": [
                 "a\tmodels/custom.py",
                 "a\tmodels/excerpt.py",
+                "a\tmodels/formatted.py",
+                "a\tmodels/from_input.py",
                 "a\tmodels/other_missing.py",
                 "a\tmodels/plain-tree/",
                 "a\tmodels/run[a].bindings/",
@@ -670,11 +682,20 @@ def test_tree_with_relative_imports(tmp_path: Path, capsys: pytest.CaptureFixtur
             "test_plain": ["\tmodels/broken.py"],
         },
     )
+    _write(
+        repo,
+        {
+            "tests/data/jsonschema/cases/base_paths.json": '{"customBasePath": "input_bases.Base"}\n',
+            "tests/data/jsonschema/unnamed.json": '{"customBasePath": "not_supplied.Base"}\n',
+        },
+    )
     code, out, rows = _check(repo, capsys)
     assert code == 1
     assert {key: columns[0] for key, columns in rows.items()} == {
         ("broken.py", "model"): "unexempted",
         ("custom.py", "model"): "test-supplied",
+        ("formatted.py", "model"): "test-supplied",
+        ("from_input.py", "model"): "test-supplied",
         ("excerpt.py", "model"): "excerpt",
         ("other_missing.py", "model"): "unexempted",
         ("run[a].bindings/", "bindings"): "fragment",
@@ -720,3 +741,28 @@ def test_module_printing_to_stdout(tmp_path: Path, capsys: pytest.CaptureFixture
 def test_alias_names(source: str, names: list[str]) -> None:
     """The module-level aliases of a source, by each form; other bindings are none."""
     assert check_stored_builds.alias_names(source) == names
+
+
+@pytest.mark.allow_direct_assert("the counts the ratchet prints for a tree are the contract")
+def test_ratchet_counts_lines_that_only_fall(tmp_path: Path) -> None:
+    """The ratchet counts the bug, legacy and upstream lines per kind; on-purpose lines and a broken table differ."""
+    table = tmp_path / "tree" / check_stored_builds.EXEMPTIONS
+    table.parent.mkdir(parents=True)
+    table.write_text(
+        "".join(f'[[exempt]]\nkind = "{kind}"\n\n' for kind in ("bug", "bug", "legacy", "on-purpose", "upstream")),
+        encoding="utf-8",
+    )
+    script = [
+        sys.executable,
+        str(check_stored_builds.ROOT / "scripts" / "check_ratchets.py"),
+        "--count",
+        str(table.parents[1]),
+    ]
+    counts = json.loads(subprocess.run(script, check=True, capture_output=True, text=True).stdout)
+    assert counts == {
+        f"allowlist:stored-build-exemptions:{kind}": {check_stored_builds.EXEMPTIONS: count}
+        for kind, count in (("bug", 2), ("legacy", 1), ("upstream", 1))
+    }
+    table.write_text("[[exempt]\n", encoding="utf-8")
+    counts = json.loads(subprocess.run(script, check=True, capture_output=True, text=True).stdout)
+    assert counts == {"allowlist:stored-build-exemptions:unreadable": {check_stored_builds.EXEMPTIONS: 1}}

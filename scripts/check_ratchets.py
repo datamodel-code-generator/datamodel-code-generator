@@ -67,7 +67,9 @@ the area is ``src``, ``tests``, ``scripts`` or ``other``; keys of configuration 
   a site of no known kind counts under ``allowlist:heki-baseline:EFF201:unreadable``, and a baseline the summary
   refuses or whose entries name no contract under ``allowlist:heki-baseline:unreadable``, which always fail), and the
   allowlists of the test style and architecture checks (``allowlist:<NAME>:unreadable`` when one is written in a form
-  this script cannot read).
+  this script cannot read), and the ``bug``, ``legacy`` and ``upstream`` lines of
+  ``scripts/stored_build_exemptions.toml`` (``allowlist:stored-build-exemptions:<kind>``; its ``on-purpose`` lines are
+  checked by their quote and not counted).
 - ``stored-list:<test>:items``, ``stored-list:<test>:lines`` and ``stored-list:<test>:blind``: the lists that a test
   of ``STORED_LISTS`` stores per item (through its ``.refs`` file), which may only shrink. ``items`` counts the
   records, an item's default and each environment's override (``@<predicate>``), which is never a rise. ``lines``
@@ -410,6 +412,9 @@ ABSOLUTE_RULES_OF_TREE = (
     "print(json.dumps([rule.name for rule in RULES if rule.absolute and not rule.needs_base]))"
 )
 """The program that prints the absolute rules of the tree given as its argument, with that tree's own rule table."""
+STORED_BUILD_EXEMPTIONS = "scripts/stored_build_exemptions.toml"
+COUNTED_EXEMPTIONS = frozenset({"bug", "legacy", "upstream"})
+"""The kinds of a stored-build exemption line that only fall: an `on-purpose` line is checked by its quote instead."""
 ALLOWLISTS = (
     (
         "tests/assert_helper_allowlists.py",
@@ -1191,6 +1196,21 @@ def boundary_kind(name: str) -> str:
     return name.partition(":")[0]
 
 
+def _stored_build_tally(tally: Tally, root: Path) -> None:
+    """Count the `bug`, `legacy` and `upstream` lines of the stored-build exemptions, one key per kind."""
+    path = root / STORED_BUILD_EXEMPTIONS
+    if not path.is_file():
+        return
+    try:
+        entries = tomllib.loads(path.read_text(encoding="utf-8")).get("exempt", [])
+    except tomllib.TOMLDecodeError:
+        tally.add("allowlist:stored-build-exemptions:unreadable", STORED_BUILD_EXEMPTIONS)
+        return
+    for entry in entries:
+        if isinstance(entry, dict) and (kind := entry.get("kind")) in COUNTED_EXEMPTIONS:
+            tally.add(f"allowlist:stored-build-exemptions:{kind}", STORED_BUILD_EXEMPTIONS)
+
+
 def _config_tally(tally: Tally, root: Path, pyproject: dict) -> None:
     """Count the configuration entries and allowlist entries that switch a check off."""
     tool = pyproject.get("tool", {})
@@ -1214,6 +1234,7 @@ def _config_tally(tally: Tally, root: Path, pyproject: dict) -> None:
     for _ in pytest.get("ini_options", {}).get("assert_helper_direct_assert_exempt_files", []):
         tally.add("allowlist:direct-assert-exempt-files", "pyproject.toml")
     _heki_baseline_tally(tally, root)
+    _stored_build_tally(tally, root)
     for path, names in ALLOWLISTS:
         module = (
             ast.parse((root / path).read_bytes()) if (root / path).is_file() else ast.Module(body=[], type_ignores=[])
