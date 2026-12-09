@@ -432,8 +432,9 @@ def test_body_mapping_surfaces(tmp_path: Path) -> None:
     """
     report, rendered = client_render("body-mappings", tmp_path)
     assert_output(report)
-    for backend, modules in rendered.items():
-        assert_generated_modules_output(modules, name=backend)
+    for backend in BACKENDS:
+        if backend in rendered:
+            assert_generated_modules_output(rendered[backend], name=backend)
 
 
 def test_event_stream_schema_declared_helper_wins(tmp_path: Path) -> None:
