@@ -60,9 +60,29 @@ class Problem:
     code: Literal['not_found', 'conflict'] | str | None = None
 
 
+class Label(StrEnum):
+    red = 'red'
+    blue = 'blue'
+
+
 @dataclass
-class PetEvent:
-    event: Literal['created', 'deleted'] | str | None = None
+class Tag:
+    label: Label | None = None
+
+
+@dataclass
+class Adoption:
+    outcome: Literal['adopted', 'returned'] | str | None = None
+
+
+class State(StrEnum):
+    ok = 'ok'
+    retry = 'retry'
+
+
+@dataclass
+class Ack:
+    state: State | None = None
 
 
 class Unused(StrEnum):
@@ -76,6 +96,12 @@ class Person(Named):
 
 
 @dataclass
+class PetEvent:
+    event: Literal['created', 'deleted'] | str | None = None
+    ack: Ack | None = None
+
+
+@dataclass
 class Pet:
     kind: Kind
     status: Literal['available', 'pending', 'sold'] | str
@@ -84,3 +110,4 @@ class Pet:
     owner: Person | str | None = None
     shape: Round | None = None
     mood: Mood | None = None
+    tag: Tag | None = None

@@ -12,6 +12,7 @@ from __future__ import annotations
 from collections.abc import Callable, Hashable, Iterable, Iterator, Mapping
 from typing import Final, Literal, TypeAlias, TypeVar
 
+from datamodel_code_generator._openapi_paths import OPERATION_METHODS
 from datamodel_code_generator.reference import SchemaLocation
 
 Side: TypeAlias = Literal["request", "response"]
@@ -59,14 +60,36 @@ Resolve: TypeAlias = Callable[[str], "tuple[tuple[str, ...], object] | None"]
 """Find the tokens and the value a ``$ref`` of the document names, None where it names another document."""
 
 
-def operation_schema_roots(
+def path_item_schema_roots(
+    item: object, tokens: tuple[str, ...], *, flipped: bool, resolve: Resolve
+) -> Iterator[tuple[tuple[str, ...] | None, Mapping[str, object], Side]]:
+    """Yield the tokens, the object and the side of each schema the path item at ``tokens`` sends or receives.
+
+    Its parameters and those of each of its operations are read. A path item that is a ``$ref`` is read where
+    ``resolve`` finds it; one it cannot find yields None tokens and an empty object on the request side, an unknown
+    root that leaves every side unknown.
+    """
+    if (found := _followed(item, tokens, resolve)) is None:
+        yield None, {}, "request"
+        return
+    tokens, item = found
+    if not isinstance(item, dict):
+        return
+    if "parameters" in item:
+        yield from _operation_schema_roots({"parameters": item["parameters"]}, tokens, flipped=flipped, resolve=resolve)
+    for method, operation in item.items():
+        if method in OPERATION_METHODS and isinstance(operation, dict):
+            yield from _operation_schema_roots(operation, (*tokens, method), flipped=flipped, resolve=resolve)
+
+
+def _operation_schema_roots(
     operation: Mapping[str, object], tokens: tuple[str, ...], *, flipped: bool, resolve: Resolve
 ) -> Iterator[tuple[tuple[str, ...] | None, Mapping[str, object], Side]]:
     """Yield the tokens, the object and the side of each schema an operation at ``tokens`` sends or receives.
 
     ``flipped`` reads a webhook or callback operation, which the API calls. A ``$ref`` of an object that is no schema
     (a parameter, request body, response or header) is read where ``resolve`` finds it; one it cannot find yields
-    None tokens and an empty object, an unknown root of its side. The operations of ``callbacks`` are read flipped
+    None tokens and an empty object, an unknown root of its side. The path items of its ``callbacks`` are read flipped
     once more.
     """
     for key, value in operation.items():
@@ -76,13 +99,21 @@ def operation_schema_roots(
                 yield from ((found, schema, side) for found, schema in _schemas_in(value, (*tokens, key), resolve))
             case "callbacks" if isinstance(value, dict):
                 for name, callback in value.items():
-                    for expression, item in callback.items() if isinstance(callback, dict) else ():
-                        for method, nested in item.items() if isinstance(item, dict) else ():
-                            if isinstance(nested, dict):
-                                nested_tokens = (*tokens, key, name, expression, method)
-                                yield from operation_schema_roots(
-                                    nested, nested_tokens, flipped=not flipped, resolve=resolve
-                                )
+                    if (found := _followed(callback, (*tokens, key, name), resolve)) is None:
+                        yield None, {}, "request"
+                        continue
+                    callback_tokens, callback_object = found
+                    for expression, item in callback_object.items() if isinstance(callback_object, dict) else ():
+                        yield from path_item_schema_roots(
+                            item, (*callback_tokens, expression), flipped=not flipped, resolve=resolve
+                        )
+
+
+def _followed(value: object, tokens: tuple[str, ...], resolve: Resolve) -> tuple[tuple[str, ...], object] | None:
+    """Return the tokens and the value of an object, or of the object its ``$ref`` names; None where none is found."""
+    if isinstance(value, dict) and isinstance(ref := value.get("$ref"), str):
+        return resolve(ref)
+    return tokens, value
 
 
 def _schemas_in(

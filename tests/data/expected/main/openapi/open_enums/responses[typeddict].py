@@ -40,8 +40,16 @@ class Problem(TypedDict):
     code: NotRequired[Literal['not_found', 'conflict'] | str]
 
 
-class PetEvent(TypedDict):
-    event: NotRequired[Literal['created', 'deleted'] | str]
+class Tag(TypedDict):
+    label: NotRequired[Literal['red', 'blue']]
+
+
+class Adoption(TypedDict):
+    outcome: NotRequired[Literal['adopted', 'returned'] | str]
+
+
+class Ack(TypedDict):
+    state: NotRequired[Literal['ok', 'retry']]
 
 
 Unused: TypeAlias = Literal['left', 'right']
@@ -49,6 +57,11 @@ Unused: TypeAlias = Literal['left', 'right']
 
 class Person(Named):
     role: NotRequired[Literal['owner', 'sitter'] | str]
+
+
+class PetEvent(TypedDict):
+    event: NotRequired[Literal['created', 'deleted'] | str]
+    ack: NotRequired[Ack]
 
 
 class Pet(TypedDict):
@@ -59,3 +72,4 @@ class Pet(TypedDict):
     owner: NotRequired[Person | str]
     shape: NotRequired[Round]
     mood: NotRequired[Mood]
+    tag: NotRequired[Tag]

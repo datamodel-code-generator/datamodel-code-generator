@@ -1,3 +1,4 @@
 [
+  "/ack/state enum null: invalid, model accepts",
   "/event enum null: invalid, model accepts"
 ]

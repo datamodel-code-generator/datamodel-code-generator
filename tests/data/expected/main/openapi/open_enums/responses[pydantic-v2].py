@@ -57,8 +57,26 @@ class Problem(BaseModel):
     code: Literal['not_found', 'conflict'] | str | None = None
 
 
-class PetEvent(BaseModel):
-    event: Literal['created', 'deleted'] | str | None = None
+class Label(StrEnum):
+    red = 'red'
+    blue = 'blue'
+
+
+class Tag(BaseModel):
+    label: Label | None = None
+
+
+class Adoption(BaseModel):
+    outcome: Literal['adopted', 'returned'] | str | None = None
+
+
+class State(StrEnum):
+    ok = 'ok'
+    retry = 'retry'
+
+
+class Ack(BaseModel):
+    state: State | None = None
 
 
 class Unused(StrEnum):
@@ -70,6 +88,11 @@ class Person(Named):
     role: Literal['owner', 'sitter'] | str | None = None
 
 
+class PetEvent(BaseModel):
+    event: Literal['created', 'deleted'] | str | None = None
+    ack: Ack | None = None
+
+
 class Pet(BaseModel):
     kind: Kind
     status: Literal['available', 'pending', 'sold'] | str
@@ -78,3 +101,4 @@ class Pet(BaseModel):
     owner: Person | str | None = None
     shape: Round | None = Field(None, discriminator='shapeType')
     mood: Mood | None = None
+    tag: Tag | None = None

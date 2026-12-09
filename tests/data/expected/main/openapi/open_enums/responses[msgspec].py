@@ -56,8 +56,26 @@ class Problem(Struct):
     code: Literal['not_found', 'conflict'] | str | UnsetType = UNSET
 
 
-class PetEvent(Struct):
-    event: Literal['created', 'deleted'] | str | UnsetType = UNSET
+class Label(StrEnum):
+    red = 'red'
+    blue = 'blue'
+
+
+class Tag(Struct):
+    label: Label | UnsetType = UNSET
+
+
+class Adoption(Struct):
+    outcome: Literal['adopted', 'returned'] | str | UnsetType = UNSET
+
+
+class State(StrEnum):
+    ok = 'ok'
+    retry = 'retry'
+
+
+class Ack(Struct):
+    state: State | UnsetType = UNSET
 
 
 class Unused(StrEnum):
@@ -69,6 +87,11 @@ class Person(Named):
     role: Literal['owner', 'sitter'] | str | UnsetType = UNSET
 
 
+class PetEvent(Struct):
+    event: Literal['created', 'deleted'] | str | UnsetType = UNSET
+    ack: Ack | UnsetType = UNSET
+
+
 class Pet(Struct):
     kind: Kind
     status: Literal['available', 'pending', 'sold'] | str
@@ -77,3 +100,4 @@ class Pet(Struct):
     owner: Person | str | UnsetType = UNSET
     shape: Round | UnsetType = UNSET
     mood: Mood | UnsetType = UNSET
+    tag: Tag | UnsetType = UNSET

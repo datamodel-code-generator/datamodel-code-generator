@@ -504,8 +504,9 @@ RESPONSES_OPTION_SETS = {
 def test_open_enums_responses(output_file: Path, option_set: str) -> None:
     """Open the enums only responses reach: components, in items, map values, oneOf members, allOf parents, subtypes.
 
-    The enums of parameters, request bodies and of schemas both sides reach stay closed; a webhook body counts as a
-    response, and a schema no operation reaches has no side.
+    The enums of parameters, request bodies and of schemas both sides reach stay closed; a webhook or callback body
+    counts as a response, a callback response as a request, and a schema no operation reaches has no side. A path item
+    or callback that is a ``$ref`` is read where it points: ``Tag`` and ``Ack`` stay closed.
     """
     run_main_and_assert(
         input_path=RESPONSE_SIDES,

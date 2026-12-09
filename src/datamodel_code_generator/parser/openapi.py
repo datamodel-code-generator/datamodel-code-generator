@@ -63,7 +63,7 @@ from datamodel_code_generator.parser._schema_graph import keep_resolved_ref, val
 from datamodel_code_generator.parser._schema_object import _has_map_key_keywords, _located_model_schema
 from datamodel_code_generator.parser._schema_refs import read_ref_value as read_ref_value
 from datamodel_code_generator.parser._schema_refs import ref_file_document as ref_file_document
-from datamodel_code_generator.parser._usage_sides import Side, operation_schema_roots, reached_sides
+from datamodel_code_generator.parser._usage_sides import Side, path_item_schema_roots, reached_sides
 from datamodel_code_generator.parser.base import Result, get_special_path
 from datamodel_code_generator.parser.jsonschema import (
     Discriminator,
@@ -1712,27 +1712,22 @@ class OpenAPIParser(JsonSchemaParser):
     def _usage_side_roots(self, specification: dict[str, YamlValue]) -> Iterator[tuple[str | None, Side]]:
         """Yield the key of each schema the operations of an input specification send or receive, with its side.
 
-        The operations are those of ``paths`` that ``--openapi-include-paths`` selects and those of ``webhooks``. A
-        root that the document names in another by a reference to something other than a schema has no key (None).
+        The operations are those of the path items of ``paths`` that ``--openapi-include-paths`` selects and those of
+        ``webhooks``. A root that the document names in another by a reference to something other than a schema has
+        no key (None).
         """
         for scope in ("paths", "webhooks"):
             for name, item in _as_mapping(specification.get(scope)).items():
-                if not isinstance(item, dict) or (scope == "paths" and not self._matches_path_pattern(name)):
+                if scope == "paths" and not self._matches_path_pattern(name):
                     continue
-                for method, operation in item.items():
-                    if method not in OPERATION_NAMES or not isinstance(operation, dict):
-                        continue
-                    for tokens, schema, side in operation_schema_roots(
-                        {**({"parameters": item["parameters"]} if "parameters" in item else {}), **operation},
-                        (scope, name, method),
-                        flipped=scope == "webhooks",
-                        resolve=partial(_local_ref_value, specification),
-                    ):
-                        if tokens is None:
-                            yield None, side
-                        else:
-                            ref = schema.get("$ref")
-                            yield self._ref_path(ref if isinstance(ref, str) else f"#{join_pointer(tokens)}"), side
+                for tokens, schema, side in path_item_schema_roots(
+                    item, (scope, name), flipped=scope == "webhooks", resolve=partial(_local_ref_value, specification)
+                ):
+                    if tokens is None:
+                        yield None, side
+                    else:
+                        ref = schema.get("$ref")
+                        yield self._ref_path(ref if isinstance(ref, str) else f"#{join_pointer(tokens)}"), side
 
     def _resolve_specification_targets(self) -> None:
         """Parse what the specifications leave: the models specialized for a dynamic scope, then the reserved targets.

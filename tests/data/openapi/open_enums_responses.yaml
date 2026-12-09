@@ -34,6 +34,11 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Pet'
+      callbacks:
+        onAdopt:
+          $ref: '#/components/callbacks/OnAdopt'
+  /tags:
+    $ref: '#/components/pathItems/Tags'
 webhooks:
   petEvent:
     post:
@@ -46,6 +51,33 @@ webhooks:
         '200':
           description: Received.
 components:
+  pathItems:
+    Tags:
+      post:
+        requestBody:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Tag'
+        responses:
+          '201':
+            description: The tag.
+  callbacks:
+    OnAdopt:
+      '{$request.body#/callbackUrl}':
+        post:
+          requestBody:
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/Adoption'
+          responses:
+            '200':
+              description: Acknowledged by the client.
+              content:
+                application/json:
+                  schema:
+                    $ref: '#/components/schemas/Ack'
   responses:
     Problem:
       description: A problem.
@@ -90,6 +122,8 @@ components:
           $ref: '#/components/schemas/Shape'
         mood:
           $ref: '#/components/schemas/Mood'
+        tag:
+          $ref: '#/components/schemas/Tag'
     Mood:
       type: string
       enum: [happy, sad]
@@ -146,6 +180,26 @@ components:
         event:
           type: string
           enum: [created, deleted]
+        ack:
+          $ref: '#/components/schemas/Ack'
+    Tag:
+      type: object
+      properties:
+        label:
+          type: string
+          enum: [red, blue]
+    Adoption:
+      type: object
+      properties:
+        outcome:
+          type: string
+          enum: [adopted, returned]
+    Ack:
+      type: object
+      properties:
+        state:
+          type: string
+          enum: [ok, retry]
     Unused:
       type: string
       enum: [left, right]
