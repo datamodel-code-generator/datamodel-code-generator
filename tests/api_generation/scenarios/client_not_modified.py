@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Protocol
+from typing import TYPE_CHECKING, Final, Protocol
 
+from tests.api_generation.scenarios.client_pagination import adrained, drained
 from tests.api_generation.support.client_runtime import Exchange, arecord, json_response, raw_response, record, run
 
 if TYPE_CHECKING:
     from types import ModuleType
+
+
+_PAGE: Final = {"items": [{"name": "first"}], "next": "c1"}
+"""A page of one item whose cursor asks for another page."""
 
 
 class _Info(Protocol):
@@ -58,6 +63,24 @@ async def _async_declared_not_modified(package: ModuleType, exchange: Exchange, 
         await arecord(lines, "async 200", api.default.get_item)
         exchange.respond(raw_response(304, etag='"v1"'))
         await arecord(lines, "async 304", api.default.get_item)
+
+
+def paged_not_modified(package: ModuleType, lines: list[str]) -> None:
+    """Stop a pager at a bodyless 304 or 204 after a page with an unexpected status failure, as for no page at all."""
+    exchange = Exchange(lines)
+    with exchange.client() as http, package.Client(http_client=http) as api:
+        exchange.respond(json_response(200, _PAGE), raw_response(304))
+        drained(lines, "304 after a page", api.protocols.items.iterate())
+        exchange.respond(json_response(200, _PAGE), raw_response(204))
+        drained(lines, "204 after a page", api.protocols.items.iterate())
+    run(lambda: _async_paged_not_modified(package, exchange, lines))
+
+
+async def _async_paged_not_modified(package: ModuleType, exchange: Exchange, lines: list[str]) -> None:
+    """Stop an asyncio pager at a bodyless 304 after a page with an unexpected status failure."""
+    async with exchange.async_client() as http, package.AsyncClient(http_client=http) as api:
+        exchange.respond(json_response(200, _PAGE), raw_response(304))
+        await adrained(lines, "async 304 after a page", api.protocols.items.iterate())
 
 
 def declared_redirects(package: ModuleType, lines: list[str]) -> None:

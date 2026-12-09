@@ -15,6 +15,7 @@ from tests.api_generation.scenarios.client_not_modified import (
     cache_not_modified,
     declared_not_modified,
     declared_redirects,
+    paged_not_modified,
 )
 from tests.api_generation.support.client_generation import client_readme_report
 from tests.api_generation.support.client_runtime import client_copied_runtime_report, generated
@@ -122,6 +123,12 @@ def test_declared_not_modified_returns_none(tmp_path: Path, monkeypatch: pytest.
     """
     _isolate(tmp_path, monkeypatch)
     assert_output(generated("not-modified", "pydantic_v2.BaseModel", tmp_path / "package", declared_not_modified))
+
+
+def test_pager_stops_at_bodyless_page(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Raise an unexpected status failure when a pager's next page is a declared bodyless 304 or 204, in both modes."""
+    _isolate(tmp_path, monkeypatch)
+    assert_output(generated("not-modified", "pydantic_v2.BaseModel", tmp_path / "package", paged_not_modified))
 
 
 def test_declared_redirect_still_raises(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

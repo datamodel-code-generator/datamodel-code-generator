@@ -601,7 +601,8 @@ parameter is refused as any call's path value is when it makes its segment a dot
 
 The operation must declare exactly one success response with a body, with one JSON media type and a schema, read
 natively, so an operation that also declares another success status with a body is refused; a `204` or `304` it also
-declares has no body and is no page. The items pointer must name, through the
+declares has no body and is no page: when one arrives, the pager raises `APIStatusError` with reason
+`unexpected_status`, as for a status the operation does not declare. The items pointer must name, through the
 fields of the page's models, a JSON array whose items schema is `item_schema`. The cursor and each binding's selector
 must read a declared property or header, and a querystring or body target's pointer must name a property its schema
 declares, through `allOf` members and nullable `anyOf` or `oneOf` ones. The JSON types a cursor reads, other than null,
