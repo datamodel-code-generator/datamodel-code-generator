@@ -61,6 +61,14 @@ subclass-310	main/openapi/open_enums/open_enum_literals_beside_enum_options[subc
 use-type-alias	main/openapi/open_enums/open_enum_literals_beside_enum_options[use-type-alias].py
 [test_open_enum_literals_without_type]
 	main/openapi/open_enums/open_enum_literals_without_type.py
+[test_open_enums_responses]
+collapse-literal	main/openapi/open_enums/responses[collapse-literal].py
+dataclass	main/openapi/open_enums/responses[dataclass].py
+msgspec	main/openapi/open_enums/responses[msgspec].py
+pydantic-v2	main/openapi/open_enums/responses[pydantic-v2].py
+typeddict	main/openapi/open_enums/responses[typeddict].py
+[test_open_enums_responses_directory]
+	main/openapi/open_enums/responses_directory/
 [test_open_enums_turned_off_in_preset]
 command-line	main/openapi/open_enums/turned_off_in_preset[command-line].model.py
 pyproject	main/openapi/open_enums/turned_off_in_preset[pyproject].model.py	= main/openapi/open_enums/turned_off_in_preset[command-line].model.py

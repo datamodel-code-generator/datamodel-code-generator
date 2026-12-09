@@ -495,7 +495,7 @@ RESPONSES_OPTION_SETS = {
 
 @pytest.mark.parametrize("option_set", RESPONSES_OPTION_SETS)
 def test_open_enums_responses(output_file: Path, option_set: str) -> None:
-    """Open the enums only responses reach: in items, map values, oneOf members, allOf parents and subtypes.
+    """Open the enums only responses reach: components, in items, map values, oneOf members, allOf parents, subtypes.
 
     The enums of parameters, request bodies and of schemas both sides reach stay closed; a webhook body counts as a
     response, and a schema no operation reaches has no side.

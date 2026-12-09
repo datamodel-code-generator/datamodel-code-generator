@@ -1,0 +1,3 @@
+[
+  "/event enum null: invalid, model accepts"
+]

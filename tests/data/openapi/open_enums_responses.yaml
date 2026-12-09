@@ -88,6 +88,11 @@ components:
             - type: string
         shape:
           $ref: '#/components/schemas/Shape'
+        mood:
+          $ref: '#/components/schemas/Mood'
+    Mood:
+      type: string
+      enum: [happy, sad]
     NewPet:
       type: object
       required: [kind]
