@@ -1,7 +1,9 @@
 """Static scan of regex syntax: which patterns every engine runs alike, which need Python's ``re``, and conjunctions.
 
 The scan follows the Rust grammar and never reads the installed pydantic-core or the running Python, so the
-decisions made from it do not depend on the environment that generates. A leaf: the parser's keyword table
+decisions made from it do not depend on the environment that generates. Under ``--untrusted-input``
+(``PATTERN_SEARCH``) the strings the scan decides are searched with pydantic-core's engine, which finds there what
+every engine finds, and no schema pattern runs on Python's ``re``. A leaf: the parser's keyword table
 (``parser/_intersection.py``), the literal check (``_constraint_applicability.py``) and the backends read it.
 """
 
@@ -9,6 +11,7 @@ from __future__ import annotations
 
 import math
 import re
+from contextvars import ContextVar
 from functools import cache
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Literal, TypeAlias, cast
@@ -19,9 +22,10 @@ from datamodel_code_generator._python_syntax import holds_lone_surrogate
 from datamodel_code_generator._records import record
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Iterator, Mapping, Sequence
+    from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 
 __all__ = [
+    "PATTERN_SEARCH",
     "EngineRow",
     "PatternConjunction",
     "PatternEngine",
@@ -43,6 +47,8 @@ __all__ = [
     "read_pattern",
     "runs_on_default_engine",
     "scan_regex_syntax",
+    "schema_pattern_finds",
+    "searches_alike",
     "selects_python_engine",
 ]
 
@@ -51,6 +57,14 @@ EngineRow: TypeAlias = Literal["model", "adapter"]
 PatternEngine: TypeAlias = Literal["python", "surrogate", "default"]
 """What a pattern asks of the config that builds it (``pattern_engine``): ``python-re`` for its syntax, ``python-re``
 for a lone surrogate where the config's other patterns allow it (``selects_python_engine``), or the default engine."""
+
+PATTERN_SEARCH: Final[ContextVar[Callable[[str, str], bool] | None]] = ContextVar("pattern_search", default=None)
+"""The search of a schema's pattern in a string under ``--untrusted-input``, which ``Parser.parse`` sets for its run.
+
+It is pydantic-core's default engine, which searches in time linear in the string, so the generator runs no schema
+pattern on Python's ``re``, which backtracks: ``pattern_admits`` searches with it and ``schema_pattern_finds`` decides
+through ``pattern_admits``. None, as outside such a run, searches with Python's ``re``.
+"""
 
 _LOOKAROUND_PATTERN: Final = r"\(\?<?[=!]"
 _WHITE_SPACE_CHARACTERS = "\t-\r \x85\xa0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000"
@@ -1579,13 +1593,26 @@ def _reads_alike(pattern: str) -> bool:
     return structure.read_alike and all(position == 0 for position in structure.global_flags)
 
 
+def searches_alike(pattern: str) -> bool:
+    r"""Return whether pydantic-core's default engine can find a pattern in strings in place of ``re.search``.
+
+    It runs the pattern as written (``is_portable_pattern``), and every engine reads it alike (``_reads_alike``) or
+    Python's ``re`` rejects it on every Python (``python_rejects``), so that ``re.search`` decides no string. The
+    engines then differ only on a ``$`` before a final newline, which Python's ``re`` also matches there, and on the
+    characters beyond ASCII that ``\s \w \b`` read otherwise (``pattern_admits``).
+    """
+    return is_portable_pattern(pattern) and (_reads_alike(pattern) or python_rejects(pattern))
+
+
 def pattern_admits(pattern: str, value: str) -> bool | None:
     r"""Return whether a string meets a pattern, or None when no static rule certifies that every engine agrees.
 
     The pattern must read alike everywhere (``_reads_alike``), and a ``$`` is not decided on a string that ends with
     a newline (Python's ``$`` matches before it). A pattern Python cannot compile is never decided, nor is a string
     with non-ASCII characters against a pattern that uses ``\s \S \w \W \d \D \b \B``, which the engines define
-    differently beyond ASCII.
+    differently beyond ASCII. Under ``--untrusted-input`` pydantic-core's default engine searches the string
+    (``PATTERN_SEARCH``); it decides no pattern that may pass its size limit (``may_exceed_size_limit``) and no lone
+    surrogate in either, which that engine reads as U+FFFD.
     """
     if (
         not _reads_alike(pattern)
@@ -1593,7 +1620,24 @@ def pattern_admits(pattern: str, value: str) -> bool | None:
         or (not value.isascii() and _compiled(_NON_ASCII_CLASS_ESCAPE).search(pattern) is not None)
     ):
         return None
-    return _search(pattern, value)
+    if (search := PATTERN_SEARCH.get()) is None:
+        return _search(pattern, value)
+    if holds_lone_surrogate(pattern) or holds_lone_surrogate(value) or may_exceed_size_limit(pattern):
+        return None
+    return search(pattern, value)
+
+
+def schema_pattern_finds(pattern: str, value: str, *, uncompiled: bool) -> bool:
+    """Return whether the generated code finds a schema's pattern in a string, as ``re.search`` does.
+
+    ``uncompiled`` answers for a pattern Python's ``re`` cannot compile. Under ``--untrusted-input``
+    (``PATTERN_SEARCH``) only ``pattern_admits`` decides, and a string it leaves undecided counts as found, so the
+    decision keeps what the generated code checks.
+    """
+    if PATTERN_SEARCH.get() is not None:
+        return pattern_admits(pattern, value) is not False
+    found = _search(pattern, value)
+    return uncompiled if found is None else found
 
 
 @final

@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import json
+import warnings
 from typing import TYPE_CHECKING
 
 import pytest
+from pydantic import ValidationError
 
 from datamodel_code_generator import Error, GenerateConfig, generate, generate_dynamic_models, generate_dynamic_module
 from datamodel_code_generator.__main__ import Exit
@@ -337,6 +339,107 @@ def test_untrusted_input_dynamic_refuses_python_regex(schema: dict[str, object])
         model.model_validate({"code": "a" * 40 + "!"})
 
 
+SCHEMA_VALIDATOR_OPTIONS: dict[str, object] = {
+    "input_file_type": "jsonschema",
+    "formatters": ["builtin"],
+    "disable_timestamp": True,
+    "generate_schema_validators": True,
+}
+SCHEMA_VALIDATOR_SITES: dict[str, tuple[dict[str, object], tuple[object, ...], tuple[object, ...]]] = {
+    "pattern_sites": (
+        _object_schema(
+            {"id": {"type": "integer"}, "tags": {"type": "array", "contains": _string_schema("^x-")}},
+            patternProperties={
+                "^x-": {"type": "array", "items": {"type": "integer"}, "uniqueItems": True},
+                "secret": False,
+            },
+            additionalProperties={"type": "array", "uniqueItems": True},
+        ),
+        ({"id": 1, "tags": ["a", "x-b"], "x-a": [1, 2], "other": [1, 2]}, {"ax-": [1, 2]}),
+        (
+            {"tags": ["a", "b"]},
+            {"x-a": [1, 1]},
+            {"x-a": ["s"]},
+            {"my-secret-key": [1]},
+            {"other": [1, 1]},
+            {"ax-": [1, 1]},
+        ),
+    ),
+    "closed_paths": (
+        _object_schema(
+            {},
+            patternProperties={
+                "^x-": {"type": "array", "contains": {"const": 1}},
+                "^y-": {"const": 1},
+            },
+            additionalProperties=False,
+        ),
+        ({"x-a": [0, 1]}, {"y-a": 1}),
+        ({"x-a": [0]}, {"y-a": True}, {"y-a": 2}, {"z": 1}),
+    ),
+}
+"""Schemas whose validators select names and items by pattern, with payloads they accept and reject.
+
+The sites: a ``patternProperties`` key (``^x-``), a key no property may take (``secret``, found anywhere in the
+name), the values of the keys a pattern selects and of the other keys (``uniqueItems``, ``contains``, ``const``), a
+``contains`` pattern and a closed object.
+"""
+
+
+@pytest.mark.parametrize("case", SCHEMA_VALIDATOR_SITES)
+@pytest.mark.allow_direct_assert("the validators match with pydantic-core's engine and decide payloads as before")
+def test_untrusted_input_schema_validators_match_with_pydantic_core(case: str) -> None:
+    """Match names and items by pattern with pydantic-core's engine in the schema validators under untrusted_input.
+
+    Without the switch the validators match with ``re.search``, which backtracks; with it, with pydantic-core's
+    engine, which runs in linear time and searches the text as ``re.search`` does. Both accept and reject the same
+    payloads.
+    """
+    schema, accepted, rejected = SCHEMA_VALIDATOR_SITES[case]
+    assert "re.search(" in str(generate(schema, **SCHEMA_VALIDATOR_OPTIONS))
+    generated = generate(schema, untrusted_input=True, **SCHEMA_VALIDATOR_OPTIONS)
+    assert "re.search(" not in str(generated)
+    assert_output(generated, name="models")
+    for untrusted_input in (False, True):
+        config = GenerateConfig(formatters=[], generate_schema_validators=True, untrusted_input=untrusted_input)
+        model = generate_dynamic_models(schema, config=config, cache_size=0)["Model"]
+        for payload in accepted:
+            model.model_validate(payload)
+        for payload in rejected:
+            with pytest.raises(ValidationError):
+                model.model_validate(payload)
+
+
+SCHEMA_VALIDATOR_PYTHON_REGEX: dict[str, dict[str, object]] = {
+    "pattern_properties_key": _object_schema(
+        {"id": {"type": "integer"}}, patternProperties={"^(?!_)": {"type": "integer"}}
+    ),
+    "rejected_key": _object_schema({}, patternProperties={"(?<=_)secret": False}),
+    "contains": _object_schema({"tags": {"type": "array", "contains": _string_schema("^([\"']).*\\1$")}}),
+    "unique_items_key": _object_schema(
+        {}, patternProperties={"^[\\w-]{1,300}$": {"type": "array", "uniqueItems": True}}
+    ),
+    "class_bracket_key": _object_schema({}, patternProperties={"^[[A-Z0-9]{1,18}$": {"type": "integer"}}),
+    "spaced_repetition_key": _object_schema({}, patternProperties={"^[a-z]{2, 3}$": {"type": "integer"}}),
+}
+"""Schemas whose validators would select names or items with a pattern only Python's ``re`` reads as written: a
+lookahead key, a lookbehind key no property may take, a backreference in ``contains``, a key whose repetition is
+larger than pydantic-core's engine compiles, which also selects the values that must be unique, a key with a ``[``
+inside a class, which that engine reads as a nested class, and one with a spaced repetition, which it reads as a
+repetition and Python's ``re`` as text."""
+
+
+@pytest.mark.parametrize("case", SCHEMA_VALIDATOR_PYTHON_REGEX)
+@pytest.mark.allow_direct_assert("each refused output, without the switch, matches the pattern with re.search")
+def test_untrusted_input_schema_validators_refuse_python_regex(case: str) -> None:
+    """Refuse a schema whose validators would select names or items with a pattern only Python's ``re`` reads."""
+    schema = SCHEMA_VALIDATOR_PYTHON_REGEX[case]
+    assert "re.search(" in str(generate(schema, **SCHEMA_VALIDATOR_OPTIONS))
+    with pytest.raises(Error) as refused:
+        generate(schema, untrusted_input=True, **SCHEMA_VALIDATOR_OPTIONS)
+    assert_output(str(refused.value), name="refused")
+
+
 SIZE_LIMIT_DEPTH = 100
 """The most levels of nested objects and arrays a schema may have under --untrusted-input."""
 SIZE_LIMIT_NODES = 2_000_000
@@ -439,3 +542,110 @@ def test_untrusted_input_dynamic_refuses_deep_schema_before_hashing() -> None:
             _nested_array_schema(20_000), config=GenerateConfig(formatters=[], untrusted_input=True), cache_size=0
         )
     assert_output(str(refused.value))
+
+
+BACKTRACKING_KEY = "^(a+)+$"
+"""A pattern whose search with Python's ``re`` takes time exponential in the length of a run of ``a`` it fails on."""
+WORD_RUN_KEY = "^(\\w+)+$"
+"""The same with ``\\w``, which the engines read otherwise beyond ASCII, so no engine-neutral search decides it."""
+LONG_NAME = "a" * 40 + "!"
+LONG_WORD = "\u00e9" * 40 + "!"
+OVERSIZED_ID = "^[A-Z0-9]{1,100000}$"
+"""An identifier pattern whose repetition (from 87382 copies of its class) may pass pydantic-core's size limit."""
+NATURAL_NUMBER = {"type": "integer", "minimum": 0}
+
+
+def _pattern_map(name: str, pattern: str, value: dict[str, object]) -> dict[str, object]:
+    """Return an object with an integer property ``name`` and properties of schema ``value`` under ``pattern``."""
+    return {"type": "object", "properties": {name: {"type": "integer"}}, "patternProperties": {pattern: value}}
+
+
+def _pattern_union(tag: str, pattern: str) -> dict[str, object]:
+    """Return an object ``Model`` with a union of ``Cat`` and ``Dog`` whose mapping tags ``Cat``, of ``pattern``."""
+    return {
+        **_object_schema({
+            "pet": {
+                "oneOf": [{"$ref": "#/$defs/Cat"}, {"$ref": "#/$defs/Dog"}],
+                "discriminator": {"propertyName": "kind", "mapping": {tag: "#/$defs/Cat", "dog": "#/$defs/Dog"}},
+            }
+        }),
+        "$defs": {
+            name: {"type": "object", "properties": {"kind": kind}, "required": ["kind"]}
+            for name, kind in (("Cat", _string_schema(pattern)), ("Dog", {"type": "string"}))
+        },
+    }
+
+
+UNTRUSTED_PATTERN_DECISIONS: dict[str, tuple[dict[str, object], dict[str, object], tuple[str, ...]]] = {
+    "declared_value": (
+        _pattern_map(LONG_NAME, BACKTRACKING_KEY, NATURAL_NUMBER),
+        {"generate_schema_validators": True},
+        (),
+    ),
+    "declared_value_undecided": (
+        _pattern_map(LONG_WORD, WORD_RUN_KEY, NATURAL_NUMBER),
+        {"generate_schema_validators": True},
+        (),
+    ),
+    "declared_key": (
+        _pattern_map(LONG_NAME, BACKTRACKING_KEY, {"type": "string"}),
+        {"generate_schema_validators": True, "check_pattern_maps_strictly": True},
+        (),
+    ),
+    "declared_key_undecided": (
+        _pattern_map(LONG_WORD, WORD_RUN_KEY, {"type": "string"}),
+        {"generate_schema_validators": True, "check_pattern_maps_strictly": True},
+        (),
+    ),
+    "tag": (_pattern_union(LONG_NAME, BACKTRACKING_KEY), {"field_constraints": True}, ("of its tag field rejects",)),
+    "tag_undecided": (_pattern_union(LONG_WORD, WORD_RUN_KEY), {"field_constraints": True}, ()),
+    "literal": (
+        _object_schema({"code": {**_string_schema(BACKTRACKING_KEY), "enum": [LONG_NAME]}}),
+        {"omit_redundant_constraints": True},
+        ("no value satisfies every part",),
+    ),
+    "literal_oversized": (
+        _object_schema({"code": {**_string_schema(OVERSIZED_ID), "enum": ["order_1"]}}),
+        {"omit_redundant_constraints": True},
+        (),
+    ),
+    "literal_undecided": (
+        _object_schema({"code": {**_string_schema(WORD_RUN_KEY), "enum": [LONG_WORD]}}),
+        {"omit_redundant_constraints": True},
+        (),
+    ),
+}
+"""Schemas that make the generator decide whether a schema's pattern finds a string of the schema: a declared
+property name under a patternProperties key (``--generate-schema-validators``, by default and with
+``--check-pattern-maps-strictly``), a discriminator tag under its tag field's pattern (``--field-constraints``), and
+an enum value under its pattern (``--omit-redundant-constraints``). Each string of the others is a 40-character run
+the pattern fails on, whose search with Python's ``re`` would take hours; the ``undecided`` ones hold non-ASCII word
+characters, and ``oversized`` holds a pattern pydantic-core may refuse for its size, which no engine decides."""
+
+DECISION_WARNINGS = ("of its tag field rejects", "no value satisfies every part")
+"""The warnings that tell a tag or an enum value outside its pattern."""
+
+
+@pytest.mark.parametrize("case", UNTRUSTED_PATTERN_DECISIONS)
+@pytest.mark.allow_direct_assert("the warnings show which way the generator decided the pattern")
+def test_untrusted_input_decides_schema_patterns_with_pydantic_core(case: str) -> None:
+    """Decide whether a schema's pattern finds a string of the schema with pydantic-core's engine under untrusted_input.
+
+    The generator searches only where every engine agrees (``pattern_admits``), in linear time, and takes a string it
+    does not decide as found: the validators keep checking the declared property, the tag keeps its variant, and the
+    enum keeps its pattern.
+    """
+    schema, options, expected = UNTRUSTED_PATTERN_DECISIONS[case]
+    with warnings.catch_warnings(record=True) as records:
+        warnings.simplefilter("always")
+        generated = generate(
+            schema,
+            input_file_type="jsonschema",
+            formatters=["builtin"],
+            disable_timestamp=True,
+            untrusted_input=True,
+            **options,
+        )
+    assert_output(generated, name="models")
+    messages = [str(record.message) for record in records if record.category is UserWarning]
+    assert tuple(part for part in DECISION_WARNINGS if any(part in message for message in messages)) == expected

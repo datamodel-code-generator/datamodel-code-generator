@@ -265,6 +265,7 @@ from datamodel_code_generator.model.runtime_validation import (
     UniqueItemsRule,
     _is_internal_schema_runtime_validation,
     _make_internal_schema_runtime_validation,
+    _record_pattern_matcher,
 )
 from datamodel_code_generator.model.runtime_validation import (
     IndependentDeclaredPatternPropertiesRule as IndependentDeclaredPatternPropertiesRule,
@@ -2235,12 +2236,15 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             if all(keep_names(input_names) for input_names, _ in rule.condition)
         ]
 
-        target = _make_internal_schema_runtime_validation(
-            pattern_properties=pattern_properties,
-            required_groups=required_groups,
-            conditional_required=conditional_required,
-            property_count=source.property_count,
-            unique_items=[],
+        target = _record_pattern_matcher(
+            _make_internal_schema_runtime_validation(
+                pattern_properties=pattern_properties,
+                required_groups=required_groups,
+                conditional_required=conditional_required,
+                property_count=source.property_count,
+                unique_items=[],
+            ),
+            matches_with_pydantic_core=self.untrusted_input,
         )
         target.conditional_bounds = [
             bounds_rule
@@ -4402,7 +4406,9 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
     def _schema_runtime_validation(self, reference_path: str) -> SchemaRuntimeValidation:
         runtime_validation = self.extra_template_data[reference_path].get("schema_runtime_validation")
         if not _is_internal_schema_runtime_validation(runtime_validation):
-            runtime_validation = _make_internal_schema_runtime_validation()
+            runtime_validation = _record_pattern_matcher(
+                _make_internal_schema_runtime_validation(), matches_with_pydantic_core=self.untrusted_input
+            )
             self.extra_template_data[reference_path]["schema_runtime_validation"] = runtime_validation
         return runtime_validation
 

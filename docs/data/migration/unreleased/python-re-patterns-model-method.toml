@@ -2,9 +2,9 @@
 id = "python-re-patterns-model-method"
 category = "api"
 title = "Model method that names the patterns validation matches with Python's re"
-summary = "DataModel.patterns_matched_with_python_re yields each pattern that validating the model matches with Python's re, with the field and type that write it: the patterns the fields compile with re.compile, and for Pydantic models the patterns of a config that selects python-re and those the schema validators' adapters build with it. --untrusted-input refuses output where it yields one. Nothing is removed or changed."
-refs = ["#7931"]
-decision = ["#7931"]
+summary = "DataModel.patterns_matched_with_python_re yields each pattern that validating the model matches with Python's re, with the field and type that write it: the patterns the fields compile with re.compile, and for Pydantic models the patterns of a config that selects python-re, those the schema validators' adapters build with it, and those the schema validators match names and items with: every one where they use re.search, and under --untrusted-input, where they use pydantic-core's engine, those that engine cannot compile or reads otherwise than Python's re. --untrusted-input refuses output where it yields one. Nothing is removed or changed."
+refs = ["#7931", "#7932"]
+decision = ["#7931", "#7932"]
 source = "release-note"
 kind = "python-api"
 action = "review"
