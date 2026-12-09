@@ -5070,6 +5070,7 @@ an open enum written as an Enum class keeps its class on the base the map names 
 
 **Option relationships:**
 
+- **Requires:** When `--open-enums=responses`, [`--input-file-type`](base-options.md#input-file-type) = `openapi` - `--open-enums responses` reads the operations of an OpenAPI document, so it requires an OpenAPI input, given by `--input-file-type openapi` or detected.
 - **Requires:** When `--open-enums=responses`, [`--read-refs-in-their-resources`](base-options.md#read-refs-in-their-resources) enabled - `--open-enums responses` on a directory or list input requires `--read-refs-in-their-resources`.
 
 !!! tip "Usage"

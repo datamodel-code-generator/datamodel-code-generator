@@ -300,6 +300,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator.parser._field_rows import FieldAliasRow, FieldFacts, FieldIdentity, FieldRow
     from datamodel_code_generator.parser._phases import DecisionPass
     from datamodel_code_generator.parser._schema_graph import SchemaGraphBuilder
+    from datamodel_code_generator.parser._usage_sides import UsageSides
     from datamodel_code_generator.parser.generation import GraphBuilder
 
 
@@ -1113,6 +1114,9 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
         """The definitions parsed as their ``$ref`` alone whose users a model that named them took, so that its root
         names itself, by the path of that model: the name and path of each, from the one it named."""
         self._recursion_facts: RecursionFacts = _NO_RECURSION
+        self._usage_sides: UsageSides = {}
+        """The sides of the operations of the input that reach each schema, final before the first schema is parsed
+        (``OpenAPIParser.parse_raw`` under ``--open-enums responses``); empty, no side known, elsewhere."""
         self._quotes_hidden_types = False
 
         self.keyword_only = config.keyword_only

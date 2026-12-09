@@ -2,9 +2,10 @@ exit status 0
 fact RenderFact.PLANS
   freezes at B1 (facts-final)
   final after its last declared writer: write_plain_aliases_for_recursive_models (MODULES)
-  the tables disagree: ATTRIBUTE_FACTS rows say CROSS_MODULE, MODULES, SETTLE, the last writer of PASS_DECLS runs in MODULES
+  the tables disagree: ATTRIBUTE_FACTS rows say CROSS_MODULE, MODULES, PARSE, SETTLE, the last writer of PASS_DECLS runs in MODULES
   read by 6 passes, first delete_duplicate_models (STRUCTURE), last render_modules (RENDER)
-  attribute rows (4):
+  attribute rows (5):
+    Parser._usage_sides fact, final after PARSE, frozen at B1; store ops: -
     Parser._tag_plan fact, final after CROSS_MODULE, frozen at B1; store ops: -
     Parser._recursion_facts fact, final after MODULES, frozen at B1; store ops: -
     Parser._reuse_groups fact, final after SETTLE, frozen at B1; store ops: -

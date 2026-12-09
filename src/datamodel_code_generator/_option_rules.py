@@ -109,9 +109,10 @@ class OptionRelation:
 
     ``pair`` reads as the reference does; its ``message``, ``value`` and ``when`` are the reference's, and a conflict
     is stated from the other option too, with ``other_message``. Where ``applies`` holds for the config of the stage
-    and the run's record (at the stage ``parser-options``, the run's input), the run shows ``text`` (else the
-    message), formatted with the config: ``error`` raises the package's ``Error``, ``value-error`` a ``ValueError``
-    (pydantic's invalid configuration), ``refuse`` prints it and refuses the run, ``warn`` prints it and goes on.
+    and the run's record (at the stage ``parser-options``, the run's input as its preparation leaves it), the run shows
+    ``text`` (else the message), formatted with the config and the record: ``error`` raises the package's ``Error``,
+    ``value-error`` a ``ValueError`` (pydantic's invalid configuration), ``refuse`` prints it and refuses the run,
+    ``warn`` prints it and goes on.
     """
 
     pair: tuple[str, Literal["requires", "conflicts"], str]
@@ -269,15 +270,28 @@ OPTION_RELATIONS: Final[tuple[OptionRelation, ...]] = (
         text="union_mode is only supported for pydantic_v2.BaseModel",
     ),
     OptionRelation(
+        ("--open-enums", "requires", "--input-file-type"),
+        "`--open-enums responses` reads the operations of an OpenAPI document, so it requires an OpenAPI input, "
+        "given by `--input-file-type openapi` or detected.",
+        value=InputFileType.OpenAPI.value,
+        when=OpenEnums.Responses.value,
+        stage="parser-options",
+        applies=lambda config, record: (
+            config.open_enums is OpenEnums.Responses and record.input_file_type is not InputFileType.OpenAPI
+        ),
+        text="--open-enums responses reads the operations of an OpenAPI document; the input is "
+        "{record.input_file_type.value}",
+    ),
+    OptionRelation(
         ("--open-enums", "requires", "--read-refs-in-their-resources"),
         "`--open-enums responses` on a directory or list input requires `--read-refs-in-their-resources`.",
         value=True,
         when=OpenEnums.Responses.value,
         stage="parser-options",
-        applies=lambda config, input_: (
+        applies=lambda config, record: (
             config.open_enums is OpenEnums.Responses
             and not config.read_refs_in_their_resources
-            and _several_documents(input_)
+            and _several_documents(record.input_)
         ),
         text="--open-enums responses on a directory or list input requires --read-refs-in-their-resources: the "
         "operations of every input are read before the first is parsed",
@@ -297,7 +311,7 @@ def _check_relation(row: OptionRelation, config: Any, record: Any) -> bool:
     """Act on one row where it applies to the config and the record; return whether it printed its refusal."""
     if row.applies is None or not row.applies(config, record):
         return False
-    text = cast("str", row.text or row.message).format(config=config)
+    text = cast("str", row.text or row.message).format(config=config, record=record)
     match row.action:
         case "value-error":
             raise ValueError(text)

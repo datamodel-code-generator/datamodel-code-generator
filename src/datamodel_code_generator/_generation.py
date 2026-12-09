@@ -94,7 +94,6 @@ from datamodel_code_generator.enums import (
     JsonSchemaVersion,
     OpenAPIScope,
     OpenAPIVersion,
-    OpenEnums,
     ProtobufVersion,
     SchemaValidatorType,
     TargetPydanticVersion,
@@ -1037,7 +1036,7 @@ def _prepare_parser_common_options(
     from datamodel_code_generator._option_rules import check_option_relations  # noqa: PLC0415
 
     config, input_, input_file_type = prepared.config, prepared.input_, prepared.input_file_type
-    check_option_relations("parser-options", config, input_)
+    check_option_relations("parser-options", config, prepared)
     default_field_extras = None if config.union_mode is None else {"union_mode": config.union_mode}
 
     generate_schema_validators = _uses_pydantic_v2_schema_validator(config)
@@ -1779,11 +1778,6 @@ def _prepare_generation_input(  # noqa: PLR0912, PLR0914, PLR0915
     with _warn_on_input_string_path_failure(input_), _decoding_from(decoded_input):
         input_text = _normalize_raw_input(input_, input_text, input_file_type, config, read_once_data)
 
-    if config.open_enums is OpenEnums.Responses and input_file_type is not InputFileType.OpenAPI:
-        msg = (
-            f"--open-enums responses reads the operations of an OpenAPI document; the input is {input_file_type.value}"
-        )
-        raise Error(msg)
     if input_file_type == InputFileType.MCPTools:
         with _warn_on_input_string_path_failure(input_):
             source_override, input_file_type, skip_root_model = _convert_mcp_tools(
