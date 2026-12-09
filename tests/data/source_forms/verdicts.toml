@@ -3532,6 +3532,7 @@
 "extents/skippable_segments" = "finding: reaches Holder"
 "extents/typing_only_parts" = "finding: reaches Base"
 "imports/a6_conditional_bindings" = "finding: reaches _BaseModel"
+"imports/lazy_import" = "no finding: no module-level type alias, class or assignment"
 "imports/submodule_and_parent_packages" = "no finding: no module-level type alias, class or assignment"
 "references/a6_late_module_writes" = "no finding: no module-level type alias, class or assignment"
 "references/a6_lazy_exports" = "finding: reaches _values.py:Base _values.py:LIMIT _values.py:Other _values.py:Remote table.py:Public table.py:_TABLE table.py:__all__"
