@@ -1553,8 +1553,8 @@ class _XMLSchemaConverter:
     def _builtin_qname(self, qname: str, element: ET.Element) -> tuple[bool, QNameKey]:
         """Return whether a qname names a built-in type, and the key of the type it resolves to.
 
-        A name in the XML Schema namespace does, and so does an unprefixed name of a built-in type that no type of
-        the schema declares.
+        A name in the XML Schema namespace does, and so does a name in no namespace (written without a prefix where
+        no default namespace is declared) of a built-in type that no type of the schema declares.
         """
         namespace = self._qname_namespace(qname, element)
         key = self._resolve_key(qname, self.simple_types, self.complex_types, element=element)
@@ -1580,10 +1580,15 @@ class _XMLSchemaConverter:
         return schema
 
     def _qname_namespace(self, qname: str, element: ET.Element) -> str | None:
-        if ":" not in qname:
-            return None
-        prefix = qname.split(":", maxsplit=1)[0]
-        return self._namespaces_for(element).get(prefix)
+        """Return the namespace of a QName written on ``element``.
+
+        XML Schema 1.0 Part 1, section 3.15.3, "QName Interpretation": a prefix stands for the namespace bound to it
+        where the name is written, and a name without a prefix is in the default namespace declared there (clause
+        2.2.1). Where no default namespace is declared, or ``xmlns=""`` undeclares it (Namespaces in XML 1.0, section
+        6.2), the name is in no namespace (clause 2.2.2).
+        """
+        prefix = qname.split(":", maxsplit=1)[0] if ":" in qname else ""
+        return self._namespaces_for(element).get(prefix) or None
 
     def _qname_key(self, qname: str, element: ET.Element) -> QNameKey:
         return (self._qname_namespace(qname, element), _local_name(qname))
