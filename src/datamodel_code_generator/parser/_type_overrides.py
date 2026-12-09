@@ -566,9 +566,9 @@ def written_members(data_types: Iterable[DataType], visited: frozenset[int] = fr
     A node that writes nothing of its own and holds one member is written as that member; the members of a union at its
     top level are spread. A reference to a root model or a type alias is written as the type the model holds, each
     model once along a path (``visited``, the ids of the models followed), so an alias that names itself ends. A
-    container is one member, also one that an annotation spells (``--type-overrides`` ``list[int]`` or
-    ``dict[str, int]``), which is written as a node of its slot holding the type of its items or values
-    (``_spelled_container``).
+    container is one member. A union an annotation spells (``--type-overrides`` ``int | list[int]``) is spread too, and
+    a container it holds or spells alone (``list[int]``, ``dict[str, int]``) is written as a node of its slot holding
+    the type of its items or values (``_spelled_types``).
     """
     for data_type in data_types:
         if members := _union_members(member := _written_member(data_type)):
@@ -576,7 +576,7 @@ def written_members(data_types: Iterable[DataType], visited: frozenset[int] = fr
         elif (held := _held_model(member)) is not None and id(held) not in visited:
             yield from written_members((held.fields[0].data_type,), visited | {id(held)})
         else:
-            yield member if (container := _spelled_container(member)) is None else container
+            yield from _spelled_types(member) or (member,)
 
 
 def _held_model(data_type: DataType) -> DataModel | None:
@@ -630,27 +630,32 @@ def _spelled_members(annotation: str | PythonTypeExpr) -> dict[str, PythonTypeEx
             return leaf
         return PythonTypeQualifiedName(tuple(dotted_name(leaf.import_from, leaf.import_name).split(".")))
 
-    if not isinstance(annotation, str):
-        parsed = rewrite_python_type_expr(annotation, imported)
-    elif (parsed := _parse_override_annotation(annotation)) is None:
-        return {annotation: None}
+    if isinstance(annotation, str):
+        text, parsed = annotation, _parse_override_annotation(annotation)
+    else:
+        text, parsed = "", rewrite_python_type_expr(annotation, imported)
     spelled: dict[str, PythonTypeExpr | None] = {}
     pending = [parsed]
     while pending:
-        if is_union_python_type_expr(member := pending.pop()):
-            pending.extend(python_type_expr_arguments(member))
+        if (member := pending.pop()) is not None and is_union_python_type_expr(member):
+            pending.extend(reversed(python_type_expr_arguments(member)))
         else:
-            spelled[render_python_type_expr(member)] = member
+            spelled[text if member is None else render_python_type_expr(member)] = member
     spelled.pop("None", None)
     return spelled
 
 
-def _spelled_container(member: DataType) -> DataType | None:
-    """Return the container an annotation of ``member`` spells, such as ``--type-overrides`` ``list[int]``, as a node.
+def _spelled_types(member: DataType) -> tuple[DataType, ...]:
+    """Return the members of the union an annotation of ``member`` spells, as nodes, where it spells a container or two.
 
-    The node is in the slot of the container class (``GIVEN_CONTAINERS``) and holds one member, spelled by the type of
-    its items or values, so ``written_members`` of the items and values read it. None for a member that spells no such
-    container, or a tuple, whose items have each their own type.
+    A ``--type-overrides`` value such as ``list[int]``, ``int | list[int]`` or ``list[int] | list[str]`` is read
+    member by member, in written order, as a union of the schema is (``_spelled_members``: a nested union is spread,
+    ``None`` left out). A container (``GIVEN_CONTAINERS``: ``list[int]``, ``dict[str, int]``) is a node in the slot
+    of its class holding one member, spelled by the type of its items or values, so ``written_members`` of the items
+    and values read it. Any other member is a node of its text, which ``written_classes`` reads as the class it names:
+    a builtin or a class of ``_WRITTEN_CLASSES`` (``int``, ``pydantic.StrictInt``), or no class, such as a tuple,
+    whose items have each their own type, an ``Annotated`` or ``Literal`` type, ``typing.Any`` or a class of the
+    user's. Empty for a member that spells one member that is no such container, which is read as itself.
     """
     from datamodel_code_generator._python_type_annotation import (  # noqa: PLC0415
         python_type_expr_arguments,
@@ -664,14 +669,18 @@ def _spelled_container(member: DataType) -> DataType | None:
         or member in CONTAINERS
         or (annotation := _annotation_of(member)) is None
     ):
-        return None
-    if len(spelled := _spelled_members(annotation)) != 1 or (expression := next(iter(spelled.values()))) is None:
-        return None
-    given = GIVEN_CONTAINERS.get(python_type_expr_base_name(expression))
-    if given is None or given.variadic or not (arguments := python_type_expr_arguments(expression)):
-        return None
-    held = type(member)(type=render_python_type_expr(arguments[-1]))
-    return type(member)(**{CONTAINER_FLAGS[given.slot]: True}, data_types=[held])
+        return ()
+    node = type(member)
+    spelled: list[DataType] = []
+    for text, expression in _spelled_members(annotation).items():
+        given = None if expression is None else GIVEN_CONTAINERS.get(python_type_expr_base_name(expression))
+        arguments = () if expression is None else python_type_expr_arguments(expression)
+        if given is None or given.variadic or not arguments:
+            spelled.append(node(type=text))
+        else:
+            held = node(type=render_python_type_expr(arguments[-1]))
+            spelled.append(node(**{CONTAINER_FLAGS[given.slot]: True}, data_types=[held]))
+    return tuple(spelled) if len(spelled) > 1 or any(item in CONTAINERS for item in spelled) else ()
 
 
 def apply_override_to_field(parser: TypeOverridesHost, field: DataModelFieldBase, override_import: Import) -> None:

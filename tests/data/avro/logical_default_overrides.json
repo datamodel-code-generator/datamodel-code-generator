@@ -221,5 +221,19 @@
       "Trip.dayOrDays": "pydantic.StrictInt | None"
     },
     "args": []
+  },
+  {
+    "name": "annotation_unions",
+    "fixture": "container_override_logical_defaults",
+    "model": "Trip",
+    "overrides": {
+      "Trip.days": "list[int] | list[str]",
+      "Trip.byName": "dict[str, int] | dict[str, str]",
+      "Trip.dayOrDays": "int | list[int]"
+    },
+    "args": [
+      "--type-mappings",
+      "date=integer"
+    ]
   }
 ]

@@ -208,6 +208,8 @@ cli	main/avro/main_avro/avro_namespace_reference_precedence[cli].py	= main/avro/
 [test_avro_overridden_logical_defaults]
 annotation_classes	main/avro/main_avro/avro_overridden_logical_defaults[annotation_classes].py
 annotation_classes	main/avro/main_avro/avro_overridden_logical_defaults[annotation_classes].runtime.txt
+annotation_unions	main/avro/main_avro/avro_overridden_logical_defaults[annotation_unions].py
+annotation_unions	main/avro/main_avro/avro_overridden_logical_defaults[annotation_unions].runtime.txt
 decimal	main/avro/main_avro/avro_overridden_logical_defaults[decimal].py
 decimal	main/avro/main_avro/avro_overridden_logical_defaults[decimal].runtime.txt
 decimal_class_name	main/avro/main_avro/avro_overridden_logical_defaults[decimal_class_name].auxiliary.txt
