@@ -5,9 +5,9 @@
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Literal
+from typing import Dict, Literal
 
-from pydantic import BaseModel, Field, RootModel
+from pydantic import BaseModel, ConfigDict, Field, RootModel
 
 
 class Kind(StrEnum):
@@ -84,6 +84,10 @@ class Unused(StrEnum):
     right = 'right'
 
 
+class Level(RootModel[Literal['low', 'high'] | str]):
+    root: Literal['low', 'high'] | str
+
+
 class Person(Named):
     role: Literal['owner', 'sitter'] | str | None = None
 
@@ -91,6 +95,16 @@ class Person(Named):
 class PetEvent(BaseModel):
     event: Literal['created', 'deleted'] | str | None = None
     ack: Ack | None = None
+
+
+class Settings(BaseModel):
+    model_config = ConfigDict(
+        extra='allow',
+    )
+    __annotations__ = {
+        '__pydantic_extra__': Dict[str, Level],
+    }
+    theme: str | None = None
 
 
 class Pet(BaseModel):

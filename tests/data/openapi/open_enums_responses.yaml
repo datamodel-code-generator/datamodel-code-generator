@@ -47,6 +47,15 @@ paths:
           $ref: '#/components/callbacks/OnAdopt'
   /tags:
     $ref: '#/components/pathItems/Tags'
+  /settings:
+    get:
+      responses:
+        '200':
+          description: The settings.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Settings'
 webhooks:
   petEvent:
     post:
@@ -211,3 +220,13 @@ components:
     Unused:
       type: string
       enum: [left, right]
+    Settings:
+      type: object
+      properties:
+        theme:
+          type: string
+      additionalProperties:
+        $ref: '#/components/schemas/Level'
+    Level:
+      type: string
+      enum: [low, high]

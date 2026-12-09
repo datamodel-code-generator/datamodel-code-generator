@@ -83,6 +83,15 @@ class Unused(StrEnum):
     right = 'right'
 
 
+class Settings(Struct):
+    theme: str | UnsetType = UNSET
+
+
+class Level(StrEnum):
+    low = 'low'
+    high = 'high'
+
+
 class Person(Named):
     role: Literal['owner', 'sitter'] | str | UnsetType = UNSET
 

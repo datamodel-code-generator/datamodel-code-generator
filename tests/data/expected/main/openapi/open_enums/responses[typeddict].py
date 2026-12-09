@@ -4,7 +4,9 @@
 
 from __future__ import annotations
 
-from typing import Literal, NotRequired, TypeAlias, TypedDict
+from typing import Literal, NotRequired, TypeAlias
+
+from typing_extensions import TypedDict
 
 Kind: TypeAlias = Literal['cat', 'dog']
 
@@ -55,6 +57,9 @@ class Ack(TypedDict):
 Unused: TypeAlias = Literal['left', 'right']
 
 
+Level: TypeAlias = Literal['low', 'high'] | str
+
+
 class Person(Named):
     role: NotRequired[Literal['owner', 'sitter'] | str]
 
@@ -62,6 +67,10 @@ class Person(Named):
 class PetEvent(TypedDict):
     event: NotRequired[Literal['created', 'deleted'] | str]
     ack: NotRequired[Ack]
+
+
+class Settings(TypedDict, extra_items=Level):
+    theme: NotRequired[str]
 
 
 class Pet(TypedDict):

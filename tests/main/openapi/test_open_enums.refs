@@ -64,6 +64,7 @@ use-type-alias	main/openapi/open_enums/open_enum_literals_beside_enum_options[us
 [test_open_enums_responses]
 collapse-literal	main/openapi/open_enums/responses[collapse-literal].py
 dataclass	main/openapi/open_enums/responses[dataclass].py
+include-paths	main/openapi/open_enums/responses[include-paths].py
 msgspec	main/openapi/open_enums/responses[msgspec].py
 pydantic-v2	main/openapi/open_enums/responses[pydantic-v2].py
 typeddict	main/openapi/open_enums/responses[typeddict].py
@@ -71,6 +72,8 @@ typeddict	main/openapi/open_enums/responses[typeddict].py
 	main/openapi/open_enums/responses_directory/
 [test_open_enums_responses_unknown_in_another_document]
 	main/openapi/open_enums/responses_unknown_in_another_document.py
+[test_open_enums_responses_unreadable_references]
+	main/openapi/open_enums/responses_unreadable_references.py
 [test_open_enums_turned_off_in_preset]
 command-line	main/openapi/open_enums/turned_off_in_preset[command-line].model.py
 pyproject	main/openapi/open_enums/turned_off_in_preset[pyproject].model.py	= main/openapi/open_enums/turned_off_in_preset[command-line].model.py

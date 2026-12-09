@@ -1,0 +1,35 @@
+openapi: 3.1.0
+info:
+  title: Usage sides of enums where a reference leads nowhere the walk can read
+  version: 1.0.0
+paths:
+  /pets:
+    get:
+      responses:
+        '200':
+          description: The pets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pet'
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: 'archive.yaml#/components/schemas/NewPet'
+      responses:
+        '201':
+          description: Created.
+components:
+  schemas:
+    Pet:
+      allOf:
+        - $ref: 'common.yaml#/components/schemas/Entity'
+        - type: object
+          properties:
+            kind:
+              type: string
+              enum: [cat, dog]
+            owner:
+              $ref: '#/components/schemas/Owner'

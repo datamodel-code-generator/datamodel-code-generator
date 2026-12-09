@@ -497,6 +497,15 @@ RESPONSES_OPTION_SETS = {
         "--enum-field-as-literal",
         "all",
     ),
+    "include-paths": (
+        "--output-model-type",
+        "pydantic_v2.BaseModel",
+        "--openapi-scopes",
+        "schemas",
+        "paths",
+        "--openapi-include-paths",
+        "/pets",
+    ),
 }
 
 
@@ -506,7 +515,9 @@ def test_open_enums_responses(output_file: Path, option_set: str) -> None:
 
     The enums of parameters, request bodies and of schemas both sides reach stay closed; a webhook or callback body
     counts as a response, a callback response as a request, and a schema no operation reaches has no side. A path item
-    or callback that is a ``$ref`` is read where it points: ``Tag`` and ``Ack`` stay closed.
+    or callback that is a ``$ref`` is read where it points: ``Tag`` and ``Ack`` stay closed. A TypedDict
+    writes the type of the additional properties of ``Settings`` as its ``extra_items``, so ``Level`` opens; under
+    ``--openapi-include-paths`` only the operations of the paths it selects are read, so ``/tags`` sends no ``Tag``.
     """
     run_main_and_assert(
         input_path=RESPONSE_SIDES,
@@ -527,6 +538,30 @@ def test_open_enums_responses_unknown_in_another_document(output_file: Path) -> 
         output_path=output_file,
         input_file_type="openapi",
         extra_args=[*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+    )
+
+
+@pytest.mark.filterwarnings("ignore:Unresolved local \\$ref '#/components/schemas/Owner'")
+def test_open_enums_responses_unreadable_references(output_file: Path) -> None:
+    """Read the sides of the schemas that can be read, leaving a reference that leads nowhere to the parse.
+
+    A request body in a document that is not there (``archive.yaml``), a ``$ref`` to a schema the document lacks
+    (``Owner``) and an allOf parent that ``--external-ref-mapping`` maps to an import (``Entity``) name no schema the
+    walk can read; the enum ``Pet`` types stays response-only and opens.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "open_enums_responses_unreadable" / "api.yaml",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[
+            *COMMON,
+            "--open-enums",
+            "responses",
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--external-ref-mapping",
+            "common.yaml=mypackage.shared.models",
+        ],
     )
 
 

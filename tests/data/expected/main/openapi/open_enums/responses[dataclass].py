@@ -91,6 +91,16 @@ class Unused(StrEnum):
 
 
 @dataclass
+class Settings:
+    theme: str | None = None
+
+
+class Level(StrEnum):
+    low = 'low'
+    high = 'high'
+
+
+@dataclass
 class Person(Named):
     role: Literal['owner', 'sitter'] | str | None = None
 
