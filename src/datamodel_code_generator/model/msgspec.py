@@ -112,6 +112,7 @@ from datamodel_code_generator.types import (
     NONE,
     DataType,
     Types,
+    _annotated_alias_value,
     _copy_data_type,
     _is_value_literal,
     _qualified_type_path,
@@ -2215,6 +2216,22 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         if not self.use_annotated or (plan := self._render_plan()).annotated_call is None:
             return None
         return cast("DataType", plan.written_type).type_hint
+
+    @override
+    def _alias_whole_value(self) -> DataType | None:
+        """Return the value a type alias of the field writes: ``Annotated`` with the ``Meta()`` call, else None.
+
+        It is the value ``annotated`` writes where the field has one: over the type without its top-level None, which
+        it writes around ``Annotated`` (``_annotated_union_data_type``); else the one of the field's ``field``.
+        """
+        if self.annotated and (call := self._render_plan().annotated_call) is not None:
+            return _annotated_alias_value(
+                self._annotated_base_data_type(),
+                _meta_call_text(call),
+                (IMPORT_MSGSPEC_META,),
+                optional=self._field_has_top_level_none(),
+            )
+        return super()._alias_whole_value()
 
     @property
     @override

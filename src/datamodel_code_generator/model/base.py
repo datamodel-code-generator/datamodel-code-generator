@@ -163,6 +163,7 @@ from datamodel_code_generator.types import (
     NONE,
     DataType,
     Nullable,
+    _annotated_alias_value,
     _copy_data_type,
     _hint_null,
     chain_as_tuple,
@@ -1378,6 +1379,17 @@ class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
     def annotated(self) -> str | None:
         """Get the Annotated type hint content, if any."""
         return None
+
+    def _alias_whole_value(self) -> DataType | None:
+        """Return the value a type alias of the field writes where it writes ``Annotated`` around its type, else None.
+
+        TypeAliasAnnotation.jinja2 writes the field's ``annotated`` where it has one, else ``Annotated[<hint>,
+        <field>]`` where it writes a ``field``; the value holds a copy of the type (``_annotated_alias_value``). A field
+        of this class writes no ``annotated``.
+        """
+        if not (field := self.field):
+            return None
+        return _annotated_alias_value(self.data_type, field, self._call_imports(self._render_plan()))
 
     @property
     def needs_annotated_import(self) -> bool:

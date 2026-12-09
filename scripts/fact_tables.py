@@ -876,6 +876,20 @@ ATTRIBUTE_FACTS: tuple[AttributeFact, ...] = (
         access=Access.DICT_KEY,
     ),
     AttributeFact(
+        "_AliasAnnotatedValue",
+        "annotation",
+        FactKind.PRESENTATION,
+        (RenderFact.HINT_BODY_TYPES,),
+        Phase.RENDER_PREPARATION,
+    ),
+    AttributeFact(
+        "_AliasAnnotatedValue",
+        "annotation_imports",
+        FactKind.PRESENTATION,
+        (RenderFact.HINT_BODY_TYPES,),
+        Phase.RENDER_PREPARATION,
+    ),
+    AttributeFact(
         "DataModelFieldBase",
         "_forced_field_assignment",
         FactKind.PRESENTATION,
