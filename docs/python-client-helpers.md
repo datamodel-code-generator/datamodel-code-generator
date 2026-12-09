@@ -642,7 +642,7 @@ and `options`, sends the create request, and returns a handle of the long-runnin
     def start(
         self,
         *,
-        body: models.JobRequest,
+        body: models.JobRequest | Mapping[str, object],
         media_type: Literal['application/json'] | None = None,
         poll_options: PollOptions | None = None,
         options: RequestOptions | None = None,
@@ -1301,7 +1301,7 @@ one is awaited once and returns the stream:
         state: JSONValue,
         *,
         criteria: dict[str, str] | UNSET = UNSET,
-        body: models.FeedQuery,
+        body: models.FeedQuery | Mapping[str, object],
         media_type: Literal['application/json'] | None = None,
         stream_options: StreamOptions | None = None,
         options: RequestOptions | None = None,
