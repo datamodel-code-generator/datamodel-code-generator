@@ -62,3 +62,6 @@ GetMovedResponse: TypeAlias = models.Item
 
 
 GetRedirectedResponse: TypeAlias = models.Item
+
+
+GetRangedResponse: TypeAlias = models.Item | None

@@ -463,10 +463,7 @@ class Planner:
         if setting is not None and setting.runtime.idempotency is not None:
             self._idempotency_header(operation, setting, parameters, security)
         configured = () if runtime is None else runtime.success_statuses
-        success_statuses = _success_statuses(operation, configured)
-        responses = tuple(
-            self.response(operation, declaration, success_statuses) for declaration in operation.responses
-        )
+        responses = tuple(self.response(operation, declaration, configured) for declaration in operation.responses)
         self.check_statuses(operation, responses, configured)
         return OperationSpec(
             contract=operation,
@@ -479,7 +476,7 @@ class Planner:
             body=body,
             responses=responses,
             servers=self.servers(operation),
-            success_statuses=success_statuses,
+            success_statuses=_success_statuses(responses, configured),
             request_id_header=None if runtime is None else runtime.request_id_header,
             response_media_type=self.response_media(operation, responses, setting),
             description=None if setting is None else setting.description,
@@ -1058,7 +1055,7 @@ class Planner:
         return media
 
     def response(
-        self, operation: OperationContract, declaration: WireDeclaration, success_statuses: tuple[int, ...]
+        self, operation: OperationContract, declaration: WireDeclaration, configured: tuple[int, ...]
     ) -> ResponseSpec:
         """Plan one declared response and classify it as a possible success or error."""
         status = declaration.name or ""
@@ -1077,7 +1074,7 @@ class Planner:
             status=status,
             media=self.media_list(operation, declaration, request=False),
             headers=headers,
-            success=_success(status, success_statuses),
+            success=_success(status, configured),
             error=_error(status),
             bodyless=response_bodyless(operation, status),
         )
@@ -1209,20 +1206,31 @@ def _default(use: TypeUseBinding | None, argument: TypeView | None) -> LiteralSc
     return literal if literal is not None and literal.kind in _DEFAULTS.get(scalar.name, ()) else None
 
 
-def _success_statuses(operation: OperationContract, configured: tuple[int, ...]) -> tuple[int, ...]:
-    """Return the non-2xx statuses an operation's calls take as a success: the configured ones and a declared 304.
+def _success_statuses(responses: tuple[ResponseSpec, ...], configured: tuple[int, ...]) -> tuple[int, ...]:
+    """Return the non-2xx statuses an operation's calls take as a success: the configured ones and its exact keys'.
+
+    An exact key outside 2xx is a success only as `_success` decides it: a configured status, or a declared 304.
+    """
+    declared = (
+        exact
+        for response in responses
+        if response.success and (exact := exact_status(response.status)) is not None and exact not in SUCCESS_STATUSES
+    )
+    return tuple(dict.fromkeys((*configured, *declared)))
+
+
+def _success(status: str, configured: tuple[int, ...]) -> bool:
+    """Return whether a declared response key is a success: 2xx, default, a configured status's key or range, or 304.
 
     A 304 answers a conditional request with the stored representation being current, so a response declared under the
-    exact key 304 is a result rather than a failure; a declared redirect is not, as an unfollowed redirect is no answer.
+    exact key 304 is a result rather than a failure. Only that exact key is: the 3XX range and a declared redirect are
+    no answer, unless a configured status selects them.
     """
-    declared = any(declaration.name == str(NOT_MODIFIED) for declaration in operation.responses)
-    return (*configured, NOT_MODIFIED) if declared and NOT_MODIFIED not in configured else configured
-
-
-def _success(status: str, success_statuses: tuple[int, ...]) -> bool:
-    if status in {"default", "2XX"} or ((exact := exact_status(status)) is not None and exact in SUCCESS_STATUSES):
+    if status in {"default", "2XX", str(NOT_MODIFIED)} or (
+        (exact := exact_status(status)) is not None and exact in SUCCESS_STATUSES
+    ):
         return True
-    return any(status in {str(item), range_key(item)} for item in success_statuses)
+    return any(status in {str(item), range_key(item)} for item in configured)
 
 
 def _error(status: str) -> bool:

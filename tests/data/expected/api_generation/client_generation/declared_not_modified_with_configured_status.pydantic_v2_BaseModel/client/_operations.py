@@ -19,6 +19,7 @@ from .types.default import (
     GetConfiguredResponse,
     GetItemResponse,
     GetMovedResponse,
+    GetRangedResponse,
     GetRedirectedResponse,
     GetStaleResponse,
 )
@@ -87,5 +88,20 @@ OPERATION_4: Final[OperationPlan[GetRedirectedResponse]] = OperationPlan(
     servers=_SERVERS_0,
     responses=ResponseDecoder(
         (model_branch('200', 'application/json', 'json', model_bindings.codec_5),), ()
+    ),
+)
+
+OPERATION_5: Final[OperationPlan[GetRangedResponse]] = OperationPlan(
+    operation_id='getRanged',
+    method='GET',
+    path='/ranged',
+    servers=_SERVERS_0,
+    responses=ResponseDecoder(
+        (
+            model_branch('200', 'application/json', 'json', model_bindings.codec_6),
+            empty_branch('304'),
+        ),
+        (),
+        success_statuses=frozenset({304}),
     ),
 )

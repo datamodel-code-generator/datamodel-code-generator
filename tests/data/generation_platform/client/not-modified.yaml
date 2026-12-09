@@ -73,6 +73,24 @@ paths:
                 $ref: '#/components/schemas/Item'
         3XX:
           description: Any redirect.
+  /ranged:
+    get:
+      operationId: getRanged
+      responses:
+        '200':
+          description: The current item.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+        '304':
+          description: The item the request's validator names is current.
+        3XX:
+          description: Any other redirect, with a note.
+          content:
+            text/plain:
+              schema:
+                type: string
 components:
   schemas:
     Item:
