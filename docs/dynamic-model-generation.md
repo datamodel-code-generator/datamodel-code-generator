@@ -459,8 +459,9 @@ classes.
 
 A schema that comes from a user, the network or a database is input you do not control. For such schemas:
 
-- Pass `untrusted_input=True`, so the schema cannot make dcg read files or fetch URLs, or make the generated module
-  import other modules. See [Untrusted Input](#untrusted-input). The default is unchanged: without it, dcg reads
+- Pass `untrusted_input=True`, so the schema cannot make dcg read files or fetch URLs, make the generated module
+  import other modules, or make validation match a pattern with Python's backtracking regex engine. See
+  [Untrusted Input](#untrusted-input). The default is unchanged: without it, dcg reads
   file and URL `$ref`s and honors `x-python-type`, `customTypePath` and `x-python-import`.
 - Leave `formatters` unset: nobody reads the code, so dynamic generation does not format it unless you ask. See
   [Formatting](#formatting).
@@ -828,6 +829,13 @@ models = generate_dynamic_models(schema, config=GenerateConfig(untrusted_input=T
 - The keywords whose values the generated module imports or evaluates as Python code, `x-python-type`,
   `x-python-import`, `customTypePath` and `customBasePath`, stop generation with an error that names the keyword.
 - Protocol Buffers input, whose imports `protoc` reads by itself, and `--validation` are refused.
+- A `pattern` that needs Python's regex engine (`python-re`) is refused: a lookaround, a backreference, a repetition
+  larger than pydantic-core's engine compiles, a lone surrogate, or patterns dcg combines from an `allOf` or XML
+  Schema facets. Pydantic's default engine runs in linear time; Python's backtracks, so such a pattern could make one
+  validation run for hours. A config that `extra_template_data` gives `regex_engine='python-re'` is refused on a model
+  with patterns too. The error names the pattern and where the schema writes it: skip that schema, remove the
+  pattern from it and generate again, or generate without the switch when the schema is trusted. msgspec output
+  matches every pattern with Python's `re`, as `msgspec.Meta(pattern=...)` does.
 - A schema that nests objects and arrays more than 100 levels deep, or holds more than 2,000,000 of them (a YAML alias
   counts at each use), is refused before anything reads it, with an error that names the limit and how far the schema
   went. Real schemas stay far below both: the deepest of thousands of public OpenAPI and JSON Schema documents nest 33

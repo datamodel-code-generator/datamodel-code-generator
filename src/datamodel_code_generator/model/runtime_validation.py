@@ -88,7 +88,7 @@ class PatternPropertiesRule:
         return tuple(
             index
             for index, data_type in enumerate(self.data_types)
-            if selects_python_engine(_adapter_pattern_engines(data_type, set()))
+            if selects_python_engine(engine for _, engine, _ in _adapter_patterns(data_type, set()))
         )
 
 
@@ -120,17 +120,17 @@ def alias_pattern_counter(alias: _AliasModel) -> Callable[[str], bool]:
     return partial(alias_keeps_string_pattern, target=alias.extra_template_data.get("target_pydantic_version"))
 
 
-def _adapter_pattern_engines(
+def _adapter_patterns(
     data_type: DataType, visited: set[int], counts: Callable[[str], bool] = _counts_every_pattern
-) -> Iterator[PatternEngine | None]:
-    """Yield what each pattern of ``data_type``, and each string pattern of an alias it names, asks of ``python-re``.
+) -> Iterator[tuple[str, PatternEngine | None, DataType]]:
+    """Yield each pattern of ``data_type`` and each string pattern of an alias it names, with what it asks and its type.
 
-    ``counts`` selects the patterns that ask for an engine: those an alias keeps strings
+    What it asks of ``python-re``: ``counts`` selects the patterns that ask for an engine: those an alias keeps strings
     (``alias_keeps_string_pattern``) inside the body of an alias (``_counted_engine``).
     """
     for nested in data_type.all_data_types:
         if isinstance(pattern := (nested.kwargs or {}).get("pattern"), str):
-            yield _counted_engine(pattern_engine(pattern, row="adapter"), pattern, counts)
+            yield pattern, _counted_engine(pattern_engine(pattern, row="adapter"), pattern, counts), nested
         if (
             (reference := nested.reference) is None
             or not getattr(source := reference.source, "IS_ALIAS", False)
@@ -142,8 +142,27 @@ def _adapter_pattern_engines(
         kept = alias_pattern_counter(alias)
         for alias_field in alias.fields:
             if isinstance(pattern := getattr(alias_field.constraints, "pattern", None), str):
-                yield _counted_engine(pattern_engine(pattern, row="adapter"), pattern, kept)
-            yield from _adapter_pattern_engines(alias_field.data_type, visited, kept)
+                yield (
+                    pattern,
+                    _counted_engine(pattern_engine(pattern, row="adapter"), pattern, kept),
+                    alias_field.data_type,
+                )
+            yield from _adapter_patterns(alias_field.data_type, visited, kept)
+
+
+def _python_re_adapter_patterns(rule: PatternPropertiesRule) -> Iterator[tuple[str, DataType]]:
+    """Yield the patterns that the adapters of a rule's types build with ``python-re``, with the types that hold them.
+
+    The adapter of a type ``python_regex_types`` names builds every pattern of the type that asks for an engine with
+    Python's ``re``.
+    """
+    data_types = rule.data_types
+    for index in rule.python_regex_types:
+        yield from (
+            (pattern, holder)
+            for pattern, engine, holder in _adapter_patterns(data_types[index], set())
+            if engine is not None
+        )
 
 
 class IndependentDeclaredPatternPropertiesRule(PatternPropertiesRule):

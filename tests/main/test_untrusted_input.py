@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from datamodel_code_generator import Error, GenerateConfig, generate, generate_dynamic_models
+from datamodel_code_generator import Error, GenerateConfig, generate, generate_dynamic_models, generate_dynamic_module
 from datamodel_code_generator.__main__ import Exit
 from tests.conftest import assert_httpx_get_kwargs, assert_output
 from tests.main.conftest import (
@@ -31,8 +31,13 @@ KEPT: dict[str, tuple[Path, InputFileTypeLiteral]] = {
     "embedded_id_resource": (JSON_SCHEMA_DATA_PATH / "local_id_ref.json", "jsonschema"),
     "refs_through_the_input_file": (JSON_SCHEMA_DATA_PATH / "anchor_at_any_position.json", "jsonschema"),
     "xml_schema_decimal": (XML_SCHEMA_DATA_PATH / "fixed_decimal.xsd", "xmlschema"),
+    "default_engine_patterns": (JSON_SCHEMA_DATA_PATH / "default_engine_pattern_sites.json", "jsonschema"),
 }
-"""Inputs whose references stay in the input and whose keywords write no code: the same models with the switch."""
+"""Inputs whose references stay in the input and whose keywords write no code: the same models with the switch.
+
+The patterns of a property, an array's items, an ``allOf`` part and a ``$ref`` target run on Pydantic's default
+engine, which matches in linear time, ``^(ab+)+$`` too.
+"""
 REFUSED: dict[str, tuple[Path, InputFileTypeLiteral]] = {
     "file_ref": (JSON_SCHEMA_DATA_PATH / "external_definitions_root.json", "jsonschema"),
     "url_ref": (JSON_SCHEMA_DATA_PATH / "root_id.json", "jsonschema"),
@@ -45,8 +50,10 @@ REFUSED: dict[str, tuple[Path, InputFileTypeLiteral]] = {
     "asyncapi_xml_schema_include": (ASYNC_API_DATA_PATH / "xml-schema-format.yaml", "asyncapi"),
     "protobuf": (PROTOBUF_DATA_PATH / "proto3_optional.proto", "protobuf"),
     "asyncapi_protobuf_import": (ASYNC_API_DATA_PATH / "protobuf-local-import.yaml", "asyncapi"),
+    "python_regex": (JSON_SCHEMA_DATA_PATH / "lookaround_union_types.json", "jsonschema"),
 }
-"""Inputs that read another file or URL, or whose keywords write code: generated as before without the switch."""
+"""Inputs that read another file or URL, whose keywords write code, or whose patterns need Python's regex engine:
+generated as before without the switch."""
 
 
 @pytest.mark.cli_doc(
@@ -59,8 +66,10 @@ name a location in the input (a JSON pointer, an anchor, an embedded `$id` resou
 input), not another file or a URL, and an XML Schema includes or imports only files of the input. The schema
 keywords whose values the generated module imports or evaluates as Python code (`x-python-type`, `x-python-import`,
 `customTypePath`, `customBasePath`) are refused, as are Protocol Buffers input, whose imports protoc reads by itself,
-`--validation`, and a schema that nests objects and arrays more than 100 levels deep or holds more than 2,000,000 of
-them (a YAML alias counts at each use). The option implies `--no-allow-remote-refs`. A schema that does none of this
+`--validation`, a `pattern` that needs Python's backtracking regex engine (`python-re`: a lookaround, a backreference,
+a repetition larger than pydantic-core's engine compiles, a lone surrogate, or patterns dcg combines from an `allOf` or
+XML Schema facets), and a schema that nests objects and arrays more than 100 levels deep or holds more than 2,000,000
+of them (a YAML alias counts at each use). The option implies `--no-allow-remote-refs`. A schema that does none of this
 generates the same models.""",
     input_schema="jsonschema/local_id_ref.json",
     cli_args=["--untrusted-input"],
@@ -197,6 +206,135 @@ def test_untrusted_input_refuses_merged_trait_headers() -> None:
     with pytest.raises(Error) as refused:
         generate(document, input_file_type="asyncapi", untrusted_input=True, **options)
     assert_output(str(refused.value), name="refused")
+
+
+PASSWORD_PATTERN = "^(?=.*[A-Z])(?=.*\\d).{8,}$"
+"""A pattern with lookaheads, which only Python's ``re`` matches."""
+
+
+def _object_schema(properties: dict[str, object], **keywords: object) -> dict[str, object]:
+    """Return the schema of an object ``Model`` with ``properties`` and other keywords."""
+    return {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "Model",
+        "type": "object",
+        "properties": properties,
+        **keywords,
+    }
+
+
+def _string_schema(pattern: str) -> dict[str, object]:
+    """Return the schema of a string matching ``pattern``."""
+    return {"type": "string", "pattern": pattern}
+
+
+PYTHON_REGEX_REFUSED: dict[str, tuple[dict[str, object] | Path, dict[str, object]]] = {
+    "property_lookahead": (_object_schema({"password": _string_schema(PASSWORD_PATTERN)}), {}),
+    "root_lookahead": ({"title": "Password", **_string_schema(PASSWORD_PATTERN)}, {}),
+    "items_backreference": (
+        _object_schema({"quoted": {"type": "array", "items": _string_schema("^([\"']).*\\1$")}}),
+        {},
+    ),
+    "ref_over_size_limit": (
+        _object_schema({"slug": {"$ref": "#/$defs/Slug"}}, **{"$defs": {"Slug": _string_schema("^[\\w-]{1,300}$")}}),
+        {},
+    ),
+    "lone_surrogate": (_object_schema({"high": _string_schema("^[\\ud800-\\udbff]$")}), {}),
+    "allof_two_patterns": (
+        _object_schema({"code": {"allOf": [_string_schema("^[a-z]+$"), {"pattern": "^a"}]}}),
+        {},
+    ),
+    "xml_schema_two_facets": (XML_SCHEMA_DATA_PATH / "pattern_alternatives.xsd", {"input_file_type": "xmlschema"}),
+    "dataclass": (
+        _object_schema({"password": _string_schema(PASSWORD_PATTERN)}),
+        {"output_model_type": "pydantic_v2.dataclass"},
+    ),
+    "type_alias": (
+        _object_schema(
+            {"password": {"$ref": "#/$defs/Password"}}, **{"$defs": {"Password": _string_schema(PASSWORD_PATTERN)}}
+        ),
+        {"use_type_alias": True},
+    ),
+    "type_alias_field_constraints": (
+        _object_schema(
+            {"password": {"$ref": "#/$defs/Password"}}, **{"$defs": {"Password": _string_schema(PASSWORD_PATTERN)}}
+        ),
+        {"use_type_alias": True, "field_constraints": True},
+    ),
+    "type_alias_items": (
+        _object_schema(
+            {"passwords": {"$ref": "#/$defs/Passwords"}},
+            **{"$defs": {"Passwords": {"type": "array", "items": _string_schema(PASSWORD_PATTERN)}}},
+        ),
+        {"use_type_alias": True},
+    ),
+    "target_pydantic_2_14": (
+        _object_schema({"password": _string_schema(PASSWORD_PATTERN)}),
+        {"target_pydantic_version": "2.14"},
+    ),
+    "pattern_properties_value": (
+        _object_schema({"id": {"type": "integer"}}, patternProperties={"^k": _string_schema(PASSWORD_PATTERN)}),
+        {"generate_schema_validators": True},
+    ),
+    "extra_template_data_engine": (
+        _object_schema({"code": _string_schema("^[a-z]+$")}),
+        {"extra_template_data": {"Model": {"config": {"regex_engine": "'python-re'"}}}},
+    ),
+}
+"""Schemas whose models match a pattern with Python's ``re``, which backtracks: ``python-re`` or ``re.compile``.
+
+Each needs it for its own reason: a lookahead, a backreference, a repetition larger than pydantic-core's engine
+compiles, a lone surrogate, two patterns dcg combines into one with lookaheads (an ``allOf``, XML Schema facets), or
+the caller's own config.
+"""
+
+
+@pytest.mark.allow_direct_assert("each refused output, without the switch, matches a pattern with Python's re")
+@pytest.mark.parametrize("case", PYTHON_REGEX_REFUSED)
+def test_untrusted_input_refuses_python_regex(case: str) -> None:
+    """Refuse a schema whose models would match a pattern with Python's ``re`` under untrusted_input.
+
+    Without the switch the models select ``python-re`` or compile the pattern with ``re.compile``; with it, generation
+    stops with an error that names the pattern, where the schema writes it, and what the caller can do.
+    """
+    schema, options = PYTHON_REGEX_REFUSED[case]
+    options = {"input_file_type": "jsonschema", "formatters": ["builtin"], "disable_timestamp": True, **options}
+    generated = generate(schema, **options)
+    assert "python-re" in str(generated) or "compile(" in str(generated)
+    assert_output(generated, name="models")
+    with pytest.raises(Error) as refused:
+        generate(schema, untrusted_input=True, **options)
+    assert_output(str(refused.value), name="refused")
+
+
+@pytest.mark.parametrize(
+    "schema",
+    [
+        pytest.param(_object_schema({"password": _string_schema(PASSWORD_PATTERN)}), id="lookahead"),
+        pytest.param(
+            _object_schema({"code": {"allOf": [_string_schema("^(a+)+$"), {"pattern": "^a"}]}}), id="allof_patterns"
+        ),
+    ],
+)
+@pytest.mark.allow_direct_assert("the class of a schema with a default-engine pattern validates under the switch")
+def test_untrusted_input_dynamic_refuses_python_regex(schema: dict[str, object]) -> None:
+    """Refuse, in the dynamic API, a schema whose models would match a pattern with Python's ``re``.
+
+    The classes of a schema whose patterns run on Pydantic's default engine validate as before, ``^(a+)+$`` in linear
+    time.
+    """
+    config = GenerateConfig(formatters=[], untrusted_input=True)
+    with pytest.raises(Error) as refused:
+        generate_dynamic_models(schema, config=config, cache_size=0)
+    assert_output(str(refused.value), name="models")
+    with pytest.raises(Error) as refused:
+        generate_dynamic_module(schema, config=config, cache_size=0)
+    assert_output(str(refused.value), name="module")
+    plain = _object_schema({"code": _string_schema("^(a+)+$")})
+    model = generate_dynamic_models(plain, config=config, cache_size=0)["Model"]
+    assert model.model_validate({"code": "aaa"}).code == "aaa"
+    with pytest.raises(ValueError, match="should match pattern"):
+        model.model_validate({"code": "a" * 40 + "!"})
 
 
 SIZE_LIMIT_DEPTH = 100

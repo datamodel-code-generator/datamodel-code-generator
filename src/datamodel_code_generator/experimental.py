@@ -310,11 +310,11 @@ EXPERIMENTAL_FEATURES: dict[ExperimentalFeatureId, ExperimentalFeature] = {
         note=(
             "With --untrusted-input (untrusted_input=True in generate() and in the GenerateConfig of the dynamic "
             "API), dcg reads no file or URL but the input, refuses x-python-type, x-python-import, customTypePath "
-            "and customBasePath, Protocol Buffers input, --validation and a schema nested more than 100 levels deep "
-            "or holding more than 2,000,000 objects and arrays, and implies --no-allow-remote-refs. It does not "
-            "sandbox the generated code. In the tools of a generated client (--client-tools), no tool description "
-            "holds the operation's summary or description, no JSON schema its descriptions, titles, or examples, and "
-            "no search or catalog entry its tags."
+            "and customBasePath, Protocol Buffers input, --validation, patterns that need Python's backtracking regex "
+            "engine (python-re) and a schema nested more than 100 levels deep or holding more than 2,000,000 objects "
+            "and arrays, and implies --no-allow-remote-refs. It does not sandbox the generated code. In the tools of "
+            "a generated client (--client-tools), no tool description holds the operation's summary or description, "
+            "no JSON schema its descriptions, titles, or examples, and no search or catalog entry its tags."
         ),
     ),
     "cli-option.use-missing-sentinel": ExperimentalFeature(

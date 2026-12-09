@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Account",
+  "type": "object",
+  "properties": {
+    "username": {"type": "string", "pattern": "^[a-z][a-z0-9_]{2,30}$"},
+    "repeated": {"type": "string", "pattern": "^(ab+)+$"},
+    "tags": {"type": "array", "items": {"type": "string", "pattern": "^[a-z]+$"}},
+    "code": {"allOf": [{"type": "string", "minLength": 2}, {"pattern": "^[A-Z]{2,8}$"}]},
+    "slug": {"$ref": "#/$defs/Slug"}
+  },
+  "$defs": {
+    "Slug": {"type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"}
+  }
+}

@@ -2637,6 +2637,12 @@ write-universe = ["@write-universe-1"]
 allow-writes = ["@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3"]
 
 [[effect-boundaries]]
+name = "pass:reject_python_regex_untrusted_input"
+scopes = ["datamodel_code_generator.parser._passes.imports:reject_python_regex_untrusted_input"]
+write-universe = ["@write-universe-1"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3"]
+
+[[effect-boundaries]]
 name = "pass:record_pydantic_floor"
 scopes = ["datamodel_code_generator.parser._passes.imports:record_pydantic_floor"]
 write-universe = ["@write-universe-1"]

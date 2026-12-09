@@ -2122,6 +2122,21 @@ SET_NESTED_MODEL_DEFAULT_FACTORY_METADATA = PassDecl(
         " (GraphQL unions, custom output models; row legacy.L-NF)."
     ),
 )
+REJECT_PYTHON_REGEX_UNTRUSTED_INPUT = PassDecl(
+    "reject_python_regex_untrusted_input",
+    Phase.IMPORTS,
+    Scope.GLOBAL,
+    PassKind.CHECK,
+    reads=_facts(
+        Fact.MODEL_KIND,
+        Fact.FIELD_SET,
+        Fact.FIELD_TYPES,
+        Fact.CONSTRAINTS,
+        RenderFact.TYPE_ALIAS_BODY,
+        RenderFact.BACKEND_CONFIG,
+    ),
+    condition="untrusted_input",
+)
 RECORD_PYDANTIC_FLOOR = PassDecl(
     "record_pydantic_floor",
     Phase.IMPORTS,
@@ -2289,6 +2304,7 @@ PASS_DECLS: tuple[PassDecl, ...] = in_execution_order(
     WARN_ABOUT_MSGSPEC_DECODING,
     WARN_ABOUT_UNMATCHED_TYPE_OVERRIDE_KEYS,
     SET_NESTED_MODEL_DEFAULT_FACTORY_METADATA,
+    REJECT_PYTHON_REGEX_UNTRUSTED_INPUT,
     RECORD_PYDANTIC_FLOOR,
     ADD_ROOT_INIT_RESULT,
     RENDER_MODULES,
