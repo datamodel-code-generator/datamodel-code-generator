@@ -1646,8 +1646,9 @@ class OpenAPIParser(JsonSchemaParser):
     def _prepared_input_specifications(self) -> Iterator[dict[str, YamlValue]]:
         """Yield each input specification the run has prepared when the first is parsed, in its context.
 
-        Those of a directory or list input are the documents ``_prepare_input_documents`` read, which
-        ``--open-enums responses`` requires there (--read-refs-in-their-resources). A single input is read and prepared
+        Those of a directory or list input are the documents ``_prepare_input_documents`` read, every one of them (it
+        refuses an input that is no mapping), which ``--open-enums responses`` requires there
+        (--read-refs-in-their-resources). A single input is read and prepared
         here as its parse prepares it, and its parse is handed the same dictionary (``_input_documents``).
         """
         for source, path_parts in _schema_documents.get_context_source_path_parts(self):
@@ -1655,10 +1656,8 @@ class OpenAPIParser(JsonSchemaParser):
             if not self.model_resolver.after_load_files:
                 self._input_documents[document] = raw = self._load_source_dict(source)
                 specification = self._prepare_input_specification(source, raw, path_parts)
-            elif (raw := self._input_documents.get(document)) is None:
-                continue
             else:
-                self.raw_obj = raw
+                self.raw_obj = raw = self._input_documents[document]
                 specification = _schema_documents.prepare_schema_resources(self, raw, path_parts)
             with self.openapi_self_context(specification):
                 yield specification
