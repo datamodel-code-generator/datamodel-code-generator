@@ -12,6 +12,7 @@ affects = { experimental = ["cli-option.generate-client"] }
 covers = [
     "api_generation/client_generation/declared_not_modified_with_configured_status.pydantic_v2_BaseModel/",
     "api_generation/client_generation/declared_not_modified_with_configured_status.txt",
+    "api_generation/client_publication/client_capabilities[minimal].txt",
     "api_generation/client_runtime/cache_helper_declared_not_modified.txt",
     "api_generation/client_runtime/declared_not_modified_returns_none.txt",
     "api_generation/client_runtime/declared_redirect_still_raises.txt",
