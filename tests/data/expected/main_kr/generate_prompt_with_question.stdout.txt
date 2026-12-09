@@ -1014,12 +1014,17 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         open enum whose class has no entry, or that is written
                         as a Literal, is written as Literal[...] joined with
                         its type
-  --open-enums {none,extensible,all}
+  --open-enums {none,extensible,responses,all}
                         Accept values an enum does not list. extensible: the
                         enums whose schema marks them open (x-extensible-enum:
-                        true, or x-ms-enum with modelAsString: true); all:
-                        every enum of two or more values, except one whose
-                        schema closes it (x-extensible-enum: false,
+                        true, or x-ms-enum with modelAsString: true);
+                        responses: as all for an enum that only the responses
+                        of the operations of an OpenAPI document reach
+                        (webhook and callback request bodies count as
+                        responses, parameters as requests), as extensible for
+                        every other enum, also one requests and responses
+                        share; all: every enum of two or more values, except
+                        one whose schema closes it (x-extensible-enum: false,
                         modelAsString: false); none: no enum, as without the
                         option. An open enum is written as its Enum class on
                         the base --open-enum-base-class-map names for that

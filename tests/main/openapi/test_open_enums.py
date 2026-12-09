@@ -137,6 +137,13 @@ yet. `extensible` opens the enums whose schema marks them open: `x-extensible-en
 to that const, so it stays closed. The list form of `x-extensible-enum`, which lists the values in place of `enum`, is
 not read: such a schema has no `enum`, so its field is already a plain `str`.
 
+`responses` opens an enum as `all` does where only the responses of the operations of an OpenAPI document reach it,
+and as `extensible` everywhere else: a client accepts a value the API adds to a response, while the values it sends
+keep their closed type. Parameters and request bodies are requests; the request bodies of webhooks and callbacks are
+responses, since the API sends them. An enum that requests and responses share, or that no operation reaches, opens
+only where its schema marks it open. Only an OpenAPI input has operations, so other inputs are refused; a directory
+or list input also needs `--read-refs-in-their-resources`, which reads every document before the first is parsed.
+
 An open enum is written as `Literal[...]` joined with the type of its schema, `Literal['queued', 'done'] | str`, where
 `--enum-field-as-literal all` writes a `Literal`: a listed value parses as itself, as from that `Literal`, and any other
 value of the type is accepted. This form wins over an option that asks for an Enum class (`--enum-field-as-literal

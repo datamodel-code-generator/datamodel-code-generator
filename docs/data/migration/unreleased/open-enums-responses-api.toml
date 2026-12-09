@@ -1,0 +1,14 @@
+[[change]]
+id = "open-enums-responses-api"
+category = "api"
+title = "OpenEnums.Responses for --open-enums responses"
+summary = "The OpenEnums enum of the Python API has the member Responses, the value responses of --open-enums."
+refs = ["#1"]
+decision = ["#1"]
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.OpenEnums"] }
+source = "release-note"
+covers = [
+    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
+]
