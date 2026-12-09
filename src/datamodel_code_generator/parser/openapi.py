@@ -12,7 +12,7 @@ from collections import defaultdict
 from contextlib import contextmanager, nullcontext
 from dataclasses import replace
 from enum import Enum
-from functools import cache, cached_property, partial
+from functools import cache, cached_property, partial, reduce
 from operator import getitem
 from re import Pattern
 from types import UnionType
@@ -26,7 +26,7 @@ from datamodel_code_generator._debug import snooper_to_methods
 from datamodel_code_generator._document_reader import as_mapping as _as_mapping
 from datamodel_code_generator._document_reader import discriminator_mapping_ref, string_key, string_keys
 from datamodel_code_generator._graph import reach
-from datamodel_code_generator._json_pointer import document_part
+from datamodel_code_generator._json_pointer import document_part, join_pointer, pointer_tokens
 from datamodel_code_generator._message_text import install_command
 from datamodel_code_generator._openapi_objects import OBJECT_MEMBERS as _OBJECT_MEMBERS
 from datamodel_code_generator._openapi_paths import (
@@ -54,10 +54,11 @@ from datamodel_code_generator.enums import (
     VersionMode,
     _openapi_scopes_or_default,
 )
-from datamodel_code_generator.parser import _schema_documents, _schema_refs, _union_tags
+from datamodel_code_generator.parser import _rw_split, _schema_documents, _schema_refs, _union_tags
 from datamodel_code_generator.parser._api_reference import pointer_fragment as _pointer_fragment
 from datamodel_code_generator.parser._naming import composed_name
 from datamodel_code_generator.parser._rw_split import update_field_refs_for_variant
+from datamodel_code_generator.parser._usage_sides import Side, operation_schema_roots, reached_sides
 from datamodel_code_generator.parser._schema_dispatch import Default, DispatchTable, Row, SchemaSite
 from datamodel_code_generator.parser._schema_graph import keep_resolved_ref, validate_resolved_ref
 from datamodel_code_generator.parser._schema_object import _has_map_key_keywords, _located_model_schema
@@ -87,6 +88,7 @@ from datamodel_code_generator.reference import (
     FIELD_ORIGIN_KEY,
     SCHEMA_LOCATION_KEY,
     FieldNameResolver,
+    SchemaLocation,
     _source_path,
     snake_to_upper_camel,
 )
@@ -1624,7 +1626,74 @@ class OpenAPIParser(JsonSchemaParser):
                 )
                 self._specification_documents.add(_schema_documents.schema_resource_document(self, path_parts))
                 with self.openapi_self_context(specification):
+                    if self.open_enums == "responses":
+                        self._usage_sides = self._read_usage_sides(specification)
                     self._parse_specification(specification, path_parts)
+
+    def _read_usage_sides(self, specification: dict[str, Any]) -> dict[SchemaLocation, frozenset[Side]]:
+        """Return the sides of the operations of the document that reach each schema (``_usage_sides``).
+
+        The roots are the schemas the operations of ``paths`` (those ``--openapi-include-paths`` selects) and of
+        ``webhooks`` send or receive; a schema reaches what its model types (``typed_children_of_key``) and the
+        subtypes a discriminator links to it. A root on the request side that names another document leaves every
+        side unknown: no schema is then reached from responses only.
+        """
+        self._collect_discriminator_schemas()
+
+        def resolve(ref: str) -> tuple[tuple[str, ...], object] | None:
+            if not ref.startswith("#"):
+                return None
+            tokens = pointer_tokens(ref[1:])
+            return tokens, reduce(lambda node, token: _as_mapping(node).get(token), tokens, specification)
+
+        roots: list[tuple[str, Side]] = []
+        for scope in ("paths", "webhooks"):
+            for name, item in _as_mapping(specification.get(scope)).items():
+                if not isinstance(item, dict) or (scope == "paths" and not self._matches_path_pattern(name)):
+                    continue
+                for method, operation in item.items():
+                    if method not in OPERATION_NAMES or not isinstance(operation, dict):
+                        continue
+                    found = operation_schema_roots(
+                        {**({"parameters": item["parameters"]} if "parameters" in item else {}), **operation},
+                        (scope, name, method),
+                        flipped=scope == "webhooks",
+                        resolve=resolve,
+                    )
+                    for tokens, schema, side in found:
+                        if tokens is None:
+                            if side == "request":
+                                return {}
+                            continue
+                        ref = schema.get("$ref")
+                        roots.append((
+                            self._ref_path(ref if isinstance(ref, str) else f"#{join_pointer(tokens)}"),
+                            side,
+                        ))
+
+        def children(key: str) -> Iterator[str]:
+            try:
+                schema = self._load_inherited_schema_object(key)
+            except (Error, OSError):
+                return
+            yield from self._discriminator_subtypes.get(key, ())
+            for child in _rw_split.typed_children_of_key(self, schema, key):
+                if child.position == "key":
+                    yield cast("str", child.reference)
+                elif child.position == "ref" and (
+                    nested := self._resolve_rw_model_reference(cast("str", child.reference), key)
+                ):
+                    yield nested
+
+        sides: dict[SchemaLocation, frozenset[Side]] = {}
+        for key, found_sides in reached_sides(roots, children).items():
+            try:
+                location = self._load_inherited_schema_object(key).schema_location
+            except (Error, OSError):
+                continue
+            if location is not None:
+                sides[location] = sides.get(location, frozenset()) | found_sides
+        return sides
 
     def _resolve_specification_targets(self) -> None:
         """Parse what the specifications leave: the models specialized for a dynamic scope, then the reserved targets.

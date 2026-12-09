@@ -395,12 +395,12 @@ def test_open_graphql_enums(output_file: Path, extra_args: tuple[str, ...]) -> N
     [
         pytest.param(
             ("--open-enum-base-class-map", BASE_MAP),
-            "Error: --open-enum-base-class-map requires --open-enums extensible or --open-enums all\n",
+            "Error: --open-enum-base-class-map requires --open-enums extensible, responses or all\n",
             id="without-open-enums",
         ),
         pytest.param(
             ("--open-enums", "none", "--open-enum-base-class-map", BASE_MAP),
-            "Error: --open-enum-base-class-map requires --open-enums extensible or --open-enums all\n",
+            "Error: --open-enum-base-class-map requires --open-enums extensible, responses or all\n",
             id="open-enums-none",
         ),
         pytest.param(
@@ -475,3 +475,54 @@ def test_open_enum_base_class_map_rejects_unknown_keys_in_generate() -> None:
             open_enums=OpenEnums.All,
             open_enum_base_class_map={"Color": f"{BASE}.OpenStrEnum"},
         )
+
+
+RESPONSE_SIDES = OPEN_API_DATA_PATH / "open_enums_responses.yaml"
+RESPONSES_OPTION_SETS = {
+    "pydantic-v2": ("--output-model-type", "pydantic_v2.BaseModel"),
+    "msgspec": ("--output-model-type", "msgspec.Struct"),
+    "dataclass": ("--output-model-type", "dataclasses.dataclass"),
+    "typeddict": ("--output-model-type", "typing.TypedDict"),
+    "collapse-literal": (
+        "--output-model-type",
+        "pydantic_v2.BaseModel",
+        "--collapse-root-models",
+        "--enum-field-as-literal",
+        "all",
+    ),
+}
+
+
+@pytest.mark.parametrize("option_set", RESPONSES_OPTION_SETS)
+def test_open_enums_responses(output_file: Path, option_set: str) -> None:
+    """Open the enums only responses reach: in items, map values, oneOf members, allOf parents and subtypes.
+
+    The enums of parameters, request bodies and of schemas both sides reach stay closed; a webhook body counts as a
+    response, and a schema no operation reaches has no side.
+    """
+    run_main_and_assert(
+        input_path=RESPONSE_SIDES,
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[*COMMON, "--open-enums", "responses", *RESPONSES_OPTION_SETS[option_set]],
+    )
+
+
+@pytest.mark.parametrize("input_file_type", ["jsonschema", "graphql"])
+def test_open_enums_responses_refused_for_jsonschema(
+    output_file: Path, capsys: pytest.CaptureFixture[str], input_file_type: str
+) -> None:
+    """Refuse ``--open-enums responses`` for an input without operations, naming its type."""
+    run_main_and_assert(
+        input_path=GRAPHQL_DATA_PATH / "simple-star-wars.graphql"
+        if input_file_type == "graphql"
+        else OPEN_API_DATA_PATH.parent / "jsonschema" / "person.json",
+        output_path=output_file,
+        input_file_type=input_file_type,
+        extra_args=["--formatters", "builtin", "--open-enums", "responses"],
+        expected_exit=Exit.ERROR,
+        capsys=capsys,
+        expected_stderr_contains=f"--open-enums responses reads the operations of an OpenAPI document; "
+        f"the input is {input_file_type}",
+        output_should_not_exist=True,
+    )

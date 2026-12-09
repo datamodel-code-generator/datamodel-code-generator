@@ -204,13 +204,14 @@ OPTION_RELATIONS: Final[tuple[OptionRelation, ...]] = (
     ),
     OptionRelation(
         ("--open-enum-base-class-map", "requires", "--open-enums"),
-        "`--open-enum-base-class-map` requires `--open-enums extensible` or `--open-enums all`.",
+        "`--open-enum-base-class-map` requires `--open-enums extensible`, `--open-enums responses` or "
+        "`--open-enums all`.",
         stage="run-options",
         applies=lambda config, _: (
             config.open_enum_base_class_map and (config.open_enums is None or config.open_enums.value == "none")
         ),
         action="refuse",
-        text="Error: --open-enum-base-class-map requires --open-enums extensible or --open-enums all",
+        text="Error: --open-enum-base-class-map requires --open-enums extensible, responses or all",
     ),
     OptionRelation(
         ("--open-enum-base-class-map", "requires", "--target-python-version"),

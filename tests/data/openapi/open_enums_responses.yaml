@@ -1,0 +1,146 @@
+openapi: 3.1.0
+info:
+  title: Usage sides of enums
+  version: 1.0.0
+paths:
+  /pets:
+    get:
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: '#/components/schemas/PetFilter'
+      responses:
+        '200':
+          description: The pets.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Pet'
+        default:
+          $ref: '#/components/responses/Problem'
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/NewPet'
+      responses:
+        '201':
+          description: The pet.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pet'
+webhooks:
+  petEvent:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PetEvent'
+      responses:
+        '200':
+          description: Received.
+components:
+  responses:
+    Problem:
+      description: A problem.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Kind:
+      type: string
+      enum: [cat, dog]
+    PetFilter:
+      type: string
+      enum: [available, sold]
+    Color:
+      type: string
+      enum: [black, white]
+    Pet:
+      type: object
+      required: [kind, status]
+      properties:
+        kind:
+          $ref: '#/components/schemas/Kind'
+        status:
+          type: string
+          enum: [available, pending, sold]
+        tags:
+          type: array
+          items:
+            type: string
+            enum: [new, old]
+        traits:
+          type: object
+          additionalProperties:
+            type: string
+            enum: [calm, wild]
+        owner:
+          oneOf:
+            - $ref: '#/components/schemas/Person'
+            - type: string
+        shape:
+          $ref: '#/components/schemas/Shape'
+    NewPet:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          $ref: '#/components/schemas/Kind'
+        color:
+          $ref: '#/components/schemas/Color'
+        size:
+          type: string
+          enum: [small, large]
+    Person:
+      allOf:
+        - $ref: '#/components/schemas/Named'
+        - type: object
+          properties:
+            role:
+              type: string
+              enum: [owner, sitter]
+    Named:
+      type: object
+      properties:
+        title:
+          type: string
+          enum: [mr, ms]
+    Shape:
+      type: object
+      required: [shapeType]
+      properties:
+        shapeType:
+          type: string
+      discriminator:
+        propertyName: shapeType
+    Round:
+      allOf:
+        - $ref: '#/components/schemas/Shape'
+        - type: object
+          properties:
+            finish:
+              type: string
+              enum: [matte, gloss]
+    Problem:
+      type: object
+      properties:
+        code:
+          type: string
+          enum: [not_found, conflict]
+    PetEvent:
+      type: object
+      properties:
+        event:
+          type: string
+          enum: [created, deleted]
+    Unused:
+      type: string
+      enum: [left, right]
