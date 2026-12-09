@@ -919,6 +919,12 @@ def test_main_avro_fixed_type_overrides_keep_physical_defaults(output_file: Path
             "10 Decimal default values were emitted as serialized data",
             id="decimal_default_controls",
         ),
+        pytest.param(
+            "decimal_default_controls",
+            ["--deserialize-default-values", "decimal"],
+            "10 Decimal default values could not be deserialized",
+            id="decimal_default_controls-deserialized",
+        ),
         *(
             pytest.param(
                 "decimal_defaults_simple",
@@ -941,7 +947,9 @@ def test_main_avro_decimal_default_controls(
 ) -> None:
     """Keep ordinary bytes, unsupported metadata and default-free logical schemas unchanged.
 
-    A ``decimal.Decimal`` override of a decimal that ``--type-mappings`` maps to bytes takes the decimal itself, which
+    Under ``--deserialize-default-values decimal`` the bytes of a ``Decimal`` field that no decimal metadata converts
+    (a ``big-decimal``, a decimal whose precision or scale is invalid) stay serialized, with a warning. A
+    ``decimal.Decimal`` override of a decimal that ``--type-mappings`` maps to bytes takes the decimal itself, which
     needs no warning.
     """
     with (

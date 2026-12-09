@@ -62,6 +62,7 @@ covers = [
     "main/avro/main_avro/avro_strict_remapped_logical_defaults[out_of_range-dataclass].py",
     "main/avro/main_avro/avro_strict_remapped_logical_defaults[out_of_range-model].defaults.txt",
     "main/avro/main_avro/avro_strict_remapped_logical_defaults[out_of_range-model].py",
+    "main/avro/main_avro/decimal_default_controls[decimal_default_controls-deserialized].py",
     "main/avro/main_avro/decimal_default_controls[logical_override_mapping-deserialized].py",
     "main/avro/main_avro/decimal_default_controls[logical_override_mapping-serialized].py",
     "main/xmlschema/main_xmlschema/converted_defaults_take_the_type_of_their_field[dataclass].py",

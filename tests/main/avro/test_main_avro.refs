@@ -334,6 +334,7 @@ temporal_defaults_simple-cli-DataModelType.TypingTypedDict-typed_dict_datetime-D
 	main/avro/main_avro/constructs.py	@python>=3.14	= main/avro/main_avro/constructs@python-ge-3.14.py
 [test_main_avro_decimal_default_controls]
 decimal_default_controls	main/avro/main_avro/decimal_default_controls[decimal_default_controls].py
+decimal_default_controls-deserialized	main/avro/main_avro/decimal_default_controls[decimal_default_controls-deserialized].py	= main/avro/main_avro/decimal_default_controls[decimal_default_controls].py
 logical_override_mapping-deserialized	main/avro/main_avro/decimal_default_controls[logical_override_mapping-deserialized].py	= main/avro/decimal_defaults_logical_override_mapping.py
 logical_override_mapping-serialized	main/avro/main_avro/decimal_default_controls[logical_override_mapping-serialized].py	= main/avro/decimal_defaults_logical_override_mapping.py
 [test_main_avro_decimal_defaults_unused_by_typed_dict]
