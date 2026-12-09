@@ -376,7 +376,9 @@ OPTIONS: Final[tuple[Option, ...]] = (
         "so every $ref and XML Schema include must name a location in the input; refuse the schema keywords whose "
         "values the generated module imports or evaluates as Python code (x-python-type, x-python-import, "
         "customTypePath, customBasePath), Protocol Buffers input, --validation, patterns that need Python's "
-        "backtracking regex engine (python-re) and a schema nested more than 100 levels deep or holding more than "
+        "backtracking regex engine (python-re; msgspec output matches every pattern with Python's re and is not "
+        "checked) "
+        "and a schema nested more than 100 levels deep or holding more than "
         "2,000,000 objects and arrays. Implies --no-allow-remote-refs. Pass "
         "--no-untrusted-input to override a configuration file that enables it.",
         implies=_relations("--allow-remote-refs", value=False),
