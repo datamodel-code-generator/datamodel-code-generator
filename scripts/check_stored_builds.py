@@ -923,7 +923,9 @@ def _keyword(call: ast.Call, name: str) -> ast.expr | None:
     return next((word.value for word in call.keywords if word.arg == name), None)
 
 
-def _cases(call: ast.Call, lists: dict[str, ast.expr]) -> list[tuple[str | None, list[ast.expr]]]:
+def _cases(
+    call: ast.Call, lists: dict[str, ast.expr], loaded: dict[int, str]
+) -> list[tuple[str | None, list[ast.expr]]]:
     """Return the id and the values of each case a call writes.
 
     A `pytest.param(*values, id=...)` is one case. A `parametrize(names, values, ids=...)` call adds each literal of
@@ -935,7 +937,7 @@ def _cases(call: ast.Call, lists: dict[str, ast.expr]) -> list[tuple[str | None,
     if call.func.attr == "param":
         return [(_case_id(call.args, _keyword(call, "id")), call.args)]
     names, values = [*call.args, None, None][:2]
-    values = lists.get(values.id, values) if isinstance(values, ast.Name) else values
+    values = lists.get(name, values) if (name := loaded.get(id(values))) else values
     several = isinstance(names, ast.List | ast.Tuple) or (isinstance(names, ast.Constant) and "," in str(names.value))
     given = ids.elts if isinstance(ids := _keyword(call, "ids"), ast.List | ast.Tuple) else []
     cases = [
@@ -950,21 +952,19 @@ def _model_types(strings: Iterable[str]) -> tuple[str, ...]:
     return tuple(text for text in strings if text in MODEL_TYPES)
 
 
-def _case_strings(node: ast.stmt, cases: list[ast.stmt]) -> dict[str, tuple[str, ...]]:
-    """Return the strings of each parametrize case (by its pytest id) and of the function's own body (`""`)."""
+def _case_strings(
+    node: ast.stmt, cases: list[ast.stmt], lists: dict[str, ast.expr], loaded: dict[int, str]
+) -> dict[str, tuple[str, ...]]:
+    """Return the strings of each parametrize case (by its pytest id) and of the function's own body (`""`).
+
+    `lists` maps each name a case statement assigns to its value, and `loaded` each name node of the module to its name.
+    """
     found = {"": tuple(_written_strings([*getattr(node, "body", [])]))}
-    lists = {
-        target.id: statement.value
-        for statement in cases
-        if isinstance(statement, ast.Assign)
-        for target in statement.targets
-        if isinstance(target, ast.Name)
-    }
     for statement in [*getattr(node, "decorator_list", []), *cases]:
         for child in ast.walk(statement):
             found.update(
                 (case, tuple(_written_strings([*values])))
-                for case, values in (_cases(child, lists) if isinstance(child, ast.Call) else [])
+                for case, values in (_cases(child, lists, loaded) if isinstance(child, ast.Call) else [])
                 if case is not None
             )
     return found
@@ -1051,11 +1051,17 @@ def _test_text(repo: Path, test: str) -> _TestText | None:
         return None
     used = {name for decorator in getattr(node, "decorator_list", []) for name in _names(decorator, loaded)}
     called = _names(node, loaded) - {definition.name}
-    cases: list[ast.stmt] = []
-    for binding, statement, names in module.statements:
-        helper = binding.kind == "def" and binding.name in called
-        if (helper or bool(used & names)) and all(statement is not case for case in cases):
-            cases.append(statement)
+    chosen = [
+        (binding, statement)
+        for binding, statement, names in module.statements
+        if used & names or (binding.kind == "def" and binding.name in called)
+    ]
+    cases = list(dict.fromkeys(statement for _, statement in chosen))
+    lists = {
+        binding.name: value
+        for binding, _ in chosen
+        if binding.kind == "assign" and (value := binding.value) is not None
+    }
     extents = [model.extent(statement) for statement in [node, *cases]]
     strings = _strings([node, *cases])
     comments = model.comments
@@ -1064,7 +1070,7 @@ def _test_text(repo: Path, test: str) -> _TestText | None:
         tuple(strings),
         module.docstring,
         _formats([node, *cases]),
-        _case_strings(node, cases),
+        _case_strings(node, cases, lists, loaded),
         module.support,
         " ".join(comments[line].lstrip("#") for lines in extents for line in lines if line in comments),
     )
