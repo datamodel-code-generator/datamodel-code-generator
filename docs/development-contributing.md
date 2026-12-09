@@ -542,8 +542,11 @@ evidence). Its `--identity` mode, used by refactoring steps, ignores records and
 ## Stored outputs that must build
 
 `python -m scripts.check_stored_builds --base origin/main` imports every stored Python output that your change adds or
-moves and builds its models with the library they target: `model_rebuild()` for Pydantic models, a decoder for msgspec
-Structs, a `TypeAdapter` for dataclasses, TypedDicts and module-level aliases. `--values` also validates values drawn
+moves and builds its models with the library they target: `model_rebuild()` for Pydantic models, `rebuild_dataclass`
+for Pydantic dataclasses, a `msgspec.json.Decoder` for msgspec Structs and a `TypeAdapter` for standard dataclasses and
+TypedDicts. A module-level alias builds with a `msgspec.json.Decoder` when it names a Struct, a msgspec `Meta` or an
+alias of a module that imports msgspec, with a `TypeAdapter` when it names a Pydantic class, a dataclass or a
+TypedDict, and otherwise with the library its package imports. Reproduce a refusal with the same one. `--values` also validates values drawn
 from each built model's JSON Schema; a model with no value drawn counts as not drawn. A change to `uv.lock`, the
 script, its table or a module it judges with (`TRIGGERS` in the script) builds every unit, and `--all` does the same on
 demand. Above `VALUES_LIMIT` changed units a pull request run builds them only and leaves their values to the nightly
