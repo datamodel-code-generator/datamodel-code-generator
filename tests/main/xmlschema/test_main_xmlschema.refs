@@ -122,6 +122,11 @@ without-option	main/xmlschema/main_xmlschema/single_value_enum_as_const_keeps_co
 	main/xmlschema/main_xmlschema/unicode_ncname_alias.py
 [test_main_xmlschema_union_defaults]
 	main/xmlschema/main_xmlschema/union_defaults.py
+[test_main_xmlschema_unprefixed_names_in_default_namespace]
+prefixed	main/xmlschema/main_xmlschema/unprefixed_names_in_default_namespace[prefixed].payload.txt
+prefixed	main/xmlschema/main_xmlschema/unprefixed_names_in_default_namespace[prefixed].py
+unprefixed	main/xmlschema/main_xmlschema/unprefixed_names_in_default_namespace[unprefixed].payload.txt	= main/xmlschema/main_xmlschema/unprefixed_names_in_default_namespace[prefixed].payload.txt
+unprefixed	main/xmlschema/main_xmlschema/unprefixed_names_in_default_namespace[unprefixed].py	= main/xmlschema/main_xmlschema/unprefixed_names_in_default_namespace[prefixed].py
 [test_main_xmlschema_unsupported_xsd_pattern_importable]
 	main/xmlschema/main_xmlschema/unsupported_xsd_pattern_importable.py
 [test_main_xmlschema_utf16_input]
@@ -141,6 +146,8 @@ without-option	main/xmlschema/main_xmlschema/single_value_enum_as_const_keeps_co
 	main/xmlschema/main_xmlschema/with_parsed_source_cache.py	= main/xmlschema/main_xmlschema/purchase_order.py
 [test_main_xmlschema_xsd11_constructs]
 	main/xmlschema/main_xmlschema/xsd11_constructs.py
+[test_main_xmlschema_xsd_namespace_as_default_namespace]
+	main/xmlschema/main_xmlschema/xsd_namespace_as_default_namespace.py
 [test_read_xml_text_detects_byte_order_mark]
 \x00\x00\xfe\xff-utf-32-be	main/xmlschema/main_xmlschema/read_xml_text_detects_byte_order_mark[_x00_x00_xfe_xff-utf-32-be].txt
 \xef\xbb\xbf-utf-8	main/xmlschema/main_xmlschema/read_xml_text_detects_byte_order_mark[_xef_xbb_xbf-utf-8].txt	= main/xmlschema/main_xmlschema/read_xml_text_detects_byte_order_mark[_x00_x00_xfe_xff-utf-32-be].txt

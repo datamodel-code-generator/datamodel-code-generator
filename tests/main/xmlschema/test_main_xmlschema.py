@@ -1418,6 +1418,86 @@ def test_main_xmlschema_attribute_ref_type_scope(output_file: Path, name: str, m
             model.model_validate({"cost": "never"})
 
 
+DEFAULT_NAMESPACE_XML = (
+    '<root xmlns="urn:a" xmlns:a="urn:a" xmlns:b="urn:b" a:version="1" grade="5" at="2"><code>3</code><level>4</level>'
+    "<codes>1 2</codes><either>5</either><address><street>s</street><zip>6</zip><country>c</country></address>"
+    '<amount unit="u">7</amount><count>8</count><circle><r>9</r></circle><b:note>text</b:note>'
+    '<flag xmlns="">true</flag></root>'
+)
+DEFAULT_NAMESPACE_PAYLOAD = {
+    "version": "1",
+    "grade": "5",
+    "at": "2",
+    "code": "3",
+    "level": "4",
+    "codes": ["1", "2"],
+    "either": "5",
+    "address": {"street": "s", "zip": "6", "country": "c"},
+    "amount": {"value": "7", "unit": "u"},
+    "count": "8",
+    "shape": {"r": "9"},
+    "note": "text",
+    "flag": "true",
+}
+DEFAULT_NAMESPACE_INVALID_VALUES = {
+    "version": "x",
+    "grade": "12",
+    "at": "x",
+    "code": "x",
+    "level": "12",
+    "codes": ["x"],
+    "either": "x",
+    "address": {"street": "s", "zip": "x", "country": "c"},
+    "amount": {"value": "x", "unit": "u"},
+    "count": "x",
+    "shape": {"r": "x"},
+}
+
+
+@pytest.mark.parametrize("spelling", ["prefixed", "unprefixed"])
+def test_main_xmlschema_unprefixed_names_in_default_namespace(output_file: Path, spelling: str) -> None:
+    """Read a name without a prefix in the default namespace declared where it is written (#7913).
+
+    ``unprefixed`` declares ``xmlns="urn:a"`` and writes every QName attribute without a prefix (``ref``, ``type``,
+    ``base``, ``itemType``, ``memberTypes``, ``substitutionGroup``, on elements, attributes, groups and attribute
+    groups), one ``ref`` under ``xmlns="urn:b"`` and one under ``xmlns=""``; ``prefixed`` writes the same names with
+    ``a:`` and ``b:``. The imported urn:b declares the same local names, so both spellings write the same models only
+    where a name without a prefix is read in the default namespace. The valid document's values are kept and each
+    value the schema refuses is rejected.
+    """
+    source = XML_SCHEMA_DATA_PATH / "default_namespace" / spelling / "main.xsd"
+    run_main_and_assert(
+        input_path=source,
+        output_path=output_file,
+        input_file_type="xmlschema",
+        extra_args=["--disable-timestamp"],
+    )
+    etree.XMLSchema(etree.parse(str(source))).assertValid(etree.fromstring(DEFAULT_NAMESPACE_XML))
+    with _generated_model(output_file, f"generated_default_namespace_{spelling}", "Root") as model:
+        assert_output(
+            json.dumps(model.model_validate(DEFAULT_NAMESPACE_PAYLOAD).model_dump(mode="json"), indent=2) + "\n",
+            name="payload",
+        )
+        for field, value in DEFAULT_NAMESPACE_INVALID_VALUES.items():
+            with pytest.raises(ValidationError):
+                model.model_validate({**DEFAULT_NAMESPACE_PAYLOAD, field: value})
+
+
+def test_main_xmlschema_xsd_namespace_as_default_namespace(output_file: Path) -> None:
+    """Read built-in type names without a prefix where the XML Schema namespace is the default namespace.
+
+    ``type``, a simple content extension's ``base``, ``itemType`` and ``memberTypes`` name built-in types.
+    """
+    source = XML_SCHEMA_DATA_PATH / "default_namespace" / "xsd_namespace_default.xsd"
+    etree.XMLSchema(etree.parse(str(source)))
+    run_main_and_assert(
+        input_path=source,
+        output_path=output_file,
+        input_file_type="xmlschema",
+        extra_args=["--disable-timestamp"],
+    )
+
+
 def test_main_xmlschema_warn_invalid_duration_defaults(output_file: Path) -> None:
     """Warn about a duration default that is no lexical value of its type and keep it as written (#5536).
 
