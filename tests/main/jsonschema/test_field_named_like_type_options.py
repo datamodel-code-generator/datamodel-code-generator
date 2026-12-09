@@ -14,6 +14,7 @@ from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
     _generated_model,
+    _generated_package_module,
     run_main_and_assert,
 )
 
@@ -28,6 +29,7 @@ GUARDS = JSON_SCHEMA_DATA_PATH / "field_named_like_type_guards.json"
 THROUGH_ALIAS = JSON_SCHEMA_DATA_PATH / "field_named_like_type_through_alias.json"
 THROUGH_ROOT_ALIAS = JSON_SCHEMA_DATA_PATH / "field_named_like_type_through_root_alias.json"
 THROUGH_ALIAS_OPENAPI = OPEN_API_DATA_PATH / "field_named_like_type_through_alias.yaml"
+BASE_IN_ANOTHER_MODULE = JSON_SCHEMA_DATA_PATH / "field_named_like_type_base_in_another_module.json"
 PYDANTIC_DATACLASS_2 = ["--output-model-type", "pydantic_v2.dataclass", "--target-pydantic-version", "2"]
 THROUGH_ALIAS_DATA = {
     "Event": "y",
@@ -252,3 +254,30 @@ def test_field_named_like_type_an_alias_quotes(
     )
     with _generated_model(output_file, f"field_named_like_type_alias_{input_path.stem}", "Log") as model:
         assert_output(_round_trip(model, data), name="parsed")
+
+
+@pytest.mark.parametrize(
+    "extra_args",
+    [
+        pytest.param([], id="kept"),
+        pytest.param(["--untrusted-input"], id="renamed"),
+        pytest.param(["--untrusted-input", "--field-type-collision-strategy", "rename-type"], id="type-renamed"),
+    ],
+)
+def test_field_named_like_type_an_alias_quotes_in_another_module(extra_args: list[str], output_dir: Path) -> None:
+    """Rename the field of a base in another module that a class reads through the quoted name of a plain alias.
+
+    ``b.Log`` inherits the field ``Event`` from ``a.Base`` and reads ``EventRef: TypeAlias = Annotated["Event", ...]``,
+    which Pydantic 2.0 resolves in the namespace of ``Log``, where it finds the field of the base. The option that reads
+    the input alone renames the base's field and keeps its wire name, or under ``rename-type`` renames the type; without
+    it the output is as before. Valid data keeps its values.
+    """
+    run_main_and_assert(
+        input_path=BASE_IN_ANOTHER_MODULE,
+        output_path=output_dir,
+        input_file_type="jsonschema",
+        extra_args=[*PYDANTIC_DATACLASS_2, *extra_args],
+        force_exec_validation=True,
+    )
+    with _generated_package_module(output_dir, "b") as module:
+        assert_output(_round_trip(module.Log, {"Event": "y", "last": {"parent": {}}}), name="parsed")

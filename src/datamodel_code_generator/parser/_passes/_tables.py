@@ -601,6 +601,11 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
                 per_module=True,
             ),
             PassSpec(
+                "rename_base_fields_read_in_other_modules",
+                late(modules.rename_base_fields_read_in_other_modules),
+                when=lambda self, _: self.untrusted_input and modules.renames_hiding_fields(self),
+            ),
+            PassSpec(
                 "follow_hiding_field_renames",
                 late(modules.follow_hiding_field_renames),
                 when=lambda self, _: modules.follows_hiding_field_renames(self),
