@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from datamodel_code_generator import Error, InputFileType, OpenEnums, chdir, generate
+from datamodel_code_generator import DanglingRefWarning, Error, InputFileType, OpenEnums, chdir, generate
 from datamodel_code_generator.__main__ import Exit
 from tests.conftest import assert_output
 from tests.main.conftest import (
@@ -541,7 +541,6 @@ def test_open_enums_responses_unknown_in_another_document(output_file: Path) -> 
     )
 
 
-@pytest.mark.filterwarnings("ignore:Unresolved local \\$ref '#/components/schemas/Owner'")
 def test_open_enums_responses_unreadable_references(output_file: Path) -> None:
     """Read the sides of the schemas that can be read, leaving a reference that leads nowhere to the parse.
 
@@ -552,20 +551,21 @@ def test_open_enums_responses_unreadable_references(output_file: Path) -> None:
     The output imports ``mypackage``, which does not exist, so it names no ``--target-python-version``: the test
     helper imports an output only when its target is the running Python.
     """
-    run_main_and_assert(
-        input_path=OPEN_API_DATA_PATH / "open_enums_responses_unreadable" / "api.yaml",
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
-            *("--formatters", "builtin"),
-            "--open-enums",
-            "responses",
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--external-ref-mapping",
-            "common.yaml=mypackage.shared.models",
-        ],
-    )
+    with pytest.warns(DanglingRefWarning, match=r"Unresolved local \$ref '#/components/schemas/Owner'"):
+        run_main_and_assert(
+            input_path=OPEN_API_DATA_PATH / "open_enums_responses_unreadable" / "api.yaml",
+            output_path=output_file,
+            input_file_type="openapi",
+            extra_args=[
+                *("--formatters", "builtin"),
+                "--open-enums",
+                "responses",
+                "--output-model-type",
+                "pydantic_v2.BaseModel",
+                "--external-ref-mapping",
+                "common.yaml=mypackage.shared.models",
+            ],
+        )
 
 
 @pytest.mark.parametrize("input_file_type", ["jsonschema", "graphql"])
