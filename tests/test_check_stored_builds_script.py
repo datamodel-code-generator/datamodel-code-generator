@@ -189,7 +189,7 @@ HEKI_SHAPES = {
         "adapter",
         "PydanticUndefinedAnnotation",
         """
-        from typing import TypedDict
+        from typing_extensions import TypedDict
 
         class Row(TypedDict):
             thing: "Missing"
@@ -291,7 +291,7 @@ OK_CONTROLS = {
         """,
     "order_ok": """
         from dataclasses import dataclass
-        from typing import TypedDict
+        from typing_extensions import TypedDict
 
         @dataclass
         class Point:
