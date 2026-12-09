@@ -101,6 +101,7 @@ import typing_extensions
 from hypothesis.errors import HypothesisException
 from pydantic.dataclasses import is_pydantic_dataclass, rebuild_dataclass
 
+from datamodel_code_generator.enums import DataModelType
 from scripts import declared_changes
 from scripts._behaviour_signature import model_types
 from scripts._newest_preset_runs import PRESET_NAMES, preset_names
@@ -111,7 +112,7 @@ from tests.units import split_label
 ROOT = Path(__file__).resolve().parents[1]
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterator
+    from collections.abc import Callable, Iterable, Iterator
     from types import ModuleType
 
     from scripts._source_model import Binding
@@ -138,7 +139,7 @@ TARGET_TESTS = "tests/api_generation/"
 """The tests of the client and server targets: a stored tree of theirs is one package of a run stored apart."""
 EXPECTED = declared_changes.EXPECTED
 KINDS = {"on-purpose": "quote", "legacy": None, "bug": "issue", "upstream": "version"}
-"""The kinds of an `[[exempt]]` line, with the key each needs besides `test`, `kind`, `objects`, `errors` and `reason`."""
+"""The kinds of an `[[exempt]]` line, with the key each needs besides `test`, `kind`, `objects`, `errors`, `reason`."""
 KEYS = frozenset({
     "test",
     "params",
@@ -190,6 +191,8 @@ HEADER = re.compile(rf"^{re.escape(HEADER_LINE)}", re.MULTILINE)
 IMPORT_LINE = re.compile(r"^\s*(?:import|from)\s", re.MULTILINE)
 BEYOND_TOP = "attempted relative import beyond top-level package"
 TARGET_OPTION = "--target-python-version"
+MODEL_OPTION = "--output-model-type"
+MODEL_TYPES = frozenset(member.value for member in DataModelType)
 TARGET_VERSION = re.compile(r"(?P<major>[1-9])\.(?P<minor>\d+)")
 SUPPORT = "support"
 """The package of a test folder whose modules build a test's inputs (`tests/api_generation/support`)."""
@@ -282,6 +285,8 @@ class Unit:
     values: bool
     timeout: float = TIMEOUT
     """The seconds the unit may take: the run's, or more where a `[[timeout]]` line names its test item."""
+    msgspec: bool = False
+    """Whether a test item records msgspec output for the unit (`--output-model-type msgspec.Struct`)."""
     failures: list[Failure] = dataclasses.field(default_factory=list)
     not_drawn: list[str] = dataclasses.field(default_factory=list)
     verdicts: list[tuple[str, str]] = dataclasses.field(default_factory=list)
@@ -474,8 +479,9 @@ class _Built:
 class _Probe:
     """Build one materialized unit in this (forked) process and collect every refusal."""
 
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, *, msgspec: bool) -> None:
         self.root = root = root.resolve()
+        self.msgspec = msgspec
         self.target = (
             root / "model.py" if (root / "model.py").is_file() else next(p for p in root.iterdir() if p.is_dir())
         )
@@ -559,7 +565,8 @@ class _Probe:
                     else "pydantic"
                     if any(map(_is_pydantic, members)) or any(map(_is_adapted, members))
                     else "msgspec"
-                    if any(name == package or name.startswith(f"{package}.") for name in msgspec_modules)
+                    if self.msgspec
+                    or any(name == package or name.startswith(f"{package}.") for name in msgspec_modules)
                     else "pydantic"
                 )
                 target = _resolved(value, namespace)
@@ -643,22 +650,25 @@ def _forked(run: Callable[[], object], timeout: float, *, own_group: bool = True
     return None, Failure("crash", UNIT, "Crash", f"the child ended without a result (wait status {status})")
 
 
-def _build(root: Path, *, values: bool, budget: float) -> dict[str, object]:
+def _build(root: Path, *, values: bool, msgspec: bool, budget: float) -> dict[str, object]:
     """Build a unit in this forked child, its output silenced."""
     devnull = os.open(os.devnull, os.O_WRONLY)
     os.dup2(devnull, 1)
     os.dup2(devnull, 2)
     os.close(devnull)
     os.chdir(root)
-    return _Probe(root).run(values=values, budget=budget)
+    return _Probe(root, msgspec=msgspec).run(values=values, budget=budget)
 
 
 def worker(budget: float) -> int:
-    r"""Build each unit a line of stdin names (`<directory>\\t<1 with values>\\t<seconds>`); write a JSON line each."""
+    r"""Build each unit a line of stdin names (`<directory>\\t<1 with values>\\t<seconds>\\t<1 for msgspec output>`).
+
+    Write a JSON line for each.
+    """
     sys.dont_write_bytecode = True
     for line in sys.stdin:
-        directory, values, timeout = line.rstrip("\n").split("\t")
-        build = partial(_build, Path(directory), values=values == "1", budget=budget)
+        directory, values, timeout, msgspec = line.rstrip("\n").split("\t")
+        build = partial(_build, Path(directory), values=values == "1", msgspec=msgspec == "1", budget=budget)
         result, failure = _forked(build, float(timeout))
         result = {"failures": [dataclasses.asdict(failure)]} if failure is not None else result
         sys.stdout.write(json.dumps(result) + "\n")
@@ -719,7 +729,7 @@ def _drive(tasks: queue.SimpleQueue[tuple[Unit, Path]], budget: float) -> None:
         while (task := _next(tasks)) is not None:
             unit, directory = task
             try:
-                proc.stdin.write(f"{directory}\t{int(unit.values)}\t{unit.timeout}\n")
+                proc.stdin.write(f"{directory}\t{int(unit.values)}\t{unit.timeout}\t{int(unit.msgspec)}\n")
                 proc.stdin.flush()
                 result = json.loads(proc.stdout.readline())
             except (OSError, ValueError):
@@ -819,8 +829,8 @@ class _TestText:
     docstring: str
     formats: tuple[re.Pattern[str], ...]
     """The format strings that start with text, as patterns of the names they build."""
-    targets: dict[str, tuple[tuple[int, int], ...]] = dataclasses.field(default_factory=dict)
-    """The Python versions a test passing `--target-python-version` writes: per case id, and its own (`""`)."""
+    cases: dict[str, tuple[str, ...]] = dataclasses.field(default_factory=dict)
+    """The strings of each parametrize case, by its pytest id, and of the test function's own body (`""`)."""
     support: tuple[str, ...] = ()
     """The support modules the test's module imports (`SUPPORT`), as paths."""
     comments: str = ""
@@ -841,6 +851,23 @@ def _strings(nodes: list[ast.AST]) -> list[str]:
     ]
 
 
+def _written_strings(nodes: list[ast.AST]) -> list[str]:
+    """Return the strings of `nodes` that no comparison reads (`"msgspec.Struct" in extra_args` reads one)."""
+    compared = {
+        id(operand)
+        for node in nodes
+        for child in ast.walk(node)
+        if isinstance(child, ast.Compare)
+        for operand in (child.left, *child.comparators)
+    }
+    return [
+        child.value
+        for node in nodes
+        for child in ast.walk(node)
+        if isinstance(child, ast.Constant) and isinstance(child.value, str) and id(child) not in compared
+    ]
+
+
 def _formats(nodes: list[ast.AST]) -> tuple[re.Pattern[str], ...]:
     return tuple(
         re.compile(
@@ -855,7 +882,7 @@ def _formats(nodes: list[ast.AST]) -> tuple[re.Pattern[str], ...]:
     )
 
 
-def _versions(strings: list[str]) -> tuple[tuple[int, int], ...]:
+def _versions(strings: Iterable[str]) -> tuple[tuple[int, int], ...]:
     return tuple(
         (int(found["major"]), int(found["minor"])) for text in strings if (found := TARGET_VERSION.fullmatch(text))
     )
@@ -904,9 +931,13 @@ def _cases(call: ast.Call, lists: dict[str, ast.expr]) -> list[tuple[str | None,
     return [(_case_id(parts, given[index] if index < len(given) else None), parts) for parts, index in cases]
 
 
-def _targets(node: ast.stmt, cases: list[ast.stmt]) -> dict[str, tuple[tuple[int, int], ...]]:
-    """Return the versions written in each parametrize case (by its pytest id) and in the function's own body."""
-    targets = {"": _versions(_strings([*getattr(node, "body", [])]))}
+def _model_types(strings: Iterable[str]) -> tuple[str, ...]:
+    return tuple(text for text in strings if text in MODEL_TYPES)
+
+
+def _case_strings(node: ast.stmt, cases: list[ast.stmt]) -> dict[str, tuple[str, ...]]:
+    """Return the strings of each parametrize case (by its pytest id) and of the function's own body (`""`)."""
+    found = {"": tuple(_written_strings([*getattr(node, "body", [])]))}
     lists = {
         target.id: statement.value
         for statement in cases
@@ -916,12 +947,29 @@ def _targets(node: ast.stmt, cases: list[ast.stmt]) -> dict[str, tuple[tuple[int
     }
     for statement in [*getattr(node, "decorator_list", []), *cases]:
         for child in ast.walk(statement):
-            targets.update(
-                (case, _versions(_strings([*values])))
+            found.update(
+                (case, tuple(_written_strings([*values])))
                 for case, values in (_cases(child, lists) if isinstance(child, ast.Call) else [])
                 if case is not None
             )
-    return targets
+    return found
+
+
+def _written(
+    text: _TestText | None, option: str, param: str, read: Callable[[Iterable[str]], tuple[_T, ...]]
+) -> tuple[_T, ...]:
+    """Return what a test item writes for an option the test passes, as `read` finds it in strings.
+
+    That is what its parametrize cases write (each case whose id is a `-`-separated part of the item's parameter id:
+    stacked parametrizations join theirs so), else what the test function writes; nothing where the test does not
+    pass the option.
+    """
+    if text is None or option not in text.strings:
+        return ()
+    cased = read(
+        string for case, strings in text.cases.items() if case and f"-{case}-" in f"-{param}-" for string in strings
+    )
+    return cased or read(text.cases.get("", ()))
 
 
 @dataclasses.dataclass(frozen=True)
@@ -1001,7 +1049,7 @@ def _test_text(repo: Path, test: str) -> _TestText | None:
         tuple(strings),
         module.docstring,
         _formats([node, *cases]),
-        _targets(node, cases) if TARGET_OPTION in strings else {},
+        _case_strings(node, cases),
         module.support,
         " ".join(comments[line].lstrip("#") for lines in extents for line in lines if line in comments),
     )
@@ -1196,17 +1244,23 @@ class Judge:
         parameter id: stacked parametrizations join theirs so), else the one the test function writes, in a test that
         passes `--target-python-version`.
         """
-        for reference in unit.references:
-            targets = text.targets if (text := _test_text(self.repo, reference.test)) else {}
-            cased = [
-                version
-                for case, versions in targets.items()
-                if case and f"-{case}-" in f"-{reference.param}-"
-                for version in versions
-            ]
-            if any(version > sys.version_info[:2] for version in cased or targets.get("", ())):
-                return True
-        return False
+        return any(
+            version > sys.version_info[:2]
+            for reference in unit.references
+            for version in _written(_test_text(self.repo, reference.test), TARGET_OPTION, reference.param, _versions)
+        )
+
+    def msgspec_output(self, unit: Unit) -> bool:
+        """Return whether a test item records msgspec output for the unit.
+
+        msgspec.Struct is the one output model type it writes (read as `newer_target` reads the version, a string
+        a comparison reads is not written), in a test that passes `--output-model-type`.
+        """
+        return any(
+            set(_written(_test_text(self.repo, reference.test), MODEL_OPTION, reference.param, _model_types))
+            == {DataModelType.MsgspecStruct.value}
+            for reference in unit.references
+        )
 
     def module_text(self, unit: Unit, module: str) -> str:
         """Return the text of a module of the unit by its dotted name (`model` for a file unit)."""
@@ -1435,6 +1489,7 @@ def main(argv: list[str] | None = None, repo: Path | None = None) -> int:
     judge = Judge(repo, side)
     for unit in units:
         unit.timeout = judge.timeout(unit, ns.timeout or (VALUES_TIMEOUT if unit.values else TIMEOUT))
+        unit.msgspec = judge.msgspec_output(unit)
     run_units(side, units, workers=ns.workers, budget=ns.draw_budget)
     for unit in units:
         judge.judge(unit)

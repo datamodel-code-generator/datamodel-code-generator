@@ -1109,6 +1109,73 @@ def test_derived_target_support_and_run_parts(tmp_path: Path, capsys: pytest.Cap
     assert "  newer-target: 3 units, 3 objects" in out
 
 
+MODEL_TYPE_MODULE = '''\
+"""Outputs per output model type."""
+
+import pytest
+
+
+@pytest.mark.parametrize(
+    ("model_type", "case"),
+    [pytest.param("msgspec.Struct", "a", id="msgspec"), pytest.param("pydantic_v2.BaseModel", "a", id="pydantic")],
+)
+def test_types(model_type, case):
+    run("--output-model-type", model_type, case)
+
+
+def test_written():
+    run("--output-model-type", "msgspec.Struct")
+
+
+def test_both():
+    run("--output-model-type", "msgspec.Struct")
+    run("--output-model-type", "typing.TypedDict")
+
+
+def test_unrecorded():
+    run("msgspec.Struct")
+
+
+def test_compared(model_type):
+    run("--output-model-type", model_type)
+    if "msgspec.Struct" in model_type:
+        return
+'''
+
+
+@pytest.mark.allow_direct_assert("the verdicts of a run on a temporary repository are the contract")
+def test_alias_only_module_builds_with_the_recorded_model_type(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """An alias-only module that imports no library builds with msgspec where its test item records msgspec output.
+
+    The item records it when msgspec.Struct is the one output model type its case (else its test) writes, in a test
+    passing `--output-model-type`; msgspec refuses a union of two str-like types that Pydantic accepts.
+    """
+    alias = "from datetime import datetime\n\nModel = str | datetime\n"
+    repo = _repo(
+        tmp_path,
+        dict.fromkeys(("cased.py", "other.py", "written.py", "both.py", "unrecorded.py", "compared.py"), alias),
+        {
+            "test_types": ["msgspec\tmodels/cased.py", "pydantic\tmodels/other.py"],
+            "test_written": ["\tmodels/written.py"],
+            "test_both": ["\tmodels/both.py"],
+            "test_unrecorded": ["\tmodels/unrecorded.py"],
+            "test_compared": ["\tmodels/compared.py"],
+        },
+    )
+    _write(repo, {"tests/test_models.py": MODEL_TYPE_MODULE})
+    _git(repo, "commit", "-q", "-am", "types")
+    code, _out, rows = _check(repo, capsys)
+    assert (code, {key: (columns[0], columns[2], columns[4]) for key, columns in rows.items()}) == (
+        1,
+        {
+            ("cased.py", "model:Model"): ("unexempted", "alias", "TypeError"),
+            ("written.py", "model:Model"): ("unexempted", "alias", "TypeError"),
+        },
+    )
+
+
 READS_MODULE = '''\
 """Inputs a test reads."""
 
