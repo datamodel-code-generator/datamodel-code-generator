@@ -166,6 +166,7 @@ from datamodel_code_generator.model.output import (
     OutputModelContext,
     prepare_output_model_config,
 )
+from datamodel_code_generator.model.type_alias import TypeStatement
 from datamodel_code_generator.parser import _inheritance_check, _init_exports, _stdout_repair, _type_overrides
 from datamodel_code_generator.parser._field_copies import (
     _copy_data_model_field,
@@ -556,6 +557,51 @@ def _forward_root_model_aliases(models: Sequence[DataModel], positions: _ModelPo
             if (reference := data_type.reference) is not None
         )
     }
+
+
+def _incomplete_at_module_end(models: Sequence[DataModel], positions: _ModelPositions) -> set[ModelKey]:
+    """Return the keys of the classes of a module that stay incomplete after the module ran, without a rebuild call.
+
+    A class reads, as Pydantic builds it, the names of its field types and bases, and through them the models they
+    name. It stays incomplete when those names reach a model at a later position, which the module binds only after
+    the class, or the class itself through the value of a ``type`` statement, which Pydantic evaluates from the
+    module's globals before the class name is bound. An earlier class the walk meets is complete or in the result
+    already: a complete one reaches no model after it, so the walk does not enter it. ``positions`` indexes
+    ``models``.
+    """
+    models_by_key = positions.keyed.models
+    incomplete: set[ModelKey] = set()
+    for index, model in enumerate(models):
+        if model.is_alias:
+            continue
+        pending = [(reference, False) for reference in _class_body_references(model)]
+        entered: set[tuple[ModelKey, bool]] = set()
+        while pending:
+            reference, through_type_statement = pending.pop()
+            if (position := positions.rank(reference, view="model-key")) > index or (
+                position == index and through_type_statement
+            ):
+                incomplete.add(model_key_of(model.reference))
+                break
+            if (
+                position < 0
+                or position == index
+                or (marker := (model_key_of(reference), through_type_statement)) in entered
+            ):
+                continue
+            entered.add(marker)
+            if not (target := models_by_key[marker[0]]).is_alias and marker[0] not in incomplete:
+                continue
+            is_type_statement = isinstance(target, TypeStatement)
+            pending.extend((name, is_type_statement) for name in _class_body_references(target))
+    return incomplete
+
+
+def _class_body_references(model: DataModel) -> Iterator[Reference]:
+    """Yield the references of the field types and the bases of ``model``, which its class body names."""
+    for data_type in model.all_data_types:
+        if (reference := data_type.reference) is not None:
+            yield reference
 
 
 ReferenceMapSet = dict[str, set[str]]
@@ -2191,6 +2237,7 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
                 ),
             )
         required_keys_in_module |= _forward_root_model_aliases(models, positions)
+        required_keys_in_module |= _incomplete_at_module_end(models, positions)
 
         return [
             "\n",
