@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 from functools import partial
-from typing import TYPE_CHECKING, Final, Protocol, cast
+from operator import attrgetter
+from typing import TYPE_CHECKING, Final
 
 from tests.api_generation.support.client_runtime import (
     Exchange,
@@ -66,15 +67,9 @@ def _refused(exchange: Exchange, lines: list[str], label: str, call: Callable[[]
     exchange.responders.clear()
 
 
-class _Pet(Protocol):
-    """A pet model, which holds its owner."""
-
-    owner: object
-
-
 def _owner(pet: object) -> object:
     """Return the owner model a pet model holds, an item of a TypedDict pet."""
-    return pet["owner"] if isinstance(pet, dict) else cast("_Pet", pet).owner
+    return pet["owner"] if isinstance(pet, dict) else attrgetter("owner")(pet)
 
 
 def mapping_refused(package: ModuleType, lines: list[str]) -> None:
