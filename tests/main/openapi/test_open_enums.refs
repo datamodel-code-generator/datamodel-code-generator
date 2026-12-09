@@ -69,6 +69,8 @@ pydantic-v2	main/openapi/open_enums/responses[pydantic-v2].py
 typeddict	main/openapi/open_enums/responses[typeddict].py
 [test_open_enums_responses_directory]
 	main/openapi/open_enums/responses_directory/
+[test_open_enums_responses_unknown_in_another_document]
+	main/openapi/open_enums/responses_unknown_in_another_document.py
 [test_open_enums_turned_off_in_preset]
 command-line	main/openapi/open_enums/turned_off_in_preset[command-line].model.py
 pyproject	main/openapi/open_enums/turned_off_in_preset[pyproject].model.py	= main/openapi/open_enums/turned_off_in_preset[command-line].model.py

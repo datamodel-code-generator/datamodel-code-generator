@@ -516,6 +516,20 @@ def test_open_enums_responses(output_file: Path, option_set: str) -> None:
     )
 
 
+def test_open_enums_responses_unknown_in_another_document(output_file: Path) -> None:
+    """Open no enum where a path item, request body or callback of another document may send it.
+
+    The walk reads only the document it starts from: ``Status`` is reached from a response there, but the path item
+    of ``shared.yaml`` sends it, so it stays closed.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "open_enums_responses_unknown" / "api.yaml",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+    )
+
+
 @pytest.mark.parametrize("input_file_type", ["jsonschema", "graphql"])
 def test_open_enums_responses_refused_for_jsonschema(
     output_file: Path, capsys: pytest.CaptureFixture[str], input_file_type: str

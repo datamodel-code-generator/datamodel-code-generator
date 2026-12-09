@@ -3,7 +3,13 @@ info:
   title: Usage sides of enums
   version: 1.0.0
 paths:
+  x-note: Internal paths are not listed.
   /pets:
+    parameters:
+      - name: limit
+        in: query
+        schema:
+          type: integer
     get:
       parameters:
         - name: status
@@ -19,9 +25,11 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Pet'
+              example: []
         default:
           $ref: '#/components/responses/Problem'
     post:
+      summary: Add a pet.
       requestBody:
         content:
           application/json:

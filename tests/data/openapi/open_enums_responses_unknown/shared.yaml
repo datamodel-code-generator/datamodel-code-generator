@@ -1,0 +1,41 @@
+openapi: 3.1.0
+info:
+  title: Operations shared by other documents
+  version: 1.0.0
+paths: {}
+components:
+  pathItems:
+    Jobs:
+      post:
+        requestBody:
+          content:
+            application/json:
+              schema:
+                $ref: 'api.yaml#/components/schemas/Status'
+        responses:
+          '201':
+            description: Created.
+  requestBodies:
+    Event:
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              name:
+                type: string
+  callbacks:
+    OnDone:
+      '{$request.body#/url}':
+        post:
+          requestBody:
+            content:
+              application/json:
+                schema:
+                  type: object
+                  properties:
+                    note:
+                      type: string
+          responses:
+            '200':
+              description: Done.
