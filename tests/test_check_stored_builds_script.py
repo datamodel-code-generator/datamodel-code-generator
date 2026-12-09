@@ -1001,6 +1001,18 @@ def test_target_written():
     run("--target-python-version", "3.99")
 
 
+LITERAL = ["3.10", "3.99"]
+
+
+@pytest.mark.skipif(False, reason="runs everywhere")
+@pytest.mark.parametrize("version", LITERAL)
+@pytest.mark.parametrize(("kind", "other"), [("a", 1), ["b", None]], ids=["first"])
+def test_literal(version, kind, other):
+    run("--target-python-version", version)
+    if version != "3.10":
+        return
+
+
 def test_helped():
     run(_bases(), package_name("pets"))
 '''
@@ -1014,7 +1026,8 @@ def package_name(name):
 def test_derived_target_support_and_run_parts(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """A newer target, a module a helper or a support module names, and the parts of a run are derived exemptions.
 
-    The target is the version of the item's case, else the test's own; a name missing from a module that imports
+    The target is the version of the item's cases (`pytest.param` or literal, stacked too), else the test's own; a
+    name missing from a module that imports
     something, and a module no string names, stay unexempted.
     """
     missing = "from nowhere_module import Base\n"
@@ -1024,6 +1037,8 @@ def test_derived_target_support_and_run_parts(tmp_path: Path, capsys: pytest.Cap
             "target_old.py": missing,
             "target_new.py": missing,
             "target_written.py": "class A(int, x=1):\n    pass\n",
+            "literal_old.py": missing,
+            "literal_new.py": missing,
             "helper.py": "from helper_bases import Base\n",
             "support.py": "from supplied_by_support import Base\n",
             "plan.py": "from plan_pets_models import Base\n",
@@ -1037,6 +1052,7 @@ def test_derived_target_support_and_run_parts(tmp_path: Path, capsys: pytest.Cap
         {
             "test_target": ["old\tmodels/target_old.py", "new\tmodels/target_new.py"],
             "test_target_written": ["\tmodels/target_written.py"],
+            "test_literal": ["first-3.10\tmodels/literal_old.py", "b-None-3.99\tmodels/literal_new.py"],
             "test_helped": [
                 f"\tmodels/{label}"
                 for label in (
@@ -1056,6 +1072,8 @@ def test_derived_target_support_and_run_parts(tmp_path: Path, capsys: pytest.Cap
         "target_old.py": "unexempted",
         "target_new.py": "newer-target",
         "target_written.py": "newer-target",
+        "literal_old.py": "unexempted",
+        "literal_new.py": "newer-target",
         "helper.py": "test-supplied",
         "support.py": "test-supplied",
         "plan.py": "test-supplied",
@@ -1066,7 +1084,7 @@ def test_derived_target_support_and_run_parts(tmp_path: Path, capsys: pytest.Cap
         "stdout.py": "fragment",
         "late_future.py": "unexempted",
     }
-    assert "  newer-target: 2 units, 2 objects" in out
+    assert "  newer-target: 3 units, 3 objects" in out
 
 
 READS_MODULE = '''\

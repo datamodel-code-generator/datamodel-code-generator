@@ -32,8 +32,9 @@ A failure is exempt when a fact the check reads explains it (derived), or when a
 `scripts/stored_build_exemptions.toml` names it:
 
 - derived `newer-target`: any failure of a unit written for a newer Python than the one that checks it: the test
-  passes `--target-python-version`, and the version its parametrize case (`pytest.param(..., id=...)`) writes, else
-  the one the test function writes, is newer;
+  passes `--target-python-version`, and the version its parametrize cases write (each case whose pytest id is a part
+  of the item's: a `pytest.param`, or a literal of a `parametrize` values list), else the one the test function
+  writes, is newer;
 - derived `fragment`: an import error of a unit that is one part of a run stored apart: a module stored without its
   package (a relative import with no parent, or one beyond the stored tree), a module that another unit of the same
   test item holds, a module of its own package that a client or server tree misses (`TARGET_TESTS`), a module
@@ -847,19 +848,66 @@ def _versions(strings: list[str]) -> tuple[tuple[int, int], ...]:
     )
 
 
+def _case_id(values: list[ast.expr], given: ast.expr | None) -> str | None:
+    """Return the id pytest gives a case: its given string, else each value's `str()` joined by `-`.
+
+    pytest names a string, number, bool or None by its `str()`; any other value gets `<argname><index>`, which this
+    does not rebuild (None).
+    """
+    if given is not None:
+        return given.value if isinstance(given, ast.Constant) and isinstance(given.value, str) else None
+    parts = [
+        str(value.value)
+        for value in values
+        if isinstance(value, ast.Constant) and isinstance(value.value, str | int | float | None)
+    ]
+    return "-".join(parts) if values and len(parts) == len(values) else None
+
+
+def _keyword(call: ast.Call, name: str) -> ast.expr | None:
+    return next((word.value for word in call.keywords if word.arg == name), None)
+
+
+def _cases(call: ast.Call, lists: dict[str, ast.expr]) -> list[tuple[str | None, list[ast.expr]]]:
+    """Return the id and the values of each case a call writes.
+
+    A `pytest.param(*values, id=...)` is one case. A `parametrize(names, values, ids=...)` call adds each literal of
+    its values list (or of the module-level list its name binds), unpacked when it names several arguments, named by
+    the string `ids` gives it; a `pytest.param` in such a list is read as its own call.
+    """
+    if not isinstance(call.func, ast.Attribute) or call.func.attr not in {"param", "parametrize"}:
+        return []
+    if call.func.attr == "param":
+        return [(_case_id(call.args, _keyword(call, "id")), call.args)]
+    names, values = [*call.args, None, None][:2]
+    values = lists.get(values.id, values) if isinstance(values, ast.Name) else values
+    several = isinstance(names, ast.List | ast.Tuple) or (isinstance(names, ast.Constant) and "," in str(names.value))
+    given = ids.elts if isinstance(ids := _keyword(call, "ids"), ast.List | ast.Tuple) else []
+    cases = [
+        ([*case.elts] if several and isinstance(case, ast.List | ast.Tuple) else [case], index)
+        for index, case in enumerate(values.elts if isinstance(values, ast.List | ast.Tuple) else [])
+        if not isinstance(case, ast.Call)
+    ]
+    return [(_case_id(parts, given[index] if index < len(given) else None), parts) for parts, index in cases]
+
+
 def _targets(node: ast.stmt, cases: list[ast.stmt]) -> dict[str, tuple[tuple[int, int], ...]]:
-    """Return the versions written in each `pytest.param(..., id=...)` case and in the function's own body."""
+    """Return the versions written in each parametrize case (by its pytest id) and in the function's own body."""
     targets = {"": _versions(_strings([*getattr(node, "body", [])]))}
+    lists = {
+        target.id: statement.value
+        for statement in cases
+        if isinstance(statement, ast.Assign)
+        for target in statement.targets
+        if isinstance(target, ast.Name)
+    }
     for statement in [*getattr(node, "decorator_list", []), *cases]:
         for child in ast.walk(statement):
-            if (
-                isinstance(child, ast.Call)
-                and isinstance(child.func, ast.Attribute)
-                and child.func.attr == "param"
-                and (case := next((word.value for word in child.keywords if word.arg == "id"), None)) is not None
-                and isinstance(case, ast.Constant)
-            ):
-                targets[str(case.value)] = _versions(_strings([*child.args]))
+            targets.update(
+                (case, _versions(_strings([*values])))
+                for case, values in (_cases(child, lists) if isinstance(child, ast.Call) else [])
+                if case is not None
+            )
     return targets
 
 
@@ -1131,12 +1179,19 @@ class Judge:
     def newer_target(self, unit: Unit) -> bool:
         """Return whether a test item writes the unit for a newer Python than this one.
 
-        The version is the one its parametrize case (`pytest.param(..., id=...)`) writes, else the one the test
-        function writes, in a test that passes `--target-python-version`.
+        The version is the one its parametrize cases write (each case whose id is a `-`-separated part of the item's
+        parameter id: stacked parametrizations join theirs so), else the one the test function writes, in a test that
+        passes `--target-python-version`.
         """
         for reference in unit.references:
             targets = text.targets if (text := _test_text(self.repo, reference.test)) else {}
-            if any(version > sys.version_info[:2] for version in targets.get(reference.param) or targets.get("", ())):
+            cased = [
+                version
+                for case, versions in targets.items()
+                if case and f"-{case}-" in f"-{reference.param}-"
+                for version in versions
+            ]
+            if any(version > sys.version_info[:2] for version in cased or targets.get("", ())):
                 return True
         return False
 
