@@ -110,7 +110,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
-    from types import FrameType, ModuleType
+    from types import ModuleType
 
     from scripts._source_model import Binding
 
@@ -563,24 +563,16 @@ class _Probe:
     def draw(self, budget: float) -> None:
         """Validate values drawn from each built object's schema.
 
-        An object out of its draw budget, or with no value drawn (no JSON Schema, or a schema nothing is drawn from),
-        is not drawn.
+        Each object draws in a forked child killed at the end of its draw budget, so no exception is raised into the
+        middle of other code (a lock taken and never released). An object out of its draw budget, or with no value
+        drawn (no JSON Schema, or a schema nothing is drawn from), is not drawn; a draw that crashes fails the unit.
         """
-        expired: list[bool] = []
-
-        def expire(_signum: int, _frame: FrameType | None) -> None:
-            expired.append(True)
-            raise TimeoutError
-
-        signal.signal(signal.SIGALRM, expire)
         for built in self.built:
-            expired.clear()
-            values: list[object] = []
-            signal.setitimer(signal.ITIMER_REAL, budget)
-            with contextlib.suppress(TimeoutError):
-                values = drawn(built.target, built.output_model_type)
-            signal.setitimer(signal.ITIMER_REAL, 0)
-            if expired or not values:
+            values, failure = _forked(partial(drawn, built.target, built.output_model_type), budget)
+            if failure is not None and failure.stage == "crash":
+                self.failures.append(failure)
+                return
+            if not isinstance(values, list) or not values:
                 self.not_drawn.append(built.where)
                 continue
             for value in values:
@@ -588,43 +580,51 @@ class _Probe:
                     break
 
 
-def _child(root: Path, write: int, *, values: bool, budget: float) -> typing.NoReturn:
-    """Build a unit in this forked child, write its result to the pipe and end the process without cleanup."""
+def _forked(run: Callable[[], object], timeout: float) -> tuple[object, Failure | None]:
+    """Return what `run` returns in a forked child (as JSON), or a failure of the unit when the child crashed or hung.
+
+    One deadline bounds the child's whole life: a child still running at the deadline is killed, also one that wrote
+    its result and then does not end (an exit hook that blocks), whose result still counts. The child never returns
+    into the caller's frames, not even when `run` raises.
+    """
+    read, write = os.pipe()
+    sys.stdout.flush()
+    if (pid := os.fork()) == 0:
+        status = 1
+        try:
+            os.close(read)
+            with os.fdopen(write, "w", encoding="utf-8") as handle:
+                json.dump(run(), handle)
+            status = 0
+        finally:
+            os._exit(status)
+    os.close(write)
+    chunks: list[bytes] = []
+    deadline = time.monotonic() + timeout
+    while (remaining := deadline - time.monotonic()) > 0 and select.select([read], [], [], remaining)[0]:
+        if not (chunk := os.read(read, 1 << 16)):
+            break
+        chunks.append(chunk)
+    os.close(read)
+    while (ended := os.waitpid(pid, os.WNOHANG))[0] == 0 and time.monotonic() < deadline:
+        time.sleep(0.005)
+    if killed := ended[0] == 0:
+        os.kill(pid, signal.SIGKILL)
+        ended = os.waitpid(pid, 0)
+    with contextlib.suppress(ValueError):
+        return json.loads(b"".join(chunks)), None
+    if killed:
+        return None, Failure("timeout", UNIT, "Timeout", f"over {timeout:g} s")
+    return None, Failure("crash", UNIT, "Crash", f"the child ended without a result (wait status {ended[1]})")
+
+
+def _build(root: Path, *, values: bool, budget: float) -> dict[str, object]:
+    """Build a unit in this forked child, its output silenced."""
     devnull = os.open(os.devnull, os.O_WRONLY)
     os.dup2(devnull, 1)
     os.dup2(devnull, 2)
     os.chdir(root)
-    result = _Probe(root).run(values=values, budget=budget)
-    with os.fdopen(write, "w", encoding="utf-8") as handle:
-        json.dump(result, handle)
-    os._exit(0)
-
-
-def _forked(root: Path, *, values: bool, timeout: float, budget: float) -> dict[str, object]:
-    """Build a unit in a forked child and return its result, or a failure of the unit when it crashed or hung."""
-    read, write = os.pipe()
-    sys.stdout.flush()
-    if (pid := os.fork()) == 0:
-        os.close(read)
-        _child(root, write, values=values, budget=budget)
-    os.close(write)
-    chunks: list[bytes] = []
-    deadline = time.monotonic() + timeout
-    while (remaining := deadline - time.monotonic()) > 0:
-        if select.select([read], [], [], remaining)[0]:
-            if not (chunk := os.read(read, 1 << 16)):
-                break
-            chunks.append(chunk)
-    else:
-        os.kill(pid, signal.SIGKILL)
-    os.close(read)
-    status = os.waitpid(pid, 0)[1]
-    if remaining <= 0:
-        return {"failures": [dataclasses.asdict(Failure("timeout", UNIT, "Timeout", f"over {timeout:g} s"))]}
-    if not chunks:
-        message = f"the child ended without a result (wait status {status})"
-        return {"failures": [dataclasses.asdict(Failure("crash", UNIT, "Crash", message))]}
-    return json.loads(b"".join(chunks))
+    return _Probe(root).run(values=values, budget=budget)
 
 
 def worker(budget: float) -> int:
@@ -632,7 +632,9 @@ def worker(budget: float) -> int:
     sys.dont_write_bytecode = True
     for line in sys.stdin:
         directory, values, timeout = line.rstrip("\n").split("\t")
-        result = _forked(Path(directory), values=values == "1", timeout=float(timeout), budget=budget)
+        build = partial(_build, Path(directory), values=values == "1", budget=budget)
+        result, failure = _forked(build, float(timeout))
+        result = {"failures": [dataclasses.asdict(failure)]} if failure is not None else result
         sys.stdout.write(json.dumps(result) + "\n")
         sys.stdout.flush()
     return 0

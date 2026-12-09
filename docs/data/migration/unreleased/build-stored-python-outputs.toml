@@ -3,7 +3,7 @@ id = "build-stored-python-outputs"
 category = "harness"
 title = "Build the stored outputs with the libraries they target"
 summary = "The package writes the same output; a new check builds the stored Python outputs a pull request changes with the libraries they target, and the list of checks run on the tree names it."
-refs = ["#1"]
+refs = ["#7937"]
 covers = [
     "checks_are_run/every_check_runs_on_the_tree.txt",
 ]

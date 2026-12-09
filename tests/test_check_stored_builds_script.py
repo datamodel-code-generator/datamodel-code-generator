@@ -10,6 +10,7 @@ import json
 import subprocess
 import sys
 import textwrap
+import time
 from typing import TYPE_CHECKING
 
 import pytest
@@ -775,6 +776,44 @@ def test_child_crash_and_timeout(tmp_path: Path, capsys: pytest.CaptureFixture[s
         ("crash.py", "<unit>"): ["crash", "<unit>", "Crash"],
         ("hang.py", "<unit>"): ["timeout", "<unit>", "Timeout"],
     }
+
+
+@pytest.mark.allow_direct_assert("the verdicts of a run on a temporary repository are the contract")
+def test_draw_crash_fails_the_unit(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """A model whose schema kills the process that draws its values fails its unit as a crash."""
+    repo = _repo(
+        tmp_path,
+        {
+            "boom.py": """
+                import os
+                import signal
+
+                from pydantic import BaseModel
+
+
+                class Boom(BaseModel):
+                    a: int
+
+                    @classmethod
+                    def __get_pydantic_json_schema__(cls, core_schema, handler):
+                        os.kill(os.getpid(), signal.SIGKILL)
+            """
+        },
+    )
+    code, _out, rows = _check(repo, capsys, "--all", "--values")
+    assert (code, {key: columns[2:5] for key, columns in rows.items()}) == (
+        1,
+        {("boom.py", "<unit>"): ["crash", "<unit>", "Crash"]},
+    )
+
+
+@pytest.mark.allow_direct_assert("the verdicts of a run on a temporary repository are the contract")
+def test_child_stalls_after_its_result(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """A unit whose process writes its result and then does not end is judged by its result within the unit's time."""
+    repo = _repo(tmp_path, {"stall.py": "import os\nimport time\n\nos._exit = lambda status: time.sleep(600)\n"})
+    started = time.monotonic()
+    code, _out, rows = _check(repo, capsys, "--all", "--timeout", "3")
+    assert (code, rows, time.monotonic() - started < 60) == (0, {}, True)
 
 
 TIMEOUT_LINES = """\
