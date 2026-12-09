@@ -1,0 +1,11 @@
+[[change]]
+id = "quoted-alias-field-rename-pass-listing"
+extends = "converted-defaults-pass-listing"
+covers = [
+    "parser/pipeline/tables_follow_the_rules.provisional_reads.txt",
+    "parser/pipeline/trace_matches_golden[jsonschema].txt",
+    "parser/pipeline/trace_matches_golden[openapi-modules].txt",
+    "parser/pipeline/trace_matches_golden[renamed-sequence-roots].txt",
+    "where_script/where_answers[fact].txt",
+    "where_script/where_grammar[all].txt",
+]

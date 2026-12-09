@@ -1,8 +1,0 @@
-[[change]]
-id = "base-field-rename-pass-listing"
-extends = "converted-defaults-pass-listing"
-covers = [
-    "parser/pipeline/tables_follow_the_rules.provisional_reads.txt",
-    "where_script/where_answers[fact].txt",
-    "where_script/where_grammar[all].txt",
-]

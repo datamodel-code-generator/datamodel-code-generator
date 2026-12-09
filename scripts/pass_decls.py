@@ -766,11 +766,9 @@ RENAME_FIELDS_HIDING_TYPES = PassDecl(
         Fact.REQUIRED,
         Fact.DEFAULTS,
         Fact.NULLABLE,
-        Fact.FIELD_TYPES,
         RenderFact.CLASS_NAMES,
         RenderFact.KEYWORD_ONLY,
         RenderFact.FORCED_ASSIGNMENT,
-        RenderFact.MODEL_ORDER,
     ),
     writes=_facts(Fact.FIELD_NAMES, Fact.FIELD_ALIASES, Fact.FIELD_TYPES, RenderFact.CLASS_NAMES),
     after=(After("refresh_field_config", "the field config is refreshed with the aliases before renaming"),),
@@ -859,8 +857,8 @@ APPLY_BASE_CLASS_TYPE_OVERRIDES = PassDecl(
     condition="--type-overrides gives a model-level key",
 )
 
-RENAME_BASE_FIELDS_READ_IN_OTHER_MODULES = PassDecl(
-    "rename_base_fields_read_in_other_modules",
+RENAME_FIELDS_READ_THROUGH_ALIAS_STRINGS = PassDecl(
+    "rename_fields_read_through_alias_strings",
     Phase.MODULES,
     Scope.GLOBAL,
     PassKind.TRANSFORM,
@@ -873,14 +871,17 @@ RENAME_BASE_FIELDS_READ_IN_OTHER_MODULES = PassDecl(
         Fact.NULLABLE,
         Fact.FIELD_TYPES,
         RenderFact.CLASS_NAMES,
+        RenderFact.KEYWORD_ONLY,
+        RenderFact.FORCED_ASSIGNMENT,
         RenderFact.MODEL_ORDER,
     ),
     writes=_facts(Fact.FIELD_NAMES, Fact.FIELD_ALIASES, Fact.FIELD_TYPES, RenderFact.CLASS_NAMES),
     summary=(
-        "After every module is processed: renames the field of a base that a class of another module reads through "
-        "the string of an alias by its name, for the base's family (types under rename-type)."
+        "After every module is processed: renames the field, of the class or of a base, that a class reads through "
+        "the string of an alias of its module by its name, for the field's family (types under rename-type); the "
+        "field of a base of another module only with --untrusted-input."
     ),
-    condition="--untrusted-input with an output that renames fields",
+    condition="an output that renames fields, or --rename-fields-hiding-types-from-type-checkers",
     after=(
         After("record_decimal_alias_models", "the Decimal check reads the field names as parsed"),
         After("alias_shadowed_imports", "the import aliases read the field names as parsed"),
@@ -921,7 +922,7 @@ FOLLOW_HIDING_FIELD_RENAMES = PassDecl(
         ),
         After("refresh_field_config", "the field config is refreshed with the aliases before renaming"),
         After("rename_fields_hiding_types", "applies the renames it recorded for the family"),
-        After("rename_base_fields_read_in_other_modules", "applies the renames it recorded for the family"),
+        After("rename_fields_read_through_alias_strings", "applies the renames it recorded for the family"),
         After("apply_field_type_overrides", "scoped overrides name the fields as parsed"),
         After(
             "fix_constructor_field_ordering_early", "the early ordering reads the names before every field has its own"
@@ -952,7 +953,7 @@ SETTLE_KEPT_PARENT_ROOTS = PassDecl(
         ),
         After("apply_base_class_type_overrides", "adds module imports once every module has written its own"),
         After(
-            "rename_base_fields_read_in_other_modules",
+            "rename_fields_read_through_alias_strings",
             "settles the holders by the class names that the renamed types took",
         ),
     ),
@@ -2310,7 +2311,7 @@ PASS_DECLS: tuple[PassDecl, ...] = in_execution_order(
     FIX_CONSTRUCTOR_FIELD_ORDERING_EARLY,
     SNAPSHOT_MODULE_UNUSED_MODELS,
     APPLY_BASE_CLASS_TYPE_OVERRIDES,
-    RENAME_BASE_FIELDS_READ_IN_OTHER_MODULES,
+    RENAME_FIELDS_READ_THROUGH_ALIAS_STRINGS,
     FOLLOW_HIDING_FIELD_RENAMES,
     SETTLE_KEPT_PARENT_ROOTS,
     WRITE_RULE_ALIASES_AS_CLASSES,
