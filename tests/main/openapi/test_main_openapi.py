@@ -2183,6 +2183,7 @@ def test_main_modular_reuse_model(output_dir: Path) -> None:
 _ORDER_OF_CUSTOMER = {"trackingNumber": "t", "customer": {"name": "A", "lastOrder": {"id": "o"}}}
 
 
+@pytest.mark.allow_direct_assert("whether the merged module's classes are complete after import is the fact under test")
 @pytest.mark.parametrize(
     ("input_name", "args", "module", "model", "data"),
     [

@@ -3823,6 +3823,7 @@ require manual `model_rebuild()` calls for cross-module runtime references.
         root: list[Tea_1]
 
 
+    DifferentTea.model_rebuild()
     Tea_1.model_rebuild()
     ```
 
@@ -5061,6 +5062,7 @@ for multi-module Pydantic output where runtime imports might otherwise be preser
         root: list[Tea_1]
 
 
+    DifferentTea.model_rebuild()
     Tea_1.model_rebuild()
     ```
 

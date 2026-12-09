@@ -19,3 +19,4 @@ class Rank(Item):
 
 
 Node.model_rebuild()
+Item.model_rebuild()

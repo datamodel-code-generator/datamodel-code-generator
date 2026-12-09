@@ -35,3 +35,9 @@ class Detail(BaseModel):
 
 class Leaf(BaseModel):
     code: int | None = None
+
+
+FlowDetails.model_rebuild()
+ReceivedDebit.model_rebuild()
+TransactionEntry.model_rebuild()
+Detail.model_rebuild()
