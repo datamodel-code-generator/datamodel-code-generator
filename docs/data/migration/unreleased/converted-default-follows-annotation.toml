@@ -141,3 +141,10 @@ backends = ["dataclasses.dataclass", "msgspec.Struct", "pydantic_v2.BaseModel", 
 options = "*"
 aspects = ["warning"]
 match = "^\\[warning\\] added builtins\\.FutureWarning: Black/isort will become optional\\. Declare the corresponding extras; see --help\\.$"
+
+[[change.cells]]
+input = ["tests/data/avro/mapped_logical_defaults.avsc"]
+backends = ["dataclasses.dataclass", "msgspec.Struct", "pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["warning"]
+match = "^\\[warning\\] added builtins\\.FutureWarning: Black/isort will become optional\\. Declare the corresponding extras; see --help\\.$"
