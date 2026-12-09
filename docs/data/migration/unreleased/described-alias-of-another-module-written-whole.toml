@@ -26,4 +26,4 @@ input = [
 ]
 backends = "*"
 options = "*"
-aspects = ["signature"]
+aspects = ["signature", "kind"]
