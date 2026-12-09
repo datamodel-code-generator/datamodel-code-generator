@@ -265,11 +265,11 @@ class TypeOverrideLookups:
 class RecordedOverrides(dict[str, _ValueT]):  # ruff: ignore[subclass-builtin]
     """The ``--type-overrides`` keys of a parse, as a dict that records each lookup in its ``TypeOverrideLookups``.
 
-    A lookup by key (``get``, ``in``) is a match attempt: it records the key it compares, and the key as found when
-    the dict holds it. Every lookup returns what the plain dict returns; ``[]``, iteration, ``.values()``, truthiness
-    and equality are those of the dict and record nothing (no lookup site uses ``[]``), so code that only asks whether
-    the option names a key iterates instead of looking it up. A copy (``copy.copy``) shares the record; ``dict(...)``
-    is a plain dict.
+    A lookup by key (``in``, and ``get``, which looks the key up with ``in``) is a match attempt: ``in`` records the
+    key it compares, and the key as found when the dict holds it. Every lookup returns what the plain dict returns;
+    ``[]``, iteration, ``.values()``, truthiness and equality are those of the dict and record nothing (no lookup site
+    uses ``[]``), so code that only asks whether the option names a key iterates instead of looking it up. A copy
+    (``copy.copy``) shares the record; ``dict(...)`` is a plain dict.
     """
 
     __slots__ = ("lookups",)
@@ -279,20 +279,17 @@ class RecordedOverrides(dict[str, _ValueT]):  # ruff: ignore[subclass-builtin]
         super().__init__(items)
         self.lookups = lookups
 
-    def _record(self, key: str) -> None:
-        self.lookups.probed.add(key)
-        if super().__contains__(key):
-            self.lookups.found.add(key)
-
     @override
     def __contains__(self, key: object) -> bool:
-        self._record(cast("str", key))
-        return super().__contains__(key)
+        name = cast("str", key)
+        self.lookups.probed.add(name)
+        if found := super().__contains__(name):
+            self.lookups.found.add(name)
+        return found
 
     @override
     def get(self, key: object, default: object = None, /) -> object:  # ty: ignore[incompatible-method-override]
-        self._record(cast("str", key))
-        return super().get(key, default)
+        return super().__getitem__(cast("str", key)) if key in self else default
 
 
 def record_written_as(overrides: Mapping[str, object], written: str, key: str) -> None:
