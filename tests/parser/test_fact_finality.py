@@ -14,11 +14,14 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import pytest
+from typing_extensions import override
 
-from datamodel_code_generator import DataModelType, PythonVersion
+from datamodel_code_generator import DataModelType, OpenEnums, PythonVersion
 from datamodel_code_generator.format import Formatter
 from datamodel_code_generator.model import get_data_model_types
 from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
+from datamodel_code_generator.parser.openapi import OpenAPIParser
+from datamodel_code_generator.reference import SchemaLocation
 from datamodel_code_generator.types import DataType
 from scripts import check_fact_finality, check_pass_pipeline, pass_decls
 from tests.checks.areas import CheckFailure
@@ -548,3 +551,48 @@ def test_fact_finality_reports_a_decision_write_it_does_not_declare(monkeypatch:
         r"of Person during DECIDE$",
     ):
         UndeclaredWritingParser(SCHEMA, formatters=[Formatter.BUILTIN]).parse()
+
+
+OPEN_ENUMS_DIRECTORY = Path(__file__).parents[1] / "data" / "openapi" / "open_enums_responses_directory"
+
+
+class SideRecordingParser(OpenAPIParser):
+    """Records the sides the operations reach (``_usage_sides``) as the parse of each input specification starts."""
+
+    def __init__(self, *args: Any, **kwargs: Any) -> None:
+        super().__init__(*args, **kwargs)
+        self.sides_at_parse: list[dict[SchemaLocation, frozenset[str]]] = []
+
+    @override
+    def _parse_specification(self, specification: dict[str, Any], path_parts: list[str]) -> None:
+        self.sides_at_parse.append(dict(self._usage_sides))
+        super()._parse_specification(specification, path_parts)
+
+
+def test_usage_sides_final_before_first_parse() -> None:
+    """The sides of the operations of every input are final before the first input is parsed, across documents.
+
+    The response of ``a.yaml`` reaches ``Status`` and ``Level`` of ``b.yaml``; the request of ``b.yaml``, which is
+    parsed second, reaches ``Status`` as well, and the parse of ``a.yaml`` already reads both sides.
+    """
+    model_types = get_data_model_types(DataModelType.PydanticV2BaseModel, target_python_version=PythonVersion.PY_311)
+    parser = SideRecordingParser(
+        OPEN_ENUMS_DIRECTORY,
+        data_model_type=model_types.data_model,
+        data_model_root_type=model_types.root_model,
+        data_model_field_type=model_types.field_model,
+        data_type_manager_type=model_types.data_type_manager,
+        dump_resolve_reference_action=model_types.dump_resolve_reference_action,
+        target_python_version=PythonVersion.PY_311,
+        formatters=[Formatter.BUILTIN],
+        open_enums=OpenEnums.Responses,
+    )
+    parser.parse()
+
+    final = {
+        SchemaLocation("a.yaml", ("components", "schemas", "Item")): frozenset({"response"}),
+        SchemaLocation("b.yaml", ("components", "schemas", "Level")): frozenset({"response"}),
+        SchemaLocation("b.yaml", ("components", "schemas", "Status")): frozenset({"request", "response"}),
+    }
+    assert parser.sides_at_parse == [final, final]
+    assert parser._usage_sides == final
