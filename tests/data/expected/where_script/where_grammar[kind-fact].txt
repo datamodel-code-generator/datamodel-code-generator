@@ -9,8 +9,8 @@ fact RenderFact.PLANS
     Parser._recursion_facts fact, final after MODULES, frozen at B1; store ops: -
     Parser._reuse_groups fact, final after SETTLE, frozen at B1; store ops: -
     Parser._naming_plan fact, final after SETTLE, frozen at B1; store ops: -
-  written by (pipeline order) (9):
-    ... 1 earlier (--all)
+  written by (pipeline order) (10):
+    ... 2 earlier (--all)
     name_models (SETTLE)
     sort_data_models (SETTLE)
     snapshot_union_tags (STRUCTURE)
