@@ -2682,6 +2682,8 @@ class _AliasStringReads:
 
         Each name comes with the type the alias quotes by it. Empty for a model of another module.
         """
+        # The standard dataclass and msgspec resolve the alias's string from the module, so a field of that name
+        # does not capture it and nothing is renamed.
         if (positions := self.positions) is None or type(model).RESOLVES_STRING_ANNOTATIONS_FROM_MODULE:
             return ()
         if (reads := self._reads.get(id(field))) is None:
