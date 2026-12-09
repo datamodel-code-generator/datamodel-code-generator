@@ -6,10 +6,8 @@ compares them; the check imports and builds every unit (or the changed ones) and
 
 from __future__ import annotations
 
-import contextlib
 import json
-import os
-import signal
+import socket
 import subprocess
 import sys
 import textwrap
@@ -812,38 +810,42 @@ def test_draw_crash_fails_the_unit(tmp_path: Path, capsys: pytest.CaptureFixture
 
 @pytest.mark.allow_direct_assert("the verdicts of a run on a temporary repository are the contract")
 def test_draw_dies_with_its_unit(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
-    """A draw still running when its unit's time ends is killed with the unit, not left running."""
-    pid_file = tmp_path / "draw.pid"
-    repo = _repo(
-        tmp_path,
-        {
-            "slow_draw.py": f"""
-                import os
-                import time
+    """A draw still running when its unit's time ends is killed with the unit, not left running.
 
-                from pydantic import BaseModel
+    The draw connects to the test and sleeps holding the connection; the system closes it when the draw's process ends,
+    so the test reads the end of the stream at once, and a draw left running makes that read time out.
+    """
+    with socket.create_server(("127.0.0.1", 0)) as server:
+        server.settimeout(60)
+        repo = _repo(
+            tmp_path,
+            {
+                "slow_draw.py": f"""
+                    import socket
+                    import time
+
+                    from pydantic import BaseModel
 
 
-                class Slow(BaseModel):
-                    a: int
+                    class Slow(BaseModel):
+                        a: int
 
-                    @classmethod
-                    def __get_pydantic_json_schema__(cls, core_schema, handler):
-                        open({str(pid_file)!r}, "w").write(str(os.getpid()))
-                        time.sleep(600)
-            """
-        },
-    )
-    code, _out, rows = _check(repo, capsys, "--all", "--values", "--timeout", "10")
-    pid = int(pid_file.read_text())
-    time.sleep(1)
-    alive = subprocess.run(["ps", "-p", str(pid)], capture_output=True, check=False).returncode == 0
-    with contextlib.suppress(ProcessLookupError):
-        os.kill(pid, signal.SIGKILL)
-    assert (code, {key: columns[2:5] for key, columns in rows.items()}, alive) == (
+                        @classmethod
+                        def __get_pydantic_json_schema__(cls, core_schema, handler):
+                            held = socket.create_connection(("127.0.0.1", {server.getsockname()[1]}))
+                            time.sleep(600)
+                """
+            },
+        )
+        code, _out, rows = _check(repo, capsys, "--all", "--values", "--timeout", "10")
+        connection, _address = server.accept()
+        with connection:
+            connection.settimeout(60)
+            end = connection.recv(1)
+    assert (code, {key: columns[2:5] for key, columns in rows.items()}, end) == (
         1,
         {("slow_draw.py", "<unit>"): ["timeout", "<unit>", "Timeout"]},
-        False,
+        b"",
     )
 
 
