@@ -15,11 +15,13 @@ from .._operations import (
     OPERATION_1,
     OPERATION_2,
     OPERATION_3,
+    OPERATION_4,
     OPERATION_5,
     OPERATION_6,
     OPERATION_7,
     OPERATION_8,
     OPERATION_9,
+    OPERATION_10,
 )
 from .._runtime.protocols.pagination import PageBinding
 from .._runtime.protocols.records import (
@@ -325,4 +327,31 @@ STREAM_14: Final[EventPlan[models.Mark]] = EventPlan(
         cursor=BodySelector(pointer='/scope'),
         null='error',
     ),
+)
+
+
+STREAM_15: Final[EventPlan[str]] = EventPlan(
+    helper_id='streams.reopen_stream',
+    operation=OperationRef(pointer='/paths/~1streams~1{streamId}/get'),
+    call=OPERATION_2,
+    media='text/event-stream; charset=utf-8',
+    text=str,
+)
+
+
+STREAM_16: Final[EventPlan[str]] = EventPlan(
+    helper_id='replay.replay_events',
+    operation=OperationRef(pointer='/paths/~1replay/get'),
+    call=OPERATION_4,
+    media='text/event-stream',
+    text=str,
+)
+
+
+STREAM_17: Final[EventPlan[str]] = EventPlan(
+    helper_id='marks.stream_keyed_marks',
+    operation=OperationRef(pointer='/paths/~1keyed-marks/get'),
+    call=OPERATION_10,
+    media='text/event-stream',
+    text=str,
 )

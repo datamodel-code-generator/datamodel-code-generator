@@ -53,7 +53,8 @@ class StreamSpec:
     `media` is the event stream or NDJSON media type the operation declares in `response`, which the helper requests.
     An event's key is its discriminator value, None for a helper with one event schema. A helper declaring resumption
     reopens its stream with `reopen`, requesting the `reopen_media` its `reopen_response` declares. An SSE helper of
-    an `itemSchema` decodes each event's `fields`, its parsed fields as one JSON object, instead of its data.
+    an `itemSchema` decodes each event's `fields`, its parsed fields as one JSON object, instead of its data, and one
+    without event schemas gives each event's data as text.
     """
 
     helper: Helper
@@ -84,16 +85,19 @@ class StreamSpec:
 
 
 def _item_helper(
-    spec: OperationSpec, media: str, item: TypeUseBinding, request: TargetRequest
-) -> tuple[Helper, str, SourceLocation]:
-    """Return the stream helper of an operation's media whose `itemSchema` types `item`, its document, and its place.
+    spec: OperationSpec, media: str, item: TypeUseBinding | None, request: TargetRequest
+) -> tuple[Helper, dict[SchemaRef, tuple[str, SourceLocation]]]:
+    """Return the stream helper of an operation's media whose `itemSchema` types `item`, and its schema's place.
 
-    A JSON Lines body may end without a line feed, which NDJSON requires after its last record too.
+    An event stream without an item schema, `item` None, gets an SSE helper without an event schema, which gives each
+    event's data as text. A JSON Lines body may end without a line feed, which NDJSON requires after its last record.
     """
     kind = "sse" if essence(media) in STREAM_MEDIA["sse"] else "ndjson"
-    location = item.id.schema_site
-    document = request.documents.pointers[location.document]
-    schema = SchemaRef(pointer=location.pointer, document=document)
+    places: dict[SchemaRef, tuple[str, SourceLocation]] = {}
+    if item is not None:
+        location = item.id.schema_site
+        document = request.documents.pointers[location.document]
+        places[SchemaRef(pointer=location.pointer, document=document)] = (document, location)
     reference = OperationRef(pointer=spec.contract.id.use_site.pointer)
     at = f"operations[{reference.pointer!r}]"
     ended = essence(media) in _NEWLINE_ENDED
@@ -103,13 +107,13 @@ def _item_helper(
         "enabled": True,
         "operation": reference,
         "media": media,
-        "event_schema": schema,
+        "event_schema": next(iter(places), None),
         "completion": {"kind": "eof"},
         **final,
         "unknown": "error",
         "error_events": {},
         "resume": {"enabled": False},
-        "fields": kind == "sse",
+        "fields": kind == "sse" and item is not None,
     }
     helper = Helper(
         name=f"{spec.resource}.{spec.name}",
@@ -118,20 +122,21 @@ def _item_helper(
         at=at,
         tree=tree,
         links=(Link(at=f"{at}.operation", ref=reference),),
-        schemas=((f"{at}.event_schema", schema),),
+        schemas=tuple((f"{at}.event_schema", schema) for schema in places),
     )
-    return helper, document, location
+    return helper, places
 
 
 def item_protocols(protocols: Protocols | None, plan: ClientPlan, request: TargetRequest) -> Protocols | None:
-    """Return the helpers with a stream helper of each operation whose response streams its `itemSchema`'s items.
+    """Return the helpers with a stream helper of each operation whose response streams items or events.
 
     An operation's first success response media that a stream helper reads and whose item schema the models type
     (`MediaSpec.item`) gives an SSE or NDJSON helper of that media, as an AsyncAPI channel gives one: it decodes each
     item by that schema until the body ends, an SSE event as its parsed fields (OpenAPI 3.2 types the event, whose
-    data is a string), and is named after the operation's method, `<resource>.<method>`. An operation that a declared
-    SSE or NDJSON helper names keeps only the declared ones, and a declared helper whose name another helper's
-    contains, or that contains another's, is refused.
+    data is a string), and is named after the operation's method, `<resource>.<method>`. An event stream without an
+    item schema (`MediaSpec.events`), whose `schema` describes the whole body, gives one that reads each event's data
+    as text. An operation that a declared SSE or NDJSON helper names keeps only the declared ones, and a declared
+    helper whose name another helper's contains, or that contains another's, is refused.
     """
     declared = () if protocols is None else protocols.helpers
     streamed = {
@@ -150,16 +155,17 @@ def item_protocols(protocols: Protocols | None, plan: ClientPlan, request: Targe
                 for response in spec.responses
                 if response.success
                 for media in response.media
-                if media.item is not None
+                if media.item is not None or media.events
             ),
             None,
         )
         if found is None or spec.contract.id in streamed:
             continue
         media, item = found
-        helper, document, location = _item_helper(spec, media, item, request)
-        schema = helper.schemas[0][1]
-        operations[helper.links[0].ref], documents[schema], locations[schema] = spec.contract, document, location
+        helper, places = _item_helper(spec, media, item, request)
+        operations[helper.links[0].ref] = spec.contract
+        documents.update((schema, document) for schema, (document, _) in places.items())
+        locations.update((schema, location) for schema, (_, location) in places.items())
         helpers.append(helper)
     if not helpers:
         return protocols
@@ -171,7 +177,7 @@ def item_protocols(protocols: Protocols | None, plan: ClientPlan, request: Targe
             stage="config",
             message=(
                 f"The helper name {stable_repr(helper.name)} collides with {stable_repr(item.name)}, the stream helper "
-                "of an itemSchema response"
+                f"of {'an itemSchema' if item.schemas else 'an event stream'} response"
             ),
             option_path=helper.at,
         )
@@ -198,6 +204,8 @@ def discriminator(helper: Helper) -> Mapping[str, Any] | None:
 def _events(helper: Helper) -> Iterator[tuple[str, str | None, SchemaRef]]:
     """Yield where each event schema of a helper is set, its discriminator value, None for the only one, and itself."""
     at, schema = f"{helper.at}.event_schema", helper.tree["event_schema"]
+    if schema is None:
+        return
     if discriminator(helper) is None:
         yield at, None, schema
         return

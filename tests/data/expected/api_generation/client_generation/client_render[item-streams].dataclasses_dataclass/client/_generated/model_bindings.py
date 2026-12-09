@@ -35,25 +35,28 @@ codec_0: Final[DataclassCodec[models.EventsGetQueryTopicParameter]] = DataclassC
 )
 """Codec of /paths/~1events/get parameter (request query topic)."""
 
-codec_1: Final[DataclassCodec[models.ExcerptGetResponse]] = DataclassCodec(
+codec_1: Final[DataclassCodec[models.BothGetResponse]] = DataclassCodec(None, MODELS)
+"""Codec of /paths/~1both/get response_body (response 200 text/event-stream)."""
+
+codec_2: Final[DataclassCodec[models.ExcerptGetResponse]] = DataclassCodec(
     Items(models.LogEntry), MODELS
 )
 """Codec of /paths/~1excerpt/get response_body (response 200 application/json)."""
 
-codec_2: Final[DataclassCodec[models.Event]] = DataclassCodec(models.Event, MODELS)
+codec_3: Final[DataclassCodec[models.Event]] = DataclassCodec(models.Event, MODELS)
 """Codec of /paths/~1events/get response_body (response 200 text/event-stream)."""
-
-codec_3: Final[DataclassCodec[models.LogEntry]] = DataclassCodec(
-    models.LogEntry, MODELS
-)
-"""Codec of /paths/~1logs/get response_body (response 200 application/jsonl)."""
 
 codec_4: Final[DataclassCodec[models.LogEntry]] = DataclassCodec(
     models.LogEntry, MODELS
 )
-"""Codec of /paths/~1records/get response_body (response 200 application/x-ndjson)."""
+"""Codec of /paths/~1logs/get response_body (response 200 application/jsonl)."""
 
 codec_5: Final[DataclassCodec[models.LogEntry]] = DataclassCodec(
+    models.LogEntry, MODELS
+)
+"""Codec of /paths/~1records/get response_body (response 200 application/x-ndjson)."""
+
+codec_6: Final[DataclassCodec[models.LogEntry]] = DataclassCodec(
     models.LogEntry, MODELS
 )
 """Codec of /paths/~1excerpt/get response_body (response 200 application/jsonl)."""

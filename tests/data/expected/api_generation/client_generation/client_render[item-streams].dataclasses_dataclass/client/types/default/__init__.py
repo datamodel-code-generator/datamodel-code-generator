@@ -5,6 +5,7 @@
 
 from ._operations import (
     GetExcerptResponse,
+    StreamBothResponse,
     StreamRecordsResponse,
     TailLogsResponse,
     WatchEventsResponse,
@@ -12,6 +13,7 @@ from ._operations import (
 
 __all__ = [
     'GetExcerptResponse',
+    'StreamBothResponse',
     'StreamRecordsResponse',
     'TailLogsResponse',
     'WatchEventsResponse',

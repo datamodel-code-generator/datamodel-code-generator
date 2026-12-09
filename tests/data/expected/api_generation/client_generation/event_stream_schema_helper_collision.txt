@@ -1,0 +1,3 @@
+# event-streams-text-collision
+render pydantic_v2.BaseModel
+  Error: --client-protocols['default']: The helper name 'default' collides with 'default.stream_chat', the stream helper of an event stream response; --client-protocols['default']: The helper name 'default' collides with 'default.watch_feed', the stream helper of an event stream response; --client-protocols['default']: The helper name 'default' collides with 'default.tail_bare', the stream helper of an event stream response; --client-protocols['default']: The helper name 'default' collides with 'default.stream_chunks', the stream helper of an event stream response

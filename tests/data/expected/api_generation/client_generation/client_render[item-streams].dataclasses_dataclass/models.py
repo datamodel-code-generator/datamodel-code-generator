@@ -31,6 +31,9 @@ class LogEntry:
 EventsGetQueryTopicParameter: TypeAlias = str
 
 
+BothGetResponse: TypeAlias = str
+
+
 ExcerptGetResponse: TypeAlias = list[LogEntry]
 
 

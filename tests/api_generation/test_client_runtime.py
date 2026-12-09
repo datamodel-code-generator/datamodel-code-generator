@@ -11,6 +11,7 @@ pytest.importorskip("httpx2")
 from typing import TYPE_CHECKING, Final
 
 from tests.api_generation.scenarios.client_allowreserved import reserved_version_report
+from tests.api_generation.scenarios.client_event_streams_text import object_schema_text, open_feed, raw_events
 from tests.api_generation.scenarios.client_not_modified import (
     cache_not_modified,
     declared_not_modified,
@@ -141,3 +142,24 @@ def test_cache_helper_declared_not_modified(tmp_path: Path, monkeypatch: pytest.
     """Revalidate through the cache helper of an operation declaring a 304, which answers from its stored entry."""
     _isolate(tmp_path, monkeypatch)
     assert_output(generated("not-modified", "pydantic_v2.BaseModel", tmp_path / "package", cache_not_modified))
+
+
+def test_event_stream_schema_streams_raw_events(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Stream a 3.1 event stream's events with their data as text, for a string, an empty, and no schema.
+
+    Both execution modes stream it, and the operation's own method still reads the whole body.
+    """
+    _isolate(tmp_path, monkeypatch)
+    assert_output(generated("event-streams-text", "pydantic_v2.BaseModel", tmp_path / "package", raw_events))
+
+
+def test_event_stream_schema_yields_before_end(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Give the first event of a feed whose body has not ended, and end it with close(), in both modes."""
+    _isolate(tmp_path, monkeypatch)
+    assert_output(generated("event-streams-text", "pydantic_v2.BaseModel", tmp_path / "package", open_feed))
+
+
+def test_event_stream_object_schema_keeps_text(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep each event's data as text where the 3.1 response names an object schema for the whole body."""
+    _isolate(tmp_path, monkeypatch)
+    assert_output(generated("event-streams-text", "pydantic_v2.BaseModel", tmp_path / "package", object_schema_text))

@@ -3222,7 +3222,12 @@ class _Helpers:  # noqa: PLR0904 - It renders every helper kind of a package.
 
     @staticmethod
     def event_type(module: TargetModule, spec: StreamSpec) -> str:
-        """Return the type of a stream's event data: its event types, with UnknownEvent when it keeps unknown events."""
+        """Return the type of a stream's event data: its event types, with UnknownEvent when it keeps unknown events.
+
+        A stream without event schemas gives each event's data as text.
+        """
+        if not spec.events:
+            return "str"
         types = [use.type for _, use in spec.events if use.type is not None]
         unknown = (module.local("_runtime.protocols.streams", "UnknownEvent"),) if spec.keeps_unknown else ()
         return module.union(_merged(module, types), *unknown)
@@ -3232,6 +3237,7 @@ class _Helpers:  # noqa: PLR0904 - It renders every helper kind of a package.
 
         An NDJSON plan also names its kind, and its final line when the body may end without a line end, a plan of
         a helper declaring resumption how it reopens its stream, and that of an itemSchema event stream its fields.
+        A plan without event schemas gives each event's data as its text.
         """
         helper, codec = spec.helper, self.resources.codec
         tree = helper.tree
@@ -3241,7 +3247,9 @@ class _Helpers:  # noqa: PLR0904 - It renders every helper kind of a package.
             *self.linked(module, spec.operation),
             ("media", stable_repr(spec.media)),
         ]
-        if (selector := discriminator(helper)) is None:
+        if not spec.events:
+            entries.append(("text", "str"))
+        elif (selector := discriminator(helper)) is None:
             entries.append(("event", codec(module, spec.events[0][1])))
         else:
             entries.append((

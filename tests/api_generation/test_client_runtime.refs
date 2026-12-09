@@ -196,5 +196,11 @@ webhook-verification	api_generation/client_runtime/client_runtime[webhook-verifi
 	api_generation/client_runtime/declared_not_modified_returns_none.txt
 [test_declared_redirect_still_raises]
 	api_generation/client_runtime/declared_redirect_still_raises.txt
+[test_event_stream_object_schema_keeps_text]
+	api_generation/client_runtime/event_stream_object_schema_keeps_text.txt
+[test_event_stream_schema_streams_raw_events]
+	api_generation/client_runtime/event_stream_schema_streams_raw_events.txt
+[test_event_stream_schema_yields_before_end]
+	api_generation/client_runtime/event_stream_schema_yields_before_end.txt
 [test_pager_stops_at_bodyless_page]
 	api_generation/client_runtime/pager_stops_at_bodyless_page.txt

@@ -1,0 +1,11 @@
+# event-streams-text pydantic_v2.BaseModel
+  > GET https://api.example.com/feed
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: text/event-stream] b''
+  first 1 message id=None retry=None data=str'first' raw='first'
+  < closed
+  closed
+  > GET https://api.example.com/feed
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: text/event-stream] b''
+  async first 1 message id=None retry=None data=str'first' raw='first'
+  < closed
+  async closed

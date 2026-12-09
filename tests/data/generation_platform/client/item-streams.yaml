@@ -16,6 +16,16 @@ paths:
           content:
             text/event-stream:
               itemSchema: {$ref: '#/components/schemas/Event'}
+  /both:
+    get:
+      operationId: streamBoth
+      responses:
+        '200':
+          description: A schema and an itemSchema; the models type its schema and no event helper is derived.
+          content:
+            text/event-stream:
+              schema: {type: string}
+              itemSchema: {$ref: '#/components/schemas/Event'}
   /logs:
     get:
       operationId: tailLogs

@@ -134,3 +134,5 @@ DataModelType.PydanticV2Dataclass	api_generation/client_typing/webhooks[DataMode
 DataModelType.TypingTypedDict	api_generation/client_typing/webhooks[DataModelType.TypingTypedDict].txt	= api_generation/client_typing/webhooks[DataModelType.DataclassesDataclass].txt
 [test_declared_not_modified_result_type]
 	api_generation/client_typing/declared_not_modified_result_type.txt
+[test_event_stream_schema_types]
+	api_generation/client_typing/event_stream_schema_types.txt
