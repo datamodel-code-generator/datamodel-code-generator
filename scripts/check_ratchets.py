@@ -332,7 +332,6 @@ HEKI_RULES = {
     "lazy-name-missing-from-dir": "IMP106",
     "import-boundary-violation": "IMP201",
     "unresolved-guarded-import": "IMP202",
-    "development-dependency-at-import-time": "IMP301",
     "optional-dependency-at-import-time": "IMP302",
     "loop-carried-concat": "DATA101",
     "merged-json-kinds": "DATA102",
