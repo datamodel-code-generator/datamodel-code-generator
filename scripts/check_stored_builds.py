@@ -851,9 +851,22 @@ def _strings(nodes: list[ast.AST]) -> list[str]:
     ]
 
 
+def _failing_call(node: ast.AST) -> bool:
+    """Return whether `node` is a call that expects a failing exit (`expected_exit=Exit.ERROR`): it stores no output."""
+    return isinstance(node, ast.Call) and any(
+        keyword.arg == "expected_exit" and not (isinstance(keyword.value, ast.Attribute) and keyword.value.attr == "OK")
+        for keyword in node.keywords
+    )
+
+
 def _written_strings(nodes: list[ast.AST]) -> list[str]:
-    """Return the strings of `nodes` that no comparison reads (`"msgspec.Struct" in extra_args` reads one)."""
-    compared = {
+    """Return the strings of `nodes` that no comparison reads and no failing call passes.
+
+    `"msgspec.Struct" in extra_args` reads one; a call with `expected_exit=Exit.ERROR` writes no stored output.
+    """
+    skipped = {
+        id(child) for node in nodes for call in ast.walk(node) if _failing_call(call) for child in ast.walk(call)
+    } | {
         id(operand)
         for node in nodes
         for child in ast.walk(node)
@@ -864,7 +877,7 @@ def _written_strings(nodes: list[ast.AST]) -> list[str]:
         child.value
         for node in nodes
         for child in ast.walk(node)
-        if isinstance(child, ast.Constant) and isinstance(child.value, str) and id(child) not in compared
+        if isinstance(child, ast.Constant) and isinstance(child.value, str) and id(child) not in skipped
     ]
 
 

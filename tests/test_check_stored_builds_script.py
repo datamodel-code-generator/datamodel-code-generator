@@ -1140,6 +1140,10 @@ def test_compared(model_type):
     run("--output-model-type", model_type)
     if "msgspec.Struct" in model_type:
         return
+
+
+def test_failing():
+    run("--output-model-type", "msgspec.Struct", expected_exit=Exit.ERROR)
 '''
 
 
@@ -1155,13 +1159,16 @@ def test_alias_only_module_builds_with_the_recorded_model_type(
     alias = "from datetime import datetime\n\nModel = str | datetime\n"
     repo = _repo(
         tmp_path,
-        dict.fromkeys(("cased.py", "other.py", "written.py", "both.py", "unrecorded.py", "compared.py"), alias),
+        dict.fromkeys(
+            ("cased.py", "other.py", "written.py", "both.py", "unrecorded.py", "compared.py", "failing.py"), alias
+        ),
         {
             "test_types": ["msgspec\tmodels/cased.py", "pydantic\tmodels/other.py"],
             "test_written": ["\tmodels/written.py"],
             "test_both": ["\tmodels/both.py"],
             "test_unrecorded": ["\tmodels/unrecorded.py"],
             "test_compared": ["\tmodels/compared.py"],
+            "test_failing": ["\tmodels/failing.py"],
         },
     )
     _write(repo, {"tests/test_models.py": MODEL_TYPE_MODULE})
