@@ -3005,9 +3005,9 @@ keywords whose values the generated module imports or evaluates as Python code (
 `--validation`, a `pattern` that needs Python's backtracking regex engine (`python-re`: a lookaround, a backreference,
 a repetition larger than pydantic-core's engine compiles, a lone surrogate, or patterns dcg combines from an `allOf` or
 XML Schema facets), and a schema that nests objects and arrays more than 100 levels deep or holds more than 2,000,000
-of them (a YAML alias counts at each use). msgspec output matches every `pattern` with Python's `re`, so there the
-option refuses none of them. The option implies `--no-allow-remote-refs`. A schema that does none of this generates the
-same models.
+of them (a YAML alias counts at each use). msgspec output checks the patterns it writes with Python's `re`, which the
+option does not refuse. The option implies `--no-allow-remote-refs`. A schema that does none of this generates the same
+models.
 
 **Option relationships:**
 

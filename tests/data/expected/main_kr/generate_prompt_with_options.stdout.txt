@@ -810,12 +810,13 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         code (x-python-type, x-python-import, customTypePath,
                         customBasePath), Protocol Buffers input, --validation,
                         patterns that need Python's backtracking regex engine
-                        (python-re; msgspec output matches every pattern with
-                        Python's re and is not checked) and a schema nested
-                        more than 100 levels deep or holding more than
-                        2,000,000 objects and arrays. Implies --no-allow-
-                        remote-refs. Pass --no-untrusted-input to override a
-                        configuration file that enables it.
+                        (python-re; msgspec output checks the patterns it
+                        writes with Python's re, which the option does not
+                        refuse) and a schema nested more than 100 levels deep
+                        or holding more than 2,000,000 objects and arrays.
+                        Implies --no-allow-remote-refs. Pass --no-untrusted-
+                        input to override a configuration file that enables
+                        it.
   --update-lock         Create or atomically update the selected remote lock
                         after generation (experimental).
   --url URL             Input file URL. `--input` is ignored when `--url` is
