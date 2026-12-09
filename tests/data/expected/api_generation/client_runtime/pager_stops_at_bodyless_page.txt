@@ -1,0 +1,16 @@
+# not-modified pydantic_v2.BaseModel
+  > GET https://api.example.com/items
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
+  > GET https://api.example.com/items?cursor=c1
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
+  304 after a page ['first'] ! APIStatusError: Error code: 304 [operation_id='listItems', status_code=304, body=b'', body_bytes=b'', truncated=False] unexpected_status
+  > GET https://api.example.com/items
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
+  > GET https://api.example.com/items?cursor=c1
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
+  204 after a page ['first'] ! APIStatusError: Error code: 204 [operation_id='listItems', status_code=204, body=b'', body_bytes=b'', truncated=False] unexpected_status
+  > GET https://api.example.com/items
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
+  > GET https://api.example.com/items?cursor=c1
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
+  async 304 after a page ['first'] ! APIStatusError: Error code: 304 [operation_id='listItems', status_code=304, body=b'', body_bytes=b'', truncated=False] unexpected_status

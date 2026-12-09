@@ -21,6 +21,14 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 ENABLED = "DATAMODEL_CODE_GENERATOR_CLIENT_TYPING_E2E"
+
+
+def _require_type_checking() -> None:
+    """Skip a test unless the environment enables type checking generated packages, which the typing lanes do."""
+    if not os.environ.get(ENABLED):
+        pytest.skip(f"{ENABLED} enables type checking generated packages")
+
+
 PACKAGE_SAMPLES = {"tools": ("tools",), "tools-mcp": ("tools", "mcp_server")}
 """The samples a package case checks besides the package: the tool tables over each client kind."""
 
@@ -29,8 +37,7 @@ PACKAGE_SAMPLES = {"tools": ("tools",), "tools-mcp": ("tools", "mcp_server")}
 @pytest.mark.parametrize("backend", list(DataModelType))
 def test_client_typing_no_success(backend: DataModelType, case: str, tmp_path: Path) -> None:
     """Type-check error-only methods in both signature styles, and the codecs of a package with no model classes."""
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_type_checking()
     assert_output(client_typing_report(tmp_path, backend, case, ()))
 
 
@@ -55,8 +62,7 @@ def test_client_typing_printed_dependencies(profile: str, tmp_path: Path, capsys
     The other lanes check against an environment that holds every model library, where a package that imports a
     library its backend does not need still resolves.
     """
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_type_checking()
     run_main_with_args(capability_arguments(profile, tmp_path / "project"))
     assert_output(
         client_dependency_typing_report(tmp_path / "project", tmp_path / "environment", capsys.readouterr().err)
@@ -79,8 +85,7 @@ def test_client_typing(backend: DataModelType, case: str, tmp_path: Path) -> Non
 
     Both signature styles take the same calls; the negatives pin where a checker treats unpacked keywords differently.
     """
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_type_checking()
     assert_output(client_typing_report(tmp_path, backend, case))
 
 
@@ -97,8 +102,7 @@ def test_client_typing(backend: DataModelType, case: str, tmp_path: Path) -> Non
 )
 def test_client_typing_fields(backend: DataModelType, case: str, tmp_path: Path) -> None:
     """Check calls that give a body's fields: each media's overloads, the witnesses of an optional body, and views."""
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_type_checking()
     assert_output(client_typing_report(tmp_path, backend, case, ("fields",)))
 
 
@@ -114,8 +118,7 @@ def test_client_typing_fields(backend: DataModelType, case: str, tmp_path: Path)
 )
 def test_client_typing_pagination(backend: DataModelType, tmp_path: Path) -> None:
     """Check pagination helpers: typed items and pages, sync and asyncio pagers, and misuses of each."""
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_type_checking()
     assert_output(client_typing_report(tmp_path, backend, "pagination", ("pagination",)))
 
 
@@ -131,8 +134,7 @@ def test_client_typing_pagination(backend: DataModelType, tmp_path: Path) -> Non
 )
 def test_client_typing_polling(backend: DataModelType, tmp_path: Path) -> None:
     """Check polling helpers: typed results and polls, sync and asyncio handles, and misuses of each."""
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_type_checking()
     assert_output(client_typing_report(tmp_path, backend, "polling", ("polling",)))
 
 
@@ -148,8 +150,7 @@ def test_client_typing_polling(backend: DataModelType, tmp_path: Path) -> None:
 )
 def test_client_typing_uploads(backend: DataModelType, tmp_path: Path) -> None:
     """Check upload helpers: typed results, sync and asyncio handles and sources, and misuses of each."""
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_type_checking()
     assert_output(client_typing_report(tmp_path, backend, "uploads", ("uploads",)))
 
 
@@ -184,8 +185,7 @@ def test_client_typing_package(case: str, tmp_path: Path) -> None:
     tools package builds each tool table over its own client kind and types its search, schema, and call results, and
     the MCP package builds its server over the asyncio client and serves it through a factory of them.
     """
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_type_checking()
     assert_output(
         client_typing_report(tmp_path, DataModelType.PydanticV2BaseModel, case, PACKAGE_SAMPLES.get(case, ()))
     )
@@ -203,15 +203,13 @@ def test_client_typing_package(case: str, tmp_path: Path) -> None:
 )
 def test_client_typing_webhooks(backend: DataModelType, tmp_path: Path) -> None:
     """Check webhook helpers: event and key types in both modes, replay stores, and misuses of each."""
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_type_checking()
     assert_output(client_typing_report(tmp_path, backend, "webhooks-typing", ("webhook_helpers",)))
 
 
 def test_client_typing_public_keys(tmp_path: Path) -> None:
     """Check Ed25519 and RSA-PSS helpers next to an HMAC one: key wrappers, events, and misuses of each key type."""
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_type_checking()
     assert_output(
         client_typing_report(
             tmp_path, DataModelType.PydanticV2BaseModel, "webhooks-public-keys", ("public_key_helpers",)
@@ -221,8 +219,7 @@ def test_client_typing_public_keys(tmp_path: Path) -> None:
 
 def test_client_typing_adapters(tmp_path: Path) -> None:
     """Check adapter, mapped, and unsigned helpers: one invariant key type, union events, and misuses of each."""
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_type_checking()
     assert_output(
         client_typing_report(tmp_path, DataModelType.PydanticV2BaseModel, "webhooks-adapters", ("adapter_helpers",))
     )
@@ -240,8 +237,7 @@ def test_client_typing_adapters(tmp_path: Path) -> None:
 )
 def test_client_typing_caches(backend: DataModelType, tmp_path: Path) -> None:
     """Check cache helpers: typed results in both modes, stores, invalidation, mutations, and misuses of each."""
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_type_checking()
     assert_output(client_typing_report(tmp_path, backend, "caching-typing", ("cache_helpers",)))
 
 
@@ -257,15 +253,13 @@ def test_client_typing_caches(backend: DataModelType, tmp_path: Path) -> None:
 )
 def test_client_typing_streams(backend: DataModelType, tmp_path: Path) -> None:
     """Check SSE helpers: typed events and data, unknown events, sync and asyncio streams, and misuses of each."""
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_type_checking()
     assert_output(client_typing_report(tmp_path, backend, "streams", ("streams",)))
 
 
 def test_client_typing_stream_resume(tmp_path: Path) -> None:
     """Check resumable stream helpers: checkpoints, sync and asyncio resumes, and misuses of each."""
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_type_checking()
     assert_output(
         client_typing_report(tmp_path, DataModelType.PydanticV2BaseModel, "stream-resume", ("stream_resume",))
     )
@@ -283,8 +277,7 @@ def test_client_typing_stream_resume(tmp_path: Path) -> None:
 )
 def test_client_typing_ndjson(backend: DataModelType, tmp_path: Path) -> None:
     """Check NDJSON helpers: typed records and data, unknown records, sync and asyncio streams, and misuses of each."""
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_type_checking()
     assert_output(client_typing_report(tmp_path, backend, "ndjson", ("ndjson",)))
 
 
@@ -297,15 +290,13 @@ def test_client_typing_sockets(backend: DataModelType, tmp_path: Path) -> None:
 
     Stdlib dataclasses and TypedDicts cannot convert the received union, whose members only their schemas tell apart.
     """
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_type_checking()
     assert_output(client_typing_report(tmp_path, backend, "sockets", ("sockets",)))
 
 
 def test_client_typing_missing(tmp_path: Path) -> None:
     """Check a package of Pydantic dataclasses whose unset optional members hold MISSING, and the misuses of them."""
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_type_checking()
     assert_output(client_typing_report(tmp_path, DataModelType.PydanticV2Dataclass, "missing-sentinel", ("missing",)))
 
 
@@ -315,30 +306,26 @@ def test_client_typing_unions(backend: DataModelType, tmp_path: Path) -> None:
 
     Only Pydantic converts every union of the package, whose members other backends tell apart only by their schemas.
     """
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_type_checking()
     assert_output(client_typing_report(tmp_path, backend, "unions", ("unions",)))
 
 
 def test_client_typing_compression(tmp_path: Path) -> None:
     """Check request coding settings on client, view, call, and helper options."""
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_type_checking()
     assert_output(client_typing_report(tmp_path, DataModelType.PydanticV2BaseModel, "compression", ("compression",)))
 
 
 def test_client_typing_auth(tmp_path: Path) -> None:
     """Check constructor credentials of each scheme kind, OAuth providers, and native Auth settings."""
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_type_checking()
     assert_output(client_typing_report(tmp_path, DataModelType.PydanticV2BaseModel, "auth", ("auth",)))
 
 
 @pytest.mark.parametrize("case", ["media", "pets"])
 def test_client_typing_media_ranges(case: str, tmp_path: Path) -> None:
     """Keep exact response overloads narrow while accepting concrete types within success ranges."""
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_type_checking()
     sample = "media_ranges" if case == "media" else "media_ranges_only"
     target = "pets/resources/files" if case == "media" else "pets/resources/pets/photos"
     assert_output(
@@ -348,6 +335,19 @@ def test_client_typing_media_ranges(case: str, tmp_path: Path) -> None:
 
 def test_client_typing_regenerated_user_code(tmp_path: Path) -> None:
     """Check user code clean against one API version, then each checker's errors where the next version breaks it."""
-    if not os.environ.get(ENABLED):
-        pytest.skip(f"{ENABLED} enables type checking generated packages")
+    _require_type_checking()
     assert_output(client_regenerated_typing_report(tmp_path))
+
+
+def test_declared_not_modified_result_type(tmp_path: Path) -> None:
+    """Check the optional result of operations declaring a 304, and reject using it as the model unnarrowed."""
+    _require_type_checking()
+    assert_output(
+        client_typing_report(
+            tmp_path,
+            DataModelType.PydanticV2BaseModel,
+            "not-modified",
+            ("not_modified",),
+            package_targets=("pets/resources/default", "pets/types/default"),
+        )
+    )

@@ -635,11 +635,20 @@ class UploadHandle(_Upload[T], StepHandle):
         body: object = UNSET,
         media_type: str | None = None,
         failed: Callable[[BaseException, Delivery], None] | None = None,
+        body_required: bool = False,
     ) -> R:
         """Send a child call of the handle's session, with no body but the caller's of the create call or a chunk."""
         options, session = self._limits.options, self._session
         return self._core.execute_page(
-            call, request, build, body=body, media_type=media_type, options=options, session=session, failed=failed
+            call,
+            request,
+            build,
+            body=body,
+            media_type=media_type,
+            options=options,
+            session=session,
+            failed=failed,
+            body_required=body_required,
         )
 
     def _probe(self) -> tuple[int, ResponseInfo]:
@@ -689,7 +698,11 @@ class UploadHandle(_Upload[T], StepHandle):
         try:
             try:
                 _ = self._send(
-                    completed.call, completed.sent(self._bound[2]), self._completed, failed=self._completion_observed
+                    completed.call,
+                    completed.sent(self._bound[2]),
+                    self._completed,
+                    failed=self._completion_observed,
+                    body_required=True,
                 )
             except BaseException as error:
                 self._completion_failed(error)
@@ -777,11 +790,20 @@ class AsyncUploadHandle(_Upload[T], AsyncStepHandle):
         body: object = UNSET,
         media_type: str | None = None,
         failed: Callable[[BaseException, Delivery], None] | None = None,
+        body_required: bool = False,
     ) -> R:
         """Send a child call of the handle's session, with no body but the caller's of the create call or a chunk."""
         options, session = self._limits.options, self._session
         return await self._core.execute_page(
-            call, request, build, body=body, media_type=media_type, options=options, session=session, failed=failed
+            call,
+            request,
+            build,
+            body=body,
+            media_type=media_type,
+            options=options,
+            session=session,
+            failed=failed,
+            body_required=body_required,
         )
 
     async def _probe(self) -> tuple[int, ResponseInfo]:
@@ -831,7 +853,11 @@ class AsyncUploadHandle(_Upload[T], AsyncStepHandle):
         try:
             try:
                 _ = await self._send(
-                    completed.call, completed.sent(self._bound[2]), self._completed, failed=self._completion_observed
+                    completed.call,
+                    completed.sent(self._bound[2]),
+                    self._completed,
+                    failed=self._completion_observed,
+                    body_required=True,
                 )
             except BaseException as error:
                 self._completion_failed(error)

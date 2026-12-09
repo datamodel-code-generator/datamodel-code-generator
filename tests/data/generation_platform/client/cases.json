@@ -6518,6 +6518,37 @@
     },
     "modules": false
   },
+  "not-modified": {
+    "input": "not-modified.yaml",
+    "references": [
+      "protocols/not-modified.json"
+    ],
+    "config": {
+      "protocols": "protocols/not-modified.json",
+      "operations": [
+        {
+          "ref": "/paths/~1configured/get",
+          "runtime": {
+            "success_statuses": [
+              304
+            ]
+          }
+        }
+      ]
+    },
+    "modules": [
+      [
+        "client",
+        "_operations.py"
+      ],
+      [
+        "client",
+        "types",
+        "default",
+        "_operations.py"
+      ]
+    ]
+  },
   "response-keys": {
     "input": "response-keys.yaml",
     "references": [

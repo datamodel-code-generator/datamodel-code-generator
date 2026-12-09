@@ -721,12 +721,15 @@ class ResponseDecoder(Generic[T_co]):
         *,
         truncated: bool = False,
         problem: BaseException | None = None,
+        body_required: bool = False,
     ) -> tuple[T_co, JSONValue]:
         """Return a page's success value with the wire value it was read from, parsing its body once.
 
-        Any other response raises its typed failure, as `decode` does.
+        Any other response raises its typed failure, as `decode` does. With `body_required`, so does a status that
+        never has content, such as a 204 or a 304: it fails as a status the operation does not declare.
         """
-        if self.success(info.status_code):
+        status = info.status_code
+        if self.success(status) and not (body_required and self._bodyless(status)):
             return self._decoded(info, body, self._branch(info, body).page)
         raise self.failure(info, body, truncated=truncated, problem=problem)
 

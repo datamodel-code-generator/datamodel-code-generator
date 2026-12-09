@@ -758,3 +758,6 @@ webhooks-True	api_generation/client_generation/client_template_fallback[webhooks
 webhooks-unsigned-True	api_generation/client_generation/client_template_fallback[webhooks-unsigned-True].documents/
 webhooks-unsigned-True	api_generation/client_generation/client_template_fallback[webhooks-unsigned-True].pydantic_v2_BaseModel/	= main/generation_platform/client/packages/webhooks-unsigned/pydantic_v2_BaseModel//*.py
 webhooks-unsigned-True	api_generation/client_generation/client_template_fallback[webhooks-unsigned-True].txt	= main/generation_platform/client/webhooks-unsigned.txt
+[test_declared_not_modified_with_configured_status]
+	api_generation/client_generation/declared_not_modified_with_configured_status.pydantic_v2_BaseModel/
+	api_generation/client_generation/declared_not_modified_with_configured_status.txt
