@@ -35,7 +35,8 @@ dependencies = [
   "black>=26.5; python_version>='3.15' and sys_platform!='emscripten'",
   "genson>=1.2.1,<2",
   "inflect>=4.1,<8",
-  "isort>=4.3.21,<9; sys_platform!='emscripten'",
+  "isort>=4.3.21,<9; python_version<'3.12' and sys_platform!='emscripten'",
+  "isort>=5.1,<9; python_version>='3.12' and sys_platform!='emscripten'",
   "jinja2>=2.10.1,<4",
   "pydantic>=2.8.2,!=2.10,!=2.10.1,!=2.10.2,<3; python_version<'3.14'",
   "pydantic>=2.12,<3; python_version>='3.14' and python_version<'3.15'",
@@ -80,7 +81,10 @@ optional-dependencies.http = [
 optional-dependencies.httpx2 = [
   "httpx2>=2,<3",
 ]
-optional-dependencies.isort = [ "isort>=4.3.21,<9; sys_platform!='emscripten'" ]
+optional-dependencies.isort = [
+  "isort>=4.3.21,<9; python_version<'3.12' and sys_platform!='emscripten'",
+  "isort>=5.1,<9; python_version>='3.12' and sys_platform!='emscripten'",
+]
 optional-dependencies.jinja2 = [
   "jinja2>=2.10.1,<4",
 ]
