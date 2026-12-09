@@ -2873,3 +2873,19 @@ kind = "on-purpose"
 objects = ["tree"]
 quote = "A leftover directory without `__init__.py` loses to the module of its name"
 reason = "the test keeps a leftover module of an earlier run, shadowed by the module of its name"
+
+[[exempt]]
+test = "tests/test_input_model.py::test_input_model_typed_root_python_types_option"
+params = "union-msgspec"
+kind = "on-purpose"
+objects = ["model:WorkingUnion"]
+quote = "msgspec takes no union of a custom type with another type"
+reason = "the option keeps a union of a custom type as written, which msgspec does not take"
+
+[[exempt]]
+test = "tests/main/openapi/test_external_ref_mapping_all_of.py::test_python_import_recursive_input_root_request_response"
+params = "url"
+kind = "on-purpose"
+objects = ["model"]
+quote = "trees is a module the input's x-python-import names; this test does not ship it"
+reason = "the output imports a module the test names and does not ship (or install)"
