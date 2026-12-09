@@ -156,10 +156,11 @@ VALUES_TIMEOUT = 180.0
 DRAW_BUDGET = 20.0
 """Seconds one object's draws may take before it counts as not drawn."""
 WORKERS = 8
-VALUES_LIMIT = 300
+VALUES_LIMIT = 500
 """The most changed units a `--base` run draws values for; above it the run builds them only (the nightly tier draws
-values for every unit). Measured at 4 workers: about 1.1 s of wall time per unit drawing values, so 300 units add about
-5.5 minutes."""
+values for every unit). Measured on a Mac Studio: values cost about 0.4 s of one worker per unit on average (the
+`--all --values` run of 11,658 units took 778 s at 8 workers, a build-only run of all of them 287 s at 4), so 500 units
+add under a minute at 4 workers there and about two minutes on a runner core half as fast."""
 MSGSPEC_IMPORT = re.compile(r"^\s*(?:import msgspec|from msgspec)\b", re.MULTILINE)
 MISSING = re.compile(
     r"No module named '(?P<module>[^']+)'"

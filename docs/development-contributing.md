@@ -544,11 +544,15 @@ evidence). Its `--identity` mode, used by refactoring steps, ignores records and
 `python -m scripts.check_stored_builds --base origin/main` imports every stored Python output that your change adds or
 moves and builds its models with the library they target: `model_rebuild()` for Pydantic models, a decoder for msgspec
 Structs, a `TypeAdapter` for dataclasses, TypedDicts and module-level aliases. `--values` also validates values drawn
-from each built model's JSON Schema. A change to `uv.lock`, the script or its table builds every unit, and `--all` does
-the same on demand.
+from each built model's JSON Schema; a model with no value drawn counts as not drawn. A change to `uv.lock`, the
+script, its table or a module it judges with (`TRIGGERS` in the script) builds every unit, and `--all` does the same on
+demand. Above `VALUES_LIMIT` changed units a pull request run builds them only and leaves their values to the nightly
+tier. A `.txt` or suffixless stored output whose text starts with the generated header is built too.
 
 A refusal fails the check unless a fact explains it. Some facts the check reads itself: a module stored without its
-package or the rest of its run (`fragment`), a module that the test supplies by name, by a format string or through an
+package or the rest of its run (`fragment`; a model output tree that misses a module of its own package is no part, only
+a client or server tree is), a module that the test supplies as a dotted path (`custom_bases.Base`, or `H.N` for a name
+`N` that module `H` lacks), by a format string or through an
 input file it reads (a case file beside its module, or a file such an input names), also through a module-level
 helper it calls or a `support` module its test module imports, and a failure raised in the test data or on a line that
 is a line of a string of the test or of an input it reads, such as a custom file header or a class decorator
@@ -558,13 +562,13 @@ newer Python than the one running the check (`newer-target`). Every other refusa
 `objects` (the failing `module:Name` objects, a module for an import failure), `kind` and `reason`. The kind says why
 the output does not build:
 
-- `on-purpose`: the test pins the refusal. The line's `quote` must appear in the test function, its parametrize cases,
-  the test module's docstring, or a stored text file of the unit, such as its warnings file. If none says it, add one
-  plain docstring sentence to the test first.
+- `on-purpose`: the test pins the refusal. The line's `quote`, at least four words, must appear in one string of the
+  test function or its parametrize cases (its docstring too), in its comments, in the test module's docstring, or in a
+  stored text file of the unit, such as its warnings file; code text does not count. If none says it, add one plain
+  docstring sentence to the test first.
 - `legacy`: released default output; the line names the `option` or `preset` under which the test's input builds.
 - `bug`: a defect with an open `issue`. The fix removes the line.
 - `upstream`: a defect of the library itself, with the library `version` it was seen in.
-- `env`: the unit cannot build on the machine that runs the check; give the reason.
 
 `scripts/check_ratchets.py` counts the `bug`, `legacy` and `upstream` lines, so their number only falls. `on-purpose`
 lines are checked by their quote and are not counted.

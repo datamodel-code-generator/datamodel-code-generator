@@ -2562,7 +2562,7 @@ reason = "the test pins an output that does not build; the quote says why"
 test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_builtin_field_names_python_315_builtins"
 params = "python-3.14"
 kind = "on-purpose"
-objects = ["<string>"]
+objects = ["model"]
 quote = "On a 3.14 target a field named like a Python 3.15 builtin shadows the name its annotation uses, so this output does not build and code validation is skipped."
 reason = "the test pins an output that does not build; the quote says why"
 
@@ -2594,7 +2594,7 @@ reason = "the test pins an output that does not build; the quote says why"
 test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_builtin_field_names_target_python_version"
 params = "3.10"
 kind = "on-purpose"
-objects = ["<string>"]
+objects = ["model"]
 quote = "The input names builtins that are no type or that the 3.10 target lacks, so this output does not build and code validation is skipped."
 reason = "the test pins an output that does not build; the quote says why"
 
@@ -2602,7 +2602,7 @@ reason = "the test pins an output that does not build; the quote says why"
 test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_builtin_field_names_target_python_version"
 params = "3.13"
 kind = "on-purpose"
-objects = ["<string>"]
+objects = ["model"]
 quote = "The input names builtins that are no type or that the 3.10 target lacks, so this output does not build and code validation is skipped."
 reason = "the test pins an output that does not build; the quote says why"
 
