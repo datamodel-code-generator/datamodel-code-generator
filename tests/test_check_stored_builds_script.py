@@ -6,6 +6,7 @@ compares them; the check imports and builds every unit (or the changed ones) and
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import signal
@@ -835,25 +836,15 @@ def test_draw_dies_with_its_unit(tmp_path: Path, capsys: pytest.CaptureFixture[s
     )
     code, _out, rows = _check(repo, capsys, "--all", "--values", "--timeout", "10")
     pid = int(pid_file.read_text())
-    deadline = time.monotonic() + 5
-    while time.monotonic() < deadline and _alive(pid):
-        time.sleep(0.05)
-    alive = _alive(pid)
-    if alive:
+    time.sleep(1)
+    alive = subprocess.run(["ps", "-p", str(pid)], capture_output=True, check=False).returncode == 0
+    with contextlib.suppress(ProcessLookupError):
         os.kill(pid, signal.SIGKILL)
     assert (code, {key: columns[2:5] for key, columns in rows.items()}, alive) == (
         1,
         {("slow_draw.py", "<unit>"): ["timeout", "<unit>", "Timeout"]},
         False,
     )
-
-
-def _alive(pid: int) -> bool:
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    return True
 
 
 @pytest.mark.allow_direct_assert("the verdicts of a run on a temporary repository are the contract")
