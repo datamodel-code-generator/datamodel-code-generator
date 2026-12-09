@@ -40,5 +40,8 @@ report	parser/fact_finality/reports_a_write_the_pass_does_not_declare[report].vi
 	parser/fact_finality/reports_passes_in_a_later_phase.txt
 [test_pass_declarations_refuse_contradictions]
 	parser/fact_finality/pass_declarations_refuse_contradictions.txt
+[test_usage_sides_final_before_first_parse]
+	parser/fact_finality/usage_sides_final_before_first_parse.parses.txt
+	parser/fact_finality/usage_sides_final_before_first_parse.sides.txt
 [test_witness_problems_report_stale_entries_and_broken_witnesses]
 	parser/fact_finality/witness_problems_report_stale_entries_and_broken_witnesses.txt

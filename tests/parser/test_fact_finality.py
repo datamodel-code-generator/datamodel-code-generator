@@ -21,7 +21,6 @@ from datamodel_code_generator.format import Formatter
 from datamodel_code_generator.model import get_data_model_types
 from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 from datamodel_code_generator.parser.openapi import OpenAPIParser
-from datamodel_code_generator.reference import SchemaLocation
 from datamodel_code_generator.types import DataType
 from scripts import check_fact_finality, check_pass_pipeline, pass_decls
 from tests.checks.areas import CheckFailure
@@ -35,9 +34,10 @@ from tests.conftest import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from datamodel_code_generator._source import YamlValue
+    from datamodel_code_generator import YamlValue
     from datamodel_code_generator.model.base import DataModel
     from datamodel_code_generator.parser.base import ModuleContext
+    from datamodel_code_generator.reference import SchemaLocation
 
 SCHEMA = Path(__file__).parents[1] / "data" / "jsonschema" / "person.json"
 REPORTED = ("pass_name", "rule", "row", "facts", "model", "phase", "known")
@@ -560,6 +560,12 @@ OPEN_ENUMS_DIRECTORY = Path(__file__).parents[1] / "data" / "openapi" / "open_en
 SIDES_AT_PARSE: list[dict[SchemaLocation, frozenset[str]]] = []
 
 
+def _sides_text(sides: dict[SchemaLocation, frozenset[str]]) -> str:
+    """Return the sides each schema is reached from, one line per schema."""
+    lines = sorted(f"{location}: {' '.join(sorted(found))}\n" for location, found in sides.items())
+    return "".join(lines)
+
+
 class SideRecordingParser(OpenAPIParser):
     """Records the sides the operations reach (``_usage_sides``) as the parse of each input specification starts."""
 
@@ -592,10 +598,6 @@ def test_usage_sides_final_before_first_parse() -> None:
     SIDES_AT_PARSE.clear()
     parser.parse()
 
-    final = {
-        SchemaLocation("a.yaml", ("components", "schemas", "Item")): frozenset({"response"}),
-        SchemaLocation("b.yaml", ("components", "schemas", "Level")): frozenset({"response"}),
-        SchemaLocation("b.yaml", ("components", "schemas", "Status")): frozenset({"request", "response"}),
-    }
-    assert [final, final] == SIDES_AT_PARSE
-    assert parser._usage_sides == final
+    assert_output(f"{len(SIDES_AT_PARSE)}\n", name="parses")
+    for sides in (*SIDES_AT_PARSE, parser._usage_sides):
+        assert_output(_sides_text(sides), name="sides")
