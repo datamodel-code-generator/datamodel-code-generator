@@ -142,7 +142,7 @@ class _LogicalDefault(PythonRuntimeExpression):
 
     def __init__(self, expression: PythonRuntimeExpression, *, kind: str, text: str, physical: object = None) -> None:
         """Write ``expression``, which writes no value of its own; retain the ``kind``, ``text`` and ``physical``."""
-        super().__init__(expression.import_, expression.prefix, expression.suffix)
+        PythonRuntimeExpression.__init__(self, expression.import_, expression.prefix, expression.suffix)
         object.__setattr__(self, "kind", kind)
         object.__setattr__(self, "text", text)
         object.__setattr__(self, "physical", physical)
