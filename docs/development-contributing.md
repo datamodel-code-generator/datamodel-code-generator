@@ -549,7 +549,9 @@ the same on demand.
 
 A refusal fails the check unless a fact explains it. Some facts the check reads itself: a module stored without its
 package or the rest of its run (`fragment`), a module that the test supplies by name, by a format string or through an
-input file it names, also through a module-level helper it calls or a `support` module its test module imports
+input file it reads (a case file beside its module, or a file such an input names), also through a module-level
+helper it calls or a `support` module its test module imports, and a failure raised in the test data or on a line that
+is a line of a string of the test or of an input it reads, such as a custom file header or a class decorator
 (`test-supplied`), an output kept only in part (`excerpt`), and an output written with `--target-python-version` for a
 newer Python than the one running the check (`newer-target`). Every other refusal needs an
 `[[exempt]]` line in `scripts/stored_build_exemptions.toml` with `test`, optional `params` (a glob of the parameter id),
@@ -566,6 +568,10 @@ the output does not build:
 
 `scripts/check_ratchets.py` counts the `bug`, `legacy` and `upstream` lines, so their number only falls. `on-purpose`
 lines are checked by their quote and are not counted.
+
+A unit that builds but needs more time than the check gives it (60 s, 180 s with `--values`) gets a `[[timeout]]` line
+in the same table: `test`, optional `params`, `seconds` (the time it needs, measured) and `reason`. The check's own
+timeout stays as it is.
 
 ## Verifying a change before a commit
 

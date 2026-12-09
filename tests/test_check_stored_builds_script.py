@@ -579,7 +579,10 @@ def test_lock_change_runs_all(tmp_path: Path, capsys: pytest.CaptureFixture[str]
 def test_alias_of_arbitrary_class_retried_with_config(
     item: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    """A bare alias builds with arbitrary types and the regex engine of the models that reach it, which it needs."""
+    """A bare alias builds with arbitrary types and the Python regex engine, as a user validating it alone sets them.
+
+    A pattern no engine compiles still fails.
+    """
     repo = _repo(
         tmp_path,
         {
@@ -596,6 +599,7 @@ def test_alias_of_arbitrary_class_retried_with_config(
             Look = Annotated[str, StringConstraints(pattern=r"^(?=a)\\w+$")]
             Bare = TypeAliasType("Bare", Thing)
             Lonely = TypeAliasType("Lonely", Annotated[str, StringConstraints(pattern=r"^(?=b)\\w+$")])
+            Reversed = TypeAliasType("Reversed", Annotated[str, StringConstraints(pattern=r"[z-a]")])
 
             class Holder(BaseModel):
                 model_config = ConfigDict(arbitrary_types_allowed=True, regex_engine="python-re")
@@ -606,8 +610,45 @@ def test_alias_of_arbitrary_class_retried_with_config(
     )
     code, _out, rows = _check(repo, capsys)
     assert code == 1
-    assert list(rows) == [("aliases.py", "model:Lonely")]
-    assert rows["aliases.py", "model:Lonely"][1:5] == ["-", "alias", "model:Lonely", "SchemaError"]
+    assert list(rows) == [("aliases.py", "model:Reversed")]
+    assert rows["aliases.py", "model:Reversed"][1:5] == ["-", "alias", "model:Reversed", "SchemaError"]
+
+
+@pytest.mark.allow_direct_assert("the failing objects of a run on a temporary repository are the contract")
+def test_alias_of_msgspec_output_built_with_msgspec(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """An alias of msgspec output builds with msgspec: one naming a `Meta` constraint, one of an alias-only module."""
+    repo = _repo(
+        tmp_path,
+        {
+            "tree/__init__.py": "",
+            "tree/a/__init__.py": "",
+            "tree/a/aliases.py": """
+            from typing import TypeAlias
+
+            from tree.b.types import Code
+
+            Codes: TypeAlias = list[Code]
+            """,
+            "tree/b/__init__.py": "",
+            "tree/b/plain.py": "from typing import TypeAlias\n\nValues: TypeAlias = list[str | bytes]\n",
+            "tree/b/types.py": """
+            from typing import Annotated, TypeAlias
+
+            from msgspec import Meta
+
+            Code: TypeAlias = Annotated[str | bytes, Meta(description="a code")]
+            """,
+        },
+        {"test_models": ["a\tmodels/tree/"]},
+    )
+    code, _out, rows = _check(repo, capsys)
+    assert code == 1
+    assert {key[1]: columns[4] for key, columns in rows.items()} == {
+        "tree.a.aliases:Codes": "TypeError",
+        "tree.b.plain:Values": "TypeError",
+        "tree.b.types:Code": "TypeError",
+    }
+    assert all("more than one str-like type" in columns[5] for columns in rows.values())
 
 
 @pytest.mark.allow_direct_assert("the verdict of a run on a temporary repository is the contract")
@@ -643,6 +684,45 @@ def test_child_crash_and_timeout(tmp_path: Path, capsys: pytest.CaptureFixture[s
     }
 
 
+TIMEOUT_LINES = """\
+[[timeout]]
+test = "tests/test_models.py::test_models"
+seconds = 10
+reason = "r"
+
+[[timeout]]
+test = "tests/test_models.py::test_gone"
+seconds = "long"
+why = "r"
+"""
+
+
+@pytest.mark.allow_direct_assert("the verdicts and problems of a run on a temporary repository are the contract")
+def test_timeout_line_gives_a_unit_more_time(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """A `[[timeout]]` line gives the units of its test item the seconds it names; other units keep the run's."""
+    sleep = "import time\n\ntime.sleep(2)\n"
+    repo = _repo(
+        tmp_path,
+        {"slow.py": sleep, "slower.py": sleep},
+        {"test_models": ["a\tmodels/slow.py"], "test_plain": ["\tmodels/slower.py"]},
+    )
+    _write(repo, {check_stored_builds.EXEMPTIONS: TIMEOUT_LINES})
+    code, out, rows = _check(repo, capsys, "--all", "--timeout", "1")
+    assert code == 1
+    assert {key: columns[2:5] for key, columns in rows.items()} == {
+        ("slower.py", "<unit>"): ["timeout", "<unit>", "Timeout"],
+    }
+    assert [line for line in out.splitlines() if line.startswith("PROBLEM")] == [
+        f"PROBLEM {check_stored_builds.EXEMPTIONS} [[timeout]] #2: {problem}"
+        for problem in (
+            "unknown key 'why'",
+            "needs 'reason'",
+            "seconds 'long' is not a number of seconds",
+            "no test function tests/test_models.py::test_gone",
+        )
+    ]
+
+
 @pytest.mark.allow_direct_assert("the verdicts of a run on a temporary repository are the contract")
 def test_tree_with_relative_imports(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """A stored package imports itself; parts of a run stored apart and test-supplied modules are derived exemptions.
@@ -666,6 +746,10 @@ def test_tree_with_relative_imports(tmp_path: Path, capsys: pytest.CaptureFixtur
             "other_missing.py": "from not_supplied import Base\n",
             "excerpt.py": "X0: int\n    x: X0\n",
             "broken.py": "class A(\n",
+            "glued/__init__.py": "from .a import A\n",
+            "glued/a.py": "from __future__ import annotations\nfrom __future__ import annotations\nA = (\n",
+            "refused/__init__.py": "from .a import A\n",
+            "refused/a.py": "import os\n\nA = int(os.sep)\n",
         },
         {
             "test_models": [
@@ -673,7 +757,9 @@ def test_tree_with_relative_imports(tmp_path: Path, capsys: pytest.CaptureFixtur
                 "a\tmodels/excerpt.py",
                 "a\tmodels/formatted.py",
                 "a\tmodels/from_input.py",
+                "a\tmodels/glued/",
                 "a\tmodels/other_missing.py",
+                "a\tmodels/refused/",
                 "a\tmodels/plain-tree/",
                 "a\tmodels/run[a].bindings/",
                 "a\tmodels/run[a].client.py",
@@ -697,11 +783,13 @@ def test_tree_with_relative_imports(tmp_path: Path, capsys: pytest.CaptureFixtur
         ("formatted.py", "model"): "test-supplied",
         ("from_input.py", "model"): "test-supplied",
         ("excerpt.py", "model"): "excerpt",
+        ("glued/", "glued.a"): "fragment",
+        ("refused/", "refused.a"): "unexempted",
         ("other_missing.py", "model"): "unexempted",
         ("run[a].bindings/", "bindings"): "fragment",
         ("run[a].client.py", "model"): "fragment",
     }
-    assert "  fragment: 2 units, 2 objects" in out
+    assert "  fragment: 3 units, 3 objects" in out
 
 
 TARGET_MODULE = '''\
@@ -789,6 +877,127 @@ def test_derived_target_support_and_run_parts(tmp_path: Path, capsys: pytest.Cap
         "stdout.py": "fragment",
     }
     assert "  newer-target: 2 units, 2 objects" in out
+
+
+READS_MODULE = '''\
+"""Inputs a test reads."""
+
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from tests.support.absent import helper
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+CASES_PATH = Path(__file__).parent / "model_cases"
+
+
+def test_reads():
+    run("--additional-imports", "textwrap.NoSuchName", "chain_cases.json", sorted(CASES_PATH.glob("*.toml")))
+'''
+
+
+@pytest.mark.allow_direct_assert("the verdict of a run on a temporary repository is the contract")
+def test_derived_from_case_files_and_named_modules(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """A module the test names but which lacks the imported name, a case file and an input an input names supply it.
+
+    A module no string names, and one only a case folder the test module does not name holds, stay unexempted.
+    """
+    repo = _repo(
+        tmp_path,
+        {
+            "holder.py": "from textwrap import NoSuchName\n",
+            "unnamed_holder.py": "from email import NoSuchName\n",
+            "cased.py": "from case_named_pkg import Base\n",
+            "chained.py": "from chained_base import Base\n",
+            "unread.py": "from unread_pkg import Base\n",
+        },
+        {"test_reads": [f"\tmodels/{name}.py" for name in ("holder", "unnamed_holder", "cased", "chained", "unread")]},
+    )
+    _write(
+        repo,
+        {
+            "tests/test_models.py": READS_MODULE,
+            "tests/model_cases/a.toml": 'base-class-map = "case_named_pkg.Base"\n',
+            "tests/other_cases/b.toml": 'base-class-map = "unread_pkg.Base"\n',
+            "tests/data/chain/chain_cases.json": '{"pyproject": "chain.toml"}\n',
+            "tests/data/chain/chain.toml": 'base-class-map = "chain_map.json"\n',
+            "tests/data/chain/chain_map.json": '{"X": "chained_base.Base"}\n',
+        },
+    )
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "reads")
+    code, _out, rows = _check(repo, capsys)
+    assert code == 1
+    assert {key[0]: columns[0] for key, columns in rows.items()} == {
+        "holder.py": "test-supplied",
+        "unnamed_holder.py": "unexempted",
+        "cased.py": "test-supplied",
+        "chained.py": "test-supplied",
+        "unread.py": "unexempted",
+    }
+
+
+WRITTEN_MODULE = """\
+\"\"\"Outputs that carry text the test supplies.\"\"\"
+
+
+def test_written():
+    run(
+        "--custom-file-header",
+        "# Shared header\\nVALUE = 1 / 0",
+        "--class-decorators",
+        '@functools.lru_cache(maxsize="many")',
+        "header_lines.txt",
+        "generated",
+    )
+"""
+
+
+@pytest.mark.allow_direct_assert("the verdicts and places of a run on a temporary repository are the contract")
+def test_failure_on_a_line_the_test_wrote(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """A failure raised on a line of a test's string or input, or in the test data, is one the test supplies.
+
+    The forms: a custom file header line, a class decorator, a line of an input the test reads, and validator code
+    under `tests/data/python` the unit calls. A line that only holds a string the test writes, and an import error
+    that names no module, stay unexempted.
+    """
+    repo = _repo(
+        tmp_path,
+        {
+            "header.py": "# Shared header\nVALUE = 1 / 0\n",
+            "decorated.py": 'import functools\n\n\n@functools.lru_cache(maxsize="many")\ndef build(): ...\n',
+            "filed.py": "VALUE = int('from a file')\n",
+            "data.py": "from tests.data.python.validator_collision_first import plain\n\nVALUE = plain(None)\n",
+            "generated.py": "VALUE = int('generated')\n",
+            "raised.py": "raise ImportError('not a missing module')\n",
+        },
+        {
+            "test_written": [
+                f"\tmodels/{name}.py" for name in ("header", "decorated", "filed", "data", "generated", "raised")
+            ]
+        },
+    )
+    _write(
+        repo,
+        {
+            "tests/test_models.py": WRITTEN_MODULE,
+            "tests/data/jsonschema/header_lines.txt": "# From a file\nVALUE = int('from a file')\n",
+        },
+    )
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "written")
+    code, _out, rows = _check(repo, capsys)
+    assert code == 1
+    assert {key[0]: (columns[0], columns[-1]) for key, columns in rows.items()} == {
+        "header.py": ("test-supplied", "model.py:2"),
+        "decorated.py": ("test-supplied", "model.py:4"),
+        "filed.py": ("test-supplied", "model.py:1"),
+        "data.py": ("test-supplied", "tests/data/python/validator_collision_first.py:9"),
+        "generated.py": ("unexempted", "model.py:1"),
+        "raised.py": ("unexempted", "model.py:1"),
+    }
 
 
 @pytest.mark.allow_direct_assert("the summary line of a run on a temporary repository is the contract")

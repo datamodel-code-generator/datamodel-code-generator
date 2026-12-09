@@ -99,6 +99,9 @@ def test_msgspec_enum_values_in_discriminator_enum_of_another_module(output_dir:
 
     The variants of ``a.json`` inherit the ``version`` Enum of ``b.json``. Their ``Literal`` held ``b.VersionEnum.v1``
     and imported the module of the Enum, which they no longer name.
+
+    msgspec cannot decode the union ``Request`` of ``V1`` and ``V2``: their base ``Base`` keeps ``version`` as a field,
+    so the variants stay untagged.
     """
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "msgspec_enum_values_in_discriminator_modules",

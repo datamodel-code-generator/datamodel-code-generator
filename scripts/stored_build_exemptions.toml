@@ -1617,3 +1617,1050 @@ kind = "on-purpose"
 objects = ["model:Model"]
 quote = "take no value a set can hold"
 reason = "msgspec sets of items no set can hold; the payloads pin hashable values only"
+
+# Lines applied from the verdicts of the stored build scan.
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "field-ownership-conflict"
+kind = "on-purpose"
+objects = ["models.0.models:E"]
+quote = "has inconsistent method resolution order for generated bases C"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "inherited-no-merge-constraint-type-shape"
+kind = "on-purpose"
+objects = ["models.4.models:Base"]
+quote = "msgspec cannot decode the enum MixedUntypedEnumValue: its values are neither all str nor all int"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "materialized-combined-origins"
+kind = "on-purpose"
+objects = ["models.2.models:Choice"]
+quote = "msgspec cannot decode the union Choice: its Struct types Choice1, Choice2, Named are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "materialized-merge-edges"
+kind = "on-purpose"
+objects = ["models.2.models:Sibling"]
+quote = "msgspec cannot decode the union Sibling: its Struct types Sibling1, Sibling2 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "materialized-merge-edges"
+kind = "on-purpose"
+objects = ["models.2.models:Appended"]
+quote = "msgspec cannot decode the union Appended: it holds the dict-like members Appended1, Dict[str, Any], while a msgspec union holds only one dict-like member"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "materialized-merge-edges"
+kind = "on-purpose"
+objects = ["models.2.models:Thing"]
+quote = "msgspec cannot decode the union Thing: its Struct types Thing1, Thing2, Thing3 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "materialized-merge-edges"
+kind = "on-purpose"
+objects = ["models.2.models:ThingBase"]
+quote = "msgspec cannot decode the union ThingBase: its Struct types ThingBase1, ThingBase2 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "materialized-null-property-names"
+kind = "on-purpose"
+objects = ["models.2.models:Choice"]
+quote = "msgspec cannot decode the union Choice: its Struct types Choice1, Choice2 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "materialized-root-merged-values"
+kind = "on-purpose"
+objects = ["models.2.models:BaseTuple", "models.2.models:TupleValue"]
+quote = "msgspec cannot decode the union BaseTuple: its Struct types BaseTupleItem, BaseTupleItem1 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "type-projection"
+kind = "bug"
+objects = ["models.0.models"]
+issue = "7871"
+reason = "the output does not build until #7871 is fixed"
+
+[[exempt]]
+test = "tests/main/test_deserialize_model_defaults.py::test_deserialize_model_default_values"
+params = "model"
+kind = "legacy"
+objects = ["model:Order", "model:Scalar", "model:Text"]
+option = "--use-type-alias-type"
+reason = "builds under --use-type-alias-type; the default keeps the released output"
+
+[[exempt]]
+test = "tests/main/test_deserialize_model_defaults.py::test_deserialize_model_default_values"
+params = "released"
+kind = "legacy"
+objects = ["model:Order", "model:Scalar", "model:Text"]
+option = "--use-type-alias-type"
+reason = "builds under --use-type-alias-type; the default keeps the released output"
+
+[[exempt]]
+test = "tests/main/test_deserialize_model_defaults.py::test_deserialize_model_default_values_in_fixed_length_tuples"
+kind = "legacy"
+objects = ["model:Order", "model:Scalar", "model:Text"]
+option = "--use-type-alias-type"
+reason = "builds under --use-type-alias-type; the default keeps the released output"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_infer_union_discriminators.py::test_infer_union_discriminators_msgspec_tagged_unions"
+params = "off"
+kind = "legacy"
+objects = ["model:Canvas", "model:Layer"]
+option = "--infer-union-discriminators"
+reason = "builds under --infer-union-discriminators; the default keeps the released output"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_field_name_bindings_of_dataclass_base_of_the_module"
+params = "class_later_default-target2"
+kind = "bug"
+objects = ["model:Model"]
+issue = "7869"
+reason = "the output does not build until #7869 is fixed"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_field_name_bindings_of_dataclass_base_of_the_module"
+params = "class_later_required-target2"
+kind = "bug"
+objects = ["model:Model"]
+issue = "7869"
+reason = "the output does not build until #7869 is fixed"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_field_name_bindings_of_dataclass_base_of_the_module"
+params = "subclass_self-target2"
+kind = "bug"
+objects = ["model:Model"]
+issue = "7869"
+reason = "the output does not build until #7869 is fixed"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_field_name_bindings_of_dataclass_bases"
+params = "class_of_the_module-dataclasses.dataclass"
+kind = "on-purpose"
+objects = ["pkg.venue:Concert"]
+quote = "A required field and the other outputs bind none and keep their text."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_field_name_bindings_of_dataclass_bases"
+params = "qualifier-dataclasses.dataclass"
+kind = "on-purpose"
+objects = ["pkg.billing:Invoice"]
+quote = "A required field and the other outputs bind none and keep their text."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_field_type_collision_dataclass_class_var"
+kind = "on-purpose"
+objects = ["model:Leaf", "model:Payload", "model:Values"]
+quote = "Pydantic reads ``Bar`` in ``list[Bar]`` as the ``ClassVar`` named ``Bar`` that the class body binds, so these classes do not build with Pydantic."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_allof_inheritance_cycle_custom_typed_dict_class_template"
+kind = "bug"
+objects = ["model:Model"]
+issue = "7869"
+reason = "the output does not build until #7869 is fixed"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_allof_inheritance_mro_conflict_typed_dict"
+kind = "on-purpose"
+objects = ["model:E", "model:Model"]
+quote = "Keep TypedDict output, whose bases do not need a method resolution order."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_read_only_write_only_untyped_map_keywords"
+params = "dedupe-pydantic_v2.dataclass"
+kind = "upstream"
+objects = ["model:NodeWithProperties"]
+version = "Pydantic 2.14.1"
+reason = "TypeAdapter of a TypeAliasType whose value is a self-referencing pydantic dataclass raises 'contains a circular reference to itself'"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_type_alias_cycle_keep_model_order"
+kind = "legacy"
+objects = ["model:A", "model:B", "model:Model"]
+option = "--use-type-alias-type"
+reason = "builds under --use-type-alias-type; the default keeps the released output"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_type_overrides_unknown_bare_name_is_imported"
+kind = "on-purpose"
+objects = ["model:TypeOverridesLiterals"]
+quote = "The override names the module ``json`` rather than a type, so Pydantic cannot build the class: ``json | None`` raises ``TypeError``."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_typed_dict_self_referencing_extra_items"
+kind = "upstream"
+objects = ["model:SelfMap"]
+version = "Pydantic 2.14.1"
+reason = "a TypedDict's extra_items given as a string is resolved in the caller's namespace, not the TypedDict's module"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_plain_alias_for_recursive_models.py::test_named_back_alias_warns"
+params = "base-model-type-alias"
+kind = "on-purpose"
+objects = ["model"]
+quote = "so the module fails to import or that model fails to validate"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_plain_alias_for_recursive_models.py::test_named_back_alias_warns"
+params = "pydantic-dataclass"
+kind = "on-purpose"
+objects = ["model"]
+quote = "so the module fails to import or that model fails to validate"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_pydantic_accepted_forms.py::test_patterns_pydantic_2_10_may_refuse_for_size_warn"
+params = "pydantic_v2.BaseModel"
+kind = "on-purpose"
+objects = ["model"]
+quote = "Write as given, with a warning, a pattern Pydantic 2.10 and later may refuse for its compiled size"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_pydantic_accepted_forms.py::test_patterns_pydantic_2_10_may_refuse_for_size_warn"
+params = "pydantic_v2.dataclass"
+kind = "on-purpose"
+objects = ["model"]
+quote = "Write as given, with a warning, a pattern Pydantic 2.10 and later may refuse for its compiled size"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_root_model_type_alias_cycles.py::test_main_openapi_alias_cycle_used_from_another_module_keeps_its_name"
+kind = "legacy"
+objects = ["main_openapi_alias_cycle_used_from_another_module_keeps_its_name.bar:Z", "main_openapi_alias_cycle_used_from_another_module_keeps_its_name.bar:X", "main_openapi_alias_cycle_used_from_another_module_keeps_its_name.bar:Y", "main_openapi_alias_cycle_used_from_another_module_keeps_its_name.foo:A", "main_openapi_alias_cycle_used_from_another_module_keeps_its_name.foo:B", "main_openapi_alias_cycle_used_from_another_module_keeps_its_name.foo:C"]
+option = "--use-type-alias-type"
+reason = "builds under --use-type-alias-type; the default keeps the released output"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_string_literal_text.py::test_lone_surrogate_literal_text"
+params = "dataclasses.dataclass"
+kind = "on-purpose"
+objects = ["model:Surrogate"]
+quote = "Neither library builds a lone surrogate: Pydantic refuses a validator that holds one and msgspec cannot encode it as UTF-8, so these outputs import but do not build."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_string_literal_text.py::test_lone_surrogate_literal_text"
+params = "typing.TypedDict"
+kind = "on-purpose"
+objects = ["model:Surrogate"]
+quote = "Neither library builds a lone surrogate: Pydantic refuses a validator that holds one and msgspec cannot encode it as UTF-8, so these outputs import but do not build."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_string_literal_text.py::test_lone_surrogate_typed_dict_key_text"
+kind = "on-purpose"
+objects = ["model:Surrogate"]
+quote = "Pydantic refuses to build a validator that holds a lone surrogate, so this output imports but does not build."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_type_alias_mutual_recursive_typealiastype_py311"
+kind = "on-purpose"
+objects = ["model:NodeA", "model:NodeB"]
+quote = "msgspec cannot decode the type aliases NodeA, NodeB, or a type that uses"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_typed_dict_functional_forward_references"
+params = "type-alias"
+kind = "legacy"
+objects = ["model:Holder", "model:Chain", "model:Link"]
+option = "--use-type-alias-type"
+reason = "builds under --use-type-alias-type; the default keeps the released output"
+
+[[exempt]]
+test = "tests/main/openapi/test_ref_alias_cycle.py::test_ref_alias_cycle_any"
+params = "dataclasses.dataclass-field"
+kind = "on-purpose"
+objects = ["model:A", "model:B"]
+quote = "the aliases keep naming each other, as no class reaches them"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_ref_alias_cycle.py::test_ref_alias_cycle_any"
+params = "dataclasses.dataclass-users"
+kind = "on-purpose"
+objects = ["model:A", "model:B"]
+quote = "the aliases keep naming each other, as no class reaches them"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_ref_alias_cycle.py::test_ref_alias_cycle_any"
+params = "typing.TypedDict-field"
+kind = "on-purpose"
+objects = ["model:A", "model:B"]
+quote = "the aliases keep naming each other, as no class reaches them"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_ref_alias_cycle.py::test_ref_alias_cycle_any"
+params = "typing.TypedDict-users"
+kind = "on-purpose"
+objects = ["model:A", "model:B"]
+quote = "the aliases keep naming each other, as no class reaches them"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_type_statement_forward_references.py::test_type_statement_forward_references"
+params = "future_imports-typing.TypedDict"
+kind = "upstream"
+objects = ["model:Bag"]
+version = "Pydantic 2.14.1"
+reason = "a TypedDict's extra_items given as a string is resolved in the caller's namespace, not the TypedDict's module"
+
+[[exempt]]
+test = "tests/main/openapi/test_type_statement_forward_references.py::test_type_statement_forward_references"
+params = "native_deferred-typing.TypedDict"
+kind = "upstream"
+objects = ["model:Bag"]
+version = "Pydantic 2.14.1"
+reason = "a TypedDict's extra_items given as a string is resolved in the caller's namespace, not the TypedDict's module"
+
+[[exempt]]
+test = "tests/main/openapi/test_type_statement_forward_references.py::test_type_statement_forward_references"
+params = "no_future_imports-typing.TypedDict"
+kind = "upstream"
+objects = ["model:Bag"]
+version = "Pydantic 2.14.1"
+reason = "a TypedDict's extra_items given as a string is resolved in the caller's namespace, not the TypedDict's module"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_explicit_non_pydantic_set_imports"
+params = "msgspec.Struct-api"
+kind = "on-purpose"
+objects = ["model:Container"]
+quote = "msgspec Structs are not hashable, so the ``set[Item]`` of this output holds no item and a non-empty array raises ``TypeError``."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_field_name_bindings_of_dataclass_bases"
+params = "annotated"
+kind = "on-purpose"
+objects = ["pkg.billing:Invoice"]
+quote = "The base types ``home`` as an object and ``Invoice`` as an array, which no value satisfies, so an object for ``home`` meets the array's ``min_length`` and raises ``TypeError``."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_field_name_bindings_of_dataclass_bases"
+params = "field_default"
+kind = "on-purpose"
+objects = ["pkg.billing:Invoice"]
+quote = "The base types ``home`` as an object and ``Invoice`` as an array, which no value satisfies, so an object for ``home`` meets the array's ``min_length`` and raises ``TypeError``."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_unique_items_as_set_model_items"
+params = "msgspec"
+kind = "on-purpose"
+objects = ["model:Root"]
+quote = "A union with None keeps the set"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_prefix_items_unique_items"
+params = "msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:PrefixItemsUniqueItems"]
+quote = "Under ``--use-unique-items-as-set`` the closed array becomes a set of ``list[int] | str``, and a set cannot hold a list, so a payload with its list item raises ``TypeError``."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_invalid_pattern_does_not_change_generation"
+params = "builtin"
+kind = "on-purpose"
+objects = ["model:Root"]
+quote = "Keep unsupported regex generation unchanged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-common-any"
+kind = "on-purpose"
+objects = ["models.2.models:Payload", "models.2.models:Payload1"]
+quote = "msgspec cannot decode the union Payload1.value: its Struct types Value, Value1 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-common-one"
+kind = "on-purpose"
+objects = ["models.2.models:Payload", "models.2.models:Payload1"]
+quote = "msgspec cannot decode the union Payload1.value: its Struct types Value, Value1 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-common-tuple"
+kind = "on-purpose"
+objects = ["models.2.models:Payload1", "models.2.models:Payload"]
+quote = "msgspec cannot decode the union Payload1.values: its Struct types Value, Value1 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-discriminator-alias"
+kind = "on-purpose"
+objects = ["models.8.models:Request", "models.9.models:Request"]
+quote = "Discriminator 'version' of Request cannot be represented as msgspec tags: a base or derived struct of RequestV1, RequestV2 keeps 'version' as a field; its variants are left untagged."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-discriminator-ambiguous"
+kind = "on-purpose"
+objects = ["models.4.models:Request"]
+quote = "Discriminator 'version' of Request cannot be represented as msgspec tags: a base or derived struct of RequestV1, RequestV2 keeps 'version' as a field; its variants are left untagged."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-discriminator-ambiguous"
+kind = "on-purpose"
+objects = ["models.4.models:SecondRequest"]
+quote = "Discriminator 'version' of SecondRequest cannot be represented as msgspec tags: a base or derived struct of Grandchild, RequestV2 keeps 'version' as a field"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-discriminator-collapse"
+kind = "on-purpose"
+objects = ["models.8.models.request:Request", "models.9.models.request:Request"]
+quote = "Discriminator 'version' of Request cannot be represented as msgspec tags: a base or derived struct of RequestV1, RequestV2 keeps 'version' as a field; its variants are left untagged."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-discriminator-copied"
+kind = "on-purpose"
+objects = ["models.12.models:Request", "models.13.models:Request", "models.14.models:Request"]
+quote = "Discriminator 'version' of Request cannot be represented as msgspec tags: a base or derived struct of RequestV1, RequestV2 keeps 'version' as a field; its variants are left untagged."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-discriminator-forward"
+kind = "on-purpose"
+objects = ["models.8.models.request:Request", "models.9.models.request:Request"]
+quote = "Discriminator 'version' of Request cannot be represented as msgspec tags: a base or derived struct of RequestV1, RequestV2 keeps 'version' as a field; its variants are left untagged."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-final-enum"
+kind = "on-purpose"
+objects = ["models.4.models:Request"]
+quote = "Discriminator 'version' of Request cannot be represented as msgspec tags: a base or derived struct of RequestV1, RequestV2 keeps 'version' as a field; its variants are left untagged."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-forward"
+kind = "on-purpose"
+objects = ["models.4.models:First", "models.4.models:Second"]
+quote = "msgspec cannot decode the type aliases First, Second, or a type that uses them: their values name each other through no Struct"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-forward"
+kind = "on-purpose"
+objects = ["models.2.models:First", "models.2.models:Second", "models.3.models:First", "models.3.models:Second"]
+quote = "In ``session-forward`` the aliases ``First`` and ``Second`` name each other through no class, so no library builds them; the case pins forward references, not models to build."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-inherited-ref-chain"
+kind = "on-purpose"
+objects = ["models.2.models:Child"]
+quote = "msgspec cannot decode the union Child.payload: its Struct types Payload, Payload1 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-inherited-ref-chain"
+kind = "on-purpose"
+objects = ["models.2.models:Parent", "models.2.models:Alias"]
+quote = "msgspec cannot decode the union Alias: its Struct types Alias1, Alias2 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-inherited-ref-sibling"
+kind = "on-purpose"
+objects = ["models.2.models:Child", "models.2.models:Payload"]
+quote = "msgspec cannot decode the union Payload.value: its Struct types Value, Value1 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-inherited-ref-sibling"
+kind = "on-purpose"
+objects = ["models.2.models:Parent", "models.2.models:Payload1"]
+quote = "msgspec cannot decode the union Payload1.value: its Struct types Value2, Value3 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-inherited-tuple"
+kind = "on-purpose"
+objects = ["models.2.models:Child"]
+quote = "msgspec cannot decode the union Child.payload: its Struct types PayloadItem, PayloadItem1 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-inherited-tuple"
+kind = "on-purpose"
+objects = ["models.2.models:Parent"]
+quote = "msgspec cannot decode the union Parent.payload: its Struct types PayloadItem2, PayloadItem3 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/avro/test_main_avro.py::test_avro_container_bytes_defaults"
+params = "api-DataModelType.MsgspecStruct-msgspec"
+kind = "on-purpose"
+objects = ["model:ContainerDefaults"]
+quote = "msgspec decodes no union of bytes and str, so msgspec output warns about it."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/graphql/test_typename_collisions.py::test_graphql_typename_collisions"
+params = "False-scoped-DataModelType.MsgspecStruct-api"
+kind = "on-purpose"
+objects = ["model"]
+quote = "\"import_error\": \"Multiple fields rename to the same name, field names must be unique\""
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/graphql/test_typename_collisions.py::test_graphql_typename_collisions"
+params = "True-scoped-DataModelType.MsgspecStruct-api"
+kind = "on-purpose"
+objects = ["model"]
+quote = "\"import_error\": \"Multiple fields rename to the same name, field names must be unique\""
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_discriminator_enum_unnamed_tags.py::test_use_enum_values_in_discriminator_const_outside_enum"
+params = "msgspec.Struct"
+kind = "on-purpose"
+objects = ["model:Model"]
+quote = "A msgspec variant cannot be tagged on a field its base declares, so it stays untagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_discriminator_enum_unnamed_tags.py::test_use_enum_values_in_discriminator_without_member"
+params = "msgspec.Struct"
+kind = "on-purpose"
+objects = ["model:Model"]
+quote = "decodes no union of several Structs that are not tagged, so its unions are left out."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_infer_union_discriminators.py::test_infer_union_discriminators_all_of_parts"
+params = "msgspec.Struct-off"
+kind = "on-purpose"
+objects = ["model:Zoo", "model:Animal", "model:Conflict"]
+quote = "msgspec decodes none of these unions: the cat and dog branches of ``Animal`` take ``petType`` from the base ``Pet``, which msgspec cannot tag, and ``Conflict`` and ``Forbidden`` each keep a branch without a tag."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_infer_union_discriminators.py::test_infer_union_discriminators_all_of_parts"
+params = "msgspec.Struct-on"
+kind = "on-purpose"
+objects = ["model:Zoo", "model:Animal", "model:Conflict", "model:Forbidden"]
+quote = "msgspec decodes none of these unions: the cat and dog branches of ``Animal`` take ``petType`` from the base ``Pet``, which msgspec cannot tag, and ``Conflict`` and ``Forbidden`` each keep a branch without a tag."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_literal_widened_values.py::test_float_const_bounds"
+params = "msgspec.Struct-off"
+kind = "on-purpose"
+objects = ["model:Model"]
+quote = "msgspec tags a Struct only by a str or an int, so ``variant``, whose members differ by float consts, stays a plain union that msgspec refuses, with the warning."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_collapsed_root_model_forward_site"
+params = "dataclasses.dataclass"
+kind = "on-purpose"
+objects = ["model:AliasA", "model:AliasB"]
+quote = "The ``$ref`` cycle under ``nested`` gives a validator no answer"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_collapsed_root_model_forward_site"
+params = "msgspec.Struct"
+kind = "on-purpose"
+objects = ["model:AliasA", "model:AliasB"]
+quote = "The ``$ref`` cycle under ``nested`` gives a validator no answer"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_collapsed_root_model_forward_site"
+params = "pydantic_v2.dataclass"
+kind = "on-purpose"
+objects = ["model:AliasA", "model:AliasB"]
+quote = "The ``$ref`` cycle under ``nested`` gives a validator no answer"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_allof_inheritance_cycle_custom_class_template"
+kind = "on-purpose"
+objects = ["model:Model"]
+quote = "The allOf cycle of ``A`` and ``B`` leaves ``Model`` an alias of the quoted name ``A``, which msgspec does not decode."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_x_python_type_object_class_holders_written"
+params = "root-holding-class"
+kind = "legacy"
+objects = ["model"]
+option = "--collapse-root-models"
+reason = "builds under --collapse-root-models; the default keeps the released output"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_mixed_enums.py::test_msgspec_refused_member_kinds"
+params = "enum_members"
+kind = "on-purpose"
+objects = ["model:Model"]
+quote = "msgspec cannot decode the enum Aliased: its member NoneType_None = None makes its values neither all str nor all int."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_mixed_enums.py::test_msgspec_refused_member_kinds"
+params = "enum_members_nullable_alias"
+kind = "on-purpose"
+objects = ["model:Model", "model:Objects"]
+quote = "msgspec cannot decode the enum ObjectsEnum: its values are neither all str nor all int."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_str_like_unions.py::test_msgspec_str_like_number_members_openapi"
+kind = "on-purpose"
+objects = ["model:Model"]
+quote = "msgspec refuses ``Model``, whose unions keep their refusal warning, as it does without the option."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_string_literal_text.py::test_lone_surrogate_literal_text"
+params = "msgspec.Struct"
+kind = "on-purpose"
+objects = ["model:Surrogate"]
+quote = "Neither library builds a lone surrogate: Pydantic refuses a validator that holds one and msgspec cannot encode it as UTF-8, so these outputs import but do not build."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_inherited_placeholder_module_order.py::test_subclass_type_override_keeps_the_inherited_metadata"
+params = "msgspec"
+kind = "on-purpose"
+objects = ["pkg.com.example.pets.dogs:TagHolder"]
+quote = "msgspec warns that its Meta takes no bound on a Decimal and leaves the bound out, and that it cannot decode TagHolder.pet."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_allof_with_anyof_ref_inferred_tags"
+params = "msgspec"
+kind = "on-purpose"
+objects = ["model:ItemPostRequest"]
+quote = "msgspec warns that it cannot decode the untagged union of ``ItemPostRequest``, as it did before."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_allof_with_anyof_ref_inferred_tags"
+params = "msgspec"
+kind = "on-purpose"
+objects = ["model:Item"]
+quote = "It cannot decode the untagged union ``Item`` of ``TextItem`` and ``NumberItem`` either."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_binary_request_body_pattern_warning"
+params = "refused"
+kind = "on-purpose"
+objects = ["model"]
+quote = "Rust regex engine, which rejects the pattern of PredictPostRequest, so the generated models fail to import"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_float_enum_use_enum_values"
+params = "msgspec"
+kind = "on-purpose"
+objects = ["model:RequestBase", "model:RequestV1", "model:RequestV2", "model:Request"]
+quote = "msgspec decodes no enum of float values, so the msgspec output keeps ``VersionEnum``, ``Version`` and the union ``Request`` that msgspec refuses; the generator warns about them, and the test turns the warnings off."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_inline_variants"
+params = "msgspec.Struct-extra_args5-model_names5"
+kind = "on-purpose"
+objects = ["model:ServerEvent", "model:MixedEvent", "model:ClashingEvent", "model:SharedAEvent", "model:SharedBEvent"]
+quote = "ignore:.*cannot be represented as msgspec tags.*"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_msgspec_nullable_enum"
+params = "openapi-31"
+kind = "on-purpose"
+objects = ["model:Pet"]
+quote = "msgspec cannot decode the enum Color: its member NoneType_None = None makes its values neither all str nor all int."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_read_only_write_only_variant_graph_default"
+params = "msgspec"
+kind = "on-purpose"
+objects = ["model:ApiForwardRootInlineUnionWrapperRequestModel", "model:ApiForwardRootInlineUnionWrapperResponseModel", "model:ApiInlineObjectUnionRequestModel", "model:ApiInlineObjectUnionResponseModel"]
+quote = "msgspec output writes the anyOf of ``InlineObjectUnion`` as an untagged union of ``ApiInlineObjectUnionRequestModel1`` and ``ApiInlineObjectUnionModel``, which msgspec cannot decode, as no branch requires a tag value."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_msgspec_enum_values_in_discriminator.py::test_msgspec_enum_values_in_discriminator_enum_of_another_module"
+kind = "on-purpose"
+objects = ["enum_of_another_module.a:Request"]
+quote = "msgspec cannot decode the union ``Request`` of ``V1`` and ``V2``: their base ``Base`` keeps ``version`` as a field, so the variants stay untagged."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_ref_alias_cycle.py::test_ref_alias_cycle_no_class_uses_msgspec"
+kind = "on-purpose"
+objects = ["model:A", "model:B"]
+quote = "Type aliases of components that only reference each other, which Pydantic cannot build nor msgspec decode."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_member_parts-dataclasses.dataclass-default"
+kind = "on-purpose"
+objects = ["model:Recursive"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_member_parts-dataclasses.dataclass-use-site-models-for-constrained-refs"
+kind = "on-purpose"
+objects = ["model:Recursive"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_member_parts-typing.TypedDict-default"
+kind = "on-purpose"
+objects = ["model:Recursive"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_member_parts-typing.TypedDict-use-site-models-for-constrained-refs"
+kind = "on-purpose"
+objects = ["model:Recursive"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_value_unions-dataclasses.dataclass-default"
+kind = "on-purpose"
+objects = ["model:Loop"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_value_unions-typing.TypedDict-default"
+kind = "on-purpose"
+objects = ["model:Loop"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "pattern_conjunction_edges-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "pattern_conjunction_edges-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "pattern_conjunction_edges-pydantic_v2.BaseModel-collapse-root-models"
+kind = "on-purpose"
+objects = ["model"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "pattern_conjunction_edges-pydantic_v2.BaseModel-default"
+kind = "on-purpose"
+objects = ["model"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "pattern_conjunction_edges-pydantic_v2.BaseModel-field-constraints"
+kind = "on-purpose"
+objects = ["model"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "pattern_conjunction_edges-pydantic_v2.BaseModel-use-annotated"
+kind = "on-purpose"
+objects = ["model"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "pattern_conjunction_edges-pydantic_v2.dataclass-default"
+kind = "on-purpose"
+objects = ["model"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_combined_option"
+params = "allof_member_parts-dataclasses.dataclass-default"
+kind = "on-purpose"
+objects = ["model:Recursive"]
+quote = "``Recursive`` is a union that lists itself, so no library builds its alias."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_combined_option"
+params = "allof_member_parts-dataclasses.dataclass-use-site-models-for-constrained-refs"
+kind = "on-purpose"
+objects = ["model:Recursive"]
+quote = "``Recursive`` is a union that lists itself, so no library builds its alias."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_combined_option"
+params = "allof_member_parts-typing.TypedDict-default"
+kind = "on-purpose"
+objects = ["model:Recursive"]
+quote = "``Recursive`` is a union that lists itself, so no library builds its alias."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_combined_option"
+params = "allof_member_parts-typing.TypedDict-use-site-models-for-constrained-refs"
+kind = "on-purpose"
+objects = ["model:Recursive"]
+quote = "``Recursive`` is a union that lists itself, so no library builds its alias."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_without_option"
+params = "pattern_conjunction_edges-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model"]
+quote = "The ``pattern_conjunction_edges`` outputs fail at import: ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_without_option"
+params = "pattern_conjunction_edges-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model"]
+quote = "The ``pattern_conjunction_edges`` outputs fail at import: ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_without_option"
+params = "pattern_conjunction_edges-pydantic_v2.BaseModel-field-constraints"
+kind = "on-purpose"
+objects = ["model"]
+quote = "The ``pattern_conjunction_edges`` outputs fail at import: ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_without_option"
+params = "pattern_conjunction_edges-pydantic_v2.BaseModel-use-annotated"
+kind = "on-purpose"
+objects = ["model"]
+quote = "The ``pattern_conjunction_edges`` outputs fail at import: ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_without_option"
+params = "pattern_conjunction_edges-pydantic_v2.BaseModel-collapse-root-models"
+kind = "legacy"
+objects = ["model"]
+option = "--intersect-allof-keywords"
+reason = "builds under --intersect-allof-keywords; the default keeps the released output"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_without_option"
+params = "pattern_conjunction_edges-pydantic_v2.BaseModel-default"
+kind = "legacy"
+objects = ["model"]
+option = "--intersect-allof-keywords"
+reason = "builds under --intersect-allof-keywords; the default keeps the released output"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_without_option"
+params = "pattern_conjunction_edges-pydantic_v2.dataclass-default"
+kind = "legacy"
+objects = ["model"]
+option = "--intersect-allof-keywords"
+reason = "builds under --intersect-allof-keywords; the default keeps the released output"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_discriminator_tag_value_kinds"
+params = "msgspec"
+kind = "on-purpose"
+objects = ["model:Model"]
+quote = "msgspec tags a Struct only by a str or an int, so ``v`` (float tags) and ``w`` (boolean tags) stay plain unions that msgspec refuses, with the warning."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_builtin_field_names_python_315_builtins"
+params = "python-3.14"
+kind = "on-purpose"
+objects = ["<string>"]
+quote = "On a 3.14 target a field named like a Python 3.15 builtin shadows the name its annotation uses, so this output does not build and code validation is skipped."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_constraints_on_target_builtin_names"
+params = "field-constraints-3.12"
+kind = "on-purpose"
+objects = ["model:ConstraintsOnTargetBuiltinNames"]
+quote = "A bare name the target has no builtin for stays undefined in the output, so it does not build and code validation is skipped."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_constraints_on_target_builtin_names"
+params = "msgspec-3.12"
+kind = "on-purpose"
+objects = ["model:ConstraintsOnTargetBuiltinNames"]
+quote = "A bare name the target has no builtin for stays undefined in the output, so it does not build and code validation is skipped."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_constraints_on_target_builtin_names"
+params = "msgspec-3.14"
+kind = "on-purpose"
+objects = ["model:ConstraintsOnTargetBuiltinNames"]
+quote = "A bare name the target has no builtin for stays undefined in the output, so it does not build and code validation is skipped."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_builtin_field_names_target_python_version"
+params = "3.10"
+kind = "on-purpose"
+objects = ["<string>"]
+quote = "The input names builtins that are no type or that the 3.10 target lacks, so this output does not build and code validation is skipped."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_builtin_field_names_target_python_version"
+params = "3.13"
+kind = "on-purpose"
+objects = ["<string>"]
+quote = "The input names builtins that are no type or that the 3.10 target lacks, so this output does not build and code validation is skipped."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_error_messages.py::test_directory_input_preserves_nonstandard_schema_files"
+params = ".py-True-jsonschema-# Shared copyright header-*"
+kind = "on-purpose"
+objects = ["tree.person"]
+quote = "The output tree also contains the intentionally non-Python .py input."
+reason = "the test keeps its YAML input, named person.py, inside the output tree; the quote says so"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_generate_refreshes_custom_template_directory_between_calls"
+kind = "on-purpose"
+objects = ["model"]
+quote = "The v1 template writes plain class attributes as revision markers, which Pydantic refuses, so that output does not build."
+reason = "the test's custom template writes the class lines; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_template_data_names_follow_target"
+params = "struct-option-3.12"
+kind = "on-purpose"
+objects = ["model"]
+quote = "msgspec takes no such option, so the Python 3.12 struct output does not build."
+reason = "the test's --extra-template-data writes the keyword; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_x_python_type_nested_unknown_type"
+kind = "on-purpose"
+objects = ["model:Model"]
+quote = "``MyCustomType`` is defined nowhere, so the output does not build."
+reason = "the input's x-python-type names a type no module defines; the quote says so"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_root_model_type_alias_map_roots.py::test_constrained_map_roots_as_classes"
+params = "maps-custom-template"
+kind = "on-purpose"
+objects = ["model"]
+quote = "The custom template keeps the lookaround pattern of ``LookaroundValues`` in a bare ``RootModel[...]``, which Pydantic refuses without ``python-re``, so that output does not build."
+reason = "the test's custom template writes the alias; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-serialize-imports-collision"
+kind = "on-purpose"
+objects = ["models.0.models"]
+quote = "In ``session-serialize-imports-collision`` the input imports ``SerializeAsAny`` itself as a type, which Pydantic refuses as a bare annotation; the case pins the imports, not models to build."
+reason = "the input's x-python-import names SerializeAsAny as a type; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_dataclass_nested_mapping_default_chain"
+kind = "on-purpose"
+objects = ["<unit>"]
+quote = "Each level's default builds two of the next level, so the default of ``M0`` makes 2**30 instances and validating values of it does not end."
+reason = "the values tier times out on a default that builds 2**30 instances; the build tier passes"
+
+[[timeout]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_nesting_within_recursion_limit"
+params = "object-45-290"
+seconds = 360
+reason = "drawing values for its 46 nested models took 141 s alone (2026-12-09) and over 180 s in a full run"

@@ -40,6 +40,11 @@ def test_client_model_bindings(case: str, tmp_path: Path) -> None:
     The models each package ships equal the models ordinary generation writes for the same options. An edit the
     bindings cannot project drops the field's binding. Cases marked "pins" keep current behaviour that #4299 (binding
     diagnostics never reach a package) and #4300 (conflicting allOf base order) will change.
+
+    In ``session-forward`` the aliases ``First`` and ``Second`` name each other through no class, so no library builds
+    them; the case pins forward references, not models to build. In ``session-serialize-imports-collision`` the
+    input imports ``SerializeAsAny`` itself as a type, which Pydantic refuses as a bare annotation; the case pins
+    the imports, not models to build.
     """
     report, packages, bindings = client_binding_report(case, tmp_path)
     assert_output(report)
