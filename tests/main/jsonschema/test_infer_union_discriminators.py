@@ -176,6 +176,8 @@ def test_infer_union_discriminators(output_file: Path, output_model_type: str, o
     their output. Pydantic output writes ``discriminator=``, msgspec output also tags ``Shape`` and ``Event``, which it
     could not decode before; dataclasses and TypedDicts are left alone. Valid documents parse to the same values with
     and without the option in Pydantic output, invalid ones are rejected; msgspec decodes ``Shape`` only with it.
+    msgspec still cannot decode ``Drawing`` and the unions that keep their output, nor ``Shape`` and ``Event`` without
+    the option.
     """
     run_main_and_assert(
         input_path=INPUT_PATH,

@@ -14,28 +14,28 @@ reason = "msgspec cannot decode a union of untagged Structs; the output warns an
 test = "tests/main/avro/test_main_avro.py::test_main_avro_record_default_from_another_namespace"
 kind = "on-purpose"
 objects = ["model:Model"]
-quote = "pytest.warns(UserWarning, match=r\"msgspec cannot decode the union Model\")"
+quote = "msgspec cannot decode the union Model"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
 test = "tests/main/avro/test_main_avro.py::test_main_avro_union_default_reads_first_matching_branch"
 kind = "on-purpose"
 objects = ["model:Model"]
-quote = "pytest.warns(UserWarning, match=r\"msgspec cannot decode the union Model\")"
+quote = "msgspec cannot decode the union Model"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
 test = "tests/main/graphql/test_main_graphql.py::test_main_graphql_msgspec_unions"
 kind = "on-purpose"
 objects = ["model:Pet"]
-quote = "\"\"\"Report a GraphQL union of several msgspec Structs, which msgspec cannot decode untagged.\"\"\""
+quote = "Report a GraphQL union of several msgspec Structs, which msgspec cannot decode untagged."
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
 test = "tests/main/graphql/test_main_graphql.py::test_main_graphql_typename_property"
 kind = "on-purpose"
 objects = ["model:SearchResult"]
-quote = "pytest.warns(UserWarning, match=\"msgspec cannot decode the union SearchResult\")"
+quote = "msgspec cannot decode the union SearchResult"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
@@ -162,14 +162,14 @@ reason = "msgspec cannot decode a union of untagged Structs; the output warns an
 test = "tests/main/jsonschema/test_allof_union_object_branches.py::test_required_names_in_union_variant_outputs"
 kind = "on-purpose"
 objects = ["model:BesideFirst", "model:BesideLast", "model:Contact", "model:Model", "model:NamedPet", "model:OwnedPet", "model:Pet", "model:Tagged", "model:TaggedNamedPet", "model:TaggedPet", "model:VipContact"]
-quote = "pytest.warns(UserWarning, match=\"msgspec cannot decode the union|numbered collisions\")"
+quote = "msgspec cannot decode the union|numbered collisions"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
 test = "tests/main/jsonschema/test_infer_union_discriminators.py::test_infer_union_discriminators"
 kind = "on-purpose"
 objects = ["model:Drawing", "model:Duplicate", "model:Event", "model:Mixed", "model:Pipeline", "model:Shape"]
-quote = "_payload_verdicts(output_file, INPUT_PATH, \"Drawing\", DRAWING_PAYLOADS, output_model_type),"
+quote = "msgspec still cannot decode ``Drawing`` and the unions that keep their output"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
@@ -200,7 +200,7 @@ reason = "msgspec cannot decode this enum (mixed or object values); the output w
 test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_discriminator_inherited_schema_tag_msgspec"
 kind = "on-purpose"
 objects = ["model:Animals", "model:Call", "model:NamedOrCustom", "model:Pets", "model:Session"]
-quote = "with pytest.warns(UserWarning, match=r\"msgspec cannot decode the discriminated union\"):"
+quote = "msgspec cannot decode the discriminated union"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
@@ -274,7 +274,7 @@ reason = "the test pins this refusal on purpose"
 test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_recursive_container"
 kind = "on-purpose"
 objects = ["model:Branch", "model:Chain", "model:Document", "model:Expr", "model:Factor", "model:Forest", "model:Grove", "model:Hub", "model:JsonValue", "model:Knot", "model:Left", "model:Link", "model:Matrix", "model:Nested", "model:Node", "model:NodeList", "model:Pair", "model:Pair1", "model:Quoted", "model:Right", "model:Term", "model:Tree"]
-quote = "match=r\"msgspec cannot decode the union (Hub|Term|Factor|Link): it holds the array-like members\","
+quote = "msgspec cannot decode the union (Hub|Term|Factor|Link): it holds the array-like members"
 reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
 
 [[exempt]]
@@ -295,7 +295,7 @@ reason = "msgspec cannot decode a union of untagged Structs; the output warns an
 test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_literal_constraints"
 kind = "on-purpose"
 objects = ["model:LiteralConstraints"]
-quote = "with _generated_model(output_file, name, \"LiteralConstraints\") as model:"
+quote = "msgspec cannot decode the enums whose values are neither all str nor all int"
 reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
 
 [[exempt]]
@@ -344,21 +344,21 @@ reason = "the input's pattern is one the engine rejects; the test pins the refus
 test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_default_factory_for_optional_nested_models_with_dict"
 kind = "on-purpose"
 objects = ["model:Model"]
-quote = "pytest.warns(UserWarning, match=r\"it holds the dict-like members dict\\[str, str\\], Contact\")"
+quote = "it holds the dict-like members dict\\[str, str\\], Contact"
 reason = "msgspec cannot decode a union of these member kinds; the test pins the refusal"
 
 [[exempt]]
 test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_x_python_type_literal_enum_members"
 kind = "on-purpose"
 objects = ["model:XPythonTypeLiteralEnumMembers"]
-quote = "with _generated_model(output_file, name, \"XPythonTypeLiteralEnumMembers\") as model:"
+quote = "msgspec takes no enum member in a Literal, so it warns"
 reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
 
 [[exempt]]
 test = "tests/main/jsonschema/test_main_jsonschema.py::test_msgspec_inheritance_preserve_compatible_layouts"
 kind = "on-purpose"
 objects = ["model:Owner"]
-quote = "with pytest.warns(UserWarning, match=case[\"warns\"]) if \"warns\" in case else nullcontext():"
+quote = "writes a union msgspec cannot decode, and the test checks that warning"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
@@ -386,21 +386,21 @@ reason = "msgspec cannot decode a union of untagged Structs; the output warns an
 test = "tests/main/jsonschema/test_msgspec_alias_defaults.py::test_msgspec_alias_structured_defaults"
 kind = "on-purpose"
 objects = ["model:AliasDefaults", "model:ChainedAlias", "model:Choices", "model:EmptyAlias", "model:ItemAlias", "model:ItemList", "model:ItemMap", "model:ListAlias", "model:NullableItem", "model:NullableList", "model:Number", "model:Numbers"]
-quote = "with _generated_model(output_file, \"msgspec_alias_defaults_runtime\", \"AliasDefaults\") as model:"
+quote = "msgspec supports native aliases, but not the unchanged typing_extensions backport."
 reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
 
 [[exempt]]
 test = "tests/main/jsonschema/test_msgspec_alias_defaults.py::test_msgspec_array_member_union_defaults"
 kind = "on-purpose"
 objects = ["model:Model"]
-quote = "UserWarning, match=r\"msgspec cannot decode the union Model\\.\\w+: it holds the array-like members\""
+quote = "msgspec cannot decode the union Model\\.\\w+: it holds the array-like members"
 reason = "msgspec cannot decode a union of these member kinds; the test pins the refusal"
 
 [[exempt]]
 test = "tests/main/jsonschema/test_msgspec_alias_defaults.py::test_msgspec_graphql_scalar_alias_defaults"
 kind = "on-purpose"
 objects = ["model:Boolean", "model:Float", "model:ID", "model:Int", "model:ScalarDefaults", "model:String"]
-quote = "with _generated_model(output_file, \"msgspec_scalar_alias_defaults_runtime\", \"ScalarDefaults\") as model:"
+quote = "Type 'Int' is not supported"
 reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
 
 [[exempt]]
@@ -421,14 +421,14 @@ reason = "msgspec cannot decode a union of these member kinds; the test pins the
 test = "tests/main/jsonschema/test_msgspec_alias_defaults.py::test_msgspec_tagged_alias_beside_struct_list_defaults"
 kind = "on-purpose"
 objects = ["model:Model"]
-quote = "with pytest.warns(UserWarning, match=r\"msgspec cannot decode the union\"):"
+quote = "msgspec cannot decode the union"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
 test = "tests/main/jsonschema/test_msgspec_alias_defaults.py::test_msgspec_typing_extensions_alias_warning"
 kind = "on-purpose"
 objects = ["model:Counts", "model:Model"]
-quote = "pytest.warns(UserWarning, match=r\"msgspec may not decode the type alias Counts, or a type that uses it: it is\")"
+quote = "msgspec may not decode the type alias Counts, or a type that uses it: it is"
 reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
 
 [[exempt]]
@@ -612,14 +612,14 @@ reason = "msgspec cannot hold an integer enum value wider than 64 bits; the test
 test = "tests/main/jsonschema/test_plain_alias_for_recursive_models.py::test_recursive_model_alias_warns"
 kind = "on-purpose"
 objects = ["model"]
-quote = " \"Keep the 0.89.0 aliases without the option, and warn about each one that two classes use, not "
+quote = "Keep the 0.89.0 aliases without the option, and warn about each one that two classes use, not"
 reason = "the test pins this refusal on purpose"
 
 [[exempt]]
 test = "tests/main/jsonschema/test_ref_alias_chain.py::test_main_jsonschema_ref_alias_chain_msgspec"
 kind = "on-purpose"
 objects = ["model:Entry", "model:Loop1", "model:Loop2", "model:RefAliasChain"]
-quote = "pytest.warns(UserWarning, match=r\"msgspec cannot decode the type aliases Loop1, Loop2, or a type that uses\")"
+quote = "msgspec cannot decode the type aliases Loop1, Loop2, or a type that uses"
 reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
 
 [[exempt]]
@@ -642,7 +642,7 @@ reason = "msgspec cannot decode this enum (mixed or object values); the output w
 test = "tests/main/openapi/test_collapse_discriminators.py::test_collapse_nested_discriminators_of_msgspec_structs"
 kind = "on-purpose"
 objects = ["model:Sites"]
-quote = "with pytest.warns(UserWarning, match=r\"msgspec cannot decode the union Sites\\.besideModel\"):"
+quote = "msgspec cannot decode the union Sites\\.besideModel"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
@@ -663,7 +663,7 @@ reason = "msgspec cannot decode a union of untagged Structs; the output warns an
 test = "tests/main/openapi/test_main_openapi.py::test_main_literal_fields_keep_model_named_literal"
 kind = "on-purpose"
 objects = ["pkg.Bar.field_1:PetOwner"]
-quote = "marks=pytest.mark.filterwarnings(\"ignore:msgspec cannot decode the discriminated union PetOwner.pet\"),"
+quote = "ignore:msgspec cannot decode the discriminated union PetOwner.pet"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
@@ -677,14 +677,14 @@ reason = "msgspec cannot decode a union of untagged Structs; the output warns an
 test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_inherited_msgspec_untagged"
 kind = "on-purpose"
 objects = ["model:PetContainer"]
-quote = "\"'petType' of PetContainer cannot be represented as msgspec tags: a base or derived struct of Cat, Dog,\""
+quote = "'petType' of PetContainer cannot be represented as msgspec tags: a base or derived struct of Cat, Dog,"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
 test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_mapping_msgspec_untagged"
 kind = "on-purpose"
 objects = ["model:Animal", "model:Owner"]
-quote = "\"Discriminator 'shapeType' of Owner cannot be represented as msgspec tags: Circle cannot take exactly one\","
+quote = "Discriminator 'shapeType' of Owner cannot be represented as msgspec tags: Circle cannot take exactly one"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
@@ -781,7 +781,7 @@ reason = "msgspec cannot decode a union of untagged Structs; the output warns an
 test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_msgspec_tagged_unions_inherited"
 kind = "on-purpose"
 objects = ["model:Garage", "model:Owner", "model:Shed", "model:Tank", "model:Workshop", "model:Zoo"]
-quote = "\"'petType' of Owner cannot be represented as msgspec tags: a base or derived struct of Cat keeps\","
+quote = "'petType' of Owner cannot be represented as msgspec tags: a base or derived struct of Cat keeps"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
@@ -795,14 +795,14 @@ reason = "msgspec cannot decode this self-referencing alias; the test pins the r
 test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_name_allof_union_members_after_branches"
 kind = "on-purpose"
 objects = ["model:Event", "model:Notice"]
-quote = "marks=pytest.mark.filterwarnings(\"ignore:msgspec cannot decode the union:UserWarning\"),"
+quote = "ignore:msgspec cannot decode the union:UserWarning"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
 test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_naming_strategy_enclosing_model"
 kind = "on-purpose"
 objects = ["model:StreamEvent"]
-quote = "marks=pytest.mark.filterwarnings(\"ignore:msgspec cannot decode the union StreamEvent:UserWarning\"),"
+quote = "ignore:msgspec cannot decode the union StreamEvent:UserWarning"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
@@ -816,14 +816,14 @@ reason = "msgspec cannot decode a union of untagged Structs; the output warns an
 test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_union_default_object"
 kind = "on-purpose"
 objects = ["model:Container"]
-quote = "pytest.warns(UserWarning, match=r\"it holds the dict-like members dict\\[str, str\\], Interval\")"
+quote = "it holds the dict-like members dict\\[str, str\\], Interval"
 reason = "msgspec cannot decode a union of these member kinds; the test pins the refusal"
 
 [[exempt]]
 test = "tests/main/openapi/test_main_openapi.py::test_main_usable_discriminator_invalid_dotted_models_reuse"
 kind = "on-purpose"
 objects = ["pkg.Bar.field_1:PetOwner"]
-quote = "marks=pytest.mark.filterwarnings(\"ignore:msgspec cannot decode the discriminated union PetOwner.pet\"),"
+quote = "ignore:msgspec cannot decode the discriminated union PetOwner.pet"
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
@@ -873,16 +873,16 @@ test = "tests/main/test_deserialize_model_defaults.py::test_deserialize_model_de
 params = "msgspec.Struct"
 kind = "on-purpose"
 objects = ["model:Order", "model:Scalar", "model:Text"]
-quote = "pytest.warns(UserWarning, match=\"msgspec cannot decode\")"
+quote = "msgspec warns about the unions of Structs it cannot decode either way."
 reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
 
 [[exempt]]
 test = "tests/main/test_deserialize_model_defaults.py::test_deserialize_model_default_values_leave_other_output_types"
 params = "typing.TypedDict"
-kind = "on-purpose"
+kind = "legacy"
 objects = ["model:Order", "model:Scalar", "model:Text"]
-quote = "pytest.warns(UserWarning, match=\"msgspec cannot decode\")"
-reason = "the test pins this refusal on purpose"
+option = "--use-type-alias-type"
+reason = "builds under --use-type-alias-type; the default keeps the released output"
 
 [[exempt]]
 test = "tests/main/test_main_general.py::test_use_type_checking_imports_for_multi_module_pydantic_ruff"
@@ -2664,3 +2664,212 @@ test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_nesting_within_
 params = "object-45-290"
 seconds = 360
 reason = "drawing values for its 46 nested models took 141 s alone (2026-12-09) and over 180 s in a full run"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "final-imports"
+kind = "on-purpose"
+objects = ["models.0.models"]
+quote = "The bindings map types to palette, custom_uuid and custom_dates, modules this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-extra-items"
+kind = "on-purpose"
+objects = ["models.2.models"]
+quote = "The bindings map types to palette, custom_uuid and custom_dates, modules this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-final-imports"
+kind = "on-purpose"
+objects = ["models.0.models"]
+quote = "The bindings map types to palette, custom_uuid and custom_dates, modules this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-global-imports-partial"
+kind = "on-purpose"
+objects = ["models.1.models"]
+quote = "The bindings map types to palette, custom_uuid and custom_dates, modules this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-imported-helper"
+kind = "on-purpose"
+objects = ["models.0.models"]
+quote = "The bindings map types to palette, custom_uuid and custom_dates, modules this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-import-override"
+kind = "on-purpose"
+objects = ["bindings.pydantic_v2_BaseModel.default.client._generated.model_bindings", "models.0.models"]
+quote = "The bindings map types to palette, custom_uuid and custom_dates, modules this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/api_generation/test_fastapi_server.py::test_fastapi_entrypoint"
+kind = "on-purpose"
+objects = ["stubs.flags.services.default"]
+quote = "The stubs import flags_models, the models package this run writes beside them and does not store"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/asyncapi/test_main_asyncapi.py::test_main_asyncapi_merge_message_trait_headers_of_one_mapped_reference"
+kind = "on-purpose"
+objects = ["model"]
+quote = "pkg, which --external-ref-mapping names for missing.yaml, is a module this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_literal_member_of_a_schema_class_named_like_a_module"
+kind = "on-purpose"
+objects = ["model"]
+quote = "mypkg is a module this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_names_the_target_python_binds_are_written"
+kind = "on-purpose"
+objects = ["model"]
+quote = "mypkg is a module this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_paths_the_target_python_binds_are_written_whatever_python_runs"
+kind = "on-purpose"
+objects = ["model"]
+quote = "mypkg is a module this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_template_data_names_follow_target"
+params = "typed-dict-extra-items-3.11"
+kind = "on-purpose"
+objects = ["model"]
+quote = "mypkg is a module this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_template_data_names_follow_target"
+params = "typed-dict-extra-items-3.12"
+kind = "on-purpose"
+objects = ["model"]
+quote = "mypkg is a module this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_text_holding_a_newer_letter_is_written_alike_whatever_python_runs"
+kind = "on-purpose"
+objects = ["model"]
+quote = "mypkg is a module this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_strict_types_date_time_kept"
+params = "pendulum"
+kind = "on-purpose"
+objects = ["model"]
+quote = "pendulum is not installed in the test environment, so the pendulum output does not import"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_strict_types_default_left_to_pydantic"
+params = "import-override"
+kind = "on-purpose"
+objects = ["model"]
+quote = "decimal_compat is a module this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/openapi/test_external_ref_mapping_all_of.py::test_python_import_definition_first_request_response"
+params = "dedupe"
+kind = "on-purpose"
+objects = ["model"]
+quote = "pets is a module the input's x-python-import names; this test does not ship it"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/openapi/test_external_ref_mapping_all_of.py::test_python_import_definition_first_request_response"
+params = "request-response"
+kind = "on-purpose"
+objects = ["model"]
+quote = "pets is a module the input's x-python-import names; this test does not ship it"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/openapi/test_external_ref_mapping_all_of.py::test_python_import_inherited_request_response"
+params = "dedupe"
+kind = "on-purpose"
+objects = ["model"]
+quote = "pets is a module the input's x-python-import names; this test does not ship it"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/openapi/test_external_ref_mapping_all_of.py::test_python_import_inherited_request_response"
+params = "dedupe-every-ref"
+kind = "on-purpose"
+objects = ["model"]
+quote = "pets is a module the input's x-python-import names; this test does not ship it"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/openapi/test_external_ref_mapping_all_of.py::test_python_import_inherited_request_response"
+params = "request-response"
+kind = "on-purpose"
+objects = ["model"]
+quote = "pets is a module the input's x-python-import names; this test does not ship it"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/openapi/test_external_ref_mapping_all_of.py::test_python_import_inherited_request_response"
+params = "request-response-every-ref"
+kind = "on-purpose"
+objects = ["model"]
+quote = "pets is a module the input's x-python-import names; this test does not ship it"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/openapi/test_external_ref_mapping_all_of.py::test_python_import_input_document_root_request_response"
+params = "dedupe"
+kind = "on-purpose"
+objects = ["pkg.b"]
+quote = "pets is a module the input's x-python-import names; this test does not ship it"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/openapi/test_external_ref_mapping_all_of.py::test_python_import_input_document_root_request_response"
+params = "request-response"
+kind = "on-purpose"
+objects = ["pkg.b"]
+quote = "pets is a module the input's x-python-import names; this test does not ship it"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/openapi/test_external_ref_mapping_all_of.py::test_python_import_recursive_input_root_request_response"
+params = "file"
+kind = "on-purpose"
+objects = ["model"]
+quote = "trees is a module the input's x-python-import names; this test does not ship it"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/openapi/test_external_ref_mapping_all_of.py::test_python_import_recursive_input_root_request_response"
+params = "stdin"
+kind = "on-purpose"
+objects = ["model"]
+quote = "trees is a module the input's x-python-import names; this test does not ship it"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/test_shadowed_modules.py::test_directory_without_init_does_not_shadow"
+kind = "on-purpose"
+objects = ["tree"]
+quote = "A leftover directory without `__init__.py` loses to the module of its name"
+reason = "the test keeps a leftover module of an earlier run, shadowed by the module of its name"

@@ -4,7 +4,9 @@ Usage:
     python -m scripts.check_stored_builds (--base REF | --all) [--values] [--workers N] [--timeout S]
         [--draw-budget S] [--report FILE]
 
-A unit is one stored Python output the `.refs` index names: a `.py` file, or a tree holding `.py` files. Each unit
+A unit is one stored Python output the `.refs` index names: a `.py` file, a file stored under another suffix (`.txt`,
+none) whose text is a generated module (it starts with the generator's header and parses), or a tree holding `.py`
+files. Each unit
 runs in a child forked from a worker that preloaded pydantic and msgspec, so every unit starts in a fresh process and
 a unit that crashes, hangs or prints harms no other one. The build tier imports the unit (`model_types`), then builds
 each class: `model_rebuild()` for a Pydantic model, `rebuild_dataclass` for a Pydantic dataclass, a
@@ -17,12 +19,14 @@ output model docs tell a user validating an alias on its own (the `regex_engine`
 reach it wins), and a standard dataclass or TypedDict with `arbitrary_types_allowed`. A msgspec alias written with
 string forward references is resolved in its module first. The value tier (`--values`) draws values from each built
 object's JSON Schema (`scripts._stored_module.drawn`) and validates them: an exception other than the library's
-validation error fails the object. Each object has a draw budget; an object whose budget runs out is reported as not
-drawn, not failed. Every failing object is recorded, not only the first one of a unit.
+validation error fails the object. Each object has a draw budget; an object whose budget runs out, or from whose
+schema no value is drawn, is reported as not drawn, not failed. Every failing object is recorded, not only the first
+one of a unit. A worker that dies fails the unit it was building, and a unit no worker was left to build fails too.
 
 `--base REF` checks the units whose content differs from the merge base of REF (added ones included); a diff that
-touches `uv.lock`, this script or the exemption table builds every unit and draws values for the changed ones only.
-`--all` checks every unit.
+touches a path of `TRIGGERS` (`uv.lock`, this script, the exemption table, the modules it judges with) builds every
+unit and draws values for the changed ones only. Above `VALUES_LIMIT` changed units the run builds them only and
+leaves their values to the nightly tier. `--all` checks every unit.
 
 A failure is exempt when a fact the check reads explains it (derived), or when a line of
 `scripts/stored_build_exemptions.toml` names it:
@@ -32,12 +36,14 @@ A failure is exempt when a fact the check reads explains it (derived), or when a
   the one the test function writes, is newer;
 - derived `fragment`: an import error of a unit that is one part of a run stored apart: a module stored without its
   package (a relative import with no parent, or one beyond the stored tree), a module that another unit of the same
-  test item holds, a module without imports that misses a name (a body written without its import block), or a text
-  holding several modules (more than one `from __future__` import);
-- derived `test-supplied`: a missing top-level module, or a module that lacks a name the unit imports from it, that the
-  test supplies: a string of the test function (its parametrize cases, the module-level functions it calls, or a
-  support module its test module imports from a `support` package) holds its name, as an option value; a format
-  string there whose text starts the name builds it; or an input the test reads names it: a file under `tests/data`,
+  test item holds, a module of its own package that a client or server tree misses (`TARGET_TESTS`), a module
+  without imports that misses a name (a body written without its import block), or a text holding several modules
+  (more than one generated header);
+- derived `test-supplied`: a missing top-level module `X`, or a name `N` a module `H` lacks, that the test supplies: a
+  string of the test function (its parametrize cases, the module-level functions it calls, or a support module its
+  test module imports from a `support` package) names it as a dotted path (`X.Base`, `H.N`, or with a colon), as an
+  option value does; a format string there whose text starts the module's name builds it; or an input the test reads
+  names it so: a file under `tests/data`,
   outside the expected outputs, whose file name or folder below the format folder is such a string (as a schema's
   `customBasePath` or a configuration file does), a case file in a folder beside the test module that a string of the
   module names, and a file beside such an input that the input names by file name (a configuration naming its map);
@@ -47,10 +53,11 @@ A failure is exempt when a fact the check reads explains it (derived), or when a
 - derived `excerpt`: a unit that does not parse, stored by a test that passes `transform=` (it keeps part of a run);
 - an `[[exempt]]` line: `test` (`path::function`), optional `params` (a glob of the item's parameter id), `objects`
   (the failing objects it covers: `module:Name`, a module for an import failure, `<unit>` for a timeout or crash),
-  `kind` and `reason`. `on-purpose` needs a `quote` found in the test function's source or parametrize cases, the test
-  module's docstring, or a stored text file of the unit (beside it or named by the item's `.refs` lines); `legacy`
-  names the `option` or `preset` that builds the unit; `bug` names an `issue`; `upstream` names the library `version`;
-  `env` gives the reason only.
+  `kind` and `reason`. `on-purpose` needs a `quote` of at least `QUOTE_WORDS` words found in one string of the test
+  function or its parametrize cases (its docstring too), in its comments, in the test module's docstring, or in a
+  stored text file of the unit (beside it or named by the item's `.refs` lines), never in the test's code; `legacy`
+  names the `option` or `preset` that builds the unit; `bug` names an `issue`; `upstream` names the library
+  `version`.
 
 A unit that needs more time than the run gives (`--timeout`, else 60 s, 180 s for a unit drawing values) gets it from a
 `[[timeout]]` line of the table: `test`, optional `params`, `seconds` (the measured need) and `reason`.
@@ -105,16 +112,30 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
     from types import FrameType, ModuleType
 
+    from scripts._source_model import Binding
+
 _T = TypeVar("_T")
 _Class = TypeVar("_Class", bound=type)
 SCRIPT = "scripts/check_stored_builds.py"
 EXEMPTIONS = "scripts/stored_build_exemptions.toml"
-TRIGGERS = ("uv.lock", SCRIPT, EXEMPTIONS)
-"""Paths whose change builds every unit: the locked libraries decide each verdict, so do the check and its table."""
+TRIGGERS = (
+    "uv.lock",
+    SCRIPT,
+    EXEMPTIONS,
+    "scripts/_behaviour_signature.py",
+    "scripts/_source_model.py",
+    "scripts/_stored_module.py",
+    "scripts/declared_changes.py",
+    "tests/units.py",
+)
+"""Paths whose change builds every unit: the locked libraries decide each verdict, so do the check, its table and the
+modules it judges with (the import of a unit, the reading of its source and its test, the draws, the `.refs` index)."""
 OPTION_TABLE = "src/datamodel_code_generator/_option_table.py"
 TEST_DATA = "tests/data/"
+TARGET_TESTS = "tests/api_generation/"
+"""The tests of the client and server targets: a stored tree of theirs is one package of a run stored apart."""
 EXPECTED = declared_changes.EXPECTED
-KINDS = {"on-purpose": "quote", "legacy": None, "bug": "issue", "upstream": "version", "env": None}
+KINDS = {"on-purpose": "quote", "legacy": None, "bug": "issue", "upstream": "version"}
 """The kinds of an `[[exempt]]` line, with the key each needs besides `test`, `kind`, `objects` and `reason`."""
 KEYS = frozenset({"test", "params", "kind", "objects", "reason", "quote", "option", "preset", "issue", "version"})
 TIMEOUT_KEYS = frozenset({"test", "params", "seconds", "reason"})
@@ -127,6 +148,7 @@ DERIVED = {
 }
 UNEXEMPTED = "unexempted"
 NOT_DRAWN = "not-drawn"
+NOT_DRAWN_REASON = "draw budget spent, or no value drawn"
 UNIT = "<unit>"
 """The object a timeout or a crash names: the unit as a whole."""
 TIMEOUT = 60.0
@@ -134,16 +156,22 @@ VALUES_TIMEOUT = 180.0
 DRAW_BUDGET = 20.0
 """Seconds one object's draws may take before it counts as not drawn."""
 WORKERS = 8
+VALUES_LIMIT = 300
+"""The most changed units a `--base` run draws values for; above it the run builds them only (the nightly tier draws
+values for every unit). Measured at 4 workers: about 1.1 s of wall time per unit drawing values, so 300 units add about
+5.5 minutes."""
 MSGSPEC_IMPORT = re.compile(r"^\s*(?:import msgspec|from msgspec)\b", re.MULTILINE)
 MISSING = re.compile(
     r"No module named '(?P<module>[^']+)'"
     r"|cannot import name '(?P<name>[^']+)' from '(?P<source>[^']+)' \(unknown location\)"
-    r"|cannot import name '[^']+' from '(?P<holder>[^']+)'"
+    r"|cannot import name '(?P<lacking>[^']+)' from '(?P<holder>[^']+)'"
 )
 """The module an import error misses: by its name, or the package of a name it cannot import (unknown location: a
-part stored apart; else a module that lacks the name, which the test supplies when its strings name the module)."""
+part stored apart; else a module that lacks the name, which the test supplies when it names the name in the module)."""
 RELATIVE_IMPORT = re.compile(r"^\s*from \.", re.MULTILINE)
-FUTURE_IMPORT = re.compile(r"^from __future__ import\b", re.MULTILINE)
+HEADER_LINE = "# generated by datamodel-codegen:"
+"""The first line of the header the generator writes atop each module."""
+HEADER = re.compile(rf"^{re.escape(HEADER_LINE)}", re.MULTILINE)
 IMPORT_LINE = re.compile(r"^\s*(?:import|from)\s", re.MULTILINE)
 BEYOND_TOP = "attempted relative import beyond top-level package"
 TARGET_OPTION = "--target-python-version"
@@ -152,6 +180,8 @@ SUPPORT = "support"
 """The package of a test folder whose modules build a test's inputs (`tests/api_generation/support`)."""
 VERSION = re.compile(r"\S+ \d+(?:\.\d+)+\S*")
 ISSUE = re.compile(r"#?[1-9]\d*")
+QUOTE_WORDS = 4
+"""The fewest words of an on-purpose quote: a sentence of the test, not a word that any code holds."""
 ALIAS_TYPES = tuple({
     typing_extensions.TypeAliasType,
     getattr(typing, "TypeAliasType", typing_extensions.TypeAliasType),
@@ -241,6 +271,8 @@ class Unit:
     not_drawn: list[str] = dataclasses.field(default_factory=list)
     verdicts: list[tuple[str, str]] = dataclasses.field(default_factory=list)
     """The kind and the reason of each failure, in order."""
+    done: bool = False
+    """Whether a worker returned the unit's result (a unit no worker returned fails as a whole)."""
 
 
 def _first_line(exc: BaseException) -> str:
@@ -249,8 +281,9 @@ def _first_line(exc: BaseException) -> str:
 
 
 def _module_name(file: str, root: Path) -> str | None:
-    path = Path(file).resolve()
-    if not path.is_relative_to(root):
+    """Return the dotted name of a frame's file in the unit (none for a frozen module, `<frozen importlib...>`)."""
+    path = Path(file)
+    if not path.is_absolute() or not (path := path.resolve()).is_relative_to(root):
         return None
     parts = list(path.relative_to(root).with_suffix("").parts)
     return ".".join(parts[:-1] if parts[-1] == "__init__" else parts)
@@ -527,7 +560,11 @@ class _Probe:
                     self.built.append(_Built(where, validate, target, "pydantic_v2.BaseModel"))
 
     def draw(self, budget: float) -> None:
-        """Validate values drawn from each built object's schema; an object out of its draw budget is not drawn."""
+        """Validate values drawn from each built object's schema.
+
+        An object out of its draw budget, or with no value drawn (no JSON Schema, or a schema nothing is drawn from),
+        is not drawn.
+        """
         expired: list[bool] = []
 
         def expire(_signum: int, _frame: FrameType | None) -> None:
@@ -542,7 +579,7 @@ class _Probe:
             with contextlib.suppress(TimeoutError):
                 values = drawn(built.target, built.output_model_type)
             signal.setitimer(signal.ITIMER_REAL, 0)
-            if expired:
+            if expired or not values:
                 self.not_drawn.append(built.where)
                 continue
             for value in values:
@@ -636,19 +673,30 @@ def _next(tasks: queue.SimpleQueue[tuple[Unit, Path]]) -> tuple[Unit, Path] | No
 
 
 def _drive(tasks: queue.SimpleQueue[tuple[Unit, Path]], budget: float) -> None:
-    """Hand units to one worker process until none is left."""
+    """Hand units to one worker process until none is left, or until the worker dies.
+
+    A worker that dies fails the unit it was building; the units it would have taken go to the other workers, and a
+    unit no worker took fails as a whole after the run (`run_units`).
+    """
     command = [sys.executable, "-I", "-c", WORKER_CODE, str(ROOT), str(budget)]
     with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True, encoding="utf-8") as proc:
         assert proc.stdin is not None
         assert proc.stdout is not None
         while (task := _next(tasks)) is not None:
             unit, directory = task
-            proc.stdin.write(f"{directory}\t{int(unit.values)}\t{unit.timeout}\n")
-            proc.stdin.flush()
-            result = json.loads(proc.stdout.readline())
+            try:
+                proc.stdin.write(f"{directory}\t{int(unit.values)}\t{unit.timeout}\n")
+                proc.stdin.flush()
+                result = json.loads(proc.stdout.readline())
+            except (OSError, ValueError):
+                proc.kill()
+                message = f"the worker building the unit ended (exit status {proc.wait()})"
+                unit.failures, unit.done = [Failure("crash", UNIT, "WorkerCrash", message)], True
+                break
             unit.failures = [Failure(**failure) for failure in result["failures"]]
-            unit.not_drawn = result.get("not_drawn", [])
-        proc.stdin.close()
+            unit.not_drawn, unit.done = result.get("not_drawn", []), True
+        with contextlib.suppress(OSError):
+            proc.stdin.close()
 
 
 def run_units(side: declared_changes.Side, units: list[Unit], *, workers: int, budget: float) -> None:
@@ -666,6 +714,9 @@ def run_units(side: declared_changes.Side, units: list[Unit], *, workers: int, b
             thread.join()
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
+    for unit in units:
+        if not unit.done:
+            unit.failures = [Failure("crash", UNIT, "NotRun", "no worker was left to build the unit")]
 
 
 def _blob(repo: Path, rev: str | None, path: str) -> str | None:
@@ -703,10 +754,26 @@ def select_units(repo: Path, base: str | None, *, values: bool) -> tuple[declare
 
 
 def _holds_modules(side: declared_changes.Side, storage: str) -> bool:
+    """Return whether a unit holds Python modules.
+
+    A unit does when it is a `.py` file, a tree with one, or a file stored under another suffix (`.txt`, none) whose
+    text is a generated module (it starts with the generator's header and parses).
+    """
     path, pattern = split_label(storage)
-    if pattern is None:
-        return path.endswith(".py") and f"{EXPECTED}{path}" in side.files
-    return any(relative.endswith(".py") for relative, _ in side.members(storage))
+    if pattern is not None:
+        return any(relative.endswith(".py") for relative, _ in side.members(storage))
+    file = f"{EXPECTED}{path}"
+    return file in side.files and (path.endswith(".py") or _generated_module(side.text(file) or ""))
+
+
+def _generated_module(text: str) -> bool:
+    if not text.startswith(HEADER_LINE):
+        return False
+    try:
+        ast.parse(text)
+    except (SyntaxError, ValueError):
+        return False
+    return True
 
 
 @dataclasses.dataclass(frozen=True)
@@ -714,7 +781,7 @@ class _TestText:
     """What a test function says: its source with decorators and the module-level cases they name, its strings."""
 
     source: str
-    strings: str
+    strings: tuple[str, ...]
     docstring: str
     formats: tuple[re.Pattern[str], ...]
     """The format strings that start with text, as patterns of the names they build."""
@@ -722,6 +789,13 @@ class _TestText:
     """The Python versions a test passing `--target-python-version` writes: per case id, and its own (`""`)."""
     support: tuple[str, ...] = ()
     """The support modules the test's module imports (`SUPPORT`), as paths."""
+    comments: str = ""
+    """The comments of the test function and its cases, joined."""
+
+    @property
+    def lines(self) -> set[str]:
+        """The stripped lines of the test's strings."""
+        return {line.strip() for string in self.strings for line in string.splitlines()}
 
 
 def _strings(nodes: list[ast.AST]) -> list[str]:
@@ -769,46 +843,86 @@ def _targets(node: ast.stmt, cases: list[ast.stmt]) -> dict[str, tuple[tuple[int
     return targets
 
 
+@dataclasses.dataclass(frozen=True)
+class _TestModule:
+    """A test module read once for all its test functions: its lines, model, docstring and module-level statements."""
+
+    lines: list[str]
+    model: SourceModule
+    loaded: dict[int, str]
+    defs: dict[str, Binding]
+    """The first `def` binding of each name, in any scope (a test method too)."""
+    statements: list[tuple[Binding, ast.stmt, frozenset[str]]]
+    """Each module-level binding outside a guard, its statement and the names an assignment's statement loads."""
+    docstring: str
+    support: tuple[str, ...]
+    strings: frozenset[str]
+    """Every string of the module: the names of its case folders are among them."""
+
+
 @cache
-def _test_text(repo: Path, test: str) -> _TestText | None:
-    path, _, function = test.partition("::")
+def _test_module(repo: Path, path: str) -> _TestModule | None:
     if not (file := repo / path).is_file():
         return None
     text = file.read_text(encoding="utf-8")
     model = SourceModule(text, path)
     loaded = _loaded(model)
-    definition = next(
-        (binding for binding in model.bindings(function.rpartition("::")[2]) if binding.kind == "def"), None
+    defs: dict[str, Binding] = {}
+    for binding in model.bindings():
+        if binding.kind == "def":
+            defs.setdefault(binding.name, binding)
+    statements: list[tuple[Binding, ast.stmt, frozenset[str]]] = []
+    support: set[str] = set()
+    for binding in model.bindings(scope=model.module_scope):
+        if binding.origin and SUPPORT in (parts := binding.origin.split("."))[:-2] and parts[0] == "tests":
+            support.add("/".join(parts[: parts.index(SUPPORT) + 2]) + ".py")
+        if (statement := model.statement_at(binding.line)) is None or binding.guard:
+            continue
+        names = frozenset(
+            loaded[id(child)]
+            for child in (ast.walk(statement) if binding.kind in {"assign", "annassign"} else ())
+            if id(child) in loaded
+        )
+        statements.append((binding, statement, names))
+    return _TestModule(
+        text.splitlines(keepends=True),
+        model,
+        loaded,
+        defs,
+        statements,
+        ast.get_docstring(model.tree) or "",
+        tuple(sorted(support)),
+        frozenset(_strings([model.tree])),
     )
+
+
+@cache
+def _test_text(repo: Path, test: str) -> _TestText | None:
+    path, _, function = test.partition("::")
+    if (module := _test_module(repo, path)) is None:
+        return None
+    model, loaded = module.model, module.loaded
+    definition = module.defs.get(function.rpartition("::")[2])
     if definition is None or (node := model.statement_at(definition.line)) is None:
         return None
     used = {name for decorator in getattr(node, "decorator_list", []) for name in _names(decorator, loaded)}
     called = _names(node, loaded) - {definition.name}
     cases: list[ast.stmt] = []
-    support: set[str] = set()
-    for binding in model.bindings(scope=model.module_scope):
-        statement = model.statement_at(binding.line)
-        if binding.origin and SUPPORT in (parts := binding.origin.split("."))[:-2] and parts[0] == "tests":
-            support.add("/".join(parts[: parts.index(SUPPORT) + 2]) + ".py")
-        if statement is None or binding.guard or statement in cases:
-            continue
+    for binding, statement, names in module.statements:
         helper = binding.kind == "def" and binding.name in called
-        named = binding.kind in {"assign", "annassign"} and bool(
-            used & {loaded[id(child)] for child in ast.walk(statement) if id(child) in loaded}
-        )
-        if helper or named:
+        if (helper or bool(used & names)) and all(statement is not case for case in cases):
             cases.append(statement)
-    lines = text.splitlines(keepends=True)
-    segments = ["".join(lines[line - 1] for line in model.extent(node))]
-    segments += ["".join(lines[line - 1] for line in model.extent(statement)) for statement in cases]
+    extents = [model.extent(statement) for statement in [node, *cases]]
     strings = _strings([node, *cases])
+    comments = model.comments
     return _TestText(
-        "\n".join(segments),
-        "\n".join(strings),
-        ast.get_docstring(model.tree) or "",
+        "\n".join("".join(module.lines[line - 1] for line in lines) for lines in extents),
+        tuple(strings),
+        module.docstring,
         _formats([node, *cases]),
         _targets(node, cases) if TARGET_OPTION in strings else {},
-        tuple(sorted(support)),
+        module.support,
+        " ".join(comments[line].lstrip("#") for lines in extents for line in lines if line in comments),
     )
 
 
@@ -818,7 +932,7 @@ def _support_text(repo: Path, path: str) -> _TestText | None:
     if not (file := repo / path).is_file():
         return None
     tree = ast.parse(file.read_text(encoding="utf-8"))
-    return _TestText("", "\n".join(_strings([tree])), "", _formats([tree]))
+    return _TestText("", tuple(_strings([tree])), "", _formats([tree]))
 
 
 @cache
@@ -842,19 +956,16 @@ FILE_NAME = re.compile(r"[\w.-]+\.\w+")
 
 
 @cache
-def _case_files(repo: Path, test: str) -> tuple[Path, ...]:
+def _case_files(repo: Path, path: str) -> tuple[Path, ...]:
     """Return the files of the folders beside a test module that a string of the module names: its case files."""
-    path = repo / test.partition("::")[0]
-    folders = {
-        found
-        for text in _strings([ast.parse(path.read_text(encoding="utf-8"))])
-        if text.isidentifier() and (found := path.parent / text).is_dir()
-    }
+    strings = module.strings if (module := _test_module(repo, path)) else frozenset()
+    folders = {found for text in strings if text.isidentifier() and (found := (repo / path).parent / text).is_dir()}
     files = (file for folder in folders for file in folder.rglob("*") if file.suffix not in {".py", ".pyc"})
     return tuple(sorted(file for file in files if file.is_file()))
 
 
-def _read(inputs: list[Path]) -> list[Path]:
+@cache
+def _read(inputs: tuple[Path, ...]) -> list[Path]:
     """Return the inputs and, transitively, the files beside each one that it names by file name."""
     found, pending = dict.fromkeys(inputs), list(inputs)
     while pending:
@@ -944,6 +1055,8 @@ class Judge:
             return [*problems, f"kind {kind!r} is none of {', '.join(KINDS)}"]
         if (needed := KINDS[kind]) and not entry.get(needed):
             problems.append(f"a {kind} line needs {needed!r}")
+        if kind == "on-purpose" and entry.get("quote") and len(str(entry["quote"]).split()) < QUOTE_WORDS:
+            problems.append(f"an on-purpose quote has at least {QUOTE_WORDS} words")
         if entry.get("test") and _test_text(self.repo, str(entry["test"])) is None:
             problems.append(f"no test function {entry['test']}")
         match kind:
@@ -966,12 +1079,16 @@ class Judge:
         return []
 
     def texts(self, unit: Unit) -> list[str]:
-        """Return the texts an on-purpose quote may come from: test sources and docstrings, the unit's text files."""
+        """Return the texts an on-purpose quote may come from, never the test's code.
+
+        They are each string of the test (its docstring and cases too), its comments, its module's docstring, and the
+        unit's stored text files.
+        """
         found = [
             part
             for reference in unit.references
             if (text := _test_text(self.repo, reference.test))
-            for part in (text.source, text.strings, text.docstring)
+            for part in (*text.strings, text.comments, text.docstring)
         ]
         stored = {
             storage
@@ -987,6 +1104,7 @@ class Judge:
                 lambda file, start=start: file.startswith(start), self.side.paths[bisect_left(self.side.paths, start) :]
             )
             stored.update(file.removeprefix(EXPECTED) for file in inside if file.endswith(".txt"))
+        stored.discard(path)
         found += [text for storage in sorted(stored) if (text := self.side.text(f"{EXPECTED}{storage}")) is not None]
         return [_flat(text) for text in found]
 
@@ -1014,12 +1132,12 @@ class Judge:
     def part_kind(self, unit: Unit, failure: Failure, texts: list[_TestText]) -> str | None:
         """Return the derived kind of an import failure other than an import error: a text that is no whole module.
 
-        A text holding several modules (more than one `from __future__` import) and a body written without its import
-        block are parts of a run; a test that passes `transform=` keeps an excerpt.
+        A text holding several modules (more than one generated header) and a body written without its import block
+        are parts of a run; a test that passes `transform=` keeps an excerpt.
         """
         text = self.module_text(unit, failure.where)
         if failure.error in {"SyntaxError", "IndentationError", "TabError"}:
-            if len(FUTURE_IMPORT.findall(text)) > 1:
+            if len(HEADER.findall(text)) > 1:
                 return "fragment"
             return "excerpt" if any("transform=" in test.source for test in texts) else None
         return "fragment" if failure.error == "NameError" and not IMPORT_LINE.search(text) else None
@@ -1034,9 +1152,11 @@ class Judge:
             if (support := _support_text(self.repo, path)) is not None
         ]
         inputs = _inputs(self.repo)
-        named = [path for text in texts for name in set(text.strings.splitlines()) for path in inputs.get(name, [])]
-        named += [path for reference in unit.references for path in _case_files(self.repo, reference.test)]
-        return texts, _read(named)
+        named = [path for text in texts for name in text.lines for path in inputs.get(name, [])]
+        named += [
+            path for reference in unit.references for path in _case_files(self.repo, reference.test.partition("::")[0])
+        ]
+        return texts, _read(tuple(sorted(set(named))))
 
     def raised_line(self, unit: Unit, failure: Failure) -> str:
         """Return the stripped text of the unit's line a failure is raised on (empty outside the unit's files)."""
@@ -1059,12 +1179,12 @@ class Judge:
             return True
         if not (line := self.raised_line(unit, failure)):
             return False
-        supplied = [text.strings for text in texts] + [_input_text(path) for path in inputs]
-        return any(line in {part.strip() for part in text.splitlines()} for text in supplied)
+        return any(line in text.lines for text in texts) or any(
+            line in {part.strip() for part in _input_text(path).splitlines()} for path in inputs
+        )
 
-    def derived(self, unit: Unit, failure: Failure) -> str | None:
-        """Return the derived exemption of a failure that a fact of the unit or of its test explains."""
-        texts, inputs = self.supplied(unit)
+    def derived(self, unit: Unit, failure: Failure, texts: list[_TestText], inputs: list[Path]) -> str | None:
+        """Return the derived exemption of a failure that a fact of the unit or of what its test supplies explains."""
         kind = self.import_kind(unit, failure, texts, inputs) if failure.stage == "import" else None
         return kind or ("test-supplied" if self.test_written(unit, failure, texts, inputs) else None)
 
@@ -1079,20 +1199,28 @@ class Judge:
             return "fragment"
         if not (found and (found["module"] or found["holder"])):
             return None
-        tops = {found["module"].split(".")[0]} if found["module"] else {found["holder"]}
-        words = [re.compile(rf"\b{re.escape(top)}\b") for top in tops]
-        supplied = any(
-            word.search(text.strings) or any(pattern.fullmatch(top) for pattern in text.formats for top in tops)
-            for word in words
-            for text in texts
-        ) or any(word.search(_input_text(path)) for word in words for path in inputs)
+        if found["module"]:
+            top = found["module"].split(".")[0]
+            dotted = re.compile(rf"(?<![\w.]){re.escape(top)}[.:][^\W\d]")
+            built = any(pattern.fullmatch(top) for text in texts for pattern in text.formats)
+        else:
+            dotted = re.compile(rf"(?<![\w.]){re.escape(found['holder'])}[.:]{re.escape(found['lacking'])}\b")
+            built = False
+        supplied = (
+            built
+            or any(dotted.search(string) for text in texts for string in text.strings)
+            or any(dotted.search(_input_text(path)) for path in inputs)
+        )
         return "test-supplied" if supplied else None
 
     def stored_apart(self, unit: Unit, missing: set[str]) -> bool:
         """Return whether a unit is a part of a run stored apart from the module it misses.
 
-        A module with relative imports stored as a file is one without its package; a tree misses a module of its own
-        package or one that another unit of the same test item holds.
+        A module with relative imports stored as a file is one without its package; a tree misses a module that
+        another unit of the same test item holds, or, in a target run (`TARGET_TESTS`: a client or server package whose
+        runtime and generated modules the test stores apart or not at all), a module of its own package. A model
+        output tree that misses a module of its own package is no part: the run wrote an import it did not write the
+        module for.
         """
         path, pattern = split_label(unit.storage)
         if pattern is None and RELATIVE_IMPORT.search(self.side.text(f"{EXPECTED}{path}") or ""):
@@ -1103,13 +1231,18 @@ class Judge:
             for storage in self.items[reference.sidecar, reference.function, reference.param]
             if storage != unit.storage and _holds_modules(self.side, storage)
         }
-        return bool(missing & (parts | ({_package_name(unit.storage)} if pattern is not None else set())))
+        if pattern is not None and all(reference.test.startswith(TARGET_TESTS) for reference in unit.references):
+            parts.add(_package_name(unit.storage))
+        return bool(missing & parts)
 
     def judge(self, unit: Unit) -> None:
+        if not unit.failures:
+            return
         texts: list[str] | None = None
         newer = self.newer_target(unit)
+        supplied = ([], []) if newer else self.supplied(unit)
         for failure in unit.failures:
-            if kind := "newer-target" if newer else self.derived(unit, failure):
+            if kind := "newer-target" if newer else self.derived(unit, failure, *supplied):
                 unit.verdicts.append((kind, DERIVED[kind]))
                 continue
             verdict = (UNEXEMPTED, "-")
@@ -1118,7 +1251,9 @@ class Judge:
                     continue
                 if entry.get("kind") == "on-purpose":
                     texts = self.texts(unit) if texts is None else texts
-                    if not any(_flat(str(entry.get("quote"))) in text for text in texts):
+                    if len((quote := _flat(str(entry.get("quote")))).split()) < QUOTE_WORDS:
+                        continue
+                    if not any(quote in text for text in texts):
                         self.problems.append(
                             f"{unit.storage}: the quote of {entry.get('test')} is in none of its texts"
                         )
@@ -1144,7 +1279,7 @@ def summary(units: list[Unit], problems: list[str]) -> str:
         for kind in [*DERIVED, *KINDS, UNEXEMPTED]
         if unit_kinds[kind] or kind in {"fragment", UNEXEMPTED}
     ]
-    lines.append(f"  {NOT_DRAWN}: {sum(len(unit.not_drawn) for unit in units)} objects (draw budget spent)")
+    lines.append(f"  {NOT_DRAWN}: {sum(len(unit.not_drawn) for unit in units)} objects ({NOT_DRAWN_REASON})")
     shown = [
         f"FAIL {unit.storage} {failure.where} [{failure.stage}] {failure.error}: {failure.message} "
         f"({unit.references[0].nodeid})"
@@ -1174,7 +1309,7 @@ def report_rows(units: list[Unit]) -> list[str]:
             for failure, (kind, reason) in zip(unit.failures, unit.verdicts, strict=True)
         ]
         rows += [
-            f"{unit.storage}\t{NOT_DRAWN}\tdraw budget spent\tvalue\t{where}\t-\t-\t{unit.references[0].nodeid}\t-:0"
+            f"{unit.storage}\t{NOT_DRAWN}\t{NOT_DRAWN_REASON}\tvalue\t{where}\t-\t-\t{unit.references[0].nodeid}\t-:0"
             for where in unit.not_drawn
         ]
     return rows
@@ -1198,6 +1333,13 @@ def main(argv: list[str] | None = None, repo: Path | None = None) -> int:
     ns = _parse_args(argv)
     repo = (repo or Path.cwd()).resolve()
     side, units = select_units(repo, ns.base, values=ns.values)
+    if ns.base and (drawing := [unit for unit in units if unit.values]) and len(drawing) > VALUES_LIMIT:
+        for unit in drawing:
+            unit.values = False
+        print(
+            f"values: {len(drawing)} changed units are over {VALUES_LIMIT}: this run builds them only; the nightly "
+            "tier (--all --values) draws their values"
+        )
     judge = Judge(repo, side)
     for unit in units:
         unit.timeout = judge.timeout(unit, ns.timeout or (VALUES_TIMEOUT if unit.values else TIMEOUT))

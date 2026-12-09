@@ -46,6 +46,7 @@ def test_client_model_bindings(case: str, tmp_path: Path) -> None:
     input imports ``SerializeAsAny`` itself as a type, which Pydantic refuses as a bare annotation; the case pins
     the imports, not models to build.
     """
+    # The bindings map types to palette, custom_uuid and custom_dates, modules this test names but does not ship.
     report, packages, bindings = client_binding_report(case, tmp_path)
     assert_output(report)
     assert_generated_modules_output(bindings, name="bindings")
