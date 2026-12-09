@@ -643,11 +643,13 @@ def _forked(run: Callable[[], object], timeout: float, *, own_group: bool = True
         chunks.append(chunk)
     os.close(read)
     killed, status = _reap(pid, deadline, group=own_group)
-    with contextlib.suppress(ValueError):
-        return json.loads(b"".join(chunks)), None
-    if killed:
-        return None, Failure("timeout", UNIT, "Timeout", f"over {timeout:g} s")
-    return None, Failure("crash", UNIT, "Crash", f"the child ended without a result (wait status {status})")
+    try:
+        result = json.loads(b"".join(chunks))
+    except ValueError:
+        if killed:
+            return None, Failure("timeout", UNIT, "Timeout", f"over {timeout:g} s")
+        return None, Failure("crash", UNIT, "Crash", f"the child ended without a result (wait status {status})")
+    return result, None
 
 
 def _build(root: Path, *, values: bool, msgspec: bool, budget: float) -> dict[str, object]:
