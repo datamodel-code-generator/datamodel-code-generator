@@ -3,8 +3,8 @@ id = "converted-default-follows-annotation"
 category = "experimental"
 title = "A converted XML Schema or Avro default is written in the type of its field"
 summary = "XML Schema, Avro and AsyncAPI inputs: a date, time, datetime, duration or decimal default is written in the type its field is annotated with. A field written as `str` (dataclass and msgspec output of `xs:date` and `xs:time`, `--type-mappings date=string`, a `str` type override, Pydantic's `StrictStr` or `constr`) gets the text (`day: str | None = '2022-01-08'`) instead of a `datetime` object, and an Avro field that `--type-overrides` makes an `int`, or a `list[int]` or `dict[str, int]` of them, gets the encoded value (`d: int | None = 19000`), also in AsyncAPI documents, as `.avsc` files did. Fields of the logical type keep the object, as does a field that takes neither form (a decimal that `--type-mappings decimal=number` writes as `float` gets `Decimal('258E-2')` instead of its bytes); the `datetime` import goes where no default needs it."
-refs = ["#7933", "#7809", "#7811"]
-decision = ["#7933"]
+refs = ["#7934", "#7809", "#7811"]
+decision = ["#7934"]
 kind = "experimental"
 action = "review"
 source = "release-note"

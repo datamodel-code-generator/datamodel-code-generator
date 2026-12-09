@@ -1,7 +1,7 @@
 [[change]]
 id = "untrusted-input-msgspec-patterns-text"
 extends = "untrusted-input-refuses-python-regex"
-refs = ["#7933"]
+refs = ["#7934"]
 covers = [
     "api_generation/fastapi_cli/information.stdout.txt",
     "main/main_general/list_experimental.stdout.txt",
