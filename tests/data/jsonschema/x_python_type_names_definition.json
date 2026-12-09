@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Shelf",
+  "type": "object",
+  "properties": {
+    "pets": {
+      "type": "object",
+      "x-python-type": "dict[str, pet]"
+    },
+    "maybePets": {
+      "type": ["object", "null"],
+      "x-python-type": "dict[str, pet] | None"
+    },
+    "lookup": {
+      "$ref": "#/$defs/Lookup"
+    },
+    "lookups": {
+      "type": ["object", "null"],
+      "x-python-type": "dict[str, Lookup] | None"
+    },
+    "team": {
+      "$ref": "#/$defs/Team"
+    }
+  },
+  "$defs": {
+    "Lookup": {
+      "type": "object",
+      "x-python-type": "dict[str, Item]"
+    },
+    "Item": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        }
+      }
+    },
+    "pet": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        }
+      }
+    },
+    "Team": {
+      "type": "object",
+      "properties": {
+        "lead": {
+          "$ref": "#/$defs/Member"
+        }
+      }
+    },
+    "Member": {
+      "type": "object",
+      "properties": {
+        "teams": {
+          "type": ["object", "null"],
+          "x-python-type": "dict[str, Team] | None"
+        }
+      }
+    }
+  }
+}

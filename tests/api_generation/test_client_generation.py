@@ -314,6 +314,7 @@ def test_client_input(case: str, tmp_path: Path) -> None:
         "tools-mcp",
         "tools-mcp-patterns",
         "tools-mcp-patterns-fields",
+        "bound-text-import-overrides",
     ],
 )
 def test_client_render(case: str, tmp_path: Path) -> None:

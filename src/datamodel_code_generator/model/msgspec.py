@@ -2062,7 +2062,7 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         integer_keywords: set[str] = set()
         implied: set[tuple[str, Any]] = set()
         for data_type in tuple(self.data_type.all_data_types):
-            if data_type.is_tuple or len(data_type.data_types) < 2:  # noqa: PLR2004
+            if data_type.is_tuple or not data_type.is_union:
                 continue
             slots = list(self._union_members(data_type))
             leaves: dict[str, list[_UnionLeaf]] = {}

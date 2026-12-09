@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Catalog",
+  "type": "object",
+  "properties": {
+    "entries": {
+      "$ref": "#/definitions/Entries"
+    },
+    "tags": {
+      "type": ["object", "null"],
+      "x-python-type": "dict[str, tag] | None"
+    },
+    "note": {
+      "type": "object",
+      "x-python-type": "Note"
+    },
+    "remarks": {
+      "$ref": "#/definitions/Remarks"
+    }
+  },
+  "definitions": {
+    "Entries": {
+      "type": "object",
+      "x-python-type": "dict[str, Entry]"
+    },
+    "Entry": {
+      "type": "object",
+      "properties": {
+        "sku": {
+          "type": "string"
+        }
+      }
+    },
+    "tag": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        }
+      }
+    },
+    "Remarks": {
+      "type": "object",
+      "x-python-type": "dict[str, Remark]"
+    }
+  },
+  "$defs": {
+    "Note": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "Remark": {
+      "type": "object",
+      "x-python-type": "dict[str, int]"
+    }
+  }
+}

@@ -820,7 +820,8 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
     DecisionHome(
         decision=(
             "whether `--collapse-root-models` keeps a root model named at a site that names it or inlines it there (it "
-            "stays named without a root field, when a model-level `--type-overrides` key replaces it, when circular, "
+            "stays named without a root field, when a model-level `--type-overrides` key replaces it, where the text "
+            "of an `x-python-type` names it, when circular, "
             "with runtime object rules, as the item of a set or frozen set where no value of its root type hashes, as "
             "the `Literal` type alias of an enum under `--keep-enum-literal-aliases`, with constraints its holder's "
             "type would not carry (the type alias of an item-count site, an array that was inline there up to 0.89.0, "

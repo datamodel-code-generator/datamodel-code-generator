@@ -15187,6 +15187,22 @@ extra_args2	main/jsonschema/main_jsonschema/treat_dot_as_module_complex_refs[ext
 None	main/jsonschema/main_jsonschema/treat_dot_as_module_version_style[None]/	= main/jsonschema/no_treat_dot_single//*.py
 extra_args0	main/jsonschema/main_jsonschema/treat_dot_as_module_version_style[extra_args0]/
 extra_args2	main/jsonschema/main_jsonschema/treat_dot_as_module_version_style[extra_args2]/	= main/jsonschema/no_treat_dot_single//*.py
+[test_type_overrides_model_annotation_names_definition]
+dict-dataclasses.dataclass	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[dict-dataclasses.dataclass].py
+dict-msgspec.Struct	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[dict-msgspec.Struct].py
+dict-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[dict-pydantic_v2.BaseModel].py
+dict-pydantic_v2.dataclass	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[dict-pydantic_v2.dataclass].py
+dict-typing.TypedDict	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[dict-typing.TypedDict].py
+list-dataclasses.dataclass	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[list-dataclasses.dataclass].py
+list-msgspec.Struct	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[list-msgspec.Struct].py
+list-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[list-pydantic_v2.BaseModel].py
+list-pydantic_v2.dataclass	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[list-pydantic_v2.dataclass].py
+list-typing.TypedDict	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[list-typing.TypedDict].py
+optional-dataclasses.dataclass	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[optional-dataclasses.dataclass].py
+optional-msgspec.Struct	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[optional-msgspec.Struct].py
+optional-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[optional-pydantic_v2.BaseModel].py
+optional-pydantic_v2.dataclass	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[optional-pydantic_v2.dataclass].py
+optional-typing.TypedDict	main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[optional-typing.TypedDict].py
 [test_type_union_constraint_options]
 api-annotated-array_minimum_field	main/jsonschema/main_jsonschema/type_union_constraint_options[api-annotated-array_minimum_field].py
 api-annotated-array_minimum_field	main/jsonschema/main_jsonschema/type_union_constraint_options[api-annotated-array_minimum_field].runtime.txt
@@ -16586,6 +16602,29 @@ typed-dict	main/jsonschema/main_jsonschema/x_python_type_binding_collisions[type
 	main/jsonschema/main_jsonschema/x_python_type_fqpath.py
 [test_x_python_type_late_import_collision]
 	main/jsonschema/main_jsonschema/x_python_type_late_import_collision/
+[test_x_python_type_names_definition]
+definitions-dataclasses.dataclass	main/jsonschema/main_jsonschema/x_python_type_names_definition[definitions-dataclasses.dataclass].py
+definitions-msgspec.Struct	main/jsonschema/main_jsonschema/x_python_type_names_definition[definitions-msgspec.Struct].py
+definitions-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/x_python_type_names_definition[definitions-pydantic_v2.BaseModel].py
+definitions-pydantic_v2.dataclass	main/jsonschema/main_jsonschema/x_python_type_names_definition[definitions-pydantic_v2.dataclass].py
+definitions-typing.TypedDict	main/jsonschema/main_jsonschema/x_python_type_names_definition[definitions-typing.TypedDict].py
+defs-dataclasses.dataclass	main/jsonschema/main_jsonschema/x_python_type_names_definition[defs-dataclasses.dataclass].py
+defs-msgspec.Struct	main/jsonschema/main_jsonschema/x_python_type_names_definition[defs-msgspec.Struct].py
+defs-pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/x_python_type_names_definition[defs-pydantic_v2.BaseModel].py
+defs-pydantic_v2.dataclass	main/jsonschema/main_jsonschema/x_python_type_names_definition[defs-pydantic_v2.dataclass].py
+defs-typing.TypedDict	main/jsonschema/main_jsonschema/x_python_type_names_definition[defs-typing.TypedDict].py
+[test_x_python_type_names_definition_collapse_root_models]
+	main/jsonschema/main_jsonschema/x_python_type_names_definition_collapse_root_models.py
+[test_x_python_type_names_definition_modular]
+dataclasses.dataclass	main/jsonschema/main_jsonschema/x_python_type_names_definition_modular[dataclasses.dataclass]/
+msgspec.Struct	main/jsonschema/main_jsonschema/x_python_type_names_definition_modular[msgspec.Struct]/
+pydantic_v2.BaseModel	main/jsonschema/main_jsonschema/x_python_type_names_definition_modular[pydantic_v2.BaseModel]/
+pydantic_v2.dataclass	main/jsonschema/main_jsonschema/x_python_type_names_definition_modular[pydantic_v2.dataclass]/
+typing.TypedDict	main/jsonschema/main_jsonschema/x_python_type_names_definition_modular[typing.TypedDict]/
+[test_x_python_type_names_definition_union]
+msgspec	main/jsonschema/main_jsonschema/x_python_type_names_definition_union[msgspec].py
+msgspec-no-union-operator	main/jsonschema/main_jsonschema/x_python_type_names_definition_union[msgspec-no-union-operator].py
+pydantic-no-union-operator	main/jsonschema/main_jsonschema/x_python_type_names_definition_union[pydantic-no-union-operator].py
 [test_x_python_type_nested_imports]
 	main/jsonschema/main_jsonschema/x_python_type_nested_imports.py
 [test_x_python_type_nested_unknown_type]

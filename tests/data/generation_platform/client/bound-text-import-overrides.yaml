@@ -1,0 +1,17 @@
+openapi: 3.1.0
+info: {title: Bound text import overrides, version: '1'}
+servers: [{url: 'https://counts.example.com'}]
+paths:
+  /counts:
+    get:
+      operationId: getCounts
+      parameters:
+        - {name: a, in: query, schema: {type: array, items: {type: string}, x-python-type: 'Sequence[str]'}}
+        - {name: c, in: query, schema: {type: array, items: {type: string}, x-python-type: 'collections.deque[str]'}}
+        - {name: d, in: query, schema: {type: object, x-python-type: 'Mapping[str, Sequence[int]]'}}
+      responses:
+        '200':
+          description: The count of the tags.
+          content:
+            application/json:
+              schema: {type: integer}

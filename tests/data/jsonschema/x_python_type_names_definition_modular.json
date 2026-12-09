@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "orders.Order": {
+      "type": "object",
+      "properties": {
+        "lines": {
+          "type": "object",
+          "x-python-type": "dict[str, Line]"
+        },
+        "extras": {
+          "type": ["object", "null"],
+          "x-python-type": "dict[str, Line] | None"
+        },
+        "notes": {
+          "type": ["object", "null"],
+          "x-python-type": "dict[str, Note] | None"
+        },
+        "first": {
+          "$ref": "#/$defs/catalog.Line"
+        }
+      }
+    },
+    "orders.Totals": {
+      "type": "object",
+      "x-python-type": "dict[str, Line]"
+    },
+    "catalog.Line": {
+      "type": "object",
+      "properties": {
+        "qty": {
+          "type": "integer"
+        }
+      }
+    },
+    "Note": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

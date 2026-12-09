@@ -275,6 +275,8 @@ bool-before-float-union-discriminator	api_generation/client_generation/client_re
 bool-before-float-union-discriminator	api_generation/client_generation/client_render[bool-before-float-union-discriminator].typing_TypedDict/
 bool-before-float-union-left-to-right	api_generation/client_generation/client_render[bool-before-float-union-left-to-right].pydantic_v2_BaseModel/
 bool-before-float-union-left-to-right	api_generation/client_generation/client_render[bool-before-float-union-left-to-right].txt
+bound-text-import-overrides	api_generation/client_generation/client_render[bound-text-import-overrides].pydantic_v2_BaseModel/
+bound-text-import-overrides	api_generation/client_generation/client_render[bound-text-import-overrides].txt
 caching	api_generation/client_generation/client_render[caching].pydantic_v2_BaseModel/	= main/generation_platform/client/packages/caching/pydantic_v2_BaseModel//*.py
 caching	api_generation/client_generation/client_render[caching].txt	= main/generation_platform/client/caching.txt
 child-collision	api_generation/client_generation/client_render[child-collision].txt
