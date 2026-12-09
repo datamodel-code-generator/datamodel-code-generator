@@ -2134,9 +2134,9 @@ reason = "the test pins an output that does not build; the quote says why"
 test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_type_alias_mutual_recursive_typealiastype_py311"
 kind = "on-purpose"
 objects = ["model:NodeA", "model:NodeB"]
-errors = ["PydanticUndefinedAnnotation"]
+errors = ["PydanticUndefinedAnnotation", "TypeError"]
 quote = "msgspec cannot decode the type aliases NodeA, NodeB, or a type that uses"
-reason = "the test pins an output that does not build; the quote says why"
+reason = "the msgspec output warns at generation that it cannot decode these aliases; the test asserts the warning"
 
 [[exempt]]
 test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_typed_dict_functional_forward_references"
