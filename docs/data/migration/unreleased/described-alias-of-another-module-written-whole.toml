@@ -27,6 +27,7 @@ covers = [
 
 [[change.cells]]
 input = [
+    "tests/data/openapi/cross_module_evaluated_alias_default.yaml",
     "tests/data/openapi/cross_module_evaluated_alias_described.yaml",
 ]
 backends = "*"
