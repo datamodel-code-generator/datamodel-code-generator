@@ -16,6 +16,14 @@ class Tag(BaseModel):
     label: str | None = None
 
 
+class Note(BaseModel):
+    text: str | None = None
+
+
+class Remark(RootModel[dict[str, int]]):
+    root: dict[str, int]
+
+
 class Entries(RootModel[Any]):
     model_config = ConfigDict(
         arbitrary_types_allowed=True,
@@ -23,6 +31,18 @@ class Entries(RootModel[Any]):
     root: dict[str, Entry]
 
 
+class Remarks(RootModel[Any]):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
+    root: dict[str, Remark]
+
+
 class Catalog(BaseModel):
+    model_config = ConfigDict(
+        arbitrary_types_allowed=True,
+    )
     entries: Entries | None = None
     tags: dict[str, Tag] | None = None
+    note: Note | None = None
+    remarks: Remarks | None = None

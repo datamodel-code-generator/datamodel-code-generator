@@ -3100,7 +3100,9 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """Resolve a type name by the definition it names (``_python_type_definition``).
 
         A definition with an x-python-import binds the name to that import; any other binds it to its Reference, which
-        the type then names as a ``$ref`` to the definition does.
+        the type then names as a ``$ref`` to the definition does. Like the type of such a ``$ref``
+        (``get_ref_data_type``), this only names the Reference; an x-python-type of the parse reserves the definition
+        for parsing (``_bind_x_python_type``).
         """
         if (definition := self._python_type_definition(type_name)) is None:
             return None
@@ -3111,6 +3113,20 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 x_python_import, self._ref_path(ref)
             ) or self._get_x_python_import(full_path)
         return self._add_ref(ref)
+
+    def _bind_x_python_type(self, python_type: PythonTypeExpr) -> BoundPythonType:
+        """Bind the names of an x-python-type of the parse, reserving the definitions it names for parsing.
+
+        Each definition a name binds to (``BoundPythonType.definitions``) is reserved as the target of a ``$ref`` to it
+        is (``resolve_ref``), so one that the document parses only where a reference names it, such as a component
+        schema under ``--openapi-scopes paths`` or a ``$defs`` member beside draft-07 ``definitions``, is parsed as such
+        a target is. A field (``_get_python_type_override``) and the root a class becomes
+        (``_settle_python_type_roots``) bind their x-python-type here.
+        """
+        bound_type = _type_overrides.bind_python_type(self, python_type)
+        for ref, _ in filter(None, map(self._python_type_definition, (name for name, _ in bound_type.definitions))):
+            self.resolve_ref(ref)
+        return bound_type
 
     def _python_type_definition(self, type_name: str) -> tuple[str, JsonSchemaObject] | None:
         """Return the reference to the definition a bare name of an x-python-type names, with its schema; None if none.
@@ -3224,7 +3240,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """
         if (python_type := self._overriding_python_type(obj)) is None:
             return None
-        bound_type = _type_overrides.bind_python_type(self, python_type)
+        bound_type = self._bind_x_python_type(python_type)
         reading = self._python_type_arbitrary_types(obj, bound_type)
         return _type_overrides.bound_python_type_data_type(self, bound_type, reading=reading)
 
@@ -9577,12 +9593,20 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             self.current_source_path = source_path
 
     def _end_schema_parsing(self) -> None:
-        """Settle definition references, parse stand-ins, type imported references without a model, run the hook."""
-        self._type_references_to_definitions_without_model()
-        self._parse_base_stand_ins()
-        self._type_imported_references_without_model()
-        self._generate_forced_base_models()
-        self._settle_python_type_roots()
+        """Settle definition references, parse stand-ins, type imported references without a model, run the hook.
+
+        Then settle the roots of x-python-types; while they parse models (the definitions their types name that nothing
+        parsed, ``_settle_python_type_roots``), all of it runs again, so those models end their parse as every other.
+        """
+        while True:
+            self._type_references_to_definitions_without_model()
+            self._parse_base_stand_ins()
+            self._type_imported_references_without_model()
+            self._generate_forced_base_models()
+            parsed = len(self.results)
+            self._settle_python_type_roots()
+            if len(self.results) == parsed:
+                return
 
     def _python_type_class_keeps_its_keys(self, held: _HeldBase | _HeldType, extra: ConfigExtra | None) -> bool:
         """Return whether a class that holds one class decides the keys it does not declare, so it stays a class.
@@ -9623,9 +9647,12 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         name, Reference, description and place (``replace_parsed_model``) and keeps the naming record the class wrote,
         so no name, reference or model order moves. It is built in the document of the class, as
         ``_parse_base_stand_in`` builds a stand-in, so the x-python-type binds there as a field of that document binds
-        it and the ``$ref`` of a base resolves there, and it stays in the module of the class. The type of a root of an
-        x-python-type text is marked (``DataType.is_object_python_type_root``), so the root alias option keeps it a
-        class (``_constrained_root_model``).
+        it and the ``$ref`` of a base resolves there, and it stays in the module of the class. A definition its type
+        names is reserved as a ``$ref`` to it is (``_bind_x_python_type``); one that nothing parsed yet, such as a
+        component schema under ``--openapi-scopes paths``, is parsed there next, as a stand-in's reserved targets are,
+        and ``_end_schema_parsing`` runs again for it. The type of a root of an x-python-type text is marked
+        (``DataType.is_object_python_type_root``), so the root alias option keeps it a class
+        (``_constrained_root_model``).
         """
         if not (candidates := self._python_type_root_candidates):
             return
@@ -9669,14 +9696,14 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             source_path = self.current_source_path
             self.current_source_path = model.file_path
             try:
-                with self._ref_document_context(document):
+                with self._ref_document_context(document) as (_, raw):
                     root_obj, root_type = obj, None
                     if isinstance(held, _HeldBase):
                         root_obj = _all_of_values.reference_root(obj, held.ref).with_schema_location(
                             obj.schema_location
                         )
                     else:
-                        bound_type = _type_overrides.bind_python_type(self, held.python_type)
+                        bound_type = self._bind_x_python_type(held.python_type)
                         root_type = _type_overrides.bound_python_type_data_type(
                             self,
                             bound_type,
@@ -9693,6 +9720,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                             reference=model.reference,
                             description=model.description,
                         )
+                    self._parse_reserved_targets(raw, list(self.model_resolver.current_root))
             finally:
                 self.current_source_path = source_path
             if model in self._merged_copies:

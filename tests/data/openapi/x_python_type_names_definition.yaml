@@ -2,7 +2,32 @@ openapi: 3.1.0
 info:
   title: Inventory
   version: "1"
-paths: {}
+paths:
+  /stock:
+    get:
+      operationId: getStock
+      responses:
+        "200":
+          description: The stock of the warehouse.
+          content:
+            application/json:
+              schema:
+                type: object
+                x-python-type: dict[str, Product]
+  /suppliers:
+    get:
+      operationId: getSuppliers
+      responses:
+        "200":
+          description: The suppliers of the warehouse.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  suppliers:
+                    type: [object, "null"]
+                    x-python-type: dict[str, supplier] | None
 components:
   schemas:
     Stock:

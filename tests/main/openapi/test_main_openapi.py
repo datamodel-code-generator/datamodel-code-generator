@@ -18689,6 +18689,51 @@ def test_x_python_type_names_definition(output_model: str, output_file: Path) ->
             assert msgspec.to_builtins(msgspec.convert(payload, model)) == payload
 
 
+@pytest.mark.allow_direct_assert("the generated model's parsed values are the payload facts under test")
+@pytest.mark.parametrize(
+    "output_model",
+    [
+        "pydantic_v2.BaseModel",
+        "dataclasses.dataclass",
+        "typing.TypedDict",
+        "msgspec.Struct",
+        "pydantic_v2.dataclass",
+    ],
+)
+def test_x_python_type_names_definition_paths_scope(output_model: str, output_file: Path) -> None:
+    """Parse a component that only an x-python-type of a path names, as a ``$ref`` to it is parsed (#7866).
+
+    Under ``--openapi-scopes paths`` the components are parsed only where something names them. The response field
+    ``suppliers: dict[str, supplier] | None`` names ``supplier`` while the paths are parsed; the response
+    ``dict[str, Product]`` names ``Product`` only when its class without fields becomes a root, after them. Both are
+    written, before the types that name them.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "x_python_type_names_definition.yaml",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[
+            "--openapi-scopes",
+            "paths",
+            "--output-model-type",
+            output_model,
+            "--formatters",
+            "builtin",
+            "--disable-timestamp",
+        ],
+        force_exec_validation=True,
+    )
+    for model_name, payload in (
+        ("StockGetResponse", {"p": {"code": "c"}}),
+        ("SuppliersGetResponse", {"suppliers": {"s": {"name": "n"}}}),
+    ):
+        with _generated_model(output_file, f"_generated_names_definition_paths_{model_name}", model_name) as model:
+            if output_model == "pydantic_v2.BaseModel":
+                assert model.model_validate(payload).model_dump(exclude_none=True) == payload
+            elif output_model == "msgspec.Struct":
+                assert msgspec.to_builtins(msgspec.convert(payload, model)) == payload
+
+
 @pytest.mark.allow_direct_assert("the generated modules' classes and values are the payload facts under test")
 def test_x_python_type_object_class_holders_modular(output_dir: Path) -> None:
     """Allow arbitrary types in a module's model holding an x-python-type class of another module (#7624).

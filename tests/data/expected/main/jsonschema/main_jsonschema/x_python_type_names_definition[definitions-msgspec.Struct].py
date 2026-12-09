@@ -16,9 +16,21 @@ class Tag(Struct):
     label: str | UnsetType = UNSET
 
 
+class Note(Struct):
+    text: str | UnsetType = UNSET
+
+
+Remark: TypeAlias = dict[str, int]
+
+
 Entries: TypeAlias = dict[str, Entry]
+
+
+Remarks: TypeAlias = dict[str, Remark]
 
 
 class Catalog(Struct):
     entries: Entries | UnsetType = UNSET
     tags: dict[str, Tag] | None | None | UnsetType = UNSET
+    note: Note | UnsetType = UNSET
+    remarks: Remarks | UnsetType = UNSET

@@ -18,10 +18,23 @@ class Tag:
     label: str | None = None
 
 
+@dataclass
+class Note:
+    text: str | None = None
+
+
+Remark = TypeAliasType("Remark", dict[str, int])
+
+
 Entries = TypeAliasType("Entries", dict[str, Entry])
+
+
+Remarks = TypeAliasType("Remarks", dict[str, Remark])
 
 
 @dataclass(config=ConfigDict(arbitrary_types_allowed=True))
 class Catalog:
     entries: Entries | None = None
     tags: dict[str, Tag] | None = None
+    note: Note | None = None
+    remarks: Remarks | None = None

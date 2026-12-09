@@ -29530,7 +29530,12 @@ _NAMES_DEFINITION_BACKENDS = [
         pytest.param(
             "x_python_type_names_definition_draft7.json",
             "Catalog",
-            {"entries": {"e": {"sku": "x"}}, "tags": {"t": {"label": "l"}}},
+            {
+                "entries": {"e": {"sku": "x"}},
+                "tags": {"t": {"label": "l"}},
+                "note": {"text": "n"},
+                "remarks": {"r": {"a": 1}},
+            },
             id="definitions",
         ),
     ],
@@ -29544,7 +29549,10 @@ def test_x_python_type_names_definition(
     TypedDict, msgspec and pydantic dataclasses no longer raise NameError at import. A definition keyed ``pet`` is
     written as its class ``Pet`` in ``dict[str, pet] | None``, so pydantic and msgspec resolve it at first use. A model
     that names another by ``$ref`` (``Team.lead``) and is named back by an x-python-type (``Member.teams``) is a cycle
-    the pydantic output rebuilds, as a ``$ref`` cycle. Under draft-07 the definitions are ``definitions``. The field
+    the pydantic output rebuilds, as a ``$ref`` cycle. Under draft-07 the definitions are ``definitions``; the models
+    of a ``$defs`` beside them, which draft-07 parses only where a reference names them, are parsed where an
+    x-python-type names them, on a field (``note: Note``) and on the root a class without fields becomes
+    (``Remarks: dict[str, Remark]``), where ``Remark``, parsed after the other roots, becomes a root as well. The field
     ``pets``, whose x-python-type the schema's object takes, is written as before.
     """
     run_main_and_assert(

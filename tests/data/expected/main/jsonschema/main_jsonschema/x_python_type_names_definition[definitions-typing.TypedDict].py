@@ -16,9 +16,21 @@ class Tag(TypedDict):
     label: NotRequired[str]
 
 
+class Note(TypedDict):
+    text: NotRequired[str]
+
+
+Remark: TypeAlias = dict[str, int]
+
+
 Entries: TypeAlias = dict[str, Entry]
+
+
+Remarks: TypeAlias = dict[str, Remark]
 
 
 class Catalog(TypedDict):
     entries: NotRequired[Entries]
     tags: NotRequired[dict[str, Tag] | None]
+    note: NotRequired[Note]
+    remarks: NotRequired[Remarks]

@@ -17,10 +17,23 @@ class Tag:
     label: str | None = None
 
 
+@dataclass
+class Note:
+    text: str | None = None
+
+
+Remark: TypeAlias = dict[str, int]
+
+
 Entries: TypeAlias = dict[str, Entry]
+
+
+Remarks: TypeAlias = dict[str, Remark]
 
 
 @dataclass
 class Catalog:
     entries: Entries | None = None
     tags: dict[str, Tag] | None = None
+    note: Note | None = None
+    remarks: Remarks | None = None

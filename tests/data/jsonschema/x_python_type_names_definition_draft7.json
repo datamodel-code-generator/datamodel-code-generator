@@ -9,6 +9,13 @@
     "tags": {
       "type": ["object", "null"],
       "x-python-type": "dict[str, tag] | None"
+    },
+    "note": {
+      "type": "object",
+      "x-python-type": "Note"
+    },
+    "remarks": {
+      "$ref": "#/definitions/Remarks"
     }
   },
   "definitions": {
@@ -31,6 +38,24 @@
           "type": "string"
         }
       }
+    },
+    "Remarks": {
+      "type": "object",
+      "x-python-type": "dict[str, Remark]"
+    }
+  },
+  "$defs": {
+    "Note": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      }
+    },
+    "Remark": {
+      "type": "object",
+      "x-python-type": "dict[str, int]"
     }
   }
 }
