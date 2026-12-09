@@ -1,0 +1,6 @@
+[[change]]
+id = "client-body-mapping-3"
+extends = "client-declared-not-modified"
+covers = [
+    "api_generation/client_publication/client_capabilities[minimal].txt",
+]

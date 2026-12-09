@@ -1,0 +1,9 @@
+[[change]]
+id = "client-body-mapping-2"
+extends = "client-event-stream-text"
+covers = [
+    "api_generation/client_generation/client_documentation[stream-resume]/",
+    "api_generation/client_generation/client_render[stream-resume].pydantic_v2_BaseModel/",
+    "api_generation/client_generation/client_template_fallback[stream-resume-True].documents/",
+    "api_generation/client_generation/client_template_fallback[stream-resume-True].pydantic_v2_BaseModel/",
+]
