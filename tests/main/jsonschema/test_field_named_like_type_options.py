@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import pytest
 from pydantic import TypeAdapter
@@ -57,7 +57,7 @@ BACKENDS = [
 ]
 
 
-def _round_trip(model: Any, data: dict[str, Any]) -> str:
+def _round_trip(model: object, data: dict[str, object]) -> str:
     """Return ``data`` as the generated model reads it, dumped by the wire names."""
     adapter = TypeAdapter(model)
     return json.dumps(adapter.dump_python(adapter.validate_python(data), by_alias=True, mode="json"), indent=2) + "\n"
@@ -237,7 +237,7 @@ def test_field_named_like_type_an_alias_quotes(
     input_path: Path,
     input_file_type: InputFileTypeLiteral,
     extra_args: list[str],
-    data: dict[str, Any],
+    data: dict[str, object],
     output_file: Path,
 ) -> None:
     """Rename a field named like a type that its class reads through the quoted name of a plain alias.
