@@ -623,6 +623,7 @@ def _build(root: Path, *, values: bool, budget: float) -> dict[str, object]:
     devnull = os.open(os.devnull, os.O_WRONLY)
     os.dup2(devnull, 1)
     os.dup2(devnull, 2)
+    os.close(devnull)
     os.chdir(root)
     return _Probe(root).run(values=values, budget=budget)
 
