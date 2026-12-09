@@ -548,13 +548,16 @@ def test_open_enums_responses_unreadable_references(output_file: Path) -> None:
     A request body in a document that is not there (``archive.yaml``), a ``$ref`` to a schema the document lacks
     (``Owner``) and an allOf parent that ``--external-ref-mapping`` maps to an import (``Entity``) name no schema the
     walk can read; the enum ``Pet`` types stays response-only and opens.
+
+    The output imports ``mypackage``, which does not exist, so it names no ``--target-python-version``: the test
+    helper imports an output only when its target is the running Python.
     """
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "open_enums_responses_unreadable" / "api.yaml",
         output_path=output_file,
         input_file_type="openapi",
         extra_args=[
-            *COMMON,
+            *("--formatters", "builtin"),
             "--open-enums",
             "responses",
             "--output-model-type",
