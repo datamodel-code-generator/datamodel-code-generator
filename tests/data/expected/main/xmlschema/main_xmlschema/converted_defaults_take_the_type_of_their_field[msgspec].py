@@ -7,8 +7,11 @@ from __future__ import annotations
 import datetime as datetime_module
 from datetime import datetime, timedelta
 from decimal import Decimal
+from typing import Annotated, TypeAlias
 
-from msgspec import Struct, UnsetType, field
+from msgspec import Meta, Struct, UnsetType, field
+
+DayCount: TypeAlias = Annotated[int, Meta(ge=1, le=2147483647, title='DayCount')]
 
 
 class Stop(Struct):
@@ -23,4 +26,6 @@ class Stop(Struct):
         default_factory=lambda: ['2022-01-08', '2022-01-09']
     )
     validFrom: str | bool | UnsetType = '2022-01-08'
+    validUntil: str | DayCount | UnsetType = '2022-01-08'
+    closes: str | UnsetType = '18:00:00'
     stamped: str | UnsetType = '2022-01-08T10:00:00+09:00'

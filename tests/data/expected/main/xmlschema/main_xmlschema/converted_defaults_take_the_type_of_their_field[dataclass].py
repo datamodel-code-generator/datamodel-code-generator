@@ -8,6 +8,9 @@ import datetime as datetime_module
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from decimal import Decimal
+from typing import TypeAlias
+
+DayCount: TypeAlias = int
 
 
 @dataclass
@@ -21,4 +24,6 @@ class Stop:
     fare: Decimal | None = Decimal('1.50')
     days: list[str] | None = field(default_factory=lambda: ['2022-01-08', '2022-01-09'])
     validFrom: str | bool | None = '2022-01-08'
+    validUntil: str | DayCount | None = '2022-01-08'
+    closes: str | None = '18:00:00'
     stamped: str | None = '2022-01-08T10:00:00+09:00'

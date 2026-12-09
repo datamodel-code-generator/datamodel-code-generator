@@ -469,6 +469,54 @@ def test_avro_mapped_logical_defaults(output_file: Path, output_model_type: Data
 
 
 @pytest.mark.parametrize(
+    ("output_model_type", "backend"),
+    [
+        (DataModelType.PydanticV2BaseModel, "pydantic_v2"),
+        (DataModelType.DataclassesDataclass, "dataclass"),
+        (DataModelType.MsgspecStruct, "msgspec"),
+    ],
+)
+@pytest.mark.parametrize(
+    ("mapped_to", "mappings"),
+    [
+        ("string", ["decimal=string", "duration=string", "date=string"]),
+        ("number", ["decimal=number", "date=number"]),
+    ],
+    ids=["string", "number"],
+)
+def test_avro_remapped_logical_defaults(
+    output_file: Path, output_model_type: DataModelType, backend: str, mapped_to: str, mappings: list[str]
+) -> None:
+    """Write a logical default in the first form its field's type takes where ``--type-mappings`` remaps the type.
+
+    Without ``--collapse-root-models`` the classes of a named decimal and duration ``fixed`` stay, and a field of one,
+    and the items of a list of them, are read as the type the class holds. Mapped to ``str``, they get the text, and a
+    union of a date and a timestamp that the mappings write as ``str | AwareDatetime`` takes the text, as no member is a
+    date. Mapped to ``float``, the decimal keeps its object, as ``float`` takes neither the text nor the bytes Avro
+    encodes, and the union, written as ``float | AwareDatetime``, takes the day count.
+    """
+    run_main_and_assert(
+        input_path=AVRO_DATA_PATH / "remapped_logical_defaults.avsc",
+        output_path=output_file,
+        input_file_type="avro",
+        extra_args=[
+            "--target-python-version",
+            "3.10",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+            "--output-model-type",
+            output_model_type.value,
+            "--type-mappings",
+            *mappings,
+        ],
+        force_exec_validation=True,
+    )
+    with _generated_model(output_file, f"remapped_defaults_{mapped_to}_{backend}", "Ledger") as model:
+        assert_output(f"{model()!r}\n", name="remapped_logical_defaults")
+
+
+@pytest.mark.parametrize(
     "case",
     json.loads((AVRO_DATA_PATH / "logical_default_overrides.json").read_text(encoding="utf-8")),
     ids=operator.itemgetter("name"),

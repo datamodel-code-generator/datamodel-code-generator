@@ -1,0 +1,1 @@
+Ledger(amount=Money(root='258E-2'), amounts=[Money(root='258E-2')], wait=Dur(root='1000'), either='2022-01-08')

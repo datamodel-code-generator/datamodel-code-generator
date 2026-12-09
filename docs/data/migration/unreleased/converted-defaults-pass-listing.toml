@@ -10,4 +10,8 @@ covers = [
     "parser/pipeline/trace_matches_golden[openapi-modules].txt",
     "parser/pipeline/trace_matches_golden[renamed-sequence-roots].txt",
     "parser/pipeline/trace_matches_golden[typed-dict-import-overrides].txt",
+    "where_script/where_answers[fact].txt",
+    "where_script/where_grammar[all].txt",
+    "where_script/where_grammar[fact-without-attribute-rows].txt",
+    "where_script/where_runs_only_the_lookups_of_the_kind.txt",
 ]

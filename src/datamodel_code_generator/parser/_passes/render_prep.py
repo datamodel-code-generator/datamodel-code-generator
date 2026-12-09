@@ -98,7 +98,7 @@ from datamodel_code_generator.parser._passes._shared import (
     takes_positional_place,
 )
 from datamodel_code_generator.parser._passes._warnings import warn_as_parser_base
-from datamodel_code_generator.parser._type_overrides import written_builtins, written_members
+from datamodel_code_generator.parser._type_overrides import written_classes, written_members
 from datamodel_code_generator.python_literal import (
     PythonCode,
     PythonRuntimeExpression,
@@ -233,6 +233,14 @@ class RenderPrepHost(
 
 
 _DECIMAL_WARNING_EXAMPLE_LIMIT: Final = 5
+_INTEGER_CLASSES: Final = frozenset({"int", "float", "bool"})
+"""The classes (``written_classes``) that take an integer physical value: an Avro ``int`` or ``long``.
+
+A ``bool`` member reads an integer as Python and Pydantic do (Pydantic takes 0 and 1), so a logical type mapped to
+boolean (``--type-mappings date=boolean``) keeps the encoded integer that the base writes.
+"""
+_BYTES_CLASSES: Final = frozenset({"bytes"})
+"""The classes that take a bytes physical value: an Avro ``bytes`` or ``fixed``."""
 
 
 @record
@@ -1342,11 +1350,11 @@ def write_converted_defaults_in_final_types(parser: RenderPrepHost, state: _Fina
     decimal or duration default so and keeps its text and the physical value it encodes, or that value and the error
     met where the logical class cannot hold it (``_UnrepresentableDefault``). The type a field is written as is final
     only after the output's mappings and ``--type-overrides`` (``apply_field_type_overrides``), so it is read here
-    (``written_builtins``): a field written as ``str``, alone or in a union of builtins, takes the text, one written as
-    other builtins the physical value where there is one; any other keeps the expression, or raises the error. The
-    items of a list default are read by the item types, the values of a mapping by the value types of the first
-    mapping member, and the keys of an object by the fields of the first model a member names, by their schema names.
-    A field that no longer writes an expression no longer imports what it named.
+    (``written_classes``, which reads a root model or a type alias by the type it holds): the default takes the first
+    form a member of the type takes (``_logical_default_in``). The items of a list default are read by the item types,
+    the values of a mapping by the value types of the first mapping member, and the keys of an object by the fields of
+    the first model a member names, by their schema names. A field that no longer writes an expression no longer
+    imports what it named.
     """
     builder = parser.generation_store.builder()
     for ctx in state.contexts:
@@ -1365,7 +1373,7 @@ def _converted_default_in_types(value: object, data_types: Sequence[DataType]) -
     The value itself where nothing changes.
     """
     if isinstance(value, _LogicalDefault | _UnrepresentableDefault):
-        return _logical_default_in(value, written_builtins(data_types))
+        return _logical_default_in(value, written_classes(data_types))
     if isinstance(value, list):
         item_types = [
             item for member in written_members(data_types) if member in ITEM_CONTAINERS for item in member.data_types
@@ -1378,19 +1386,28 @@ def _converted_default_in_types(value: object, data_types: Sequence[DataType]) -
     return value
 
 
-def _logical_default_in(value: _LogicalDefault | _UnrepresentableDefault, builtins: frozenset[str] | None) -> object:
-    """Return a logical default as a type written as the builtins ``builtins`` takes it, None for any other type.
+def _logical_default_in(value: _LogicalDefault | _UnrepresentableDefault, classes: frozenset[str]) -> object:
+    """Return a logical default in the first form that a member written as one of ``classes`` takes.
 
-    ``str`` among them takes the text, other builtins the physical value where the schema has one; any other type the
-    logical object, which a default the logical class cannot hold has not: its error is raised.
+    The forms, in order: the logical object, where a member is its class (``kind``); the text, where a member is
+    ``str``; the physical value the schema encodes it as, where a member is ``int``, ``float`` or ``bool`` for an
+    integer and ``bytes`` for bytes. A default no member takes keeps the logical object, which a default the logical
+    class cannot hold has not: its error is raised.
     """
-    if builtins and isinstance(value, _LogicalDefault) and "str" in builtins:
+    if isinstance(value, _LogicalDefault) and value.kind in classes:
+        return value
+    if isinstance(value, _LogicalDefault) and "str" in classes:
         return value.text
-    if builtins and value.physical is not None:
+    if value.physical is not None and not classes.isdisjoint(_physical_classes(value.physical)):
         return value.physical
     if isinstance(value, _UnrepresentableDefault):
         raise value.error
     return value
+
+
+def _physical_classes(physical: object) -> frozenset[str]:
+    """Return the classes that take a physical value: an integer, the integer classes; bytes, the bytes classes."""
+    return _INTEGER_CLASSES if isinstance(physical, int) else _BYTES_CLASSES
 
 
 def _mapping_value_types(members: Iterable[DataType], value: dict[str, object]) -> dict[str, Sequence[DataType]] | None:

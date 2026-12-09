@@ -36,7 +36,7 @@ from datamodel_code_generator._target_unicode import is_dotted_python_name
 from datamodel_code_generator._user_keys import model_type_override
 from datamodel_code_generator.enums import _pydantic_version_key
 from datamodel_code_generator.imports import Import, _import_key, _import_path
-from datamodel_code_generator.model.base import BaseClassDataType, ConstraintsBase
+from datamodel_code_generator.model.base import BaseClassDataType, ConstraintsBase, _model_of_reference
 from datamodel_code_generator.parser._passes._keys import site_constraints
 from datamodel_code_generator.parser._passes._shared import (
     _TYPE_DEPENDENT_CONSTRAINTS_KEY,
@@ -56,7 +56,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator._python_type_binding import BoundPythonType
     from datamodel_code_generator.enums import TargetPydanticVersion
     from datamodel_code_generator.imports import Imports, _ImportKey
-    from datamodel_code_generator.model.base import DataModelFieldBase
+    from datamodel_code_generator.model.base import DataModel, DataModelFieldBase
     from datamodel_code_generator.parser._passes._state import ModuleContextView
     from datamodel_code_generator.parser.generation import GraphBuilder
     from datamodel_code_generator.reference import ModelResolver
@@ -85,7 +85,7 @@ __all__ = [
     "reject_unavailable_imports",
     "resolve_qualified_type_import",
     "resolve_type_import",
-    "written_builtins",
+    "written_classes",
     "written_members",
 ]
 
@@ -491,15 +491,40 @@ def override_annotation(
     return python_type_data_type(parser, expression, is_optional=is_optional)
 
 
-_WRITTEN_BUILTINS: Final = frozenset({"str", "int", "bytes", "bool", "float"})
-"""The builtin scalar classes ``written_builtins`` tells a type is written as."""
+_BUILTIN_CLASSES: Final = ("str", "int", "bytes", "bool", "float")
+_WRITTEN_CLASSES: Final = MappingProxyType({
+    **{name: name for name in _BUILTIN_CLASSES},
+    **{f"builtins.{name}": name for name in _BUILTIN_CLASSES},
+    **dict.fromkeys(("date", "datetime.date", "pydantic.PastDate", "pydantic.FutureDate"), "date"),
+    **dict.fromkeys(("time", "datetime.time"), "time"),
+    **dict.fromkeys(
+        (
+            "datetime",
+            "datetime.datetime",
+            "pydantic.AwareDatetime",
+            "pydantic.NaiveDatetime",
+            "pydantic.PastDatetime",
+            "pydantic.FutureDatetime",
+        ),
+        "datetime",
+    ),
+    **dict.fromkeys(("timedelta", "datetime.timedelta"), "timedelta"),
+    **dict.fromkeys(("Decimal", "decimal.Decimal"), "decimal"),
+})
+"""The class ``written_classes`` reads each spelling it knows as.
+
+A builtin scalar, by its name or its ``builtins`` path, and the class of a logical value a schema converter reads
+(``_LogicalDefault.kind``), by its name (an XML Schema union member's type, which names no import) or the paths of the
+classes the output writes for it.
+"""
 
 
-def written_builtins(data_types: Iterable[DataType]) -> frozenset[str] | None:
-    """Return the builtins (str, int, bytes, bool, float) the union of final types is written as, ``None`` aside.
+def written_classes(data_types: Iterable[DataType]) -> frozenset[str]:
+    """Return the classes the members of the union of final types are written as, of those ``_WRITTEN_CLASSES`` names.
 
-    None when a member of the union is written as anything else: a class such as ``date``, ``Any``, a model or a
-    container. Every spelling of the final type is read here: the class a ``--type-overrides`` value names, kept as the
+    A member written as anything else adds none: ``Any``, a container, a model other than a root model or a type alias
+    (``written_members`` reads those by the type they hold), or an annotation that spells a class the table does not
+    name. Every spelling of the final type is read here: the class a ``--type-overrides`` value names, kept as the
     type's import (``builtins.str``), an annotation it spells, kept as the type's text (``int | None``,
     ``typing.Optional[bytes]``), and the type the output's mappings give a format (``str`` for an ``xs:date`` in
     dataclass output, or under ``--type-mappings string+date=string``).
@@ -508,58 +533,61 @@ def written_builtins(data_types: Iterable[DataType]) -> frozenset[str] | None:
     for member in written_members(data_types):
         annotation = _import_path(member.import_) if member.import_ is not None else member.type
         if (
-            member in CONTAINERS
-            or member.reference is not None
-            or annotation is None
-            or (names := _spelled_names(annotation)) is None
-            or not names <= _WRITTEN_BUILTINS
+            member not in CONTAINERS
+            and member.reference is None
+            and annotation is not None
+            and (names := _spelled_names(annotation)) <= _WRITTEN_CLASSES.keys()
         ):
-            return None
-        written |= names
+            written.update(_WRITTEN_CLASSES[name] for name in names)
     return frozenset(written)
 
 
-def written_members(data_types: Iterable[DataType]) -> Iterator[DataType]:
+def written_members(data_types: Iterable[DataType], visited: frozenset[int] = frozenset()) -> Iterator[DataType]:
     """Yield the members the union of ``data_types`` is written as, in order.
 
     A node that writes nothing of its own and holds one member is written as that member; the members of a union at its
-    top level are spread. A container is one member.
+    top level are spread. A reference to a root model or a type alias is written as the type the model holds, each
+    model once along a path (``visited``, the ids of the models followed), so an alias that names itself ends. A
+    container is one member.
     """
     for data_type in data_types:
         if members := _union_members(member := _written_member(data_type)):
-            yield from written_members(members)
+            yield from written_members(members, visited)
+        elif (held := _held_model(member)) is not None and id(held) not in visited:
+            yield from written_members((held.fields[0].data_type,), visited | {id(held)})
         else:
             yield member
 
 
-def _spelled_names(annotation: str) -> frozenset[str] | None:
-    """Return the names an annotation spells, ``None`` aside; None when it spells more than names and their unions.
+def _held_model(data_type: DataType) -> DataModel | None:
+    """Return the root model or type alias that ``data_type`` names, None for any other type."""
+    if (reference := data_type.reference) is None or (target := _model_of_reference(reference)) is None:
+        return None
+    return target if target.form in {"root", "alias"} and target.fields else None
 
-    An annotation that does not parse spells none, as an expression of another kind does.
 
-    ``bytes``, ``builtins.bytes``, ``bytes | None``, ``None | bytes``, ``typing.Optional[bytes]`` and
-    ``Union[bytes, None]`` spell ``bytes``, and ``int | str`` spells ``int`` and ``str``. ``list[bytes]`` and a class
-    path such as ``module.bytes`` spell none.
+def _spelled_names(annotation: str) -> frozenset[str]:
+    """Return the members of the union an annotation spells, each as written, ``None`` aside.
+
+    An annotation that does not parse is one member, its text.
+
+    ``bytes``, ``bytes | None``, ``None | bytes``, ``typing.Optional[bytes]`` and ``Union[bytes, None]`` spell
+    ``bytes``, ``builtins.bytes`` spells ``builtins.bytes``, ``int | str`` spells ``int`` and ``str``, and
+    ``list[bytes]`` spells ``list[bytes]``.
     """
     from datamodel_code_generator._python_type_annotation import (  # noqa: PLC0415
-        PythonTypeName,
-        PythonTypeQualifiedName,
         is_union_python_type_expr,
         python_type_expr_arguments,
+        render_python_type_expr,
     )
 
     spelled: set[str] = set()
     pending = [_parse_override_annotation(annotation)]
     while pending:
-        member = pending.pop()
-        if isinstance(member, PythonTypeName):
-            spelled.add(member.value)
-        elif isinstance(member, PythonTypeQualifiedName) and member.parts[:-1] == ("builtins",):
-            spelled.add(member.parts[-1])
-        elif member is not None and is_union_python_type_expr(member):
+        if (member := pending.pop()) is not None and is_union_python_type_expr(member):
             pending.extend(python_type_expr_arguments(member))
         else:
-            return None
+            spelled.add(annotation if member is None else render_python_type_expr(member))
     spelled.discard("None")
     return frozenset(spelled)
 

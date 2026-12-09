@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema">
+  <xs:simpleType name="DayCount">
+    <xs:restriction base="xs:int">
+      <xs:minInclusive value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
   <xs:element name="Stop">
     <xs:complexType>
       <xs:sequence>
@@ -16,6 +21,16 @@
         <xs:element name="validFrom" minOccurs="0" default="2022-01-08">
           <xs:simpleType>
             <xs:union memberTypes="xs:date xs:boolean"/>
+          </xs:simpleType>
+        </xs:element>
+        <xs:element name="validUntil" minOccurs="0" default="2022-01-08">
+          <xs:simpleType>
+            <xs:union memberTypes="xs:date DayCount"/>
+          </xs:simpleType>
+        </xs:element>
+        <xs:element name="closes" minOccurs="0" default="18:00:00">
+          <xs:simpleType>
+            <xs:union memberTypes="xs:time xs:string"/>
           </xs:simpleType>
         </xs:element>
       </xs:sequence>

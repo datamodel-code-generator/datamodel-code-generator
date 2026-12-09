@@ -410,8 +410,10 @@ def test_main_xmlschema_converted_defaults_take_the_type_of_their_field(
     """Write a date, time, dateTime or dayTimeDuration default in the type its field is written as (#7809).
 
     A field written as ``str`` (dataclass and msgspec output, a ``str`` type override, a type mapping to ``string``),
-    also as a member of a union of builtins or as the items of a list, takes the default's text; a field of the
-    logical type keeps the object. An absent field reads the default, a field the payload sets reads the payload.
+    also as a member of a union without the logical type or as the items of a list, takes the default's text; a field
+    with a member of the logical type keeps the object (``time | str``). A member that is a type alias reads as the
+    type it holds (msgspec ``str | DayCount``). An absent field reads the default, a field the payload sets reads the
+    payload.
     """
     run_main_and_assert(
         input_path=XML_SCHEMA_DATA_PATH / "temporal_default_types.xsd",

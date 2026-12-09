@@ -87,7 +87,7 @@ def _safe_isoformat_expression(kind: str, value: str) -> _LogicalDefault | None:
     normalized = _normalize_timezone(text)
     with contextlib.suppress(ValueError):
         getattr(dt, kind).fromisoformat(normalized)
-        return _logical_default(_isoformat_expression(kind, normalized), text)
+        return _logical_default(_isoformat_expression(kind, normalized), kind, text)
     return None
 
 
@@ -135,6 +135,7 @@ def _safe_day_time_duration_expression(value: str) -> _LogicalDefault | None:
         _datetime_expression(
             call_text(".timedelta", arguments or ("0",)), prefix="-" if duration_match["sign"] else ""
         ),
+        "timedelta",
         value,
     )
 

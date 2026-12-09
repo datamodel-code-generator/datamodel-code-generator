@@ -558,8 +558,8 @@ class _AvroSchemaConverter:
     def _kept_unrepresentable(self, physical: object, convert: Callable[[], Any]) -> Any:
         """Return the logical default ``convert`` gives, or, for a parser, the error it raises kept with ``physical``.
 
-        The parser writes the physical value where the field's final type is written as builtins other than ``str``
-        and raises the error elsewhere (``_UnrepresentableDefault``).
+        The parser writes the physical value where a member of the field's final type takes it and raises the error
+        elsewhere (``_UnrepresentableDefault``).
         """
         try:
             return convert()
@@ -594,7 +594,7 @@ class _AvroSchemaConverter:
         """Return the default of a logical type built from ``text``, which the schema encodes as ``physical``."""
         if self._register_runtime_expression is not None:
             self._register_runtime_expression()
-        return _logical_default(_logical_default_expression(kind, text), text, physical)
+        return _logical_default(_logical_default_expression(kind, text), kind, text, physical)
 
     @staticmethod
     def _temporal_microseconds(value: int, logical_type: str) -> int:

@@ -8,7 +8,11 @@ import datetime as datetime_module
 from datetime import date, datetime, time, timedelta
 from decimal import Decimal
 
-from pydantic import AwareDatetime, BaseModel
+from pydantic import AwareDatetime, BaseModel, Field, RootModel, conint
+
+
+class DayCount(RootModel[conint(ge=1, le=2147483647)]):
+    root: conint(ge=1, le=2147483647) = Field(..., title='DayCount')
 
 
 class Stop(BaseModel):
@@ -24,6 +28,10 @@ class Stop(BaseModel):
         datetime_module.date.fromisoformat('2022-01-09'),
     ]
     validFrom: date | bool | None = datetime_module.date.fromisoformat('2022-01-08')
+    validUntil: date | DayCount | None = Field(
+        datetime_module.date.fromisoformat('2022-01-08'), validate_default=True
+    )
+    closes: time | str | None = datetime_module.time.fromisoformat('18:00:00')
     stamped: AwareDatetime | None = datetime_module.datetime.fromisoformat(
         '2022-01-08T10:00:00+09:00'
     )
