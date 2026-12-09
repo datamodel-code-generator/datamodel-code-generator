@@ -2602,21 +2602,6 @@ jobs:
           uv sync --locked --python 3.14.6 --extra all --group dev
           .venv/bin/python scripts/behaviour_diff.py gate "$BASE" --tier pr --shard "$GATE_SHARD" --check -j 4 \
             --verdicts "$RUNNER_TEMP/verdicts.json"
-      - name: Build the changed stored outputs with the libraries they target
-        if: steps.base.outputs.sha != '' && matrix.gate_shard == 1
-        env:
-          BASE_SHA: ${{ steps.base.outputs.sha }}
-          UV_PYTHON_PREFERENCE: "only-managed"
-        run: |
-          set -euo pipefail
-          BASE=$(git merge-base "$BASE_SHA" HEAD)
-          # A change of the lock, the check or its table builds every unit (scripts/check_stored_builds.py).
-          if git diff --quiet "$BASE" HEAD -- tests/data/expected uv.lock scripts/check_stored_builds.py \
-            scripts/stored_build_exemptions.toml; then
-            echo "no stored output, lock or stored-build check changed since the merge base"; exit 0
-          fi
-          uv sync --locked --python 3.14.6 --extra all --group dev
-          .venv/bin/python -m scripts.check_stored_builds --base "$BASE" --values --workers 4
       - name: Check the change records with the merge base's copy of the check
         if: steps.base.outputs.sha != '' && matrix.gate_shard == 1
         env:
@@ -2653,6 +2638,24 @@ jobs:
             uv run --no-project --python 3.13 python scripts/declared_changes.py "${head_args[@]}" || status=$?
           fi
           exit "$status"
+      - name: Build the changed stored outputs with the libraries they target
+        if: steps.base.outputs.sha != '' && matrix.gate_shard == 1
+        env:
+          BASE_SHA: ${{ steps.base.outputs.sha }}
+          UV_PYTHON_PREFERENCE: "only-managed"
+        run: |
+          set -euo pipefail
+          BASE=$(git merge-base "$BASE_SHA" HEAD)
+          # The check's TRIGGERS (scripts/check_stored_builds.py: the lock, the check, its table and the modules that
+          # decide its verdicts) build every unit; a changed stored output builds itself. It runs after the change
+          # records step so a build failure does not hide that verdict.
+          if git diff --quiet "$BASE" HEAD -- tests/data/expected uv.lock scripts/check_stored_builds.py \
+            scripts/stored_build_exemptions.toml scripts/_behaviour_signature.py scripts/_source_model.py \
+            scripts/_stored_module.py scripts/declared_changes.py tests/units.py; then
+            echo "no stored output, lock or stored-build check changed since the merge base"; exit 0
+          fi
+          uv sync --locked --python 3.14.6 --extra all --group dev
+          .venv/bin/python -m scripts.check_stored_builds --base "$BASE" --values --workers 4
 
   test-gate:
     name: test-gate
