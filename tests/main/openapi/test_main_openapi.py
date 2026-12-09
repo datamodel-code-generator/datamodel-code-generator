@@ -2264,10 +2264,10 @@ def test_single_module_rebuilds_forward_class(output_file: Path) -> None:
     spec.loader.exec_module(module)
 
     class Order(pydantic.BaseModel):
-        trackingNumber: str  # noqa: N815
+        tracking: str
         customer: module.Customer
 
-    order = Order.model_validate({"trackingNumber": "t", "customer": {"name": "A", "lastOrder": {"id": "o"}}})
+    order = Order.model_validate({"tracking": "t", "customer": {"name": "A", "lastOrder": {"id": "o"}}})
     assert order.customer.lastOrder is not None
     assert order.customer.lastOrder.id == "o"
 

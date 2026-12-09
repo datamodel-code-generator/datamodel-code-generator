@@ -157,6 +157,8 @@ covers = [
     "main/openapi/type_statement_forward_references/type_statement_forward_references[future_imports-pydantic_v2.BaseModel].py",
     "main/openapi/type_statement_forward_references/type_statement_forward_references[native_deferred-pydantic_v2.BaseModel].py",
     "main/openapi/type_statement_forward_references/type_statement_forward_references[no_future_imports-pydantic_v2.BaseModel].py",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_circular_~0c1de89b.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_circular_impo~3c964f93.errors.txt",
     "main/untrusted_input/directory[released]/",
     "main/untrusted_input/directory[untrusted]/",
     "parser/openapi/parser_parse_modular_pydantic_v2_ruff_keeps_runtime_imports/",
