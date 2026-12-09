@@ -3039,6 +3039,8 @@ def rename_fields_read_through_alias_strings(
     base of another module is renamed only with ``bases_in_other_modules``. Under ``--field-type-collision-strategy
     rename-type`` the types of the class's module that the alias quotes by the field's name are renamed instead.
     """
+    if not run.contexts:
+        return
     found: dict[tuple[int, int], tuple[DataModel, DataModelFieldBase, list[Reference], set[str]]] = {}
     hiding: list[tuple[DataModel, str | None]] = []
     for index, ctx in enumerate(run.contexts):
