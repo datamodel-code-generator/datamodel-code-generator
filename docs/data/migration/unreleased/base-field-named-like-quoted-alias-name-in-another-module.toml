@@ -1,0 +1,22 @@
+[[change]]
+id = "base-field-named-like-quoted-alias-name-in-another-module"
+category = "experimental"
+title = "--untrusted-input renames a base's field that a quoted alias of another module names"
+summary = "Pydantic dataclass output for `--target-pydantic-version 2` writes an alias of a model as `EventRef: TypeAlias = Annotated[\"Event\", Field(...)]` where the module defines the model after the alias. Pydantic 2.0 resolves the quoted name in the namespace of the class whose field names the alias, which holds the fields of its bases, so a field `Event` with a default in a base was found first. A base in the class's own module has its field renamed already; with `--untrusted-input` a base in another module has it renamed too (`Event_1` with `alias='Event'`), for the base and its subclasses, and under `--field-type-collision-strategy rename-type` the type is renamed instead. Pydantic 2.1 and later do not resolve the name there, so without `--untrusted-input` the output is unchanged. Class names, the wire names, required-ness and the values of valid data stay the same."
+refs = ["#1"]
+decision = ["#1"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.untrusted-input"] }
+covers = [
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes_in_another_module[kept].parsed.txt",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes_in_another_module[kept]/",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes_in_another_module[renamed].parsed.txt",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes_in_another_module[renamed]/",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes_in_another_module[type-renamed].parsed.txt",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes_in_another_module[type-renamed]/",
+    "where_script/where_grammar[line-in-a-method].txt",
+    "where_script/where_grammar[method-with-users].txt",
+    "where_script/where_grammar[symbol-of-a-file].txt",
+]
