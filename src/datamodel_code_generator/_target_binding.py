@@ -2064,7 +2064,6 @@ def _bound(value: BoundPythonType, resolve: Callable[[Import], Import]) -> Bound
         PythonTypeRuntimeSymbol,
         rewrite_python_type_expr,
     )
-    from datamodel_code_generator._python_type_binding import BoundPythonType  # noqa: PLC0415
 
     resolved = tuple(resolve(import_) for import_ in value.imports)
     names = {
@@ -2090,7 +2089,7 @@ def _bound(value: BoundPythonType, resolve: Callable[[Import], Import]) -> Bound
             return PythonTypeRuntimeSymbol(_import_path(actual), expression.qualname_parts)
         return expression
 
-    return BoundPythonType(rewrite_python_type_expr(value.expression, leaf), resolved)
+    return replace(value, expression=rewrite_python_type_expr(value.expression, leaf), imports=resolved)
 
 
 def _frozen_or_source(value: object) -> TypeArgument:

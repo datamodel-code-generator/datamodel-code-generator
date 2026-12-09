@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Final
 
 from datamodel_code_generator._container_kinds import GIVEN_CONTAINERS
@@ -43,10 +43,15 @@ class BoundPythonType:
     Rendered text is intentionally not cached here. The expression remains the
     source of truth until the final DataType string boundary, preventing a later
     code-generation phase from reparsing output produced by an earlier phase.
+
+    ``definitions`` are the bare names that name a definition of the document, each with the path of the Reference of
+    its model, in the order they were bound: the type names those models as a ``$ref`` to them does, and writes each
+    name as the model is named where the type is written (``bound_python_type_data_type``).
     """
 
     expression: PythonTypeExpr
     imports: tuple[Import, ...]
+    definitions: tuple[tuple[str, str], ...] = ()
 
     def __deepcopy__(self, _memo: Mapping[int, object]) -> BoundPythonType:
         """Share the immutable binding across copied model graphs."""
@@ -113,9 +118,8 @@ def alias_bound_python_type(
                     return PythonTypeRuntimeSymbol(alias, runtime_symbol.qualname_parts)
         return expression
 
-    return BoundPythonType(
-        rewrite_python_type_expr(bound_type.expression, alias_leaf),
-        tuple(imports),
+    return replace(
+        bound_type, expression=rewrite_python_type_expr(bound_type.expression, alias_leaf), imports=tuple(imports)
     )
 
 

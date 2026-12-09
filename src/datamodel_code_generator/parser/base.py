@@ -1969,11 +1969,11 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
             apply_default_values_for_required_fields=self.apply_default_values_for_required_fields,
         )
 
-    def _resolve_type_import_from_defs(  # noqa: PLR6301
+    def _resolve_type_name_from_definitions(  # noqa: PLR6301
         self,
         type_name: str,  # noqa: ARG002
-    ) -> Import | PythonTypeExpr | None:
-        """Resolve a type name by the ``$defs`` of the document, which only a JSON Schema document has."""
+    ) -> Import | PythonTypeExpr | Reference | None:
+        """Resolve a type name by the definitions of the document, which only a JSON Schema document has."""
         return None
 
     def _bind_python_type(self, expression: PythonTypeExpr) -> BoundPythonType:

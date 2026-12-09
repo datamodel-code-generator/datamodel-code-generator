@@ -28,6 +28,7 @@ __all__ = [
 KeepRule: TypeAlias = Literal[
     "no-root-field",
     "type-override",
+    "python-type-name",
     "circular",
     "runtime-object-validation",
     "unhashable-set-item",
@@ -44,6 +45,8 @@ KeepRule: TypeAlias = Literal[
 * ``no-root-field``: the root model has no root field to inline.
 * ``type-override``: a model-level ``--type-overrides`` key replaces the root model, so its holders take the type of
   the override, as they do without collapse.
+* ``python-type-name``: the site is a model that the text of an ``x-python-type`` names, which the text writes by its
+  name.
 * ``circular``: the root model is circular (L4 ``set_circular_root_model_paths``) and cannot be fully inlined.
 * ``runtime-object-validation``: the root model owns runtime object rules, which would be lost with it.
 * ``unhashable-set-item``: the site is the item of a set or frozen set and no value of the root type hashes (a list, a
@@ -86,6 +89,8 @@ class CollapseSiteFacts:
     """The root model has a root field; every other fact is False when it has none."""
     type_overridden: bool = False
     """A model-level ``--type-overrides`` key names the root model (``_user_keys.model_type_override``)."""
+    named_by_python_type: bool = False
+    """The site is a model that the text of an ``x-python-type`` names (``BoundPythonType.definitions``)."""
     circular: bool = False
     runtime_object_validation: bool = False
     unhashable_set_item: bool = False
@@ -125,6 +130,8 @@ def keeps_root_model_named(facts: CollapseSiteFacts, /) -> KeepRule | None:  # n
         return "no-root-field"
     if facts.type_overridden:
         return "type-override"
+    if facts.named_by_python_type:
+        return "python-type-name"
     if facts.circular:
         return "circular"
     if facts.runtime_object_validation:

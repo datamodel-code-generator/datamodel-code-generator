@@ -3632,8 +3632,8 @@ def test_merge_all_of_mapping_accepts_only_object_type_lists() -> None:
     assert parser._merge_all_of_root_schema(mixed) is None
 
 
-def test_resolve_type_import_from_defs() -> None:
-    """Test _resolve_type_import_from_defs resolves imports from $defs with x-python-import."""
+def test_resolve_type_name_from_definitions() -> None:
+    """Test _resolve_type_name_from_definitions resolves imports from $defs with x-python-import."""
     schema_dict: dict[str, Any] = {
         "type": "object",
         "properties": {"status": {"$ref": "#/$defs/Status"}},
@@ -3648,24 +3648,24 @@ def test_resolve_type_import_from_defs() -> None:
     parser = JsonSchemaParser(json.dumps(schema_dict))
     parser.raw_obj = schema_dict  # Set raw_obj for _load_ref_schema_object to work
 
-    result = parser._resolve_type_import_from_defs("Status")
+    result = parser._resolve_type_name_from_definitions("Status")
     assert result is not None
     assert result.from_ == "myapp.enums"
     assert result.import_ == "Status"
 
 
-def test_resolve_type_import_from_defs_not_found() -> None:
-    """Test _resolve_type_import_from_defs returns None when type not in $defs."""
+def test_resolve_type_name_from_definitions_not_found() -> None:
+    """Test _resolve_type_name_from_definitions returns None when type not in $defs."""
     schema_dict: dict[str, Any] = {"type": "object", "properties": {"name": {"type": "string"}}}
     parser = JsonSchemaParser(json.dumps(schema_dict))
     parser.raw_obj = schema_dict
 
-    result = parser._resolve_type_import_from_defs("NonExistentType")
+    result = parser._resolve_type_name_from_definitions("NonExistentType")
     assert result is None
 
 
-def test_resolve_type_import_from_defs_no_x_python_import() -> None:
-    """Test _resolve_type_import_from_defs returns None when $defs entry has no x-python-import."""
+def test_resolve_type_name_from_definitions_no_x_python_import() -> None:
+    """Test _resolve_type_name_from_definitions returns the Reference of a $defs entry without x-python-import."""
     schema_dict: dict[str, Any] = {
         "type": "object",
         "properties": {"status": {"$ref": "#/$defs/Status"}},
@@ -3674,22 +3674,23 @@ def test_resolve_type_import_from_defs_no_x_python_import() -> None:
     parser = JsonSchemaParser(json.dumps(schema_dict))
     parser.raw_obj = schema_dict
 
-    result = parser._resolve_type_import_from_defs("Status")
-    assert result is None
+    result = parser._resolve_type_name_from_definitions("Status")
+    assert isinstance(result, Reference)
+    assert result.path == "#/$defs/Status"
 
 
-def test_resolve_type_import_from_defs_exception_handling() -> None:
-    """Test _resolve_type_import_from_defs handles exceptions gracefully.
+def test_resolve_type_name_from_definitions_exception_handling() -> None:
+    """Test _resolve_type_name_from_definitions handles exceptions gracefully.
 
     When raw_obj is None or invalid, _load_ref_schema_object will raise an exception,
-    and _resolve_type_import_from_defs should catch it and return None.
+    and _resolve_type_name_from_definitions should catch it and return None.
     """
     schema_dict: dict[str, Any] = {"type": "object", "properties": {"name": {"type": "string"}}}
     parser = JsonSchemaParser(json.dumps(schema_dict))
     # Set raw_obj to None to trigger exception in _load_ref_schema_object
     parser.raw_obj = None
 
-    result = parser._resolve_type_import_from_defs("SomeType")
+    result = parser._resolve_type_name_from_definitions("SomeType")
     assert result is None
 
 

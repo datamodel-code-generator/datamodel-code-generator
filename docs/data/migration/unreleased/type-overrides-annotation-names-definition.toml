@@ -1,0 +1,23 @@
+[[change]]
+id = "type-overrides-annotation-names-definition"
+category = "harness"
+title = "Pin a model-level type override annotation that names a definition"
+summary = "The package writes the same output; new stored outputs pin a model-level `--type-overrides` annotation that names a definition of the document, such as `{\"FeatureCollection\": \"list[Feature]\"}`."
+refs = ["#7924"]
+covers = [
+    "main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[dict-dataclasses.dataclass].py",
+    "main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[dict-msgspec.Struct].py",
+    "main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[dict-pydantic_v2.BaseModel].py",
+    "main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[dict-pydantic_v2.dataclass].py",
+    "main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[dict-typing.TypedDict].py",
+    "main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[list-dataclasses.dataclass].py",
+    "main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[list-msgspec.Struct].py",
+    "main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[list-pydantic_v2.BaseModel].py",
+    "main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[list-pydantic_v2.dataclass].py",
+    "main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[list-typing.TypedDict].py",
+    "main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[optional-dataclasses.dataclass].py",
+    "main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[optional-msgspec.Struct].py",
+    "main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[optional-pydantic_v2.BaseModel].py",
+    "main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[optional-pydantic_v2.dataclass].py",
+    "main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[optional-typing.TypedDict].py",
+]

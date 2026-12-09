@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Basket",
+  "type": "object",
+  "properties": {
+    "amounts": {
+      "type": "object",
+      "x-python-type": "dict[str, Price | Quantity] | None"
+    }
+  },
+  "$defs": {
+    "Price": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 10
+    },
+    "Quantity": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    }
+  }
+}
