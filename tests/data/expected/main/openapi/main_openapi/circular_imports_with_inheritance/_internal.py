@@ -34,3 +34,4 @@ class Authorization(BaseEntity):
 
 RootModel.model_rebuild()
 Invoice.model_rebuild()
+Session.model_rebuild()

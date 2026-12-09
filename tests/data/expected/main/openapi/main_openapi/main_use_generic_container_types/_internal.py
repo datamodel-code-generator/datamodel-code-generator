@@ -64,4 +64,5 @@ class List(RootModel[Sequence[Tea_1]]):
     root: Sequence[Tea_1]
 
 
+DifferentTea.model_rebuild()
 Tea_1.model_rebuild()
