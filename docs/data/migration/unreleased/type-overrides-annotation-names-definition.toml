@@ -1,11 +1,8 @@
 [[change]]
 id = "type-overrides-annotation-names-definition"
-category = "output-text"
-kind = "output-text"
-action = "none"
-source = "release-note"
-title = "A model-level type override annotation that names a definition is written as before"
-summary = "A model-level `--type-overrides` annotation that names a definition of the document, such as `{\"FeatureCollection\": \"list[Feature]\"}`, holds the model it names as an x-python-type naming it does, and writes the same module as before."
+category = "harness"
+title = "Pin a model-level type override annotation that names a definition"
+summary = "The package writes the same output; new stored outputs pin a model-level `--type-overrides` annotation that names a definition of the document, such as `{\"FeatureCollection\": \"list[Feature]\"}`."
 refs = ["#7924"]
 covers = [
     "main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[dict-dataclasses.dataclass].py",
@@ -24,8 +21,3 @@ covers = [
     "main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[optional-pydantic_v2.dataclass].py",
     "main/jsonschema/main_jsonschema/type_overrides_model_annotation_names_definition[optional-typing.TypedDict].py",
 ]
-
-[[change.cells]]
-input = ["tests/data/jsonschema/type_overrides_external_lib.json"]
-backends = "*"
-options = "*"
