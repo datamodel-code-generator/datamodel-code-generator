@@ -32,6 +32,7 @@ from scripts import (
     check_generation_store_usage,
     check_ratchets,
     check_source_rules,
+    check_stored_builds,
     coverage_exclusions,
     legacy_row_reads,
     os_selection,
@@ -1203,6 +1204,22 @@ def _heki_contract_classes(form: Path) -> list[Finding]:
         return found
 
 
+def _stored_build_reads(form: Path) -> list[Finding]:
+    """Return what the stored-build check reads of a form's modules: its type aliases and the names it follows."""
+    found = []
+    for name, text in _form_files(form):
+        model = source_model.SourceModule(text, name, "forms.form", verify=False)
+        found += [
+            Finding("alias", _site(form, name, alias), f"{name}: type alias {alias}")
+            for alias in check_stored_builds.alias_names(text)
+        ]
+        found += [
+            Finding("reaches", _site(form, name, key.rpartition(":")[2]), f"{name}: {key} reaches {sorted(names)}")
+            for key, names in check_stored_builds._uses({name: model}).items()
+        ]
+    return found
+
+
 def _newest_preset_reads(form: Path) -> list[Finding]:
     """Return what each module-level definition of a form reads, as the newest-preset reading reads a test module.
 
@@ -1310,6 +1327,9 @@ RULES: dict[str, RuleRun] = {
     ),
     "newest-preset-runs": RuleRun(
         "scripts._newest_preset_runs", frozenset({"bindings", "references", "imports"}), _newest_preset_reads
+    ),
+    "stored-build-reads": RuleRun(
+        "scripts.check_stored_builds", frozenset({"bindings", "references", "extents"}), _stored_build_reads
     ),
 }
 """Every rule that reads Python through the model; `verdicts.toml` states its verdict on each form of its questions."""

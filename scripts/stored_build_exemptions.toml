@@ -1,0 +1,3 @@
+# Stored Python outputs that do not build with the library they target, on purpose or until a fix lands.
+# scripts/check_stored_builds.py reads this table; its docstring defines the keys and the fact each kind needs.
+# One [[exempt]] line per test function (and `params` glob), naming every failing object it covers.

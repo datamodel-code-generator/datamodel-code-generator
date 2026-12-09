@@ -578,7 +578,7 @@ run.parallel = true
 run.plugins = [
   "covdefaults",
 ]
-run.patch = [ "subprocess" ]
+run.patch = [ "_exit", "subprocess" ]
 paths.other = [
   ".",
   "*/datamodel-code-generator",

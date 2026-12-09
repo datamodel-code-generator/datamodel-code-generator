@@ -36,6 +36,7 @@ rule-b	source_model/every_rule_states_its_verdicts[rule-b].txt	= source_model/ev
 shape-family-client-reads	source_model/every_rule_states_its_verdicts[shape-family-client-reads].txt
 source-model-compiler-check	source_model/every_rule_states_its_verdicts[source-model-compiler-check].txt
 source-rules	source_model/every_rule_states_its_verdicts[source-rules].txt
+stored-build-reads	source_model/every_rule_states_its_verdicts[stored-build-reads].txt
 template-assignments	source_model/every_rule_states_its_verdicts[template-assignments].txt
 where-agrees-with-the-model	source_model/every_rule_states_its_verdicts[where-agrees-with-the-model].txt	= source_model/every_rule_states_its_verdicts[source-model-compiler-check].txt
 [test_model_answers_on_every_form]
