@@ -1395,7 +1395,8 @@ def _converted_default_in_types(value: object, data_types: Sequence[DataType]) -
             item for member in written_members(data_types) if member in ITEM_CONTAINERS for item in member.data_types
         ]
         return copied_items(value, [_converted_default_in_types(item, item_types) for item in value])
-    if isinstance(value, dict) and (value_types := _mapping_value_types(written_members(data_types), value)):
+    if isinstance(value, dict):
+        value_types = _mapping_value_types(written_members(data_types), value)
         return copied_mapping(
             value, {key: _converted_default_in_types(item, value_types[key]) for key, item in value.items()}
         )
@@ -1426,11 +1427,11 @@ def _physical_classes(physical: object) -> frozenset[str]:
     return _INTEGER_CLASSES if isinstance(physical, int) else _BYTES_CLASSES
 
 
-def _mapping_value_types(members: Iterable[DataType], value: dict[str, object]) -> dict[str, Sequence[DataType]] | None:
-    """Return the types each value of a mapping default is read by, by key; None where no member holds a mapping.
+def _mapping_value_types(members: Iterable[DataType], value: dict[str, object]) -> dict[str, Sequence[DataType]]:
+    """Return the types each value of a mapping default is read by, by key; none where no member holds a mapping.
 
     The first member that does: a mapping reads every value by its value types, an object model each value by the type
-    of the field the schema names by the key (none for a key it does not name).
+    of the field the schema names by the key (none for a key it does not name). No member that does: no types.
     """
     for member in members:
         if member in MAPPINGS:
@@ -1440,7 +1441,7 @@ def _mapping_value_types(members: Iterable[DataType], value: dict[str, object]) 
         ):
             fields = {_field_source_name(field): (field.data_type,) for field in target.effective_fields}
             return {key: fields.get(key, ()) for key in value}
-    return None
+    return dict.fromkeys(value, ())
 
 
 def build_default_values(parser: RenderPrepHost, state: _FinalizeState[ModuleContextView]) -> None:

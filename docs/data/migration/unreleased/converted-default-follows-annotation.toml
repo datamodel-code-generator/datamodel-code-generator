@@ -87,3 +87,8 @@ options = "*"
 input = ["tests/data/xmlschema/temporal_default_long_names.xsd", "tests/data/xmlschema/temporal_default_types.xsd", "tests/data/xmlschema/temporal_defaults.xsd"]
 backends = ["dataclasses.dataclass", "msgspec.Struct"]
 options = "*"
+
+[[change.cells]]
+input = ["tests/data/avro/mapping_override_unrepresentable_default.avsc"]
+backends = "*"
+options = "*"

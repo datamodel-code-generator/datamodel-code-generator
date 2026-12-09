@@ -982,6 +982,21 @@ def test_main_avro_decimal_defaults_unused_by_typed_dict(output_file: Path) -> N
     )
 
 
+def test_main_avro_unrepresentable_default_in_untyped_mapping(
+    output_file: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Report a decimal default that its class cannot hold inside a record default that ``Any`` replaces."""
+    run_main_and_assert(
+        input_path=AVRO_DATA_PATH / "mapping_override_unrepresentable_default.avsc",
+        output_path=output_file,
+        input_file_type="avro",
+        expected_exit=Exit.ERROR,
+        extra_args=["--type-overrides", json.dumps({"Holder.any_amount": "Any"})],
+        capsys=capsys,
+        expected_stderr_contains="Avro decimal default exceeds precision 2: 258",
+    )
+
+
 @pytest.mark.parametrize(
     ("fixture", "message"),
     [
