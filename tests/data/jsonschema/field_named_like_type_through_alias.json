@@ -71,6 +71,10 @@
         "Event": {
           "type": "string",
           "default": "x"
+        },
+        "Other": {
+          "type": "string",
+          "default": "x"
         }
       }
     },
@@ -84,6 +88,12 @@
           "properties": {
             "last": {
               "$ref": "#/$defs/EventRef"
+            },
+            "other": {
+              "$ref": "#/$defs/OtherRef"
+            },
+            "first": {
+              "$ref": "#/$defs/First"
             }
           }
         }

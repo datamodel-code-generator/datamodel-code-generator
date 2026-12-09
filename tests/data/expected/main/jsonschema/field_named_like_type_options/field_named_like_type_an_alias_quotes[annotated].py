@@ -13,6 +13,7 @@ from pydantic.dataclasses import dataclass
 @dataclass
 class Base:
     Event_1: Annotated[str | None, Field(alias='Event')] = 'x'
+    Other_1: Annotated[str | None, Field(alias='Other')] = 'x'
 
 
 Model: TypeAlias = "Log"
@@ -59,6 +60,8 @@ class Item:
 @dataclass
 class Derived(Base):
     last: EventRef | None = None
+    other: OtherRef | None = None
+    first: First | None = None
 
 
 @dataclass

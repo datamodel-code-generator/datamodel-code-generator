@@ -37,7 +37,7 @@ THROUGH_ALIAS_DATA = {
     "first": {"next": {}},
     "Item": "y",
     "item": {"parent": {}},
-    "derived": {"Event": "y", "last": {}},
+    "derived": {"Event": "y", "Other": "y", "last": {}, "other": {"Other": "y"}, "first": {"next": {}}},
     "Twin": "y",
     "twin": {"next": {}},
     "note": {"Event": "y", "last": {}},

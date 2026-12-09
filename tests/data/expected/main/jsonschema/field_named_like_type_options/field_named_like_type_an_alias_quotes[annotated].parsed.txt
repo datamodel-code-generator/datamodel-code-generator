@@ -40,10 +40,20 @@
   },
   "derived": {
     "Event": "y",
+    "Other": "y",
     "last": {
       "parent": null,
       "Other": "x",
       "other": null
+    },
+    "other": {
+      "Other": "y",
+      "back": null
+    },
+    "first": {
+      "next": {
+        "next": null
+      }
     }
   },
   "Twin": "y",
