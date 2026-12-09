@@ -154,6 +154,8 @@ covers = [
     "api_generation/client_runtime/client_runtime[body-mappings-refused].txt",
     "api_generation/client_runtime/client_runtime[body-mappings].txt",
     "api_generation/client_runtime/client_runtime[pagination-targets].txt",
+    "api_generation/client_typing/body_mapping_types[body-mappings-both].txt",
+    "api_generation/client_typing/body_mapping_types[body-mappings-unpack].txt",
     "api_generation/fastapi_server/docs_tutorial_client.sync.py",
     "api_generation/generate_targets/generate_client.client.py",
     "api_generation/generate_targets/generate_client_without_output.files/",
