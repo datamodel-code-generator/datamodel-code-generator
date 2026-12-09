@@ -673,12 +673,15 @@ project, a call may give the fields of an object body as keyword arguments inste
 or its fields, never both. See [Body field arguments](python-client-reference.md#body-field-arguments) for which
 bodies take fields and how they are named.
 
-A JSON body that is an object model also takes the JSON object the call sends, a mapping by wire names, such as
-`body={"name": "Kiki", "tag": "bird"}`; the method types it as `NewPet | Mapping[str, object]`. The client decodes the
-mapping with the model's codec as it decodes received JSON, then sends the model, so a mapping the model refuses raises
-a `DecodeError` with the reason `unencodable` before anything is sent. A mapping holds JSON values and string keys
-only: a model inside it raises the same error, and a model goes as `body=` itself. A TypedDict body is a mapping already
-and is sent as given, and dataclasses that do not validate take what their decoding converts.
+A JSON body that is an object model also takes the JSON object of the body, a mapping by wire names, such as
+`body={"name": "Kiki", "tag": "bird"}`; the method types it as `NewPet | Mapping[str, object]`. A dict used to be sent
+as given. Now the client decodes it as the model, as it decodes received JSON, and sends the model's JSON. A key the
+model does not declare is dropped, unless the schema allows other properties on a backend that keeps them. A Python-name
+key is rewritten to its wire name or refused, and defaults the dict left out are added as the model adds them. A
+missing required member, or any other value the model refuses, raises a `DecodeError` with the reason `unencodable`
+before anything is sent. A mapping holds JSON values and string keys only: a model inside it raises the same error, and
+a model goes as `body=` itself. A TypedDict body is a mapping already and is sent as given, and dataclasses that do not
+validate take what their decoding converts.
 
 A `$ref` beside only annotations, such as `description` or `x-` extensions, takes the type and constraints of the
 referenced component, as a bare `$ref` does, for a body and for a parameter. The client checks a plain value the
