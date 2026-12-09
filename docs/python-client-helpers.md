@@ -1514,8 +1514,10 @@ while the body is read raises `StreamInterruptedError`.
   an NDJSON body may not, as NDJSON requires one after every record, so a cut last line raises
   `StreamInterruptedError` with the reason `eof`.
 
-A `text/event-stream` success response without an `itemSchema`, as OpenAPI 3.0 and 3.1 declare one, gets the same
-SSE helper, whose events' data is their text: `EventStream[str]`. Its `schema`, or none, describes the whole body, so
+A `text/event-stream` success response without an `itemSchema`, as OpenAPI 3.0 and 3.1 declare one, takes part in
+the same choice: as the operation's first such media it gets the same SSE helper, whose events' data is their text:
+`EventStream[str]`. Each operation gets one helper, from its first success media of either kind, so an earlier SSE or
+NDJSON media with an `itemSchema` gives its helper instead. Its `schema`, or none, describes the whole body, so
 it says nothing of each event: `{type: string}`, `{}`, and an object schema alike give the data as the event sent it,
 which is not decoded as JSON. A helper file's `sse` helper with an `event_schema` decodes typed events instead:
 
