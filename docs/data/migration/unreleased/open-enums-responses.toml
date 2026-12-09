@@ -6,6 +6,7 @@ summary = "--open-enums responses opens an enum as all does where only the respo
 refs = ["#1"]
 surface = ["--open-enums responses"]
 covers = [
+    "input_model/config_class.txt",
     "main/main_general/show_help[False].txt",
     "main/main_general/show_help[True].txt",
     "main/openapi/open_enums/responses[collapse-literal].py",
