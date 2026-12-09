@@ -22,6 +22,19 @@ cli-boolean_attribute_whitespace	main/xmlschema/main_xmlschema/boolean_attribute
 	main/xmlschema/main_xmlschema/boolean_whitespace_defaults.py
 [test_main_xmlschema_builtin_datatypes_matrix]
 	main/xmlschema/main_xmlschema/builtin_datatypes_matrix.py
+[test_main_xmlschema_chameleon_include_unprefixed_names]
+id_reuse	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[id_reuse].payload.txt
+id_reuse	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[id_reuse].py
+issue	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[issue].payload.txt
+issue	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[issue].py
+no_namespace_import	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[no_namespace_import].payload.txt
+no_namespace_import	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[no_namespace_import].py
+prefixed	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[prefixed].payload.txt	= main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[issue].payload.txt
+prefixed	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[prefixed].py	= main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[issue].py
+substitution	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[substitution].payload.txt
+substitution	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[substitution].py
+two_namespaces	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[two_namespaces].payload.txt
+two_namespaces	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[two_namespaces].py
 [test_main_xmlschema_custom_template_non_finite_raw]
 	main/xmlschema/main_xmlschema/custom_template_non_finite_raw.py
 [test_main_xmlschema_custom_template_non_finite_raw_list]
