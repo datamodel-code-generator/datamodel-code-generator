@@ -704,6 +704,93 @@ def test_tree_with_relative_imports(tmp_path: Path, capsys: pytest.CaptureFixtur
     assert "  fragment: 2 units, 2 objects" in out
 
 
+TARGET_MODULE = '''\
+"""Stored outputs written for a target Python, or with modules a helper or a support module names."""
+
+import pytest
+
+from tests.support.inputs import package_name
+
+
+def _bases():
+    return "helper_bases.Base"
+
+
+@pytest.mark.parametrize("version", [pytest.param("3.11", id="old"), pytest.param("3.99", id="new")])
+def test_target(version):
+    run("--target-python-version", version)
+
+
+def test_target_written():
+    run("--target-python-version", "3.99")
+
+
+def test_helped():
+    run(_bases(), package_name("pets"))
+'''
+SUPPORT_MODULE = """\
+def package_name(name):
+    return f"plan_{name}", "supplied_by_support"
+"""
+
+
+@pytest.mark.allow_direct_assert("the verdicts of a run on a temporary repository are the contract")
+def test_derived_target_support_and_run_parts(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """A newer target, a module a helper or a support module names, and the parts of a run are derived exemptions.
+
+    The target is the version of the item's case, else the test's own; a name missing from a module that imports
+    something, and a module no string names, stay unexempted.
+    """
+    missing = "from nowhere_module import Base\n"
+    repo = _repo(
+        tmp_path,
+        {
+            "target_old.py": missing,
+            "target_new.py": missing,
+            "target_written.py": "class A(int, x=1):\n    pass\n",
+            "helper.py": "from helper_bases import Base\n",
+            "support.py": "from supplied_by_support import Base\n",
+            "plan.py": "from plan_pets_models import Base\n",
+            "unnamed.py": missing,
+            "beyond/__init__.py": "from ..base import Base\n",
+            "body.py": "class A(BaseModel):\n    x: int\n",
+            "imported.py": "import pydantic\n\nclass A(BaseModel):\n    x: int\n",
+            "stdout.py": "from __future__ import annotations\n\nX = 1\n\nfrom __future__ import annotations\n",
+        },
+        {
+            "test_target": ["old\tmodels/target_old.py", "new\tmodels/target_new.py"],
+            "test_target_written": ["\tmodels/target_written.py"],
+            "test_helped": [
+                f"\tmodels/{label}"
+                for label in (
+                    *("helper.py", "support.py", "plan.py", "unnamed.py"),
+                    *("beyond/", "body.py", "imported.py", "stdout.py"),
+                )
+            ],
+        },
+    )
+    _write(repo, {"tests/test_models.py": TARGET_MODULE, "tests/support/inputs.py": SUPPORT_MODULE})
+    _git(repo, "commit", "-q", "-am", "target")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "support")
+    code, out, rows = _check(repo, capsys)
+    assert code == 1
+    assert {key[0]: columns[0] for key, columns in rows.items()} == {
+        "target_old.py": "unexempted",
+        "target_new.py": "newer-target",
+        "target_written.py": "newer-target",
+        "helper.py": "test-supplied",
+        "support.py": "test-supplied",
+        "plan.py": "test-supplied",
+        "unnamed.py": "unexempted",
+        "beyond/": "fragment",
+        "body.py": "fragment",
+        "imported.py": "unexempted",
+        "stdout.py": "fragment",
+    }
+    assert "  newer-target: 2 units, 2 objects" in out
+
+
 @pytest.mark.allow_direct_assert("the summary line of a run on a temporary repository is the contract")
 def test_module_printing_to_stdout(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """A unit that prints while it is imported changes neither the result nor the summary."""

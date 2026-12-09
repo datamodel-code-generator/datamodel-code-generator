@@ -549,7 +549,9 @@ the same on demand.
 
 A refusal fails the check unless a fact explains it. Some facts the check reads itself: a module stored without its
 package or the rest of its run (`fragment`), a module that the test supplies by name, by a format string or through an
-input file it names (`test-supplied`), and an output kept only in part (`excerpt`). Every other refusal needs an
+input file it names, also through a module-level helper it calls or a `support` module its test module imports
+(`test-supplied`), an output kept only in part (`excerpt`), and an output written with `--target-python-version` for a
+newer Python than the one running the check (`newer-target`). Every other refusal needs an
 `[[exempt]]` line in `scripts/stored_build_exemptions.toml` with `test`, optional `params` (a glob of the parameter id),
 `objects` (the failing `module:Name` objects, a module for an import failure), `kind` and `reason`. The kind says why
 the output does not build:

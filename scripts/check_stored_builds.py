@@ -25,10 +25,16 @@ touches `uv.lock`, this script or the exemption table builds every unit and draw
 A failure is exempt when a fact the check reads explains it (derived), or when a line of
 `scripts/stored_build_exemptions.toml` names it:
 
+- derived `newer-target`: any failure of a unit written for a newer Python than the one that checks it: the test
+  passes `--target-python-version`, and the version its parametrize case (`pytest.param(..., id=...)`) writes, else
+  the one the test function writes, is newer;
 - derived `fragment`: an import error of a unit that is one part of a run stored apart: a module stored without its
-  package (a relative import with no parent), or a module that another unit of the same test item holds;
-- derived `test-supplied`: a missing top-level module that the test supplies: a string of the test function (or its
-  parametrize cases) holds its name, as an option value; a format string there whose text starts the name builds it;
+  package (a relative import with no parent, or one beyond the stored tree), a module that another unit of the same
+  test item holds, a module without imports that misses a name (a body written without its import block), or a text
+  holding several modules (more than one `from __future__` import);
+- derived `test-supplied`: a missing top-level module that the test supplies: a string of the test function (its
+  parametrize cases, the module-level functions it calls, or a support module its test module imports from a
+  `support` package) holds its name, as an option value; a format string there whose text starts the name builds it;
   or an input of the test names it (a file under `tests/data`, outside the expected outputs, whose file name or folder
   below the format folder is such a string, holds the name, as a schema's `customBasePath` or a configuration file
   does);
@@ -105,6 +111,7 @@ DERIVED = {
     "fragment": "one part of a run stored apart (a module without its package, or one another unit of the item holds)",
     "test-supplied": "imports a module the test supplies (a string of the test names it)",
     "excerpt": "a part of a run kept through transform=, not a whole module",
+    "newer-target": "written for a newer Python than the one that checks it (its --target-python-version)",
 }
 UNEXEMPTED = "unexempted"
 NOT_DRAWN = "not-drawn"
@@ -122,6 +129,13 @@ MISSING = re.compile(
 )
 """The module an import error misses: by its name, or the package of a name it cannot import."""
 RELATIVE_IMPORT = re.compile(r"^\s*from \.", re.MULTILINE)
+FUTURE_IMPORT = re.compile(r"^from __future__ import\b", re.MULTILINE)
+IMPORT_LINE = re.compile(r"^\s*(?:import|from)\s", re.MULTILINE)
+BEYOND_TOP = "attempted relative import beyond top-level package"
+TARGET_OPTION = "--target-python-version"
+TARGET_VERSION = re.compile(r"(?P<major>[1-9])\.(?P<minor>\d+)")
+SUPPORT = "support"
+"""The package of a test folder whose modules build a test's inputs (`tests/api_generation/support`)."""
 VERSION = re.compile(r"\S+ \d+(?:\.\d+)+\S*")
 ISSUE = re.compile(r"#?[1-9]\d*")
 ALIAS_TYPES = tuple({
@@ -664,6 +678,55 @@ class _TestText:
     docstring: str
     formats: tuple[re.Pattern[str], ...]
     """The format strings that start with text, as patterns of the names they build."""
+    targets: dict[str, tuple[tuple[int, int], ...]] = dataclasses.field(default_factory=dict)
+    """The Python versions a test passing `--target-python-version` writes: per case id, and its own (`""`)."""
+    support: tuple[str, ...] = ()
+    """The support modules the test's module imports (`SUPPORT`), as paths."""
+
+
+def _strings(nodes: list[ast.AST]) -> list[str]:
+    return [
+        child.value
+        for node in nodes
+        for child in ast.walk(node)
+        if isinstance(child, ast.Constant) and isinstance(child.value, str)
+    ]
+
+
+def _formats(nodes: list[ast.AST]) -> tuple[re.Pattern[str], ...]:
+    return tuple(
+        re.compile(
+            "".join(re.escape(str(part.value)) if isinstance(part, ast.Constant) else r"\w+" for part in child.values)
+        )
+        for node in nodes
+        for child in ast.walk(node)
+        if isinstance(child, ast.JoinedStr)
+        and child.values
+        and isinstance(start := child.values[0], ast.Constant)
+        and re.match(r"\w\w", str(start.value))
+    )
+
+
+def _versions(strings: list[str]) -> tuple[tuple[int, int], ...]:
+    return tuple(
+        (int(found["major"]), int(found["minor"])) for text in strings if (found := TARGET_VERSION.fullmatch(text))
+    )
+
+
+def _targets(node: ast.stmt, cases: list[ast.stmt]) -> dict[str, tuple[tuple[int, int], ...]]:
+    """Return the versions written in each `pytest.param(..., id=...)` case and in the function's own body."""
+    targets = {"": _versions(_strings([*getattr(node, "body", [])]))}
+    for statement in [*getattr(node, "decorator_list", []), *cases]:
+        for child in ast.walk(statement):
+            if (
+                isinstance(child, ast.Call)
+                and isinstance(child.func, ast.Attribute)
+                and child.func.attr == "param"
+                and (case := next((word.value for word in child.keywords if word.arg == "id"), None)) is not None
+                and isinstance(case, ast.Constant)
+            ):
+                targets[str(case.value)] = _versions(_strings([*child.args]))
+    return targets
 
 
 @cache
@@ -680,38 +743,42 @@ def _test_text(repo: Path, test: str) -> _TestText | None:
     if definition is None or (node := model.statement_at(definition.line)) is None:
         return None
     used = {name for decorator in getattr(node, "decorator_list", []) for name in _names(decorator, loaded)}
+    called = _names(node, loaded) - {definition.name}
     cases: list[ast.stmt] = []
+    support: set[str] = set()
     for binding in model.bindings(scope=model.module_scope):
         statement = model.statement_at(binding.line)
-        if (
-            statement is not None
-            and not binding.guard
-            and binding.kind in {"assign", "annassign"}
-            and statement not in cases
-            and used & {loaded[id(child)] for child in ast.walk(statement) if id(child) in loaded}
-        ):
+        if binding.origin and SUPPORT in (parts := binding.origin.split("."))[:-2] and parts[0] == "tests":
+            support.add("/".join(parts[: parts.index(SUPPORT) + 2]) + ".py")
+        if statement is None or binding.guard or statement in cases:
+            continue
+        helper = binding.kind == "def" and binding.name in called
+        named = binding.kind in {"assign", "annassign"} and bool(
+            used & {loaded[id(child)] for child in ast.walk(statement) if id(child) in loaded}
+        )
+        if helper or named:
             cases.append(statement)
     lines = text.splitlines(keepends=True)
     segments = ["".join(lines[line - 1] for line in model.extent(node))]
     segments += ["".join(lines[line - 1] for line in model.extent(statement)) for statement in cases]
-    strings = [
-        child.value
-        for statement in [node, *cases]
-        for child in ast.walk(statement)
-        if isinstance(child, ast.Constant) and isinstance(child.value, str)
-    ]
-    formats = tuple(
-        re.compile(
-            "".join(re.escape(str(part.value)) if isinstance(part, ast.Constant) else r"\w+" for part in child.values)
-        )
-        for statement in [node, *cases]
-        for child in ast.walk(statement)
-        if isinstance(child, ast.JoinedStr)
-        and child.values
-        and isinstance(start := child.values[0], ast.Constant)
-        and re.match(r"\w\w", str(start.value))
+    strings = _strings([node, *cases])
+    return _TestText(
+        "\n".join(segments),
+        "\n".join(strings),
+        ast.get_docstring(model.tree) or "",
+        _formats([node, *cases]),
+        _targets(node, cases) if TARGET_OPTION in strings else {},
+        tuple(sorted(support)),
     )
-    return _TestText("\n".join(segments), "\n".join(strings), ast.get_docstring(model.tree) or "", formats)
+
+
+@cache
+def _support_text(repo: Path, path: str) -> _TestText | None:
+    """Return the strings and format strings of a support module, read as a test's own are."""
+    if not (file := repo / path).is_file():
+        return None
+    tree = ast.parse(file.read_text(encoding="utf-8"))
+    return _TestText("", "\n".join(_strings([tree])), "", _formats([tree]))
 
 
 @cache
@@ -821,19 +888,57 @@ class Judge:
         found += [text for storage in sorted(stored) if (text := self.side.text(f"{EXPECTED}{storage}")) is not None]
         return [_flat(text) for text in found]
 
+    def newer_target(self, unit: Unit) -> bool:
+        """Return whether a test item writes the unit for a newer Python than this one.
+
+        The version is the one its parametrize case (`pytest.param(..., id=...)`) writes, else the one the test
+        function writes, in a test that passes `--target-python-version`.
+        """
+        for reference in unit.references:
+            targets = text.targets if (text := _test_text(self.repo, reference.test)) else {}
+            if any(version > sys.version_info[:2] for version in targets.get(reference.param) or targets.get("", ())):
+                return True
+        return False
+
+    def module_text(self, unit: Unit, module: str) -> str:
+        """Return the text of a module of the unit by its dotted name (`model` for a file unit)."""
+        path, pattern = split_label(unit.storage)
+        if pattern is None:
+            return self.side.text(f"{EXPECTED}{path}") or ""
+        folder = PurePosixPath(path, *module.split(".")[1:])
+        files = (f"{EXPECTED}{folder}.py", f"{EXPECTED}{folder}/__init__.py")
+        return next((text for file in files if (text := self.side.text(file))), "")
+
+    def part_kind(self, unit: Unit, failure: Failure, texts: list[_TestText]) -> str | None:
+        """Return the derived kind of an import failure other than an import error: a text that is no whole module.
+
+        A text holding several modules (more than one `from __future__` import) and a body written without its import
+        block are parts of a run; a test that passes `transform=` keeps an excerpt.
+        """
+        text = self.module_text(unit, failure.where)
+        if failure.error in {"SyntaxError", "IndentationError", "TabError"}:
+            if len(FUTURE_IMPORT.findall(text)) > 1:
+                return "fragment"
+            return "excerpt" if any("transform=" in test.source for test in texts) else None
+        return "fragment" if failure.error == "NameError" and not IMPORT_LINE.search(text) else None
+
     def derived(self, unit: Unit, failure: Failure) -> str | None:
         """Return the derived exemption of an import failure that a fact of the unit or of its test explains."""
         if failure.stage != "import":
             return None
         texts = [text for reference in unit.references if (text := _test_text(self.repo, reference.test))]
-        if failure.error in {"SyntaxError", "IndentationError", "TabError"}:
-            return "excerpt" if any("transform=" in text.source for text in texts) else None
         if failure.error not in {"ImportError", "ModuleNotFoundError"}:
-            return None
+            return self.part_kind(unit, failure, texts)
+        texts += [
+            support
+            for text in list(texts)
+            for path in text.support
+            if (support := _support_text(self.repo, path)) is not None
+        ]
         found = MISSING.search(failure.message)
         names = (found["module"] or found["source"], found["name"]) if found else ()
         tops = {name.split(".")[0] for name in names if name}
-        if self.stored_apart(unit, tops):
+        if BEYOND_TOP in failure.message or self.stored_apart(unit, tops):
             return "fragment"
         if not (found and found["module"]):
             return None
@@ -871,8 +976,9 @@ class Judge:
 
     def judge(self, unit: Unit) -> None:
         texts: list[str] | None = None
+        newer = self.newer_target(unit)
         for failure in unit.failures:
-            if kind := self.derived(unit, failure):
+            if kind := "newer-target" if newer else self.derived(unit, failure):
                 unit.verdicts.append((kind, DERIVED[kind]))
                 continue
             verdict = (UNEXEMPTED, "-")
