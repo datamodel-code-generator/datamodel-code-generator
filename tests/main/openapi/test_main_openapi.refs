@@ -2442,6 +2442,8 @@ cli	main/openapi/main_openapi/numeric_union_preserves_nullable_warning[cli].py	=
 	main/openapi/main_openapi/query_parameters_with_model_config.py
 [test_ref_merge_parameters]
 	main/openapi/main_openapi/ref_merge_parameters.py
+[test_single_module_rebuilds_forward_class]
+	main/openapi/main_openapi/single_module_rebuilds_forward_class.py
 [test_stdin]
 	main/openapi/main_openapi/stdin.py	= main/openapi/custom_file_header_empty.py
 [test_target_python_version]

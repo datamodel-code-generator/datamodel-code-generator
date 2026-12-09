@@ -562,10 +562,6 @@ def _forward_root_model_aliases(models: Sequence[DataModel], positions: _ModelPo
 def _incomplete_at_module_end(models: Sequence[DataModel], positions: _ModelPositions) -> set[ModelKey]:
     """Return the keys of the classes of a module that stay incomplete after the module ran, without a rebuild call.
 
-    The writer reads it only for an output of more than one module, whose other modules can use the classes. Pydantic
-    completes such a class on first use from the namespace of the class that uses it, so a class of another module
-    with the name of a model it reaches takes that model's place. The classes of a single module complete from it.
-
     A class reads, as Pydantic builds it, the names of its field types and bases, and through them the models they
     name. It stays incomplete when those names reach a model at a later position, which the module binds only after
     the class, or the class itself through the value of a ``type`` statement, which Pydantic evaluates from the
@@ -2203,12 +2199,8 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
         require_update: Collection[ModelKey],
         *,
         use_deferred_annotations: bool,
-        modular: bool,
     ) -> list[str]:
-        """Return the trailing rebuild/update calls for the given module's models.
-
-        ``modular`` says the output has more than one module (``_incomplete_at_module_end``).
-        """
+        """Return the trailing rebuild/update calls for the given module's models."""
         if self.dump_resolve_reference_action is None:
             return []
 
@@ -2245,8 +2237,7 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
                 ),
             )
         required_keys_in_module |= _forward_root_model_aliases(models, positions)
-        if modular:
-            required_keys_in_module |= _incomplete_at_module_end(models, positions)
+        required_keys_in_module |= _incomplete_at_module_end(models, positions)
 
         return [
             "\n",
@@ -2782,7 +2773,6 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
                 ctx.models,
                 require_update,
                 use_deferred_annotations=config.use_deferred_annotations,
-                modular=len(contexts) > 1,
             )
 
         if not result and ctx.module_key in forwarder_map:

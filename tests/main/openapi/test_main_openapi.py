@@ -2220,8 +2220,8 @@ def test_internal_cycle_rebuilds_forward_class(
     The cycle ``orders.Order`` <-> ``customers.Customer`` goes into ``_internal``, which writes ``Customer`` before
     ``Order``. ``Customer`` stayed incomplete, and ``shipping.Order``, which uses it, resolved its ``lastOrder`` to
     itself: the payload failed for a missing ``trackingNumber``. The same held for a subclass of ``Customer`` (an
-    ``allOf``), for ``Order`` named through a root model, and, with ``type`` statements, for ``b.Node``, whose
-    ``rank`` names the alias ``Rank`` of its own value.
+    ``allOf``) and for ``Order`` named through a root model. The ``node`` case, with ``type`` statements, pins that
+    ``b.Node``, whose ``rank`` names the alias ``Rank`` of its own value, is complete too; it does not fail by value.
     """
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / input_name,
@@ -2242,6 +2242,34 @@ def test_internal_cycle_rebuilds_forward_class(
             and value.__module__ == internal.__name__
             and not value.__pydantic_complete__
         ] == []
+
+
+@pytest.mark.allow_direct_assert("the user's class that captures the reference is the fact under test")
+def test_single_module_rebuilds_forward_class(output_file: Path) -> None:
+    """A class that names a class written after it is rebuilt in a single module too (#7948).
+
+    Pydantic completes ``Customer`` on first use from the namespace of the class that uses it, so a class of the
+    user's code named ``Order`` took the place of the generated ``Order``.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "circular_imports_forward_class_single_module.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--disable-timestamp", "--keep-model-order"],
+    )
+    spec = importlib.util.spec_from_file_location("single_module_forward_class", output_file)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    class Order(pydantic.BaseModel):
+        trackingNumber: str  # noqa: N815
+        customer: module.Customer
+
+    order = Order.model_validate({"trackingNumber": "t", "customer": {"name": "A", "lastOrder": {"id": "o"}}})
+    assert order.customer.lastOrder is not None
+    assert order.customer.lastOrder.id == "o"
 
 
 def test_main_modular_allof_inheritance_mro_conflict(output_dir: Path, capsys: pytest.CaptureFixture[str]) -> None:
