@@ -24,7 +24,7 @@ from datamodel_code_generator._constraint_applicability import (
     resplit_overridden_constraints,
     untaken_minimums,
 )
-from datamodel_code_generator._container_kinds import ARRAYS, CONTAINER_FLAGS, CONTAINERS, MAPPINGS
+from datamodel_code_generator._container_kinds import ARRAYS, CONTAINER_FLAGS, CONTAINERS, GIVEN_CONTAINERS, MAPPINGS
 from datamodel_code_generator._graph_links import type_children
 from datamodel_code_generator._message_text import for_count
 from datamodel_code_generator._model_keys import model_key_of
@@ -35,7 +35,21 @@ from datamodel_code_generator._shared_types import Error
 from datamodel_code_generator._target_unicode import is_dotted_python_name
 from datamodel_code_generator._user_keys import model_type_override
 from datamodel_code_generator.enums import _pydantic_version_key
-from datamodel_code_generator.imports import Import, _import_key, _import_path
+from datamodel_code_generator.imports import (
+    IMPORT_DATE,
+    IMPORT_DATETIME,
+    IMPORT_DECIMAL,
+    IMPORT_PENDULUM_DATE,
+    IMPORT_PENDULUM_DATETIME,
+    IMPORT_PENDULUM_DURATION,
+    IMPORT_PENDULUM_TIME,
+    IMPORT_TIME,
+    IMPORT_TIMEDELTA,
+    Import,
+    _import_key,
+    _import_path,
+)
+from datamodel_code_generator.model._pydantic_imports import SCALAR_CLASS_IMPORTS
 from datamodel_code_generator.model.base import BaseClassDataType, ConstraintsBase, _model_of_reference
 from datamodel_code_generator.parser._passes._keys import site_constraints
 from datamodel_code_generator.parser._passes._shared import (
@@ -492,30 +506,35 @@ def override_annotation(
 
 
 _BUILTIN_CLASSES: Final = ("str", "int", "bytes", "bool", "float")
+_LOGICAL_CLASS_IMPORTS: Final[Mapping[str, Import]] = MappingProxyType({
+    "date": IMPORT_DATE,
+    "time": IMPORT_TIME,
+    "datetime": IMPORT_DATETIME,
+    "timedelta": IMPORT_TIMEDELTA,
+    "decimal": IMPORT_DECIMAL,
+})
+"""The standard-library class of each logical value a schema converter reads (``_LogicalDefault.kind``)."""
+_PENDULUM_CLASS_IMPORTS: Final[Mapping[str, Import]] = MappingProxyType({
+    "date": IMPORT_PENDULUM_DATE,
+    "time": IMPORT_PENDULUM_TIME,
+    "datetime": IMPORT_PENDULUM_DATETIME,
+    "timedelta": IMPORT_PENDULUM_DURATION,
+})
+"""The subclass of each standard-library class that ``--use-pendulum`` writes in its place."""
 _WRITTEN_CLASSES: Final = MappingProxyType({
     **{name: name for name in _BUILTIN_CLASSES},
     **{f"builtins.{name}": name for name in _BUILTIN_CLASSES},
-    **dict.fromkeys(("date", "datetime.date", "pydantic.PastDate", "pydantic.FutureDate"), "date"),
-    **dict.fromkeys(("time", "datetime.time"), "time"),
-    **dict.fromkeys(
-        (
-            "datetime",
-            "datetime.datetime",
-            "pydantic.AwareDatetime",
-            "pydantic.NaiveDatetime",
-            "pydantic.PastDatetime",
-            "pydantic.FutureDatetime",
-        ),
-        "datetime",
-    ),
-    **dict.fromkeys(("timedelta", "datetime.timedelta"), "timedelta"),
-    **dict.fromkeys(("Decimal", "decimal.Decimal"), "decimal"),
+    **{import_.import_: kind for kind, import_ in _LOGICAL_CLASS_IMPORTS.items()},
+    **{_import_path(import_): kind for kind, import_ in _LOGICAL_CLASS_IMPORTS.items()},
+    **{_import_path(import_): kind for kind, import_ in _PENDULUM_CLASS_IMPORTS.items()},
+    **{_import_path(import_): kind for kind, imports in SCALAR_CLASS_IMPORTS.items() for import_ in imports},
 })
 """The class ``written_classes`` reads each spelling it knows as.
 
-A builtin scalar, by its name or its ``builtins`` path, and the class of a logical value a schema converter reads
-(``_LogicalDefault.kind``), by its name (an XML Schema union member's type, which names no import) or the paths of the
-classes the output writes for it.
+A builtin scalar, by its name or its ``builtins`` path, and the class of a logical value, by its name (an XML Schema
+union member's type, which names no import) or its path. Every other class an output's type manager writes for them
+is read by its path as the class its values are: the pendulum subclasses and the Pydantic classes of strict and
+constrained types (``SCALAR_CLASS_IMPORTS``).
 """
 
 
@@ -548,7 +567,9 @@ def written_members(data_types: Iterable[DataType], visited: frozenset[int] = fr
     A node that writes nothing of its own and holds one member is written as that member; the members of a union at its
     top level are spread. A reference to a root model or a type alias is written as the type the model holds, each
     model once along a path (``visited``, the ids of the models followed), so an alias that names itself ends. A
-    container is one member.
+    container is one member, also one that an annotation spells (``--type-overrides`` ``list[int]`` or
+    ``dict[str, int]``), which is written as a node of its slot holding the type of its items or values
+    (``_spelled_container``).
     """
     for data_type in data_types:
         if members := _union_members(member := _written_member(data_type)):
@@ -556,7 +577,7 @@ def written_members(data_types: Iterable[DataType], visited: frozenset[int] = fr
         elif (held := _held_model(member)) is not None and id(held) not in visited:
             yield from written_members((held.fields[0].data_type,), visited | {id(held)})
         else:
-            yield member
+            yield member if (container := _spelled_container(member)) is None else container
 
 
 def _held_model(data_type: DataType) -> DataModel | None:
@@ -575,21 +596,53 @@ def _spelled_names(annotation: str) -> frozenset[str]:
     ``bytes``, ``builtins.bytes`` spells ``builtins.bytes``, ``int | str`` spells ``int`` and ``str``, and
     ``list[bytes]`` spells ``list[bytes]``.
     """
+    return frozenset(_spelled_members(annotation))
+
+
+def _spelled_members(annotation: str) -> dict[str, PythonTypeExpr | None]:
+    """Return the expression of each member ``_spelled_names`` reads, by its text.
+
+    The expression is None for an annotation that does not parse.
+    """
     from datamodel_code_generator._python_type_annotation import (  # noqa: PLC0415
         is_union_python_type_expr,
         python_type_expr_arguments,
         render_python_type_expr,
     )
 
-    spelled: set[str] = set()
+    spelled: dict[str, PythonTypeExpr | None] = {}
     pending = [_parse_override_annotation(annotation)]
     while pending:
         if (member := pending.pop()) is not None and is_union_python_type_expr(member):
             pending.extend(python_type_expr_arguments(member))
         else:
-            spelled.add(annotation if member is None else render_python_type_expr(member))
-    spelled.discard("None")
-    return frozenset(spelled)
+            spelled[annotation if member is None else render_python_type_expr(member)] = member
+    spelled.pop("None", None)
+    return spelled
+
+
+def _spelled_container(member: DataType) -> DataType | None:
+    """Return the container an annotation of ``member`` spells, such as ``--type-overrides`` ``list[int]``, as a node.
+
+    The node is in the slot of the container class (``GIVEN_CONTAINERS``) and holds one member, spelled by the type of
+    its items or values, so ``written_members`` of the items and values read it. None for a member that spells no such
+    container, or a tuple, whose items have each their own type.
+    """
+    from datamodel_code_generator._python_type_annotation import (  # noqa: PLC0415
+        python_type_expr_arguments,
+        python_type_expr_base_name,
+        render_python_type_expr,
+    )
+
+    if member.import_ is not None or member.reference is not None or member.type is None or member in CONTAINERS:
+        return None
+    if len(spelled := _spelled_members(member.type)) != 1 or (expression := next(iter(spelled.values()))) is None:
+        return None
+    given = GIVEN_CONTAINERS.get(python_type_expr_base_name(expression))
+    if given is None or given.variadic or not (arguments := python_type_expr_arguments(expression)):
+        return None
+    held = type(member)(type=render_python_type_expr(arguments[-1]))
+    return type(member)(**{CONTAINER_FLAGS[given.slot]: True}, data_types=[held])
 
 
 def apply_override_to_field(parser: TypeOverridesHost, field: DataModelFieldBase, override_import: Import) -> None:

@@ -454,6 +454,42 @@ def test_main_asyncapi_avro_date_default_takes_the_overridden_type(
     assert_output(f"{rendered}\n", name="defaults")
 
 
+@pytest.mark.parametrize(
+    "output_model_type",
+    [DataModelType.PydanticV2BaseModel, DataModelType.PydanticV2Dataclass],
+    ids=["model", "dataclass"],
+)
+def test_main_asyncapi_avro_date_default_in_a_strict_mapped_type(
+    monkeypatch: pytest.MonkeyPatch, output_file: Path, output_model_type: DataModelType
+) -> None:
+    """Write the day count of an embedded Avro date that is a ``StrictInt``, as for an Avro file.
+
+    ``--type-mappings date=integer`` keeps the date physical and ``--strict-types int`` writes it as ``StrictInt``.
+    """
+    run_main_and_assert(
+        stdin_path=ASYNC_API_DATA_PATH / "avro-date-default.yaml",
+        monkeypatch=monkeypatch,
+        output_path=output_file,
+        input_file_type="asyncapi",
+        extra_args=[
+            *PY310_TARGET_ARGS,
+            "--output-model-type",
+            output_model_type.value,
+            "--formatters",
+            "builtin",
+            "--type-mappings",
+            "date=integer",
+            "--strict-types",
+            "int",
+        ],
+        force_exec_validation=True,
+    )
+    module_name = f"asyncapi_avro_date_strict_{output_model_type.name}"
+    with _generated_model(output_file, module_name, "CmPayloadPayload") as model:
+        rendered = repr(model())
+    assert_output(f"{rendered}\n", name="defaults")
+
+
 def test_main_asyncapi_avro_temporal_defaults_with_type_mappings(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path, output_file: Path
 ) -> None:

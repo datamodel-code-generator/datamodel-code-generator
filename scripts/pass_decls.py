@@ -1576,9 +1576,9 @@ WRITE_CONVERTED_DEFAULTS_IN_FINAL_TYPES = PassDecl(
         "dayTimeDuration; an Avro date, time, timestamp, decimal or duration) in the first form a member of the "
         "field's final type takes, a root model or type alias read by the type it holds: the logical object where a "
         "member is its class, the text it read where one is `str`, the physical value Avro encodes it as where one "
-        "is `int` or `float` for an integer or `bytes` for bytes; else the logical object, or the conversion's error "
-        "where the logical class cannot hold the value; the values in a list, a mapping or an object default are "
-        "read by the item, value and field types; the imports of an expression left out leave."
+        "is `int`, `float` or `bool` for an integer or `bytes` for bytes; else the logical object, or the "
+        "conversion's error where the logical class cannot hold the value; the values in a list, a mapping or an "
+        "object default are read by the item, value and field types; the imports of an expression left out leave."
     ),
     after=(After("finalize_type_alias_users", "the field types the mappings and type overrides give are final"),),
 )

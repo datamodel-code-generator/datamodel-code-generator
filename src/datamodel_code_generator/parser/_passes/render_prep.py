@@ -237,7 +237,7 @@ _INTEGER_CLASSES: Final = frozenset({"int", "float", "bool"})
 """The classes (``written_classes``) that take an integer physical value: an Avro ``int`` or ``long``.
 
 A ``bool`` member reads an integer as Python and Pydantic do (Pydantic takes 0 and 1), so a logical type mapped to
-boolean (``--type-mappings date=boolean``) keeps the encoded integer that the base writes.
+boolean (``--type-mappings date=boolean``) keeps the encoded integer that main writes.
 """
 _BYTES_CLASSES: Final = frozenset({"bytes"})
 """The classes that take a bytes physical value: an Avro ``bytes`` or ``fixed``."""

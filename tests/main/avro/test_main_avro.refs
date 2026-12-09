@@ -25,6 +25,15 @@ cli-DataModelType.MsgspecStruct-msgspec	main/avro/main_avro/avro_container_bytes
 cli-DataModelType.MsgspecStruct-msgspec	main/avro/main_avro/avro_container_bytes_defaults[cli-DataModelType.MsgspecStruct-msgspec].txt	= main/avro/main_avro/avro_container_bytes_defaults[api-DataModelType.MsgspecStruct-msgspec].txt
 cli-DataModelType.PydanticV2BaseModel-pydantic_v2	main/avro/main_avro/avro_container_bytes_defaults[cli-DataModelType.PydanticV2BaseModel-pydantic_v2].py	= main/avro/main_avro/avro_bytes_defaults_raw_input_unchanged[container_bytes_defaults.avsc].model.py
 cli-DataModelType.PydanticV2BaseModel-pydantic_v2	main/avro/main_avro/avro_container_bytes_defaults[cli-DataModelType.PydanticV2BaseModel-pydantic_v2].txt	= main/avro/main_avro/avro_container_bytes_defaults[api-DataModelType.PydanticV2BaseModel-pydantic_v2].txt
+[test_avro_container_override_logical_defaults]
+dataclass	main/avro/main_avro/avro_container_override_logical_defaults[dataclass].defaults.txt
+dataclass	main/avro/main_avro/avro_container_override_logical_defaults[dataclass].py
+msgspec	main/avro/main_avro/avro_container_override_logical_defaults[msgspec].defaults.txt	= main/avro/main_avro/avro_container_override_logical_defaults[dataclass].defaults.txt
+msgspec	main/avro/main_avro/avro_container_override_logical_defaults[msgspec].py
+pydantic	main/avro/main_avro/avro_container_override_logical_defaults[pydantic].defaults.txt
+pydantic	main/avro/main_avro/avro_container_override_logical_defaults[pydantic].py
+pydantic-dataclass	main/avro/main_avro/avro_container_override_logical_defaults[pydantic-dataclass].defaults.txt	= main/avro/main_avro/avro_container_override_logical_defaults[pydantic].defaults.txt
+pydantic-dataclass	main/avro/main_avro/avro_container_override_logical_defaults[pydantic-dataclass].py
 [test_avro_decimal_defaults]
 False-decimal_defaults-api-DataModelType.DataclassesDataclass-dataclass	main/avro/main_avro/avro_decimal_defaults[False-decimal_defaults-api-DataModelType.DataclassesDataclass-dataclass].py
 False-decimal_defaults-api-DataModelType.DataclassesDataclass-dataclass	main/avro/main_avro/avro_decimal_defaults[False-decimal_defaults-api-DataModelType.DataclassesDataclass-dataclass].runtime.txt
@@ -246,6 +255,15 @@ string-DataModelType.MsgspecStruct-msgspec	main/avro/main_avro/avro_remapped_log
 string-DataModelType.MsgspecStruct-msgspec	main/avro/main_avro/avro_remapped_logical_defaults[string-DataModelType.MsgspecStruct-msgspec].remapped_logical_defaults.txt	= main/avro/main_avro/avro_remapped_logical_defaults[string-DataModelType.DataclassesDataclass-dataclass].remapped_logical_defaults.txt
 string-DataModelType.PydanticV2BaseModel-pydantic_v2	main/avro/main_avro/avro_remapped_logical_defaults[string-DataModelType.PydanticV2BaseModel-pydantic_v2].py
 string-DataModelType.PydanticV2BaseModel-pydantic_v2	main/avro/main_avro/avro_remapped_logical_defaults[string-DataModelType.PydanticV2BaseModel-pydantic_v2].remapped_logical_defaults.txt
+[test_avro_strict_remapped_logical_defaults]
+nested-dataclass	main/avro/main_avro/avro_strict_remapped_logical_defaults[nested-dataclass].defaults.txt
+nested-dataclass	main/avro/main_avro/avro_strict_remapped_logical_defaults[nested-dataclass].py
+nested-model	main/avro/main_avro/avro_strict_remapped_logical_defaults[nested-model].defaults.txt
+nested-model	main/avro/main_avro/avro_strict_remapped_logical_defaults[nested-model].py
+out_of_range-dataclass	main/avro/main_avro/avro_strict_remapped_logical_defaults[out_of_range-dataclass].defaults.txt
+out_of_range-dataclass	main/avro/main_avro/avro_strict_remapped_logical_defaults[out_of_range-dataclass].py
+out_of_range-model	main/avro/main_avro/avro_strict_remapped_logical_defaults[out_of_range-model].defaults.txt	= main/avro/main_avro/avro_strict_remapped_logical_defaults[out_of_range-dataclass].defaults.txt
+out_of_range-model	main/avro/main_avro/avro_strict_remapped_logical_defaults[out_of_range-model].py
 [test_avro_temporal_defaults]
 temporal_defaults-api-DataModelType.DataclassesDataclass-dataclass-None	main/avro/main_avro/avro_temporal_defaults[temporal_defaults-api-DataModelType.DataclassesDataclass-dataclass-None].py
 temporal_defaults-api-DataModelType.DataclassesDataclass-dataclass-None	main/avro/main_avro/avro_temporal_defaults[temporal_defaults-api-DataModelType.DataclassesDataclass-dataclass-None].runtime.txt

@@ -517,6 +517,90 @@ def test_avro_remapped_logical_defaults(
 
 
 @pytest.mark.parametrize(
+    "output_model_type",
+    [DataModelType.PydanticV2BaseModel, DataModelType.PydanticV2Dataclass],
+    ids=["model", "dataclass"],
+)
+@pytest.mark.parametrize(
+    ("fixture", "model_name"),
+    [("strict_remapped_logical_defaults", "Stop"), ("invalid_temporal_default_date_max", "Invalid")],
+    ids=["nested", "out_of_range"],
+)
+def test_avro_strict_remapped_logical_defaults(
+    output_file: Path, output_model_type: DataModelType, fixture: str, model_name: str
+) -> None:
+    """Write the value Avro encodes where a Pydantic strict class holds a logical type kept physical.
+
+    ``--type-mappings`` keeps the date, decimal and duration physical and ``--strict-types`` writes them as strict
+    classes. ``StrictInt`` and ``StrictBytes`` take the integer and the bytes as ``int`` and ``bytes`` do: in a field,
+    in the items of a list, the values of a map, the fields of a record default and a named ``fixed``, and also for a
+    date outside Python's range, which only the logical type cannot hold.
+    """
+    run_main_and_assert(
+        input_path=AVRO_DATA_PATH / f"{fixture}.avsc",
+        output_path=output_file,
+        input_file_type="avro",
+        extra_args=[
+            "--target-python-version",
+            "3.10",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+            "--output-model-type",
+            output_model_type.value,
+            "--type-mappings",
+            "date=integer",
+            "decimal=binary",
+            "duration=binary",
+            "--strict-types",
+            "int",
+            "bytes",
+        ],
+        force_exec_validation=True,
+    )
+    with _generated_model(output_file, f"strict_remapped_{fixture}_{output_model_type.name}", model_name) as model:
+        assert_output(f"{model()!r}\n", name="defaults")
+
+
+@pytest.mark.parametrize(
+    "output_model_type",
+    [
+        DataModelType.PydanticV2BaseModel,
+        DataModelType.PydanticV2Dataclass,
+        DataModelType.DataclassesDataclass,
+        DataModelType.MsgspecStruct,
+    ],
+    ids=["pydantic", "pydantic-dataclass", "dataclass", "msgspec"],
+)
+def test_avro_container_override_logical_defaults(output_file: Path, output_model_type: DataModelType) -> None:
+    """Read the items and values of a container that ``--type-overrides`` spells by the types it spells.
+
+    ``list[int]`` and ``dict[str, int]`` over an array and a map of dates take the day counts Avro encodes, as a date
+    field that an ``int`` override replaces does. A date default of a union with an array of dates is read by the date
+    member, which the array beside it does not change.
+    """
+    run_main_and_assert(
+        input_path=AVRO_DATA_PATH / "container_override_logical_defaults.avsc",
+        output_path=output_file,
+        input_file_type="avro",
+        extra_args=[
+            "--target-python-version",
+            "3.10",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+            "--output-model-type",
+            output_model_type.value,
+            "--type-overrides",
+            json.dumps({"Trip.days": "list[int]", "Trip.byName": "dict[str,int]"}),
+        ],
+        force_exec_validation=True,
+    )
+    with _generated_model(output_file, f"container_override_{output_model_type.name}", "Trip") as model:
+        assert_output(f"{model()!r}\n", name="defaults")
+
+
+@pytest.mark.parametrize(
     "case",
     json.loads((AVRO_DATA_PATH / "logical_default_overrides.json").read_text(encoding="utf-8")),
     ids=operator.itemgetter("name"),

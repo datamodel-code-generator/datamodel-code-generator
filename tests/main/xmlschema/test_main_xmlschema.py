@@ -402,6 +402,11 @@ def test_main_xmlschema_temporal_default_moves_to_parentheses_when_its_head_over
             id="pydantic-str-overrides",
         ),
         pytest.param("pydantic_v2.BaseModel", ["--type-mappings", "string+date=string"], id="pydantic-date-mapping"),
+        pytest.param(
+            "pydantic_v2.BaseModel",
+            ["--type-mappings", "string+date=string", "--strict-types", "str"],
+            id="pydantic-strict-date-mapping",
+        ),
     ],
 )
 def test_main_xmlschema_converted_defaults_take_the_type_of_their_field(
@@ -409,8 +414,9 @@ def test_main_xmlschema_converted_defaults_take_the_type_of_their_field(
 ) -> None:
     """Write a date, time, dateTime or dayTimeDuration default in the type its field is written as (#7809).
 
-    A field written as ``str`` (dataclass and msgspec output, a ``str`` type override, a type mapping to ``string``),
-    also as a member of a union without the logical type or as the items of a list, takes the default's text; a field
+    A field written as ``str`` (dataclass and msgspec output, a ``str`` type override, a type mapping to ``string``,
+    also as ``StrictStr`` under ``--strict-types str``), also as a member of a union without the logical type or as the
+    items of a list, takes the default's text; a field
     with a member of the logical type keeps the object (``time | str``). A member that is a type alias reads as the
     type it holds (msgspec ``str | DayCount``). An absent field reads the default, a field the payload sets reads the
     payload.

@@ -33,6 +33,8 @@ pydantic-date-mapping	main/xmlschema/main_xmlschema/converted_defaults_take_the_
 pydantic-date-mapping	main/xmlschema/main_xmlschema/converted_defaults_take_the_type_of_their_field[pydantic-date-mapping].txt
 pydantic-str-overrides	main/xmlschema/main_xmlschema/converted_defaults_take_the_type_of_their_field[pydantic-str-overrides].py
 pydantic-str-overrides	main/xmlschema/main_xmlschema/converted_defaults_take_the_type_of_their_field[pydantic-str-overrides].txt
+pydantic-strict-date-mapping	main/xmlschema/main_xmlschema/converted_defaults_take_the_type_of_their_field[pydantic-strict-date-mapping].py
+pydantic-strict-date-mapping	main/xmlschema/main_xmlschema/converted_defaults_take_the_type_of_their_field[pydantic-strict-date-mapping].txt	= main/xmlschema/main_xmlschema/converted_defaults_take_the_type_of_their_field[pydantic-date-mapping].txt
 [test_main_xmlschema_custom_template_non_finite_raw]
 	main/xmlschema/main_xmlschema/custom_template_non_finite_raw.py
 [test_main_xmlschema_custom_template_non_finite_raw_list]
