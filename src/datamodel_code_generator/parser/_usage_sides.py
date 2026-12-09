@@ -14,8 +14,7 @@ from itertools import chain
 from typing import Final, Literal, NamedTuple, TypeAlias, TypeVar
 
 from datamodel_code_generator._json_pointer import join_pointer
-from datamodel_code_generator._openapi_objects import holds_objects, object_members
-from datamodel_code_generator.parser.openapi_media import ignores_header
+from datamodel_code_generator._openapi_objects import holds_objects, ignores_header, object_members
 from datamodel_code_generator.reference import SchemaLocation
 
 Side: TypeAlias = Literal["request", "response"]

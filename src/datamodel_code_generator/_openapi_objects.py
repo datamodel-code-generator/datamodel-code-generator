@@ -28,6 +28,7 @@ __all__ = [
     "Member",
     "held_schemas",
     "holds_objects",
+    "ignores_header",
     "object_members",
 ]
 
@@ -100,6 +101,15 @@ def holds_objects(role: str) -> bool:
     An example, a link or a security scheme holds none, so no schema is below it.
     """
     return role == "callback" or role in _HOLDERS
+
+
+def ignores_header(name: str) -> bool:
+    """Return whether OpenAPI ignores the header ``name`` of a response or an encoding: ``Content-Type`` is ignored.
+
+    The media type gives the content type, so the api scope records such a header as ignored without resolving it, and
+    the usage-side walk of ``--open-enums responses`` does not read it.
+    """
+    return name.lower() == "content-type"
 
 
 def object_members(node: Mapping[str, YamlValue], role: str) -> Iterator[tuple[tuple[str, ...], YamlValue, str]]:

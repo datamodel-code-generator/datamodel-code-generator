@@ -3,7 +3,7 @@ id = "open-enums-responses"
 category = "new-surface"
 title = "Open the enums only responses reach with --open-enums responses"
 summary = "--open-enums responses opens an enum as all does where only the responses of the operations of an OpenAPI document reach it (the request bodies of webhooks and callbacks count as responses; the operations of paths and webhooks, OpenAPI 3.2 query and additionalOperations included, are read through their references, also into other documents, except the Content-Type headers of responses and encodings, which OpenAPI ignores, and examples and links, which hold no schema; a document that cannot be read, or a schema with a reference that names nothing, is warned about and leaves the enums it may reach closed), and as extensible everywhere else: enums of parameters and request bodies, enums that requests and responses share and enums no operation reaches keep their closed type. Other inputs than OpenAPI are refused, and a directory or list input needs --read-refs-in-their-resources. Without the value the output is unchanged."
-refs = ["#1"]
+refs = ["#7955"]
 surface = ["--open-enums responses"]
 covers = [
     "input_model/config_class.txt",

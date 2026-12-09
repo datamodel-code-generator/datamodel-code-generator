@@ -13,7 +13,7 @@ from typing_extensions import Unpack, override
 
 from datamodel_code_generator._document_reader import descend, string_key
 from datamodel_code_generator._json_pointer import document_part
-from datamodel_code_generator._openapi_objects import COMPONENT_ROLES
+from datamodel_code_generator._openapi_objects import COMPONENT_ROLES, ignores_header
 from datamodel_code_generator._openapi_paths import (
     PATHS_PARAMETERS,
     effective_operation,
@@ -58,7 +58,6 @@ from datamodel_code_generator.parser.openapi_media import (
     MediaOwner,
     encoding_applies,
     encoding_media,
-    ignores_header,
 )
 from datamodel_code_generator.reference import ModelResolver, SchemaLocation
 from datamodel_code_generator.types import DataType  # noqa: TC001 - Public annotations support get_type_hints().

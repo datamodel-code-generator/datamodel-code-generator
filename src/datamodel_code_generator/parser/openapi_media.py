@@ -39,15 +39,6 @@ def parse_media_type(value: str) -> MediaType:
     )
 
 
-def ignores_header(name: str) -> bool:
-    """Return whether OpenAPI ignores the header ``name`` of a response or an encoding: ``Content-Type`` is ignored.
-
-    The media type gives the content type, so the api scope records such a header as ignored without resolving it, and
-    the usage-side walk of ``--open-enums responses`` does not read it.
-    """
-    return name.lower() == "content-type"
-
-
 def encoding_applies(owner: MediaOwner, *, openapi_32: bool) -> bool:
     """Return whether an encoding under ``owner`` applies in the OpenAPI version, before its media type is read."""
     return openapi_32 or owner == "request_body"
