@@ -1,0 +1,29 @@
+[[change]]
+id = "described-alias-of-another-module-written-whole"
+category = "default-fix"
+title = "A described alias of another module is written whole where its name would not resolve"
+summary = "An alias of a model with a description is written `EventRef: TypeAlias = Annotated[\"Event\", Field(..., description=...)]` (msgspec: `Meta(description=...)`) where its module defines the model after it. A hint of another module that named it, `last: a.EventRef | None`, resolved the quoted name in its own module and class, where no `Event` is or a field of that name was found first: the Pydantic dataclass did not build, and the msgspec struct did not decode. Such a hint now writes the alias's whole value with the names unquoted, `Annotated[a.Event, Field(..., description=...)] | None`, as it already did for an alias without a description, also through a list alias and a nullable alias (`Optional[Annotated[a.Event, Meta(...)]]`). The description and the other `Field()` or `Meta()` arguments stay, so the JSON Schema of the model is the one the alias gives. Class names, field names, required-ness and the values of valid data stay the same."
+refs = []
+decision = ["#1"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+covers = [
+    "main/openapi/main_openapi/cross_module_evaluated_alias[described-dataclasses].payloads.txt",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[described-dataclasses]/",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[described-msgspec].payloads.txt",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[described-msgspec]/",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[described-pydantic_v2-dataclass-annotated].payloads.txt",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[described-pydantic_v2-dataclass-annotated]/",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[described-pydantic_v2-dataclass].payloads.txt",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[described-pydantic_v2-dataclass]/",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_cross_module_evaluated_alias_described.yaml].txt",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/openapi/cross_module_evaluated_alias_described.yaml",
+]
+backends = "*"
+options = "*"
+aspects = ["signature"]
