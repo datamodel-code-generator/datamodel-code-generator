@@ -1,0 +1,110 @@
+[[change]]
+id = "fix-internal-cycle-rebuild"
+category = "default-fix"
+title = "A class another module imports is rebuilt at the end of its module"
+summary = "Pydantic v2 BaseModel output of more than one module (a directory output, and the merged `_internal` module of an import cycle) now calls `model_rebuild()` at the end of a module for each class that names a model the module writes after it, or names itself through a `type` statement. Such a class stayed incomplete after import, and a class of another module that used it completed it from that module's names, where a class with the name of the later model took its place: `shipping.Order` read the `lastOrder` of a `Customer` as itself and rejected valid payloads. Single-module output does not change: Pydantic completes those classes from their own module on first use."
+refs = ["#7948"]
+decision = ["#7948"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+affects = { output_model_types = ["pydantic_v2.BaseModel"] }
+covers = [
+    "main/exec_validation/openapi_modular_relative_output_exec_current_version.tree/",
+    "main/jsonschema/main_jsonschema/allof_final_scoped_aliases_modular[api]/",
+    "main/jsonschema/main_jsonschema/allof_final_scoped_aliases_modular[cli]/",
+    "main/jsonschema/main_jsonschema/forwarded_class_beside_loaded_submodule[pydantic_v2.BaseModel]/",
+    "main/jsonschema/main_jsonschema/forwarded_class_read_outside_cycle[directory-all-exports-children]/",
+    "main/jsonschema/main_jsonschema/forwarded_class_read_outside_cycle[directory-treat-dot-as-module]/",
+    "main/jsonschema/main_jsonschema/forwarded_class_read_outside_cycle[directory]/",
+    "main/jsonschema/main_jsonschema/main_emit_model_metadata_preserves_source_ref_for_internal_modules/",
+    "main/jsonschema/main_jsonschema/main_external_files_in_directory_collapse_keeps_import_aliases/",
+    "main/jsonschema/main_jsonschema/main_generate_from_directory/",
+    "main/jsonschema/main_jsonschema/main_nested_directory/",
+    "main/jsonschema/main_jsonschema/main_use_generic_base_class_circular/",
+    "main/jsonschema/main_jsonschema/main_use_union_operator/",
+    "main/jsonschema/main_jsonschema/nullable_map_value_reuse_tree/",
+    "main/jsonschema/main_jsonschema/reuse_tree_single_first_root_validation[False-True-mutual-api]/",
+    "main/jsonschema/main_jsonschema/reuse_tree_single_first_root_validation[False-True-mutual-cli]/",
+    "main/jsonschema/main_jsonschema/reuse_tree_single_first_root_validation[True-True-mutual-api]/",
+    "main/jsonschema/main_jsonschema/reuse_tree_single_first_root_validation[True-True-mutual-cli]/",
+    "main/jsonschema/main_jsonschema/submodule_hidden_by_package[class-root-cycle]/",
+    "main/jsonschema/object_maps/schema_validators_moved_rule_alias[internal-module]/",
+    "main/jsonschema/object_maps/schema_validators_rule_type_module_cycle[class]/",
+    "main/jsonschema/object_maps/schema_validators_rule_type_module_cycle[use-type-alias]/",
+    "main/main_general/all_exports_scope_children/",
+    "main/main_general/all_exports_scope_children_with_docstring_header/",
+    "main/main_general/all_exports_scope_recursive_collision_avoided_by_renaming/",
+    "main/main_general/all_exports_scope_recursive_with_collision/",
+    "main/main_general/all_exports_scope_recursive_with_full_prefix/",
+    "main/main_general/check_directory_extra_file/",
+    "main/main_general/check_directory_file_differs/",
+    "main/main_general/check_directory_file_undecodable/",
+    "main/main_general/check_directory_ignores_pycache.tree/",
+    "main/main_general/check_directory_matches.tree/",
+    "main/main_general/check_directory_missing_file/",
+    "main/main_general/format_code_fallback_on_error_init_exports/",
+    "main/main_general/generate_modular_stdout_and_directory_match_fixture.tree/",
+    "main/main_general/generate_multi_module_pydantic_ruff_defaults_to_runtime_imports/",
+    "main/main_general/no_use_type_checking_imports.tree/",
+    "main/main_general/ruff_formats_directory_written_in_another_encoding[latin-1-check-format]/",
+    "main/main_general/ruff_formats_directory_written_in_another_encoding[latin-1-format]/",
+    "main/main_general/ruff_formats_directory_written_in_another_encoding[utf-16-format]/",
+    "main/main_general/type_checking_imports_default_to_runtime_imports_for_modular_pydantic_ruff.tree/",
+    "main/main_general/use_type_checking_imports_for_multi_module_pydantic_ruff/",
+    "main/openapi/circular_imports_package_modules/circular_imports_exports_scope_module_below_package[children]/",
+    "main/openapi/circular_imports_package_modules/circular_imports_exports_scope_module_below_package[recursive]/",
+    "main/openapi/circular_imports_package_modules/circular_imports_module_below_package[default]/",
+    "main/openapi/circular_imports_package_modules/circular_imports_module_below_package[full-path]/",
+    "main/openapi/circular_imports_package_modules/circular_imports_nested_cycle_below_package/",
+    "main/openapi/main_openapi/circular_imports_class_conflict/",
+    "main/openapi/main_openapi/circular_imports_pattern_properties_ref/",
+    "main/openapi/main_openapi/circular_imports_stripe_like/",
+    "main/openapi/main_openapi/circular_imports_with_inheritance/",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[pydantic_v2]/",
+    "main/openapi/main_openapi/include_info_version_modular/",
+    "main/openapi/main_openapi/internal_cycle_rebuilds_forward_class[inherit]/",
+    "main/openapi/main_openapi/internal_cycle_rebuilds_forward_class[issue]/",
+    "main/openapi/main_openapi/internal_cycle_rebuilds_forward_class[node]/",
+    "main/openapi/main_openapi/internal_cycle_rebuilds_forward_class[root]/",
+    "main/openapi/main_openapi/main_generate_custom_class_name_generator_modular/",
+    "main/openapi/main_openapi/main_modular/",
+    "main/openapi/main_openapi/main_modular_reuse_model/",
+    "main/openapi/main_openapi/main_modular_treat_dot_as_module_keeps_subpackage_initializer/",
+    "main/openapi/main_openapi/main_strict_dotted_module_names_keeps_valid_modules/",
+    "main/openapi/main_openapi/main_use_generic_container_types/",
+    "main/openapi/main_openapi/main_use_generic_container_types_standard_collections/",
+    "main/openapi/main_openapi/main_use_standard_collections/",
+    "main/openapi/main_openapi/nullable_map_value_import_cycle/",
+    "main/openapi/main_openapi/nullable_map_value_import_cycle_reuse_model[cycle-reuse]/",
+    "main/openapi/main_openapi/nullable_map_values_untyped_modules[cycle-collapse-root-models-reuse-tree]/",
+    "main/openapi/main_openapi/nullable_map_values_untyped_modules[cycle-reuse]/",
+    "main/openapi/main_openapi/reuse_model_cross_module_users[modules-pydantic_v2]/",
+    "main/openapi/main_openapi/reuse_scope_tree_imports[cross-module-users-pydantic_v2]/",
+    "main/openapi/main_openapi/reuse_scope_tree_imports[modular-pydantic_v2]/",
+    "main/untrusted_input/directory[released]/",
+    "main/untrusted_input/directory[untrusted]/",
+    "parser/openapi/parser_parse_modular_pydantic_v2_ruff_keeps_runtime_imports/",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_circular_imports_forward_class_first.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_circular_imports_forward_class_inherited.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_circular_imports_forward_class_through_root.yaml].txt",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_circular_imports_type_statement_cycle.yaml].txt",
+]
+
+[[change.cells]]
+input = ["tests/data/openapi/circular_imports_forward_class_first.yaml"]
+backends = ["pydantic_v2.BaseModel"]
+options = "*"
+aspects = ["payload-verdict", "parsed-value"]
+
+[[change.cells]]
+input = ["tests/data/openapi/circular_imports_forward_class_inherited.yaml"]
+backends = ["pydantic_v2.BaseModel"]
+options = "*"
+aspects = ["payload-verdict", "parsed-value"]
+
+[[change.cells]]
+input = ["tests/data/openapi/circular_imports_forward_class_through_root.yaml"]
+backends = ["pydantic_v2.BaseModel"]
+options = "*"
+aspects = ["payload-verdict", "parsed-value"]

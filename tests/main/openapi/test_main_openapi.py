@@ -2213,7 +2213,7 @@ _ORDER_OF_CUSTOMER = {"trackingNumber": "t", "customer": {"name": "A", "lastOrde
     ],
 )
 def test_internal_cycle_rebuilds_forward_class(
-    output_dir: Path, input_name: str, args: tuple[str, ...], module: str, model: str, data: dict[str, Any]
+    output_dir: Path, input_name: str, args: tuple[str, ...], module: str, model: str, data: dict[str, object]
 ) -> None:
     """The merged module of a cycle rebuilds each class that names a class it defines later (#7948).
 
