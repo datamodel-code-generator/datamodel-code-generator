@@ -32,10 +32,7 @@ components:
             content:
               application/json:
                 schema:
-                  type: object
-                  properties:
-                    note:
-                      type: string
+                  $ref: 'api.yaml#/components/schemas/Note'
           responses:
             '200':
               description: Done.

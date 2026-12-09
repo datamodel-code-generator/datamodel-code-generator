@@ -10,9 +10,11 @@ input document (``OpenAPIParser.parse_raw``).
 from __future__ import annotations
 
 from collections.abc import Callable, Hashable, Iterable, Iterator, Mapping
-from typing import Final, Literal, TypeAlias, TypeVar
+from itertools import chain
+from typing import Final, Literal, NamedTuple, TypeAlias, TypeVar
 
-from datamodel_code_generator._openapi_paths import OPERATION_METHODS
+from datamodel_code_generator._json_pointer import join_pointer
+from datamodel_code_generator._openapi_objects import object_members
 from datamodel_code_generator.reference import SchemaLocation
 
 Side: TypeAlias = Literal["request", "response"]
@@ -21,8 +23,8 @@ UsageSides: TypeAlias = Mapping[SchemaLocation, frozenset[Side]]
 _K = TypeVar("_K", bound=Hashable)
 
 _RESPONSE_ONLY: Final[frozenset[Side]] = frozenset({"response"})
-_SKIPPED_KEYS: Final = frozenset({"example", "examples", "links"})
-"""The keys of an operation that hold values, not schemas or objects holding schemas."""
+_SIDE_ROLES: Final = frozenset({"parameter", "requestBody", "response"})
+"""The roles of the members of a path item or an operation whose objects decide the side of what they hold."""
 
 
 def reached_sides(
@@ -56,82 +58,67 @@ def response_only(sides: UsageSides, location: SchemaLocation | None) -> bool:
     return found == _RESPONSE_ONLY
 
 
-Resolve: TypeAlias = Callable[[str], "tuple[tuple[str, ...], object] | None"]
-"""Find the tokens and the value a ``$ref`` of the document names, None where it names another document."""
+class _Reading(NamedTuple):
+    """How the walk reads an object: its side, whether the API calls its operation, the references on the way down.
+
+    The side is None above the members that decide it; ``flipped`` reads an operation the API calls; each reference
+    followed on the way down is kept with that flag.
+    """
+
+    side: Side | None
+    flipped: bool
+    followed: frozenset[tuple[str, bool]]
+
+    def below(self, member: str) -> _Reading:
+        """Return the reading of an object of the role ``member`` that an object read so holds."""
+        if member == "callback":
+            return self._replace(flipped=not self.flipped)
+        if self.side is None and member in _SIDE_ROLES:
+            return self._replace(side="response" if (member == "response") is not self.flipped else "request")
+        return self
+
+
+Root: TypeAlias = "tuple[str | None, Mapping[str, object], Side]"
+"""The key of a schema an operation sends or receives (None where it is unknown), the schema and the side."""
+Follow: TypeAlias = Callable[[str, str], "tuple[str, object] | None"]
+"""Find the key and the value of the object of a role that a ``$ref`` names, None where it cannot be read."""
+Operations: TypeAlias = Callable[[Mapping[str, object], str], Iterable[tuple[tuple[str, ...], object]]]
+"""Find the tokens and the operation of each field of the path item at a key that holds an operation."""
 
 
 def path_item_schema_roots(
-    item: object, tokens: tuple[str, ...], *, flipped: bool, resolve: Resolve
-) -> Iterator[tuple[tuple[str, ...] | None, Mapping[str, object], Side]]:
-    """Yield the tokens, the object and the side of each schema the path item at ``tokens`` sends or receives.
+    item: object, at: str, *, flipped: bool, follow: Follow, operations: Operations
+) -> Iterator[Root]:
+    """Yield the key, the object and the side of each schema the path item at the key ``at`` sends or receives.
 
-    Its parameters and those of each of its operations are read. A path item that is a ``$ref`` is read where
-    ``resolve`` finds it; one it cannot find yields None tokens and an empty object on the request side, an unknown
-    root that leaves every side unknown.
+    ``flipped`` reads a webhook, which the API calls. The fields of a path item that hold operations are those
+    ``operations`` finds; every other object holds what ``object_members`` reads for its role, so the members of a
+    callback are path items read flipped once more. A ``$ref`` of an object that is no schema is read where ``follow``
+    finds it, once on each way down for each reading, flipped or not (a callback that declares itself is read twice);
+    one it cannot find is an unknown root: of its side, or of the request side for a path item or callback, whose
+    operations may send anything.
     """
-    if (found := _followed(item, tokens, resolve)) is None:
-        yield None, {}, "request"
-        return
-    tokens, item = found
-    if not isinstance(item, dict):
-        return
-    if "parameters" in item:
-        yield from _operation_schema_roots({"parameters": item["parameters"]}, tokens, flipped=flipped, resolve=resolve)
-    for method, operation in item.items():
-        if method in OPERATION_METHODS and isinstance(operation, dict):
-            yield from _operation_schema_roots(operation, (*tokens, method), flipped=flipped, resolve=resolve)
 
+    def roots(value: object, at: str, role: str, reading: _Reading) -> Iterator[Root]:
+        if not isinstance(value, dict):
+            return
+        side = reading.side or "request"
+        if role == "schema":
+            yield at, value, side
+            return
+        if isinstance(ref := value.get("$ref"), str):
+            if (target := follow(ref, role)) is None:
+                yield None, {}, side
+            elif (found := (target[0], reading.flipped)) not in reading.followed:
+                yield from roots(target[1], target[0], role, reading._replace(followed=reading.followed | {found}))
+            return
+        members: Iterable[tuple[tuple[str, ...], object, str]] = object_members(value, role)
+        if role == "pathItem":
+            parameters = ((path, child, member) for path, child, member in members if member == "parameter")
+            members = chain(
+                parameters, ((tokens, operation, "operation") for tokens, operation in operations(value, at))
+            )
+        for path, child, member in members:
+            yield from roots(child, f"{at}{join_pointer(path)}", member, reading.below(member))
 
-def _operation_schema_roots(
-    operation: Mapping[str, object], tokens: tuple[str, ...], *, flipped: bool, resolve: Resolve
-) -> Iterator[tuple[tuple[str, ...] | None, Mapping[str, object], Side]]:
-    """Yield the tokens, the object and the side of each schema an operation at ``tokens`` sends or receives.
-
-    ``flipped`` reads a webhook or callback operation, which the API calls. A ``$ref`` of an object that is no schema
-    (a parameter, request body, response or header) is read where ``resolve`` finds it; one it cannot find yields
-    None tokens and an empty object, an unknown root of its side. The path items of its ``callbacks`` are read flipped
-    once more.
-    """
-    for key, value in operation.items():
-        match key:
-            case "parameters" | "requestBody" | "responses":
-                side: Side = "request" if (key != "responses") is not flipped else "response"
-                yield from ((found, schema, side) for found, schema in _schemas_in(value, (*tokens, key), resolve))
-            case "callbacks" if isinstance(value, dict):
-                for name, callback in value.items():
-                    if (found := _followed(callback, (*tokens, key, name), resolve)) is None:
-                        yield None, {}, "request"
-                        continue
-                    callback_tokens, callback_object = found
-                    for expression, item in callback_object.items() if isinstance(callback_object, dict) else ():
-                        yield from path_item_schema_roots(
-                            item, (*callback_tokens, expression), flipped=not flipped, resolve=resolve
-                        )
-
-
-def _followed(value: object, tokens: tuple[str, ...], resolve: Resolve) -> tuple[tuple[str, ...], object] | None:
-    """Return the tokens and the value of an object, or of the object its ``$ref`` names; None where none is found."""
-    if isinstance(value, dict) and isinstance(ref := value.get("$ref"), str):
-        return resolve(ref)
-    return tokens, value
-
-
-def _schemas_in(
-    value: object, tokens: tuple[str, ...], resolve: Resolve
-) -> Iterator[tuple[tuple[str, ...] | None, Mapping[str, object]]]:
-    """Yield the tokens and the object of every ``schema`` below a value, following the ``$ref`` of other objects."""
-    match value:
-        case {"$ref": str(ref)}:
-            if (target := resolve(ref)) is None:
-                yield None, {}
-            else:
-                yield from _schemas_in(target[1], target[0], resolve)
-        case dict():
-            for key, item in value.items():
-                if key == "schema" and isinstance(item, dict):
-                    yield (*tokens, key), item
-                elif key not in _SKIPPED_KEYS:
-                    yield from _schemas_in(item, (*tokens, str(key)), resolve)
-        case list():
-            for index, item in enumerate(value):
-                yield from _schemas_in(item, (*tokens, str(index)), resolve)
+    return roots(item, at, "pathItem", _Reading(None, flipped=flipped, followed=frozenset()))

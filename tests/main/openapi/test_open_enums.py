@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import pytest
 
@@ -140,9 +140,12 @@ not read: such a schema has no `enum`, so its field is already a plain `str`.
 `responses` opens an enum as `all` does where only the responses of the operations of an OpenAPI document reach it,
 and as `extensible` everywhere else: a client accepts a value the API adds to a response, while the values it sends
 keep their closed type. Parameters and request bodies are requests; the request bodies of webhooks and callbacks are
-responses, since the API sends them. An enum that requests and responses share, or that no operation reaches, opens
-only where its schema marks it open. Only an OpenAPI input has operations, so other inputs are refused; a directory
-or list input also needs `--read-refs-in-their-resources`, which reads every document before the first is parsed.
+responses, since the API sends them. The operations are those of `paths` and `webhooks`, with the `query` and
+`additionalOperations` of OpenAPI 3.2, read through the references their objects hold, also into other documents; where
+such a document cannot be read, the run warns and the enums its object may reach stay closed, every enum where a
+request may send it. An enum that requests and responses share, or that no operation reaches, opens only where its
+schema marks it open. Only an OpenAPI input has operations, so other inputs are refused; a directory or list input
+also needs `--read-refs-in-their-resources`, which reads every document before the first is parsed.
 
 An open enum is written as `Literal[...]` joined with the type of its schema, `Literal['queued', 'done'] | str`, where
 `--enum-field-as-literal all` writes a `Literal`: a listed value parses as itself, as from that `Literal`, and any other
@@ -527,11 +530,11 @@ def test_open_enums_responses(output_file: Path, option_set: str) -> None:
     )
 
 
-def test_open_enums_responses_unknown_in_another_document(output_file: Path) -> None:
-    """Open no enum where a path item, request body or callback of another document may send it.
+def test_open_enums_responses_operations_in_another_document(output_file: Path) -> None:
+    """Read the path item, request body and callback that the operations name in another document.
 
-    The walk reads only the document it starts from: ``Status`` is reached from a response there, but the path item
-    of ``shared.yaml`` sends it, so it stays closed.
+    The path item of ``shared.yaml`` sends ``Status``, which a response of ``api.yaml`` receives, so it stays closed;
+    the callback of ``shared.yaml`` is called by the API, so ``Note``, its request body, is a response and opens.
     """
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "open_enums_responses_unknown" / "api.yaml",
@@ -539,6 +542,68 @@ def test_open_enums_responses_unknown_in_another_document(output_file: Path) -> 
         input_file_type="openapi",
         extra_args=[*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
     )
+
+
+def test_open_enums_responses_split_specification(output_file: Path) -> None:
+    """Read the operations of a specification split into files, each reference in the document that holds it.
+
+    ``/pets`` is a path item file: its response opens ``status`` of ``Pet``, its inline request body sends ``Size``.
+    ``Sort`` is sent by a parameter of ``parameters.yaml`` and ``Region`` by the parameters of every path, so both stay
+    closed although ``OrderPage``, a response, holds them.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "open_enums_responses_split" / "api.yaml",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+    )
+
+
+def test_open_enums_responses_query_operations(output_file: Path) -> None:
+    """Read the ``query`` operation and the ``additionalOperations`` of an OpenAPI 3.2 path item as requests.
+
+    The QUERY request body sends ``OrderState`` and the PURGE parameter ``Reason``: both stay closed although the
+    responses hold them, and ``channel``, which only responses hold, opens. The callback ``OnReady`` declares itself:
+    the API sends ``Notice`` to the client, which sends it back in the callback the callback declares, so it stays
+    closed.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "open_enums_responses_query.yaml",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+    )
+
+
+def test_open_enums_responses_refuses_fixed_method_in_additional_operations() -> None:
+    """Refuse an ``additionalOperations`` entry named like a fixed method, as the api scope does."""
+    with pytest.raises(Error, match="fixed methods cannot appear in additionalOperations"):
+        generate(
+            "openapi: 3.2.0\n"
+            "info: {title: Orders, version: 1.0.0}\n"
+            "paths:\n"
+            "  /orders:\n"
+            "    additionalOperations:\n"
+            "      GET: {responses: {'200': {description: The orders.}}}\n"
+            "components:\n"
+            "  schemas:\n"
+            "    State: {type: string, enum: [open, shipped]}\n",
+            input_file_type=InputFileType.OpenAPI,
+            open_enums=OpenEnums.Responses,
+        )
+
+
+def test_open_enums_responses_unreadable_path_item(output_file: Path) -> None:
+    """Open no enum where a path item is in a document that cannot be read, and warn once for its reference."""
+    with pytest.warns(
+        DanglingRefWarning, match=r"cannot read the pathItem 'archive\.yaml#/components/pathItems/Archive'"
+    ):
+        run_main_and_assert(
+            input_path=OPEN_API_DATA_PATH / "open_enums_responses_unreadable" / "path_items.yaml",
+            output_path=output_file,
+            input_file_type="openapi",
+            extra_args=[*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+        )
 
 
 def test_open_enums_responses_unreadable_references(output_file: Path) -> None:
@@ -570,7 +635,7 @@ def test_open_enums_responses_unreadable_references(output_file: Path) -> None:
 
 @pytest.mark.parametrize("input_file_type", ["jsonschema", "graphql"])
 def test_open_enums_responses_refused_for_jsonschema(
-    output_file: Path, capsys: pytest.CaptureFixture[str], input_file_type: str
+    output_file: Path, capsys: pytest.CaptureFixture[str], input_file_type: Literal["jsonschema", "graphql"]
 ) -> None:
     """Refuse ``--open-enums responses`` for an input without operations, naming its type."""
     run_main_and_assert(

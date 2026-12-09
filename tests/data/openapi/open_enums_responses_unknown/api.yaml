@@ -32,3 +32,9 @@ components:
         state:
           type: string
           enum: [up, down]
+    Note:
+      type: object
+      properties:
+        level:
+          type: string
+          enum: [info, error]
