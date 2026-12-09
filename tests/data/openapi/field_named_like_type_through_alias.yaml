@@ -1,0 +1,23 @@
+openapi: 3.1.0
+info:
+  title: Events
+  version: 1.0.0
+paths: {}
+components:
+  schemas:
+    EventRef:
+      $ref: '#/components/schemas/Event'
+      description: The event.
+    Event:
+      type: object
+      properties:
+        parent:
+          $ref: '#/components/schemas/EventRef'
+    Log:
+      type: object
+      properties:
+        Event:
+          type: string
+          default: x
+        last:
+          $ref: '#/components/schemas/EventRef'
