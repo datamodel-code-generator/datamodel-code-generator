@@ -1,0 +1,30 @@
+openapi: 3.1.0
+info:
+  title: A request body schema with a reference to an anchor that no schema declares
+  version: "1"
+paths:
+  /orders:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                count:
+                  $ref: '#count'
+      responses:
+        "201":
+          description: The order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+components:
+  schemas:
+    Order:
+      type: object
+      properties:
+        state:
+          type: string
+          enum: [open, shipped]

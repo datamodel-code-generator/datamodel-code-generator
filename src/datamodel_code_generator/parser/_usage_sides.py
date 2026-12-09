@@ -14,7 +14,8 @@ from itertools import chain
 from typing import Final, Literal, NamedTuple, TypeAlias, TypeVar
 
 from datamodel_code_generator._json_pointer import join_pointer
-from datamodel_code_generator._openapi_objects import object_members
+from datamodel_code_generator._openapi_objects import holds_objects, object_members
+from datamodel_code_generator.parser.openapi_media import ignores_header
 from datamodel_code_generator.reference import SchemaLocation
 
 Side: TypeAlias = Literal["request", "response"]
@@ -59,15 +60,16 @@ def response_only(sides: UsageSides, location: SchemaLocation | None) -> bool:
 
 
 class _Reading(NamedTuple):
-    """How the walk reads an object: its side, whether the API calls its operation, the references on the way down.
+    """How the walk reads an object: its side, whether the API calls its operation, what it read on the way down.
 
-    The side is None above the members that decide it; ``flipped`` reads an operation the API calls; each reference
-    followed on the way down is kept with that flag.
+    The side is None above the members that decide it; ``flipped`` reads an operation the API calls; the key of each
+    reference followed and the identity of each object read on the way down are kept with that flag.
     """
 
     side: Side | None
     flipped: bool
     followed: frozenset[tuple[str, bool]]
+    holding: frozenset[tuple[int, bool]]
 
     def below(self, member: str) -> _Reading:
         """Return the reading of an object of the role ``member`` that an object read so holds."""
@@ -93,10 +95,13 @@ def path_item_schema_roots(
 
     ``flipped`` reads a webhook, which the API calls. The fields of a path item that hold operations are those
     ``operations`` finds; every other object holds what ``object_members`` reads for its role, so the members of a
-    callback are path items read flipped once more. A ``$ref`` of an object that is no schema is read where ``follow``
+    callback are path items read flipped once more. A header OpenAPI ignores (``ignores_header``) is neither sent nor
+    received, and an object of a role that holds no objects (``holds_objects``, an example or a link) holds no schema:
+    neither is read, nor the reference it may be. A ``$ref`` of an object that is no schema is read where ``follow``
     finds it, once on each way down for each reading, flipped or not (a callback that declares itself is read twice);
     one it cannot find is an unknown root: of its side, or of the request side for a path item or callback, whose
-    operations may send anything.
+    operations may send anything. An object that holds itself (a YAML alias) is read so too, as ``held_schemas`` does
+    not descend into it again.
     """
 
     def roots(value: object, at: str, role: str, reading: _Reading) -> Iterator[Root]:
@@ -106,6 +111,11 @@ def path_item_schema_roots(
         if role == "schema":
             yield at, value, side
             return
+        if not holds_objects(role):
+            return
+        if (held := (id(value), reading.flipped)) in reading.holding:
+            return
+        reading = reading._replace(holding=reading.holding | {held})
         if isinstance(ref := value.get("$ref"), str):
             if (target := follow(ref, role)) is None:
                 yield None, {}, side
@@ -119,6 +129,7 @@ def path_item_schema_roots(
                 parameters, ((tokens, operation, "operation") for tokens, operation in operations(value, at))
             )
         for path, child, member in members:
-            yield from roots(child, f"{at}{join_pointer(path)}", member, reading.below(member))
+            if member != "header" or not ignores_header(path[-1]):
+                yield from roots(child, f"{at}{join_pointer(path)}", member, reading.below(member))
 
-    return roots(item, at, "pathItem", _Reading(None, flipped=flipped, followed=frozenset()))
+    return roots(item, at, "pathItem", _Reading(None, flipped=flipped, followed=frozenset(), holding=frozenset()))

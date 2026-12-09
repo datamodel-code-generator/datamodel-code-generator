@@ -58,6 +58,7 @@ from datamodel_code_generator.parser.openapi_media import (
     MediaOwner,
     encoding_applies,
     encoding_media,
+    ignores_header,
 )
 from datamodel_code_generator.reference import ModelResolver, SchemaLocation
 from datamodel_code_generator.types import DataType  # noqa: TC001 - Public annotations support get_type_hints().
@@ -983,8 +984,8 @@ class ApiOpenAPIParser(OpenAPIParser):
         owner: MediaOwner,
         media: str | None = None,
     ) -> bool:
-        """Return whether header ``key`` of ``holder`` at ``path`` is ``Content-Type``, which is recorded as ignored."""
-        if self._key_name(headers, key, path, "header name").lower() != "content-type":
+        """Return whether header ``key`` of ``holder`` at ``path`` is ignored (``ignores_header``), recorded so."""
+        if not ignores_header(self._key_name(headers, key, path, "header name")):
             return False
         declaration = self._declared(holder).child("headers", key)
         self._ignore_declaration(declaration, "oas_header_ignored", owner, media=media, wire_name=key)

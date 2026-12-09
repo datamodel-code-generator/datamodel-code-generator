@@ -21,7 +21,15 @@ if TYPE_CHECKING:
 
     from datamodel_code_generator._source import YamlValue
 
-__all__ = ["COMPONENT_KINDS", "COMPONENT_ROLES", "OBJECT_MEMBERS", "Member", "held_schemas", "object_members"]
+__all__ = [
+    "COMPONENT_KINDS",
+    "COMPONENT_ROLES",
+    "OBJECT_MEMBERS",
+    "Member",
+    "held_schemas",
+    "holds_objects",
+    "object_members",
+]
 
 Member: TypeAlias = "tuple[str, str]"
 """How a member holds objects (``one``, ``list`` or ``map``) and their role."""
@@ -84,6 +92,14 @@ _HOLDERS: Final[Mapping[str, Mapping[str, Member]]] = {
     "components": {kind: ("map", role) for kind, role in COMPONENT_ROLES.items()},
 }
 _CALLBACK_MEMBER: Final[Member] = ("one", "pathItem")
+
+
+def holds_objects(role: str) -> bool:
+    """Return whether an object of ``role`` has members that hold other objects (``object_members``).
+
+    An example, a link or a security scheme holds none, so no schema is below it.
+    """
+    return role == "callback" or role in _HOLDERS
 
 
 def object_members(node: Mapping[str, YamlValue], role: str) -> Iterator[tuple[tuple[str, ...], YamlValue, str]]:

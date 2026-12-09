@@ -633,6 +633,52 @@ def test_open_enums_responses_unreadable_references(output_file: Path) -> None:
         )
 
 
+def test_open_enums_responses_reads_no_ignored_header_example_or_link(output_file: Path) -> None:
+    """Read no ``Content-Type`` header of a response or an encoding, which OpenAPI ignores, nor an example or a link.
+
+    The encoding header, the example and the link name documents that are not there and are not read, so nothing
+    warns and ``State``, which only a response holds, opens; ``Charset``, held only by the ignored ``content-type``
+    response header, is neither side and stays closed.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "open_enums_responses_unread_objects.yaml",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+    )
+
+
+def test_open_enums_responses_request_schema_with_unresolved_anchor(output_file: Path) -> None:
+    """Open no enum where a request body schema has a reference the walk cannot resolve, and warn once for it.
+
+    The parse of the default scope does not read the request body, so the run generates; what the reference names is
+    unknown, so ``State``, which only a response holds, stays closed.
+    """
+    with pytest.warns(DanglingRefWarning, match=r"cannot read the schema .*Unresolved \$id reference '#count'"):
+        run_main_and_assert(
+            input_path=OPEN_API_DATA_PATH / "open_enums_responses_unresolved_anchor.yaml",
+            output_path=output_file,
+            input_file_type="openapi",
+            extra_args=[*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+        )
+
+
+def test_open_enums_responses_path_item_that_holds_itself(output_file: Path) -> None:
+    """Read a path item that a callback of its own operation holds again through a YAML alias once on each way down."""
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "anchor_object_documents" / "held_by_cyclic_path_item" / "api.yaml",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[
+            *COMMON,
+            "--open-enums",
+            "responses",
+            *("--openapi-scopes", "schemas", "paths", "parameters"),
+            *("--output-model-type", "pydantic_v2.BaseModel"),
+        ],
+    )
+
+
 @pytest.mark.parametrize("input_file_type", ["jsonschema", "graphql"])
 def test_open_enums_responses_refused_for_jsonschema(
     output_file: Path, capsys: pytest.CaptureFixture[str], input_file_type: Literal["jsonschema", "graphql"]

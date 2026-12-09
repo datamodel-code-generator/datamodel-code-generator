@@ -72,8 +72,14 @@ typeddict	main/openapi/open_enums/responses[typeddict].py
 	main/openapi/open_enums/responses_directory/
 [test_open_enums_responses_operations_in_another_document]
 	main/openapi/open_enums/responses_operations_in_another_document.py
+[test_open_enums_responses_path_item_that_holds_itself]
+	main/openapi/open_enums/responses_path_item_that_holds_itself.py
 [test_open_enums_responses_query_operations]
 	main/openapi/open_enums/responses_query_operations.py
+[test_open_enums_responses_reads_no_ignored_header_example_or_link]
+	main/openapi/open_enums/responses_reads_no_ignored_header_example_or_link.py
+[test_open_enums_responses_request_schema_with_unresolved_anchor]
+	main/openapi/open_enums/responses_request_schema_with_unresolved_anchor.py
 [test_open_enums_responses_split_specification]
 	main/openapi/open_enums/responses_split_specification.py
 [test_open_enums_responses_unreadable_path_item]

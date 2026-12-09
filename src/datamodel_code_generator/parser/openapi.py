@@ -1667,11 +1667,13 @@ class OpenAPIParser(JsonSchemaParser):
         (``_usage_side_roots``) follows what a model types (``typed_children_of_key``) and the subtypes a discriminator
         links to it, also into the schemas of another document. A root on the request side that has no key, below a
         reference the walk cannot read (``_usage_side_target``), leaves every side unknown: no schema is then reached
-        from responses only.
+        from responses only. So does a schema on the request side whose children the walk cannot read (a reference in
+        it names no schema, which only a parse that reads the schema refuses); each such schema warns once.
         """
         roots: list[tuple[str, Side]] = []
         unknown: set[Side] = set()
-        follow = partial(self._usage_side_target, set())
+        unread: set[str] = set()
+        follow = partial(self._usage_side_target, unread)
         for specification in specifications:
             self._collect_discriminator_document(specification)
             for key, side in self._usage_side_roots(specification, follow):
@@ -1682,22 +1684,33 @@ class OpenAPIParser(JsonSchemaParser):
         if "request" in unknown:
             return {}
 
+        unread_schemas: set[str] = set()
+
         def children(key: str) -> Iterator[str]:
             try:
                 schema = self._load_inherited_schema_object(key)
             except (Error, OSError):
                 return
             yield from self._discriminator_subtypes.get(key, ())
-            for child in _rw_split.typed_children_of_key(self, schema, key):
-                if (reference := child.reference) is None:
-                    continue
-                if child.position == "key":
-                    yield reference
-                elif child.position == "ref" and (nested := self._resolve_rw_model_reference(reference, key)):
-                    yield nested
+            found: list[str] = []
+            try:
+                for child in _rw_split.typed_children_of_key(self, schema, key):
+                    if (reference := child.reference) is None:
+                        continue
+                    if child.position == "key":
+                        found.append(reference)
+                    elif child.position == "ref" and (nested := self._resolve_rw_model_reference(reference, key)):
+                        found.append(nested)
+            except (Error, OSError) as error:
+                self._warn_unread_usage_side(unread, "schema", key, error)
+                unread_schemas.add(key)
+            yield from found
 
+        reached = reached_sides(roots, children)
+        if any("request" in reached[key] for key in unread_schemas):
+            return {}
         sides: dict[SchemaLocation, frozenset[Side]] = {}
-        for key, found_sides in reached_sides(roots, children).items():
+        for key, found_sides in reached.items():
             try:
                 location = self._load_inherited_schema_object(key).schema_location
             except (Error, OSError):
@@ -1747,14 +1760,19 @@ class OpenAPIParser(JsonSchemaParser):
         try:
             return self._ref_path(ref), self.get_ref_model(ref, role)
         except (Error, OSError) as error:
-            if ref not in unread:
-                unread.add(ref)
-                warn_at_parse_caller(
-                    f"--open-enums responses cannot read the {role} {stable_repr(redact_reference(ref))} ({error}). "
-                    "The enums it may reach stay closed; where a request may send it, every enum does.",
-                    DanglingRefWarning,
-                )
+            self._warn_unread_usage_side(unread, role, ref, error)
             return None
+
+    @staticmethod
+    def _warn_unread_usage_side(unread: set[str], role: str, ref: str, error: Exception) -> None:
+        """Warn once (``unread``) that the walk of ``--open-enums responses`` cannot read the object of a reference."""
+        if ref not in unread:
+            unread.add(ref)
+            warn_at_parse_caller(
+                f"--open-enums responses cannot read the {role} {stable_repr(redact_reference(ref))} ({error}). "
+                "The enums it may reach stay closed; where a request may send it, every enum does.",
+                DanglingRefWarning,
+            )
 
     def _path_item_operations(self, item: Mapping[str, object], at: str) -> Iterator[tuple[tuple[str, ...], object]]:
         """Return the tokens and the operation of each field of the path item at the key ``at`` that holds one.
