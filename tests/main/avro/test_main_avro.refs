@@ -227,6 +227,8 @@ duration	main/avro/main_avro/avro_overridden_logical_defaults[duration].py
 duration	main/avro/main_avro/avro_overridden_logical_defaults[duration].runtime.txt
 logical	main/avro/main_avro/avro_overridden_logical_defaults[logical].py	= main/avro/temporal_defaults_simple_pydantic_v2.py
 logical	main/avro/main_avro/avro_overridden_logical_defaults[logical].runtime.txt
+mapping_members	main/avro/main_avro/avro_overridden_logical_defaults[mapping_members].py
+mapping_members	main/avro/main_avro/avro_overridden_logical_defaults[mapping_members].runtime.txt
 mixed	main/avro/main_avro/avro_overridden_logical_defaults[mixed].py
 mixed	main/avro/main_avro/avro_overridden_logical_defaults[mixed].runtime.txt
 model	main/avro/main_avro/avro_overridden_logical_defaults[model].py

@@ -235,5 +235,15 @@
       "--type-mappings",
       "date=integer"
     ]
+  },
+  {
+    "name": "mapping_members",
+    "fixture": "mapping_override_logical_defaults",
+    "model": "Holder",
+    "overrides": {
+      "Holder.any_day": "Any",
+      "Holder.union_day": "str | dict[str, str]"
+    },
+    "args": []
   }
 ]

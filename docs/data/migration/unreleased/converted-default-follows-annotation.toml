@@ -36,6 +36,8 @@ covers = [
     "main/avro/main_avro/avro_overridden_logical_defaults[annotation_classes].runtime.txt",
     "main/avro/main_avro/avro_overridden_logical_defaults[annotation_unions].py",
     "main/avro/main_avro/avro_overridden_logical_defaults[annotation_unions].runtime.txt",
+    "main/avro/main_avro/avro_overridden_logical_defaults[mapping_members].py",
+    "main/avro/main_avro/avro_overridden_logical_defaults[mapping_members].runtime.txt",
     "main/avro/main_avro/avro_overridden_logical_defaults[renamed].py",
     "main/avro/main_avro/avro_overridden_logical_defaults[renamed].runtime.txt",
     "main/avro/main_avro/avro_overridden_logical_defaults[text].py",
