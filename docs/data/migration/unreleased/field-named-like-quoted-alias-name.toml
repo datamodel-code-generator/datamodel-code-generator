@@ -3,7 +3,7 @@ id = "field-named-like-quoted-alias-name"
 category = "default-fix"
 title = "A field named like a type a quoted alias names is renamed"
 summary = "Pydantic dataclass output for `--target-pydantic-version 2` writes an alias of a model as `EventRef: TypeAlias = Annotated[\"Event\", Field(...)]` where the module defines the model after the alias (the model names the alias back, or reaches the root alias `Model: TypeAlias = \"Log\"` through `$ref: \"#\"`). Pydantic resolves the quoted name in the class whose field names the alias, so a field of that class named like it (`Event`, with a default) was found first: the class did not build, or read every valid value of the aliased field as the default. Such a field is now renamed as a field named like the type of its own annotation is (`Event_1` with `alias='Event'`), through a list of the alias, a chain of aliases, the root alias, a class's own name and a field of a base that Pydantic 2.0 sets on the class; under `--field-type-collision-strategy rename-type` the type is renamed. Class names, the wire names, required-ness and the values of valid data stay the same."
-refs = []
+refs = ["#1"]
 decision = ["#1"]
 kind = "default-output"
 action = "review"
