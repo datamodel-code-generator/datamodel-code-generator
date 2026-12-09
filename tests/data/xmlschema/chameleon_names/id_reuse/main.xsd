@@ -1,0 +1,13 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:a="urn:a" targetNamespace="urn:a" elementFormDefault="qualified">
+  <xs:include schemaLocation="part.xsd"/>
+  <xs:import namespace="urn:d" schemaLocation="d.xsd"/>
+  <xs:import schemaLocation="n.xsd"/>
+  <xs:element name="root">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="customer" type="a:Customer"/>
+        <xs:element name="holder" type="Holder"/>
+      </xs:sequence>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

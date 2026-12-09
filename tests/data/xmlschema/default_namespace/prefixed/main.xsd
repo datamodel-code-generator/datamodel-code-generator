@@ -1,0 +1,86 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:a="urn:a" xmlns:b="urn:b" targetNamespace="urn:a" elementFormDefault="qualified">
+  <xs:import namespace="urn:b" schemaLocation="b.xsd"/>
+  <xs:import schemaLocation="c.xsd"/>
+  <xs:element name="code" type="xs:int"/>
+  <xs:element name="note" type="xs:int"/>
+  <xs:element name="flag" type="xs:string"/>
+  <xs:simpleType name="CodeType">
+    <xs:restriction base="xs:int">
+      <xs:maxInclusive value="9"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Level">
+    <xs:restriction base="a:CodeType">
+      <xs:minInclusive value="1"/>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="Codes">
+    <xs:list itemType="a:CodeType"/>
+  </xs:simpleType>
+  <xs:simpleType name="Either">
+    <xs:union memberTypes="a:CodeType xs:boolean"/>
+  </xs:simpleType>
+  <xs:complexType name="AddressType">
+    <xs:sequence>
+      <xs:element name="street" type="xs:string"/>
+      <xs:element name="zip" type="xs:int"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:complexType name="PostalAddress">
+    <xs:complexContent>
+      <xs:extension base="a:AddressType">
+        <xs:sequence>
+          <xs:element name="country" type="xs:string"/>
+        </xs:sequence>
+      </xs:extension>
+    </xs:complexContent>
+  </xs:complexType>
+  <xs:complexType name="Amount">
+    <xs:simpleContent>
+      <xs:extension base="a:CodeType">
+        <xs:attribute name="unit" type="xs:string"/>
+      </xs:extension>
+    </xs:simpleContent>
+  </xs:complexType>
+  <xs:attribute name="version" type="xs:int"/>
+  <xs:group name="Common">
+    <xs:sequence>
+      <xs:element name="count" type="xs:int"/>
+    </xs:sequence>
+  </xs:group>
+  <xs:attributeGroup name="Audit">
+    <xs:attribute name="at" type="xs:int" use="required"/>
+  </xs:attributeGroup>
+  <xs:complexType name="ShapeType"/>
+  <xs:element name="shape" type="a:ShapeType" abstract="true"/>
+  <xs:element name="circle" substitutionGroup="a:shape">
+    <xs:complexType>
+      <xs:complexContent>
+        <xs:extension base="a:ShapeType">
+          <xs:sequence>
+            <xs:element name="r" type="xs:int"/>
+          </xs:sequence>
+        </xs:extension>
+      </xs:complexContent>
+    </xs:complexType>
+  </xs:element>
+  <xs:element name="root">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element ref="a:code"/>
+        <xs:element name="level" type="a:Level"/>
+        <xs:element name="codes" type="a:Codes"/>
+        <xs:element name="either" type="a:Either"/>
+        <xs:element name="address" type="a:PostalAddress"/>
+        <xs:element name="amount" type="a:Amount"/>
+        <xs:group ref="a:Common"/>
+        <xs:element ref="a:shape"/>
+        <xs:element ref="b:note"/>
+        <xs:element ref="flag"/>
+      </xs:sequence>
+      <xs:attribute ref="a:version" use="required"/>
+      <xs:attribute name="grade" type="a:CodeType" use="required"/>
+      <xs:attributeGroup ref="a:Audit"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>

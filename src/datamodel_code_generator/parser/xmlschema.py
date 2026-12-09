@@ -576,6 +576,7 @@ class _XMLSchemaConverter:
         self.local_elements: set[QNameKey] = set()
         self._loaded_locations: set[tuple[Path, str | None]] = set()
         self._element_namespaces: dict[int, dict[str, str]] = {}
+        self._chameleon_namespaces: dict[int, str | None] = {}
         self._local_element_keys: dict[int, QNameKey] = {}
         self._building_definitions: set[DefinitionKey] = set()
         self._built_definitions: dict[DefinitionKey, JsonSchema] = {}
@@ -788,6 +789,15 @@ class _XMLSchemaConverter:
         is_root: bool = False,
         namespace_override: str | None = None,
     ) -> None:
+        """Collect the declarations of a schema document and of the documents it includes or imports.
+
+        ``namespace_override`` is the target namespace of the schema that includes a document without one. Each element
+        of every collected document records it first (``None`` outside such a document), before any name is read:
+        the record is keyed by ``id(element)``, and a freed element's id can be reused by an element of another
+        document.
+        """
+        for element in root.iter():
+            self._chameleon_namespaces[id(element)] = namespace_override
         schema_namespace = root.get("targetNamespace") or namespace_override
         for child, location, included_root in self._included_schemas(root, source_path):
             self._prepare_schema_root(included_root, version)
@@ -1553,8 +1563,9 @@ class _XMLSchemaConverter:
     def _builtin_qname(self, qname: str, element: ET.Element) -> tuple[bool, QNameKey]:
         """Return whether a qname names a built-in type, and the key of the type it resolves to.
 
-        A name in the XML Schema namespace does, and so does an unprefixed name of a built-in type that no type of
-        the schema declares.
+        A name in the XML Schema namespace does, and so does a name in no namespace (written without a prefix where
+        no default namespace is declared, outside a document included without a targetNamespace) of a built-in type
+        that no type of the schema declares.
         """
         namespace = self._qname_namespace(qname, element)
         key = self._resolve_key(qname, self.simple_types, self.complex_types, element=element)
@@ -1580,10 +1591,19 @@ class _XMLSchemaConverter:
         return schema
 
     def _qname_namespace(self, qname: str, element: ET.Element) -> str | None:
-        if ":" not in qname:
-            return None
-        prefix = qname.split(":", maxsplit=1)[0]
-        return self._namespaces_for(element).get(prefix)
+        """Return the namespace of a QName written on ``element``.
+
+        XML Schema 1.0 Part 1, section 3.15.3, "QName Interpretation": a prefix stands for the namespace bound to it
+        where the name is written, and a name without a prefix is in the default namespace declared there (clause
+        2.2.1). Where no default namespace is declared, or ``xmlns=""`` undeclares it (Namespaces in XML 1.0, section
+        6.2), the name is in no namespace (clause 2.2.2), which in a document included without a targetNamespace
+        stands for the including schema's target namespace (section 4.2.1, src-include 3.2; XML Schema 1.1 Part 1,
+        section 4.2.3, note (b)), also through nested includes.
+        """
+        prefix = qname.split(":", maxsplit=1)[0] if ":" in qname else ""
+        if namespace := self._namespaces_for(element).get(prefix):
+            return namespace
+        return None if prefix else self._chameleon_namespaces.get(id(element))
 
     def _qname_key(self, qname: str, element: ET.Element) -> QNameKey:
         return (self._qname_namespace(qname, element), _local_name(qname))

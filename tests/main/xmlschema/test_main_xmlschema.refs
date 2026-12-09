@@ -22,6 +22,19 @@ cli-boolean_attribute_whitespace	main/xmlschema/main_xmlschema/boolean_attribute
 	main/xmlschema/main_xmlschema/boolean_whitespace_defaults.py
 [test_main_xmlschema_builtin_datatypes_matrix]
 	main/xmlschema/main_xmlschema/builtin_datatypes_matrix.py
+[test_main_xmlschema_chameleon_include_unprefixed_names]
+id_reuse	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[id_reuse].payload.txt
+id_reuse	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[id_reuse].py
+issue	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[issue].payload.txt
+issue	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[issue].py
+no_namespace_import	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[no_namespace_import].payload.txt
+no_namespace_import	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[no_namespace_import].py
+prefixed	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[prefixed].payload.txt	= main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[issue].payload.txt
+prefixed	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[prefixed].py	= main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[issue].py
+substitution	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[substitution].payload.txt
+substitution	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[substitution].py
+two_namespaces	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[two_namespaces].payload.txt
+two_namespaces	main/xmlschema/main_xmlschema/chameleon_include_unprefixed_names[two_namespaces].py
 [test_main_xmlschema_converted_defaults_take_the_type_of_their_field]
 dataclass	main/xmlschema/main_xmlschema/converted_defaults_take_the_type_of_their_field[dataclass].py
 dataclass	main/xmlschema/main_xmlschema/converted_defaults_take_the_type_of_their_field[dataclass].txt	= main/xmlschema/main_xmlschema/converted_defaults_take_the_type_of_their_field[msgspec].txt
@@ -135,6 +148,11 @@ without-option	main/xmlschema/main_xmlschema/single_value_enum_as_const_keeps_co
 	main/xmlschema/main_xmlschema/unicode_ncname_alias.py
 [test_main_xmlschema_union_defaults]
 	main/xmlschema/main_xmlschema/union_defaults.py
+[test_main_xmlschema_unprefixed_names_in_default_namespace]
+prefixed	main/xmlschema/main_xmlschema/unprefixed_names_in_default_namespace[prefixed].payload.txt
+prefixed	main/xmlschema/main_xmlschema/unprefixed_names_in_default_namespace[prefixed].py
+unprefixed	main/xmlschema/main_xmlschema/unprefixed_names_in_default_namespace[unprefixed].payload.txt	= main/xmlschema/main_xmlschema/unprefixed_names_in_default_namespace[prefixed].payload.txt
+unprefixed	main/xmlschema/main_xmlschema/unprefixed_names_in_default_namespace[unprefixed].py	= main/xmlschema/main_xmlschema/unprefixed_names_in_default_namespace[prefixed].py
 [test_main_xmlschema_unsupported_xsd_pattern_importable]
 	main/xmlschema/main_xmlschema/unsupported_xsd_pattern_importable.py
 [test_main_xmlschema_utf16_input]
@@ -154,6 +172,8 @@ without-option	main/xmlschema/main_xmlschema/single_value_enum_as_const_keeps_co
 	main/xmlschema/main_xmlschema/with_parsed_source_cache.py	= main/xmlschema/main_xmlschema/purchase_order.py
 [test_main_xmlschema_xsd11_constructs]
 	main/xmlschema/main_xmlschema/xsd11_constructs.py
+[test_main_xmlschema_xsd_namespace_as_default_namespace]
+	main/xmlschema/main_xmlschema/xsd_namespace_as_default_namespace.py
 [test_read_xml_text_detects_byte_order_mark]
 \x00\x00\xfe\xff-utf-32-be	main/xmlschema/main_xmlschema/read_xml_text_detects_byte_order_mark[_x00_x00_xfe_xff-utf-32-be].txt
 \xef\xbb\xbf-utf-8	main/xmlschema/main_xmlschema/read_xml_text_detects_byte_order_mark[_xef_xbb_xbf-utf-8].txt	= main/xmlschema/main_xmlschema/read_xml_text_detects_byte_order_mark[_x00_x00_xfe_xff-utf-32-be].txt

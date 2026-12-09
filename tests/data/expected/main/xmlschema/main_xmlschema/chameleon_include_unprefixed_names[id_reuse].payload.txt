@@ -1,0 +1,15 @@
+{
+  "customer": {
+    "name": "n"
+  },
+  "holder": {
+    "width": 1,
+    "height": 2,
+    "depth": 3,
+    "weight": 4,
+    "length": 5,
+    "radius": 6,
+    "count": 7,
+    "level": 8
+  }
+}

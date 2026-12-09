@@ -3,18 +3,12 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from pydantic import BaseModel, Field, RootModel, conint
 
 
-class NoNamespaceCode(RootModel[Any]):
-    root: Any = Field(..., title='NoNamespaceCode')
-
-
-class UrnOneCode(RootModel[conint(ge=-2147483648, le=2147483647)]):
-    root: conint(ge=-2147483648, le=2147483647) = Field(..., title='UrnOneCode')
+class Code(RootModel[conint(ge=-2147483648, le=2147483647)]):
+    root: conint(ge=-2147483648, le=2147483647) = Field(..., title='Code')
 
 
 class Root(BaseModel):
-    code: UrnOneCode
+    code: list[Code] = Field(..., max_length=2, min_length=2)

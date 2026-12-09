@@ -1,0 +1,24 @@
+<schema xmlns="http://www.w3.org/2001/XMLSchema" xmlns:a="urn:a" targetNamespace="urn:a" elementFormDefault="qualified">
+  <simpleType name="Codes">
+    <list itemType="int"/>
+  </simpleType>
+  <simpleType name="Either">
+    <union memberTypes="int boolean"/>
+  </simpleType>
+  <complexType name="Price">
+    <simpleContent>
+      <extension base="decimal">
+        <attribute name="cur" type="string"/>
+      </extension>
+    </simpleContent>
+  </complexType>
+  <element name="root">
+    <complexType>
+      <sequence>
+        <element name="p" type="a:Price"/>
+        <element name="cs" type="a:Codes"/>
+        <element name="e" type="a:Either"/>
+      </sequence>
+    </complexType>
+  </element>
+</schema>

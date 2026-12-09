@@ -3,17 +3,17 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from pydantic import BaseModel, Field, RootModel, conint
 
 
-class Code(RootModel[Any]):
-    root: Any = Field(..., title='Code')
+class Code(RootModel[conint(ge=-2147483648, le=2147483647)]):
+    root: conint(ge=-2147483648, le=2147483647) = Field(..., title='Code')
 
 
 class Root(BaseModel):
-    code: Code
+    code: list[conint(ge=-2147483648, le=2147483647) | Code] = Field(
+        ..., max_length=2, min_length=2
+    )
 
 
 class Model(BaseModel):

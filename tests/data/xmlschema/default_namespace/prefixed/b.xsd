@@ -1,0 +1,21 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:b="urn:b" targetNamespace="urn:b" elementFormDefault="qualified">
+  <xs:element name="code" type="xs:string"/>
+  <xs:element name="note" type="xs:string"/>
+  <xs:simpleType name="CodeType">
+    <xs:restriction base="xs:string"/>
+  </xs:simpleType>
+  <xs:complexType name="AddressType">
+    <xs:sequence>
+      <xs:element name="line" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+  <xs:attribute name="version" type="xs:string"/>
+  <xs:group name="Common">
+    <xs:sequence>
+      <xs:element name="remark" type="xs:string"/>
+    </xs:sequence>
+  </xs:group>
+  <xs:attributeGroup name="Audit">
+    <xs:attribute name="by" type="xs:string"/>
+  </xs:attributeGroup>
+</xs:schema>

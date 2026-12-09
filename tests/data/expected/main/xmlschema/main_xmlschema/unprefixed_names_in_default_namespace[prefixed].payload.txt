@@ -1,0 +1,27 @@
+{
+  "code": 3,
+  "level": 4,
+  "codes": [
+    1,
+    2
+  ],
+  "either": 5,
+  "address": {
+    "street": "s",
+    "zip": 6,
+    "country": "c"
+  },
+  "amount": {
+    "value": 7,
+    "unit": "u"
+  },
+  "count": 8,
+  "shape": {
+    "r": 9
+  },
+  "note": "text",
+  "flag": true,
+  "version": 1,
+  "grade": 5,
+  "at": 2
+}

@@ -1,0 +1,9 @@
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified">
+  <xs:element name="shape" type="xs:decimal" abstract="true"/>
+  <xs:element name="circle" type="xs:int" substitutionGroup="shape"/>
+  <xs:complexType name="Drawing">
+    <xs:sequence>
+      <xs:element ref="shape"/>
+    </xs:sequence>
+  </xs:complexType>
+</xs:schema>
