@@ -31,13 +31,3 @@ covers = [
     "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes[root-alias].py",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_field_named_like_type_through_alias.yaml].txt",
 ]
-
-[[change.cells]]
-input = [
-    "tests/data/jsonschema/field_named_like_type_through_alias.json",
-    "tests/data/jsonschema/field_named_like_type_through_root_alias.json",
-    "tests/data/openapi/field_named_like_type_through_alias.yaml",
-]
-backends = "*"
-options = "*"
-aspects = ["signature"]
