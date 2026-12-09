@@ -1,0 +1,14 @@
+[[change]]
+id = "field-alias-whole-value-method"
+category = "api"
+title = "Field method that gives the whole value written in place of an alias of another module"
+summary = "DataModelFieldBase.alias_whole_value returns the whole `Annotated[...]` value that the type alias of a field writes in place of an alias of another module, or None; the Pydantic and msgspec fields override it. Nothing is removed or changed."
+refs = ["#1"]
+decision = ["#1"]
+source = "release-note"
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.model.base.DataModelFieldBase", "datamodel_code_generator.model.pydantic_base.DataModelField", "datamodel_code_generator.model.msgspec.DataModelField"] }
+covers = [
+    "main/public_api_signature_baseline/public_api_record_matches_stored_output.txt",
+]
