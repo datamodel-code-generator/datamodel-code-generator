@@ -1380,8 +1380,8 @@ class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
         """Get the Annotated type hint content, if any."""
         return None
 
-    def _alias_whole_value(self) -> DataType | None:
-        """Return the value a type alias of the field writes where it writes ``Annotated`` around its type, else None.
+    def alias_whole_value(self) -> DataType | None:
+        """Return the whole ``Annotated[...]`` value written in place of an alias of another module, or None.
 
         TypeAliasAnnotation.jinja2 writes the field's ``annotated`` where it has one, else ``Annotated[<hint>,
         <field>]`` where it writes a ``field``; the value holds a copy of the type (``_annotated_alias_value``). A field

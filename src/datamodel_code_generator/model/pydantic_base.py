@@ -1067,7 +1067,7 @@ class DataModelField(DataModelFieldBase):
         return subscript_text("Annotated", (self.type_hint, field))
 
     @override
-    def _alias_whole_value(self) -> DataType | None:
+    def alias_whole_value(self) -> DataType | None:
         """Return the value a type alias of the field writes: ``Annotated`` with the ``Field()`` call, else None.
 
         The call is the one ``annotated`` writes where the field has one, else its ``field``.

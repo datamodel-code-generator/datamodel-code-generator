@@ -2218,7 +2218,7 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         return cast("DataType", plan.written_type).type_hint
 
     @override
-    def _alias_whole_value(self) -> DataType | None:
+    def alias_whole_value(self) -> DataType | None:
         """Return the value a type alias of the field writes: ``Annotated`` with the ``Meta()`` call, else None.
 
         It is the value ``annotated`` writes where the field has one: over the type without its top-level None, which
@@ -2231,7 +2231,7 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
                 (IMPORT_MSGSPEC_META,),
                 optional=self._field_has_top_level_none(),
             )
-        return super()._alias_whole_value()
+        return super().alias_whole_value()
 
     @property
     @override

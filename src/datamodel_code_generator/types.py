@@ -1712,7 +1712,7 @@ def _evaluated_alias_value(model: object, *, value_row: _AliasValueRow) -> DataT
     that holds null (``holds_null``) where its field's type does not admit None writes None around it (a nullable
     schema: ``Optional[list["Event"]]``): its value is a copy of the type that admits None. Row ``bare`` leaves out an
     alias whose field writes an annotation or a call around the value; row ``whole`` gives such an alias's whole value,
-    as its field gives it (``DataModelFieldBase._alias_whole_value``).
+    as its field gives it (``DataModelFieldBase.alias_whole_value``).
     """
     if not getattr(model, "writes_evaluated_alias", False):
         return None
@@ -1722,7 +1722,7 @@ def _evaluated_alias_value(model: object, *, value_row: _AliasValueRow) -> DataT
     if value_row == "bare" and (field.annotated or field.field):
         return None
     value = field.data_type
-    if value_row == "whole" and (whole := field._alias_whole_value()) is not None:  # noqa: SLF001
+    if value_row == "whole" and (whole := field.alias_whole_value()) is not None:
         value = whole
     if value.admits_none or not getattr(model, "holds_null", False):
         return value
