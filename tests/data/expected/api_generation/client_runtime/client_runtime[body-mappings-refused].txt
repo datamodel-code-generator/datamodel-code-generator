@@ -15,7 +15,7 @@ name
 birthDate
   Input should be a valid date or datetime, input is too short [type=date_from_datetime_parsing, input_value='soon', input_type=str]
     For further information visit https://errors.pydantic.dev/<version>/v/date_from_datetime_parsing] unencodable
-  owner model ! DecodeError: DecodeError(operation_id='createPet', reason='unencodable', location='body') [operation_id='createPet', location=('body',), body_bytes=b'', truncated=False, cause=TypeError('A wire value must be made of JSON values and string keys')] unencodable
+  owner model ! DecodeError: DecodeError(operation_id='createPet', reason='unencodable', location='body') [operation_id='createPet', location=('body',), body_bytes=b'', truncated=False, cause=TypeError('A body given as a mapping takes JSON values and string keys; a model goes as the body itself')] unencodable
 # body-mappings dataclasses.dataclass
   missing name ! DecodeError: DecodeError(operation_id='createPet', reason='unencodable', location='body') [operation_id='createPet', location=('body',), body_bytes=b'', truncated=False, cause=TypeError("NewPet.__init__() missing 1 required positional argument: 'name'")] unencodable
   > POST https://api.example.com/pets
@@ -27,7 +27,7 @@ birthDate
   > POST https://api.example.com/pets
     [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 34] b'{"name":"Mimi","birthDate":"soon"}'
   birth date not a date = Pet(id=1, name='Mimi')
-  owner model ! DecodeError: DecodeError(operation_id='createPet', reason='unencodable', location='body') [operation_id='createPet', location=('body',), body_bytes=b'', truncated=False, cause=TypeError('A wire value must be made of JSON values and string keys')] unencodable
+  owner model ! DecodeError: DecodeError(operation_id='createPet', reason='unencodable', location='body') [operation_id='createPet', location=('body',), body_bytes=b'', truncated=False, cause=TypeError('A body given as a mapping takes JSON values and string keys; a model goes as the body itself')] unencodable
 # body-mappings typing.TypedDict
   > POST https://api.example.com/pets
     [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 18] b'{"pet-tag":"calm"}'
@@ -51,4 +51,4 @@ birthDate
   > POST https://api.example.com/pets
     [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 34] b'{"name":"Mimi","birthDate":"soon"}'
   birth date not a date = Pet(id=1, name='Mimi')
-  owner model ! DecodeError: DecodeError(operation_id='createPet', reason='unencodable', location='body') [operation_id='createPet', location=('body',), body_bytes=b'', truncated=False, cause=TypeError('A wire value must be made of JSON values and string keys')] unencodable
+  owner model ! DecodeError: DecodeError(operation_id='createPet', reason='unencodable', location='body') [operation_id='createPet', location=('body',), body_bytes=b'', truncated=False, cause=TypeError('A body given as a mapping takes JSON values and string keys; a model goes as the body itself')] unencodable

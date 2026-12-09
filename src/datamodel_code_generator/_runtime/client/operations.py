@@ -61,6 +61,7 @@ CodecCondition: TypeAlias = Literal["malformed", "value"]
 
 _PAIR: Final = 2
 _NO_STATUSES: Final[frozenset[int]] = frozenset()
+_NOT_JSON_OBJECT: Final = "A body given as a mapping takes JSON values and string keys; a model goes as the body itself"
 PARSE_ERRORS: Final = (CodecError,)
 
 
@@ -125,9 +126,18 @@ def request_errors(codec: OutboundModelCodec | None) -> tuple[type[Exception], .
     return (*codecs, *PARSE_ERRORS, ValueError, TypeError)
 
 
-def _restored(codec: OutboundModelCodec | None, wire: object) -> object:
-    """Return the value that sends a wire value: itself without a codec, else as its codec decodes its JSON."""
+def _restored(codec: OutboundModelCodec | None, wire: JSONValue) -> object:
+    """Return the value that sends a saved wire value: itself without a codec, else as its codec decodes its JSON."""
     return wire if codec is None else codec.decode(_json_bytes(wire))
+
+
+def _mapped(codec: OutboundModelCodec, body: Mapping[object, object]) -> object:
+    """Return the model a JSON object given as a body decodes to; a model inside it is no JSON value."""
+    try:
+        wire = _json_bytes(body)
+    except TypeError:
+        raise TypeError(_NOT_JSON_OBJECT) from None
+    return codec.decode(wire)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -297,7 +307,7 @@ class BodyMedia:
         if isinstance(value, FieldBody):
             return codec.assemble(value.fields())
         if self.mapping and isinstance(value, Mapping):
-            return _restored(codec, value)
+            return _mapped(codec, value)
         return value
 
     def restored(self, wire: JSONValue) -> object:
