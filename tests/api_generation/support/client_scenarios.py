@@ -37,6 +37,7 @@ from tests.api_generation.scenarios.client_auth_errors import auth_errors
 from tests.api_generation.scenarios.client_auth_flows import auth_flows
 from tests.api_generation.scenarios.client_auth_values import auth_parameters, auth_shared_wire, auth_values
 from tests.api_generation.scenarios.client_bodies import bodies
+from tests.api_generation.scenarios.client_body_mappings import mapping_matches_model, mapping_refused
 from tests.api_generation.scenarios.client_body_replay import body_replay, multipart_replay
 from tests.api_generation.scenarios.client_body_replay_faults import body_replay_faults
 from tests.api_generation.scenarios.client_caching import cache_backends, cache_stores, caching
@@ -1061,6 +1062,8 @@ SCENARIOS: Final[dict[str, tuple[str, tuple[str, ...], Callable[[ModuleType, lis
     "evolution-forbid": ("evolution-forbid", ("pydantic_v2.BaseModel", "msgspec.Struct"), evolution),
     "evolution-allow": ("evolution-allow", ("pydantic_v2.BaseModel",), evolution),
     "fields": ("fields", ("pydantic_v2.BaseModel", "pydantic_v2.dataclass", "msgspec.Struct"), fields),
+    "body-mappings": ("body-mappings", BACKENDS, mapping_matches_model),
+    "body-mappings-refused": ("body-mappings", BACKENDS, mapping_refused),
     "fields-structural": ("fields-structural", ("dataclasses.dataclass", "typing.TypedDict"), fields),
     "fields-unpack": ("fields-unpack", ("pydantic_v2.BaseModel",), fields),
     "fields-strip": ("fields-strip", ("pydantic_v2.BaseModel", "dataclasses.dataclass"), stripped_fields),

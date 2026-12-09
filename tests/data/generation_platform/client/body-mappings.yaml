@@ -1,0 +1,162 @@
+openapi: 3.1.0
+info:
+  title: Bodies given as the JSON objects they send
+  version: "1"
+servers:
+  - url: https://api.example.com
+paths:
+  /pets:
+    post:
+      operationId: createPet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NewPet"
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: "#/components/schemas/PetForm"
+      responses:
+        "201":
+          description: The pet.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pet"
+  /pets/{petId}:
+    put:
+      operationId: replacePet
+      parameters:
+        - name: petId
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/json:
+            schema:
+              anyOf:
+                - $ref: "#/components/schemas/NewPet"
+                - type: "null"
+      responses:
+        "204":
+          description: Replaced.
+  /tags:
+    post:
+      operationId: addTags
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                type: string
+      responses:
+        "204":
+          description: Added.
+  /notes:
+    post:
+      operationId: addNote
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: string
+      responses:
+        "204":
+          description: Added.
+  /labels:
+    put:
+      operationId: putLabels
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Labels"
+      responses:
+        "204":
+          description: Stored.
+  /searches:
+    post:
+      operationId: searchPets
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/ByName"
+                - $ref: "#/components/schemas/ByOwner"
+              discriminator:
+                propertyName: by
+      responses:
+        "204":
+          description: Searched.
+components:
+  schemas:
+    NewPet:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+          maxLength: 8
+        pet-tag:
+          type: string
+        birthDate:
+          type: string
+          format: date
+        owner:
+          $ref: "#/components/schemas/Owner"
+    Owner:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+        since:
+          type: string
+          format: date
+    Pet:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+    PetForm:
+      type: object
+      required: [name]
+      properties:
+        name:
+          type: string
+        tag:
+          type: string
+    Labels:
+      type: object
+      additionalProperties:
+        type: string
+    ByName:
+      type: object
+      required: [by, name]
+      properties:
+        by:
+          type: string
+          const: ByName
+        name:
+          type: string
+    ByOwner:
+      type: object
+      required: [by, email]
+      properties:
+        by:
+          type: string
+          const: ByOwner
+        email:
+          type: string

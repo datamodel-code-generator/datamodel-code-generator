@@ -110,7 +110,7 @@ def check_user(
 def rename_user(
     *,
     userId: int,
-    body: models.UserPatch,
+    body: models.UserPatch | Mapping[str, object],
     media_type: Literal['application/json'] | None = None,
     response_media_type: Literal['application/json'] | None = None,
     options: RequestOptions | None = None,
@@ -150,7 +150,7 @@ def list_users(
 ```python
 def create_user(
     *,
-    body: models.UserPatch,
+    body: models.UserPatch | Mapping[str, object],
     media_type: Literal['application/json'] | None = None,
     response_media_type: Literal['application/json'] | None = None,
     options: RequestOptions | None = None,

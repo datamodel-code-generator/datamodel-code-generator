@@ -84,7 +84,7 @@ The `with_response`, `with_raw_response`, and `with_streaming_response` attribut
 def search_feed(
     *,
     criteria: dict[str, str] | UNSET = UNSET,
-    body: models.FeedQuery,
+    body: models.FeedQuery | Mapping[str, object],
     media_type: Literal['application/json'] | None = None,
     response_media_type: Literal['text/event-stream'] | None = None,
     options: RequestOptions | None = None,
@@ -171,7 +171,7 @@ def stream_records(
 def stream_feed(
     *,
     Last_Event_ID: str | UNSET = UNSET,
-    body: models.FeedQuery,
+    body: models.FeedQuery | Mapping[str, object],
     media_type: Literal['application/json'] | None = None,
     response_media_type: Literal['text/event-stream'] | None = None,
     options: RequestOptions | None = None,

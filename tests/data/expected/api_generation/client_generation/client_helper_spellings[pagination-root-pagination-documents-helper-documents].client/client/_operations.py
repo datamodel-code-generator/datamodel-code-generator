@@ -80,7 +80,10 @@ OPERATION_1: Final[OperationPlan[SearchUsersResponse]] = OperationPlan(
     body=RequestBody(
         media=(
             BodyMedia(
-                media_type='application/json', kind='json', codec=model_bindings.codec_7
+                media_type='application/json',
+                kind='json',
+                mapping=True,
+                codec=model_bindings.codec_7,
             ),
         ),
         default='application/json',

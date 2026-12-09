@@ -85,7 +85,7 @@ OPERATION_1: Final[OperationPlan[CreatePetResponse]] = OperationPlan(
     ),
     body=RequestBody(
         media=(
-            BodyMedia(media_type="application/json", kind="json", codec=model_bindings.codec_8),
+            BodyMedia(media_type="application/json", kind="json", mapping=True, codec=model_bindings.codec_8),
             BodyMedia(media_type="text/plain", kind="text", codec=model_bindings.codec_9),
         ),
         required=True,

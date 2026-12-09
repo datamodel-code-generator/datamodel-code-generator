@@ -93,7 +93,7 @@ def stream_events(
 ```python
 def stream_feed(
     *,
-    body: models.FeedQuery,
+    body: models.FeedQuery | Mapping[str, object],
     media_type: Literal['application/json'] | None = None,
     response_media_type: Literal['text/event-stream'] | None = None,
     options: RequestOptions | None = None,

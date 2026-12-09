@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal
@@ -61,7 +62,7 @@ class PetsResource:
     def create_pet(
         self,
         *,
-        body: models.NewPet,
+        body: models.NewPet | Mapping[str, object],
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -124,7 +125,7 @@ class PetsWithResponse:
     def create_pet(
         self,
         *,
-        body: models.NewPet,
+        body: models.NewPet | Mapping[str, object],
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -187,7 +188,7 @@ class PetsWithRawResponse:
     def create_pet(
         self,
         *,
-        body: models.NewPet,
+        body: models.NewPet | Mapping[str, object],
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -250,7 +251,7 @@ class PetsWithStreamingResponse:
     def create_pet(
         self,
         *,
-        body: models.NewPet,
+        body: models.NewPet | Mapping[str, object],
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,

@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal
@@ -64,7 +65,7 @@ class UsersResource:
         self,
         *,
         cursor: str | UNSET = UNSET,
-        body: models.UserQuery,
+        body: models.UserQuery | Mapping[str, object],
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -113,7 +114,7 @@ class UsersWithResponse:
         self,
         *,
         cursor: str | UNSET = UNSET,
-        body: models.UserQuery,
+        body: models.UserQuery | Mapping[str, object],
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -162,7 +163,7 @@ class UsersWithRawResponse:
         self,
         *,
         cursor: str | UNSET = UNSET,
-        body: models.UserQuery,
+        body: models.UserQuery | Mapping[str, object],
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -211,7 +212,7 @@ class UsersWithStreamingResponse:
         self,
         *,
         cursor: str | UNSET = UNSET,
-        body: models.UserQuery,
+        body: models.UserQuery | Mapping[str, object],
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,

@@ -34,7 +34,10 @@ OPERATION_0: Final[OperationPlan[EchoChildResponse]] = OperationPlan(
     body=RequestBody(
         media=(
             BodyMedia(
-                media_type='application/json', kind='json', codec=model_bindings.codec_0
+                media_type='application/json',
+                kind='json',
+                mapping=True,
+                codec=model_bindings.codec_0,
             ),
         ),
         default='application/json',

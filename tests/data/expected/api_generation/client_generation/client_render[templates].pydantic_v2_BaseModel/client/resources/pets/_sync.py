@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal, overload
@@ -86,7 +87,7 @@ class PetsResource(AuditMixin):
     def create_pet(
         self,
         *,
-        body: models.NewPet,
+        body: models.NewPet | Mapping[str, object],
         media_type: Literal['application/json'],
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -105,7 +106,7 @@ class PetsResource(AuditMixin):
     def create_pet(
         self,
         *,
-        body: models.NewPet | models.PetsPostRequest,
+        body: models.NewPet | Mapping[str, object] | models.PetsPostRequest,
         media_type: Literal['application/json', 'text/plain'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -301,7 +302,7 @@ class PetsWithResponse(AuditMixin):
     def create_pet(
         self,
         *,
-        body: models.NewPet,
+        body: models.NewPet | Mapping[str, object],
         media_type: Literal['application/json'],
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -320,7 +321,7 @@ class PetsWithResponse(AuditMixin):
     def create_pet(
         self,
         *,
-        body: models.NewPet | models.PetsPostRequest,
+        body: models.NewPet | Mapping[str, object] | models.PetsPostRequest,
         media_type: Literal['application/json', 'text/plain'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -516,7 +517,7 @@ class PetsWithRawResponse(AuditMixin):
     def create_pet(
         self,
         *,
-        body: models.NewPet,
+        body: models.NewPet | Mapping[str, object],
         media_type: Literal['application/json'],
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -535,7 +536,7 @@ class PetsWithRawResponse(AuditMixin):
     def create_pet(
         self,
         *,
-        body: models.NewPet | models.PetsPostRequest,
+        body: models.NewPet | Mapping[str, object] | models.PetsPostRequest,
         media_type: Literal['application/json', 'text/plain'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -704,7 +705,7 @@ class PetsWithStreamingResponse(AuditMixin):
     def create_pet(
         self,
         *,
-        body: models.NewPet,
+        body: models.NewPet | Mapping[str, object],
         media_type: Literal['application/json'],
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -723,7 +724,7 @@ class PetsWithStreamingResponse(AuditMixin):
     def create_pet(
         self,
         *,
-        body: models.NewPet | models.PetsPostRequest,
+        body: models.NewPet | Mapping[str, object] | models.PetsPostRequest,
         media_type: Literal['application/json', 'text/plain'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,

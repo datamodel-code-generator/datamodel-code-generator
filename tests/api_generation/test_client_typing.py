@@ -365,3 +365,18 @@ def test_event_stream_schema_types(tmp_path: Path) -> None:
             package_targets=("pets/protocols",),
         )
     )
+
+
+@pytest.mark.parametrize("case", ["body-mappings-both", "body-mappings-unpack"])
+def test_body_mapping_types(case: str, tmp_path: Path) -> None:
+    """Type a JSON object body as its model or the JSON object it sends, beside its fields, also in unpacked methods."""
+    _require_type_checking()
+    assert_output(
+        client_typing_report(
+            tmp_path,
+            DataModelType.PydanticV2BaseModel,
+            case,
+            ("body_mappings",),
+            package_targets=("pets/resources/default",),
+        )
+    )

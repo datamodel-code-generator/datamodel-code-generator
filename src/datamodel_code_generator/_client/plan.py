@@ -166,7 +166,9 @@ class MediaSpec:
     declared member, and `extra` any other part, which no plan allows when the schema allows no other properties.
     One sent or read whole has `parts`: of a response, how each member is read, and of a body, the members it
     writes as JSON. Its `additional_part` plans any other part: of a response, how it is read, and of a body, that
-    it is written as JSON. A sent JSON body is `null` when its schema admits JSON null, as its model types it.
+    it is written as JSON. A sent JSON body is `null` when its schema admits JSON null, as its model types it, and
+    `mapping` when its type is an object model whose value is no mapping, as no backend's but TypedDict's is: a call
+    may give it as the JSON object it sends, a mapping by wire names.
     A response of a media a stream helper reads whose `itemSchema` the models type has that use as `item`, and is
     read whole without a use, as its raw text or bytes: the schema types each item, not the body. A response event
     stream without an `itemSchema` is `events`: a stream helper reads its events' data as text, which no schema types.
@@ -178,6 +180,7 @@ class MediaSpec:
     item: TypeUseBinding | None = None
     events: bool = False
     null: bool = False
+    mapping: bool = False
     fields: tuple[FieldPlan, ...] = ()
     additional: FieldPlan | None = None
     encoded: tuple[ParameterPlan, ...] = ()
@@ -379,6 +382,16 @@ def _is_dict(value: object) -> TypeIs[dict[object, object]]:
 
 def _strings(value: object) -> TypeIs[tuple[str, ...]]:
     return _is_tuple(value) and all(isinstance(item, str) for item in value)
+
+
+def _object_model(facts: ModelFacts, use: TypeUseBinding | None) -> bool:
+    """Return whether a use's type is an object model whose value is no mapping, as a TypedDict's is."""
+    return (
+        use is not None
+        and use.type is not None
+        and (model := facts.model(use.type)) is not None
+        and model.backend != "typeddict"
+    )
 
 
 class Planner:
@@ -767,6 +780,7 @@ class Planner:
             item=item,
             events=not request and not fact(declaration, "declaresItemSchema") and bare in STREAM_MEDIA["sse"],
             null=request and json_null(kind, use, self.facts.tables),
+            mapping=request and kind == "json" and _object_model(self.facts, use),
             fields=fields,
             additional=additional,
             encoded=encoded,

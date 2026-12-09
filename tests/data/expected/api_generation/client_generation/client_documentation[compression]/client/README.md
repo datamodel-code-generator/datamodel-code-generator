@@ -79,7 +79,7 @@ The `with_response`, `with_raw_response`, and `with_streaming_response` attribut
 ```python
 def create_item(
     *,
-    body: models.Item | None | UNSET = UNSET,
+    body: models.Item | Mapping[str, object] | None | UNSET = UNSET,
     media_type: Literal['application/json'] | None = None,
     response_media_type: Literal['application/json'] | None = None,
     options: RequestOptions | None = None,
@@ -106,7 +106,7 @@ def list_items(
 ```python
 def create_note(
     *,
-    body: models.Item | None,
+    body: models.Item | Mapping[str, object] | None,
     media_type: Literal['application/json'] | None = None,
     options: RequestOptions | None = None,
 ) -> CreateNoteResponse: ...
@@ -134,7 +134,7 @@ def put_blob(
 def search(
     *,
     cursor: str | UNSET = UNSET,
-    body: models.Query,
+    body: models.Query | Mapping[str, object],
     media_type: Literal['application/json'] | None = None,
     response_media_type: Literal['application/json'] | None = None,
     options: RequestOptions | None = None,
@@ -148,7 +148,7 @@ def search(
 ```python
 def feed(
     *,
-    body: models.Query,
+    body: models.Query | Mapping[str, object],
     media_type: Literal['application/json'] | None = None,
     response_media_type: Literal['application/json'] | None = None,
     options: RequestOptions | None = None,
@@ -162,7 +162,7 @@ def feed(
 ```python
 def create_job(
     *,
-    body: models.Query,
+    body: models.Query | Mapping[str, object],
     media_type: Literal['application/json'] | None = None,
     response_media_type: Literal['application/json'] | None = None,
     options: RequestOptions | None = None,
@@ -201,7 +201,7 @@ def create_check(
 ```python
 def check_status(
     *,
-    body: models.CheckQuery,
+    body: models.CheckQuery | Mapping[str, object],
     media_type: Literal['application/json'] | None = None,
     response_media_type: Literal['application/json'] | None = None,
     options: RequestOptions | None = None,
@@ -229,7 +229,7 @@ def reopen_events(
 def watch(
     *,
     cursor: str | UNSET = UNSET,
-    body: models.Query,
+    body: models.Query | Mapping[str, object],
     media_type: Literal['application/json'] | None = None,
     response_media_type: Literal['text/event-stream'] | None = None,
     options: RequestOptions | None = None,

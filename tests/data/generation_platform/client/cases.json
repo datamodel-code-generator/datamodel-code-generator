@@ -7297,5 +7297,20 @@
   "bound-text-import-overrides": {
     "input": "bound-text-import-overrides.yaml",
     "model": {"import_overrides": {"Mapping": "typing_extensions", "Sequence": "typing_extensions"}}
+  },
+  "body-mappings": {
+    "input": "body-mappings.yaml",
+    "backends": ["pydantic_v2.BaseModel", "typing.TypedDict"],
+    "modules": [["client", "_operations.py"], ["client", "resources", "default", "_sync.py"]]
+  },
+  "body-mappings-both": {
+    "input": "body-mappings.yaml",
+    "model": {"openapi_include_paths": ["/pets*"]},
+    "config": {"body_arguments": "both"}
+  },
+  "body-mappings-unpack": {
+    "input": "body-mappings.yaml",
+    "model": {"openapi_include_paths": ["/pets*"]},
+    "config": {"body_arguments": "both", "signature_style": "unpack"}
   }
 }

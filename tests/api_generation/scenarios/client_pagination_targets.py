@@ -135,11 +135,13 @@ def _bodies(harness: Harness, api: Any, exchange: Exchange, lines: list[str]) ->
     """Write the cursor and bindings into a JSON body, creating its missing parent objects only.
 
     A member is found through allOf too. The server's cursor is sent past its property's schema, while the caller's
-    body is checked as in any call.
+    body is checked as in any call, also one the caller gives as its JSON object.
     """
     helper = api.protocols.searches.all
     exchange.respond(_found("1", next="n1", last="1"), _found("2", next="n2", last=None), _found("3"))
     drained(lines, "body writes", helper.iterate(body=_search_body(harness, {"query": "a"})))
+    exchange.respond(_found("1", next="n1", last="1"), _found("2"))
+    drained(lines, "body writes into a mapping", helper.iterate(body={"range": {"to": "z"}, "query": "a"}))
     exchange.respond(_found("1", next="n1", last="1"), _found("2"))
     beside = _search_body(harness, {"query": "a", "page": {"mode": "m"}, "range": {"to": "z"}})
     drained(lines, "body writes beside members", helper.iterate(body=beside))

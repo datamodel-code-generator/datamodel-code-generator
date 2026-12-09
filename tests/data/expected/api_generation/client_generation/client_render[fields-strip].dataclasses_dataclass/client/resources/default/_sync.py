@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal, overload
@@ -45,7 +46,7 @@ class DefaultResource:
     def create_pet(
         self,
         *,
-        body: models.Pet,
+        body: models.Pet | Mapping[str, object],
         id: UNSET = UNSET,
         tag: UNSET = UNSET,
         note: UNSET = UNSET,
@@ -68,7 +69,7 @@ class DefaultResource:
     def create_pet(
         self,
         *,
-        body: models.Pet | UNSET = UNSET,
+        body: models.Pet | Mapping[str, object] | UNSET = UNSET,
         id: int | UNSET = UNSET,
         tag: str | UNSET = UNSET,
         note: str | None | UNSET = UNSET,
@@ -119,7 +120,7 @@ class DefaultWithResponse:
     def create_pet(
         self,
         *,
-        body: models.Pet,
+        body: models.Pet | Mapping[str, object],
         id: UNSET = UNSET,
         tag: UNSET = UNSET,
         note: UNSET = UNSET,
@@ -142,7 +143,7 @@ class DefaultWithResponse:
     def create_pet(
         self,
         *,
-        body: models.Pet | UNSET = UNSET,
+        body: models.Pet | Mapping[str, object] | UNSET = UNSET,
         id: int | UNSET = UNSET,
         tag: str | UNSET = UNSET,
         note: str | None | UNSET = UNSET,
@@ -193,7 +194,7 @@ class DefaultWithRawResponse:
     def create_pet(
         self,
         *,
-        body: models.Pet,
+        body: models.Pet | Mapping[str, object],
         id: UNSET = UNSET,
         tag: UNSET = UNSET,
         note: UNSET = UNSET,
@@ -216,7 +217,7 @@ class DefaultWithRawResponse:
     def create_pet(
         self,
         *,
-        body: models.Pet | UNSET = UNSET,
+        body: models.Pet | Mapping[str, object] | UNSET = UNSET,
         id: int | UNSET = UNSET,
         tag: str | UNSET = UNSET,
         note: str | None | UNSET = UNSET,
@@ -267,7 +268,7 @@ class DefaultWithStreamingResponse:
     def create_pet(
         self,
         *,
-        body: models.Pet,
+        body: models.Pet | Mapping[str, object],
         id: UNSET = UNSET,
         tag: UNSET = UNSET,
         note: UNSET = UNSET,
@@ -290,7 +291,7 @@ class DefaultWithStreamingResponse:
     def create_pet(
         self,
         *,
-        body: models.Pet | UNSET = UNSET,
+        body: models.Pet | Mapping[str, object] | UNSET = UNSET,
         id: int | UNSET = UNSET,
         tag: str | UNSET = UNSET,
         note: str | None | UNSET = UNSET,

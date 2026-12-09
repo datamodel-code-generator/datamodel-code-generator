@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal, overload
@@ -46,7 +47,7 @@ class DefaultResource:
         self,
         *,
         pair: list[str | int | None] | UNSET = UNSET,
-        body: models.Row,
+        body: models.Row | Mapping[str, object],
         positions: UNSET = UNSET,
         own_union: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -67,7 +68,7 @@ class DefaultResource:
         self,
         *,
         pair: list[str | int | None] | UNSET = UNSET,
-        body: models.Row | UNSET = UNSET,
+        body: models.Row | Mapping[str, object] | UNSET = UNSET,
         positions: list[str | int | None] | UNSET = UNSET,
         own_union: list[str | int | None] | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -99,7 +100,7 @@ class DefaultWithResponse:
         self,
         *,
         pair: list[str | int | None] | UNSET = UNSET,
-        body: models.Row,
+        body: models.Row | Mapping[str, object],
         positions: UNSET = UNSET,
         own_union: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -120,7 +121,7 @@ class DefaultWithResponse:
         self,
         *,
         pair: list[str | int | None] | UNSET = UNSET,
-        body: models.Row | UNSET = UNSET,
+        body: models.Row | Mapping[str, object] | UNSET = UNSET,
         positions: list[str | int | None] | UNSET = UNSET,
         own_union: list[str | int | None] | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -152,7 +153,7 @@ class DefaultWithRawResponse:
         self,
         *,
         pair: list[str | int | None] | UNSET = UNSET,
-        body: models.Row,
+        body: models.Row | Mapping[str, object],
         positions: UNSET = UNSET,
         own_union: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -173,7 +174,7 @@ class DefaultWithRawResponse:
         self,
         *,
         pair: list[str | int | None] | UNSET = UNSET,
-        body: models.Row | UNSET = UNSET,
+        body: models.Row | Mapping[str, object] | UNSET = UNSET,
         positions: list[str | int | None] | UNSET = UNSET,
         own_union: list[str | int | None] | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -205,7 +206,7 @@ class DefaultWithStreamingResponse:
         self,
         *,
         pair: list[str | int | None] | UNSET = UNSET,
-        body: models.Row,
+        body: models.Row | Mapping[str, object],
         positions: UNSET = UNSET,
         own_union: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -226,7 +227,7 @@ class DefaultWithStreamingResponse:
         self,
         *,
         pair: list[str | int | None] | UNSET = UNSET,
-        body: models.Row | UNSET = UNSET,
+        body: models.Row | Mapping[str, object] | UNSET = UNSET,
         positions: list[str | int | None] | UNSET = UNSET,
         own_union: list[str | int | None] | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,

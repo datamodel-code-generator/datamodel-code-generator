@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal, overload
@@ -85,7 +86,7 @@ class ItemStoreResource:
         self,
         *,
         name: str | UNSET = UNSET,
-        body: models.NewItem,
+        body: models.NewItem | Mapping[str, object],
         name_1: UNSET = UNSET,
         count: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -106,7 +107,7 @@ class ItemStoreResource:
         self,
         *,
         name: str | UNSET = UNSET,
-        body: models.NewItem | UNSET = UNSET,
+        body: models.NewItem | Mapping[str, object] | UNSET = UNSET,
         name_1: str | UNSET = UNSET,
         count: int | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -177,7 +178,7 @@ class ItemStoreWithResponse:
         self,
         *,
         name: str | UNSET = UNSET,
-        body: models.NewItem,
+        body: models.NewItem | Mapping[str, object],
         name_1: UNSET = UNSET,
         count: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -198,7 +199,7 @@ class ItemStoreWithResponse:
         self,
         *,
         name: str | UNSET = UNSET,
-        body: models.NewItem | UNSET = UNSET,
+        body: models.NewItem | Mapping[str, object] | UNSET = UNSET,
         name_1: str | UNSET = UNSET,
         count: int | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -269,7 +270,7 @@ class ItemStoreWithRawResponse:
         self,
         *,
         name: str | UNSET = UNSET,
-        body: models.NewItem,
+        body: models.NewItem | Mapping[str, object],
         name_1: UNSET = UNSET,
         count: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -290,7 +291,7 @@ class ItemStoreWithRawResponse:
         self,
         *,
         name: str | UNSET = UNSET,
-        body: models.NewItem | UNSET = UNSET,
+        body: models.NewItem | Mapping[str, object] | UNSET = UNSET,
         name_1: str | UNSET = UNSET,
         count: int | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -361,7 +362,7 @@ class ItemStoreWithStreamingResponse:
         self,
         *,
         name: str | UNSET = UNSET,
-        body: models.NewItem,
+        body: models.NewItem | Mapping[str, object],
         name_1: UNSET = UNSET,
         count: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -382,7 +383,7 @@ class ItemStoreWithStreamingResponse:
         self,
         *,
         name: str | UNSET = UNSET,
-        body: models.NewItem | UNSET = UNSET,
+        body: models.NewItem | Mapping[str, object] | UNSET = UNSET,
         name_1: str | UNSET = UNSET,
         count: int | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
