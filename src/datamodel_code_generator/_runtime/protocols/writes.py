@@ -179,7 +179,8 @@ def targeted(call: OperationPlan[T], targets: Iterable[RequestTarget]) -> tuple[
         body = replace(
             body,
             media=tuple(
-                PatchedMedia(media_type=media.media_type, kind=media.kind, codec=media.codec) for media in body.media
+                PatchedMedia(media_type=media.media_type, kind=media.kind, mapping=media.mapping, codec=media.codec)
+                for media in body.media
             ),
         )
     return replace(call, parameters=tuple(parameters), body=body), tuple(writes)
