@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Any
 import pytest
 from pydantic import TypeAdapter
 
+from tests.capabilities import needs
 from tests.conftest import assert_output
 from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
@@ -201,7 +202,12 @@ def test_static_hide_renames(backend: str, extra_args: list[str], output_file: P
     [
         pytest.param(THROUGH_ALIAS, "jsonschema", [], THROUGH_ALIAS_DATA, id="described"),
         pytest.param(
-            THROUGH_ALIAS, "jsonschema", ["--target-python-version", "3.14"], THROUGH_ALIAS_DATA, id="python-3.14"
+            THROUGH_ALIAS,
+            "jsonschema",
+            ["--target-python-version", "3.14"],
+            THROUGH_ALIAS_DATA,
+            id="python-3.14",
+            marks=needs("native-deferred-annotations"),
         ),
         pytest.param(THROUGH_ALIAS, "jsonschema", ["--use-annotated"], THROUGH_ALIAS_DATA, id="annotated"),
         pytest.param(THROUGH_ALIAS, "jsonschema", ["--keyword-only"], THROUGH_ALIAS_DATA, id="keyword-only"),
