@@ -7,6 +7,8 @@ compares them; the check imports and builds every unit (or the changed ones) and
 from __future__ import annotations
 
 import json
+import os
+import signal
 import subprocess
 import sys
 import textwrap
@@ -805,6 +807,53 @@ def test_draw_crash_fails_the_unit(tmp_path: Path, capsys: pytest.CaptureFixture
         1,
         {("boom.py", "<unit>"): ["crash", "<unit>", "Crash"]},
     )
+
+
+@pytest.mark.allow_direct_assert("the verdicts of a run on a temporary repository are the contract")
+def test_draw_dies_with_its_unit(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """A draw still running when its unit's time ends is killed with the unit, not left running."""
+    pid_file = tmp_path / "draw.pid"
+    repo = _repo(
+        tmp_path,
+        {
+            "slow_draw.py": f"""
+                import os
+                import time
+
+                from pydantic import BaseModel
+
+
+                class Slow(BaseModel):
+                    a: int
+
+                    @classmethod
+                    def __get_pydantic_json_schema__(cls, core_schema, handler):
+                        open({str(pid_file)!r}, "w").write(str(os.getpid()))
+                        time.sleep(600)
+            """
+        },
+    )
+    code, _out, rows = _check(repo, capsys, "--all", "--values", "--timeout", "10")
+    pid = int(pid_file.read_text())
+    deadline = time.monotonic() + 5
+    while time.monotonic() < deadline and _alive(pid):
+        time.sleep(0.05)
+    alive = _alive(pid)
+    if alive:
+        os.kill(pid, signal.SIGKILL)
+    assert (code, {key: columns[2:5] for key, columns in rows.items()}, alive) == (
+        1,
+        {("slow_draw.py", "<unit>"): ["timeout", "<unit>", "Timeout"]},
+        False,
+    )
+
+
+def _alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
 
 
 @pytest.mark.allow_direct_assert("the verdicts of a run on a temporary repository are the contract")

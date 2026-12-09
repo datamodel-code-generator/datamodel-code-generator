@@ -568,7 +568,7 @@ class _Probe:
         drawn (no JSON Schema, or a schema nothing is drawn from), is not drawn; a draw that crashes fails the unit.
         """
         for built in self.built:
-            values, failure = _forked(partial(drawn, built.target, built.output_model_type), budget)
+            values, failure = _forked(partial(drawn, built.target, built.output_model_type), budget, own_group=False)
             if failure is not None and failure.stage == "crash":
                 self.failures.append(failure)
                 return
@@ -580,18 +580,33 @@ class _Probe:
                     break
 
 
-def _forked(run: Callable[[], object], timeout: float) -> tuple[object, Failure | None]:
+def _reap(pid: int, deadline: float, *, group: bool) -> tuple[bool, int]:
+    """Wait for a child until the deadline, then kill it (its process group when `group`); return (killed, status)."""
+    while (done := os.waitpid(pid, os.WNOHANG))[0] == 0:
+        if time.monotonic() >= deadline:
+            (os.killpg if group else os.kill)(pid, signal.SIGKILL)
+            return True, os.waitpid(pid, 0)[1]
+        time.sleep(0.005)
+    return False, done[1]
+
+
+def _forked(run: Callable[[], object], timeout: float, *, own_group: bool = True) -> tuple[object, Failure | None]:
     """Return what `run` returns in a forked child (as JSON), or a failure of the unit when the child crashed or hung.
 
     One deadline bounds the child's whole life: a child still running at the deadline is killed, also one that wrote
     its result and then does not end (an exit hook that blocks), whose result still counts. The child never returns
     into the caller's frames, not even when `run` raises.
+
+    The child leads its own process group (`own_group`), and the kill at the deadline reaches the whole group, so a
+    child that `run` forks in turn without a group of its own (the draw of one object) dies with it.
     """
     read, write = os.pipe()
     sys.stdout.flush()
     if (pid := os.fork()) == 0:
         status = 1
         try:
+            if own_group:
+                os.setpgid(0, 0)
             os.close(read)
             with os.fdopen(write, "w", encoding="utf-8") as handle:
                 json.dump(run(), handle)
@@ -606,16 +621,12 @@ def _forked(run: Callable[[], object], timeout: float) -> tuple[object, Failure 
             break
         chunks.append(chunk)
     os.close(read)
-    while (ended := os.waitpid(pid, os.WNOHANG))[0] == 0 and time.monotonic() < deadline:
-        time.sleep(0.005)
-    if killed := ended[0] == 0:
-        os.kill(pid, signal.SIGKILL)
-        ended = os.waitpid(pid, 0)
+    killed, status = _reap(pid, deadline, group=own_group)
     with contextlib.suppress(ValueError):
         return json.loads(b"".join(chunks)), None
     if killed:
         return None, Failure("timeout", UNIT, "Timeout", f"over {timeout:g} s")
-    return None, Failure("crash", UNIT, "Crash", f"the child ended without a result (wait status {ended[1]})")
+    return None, Failure("crash", UNIT, "Crash", f"the child ended without a result (wait status {status})")
 
 
 def _build(root: Path, *, values: bool, budget: float) -> dict[str, object]:
