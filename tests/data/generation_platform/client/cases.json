@@ -6549,6 +6549,47 @@
       ]
     ]
   },
+  "event-streams-text": {
+    "input": "event-streams-text.yaml",
+    "modules": [
+      [
+        "client",
+        "protocols",
+        "_plans.py"
+      ],
+      [
+        "client",
+        "protocols",
+        "_helpers.py"
+      ]
+    ]
+  },
+  "event-streams-text-declared": {
+    "input": "event-streams-text.yaml",
+    "references": [
+      "protocols/event-streams-text.json"
+    ],
+    "config": {
+      "protocols": "protocols/event-streams-text.json"
+    },
+    "modules": [
+      [
+        "client",
+        "protocols",
+        "_plans.py"
+      ]
+    ]
+  },
+  "event-streams-text-collision": {
+    "input": "event-streams-text.yaml",
+    "references": [
+      "protocols/event-streams-text-collision.json"
+    ],
+    "config": {
+      "protocols": "protocols/event-streams-text-collision.json"
+    },
+    "modules": false
+  },
   "response-keys": {
     "input": "response-keys.yaml",
     "references": [

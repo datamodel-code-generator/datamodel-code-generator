@@ -351,3 +351,17 @@ def test_declared_not_modified_result_type(tmp_path: Path) -> None:
             package_targets=("pets/resources/default", "pets/types/default"),
         )
     )
+
+
+def test_event_stream_schema_types(tmp_path: Path) -> None:
+    """Check the text events of the helpers derived from 3.1 event streams, and reject their data as an object."""
+    _require_type_checking()
+    assert_output(
+        client_typing_report(
+            tmp_path,
+            DataModelType.PydanticV2BaseModel,
+            "event-streams-text",
+            ("event_streams_text",),
+            package_targets=("pets/protocols",),
+        )
+    )

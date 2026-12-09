@@ -424,6 +424,19 @@ def test_client_protocols(case: str, tmp_path: Path) -> None:
             )
 
 
+def test_event_stream_schema_declared_helper_wins(tmp_path: Path) -> None:
+    """Derive a text event helper for each 3.1 event stream except the one a declared SSE helper names."""
+    report, rendered = client_render("event-streams-text-declared", tmp_path)
+    assert_output(report)
+    assert_generated_modules_output(rendered["pydantic_v2_BaseModel"], name="pydantic_v2_BaseModel")
+
+
+def test_event_stream_schema_helper_collision(tmp_path: Path) -> None:
+    """Refuse a declared helper whose name contains the text event helper derived from a 3.1 event stream."""
+    report, _ = client_render("event-streams-text-collision", tmp_path)
+    assert_output(report)
+
+
 def test_declared_not_modified_with_configured_status(tmp_path: Path) -> None:
     """Take a declared 304 as a success once, also where the operation configures it, and type its result optional.
 

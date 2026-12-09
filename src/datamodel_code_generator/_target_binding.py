@@ -384,12 +384,15 @@ class _WalkedObject(_WalkedHolder):
     ``key`` names it in its holder as the document spells it, so a YAML status such as ``200:`` is a number; the other
     names are checked to be text before the bindings read them: a parameter's name, a media type, an encoding's
     property, a header's or a callback's name. ``schemas`` are the schemas the walk acquired in it, with their
-    projections; a callback is kept as written, since its metadata follows its references itself.
+    projections; a callback is kept as written, since its metadata follows its references itself. ``item_schema``
+    says a media type object declares an ``itemSchema`` its document's version reads, also where its ``schema`` wins
+    and the walk acquires no projection of it.
     """
 
     kind: ApiObjectKind
     key: Any
     schemas: dict[SchemaLocation, tuple[Projection, ...]]
+    item_schema: bool = False
 
 
 @dataclass(slots=True)
@@ -724,7 +727,9 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
         declaration, value = (
             (self._declared(target), target) if isinstance(target, dict) else (target.declaration, target.value)
         )
-        node = _WalkedObject(declaration, value, [], kind, key, {})
+        node = _WalkedObject(
+            declaration, value, [], kind, key, {}, item_schema=kind == "media" and self._declares_item_schema(value)
+        )
         if kind == "parameter":
             operation = self.operations[self._walked_operations[-1]]
             operation.parameters.append((
@@ -761,6 +766,10 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
     def _reads_media_type(self, medium: dict[str, YamlValue], path: list[str], owner: MediaOwner) -> bool:
         """Return True: the bindings locate every medium by its media type, so walking one reads it."""
         return True
+
+    def _declares_item_schema(self, medium: dict[str, YamlValue]) -> bool:
+        """Return whether a media type object declares an ``itemSchema`` as the version of its document reads it."""
+        return medium.get("itemSchema") is not None and self._features_at(self._raw_location(medium)).media_item_schema
 
     def _visited(self) -> _WalkedObject | None:
         """Return the object of an operation the walk is visiting, None where it visits none."""
@@ -4073,7 +4082,11 @@ class _Contracts(_Octets):
                     name,
                     DeclarationId(locate(media_declaration, "declaration")),
                     locate(media_use, "use"),
-                    _facts(medium.value, ("example", "examples"), media_declaration),
+                    _facts(
+                        {**medium.value, "declaresItemSchema": medium.item_schema},
+                        ("example", "examples", "declaresItemSchema"),
+                        media_declaration,
+                    ),
                     tuple(uses),
                     tuple(encodings),
                 )

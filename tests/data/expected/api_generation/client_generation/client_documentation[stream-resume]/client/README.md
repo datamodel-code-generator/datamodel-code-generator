@@ -363,6 +363,27 @@ See the runtime reference for their limits.
     "operation": "searches.search_feed",
     "method": "POST",
     "path": "/search-feed"
+  },
+  {
+    "helper": "streams.reopen_stream",
+    "kind": "sse",
+    "operation": "streams.reopen_stream",
+    "method": "GET",
+    "path": "/streams/{streamId}"
+  },
+  {
+    "helper": "replay.replay_events",
+    "kind": "sse",
+    "operation": "replay.replay_events",
+    "method": "GET",
+    "path": "/replay"
+  },
+  {
+    "helper": "marks.stream_keyed_marks",
+    "kind": "sse",
+    "operation": "marks.stream_keyed_marks",
+    "method": "GET",
+    "path": "/keyed-marks"
   }
 ]
 ```

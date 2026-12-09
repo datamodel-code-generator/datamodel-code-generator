@@ -66,6 +66,16 @@ class ProtocolHelpers:
         """The marks protocol helpers."""
         return MarksProtocols(self._core)
 
+    @cached_property
+    def streams(self) -> StreamsProtocols:
+        """The streams protocol helpers."""
+        return StreamsProtocols(self._core)
+
+    @cached_property
+    def replay(self) -> ReplayProtocols:
+        """The replay protocol helpers."""
+        return ReplayProtocols(self._core)
+
 
 class SearchesProtocols:
     """The searches protocol helpers."""
@@ -203,6 +213,39 @@ class MarksProtocols:
     def deepbound(self) -> MarksDeepboundSse:
         """The marks.deepbound SSE helper."""
         return MarksDeepboundSse(self._core)
+
+    @cached_property
+    def stream_keyed_marks(self) -> MarksStreamKeyedMarksSse:
+        """The marks.stream_keyed_marks SSE helper."""
+        return MarksStreamKeyedMarksSse(self._core)
+
+
+class StreamsProtocols:
+    """The streams protocol helpers."""
+
+    def __init__(self, core: ClientCore) -> None:
+        """Keep the client core its helpers send through."""
+        super().__init__()
+        self._core = core
+
+    @cached_property
+    def reopen_stream(self) -> StreamsReopenStreamSse:
+        """The streams.reopen_stream SSE helper."""
+        return StreamsReopenStreamSse(self._core)
+
+
+class ReplayProtocols:
+    """The replay protocol helpers."""
+
+    def __init__(self, core: ClientCore) -> None:
+        """Keep the client core its helpers send through."""
+        super().__init__()
+        self._core = core
+
+    @cached_property
+    def replay_events(self) -> ReplayReplayEventsSse:
+        """The replay.replay_events SSE helper."""
+        return ReplayReplayEventsSse(self._core)
 
 
 class SearchesTicksSse:
@@ -893,6 +936,84 @@ class SearchesKeyedSse:
             (criteria,),
             body=body,
             media_type=media_type,
+            stream_options=stream_options,
+            options=options,
+        )
+
+
+class StreamsReopenStreamSse:
+    """The streams.reopen_stream SSE helper of GET /streams/{streamId}."""
+
+    def __init__(self, core: ClientCore) -> None:
+        """Keep the client core the helper sends through."""
+        super().__init__()
+        self._core = core
+
+    def open(
+        self,
+        *,
+        streamId: str,
+        Last_Event_ID: str | UNSET = UNSET,
+        token: str | UNSET = UNSET,
+        mode: str | UNSET = UNSET,
+        stream_options: StreamOptions | None = None,
+        options: RequestOptions | None = None,
+    ) -> EventStream[str]:
+        """Open the event stream of GET /streams/{streamId}, returning once its response is a declared success."""
+        return open_events(
+            self._core,
+            _plans.STREAM_15,
+            (streamId, Last_Event_ID, token, mode),
+            stream_options=stream_options,
+            options=options,
+        )
+
+
+class ReplayReplayEventsSse:
+    """The replay.replay_events SSE helper of GET /replay."""
+
+    def __init__(self, core: ClientCore) -> None:
+        """Keep the client core the helper sends through."""
+        super().__init__()
+        self._core = core
+
+    def open(
+        self,
+        *,
+        from_: str,
+        stream_options: StreamOptions | None = None,
+        options: RequestOptions | None = None,
+    ) -> EventStream[str]:
+        """Open the event stream of GET /replay, returning once its response is a declared success."""
+        return open_events(
+            self._core,
+            _plans.STREAM_16,
+            (from_,),
+            stream_options=stream_options,
+            options=options,
+        )
+
+
+class MarksStreamKeyedMarksSse:
+    """The marks.stream_keyed_marks SSE helper of GET /keyed-marks."""
+
+    def __init__(self, core: ClientCore) -> None:
+        """Keep the client core the helper sends through."""
+        super().__init__()
+        self._core = core
+
+    def open(
+        self,
+        *,
+        keyed: models.KeyedMarksGetQueryKeyedParameter | UNSET = UNSET,
+        stream_options: StreamOptions | None = None,
+        options: RequestOptions | None = None,
+    ) -> EventStream[str]:
+        """Open the event stream of GET /keyed-marks, returning once its response is a declared success."""
+        return open_events(
+            self._core,
+            _plans.STREAM_17,
+            (keyed,),
             stream_options=stream_options,
             options=options,
         )

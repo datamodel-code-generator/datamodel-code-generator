@@ -12,6 +12,9 @@ import models
 WatchEventsResponse: TypeAlias = str
 
 
+StreamBothResponse: TypeAlias = models.BothGetResponse
+
+
 TailLogsResponse: TypeAlias = bytes
 
 

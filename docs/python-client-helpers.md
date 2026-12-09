@@ -9,8 +9,8 @@ Many APIs repeat one pattern across their operations: a list split into pages, a
 sent in chunks, or a stream of events. A *protocol helper* is generated code for one such pattern. You describe the
 pattern once, in a JSON *helper file* that names the operations it uses, and generation adds an object at
 `client.protocols.<name>` that runs the whole exchange, such as a pager that fetches every page. A response that an
-OpenAPI 3.2 document streams with `itemSchema` gets a stream helper without a helper file, as
-[item stream helpers](#item-stream-helpers) describes.
+OpenAPI 3.2 document streams with `itemSchema`, and a `text/event-stream` response without one, get a stream helper
+without a helper file, as [item stream helpers](#item-stream-helpers) describes.
 
 This page covers the helper file first, then each helper kind: [pagination](#pagination-helpers),
 [polling](#polling-helpers), [resumable uploads](#upload-helpers), [SSE](#sse-stream-helpers) and
@@ -1514,12 +1514,29 @@ while the body is read raises `StreamInterruptedError`.
   an NDJSON body may not, as NDJSON requires one after every record, so a cut last line raises
   `StreamInterruptedError` with the reason `eof`.
 
+A `text/event-stream` success response without an `itemSchema`, as OpenAPI 3.0 and 3.1 declare one, gets the same
+SSE helper, whose events' data is their text: `EventStream[str]`. Its `schema`, or none, describes the whole body, so
+it says nothing of each event: `{type: string}`, `{}`, and an object schema alike give the data as the event sent it,
+which is not decoded as JSON. A helper file's `sse` helper with an `event_schema` decodes typed events instead:
+
+```python
+from app.client import Client
+
+with Client() as client, client.protocols.default.stream_chat.open() as stream:
+    for event in stream:
+        print(event.event_type, event.data)
+```
+
+The helper yields each event as it arrives, so an event feed that never ends is read event by event; leaving the
+`with` block, or `close()`, ends it.
+
 An operation that a helper of the helper file names as an `sse` or `ndjson` helper keeps only the declared helpers: the
 declared one wins, for every media type of that operation. A declared helper whose name contains a derived helper's
 name, or is contained in it, such as `default` beside `default.watch_events`, is refused with `E_NAME_COLLISION`.
 
 The operation's own method still reads the whole body, as the raw text of an event stream (`str`) or the raw bytes of a
-JSON Lines or NDJSON body (`bytes`), since the `itemSchema` types each item, not the body. These are not streamed yet,
+JSON Lines or NDJSON body (`bytes`), since the `itemSchema` types each item, not the body; an event stream without one
+is read as its `schema` types the body. These are not streamed yet,
 and their methods read them as before: `application/json-seq` and other `+json-seq` media, `multipart/mixed`, a media
 that has both `schema` and `itemSchema` (the models type its `schema`), and request bodies with `itemSchema`.
 
