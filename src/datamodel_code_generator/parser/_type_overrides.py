@@ -543,18 +543,17 @@ def written_classes(data_types: Iterable[DataType]) -> frozenset[str]:
 
     A member written as anything else adds none: ``Any``, a container, a model other than a root model or a type alias
     (``written_members`` reads those by the type they hold), or an annotation that spells a class the table does not
-    name. Every spelling of the final type is read here: the class a ``--type-overrides`` value names, kept as the
-    type's import (``builtins.str``), an annotation it spells, kept as the type's text (``int | None``,
-    ``typing.Optional[bytes]``), and the type the output's mappings give a format (``str`` for an ``xs:date`` in
-    dataclass output, or under ``--type-mappings string+date=string``).
+    name. Every spelling of the final type is read here (``_annotation_of``): the class a ``--type-overrides`` value
+    names, kept as the type's import (``builtins.str``), an annotation it spells, kept as the type's parsed annotation
+    (``int | None``, ``typing.Optional[bytes]``, ``pydantic.StrictInt | None``), and the type the output's mappings
+    give a format (``str`` for an ``xs:date`` in dataclass output, or under ``--type-mappings string+date=string``).
     """
     written: set[str] = set()
     for member in written_members(data_types):
-        annotation = _import_path(member.import_) if member.import_ is not None else member.type
         if (
             member not in CONTAINERS
             and member.reference is None
-            and annotation is not None
+            and (annotation := _annotation_of(member)) is not None
             and (names := _spelled_names(annotation)) <= _WRITTEN_CLASSES.keys()
         ):
             written.update(_WRITTEN_CLASSES[name] for name in names)
@@ -587,10 +586,21 @@ def _held_model(data_type: DataType) -> DataModel | None:
     return target if target.form in {"root", "alias"} and target.fields else None
 
 
-def _spelled_names(annotation: str) -> frozenset[str]:
+def _annotation_of(member: DataType) -> str | PythonTypeExpr | None:
+    """Return what a member of a final type spells: the path of the class it imports, its annotation, or its text.
+
+    The annotation is the one a ``--type-overrides`` value spells, as parsed, whose names keep the imports that bind
+    them; a type without one is read by its text, such as the ``date`` of an XML Schema union member.
+    """
+    if member.import_ is not None:
+        return _import_path(member.import_)
+    return member.type if member.python_type is None else member.python_type.expression
+
+
+def _spelled_names(annotation: str | PythonTypeExpr) -> frozenset[str]:
     """Return the members of the union an annotation spells, each as written, ``None`` aside.
 
-    An annotation that does not parse is one member, its text.
+    An annotation text that does not parse is one member, its text.
 
     ``bytes``, ``bytes | None``, ``None | bytes``, ``typing.Optional[bytes]`` and ``Union[bytes, None]`` spell
     ``bytes``, ``builtins.bytes`` spells ``builtins.bytes``, ``int | str`` spells ``int`` and ``str``, and
@@ -599,24 +609,38 @@ def _spelled_names(annotation: str) -> frozenset[str]:
     return frozenset(_spelled_members(annotation))
 
 
-def _spelled_members(annotation: str) -> dict[str, PythonTypeExpr | None]:
+def _spelled_members(annotation: str | PythonTypeExpr) -> dict[str, PythonTypeExpr | None]:
     """Return the expression of each member ``_spelled_names`` reads, by its text.
 
-    The expression is None for an annotation that does not parse.
+    A parsed annotation writes each name an import binds as the path of what it imports: ``StrictInt | None``, bound by
+    ``from pydantic import StrictInt`` under that name or another, spells ``pydantic.StrictInt``, the path
+    ``_WRITTEN_CLASSES`` names the class by. The expression is None for an annotation text that does not parse.
     """
     from datamodel_code_generator._python_type_annotation import (  # noqa: PLC0415
+        PythonTypeBoundName,
+        PythonTypeQualifiedName,
         is_union_python_type_expr,
         python_type_expr_arguments,
         render_python_type_expr,
+        rewrite_python_type_expr,
     )
 
+    def imported(leaf: PythonTypeExpr) -> PythonTypeExpr:
+        if not isinstance(leaf, PythonTypeBoundName):
+            return leaf
+        return PythonTypeQualifiedName(tuple(dotted_name(leaf.import_from, leaf.import_name).split(".")))
+
+    if not isinstance(annotation, str):
+        parsed = rewrite_python_type_expr(annotation, imported)
+    elif (parsed := _parse_override_annotation(annotation)) is None:
+        return {annotation: None}
     spelled: dict[str, PythonTypeExpr | None] = {}
-    pending = [_parse_override_annotation(annotation)]
+    pending = [parsed]
     while pending:
-        if (member := pending.pop()) is not None and is_union_python_type_expr(member):
+        if is_union_python_type_expr(member := pending.pop()):
             pending.extend(python_type_expr_arguments(member))
         else:
-            spelled[annotation if member is None else render_python_type_expr(member)] = member
+            spelled[render_python_type_expr(member)] = member
     spelled.pop("None", None)
     return spelled
 
@@ -634,9 +658,14 @@ def _spelled_container(member: DataType) -> DataType | None:
         render_python_type_expr,
     )
 
-    if member.import_ is not None or member.reference is not None or member.type is None or member in CONTAINERS:
+    if (
+        member.import_ is not None
+        or member.reference is not None
+        or member in CONTAINERS
+        or (annotation := _annotation_of(member)) is None
+    ):
         return None
-    if len(spelled := _spelled_members(member.type)) != 1 or (expression := next(iter(spelled.values()))) is None:
+    if len(spelled := _spelled_members(annotation)) != 1 or (expression := next(iter(spelled.values()))) is None:
         return None
     given = GIVEN_CONTAINERS.get(python_type_expr_base_name(expression))
     if given is None or given.variadic or not (arguments := python_type_expr_arguments(expression)):

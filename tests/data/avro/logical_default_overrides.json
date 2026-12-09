@@ -210,5 +210,16 @@
       "{\"MappedDefaults.instant\":1000}"
     ],
     "auxiliary_models": []
+  },
+  {
+    "name": "annotation_classes",
+    "fixture": "container_override_logical_defaults",
+    "model": "Trip",
+    "overrides": {
+      "Trip.days": "list[pydantic.StrictInt]",
+      "Trip.byName": "dict[str, pydantic.StrictInt]",
+      "Trip.dayOrDays": "pydantic.StrictInt | None"
+    },
+    "args": []
   }
 ]

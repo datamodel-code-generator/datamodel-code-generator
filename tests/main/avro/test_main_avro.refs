@@ -206,6 +206,8 @@ strings	main/avro/main_avro/avro_mapped_temporal_strings[strings].runtime.txt	= 
 api	main/avro/main_avro/avro_namespace_reference_precedence[api].py
 cli	main/avro/main_avro/avro_namespace_reference_precedence[cli].py	= main/avro/main_avro/avro_namespace_reference_precedence[api].py
 [test_avro_overridden_logical_defaults]
+annotation_classes	main/avro/main_avro/avro_overridden_logical_defaults[annotation_classes].py
+annotation_classes	main/avro/main_avro/avro_overridden_logical_defaults[annotation_classes].runtime.txt
 decimal	main/avro/main_avro/avro_overridden_logical_defaults[decimal].py
 decimal	main/avro/main_avro/avro_overridden_logical_defaults[decimal].runtime.txt
 decimal_class_name	main/avro/main_avro/avro_overridden_logical_defaults[decimal_class_name].auxiliary.txt
