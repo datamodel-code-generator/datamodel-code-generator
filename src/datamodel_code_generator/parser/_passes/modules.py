@@ -2816,7 +2816,7 @@ def _alias_string_hidings(
     Each comes with its model, the types read by its name and whether the finished class hides them: the class's own
     field where the class attribute of that name hides a type that an annotation resolves from a string once the class
     exists (``class_attribute_hides_named_type``), the field of a base that the class holds in its namespace always
-    (``reads.bases``). A model that keeps its field names and the typed extra field are left out.
+    (``reads.bases``). A model that keeps its field names, such as an alias, is left out.
     """
     if (positions := reads.positions) is None:
         return
@@ -2831,7 +2831,7 @@ def _alias_string_hidings(
                 users.setdefault(name, []).append(user)
                 named.setdefault(name, []).append(reference)
         for field in model.fields:
-            if (name := field.name) is None or name not in users or name == model_type.TYPED_EXTRA_FIELD_NAME:
+            if (name := field.name) is None or name not in users:
                 continue
             assigned = _assigned_by_class_body(
                 parser, model, field, positions, use_deferred_annotations=use_deferred_annotations
@@ -2846,8 +2846,7 @@ def _alias_string_hidings(
                 ),
             )
     for base, field, named_by_base in reads.bases.values():
-        if not _keeps_field_names(base, model_type) and field.name != model_type.TYPED_EXTRA_FIELD_NAME:
-            yield base, field, named_by_base, True
+        yield base, field, named_by_base, True
 
 
 def _adopt_keyless_references(

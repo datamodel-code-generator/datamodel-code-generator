@@ -44,6 +44,7 @@ THROUGH_ALIAS_DATA = {
     "Twin": "y",
     "twin": {"next": {}},
     "note": {"Event": "y", "last": {}},
+    "kept": {"Event": "y", "last": {}},
 }
 THROUGH_ROOT_ALIAS_DATA = {"Log": "y", "parent": {"Log": "z"}, "feed": {"Log": "y", "up": {}}}
 FOLLOW = "--rename-redeclared-fields-hiding-types"
@@ -249,7 +250,8 @@ def test_field_named_like_type_an_alias_quotes(
     of aliases (``First``, ``Second``), a model titled like the field (``Item``), a class reading its own field's name
     (``Other``), an optional field with no default (``Note``), a field of a base the class inherits (``Base``, which
     Pydantic 2.0 sets on ``Derived``), the root alias ``Model: TypeAlias = "Log"`` read through ``$ref: "#"`` and every
-    listed option. Under ``rename-type`` the type is renamed instead. Valid data keeps its values.
+    listed option. Under ``rename-type`` the type is renamed instead. A required field with no default (``Kept``)
+    binds no name in the class and keeps it. Valid data keeps its values.
     """
     run_main_and_assert(
         input_path=input_path,

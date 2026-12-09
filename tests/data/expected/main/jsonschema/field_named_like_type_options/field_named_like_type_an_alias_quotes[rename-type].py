@@ -79,6 +79,7 @@ class Log:
     Twin: str | None = 'x'
     twin: Twin_1 | None = None
     note: Note | None = None
+    kept: Kept | None = None
 
 
 @dataclass
@@ -89,4 +90,10 @@ class Twin_1:
 @dataclass
 class Note:
     Event: str | None = None
+    last: EventRef | None = None
+
+
+@dataclass
+class Kept:
+    Event: str
     last: EventRef | None = None

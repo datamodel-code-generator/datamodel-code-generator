@@ -79,6 +79,7 @@ class Log:
     Twin_1: Annotated[str | None, Field(alias='Twin')] = 'x'
     twin: Twin | None = None
     note: Note | None = None
+    kept: Kept | None = None
 
 
 @dataclass
@@ -89,4 +90,10 @@ class Twin:
 @dataclass
 class Note:
     Event_1: Annotated[str | None, Field(alias='Event')] = None
+    last: EventRef | None = None
+
+
+@dataclass
+class Kept:
+    Event: str
     last: EventRef | None = None

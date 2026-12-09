@@ -13949,6 +13949,7 @@ _CROSS_MODULE_ALIAS_PAYLOADS: dict[str, dict[str, tuple[tuple[str, dict[str, obj
     "cross_module_evaluated_alias_partly_imported": {
         "b": (("Holder", {"viaref": {"name": "x", "pair": {"code": 1}}, "direct": {"name": "y"}}),)
     },
+    "cross_module_evaluated_alias_default": {"b": (("Holder", {"many": [_EVENT]}),)},
     "cross_module_evaluated_alias_described": {
         "b": (
             ("Holder", {"viaref": _EVENT, "Event": "y"}),
@@ -14040,7 +14041,14 @@ _CROSS_MODULE_ALIAS_PAYLOADS: dict[str, dict[str, tuple[tuple[str, dict[str, obj
             id="described-pydantic_v2-dataclass-annotated",
         ),
         pytest.param("cross_module_evaluated_alias_described", "msgspec.Struct", [], id="described-msgspec"),
+        pytest.param(
+            "cross_module_evaluated_alias_described",
+            "msgspec.Struct",
+            ["--rename-fields-hiding-types-from-type-checkers"],
+            id="described-msgspec-checkers",
+        ),
         pytest.param("cross_module_evaluated_alias_described", "dataclasses.dataclass", [], id="described-dataclasses"),
+        pytest.param("cross_module_evaluated_alias_default", "dataclasses.dataclass", [], id="default-dataclasses"),
         pytest.param(
             "cross_module_evaluated_alias_other_import",
             "dataclasses.dataclass",
@@ -14068,8 +14076,8 @@ def test_main_openapi_cross_module_evaluated_alias(
     module's, writes ``a.Event`` too, under the name its import of ``a.Event`` takes (#7678), as does one that imports
     only one of the names a value quotes (``Union["Event", "Other"]``). An alias with a description,
     ``Annotated["Event", Field(...)]``, is written whole, ``Annotated[a.Event, Field(...)]``, so the field keeps the
-    description, also in a class with a field named ``Event``, through a list alias and a nullable alias too. The
-    type statement,
+    description, also in a class with a field named ``Event``, through a list alias and a nullable alias too, and the
+    standard dataclass writes the ``field()`` of a list alias with a default the same way. The type statement,
     ``TypeAliasType`` and ``BaseModel`` outputs resolve the name in the alias's module and stay as they were. With
     ``--use-plain-alias-for-recursive-models`` the alias that ``a.Event`` names back is the plain ``EventRef:
     TypeAlias = Event``, written after the class, which the holders of ``b`` and ``c`` build (#7673).

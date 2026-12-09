@@ -9,14 +9,19 @@ kind = "default-output"
 action = "review"
 source = "release-note"
 covers = [
+    "main/openapi/main_openapi/cross_module_evaluated_alias[default-dataclasses].payloads.txt",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[default-dataclasses]/",
     "main/openapi/main_openapi/cross_module_evaluated_alias[described-dataclasses].payloads.txt",
     "main/openapi/main_openapi/cross_module_evaluated_alias[described-dataclasses]/",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[described-msgspec-checkers].payloads.txt",
+    "main/openapi/main_openapi/cross_module_evaluated_alias[described-msgspec-checkers]/",
     "main/openapi/main_openapi/cross_module_evaluated_alias[described-msgspec].payloads.txt",
     "main/openapi/main_openapi/cross_module_evaluated_alias[described-msgspec]/",
     "main/openapi/main_openapi/cross_module_evaluated_alias[described-pydantic_v2-dataclass-annotated].payloads.txt",
     "main/openapi/main_openapi/cross_module_evaluated_alias[described-pydantic_v2-dataclass-annotated]/",
     "main/openapi/main_openapi/cross_module_evaluated_alias[described-pydantic_v2-dataclass].payloads.txt",
     "main/openapi/main_openapi/cross_module_evaluated_alias[described-pydantic_v2-dataclass]/",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_cross_module_evaluated_alias_default.yaml].txt",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_cross_module_evaluated_alias_described.yaml].txt",
 ]
 

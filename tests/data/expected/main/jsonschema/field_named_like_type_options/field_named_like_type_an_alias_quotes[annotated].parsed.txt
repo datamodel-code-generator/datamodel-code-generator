@@ -69,5 +69,13 @@
       "Other": "x",
       "other": null
     }
+  },
+  "kept": {
+    "Event": "y",
+    "last": {
+      "parent": null,
+      "Other": "x",
+      "other": null
+    }
   }
 }

@@ -142,6 +142,9 @@
         },
         "note": {
           "$ref": "#/$defs/Note"
+        },
+        "kept": {
+          "$ref": "#/$defs/Kept"
         }
       }
     },
@@ -155,6 +158,20 @@
     },
     "Note": {
       "type": "object",
+      "properties": {
+        "Event": {
+          "type": "string"
+        },
+        "last": {
+          "$ref": "#/$defs/EventRef"
+        }
+      }
+    },
+    "Kept": {
+      "type": "object",
+      "required": [
+        "Event"
+      ],
       "properties": {
         "Event": {
           "type": "string"

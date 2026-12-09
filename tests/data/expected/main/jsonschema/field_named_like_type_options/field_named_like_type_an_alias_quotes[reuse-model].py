@@ -79,6 +79,7 @@ class Log:
     Twin_1: str | None = Field('x', alias='Twin')
     twin: Twin | None = None
     note: Note | None = None
+    kept: Kept | None = None
 
 
 @dataclass
@@ -89,4 +90,10 @@ class Twin(Step):
 @dataclass
 class Note:
     Event_1: str | None = Field(None, alias='Event')
+    last: EventRef | None = None
+
+
+@dataclass
+class Kept:
+    Event: str
     last: EventRef | None = None

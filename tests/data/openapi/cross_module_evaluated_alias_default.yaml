@@ -1,0 +1,27 @@
+openapi: 3.1.0
+info:
+  title: cross module evaluated list alias with a default
+  version: "1"
+paths: {}
+components:
+  schemas:
+    a.EventRef:
+      $ref: '#/components/schemas/a.Event'
+      description: The event.
+    a.Event:
+      type: object
+      properties:
+        parent:
+          $ref: '#/components/schemas/a.EventRef'
+        name:
+          type: string
+    a.Events:
+      type: array
+      items:
+        $ref: '#/components/schemas/a.EventRef'
+      default: []
+    b.Holder:
+      type: object
+      properties:
+        many:
+          $ref: '#/components/schemas/a.Events'
