@@ -10875,6 +10875,9 @@ for the generated code. Supported values include `pydantic_v2.BaseModel`,
 
             Film.model_rebuild()
             Person.model_rebuild()
+            Planet.model_rebuild()
+            Species.model_rebuild()
+            Starship.model_rebuild()
             ```
 
             <!-- fmt: on -->

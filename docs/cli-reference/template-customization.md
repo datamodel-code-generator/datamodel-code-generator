@@ -4607,6 +4607,12 @@ helps maintain consistency with codebases that prefer double-quote formatting.
 
     class Zoom(RootModel[confloat(ge=0.0, le=25.0)]):
         root: confloat(ge=0.0, le=25.0) = 0
+
+
+    MapState2.model_rebuild()
+    MapState5.model_rebuild()
+    MapState7.model_rebuild()
+    MapState.model_rebuild()
     ```
 
     <!-- fmt: on -->
