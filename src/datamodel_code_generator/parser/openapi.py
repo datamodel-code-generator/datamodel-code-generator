@@ -58,12 +58,12 @@ from datamodel_code_generator.parser import _rw_split, _schema_documents, _schem
 from datamodel_code_generator.parser._api_reference import pointer_fragment as _pointer_fragment
 from datamodel_code_generator.parser._naming import composed_name
 from datamodel_code_generator.parser._rw_split import update_field_refs_for_variant
-from datamodel_code_generator.parser._usage_sides import Side, operation_schema_roots, reached_sides
 from datamodel_code_generator.parser._schema_dispatch import Default, DispatchTable, Row, SchemaSite
 from datamodel_code_generator.parser._schema_graph import keep_resolved_ref, validate_resolved_ref
 from datamodel_code_generator.parser._schema_object import _has_map_key_keywords, _located_model_schema
 from datamodel_code_generator.parser._schema_refs import read_ref_value as read_ref_value
 from datamodel_code_generator.parser._schema_refs import ref_file_document as ref_file_document
+from datamodel_code_generator.parser._usage_sides import Side, operation_schema_roots, reached_sides
 from datamodel_code_generator.parser.base import Result, get_special_path
 from datamodel_code_generator.parser.jsonschema import (
     Discriminator,
@@ -88,7 +88,6 @@ from datamodel_code_generator.reference import (
     FIELD_ORIGIN_KEY,
     SCHEMA_LOCATION_KEY,
     FieldNameResolver,
-    SchemaLocation,
     _source_path,
     snake_to_upper_camel,
 )
@@ -102,7 +101,7 @@ from datamodel_code_generator.types import EmptyDataType as EmptyDataType
 from datamodel_code_generator.util import BaseModel, YamlStringKeywords
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Generator, Iterator, Sequence
+    from collections.abc import Callable, Generator, Iterable, Iterator, Sequence
     from contextlib import AbstractContextManager
     from pathlib import Path
     from urllib.parse import ParseResult
@@ -115,6 +114,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator.config import OpenAPIParserConfig
     from datamodel_code_generator.model import DataModel, DataModelFieldBase
     from datamodel_code_generator.parser._null_facts import NullMode
+    from datamodel_code_generator.parser.base import Source
     from datamodel_code_generator.parser.schema_version import OpenAPISchemaFeatures, SchemaKind
     from datamodel_code_generator.reference import SchemaLocation
 
@@ -527,6 +527,14 @@ def _mapping(value: YamlValue, path: Sequence[str]) -> dict[str, Any]:
         return value
     msg = "API_INVALID_OBJECT: expected an object"
     raise SchemaParseError(msg, path=list(path))
+
+
+def _local_ref_value(specification: dict[str, Any], ref: str) -> tuple[tuple[str, ...], object] | None:
+    """Return the tokens and the value a ``$ref`` names in ``specification``, None where it names another document."""
+    if not ref.startswith("#"):
+        return None
+    tokens = pointer_tokens(ref[1:])
+    return tokens, reduce(lambda node, token: _as_mapping(node).get(token), tokens, specification)
 
 
 def _parameter_array(value: YamlValue, path: Sequence[str]) -> list[Any]:
@@ -1568,8 +1576,9 @@ class OpenAPIParser(JsonSchemaParser):
     def parse_raw(self) -> None:
         """Parse OpenAPI specification including schemas, paths, and operations.
 
-        Operations resolve references outside schema parsing, so models specialized for a dynamic scope
-        there are parsed once every specification has been read.
+        Under ``--open-enums responses`` every input specification is read first and the sides its operations reach
+        (``_read_usage_sides``) are final before the first is parsed. Operations resolve references outside schema
+        parsing, so models specialized for a dynamic scope there are parsed once every specification has been read.
         """
         self._discriminator_documents.clear()
         self._discriminator_schemas.clear()
@@ -1578,98 +1587,90 @@ class OpenAPIParser(JsonSchemaParser):
         self._parameter_models.clear()
         with self._parsing_session(self._resolve_specification_targets):
             self._prepare_input_documents()
+            read: dict[str, dict[str, Any]] = {}
+            if self.open_enums == "responses":
+                self._usage_sides = self._read_usage_sides(self._read_input_specifications(read))
             for source, path_parts in _schema_documents.get_context_source_path_parts(self):
-                if self.validation:
-                    if self.untrusted_input:
-                        msg = (
-                            "--validation is refused under --untrusted-input: its validator resolves the $ref of the "
-                            "document by itself, reading files and URLs that --untrusted-input does not read."
-                        )
-                        raise Error(msg)
-                    if self.allow_remote_refs is False:
-                        msg = (
-                            "--validation is refused under --no-allow-remote-refs: its validator resolves the $ref of "
-                            "the document by itself and fetches the URLs that --no-allow-remote-refs blocks."
-                        )
-                        raise Error(msg)
-                    warn_deprecated("cli.validation")
-
-                    if source.raw_data is not None and not source.text:
-                        warn(
-                            "Warning: Validation was skipped for dict input. "
-                            "The --validation option only works with file or text input.\n",
-                            stacklevel=2,
-                        )
-                    else:
-                        try:
-                            from prance import BaseParser  # noqa: PLC0415
-
-                            BaseParser(
-                                spec_string=source.text,
-                                backend="openapi-spec-validator",
-                                encoding=self.encoding,
-                            )
-                        except ImportError:  # pragma: no cover - the prance extra is not installed
-                            warn(
-                                "Warning: Validation was skipped for OpenAPI. "
-                                "`prance` or `openapi-spec-validator` are not installed.\n"
-                                "To use --validation option after datamodel-code-generator 0.24.0, "
-                                f"Please run {install_command('validation')}.\n",
-                                stacklevel=2,
-                            )
-
-                specification = self._load_source_dict(source)
-                _schema_documents.cache_source_ref_body(self, source, specification)
+                if (specification := read.pop(source.path.as_posix(), None)) is None:
+                    specification = self._read_input_specification(source, path_parts)
                 self.raw_obj = specification
-                self.raw_obj = specification = _schema_documents.prepare_schema_resources(
-                    self, specification, path_parts
-                )
-                self._specification_documents.add(_schema_documents.schema_resource_document(self, path_parts))
                 with self.openapi_self_context(specification):
-                    if self.open_enums == "responses":
-                        self._usage_sides = self._read_usage_sides(specification)
                     self._parse_specification(specification, path_parts)
 
-    def _read_usage_sides(self, specification: dict[str, Any]) -> dict[SchemaLocation, frozenset[Side]]:
-        """Return the sides of the operations of the document that reach each schema (``_usage_sides``).
+    def _read_input_specifications(self, read: dict[str, dict[str, Any]]) -> Iterator[dict[str, Any]]:
+        """Read every input specification, each yielded in its context and kept in ``read`` for its parse."""
+        for source, path_parts in _schema_documents.get_context_source_path_parts(self):
+            read[source.path.as_posix()] = specification = self._read_input_specification(source, path_parts)
+            with self.openapi_self_context(specification):
+                yield specification
 
-        The roots are the schemas the operations of ``paths`` (those ``--openapi-include-paths`` selects) and of
-        ``webhooks`` send or receive; a schema reaches what its model types (``typed_children_of_key``) and the
-        subtypes a discriminator links to it. A root on the request side that names another document leaves every
-        side unknown: no schema is then reached from responses only.
-        """
-        self._collect_discriminator_schemas()
+    def _read_input_specification(self, source: Source, path_parts: list[str]) -> dict[str, Any]:
+        """Validate an input specification where asked, read it and prepare it (L0) as its parse reads it."""
+        if self.validation:
+            if self.untrusted_input:
+                msg = (
+                    "--validation is refused under --untrusted-input: its validator resolves the $ref of the "
+                    "document by itself, reading files and URLs that --untrusted-input does not read."
+                )
+                raise Error(msg)
+            if self.allow_remote_refs is False:
+                msg = (
+                    "--validation is refused under --no-allow-remote-refs: its validator resolves the $ref of "
+                    "the document by itself and fetches the URLs that --no-allow-remote-refs blocks."
+                )
+                raise Error(msg)
+            warn_deprecated("cli.validation")
 
-        def resolve(ref: str) -> tuple[tuple[str, ...], object] | None:
-            if not ref.startswith("#"):
-                return None
-            tokens = pointer_tokens(ref[1:])
-            return tokens, reduce(lambda node, token: _as_mapping(node).get(token), tokens, specification)
+            if source.raw_data is not None and not source.text:
+                warn(
+                    "Warning: Validation was skipped for dict input. "
+                    "The --validation option only works with file or text input.\n",
+                    stacklevel=2,
+                )
+            else:
+                try:
+                    from prance import BaseParser  # noqa: PLC0415
 
-        roots: list[tuple[str, Side]] = []
-        for scope in ("paths", "webhooks"):
-            for name, item in _as_mapping(specification.get(scope)).items():
-                if not isinstance(item, dict) or (scope == "paths" and not self._matches_path_pattern(name)):
-                    continue
-                for method, operation in item.items():
-                    if method not in OPERATION_NAMES or not isinstance(operation, dict):
-                        continue
-                    found = operation_schema_roots(
-                        {**({"parameters": item["parameters"]} if "parameters" in item else {}), **operation},
-                        (scope, name, method),
-                        flipped=scope == "webhooks",
-                        resolve=resolve,
+                    BaseParser(
+                        spec_string=source.text,
+                        backend="openapi-spec-validator",
+                        encoding=self.encoding,
                     )
-                    for tokens, schema, side in found:
-                        if tokens is None:
-                            if side == "request":
-                                return {}
-                            continue
-                        ref = schema.get("$ref")
-                        roots.append((
-                            self._ref_path(ref if isinstance(ref, str) else f"#{join_pointer(tokens)}"),
-                            side,
-                        ))
+                except ImportError:  # pragma: no cover - the prance extra is not installed
+                    warn(
+                        "Warning: Validation was skipped for OpenAPI. "
+                        "`prance` or `openapi-spec-validator` are not installed.\n"
+                        "To use --validation option after datamodel-code-generator 0.24.0, "
+                        f"Please run {install_command('validation')}.\n",
+                        stacklevel=2,
+                    )
+
+        specification = self._load_source_dict(source)
+        _schema_documents.cache_source_ref_body(self, source, specification)
+        self.raw_obj = specification
+        self.raw_obj = specification = _schema_documents.prepare_schema_resources(self, specification, path_parts)
+        self._specification_documents.add(_schema_documents.schema_resource_document(self, path_parts))
+        return specification
+
+    def _read_usage_sides(self, specifications: Iterable[dict[str, Any]]) -> dict[SchemaLocation, frozenset[Side]]:
+        """Return the sides of the operations of every input specification that reach each schema (``_usage_sides``).
+
+        ``specifications`` yields each input specification in its context. One walk from the roots of all of them
+        (``_usage_side_roots``) follows what a model types (``typed_children_of_key``) and the subtypes a discriminator
+        links to it, also into the schemas of another document. A root on the request side that has no key leaves
+        every side unknown: no schema is then reached from responses only.
+        """
+        roots: list[tuple[str, Side]] = []
+        unknown: set[Side] = set()
+        for specification in specifications:
+            self._collect_discriminator_document(specification)
+            for key, side in self._usage_side_roots(specification):
+                if key is None:
+                    unknown.add(side)
+                else:
+                    roots.append((key, side))
+        if "request" in unknown:
+            return {}
 
         def children(key: str) -> Iterator[str]:
             try:
@@ -1694,6 +1695,31 @@ class OpenAPIParser(JsonSchemaParser):
             if location is not None:
                 sides[location] = sides.get(location, frozenset()) | found_sides
         return sides
+
+    def _usage_side_roots(self, specification: dict[str, Any]) -> Iterator[tuple[str | None, Side]]:
+        """Yield the key of each schema the operations of an input specification send or receive, with its side.
+
+        The operations are those of ``paths`` that ``--openapi-include-paths`` selects and those of ``webhooks``. A
+        root that the document names in another by a reference to something other than a schema has no key (None).
+        """
+        for scope in ("paths", "webhooks"):
+            for name, item in _as_mapping(specification.get(scope)).items():
+                if not isinstance(item, dict) or (scope == "paths" and not self._matches_path_pattern(name)):
+                    continue
+                for method, operation in item.items():
+                    if method not in OPERATION_NAMES or not isinstance(operation, dict):
+                        continue
+                    for tokens, schema, side in operation_schema_roots(
+                        {**({"parameters": item["parameters"]} if "parameters" in item else {}), **operation},
+                        (scope, name, method),
+                        flipped=scope == "webhooks",
+                        resolve=partial(_local_ref_value, specification),
+                    ):
+                        if tokens is None:
+                            yield None, side
+                        else:
+                            ref = schema.get("$ref")
+                            yield self._ref_path(ref if isinstance(ref, str) else f"#{join_pointer(tokens)}"), side
 
     def _resolve_specification_targets(self) -> None:
         """Parse what the specifications leave: the models specialized for a dynamic scope, then the reserved targets.

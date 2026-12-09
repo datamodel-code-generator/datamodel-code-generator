@@ -526,3 +526,17 @@ def test_open_enums_responses_refused_for_jsonschema(
         f"the input is {input_file_type}",
         output_should_not_exist=True,
     )
+
+
+def test_open_enums_responses_directory(output_dir: Path) -> None:
+    """Read the sides of every input document before the first is parsed.
+
+    A response of ``a.yaml`` reaches ``Status`` and ``Level`` of ``b.yaml`` and a request body of ``b.yaml`` reaches
+    ``Status``: ``Level`` opens and ``Status`` stays closed.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "open_enums_responses_directory",
+        output_path=output_dir,
+        input_file_type="openapi",
+        extra_args=[*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+    )
