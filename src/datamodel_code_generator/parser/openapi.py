@@ -529,7 +529,7 @@ def _mapping(value: YamlValue, path: Sequence[str]) -> dict[str, Any]:
     raise SchemaParseError(msg, path=list(path))
 
 
-def _local_ref_value(specification: dict[str, Any], ref: str) -> tuple[tuple[str, ...], object] | None:
+def _local_ref_value(specification: dict[str, YamlValue], ref: str) -> tuple[tuple[str, ...], object] | None:
     """Return the tokens and the value a ``$ref`` names in ``specification``, None where it names another document."""
     if not ref.startswith("#"):
         return None
@@ -1634,8 +1634,8 @@ class OpenAPIParser(JsonSchemaParser):
                     self._parse_specification(specification, path_parts)
 
     def _prepare_input_specification(
-        self, source: Source, specification: dict[str, Any], path_parts: list[str]
-    ) -> dict[str, Any]:
+        self, source: Source, specification: dict[str, YamlValue], path_parts: list[str]
+    ) -> dict[str, YamlValue]:
         """Return a loaded input specification prepared (L0) as its parse reads it, its body kept for references."""
         _schema_documents.cache_source_ref_body(self, source, specification)
         self.raw_obj = specification
@@ -1643,7 +1643,7 @@ class OpenAPIParser(JsonSchemaParser):
         self._specification_documents.add(_schema_documents.schema_resource_document(self, path_parts))
         return specification
 
-    def _prepared_input_specifications(self) -> Iterator[dict[str, Any]]:
+    def _prepared_input_specifications(self) -> Iterator[dict[str, YamlValue]]:
         """Yield each input specification the run has prepared when the first is parsed, in its context.
 
         Those of a directory or list input are the documents ``_prepare_input_documents`` read, which
@@ -1663,7 +1663,9 @@ class OpenAPIParser(JsonSchemaParser):
             with self.openapi_self_context(specification):
                 yield specification
 
-    def _read_usage_sides(self, specifications: Iterable[dict[str, Any]]) -> dict[SchemaLocation, frozenset[Side]]:
+    def _read_usage_sides(
+        self, specifications: Iterable[dict[str, YamlValue]]
+    ) -> dict[SchemaLocation, frozenset[Side]]:
         """Return the sides of the operations of every input specification that reach each schema (``_usage_sides``).
 
         ``specifications`` yields each input specification in its context. One walk from the roots of all of them
@@ -1690,11 +1692,11 @@ class OpenAPIParser(JsonSchemaParser):
                 return
             yield from self._discriminator_subtypes.get(key, ())
             for child in _rw_split.typed_children_of_key(self, schema, key):
+                if (reference := child.reference) is None:
+                    continue
                 if child.position == "key":
-                    yield cast("str", child.reference)
-                elif child.position == "ref" and (
-                    nested := self._resolve_rw_model_reference(cast("str", child.reference), key)
-                ):
+                    yield reference
+                elif child.position == "ref" and (nested := self._resolve_rw_model_reference(reference, key)):
                     yield nested
 
         sides: dict[SchemaLocation, frozenset[Side]] = {}
@@ -1707,7 +1709,7 @@ class OpenAPIParser(JsonSchemaParser):
                 sides[location] = sides.get(location, frozenset()) | found_sides
         return sides
 
-    def _usage_side_roots(self, specification: dict[str, Any]) -> Iterator[tuple[str | None, Side]]:
+    def _usage_side_roots(self, specification: dict[str, YamlValue]) -> Iterator[tuple[str | None, Side]]:
         """Yield the key of each schema the operations of an input specification send or receive, with its side.
 
         The operations are those of ``paths`` that ``--openapi-include-paths`` selects and those of ``webhooks``. A

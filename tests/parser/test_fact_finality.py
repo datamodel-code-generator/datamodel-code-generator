@@ -35,6 +35,7 @@ from tests.conftest import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from datamodel_code_generator._source import YamlValue
     from datamodel_code_generator.model.base import DataModel
     from datamodel_code_generator.parser.base import ModuleContext
 
@@ -556,16 +557,15 @@ def test_fact_finality_reports_a_decision_write_it_does_not_declare(monkeypatch:
 OPEN_ENUMS_DIRECTORY = Path(__file__).parents[1] / "data" / "openapi" / "open_enums_responses_directory"
 
 
+SIDES_AT_PARSE: list[dict[SchemaLocation, frozenset[str]]] = []
+
+
 class SideRecordingParser(OpenAPIParser):
     """Records the sides the operations reach (``_usage_sides``) as the parse of each input specification starts."""
 
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
-        super().__init__(*args, **kwargs)
-        self.sides_at_parse: list[dict[SchemaLocation, frozenset[str]]] = []
-
     @override
-    def _parse_specification(self, specification: dict[str, Any], path_parts: list[str]) -> None:
-        self.sides_at_parse.append(dict(self._usage_sides))
+    def _parse_specification(self, specification: dict[str, YamlValue], path_parts: list[str]) -> None:
+        SIDES_AT_PARSE.append(dict(self._usage_sides))
         super()._parse_specification(specification, path_parts)
 
 
@@ -589,6 +589,7 @@ def test_usage_sides_final_before_first_parse() -> None:
         open_enums=OpenEnums.Responses,
         read_refs_in_their_resources=True,
     )
+    SIDES_AT_PARSE.clear()
     parser.parse()
 
     final = {
@@ -596,5 +597,5 @@ def test_usage_sides_final_before_first_parse() -> None:
         SchemaLocation("b.yaml", ("components", "schemas", "Level")): frozenset({"response"}),
         SchemaLocation("b.yaml", ("components", "schemas", "Status")): frozenset({"request", "response"}),
     }
-    assert parser.sides_at_parse == [final, final]
+    assert [final, final] == SIDES_AT_PARSE
     assert parser._usage_sides == final
