@@ -1,3 +1,16 @@
 {
-  "item": {"kind": "cache", "operation": "/paths/~1item/get", "validator": "etag", "authenticated": false}
+  "item": {"kind": "cache", "operation": "/paths/~1item/get", "validator": "etag", "authenticated": false},
+  "items": {
+    "kind": "pagination",
+    "operation": "/paths/~1items/get",
+    "items": {"from": "body", "pointer": "/items"},
+    "item_schema": {"pointer": "/components/schemas/Item"},
+    "continuation": {
+      "kind": "cursor",
+      "read": {"from": "body", "pointer": "/next"},
+      "write": {"in": "query", "name": "cursor"},
+      "end": [{"kind": "missing"}, {"kind": "null"}],
+      "empty_string": "end"
+    }
+  }
 }

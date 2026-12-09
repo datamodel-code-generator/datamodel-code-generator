@@ -427,7 +427,8 @@ def test_client_protocols(case: str, tmp_path: Path) -> None:
 def test_declared_not_modified_with_configured_status(tmp_path: Path) -> None:
     """Take a declared 304 as a success once, also where the operation configures it, and type its result optional.
 
-    A declared redirect, exact or a range, stays out of the success statuses.
+    A declared redirect, exact or a range, stays out of the success statuses, also beside an exact 304, and a pageable
+    operation that also declares a 204 and a 304 keeps its one page response.
     """
     report, rendered = client_render("not-modified", tmp_path)
     assert_output(report)

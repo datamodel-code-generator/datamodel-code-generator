@@ -65,3 +65,6 @@ GetRedirectedResponse: TypeAlias = models.Item
 
 
 GetRangedResponse: TypeAlias = models.Item | None
+
+
+ListItemsResponse: TypeAlias = models.ItemPage | None

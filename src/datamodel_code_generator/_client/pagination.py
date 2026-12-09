@@ -317,11 +317,12 @@ class _Pages(HelperPlanner):
     def single(
         self, spec: OperationSpec, at: str, what: str
     ) -> tuple[ResponseSpec, TypeUseBinding, TypeView] | Diagnostic:
-        """Return an operation's one success response, the use of its one JSON media with a codec, and its type.
+        """Return an operation's one success response with a body, the use of its one JSON media, and its type.
 
-        Refuse any other operation, which `what` cannot read.
+        A success without a body, a 204 or a 304, is no page and is left out. Refuse any other operation, which `what`
+        cannot read.
         """
-        successes = [response for response in spec.responses if response.success]
+        successes = [response for response in spec.responses if response.success and not response.bodyless]
         if (use := _page_use(successes)) is None or use.id not in self.codecs or use.type is None:
             message = f"{_label(spec)} must declare exactly one JSON success response for the {what}"
             return _problem("E_CONFIG_VALUE", "config", at, message, spec)

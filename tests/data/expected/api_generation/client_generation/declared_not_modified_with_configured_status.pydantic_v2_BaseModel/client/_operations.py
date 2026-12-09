@@ -10,11 +10,13 @@ from typing import Final
 from ._generated import model_bindings
 from ._runtime.client.operations import (
     OperationPlan,
+    ParameterSpec,
     ResponseDecoder,
     ServerPlan,
     empty_branch,
     model_branch,
 )
+from ._runtime.model_codecs.parameters import ParameterPlan
 from .types.default import (
     GetConfiguredResponse,
     GetItemResponse,
@@ -22,6 +24,7 @@ from .types.default import (
     GetRangedResponse,
     GetRedirectedResponse,
     GetStaleResponse,
+    ListItemsResponse,
 )
 
 _SERVERS_0: Final = (ServerPlan(url='https://api.example.com'),)
@@ -103,5 +106,29 @@ OPERATION_5: Final[OperationPlan[GetRangedResponse]] = OperationPlan(
         ),
         (),
         success_statuses=frozenset({304}),
+    ),
+)
+
+OPERATION_6: Final[OperationPlan[ListItemsResponse]] = OperationPlan(
+    operation_id='listItems',
+    method='GET',
+    path='/items',
+    servers=_SERVERS_0,
+    responses=ResponseDecoder(
+        (
+            model_branch('200', 'application/json', 'json', model_bindings.codec_9),
+            empty_branch('204'),
+            empty_branch('304'),
+        ),
+        (),
+        success_statuses=frozenset({304}),
+    ),
+    parameters=(
+        ParameterSpec(
+            plan=ParameterPlan(
+                location='query', name='cursor', style='form', explode=True
+            ),
+            codec=model_bindings.codec_8,
+        ),
     ),
 )
