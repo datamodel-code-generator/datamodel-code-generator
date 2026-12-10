@@ -1415,14 +1415,14 @@ def test_format_refs_writes_each_line_once() -> None:
             "[test_a]\n\tm/a.txt\t@os==nt\n",
             (
                 "line 2: unknown predicate 'os==nt': 'os==nt' is not <fact><op><value> with a fact of python, "
-                "formatter, black, isort, platform, pydantic, heki"
+                "formatter, black, isort, platform, pydantic, heki, httpx2"
             ),
             units.BROKEN,
         ),
         pytest.param(
             "[test_a]\n\tm/a.txt\t@black=22\n",
             "line 2: unknown predicate 'black=22': 'black=22' is not <fact><op><value> with a fact of python, "
-            "formatter, black, isort, platform, pydantic, heki",
+            "formatter, black, isort, platform, pydantic, heki, httpx2",
             units.BROKEN,
             id="fact-value-override",
         ),

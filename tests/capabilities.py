@@ -5,8 +5,8 @@ A test that runs only where its environment has something says so by name, ``@ne
 comparison whose output depends on the environment names the deciding facts the same way, ``assert_output(text,
 varies_with=("windows",))``: its stored lines key on the clauses of those entries that hold (`clauses_of`). The facts
 are those of `tests.units.FACTS` (``python``, ``formatter``, ``black``, ``isort``, ``platform``, ``pydantic``,
-``heki``; a tool's is its installed version, empty where it is not installed), read from the running environment
-(`expected_environment_facts`).
+``heki``, ``httpx2``; a tool's is its installed version, empty where it is not installed), read from the running
+environment (`expected_environment_facts`).
 
 Each entry is ``name: (clauses, reason)``. The capability holds where every clause holds; a clause is one or more
 alternatives joined by ``|``, each ``<fact><op><value>`` (``platform!=win32``, ``black>=24``,
@@ -109,6 +109,20 @@ CAPABILITIES: dict[str, tuple[tuple[str, ...], str]] = {
             "recursive type alias (pydantic/pydantic#13272), which ends the process"
         ),
     ),
+    "httpx2-returns-unusable-redirect": (
+        ("httpx2<2.17",),
+        (
+            "httpx2 before 2.17 raises RemoteProtocolError for a 3xx whose Location it cannot use when redirects are "
+            "not followed, where 2.17 and later return the response with its status"
+        ),
+    ),
+    "httpx2-wraps-reader-failure": (
+        ("httpx2<2.18.1",),
+        (
+            "httpx2 before 2.18.1 leaks the ExceptionGroup of a failed WebSocket reader, where 2.18.1 reports it as "
+            "WebSocketNetworkError"
+        ),
+    ),
     "no-type-statements": (
         ("python<3.12",),
         "Python 3.11 has no type statements (PEP 695): their errors read differently there",
@@ -134,6 +148,7 @@ def expected_environment_facts() -> dict[str, str]:
         "platform": next((name for name in _PLATFORMS if sys.platform.startswith(name)), sys.platform),
         "pydantic": next((found.version for found in distributions(name="pydantic")), ""),
         "heki": next((found.version for found in distributions(name="heki")), ""),
+        "httpx2": next((found.version for found in distributions(name="httpx2")), ""),
     }
 
 

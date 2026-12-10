@@ -1074,7 +1074,7 @@ black22 = [{ name = "black", marker = "python_full_version < '3.15'", specifier 
 black24 = [{ name = "black", marker = "python_full_version < '3.15'", specifier = "==24.1" }]
 blacklatest = [{ name = "black" }]
 client = [
-    { name = "httpx2", extras = ["http2", "ws"], specifier = ">=2.18.1,<3" },
+    { name = "httpx2", extras = ["http2", "ws"], specifier = ">=2.13,<3" },
     { name = "mcp", specifier = ">=2.3,<3" },
     { name = "websockets", specifier = ">=17.1" },
 ]
@@ -1093,7 +1093,7 @@ dev = [
     { name = "fastapi", specifier = ">=0.141.1,<0.142" },
     { name = "heki", specifier = "==0.28" },
     { name = "httpx2", specifier = ">=2,<3" },
-    { name = "httpx2", extras = ["http2", "ws"], specifier = ">=2.18.1,<3" },
+    { name = "httpx2", extras = ["http2", "ws"], specifier = ">=2.13,<3" },
     { name = "hypothesis", specifier = ">=6.170.10" },
     { name = "hypothesis-jsonschema", specifier = ">=0.23.2" },
     { name = "inflect", specifier = "==7.5" },
@@ -1180,7 +1180,7 @@ type = [
     { name = "email-validator", specifier = ">=2.2" },
     { name = "fastapi", specifier = ">=0.141.1,<0.142" },
     { name = "httpx2", specifier = ">=2,<3" },
-    { name = "httpx2", extras = ["http2", "ws"], specifier = ">=2.18.1,<3" },
+    { name = "httpx2", extras = ["http2", "ws"], specifier = ">=2.13,<3" },
     { name = "hypothesis", specifier = ">=6.170.10" },
     { name = "hypothesis-jsonschema", specifier = ">=0.23.2" },
     { name = "inflect", specifier = "==7.5" },

@@ -74,6 +74,11 @@ PUBLIC_MISSING_CASES: Final = frozenset({
     "unions-split",
 })
 PUBLIC_MISSING = needs("public-missing-sentinel")
+HTTPX2_VERSION_FACTS: Final = {
+    "native-wire": ("httpx2-returns-unusable-redirect",),
+    "sockets": ("httpx2-wraps-reader-failure",),
+}
+"""The cases whose report depends on the httpx2 version, with the capabilities that say how."""
 
 
 def _isolate(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -106,7 +111,7 @@ def test_client_runtime(case: str, tmp_path: Path, monkeypatch: pytest.MonkeyPat
         assert_generated_modules_output(modules)
         assert_output(report)
         return
-    assert_output(client_runtime_report(case, tmp_path), varies_with=("windows",))
+    assert_output(client_runtime_report(case, tmp_path), varies_with=("windows", *HTTPX2_VERSION_FACTS.get(case, ())))
 
 
 @pytest.mark.parametrize("case", ["pets", "auth", "streams", "sockets", "ndjson-split", "asyncapi-market-v3"])
