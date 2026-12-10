@@ -609,14 +609,18 @@ def test_open_enums_responses_unreadable_path_item(output_file: Path) -> None:
 def test_open_enums_responses_unreadable_references(output_file: Path) -> None:
     """Read the sides of the schemas that can be read, leaving a reference that leads nowhere to the parse.
 
-    A request body in a document that is not there (``archive.yaml``), a ``$ref`` to a schema the document lacks
+    A response in a document that is not there (``archive.yaml``), a ``$ref`` to a schema the document lacks
     (``Owner``) and an allOf parent that ``--external-ref-mapping`` maps to an import (``Entity``) name no schema the
-    walk can read; the enum ``Pet`` types stays response-only and opens.
+    walk can read; the walk warns for the response, which no request reaches, and the enum ``Pet`` types stays
+    response-only and opens.
 
     The output imports ``mypackage``, which does not exist, so it names no ``--target-python-version``: the test
     helper imports an output only when its target is the running Python.
     """
-    with pytest.warns(DanglingRefWarning, match=r"Unresolved local \$ref '#/components/schemas/Owner'"):
+    with (
+        pytest.warns(DanglingRefWarning, match=r"Unresolved local \$ref '#/components/schemas/Owner'"),
+        pytest.warns(DanglingRefWarning, match=r"cannot read the schema .*~1pets~1archived.*archive\.yaml"),
+    ):
         run_main_and_assert(
             input_path=OPEN_API_DATA_PATH / "open_enums_responses_unreadable" / "api.yaml",
             output_path=output_file,
@@ -649,12 +653,16 @@ def test_open_enums_responses_reads_no_ignored_header_example_or_link(output_fil
 
 
 def test_open_enums_responses_request_schema_with_unresolved_anchor(output_file: Path) -> None:
-    """Open no enum where a request body schema has a reference the walk cannot resolve, and warn once for it.
+    """Open no enum where a request body schema has a reference the walk cannot resolve, and warn once for each.
 
-    The parse of the default scope does not read the request body, so the run generates; what the reference names is
-    unknown, so ``State``, which only a response holds, stays closed.
+    One names an anchor no schema declares, the other a document that is not there (``archive.yaml``). The parse of
+    the default scope does not read the request bodies, so the run generates; what the references name is unknown, so
+    ``State``, which only a response holds, stays closed.
     """
-    with pytest.warns(DanglingRefWarning, match=r"cannot read the schema .*Unresolved \$id reference '#count'"):
+    with (
+        pytest.warns(DanglingRefWarning, match=r"cannot read the schema .*Unresolved \$id reference '#count'"),
+        pytest.warns(DanglingRefWarning, match=r"cannot read the schema .*~1orders~1imports.*archive\.yaml"),
+    ):
         run_main_and_assert(
             input_path=OPEN_API_DATA_PATH / "open_enums_responses_unresolved_anchor.yaml",
             output_path=output_file,
@@ -676,6 +684,21 @@ def test_open_enums_responses_path_item_that_holds_itself(output_file: Path) -> 
             *("--openapi-scopes", "schemas", "paths", "parameters"),
             *("--output-model-type", "pydantic_v2.BaseModel"),
         ],
+    )
+
+
+def test_open_enums_responses_sites(output_file: Path) -> None:
+    """Read every schema the operations send at the site the parse reads it, as the models built from it type it.
+
+    The request body of ``PATCH /items`` is a ``$ref`` to ``Base`` with ``properties`` beside it, which OpenAPI 3.1
+    applies: its ``state`` sends ``State``, so ``State`` stays closed, while ``Mood``, which only the response of
+    ``GET /items`` holds, opens.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "open_enums_responses_sites.yaml",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
     )
 
 

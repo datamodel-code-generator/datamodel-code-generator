@@ -1,0 +1,46 @@
+openapi: 3.1.0
+info:
+  title: Usage sides of the schemas the generated models type at every site an operation reads
+  version: 1.0.0
+paths:
+  /items:
+    patch:
+      requestBody:
+        content:
+          application/merge-patch+json:
+            schema:
+              $ref: '#/components/schemas/Base'
+              properties:
+                state:
+                  $ref: '#/components/schemas/State'
+      responses:
+        '204':
+          description: Updated.
+    get:
+      responses:
+        '200':
+          description: The item.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+components:
+  schemas:
+    Base:
+      type: object
+      properties:
+        name:
+          type: string
+    Item:
+      type: object
+      properties:
+        state:
+          $ref: '#/components/schemas/State'
+        mood:
+          $ref: '#/components/schemas/Mood'
+    State:
+      type: string
+      enum: [active, retired]
+    Mood:
+      type: string
+      enum: [calm, busy]

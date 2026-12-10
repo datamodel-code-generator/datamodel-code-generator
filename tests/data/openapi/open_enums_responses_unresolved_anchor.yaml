@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: A request body schema with a reference to an anchor that no schema declares
+  title: Request body schemas with references to an anchor no schema declares and to a missing document
   version: "1"
 paths:
   /orders:
@@ -20,6 +20,16 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Order'
+  /orders/imports:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: 'archive.yaml#/components/schemas/Order'
+      responses:
+        "202":
+          description: Accepted.
 components:
   schemas:
     Order:

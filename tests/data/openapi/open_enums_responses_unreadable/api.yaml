@@ -12,15 +12,15 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Pet'
-    post:
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: 'archive.yaml#/components/schemas/NewPet'
+  /pets/archived:
+    get:
       responses:
-        '201':
-          description: Created.
+        '200':
+          description: The archived pets.
+          content:
+            application/json:
+              schema:
+                $ref: 'archive.yaml#/components/schemas/OldPet'
 components:
   schemas:
     Pet:

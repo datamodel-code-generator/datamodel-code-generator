@@ -1727,7 +1727,8 @@ class OpenAPIParser(JsonSchemaParser):
         The operations are those of the path items of ``paths`` that ``--openapi-include-paths`` selects and those of
         ``webhooks``; the parameters of every path (``PATHS_PARAMETERS``, which the paths scope gives each operation)
         are the request side. A reference to something other than a schema is read where ``follow`` finds it; a root
-        below one it cannot read has no key (None).
+        below one it cannot read has no key (None). The key of a schema is its own site, also where it is a ``$ref``:
+        the walk reads the keywords beside the reference as the parse reads them.
         """
         paths = _as_mapping(specification.get("paths"))
         items: list[tuple[tuple[str, ...], object, bool]] = []
@@ -1738,17 +1739,13 @@ class OpenAPIParser(JsonSchemaParser):
             (("webhooks", name), item, True) for name, item in _as_mapping(specification.get("webhooks")).items()
         )
         for tokens, item, flipped in items:
-            for key, schema, side in path_item_schema_roots(
+            yield from path_item_schema_roots(
                 item,
                 self._ref_path(f"#{join_pointer(tokens)}"),
                 flipped=flipped,
                 follow=follow,
                 operations=self._path_item_operations,
-            ):
-                if key is None:
-                    yield None, side
-                else:
-                    yield self._ref_path(ref) if isinstance(ref := schema.get("$ref"), str) else key, side
+            )
 
     def _usage_side_target(self, unread: set[str], ref: str, role: str) -> tuple[str, object] | None:
         """Return the key and the object of a role that a ``$ref`` of an operation's objects names, read as parsed.

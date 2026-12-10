@@ -79,8 +79,8 @@ class _Reading(NamedTuple):
         return self
 
 
-Root: TypeAlias = "tuple[str | None, Mapping[str, object], Side]"
-"""The key of a schema an operation sends or receives (None where it is unknown), the schema and the side."""
+Root: TypeAlias = "tuple[str | None, Side]"
+"""The key of a schema an operation sends or receives (None where it is unknown) and the side."""
 Follow: TypeAlias = Callable[[str, str], "tuple[str, object] | None"]
 """Find the key and the value of the object of a role that a ``$ref`` names, None where it cannot be read."""
 Operations: TypeAlias = Callable[[Mapping[str, object], str], Iterable[tuple[tuple[str, ...], object]]]
@@ -90,7 +90,7 @@ Operations: TypeAlias = Callable[[Mapping[str, object], str], Iterable[tuple[tup
 def path_item_schema_roots(
     item: object, at: str, *, flipped: bool, follow: Follow, operations: Operations
 ) -> Iterator[Root]:
-    """Yield the key, the object and the side of each schema the path item at the key ``at`` sends or receives.
+    """Yield the key and the side of each schema the path item at the key ``at`` sends or receives.
 
     ``flipped`` reads a webhook, which the API calls. The fields of a path item that hold operations are those
     ``operations`` finds; every other object holds what ``object_members`` reads for its role, so the members of a
@@ -108,7 +108,7 @@ def path_item_schema_roots(
             return
         side = reading.side or "request"
         if role == "schema":
-            yield at, value, side
+            yield at, side
             return
         if not holds_objects(role):
             return
@@ -117,7 +117,7 @@ def path_item_schema_roots(
         reading = reading._replace(holding=reading.holding | {held})
         if isinstance(ref := value.get("$ref"), str):
             if (target := follow(ref, role)) is None:
-                yield None, {}, side
+                yield None, side
             elif (found := (target[0], reading.flipped)) not in reading.followed:
                 yield from roots(target[1], target[0], role, reading._replace(followed=reading.followed | {found}))
             return
