@@ -130,18 +130,21 @@ REFS_HEADER = (
     "(see AGENTS.md).\n"
 )
 """The first lines of every sidecar pytest writes; the parser skips the ``#`` lines a sidecar starts with."""
-FACTS = ("python", "formatter", "black", "isort", "platform", "pydantic", "heki")
-"""The facts of an environment that stored output may key on and a capability may need; a tool's is its version."""
 _TOOL_VERSION = re.compile(r"(?:\d[0-9A-Za-z.+-]*)?")
+_PYTHON_VERSION = re.compile(r"\d+\.\d+")
 _FACT_SHAPES = {
-    "python": re.compile(r"\d+\.\d+"),
+    "python": _PYTHON_VERSION,
     "formatter": re.compile(r"builtin|external"),
     "black": _TOOL_VERSION,
     "isort": _TOOL_VERSION,
     "platform": re.compile(r"linux|darwin|win32"),
     "pydantic": _TOOL_VERSION,
     "heki": _TOOL_VERSION,
+    "httpx2": _TOOL_VERSION,
 }
+"""The shape of the value of each fact; adding a fact here adds it to `FACTS` and, for a version, to `VERSION_FACTS`."""
+FACTS = tuple(_FACT_SHAPES)
+"""The facts of an environment that stored output may key on and a capability may need; a tool's is its version."""
 _NAME_BYTES = 255
 PAYLOAD_DECODED_LIMIT = 4 * 1024 * 1024
 """The largest decoded payload, in bytes of JSON, that CI prints and ``--apply`` accepts."""
@@ -489,9 +492,9 @@ def declared_classes(clauses: Collection[str]) -> list[tuple[str, ...]]:
     return sorted(found, key=lambda held: (len(held), held))
 
 
-VERSION_FACTS = frozenset({"python", "black", "isort", "pydantic", "heki"})
+VERSION_FACTS = frozenset(fact for fact, shape in _FACT_SHAPES.items() if shape in {_PYTHON_VERSION, _TOOL_VERSION})
 """The facts whose values are versions, which a condition may compare in order (``black>=24``)."""
-_CONDITION = re.compile(r"(?P<fact>[a-z]+)(?P<op>==|!=|>=|<=|<|>)(?P<value>[^\s|]+)")
+_CONDITION = re.compile(r"(?P<fact>[a-z][a-z0-9]*)(?P<op>==|!=|>=|<=|<|>)(?P<value>[^\s|]+)")
 _RELEASE = re.compile(r"\d+(?:\.\d+)*")
 ORDERS: dict[str, Callable[[tuple[int, ...], tuple[int, ...]], bool]] = {
     "<": operator.lt,
