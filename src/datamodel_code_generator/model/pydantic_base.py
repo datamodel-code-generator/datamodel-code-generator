@@ -1072,7 +1072,8 @@ class DataModelField(DataModelFieldBase):
 
         The call is the one ``annotated`` writes where the field has one, else its ``field``.
         """
-        if not (call := str(self) if self.annotated else self.field):
+        call = str(self) if self.annotated else self.field
+        if not call:
             return None
         render = _field_render(self)
         imports = self._written_call_imports(None if render.writes_no_call() else render.plan(), statement=True)
