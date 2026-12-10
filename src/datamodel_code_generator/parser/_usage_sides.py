@@ -1,10 +1,10 @@
 """The side of an OpenAPI document's operations that reaches each schema: what the client sends, or what it receives.
 
 The parameters and request bodies of the operations of ``paths`` are the request side; their responses and response
-headers the response side. Webhooks and callbacks are operations the API calls, so their request bodies are the
-response side and their responses the request side. A schema has the sides of every root that reaches it through
-what the models built from the schemas type. The fact is final before the first schema is parsed: one walk of every
-input document (``OpenAPIParser.parse_raw``).
+headers the response side. Webhooks and callbacks are operations the API calls, so their parameters and request
+bodies are the response side and their responses the request side. A schema has the sides of every root that reaches
+it through what the models built from the schemas type. The fact is final before the first schema is parsed: one walk
+of every input document (``OpenAPIParser.parse_raw``).
 """
 
 from __future__ import annotations
