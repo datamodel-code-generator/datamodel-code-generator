@@ -13,7 +13,7 @@ from typing_extensions import Unpack, override
 
 from datamodel_code_generator._document_reader import descend, string_key
 from datamodel_code_generator._json_pointer import document_part
-from datamodel_code_generator._openapi_objects import COMPONENT_ROLES, ignores_header
+from datamodel_code_generator._openapi_objects import COMPONENT_ROLES, ignored_header_parameter, ignores_header
 from datamodel_code_generator._openapi_paths import (
     PATHS_PARAMETERS,
     effective_operation,
@@ -620,11 +620,7 @@ class ApiOpenAPIParser(OpenAPIParser):
                 ):
                     msg = "API_INVALID_OBJECT: querystring requires OpenAPI 3.2 and content only"
                     raise SchemaParseError(msg, path=path)
-                if (
-                    location == "header"
-                    and isinstance(wire_name := raw.get("name"), str)
-                    and wire_name.lower() in {"accept", "content-type", "authorization"}
-                ):
+                if (wire_name := ignored_header_parameter(raw)) is not None:
                     self._ignore_declaration(target.declaration, "oas_header_ignored", "parameter", wire_name=wire_name)
                     return
                 if location != "querystring" and not isinstance(raw.get("name"), str):

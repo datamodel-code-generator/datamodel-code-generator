@@ -112,6 +112,22 @@ def ignores_header(name: str) -> bool:
     return name.lower() == "content-type"
 
 
+_IGNORED_HEADER_PARAMETERS: Final = frozenset({"accept", "content-type", "authorization"})
+
+
+def ignored_header_parameter(parameter: Mapping[str, object]) -> str | None:
+    """Return the name of a header Parameter Object that OpenAPI ignores, None for any other parameter.
+
+    OpenAPI: a parameter ``in: header`` named ``Accept``, ``Content-Type`` or ``Authorization`` "SHALL be ignored", in
+    any letter case. The api scope records such a parameter as ignored without reading its schema, and the usage-side
+    walk of ``--open-enums responses`` does not read it.
+    """
+    name = parameter.get("name")
+    if parameter.get("in") != "header" or not isinstance(name, str):
+        return None
+    return name if name.lower() in _IGNORED_HEADER_PARAMETERS else None
+
+
 def object_members(node: Mapping[str, YamlValue], role: str) -> Iterator[tuple[tuple[str, ...], YamlValue, str]]:
     """Yield each object the members of an object of one role hold, with its path from the object and its role.
 

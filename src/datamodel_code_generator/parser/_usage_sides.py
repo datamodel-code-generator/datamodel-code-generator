@@ -14,7 +14,12 @@ from itertools import chain
 from typing import Final, Literal, NamedTuple, TypeAlias, TypeVar
 
 from datamodel_code_generator._json_pointer import join_pointer
-from datamodel_code_generator._openapi_objects import holds_objects, ignores_header, object_members
+from datamodel_code_generator._openapi_objects import (
+    holds_objects,
+    ignored_header_parameter,
+    ignores_header,
+    object_members,
+)
 from datamodel_code_generator.reference import SchemaLocation
 
 Side: TypeAlias = Literal["request", "response"]
@@ -96,7 +101,9 @@ def path_item_schema_roots(
     ``operations`` finds; every other object holds what ``object_members`` reads for its role, so the members of a
     callback are path items read flipped once more. A header OpenAPI ignores (``ignores_header``) is neither sent nor
     received, and an object of a role that holds no objects (``holds_objects``, an example or a link) holds no schema:
-    neither is read, nor the reference it may be. A ``$ref`` of an object that is no schema is read where ``follow``
+    neither is read, nor the reference it may be. Nor is the schema of a header parameter OpenAPI ignores
+    (``ignored_header_parameter``: ``Accept``, ``Content-Type``, ``Authorization``), found where its ``$ref`` leads.
+    A ``$ref`` of an object that is no schema is read where ``follow``
     finds it, once on each way down for each reading, flipped or not (a callback that declares itself is read twice);
     one it cannot find is an unknown root: of its side, or of the request side for a path item or callback, whose
     operations may send anything. An object that holds itself (a YAML alias) is read so too, as ``held_schemas`` does
@@ -120,6 +127,8 @@ def path_item_schema_roots(
                 yield None, side
             elif (found := (target[0], reading.flipped)) not in reading.followed:
                 yield from roots(target[1], target[0], role, reading._replace(followed=reading.followed | {found}))
+            return
+        if role == "parameter" and ignored_header_parameter(value) is not None:
             return
         members: Iterable[tuple[tuple[str, ...], object, str]] = object_members(value, role)
         if role == "pathItem":

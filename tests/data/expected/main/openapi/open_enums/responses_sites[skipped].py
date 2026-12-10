@@ -41,6 +41,19 @@ class Phase(RootModel[Literal['queued', 'done'] | str]):
     root: Literal['queued', 'done'] | str
 
 
+class Format(RootModel[Literal['application/json', 'text/csv'] | str]):
+    root: Literal['application/json', 'text/csv'] | str
+
+
+class Charset(RootModel[Literal['utf-8', 'latin-1'] | str]):
+    root: Literal['utf-8', 'latin-1'] | str
+
+
+class Unit(StrEnum):
+    metric = 'metric'
+    imperial = 'imperial'
+
+
 class Item(BaseModel):
     state: State | None = None
     mood: Mood | None = None
@@ -53,6 +66,12 @@ class Circle(BaseModel):
 
 class Job(BaseModel):
     phase: Phase | None = None
+
+
+class Report(BaseModel):
+    format: Format | None = None
+    charset: Charset | None = None
+    unit: Unit | None = None
 
 
 class Drawing(BaseModel):

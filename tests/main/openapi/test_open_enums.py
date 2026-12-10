@@ -699,7 +699,9 @@ def test_open_enums_responses_sites(output_file: Path, extension_keys: tuple[str
     names, which do not extend it, so the request body of ``POST /drawings`` sends ``Circle`` and its ``Fill`` stays
     closed, though ``GET /circles`` also returns it. The ``x-internal`` key of ``paths`` is read as a path, so its
     request body sends ``Job`` and ``Phase`` stays closed, unless ``--skip-path-extension-keys`` skips it: then only
-    ``GET /jobs`` reaches ``Phase``, which opens.
+    ``GET /jobs`` reaches ``Phase``, which opens. OpenAPI ignores the ``Accept`` and ``Content-Type`` header
+    parameters of ``GET /reports``, the second behind a ``$ref``, so ``Format`` and ``Charset``, which its response
+    also holds, open; the ``X-Unit`` header is sent, so ``Unit`` stays closed.
     """
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "open_enums_responses_sites.yaml",

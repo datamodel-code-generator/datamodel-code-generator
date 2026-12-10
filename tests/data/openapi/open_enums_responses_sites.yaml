@@ -66,7 +66,32 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Job'
+  /reports:
+    get:
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            $ref: '#/components/schemas/Format'
+        - $ref: '#/components/parameters/ReportCharset'
+        - name: X-Unit
+          in: header
+          schema:
+            $ref: '#/components/schemas/Unit'
+      responses:
+        '200':
+          description: The report.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
 components:
+  parameters:
+    ReportCharset:
+      name: content-type
+      in: header
+      schema:
+        $ref: '#/components/schemas/Charset'
   schemas:
     Base:
       type: object
@@ -126,3 +151,21 @@ components:
     Phase:
       type: string
       enum: [queued, done]
+    Report:
+      type: object
+      properties:
+        format:
+          $ref: '#/components/schemas/Format'
+        charset:
+          $ref: '#/components/schemas/Charset'
+        unit:
+          $ref: '#/components/schemas/Unit'
+    Format:
+      type: string
+      enum: [application/json, text/csv]
+    Charset:
+      type: string
+      enum: [utf-8, latin-1]
+    Unit:
+      type: string
+      enum: [metric, imperial]
