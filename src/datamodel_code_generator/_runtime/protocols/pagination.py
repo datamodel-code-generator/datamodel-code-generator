@@ -727,7 +727,9 @@ class _Walk(Generic[T, P]):
             body = call.body
             assert body is not None
             media = tuple(
-                ReadMedia(media_type=media.media_type, kind=media.kind, codec=media.codec, read=read)
+                ReadMedia(
+                    media_type=media.media_type, kind=media.kind, mapping=media.mapping, codec=media.codec, read=read
+                )
                 for media in body.media
             )
             return replace(call, body=replace(body, media=media))

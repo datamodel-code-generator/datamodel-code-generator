@@ -424,6 +424,19 @@ def test_client_protocols(case: str, tmp_path: Path) -> None:
             )
 
 
+def test_body_mapping_surfaces(tmp_path: Path) -> None:
+    """Take a JSON object body as its model or the JSON object it sends, keeping the type of every other body.
+
+    A form body, an array, a string, a mapping of strings and a union keep theirs, and so does a TypedDict body, which
+    is a mapping itself.
+    """
+    report, rendered = client_render("body-mappings", tmp_path)
+    assert_output(report)
+    for backend in BACKENDS:
+        if backend in rendered:
+            assert_generated_modules_output(rendered[backend], name=backend)
+
+
 def test_event_stream_schema_declared_helper_wins(tmp_path: Path) -> None:
     """Derive a text event helper for each 3.1 event stream except the one a declared SSE helper names."""
     report, rendered = client_render("event-streams-text-declared", tmp_path)

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from functools import partial
 from typing import TYPE_CHECKING, Final, Generic, Literal, Protocol, TypeAlias, cast
@@ -33,7 +34,7 @@ from .errors import APIStatusError, ConfigurationError, DecodeError, request_fai
 from .media import charset_text, encode_text, with_charset
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Mapping, Sequence
+    from collections.abc import Callable, Iterable, Sequence
     from typing import Any
 
     from ..model_codecs.media import FieldPlan, JSONValue
@@ -60,6 +61,7 @@ CodecCondition: TypeAlias = Literal["malformed", "value"]
 
 _PAIR: Final = 2
 _NO_STATUSES: Final[frozenset[int]] = frozenset()
+_NOT_JSON_OBJECT: Final = "A body given as a mapping takes JSON values and string keys; a model goes as the body itself"
 PARSE_ERRORS: Final = (CodecError,)
 
 
@@ -127,6 +129,15 @@ def request_errors(codec: OutboundModelCodec | None) -> tuple[type[Exception], .
 def _restored(codec: OutboundModelCodec | None, wire: JSONValue) -> object:
     """Return the value that sends a saved wire value: itself without a codec, else as its codec decodes its JSON."""
     return wire if codec is None else codec.decode(_json_bytes(wire))
+
+
+def _mapped(codec: OutboundModelCodec, body: Mapping[object, object]) -> object:
+    """Return the model a JSON object given as a body decodes to; a model inside it is no JSON value."""
+    try:
+        wire = _json_bytes({**body})
+    except TypeError:
+        raise TypeError(_NOT_JSON_OBJECT) from None
+    return codec.decode(wire)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -237,12 +248,14 @@ class BodyMedia:
 
     A form-data body is written by the package's form encoder, from a call's parts or an object's members. A binary
     body has a codec only when its models constrain its bytes. `null` marks the JSON media whose body type takes null,
-    which sends None as null.
+    which sends None as null, and `mapping` the JSON media of an object model, whose body a call may give as the JSON
+    object it sends: a mapping by wire names, which its codec decodes as it decodes received JSON.
     """
 
     media_type: str
     kind: BodyKind
     null: bool = False
+    mapping: bool = False
     codec: OutboundModelCodec | None = None
     fields: tuple[FieldPlan, ...] = ()
     additional: FieldPlan | None = None
@@ -275,16 +288,27 @@ class BodyMedia:
         return value
 
     def json(self, value: object) -> bytes:
-        """Return the JSON bytes of a body argument, or of the model the fields a call gives construct."""
+        """Return the JSON bytes of a body argument, or of the model it stands for (`model`)."""
         if (codec := self.codec) is None:
             return _json_bytes(value)
-        return codec.encode(codec.assemble(value.fields()) if isinstance(value, FieldBody) else value)
+        return codec.encode(self.model(codec, value))
 
     def dump(self, value: object) -> JSONValue:
-        """Return the wire value of a body argument, or of the model the fields a call gives construct."""
+        """Return the wire value of a body argument, or of the model it stands for (`model`)."""
         if (codec := self.codec) is None:
             return cast("JSONValue", value)
-        return cast("JSONValue", codec.dump(codec.assemble(value.fields()) if isinstance(value, FieldBody) else value))
+        return cast("JSONValue", codec.dump(self.model(codec, value)))
+
+    def model(self, codec: OutboundModelCodec, value: object) -> object:
+        """Return the model a body argument stands for, which is itself unless the call gives no model.
+
+        The fields a call gives construct it, and the JSON object a call gives for a `mapping` media decodes to it.
+        """
+        if isinstance(value, FieldBody):
+            return codec.assemble(value.fields())
+        if self.mapping and _is_mapping(value):
+            return _mapped(codec, value)
+        return value
 
     def restored(self, wire: JSONValue) -> object:
         """Return the body that sends a saved wire value, decoded as its codec decodes JSON."""
@@ -294,6 +318,10 @@ class BodyMedia:
         """Return a form-data body and the media type it is sent in: an object's members as parts, or a call's parts."""
         form = cast("FormEncoder", self.form)
         return form.encode(value if self.codec is None else self.codec.dump(value), sent)
+
+
+def _is_mapping(value: object) -> TypeIs[Mapping[object, object]]:
+    return isinstance(value, Mapping)
 
 
 def _is_tuple(value: object) -> TypeIs[tuple[object, ...]]:

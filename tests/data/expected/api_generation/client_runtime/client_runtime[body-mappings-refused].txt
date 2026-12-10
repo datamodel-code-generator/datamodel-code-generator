@@ -1,0 +1,54 @@
+# body-mappings pydantic_v2.BaseModel, pydantic_v2.dataclass
+  missing name ! DecodeError: DecodeError(operation_id='createPet', reason='unencodable', location='body') [operation_id='createPet', location=('body',), body_bytes=b'', truncated=False, cause=1 validation error for NewPet
+name
+  Field required [type=missing, input_value={'pet-tag': 'calm'}, input_type=dict]
+    For further information visit https://errors.pydantic.dev/<version>/v/missing] unencodable
+  name not a string ! DecodeError: DecodeError(operation_id='createPet', reason='unencodable', location='body') [operation_id='createPet', location=('body',), body_bytes=b'', truncated=False, cause=1 validation error for NewPet
+name
+  Input should be a valid string [type=string_type, input_value=5, input_type=int]
+    For further information visit https://errors.pydantic.dev/<version>/v/string_type] unencodable
+  name too long ! DecodeError: DecodeError(operation_id='createPet', reason='unencodable', location='body') [operation_id='createPet', location=('body',), body_bytes=b'', truncated=False, cause=1 validation error for NewPet
+name
+  String should have at most 8 characters [type=string_too_long, input_value='Mimi the cat', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/string_too_long] unencodable
+  birth date not a date ! DecodeError: DecodeError(operation_id='createPet', reason='unencodable', location='body') [operation_id='createPet', location=('body',), body_bytes=b'', truncated=False, cause=1 validation error for NewPet
+birthDate
+  Input should be a valid date or datetime, input is too short [type=date_from_datetime_parsing, input_value='soon', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/date_from_datetime_parsing] unencodable
+  owner model ! DecodeError: DecodeError(operation_id='createPet', reason='unencodable', location='body') [operation_id='createPet', location=('body',), body_bytes=b'', truncated=False, cause=TypeError('A body given as a mapping takes JSON values and string keys; a model goes as the body itself')] unencodable
+# body-mappings dataclasses.dataclass
+  missing name ! DecodeError: DecodeError(operation_id='createPet', reason='unencodable', location='body') [operation_id='createPet', location=('body',), body_bytes=b'', truncated=False, cause=TypeError("NewPet.__init__() missing 1 required positional argument: 'name'")] unencodable
+  > POST https://api.example.com/pets
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 10] b'{"name":5}'
+  name not a string = Pet(id=1, name='Mimi')
+  > POST https://api.example.com/pets
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 23] b'{"name":"Mimi the cat"}'
+  name too long = Pet(id=1, name='Mimi')
+  > POST https://api.example.com/pets
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 34] b'{"name":"Mimi","birthDate":"soon"}'
+  birth date not a date = Pet(id=1, name='Mimi')
+  owner model ! DecodeError: DecodeError(operation_id='createPet', reason='unencodable', location='body') [operation_id='createPet', location=('body',), body_bytes=b'', truncated=False, cause=TypeError('A body given as a mapping takes JSON values and string keys; a model goes as the body itself')] unencodable
+# body-mappings typing.TypedDict
+  > POST https://api.example.com/pets
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 18] b'{"pet-tag":"calm"}'
+  missing name = {'id': 1, 'name': 'Mimi'}
+  > POST https://api.example.com/pets
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 10] b'{"name":5}'
+  name not a string = {'id': 1, 'name': 'Mimi'}
+  > POST https://api.example.com/pets
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 23] b'{"name":"Mimi the cat"}'
+  name too long = {'id': 1, 'name': 'Mimi'}
+  > POST https://api.example.com/pets
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 34] b'{"name":"Mimi","birthDate":"soon"}'
+  birth date not a date = {'id': 1, 'name': 'Mimi'}
+  > POST https://api.example.com/pets
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 70] b'{"name":"Mimi","owner":{"email":"a@example.com","since":"2021-03-04"}}'
+  owner model = {'id': 1, 'name': 'Mimi'}
+# body-mappings msgspec.Struct
+  missing name ! DecodeError: DecodeError(operation_id='createPet', reason='unencodable', location='body') [operation_id='createPet', location=('body',), body_bytes=b'', truncated=False, cause=ValidationError('Object missing required field `name`')] unencodable
+  name not a string ! DecodeError: DecodeError(operation_id='createPet', reason='unencodable', location='body') [operation_id='createPet', location=('body',), body_bytes=b'', truncated=False, cause=ValidationError('Expected `str`, got `int` - at `$.name`')] unencodable
+  name too long ! DecodeError: DecodeError(operation_id='createPet', reason='unencodable', location='body') [operation_id='createPet', location=('body',), body_bytes=b'', truncated=False, cause=ValidationError('Expected `str` of length <= 8 - at `$.name`')] unencodable
+  > POST https://api.example.com/pets
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 34] b'{"name":"Mimi","birthDate":"soon"}'
+  birth date not a date = Pet(id=1, name='Mimi')
+  owner model ! DecodeError: DecodeError(operation_id='createPet', reason='unencodable', location='body') [operation_id='createPet', location=('body',), body_bytes=b'', truncated=False, cause=TypeError('A body given as a mapping takes JSON values and string keys; a model goes as the body itself')] unencodable

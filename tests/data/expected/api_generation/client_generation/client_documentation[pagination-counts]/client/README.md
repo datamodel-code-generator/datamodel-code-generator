@@ -98,7 +98,7 @@ def list_users(
 ```python
 def create_user(
     *,
-    body: models.UserRef,
+    body: models.UserRef | Mapping[str, object],
     media_type: Literal['application/json'] | None = None,
     options: RequestOptions | None = None,
 ) -> CreateUserResponse: ...
@@ -111,7 +111,7 @@ def create_user(
 ```python
 def search(
     *,
-    body: models.SearchQuery,
+    body: models.SearchQuery | Mapping[str, object],
     media_type: Literal['application/json'] | None = None,
     response_media_type: Literal['application/json'] | None = None,
     options: RequestOptions | None = None,

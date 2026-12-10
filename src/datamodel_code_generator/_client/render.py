@@ -1345,11 +1345,17 @@ class _Typing:
         return module.union(*(_Typing.spell(module, key) for key in present), module.hint(NoneType()))
 
     def body_surface(self, module: TargetModule, media: MediaSpec, *, asynchronous: bool) -> str:
-        """Return the body type of one request media type in the sync or asyncio client."""
+        """Return the body type of one request media type in the sync or asyncio client.
+
+        A JSON body of an object model also takes the JSON object it sends, a mapping by wire names (`mapping`).
+        """
         prefix = class_prefix(asynchronous=asynchronous)
         match media.kind, media.use:
             case "binary", _:
                 return _binary_body(module, prefix)
+            case "json", _ if media.mapping:
+                sent = subscript_text(module.name("collections.abc", "Mapping"), ("str", "object"))
+                return self.union(module, (self.key(media.kind, media.use), sent), "")
             case "multipart", None:
                 values = "str"
             case "multipart", _ if media.members is not None:
@@ -2445,12 +2451,15 @@ class _Registry(_Typing):
     def media(self, module: TargetModule, media: MediaSpec) -> str:
         """Return the BodyMedia constructor of one request media type, a form-data one with its form encoder.
 
-        `null` marks the JSON media whose body type takes null, which sends None as JSON null.
+        `null` marks the JSON media whose body type takes null, which sends None as JSON null, and `mapping` the JSON
+        media of an object model, which decodes a mapping a call gives as its model.
         """
         kind = media.kind
         entries: list[tuple[str, str]] = [("media_type", stable_repr(media.media_type)), ("kind", stable_repr(kind))]
         if media.null:
             entries.append(("null", "True"))
+        if media.mapping:
+            entries.append(("mapping", "True"))
         form: list[tuple[str, str]] = []
         if media.members is not None:
             form.append(("parts", tuple_display(self.sent_plan(module, part) for part in media.members)))

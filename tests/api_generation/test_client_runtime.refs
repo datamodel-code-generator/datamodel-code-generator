@@ -42,6 +42,8 @@ auth-parameters	api_generation/client_runtime/client_runtime[auth-parameters].tx
 auth-shared-wire	api_generation/client_runtime/client_runtime[auth-shared-wire].txt
 auth-values	api_generation/client_runtime/client_runtime[auth-values].txt
 bodies	api_generation/client_runtime/client_runtime[bodies].txt
+body-mappings	api_generation/client_runtime/client_runtime[body-mappings].txt
+body-mappings-refused	api_generation/client_runtime/client_runtime[body-mappings-refused].txt
 body-replay	api_generation/client_runtime/client_runtime[body-replay].txt
 body-replay-faults	api_generation/client_runtime/client_runtime[body-replay-faults].txt
 cache	api_generation/client_runtime/client_runtime[cache].txt

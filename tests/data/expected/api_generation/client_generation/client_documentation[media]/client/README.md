@@ -198,7 +198,7 @@ def read_upload(
 ```python
 def submit_avatar(
     *,
-    body: MultipartBody[str | JSONValue] | models.Address | UNSET = UNSET,
+    body: MultipartBody[str | JSONValue] | models.Address | Mapping[str, object] | UNSET = UNSET,
     media_type: Literal['multipart/form-data', 'application/json'] | None = None,
     options: RequestOptions | None = None,
 ) -> SubmitAvatarResponse: ...
@@ -252,7 +252,7 @@ def submit_labels(
 ```python
 def store_file(
     *,
-    body: models.Address | SyncBinaryBody | models.FilesPostRequest2,
+    body: models.Address | Mapping[str, object] | SyncBinaryBody | models.FilesPostRequest2,
     media_type: str | None = None,
     response_media_type: str | None = None,
     options: RequestOptions | None = None,
@@ -348,7 +348,7 @@ def submit_album(
 ```python
 def store_document(
     *,
-    body: JSONValue | str | models.Draft,
+    body: JSONValue | str | models.Draft | Mapping[str, object],
     media_type: Literal['application/json', 'text/plain; charset=utf-16', 'application/vnd.api+json'] | None = None,
     response_media_type: Literal['application/json', 'text/plain'] | None = None,
     options: RequestOptions | None = None,

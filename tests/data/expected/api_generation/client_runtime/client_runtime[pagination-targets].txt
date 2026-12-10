@@ -72,6 +72,11 @@
     [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 109] b'{"query":"a","after":null,"size":10,"filter":{"states":["open"]},"range":{"from":"a"},"page":{"cursor":"n2"}}'
   body writes ['1', '2', '3']
   > POST https://api.example.com/searches
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 32] b'{"query":"a","range":{"to":"z"}}'
+  > POST https://api.example.com/searches
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 117] b'{"query":"a","range":{"to":"z","from":"a"},"after":"1","size":10,"filter":{"states":["open"]},"page":{"cursor":"n1"}}'
+  body writes into a mapping ['1', '2']
+  > POST https://api.example.com/searches
     [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 52] b'{"query":"a","page":{"mode":"m"},"range":{"to":"z"}}'
   > POST https://api.example.com/searches
     [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 128] b'{"query":"a","page":{"mode":"m","cursor":"n1"},"range":{"to":"z","from":"a"},"after":"1","size":10,"filter":{"states":["open"]}}'

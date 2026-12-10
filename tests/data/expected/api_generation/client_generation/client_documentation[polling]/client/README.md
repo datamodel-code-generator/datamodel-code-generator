@@ -80,7 +80,7 @@ The `with_response`, `with_raw_response`, and `with_streaming_response` attribut
 ```python
 def create_job(
     *,
-    body: models.JobRequest,
+    body: models.JobRequest | Mapping[str, object],
     media_type: Literal['application/json'] | None = None,
     response_media_type: Literal['application/json'] | None = None,
     options: RequestOptions | None = None,
@@ -140,7 +140,7 @@ def get_report(
 ```python
 def find_report(
     *,
-    body: models.ReportQuery,
+    body: models.ReportQuery | Mapping[str, object],
     media_type: Literal['application/json'] | None = None,
     response_media_type: Literal['application/json'] | None = None,
     options: RequestOptions | None = None,

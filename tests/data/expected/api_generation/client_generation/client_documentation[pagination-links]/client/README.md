@@ -98,7 +98,7 @@ def list_users(
 ```python
 def search(
     *,
-    body: models.SearchQuery,
+    body: models.SearchQuery | Mapping[str, object],
     media_type: Literal['application/json'] | None = None,
     response_media_type: Literal['application/json'] | None = None,
     options: RequestOptions | None = None,

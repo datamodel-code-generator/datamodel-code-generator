@@ -1,0 +1,29 @@
+mypy pets/resources/default and body_mappings.py: clean
+pyright pets/resources/default and body_mappings.py: clean
+ty pets/resources/default and body_mappings.py: clean
+pyrefly pets/resources/default and body_mappings.py: clean
+body_mappings_negative.py 4 marked lines
+mypy body_mappings_negative.py: 4/4 marked lines with one error, 0 elsewhere, 0 in other files
+  15 call-overload
+  16 call-overload
+  17 call-overload
+  18 call-overload
+pyright body_mappings_negative.py: 0/4 marked lines with one error, 0 elsewhere, 0 in other files
+  15 reportArgumentType
+  15 reportCallIssue
+  16 reportArgumentType
+  16 reportCallIssue
+  17 reportArgumentType
+  17 reportCallIssue
+  18 reportArgumentType
+  18 reportCallIssue
+ty body_mappings_negative.py: 4/4 marked lines with one error, 0 elsewhere, 0 in other files
+  15 no-matching-overload
+  16 no-matching-overload
+  17 no-matching-overload
+  18 no-matching-overload
+pyrefly body_mappings_negative.py: 4/4 marked lines with one error, 0 elsewhere, 0 in other files
+  15 no-matching-overload
+  16 no-matching-overload
+  17 no-matching-overload
+  18 no-matching-overload

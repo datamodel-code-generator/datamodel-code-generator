@@ -9,6 +9,7 @@ generated modules 17
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from contextlib import AbstractAsyncContextManager
 from functools import cached_property
 from typing import Literal, overload
@@ -49,7 +50,7 @@ class AsyncDefaultResource:
     async def create_shared(
         self,
         *,
-        body: models.D,
+        body: models.D | Mapping[str, object],
         a: UNSET = UNSET,
         c: UNSET = UNSET,
         b: UNSET = UNSET,
@@ -72,7 +73,7 @@ class AsyncDefaultResource:
     async def create_shared(
         self,
         *,
-        body: models.D | UNSET = UNSET,
+        body: models.D | Mapping[str, object] | UNSET = UNSET,
         a: str | UNSET = UNSET,
         c: str | UNSET = UNSET,
         b: str | UNSET = UNSET,
@@ -107,7 +108,7 @@ class AsyncDefaultWithResponse:
     async def create_shared(
         self,
         *,
-        body: models.D,
+        body: models.D | Mapping[str, object],
         a: UNSET = UNSET,
         c: UNSET = UNSET,
         b: UNSET = UNSET,
@@ -130,7 +131,7 @@ class AsyncDefaultWithResponse:
     async def create_shared(
         self,
         *,
-        body: models.D | UNSET = UNSET,
+        body: models.D | Mapping[str, object] | UNSET = UNSET,
         a: str | UNSET = UNSET,
         c: str | UNSET = UNSET,
         b: str | UNSET = UNSET,
@@ -163,7 +164,7 @@ class AsyncDefaultWithRawResponse:
     async def create_shared(
         self,
         *,
-        body: models.D,
+        body: models.D | Mapping[str, object],
         a: UNSET = UNSET,
         c: UNSET = UNSET,
         b: UNSET = UNSET,
@@ -186,7 +187,7 @@ class AsyncDefaultWithRawResponse:
     async def create_shared(
         self,
         *,
-        body: models.D | UNSET = UNSET,
+        body: models.D | Mapping[str, object] | UNSET = UNSET,
         a: str | UNSET = UNSET,
         c: str | UNSET = UNSET,
         b: str | UNSET = UNSET,
@@ -219,7 +220,7 @@ class AsyncDefaultWithStreamingResponse:
     def create_shared(
         self,
         *,
-        body: models.D,
+        body: models.D | Mapping[str, object],
         a: UNSET = UNSET,
         c: UNSET = UNSET,
         b: UNSET = UNSET,
@@ -242,7 +243,7 @@ class AsyncDefaultWithStreamingResponse:
     def create_shared(
         self,
         *,
-        body: models.D | UNSET = UNSET,
+        body: models.D | Mapping[str, object] | UNSET = UNSET,
         a: str | UNSET = UNSET,
         c: str | UNSET = UNSET,
         b: str | UNSET = UNSET,
@@ -269,6 +270,7 @@ class AsyncDefaultWithStreamingResponse:
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal, overload
@@ -309,7 +311,7 @@ class DefaultResource:
     def create_shared(
         self,
         *,
-        body: models.D,
+        body: models.D | Mapping[str, object],
         a: UNSET = UNSET,
         c: UNSET = UNSET,
         b: UNSET = UNSET,
@@ -332,7 +334,7 @@ class DefaultResource:
     def create_shared(
         self,
         *,
-        body: models.D | UNSET = UNSET,
+        body: models.D | Mapping[str, object] | UNSET = UNSET,
         a: str | UNSET = UNSET,
         c: str | UNSET = UNSET,
         b: str | UNSET = UNSET,
@@ -365,7 +367,7 @@ class DefaultWithResponse:
     def create_shared(
         self,
         *,
-        body: models.D,
+        body: models.D | Mapping[str, object],
         a: UNSET = UNSET,
         c: UNSET = UNSET,
         b: UNSET = UNSET,
@@ -388,7 +390,7 @@ class DefaultWithResponse:
     def create_shared(
         self,
         *,
-        body: models.D | UNSET = UNSET,
+        body: models.D | Mapping[str, object] | UNSET = UNSET,
         a: str | UNSET = UNSET,
         c: str | UNSET = UNSET,
         b: str | UNSET = UNSET,
@@ -421,7 +423,7 @@ class DefaultWithRawResponse:
     def create_shared(
         self,
         *,
-        body: models.D,
+        body: models.D | Mapping[str, object],
         a: UNSET = UNSET,
         c: UNSET = UNSET,
         b: UNSET = UNSET,
@@ -444,7 +446,7 @@ class DefaultWithRawResponse:
     def create_shared(
         self,
         *,
-        body: models.D | UNSET = UNSET,
+        body: models.D | Mapping[str, object] | UNSET = UNSET,
         a: str | UNSET = UNSET,
         c: str | UNSET = UNSET,
         b: str | UNSET = UNSET,
@@ -477,7 +479,7 @@ class DefaultWithStreamingResponse:
     def create_shared(
         self,
         *,
-        body: models.D,
+        body: models.D | Mapping[str, object],
         a: UNSET = UNSET,
         c: UNSET = UNSET,
         b: UNSET = UNSET,
@@ -500,7 +502,7 @@ class DefaultWithStreamingResponse:
     def create_shared(
         self,
         *,
-        body: models.D | UNSET = UNSET,
+        body: models.D | Mapping[str, object] | UNSET = UNSET,
         a: str | UNSET = UNSET,
         c: str | UNSET = UNSET,
         b: str | UNSET = UNSET,

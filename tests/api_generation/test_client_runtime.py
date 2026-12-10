@@ -66,6 +66,8 @@ PUBLIC_MISSING_CASES: Final = frozenset({
     "cache-backends",
     "evolution",
     "fields",
+    "body-mappings",
+    "body-mappings-refused",
     "webhook-backends",
     "unions",
     "unions-legacy",

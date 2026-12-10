@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal
@@ -61,7 +62,7 @@ class DefaultResource:
     def add_item(
         self,
         *,
-        body: models__internal.Item,
+        body: models__internal.Item | Mapping[str, object],
         media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> AddItemResponse:
@@ -105,7 +106,7 @@ class DefaultWithResponse:
     def add_item(
         self,
         *,
-        body: models__internal.Item,
+        body: models__internal.Item | Mapping[str, object],
         media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> Response[AddItemResponse]:
@@ -149,7 +150,7 @@ class DefaultWithRawResponse:
     def add_item(
         self,
         *,
-        body: models__internal.Item,
+        body: models__internal.Item | Mapping[str, object],
         media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> RawResponse:
@@ -193,7 +194,7 @@ class DefaultWithStreamingResponse:
     def add_item(
         self,
         *,
-        body: models__internal.Item,
+        body: models__internal.Item | Mapping[str, object],
         media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> AbstractContextManager[RawResponse]:
