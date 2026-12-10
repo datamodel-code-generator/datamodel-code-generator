@@ -357,7 +357,12 @@ def _execute_multi_module(
 
 
 def _extract_models(namespace: dict[str, Any], *, code: str = "", include_private: bool = False) -> dict[str, type]:
-    """Extract model and enum classes from namespace."""
+    """Extract model and enum classes from namespace.
+
+    Pydantic binds a module-level specialization such as ``RootModel[str]`` under that name in the module creating it,
+    and gives it that module or the origin's depending on its version, so a specialization is a model of the code only
+    where the code assigns it to a name.
+    """
     module_name = namespace["__name__"]
 
     models: dict[str, type] = {}
@@ -365,14 +370,11 @@ def _extract_models(namespace: dict[str, Any], *, code: str = "", include_privat
     for name, obj in namespace.items():
         if not isinstance(obj, type):
             continue
-        if obj.__module__ != module_name:
-            if not (
-                issubclass(obj, BaseModel)
-                and obj.__pydantic_root_model__
-                and obj.__pydantic_generic_metadata__["origin"] is not None
-            ):
-                continue
-            # Specialized RootModel classes belong to Pydantic; admit only generated assignments, not imports.
+        if (
+            obj is not BaseModel
+            and issubclass(obj, BaseModel)
+            and obj.__pydantic_generic_metadata__["origin"] is not None
+        ):
             if assigned_names is None:
                 assigned_names = {
                     target.id
@@ -383,6 +385,8 @@ def _extract_models(namespace: dict[str, Any], *, code: str = "", include_privat
                 }
             if name not in assigned_names:
                 continue
+        elif obj.__module__ != module_name:
+            continue
         if not include_private and name.startswith("_"):
             continue
         if (issubclass(obj, BaseModel) and obj is not BaseModel) or (issubclass(obj, Enum) and obj is not Enum):
