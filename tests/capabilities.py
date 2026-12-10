@@ -5,8 +5,8 @@ A test that runs only where its environment has something says so by name, ``@ne
 comparison whose output depends on the environment names the deciding facts the same way, ``assert_output(text,
 varies_with=("windows",))``: its stored lines key on the clauses of those entries that hold (`clauses_of`). The facts
 are those of `tests.units.FACTS` (``python``, ``formatter``, ``black``, ``isort``, ``platform``, ``pydantic``,
-``heki``; a tool's is its installed version, empty where it is not installed), read from the running environment
-(`expected_environment_facts`).
+``heki``, ``httpx2``; a tool's is its installed version, empty where it is not installed), read from the running
+environment (`expected_environment_facts`).
 
 Each entry is ``name: (clauses, reason)``. The capability holds where every clause holds; a clause is one or more
 alternatives joined by ``|``, each ``<fact><op><value>`` (``platform!=win32``, ``black>=24``,
@@ -134,6 +134,7 @@ def expected_environment_facts() -> dict[str, str]:
         "platform": next((name for name in _PLATFORMS if sys.platform.startswith(name)), sys.platform),
         "pydantic": next((found.version for found in distributions(name="pydantic")), ""),
         "heki": next((found.version for found in distributions(name="heki")), ""),
+        "httpx2": next((found.version for found in distributions(name="httpx2")), ""),
     }
 
 
