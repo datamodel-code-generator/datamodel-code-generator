@@ -687,20 +687,32 @@ def test_open_enums_responses_path_item_that_holds_itself(output_file: Path) -> 
     )
 
 
-def test_open_enums_responses_sites(output_file: Path) -> None:
+@pytest.mark.parametrize(
+    "extension_keys", [pytest.param((), id="read"), pytest.param(("--skip-path-extension-keys",), id="skipped")]
+)
+def test_open_enums_responses_sites(output_file: Path, extension_keys: tuple[str, ...]) -> None:
     """Read every schema the operations send at the site the parse reads it, as the models built from it type it.
 
     The request body of ``PATCH /items`` is a ``$ref`` to ``Base`` with ``properties`` beside it, which OpenAPI 3.1
     applies: its ``state`` sends ``State``, so ``State`` stays closed, while ``Mood``, which only the response of
     ``GET /items`` holds, opens. ``Drawing.shape`` is the union of the schemas the discriminator mapping of ``Shape``
     names, which do not extend it, so the request body of ``POST /drawings`` sends ``Circle`` and its ``Fill`` stays
-    closed, though ``GET /circles`` also returns it.
+    closed, though ``GET /circles`` also returns it. The ``x-internal`` key of ``paths`` is read as a path, so its
+    request body sends ``Job`` and ``Phase`` stays closed, unless ``--skip-path-extension-keys`` skips it: then only
+    ``GET /jobs`` reaches ``Phase``, which opens.
     """
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "open_enums_responses_sites.yaml",
         output_path=output_file,
         input_file_type="openapi",
-        extra_args=[*COMMON, "--open-enums", "responses", "--output-model-type", "pydantic_v2.BaseModel"],
+        extra_args=[
+            *COMMON,
+            "--open-enums",
+            "responses",
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            *extension_keys,
+        ],
     )
 
 

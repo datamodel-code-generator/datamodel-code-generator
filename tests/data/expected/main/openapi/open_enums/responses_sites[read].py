@@ -37,6 +37,11 @@ class Fill(StrEnum):
     hatched = 'hatched'
 
 
+class Phase(StrEnum):
+    queued = 'queued'
+    done = 'done'
+
+
 class Item(BaseModel):
     state: State | None = None
     mood: Mood | None = None
@@ -45,6 +50,10 @@ class Item(BaseModel):
 class Circle(BaseModel):
     kind: Literal['circle']
     fill: Fill | None = None
+
+
+class Job(BaseModel):
+    phase: Phase | None = None
 
 
 class Drawing(BaseModel):

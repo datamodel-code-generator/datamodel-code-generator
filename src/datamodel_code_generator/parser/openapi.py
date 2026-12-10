@@ -1734,7 +1734,8 @@ class OpenAPIParser(JsonSchemaParser):
     ) -> Iterator[tuple[str | None, Side]]:
         """Yield the key of each schema the operations of an input specification send or receive, with its side.
 
-        The operations are those of the path items of ``paths`` that ``--openapi-include-paths`` selects and those of
+        The operations are those of the path items of ``paths`` that the paths scope reads (``holds_path_item``, which
+        skips an ``x-`` key under ``--skip-path-extension-keys``) and ``--openapi-include-paths`` selects, and those of
         ``webhooks``; the parameters of every path (``PATHS_PARAMETERS``, which the paths scope gives each operation)
         are the request side. A reference to something other than a schema is read where ``follow`` finds it; a root
         below one it cannot read has no key (None). The key of a schema is its own site, also where it is a ``$ref``:
@@ -1744,7 +1745,12 @@ class OpenAPIParser(JsonSchemaParser):
         items: list[tuple[tuple[str, ...], object, bool]] = []
         if isinstance(parameters := paths.get(PATHS_PARAMETERS), list):
             items.append((("paths",), {PATHS_PARAMETERS: parameters}, False))
-        items.extend((("paths", name), item, False) for name, item in paths.items() if self._matches_path_pattern(name))
+        row = path_key_row(skip_extension_keys=self.skip_path_extension_keys)
+        items.extend(
+            (("paths", name), item, False)
+            for name, item in paths.items()
+            if holds_path_item(name, item, row) and self._matches_path_pattern(name)
+        )
         items.extend(
             (("webhooks", name), item, True) for name, item in _as_mapping(specification.get("webhooks")).items()
         )

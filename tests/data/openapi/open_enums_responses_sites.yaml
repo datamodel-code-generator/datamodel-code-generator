@@ -45,6 +45,27 @@ paths:
                 type: array
                 items:
                   $ref: '#/components/schemas/Circle'
+  x-internal:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Job'
+      responses:
+        '201':
+          description: Created.
+  /jobs:
+    get:
+      responses:
+        '200':
+          description: The jobs.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Job'
 components:
   schemas:
     Base:
@@ -97,3 +118,11 @@ components:
     Fill:
       type: string
       enum: [solid, hatched]
+    Job:
+      type: object
+      properties:
+        phase:
+          $ref: '#/components/schemas/Phase'
+    Phase:
+      type: string
+      enum: [queued, done]

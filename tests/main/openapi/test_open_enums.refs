@@ -81,7 +81,8 @@ typeddict	main/openapi/open_enums/responses[typeddict].py
 [test_open_enums_responses_request_schema_with_unresolved_anchor]
 	main/openapi/open_enums/responses_request_schema_with_unresolved_anchor.py
 [test_open_enums_responses_sites]
-	main/openapi/open_enums/responses_sites.py
+read	main/openapi/open_enums/responses_sites[read].py
+skipped	main/openapi/open_enums/responses_sites[skipped].py
 [test_open_enums_responses_split_specification]
 	main/openapi/open_enums/responses_split_specification.py
 [test_open_enums_responses_unreadable_path_item]
