@@ -1,0 +1,33 @@
+[[change]]
+id = "field-named-like-quoted-alias-name"
+category = "default-fix"
+title = "A field named like a type a quoted alias names is renamed"
+summary = "Pydantic dataclass output for `--target-pydantic-version 2` writes an alias of a model as `EventRef: TypeAlias = Annotated[\"Event\", Field(...)]` where the module defines the model after the alias (the model names the alias back, or reaches the root alias `Model: TypeAlias = \"Log\"` through `$ref: \"#\"`). Pydantic resolves the quoted name in the class whose field names the alias, so a field of that class named like it (`Event`, with a default) was found first: the class did not build, or read every valid value of the aliased field as the default. Such a field is now renamed as a field named like the type of its own annotation is (`Event_1` with `alias='Event'`), through a list of the alias, a chain of aliases, the root alias, a class's own name and a field of a base that Pydantic 2.0 sets on the class; under `--field-type-collision-strategy rename-type` the type is renamed. Class names, the wire names, required-ness and the values of valid data stay the same."
+refs = ["#7958"]
+decision = ["#7958"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+covers = [
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes[annotated].parsed.txt",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes[annotated].py",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes[collapse-root-models].parsed.txt",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes[collapse-root-models].py",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes[described].parsed.txt",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes[described].py",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes[keyword-only].parsed.txt",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes[keyword-only].py",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes[openapi].parsed.txt",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes[openapi].py",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes[plain-alias-for-recursive-models].parsed.txt",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes[plain-alias-for-recursive-models].py",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes[python-3.14].parsed.txt",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes[python-3.14].py",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes[rename-type].parsed.txt",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes[rename-type].py",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes[reuse-model].parsed.txt",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes[reuse-model].py",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes[root-alias].parsed.txt",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes[root-alias].py",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_field_named_like_type_through_alias.yaml].txt",
+]

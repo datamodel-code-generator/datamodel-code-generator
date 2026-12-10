@@ -1,0 +1,1 @@
+b.Holder - {"many": [{"name": "x", "parent": {"name": "p"}}]}: accepted Holder(many=[Event(parent=Event(parent=None, name='p'), name='x')])

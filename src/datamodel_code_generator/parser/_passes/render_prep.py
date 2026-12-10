@@ -923,30 +923,17 @@ def field_forward_references(
     *,
     quotes_type_statements: bool = False,
 ) -> list[tuple[DataType, str]]:
-    """Collect the field's references to same-module models declared at or after the model (``positions``, by name).
-
-    A model whose name is in ``hidden_names`` counts as declared later. A ``type`` statement counts only with
-    ``quotes_type_statements``, for a type that the module evaluates as it runs: its value is deferred, but its name
-    is bound only when the statement runs, and a deferred annotation reaches the name later.
-    """
-    forward_references: list[tuple[DataType, str]] = []
-    for data_type in field.data_type.all_data_types:
-        if not data_type.reference:
-            continue
-        source = data_type.reference.source
-        if not isinstance(source, DataModel):
-            continue  # pragma: no cover - not proven unreachable
-        if source.module_path != model.module_path:
-            continue
-        name = data_type.reference.short_name
-        if name in hidden_names and not data_type.alias:
-            forward_references.append((data_type, name))
-            continue
-        if isinstance(source, TypeStatement) and not quotes_type_statements:
-            continue
-        if positions.names_at_or_after(data_type.reference, index, view="legacy-forward-by-name"):
-            forward_references.append((data_type, name))
-    return forward_references
+    """Collect the field's references that the module quotes in the model at ``index`` (``positions.forward_name``)."""
+    return [
+        (data_type, name)
+        for data_type in field.data_type.all_data_types
+        if (
+            name := positions.forward_name(
+                data_type, model, index, hidden_names, quotes_type_statements=quotes_type_statements
+            )
+        )
+        is not None
+    ]
 
 
 def quote_forward_rule_types(model: DataModel, positions: _ModelPositions, index: int) -> None:

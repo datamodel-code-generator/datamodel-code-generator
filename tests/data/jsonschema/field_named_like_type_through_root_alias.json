@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Log": {
+      "type": "object",
+      "properties": {
+        "Log": {
+          "type": "string",
+          "default": "x"
+        },
+        "parent": {
+          "$ref": "#"
+        },
+        "feed": {
+          "$ref": "#/$defs/Feed"
+        }
+      }
+    },
+    "Feed": {
+      "type": "object",
+      "properties": {
+        "Log": {
+          "type": "string",
+          "default": "x"
+        },
+        "up": {
+          "$ref": "#"
+        }
+      }
+    }
+  },
+  "$ref": "#/$defs/Log"
+}

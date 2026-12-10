@@ -7,12 +7,12 @@ src/datamodel_code_generator/types.py:<line>
 symbol DataType.type_hint
   defined (1):
     src/datamodel_code_generator/types.py:<line> function DataType.type_hint - Generate the Python type hint string for this DataType.
-  same name elsewhere (13):
+  same name elsewhere (14):
     src/datamodel_code_generator/model/_field_imports.py:<line> function _DataTypeView.type_hint - The hint the type writes.
     src/datamodel_code_generator/model/base.py:<line> function DataModelFieldBase.type_hint - Get the type hint string for this field, including nullability.
     src/datamodel_code_generator/model/msgspec.py:<line> function _MetaAnnotatedType.type_hint - Write ``Annotated`` over the hint of the copied type, ``None`` ...
     src/datamodel_code_generator/model/msgspec.py:<line> function _MetaType.type_hint - Write ``Annotated`` over the type and the ``Meta()`` call, its arguments...
-    ... 9 more (--all)
+    ... 10 more (--all)
   users of .type_hint by name (attribute types are not resolved) (23):
     src/datamodel_code_generator/_target_binding.py x1
     src/datamodel_code_generator/_target_module.py x1

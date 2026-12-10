@@ -68,6 +68,7 @@ from datamodel_code_generator.python_literal import represent_python_value
 from datamodel_code_generator.types import (
     DataType,
     DataTypeManager,
+    _annotated_alias_value,
     _copy_data_type,
     _non_finite_as_written,
 )
@@ -1066,6 +1067,19 @@ class DataModelField(DataModelFieldBase):
         return subscript_text("Annotated", (self.type_hint, field))
 
     @override
+    def alias_whole_value(self) -> DataType | None:
+        """Return the value a type alias of the field writes: ``Annotated`` with the ``Field()`` call, else None.
+
+        The call is the one ``annotated`` writes where the field has one, else its ``field``.
+        """
+        call = str(self) if self.annotated else self.field
+        if not call:
+            return None
+        render = _field_render(self)
+        imports = self._written_call_imports(None if render.writes_no_call() else render.plan(), statement=True)
+        return _annotated_alias_value(self.data_type, call, imports)
+
+    @override
     def _import_state_data_type(self) -> DataType | None:
         return self._import_state_target(
             needs_annotated=self.use_annotated and not self.is_class_var and self._has_field_statement(),
@@ -1089,12 +1103,19 @@ class DataModelField(DataModelFieldBase):
         if not statement and annotated_call is None:
             return self._collect_field_imports(needs_annotated=False)
         hint = self._collect_field_imports(needs_annotated=statement and self.use_annotated and not self.is_class_var)
+        return (*hint, *self._written_call_imports(plan, statement=statement))
+
+    def _written_call_imports(self, plan: FieldRenderPlan | None, *, statement: bool) -> tuple[Import, ...]:
+        """Return the imports of the calls the field writes: those of ``plan``, the field's render plan or None.
+
+        A field class outside the package, or a field without a plan, imports ``Field`` where it writes the call
+        (``statement``) and those of the ``annotated_call`` of the plan.
+        """
         if plan is not None and _package_class(type(self)):
-            return (*hint, *self._call_imports(plan))
+            return self._call_imports(plan)
         return (
-            *hint,
             *((IMPORT_FIELD,) if statement else ()),
-            *(import_ for import_, _ in _annotated_call_imports(annotated_call)),
+            *(import_ for import_, _ in _annotated_call_imports(None if plan is None else plan.annotated_call)),
         )
 
 

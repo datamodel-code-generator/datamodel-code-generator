@@ -13949,6 +13949,19 @@ _CROSS_MODULE_ALIAS_PAYLOADS: dict[str, dict[str, tuple[tuple[str, dict[str, obj
     "cross_module_evaluated_alias_partly_imported": {
         "b": (("Holder", {"viaref": {"name": "x", "pair": {"code": 1}}, "direct": {"name": "y"}}),)
     },
+    "cross_module_evaluated_alias_default": {"b": (("Holder", {"many": [_EVENT]}),)},
+    "cross_module_evaluated_alias_model_default": {"b": (("Holder", {"nested": _EVENT}),)},
+    "cross_module_evaluated_alias_described": {
+        "b": (
+            ("Holder", {"viaref": _EVENT, "Event": "y"}),
+            ("Holder", {"later": _EVENT, "viaref": _EVENT}),
+            ("Holder", {"many": [_EVENT], "viaref": _EVENT}),
+            ("Holder", {"maybe": _EVENT, "viaref": _EVENT}),
+            ("Holder", {"maybe": None, "viaref": _EVENT}),
+            ("Holder", {"listed": [_EVENT], "mapped": {"k": _EVENT}, "viaref": _EVENT}),
+        ),
+        "a": (("Local", {"listed": [_EVENT]}),),
+    },
 }
 """The holders of each module of the inputs of ``test_main_openapi_cross_module_evaluated_alias``, with a payload."""
 
@@ -14019,6 +14032,33 @@ _CROSS_MODULE_ALIAS_PAYLOADS: dict[str, dict[str, tuple[tuple[str, dict[str, obj
             id="same-import-dataclasses-exact-imports",
         ),
         pytest.param(
+            "cross_module_evaluated_alias_described",
+            "pydantic_v2.dataclass",
+            ["--target-pydantic-version", "2"],
+            id="described-pydantic_v2-dataclass",
+        ),
+        pytest.param(
+            "cross_module_evaluated_alias_described",
+            "pydantic_v2.dataclass",
+            ["--target-pydantic-version", "2", "--use-annotated"],
+            id="described-pydantic_v2-dataclass-annotated",
+        ),
+        pytest.param("cross_module_evaluated_alias_described", "msgspec.Struct", [], id="described-msgspec"),
+        pytest.param(
+            "cross_module_evaluated_alias_described",
+            "msgspec.Struct",
+            ["--rename-fields-hiding-types-from-type-checkers"],
+            id="described-msgspec-checkers",
+        ),
+        pytest.param("cross_module_evaluated_alias_described", "dataclasses.dataclass", [], id="described-dataclasses"),
+        pytest.param("cross_module_evaluated_alias_default", "dataclasses.dataclass", [], id="default-dataclasses"),
+        pytest.param(
+            "cross_module_evaluated_alias_model_default",
+            "pydantic_v2.dataclass",
+            ["--target-pydantic-version", "2", "--use-annotated"],
+            id="model-default-pydantic_v2-dataclass-annotated",
+        ),
+        pytest.param(
             "cross_module_evaluated_alias_other_import",
             "dataclasses.dataclass",
             ["--use-exact-imports"],
@@ -14043,7 +14083,12 @@ def test_main_openapi_cross_module_evaluated_alias(
     and every payload decodes to ``a.Event``. A module that imports ``a.Event`` as ``Event`` resolves the string to it,
     as it always did, and keeps the alias; one that binds ``Event`` to another class, its own or an import of another
     module's, writes ``a.Event`` too, under the name its import of ``a.Event`` takes (#7678), as does one that imports
-    only one of the names a value quotes (``Union["Event", "Other"]``). The type statement,
+    only one of the names a value quotes (``Union["Event", "Other"]``). An alias with a description,
+    ``Annotated["Event", Field(...)]``, is written whole, ``Annotated[a.Event, Field(...)]``, so the field keeps the
+    description, also in a class with a field named ``Event``, through a list alias and a nullable alias too, and the
+    standard dataclass writes the ``field()`` of a list alias with a default the same way. A Pydantic dataclass under
+    ``--use-annotated`` imports the ``Annotated`` such a value writes where its field takes a default (a list, a dict,
+    a model's), and a field of the alias's own module keeps the alias. The type statement,
     ``TypeAliasType`` and ``BaseModel`` outputs resolve the name in the alias's module and stay as they were. With
     ``--use-plain-alias-for-recursive-models`` the alias that ``a.Event`` names back is the plain ``EventRef:
     TypeAlias = Event``, written after the class, which the holders of ``b`` and ``c`` build (#7673).

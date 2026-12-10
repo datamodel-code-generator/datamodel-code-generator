@@ -1272,7 +1272,10 @@ class DataType(_BaseModel):  # noqa: PLR0904
             return False
         if reference is None:
             return tuple((member, chain) for member in self.data_types)
-        if not getattr(reference.source, "fields", ()) or (value := _evaluated_alias_value(reference.source)) is None:
+        if (
+            not getattr(reference.source, "fields", ())
+            or (value := _evaluated_alias_value(reference.source, value_row="bare")) is None
+        ):
             return False
         return ((value, (*chain, reference)),)
 
@@ -1554,6 +1557,65 @@ _NoneAliasRead: TypeAlias = "tuple[DataType, tuple[Reference, ...]]"
 _AliasValueKind: TypeAlias = Literal["none", "string", "other"]
 """What the name of a ``TypeAlias`` is at runtime (``DataType._alias_value_kind``): None, a string or another type."""
 
+_AliasValueRow: TypeAlias = Literal["bare", "first-argument", "whole"]
+"""Which aliases ``_evaluated_alias_value`` reads a value of, and which value.
+
+``bare`` reads an alias whose field writes the value alone. ``first-argument`` also reads one whose field writes an
+annotation or a call around it (``Annotated["Event", Field(description=...)]``): the value is its first argument, which
+holds the same types at runtime. ``whole`` reads the aliases ``first-argument`` reads, as the whole value the alias
+writes: ``Annotated`` with its metadata around the first argument (``_AliasAnnotatedValue``).
+"""
+
+
+class _AliasAnnotatedValue(DataType):
+    """The whole value of an evaluated ``TypeAlias`` that writes ``Annotated``: its first argument and its metadata.
+
+    Its one member is a copy of the first argument, which writes its names as the hint holding the copy does.
+    ``annotation`` is the metadata the alias writes after it, with its imports (``annotation_imports``). An optional
+    one writes None around ``Annotated``, as an alias whose field holds the None outside it does.
+    """
+
+    annotation: str = ""
+    annotation_imports: tuple[Import, ...] = ()
+
+    @property
+    @override
+    def type_hint(self) -> str:
+        """Write ``Annotated`` over the hint of the member and the metadata of the alias, with None around it."""
+        text = subscript_text("Annotated", (self.data_types[0].type_hint, self.annotation))
+        return self._optional_hint(text, use_union_operator=self.use_union_operator) if self.is_optional else text
+
+    @property
+    @override
+    def imports(self) -> Iterator[Import]:
+        """Yield ``Annotated`` and the imports of the metadata."""
+        yield from super().imports
+        yield IMPORT_ANNOTATED
+        yield from self.annotation_imports
+
+
+def _writes_alias_annotated_value(data_type: DataType) -> bool:
+    """Return whether ``data_type`` writes the whole ``Annotated`` value of an alias (``_AliasAnnotatedValue``)."""
+    return any(isinstance(nested, _AliasAnnotatedValue) for nested in data_type.all_data_types)
+
+
+def _annotated_alias_value(
+    member: DataType, annotation: str, imports: tuple[Import, ...], *, optional: bool = False
+) -> DataType:
+    """Return the value ``Annotated[<member>, <annotation>]`` of a type alias, over a copy of ``member``.
+
+    ``imports`` are those of ``annotation``; with ``optional`` the value writes None around ``Annotated``.
+    """
+    return _AliasAnnotatedValue(
+        data_types=[_copy_data_type(member, register_references=False, link_parents=False)],
+        annotation=annotation,
+        annotation_imports=imports,
+        is_optional=optional,
+        python_version=member.python_version,
+        use_union_operator=member.use_union_operator,
+        use_standard_collections=member.use_standard_collections,
+    )
+
 
 def _written_alias_values(
     references: Iterable[Reference],
@@ -1565,7 +1627,9 @@ def _written_alias_values(
 
     An alias whose value quotes a name (``_alias_quoted_names``) is its value at runtime, a string the hint would
     resolve where it is evaluated, not in the module of the alias: the hint writes the value with the names unquoted,
-    through the aliases the value names the same way. ``model_of`` gives the model a reference names. An alias of the
+    through the aliases the value names the same way; an alias that writes ``Annotated`` is written whole, with its
+    metadata (``_AliasAnnotatedValue``), so the hint keeps what the alias gives. ``model_of`` gives the model a
+    reference names. An alias of the
     hint's own module (``own``) is kept, and so is one whose every quoted name the hint's module binds to the model the
     value names by it (``binds``), where the string resolves to that model. An alias whose value reaches a cycle of
     such aliases (``A = list["B"]``, ``B = list[A]``) is kept too: its value names an alias of the cycle again, whose
@@ -1577,9 +1641,11 @@ def _written_alias_values(
         if id(reference := pending.pop()) in values or own(reference):
             continue
         if (
-            not (names := _alias_quoted_names(reference, model_of))
+            not (
+                names := _alias_quoted_names(reference, model_of, value_row="first-argument", quoted=_quoted_text_name)
+            )
             or all(starmap(binds, names))
-            or (value := _evaluated_alias_value(model_of(reference))) is None
+            or (value := _evaluated_alias_value(model_of(reference), value_row="whole")) is None
         ):
             continue
         values[id(reference)] = value
@@ -1601,16 +1667,29 @@ def _aliases_reached(start: int, values: Mapping[int, DataType]) -> set[int]:
     return reached
 
 
+def _quoted_text_name(_alias: object, held: DataType) -> str | None:
+    """Return the name ``held`` writes as quoted text (``is_quoted_text``), or None: the names quoted now."""
+    if held.is_quoted_text and (text := held.alias):
+        return text[1:-1]
+    return None
+
+
 def _alias_quoted_names(
-    reference: Reference, model_of: Callable[[Reference], object]
+    reference: Reference,
+    model_of: Callable[[Reference], object],
+    *,
+    value_row: _AliasValueRow,
+    quoted: Callable[[object, DataType], str | None],
 ) -> tuple[tuple[str, Reference], ...]:
     """Return the names the value of the evaluated ``TypeAlias`` a reference names holds as quoted text at runtime.
 
     An alias written ``Name: TypeAlias = value`` (``writes_evaluated_alias``) is its value at runtime, so a quoted name
     in it is a string that a hint naming the alias resolves where the hint is evaluated, not in the module of the alias.
-    ``model_of`` gives the model a reference names; the value is the one it writes (``_evaluated_alias_value``), read
-    with every type it holds and the values of the evaluated aliases those name, each alias once. Each name comes with
-    the reference of the type that quotes it, the model the alias's module binds to the name. Empty where the reference
+    ``model_of`` gives the model a reference names; the value is the one it writes (``_evaluated_alias_value`` by
+    ``value_row``), read with every type it holds and the values of the evaluated aliases those name, each alias once.
+    ``quoted`` gives, for the alias model and a type its value holds, the name the type is written as a string, or None:
+    the text quoted now (``_quoted_text_name``), or the name a module's order will quote. Each name comes with the
+    reference of the type that quotes it, the model the alias's module binds to the name. Empty where the reference
     names no such alias or its value quotes no model. An alias's value holds no forward-reference string (the passes
     that write one prepare class fields and the deferred hints of ``TypeAliasType``), so its quoted text
     (``is_quoted_text``) of a model is a quoted name.
@@ -1622,30 +1701,35 @@ def _alias_quoted_names(
         if (current := pending.pop()) is None or id(current) in seen:
             continue
         seen.add(id(current))
-        if (value := _evaluated_alias_value(model_of(current))) is None:
+        if (value := _evaluated_alias_value(alias := model_of(current), value_row=value_row)) is None:
             continue
         for held in value.all_data_types:
-            if held.is_quoted_text and (text := held.alias) and (quoted := held.reference) is not None:
-                names.append((text[1:-1], quoted))
+            if (name := quoted(alias, held)) is not None and (named := held.reference) is not None:
+                names.append((name, named))
             pending.append(held.reference)
     return tuple(names)
 
 
-def _evaluated_alias_value(model: object) -> DataType | None:
-    """Return the value an evaluated ``TypeAlias`` writes, where its field writes the value alone; None for any other.
+def _evaluated_alias_value(model: object, *, value_row: _AliasValueRow) -> DataType | None:
+    """Return the value an evaluated ``TypeAlias`` writes, by ``value_row``; None for any other model.
 
     An alias that ``--reuse-model`` makes of a duplicate has no field and writes the alias it reuses, its base. An alias
     that holds null (``holds_null``) where its field's type does not admit None writes None around it (a nullable
-    schema: ``Optional[list["Event"]]``): its value is a copy of the type that admits None. An alias whose field writes
-    an annotation or a call around the value is left out.
+    schema: ``Optional[list["Event"]]``): its value is a copy of the type that admits None. Row ``bare`` leaves out an
+    alias whose field writes an annotation or a call around the value; row ``whole`` gives such an alias's whole value,
+    as its field gives it (``DataModelFieldBase.alias_whole_value``).
     """
     if not getattr(model, "writes_evaluated_alias", False):
         return None
     if not (fields := getattr(model, "fields", ())[:1]):
         return next(iter(getattr(model, "base_classes", ())), None)
-    if (field := fields[0]).annotated or field.field:
+    field = fields[0]
+    if value_row == "bare" and (field.annotated or field.field):
         return None
-    if (value := field.data_type).admits_none or not getattr(model, "holds_null", False):
+    value = field.data_type
+    if value_row == "whole" and (whole := field.alias_whole_value()) is not None:
+        value = whole
+    if value.admits_none or not getattr(model, "holds_null", False):
         return value
     return _copy_data_type(value, register_references=False, link_parents=False).model_copy(
         update={"is_optional": True}
