@@ -236,7 +236,7 @@
   async receive after the client closed ! APIConnectionError: APIConnectionError(operation_id='roomSocket', cause='WebSocketNetworkError') [operation_id='roomSocket', cause=WebSocketNetworkError]
   async unanswered ping ! APITimeoutError: APITimeoutError(operation_id='feedSocket', reason='phase_timeout') [operation_id='feedSocket'] phase_timeout
   async record failing HTTPX2's reader = AsyncWebSocketSession(helper_id='feed.text', state='open', subprotocol=None)
-  async record failing HTTPX2's reader ! APIConnectionError: APIConnectionError(operation_id='feedSocket', cause='ExceptionGroup') [operation_id='feedSocket', cause=ExceptionGroup]
+  async record failing HTTPX2's reader ! APIConnectionError: APIConnectionError(operation_id='feedSocket', cause='WebSocketNetworkError') [operation_id='feedSocket', cause=WebSocketNetworkError]
   async ping cancelled by its task CancelledError AsyncWebSocketSession(helper_id='feed.text', state='failed', subprotocol=None)
   async send cancelled by its task CancelledError AsyncWebSocketSession(helper_id='feed.text', state='failed', subprotocol=None)
   async send after the cancelled send ! ConfigurationError: ConfigurationError(operation_id='feedSocket', reason='invalid_state', field_path='send.failed') [operation_id='feedSocket', field_path=('send', 'failed')] invalid_state

@@ -58,7 +58,7 @@ if TYPE_CHECKING:
 # graphql-core >=3.2.7 removed TypeResolvers in favor of TypeFields.kind.
 # Normalize to a single callable for resolving type kinds.
 try:  # graphql-core < 3.2.7
-    graphql_resolver_kind = graphql.type.introspection.TypeResolvers().kind
+    graphql_resolver_kind = graphql.type.introspection.TypeResolvers().kind  # ty: ignore[missing-attribute]
 except AttributeError:
     graphql_resolver_kind = graphql.type.introspection.TypeFields.kind
 
@@ -72,7 +72,7 @@ def _input_field_default(field: graphql.GraphQLInputField) -> Any:
     """
     if (default := getattr(field, "default", None)) is None:
         return field.default_value
-    return graphql.coerce_input_literal(default.literal, field.type)  # ty: ignore[missing-attribute]
+    return graphql.coerce_input_literal(default.literal, field.type)
 
 
 def _non_typename_names(fields: Iterable[DataModelFieldBase]) -> set[str]:
