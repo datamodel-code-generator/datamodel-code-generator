@@ -474,13 +474,13 @@ async def _form(request: Request) -> tuple[FormData, str]:
     The parser decodes the names of the parts, and those without a filename, in the charset of the body's media type,
     falling back to Latin-1 for text that is not in it, which loses the octets such a part carries. It decodes them
     here in Latin-1, which keeps each octet as one character, so `_decoded` gives the text the parser would and a
-    file part keeps its octets. A body of another media type has no parts, and one the parser refuses is a bad
-    request, as `Request.form` does.
+    file part keeps its octets. Media types compare without case (python-multipart lowercases them from 0.0.34 on). A
+    body of another media type has no parts, and one the parser refuses is a bad request, as `Request.form` does.
     """
     from python_multipart.multipart import parse_options_header  # ruff: ignore[import-outside-top-level] - only form-data bodies need it.
 
     media_type, options = parse_options_header(request.headers.get("content-type"))
-    if media_type != _FORM_DATA:
+    if media_type.lower() != _FORM_DATA:
         return FormData(), _OCTETS
     content_type = _FORM_DATA
     if (boundary := options.get(b"boundary")) is not None:

@@ -76,8 +76,9 @@ post_attachments without filenames
   = (204, None)
 /images media type in capitals
   > POST /images [Multipart/Form-Data; boundary=<boundary>]
-  < 422 application/json
-  = (422, [('missing', ['body', 'image'])])
+  post_images(body=ImagesPostRequest(image=b'x', thumbnails=None, caption=None))
+  < 204 -
+  = (204, None)
 /images without a boundary
   > POST /images [multipart/form-data]
   < 400 application/json
