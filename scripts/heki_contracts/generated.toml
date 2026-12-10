@@ -2206,18 +2206,6 @@ write-universe = ["@write-universe-1"]
 allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "DataModel.reused_reference", "@allow-writes-6", 'DataModelFieldBase.extras["default_factory"]', "DataModel.fields", "@allow-writes-7", "@allow-writes-8", 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-9", "@allow-writes-10", "DataModel.base_classes", "@allow-writes-11", "@allow-writes-12", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15", "@allow-writes-16", "DataModelFieldBase.type_has_null", "@allow-writes-17", "DataType.is_optional"]
 
 [[effect-boundaries]]
-name = "pass:rename_fields_read_through_alias_strings"
-scopes = ["datamodel_code_generator.parser._passes.modules:rename_fields_read_through_alias_strings"]
-write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-7", "@allow-writes-8", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15"]
-
-[[effect-boundaries]]
-name = "pass:follow_hiding_field_renames"
-scopes = ["datamodel_code_generator.parser._passes.modules:follow_hiding_field_renames"]
-write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-7", "@allow-writes-8"]
-
-[[effect-boundaries]]
 name = "pass:settle_kept_parent_roots"
 scopes = ["datamodel_code_generator.parser._passes.modules:settle_kept_parent_roots"]
 write-universe = ["@write-universe-1"]
@@ -2242,12 +2230,6 @@ write-universe = ["@write-universe-1"]
 allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "DataModelFieldBase.default", "DataModel.reused_reference", "@allow-writes-6", 'DataModelFieldBase.extras["default_factory"]', "DataModel.fields", "@allow-writes-7", "@allow-writes-8", 'DataModelFieldBase.extras["is_classvar"]', 'DataModelFieldBase.extras["init"]', "@allow-writes-9", "@allow-writes-10", "DataModel.base_classes", "@allow-writes-11", "@allow-writes-12", "DataModel.discriminator_tag", "DataType.kwargs", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15", "@allow-writes-16", "DataModelFieldBase.type_has_null", "@allow-writes-17", "DataType.is_optional"]
 
 [[effect-boundaries]]
-name = "pass:settle_discriminated_unions"
-scopes = ["datamodel_code_generator.parser._passes.modules:settle_discriminated_unions"]
-write-universe = ["@write-universe-1"]
-allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", 'DataModelFieldBase.extras["is_classvar"]', "@allow-writes-12", "DataModel.discriminator_tag"]
-
-[[effect-boundaries]]
 name = "pass:constrain_fields_by_their_reference_sites"
 scopes = ["datamodel_code_generator.parser._passes.modules:constrain_fields_by_their_reference_sites"]
 write-universe = ["@write-universe-1"]
@@ -2264,6 +2246,24 @@ name = "pass:write_plain_aliases_for_recursive_models"
 scopes = ["datamodel_code_generator.parser._passes.modules:write_plain_aliases_for_recursive_models"]
 write-universe = ["@write-universe-1"]
 allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-5"]
+
+[[effect-boundaries]]
+name = "pass:rename_fields_read_through_alias_strings"
+scopes = ["datamodel_code_generator.parser._passes.modules:rename_fields_read_through_alias_strings"]
+write-universe = ["@write-universe-1"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-7", "@allow-writes-8", "@allow-writes-13", "DataType.import_", "@allow-writes-14", "DataModel.serialized_as_any", "@allow-writes-15"]
+
+[[effect-boundaries]]
+name = "pass:follow_hiding_field_renames"
+scopes = ["datamodel_code_generator.parser._passes.modules:follow_hiding_field_renames"]
+write-universe = ["@write-universe-1"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", "@allow-writes-7", "@allow-writes-8"]
+
+[[effect-boundaries]]
+name = "pass:settle_discriminated_unions"
+scopes = ["datamodel_code_generator.parser._passes.modules:settle_discriminated_unions"]
+write-universe = ["@write-universe-1"]
+allow-writes = ["@allow-writes-1", "@allow-writes-2", "DataModel._internal_template_data", "@allow-writes-3", 'DataModelFieldBase.extras["is_classvar"]', "@allow-writes-12", "DataModel.discriminator_tag"]
 
 [[effect-boundaries]]
 name = "pass:tag_fields_of_tagged_bases"

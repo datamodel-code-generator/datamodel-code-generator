@@ -878,6 +878,7 @@ RENAME_FIELDS_READ_THROUGH_ALIAS_STRINGS = PassDecl(
         RenderFact.KEYWORD_ONLY,
         RenderFact.FORCED_ASSIGNMENT,
         RenderFact.MODEL_ORDER,
+        Fact.MODEL_KIND,
     ),
     writes=_facts(Fact.FIELD_NAMES, Fact.FIELD_ALIASES, Fact.FIELD_TYPES, RenderFact.CLASS_NAMES),
     summary=(
@@ -900,6 +901,14 @@ RENAME_FIELDS_READ_THROUGH_ALIAS_STRINGS = PassDecl(
         After("apply_field_type_overrides", "scoped overrides name the fields as parsed"),
         After(
             "fix_constructor_field_ordering_early", "the early ordering reads the names before every field has its own"
+        ),
+        After("settle_kept_parent_roots", "reads the alias values once the holders of kept roots settled"),
+        After("write_rule_aliases_as_classes", "reads the aliases that stay evaluated aliases"),
+        After("name_inner_models_in_rules", "reads the alias values once the rules name their inner models"),
+        After("type_users_of_looping_ref_chains_by_any", "reads the alias values once every user is typed"),
+        After(
+            "write_plain_aliases_for_recursive_models",
+            "reads the module order and the evaluated aliases that update_type_aliases quotes by",
         ),
     ),
 )
@@ -956,10 +965,6 @@ SETTLE_KEPT_PARENT_ROOTS = PassDecl(
             "model",
         ),
         After("apply_base_class_type_overrides", "adds module imports once every module has written its own"),
-        After(
-            "rename_fields_read_through_alias_strings",
-            "settles the holders by the class names that the renamed types took",
-        ),
     ),
 )
 WRITE_RULE_ALIASES_AS_CLASSES = PassDecl(
@@ -1058,6 +1063,10 @@ SETTLE_DISCRIMINATED_UNIONS = PassDecl(
         "site of its root model writes, or none."
     ),
     condition="the output fields write `discriminator=`",
+    after=(
+        After("follow_hiding_field_renames", "finds the tag fields by the Python names the renames gave them"),
+        After("type_users_of_looping_ref_chains_by_any", "both retype once every module is processed"),
+    ),
 )
 CONSTRAIN_FIELDS_BY_THEIR_REFERENCE_SITES = PassDecl(
     "constrain_fields_by_their_reference_sites",
@@ -1108,7 +1117,6 @@ TYPE_USERS_OF_LOOPING_REF_CHAINS_BY_ANY = PassDecl(
         After("fix_constructor_field_ordering_early", "the constructor order reads no type it writes"),
         After("settle_kept_parent_roots", "reads the types the holders of kept roots settled on"),
         After("name_inner_models_in_rules", "both retype once every module is processed"),
-        After("settle_discriminated_unions", "both retype once every module is processed"),
         After(
             "constrain_fields_by_their_reference_sites",
             "a field types by Any only once its reference site constraints are written beside the type it names",
@@ -2315,16 +2323,16 @@ PASS_DECLS: tuple[PassDecl, ...] = in_execution_order(
     FIX_CONSTRUCTOR_FIELD_ORDERING_EARLY,
     SNAPSHOT_MODULE_UNUSED_MODELS,
     APPLY_BASE_CLASS_TYPE_OVERRIDES,
-    RENAME_FIELDS_READ_THROUGH_ALIAS_STRINGS,
-    FOLLOW_HIDING_FIELD_RENAMES,
     SETTLE_KEPT_PARENT_ROOTS,
     WRITE_RULE_ALIASES_AS_CLASSES,
     NAME_INNER_MODELS_IN_RULES,
     APPLY_BASE_STAND_IN_IMPORTS,
-    SETTLE_DISCRIMINATED_UNIONS,
     CONSTRAIN_FIELDS_BY_THEIR_REFERENCE_SITES,
     TYPE_USERS_OF_LOOPING_REF_CHAINS_BY_ANY,
     WRITE_PLAIN_ALIASES_FOR_RECURSIVE_MODELS,
+    RENAME_FIELDS_READ_THROUGH_ALIAS_STRINGS,
+    FOLLOW_HIDING_FIELD_RENAMES,
+    SETTLE_DISCRIMINATED_UNIONS,
     TAG_FIELDS_OF_TAGGED_BASES,
     FLATTEN_CONFLICTING_FINAL_LAYOUTS,
     FLATTEN_NARROWED_INHERITED_FIELDS,

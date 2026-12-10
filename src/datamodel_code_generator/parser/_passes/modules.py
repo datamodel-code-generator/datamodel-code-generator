@@ -2709,20 +2709,16 @@ def _reference_source(reference: Reference) -> object:
 
 
 def _quoted_by_order(positions: _ModelPositions, alias: object, held: DataType) -> str | None:
-    """Return the name the module's order quotes ``held`` by in the value of ``alias``, or None.
+    """Return the name ``update_type_aliases`` quotes ``held`` by in the value of ``alias``, or None.
 
-    ``update_type_aliases`` quotes a type that names a model at or after the alias in the module's list, by the
-    model's class name (row ``legacy-forward-by-name``). An alias of another module is quoted by its own module.
+    It quotes every type of an evaluated alias's value as the alias's definition evaluates it, by the test it asks
+    of each (``_ModelPositions.forward_name``, ``type`` statements included); the alias binds no field name in a class
+    body, so it hides no type. The module order and the values are final here: the rename runs after the last pass
+    that writes them. An alias of another module is quoted by its own module.
     """
-    if (
-        not isinstance(alias, DataModel)
-        or (index := positions.get(alias.reference)) is None
-        or (named := held.reference) is None
-        or named.source is None
-        or not positions.names_at_or_after(named, index, view="legacy-forward-by-name")
-    ):
+    if not isinstance(alias, DataModel) or (index := positions.get(alias.reference)) is None:
         return None
-    return named.short_name
+    return positions.forward_name(held, alias, index, quotes_type_statements=True)
 
 
 def same_named_fields(parser: ModulesHost, model: DataModel) -> list[DataModelFieldBase]:
@@ -3035,7 +3031,9 @@ def rename_fields_read_through_alias_strings(
     of that name, or the field of a base that the library binds there, is found first. The field is renamed for its
     family where a class of the family hides the type so (``_alias_string_hidings``), as ``rename_fields_hiding_types``
     renames a field that hides a type an annotation names, once every module is processed: the reads are those of the
-    class's module and the bindings those of the base's, which a module processed after it may hold. The field of a
+    class's module and the bindings those of the base's, which a module processed after it may hold. It runs after the
+    last pass that writes the module order and the aliases (``write_plain_aliases_for_recursive_models``), so the names
+    it reads quoted are those ``update_type_aliases`` quotes (``_quoted_by_order``). The field of a
     base of another module is renamed only with ``bases_in_other_modules``. Under ``--field-type-collision-strategy
     rename-type`` the types of the class's module that the alias quotes by the field's name are renamed instead.
     """
