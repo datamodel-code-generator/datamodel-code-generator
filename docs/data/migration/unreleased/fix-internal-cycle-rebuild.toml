@@ -194,89 +194,89 @@ aspects = ["payload-verdict", "parsed-value"]
 [[change.cells]]
 input = ["tests/data/graphql/simple-star-wars.graphql"]
 backends = ["pydantic_v2.BaseModel"]
-options = [[]]
+options = "*"
 aspects = ["payload-verdict", "parsed-value"]
 
 [[change.cells]]
 input = ["tests/data/jsonschema/evaluated_alias_forward_ref_constrained_union.json"]
 backends = ["pydantic_v2.BaseModel"]
-options = [[]]
+options = "*"
 aspects = ["payload-verdict", "parsed-value"]
 
 [[change.cells]]
 input = ["tests/data/jsonschema/evaluated_alias_forward_ref_dict.json"]
 backends = ["pydantic_v2.BaseModel"]
-options = [[]]
+options = "*"
 aspects = ["payload-verdict", "parsed-value"]
 
 [[change.cells]]
 input = ["tests/data/jsonschema/field_name_bindings_dataclass_bases"]
 backends = ["pydantic_v2.BaseModel"]
-options = [[]]
+options = "*"
 aspects = ["payload-verdict", "parsed-value"]
 
 [[change.cells]]
 input = ["tests/data/jsonschema/property_names_root_model_key_unions.json"]
 backends = ["pydantic_v2.BaseModel"]
-options = [[]]
+options = "*"
 aspects = ["payload-verdict", "parsed-value"]
 
 [[change.cells]]
 input = ["tests/data/jsonschema/property_names_root_model_keys.json"]
 backends = ["pydantic_v2.BaseModel"]
-options = [[]]
+options = "*"
 aspects = ["payload-verdict", "parsed-value"]
 
 [[change.cells]]
 input = ["tests/data/jsonschema/property_names_root_model_mixed_union_keys.json"]
 backends = ["pydantic_v2.BaseModel"]
-options = [[]]
+options = "*"
 aspects = ["payload-verdict", "parsed-value"]
 
 [[change.cells]]
 input = ["tests/data/jsonschema/recursive_model_alias_named_back.json"]
 backends = ["pydantic_v2.BaseModel"]
-options = [[]]
+options = "*"
 aspects = ["payload-verdict", "parsed-value"]
 
 [[change.cells]]
 input = ["tests/data/jsonschema/same_name_reference_fields"]
 backends = ["pydantic_v2.BaseModel"]
-options = [[]]
+options = "*"
 aspects = ["payload-verdict", "parsed-value"]
 
 [[change.cells]]
 input = ["tests/data/jsonschema/submodule_named_like_forwarded_loaded_class.json"]
 backends = ["pydantic_v2.BaseModel"]
-options = [[]]
+options = "*"
 aspects = ["payload-verdict", "parsed-value"]
 
 [[change.cells]]
 input = ["tests/data/openapi/circular_imports_with_inheritance.yaml"]
 backends = ["pydantic_v2.BaseModel"]
-options = [[]]
+options = "*"
 aspects = ["payload-verdict", "parsed-value"]
 
 [[change.cells]]
 input = ["tests/data/openapi/collapse_root_models_name_strategy"]
 backends = ["pydantic_v2.BaseModel"]
-options = [[]]
+options = "*"
 aspects = ["payload-verdict", "parsed-value"]
 
 [[change.cells]]
 input = ["tests/data/openapi/collapse_shared_nullable_members.yaml"]
 backends = ["pydantic_v2.BaseModel"]
-options = [[]]
+options = "*"
 aspects = ["payload-verdict", "parsed-value"]
 
 [[change.cells]]
 input = ["tests/data/openapi/nullable_map_value_cycle.yaml"]
 backends = ["pydantic_v2.BaseModel"]
-options = [[]]
+options = "*"
 aspects = ["payload-verdict", "parsed-value"]
 
 [[change.cells]]
 input = ["tests/data/openapi/reuse_model_cross_module_users.yaml"]
 backends = ["pydantic_v2.BaseModel"]
-options = [[]]
+options = "*"
 aspects = ["payload-verdict", "parsed-value"]
