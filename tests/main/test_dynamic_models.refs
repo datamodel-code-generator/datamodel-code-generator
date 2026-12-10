@@ -15,6 +15,10 @@ cache_openapi_components_order-openapi	main/dynamic_models/cache_distinguishes_s
 	main/dynamic_models/cache_hits_do_not_reorder_fifo_eviction.txt
 [test_circular_reference]
 	main/dynamic_models/circular_reference.json
+[test_cycle_model_is_rebuilt_when_another_module_has_its_name]
+	main/dynamic_models/cycle_model_is_rebuilt_when_another_module_has_its_name.json
+[test_cycle_model_resolves_names_in_its_own_module]
+	main/dynamic_models/cycle_model_resolves_names_in_its_own_module.json
 [test_dynamic_module_root_class_and_source_refs]
 	main/dynamic_models/dynamic_module_root_class_and_source_refs.txt
 [test_dynamic_module_source_refs]
