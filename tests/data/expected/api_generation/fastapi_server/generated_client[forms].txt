@@ -1,5 +1,5 @@
 models shared True
-client warning UserWarning: /private/var/folders/86/jvbkmjl127342m0zfj4qs2p40000gn/T/pytest-of-koudai/pytest-3841/test_generated_client_forms_0/forms_client: Skipping POST /mixed (operationId 'postMixed'), which uses multipart media types (OAS 3.0) that the client does not support: /paths/~1mixed/post/requestBody/content/multipart~1*: The multipart/* media of POST /mixed is not supported yet
+client warning UserWarning: <root>/forms_client: Skipping POST /mixed (operationId 'postMixed'), which uses multipart media types (OAS 3.0) that the client does not support: /paths/~1mixed/post/requestBody/content/multipart~1mixed: The multipart/mixed media of POST /mixed is not supported yet
 # forms in-process sync, in-process async
 post_styles
   > POST /styles [application/x-www-form-urlencoded]
