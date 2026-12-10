@@ -1130,7 +1130,7 @@
     },
     "open_enums": {
       "not_recommended": "preset",
-      "reason": "Set to extensible by the 20261113 presets; the recommendation starts from a preset."
+      "reason": "Set to extensible by the 20261113 presets; the recommendation starts from a preset. responses and all open enums the schema does not mark open, a choice of the project that uses the API."
     },
     "openapi_as_definitions": {
       "rules": [

@@ -9421,7 +9421,7 @@ values.
 
 **Option relationships:**
 
-- **Requires:** [`--open-enums`](typing-customization.md#open-enums) - `--open-enum-base-class-map` requires `--open-enums extensible` or `--open-enums all`.
+- **Requires:** [`--open-enums`](typing-customization.md#open-enums) - `--open-enum-base-class-map` requires `--open-enums extensible`, `--open-enums responses` or `--open-enums all`.
 
 !!! tip "Usage"
 

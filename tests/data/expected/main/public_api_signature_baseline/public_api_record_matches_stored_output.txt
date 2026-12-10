@@ -1360,6 +1360,7 @@ class OpenAPIVersion(Enum)
 class OpenEnums(Enum)
     None_ = 'none'
     Extensible = 'extensible'
+    Responses = 'responses'
     All = 'all'
 class ProtobufVersion(Enum)
     Proto2 = 'proto2'

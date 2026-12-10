@@ -1,0 +1,53 @@
+openapi: 3.1.0
+info:
+  title: Headers the API ignores, examples and links in documents that are not there
+  version: "1"
+paths:
+  /uploads:
+    post:
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Upload'
+            encoding:
+              file:
+                headers:
+                  Content-Type:
+                    $ref: missing.yaml#/components/headers/ContentType
+            examples:
+              small:
+                $ref: examples/small_upload.yaml
+      responses:
+        "201":
+          description: The stored upload.
+          headers:
+            content-type:
+              schema:
+                $ref: '#/components/schemas/Charset'
+          links:
+            download:
+              $ref: links/download.yaml
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Receipt'
+components:
+  schemas:
+    Upload:
+      type: object
+      properties:
+        file:
+          type: string
+          contentMediaType: application/octet-stream
+    Receipt:
+      type: object
+      properties:
+        state:
+          $ref: '#/components/schemas/State'
+    State:
+      type: string
+      enum: [stored, rejected]
+    Charset:
+      type: string
+      enum: [utf-8, latin-1]

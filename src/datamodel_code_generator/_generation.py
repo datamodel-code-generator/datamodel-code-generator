@@ -1036,7 +1036,7 @@ def _prepare_parser_common_options(
     from datamodel_code_generator._option_rules import check_option_relations  # noqa: PLC0415
 
     config, input_, input_file_type = prepared.config, prepared.input_, prepared.input_file_type
-    check_option_relations("parser-options", config)
+    check_option_relations("parser-options", config, prepared)
     default_field_extras = None if config.union_mode is None else {"union_mode": config.union_mode}
 
     generate_schema_validators = _uses_pydantic_v2_schema_validator(config)

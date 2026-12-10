@@ -1,8 +1,0 @@
-[[change]]
-id = "isort-python-312-floor"
-category = "docs-text"
-title = "The isort requirement on Python 3.12 and later starts at 5.1"
-summary = "isort 4.3.21 imports distutils, which Python 3.12 removed, so the requirement is isort>=5.1 there; on Python 3.11 it stays isort>=4.3.21. The package writes the same output."
-covers = [
-    "package_metadata/formatter_extras_preserve_required_ranges_and_markers.txt",
-]

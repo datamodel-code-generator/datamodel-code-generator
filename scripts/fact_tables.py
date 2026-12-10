@@ -1211,6 +1211,7 @@ ATTRIBUTE_FACTS: tuple[AttributeFact, ...] = (
         store_ops=("register_model",),
         access=Access.CONTAINER,
     ),
+    AttributeFact("Parser", "_usage_sides", FactKind.FACT, (RenderFact.PLANS,), Phase.PARSE),
     AttributeFact("Parser", "_tag_plan", FactKind.FACT, (RenderFact.PLANS,), Phase.CROSS_MODULE),
     AttributeFact("Parser", "_recursion_facts", FactKind.FACT, (RenderFact.PLANS,), Phase.MODULES),
     AttributeFact("Parser", "_reuse_groups", FactKind.FACT, (RenderFact.PLANS,), Phase.SETTLE),

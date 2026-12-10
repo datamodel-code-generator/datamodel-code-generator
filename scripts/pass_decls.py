@@ -179,8 +179,12 @@ PARSE_RAW = PassDecl(
     Phase.PARSE,
     Scope.GLOBAL,
     PassKind.TRANSFORM,
-    writes=_facts(*Fact, RenderFact.MODEL_ORDER, RenderFact.CLASS_NAMES),
-    summary="L0 and L1, the parser subclass hook: builds and registers every model.",
+    writes=_facts(*Fact, RenderFact.MODEL_ORDER, RenderFact.CLASS_NAMES, RenderFact.PLANS),
+    summary=(
+        "L0 and L1, the parser subclass hook: builds and registers every model. An OpenAPI parse under `--open-enums "
+        "responses` walks the sides the operations of the input documents prepared before the first schema parse "
+        "reach (`_usage_sides`): the one input, or every input under `--read-refs-in-their-resources`."
+    ),
 )
 INDEX_CONST_NARROWED_VALUES = PassDecl(
     "index_const_narrowed_values",

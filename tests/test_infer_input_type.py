@@ -163,6 +163,8 @@ def test_infer_input_type() -> None:  # noqa: PLR0912
             continue
         if "dynamic_anchor_held_document" in file.parts and file.name != "api.yaml":
             continue
+        if "open_enums_responses_split" in file.parts and file.name != "api.yaml":
+            continue
         if "reference_object_siblings" in file.parts and file.name != "api.yaml":
             continue
         if "single_allof_refs" in file.parts and file.name != "api.yaml":

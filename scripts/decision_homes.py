@@ -3311,7 +3311,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "`_openapi_objects.py`: `OBJECT_MEMBERS`, `COMPONENT_KINDS`, `COMPONENT_ROLES`, `object_members`, "
             "`held_schemas`"
         ),
-        callers=(Caller("parser/_schema_documents.py"),),
+        callers=(Caller("parser/_schema_documents.py"), Caller("parser/_usage_sides.py", "path_item_schema_roots")),
     ),
     DecisionHome(
         decision=(

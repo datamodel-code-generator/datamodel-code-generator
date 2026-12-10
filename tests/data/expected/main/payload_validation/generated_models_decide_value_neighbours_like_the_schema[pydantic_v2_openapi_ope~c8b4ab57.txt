@@ -1,0 +1,5 @@
+[
+  "/channel enum null: invalid, model accepts",
+  "/reason enum null: invalid, model accepts",
+  "/state enum null: invalid, model accepts"
+]
