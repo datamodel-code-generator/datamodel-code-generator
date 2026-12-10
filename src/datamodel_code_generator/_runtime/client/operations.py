@@ -134,7 +134,7 @@ def _restored(codec: OutboundModelCodec | None, wire: JSONValue) -> object:
 def _mapped(codec: OutboundModelCodec, body: Mapping[object, object]) -> object:
     """Return the model a JSON object given as a body decodes to; a model inside it is no JSON value."""
     try:
-        wire = _json_bytes(body)
+        wire = _json_bytes({**body})
     except TypeError:
         raise TypeError(_NOT_JSON_OBJECT) from None
     return codec.decode(wire)

@@ -5,6 +5,12 @@
   > POST https://api.example.com/pets
     [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 112] b'{"name":"Mimi","pet-tag":"calm","birthDate":"2020-01-02","owner":{"email":"a@example.com","since":"2021-03-04"}}'
   mapping = Pet(id=1, name='Mimi')
+  > POST https://api.example.com/pets
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 112] b'{"name":"Mimi","pet-tag":"calm","birthDate":"2020-01-02","owner":{"email":"a@example.com","since":"2021-03-04"}}'
+  mapping proxy = Pet(id=1, name='Mimi')
+  > POST https://api.example.com/pets
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 112] b'{"name":"Mimi","pet-tag":"calm","birthDate":"2020-01-02","owner":{"email":"a@example.com","since":"2021-03-04"}}'
+  user dict = Pet(id=1, name='Mimi')
   > PUT https://api.example.com/pets/1
     [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 112] b'{"name":"Mimi","pet-tag":"calm","birthDate":"2020-01-02","owner":{"email":"a@example.com","since":"2021-03-04"}}'
   optional model = None
@@ -24,6 +30,12 @@
   > POST https://api.example.com/pets
     [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 112] b'{"owner":{"since":"2021-03-04","email":"a@example.com"},"pet-tag":"calm","birthDate":"2020-01-02","name":"Mimi"}'
   mapping = {'id': 1, 'name': 'Mimi'}
+  > POST https://api.example.com/pets
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 112] b'{"owner":{"since":"2021-03-04","email":"a@example.com"},"pet-tag":"calm","birthDate":"2020-01-02","name":"Mimi"}'
+  mapping proxy = {'id': 1, 'name': 'Mimi'}
+  > POST https://api.example.com/pets
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 112] b'{"owner":{"since":"2021-03-04","email":"a@example.com"},"pet-tag":"calm","birthDate":"2020-01-02","name":"Mimi"}'
+  user dict = {'id': 1, 'name': 'Mimi'}
   > PUT https://api.example.com/pets/1
     [host: api.example.com, accept-encoding: gzip, deflate, content-type: application/json, content-length: 112] b'{"name":"Mimi","pet-tag":"calm","birthDate":"2020-01-02","owner":{"email":"a@example.com","since":"2021-03-04"}}'
   optional model = None

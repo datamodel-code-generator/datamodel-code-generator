@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from collections import UserDict
 from functools import partial
 from operator import attrgetter
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Final
 
 from tests.api_generation.support.client_runtime import (
@@ -44,6 +46,10 @@ def mapping_matches_model(package: ModuleType, lines: list[str]) -> None:
         record(lines, "model", lambda: api.default.create_pet(body=model, media_type=_JSON))
         exchange.respond(json_response(201, _CREATED))
         record(lines, "mapping", lambda: api.default.create_pet(body=_SENT, media_type=_JSON))
+        exchange.respond(json_response(201, _CREATED))
+        record(lines, "mapping proxy", lambda: api.default.create_pet(body=MappingProxyType(_SENT), media_type=_JSON))
+        exchange.respond(json_response(201, _CREATED))
+        record(lines, "user dict", lambda: api.default.create_pet(body=UserDict(_SENT), media_type=_JSON))
         exchange.respond(raw_response(204))
         record(lines, "optional model", lambda: api.default.replace_pet(petId=1, body=replaced))
         exchange.respond(raw_response(204))
