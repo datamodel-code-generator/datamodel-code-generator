@@ -1676,8 +1676,8 @@ class OpenAPIParser(JsonSchemaParser):
         discriminator stands for (``_discriminator_union_refs``: its allOf subtypes, else its mapping), also into the
         schemas of another document. A root on the request side that has no key, below a reference the walk cannot read
         (``_usage_side_target``), leaves every side unknown: no schema is then reached from responses only. So does a
-        schema on the request side whose children the walk cannot read (a reference in it names no schema, which only a
-        parse that reads the schema refuses); each such schema warns once.
+        schema on the request side that the walk cannot read, or whose children it cannot read (a reference in it names
+        no schema, which only a parse that reads the schema refuses); each such schema warns once.
         """
         roots: list[tuple[str, Side]] = []
         unknown: set[Side] = set()
@@ -1694,16 +1694,15 @@ class OpenAPIParser(JsonSchemaParser):
             return {}
 
         unread_schemas: set[str] = set()
+        locations: dict[str, SchemaLocation | None] = {}
 
         def children(key: str) -> Iterator[str]:
-            try:
-                schema = self._load_inherited_schema_object(key)
-            except (Error, OSError):
-                return
             subtypes, mapped = self._discriminator_union_refs(key)
             yield from (self._ref_path(subtype) for subtype in subtypes) if mapped else subtypes
             found: list[str] = []
             try:
+                schema = self._load_inherited_schema_object(key)
+                locations[key] = schema.schema_location
                 for child in _rw_split.typed_children_of_key(self, schema, key):
                     if (reference := child.reference) is None:
                         continue
@@ -1721,11 +1720,7 @@ class OpenAPIParser(JsonSchemaParser):
             return {}
         sides: dict[SchemaLocation, frozenset[Side]] = {}
         for key, found_sides in reached.items():
-            try:
-                location = self._load_inherited_schema_object(key).schema_location
-            except (Error, OSError):
-                continue
-            if location is not None:
+            if (location := locations.get(key)) is not None:
                 sides[location] = sides.get(location, frozenset()) | found_sides
         return sides
 
