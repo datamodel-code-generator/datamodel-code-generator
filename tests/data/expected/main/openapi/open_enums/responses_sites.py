@@ -7,7 +7,7 @@ from __future__ import annotations
 from enum import StrEnum
 from typing import Literal
 
-from pydantic import BaseModel, RootModel
+from pydantic import BaseModel, Field, RootModel
 
 
 class Base(BaseModel):
@@ -23,6 +23,29 @@ class Mood(RootModel[Literal['calm', 'busy'] | str]):
     root: Literal['calm', 'busy'] | str
 
 
+class Shape(BaseModel):
+    kind: str | None = None
+
+
+class Square(BaseModel):
+    kind: Literal['square']
+    side: float | None = None
+
+
+class Fill(StrEnum):
+    solid = 'solid'
+    hatched = 'hatched'
+
+
 class Item(BaseModel):
     state: State | None = None
     mood: Mood | None = None
+
+
+class Circle(BaseModel):
+    kind: Literal['circle']
+    fill: Fill | None = None
+
+
+class Drawing(BaseModel):
+    shape: Circle | Square | None = Field(None, discriminator='kind')

@@ -899,6 +899,22 @@ class OpenAPIParser(JsonSchemaParser):
         self.resolve_ref(ref)
         return _with_subtype_ref(super().get_ref_data_type(ref), ref)
 
+    def _discriminator_union_refs(self, ref: str) -> tuple[list[str], bool]:
+        """Return the references of the union the discriminator schema at the key ``ref`` stands for, and their source.
+
+        The allOf subtypes linked to it come first; without them, the references its ``mapping`` names (the flag is
+        then True). A key that holds no discriminator has its allOf subtypes, or none. The union of
+        ``_get_discriminator_union_type`` and the usage-side walk of ``--open-enums responses`` both read them here.
+        """
+        subtypes = (
+            self._discriminator_subtypes.get(ref, [])
+            if not self._discriminator_scan.string_discriminators or ref in self._string_discriminators
+            else []
+        )
+        if subtypes or not (mapping := self._discriminator_schemas.get(ref, {}).get("mapping")):
+            return subtypes, False
+        return [*_union_tags.discriminator_mapping_refs(self, mapping).values()], True
+
     def _get_discriminator_union_type(self, ref: str) -> DataType | None:
         """Create a union type for discriminator subtypes if available.
 
@@ -907,19 +923,11 @@ class OpenAPIParser(JsonSchemaParser):
         where schemas don't use allOf inheritance but have explicit discriminator mappings.
         """
         current_document = self.model_resolver.current_document
-        subtypes = (
-            self._discriminator_subtypes.get(ref, [])
-            if not self._discriminator_scan.string_discriminators or ref in self._string_discriminators
-            else []
-        )
-        if not subtypes:
-            discriminator = self._discriminator_schemas[ref]
-            mapping = discriminator.get("mapping", {})
-            if mapping:
-                subtypes = [*_union_tags.discriminator_mapping_refs(self, mapping).values()]
-                if subtypes and document_part(ref) == current_document:
-                    return build_union(self.data_type, [self._get_discriminator_subtype_data_type(v) for v in subtypes])
-                subtypes = [keep_resolved_ref(v, self._ref_path(v)) for v in subtypes]
+        subtypes, mapped = self._discriminator_union_refs(ref)
+        if mapped:
+            if subtypes and document_part(ref) == current_document:
+                return build_union(self.data_type, [self._get_discriminator_subtype_data_type(v) for v in subtypes])
+            subtypes = [keep_resolved_ref(v, self._ref_path(v)) for v in subtypes]
         if not subtypes:
             return None
         data_types: list[DataType] = []
@@ -1664,11 +1672,12 @@ class OpenAPIParser(JsonSchemaParser):
         """Return the sides of the operations of every input specification that reach each schema (``_usage_sides``).
 
         ``specifications`` yields each input specification in its context. One walk from the roots of all of them
-        (``_usage_side_roots``) follows what a model types (``typed_children_of_key``) and the subtypes a discriminator
-        links to it, also into the schemas of another document. A root on the request side that has no key, below a
-        reference the walk cannot read (``_usage_side_target``), leaves every side unknown: no schema is then reached
-        from responses only. So does a schema on the request side whose children the walk cannot read (a reference in
-        it names no schema, which only a parse that reads the schema refuses); each such schema warns once.
+        (``_usage_side_roots``) follows what a model types (``typed_children_of_key``) and the members of the union a
+        discriminator stands for (``_discriminator_union_refs``: its allOf subtypes, else its mapping), also into the
+        schemas of another document. A root on the request side that has no key, below a reference the walk cannot read
+        (``_usage_side_target``), leaves every side unknown: no schema is then reached from responses only. So does a
+        schema on the request side whose children the walk cannot read (a reference in it names no schema, which only a
+        parse that reads the schema refuses); each such schema warns once.
         """
         roots: list[tuple[str, Side]] = []
         unknown: set[Side] = set()
@@ -1691,7 +1700,8 @@ class OpenAPIParser(JsonSchemaParser):
                 schema = self._load_inherited_schema_object(key)
             except (Error, OSError):
                 return
-            yield from self._discriminator_subtypes.get(key, ())
+            subtypes, mapped = self._discriminator_union_refs(key)
+            yield from (self._ref_path(subtype) for subtype in subtypes) if mapped else subtypes
             found: list[str] = []
             try:
                 for child in _rw_split.typed_children_of_key(self, schema, key):

@@ -24,6 +24,27 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Item'
+  /drawings:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Drawing'
+      responses:
+        '201':
+          description: Created.
+  /circles:
+    get:
+      responses:
+        '200':
+          description: The circles.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Circle'
 components:
   schemas:
     Base:
@@ -44,3 +65,35 @@ components:
     Mood:
       type: string
       enum: [calm, busy]
+    Drawing:
+      type: object
+      properties:
+        shape:
+          $ref: '#/components/schemas/Shape'
+    Shape:
+      type: object
+      properties:
+        kind:
+          type: string
+      discriminator:
+        propertyName: kind
+        mapping:
+          circle: '#/components/schemas/Circle'
+          square: '#/components/schemas/Square'
+    Circle:
+      type: object
+      properties:
+        kind:
+          type: string
+        fill:
+          $ref: '#/components/schemas/Fill'
+    Square:
+      type: object
+      properties:
+        kind:
+          type: string
+        side:
+          type: number
+    Fill:
+      type: string
+      enum: [solid, hatched]

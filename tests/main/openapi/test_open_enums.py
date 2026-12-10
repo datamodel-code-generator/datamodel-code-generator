@@ -692,7 +692,9 @@ def test_open_enums_responses_sites(output_file: Path) -> None:
 
     The request body of ``PATCH /items`` is a ``$ref`` to ``Base`` with ``properties`` beside it, which OpenAPI 3.1
     applies: its ``state`` sends ``State``, so ``State`` stays closed, while ``Mood``, which only the response of
-    ``GET /items`` holds, opens.
+    ``GET /items`` holds, opens. ``Drawing.shape`` is the union of the schemas the discriminator mapping of ``Shape``
+    names, which do not extend it, so the request body of ``POST /drawings`` sends ``Circle`` and its ``Fill`` stays
+    closed, though ``GET /circles`` also returns it.
     """
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "open_enums_responses_sites.yaml",
