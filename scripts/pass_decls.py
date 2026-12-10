@@ -902,13 +902,21 @@ RENAME_FIELDS_READ_THROUGH_ALIAS_STRINGS = PassDecl(
         After(
             "fix_constructor_field_ordering_early", "the early ordering reads the names before every field has its own"
         ),
-        After("settle_kept_parent_roots", "reads the alias values once the holders of kept roots settled"),
-        After("write_rule_aliases_as_classes", "reads the aliases that stay evaluated aliases"),
-        After("name_inner_models_in_rules", "reads the alias values once the rules name their inner models"),
-        After("type_users_of_looping_ref_chains_by_any", "reads the alias values once every user is typed"),
+        After(
+            "settle_kept_parent_roots",
+            "it retires a root only if its inner model has the root's name; the rename gives new names",
+        ),
+        After(
+            "write_rule_aliases_as_classes", "import_renamed_types re-imports what it imports by a renamed class name"
+        ),
+        After("name_inner_models_in_rules", "import_renamed_types re-imports what it imports by a renamed class name"),
+        After(
+            "type_users_of_looping_ref_chains_by_any",
+            "it follows references by identity, not by the names the rename changes",
+        ),
         After(
             "write_plain_aliases_for_recursive_models",
-            "reads the module order and the evaluated aliases that update_type_aliases quotes by",
+            "it follows references by identity; the rename reads the module order and aliases it leaves final",
         ),
     ),
 )

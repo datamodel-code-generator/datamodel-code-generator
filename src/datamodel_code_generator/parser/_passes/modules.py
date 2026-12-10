@@ -2063,7 +2063,8 @@ def settle_kept_parent_roots(parser: CollapseHost, run: ModulesRun) -> None:
     still names it, such as a field that reuse left in a duplicate it made a subclass, writes the name of the inner
     model. A kept root that a pass renamed apart from its inner model stays for its holders, as in 0.86.0, which
     warned about each of them. The class names are final only once every module is processed: a pass of the module
-    of either model, processed after a holder's, may rename it.
+    of either model, processed after a holder's, may rename it. A rename after this pass (the alias-string rename)
+    gives a name no class has, so it cannot make a root renamed apart share its inner model's name again.
     """
     if not (kept_roots := parser._kept_parent_roots):
         return
