@@ -1,0 +1,5 @@
+Sort:
+  name: sort
+  in: query
+  schema:
+    $ref: 'api.yaml#/components/schemas/Sort'

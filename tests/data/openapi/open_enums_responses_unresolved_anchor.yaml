@@ -1,0 +1,40 @@
+openapi: 3.1.0
+info:
+  title: Request body schemas with references to an anchor no schema declares and to a missing document
+  version: "1"
+paths:
+  /orders:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                count:
+                  $ref: '#count'
+      responses:
+        "201":
+          description: The order.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Order'
+  /orders/imports:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: 'archive.yaml#/components/schemas/Order'
+      responses:
+        "202":
+          description: Accepted.
+components:
+  schemas:
+    Order:
+      type: object
+      properties:
+        state:
+          type: string
+          enum: [open, shipped]

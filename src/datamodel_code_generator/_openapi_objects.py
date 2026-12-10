@@ -21,7 +21,16 @@ if TYPE_CHECKING:
 
     from datamodel_code_generator._source import YamlValue
 
-__all__ = ["COMPONENT_KINDS", "COMPONENT_ROLES", "OBJECT_MEMBERS", "Member", "held_schemas", "object_members"]
+__all__ = [
+    "COMPONENT_KINDS",
+    "COMPONENT_ROLES",
+    "OBJECT_MEMBERS",
+    "Member",
+    "held_schemas",
+    "holds_objects",
+    "ignores_header",
+    "object_members",
+]
 
 Member: TypeAlias = "tuple[str, str]"
 """How a member holds objects (``one``, ``list`` or ``map``) and their role."""
@@ -84,6 +93,39 @@ _HOLDERS: Final[Mapping[str, Mapping[str, Member]]] = {
     "components": {kind: ("map", role) for kind, role in COMPONENT_ROLES.items()},
 }
 _CALLBACK_MEMBER: Final[Member] = ("one", "pathItem")
+
+
+def holds_objects(role: str) -> bool:
+    """Return whether an object of ``role`` has members that hold other objects (``object_members``).
+
+    An example, a link or a security scheme holds none, so no schema is below it.
+    """
+    return role == "callback" or role in _HOLDERS
+
+
+def ignores_header(name: str) -> bool:
+    """Return whether OpenAPI ignores the header ``name`` of a response or an encoding: ``Content-Type`` is ignored.
+
+    The media type gives the content type, so the api scope records such a header as ignored without resolving it, and
+    the usage-side walk of ``--open-enums responses`` does not read it.
+    """
+    return name.lower() == "content-type"
+
+
+_IGNORED_HEADER_PARAMETERS: Final = frozenset({"accept", "content-type", "authorization"})
+
+
+def ignored_header_parameter(parameter: Mapping[str, object]) -> str | None:
+    """Return the name of a header Parameter Object that OpenAPI ignores, None for any other parameter.
+
+    OpenAPI: a parameter ``in: header`` named ``Accept``, ``Content-Type`` or ``Authorization`` "SHALL be ignored", in
+    any letter case. The api scope records such a parameter as ignored without reading its schema, and the usage-side
+    walk of ``--open-enums responses`` does not read it.
+    """
+    name = parameter.get("name")
+    if parameter.get("in") != "header" or not isinstance(name, str):
+        return None
+    return name if name.lower() in _IGNORED_HEADER_PARAMETERS else None
 
 
 def object_members(node: Mapping[str, YamlValue], role: str) -> Iterator[tuple[tuple[str, ...], YamlValue, str]]:

@@ -1,0 +1,3 @@
+[
+  "/phase enum null: invalid, model accepts"
+]

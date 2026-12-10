@@ -1,0 +1,24 @@
+get:
+  summary: List the pets.
+  responses:
+    '200':
+      description: The pets.
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: '../api.yaml#/components/schemas/Pet'
+post:
+  summary: Order a pet of a size.
+  requestBody:
+    content:
+      application/json:
+        schema:
+          type: object
+          properties:
+            size:
+              $ref: '../api.yaml#/components/schemas/Size'
+  responses:
+    '201':
+      description: Ordered.

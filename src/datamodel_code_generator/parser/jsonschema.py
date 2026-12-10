@@ -286,6 +286,7 @@ from datamodel_code_generator.parser import (
     _schema_validators,
     _type_overrides,
     _union_tags,
+    _usage_sides,
     _value_keywords,
 )
 from datamodel_code_generator.parser._all_of_values import (
@@ -8326,6 +8327,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             marker=enum_open_marker(obj.extras),
             member_count=sum(value is not None for value in obj.enum),
             const_beside="const" in obj.extras,
+            response_only=_usage_sides.response_only(self._usage_sides, obj.schema_location),
         )
 
     def _enum_class_has_value_base(self, obj: JsonSchemaObject) -> bool:

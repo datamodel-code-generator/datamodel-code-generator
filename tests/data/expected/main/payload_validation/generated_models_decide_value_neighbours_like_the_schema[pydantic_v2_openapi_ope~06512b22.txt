@@ -1,0 +1,5 @@
+[
+  "/charset enum null: invalid, model accepts",
+  "/format enum null: invalid, model accepts",
+  "/unit enum null: invalid, model accepts"
+]

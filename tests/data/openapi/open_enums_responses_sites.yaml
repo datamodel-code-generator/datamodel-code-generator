@@ -1,0 +1,171 @@
+openapi: 3.1.0
+info:
+  title: Usage sides of the schemas the generated models type at every site an operation reads
+  version: 1.0.0
+paths:
+  /items:
+    patch:
+      requestBody:
+        content:
+          application/merge-patch+json:
+            schema:
+              $ref: '#/components/schemas/Base'
+              properties:
+                state:
+                  $ref: '#/components/schemas/State'
+      responses:
+        '204':
+          description: Updated.
+    get:
+      responses:
+        '200':
+          description: The item.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+  /drawings:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Drawing'
+      responses:
+        '201':
+          description: Created.
+  /circles:
+    get:
+      responses:
+        '200':
+          description: The circles.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Circle'
+  x-internal:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Job'
+      responses:
+        '201':
+          description: Created.
+  /jobs:
+    get:
+      responses:
+        '200':
+          description: The jobs.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Job'
+  /reports:
+    get:
+      parameters:
+        - name: Accept
+          in: header
+          schema:
+            $ref: '#/components/schemas/Format'
+        - $ref: '#/components/parameters/ReportCharset'
+        - name: X-Unit
+          in: header
+          schema:
+            $ref: '#/components/schemas/Unit'
+      responses:
+        '200':
+          description: The report.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Report'
+components:
+  parameters:
+    ReportCharset:
+      name: content-type
+      in: header
+      schema:
+        $ref: '#/components/schemas/Charset'
+  schemas:
+    Base:
+      type: object
+      properties:
+        name:
+          type: string
+    Item:
+      type: object
+      properties:
+        state:
+          $ref: '#/components/schemas/State'
+        mood:
+          $ref: '#/components/schemas/Mood'
+    State:
+      type: string
+      enum: [active, retired]
+    Mood:
+      type: string
+      enum: [calm, busy]
+    Drawing:
+      type: object
+      properties:
+        shape:
+          $ref: '#/components/schemas/Shape'
+    Shape:
+      type: object
+      properties:
+        kind:
+          type: string
+      discriminator:
+        propertyName: kind
+        mapping:
+          circle: '#/components/schemas/Circle'
+          square: '#/components/schemas/Square'
+    Circle:
+      type: object
+      properties:
+        kind:
+          type: string
+        fill:
+          $ref: '#/components/schemas/Fill'
+    Square:
+      type: object
+      properties:
+        kind:
+          type: string
+        side:
+          type: number
+    Fill:
+      type: string
+      enum: [solid, hatched]
+    Job:
+      type: object
+      properties:
+        phase:
+          $ref: '#/components/schemas/Phase'
+    Phase:
+      type: string
+      enum: [queued, done]
+    Report:
+      type: object
+      properties:
+        format:
+          $ref: '#/components/schemas/Format'
+        charset:
+          $ref: '#/components/schemas/Charset'
+        unit:
+          $ref: '#/components/schemas/Unit'
+    Format:
+      type: string
+      enum: [application/json, text/csv]
+    Charset:
+      type: string
+      enum: [utf-8, latin-1]
+    Unit:
+      type: string
+      enum: [metric, imperial]

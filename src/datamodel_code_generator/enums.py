@@ -274,12 +274,15 @@ class OpenEnums(Enum):
     None_: no enum, as without the option.
     Extensible: the enums whose schema marks them open (``x-extensible-enum: true``, or ``x-ms-enum`` with
         ``modelAsString: true``).
+    Responses: as All for an enum that only the responses of an OpenAPI document's operations reach (and the request
+        bodies of its webhooks and callbacks, which the API sends), as Extensible for every other enum.
     All: every enum of two or more values, except one whose schema closes it (``x-extensible-enum: false``,
         ``modelAsString: false``).
     """
 
     None_ = "none"
     Extensible = "extensible"
+    Responses = "responses"
     All = "all"
 
 

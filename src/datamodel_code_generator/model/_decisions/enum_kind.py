@@ -104,7 +104,7 @@ EnumKindRule: TypeAlias = Literal[
 LiteralSetting: TypeAlias = Literal["all", "one", "none"]
 """The ``--enum-field-as-literal`` values."""
 
-OpenEnumSetting: TypeAlias = Literal["none", "extensible", "all"]
+OpenEnumSetting: TypeAlias = Literal["none", "extensible", "responses", "all"]
 """The ``--open-enums`` values."""
 
 
@@ -306,19 +306,25 @@ _OPEN_MEMBER_MINIMUM: Final = 2
 
 
 def enum_is_open(
-    *, setting: OpenEnumSetting | None, marker: bool | None, member_count: int, const_beside: bool
+    *,
+    setting: OpenEnumSetting | None,
+    marker: bool | None,
+    member_count: int,
+    const_beside: bool,
+    response_only: bool,
 ) -> bool:
     """Return whether an enum accepts the values of its type that it does not list (``--open-enums``).
 
     Without the option (or ``none``) no enum is open. A const beside the enum narrows it to that const, so it stays
     closed. Else the schema's marker decides (``enum_open_marker``), then ``all`` opens an enum of two or more values
-    other than null, and ``extensible`` none.
+    other than null, ``responses`` such an enum where only responses reach it (``response_only``), and
+    ``extensible`` none.
     """
     if setting in {None, "none"} or const_beside:
         return False
     if marker is not None:
         return marker
-    return setting == "all" and member_count >= _OPEN_MEMBER_MINIMUM
+    return (setting == "all" or (setting == "responses" and response_only)) and member_count >= _OPEN_MEMBER_MINIMUM
 
 
 def open_enum_base(kind_base: EnumBase | None, base_map: Mapping[str, str] | None, /) -> str | None:

@@ -61,6 +61,34 @@ subclass-310	main/openapi/open_enums/open_enum_literals_beside_enum_options[subc
 use-type-alias	main/openapi/open_enums/open_enum_literals_beside_enum_options[use-type-alias].py
 [test_open_enum_literals_without_type]
 	main/openapi/open_enums/open_enum_literals_without_type.py
+[test_open_enums_responses]
+collapse-literal	main/openapi/open_enums/responses[collapse-literal].py
+dataclass	main/openapi/open_enums/responses[dataclass].py
+include-paths	main/openapi/open_enums/responses[include-paths].py
+msgspec	main/openapi/open_enums/responses[msgspec].py
+pydantic-v2	main/openapi/open_enums/responses[pydantic-v2].py
+typeddict	main/openapi/open_enums/responses[typeddict].py
+[test_open_enums_responses_directory]
+	main/openapi/open_enums/responses_directory/
+[test_open_enums_responses_operations_in_another_document]
+	main/openapi/open_enums/responses_operations_in_another_document.py
+[test_open_enums_responses_path_item_that_holds_itself]
+	main/openapi/open_enums/responses_path_item_that_holds_itself.py
+[test_open_enums_responses_query_operations]
+	main/openapi/open_enums/responses_query_operations.py
+[test_open_enums_responses_reads_no_ignored_header_example_or_link]
+	main/openapi/open_enums/responses_reads_no_ignored_header_example_or_link.py
+[test_open_enums_responses_request_schema_with_unresolved_anchor]
+	main/openapi/open_enums/responses_request_schema_with_unresolved_anchor.py
+[test_open_enums_responses_sites]
+read	main/openapi/open_enums/responses_sites[read].py
+skipped	main/openapi/open_enums/responses_sites[skipped].py
+[test_open_enums_responses_split_specification]
+	main/openapi/open_enums/responses_split_specification.py
+[test_open_enums_responses_unreadable_path_item]
+	main/openapi/open_enums/responses_unreadable_path_item.py
+[test_open_enums_responses_unreadable_references]
+	main/openapi/open_enums/responses_unreadable_references.py
 [test_open_enums_turned_off_in_preset]
 command-line	main/openapi/open_enums/turned_off_in_preset[command-line].model.py
 pyproject	main/openapi/open_enums/turned_off_in_preset[pyproject].model.py	= main/openapi/open_enums/turned_off_in_preset[command-line].model.py

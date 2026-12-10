@@ -1,0 +1,4 @@
+[
+  "/color enum null: invalid, model accepts",
+  "/size enum null: invalid, model accepts"
+]

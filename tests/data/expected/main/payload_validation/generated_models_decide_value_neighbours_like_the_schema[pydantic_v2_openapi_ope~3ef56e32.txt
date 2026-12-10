@@ -1,0 +1,3 @@
+[
+  "/fill enum null: invalid, model accepts"
+]
