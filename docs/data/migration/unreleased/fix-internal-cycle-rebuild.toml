@@ -280,3 +280,38 @@ input = ["tests/data/openapi/reuse_model_cross_module_users.yaml"]
 backends = ["pydantic_v2.BaseModel"]
 options = "*"
 aspects = ["payload-verdict", "parsed-value"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/all_of_any_of_base_class_ref.json", "tests/data/jsonschema/allof_scoped_aliases", "tests/data/jsonschema/circular_ref_external_relative_keywords", "tests/data/jsonschema/collapsed_container_quoted_name.json", "tests/data/jsonschema/compound_property_names", "tests/data/jsonschema/dataclass_nested_mapping_default_reuse_path.json", "tests/data/jsonschema/dataclass_nested_mapping_default_reuse_path_cycle.json", "tests/data/jsonschema/dynamic_ref_embedded_generic_specialization.json", "tests/data/jsonschema/enum_const_collapsed_root_models.json", "tests/data/jsonschema/enum_const_collapsed_root_modules", "tests/data/jsonschema/enum_const_forward_positions.json", "tests/data/jsonschema/evaluated_alias_forward_ref_chain.json", "tests/data/jsonschema/evaluated_alias_forward_ref_container_member.json", "tests/data/jsonschema/evaluated_alias_forward_ref_container_union.json", "tests/data/jsonschema/evaluated_alias_forward_ref_dashed.json", "tests/data/jsonschema/evaluated_alias_forward_ref_described_alias.json", "tests/data/jsonschema/evaluated_alias_forward_ref_field_default.json", "tests/data/jsonschema/evaluated_alias_forward_ref_list.json", "tests/data/jsonschema/evaluated_alias_forward_ref_nullable.json", "tests/data/jsonschema/evaluated_alias_forward_ref_nullable_alias.json", "tests/data/jsonschema/evaluated_alias_forward_ref_nullable_wrapper.json", "tests/data/jsonschema/evaluated_alias_forward_ref_required.json", "tests/data/jsonschema/evaluated_alias_forward_ref_two_users.json", "tests/data/jsonschema/evaluated_alias_forward_ref_union_alias.json", "tests/data/jsonschema/evaluated_alias_forward_ref_unquoted_chain.json", "tests/data/jsonschema/import_cycle_map_key_alias_extra_items", "tests/data/jsonschema/local_document_from_remote_embedded", "tests/data/jsonschema/nullable_map_value_reuse.json", "tests/data/jsonschema/property_names_anyof_ref.json", "tests/data/jsonschema/property_names_ref_enum.json", "tests/data/jsonschema/property_names_root_model_key_literal_validation.json", "tests/data/jsonschema/property_names_root_model_union_key_roots.json", "tests/data/jsonschema/recursive_model_alias_named_back_after.json", "tests/data/jsonschema/root_model_ordering.json", "tests/data/jsonschema/submodule_named_like_forwarded_class_files", "tests/data/jsonschema/submodule_named_like_package_class_root_cycle.json", "tests/data/jsonschema/type_alias_recursive_container.json", "tests/data/jsonschema/without_titles.json", "tests/data/openapi/circular_imports_class_conflict.yaml", "tests/data/openapi/circular_imports_module_below_package.yaml", "tests/data/openapi/circular_imports_nested_cycle_below_package.yaml", "tests/data/openapi/circular_imports_pattern_properties_ref.yaml", "tests/data/openapi/circular_imports_stripe_like.yaml", "tests/data/openapi/collapse_root_models_ref_cycle_alias.yaml", "tests/data/openapi/cross_module_evaluated_alias.yaml", "tests/data/openapi/model_instances_in_defaults_import_cycle.yaml", "tests/data/openapi/modular.yaml", "tests/data/openapi/nullable_map_value_cycle_reuse.yaml", "tests/data/openapi/read_only_write_only_variant_graph.yaml", "tests/data/openapi/typed_dict_functional_forward_references"]
+backends = ["pydantic_v2.BaseModel"]
+options = "*"
+aspects = ["payload-verdict", "parsed-value"]
+
+[[change.cells]]
+input = ["payload:jsonschema/compound_property_names/enum_refs.json", "payload:jsonschema/compound_property_names/ref_then_any.json", "payload:jsonschema/enum_const_collapsed_root_modules/defs.json", "payload:jsonschema/property_names_anyof_ref.json", "payload:jsonschema/property_names_ref_enum.json", "payload:jsonschema/property_names_root_model_key_literal_validation.json", "payload:jsonschema/property_names_root_model_keys.json"]
+backends = ["pydantic_v2.BaseModel"]
+options = "*"
+input_file_type = "jsonschema"
+aspects = ["payload-verdict", "parsed-value"]
+
+[[change.cells]]
+input = ["payload:openapi/circular_imports_acyclic.yaml::components.schemas.sub.AnotherChild", "payload:openapi/exact_imports_ancestor_package.yaml::components.schemas.v0.mammal.canine.Puppy", "payload:openapi/model_instances_in_defaults_import_cycle.yaml::components.schemas.orders.Order", "payload:openapi/read_only_write_only_variant_graph.yaml::components.schemas.ForwardDictKeyMap", "payload:openapi/read_only_write_only_variant_graph.yaml::components.schemas.ForwardDictKeyWrapper"]
+backends = ["pydantic_v2.BaseModel"]
+options = "*"
+input_file_type = "openapi"
+aspects = ["payload-verdict", "parsed-value"]
+
+[[change.cells]]
+input = ["project:mcp-python-sdk/2026-07-28", "project:openmetadata/schema", "project:posthog/schema", "project:stagehand/models"]
+backends = ["pydantic_v2.BaseModel"]
+options = "*"
+input_file_type = "jsonschema"
+aspects = ["payload-verdict", "parsed-value"]
+
+[[change.cells]]
+input = ["project:iceberg-rest-catalog/rest-catalog"]
+backends = ["pydantic_v2.BaseModel"]
+options = "*"
+input_file_type = "openapi"
+aspects = ["payload-verdict", "parsed-value"]
+
