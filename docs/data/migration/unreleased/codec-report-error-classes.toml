@@ -1,0 +1,9 @@
+[[change]]
+id = "codec-report-error-classes"
+category = "harness"
+title = "Name server codec errors by their class in the codec report"
+summary = "The package writes the same output; the codec report of the generated FastAPI server names an error by its class, as the in-process codecs do, instead of the message Pydantic's serializer words differently between its releases."
+refs = ["#7975"]
+covers = [
+    "api_generation/fastapi_server/pydantic_codecs[shapes-shapes-basemodel].txt",
+]

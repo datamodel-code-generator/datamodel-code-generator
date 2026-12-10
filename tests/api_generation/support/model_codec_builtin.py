@@ -447,7 +447,7 @@ class _NativeServerCases:
         except RecursionError:
             return "RecursionError"
         except (TypeError, ValueError, KeyError, AttributeError) as error:
-            return f"{type(error).__name__} {error}"
+            return type(error).__name__
 
     def operation(self, case: dict[str, Any], route: Any, native_type: object) -> str:
         adapter = TypeAdapter(native_type)

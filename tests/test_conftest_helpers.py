@@ -2235,7 +2235,7 @@ def test_ledger_class_tests_and_long_names(ledger: LedgerProject) -> None:
             def test_one(self):
                 assert_output("1\\n")
 
-            @pytest.mark.parametrize("case", [{long_id!r}])
+            @pytest.mark.parametrize("case", ["x"], ids=[{long_id!r}])
             def test_long(self, case):
                 assert_output("2\\n")
 
