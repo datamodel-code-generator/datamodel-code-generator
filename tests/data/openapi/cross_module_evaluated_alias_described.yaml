@@ -25,6 +25,14 @@ components:
       items:
         $ref: '#/components/schemas/a.EventRef'
       description: The events.
+    a.Local:
+      type: object
+      properties:
+        listed:
+          type: array
+          items:
+            $ref: '#/components/schemas/a.EventRef'
+          default: []
     b.Holder:
       type: object
       required: [viaref]
@@ -40,3 +48,13 @@ components:
           $ref: '#/components/schemas/a.Events'
         maybe:
           $ref: '#/components/schemas/a.MaybeRef'
+        listed:
+          type: array
+          items:
+            $ref: '#/components/schemas/a.EventRef'
+          default: []
+        mapped:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/a.EventRef'
+          default: {}

@@ -1026,6 +1026,8 @@ described-pydantic_v2-dataclass	main/openapi/main_openapi/cross_module_evaluated
 described-pydantic_v2-dataclass	main/openapi/main_openapi/cross_module_evaluated_alias[described-pydantic_v2-dataclass]/
 described-pydantic_v2-dataclass-annotated	main/openapi/main_openapi/cross_module_evaluated_alias[described-pydantic_v2-dataclass-annotated].payloads.txt	= main/openapi/main_openapi/cross_module_evaluated_alias[described-dataclasses].payloads.txt
 described-pydantic_v2-dataclass-annotated	main/openapi/main_openapi/cross_module_evaluated_alias[described-pydantic_v2-dataclass-annotated]/
+model-default-pydantic_v2-dataclass-annotated	main/openapi/main_openapi/cross_module_evaluated_alias[model-default-pydantic_v2-dataclass-annotated].payloads.txt
+model-default-pydantic_v2-dataclass-annotated	main/openapi/main_openapi/cross_module_evaluated_alias[model-default-pydantic_v2-dataclass-annotated]/
 msgspec	main/openapi/main_openapi/cross_module_evaluated_alias[msgspec].payloads.txt
 msgspec	main/openapi/main_openapi/cross_module_evaluated_alias[msgspec]/
 other-import-dataclasses-exact-imports	main/openapi/main_openapi/cross_module_evaluated_alias[other-import-dataclasses-exact-imports].payloads.txt

@@ -1594,6 +1594,11 @@ class _AliasAnnotatedValue(DataType):
         yield from self.annotation_imports
 
 
+def _writes_alias_annotated_value(data_type: DataType) -> bool:
+    """Return whether ``data_type`` writes the whole ``Annotated`` value of an alias (``_AliasAnnotatedValue``)."""
+    return any(isinstance(nested, _AliasAnnotatedValue) for nested in data_type.all_data_types)
+
+
 def _annotated_alias_value(
     member: DataType, annotation: str, imports: tuple[Import, ...], *, optional: bool = False
 ) -> DataType:

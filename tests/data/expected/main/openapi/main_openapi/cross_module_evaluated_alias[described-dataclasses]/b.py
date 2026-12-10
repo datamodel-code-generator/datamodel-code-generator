@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Optional
 
 from . import a
@@ -16,3 +16,5 @@ class Holder:
     later: Optional[a.Event] = None
     many: list[a.Event] | None = None
     maybe: Optional[a.Event] = None
+    listed: list[a.Event] | None = field(default_factory=list)
+    mapped: dict[str, a.Event] | None = field(default_factory=dict)

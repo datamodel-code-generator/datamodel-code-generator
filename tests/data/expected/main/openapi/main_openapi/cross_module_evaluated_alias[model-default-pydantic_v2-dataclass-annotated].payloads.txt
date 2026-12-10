@@ -1,0 +1,1 @@
+b.Holder - {"nested": {"name": "x", "parent": {"name": "p"}}}: accepted Holder(nested=Event(parent=Event(parent=None, name='p'), name='x'))

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Annotated, TypeAlias, Union
 
-from msgspec import UNSET, Meta, Struct, UnsetType
+from msgspec import UNSET, Meta, Struct, UnsetType, field
 
 EventRef: TypeAlias = Annotated["Event", Meta(description='The event.')]
 
@@ -21,3 +21,7 @@ class Event(Struct):
 
 
 Events: TypeAlias = Annotated[list[EventRef], Meta(description='The events.')]
+
+
+class Local(Struct):
+    listed: list[EventRef] | UnsetType = field(default_factory=list)

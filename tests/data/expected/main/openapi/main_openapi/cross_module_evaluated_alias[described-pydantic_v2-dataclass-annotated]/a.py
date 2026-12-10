@@ -26,3 +26,8 @@ class Event:
 Events = TypeAliasType(
     "Events", Annotated[list[EventRef], Field(description='The events.')]
 )
+
+
+@dataclass
+class Local:
+    listed: list[EventRef] | None = Field(default_factory=list, validate_default=True)

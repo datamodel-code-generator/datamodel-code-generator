@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from typing import Annotated, Optional
 
-from msgspec import UNSET, Meta, Struct, UnsetType
+from msgspec import UNSET, Meta, Struct, UnsetType, field
 
 from . import a
 
@@ -24,3 +24,9 @@ class Holder(Struct):
     maybe: (
         Optional[Annotated[a.Event, Meta(description='Maybe an event.')]] | UnsetType
     ) = UNSET
+    listed: list[Annotated[a.Event, Meta(description='The event.')]] | UnsetType = (
+        field(default_factory=list)
+    )
+    mapped: (
+        dict[str, Annotated[a.Event, Meta(description='The event.')]] | UnsetType
+    ) = field(default_factory=dict)

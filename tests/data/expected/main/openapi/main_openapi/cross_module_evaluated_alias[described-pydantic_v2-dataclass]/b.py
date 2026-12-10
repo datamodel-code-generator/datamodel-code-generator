@@ -18,3 +18,9 @@ class Holder:
     later: Annotated[a.Event, Field(..., description='The event.')] | None = None
     many: a.Events | None = None
     maybe: a.MaybeRef | None = None
+    listed: list[Annotated[a.Event, Field(..., description='The event.')]] | None = (
+        Field(default_factory=list, validate_default=True)
+    )
+    mapped: (
+        dict[str, Annotated[a.Event, Field(..., description='The event.')]] | None
+    ) = Field(default_factory=dict, validate_default=True)
