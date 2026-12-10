@@ -1,8 +1,0 @@
-[[change]]
-id = "related-tests-line-count"
-category = "harness"
-title = "Count the lines of related_tests.py in the where script test"
-summary = "The package writes the same output; a stored test output counts the lines of a script that grew."
-covers = [
-    "where_script/where_reads_other_inputs[line-past-the-file].txt",
-]
