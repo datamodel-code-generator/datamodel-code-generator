@@ -1,6 +1,7 @@
 exit: 0
 {
   "source-rule:hash-split": {
+    "src/datamodel_code_generator/named.py": 6,
     "src/datamodel_code_generator/reader.py": 5
   },
   "source-rule:doc-citations": {},

@@ -20,7 +20,8 @@ select = ["EFF101", "EFF105", "EFF109", "EFF116", "EFF201", "IMP101", "IMP201", 
 fail = ["IMP101"]
 # An entry that names nothing in src is an error, so a row whose attribute or key the code no longer has fails the
 # check, in every run, also one over part of the package. That a `Class.attr` entry names the class that declares
-# `attr`, not one that only inherits it, is tests/test_heki_project_checks.py's.
+# `attr`, not one that only inherits it, is checked by `test_each_row_names_the_class_that_declares_its_attribute` in
+# tests/test_build_heki_contracts_script.py.
 unmatched-contract-entries = "error"
 
 [imports]

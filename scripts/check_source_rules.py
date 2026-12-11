@@ -390,6 +390,21 @@ class Tree:
         modules = {module.rel: module for module in (*self.package, *self.scripts, *self.tests, *self._parsed.values())}
         return {rel: module.error for rel, module in sorted(modules.items()) if module.error}
 
+    def constant_at(self, origin: str | None) -> object:
+        """Return the literal a module-level name of the package holds, by its origin (``pkg.mod.NAME``).
+
+        None where the origin is not a name of a package module, or the model cannot read it as a literal.
+        """
+        dotted, _, name = (origin or "").rpartition(".")
+        if not dotted.startswith(PACKAGE_NAME):
+            return None
+        base = Path("src", *dotted.split("."))
+        for rel in (base.with_suffix(".py"), base / "__init__.py"):
+            if (self.root / rel).is_file():
+                value = self.module(rel.as_posix()).model.constant(name)
+                return None if isinstance(value, Unreadable) else value
+        return None
+
     def module(self, rel: str) -> Module:
         """Return the parsed file ``rel``, read once."""
         if not self._parsed:
@@ -411,11 +426,19 @@ class Rule:
     coverage: Callable[[Tree], str] | None = None
 
 
-def _cuts_at_hash(call: ast.Call, module: Module) -> bool:
+def _is_hash(item: ast.expr, module: Module, tree: Tree) -> bool:
+    """Return whether ``item`` is ``"#"``: the literal, or a name of the package that holds it (`Tree.constant_at`)."""
+    if isinstance(item, ast.Constant):
+        return item.value == "#"
+    return tree.constant_at(module.model.origin(item)) == "#"
+
+
+def _cuts_at_hash(call: ast.Call, module: Module, tree: Tree) -> bool:
     """Return whether ``call`` cuts at ``#``: ``s.split("#")``, ``str.split(s, "#")`` or ``s.split(sep="#")``.
 
-    ``str`` is the builtin by origin: a parameter or an import named ``str`` is not it, and a star import that may
-    bind it does not hide it (`Module.star_reads`).
+    The separator may be a module-level constant that holds ``#``, of this module or imported from another of the
+    package; one the model cannot read as a literal is no cut. ``str`` is the builtin by origin: a parameter or an
+    import named ``str`` is not it, and a star import that may bind it does not hide it (`Module.star_reads`).
     """
     if not isinstance(call.func, ast.Attribute) or call.func.attr not in CUT_METHODS:
         return False
@@ -424,7 +447,7 @@ def _cuts_at_hash(call: ast.Call, module: Module) -> bool:
     separators = call.args[position : position + 1]
     if call.func.attr in {"split", "rsplit"}:
         separators += [keyword.value for keyword in call.keywords if keyword.arg == "sep"]
-    return any(isinstance(item, ast.Constant) and item.value == "#" for item in separators)
+    return any(_is_hash(item, module, tree) for item in separators)
 
 
 def hash_split(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
@@ -436,7 +459,7 @@ def hash_split(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
         if module.rel == REFERENCE_HOME:
             continue
         for node in module.nodes:
-            if isinstance(node, ast.Call) and _cuts_at_hash(node, module):
+            if isinstance(node, ast.Call) and _cuts_at_hash(node, module, tree):
                 yield Finding(module.rel, node.lineno, "hash-split", ast.unparse(node))
 
 
