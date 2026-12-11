@@ -15,6 +15,11 @@ fail = false
 name = "platform-effects"
 # The functions of the package: os_selection.py maps a report to a function's body, so the module bodies stay out.
 scopes = [{ modules = ["datamodel_code_generator.*"], exclude = ["<module>"] }]
+# The class bodies of the two template overlays only build a `pathlib.Path` for a directory; their methods stay in.
+exclude = [
+    { modules = ["datamodel_code_generator._client.templates"], names = ["ClientTemplates"], exclude = ["datamodel_code_generator._client.templates.ClientTemplates.?*"] },
+    { modules = ["datamodel_code_generator._fastapi.templates"], names = ["FastAPITemplates"], exclude = ["datamodel_code_generator._fastapi.templates.FastAPITemplates.?*"] },
+]
 forbid = ["blocking-fs", "blocking-subprocess", "reads-environment", "sleep"]
 forbid-reads = ["os.sep", "os.altsep", "os.pathsep", "os.linesep", "os.curdir", "os.pardir", "os.devnull", "sys.stdout", "sys.stderr", "sys.stdin"]
 forbid-calls = [
