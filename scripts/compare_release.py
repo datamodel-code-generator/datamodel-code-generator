@@ -1213,7 +1213,12 @@ def _worker() -> None:
 
 
 def _peak_mb() -> int:
-    """Return the most resident memory this process held, in MB (`ru_maxrss` counts bytes on macOS, kB elsewhere)."""
+    """Return the most resident memory this process held, in MB (`ru_maxrss` counts bytes on macOS, kB elsewhere).
+
+    Windows has no `resource`: there it is 0, so the bound never closes a worker (the gate runs on Linux).
+    """
+    if sys.platform == "win32":
+        return 0
     peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
     return peak >> 20 if sys.platform == "darwin" else peak >> 10
 
