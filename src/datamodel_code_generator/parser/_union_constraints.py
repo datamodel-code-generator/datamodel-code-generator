@@ -42,8 +42,10 @@ def _keeps_check(  # noqa: PLR0917
     """Return whether every value of ``data_type`` meets ``keyword`` at ``value`` when the field leaves it out.
 
     None does. A union does when every member does. A type alias or a root model does when the call of its field
-    writes the keyword at that value (``written_constraints``), or when its type does. An enum, and a type that names
-    no model, does when its values are of a kind whose keywords it takes and the keyword is not one of them. An object
+    writes the keyword at that value (``written_constraints``), or when its type does. A string written with the
+    keyword at that value in its own arguments does, as the type that holds it in place is itself
+    (``FinalFacts.constrained_member``). An enum, and a type that names no model, does when its values are of a kind
+    whose keywords it takes and the keyword is not one of them. An object
     model does, as no such keyword applies to an object. A model the facts do not hold, or one its own type names
     again, does not.
     """
@@ -51,7 +53,11 @@ def _keeps_check(  # noqa: PLR0917
         if data_type.data_types and data_type not in CONTAINERS:
             return all(_keeps_check(facts, model_of, member, keyword, value, seen) for member in data_type.data_types)
         keywords = facts.member_keywords(data_type, model_of)
-        return keywords is None or (bool(keywords) and keyword not in keywords)
+        return (
+            keywords is None
+            or (bool(keywords) and keyword not in keywords)
+            or (bool(data_type.kwargs) and facts.constrained_member(data_type, {keyword: value}) is data_type)
+        )
     if (model := None if id(reference) in seen else model_of(reference)) is None:
         return False
     match model.form:

@@ -2690,17 +2690,22 @@ class DataTypeManager(ABC):
 
         A plain string is the type ``get_data_type`` gives a string without keywords; the type that replaces it is the
         one it gives with them and ``options`` (``use_annotated``, ``target_pydantic_version``), as a dict key holds
-        its ``propertyNames`` lengths.
+        its ``propertyNames`` lengths. A string that holds them already, written as that type with the same arguments
+        and maybe others (a branch ``--collapse-constrained-root-models-as-annotated`` writes in place,
+        ``Annotated[str, StringConstraints(max_length=3)]``), is its own.
         """
-        plain = self.get_data_type(Types.string)
-        if (
-            member.reference is not None
-            or member.data_types
-            or member.kwargs
-            or member.literals
-            or member.python_type is not None
-        ):
+        if member.reference is not None or member.data_types or member.literals or member.python_type is not None:
             return None
+        if member.kwargs:
+            held = self.get_data_type(Types.string, **keywords, **options)
+            return (
+                member
+                if held.kwargs
+                and held.kwargs.items() <= member.kwargs.items()
+                and (member.type, member.strict, member.is_func) == (held.type, held.strict, held.is_func)
+                else None
+            )
+        plain = self.get_data_type(Types.string)
         if (member.type, member.strict, member.is_func) != (plain.type, plain.strict, plain.is_func):
             return None
         return self.get_data_type(Types.string, **keywords, **options)

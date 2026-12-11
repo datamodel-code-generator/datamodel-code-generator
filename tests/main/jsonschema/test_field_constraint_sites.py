@@ -79,6 +79,10 @@ MODELS_WITHOUT_LENGTH = pytest.mark.filterwarnings(
         ("union_array_string_lengths", ["--collapse-root-models"]),
         ("union_member_in_place", ["--field-constraints", "--collapse-root-models"]),
         ("union_member_in_place", ["--use-annotated", "--collapse-root-models"]),
+        (
+            "union_root_keywords",
+            ["--use-annotated", "--collapse-root-models", "--collapse-constrained-root-models-as-annotated"],
+        ),
     ],
 )
 def test_field_constraint_sites(output_file: Path, name: str, extra_args: list[str]) -> None:
