@@ -1633,7 +1633,8 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         Numbers take bounds, sized types take lengths and str takes a pattern, as the msgspec type table lists;
         a mapping and a mapping class msgspec decodes as a dict (``DataTypeManager.MAPPING_CLASS_PATHS``, also
         subscripted, as ``counts_keys`` reads it) take lengths, which count their keys, a fixed tuple and a union take
-        none, and an unclassified type keeps them all. A referenced type alias takes what its type takes
+        none, a standard-library class the table does not list takes none (``_MetaTypeManager``) and another
+        unclassified type keeps them all. A referenced type alias takes what its type takes
         (``constrained_value_type``); any other referenced model, such as an enum or a Struct, takes none.
         """
         if (target := self.constrained_value_type(data_type)) is None:
@@ -1642,8 +1643,8 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
             return keywords
         version = self.target_version_key(target)
         return _applicability.meta_keywords(
-            DataTypeManager.constraint_keywords(target, version)
-            | DataTypeManager.constraint_keywords(target, version, counts_keys=True)
+            _MetaTypeManager.constraint_keywords(target, version)
+            | _MetaTypeManager.constraint_keywords(target, version, counts_keys=True)
         )
 
     def _shape_meta_keywords(self, data_type: DataType) -> frozenset[str] | None:
@@ -2415,6 +2416,17 @@ class DataTypeManager(_DataTypeManager):
         ):
             return super().get_map_key_str_type(**kwargs)
         return self._context_class("MsgspecMetaStrKeyType", _MetaType)(type="str", meta_keywords=keywords)
+
+
+class _MetaTypeManager(DataTypeManager):
+    """The msgspec type manager as ``msgspec.Meta`` reads a type, which ``DataModelField._meta_keywords`` asks.
+
+    ``msgspec.Meta`` constrains only the types the msgspec type table lists, so a standard-library class it does not
+    list takes none (``OutputKeywords.lists_standard_types``). The type manager itself keeps the keywords the schema
+    declares on a class it cannot classify, as they decide the constraints a field and a type alias hold.
+    """
+
+    _LISTS_STANDARD_TYPES: ClassVar[bool] = _applicability.MSGSPEC_OUTPUT.lists_standard_types
 
 
 _rebuild_model_with_datamodel_namespace(Constraints)

@@ -2053,6 +2053,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
         callers=(
             Caller("_builtin_formatter.py"),
             Caller("parser/_type_overrides.py"),
+            Caller("types.py"),
         ),
     ),
     DecisionHome(

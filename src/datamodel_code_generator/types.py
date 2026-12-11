@@ -80,6 +80,7 @@ from datamodel_code_generator._model_keys import NodeKey
 from datamodel_code_generator._module_paths import dotted_name
 from datamodel_code_generator._parse_memo import PARSE_MEMO, rendering_memo
 from datamodel_code_generator._python_syntax import call_text, keyword_argument, subscript_text
+from datamodel_code_generator._python_target_names import target_stdlib_module_names
 from datamodel_code_generator._records import record
 from datamodel_code_generator._requirements import pydantic_target_meets
 from datamodel_code_generator.enums import DefaultValueType, TargetPydanticVersion
@@ -2389,6 +2390,12 @@ def _type_manager_writes_import(path: str, known_imports: Iterable[ModuleType]) 
     return not path or any(path in _import_paths(module) for module in known_imports)
 
 
+def _standard_library_path(path: str, target_version: tuple[int, int]) -> bool:
+    """Return whether ``path`` names a class of a standard-library module of the target (``module.Class``)."""
+    module, dot, _ = path.partition(".")
+    return bool(dot) and module in target_stdlib_module_names(target_version)
+
+
 def _copied_node(data_type: DataType) -> DataType:
     """Copy one node of a DataType tree with lists and ``kwargs`` of its own and the private state of the original.
 
@@ -2563,6 +2570,8 @@ class DataTypeManager(ABC):
     """The regex engines the models compile a schema's ``pattern`` on (``_regex_syntax.read_pattern``)."""
     _WRITES_CONSTRAINED_TYPES: ClassVar[bool] = _applicability.BASE_OUTPUT.writes_constrained_types
     """Whether the type manager writes scalar constraints into ``con*`` types (``OutputKeywords``)."""
+    _LISTS_STANDARD_TYPES: ClassVar[bool] = _applicability.BASE_OUTPUT.lists_standard_types
+    """Whether a standard-library class ``CONSTRAINT_KEYWORDS`` does not list takes none (``OutputKeywords``)."""
     WRITES_UNTYPED_VALUE_TYPE: ClassVar[bool] = True
     """Whether the output writes the untyped values as the type --untyped-value-type gives; else they stay ``Any``."""
     type_map: dict[Types, DataType]
@@ -3145,7 +3154,11 @@ class DataTypeManager(ABC):
         number_values: bool,
         target_model_version: TargetPydanticVersion | str | None,
     ) -> frozenset[str]:
-        """Return the keywords of a classified path: its table entry, else none for a known type and all for another."""
+        """Return the keywords of a classified path: its table entry, else none for a known type and all for another.
+
+        Where the table lists every standard-library type the output's constraint call takes keywords on
+        (``_LISTS_STANDARD_TYPES``), a path of a standard-library module of the target is known too.
+        """
         if (
             keywords := _applicability.listed_type_keywords(
                 path,
@@ -3157,7 +3170,9 @@ class DataTypeManager(ABC):
             )
         ) is not None:
             return keywords
-        if _type_manager_writes_import(path, cls.KNOWN_TYPE_IMPORTS):
+        if _type_manager_writes_import(path, cls.KNOWN_TYPE_IMPORTS) or (
+            cls._LISTS_STANDARD_TYPES and _standard_library_path(path, target_version)
+        ):
             return _applicability.unlisted_type_keywords(known=True)
         from datamodel_code_generator._python_type_import_registry import (  # noqa: PLC0415
             is_known_python_type_path,

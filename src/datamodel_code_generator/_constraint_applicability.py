@@ -406,7 +406,9 @@ class OutputKeywords:
     ``regex_engines`` are the engines the models compile a ``pattern`` on (``_regex_syntax.read_pattern``): none for
     the standard-library outputs, Python's ``re`` for msgspec, and Rust beside it for Pydantic. ``format_keyword_forms``
     maps a mapped type (a ``types.py:Types`` name) written as a class that is no ``con*`` call to how the output keeps
-    the string keywords beside it (``format_keyword_form``).
+    the string keywords beside it (``format_keyword_form``). ``lists_standard_types`` tells that ``type_keywords``
+    lists every standard-library type the output's constraint call takes keywords on, so that call takes none on an
+    unlisted one, as on a known type (msgspec's ``Meta``).
 
     The number rows say which values the output writes: ``int_values`` is the range of the ints it takes as a number
     constraint, an ``Enum`` or ``Literal`` value or a tag (None when it takes every int), and
@@ -427,6 +429,7 @@ class OutputKeywords:
     drops_non_finite_bounds: bool
     refused_literal_types: tuple[type, ...]
     regex_engines: frozenset[str] = frozenset()
+    lists_standard_types: bool = False
     format_keyword_forms: Mapping[str, FormatKeywordForm] = field(default_factory=lambda: MappingProxyType({}))
 
 
@@ -473,6 +476,7 @@ MSGSPEC_OUTPUT: Final = replace(
     drops_non_finite_bounds=True,
     refused_literal_types=(float, bytes),
     regex_engines=frozenset({"python"}),
+    lists_standard_types=True,
 )
 """The rows of the msgspec type manager, as the msgspec type table lists what ``msgspec.Meta`` checks."""
 
