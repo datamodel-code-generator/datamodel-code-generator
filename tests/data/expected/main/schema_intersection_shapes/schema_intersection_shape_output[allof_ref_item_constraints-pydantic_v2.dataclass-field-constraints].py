@@ -80,10 +80,10 @@ TwoItem = TypeAliasType("TwoItem", Annotated[Small, Field(..., ge=4)])
 TwoMap = TypeAliasType("TwoMap", Annotated[Small, Field(..., ge=4)])
 
 
-StampItem = TypeAliasType("StampItem", Annotated[Stamp, Field(..., max_length=40)])
+StampItem = TypeAliasType("StampItem", Stamp)
 
 
-StampMap = TypeAliasType("StampMap", Annotated[Stamp, Field(..., max_length=40)])
+StampMap = TypeAliasType("StampMap", Stamp)
 
 
 EnumItem = TypeAliasType("EnumItem", Annotated[Quantity, Field(..., le=10)])

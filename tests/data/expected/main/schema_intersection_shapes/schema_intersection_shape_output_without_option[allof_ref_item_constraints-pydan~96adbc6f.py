@@ -75,11 +75,11 @@ class TwoMap(RootModel[int]):
 
 
 class StampItem(RootModel[AwareDatetime]):
-    root: AwareDatetime = Field(..., max_length=40)
+    root: AwareDatetime
 
 
 class StampMap(RootModel[AwareDatetime]):
-    root: AwareDatetime = Field(..., max_length=40)
+    root: AwareDatetime
 
 
 class EnumItem(RootModel[int]):
