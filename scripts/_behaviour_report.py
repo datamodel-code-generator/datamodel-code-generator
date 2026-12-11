@@ -189,16 +189,20 @@ def compare_records(
 
     `records` maps versions to records; every recorded version in [old, new] takes part in the attribution. The counts
     classify the two ends; `changed_in` classifies each pair of adjacent recorded releases on its own, so a change
-    that was made and later undone shows under both releases. Raises ValueError when two of those records were signed
-    by different signers (`signer_of`): a signature is only comparable with one the same signer wrote.
+    that was made and later undone shows under both releases. Raises ValueError when `old` is newer than `new`, or when
+    two of those records were signed by different signers (`signer_of`): a signature is only comparable with one the
+    same signer wrote.
     """
+    if version_key(old) > version_key(new):
+        msg = f"{old} is newer than {new}: give the older release first"
+        raise ValueError(msg)
     chain = sorted((v for v in records if version_key(old) <= version_key(v) <= version_key(new)), key=version_key)
     for first, second in pairwise(chain):
         if signer_of(records[first]) != signer_of(records[second]):
             msg = (
                 f"the records of {first} (signer {signer_of(records[first])}) and {second} "
                 f"(signer {signer_of(records[second])}) were signed by different signers: "
-                "record the older release again with this checkout"
+                "record both again with one checkout"
             )
             raise ValueError(msg)
     before, after = records[old]["cells"], records[new]["cells"]

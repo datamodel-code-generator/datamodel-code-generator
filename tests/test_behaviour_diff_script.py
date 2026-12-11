@@ -3059,7 +3059,7 @@ def test_records_follow_the_signer(tmp_path: Path, monkeypatch: pytest.MonkeyPat
         record = {"version": version, "types": [], "signer": signer, "cells": {}}
         (records / f"{version}.json").write_text(json.dumps(record), encoding="utf-8")
     (records / "0.0.0.json").write_text(json.dumps({"version": "0.0.0", "types": [], "cells": {}}), encoding="utf-8")
-    for old, new in (("0.0.1", "0.0.2"), ("0.0.2", "0.0.3"), ("0.0.0", "0.0.1")):
+    for old, new in (("0.0.1", "0.0.2"), ("0.0.2", "0.0.3"), ("0.0.0", "0.0.1"), ("0.0.3", "0.0.1")):
         with redirect_stdout(StringIO()):
             try:
                 behaviour_diff.main(["query", old, new, "--records", str(records)])
