@@ -3337,8 +3337,9 @@ def constrain_fields_by_their_reference_sites(parser: ModulesHost, run: ModulesR
     them) and the property counts where it is a map, which the render then normalizes for that type, as for its own
     (the integers the bounds of an int admit), and in msgspec, which rejects a constraint twice, none the alias sets
     itself. It is generated without the others, with the warning of a field that leaves out what its type does not
-    take. A field whose type names a class keeps its output, as does
-    a type that ``--type-overrides`` replaced, whose constraints left with it.
+    take: they leave its own constraints too, where the parse put them as a type that names a model takes every keyword
+    (row ``legacy-reference-takes-every-keyword``). A field whose type names a class keeps its output, as does a type
+    that ``--type-overrides`` replaced, whose constraints left with it.
 
     Where a ``Field()`` call is a constructor default (``REQUIRED_ASSIGNMENT_COUNTS_AS_CONSTRUCTOR_DEFAULT``, a Pydantic
     dataclass), a field that writes no call takes them in ``Annotated`` metadata, as ``--use-annotated`` writes them,
@@ -3375,15 +3376,19 @@ def constrain_fields_by_their_reference_sites(parser: ModulesHost, run: ModulesR
                     and model.REQUIRED_ASSIGNMENT_COUNTS_AS_CONSTRUCTOR_DEFAULT
                     and not (field.use_annotated or field.field)
                 )
+                untaken = {key: value for key, value in site.items() if key not in counts and key not in takes()}
+                own: ConstraintsBase | None = field.constraints
+                if untaken and own is not None:
+                    own = type(own).model_validate({
+                        key: value for key, value in own.set_values().items() if key not in untaken
+                    })
                 builder.set_field_constraints(
                     field,
-                    ConstraintsBase.merge_constraints(field.constraints, constraints_class.model_validate(taken))
-                    if taken
-                    else field.constraints,
+                    ConstraintsBase.merge_constraints(own, constraints_class.model_validate(taken)) if taken else own,
                 )
                 if in_annotated:
                     builder.write_field_call_in_annotated(field)
-                if untaken := {key: value for key, value in site.items() if key not in counts and key not in takes()}:
+                if untaken:
                     mark_untaken_constraints(
                         parser,
                         field,
