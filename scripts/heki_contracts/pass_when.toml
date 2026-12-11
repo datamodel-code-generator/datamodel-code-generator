@@ -16,8 +16,7 @@ scopes = [{ passed-to = "datamodel_code_generator.parser._passes._tables.PassSpe
 forbid-reads = [
   "datamodel_code_generator.parser.base.Parser.*",
   "@pass-when-state",
-  "datamodel_code_generator.*:*",
-  "datamodel_code_generator.?*",
+  "datamodel_code_generator.*",
 ]
 # What a `when` may read, as heki names reads. The attributes of the parser that `Parser.__init__` sets from the
 # configuration and the constants of the output classes it holds, among them the run context that says whether the run
