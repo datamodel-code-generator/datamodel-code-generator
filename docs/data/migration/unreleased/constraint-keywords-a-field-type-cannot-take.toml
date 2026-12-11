@@ -59,6 +59,15 @@ options = "*"
 aspects = ["constraints", "type"]
 
 [[change.cells]]
+input = [
+    "tests/data/jsonschema/python_engine_backreference_beside_union.json",
+    "tests/data/jsonschema/schema_intersection",
+]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["constraints", "type"]
+
+[[change.cells]]
 input = ["tests/data/jsonschema/constraints_on_typing_literals.json"]
 backends = "*"
 options = "*"
