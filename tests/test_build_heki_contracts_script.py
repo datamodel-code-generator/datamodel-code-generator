@@ -155,15 +155,18 @@ PASS = ("EFF201", "pass:run:Model.fields", "pass:run")
 GLUE = ("EFF201", "pass-glue:Parser.state", "pass-glue")
 HASH_SPLIT = ("MUT204", '<any>.partition("#")', "hash-split")
 UNKNOWN_KIND = ("EFF201", "new-boundary:Model.fields", "new-boundary")
+ANY_CONTRACT = ("MUT205", "*", "")
 """Baseline entries as (rule, target, contract): a write, a read of the environment, a write of a pass, a write between
-the passes, a cut at ``#`` and a boundary of a kind the counter has no key and no help for."""
+the passes, a cut at ``#``, a boundary of a kind the counter has no key and no help for, and a write of a key that
+holds for every contract of its kind (no contract named)."""
 
 
 def _baseline(sites: dict[tuple[str, str, str], int]) -> str:
     """Return a baseline of version 7 with an entry of each (rule, target, contract) and its count of sites."""
     entries = "".join(
-        f'  {{ path = "src/pkg/a.py", qualname = "run", rule_code = "{rule}", target = \'{target}\', count = {count}, '
-        f'contracts = ["{contract}"] }},\n'
+        f'  {{ path = "src/pkg/a.py", qualname = "run", rule_code = "{rule}", target = \'{target}\', count = {count}'
+        + (f', contracts = ["{contract}"]' if contract else "")
+        + " },\n"
         for (rule, target, contract), count in sites.items()
     )
     return f'version = 7\nwritten-by = "0.16.0"\nentries = [\n{entries}]\n'
@@ -182,6 +185,7 @@ RATCHET_CASES: dict[str, tuple[str | None, str]] = {
         _baseline({RUN: 1, PASS: 1, GLUE: 1}),
     ),
     "unknown-boundary-kind": (_baseline({RUN: 1, ENVIRONMENT: 1}), _baseline({RUN: 1, UNKNOWN_KIND: 1})),
+    "any-contract": (_baseline({RUN: 2}), _baseline({RUN: 1, ANY_CONTRACT: 1})),
     "unreadable": (None, "version = 7\n[[entries]\n"),
     "no-contracts": (
         None,
@@ -201,7 +205,8 @@ def test_the_ratchet_counts_the_baseline_per_contract(
     The sites of each kind of effect boundary count under a key of their own, those of the hash-split contract under
     its source rule and the rest under one key, so a site of one kind cannot pay for another. A baseline the summary
     refuses, or whose entries name no contract (a version before 7), is unreadable, and so is a boundary of a kind the
-    counter has no help for: both fail.
+    counter has no help for: both fail. An entry that names no contract counts with the rest where the summary says it
+    holds for every contract of its kind (``any_contract``, from heki 0.29.0); elsewhere it is unreadable too.
     """
     base, head = RATCHET_CASES[case]
     for name in ("GITHUB_EVENT_NAME", "GITHUB_REF"):

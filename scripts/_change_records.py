@@ -498,6 +498,7 @@ OWNERS: tuple[tuple[str, str, Owner], ...] = (
     ("tests/test_assert_helper_usage.py::*", "*", Owner.INTERNAL),
     ("tests/test_change_records.py::*", "*", Owner.INTERNAL),
     ("tests/test_ci_workflow.py::*", "*", Owner.INTERNAL),
+    ("tests/test_checks_are_run.py::*", "*", Owner.INTERNAL),
     ("tests/test_conftest_helpers.py::*", "*", Owner.INTERNAL),
     ("tests/test_docs_python_blocks.py::*", "*", Owner.INTERNAL),
     ("tests/test_legacy_rows.py::*", "*", Owner.INTERNAL),

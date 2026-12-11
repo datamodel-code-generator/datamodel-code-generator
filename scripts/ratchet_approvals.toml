@@ -8,3 +8,17 @@
 # `--enforce` fails on a malformed entry and on a stale one: an entry whose key the tree already counts at `head`
 # accepts no rise, so the pull request that reaches the count removes its entry and the table holds only pending
 # approvals.
+
+[[approved]]
+key = "allowlist:DEEP_WARNINGS"
+head = 10
+pr = 7995
+decision = ["#7995"]
+reason = "heki 0.29.0 drops the deep-warnings contract key; #7995 moves its 10 sites, each with its reason, from heki's configuration into the project test's counted allowlist, so the sites are the ones heki 0.28.0 already listed"
+
+[[approved]]
+key = "allowlist:BUILDER_MARK_SITES"
+head = 11
+pr = 7995
+decision = ["#7995"]
+reason = "heki 0.29.0 drops the argument-list targets that held the builder keyword marks; #7995 moves the 7 sites heki 0.28.0 listed into the project test's counted allowlist and adds the 4 calls that pass a dict on to DataType, which the new handed-on check finds"
