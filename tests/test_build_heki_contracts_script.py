@@ -1701,8 +1701,7 @@ def unlisted_key_writes(root: Path, rows: Iterable[AttributeFact]) -> tuple[list
     repo = build_heki_contracts.Repo(root, build_heki_contracts.Page([], [], [], []))
     named: dict[str, set[str]] = {}
     for row in rows:
-        if row.kind in {*build_heki_contracts.WRITE_KINDS, FactKind.BOOKKEEPING}:
-            named.setdefault(row.owner, set()).add(build_heki_contracts._attribute(repo, row.attribute, row.access))
+        named.setdefault(row.owner, set()).add(build_heki_contracts._attribute(repo, row.attribute, row.access))
     keys = {key for owned in named.values() for key in owned}
     classes = build_heki_contracts._Classes(repo)
     on_owners: list[str] = []
@@ -1758,20 +1757,18 @@ def test_the_dict_key_check_finds_every_form_of_the_seeded_package(tmp_path: Pat
     )
 
 
-@needs("heki")
-@pytest.mark.allow_direct_assert("a row on a class that only inherits its attribute must fail, not be stored")
-def test_each_row_names_the_class_that_declares_its_attribute() -> None:
-    """A row names a class that declares its attribute, not one that only inherits it from a base class.
+def inherited_rows(root: Path, rows: Iterable[AttributeFact]) -> list[str]:
+    """Return the rows, as ``<owner>.<attribute>``, that name an attribute only a base class of the owner declares.
 
     A class declares what its body binds or annotates and what the code writes on a value of the class (``self.x =
     ...``, a ``__dict__`` item, as ``heki inspect --project`` lists the writes). A row whose classes of its owner's name
     declare nothing of the name, where a base of one does, names the base's attribute; one that names nothing at all
     is heki's error (``unmatched-contract-entries``).
     """
-    repo = default_repo()
+    repo = build_heki_contracts.Repo(root, build_heki_contracts.Page([], [], [], []))
     classes = build_heki_contracts._Classes(repo)
     declared = {name: set(scope.bindings) for name, (_, scope) in classes._scopes.items()}
-    for scope in _inspect(ROOT):
+    for scope in _inspect(root):
         for write in scope["writes"]["attrs"]:
             if write["direct"] and write["kind"] in {"direct_attr", "set_attr", "dict_direct"}:
                 declared.setdefault(write["class"], set()).add(write["attr"])
@@ -1779,7 +1776,7 @@ def test_each_row_names_the_class_that_declares_its_attribute() -> None:
     for name in classes.bases:
         by_name.setdefault(name.rpartition(".")[2], []).append(name)
     found = []
-    for row in ATTRIBUTE_FACTS:
+    for row in rows:
         attribute = (
             build_heki_contracts._container(row)
             if row.access is Access.ITEM
@@ -1791,8 +1788,24 @@ def test_each_row_names_the_class_that_declares_its_attribute() -> None:
             attribute in declared.get(base, ()) for base in bases
         ):
             found.append(f"{row.owner}.{row.attribute}")
+    return found
 
-    assert found == [], "name the class that declares the attribute in its row of scripts/fact_tables.py"
+
+@needs("heki")
+@pytest.mark.allow_direct_assert("a row on a class that only inherits its attribute must fail, not be stored")
+def test_each_row_names_the_class_that_declares_its_attribute() -> None:
+    """A row names a class that declares its attribute, not one that only inherits it from a base class."""
+    assert inherited_rows(ROOT, ATTRIBUTE_FACTS) == [], (
+        "name the class that declares the attribute in its row of scripts/fact_tables.py"
+    )
+
+
+@needs("heki")
+def test_the_inherited_row_check_finds_the_row_of_the_seeded_package(tmp_path: Path) -> None:
+    """`inherited_rows` finds the row ``Enum.fields`` of the seeded package ``keys``, whose base declares it."""
+    _seeded("keys", tmp_path)
+
+    assert_output("".join(f"{row}\n" for row in inherited_rows(tmp_path, SEEDED_KEY_ROWS)))
 
 
 @pytest.mark.allow_direct_assert("a class deriving from a Host must fail the test, not be stored as an output")
