@@ -1,0 +1,554 @@
+{
+  "package": {
+    "__init__": {
+      "adapters": {},
+      "items": {},
+      "names": []
+    },
+    "alias_first": {
+      "adapters": {
+        "Holder": "ok",
+        "L1": "ok",
+        "L1Alias": "ok",
+        "L2": "ok",
+        "L3": "ok",
+        "L4": "ok"
+      },
+      "items": {
+        "Holder": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "a": {
+              "alias": null,
+              "ctype": "L1",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "L1",
+              "validation_alias": null
+            },
+            "b": {
+              "alias": null,
+              "ctype": "L1",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "L1",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        },
+        "L1": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "x": {
+              "alias": null,
+              "ctype": "L2",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "L2",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        },
+        "L1Alias": {
+          "kind": "alias",
+          "type": "L1"
+        },
+        "L2": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "x": {
+              "alias": null,
+              "ctype": "L3",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "L3",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        },
+        "L3": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "x": {
+              "alias": null,
+              "ctype": "L4",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "L4",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        },
+        "L4": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "xs": {
+              "alias": null,
+              "ctype": "list[int]",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "list[int]",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        }
+      },
+      "names": [
+        "Holder",
+        "L1",
+        "L1Alias",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "probes": {
+        "Holder": "accept",
+        "L1": "accept",
+        "L1Alias": "accept",
+        "L2": "accept",
+        "L3": "accept",
+        "L4": "accept"
+      }
+    },
+    "held_once": {
+      "adapters": {
+        "Holder": "ok",
+        "L1": "ok",
+        "L1Alias": "ok",
+        "L2": "ok",
+        "L3": "ok",
+        "L4": "ok"
+      },
+      "items": {
+        "Holder": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "a": {
+              "alias": null,
+              "ctype": "int",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "int",
+              "validation_alias": null
+            },
+            "b": {
+              "alias": null,
+              "ctype": "L1",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "L1",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        },
+        "L1": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "x": {
+              "alias": null,
+              "ctype": "L2",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "L2",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        },
+        "L1Alias": {
+          "kind": "alias",
+          "type": "L1"
+        },
+        "L2": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "x": {
+              "alias": null,
+              "ctype": "L3",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "L3",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        },
+        "L3": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "x": {
+              "alias": null,
+              "ctype": "L4",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "L4",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        },
+        "L4": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "xs": {
+              "alias": null,
+              "ctype": "list[int]",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "list[int]",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        }
+      },
+      "names": [
+        "Holder",
+        "L1",
+        "L1Alias",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "probes": {
+        "Holder": "accept",
+        "L1": "accept",
+        "L1Alias": "accept",
+        "L2": "accept",
+        "L3": "accept",
+        "L4": "accept"
+      }
+    },
+    "held_twice": {
+      "adapters": {
+        "Holder": "ok",
+        "L1": "ok",
+        "L1Alias": "ok",
+        "L2": "ok",
+        "L3": "ok",
+        "L4": "ok"
+      },
+      "items": {
+        "Holder": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "a": {
+              "alias": null,
+              "ctype": "L1",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "L1",
+              "validation_alias": null
+            },
+            "b": {
+              "alias": null,
+              "ctype": "L1",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "L1",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        },
+        "L1": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "x": {
+              "alias": null,
+              "ctype": "L2",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "L2",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        },
+        "L1Alias": {
+          "kind": "alias",
+          "type": "L1"
+        },
+        "L2": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "x": {
+              "alias": null,
+              "ctype": "L3",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "L3",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        },
+        "L3": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "x": {
+              "alias": null,
+              "ctype": "L4",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "L4",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        },
+        "L4": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "xs": {
+              "alias": null,
+              "ctype": "list[int]",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "list[int]",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        }
+      },
+      "names": [
+        "Holder",
+        "L1",
+        "L1Alias",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "probes": {
+        "Holder": "accept",
+        "L1": "accept",
+        "L1Alias": "accept",
+        "L2": "accept",
+        "L3": "accept",
+        "L4": "accept"
+      }
+    },
+    "shared_schema_raises": {
+      "adapters": {
+        "CallOnly": "ok",
+        "Holder": "ok",
+        "L1": "ok",
+        "L1Alias": "ok",
+        "L2": "ok",
+        "L3": "ok",
+        "L4": "ok"
+      },
+      "items": {
+        "CallOnly": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "call": {
+              "alias": null,
+              "ctype": "collections.Callable[[], int]",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "collections.Callable[[], int]",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        },
+        "Holder": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "a": {
+              "alias": null,
+              "ctype": "L1",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "L1",
+              "validation_alias": null
+            },
+            "b": {
+              "alias": null,
+              "ctype": "L1",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "L1",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        },
+        "L1": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "x": {
+              "alias": null,
+              "ctype": "L2",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "L2",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        },
+        "L1Alias": {
+          "kind": "alias",
+          "type": "L1"
+        },
+        "L2": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "x": {
+              "alias": null,
+              "ctype": "L3",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "L3",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        },
+        "L3": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "x": {
+              "alias": null,
+              "ctype": "L4",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "L4",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        },
+        "L4": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "xs": {
+              "alias": null,
+              "ctype": "list[int]",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "list[int]",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        }
+      },
+      "names": [
+        "CallOnly",
+        "Holder",
+        "L1",
+        "L1Alias",
+        "L2",
+        "L3",
+        "L4"
+      ],
+      "probes": {
+        "CallOnly": "reject",
+        "Holder": "accept",
+        "L1": "accept",
+        "L1Alias": "accept",
+        "L2": "accept",
+        "L3": "accept",
+        "L4": "accept"
+      }
+    }
+  }
+}

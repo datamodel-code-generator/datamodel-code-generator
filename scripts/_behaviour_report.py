@@ -16,7 +16,7 @@ from scripts._behaviour_classify import Allowlist, Side, classify_cell
 from scripts._change_records import version_key
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable
+    from collections.abc import Callable, Iterable, Mapping
 
 PAGE_SCHEMA_VERSION = 1
 ERROR_NAME = re.compile(r"\b([A-Z][A-Za-z]*(?:Error|Exception|Warning))\b")
@@ -177,6 +177,11 @@ def pair_class(
     return ("now-fails" if failed else "behaviour-change"), verdict.notes
 
 
+def signer_of(record: Mapping[str, object]) -> str:
+    """Return the content hash of the signer that wrote a record's signatures; records before it say `unrecorded`."""
+    return str(record.get("signer", "unrecorded"))
+
+
 def compare_records(
     records: dict[str, dict[str, Any]], old: str, new: str, load: Callable[[str], dict[str, Any]]
 ) -> dict[str, Any]:
@@ -184,9 +189,22 @@ def compare_records(
 
     `records` maps versions to records; every recorded version in [old, new] takes part in the attribution. The counts
     classify the two ends; `changed_in` classifies each pair of adjacent recorded releases on its own, so a change
-    that was made and later undone shows under both releases.
+    that was made and later undone shows under both releases. Raises ValueError when `old` is newer than `new`, or when
+    two of those records were signed by different signers (`signer_of`): a signature is only comparable with one the
+    same signer wrote.
     """
+    if version_key(old) > version_key(new):
+        msg = f"{old} is newer than {new}: give the older release first"
+        raise ValueError(msg)
     chain = sorted((v for v in records if version_key(old) <= version_key(v) <= version_key(new)), key=version_key)
+    for first, second in pairwise(chain):
+        if signer_of(records[first]) != signer_of(records[second]):
+            msg = (
+                f"the records of {first} (signer {signer_of(records[first])}) and {second} "
+                f"(signer {signer_of(records[second])}) were signed by different signers: "
+                "record both again with one checkout"
+            )
+            raise ValueError(msg)
     before, after = records[old]["cells"], records[new]["cells"]
     counts: Counter[str] = Counter()
     by_type: dict[str, Counter[str]] = defaultdict(Counter)

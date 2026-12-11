@@ -1,0 +1,68 @@
+{
+  "decoders": {
+    "Anything": "ok",
+    "Item": "ok"
+  },
+  "items": {
+    "Anything": {
+      "bases": [
+        "Struct"
+      ],
+      "config": {},
+      "fields": {
+        "value": {
+          "alias": null,
+          "ctype": "object",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "object",
+          "validation_alias": null
+        }
+      },
+      "kind": "msgspec.Struct",
+      "positional": [
+        "value"
+      ]
+    },
+    "Item": {
+      "bases": [
+        "Struct"
+      ],
+      "config": {},
+      "fields": {
+        "code": {
+          "alias": null,
+          "ctype": "Annotated[str, Meta(min_length=2)]",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "str",
+          "validation_alias": null
+        },
+        "next": {
+          "alias": null,
+          "ctype": "Union[Item, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Item, None]",
+          "validation_alias": null
+        }
+      },
+      "kind": "msgspec.Struct",
+      "positional": [
+        "code",
+        "next"
+      ]
+    }
+  },
+  "names": [
+    "Anything",
+    "Item"
+  ],
+  "probes": {
+    "Anything": "reject",
+    "Item": "accept"
+  }
+}

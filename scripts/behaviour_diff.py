@@ -126,7 +126,7 @@ import sys
 import tempfile
 import threading
 import time
-from collections import Counter
+from collections import Counter, deque
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
@@ -135,7 +135,7 @@ from typing import TYPE_CHECKING, Any, Final, TypedDict
 import tomllib
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Sequence
+    from collections.abc import Callable, Generator, Iterable, Sequence
 
     from scripts._change_records import CellSelector, Record
 
@@ -164,7 +164,7 @@ from scripts._behaviour_classify import (  # ruff: ignore[module-import-not-at-t
     rule_b,
     selector_paths,
 )
-from scripts._behaviour_report import compare_records, redact, summarize_gate  # ruff: ignore[module-import-not-at-top-of-file]
+from scripts._behaviour_report import compare_records, redact, signer_of, summarize_gate  # ruff: ignore[module-import-not-at-top-of-file]
 from scripts._change_records import (  # ruff: ignore[module-import-not-at-top-of-file]
     COMPOSITION_SPACE,
     FAMILY_SPACE,
@@ -185,6 +185,11 @@ from scripts._change_records import (  # ruff: ignore[module-import-not-at-top-o
 )
 
 SIGNATURE_SCRIPT = Path(__file__).with_name("_behaviour_signature.py")
+SIGNATURE_BASE_MEMORY = 200 << 20
+"""Peak memory of signing a small output: at most 0.16 GB measured for outputs up to 215 KB (#7984)."""
+SIGNATURE_MEMORY_PER_BYTE = 3300
+"""Peak memory of a signature per byte of the Python it imports, the largest ratio measured (#7984): the GitHub API
+schema's models (tests/data/graphql/github-api.graphql, 1.5 MB) take 4.8 GB to import, every smaller output less."""
 DEFAULT_ALLOWLIST = Path(__file__).with_name("behaviour_diff_allowlist.toml")
 MIGRATION_DATA = ROOT / "docs" / "data" / "migration"
 FIXTURE_DIRS = (
@@ -1163,20 +1168,70 @@ def signature_of(python: Path, timeout: int, target: Path, backend: str, payload
     return _signed(python, timeout, target, [backend, *([str(payloads)] if payloads else [])])
 
 
+class SignatureMemory:
+    """Keep the memory of the signatures running at once within half of the machine's.
+
+    The other half is left to the gate and its generation workers (no budget where Python cannot tell the machine's
+    memory, on Windows). A signature holds the estimate of its peak (`signature_memory`) while it runs, so `-j`
+    signatures of large outputs do not run out of memory together; one larger than the budget runs alone. Signatures
+    start in the order they asked, so a large one is not passed over by small ones.
+    """
+
+    def __init__(self) -> None:
+        pages = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") if hasattr(os, "sysconf") else 0
+        self.total = pages // 2 or sys.maxsize
+        self.held = 0
+        self.waiting: deque[object] = deque()
+        self.changed = threading.Condition()
+
+    @contextlib.contextmanager
+    def hold(self, size: int) -> Generator[None, None, None]:
+        """Wait until `size` fits beside the signatures running and every earlier one started, then hold it."""
+        size, turn = min(size, self.total), object()
+        with self.changed:
+            self.waiting.append(turn)
+            try:
+                self.changed.wait_for(lambda: self.waiting[0] is turn and self.held + size <= self.total)
+            finally:
+                self.waiting.remove(turn)
+                self.changed.notify_all()
+            self.held += size
+        try:
+            yield
+        finally:
+            with self.changed:
+                self.held -= size
+                self.changed.notify_all()
+
+
+SIGNATURES = SignatureMemory()
+"""The one budget of every signature this process starts."""
+
+
+def signature_memory(target: Path) -> int:
+    """Return the estimated peak memory of signing `target` (a module, or a directory of packages) by its size."""
+    files = target.rglob("*.py") if target.is_dir() else [target]
+    return SIGNATURE_BASE_MEMORY + SIGNATURE_MEMORY_PER_BYTE * sum(file.stat().st_size for file in files)
+
+
 def _signed(python: Path, timeout: int, target: Path, arguments: list[str]) -> dict[str, object]:
-    """Run `scripts/_behaviour_signature.py` on `target` with `arguments` in a fresh process of `python`."""
+    """Run `scripts/_behaviour_signature.py` on `target` with `arguments` in a fresh process of `python`.
+
+    It runs once its memory fits the budget of the signatures running at once (`SignatureMemory`).
+    """
     env = {k: v for k, v in os.environ.items() if not k.startswith("DATAMODEL_CODE_GENERATOR")}
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     try:
-        result = subprocess.run(
-            [str(python), "-I", str(SIGNATURE_SCRIPT), str(target), *arguments],
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-            cwd=target.parent,
-            env=env,
-            check=False,
-        )
+        with SIGNATURES.hold(signature_memory(target)):
+            result = subprocess.run(
+                [str(python), "-I", str(SIGNATURE_SCRIPT), str(target), *arguments],
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                cwd=target.parent,
+                env=env,
+                check=False,
+            )
     except subprocess.TimeoutExpired:
         return {"import_error": f"signature timed out after {timeout}s", SIGNATURE_FAILED: True}
     try:
@@ -2816,8 +2871,20 @@ def release_environment(python: Path) -> str:
     return json.dumps([*compare_release._probe(python), pins])  # ruff: ignore[private-member-access]
 
 
-def record_cell(gate: Gate, cell: Cell, args: list[str], out: Path, environment: str) -> dict[str, Any]:
-    """Generate one cell with the recorded release and store its signature under `out/signatures`."""
+def signer_hash() -> str:
+    """Return the content hash of the signer (`_behaviour_signature.py` imports only the standard library).
+
+    A signature is only comparable with one the same signer wrote, so records and their signature files carry it.
+    """
+    return hashlib.sha256(SIGNATURE_SCRIPT.read_bytes()).hexdigest()
+
+
+def record_cell(gate: Gate, cell: Cell, args: list[str], out: Path, identity: str) -> dict[str, Any]:
+    """Generate one cell with the recorded release and store its signature under `out/signatures`.
+
+    `identity` is who made the signature: the release environment and the signer's hash (`signer_hash`), so a signature
+    file an older signer wrote is not reused.
+    """
     with tempfile.TemporaryDirectory() as name:
         tmp = Path(name)
         outcome = sides_of_locked(gate).base_outcome(cell.input, args, tmp)
@@ -2825,7 +2892,7 @@ def record_cell(gate: Gate, cell: Cell, args: list[str], out: Path, environment:
             return {"gen": "fail", "error": redact(outcome.error)[:200]}
         payloads = payloads_for(gate, cell)
         payload_text = payloads.read_text(encoding="utf-8") if payloads else ""
-        key = _stable(json.dumps([outcome.tree, cell.backend, payload_text, environment]))[:24]
+        key = _stable(json.dumps([outcome.tree, cell.backend, payload_text, identity]))[:24]
         path = out / "signatures" / f"{key}.json"
         if not path.exists():
             _write_json(path, cell_signature(gate, cell, outcome.tree, tmp / "sig", payloads))
@@ -2916,20 +2983,22 @@ def record_main(ns: argparse.Namespace) -> int:
         cells += [cell for cell in payload_cells(gate, types) if _selected(cell.label, ns.select)]
     cells = [cell for cell in cells if Placement().shard(cell, ns.shard_total) == ns.shard_index]
     inventory = option_inventory(python, env)
+    signer = signer_hash()
+    identity = json.dumps([environment, signer])
 
     def run(cell: Cell) -> tuple[str, dict[str, Any]]:
         key = f"{cell.label}|{cell.backend}|{cell.option_label}"
         args = _drop_unsupported_formatters(cell.args(), inventory)
         if reason := opt_in_reason(args, inventory):
             return key, {"gen": "unsupported", "error": f"the release has no {reason}"}
-        return key, record_cell(gate, cell, args, out, environment)
+        return key, record_cell(gate, cell, args, out, identity)
 
     try:
         with ThreadPoolExecutor(ns.j) as pool:
             entries = dict(pool.map(run, cells))
     finally:
         runner.close()
-    record: dict[str, Any] = {"version": ns.version, "types": types, "cells": entries}
+    record: dict[str, Any] = {"version": ns.version, "types": types, "signer": signer, "cells": entries}
     if ns.shard_total > 1:
         record["shard"] = [ns.shard_index, ns.shard_total]
     _write_json(out / f"{ns.version}.json", record)
@@ -2950,13 +3019,17 @@ def merge_record_main(ns: argparse.Namespace) -> int:
     if any(record["types"] != records[0]["types"] for record in records):
         msg = f"merge-record {ns.version}: the parts record different types"
         raise SystemExit(msg)
+    if len(signers := sorted({signer_of(record) for record in records})) > 1:
+        msg = f"merge-record {ns.version}: the parts were signed by different signers: {', '.join(signers)}"
+        raise SystemExit(msg)
     (out / "signatures").mkdir(parents=True, exist_ok=True)
     for part in ns.parts:
         for path in sorted((part / "signatures").glob("*.json")):
             if not (target := out / "signatures" / path.name).exists():
                 shutil.copyfile(path, target)
     cells = {key: entry for record in records for key, entry in record["cells"].items()}
-    _write_json(out / f"{ns.version}.json", {"version": ns.version, "types": records[0]["types"], "cells": cells})
+    merged = {"version": ns.version, "types": records[0]["types"], "signer": signers[0], "cells": cells}
+    _write_json(out / f"{ns.version}.json", merged)
     print(f"merged {ns.version}: {len(cells)} cells from {total} shards")
     return 0
 
@@ -2995,7 +3068,11 @@ def query_main(ns: argparse.Namespace) -> int:
     if parts := [v for v in (*olds, ns.version) if "shard" in records[v]]:
         msg = f"query: {', '.join(parts)} in {ns.records} is a shard part: merge the parts with `merge-record` first"
         raise SystemExit(msg)
-    comparisons = [compare_records(records, old, ns.version, load) for old in olds]
+    try:
+        comparisons = [compare_records(records, old, ns.version, load) for old in olds]
+    except ValueError as error:
+        msg = f"query: {error}"
+        raise SystemExit(msg) from error
     data: dict[str, Any] = (
         {"schema_version": 1, "to": ns.version, "rows": comparisons} if ns.base == "all" else comparisons[0]
     )

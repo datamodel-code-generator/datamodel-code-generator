@@ -1,0 +1,1381 @@
+{
+  "adapters": {
+    "Model": "ok",
+    "Next0": "ok",
+    "Next1": "ok",
+    "Next10": "ok",
+    "Next11": "ok",
+    "Next12": "ok",
+    "Next13": "ok",
+    "Next14": "ok",
+    "Next15": "ok",
+    "Next16": "ok",
+    "Next17": "ok",
+    "Next18": "ok",
+    "Next19": "ok",
+    "Next2": "ok",
+    "Next20": "ok",
+    "Next21": "ok",
+    "Next22": "ok",
+    "Next23": "ok",
+    "Next24": "ok",
+    "Next25": "ok",
+    "Next26": "ok",
+    "Next27": "ok",
+    "Next28": "ok",
+    "Next29": "ok",
+    "Next3": "ok",
+    "Next30": "ok",
+    "Next31": "ok",
+    "Next32": "ok",
+    "Next33": "ok",
+    "Next34": "ok",
+    "Next35": "ok",
+    "Next36": "ok",
+    "Next37": "ok",
+    "Next38": "ok",
+    "Next39": "ok",
+    "Next4": "ok",
+    "Next40": "ok",
+    "Next41": "ok",
+    "Next42": "ok",
+    "Next43": "ok",
+    "Next44": "ok",
+    "Next5": "ok",
+    "Next6": "ok",
+    "Next7": "ok",
+    "Next8": "ok",
+    "Next9": "ok"
+  },
+  "items": {
+    "Model": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next0, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next0, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next0": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next1, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next1, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next1": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next2, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next2, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next10": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next11, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next11, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next11": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next12, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next12, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next12": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next13, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next13, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next13": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next14, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next14, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next14": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next15, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next15, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next15": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next16, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next16, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next16": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next17, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next17, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next17": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next18, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next18, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next18": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next19, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next19, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next19": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next20, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next20, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next2": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next3, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next3, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next20": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next21, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next21, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next21": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next22, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next22, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next22": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next23, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next23, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next23": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next24, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next24, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next24": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next25, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next25, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next25": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next26, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next26, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next26": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next27, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next27, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next27": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next28, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next28, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next28": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next29, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next29, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next29": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next30, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next30, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next3": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next4, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next4, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next30": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next31, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next31, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next31": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next32, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next32, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next32": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next33, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next33, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next33": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next34, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next34, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next34": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next35, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next35, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next35": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next36, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next36, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next36": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next37, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next37, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next37": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next38, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next38, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next38": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next39, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next39, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next39": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next40, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next40, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next4": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next5, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next5, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next40": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next41, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next41, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next41": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next42, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next42, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next42": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next43, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next43, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next43": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next44, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next44, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next44": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next5": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next6, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next6, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next6": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next7, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next7, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next7": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next8, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next8, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next8": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next9, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next9, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Next9": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "next": {
+          "alias": null,
+          "ctype": "Union[Next10, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Next10, None]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "Union[None, int]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    }
+  },
+  "names": [
+    "Model",
+    "Next0",
+    "Next1",
+    "Next10",
+    "Next11",
+    "Next12",
+    "Next13",
+    "Next14",
+    "Next15",
+    "Next16",
+    "Next17",
+    "Next18",
+    "Next19",
+    "Next2",
+    "Next20",
+    "Next21",
+    "Next22",
+    "Next23",
+    "Next24",
+    "Next25",
+    "Next26",
+    "Next27",
+    "Next28",
+    "Next29",
+    "Next3",
+    "Next30",
+    "Next31",
+    "Next32",
+    "Next33",
+    "Next34",
+    "Next35",
+    "Next36",
+    "Next37",
+    "Next38",
+    "Next39",
+    "Next4",
+    "Next40",
+    "Next41",
+    "Next42",
+    "Next43",
+    "Next44",
+    "Next5",
+    "Next6",
+    "Next7",
+    "Next8",
+    "Next9"
+  ],
+  "probes": {
+    "Model": "accept",
+    "Next0": "accept",
+    "Next1": "accept",
+    "Next10": "accept",
+    "Next11": "accept",
+    "Next12": "accept",
+    "Next13": "accept",
+    "Next14": "accept",
+    "Next15": "accept",
+    "Next16": "accept",
+    "Next17": "accept",
+    "Next18": "accept",
+    "Next19": "accept",
+    "Next2": "accept",
+    "Next20": "accept",
+    "Next21": "accept",
+    "Next22": "accept",
+    "Next23": "accept",
+    "Next24": "accept",
+    "Next25": "accept",
+    "Next26": "accept",
+    "Next27": "accept",
+    "Next28": "accept",
+    "Next29": "accept",
+    "Next3": "accept",
+    "Next30": "accept",
+    "Next31": "accept",
+    "Next32": "accept",
+    "Next33": "accept",
+    "Next34": "accept",
+    "Next35": "accept",
+    "Next36": "accept",
+    "Next37": "accept",
+    "Next38": "accept",
+    "Next39": "accept",
+    "Next4": "accept",
+    "Next40": "accept",
+    "Next41": "accept",
+    "Next42": "accept",
+    "Next43": "accept",
+    "Next44": "accept",
+    "Next5": "accept",
+    "Next6": "accept",
+    "Next7": "accept",
+    "Next8": "accept",
+    "Next9": "accept"
+  }
+}
