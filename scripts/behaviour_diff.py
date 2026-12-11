@@ -164,7 +164,7 @@ from scripts._behaviour_classify import (  # ruff: ignore[module-import-not-at-t
     rule_b,
     selector_paths,
 )
-from scripts._behaviour_report import compare_records, redact, summarize_gate  # ruff: ignore[module-import-not-at-top-of-file]
+from scripts._behaviour_report import compare_records, redact, signer_of, summarize_gate  # ruff: ignore[module-import-not-at-top-of-file]
 from scripts._change_records import (  # ruff: ignore[module-import-not-at-top-of-file]
     COMPOSITION_SPACE,
     FAMILY_SPACE,
@@ -2871,8 +2871,20 @@ def release_environment(python: Path) -> str:
     return json.dumps([*compare_release._probe(python), pins])  # ruff: ignore[private-member-access]
 
 
-def record_cell(gate: Gate, cell: Cell, args: list[str], out: Path, environment: str) -> dict[str, Any]:
-    """Generate one cell with the recorded release and store its signature under `out/signatures`."""
+def signer_hash() -> str:
+    """Return the content hash of the signer (`_behaviour_signature.py` imports only the standard library).
+
+    A signature is only comparable with one the same signer wrote, so records and their signature files carry it.
+    """
+    return hashlib.sha256(SIGNATURE_SCRIPT.read_bytes()).hexdigest()
+
+
+def record_cell(gate: Gate, cell: Cell, args: list[str], out: Path, identity: str) -> dict[str, Any]:
+    """Generate one cell with the recorded release and store its signature under `out/signatures`.
+
+    `identity` is who made the signature: the release environment and the signer's hash (`signer_hash`), so a signature
+    file an older signer wrote is not reused.
+    """
     with tempfile.TemporaryDirectory() as name:
         tmp = Path(name)
         outcome = sides_of_locked(gate).base_outcome(cell.input, args, tmp)
@@ -2880,7 +2892,7 @@ def record_cell(gate: Gate, cell: Cell, args: list[str], out: Path, environment:
             return {"gen": "fail", "error": redact(outcome.error)[:200]}
         payloads = payloads_for(gate, cell)
         payload_text = payloads.read_text(encoding="utf-8") if payloads else ""
-        key = _stable(json.dumps([outcome.tree, cell.backend, payload_text, environment]))[:24]
+        key = _stable(json.dumps([outcome.tree, cell.backend, payload_text, identity]))[:24]
         path = out / "signatures" / f"{key}.json"
         if not path.exists():
             _write_json(path, cell_signature(gate, cell, outcome.tree, tmp / "sig", payloads))
@@ -2971,20 +2983,22 @@ def record_main(ns: argparse.Namespace) -> int:
         cells += [cell for cell in payload_cells(gate, types) if _selected(cell.label, ns.select)]
     cells = [cell for cell in cells if Placement().shard(cell, ns.shard_total) == ns.shard_index]
     inventory = option_inventory(python, env)
+    signer = signer_hash()
+    identity = json.dumps([environment, signer])
 
     def run(cell: Cell) -> tuple[str, dict[str, Any]]:
         key = f"{cell.label}|{cell.backend}|{cell.option_label}"
         args = _drop_unsupported_formatters(cell.args(), inventory)
         if reason := opt_in_reason(args, inventory):
             return key, {"gen": "unsupported", "error": f"the release has no {reason}"}
-        return key, record_cell(gate, cell, args, out, environment)
+        return key, record_cell(gate, cell, args, out, identity)
 
     try:
         with ThreadPoolExecutor(ns.j) as pool:
             entries = dict(pool.map(run, cells))
     finally:
         runner.close()
-    record: dict[str, Any] = {"version": ns.version, "types": types, "cells": entries}
+    record: dict[str, Any] = {"version": ns.version, "types": types, "signer": signer, "cells": entries}
     if ns.shard_total > 1:
         record["shard"] = [ns.shard_index, ns.shard_total]
     _write_json(out / f"{ns.version}.json", record)
@@ -3005,13 +3019,17 @@ def merge_record_main(ns: argparse.Namespace) -> int:
     if any(record["types"] != records[0]["types"] for record in records):
         msg = f"merge-record {ns.version}: the parts record different types"
         raise SystemExit(msg)
+    if len(signers := sorted({signer_of(record) for record in records})) > 1:
+        msg = f"merge-record {ns.version}: the parts were signed by different signers: {', '.join(signers)}"
+        raise SystemExit(msg)
     (out / "signatures").mkdir(parents=True, exist_ok=True)
     for part in ns.parts:
         for path in sorted((part / "signatures").glob("*.json")):
             if not (target := out / "signatures" / path.name).exists():
                 shutil.copyfile(path, target)
     cells = {key: entry for record in records for key, entry in record["cells"].items()}
-    _write_json(out / f"{ns.version}.json", {"version": ns.version, "types": records[0]["types"], "cells": cells})
+    merged = {"version": ns.version, "types": records[0]["types"], "signer": signers[0], "cells": cells}
+    _write_json(out / f"{ns.version}.json", merged)
     print(f"merged {ns.version}: {len(cells)} cells from {total} shards")
     return 0
 
@@ -3050,7 +3068,11 @@ def query_main(ns: argparse.Namespace) -> int:
     if parts := [v for v in (*olds, ns.version) if "shard" in records[v]]:
         msg = f"query: {', '.join(parts)} in {ns.records} is a shard part: merge the parts with `merge-record` first"
         raise SystemExit(msg)
-    comparisons = [compare_records(records, old, ns.version, load) for old in olds]
+    try:
+        comparisons = [compare_records(records, old, ns.version, load) for old in olds]
+    except ValueError as error:
+        msg = f"query: {error}"
+        raise SystemExit(msg) from error
     data: dict[str, Any] = (
         {"schema_version": 1, "to": ns.version, "rows": comparisons} if ns.base == "all" else comparisons[0]
     )

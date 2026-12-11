@@ -35,12 +35,14 @@ import types
 import typing
 import warnings
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Literal
+from typing import TYPE_CHECKING, Any, Literal, TypeVar
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from _typeshed import DataclassInstance
+
+_Built = TypeVar("_Built")
 
 PYDANTIC_CONFIG_KEYS = (
     "extra",
@@ -835,7 +837,7 @@ def _probe(validate: Callable[[object], object], rejection: tuple[type[Exception
     return "accept"
 
 
-def _schema_or_none(build: Callable[[], object]) -> object:
+def _schema_or_none(build: Callable[[], _Built]) -> _Built | None:
     try:
         return build()
     except Exception:  # ruff: ignore[blind-except] - without a schema the probe validates None
@@ -931,10 +933,9 @@ def _own_schemas(
     A name is built on its own where the shared build raises, and where its schema reaches a `$ref` the shared
     definitions lack: pydantic leaves out a definition invalid for JSON Schema, where the name's own build raises.
     """
-    try:
-        entries, defs = shared()
-    except Exception:  # ruff: ignore[blind-except] - each name's own build tells which of them fails
+    if (built := _schema_or_none(shared)) is None:  # each name's own build tells which of them fails
         return {name: _schema_or_none(functools.partial(own, name)) for name in names}
+    entries, defs = built
     root = {"$defs": defs}
     edges: dict[str, list[str]] = {}
     stack = [ref for entry in entries.values() for ref in _json_refs(entry)]
@@ -996,7 +997,7 @@ def _usability(
         return "decoders", results, probes
     import pydantic  # ruff: ignore[import-outside-top-level]
 
-    adapters: dict[str, pydantic.TypeAdapter[Any]] = {}
+    adapters: dict[str, pydantic.TypeAdapter[object]] = {}
     for name, item in items.items():
         if item["kind"] not in ADAPTED_KINDS:
             continue
@@ -1008,7 +1009,7 @@ def _usability(
         results[name] = "ok"
 
     def definitions() -> tuple[dict[str, object], dict[str, object]]:
-        inputs: list[tuple[str, Literal["validation"], pydantic.TypeAdapter[Any]]] = [
+        inputs: list[tuple[str, Literal["validation"], pydantic.TypeAdapter[object]]] = [
             (name, "validation", adapter) for name, adapter in adapters.items()
         ]
         entries, shared = pydantic.TypeAdapter.json_schemas(inputs)

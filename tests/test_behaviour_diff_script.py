@@ -1012,6 +1012,33 @@ one leaves the definition out (their entries there would give 0). `Deep0`'s exam
 as its own schema is its definition, and `Loop`'s just passes it, as its own schema refers to its definition: each
 probe changes if the example starts one level off."""
 
+NESTED_MODELS = (
+    "from __future__ import annotations\n"
+    "from pydantic import BaseModel\n"
+    "class Next44(BaseModel):\n    v: int | None = None\n"
+    + "".join(
+        f"class Next{level}(BaseModel):\n    v: int | None = None\n    next: Next{level + 1} | None = None\n"
+        for level in reversed(range(44))
+    )
+    + "class Model(BaseModel):\n    v: int | None = None\n    next: Next0 | None = None\n"
+)
+"""The models `--input` generates for 45 levels of nested objects (`main_nesting_within_recursion_limit`). The
+signature's own schema of the outermost names raised RecursionError before the schemas were built once per module, so
+their probes were rejected; the module's one schema builds, so they are accepted: the verdict moved."""
+
+ALIASED_RECURSION = (
+    "from __future__ import annotations\n"
+    "from pydantic import BaseModel\n"
+    "from typing_extensions import TypeAliasType\n"
+    "class Chain(BaseModel):\n"
+    "    v: int\n"
+    "    kids: list[ChainAlias] | None = None\n"
+    "ChainAlias = TypeAliasType('ChainAlias', Chain)\n"
+)
+"""A model that reaches itself through a `TypeAliasType` alias of itself. The module's one schema writes the alias as a
+reference to the model where `Chain`'s own schema inlined the model's body, so the example's depth cut (`$ref` hops)
+lands one reference off and `Chain`'s probe changed from rejected to accepted."""
+
 SIGNATURE_CASES: dict[str, tuple[str, dict[str, str], list[dict[str, Any]] | None]] = {
     "alias_none_union": (
         "dataclasses.dataclass",
@@ -1193,6 +1220,12 @@ SIGNATURE_CASES: dict[str, tuple[str, dict[str, str], list[dict[str, Any]] | Non
     "probe_examples_from_one_shared_schema": (
         "pydantic_v2.BaseModel",
         {"model.py": SHARED_SCHEMA_SHAPES},
+        None,
+    ),
+    "probe_examples_of_deeply_nested_models": ("pydantic_v2.BaseModel", {"model.py": NESTED_MODELS}, None),
+    "probe_examples_of_a_model_reached_through_its_alias": (
+        "pydantic_v2.BaseModel",
+        {"model.py": ALIASED_RECURSION},
         None,
     ),
     "probe_examples_when_the_shared_schema_raises": (
@@ -2739,6 +2772,66 @@ def test_record_shards_merge_into_the_unsharded_record(tmp_path: Path) -> None:
         f"cells per shard: {shard_cells}\n"
         f"missing shard: {missing.value.code}\n"
     )
+
+
+@needs("posix")
+def test_records_follow_the_signer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A record carries the hash of the signer that wrote it; signatures and records of two signers do not mix."""
+    common = [
+        "0.0.0",
+        str(ROOT),
+        "--python",
+        sys.executable,
+        "--types",
+        "pydantic_v2.BaseModel",
+        "--select",
+        "tests/data/jsonschema/person*",
+        "-j",
+        "2",
+        "--cache-dir",
+        str(tmp_path / "cache"),
+    ]
+    lines = []
+    with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+        behaviour_diff.main(["record", *common, "--out", str(tmp_path / "own")])
+        own = json.loads((tmp_path / "own" / "0.0.0.json").read_text(encoding="utf-8"))
+        lines.append(f"recorded with the signer's own hash: {own['signer'] == behaviour_diff.signer_hash()}")
+        for signer in ("signer-a", "signer-b"):
+            monkeypatch.setattr(behaviour_diff, "signer_hash", lambda signer=signer: signer)
+            behaviour_diff.main(["record", *common, "--out", str(tmp_path / "shared")])
+            lines.append(
+                f"signature files after {signer}: {len(list((tmp_path / 'shared' / 'signatures').glob('*.json')))}"
+            )
+        for index, signer in ((1, "signer-a"), (2, "signer-b")):
+            monkeypatch.setattr(behaviour_diff, "signer_hash", lambda signer=signer: signer)
+            behaviour_diff.main([
+                *("record", *common, "--out", str(tmp_path / f"part-{index}")),
+                *("--shard", f"{index}/2"),
+            ])
+        parts = [str(tmp_path / f"part-{index}") for index in (1, 2)]
+        with pytest.raises(SystemExit) as mixed:
+            behaviour_diff.main(["merge-record", "0.0.0", *parts, "--out", str(tmp_path / "merged")])
+        lines.append(f"merge-record: {mixed.value.code}")
+        monkeypatch.setattr(behaviour_diff, "signer_hash", lambda: "signer-a")
+        behaviour_diff.main(["record", *common, "--out", str(tmp_path / "part-2"), "--shard", "2/2"])
+        behaviour_diff.main(["merge-record", "0.0.0", *parts, "--out", str(tmp_path / "merged")])
+    merged = json.loads((tmp_path / "merged" / "0.0.0.json").read_text(encoding="utf-8"))
+    lines.append(f"merged signer: {merged['signer']}")
+    records = tmp_path / "records"
+    records.mkdir()
+    for version, signer in (("0.0.1", "signer-a"), ("0.0.2", "signer-a"), ("0.0.3", "signer-b")):
+        record = {"version": version, "types": [], "signer": signer, "cells": {}}
+        (records / f"{version}.json").write_text(json.dumps(record), encoding="utf-8")
+    (records / "0.0.0.json").write_text(json.dumps({"version": "0.0.0", "types": [], "cells": {}}), encoding="utf-8")
+    for old, new in (("0.0.1", "0.0.2"), ("0.0.2", "0.0.3"), ("0.0.0", "0.0.1")):
+        with redirect_stdout(StringIO()):
+            try:
+                behaviour_diff.main(["query", old, new, "--records", str(records)])
+            except SystemExit as refused:
+                lines.append(f"query {old} {new}: {refused.code}")
+            else:
+                lines.append(f"query {old} {new}: compared")
+    assert_output("\n".join(lines).replace(str(tmp_path), "<tmp>") + "\n")
 
 
 def test_shard_argument_and_shard_part_records(tmp_path: Path) -> None:

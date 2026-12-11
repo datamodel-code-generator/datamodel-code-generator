@@ -1,0 +1,47 @@
+{
+  "adapters": {
+    "Chain": "ok",
+    "ChainAlias": "ok"
+  },
+  "items": {
+    "Chain": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "kids": {
+          "alias": null,
+          "ctype": "Union[None, list[Chain]]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, list[Chain]]",
+          "validation_alias": null
+        },
+        "v": {
+          "alias": null,
+          "ctype": "int",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "int",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "ChainAlias": {
+      "kind": "alias",
+      "type": "Chain"
+    }
+  },
+  "names": [
+    "Chain",
+    "ChainAlias"
+  ],
+  "probes": {
+    "Chain": "accept",
+    "ChainAlias": "accept"
+  }
+}

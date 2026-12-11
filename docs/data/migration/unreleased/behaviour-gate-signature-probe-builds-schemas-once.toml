@@ -1,0 +1,5 @@
+[[change]]
+id = "behaviour-gate-signature-probe-builds-schemas-once"
+category = "harness"
+title = "Build the behaviour gate's signature probe schemas once per module"
+summary = "The package writes the same output. The behaviour gate's signature probe builds one JSON Schema for all names of a generated module instead of one per name, and behaviour records and their signature files are keyed on the signer. Two shapes get another probe verdict: a deeply nested model (45 levels of nested objects, as in main_nesting_within_recursion_limit), whose own schema raised RecursionError and so was rejected, and a model that reaches itself through a TypeAliasType alias of itself, where the example's depth cut now lands one reference further."

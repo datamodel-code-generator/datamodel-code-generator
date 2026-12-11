@@ -1,0 +1,8 @@
+recorded with the signer's own hash: True
+signature files after signer-a: 1
+signature files after signer-b: 2
+merge-record: merge-record 0.0.0: the parts were signed by different signers: signer-a, signer-b
+merged signer: signer-a
+query 0.0.1 0.0.2: compared
+query 0.0.2 0.0.3: query: the records of 0.0.2 (signer signer-a) and 0.0.3 (signer signer-b) were signed by different signers: record the older release again with this checkout
+query 0.0.0 0.0.1: query: the records of 0.0.0 (signer unrecorded) and 0.0.1 (signer signer-a) were signed by different signers: record the older release again with this checkout
