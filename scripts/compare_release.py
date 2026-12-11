@@ -1213,14 +1213,18 @@ def _worker() -> None:
 
 
 def _peak_mb() -> int:
-    """Return the most resident memory this process held, in MB (`ru_maxrss` counts bytes on macOS, kB elsewhere).
+    """Return the most resident memory this process image held, in MB.
 
-    Windows has no `resource`: there it is 0, so the bound never closes a worker (the gate runs on Linux).
+    Linux keeps `ru_maxrss` across exec, so a worker started from a large gate process would report the gate's peak;
+    `VmHWM` of /proc/self/status belongs to this image. macOS counts `ru_maxrss` in bytes. Windows has no `resource`:
+    there it is 0, so the bound never closes a worker (the gate runs on Linux).
     """
     if sys.platform == "win32":
         return 0
-    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    return peak >> 20 if sys.platform == "darwin" else peak >> 10
+    if sys.platform == "darwin":
+        return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss >> 20
+    status = Path("/proc/self/status").read_text(encoding="ascii")
+    return int(match[1]) >> 10 if (match := re.search(r"^VmHWM:\s+(\d+) kB$", status, re.MULTILINE)) else 0
 
 
 # Driver side.
