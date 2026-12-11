@@ -1,0 +1,9 @@
+[[change]]
+id = "payload-cases-count-item-site-keywords"
+category = "docs-text"
+title = "The payload case count holds the input of item site keywords"
+summary = "The count of the schema files payload validation covers rises by one for the input that writes a keyword its item type does not take."
+refs = ["#1"]
+covers = [
+    "main/payload_validation/cases_cover_discovered_schema_files.txt",
+]

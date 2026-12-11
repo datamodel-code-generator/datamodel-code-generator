@@ -1,0 +1,65 @@
+[[change]]
+id = "constraint-keywords-a-field-type-cannot-take"
+category = "default-fix"
+title = "A field leaves out the keywords that raise TypeError on the values its type admits"
+summary = "Valid payloads no longer raise TypeError where a field wrote a keyword its type cannot check: a length, bound or pattern keyword beside a nullable union written as a type alias (`anyOf: [string, null]` with `maxLength` under `--use-type-alias` or Pydantic dataclass output), a keyword the warning already said an array item or map value of a `$ref` to a type without it leaves out (`items: {allOf: [{$ref: Stamp}], maxLength: 40}` with a date-time Stamp), a keyword beside an `x-python-type` `Literal` that holds None and whose other values all meet it, and a keyword a union member already writes in place under `--collapse-constrained-root-models-as-annotated`. Class names, field names, bases and the values valid payloads parse to are the same."
+refs = ["#1"]
+decision = ["#1"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+covers = [
+    "main/jsonschema/field_constraint_sites/field_constraint_sites[union_root_keywords-extra_args15].py",
+    "main/jsonschema/field_constraint_sites/field_constraint_sites[union_root_keywords-extra_args16].py",
+    "main/jsonschema/field_constraint_sites/field_constraint_sites[union_root_keywords-extra_args17].py",
+    "main/jsonschema/field_constraint_sites/field_constraint_sites[union_root_keywords-extra_args18].py",
+    "main/jsonschema/field_constraint_sites/field_constraint_sites[union_root_keywords-extra_args19].py",
+    "main/jsonschema/field_constraint_sites/field_constraint_sites[union_root_keywords-extra_args29].py",
+    "main/jsonschema/field_constraint_sites/item_site_keyword_its_type_does_not_take[extra_args0].py",
+    "main/jsonschema/field_constraint_sites/item_site_keyword_its_type_does_not_take[extra_args1].py",
+    "main/jsonschema/field_constraint_sites/item_site_keyword_its_type_does_not_take[extra_args2].py",
+    "main/jsonschema/field_constraint_sites/msgspec_keeps_its_output_beside_a_union.py",
+    "main/jsonschema/main_jsonschema/main_constraints_on_typing_aliases[constraints_on_typing_literal_values-field_constraints].py",
+    "main/jsonschema/main_jsonschema/main_constraints_on_typing_aliases[constraints_on_typing_literal_values-field_constraints].rejected.txt",
+    "main/jsonschema/main_jsonschema/main_constraints_on_typing_aliases[constraints_on_typing_literal_values-pydantic_v2_dataclass].py",
+    "main/jsonschema/main_jsonschema/main_constraints_on_typing_aliases[constraints_on_typing_literal_values-pydantic_v2_dataclass].rejected.txt",
+    "main/jsonschema/main_jsonschema/main_constraints_on_typing_aliases[constraints_on_typing_literal_values-use_annotated].py",
+    "main/jsonschema/main_jsonschema/main_constraints_on_typing_aliases[constraints_on_typing_literal_values-use_annotated].rejected.txt",
+    "main/jsonschema/main_jsonschema/main_constraints_on_typing_aliases[constraints_on_typing_literals-field_constraints].py",
+    "main/jsonschema/main_jsonschema/main_constraints_on_typing_aliases[constraints_on_typing_literals-field_constraints].rejected.txt",
+    "main/jsonschema/main_jsonschema/main_constraints_on_typing_aliases[constraints_on_typing_literals-msgspec].py",
+    "main/jsonschema/main_jsonschema/main_constraints_on_typing_aliases[constraints_on_typing_literals-msgspec].rejected.txt",
+    "main/jsonschema/main_jsonschema/main_constraints_on_typing_aliases[constraints_on_typing_literals-pydantic_v2_dataclass].py",
+    "main/jsonschema/main_jsonschema/main_constraints_on_typing_aliases[constraints_on_typing_literals-pydantic_v2_dataclass].rejected.txt",
+    "main/jsonschema/main_jsonschema/main_constraints_on_typing_aliases[constraints_on_typing_literals-use_annotated].py",
+    "main/jsonschema/main_jsonschema/main_constraints_on_typing_aliases[constraints_on_typing_literals-use_annotated].rejected.txt",
+    "main/main_general/a_deep_copied_union_leaves_out_what_its_members_hold.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_jsonschema_fiel~987e12f9.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_j~b0f9e87d.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_jsonschema_~93b1639d.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~4bd18a92.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_field_con~aca2cc70.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_field_constra~dd4cf9aa.errors.txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_output[allof_ref_item_constraints-pydantic_v2.dataclass-field-constraints].py",
+    "main/schema_intersection_shapes/schema_intersection_shape_output_without_option[allof_ref_item_constraints-pydantic_v2.dataclass-field-constraints].py",
+    "main/schema_intersection_shapes/schema_intersection_shape_output_without_option[allof_ref_item_constraints-pydan~96adbc6f.py",
+    "main/schema_intersection_shapes/schema_intersection_shape_payloads[allof_ref_item_constraints].txt",
+    "main/schema_intersection_shapes/schema_intersection_shape_payloads_without_option[allof_ref_item_constraints].txt",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/field_constraint_sites",
+    "tests/data/jsonschema/field_constraint_sites/item_site_keywords.json",
+    "tests/data/jsonschema/field_constraint_sites/union_root_keywords.json",
+    "tests/data/jsonschema/schema_intersection/allof_ref_item_constraints.json",
+]
+backends = "*"
+options = "*"
+aspects = ["constraints", "type"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/constraints_on_typing_literals.json"]
+backends = "*"
+options = "*"
+aspects = ["constraints", "warning"]
