@@ -8,3 +8,6 @@
 # `--enforce` fails on a malformed entry and on a stale one: an entry whose key the tree already counts at `head`
 # accepts no rise, so the pull request that reaches the count removes its entry and the table holds only pending
 # approvals.
+
+# Pending: the approvals of the heki 0.29.0 pull request (allowlist:DEEP_WARNINGS head 10, allowlist:BUILDER_MARK_SITES
+# head 7) go below this line.
