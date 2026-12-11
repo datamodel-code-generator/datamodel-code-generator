@@ -542,14 +542,17 @@ def literal_values(arguments: tuple[PythonTypeExpr, ...]) -> Iterator[PythonType
 def literal_values_beside_none(expression: PythonTypeExpr) -> tuple[object, ...] | None:
     """Return the values other than None of the ``Literal`` an expression is, where it holds None beside them.
 
-    None for another expression, for a ``Literal`` without None or of None alone, and for one with a value that is no
-    constant, such as an enum member. A nested ``Literal`` gives its values (``literal_values``).
+    None for another expression, for a ``Literal`` without None or of None alone, for one with a value that is no
+    constant, such as an enum member, and for one with a ``bytes`` value, which the literal check of JSON values does
+    not read as Pydantic checks it. A nested ``Literal`` gives its values (``literal_values``).
     """
     if not is_literal_python_type_expr(expression):
         return None
     values: list[object] = []
     holds_none = False
     for argument in literal_values(expression.arguments):
+        if isinstance(argument, PythonTypeLiteralValue) and isinstance(argument.value, bytes):
+            return None
         if isinstance(argument, PythonTypeLiteralValue) and argument.value is not None:
             values.append(argument.value)
         elif isinstance(argument, PythonTypeLiteralValue) or argument == python_type_name("None"):

@@ -17,4 +17,5 @@ class ConstraintsOnTypingLiteralValues:
     floats_on_string: Literal[1.5, 2.5] = Field(..., ge=2)
     numbers_on_string: Literal[1, 2.5] = Field(..., ge=2)
     bytes_on_integer: Literal[b'a', b'bb'] | None = Field(None, min_length=2)
+    bytes_with_none: Literal[b'a', None] | None = Field(None, min_length=2)
     members_with_none: Literal[HTTPStatus.OK, None] | None = Field(None, ge=300)
