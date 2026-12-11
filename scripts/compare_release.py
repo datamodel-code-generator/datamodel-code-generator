@@ -72,6 +72,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Literal, Protocol
 
+if sys.platform != "win32":
+    import resource
+
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Iterable, Mapping
     from types import CodeType, FrameType, ModuleType
@@ -99,6 +102,14 @@ PROCESS_STATE_OPTIONS = frozenset({"--debug"})
 worker of such a run is closed after it, as after running out of memory, so later runs do not inherit it."""
 RECYCLE = 200
 """Jobs a worker runs before a new one takes its place, which bounds the memory and the state a worker gathers."""
+RECYCLE_MB = 512
+"""Peak memory (resident, in MB) past which a worker is closed after its run (`Runner.generate`).
+
+What a large run allocates stays with its worker (its garbage until a full collection, then the allocator's high-water
+mark), so a worker that held this much holds it while it waits. Below it stay the warm workers of every ordinary input
+(about 150 MB); twelve workers (`-j 4` on a base, a head and a head's rerun) then keep within 6 GB of a 16 GB runner,
+whose other half the signatures take (`behaviour_diff.SignatureMemory`).
+"""
 CACHE_FORMAT = 9
 ROOT = Path(__file__).resolve().parents[1]
 PACKAGE = "datamodel_code_generator"
@@ -1082,8 +1093,6 @@ def _memory_cap(limit_mb: int) -> Generator[bool, None, None]:
     if not limit_mb:
         yield False
         return
-    import resource  # ruff: ignore[import-outside-top-level] - POSIX only, like the fork of an import check
-
     limits = resource.getrlimit(resource.RLIMIT_DATA)
     data_kb = _data_kb()  # read before the cap: under it, even reading a file can run out of memory
     with contextlib.suppress(ValueError, OSError):
@@ -1197,10 +1206,16 @@ def _worker() -> None:
     sys.stdout.flush()
     for line in sys.stdin:
         code = _run_job(json.loads(line), main)
-        sys.stdout.write(json.dumps({"rc": code}) + "\n")
+        sys.stdout.write(json.dumps({"rc": code, "peak_mb": _peak_mb()}) + "\n")
         sys.stdout.flush()
     for tracer in _TRACER:
         tracer.stop()
+
+
+def _peak_mb() -> int:
+    """Return the most resident memory this process held, in MB (`ru_maxrss` counts bytes on macOS, kB elsewhere)."""
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    return peak >> 20 if sys.platform == "darwin" else peak >> 10
 
 
 # Driver side.
@@ -1218,7 +1233,7 @@ def run_environment(source: Path | None) -> dict[str, str]:
 
 
 class Worker:
-    """A warm worker process for one interpreter; `jobs` counts the jobs it was given."""
+    """A warm worker process for one interpreter; `jobs` counts the jobs it was given, `peak_mb` is its peak memory."""
 
     def __init__(
         self,
@@ -1248,6 +1263,7 @@ class Worker:
         stdin.write(json.dumps({"probes": probes, "lines": lines}) + "\n")
         stdin.flush()
         self.jobs = 0
+        self.peak_mb = 0
         if (ready := self._reply()) is None:
             self.close()
             msg = f"worker exited with {self.process.returncode}"
@@ -1276,7 +1292,10 @@ class Worker:
         stdin.write(json.dumps(job) + "\n")
         stdin.flush()
         self.jobs += 1
-        return self.process.wait() if (reply := self._reply()) is None else reply["rc"]
+        if (reply := self._reply()) is None:
+            return self.process.wait()
+        self.peak_mb = reply["peak_mb"]
+        return reply["rc"]
 
     def close(self) -> None:
         if self.process.stdin:
@@ -1689,7 +1708,10 @@ def _attempt(rc: int, log: Path, record: Path, paths: tuple[Path, Path, Path], v
 
 
 class Runner:
-    """Runs one side of the matrix through per-thread warm workers, each replaced after `recycle` jobs."""
+    """Runs one side of the matrix through per-thread warm workers, each replaced after `recycle` jobs.
+
+    A worker whose run took it past `recycle_mb` of memory is closed after that run, as one that ran out of its cap.
+    """
 
     def __init__(
         self,
@@ -1712,6 +1734,7 @@ class Runner:
         self.timeout = timeout
         self.memory_mb = memory_mb
         self.recycle = RECYCLE
+        self.recycle_mb = RECYCLE_MB
         self.probes: list[Record] | None = None
         self.lines = False
         self.measured = True
@@ -1766,7 +1789,7 @@ class Runner:
             rc = (worker := self._worker(fresh=fresh)).run(job)
         if rc > 0 and self.memory_mb and ran_out_of_memory(_last_line(log)):
             rc = OUT_OF_MEMORY
-        if rc == OUT_OF_MEMORY or fresh:
+        if rc == OUT_OF_MEMORY or fresh or worker.peak_mb > self.recycle_mb:
             worker.close()
         paths = (out, tmp, worker.package)
         facts = _attempt(rc, log, record, paths, worker.version) | {"first": first}
