@@ -1,0 +1,32 @@
+[[change]]
+id = "msgspec-standard-library-classes"
+category = "default-fix"
+title = "msgspec output leaves out the Meta keywords msgspec refuses on a standard-library class"
+summary = "msgspec Structs whose field wrote `Annotated[<class>, Meta(...)]` on a standard-library class that msgspec's type table does not list (`Fraction` by `x-python-type` beside `maximum` or `minimum`, also as a type alias, `Logger` beside `minLength`, `HTTPStatus` by `customTypePath` beside `maximum`) raised TypeError when a decoder was built, so every decode failed. The field is now written as the class alone, with the warning a known class already gets. The keyword is left out only where the field writes `msgspec.Meta`, not in the type manager every output shares, so field constraints, root-model collapsing (a type alias such as `Limit` stays named under the standard preset) and the written names are the same as before. `int`, `typing.Text` and a user's NewType or alias keep their keywords, which msgspec checks. Class names, field names, bases and the values valid payloads parse to are the same."
+refs = ["#1", "#7870", "#7860"]
+decision = ["#1"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+covers = [
+    "main/jsonschema/main_jsonschema/main_number_constraints_on_emitted_types[custom_types-msgspec].py",
+    "main/jsonschema/main_jsonschema/main_number_constraints_on_emitted_types[custom_types-type_overrides_msgspec].py",
+    "main/jsonschema/msgspec_standard_classes/msgspec_meta_on_standard_classes[plain].payloads.txt",
+    "main/jsonschema/msgspec_standard_classes/msgspec_meta_on_standard_classes[plain].py",
+    "main/jsonschema/msgspec_standard_classes/msgspec_meta_on_standard_classes[standard].payloads.txt",
+    "main/jsonschema/msgspec_standard_classes/msgspec_meta_on_standard_classes[standard].py",
+    "main/jsonschema/msgspec_standard_classes/msgspec_unions_of_standard_classes.decoders.txt",
+    "main/jsonschema/msgspec_standard_classes/msgspec_unions_of_standard_classes.py",
+]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/msgspec_meta_on_standard_classes.json"]
+backends = ["msgspec.Struct"]
+options = "*"
+aspects = ["constraints", "type"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/number_constraints_on_custom_types.json"]
+backends = ["msgspec.Struct"]
+options = "*"
+aspects = ["constraints"]
