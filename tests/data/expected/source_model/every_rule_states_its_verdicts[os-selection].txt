@@ -334,6 +334,8 @@ references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:57-57: warns_later
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:61-62: warns_for_each
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:62-62: warns_for_each.<locals>.<listcomp>
+references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:72-72: spreads_a_dict
+references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:76-76: partials_of_the_builder_class
 references/portable_names_by_key: portable_names_by_key.py:17-18: write
 references/portable_names_by_key: portable_names_by_key.py:22-23: count
 references/portable_names_by_key: portable_names_by_key.py:27-29: run

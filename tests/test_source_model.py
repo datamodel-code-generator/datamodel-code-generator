@@ -1208,8 +1208,9 @@ def _heki_project_checks(form: Path) -> list[Finding]:
     """Return what the project checks of the heki contract tests find in a form's modules, placed in the package.
 
     Each call is read with the origin of the name it calls (heki resolves only the package's own calls): a deep
-    warning, a builder's keyword mark of `BUILDER_HOMES`, a backend named by ``module`` or a TypedDict construct, each
-    with its caller; and each method decorated with ``functools.cached_property``, by its class.
+    warning, a builder's keyword mark of `BUILDER_HOMES` (made, or handed on in a ``**`` dict or a partial), a backend
+    named by ``module`` or a TypedDict construct, each with its caller; and each method decorated with
+    ``functools.cached_property``, by its class.
     """
     marks = [mark for record in BUILDER_HOMES for mark in record.marks if mark.keyword]
     with tempfile.TemporaryDirectory() as folder:
@@ -1228,6 +1229,11 @@ def _heki_project_checks(form: Path) -> list[Finding]:
                     ("keyword-mark", call, caller, f" {mark.callee}({mark.keyword}={mark.value!r})")
                     for mark in marks
                     for call, caller in heki_project_checks.keyword_marks(mark, module, model, calls)
+                ),
+                *(
+                    ("flag-handed-on", call, caller, f" {mark.callee}({mark.keyword}={mark.value!r})")
+                    for mark in marks
+                    for call, caller in heki_project_checks.handed_on_flags(mark, module, model, calls)
                 ),
                 *(
                     ("backend-name", call, caller, f" {argument}")

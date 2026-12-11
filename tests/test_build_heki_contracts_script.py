@@ -1397,15 +1397,19 @@ DEEP_WARNINGS = {
 
 The ratchet counts the entries (``allowlist:DEEP_WARNINGS``), so the table only shrinks."""
 BUILDER_MARK_SITES = (
+    f"{PACKAGE_NAME}.parser._object_maps._with_null",
     f"{PACKAGE_NAME}.parser._object_maps.get_additional_properties_root_field",
     f"{PACKAGE_NAME}.parser._object_maps.get_typed_additional_properties_field",
+    f"{PACKAGE_NAME}.parser._type_overrides._spelled_types",
     f"{PACKAGE_NAME}.parser._value_keywords.get_data_type_from_json_value",
+    f"{PACKAGE_NAME}.parser.graphql.GraphQLParser._graphql_data_type",
     f"{PACKAGE_NAME}.parser.jsonschema.JsonSchemaParser._build_allof_type",
     f"{PACKAGE_NAME}.parser.jsonschema.JsonSchemaParser._build_allof_type",
     f"{PACKAGE_NAME}.parser.jsonschema.JsonSchemaParser._build_lightweight_type",
     f"{PACKAGE_NAME}.parser.jsonschema.JsonSchemaParser._build_lightweight_type",
+    f"{PACKAGE_NAME}.parser.jsonschema.JsonSchemaParser.parse_array_fields",
 )
-"""The calls with a builder's keyword mark that its builder and parts do not make, by caller, once per call.
+"""The calls with a builder's keyword mark, made or handed on in a dict, that its builder and parts do not make.
 
 The ratchet counts the entries (``allowlist:BUILDER_MARK_SITES``), so the table only shrinks."""
 TYPED_DICT_CONSTRUCTS = "python.typed_dict_*"
@@ -1587,6 +1591,37 @@ def keyword_marks(
             yield call, _caller(module, model, call)
 
 
+def _names_expression(model: SourceModule, expression: ast.expr, callee: str) -> bool:
+    """Return whether an expression names ``callee``: by its last name, or by the origin the source model reads."""
+    last = getattr(expression, "attr", getattr(expression, "id", None))
+    return last == callee.rpartition(".")[2] or model.origin(expression) == callee
+
+
+def handed_on_flags(
+    mark: Mark, module: str, model: SourceModule, calls: Iterable[tuple[ast.Call, frozenset[str]]]
+) -> Iterator[tuple[ast.Call, str]]:
+    """Yield each call that may hand a builder's keyword mark on, in a dict or through ``functools.partial``.
+
+    Each comes with its caller.
+
+    The call records of heki hold no argument values, so these two shapes are read from the module itself: a call of
+    the mark's callee that passes ``**`` (the dict may hold the flag), and a ``functools.partial`` of the callee that
+    binds the flag to the mark's value or passes ``**``.
+    """
+    for call, callees in calls:
+        spread = any(keyword.arg is None for keyword in call.keywords)
+        if _names(call, callees, mark.callee):
+            handed = spread
+        elif "functools.partial" in callees and call.args and _names_expression(model, call.args[0], mark.callee):
+            handed = spread or any(
+                keyword.arg == mark.keyword and _constant(keyword.value) == mark.value for keyword in call.keywords
+            )
+        else:
+            continue
+        if handed:
+            yield call, _caller(module, model, call)
+
+
 def backend_names(
     module: str, model: SourceModule, calls: Iterable[tuple[ast.Call, frozenset[str]]]
 ) -> Iterator[tuple[ast.Call, str, str]]:
@@ -1623,8 +1658,9 @@ def test_keyword_marks_are_made_only_by_their_builders() -> None:
 
     heki's call-owners contracts hold the marks without a keyword; a mark that binds a parameter to a constant
     (``DataType(is_dict=True)``) is checked here, by keyword, by position or in a ``**`` dict display, on a callee heki
-    resolves (``parser.data_type(...)`` makes a ``DataType``) or a receiver of any class for a method.
-    `BUILDER_MARK_SITES` holds today's other callers.
+    resolves (``parser.data_type(...)`` makes a ``DataType``) or a receiver of any class for a method. A flag handed
+    on (a call of the callee with ``**``, or a ``functools.partial`` of it that binds the flag or passes ``**``) is
+    read by `handed_on_flags`. `BUILDER_MARK_SITES` holds today's other callers.
     """
     found: Counter[str] = Counter()
     for record in (record for record in BUILDER_HOMES if record.within):
@@ -1632,9 +1668,15 @@ def test_keyword_marks_are_made_only_by_their_builders() -> None:
         prefix = build_heki_contracts._module(f"{record.within}__init__.py")
         for mark in (mark for mark in record.marks if mark.keyword):
             for rel, module, model in _modules((prefix,)):
-                for _, caller in keyword_marks(mark, module, model, _calls(rel, model)):
-                    if not _within(caller, allowed):
-                        found[caller] += 1
+                calls = _calls(rel, model)
+                made = {
+                    id(call): caller
+                    for call, caller in (
+                        *keyword_marks(mark, module, model, calls),
+                        *handed_on_flags(mark, module, model, calls),
+                    )
+                }
+                found.update(caller for caller in made.values() if not _within(caller, allowed))
 
     assert found == Counter(BUILDER_MARK_SITES), "build the output through its builder (scripts/decision_homes.py)"
 

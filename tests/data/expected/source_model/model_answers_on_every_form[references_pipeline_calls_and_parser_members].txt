@@ -33,8 +33,19 @@
 62:48 levels load in warns_for_each -> local warns_for_each @60
 62:43 _ store in warns_for_each.<locals>.<listcomp> -> local warns_for_each.<locals>.<listcomp> @62
 62:12 warn load in warns_for_each.<locals>.<listcomp> -> global <module> @8; origin warnings.warn
+72:11 DataType load in spreads_a_dict -> global <module> @68; origin datamodel_code_generator.types.DataType
+72:22 flags load in spreads_a_dict -> local spreads_a_dict @71
+76:11 partial load in partials_of_the_builder_class -> global <module> @66; origin functools.partial
+76:19 DataType load in partials_of_the_builder_class -> global <module> @68; origin datamodel_code_generator.types.DataType
+76:44 partial load in partials_of_the_builder_class -> global <module> @66; origin functools.partial
+76:52 DataType load in partials_of_the_builder_class -> global <module> @68; origin datamodel_code_generator.types.DataType
+76:64 flags load in partials_of_the_builder_class -> local partials_of_the_builder_class @75
+76:72 partial load in partials_of_the_builder_class -> global <module> @66; origin functools.partial
+76:80 DataType load in partials_of_the_builder_class -> global <module> @68; origin datamodel_code_generator.types.DataType
 uses of <module>:warn@8: call@46, call@47, call@48, call@51, call@57, call@62
 uses of <module>:decorate@11: call@29
+uses of <module>:partial@66: call@76, call@76, call@76
+uses of <module>:DataType@68: call@72, argument@76, argument@76, argument@76
 uses of decorate.<locals>.<lambda>:function@12: read@12
 uses of outside:parser@34: read@37, read@37, argument@37
 uses of outside:getattr@34: call@37
@@ -45,4 +56,6 @@ uses of reaches_by_name:read@41: call@42
 uses of warns:level@45: read@48
 uses of warns:nested@50: read@53
 uses of warns_for_each:levels@60: iterate@62
+uses of spreads_a_dict:flags@71: unpack@72
+uses of partials_of_the_builder_class:flags@75: unpack@76
 == code objects: one per scope that compiles on this Python

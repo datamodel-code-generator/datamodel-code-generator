@@ -8,6 +8,7 @@ covers = [
     "source_model/every_rule_states_its_verdicts[newest-preset-runs].txt",
     "source_model/every_rule_states_its_verdicts[os-selection].txt",
     "source_model/every_rule_states_its_verdicts[public-api-record].txt",
+    "source_model/every_rule_states_its_verdicts[shape-family-client-reads].txt",
     "source_model/model_answers_on_every_form[references_backend_strings_and_modules].txt",
     "source_model/model_answers_on_every_form[references_pipeline_calls_and_parser_members].txt",
 ]
