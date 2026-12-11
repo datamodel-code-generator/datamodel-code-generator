@@ -789,7 +789,7 @@ def _gap(low: float | None, high: float | None) -> float:
     return 1 if low is None or high is None or high - low > 1 else (high - low) / 2
 
 
-def _scalar_example(schema: dict[str, Any], kind: object) -> object:
+def _scalar_example(schema: dict[str, object], kind: object) -> object:
     """Return the example of a schema of `kind` with no properties or items to reach (None where `kind` is unknown)."""
     match kind:
         case "object":
@@ -797,7 +797,7 @@ def _scalar_example(schema: dict[str, Any], kind: object) -> object:
         case "string":
             text = STRING_FORMATS.get(schema.get("format", ""), "a")
             if schema.get("format") not in STRING_FORMATS:
-                text *= max(schema.get("minLength", 1), 1)
+                text *= max(_int_keyword(schema, "minLength", 1), 1)
             return text
         case "integer" | "number":
             return _example_number(schema, integer=kind == "integer")
@@ -923,7 +923,7 @@ class _Definitions:
     - past the depth cut the example is the definition's minimal valid value, computed once for all definitions.
     """
 
-    def __init__(self, root: dict[str, Any], entries: list[object], *, unpacks: bool) -> None:
+    def __init__(self, root: dict[str, object], entries: list[object], *, unpacks: bool) -> None:
         self._root = root
         self._unpacks = unpacks
         self._resolved: dict[str, str] = {}
@@ -1057,7 +1057,7 @@ class _Definitions:
             return self._minimal(self._merged(schema, parts), known)
         return self._minimal_of_type(schema, known)
 
-    def _minimal_of_type(self, schema: dict[str, Any], known: dict[str, object]) -> object:
+    def _minimal_of_type(self, schema: dict[str, object], known: dict[str, object]) -> object:
         """Return `_minimal` of a schema read by its `type`."""
         kind = schema.get("type")
         if isinstance(kind, list):
@@ -1066,10 +1066,12 @@ class _Definitions:
             kind = next(iter(kind), None)
         match kind:
             case "object" | None if "properties" in schema or "additionalProperties" in schema:
-                properties = schema.get("properties") or {}
+                properties = schema.get("properties")
+                properties = properties if isinstance(properties, dict) else {}
+                required = schema.get("required")
                 value = {
                     name: self._minimal(properties[name], known)
-                    for name in schema.get("required") or ()
+                    for name in (required if isinstance(required, list) else ())
                     if name in properties
                 }
                 return _NO_INSTANCE if any(item is _NO_INSTANCE for item in value.values()) else value
@@ -1077,12 +1079,12 @@ class _Definitions:
                 if isinstance(prefix := schema.get("prefixItems"), list):
                     items = [self._minimal(sub, known) for sub in prefix]
                 else:
-                    count = min(schema.get("minItems", 0), MIN_ITEMS_CAP)
+                    count = min(_int_keyword(schema, "minItems", 0), MIN_ITEMS_CAP)
                     items = [self._minimal(schema.get("items", {}), known)] * count if count else []
                 return _NO_INSTANCE if any(item is _NO_INSTANCE for item in items) else items
         return _scalar_example(schema, kind)
 
-    def _merged(self, schema: dict[str, Any], parts: list[object]) -> dict[str, Any]:
+    def _merged(self, schema: dict[str, object], parts: list[object]) -> dict[str, object]:
         """Return `schema` with the keywords of its `allOf` parts it does not set itself."""
         merged = {key: value for key, value in schema.items() if key != "allOf"}
         for part in parts:
@@ -1151,7 +1153,12 @@ class _Definitions:
         return self.example(node, 1 if self._classes.get(self.resolve(key)) in self._cyclic else 0)
 
 
-def _fixed_value(schema: dict[str, Any]) -> object:
+def _int_keyword(schema: dict[str, object], keyword: str, default: int) -> int:
+    """Return the integer `keyword` of `schema` (`default` where it is absent or not an integer)."""
+    return value if isinstance(value := schema.get(keyword, default), int) else default
+
+
+def _fixed_value(schema: dict[str, object]) -> object:
     """Return the value a `const` or a non-empty `enum` (its first member) fixes, or `_NO_INSTANCE`."""
     if "const" in schema:
         return schema["const"]

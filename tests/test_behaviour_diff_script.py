@@ -1931,7 +1931,7 @@ def test_example_value(case: str) -> None:
     assert_output(json.dumps(example_value(EXAMPLE_CASES[case])) + "\n")
 
 
-def _object(**properties: object) -> dict[str, Any]:
+def _object(**properties: object) -> dict[str, object]:
     """Return an object schema whose properties are all required."""
     return {"type": "object", "properties": properties, "required": list(properties)}
 

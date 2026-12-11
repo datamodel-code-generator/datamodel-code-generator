@@ -1104,11 +1104,16 @@ def _memory_cap(limit_mb: int) -> Generator[bool, None, None]:
         resource.setrlimit(resource.RLIMIT_DATA, limits)
 
 
-def _data_kb() -> int:
-    """Return the data memory this process holds in kB, as `VmData` shows it (0 where there is no `/proc`)."""
+def _status_kb(field: str) -> int | None:
+    """Return a field of /proc/self/status in kB (None where there is no `/proc`)."""
     status = Path("/proc/self/status")
     text = status.read_text(encoding="ascii") if status.exists() else ""
-    return next((int(line.split()[1]) for line in text.splitlines() if line.startswith("VmData:")), 0)
+    return next((int(line.split()[1]) for line in text.splitlines() if line.startswith(f"{field}:")), None)
+
+
+def _data_kb() -> int:
+    """Return the data memory this process holds in kB, as `VmData` shows it (0 where there is no `/proc`)."""
+    return _status_kb("VmData") or 0
 
 
 @contextlib.contextmanager
@@ -1213,18 +1218,14 @@ def _worker() -> None:
 
 
 def _peak_mb() -> int:
-    """Return the most resident memory this process image held, in MB.
+    """Return the most resident memory this process image held, in MB (0 on Windows, where the bound stays off).
 
     Linux keeps `ru_maxrss` across exec, so a worker started from a large gate process would report the gate's peak;
-    `VmHWM` of /proc/self/status belongs to this image. macOS counts `ru_maxrss` in bytes. Windows has no `resource`:
-    there it is 0, so the bound never closes a worker (the gate runs on Linux).
+    `VmHWM` belongs to this image. macOS has no /proc and counts `ru_maxrss` in bytes.
     """
-    if sys.platform == "win32":
-        return 0
-    if sys.platform == "darwin":
-        return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss >> 20
-    status = Path("/proc/self/status").read_text(encoding="ascii")
-    return int(match[1]) >> 10 if (match := re.search(r"^VmHWM:\s+(\d+) kB$", status, re.MULTILINE)) else 0
+    hwm_kb = _status_kb("VmHWM")
+    rusage_mb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss >> 20 if sys.platform == "darwin" else 0
+    return hwm_kb >> 10 if hwm_kb is not None else rusage_mb
 
 
 # Driver side.
