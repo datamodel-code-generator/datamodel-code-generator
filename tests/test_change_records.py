@@ -423,6 +423,10 @@ OWNER_CASES: dict[str, tuple[str, str]] = {
         "tests/main/test_main_general.py::test_list_scheduled_deprecations[json]",
         "main/main_general/list_scheduled_deprecations[json].stdout.txt",
     ),
+    "the checks the tree runs are internal": (
+        "tests/test_checks_are_run.py::test_every_check_runs_on_the_tree",
+        "checks_are_run/every_check_runs_on_the_tree.txt",
+    ),
     "the rendering of real models through the compiled templates stays model output": (
         "tests/model/test_compiled_templates.py::test_model_rendering_uses_generated_renderers_with_real_model_objects",
         "model/compiled_templates/model_rendering_uses_generated_renderers_with_real_model_objects.txt",
