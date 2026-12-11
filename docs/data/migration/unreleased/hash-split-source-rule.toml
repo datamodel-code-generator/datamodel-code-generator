@@ -1,0 +1,10 @@
+[[change]]
+id = "hash-split-source-rule"
+category = "internal"
+title = "Count the cuts at # with the hash-split source rule again"
+covers = [
+    "checks_are_run/every_check_runs_on_the_tree.txt",
+    "source_model/every_rule_states_its_verdicts[source-rules].txt",
+    "source_rules/counts_are_printed_as_ratchet_keys.txt",
+    "source_rules/rule_reports_its_site_and_not_the_near_miss[hash-split].txt",
+]

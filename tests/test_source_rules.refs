@@ -48,6 +48,7 @@ ellipsis-statement	source_rules/rule_reports_its_site_and_not_the_near_miss[elli
 environment-picked-output	source_rules/rule_reports_its_site_and_not_the_near_miss[environment-picked-output].txt
 flaky-test-workarounds	source_rules/rule_reports_its_site_and_not_the_near_miss[flaky-test-workarounds].txt
 globals-registry	source_rules/rule_reports_its_site_and_not_the_near_miss[globals-registry].txt
+hash-split	source_rules/rule_reports_its_site_and_not_the_near_miss[hash-split].txt
 never-run	source_rules/rule_reports_its_site_and_not_the_near_miss[never-run].txt
 output-name	source_rules/rule_reports_its_site_and_not_the_near_miss[output-name].txt
 portable-names	source_rules/rule_reports_its_site_and_not_the_near_miss[portable-names].txt

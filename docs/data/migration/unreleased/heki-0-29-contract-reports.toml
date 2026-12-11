@@ -1,0 +1,19 @@
+[[change]]
+id = "heki-0-29-contract-reports"
+category = "docs-text"
+title = "Store the heki contract reports of heki 0.29.0"
+covers = [
+    "build_heki_contracts_script/heki_reports_a_decision_that_calls_the_write_of_another.txt",
+    "build_heki_contracts_script/heki_reports_deep_warnings_the_records_do_not_list.txt",
+    "build_heki_contracts_script/heki_reports_every_import_of_the_package_root_and_main.txt",
+    "build_heki_contracts_script/heki_reports_private_access_of_the_concern_modules.txt",
+    "build_heki_contracts_script/heki_reports_the_imports_that_cross_a_layer.txt",
+    "build_heki_contracts_script/heki_reports_the_seeded_violations[cached_properties].txt",
+    "build_heki_contracts_script/heki_reports_the_seeded_violations[fact_writes].txt",
+    "build_heki_contracts_script/heki_reports_the_seeded_violations[hash_split].txt",
+    "build_heki_contracts_script/heki_reports_unlisted_dict_keys_and_rows_that_name_nothing.txt",
+    "build_heki_contracts_script/heki_reports_what_bypasses_a_builder_home.txt",
+    "build_heki_contracts_script/the_dict_key_check_finds_every_form_of_the_seeded_package.txt",
+    "build_heki_contracts_script/the_ratchet_counts_the_baseline_per_contract[any-contract].txt",
+    "build_heki_contracts_script/the_ratchet_counts_the_baseline_per_contract[hash-split-swap].txt",
+]
