@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "a.Base": {
+      "type": "object",
+      "properties": {
+        "Event": {"type": "string", "default": "x"}
+      }
+    },
+    "b.EventRef": {"$ref": "#/$defs/b.Event", "description": "The event."},
+    "b.Event": {
+      "type": "object",
+      "properties": {
+        "parent": {"$ref": "#/$defs/b.EventRef"}
+      }
+    },
+    "b.Log": {
+      "allOf": [
+        {"$ref": "#/$defs/a.Base"},
+        {
+          "type": "object",
+          "properties": {
+            "last": {"$ref": "#/$defs/b.EventRef"}
+          }
+        }
+      ]
+    }
+  },
+  "$ref": "#/$defs/b.Log"
+}

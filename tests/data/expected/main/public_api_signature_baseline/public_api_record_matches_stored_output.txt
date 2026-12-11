@@ -2131,6 +2131,7 @@ class DataModelFieldBase(_BaseModel)
     def represented_default(self) -> str
     @property
     def annotated(self) -> str | None
+    def alias_whole_value(self) -> DataType | None
     @property
     def needs_annotated_import(self) -> bool
     @property
@@ -2376,6 +2377,8 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase)
     @property
     @override
     def annotated(self) -> str | None
+    @override
+    def alias_whole_value(self) -> DataType | None
     @property
     @override
     def needs_annotated_import(self) -> bool
@@ -2526,6 +2529,8 @@ class DataModelField(DataModelFieldBase)
     @property
     @override
     def annotated(self) -> str | None
+    @override
+    def alias_whole_value(self) -> DataType | None
     @property
     @override
     def imports(self) -> tuple[Import, ...]

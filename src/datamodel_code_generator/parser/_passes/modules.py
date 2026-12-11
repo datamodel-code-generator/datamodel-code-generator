@@ -16,7 +16,7 @@ from __future__ import annotations
 from dataclasses import replace
 from functools import partial
 from itertools import chain
-from typing import TYPE_CHECKING, Any, Final, Literal, TypeAlias, cast, get_args
+from typing import TYPE_CHECKING, Any, Final, Literal, NamedTuple, TypeAlias, cast, final, get_args
 
 from typing_extensions import Protocol, Unpack, override
 
@@ -72,6 +72,7 @@ from datamodel_code_generator.model.base import (
     DataModel,
     DataModelFieldBase,
     _build_for_target,
+    _effective_field_owners,
     _find_base_classes,
     _has_root_field_constraints,
     _model_key_of_model,
@@ -82,6 +83,7 @@ from datamodel_code_generator.model.base import (
     _with_field_origin,
     get_inherited_fields,
     inherited_root_field,
+    linearize_data_models,
 )
 from datamodel_code_generator.model.enum import Enum, Member, _enum_class, enum_value_base, get_raw_enum_member_value
 from datamodel_code_generator.model.type_alias import TypeAlias as PlainTypeAlias
@@ -220,7 +222,7 @@ from datamodel_code_generator.parser._type_overrides import (
 )
 from datamodel_code_generator.python_literal import runtime_expression_imports, stable_repr
 from datamodel_code_generator.reference import ModelResolver, enum_literal_of, schema_path_of
-from datamodel_code_generator.types import DataType, Types, _copy_data_type
+from datamodel_code_generator.types import DataType, Types, _alias_quoted_names, _copy_data_type
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
@@ -231,6 +233,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator.imports import Imports
     from datamodel_code_generator.model.output import OutputModelContext
     from datamodel_code_generator.parser._field_rows import FieldFacts, FieldRow
+    from datamodel_code_generator.parser._graph_ids import KeyedModels
     from datamodel_code_generator.parser._imports_plan import ModuleImportLedger
     from datamodel_code_generator.parser._passes._shared import UniqueItemsPlan
     from datamodel_code_generator.parser._passes._state import (
@@ -276,6 +279,7 @@ __all__ = [
     "record_decimal_alias_models",
     "remove_overridden_models",
     "rename_fields_hiding_types",
+    "rename_fields_read_through_alias_strings",
     "replace_merged_unique_list_to_set",
     "replace_unhashable_unique_set_to_list",
     "replace_unique_list_to_set",
@@ -2059,7 +2063,8 @@ def settle_kept_parent_roots(parser: CollapseHost, run: ModulesRun) -> None:
     still names it, such as a field that reuse left in a duplicate it made a subclass, writes the name of the inner
     model. A kept root that a pass renamed apart from its inner model stays for its holders, as in 0.86.0, which
     warned about each of them. The class names are final only once every module is processed: a pass of the module
-    of either model, processed after a holder's, may rename it.
+    of either model, processed after a holder's, may rename it. A rename after this pass (the alias-string rename)
+    gives a name no class has, so it cannot make a root renamed apart share its inner model's name again.
     """
     if not (kept_roots := parser._kept_parent_roots):
         return
@@ -2622,6 +2627,101 @@ def set_one_literal_on_default(parser: ModulesHost, models: Sequence[DataModel])
             parser._graph_builder.apply_literal_default(model_field, decision)
 
 
+@final
+class _AliasStringReads:
+    """The names the classes of a module read through the string parts of the module's plain aliases.
+
+    A plain alias (``EventRef: TypeAlias = Annotated["Event", ...]``, ``writes_evaluated_alias``) is its value at
+    runtime. A name in it that the module's order quotes (the alias comes first: ``update_type_aliases`` quotes by row
+    ``legacy-forward-by-name``) is a string, which a library that does not resolve string annotations from the module
+    (``RESOLVES_STRING_ANNOTATIONS_FROM_MODULE``) resolves in the namespace of the class whose annotation names the
+    alias, where a field bound to that name is found first. The value walker of the aliases (``_alias_quoted_names``,
+    row ``first-argument``) reads the names through the aliases of the module; a string of another module's alias is
+    resolved in the module of the class, which the hint decides (``render_prep._hint_alias_values``). A name read that
+    way that the class holds from a base (``DataModel.inherited_namespace_bindings``) is the base's field's: the base
+    hides the type from the class (``bases``), a base of another module where ``bases_in_other_modules`` says so.
+    """
+
+    __slots__ = ("_reads", "bases", "positions")
+
+    def __init__(self, models: list[DataModel], site: str, *, bases_in_other_modules: bool) -> None:
+        """Index the module's ``models``, which ``site`` names in a violation."""
+        self._reads: dict[int, tuple[tuple[str, Reference], ...]] = {}
+        self.positions = (
+            _ModelPositions(models, site)
+            if any(isinstance(model, TypeAliasBase) and model.writes_evaluated_alias for model in models)
+            else None
+        )
+        """The positions of the module's models, or None where the module writes no plain alias."""
+        self.bases: dict[int, tuple[DataModel, DataModelFieldBase, list[Reference]]] = {}
+        """By the ``id`` of a base's field, the base, the field and the types that the classes of the module read
+        through an alias by its name."""
+        if self.positions is None:
+            return
+        for model in models:
+            if not (bound := model.inherited_namespace_bindings()):
+                continue
+            owners: dict[str, tuple[DataModel, DataModelFieldBase]] | None = None
+            for field in model.fields:
+                for name, named in self.of(model, field):
+                    if (
+                        name not in bound
+                        or (
+                            owner := (
+                                owners := owners or _effective_field_owners(model, linearize_data_models([model])[1:])
+                            ).get(name)
+                        )
+                        is None
+                    ):
+                        continue
+                    if bases_in_other_modules or self.positions.get(owner[0].reference) is not None:
+                        self.bases.setdefault(id(owner[1]), (owner[0], owner[1], []))[2].append(named)
+
+    def of(self, model: DataModel, field: DataModelFieldBase) -> tuple[tuple[str, Reference], ...]:
+        """Return the names the annotation of the model's ``field`` reads through the strings of the module's aliases.
+
+        Each name comes with the type the alias quotes by it. Empty for a model of another module, and for the
+        standard dataclass and msgspec, which resolve the alias's string from the module, so that a field of that name
+        does not capture it and nothing is renamed.
+        """
+        if (positions := self.positions) is None or type(model).RESOLVES_STRING_ANNOTATIONS_FROM_MODULE:
+            return ()
+        if (reads := self._reads.get(id(field))) is None:
+            reads = self._reads[id(field)] = (
+                tuple(
+                    read
+                    for _, reference in _written_type_names((field,))
+                    for read in _alias_quoted_names(
+                        reference,
+                        _reference_source,
+                        value_row="first-argument",
+                        quoted=partial(_quoted_by_order, positions),
+                    )
+                )
+                if positions.get(model.reference) is not None
+                else ()
+            )
+        return reads
+
+
+def _reference_source(reference: Reference) -> object:
+    """Return the model ``reference`` names."""
+    return reference.source
+
+
+def _quoted_by_order(positions: _ModelPositions, alias: object, held: DataType) -> str | None:
+    """Return the name ``update_type_aliases`` quotes ``held`` by in the value of ``alias``, or None.
+
+    It quotes every type of an evaluated alias's value as the alias's definition evaluates it, by the test it asks
+    of each (``_ModelPositions.forward_name``, ``type`` statements included); the alias binds no field name in a class
+    body, so it hides no type. The module order and the values are final here: the rename runs after the last pass
+    that writes them. An alias of another module is quoted by its own module.
+    """
+    if not isinstance(alias, DataModel) or (index := positions.get(alias.reference)) is None:
+        return None
+    return positions.forward_name(held, alias, index, quotes_type_statements=True)
+
+
 def same_named_fields(parser: ModulesHost, model: DataModel) -> list[DataModelFieldBase]:
     """Return the fields of the model named like a type that an annotation of the model refers to."""
     model_type = parser.data_model_type
@@ -2631,6 +2731,35 @@ def same_named_fields(parser: ModulesHost, model: DataModel) -> list[DataModelFi
     return [
         field for field in model.fields if field.name != model_type.TYPED_EXTRA_FIELD_NAME and field.name in type_names
     ]
+
+
+def _assigned_by_class_body(
+    parser: ModulesHost,
+    model: DataModel,
+    field: DataModelFieldBase,
+    positions: _ModelPositions,
+    *,
+    use_deferred_annotations: bool,
+) -> bool:
+    """Return whether the finished class body assigns a value to the field's name.
+
+    The template writes an assignment for a field call or a default, which constructor ordering and the assignment
+    form of a forward reference add after ``rename_fields_hiding_types``.
+    """
+    return (
+        model.field_binds_class_attribute(field)
+        or (
+            (inherited := get_inherited_constructor_info(parser, model)) is not None
+            and get_constructor_field_adjustment(field, inherited) is not None
+        )
+        or (
+            parser.use_annotated
+            and use_deferred_annotations
+            and (index := positions.get(model.reference)) is not None
+            and bool(field.field)
+            and model.assigns_forward_reference_field(field, positions.paths, index)
+        )
+    )
 
 
 def hides_named_type(
@@ -2643,11 +2772,10 @@ def hides_named_type(
 ) -> bool:
     """Return whether the finished class hides a type named like the field from an annotation of the class.
 
-    The class body binds the field's name when the template writes an assignment, which constructor
-    ordering and the assignment form of a forward reference add after this step. The annotation is resolved
-    from a string under the future import and as a quoted forward reference, and native deferred annotations
-    resolve a forward reference once the class exists as well. The annotation of another field sees the binding
-    in any order, as Python 3.14 evaluates every annotation once the class body has run.
+    The class body binds the field's name when the template writes an assignment (``_assigned_by_class_body``). The
+    annotation is resolved from a string under the future import and as a quoted forward reference, and native
+    deferred annotations resolve a forward reference once the class exists as well. The annotation of another field
+    sees the binding in any order, as Python 3.14 evaluates every annotation once the class body has run.
 
     Under ``--rename-fields-hiding-types-from-type-checkers`` the assignment alone hides it: a type checker reads every
     annotation as deferred, however the library resolves it at run time.
@@ -2661,19 +2789,8 @@ def hides_named_type(
     writes_strings = use_deferred_annotations and not python_target_meets(
         "python.deferred_annotations", parser.target_python_version.version_key
     )
-    assigned = (
-        model.field_binds_class_attribute(field)
-        or (
-            (inherited := get_inherited_constructor_info(parser, model)) is not None
-            and get_constructor_field_adjustment(field, inherited) is not None
-        )
-        or (
-            parser.use_annotated
-            and use_deferred_annotations
-            and index is not None
-            and bool(field.field)
-            and model.assigns_forward_reference_field(field, positions.paths, index)
-        )
+    assigned = _assigned_by_class_body(
+        parser, model, field, positions, use_deferred_annotations=use_deferred_annotations
     )
     static = "legacy-field-hides-type-from-checkers" not in _hiding_legacy_rows(parser)
     for user, reference in users:
@@ -2686,6 +2803,47 @@ def hides_named_type(
         ):
             return True
     return False
+
+
+def _alias_string_hidings(
+    parser: ModulesHost, reads: _AliasStringReads, models: list[DataModel], *, use_deferred_annotations: bool
+) -> Iterator[tuple[DataModel, DataModelFieldBase, list[Reference], bool]]:
+    """Yield the fields named like a type that a class of the module reads through the string of an alias.
+
+    Each comes with its model, the types read by its name and whether the finished class hides them: the class's own
+    field where the class attribute of that name hides a type that an annotation resolves from a string once the class
+    exists (``class_attribute_hides_named_type``), the field of a base that the class holds in its namespace always
+    (``reads.bases``). A model that keeps its field names, such as an alias, is left out.
+    """
+    if (positions := reads.positions) is None:
+        return
+    model_type = parser.data_model_type
+    for model in models:
+        if _keeps_field_names(model, model_type):
+            continue
+        users: dict[str, list[DataModelFieldBase]] = {}
+        named: dict[str, list[Reference]] = {}
+        for user in model.fields:
+            for name, reference in reads.of(model, user):
+                users.setdefault(name, []).append(user)
+                named.setdefault(name, []).append(reference)
+        for field in model.fields:
+            if (name := field.name) is None or name not in users:
+                continue
+            assigned = _assigned_by_class_body(
+                parser, model, field, positions, use_deferred_annotations=use_deferred_annotations
+            )
+            yield (
+                model,
+                field,
+                named[name],
+                any(
+                    model.class_attribute_hides_named_type(user, assigned=assigned, resolved_late=True, as_string=True)
+                    for user in users[name]
+                ),
+            )
+    for base, field, named_by_base in reads.bases.values():
+        yield base, field, named_by_base, True
 
 
 def _adopt_keyless_references(
@@ -2795,8 +2953,12 @@ def rename_fields_hiding_types(parser: ModulesHost, models: list[DataModel], *, 
     all_models = _parsed_and_module_models(parser, models)
     derived_models = _derived_models(all_models)
     rename_type = renames_colliding_types(parser)
-    class_names = {model.class_name for model in models} if rename_type else set()
-    keyed = keyed_models(all_models if rename_type else (), "renamed types")
+    scope = _HidingRenameScope(
+        {model.class_name for model in models} if rename_type else set(),
+        all_models,
+        derived_models,
+        keyed_models(all_models if rename_type else (), "renamed types"),
+    )
     for model, fields in declarations:
         for field in fields:
             field_name = field.name
@@ -2812,20 +2974,94 @@ def rename_fields_hiding_types(parser: ModulesHost, models: list[DataModel], *, 
                 or next(_same_named_references(model, field_name, skips_aliases=rename_type), None) is None
             ):
                 continue
-            if rename_type:
-                for named in {
-                    keyed.key_of(named): named
-                    for named in _same_named_references(model, field_name, skips_aliases=True)
-                }.values():
-                    rename_named_type(parser, field, named, class_names, all_models, derived_models)
-                continue
-            if (new_name := _recorded_hiding_name(parser, model_key_of(model.reference), field_name)) is None:
-                family = _model_family(model, derived_models)
-                new_name = _field_type_resolver(parser, _family_field_names(family))._get_unique_field_name(
-                    cast("str", field_name)
-                )
-                _record_hiding_name(parser, family, field_name, new_name)
-            _rename_keeping_wire_name(parser, field, new_name)
+            _rename_hiding_field(
+                parser,
+                model,
+                field,
+                _same_named_references(model, field_name, skips_aliases=True) if rename_type else (),
+                scope,
+            )
+
+
+class _HidingRenameScope(NamedTuple):
+    """The models that the rename of a field hiding a type, or of the types it hides, reads."""
+
+    class_names: set[str]
+    """The class names of the module of the hidden types, which a renamed type does not take."""
+    all_models: Collection[DataModel]
+    """The parsed models and those of the modules."""
+    derived_models: Mapping[ModelKey, list[DataModel]]
+    """The subclasses of each model of ``all_models``."""
+    keyed: KeyedModels
+    """The keys of ``all_models`` under ``--field-type-collision-strategy rename-type``, else of none."""
+
+
+def _rename_hiding_field(
+    parser: ModulesHost,
+    model: DataModel,
+    field: DataModelFieldBase,
+    hidden: Iterable[Reference],
+    scope: _HidingRenameScope,
+) -> None:
+    """Rename the model's field that hides a type for the model's family, keeping its wire name.
+
+    Under ``--field-type-collision-strategy rename-type`` the ``hidden`` types get new names instead, which neither the
+    class names of their module nor a field of a family using them has (``scope``). The classes of the family write
+    the field under the name one of them was given first.
+    """
+    if renames_colliding_types(parser):
+        for named in {scope.keyed.key_of(named): named for named in hidden}.values():
+            rename_named_type(parser, field, named, scope.class_names, scope.all_models, scope.derived_models)
+        return
+    field_name = field.name
+    if (new_name := _recorded_hiding_name(parser, model_key_of(model.reference), field_name)) is None:
+        family = _model_family(model, scope.derived_models)
+        new_name = _field_type_resolver(parser, _family_field_names(family))._get_unique_field_name(
+            cast("str", field_name)
+        )
+        _record_hiding_name(parser, family, field_name, new_name)
+    _rename_keeping_wire_name(parser, field, new_name)
+
+
+def rename_fields_read_through_alias_strings(
+    parser: ModulesHost, run: ModulesRun, *, use_deferred_annotations: bool, bases_in_other_modules: bool
+) -> None:
+    """Rename a field named like a type that a class reads through the string of an alias of its module.
+
+    The library resolves that string in the namespace of the class (``_AliasStringReads``), where the class's own field
+    of that name, or the field of a base that the library binds there, is found first. The field is renamed for its
+    family where a class of the family hides the type so (``_alias_string_hidings``), as ``rename_fields_hiding_types``
+    renames a field that hides a type an annotation names, once every module is processed: the reads are those of the
+    class's module and the bindings those of the base's, which a module processed after it may hold. It runs after the
+    last pass that writes the module order and the aliases (``write_plain_aliases_for_recursive_models``), so the names
+    it reads quoted are those ``update_type_aliases`` quotes (``_quoted_by_order``). The field of a
+    base of another module is renamed only with ``bases_in_other_modules``. Under ``--field-type-collision-strategy
+    rename-type`` the types of the class's module that the alias quotes by the field's name are renamed instead.
+    """
+    if not run.contexts:
+        return
+    found: dict[tuple[int, int], tuple[DataModel, DataModelFieldBase, list[Reference], set[str]]] = {}
+    hiding: list[tuple[DataModel, str | None]] = []
+    for index, ctx in enumerate(run.contexts):
+        class_names = {model.class_name for model in ctx.models}
+        reads = _AliasStringReads(ctx.models, "hidden named types", bases_in_other_modules=bases_in_other_modules)
+        for model, field, named, hides in _alias_string_hidings(
+            parser, reads, ctx.models, use_deferred_annotations=use_deferred_annotations
+        ):
+            found.setdefault((id(field), index), (model, field, [], class_names))[2].extend(named)
+            if hides:
+                hiding.append((model, field.name))
+    if not hiding:
+        return
+    all_models = _parsed_and_module_models(parser, [model for ctx in run.contexts for model in ctx.models])
+    derived_models = _derived_models(all_models)
+    hidden = {(key, name) for model, name in hiding for key in _model_family(model, derived_models)}
+    keyed = keyed_models(all_models if renames_colliding_types(parser) else (), "renamed types")
+    for model, field, named, class_names in found.values():
+        if (model_key_of(model.reference), field.name) in hidden:
+            _rename_hiding_field(
+                parser, model, field, named, _HidingRenameScope(class_names, all_models, derived_models, keyed)
+            )
 
 
 def remove_overridden_models(parser: ModulesHost, state: ModuleStateView) -> None:
