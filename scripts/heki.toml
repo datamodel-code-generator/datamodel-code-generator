@@ -4,11 +4,11 @@
 # scripts/build_heki_contracts.py writes from the records of the repository (do not edit it by hand). A table there
 # takes the keys of the defaults tables below that it does not set.
 
-include = ["heki_contracts/environment.toml", "heki_contracts/pass_when.toml", "heki_contracts/hash_split.toml", "heki_contracts/import_ledger.toml", "heki_contracts/pipeline.toml", "heki_contracts/shared_objects.toml", "heki_contracts/deep_warnings.toml", "heki_contracts/generated.toml"]
+include = ["heki_contracts/environment.toml", "heki_contracts/pass_when.toml", "heki_contracts/import_ledger.toml", "heki_contracts/pipeline.toml", "heki_contracts/shared_objects.toml", "heki_contracts/generated.toml"]
 
 # At least the heki that the heki dependency group of pyproject.toml pins (tests/test_build_heki_contracts_script.py
 # checks it), so an older heki stops with a clear error instead of failing on a key it does not know.
-required-version = ">=0.28"
+required-version = ">=0.29"
 
 # No contract is about the files outside src, so a run over src covers the whole project and can tell that an allowance
 # no code uses any more (`unused-allowances`).
@@ -19,10 +19,9 @@ select = ["EFF101", "EFF105", "EFF109", "EFF116", "EFF201", "IMP101", "IMP201", 
 # IMP101 reports a cycle as a warning; the contracts fail through `fail = true` of their defaults tables.
 fail = ["IMP101"]
 # An entry that names nothing in src is an error, so a row whose attribute or key the code no longer has fails the
-# check, in every run, also one over part of the package; so is a `Class.attr` entry whose class declares nothing named
-# `attr` where only a base class does, so that a row names the class that declares its attribute.
+# check, in every run, also one over part of the package. That a `Class.attr` entry names the class that declares
+# `attr`, not one that only inherits it, is tests/test_heki_project_checks.py's.
 unmatched-contract-entries = "error"
-inherited-contract-entries = true
 
 [imports]
 # The imports that close an IMP101 cycle: every import, those in a function and under TYPE_CHECKING too.
@@ -37,7 +36,6 @@ cycle-edges = ["body", "lazy", "function", "type-checking"]
 unresolved = "report"
 fresh-objects = "report"
 attribution = "lexical"
-unlisted-dict-keys = "report"
 fail = true
 
 [call-owners-defaults]
@@ -56,7 +54,7 @@ unresolved = "report"
 # The functions that read the call stack to place a warning, which no fact row holds. heki models no frame object
 # (`heki assumptions`: frame introspection), so a pass that warns reaches calls it cannot judge; they write no
 # attribute of the graph, so each pass boundary and the glue allow them.
-allowed-callees = [
+allow-calls = [
   # walks `f_back` from the current frame to the frame a warning names
   "datamodel_code_generator._warning_control.frame_at",
   # reads `f_globals` of a frame to skip the wrappers of `--debug`

@@ -1,27 +1,33 @@
 # scripts/os_selection.py uses the reported files and functions to select test coverage for Windows and macOS.
 # This boundary covers file systems, processes, time, signals, standard streams and path operations.
-# The named targets supplement heki's built-in effect kinds.
-required-version = ">=0.9"
+# The named targets supplement heki's built-in effect kinds; `X.?*` names what module X binds (`X.*` would also name
+# the methods of its classes).
+required-version = ">=0.29.0"
 
 [lint]
 select = ["EFF201"]
 
+# The reports are warnings: scripts/os_selection.py reads them, and they fail no run.
+[effect-boundaries-defaults]
+fail = false
+
 [[effect-boundaries]]
 name = "platform-effects"
-scopes = ["datamodel_code_generator.*", "datamodel_code_generator:*"]
-forbid = ["blocking-fs", "blocking-subprocess", "calls", "reads-environment", "reads-targets", "sleep"]
-read-targets = ["os.sep", "os.altsep", "os.pathsep", "os.linesep", "os.curdir", "os.pardir", "os.devnull", "sys.stdout", "sys.stderr", "sys.stdin"]
-call-targets = [
+# The functions of the package: os_selection.py maps a report to a function's body, so the module bodies stay out.
+scopes = [{ modules = ["datamodel_code_generator.*"], exclude = ["<module>"] }]
+forbid = ["blocking-fs", "blocking-subprocess", "reads-environment", "sleep"]
+forbid-reads = ["os.sep", "os.altsep", "os.pathsep", "os.linesep", "os.curdir", "os.pardir", "os.devnull", "sys.stdout", "sys.stderr", "sys.stdin"]
+forbid-calls = [
     # Directory traversal
     "pathlib.Path.glob", "pathlib.Path.rglob", "pathlib.Path.walk", "os.walk", "glob.iglob",
     # File and directory changes
-    "os.close", "os.fdopen", "os.write", "os.read", "os.chdir", "os.ftruncate", "tempfile.*", "shutil.*",
+    "os.close", "os.fdopen", "os.write", "os.read", "os.chdir", "os.ftruncate", "tempfile.?*", "shutil.?*",
     # Process control
     "os.popen", "os.kill", "os.killpg", "os.setsid", "os.fork", "asyncio.create_subprocess_exec", "asyncio.create_subprocess_shell", "webbrowser.open",
     # Locale, terminal and streams
-    "locale.*", "sys.getfilesystemencoding", "sys.getdefaultencoding", "os.umask", "os.cpu_count", "os.get_terminal_size", "shutil.get_terminal_size", "builtins.print", "builtins.input",
+    "locale.?*", "sys.getfilesystemencoding", "sys.getdefaultencoding", "os.umask", "os.cpu_count", "os.get_terminal_size", "shutil.get_terminal_size", "builtins.print", "builtins.input",
     # Path operations
     "pathlib.Path", "pathlib.PurePath", "pathlib.PurePosixPath", "pathlib.PureWindowsPath", "pathlib.Path.as_posix", "pathlib.Path.relative_to", "pathlib.Path.with_suffix", "pathlib.Path.with_name", "pathlib.Path.with_stem", "pathlib.Path.joinpath", "pathlib.Path.is_absolute", "pathlib.Path.as_uri", "pathlib.Path.is_relative_to", "pathlib.Path.match", "pathlib.PurePath.as_posix", "pathlib.PurePath.relative_to", "pathlib.PurePath.with_suffix", "pathlib.PurePath.joinpath", "pathlib.PurePosixPath.as_posix", "os.fspath", "os.fsencode", "os.fsdecode", "urllib.request.url2pathname", "urllib.request.pathname2url",
     # Time, signals and concurrent work
-    "datetime.datetime.now", "datetime.datetime.today", "datetime.date.today", "datetime.datetime.fromtimestamp", "datetime.datetime.astimezone", "time.time", "time.localtime", "time.strftime", "time.mktime", "time.monotonic", "time.perf_counter", "zoneinfo.ZoneInfo", "signal.*", "multiprocessing.*", "concurrent.futures.*", "threading.Thread", "threading.Timer", "atexit.register", "watchfiles.*",
+    "datetime.datetime.now", "datetime.datetime.today", "datetime.date.today", "datetime.datetime.fromtimestamp", "datetime.datetime.astimezone", "time.time", "time.localtime", "time.strftime", "time.mktime", "time.monotonic", "time.perf_counter", "zoneinfo.ZoneInfo", "signal.?*", "multiprocessing.?*", "concurrent.futures.?*", "threading.Thread", "threading.Timer", "atexit.register", "watchfiles.?*",
 ]
