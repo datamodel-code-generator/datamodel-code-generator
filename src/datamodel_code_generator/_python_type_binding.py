@@ -13,6 +13,7 @@ from datamodel_code_generator._python_type_annotation import (
     PythonTypeName,
     PythonTypeRuntimeSymbol,
     iter_python_type_expr_built_leaves,
+    literal_values_beside_none,
     rewrite_python_type_expr,
 )
 from datamodel_code_generator.imports import _import_key
@@ -73,6 +74,10 @@ class BoundPythonType:
             return isinstance(leaf, PythonTypeEllipsis)
 
         return not all(known(leaf) for leaf in iter_python_type_expr_built_leaves(self.expression))
+
+    def literal_values_beside_none(self) -> tuple[object, ...] | None:
+        """Return the values other than None of the ``Literal`` the annotation is, where it holds None beside them."""
+        return literal_values_beside_none(self.expression)
 
     def builtin_name(self) -> str | None:
         """Return the name of the builtin the annotation is, written bare (``float``) or bound (``builtins.float``)."""

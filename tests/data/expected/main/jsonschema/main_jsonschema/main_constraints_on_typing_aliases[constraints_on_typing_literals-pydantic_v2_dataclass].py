@@ -13,6 +13,9 @@ from typing_extensions import Literal as Literal_1
 @dataclass
 class ConstraintsOnTypingLiterals:
     mixed_values: Literal['a', 1]
+    numbers_with_none: Literal[1, 2, None]
+    short_with_none: Literal['a', 'b', None]
+    union_with_none: Literal[1, 2, None] | None
     strings_on_integer: Literal['a', 'bb'] = Field(..., min_length=2)
     integers_on_string: Literal[1, 2, 3] = Field(..., multiple_of=2)
     integer_bound_on_string: Literal[1, 2, 3] = Field(..., ge=2)

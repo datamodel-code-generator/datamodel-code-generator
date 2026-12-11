@@ -10,7 +10,10 @@
     "string_unions",
     "mixed_values",
     "strings_with_none",
-    "nested_strings"
+    "nested_strings",
+    "numbers_with_none",
+    "short_with_none",
+    "union_with_none"
   ],
   "properties": {
     "strings_on_integer": {
@@ -52,6 +55,21 @@
       "type": "integer",
       "x-python-type": "typing.Literal[typing.Literal[\"a\", \"bb\"], \"ccc\"]",
       "minLength": 2
+    },
+    "numbers_with_none": {
+      "type": "integer",
+      "x-python-type": "typing.Literal[1, 2, None]",
+      "minimum": 1
+    },
+    "short_with_none": {
+      "type": "string",
+      "x-python-type": "typing.Literal[\"a\", \"b\", None]",
+      "maxLength": 3
+    },
+    "union_with_none": {
+      "anyOf": [{"type": "integer"}, {"type": "null"}],
+      "x-python-type": "typing.Literal[1, 2, None]",
+      "minimum": 2
     }
   }
 }

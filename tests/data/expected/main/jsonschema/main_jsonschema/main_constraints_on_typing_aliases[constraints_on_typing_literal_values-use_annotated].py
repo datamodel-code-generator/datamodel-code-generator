@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from http import HTTPStatus
 from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
@@ -14,3 +15,6 @@ class ConstraintsOnTypingLiteralValues(BaseModel):
     booleans_on_string: Literal[True, False]
     boolean_on_string: Literal[True]
     bytes_on_integer: Annotated[Literal[b'a', b'bb'] | None, Field(min_length=2)] = None
+    members_with_none: Annotated[Literal[HTTPStatus.OK, None] | None, Field(ge=300)] = (
+        None
+    )

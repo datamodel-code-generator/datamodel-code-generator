@@ -225,19 +225,26 @@ def _carried_constraint_keywords(data_type: DataType) -> frozenset[str]:
     return data_type._consumed_constraints.union(*(member._consumed_constraints for member in data_type.data_types))
 
 
-def _enforcing_leaves(data_type: DataType) -> Iterator[tuple[str | None, Sequence[object]]]:
+def _enforcing_leaves(data_type: DataType) -> Iterator[tuple[str | None, Sequence[object], bool]]:
     """Yield each type a value of a type validates as but ``None``, as ``enforced_keywords`` reads it.
 
     A union yields its members' leaves, a container its own leaf without a class name, the ``Literal`` of a const
-    or an enum its values and another type its class name.
+    or an enum its values, a written ``Literal`` that holds None (an ``x-python-type``) its other values
+    (``BoundPythonType.literal_values_beside_none``), marked as holding None, and another type its class name.
     """
     if data_type in CONTAINERS.without("legacy-abstract-containers-as-unions"):
-        yield None, ()
+        yield None, (), False
     elif members := [member for member in data_type.data_types if not _is_plain_none(member)]:
         for member in members:
             yield from _enforcing_leaves(member)
+    elif _is_value_literal(data_type):
+        yield None, data_type.literals, False
+    elif (python_type := data_type.python_type) is not None and (
+        values := python_type.literal_values_beside_none()
+    ) is not None:
+        yield None, values, True
     else:
-        yield (None, data_type.literals) if _is_value_literal(data_type) else (data_type.type, ())
+        yield data_type.type, (), False
 
 
 def can_hold_array(data_type: DataType, *, models: bool) -> bool:
@@ -680,11 +687,11 @@ def union_sibling_constraints(obj: JsonSchemaObject, constraints: object) -> dic
 
 
 def _field_holds_literal(parser: ValueKeywordsHost, data_type: DataType | None) -> bool:
-    """Return whether a field types its values as a ``Literal`` that no literal check narrowed."""
+    """Return whether a field types its values as a const or enum ``Literal`` that no literal check narrowed."""
     return (
         data_type is not None
         and not parser.checks_literal_values
-        and all(literals for _, literals in _enforcing_leaves(data_type))
+        and all(literals and not written for _, literals, written in _enforcing_leaves(data_type))
     )
 
 
@@ -895,8 +902,9 @@ def literals_drop_constraints(parser: ValueKeywordsHost, obj: JsonSchemaObject) 
 def type_enforced_keywords(parser: ValueKeywordsHost, obj: JsonSchemaObject, data_type: DataType) -> frozenset[str]:
     """Return the keywords of a schema that the type of its field enforces itself, which the field leaves out.
 
-    The keywords the type consumed (``_carried_constraint_keywords``), and under ``--omit-redundant-constraints``
-    also those it enforces by its class or its literal values (``enforced_keywords``).
+    The keywords the type consumed (``_carried_constraint_keywords``), and those it enforces by its class or its
+    literal values (``enforced_keywords``): under ``--omit-redundant-constraints``, and for a written ``Literal`` that
+    holds None whatever the options.
     """
     return _carried_constraint_keywords(data_type) | enforced_keywords(
         parser.data_type_manager.constraint_options,

@@ -186,7 +186,10 @@ models and `int | str` does not; `msgspec` writes no type-dependent keyword (num
 array) on an `x-python-type` union. A `Literal` is read like a union of the types of its values (`str`, `bytes`, `int`,
 `float` or `bool`, with the values of a nested `Literal` and without `None`), so `Literal[1, 2.5]` and
 `Literal[1, None]` keep the number keywords in Pydantic models, while `Literal["a", 1]` and `Literal[True, False]` keep
-none; `msgspec` accepts no constraint on a `Literal`. Custom templates receive the same values as the built-in ones.
+none; `msgspec` accepts no constraint on a `Literal`. Pydantic checks a keyword beside a `Literal` that holds `None` on
+`None` too, which raises `TypeError`, so such a `Literal` keeps only the keywords one of its other values fails:
+`Literal[1, 2, None]` with `minimum: 1` is written without `ge=1`, and `Literal[0, 1, None]` keeps it. Custom templates
+receive the same values as the built-in ones.
 
 A named schema whose `allOf` merges into one scalar type, such as
 `{"allOf": [{"type": "string", "format": "duration"}, {"minimum": 0}]}`, is a root model of that type and follows the

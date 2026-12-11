@@ -18,3 +18,6 @@ class ConstraintsOnTypingLiterals(Struct):
     mixed_values: Literal['a', 1]
     strings_with_none: Literal['a', 'bb', None]
     nested_strings: Literal[Literal['a', 'bb'], 'ccc']
+    numbers_with_none: Literal[1, 2, None]
+    short_with_none: Literal['a', 'b', None]
+    union_with_none: Literal[1, 2, None] | None

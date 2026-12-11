@@ -539,6 +539,26 @@ def literal_values(arguments: tuple[PythonTypeExpr, ...]) -> Iterator[PythonType
             yield argument
 
 
+def literal_values_beside_none(expression: PythonTypeExpr) -> tuple[object, ...] | None:
+    """Return the values other than None of the ``Literal`` an expression is, where it holds None beside them.
+
+    None for another expression, for a ``Literal`` without None or of None alone, and for one with a value that is no
+    constant, such as an enum member. A nested ``Literal`` gives its values (``literal_values``).
+    """
+    if not is_literal_python_type_expr(expression):
+        return None
+    values: list[object] = []
+    holds_none = False
+    for argument in literal_values(expression.arguments):
+        if isinstance(argument, PythonTypeLiteralValue) and argument.value is not None:
+            values.append(argument.value)
+        elif isinstance(argument, PythonTypeLiteralValue) or argument == python_type_name("None"):
+            holds_none = True
+        else:
+            return None
+    return tuple(values) if holds_none and values else None
+
+
 def _annotation_metadata(expression: PythonTypeExpr) -> tuple[PythonTypeExpr, ...]:
     """Return the metadata of an ``Annotated`` type, which no value of the type is read from; empty for other nodes.
 
@@ -689,6 +709,7 @@ __all__ = [
     "iter_union_choices",
     "literal_values",
     "literal_values_as_text",
+    "literal_values_beside_none",
     "parse_python_type_annotation",
     "python_type_expr_arguments",
     "python_type_expr_base_name",
