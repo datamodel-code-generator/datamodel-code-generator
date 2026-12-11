@@ -126,7 +126,7 @@ import sys
 import tempfile
 import threading
 import time
-from collections import Counter
+from collections import Counter, deque
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
@@ -135,7 +135,7 @@ from typing import TYPE_CHECKING, Any, Final, TypedDict
 import tomllib
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Sequence
+    from collections.abc import Callable, Generator, Iterable, Sequence
 
     from scripts._change_records import CellSelector, Record
 
@@ -185,6 +185,11 @@ from scripts._change_records import (  # ruff: ignore[module-import-not-at-top-o
 )
 
 SIGNATURE_SCRIPT = Path(__file__).with_name("_behaviour_signature.py")
+SIGNATURE_BASE_MEMORY = 200 << 20
+"""Peak memory of signing a small output: at most 0.16 GB measured for outputs up to 215 KB (#7984)."""
+SIGNATURE_MEMORY_PER_BYTE = 3300
+"""Peak memory of a signature per byte of the Python it imports, the largest ratio measured (#7984): the GitHub API
+schema's models (tests/data/graphql/github-api.graphql, 1.5 MB) take 4.8 GB to import, every smaller output less."""
 DEFAULT_ALLOWLIST = Path(__file__).with_name("behaviour_diff_allowlist.toml")
 MIGRATION_DATA = ROOT / "docs" / "data" / "migration"
 FIXTURE_DIRS = (
@@ -1163,20 +1168,70 @@ def signature_of(python: Path, timeout: int, target: Path, backend: str, payload
     return _signed(python, timeout, target, [backend, *([str(payloads)] if payloads else [])])
 
 
+class SignatureMemory:
+    """Keep the memory of the signatures running at once within half of the machine's.
+
+    The other half is left to the gate and its generation workers (no budget where Python cannot tell the machine's
+    memory, on Windows). A signature holds the estimate of its peak (`signature_memory`) while it runs, so `-j`
+    signatures of large outputs do not run out of memory together; one larger than the budget runs alone. Signatures
+    start in the order they asked, so a large one is not passed over by small ones.
+    """
+
+    def __init__(self) -> None:
+        pages = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") if hasattr(os, "sysconf") else 0
+        self.total = pages // 2 or sys.maxsize
+        self.held = 0
+        self.waiting: deque[object] = deque()
+        self.changed = threading.Condition()
+
+    @contextlib.contextmanager
+    def hold(self, size: int) -> Generator[None, None, None]:
+        """Wait until `size` fits beside the signatures running and every earlier one started, then hold it."""
+        size, turn = min(size, self.total), object()
+        with self.changed:
+            self.waiting.append(turn)
+            try:
+                self.changed.wait_for(lambda: self.waiting[0] is turn and self.held + size <= self.total)
+            finally:
+                self.waiting.remove(turn)
+                self.changed.notify_all()
+            self.held += size
+        try:
+            yield
+        finally:
+            with self.changed:
+                self.held -= size
+                self.changed.notify_all()
+
+
+SIGNATURES = SignatureMemory()
+"""The one budget of every signature this process starts."""
+
+
+def signature_memory(target: Path) -> int:
+    """Return the estimated peak memory of signing `target` (a module, or a directory of packages) by its size."""
+    files = target.rglob("*.py") if target.is_dir() else [target]
+    return SIGNATURE_BASE_MEMORY + SIGNATURE_MEMORY_PER_BYTE * sum(file.stat().st_size for file in files)
+
+
 def _signed(python: Path, timeout: int, target: Path, arguments: list[str]) -> dict[str, object]:
-    """Run `scripts/_behaviour_signature.py` on `target` with `arguments` in a fresh process of `python`."""
+    """Run `scripts/_behaviour_signature.py` on `target` with `arguments` in a fresh process of `python`.
+
+    It runs once its memory fits the budget of the signatures running at once (`SignatureMemory`).
+    """
     env = {k: v for k, v in os.environ.items() if not k.startswith("DATAMODEL_CODE_GENERATOR")}
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     try:
-        result = subprocess.run(
-            [str(python), "-I", str(SIGNATURE_SCRIPT), str(target), *arguments],
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-            cwd=target.parent,
-            env=env,
-            check=False,
-        )
+        with SIGNATURES.hold(signature_memory(target)):
+            result = subprocess.run(
+                [str(python), "-I", str(SIGNATURE_SCRIPT), str(target), *arguments],
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                cwd=target.parent,
+                env=env,
+                check=False,
+            )
     except subprocess.TimeoutExpired:
         return {"import_error": f"signature timed out after {timeout}s", SIGNATURE_FAILED: True}
     try:
