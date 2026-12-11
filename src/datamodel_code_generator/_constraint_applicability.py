@@ -652,28 +652,28 @@ def property_consumed_keywords(
 
 def enforced_keywords(
     options: ConstraintOptions,
-    leaves: Iterable[tuple[str | None, Sequence[object], bool]],
+    leaves: Iterable[tuple[str | None, Sequence[object]]],
     constraints: Mapping[str, float | str],
     zero_bound_classes: Mapping[str, tuple[str, ...]],
 ) -> frozenset[str]:
     """Return the keywords of a schema that its field's type enforces itself, which the field leaves out.
 
     ``leaves`` gives each type a value of the field's type validates as, but ``None``: its class name (None for a
-    container), the values of its ``Literal`` (empty for another type) and whether it is a ``Literal`` that holds None
-    beside those values. Every leaf must enforce a keyword: a zero-bound class its bound, a ``Literal`` each keyword of
-    ``constraints`` all its values meet (``literal_met_keywords``). Only under ``omit_redundant_constraints``, but
-    where every leaf is a ``Literal`` that holds None: Pydantic checks a keyword beside such a ``Literal`` on None too,
-    which raises ``TypeError``, so the keywords its values meet leave the field whatever the options.
+    container) and the values of its ``Literal`` (empty for another type). Every leaf must enforce a keyword: a
+    zero-bound class its bound, a ``Literal`` each keyword of ``constraints`` all its values meet
+    (``literal_met_keywords``, which None meets). Only under ``omit_redundant_constraints``, but where every leaf is a
+    ``Literal`` that holds None: Pydantic checks a keyword beside such a ``Literal`` on None too, which raises
+    ``TypeError``, so the keywords its other values meet leave the field whatever the options.
     """
     leaves = tuple(leaves)
-    if not (options.omit_redundant_constraints or all(holds_none for *_, holds_none in leaves)):
+    if not (options.omit_redundant_constraints or all(None in values for _, values in leaves)):
         return NO_KEYWORDS
     return frozenset.intersection(
         *(
             literal_met_keywords(values, constraints)
             if values
             else frozenset(_class_keywords(zero_bound_classes, type_name))
-            for type_name, values, _ in leaves
+            for type_name, values in leaves
         )
     )
 

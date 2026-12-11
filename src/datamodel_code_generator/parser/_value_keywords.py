@@ -225,26 +225,26 @@ def _carried_constraint_keywords(data_type: DataType) -> frozenset[str]:
     return data_type._consumed_constraints.union(*(member._consumed_constraints for member in data_type.data_types))
 
 
-def _enforcing_leaves(data_type: DataType) -> Iterator[tuple[str | None, Sequence[object], bool]]:
+def _enforcing_leaves(data_type: DataType) -> Iterator[tuple[str | None, Sequence[object]]]:
     """Yield each type a value of a type validates as but ``None``, as ``enforced_keywords`` reads it.
 
     A union yields its members' leaves, a container its own leaf without a class name, the ``Literal`` of a const
-    or an enum its values, a written ``Literal`` that holds None (an ``x-python-type``) its other values
-    (``BoundPythonType.literal_values_beside_none``), marked as holding None, and another type its class name.
+    or an enum its values, a written ``Literal`` that holds None beside other values (an ``x-python-type``) all its
+    values, None last (``BoundPythonType.literal_values_beside_none``), and another type its class name.
     """
     if data_type in CONTAINERS.without("legacy-abstract-containers-as-unions"):
-        yield None, (), False
+        yield None, ()
     elif members := [member for member in data_type.data_types if not _is_plain_none(member)]:
         for member in members:
             yield from _enforcing_leaves(member)
     elif _is_value_literal(data_type):
-        yield None, data_type.literals, False
+        yield None, data_type.literals
     elif (python_type := data_type.python_type) is not None and (
         values := python_type.literal_values_beside_none()
     ) is not None:
-        yield None, values, True
+        yield None, (*values, None)
     else:
-        yield data_type.type, (), False
+        yield data_type.type, ()
 
 
 def can_hold_array(data_type: DataType, *, models: bool) -> bool:
@@ -687,11 +687,14 @@ def union_sibling_constraints(obj: JsonSchemaObject, constraints: object) -> dic
 
 
 def _field_holds_literal(parser: ValueKeywordsHost, data_type: DataType | None) -> bool:
-    """Return whether a field types its values as a const or enum ``Literal`` that no literal check narrowed."""
+    """Return whether a field types its values as a const or enum ``Literal`` that no literal check narrowed.
+
+    A written ``Literal`` that holds None is none of them.
+    """
     return (
         data_type is not None
         and not parser.checks_literal_values
-        and all(literals and not written for _, literals, written in _enforcing_leaves(data_type))
+        and all(literals and None not in literals for _, literals in _enforcing_leaves(data_type))
     )
 
 
