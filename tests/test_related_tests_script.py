@@ -774,6 +774,10 @@ MAP_CASES: dict[str, tuple[dict[str, str | None], int]] = {
         {SPACED: SPACED_AT_MAP.replace("\n\n    #", "\n\n    total += 1\n    #")},
         2000,
     ),
+    "module-level-line-then-a-body-line": (
+        {MAPPED: MAPPED_AT_BASE.replace("LIMIT = 1", "LIMIT = 2").replace("value + LIMIT", "value - LIMIT")},
+        3,
+    ),
     "file-the-base-lacks": ({LATER: "value = 2\n"}, 2000),
     "read-path": ({"tests/data/mapped.json": "[]\n"}, 2000),
     "added-path-in-a-listed-directory": ({"tests/data/mapped/new.json": "{}\n"}, 2000),
@@ -894,10 +898,11 @@ def test_related_tests_map_adds_the_tests_that_ran_the_change(
 
     A changed body line selects the tests that ran its statement, a changed header or a body line no statement holds
     (around an insertion) the tests that ran the function's body, a module-level line or a line the map's commit wrote
-    otherwise every test of the file; a changed path its readers, an added one the listers of its directory. A file
-    the base or the map's commit cannot parse selects every test of the file. A test the head deleted is left out, its
-    environment too; a method a class with a base may inherit is kept, and so is a class nested in one. An env-only
-    test adds its environment, a unit selecting more than the cap is dropped and named.
+    otherwise every test of the file, beside the units of the other changed lines; a changed path its readers, an
+    added one the listers of its directory. A file the base or the map's commit cannot parse selects every test of the
+    file. A test the head deleted is left out, its environment too; a method a class with a base may inherit is kept,
+    and so is a class nested in one. An env-only test adds its environment, a unit selecting more than the cap is
+    dropped and named.
     """
     head, cap = MAP_CASES[case]
     monkeypatch.setattr(related_tests, "MAP_CAP", cap)

@@ -815,9 +815,11 @@ class DependencyMap:
 def _python_units(
     root: Path, left: str, head: str | None, path: str, depmap: DependencyMap
 ) -> list[tuple[str, set[int]]]:
-    """Return the units a changed Python file selects through the map: one per changed line, or the whole file.
+    """Return the units a changed Python file selects through the map: one per changed line, and the whole file once.
 
-    A file one side lacks, or whose base or map-commit source the source model cannot read, selects the whole file.
+    A file one side lacks, or whose base or map-commit source the source model cannot read, selects the whole file
+    alone. A changed line only the whole file answers adds the whole file once, beside the units of the other lines,
+    which keep their own tests.
     """
     if not (sets := depmap.sets(path)):
         return []
@@ -829,11 +831,13 @@ def _python_units(
     old, new = _Layout(old_model), _Layout(new_model)
     move = _mover(_hunks(root, left, depmap.commit, path))
     units: list[tuple[str, set[int]]] = []
+    needs_whole = False
     for line in sorted(_pre_image(_hunks(root, left, head, path))):
         if (bits := old.bits(line, move, new)) is None:
-            return [*units, whole]
+            needs_whole = True
+            continue
         units.append((path, {test for lines, tests in sets if lines & bits for test in tests}))
-    return units
+    return [*units, whole] if needs_whole else units
 
 
 def _map_units(root: Path, left: str, head: str | None, depmap: DependencyMap) -> list[tuple[str, set[int]]]:
