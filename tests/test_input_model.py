@@ -9,7 +9,7 @@ import sys
 import types
 from argparse import Namespace
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from threading import Event
 from typing import TYPE_CHECKING, Any, get_args, get_origin, get_type_hints
@@ -1404,18 +1404,24 @@ def test_input_model_typed_root_python_types_option(
     A union keeps the branch Pydantic's standard JSON Schema drops (``int | Callable``) and ``type[int]`` is written
     as such, in the root and in the classes it holds, on the reuse path too. A root that already took the generation
     of a Pydantic model (``failing-root``) is written as without the option. Each case writes its output twice, with the
-    option and without it, which the stored outputs compare. The input module is written for the test.
+    option and without it, which the stored outputs compare. The input module is written for the test. msgspec has no
+    decoder for ``Callable``, so it refuses ``int | Callable``, and the msgspec output warns about it under the option.
     """
     monkeypatch.chdir(tmp_path)
     monkeypatch.delitem(sys.modules, "typed_roots", raising=False)
     (tmp_path / "typed_roots.py").write_text(_TYPED_ROOTS, encoding="utf-8")
     for name, option in (("released", []), ("option", ["--keep-typed-input-model-root-python-types"])):
-        run_input_model_and_assert(
-            input_model=f"typed_roots:{root}",
-            output_path=tmp_path / f"{name}.py",
-            extra_args=[*extra_args, *option, "--disable-timestamp", "--formatters", "builtin"],
-            name=name,
-        )
+        with (
+            pytest.warns(UserWarning, match=r"msgspec cannot decode the union WorkingUnion\.value: .* Callable")
+            if option and "msgspec.Struct" in extra_args
+            else nullcontext()
+        ):
+            run_input_model_and_assert(
+                input_model=f"typed_roots:{root}",
+                output_path=tmp_path / f"{name}.py",
+                extra_args=[*extra_args, *option, "--disable-timestamp", "--formatters", "builtin"],
+                name=name,
+            )
 
 
 def test_input_model_typed_root_callable_defaults(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

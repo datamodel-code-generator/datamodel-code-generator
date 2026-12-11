@@ -405,6 +405,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
         core="`types.py:_is_plain_none`",
         callers=(
             Caller("parser/_field_copies.py"),
+            Caller("parser/_passes/imports.py"),
             Caller("parser/_value_keywords.py"),
         ),
         unrouted=(

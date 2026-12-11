@@ -2390,6 +2390,22 @@ def _type_manager_writes_import(path: str, known_imports: Iterable[ModuleType]) 
     return not path or any(path in _import_paths(module) for module in known_imports)
 
 
+def _leaf_type_path(data_type: DataType) -> str:
+    """Return the path that names the class of a type no annotation types: the path its import names, else its name."""
+    return _import_path(import_) if (import_ := data_type.import_) and import_.from_ else data_type.type or ""
+
+
+def _known_type_path(path: str, target_version: tuple[int, int], known_imports: Iterable[ModuleType]) -> bool:
+    """Return whether the generator knows the type at a classifying path.
+
+    It does for a type its type manager writes the import of itself (``_type_manager_writes_import``), a Python
+    builtin and a standard-library type of the import registry that the target has.
+    """
+    from datamodel_code_generator._python_type_import_registry import is_known_python_type_path  # noqa: PLC0415
+
+    return _type_manager_writes_import(path, known_imports) or is_known_python_type_path(path, target_version)
+
+
 def _standard_library_path(path: str, target_version: tuple[int, int]) -> bool:
     """Return whether ``path`` names a class of a standard-library module of the target (``module.Class``)."""
     module, dot, _ = path.partition(".")
@@ -2984,9 +3000,8 @@ class DataTypeManager(ABC):
                 counts_keys=counts_keys,
             )
         if node.python_type is None:
-            import_ = node.import_
             return cls.type_constraint_keywords(
-                _import_path(import_) if import_ and import_.from_ else node.type or "",
+                _leaf_type_path(node),
                 target_version,
                 number_values=number_values,
                 target_model_version=target_model_version,
@@ -3170,15 +3185,10 @@ class DataTypeManager(ABC):
             )
         ) is not None:
             return keywords
-        if _type_manager_writes_import(path, cls.KNOWN_TYPE_IMPORTS) or (
-            cls._LISTS_STANDARD_TYPES and _standard_library_path(path, target_version)
-        ):
-            return _applicability.unlisted_type_keywords(known=True)
-        from datamodel_code_generator._python_type_import_registry import (  # noqa: PLC0415
-            is_known_python_type_path,
+        return _applicability.unlisted_type_keywords(
+            known=_known_type_path(path, target_version, cls.KNOWN_TYPE_IMPORTS)
+            or (cls._LISTS_STANDARD_TYPES and _standard_library_path(path, target_version))
         )
-
-        return _applicability.unlisted_type_keywords(known=is_known_python_type_path(path, target_version))
 
     def get_data_type_from_full_path(self, full_path: str, is_custom_type: bool) -> DataType:  # noqa: FBT001
         """Create a DataType from a fully qualified Python path."""

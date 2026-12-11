@@ -1,4 +1,4 @@
-"""msgspec output beside a standard-library class msgspec does not constrain (#7870)."""
+"""msgspec output beside a standard-library class msgspec does not constrain (#7870) or decode in a union (#7860)."""
 
 from __future__ import annotations
 
@@ -41,7 +41,9 @@ def test_msgspec_meta_on_standard_classes(output_file: Path, monkeypatch: pytest
     written as ``Annotated[<class>, Meta(...)]``, which msgspec refuses when a decoder is built, so every decode
     failed. Each is now written without the keyword, with the warning a known class gets. ``Limit`` stays an alias
     under the standard preset, which collapses root models, as the constraint on it kept it named before.
-    ``typing.Text`` and ``int`` keep their keywords, which msgspec checks.
+    ``typing.Text`` and ``int`` keep their keywords, which msgspec checks. Only the ``Meta`` the field writes leaves
+    the keyword out, not the type manager every output shares: there the field's constraints split by kind would drop
+    a keyword of another kind silently, and the standard preset would then inline ``Limit``, whose import breaks.
     """
     monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", raising=False)
     with warnings.catch_warnings(record=True) as recorded:
@@ -61,6 +63,66 @@ def test_msgspec_meta_on_standard_classes(output_file: Path, monkeypatch: pytest
         verdicts = "".join(f"{label}: {_verdict(decoder, document)}\n" for label, document in META_DOCUMENTS)
         verdicts += f"alias Limit: {'written' if hasattr(sys.modules[META_MODULE], 'Limit') else 'missing'}\n"
     assert_output(verdicts, name="payloads")
+
+
+UNION_MODULE = "msgspec_unions_of_standard_classes_model"
+UNION_MODELS = (
+    "PathOrInt",
+    "PathIntOrNull",
+    "PathOrAddress",
+    "PathItems",
+    "PathOrPoint",
+    "OrderedOrInt",
+    "PathAnnotation",
+    "MomentAnnotation",
+    "MappingAnnotation",
+    "PathOrNull",
+    "PathListOrInt",
+    "StatusOrText",
+    "AliasOrText",
+    "FractionOrInt",
+    "LoggerOrInt",
+)
+
+
+def test_msgspec_unions_of_standard_classes(output_file: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Warn about a union msgspec refuses because it holds a standard-library class msgspec has no decoder for.
+
+    msgspec holds such a class (``Path``, the ``ipaddress`` classes, ``OrderedDict``) in a union only beside None, so
+    ``Path | int``, ``Path | IPv4Address``, ``Path`` beside a Struct, in a list, through a type alias or written as the
+    ``x-python-type`` annotation ``pathlib.Path | int`` raised TypeError when a decoder was built, with no warning.
+    Each now warns; the annotation ``str | datetime.datetime`` warns like the same union written in the schema.
+    ``Path | None``, ``list[Path] | int``, the annotation ``typing.Dict[str, int] | int``, the Enum ``HTTPStatus | str``
+    and a user alias of int beside str build and stay unwarned. ``Fraction`` and ``Logger`` are classes the generator
+    does not know, like a user's class, so their unions stay unwarned although msgspec refuses them too.
+    """
+    monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", raising=False)
+    with warnings.catch_warnings(record=True) as recorded:
+        warnings.simplefilter("always", UserWarning)
+        run_main_and_assert(
+            input_path=JSON_SCHEMA_DATA_PATH / "msgspec_unions_of_standard_classes.json",
+            output_path=output_file,
+            input_file_type="jsonschema",
+            extra_args=[*ARGS, *OPTION_SETS["plain"]],
+        )
+    assert_output(
+        "".join(sorted({f"{record.message}\n" for record in recorded if record.category is UserWarning})),
+        name="warnings",
+    )
+    with _generated_model(output_file, UNION_MODULE, "Unions"):
+        decoders = "".join(
+            f"{name}: {_decoder_build(getattr(sys.modules[UNION_MODULE], name))}\n" for name in UNION_MODELS
+        )
+    assert_output(decoders, name="decoders")
+
+
+def _decoder_build(model: type) -> str:
+    """Return whether msgspec builds a JSON decoder of a model."""
+    try:
+        msgspec.json.Decoder(model)
+    except TypeError:
+        return "refused"
+    return "built"
 
 
 def _construct(type_: type, value: object) -> object:

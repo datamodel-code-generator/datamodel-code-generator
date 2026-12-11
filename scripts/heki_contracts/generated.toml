@@ -1416,7 +1416,7 @@ allowed-callers = ["datamodel_code_generator.model.base:*", "datamodel_code_gene
 [[call-owners]]
 name = "home:types.py:_is_plain_none"
 targets = ["datamodel_code_generator.types._is_plain_none"]
-allowed-callers = ["datamodel_code_generator.parser._field_copies:*", "datamodel_code_generator.parser._value_keywords:*", "datamodel_code_generator.types:*"]
+allowed-callers = ["datamodel_code_generator.parser._field_copies:*", "datamodel_code_generator.parser._passes.imports:*", "datamodel_code_generator.parser._value_keywords:*", "datamodel_code_generator.types:*"]
 
 [[call-owners]]
 name = "home:types.py:render_type_expr +1"
