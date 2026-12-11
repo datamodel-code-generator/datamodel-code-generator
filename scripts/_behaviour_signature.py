@@ -35,7 +35,7 @@ import types
 import typing
 import warnings
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -842,6 +842,121 @@ def _schema_or_none(build: Callable[[], object]) -> object:
         return None
 
 
+def _json_refs(schema: object) -> list[str]:
+    """Return the `$ref`s written in a JSON Schema, without following them, where pydantic's count of them reads them.
+
+    pydantic (`GenerateJsonSchema.get_json_ref_counts`) skips `examples` lists and stops at a dict whose `$ref` is not
+    text (a property named `$ref`).
+    """
+    refs: list[str] = []
+    stack = [schema]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, list):
+            stack.extend(node)
+        elif isinstance(node, dict) and isinstance(ref := node.get("$ref", ""), str):
+            if "$ref" in node:
+                refs.append(ref)
+            stack.extend(value for key, value in node.items() if key != "examples" or not isinstance(value, list))
+    return refs
+
+
+def _refs_reaching(edges: dict[str, list[str]], targets: set[str]) -> set[str]:
+    """Return the refs of `edges` from which one of `targets` is reached in one step or more."""
+    backward: dict[str, list[str]] = {}
+    for ref, refs in edges.items():
+        for target in refs:
+            backward.setdefault(target, []).append(ref)
+    reaching: set[str] = set()
+    stack = [ref for target in targets for ref in backward.get(target, [])]
+    while stack:
+        if (ref := stack.pop()) not in reaching:
+            reaching.add(ref)
+            stack.extend(backward.get(ref, []))
+    return reaching
+
+
+def _on_cycles(edges: dict[str, list[str]]) -> set[str]:
+    """Return the refs of `edges` that reach themselves (Tarjan's strongly connected components, without recursion)."""
+    index: dict[str, int] = {}
+    low: dict[str, int] = {}
+    stack: list[str] = []
+    on_stack: set[str] = set()
+    cyclic: set[str] = set()
+    for start, first in edges.items():
+        if start in index:
+            continue
+        index[start] = low[start] = len(index)
+        stack.append(start)
+        on_stack.add(start)
+        work = [(start, iter(first))]
+        while work:
+            ref, children = work[-1]
+            for child in children:
+                if child not in index:
+                    index[child] = low[child] = len(index)
+                    stack.append(child)
+                    on_stack.add(child)
+                    work.append((child, iter(edges[child])))
+                    break
+                if child in on_stack:
+                    low[ref] = min(low[ref], index[child])
+            else:
+                work.pop()
+                if work:
+                    low[work[-1][0]] = min(low[work[-1][0]], low[ref])
+                if low[ref] == index[ref]:
+                    at = stack.index(ref)
+                    component = stack[at:]
+                    del stack[at:]
+                    on_stack.difference_update(component)
+                    if len(component) > 1 or ref in edges[ref]:
+                        cyclic.update(component)
+    return cyclic
+
+
+def _own_schemas(
+    names: list[str],
+    shared: Callable[[], tuple[dict[str, object], dict[str, object]]],
+    own: Callable[[str], object],
+    *,
+    unpacks: bool,
+) -> dict[str, object]:
+    """Return each name's own JSON Schema as `own` builds it (None where it raises), drawn from one shared build.
+
+    `shared` builds the schemas of all names at once with their definitions shared (`$defs`), the same definitions
+    each name's own build writes, so the module costs one build where a build per name is quadratic in it. Each
+    name's schema is its entry with the shared `$defs`; with `unpacks` (pydantic's `generate`) an entry that is only
+    the `$ref` of a definition that does not reach itself is that definition, as pydantic writes it.
+    A name is built on its own where the shared build raises, and where its schema reaches a `$ref` the shared
+    definitions lack: pydantic leaves out a definition invalid for JSON Schema, where the name's own build raises.
+    """
+    try:
+        entries, defs = shared()
+    except Exception:  # ruff: ignore[blind-except] - each name's own build tells which of them fails
+        return {name: _schema_or_none(functools.partial(own, name)) for name in names}
+    root = {"$defs": defs}
+    edges: dict[str, list[str]] = {}
+    stack = [ref for entry in entries.values() for ref in _json_refs(entry)]
+    while stack:
+        if (ref := stack.pop()) not in edges:
+            edges[ref] = _json_refs(target) if isinstance(target := _ref_target(ref, root), dict) else []
+            stack.extend(edges[ref])
+    missing = {ref for ref in edges if not isinstance(_ref_target(ref, root), dict)}
+    broken = missing | _refs_reaching(edges, missing)
+    recursive = _on_cycles(edges)
+    schemas: dict[str, object] = {}
+    for name in names:
+        entry = entries[name]
+        if not broken.isdisjoint(_json_refs(entry)):
+            schemas[name] = _schema_or_none(functools.partial(own, name))
+            continue
+        if unpacks and isinstance(entry, dict) and entry.keys() == {"$ref"} and entry["$ref"] not in recursive:
+            entry = _ref_target(entry["$ref"], root)
+        schemas[name] = {**entry, "$defs": defs} if isinstance(entry, dict) and defs else entry
+    return schemas
+
+
 def _usability(
     module: types.ModuleType, items: dict[str, Any], output_model_type: str
 ) -> tuple[str, dict[str, str], dict[str, str]]:
@@ -851,10 +966,10 @@ def _usability(
     constraints only while validating, e.g. `min_length` on a UUID raises TypeError on every value.
     """
     results: dict[str, str] = {}
-    probes: dict[str, str] = {}
     if output_model_type == "msgspec.Struct":
         import msgspec  # ruff: ignore[import-outside-top-level]
 
+        types_: dict[str, object] = {}
         for name, item in items.items():
             obj = module.__dict__[name]
             if item["kind"] not in {"msgspec.Struct", "alias"} or (
@@ -867,26 +982,43 @@ def _usability(
                 results[name] = _short_error(exc)
                 continue
             results[name] = "ok"
-            probes[name] = _probe(
-                functools.partial(msgspec.convert, type=obj),
-                (msgspec.ValidationError,),
-                _schema_or_none(functools.partial(msgspec.json.schema, obj)),
-            )
+            types_[name] = obj
+
+        def components() -> tuple[dict[str, object], dict[str, object]]:
+            schemas, defs = msgspec.json.schema_components(types_.values())
+            return dict(zip(types_, schemas, strict=True)), defs
+
+        schemas = _own_schemas(list(types_), components, lambda name: msgspec.json.schema(types_[name]), unpacks=False)
+        probes = {
+            name: _probe(functools.partial(msgspec.convert, type=obj), (msgspec.ValidationError,), schemas[name])
+            for name, obj in types_.items()
+        }
         return "decoders", results, probes
     import pydantic  # ruff: ignore[import-outside-top-level]
 
+    adapters: dict[str, pydantic.TypeAdapter[Any]] = {}
     for name, item in items.items():
         if item["kind"] not in ADAPTED_KINDS:
             continue
         try:
-            adapter = pydantic.TypeAdapter(module.__dict__[name])
+            adapters[name] = pydantic.TypeAdapter(module.__dict__[name])
         except Exception as exc:  # ruff: ignore[blind-except] - the failure is the result
             results[name] = _short_error(exc)
             continue
         results[name] = "ok"
-        probes[name] = _probe(
-            adapter.validate_python, (pydantic.ValidationError,), _schema_or_none(adapter.json_schema)
-        )
+
+    def definitions() -> tuple[dict[str, object], dict[str, object]]:
+        inputs: list[tuple[str, Literal["validation"], pydantic.TypeAdapter[Any]]] = [
+            (name, "validation", adapter) for name, adapter in adapters.items()
+        ]
+        entries, shared = pydantic.TypeAdapter.json_schemas(inputs)
+        return {name: entries[name, "validation"] for name in adapters}, shared.get("$defs", {})
+
+    schemas = _own_schemas(list(adapters), definitions, lambda name: adapters[name].json_schema(), unpacks=True)
+    probes = {
+        name: _probe(adapter.validate_python, (pydantic.ValidationError,), schemas[name])
+        for name, adapter in adapters.items()
+    }
     return "adapters", results, probes
 
 

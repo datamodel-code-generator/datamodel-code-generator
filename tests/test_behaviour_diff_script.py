@@ -942,6 +942,76 @@ def test_families_key_refuses_another_value(tmp_path: Path) -> None:
     assert_output(f"{refused.value}\n".replace(str(path), "<allowlist>"))
 
 
+SHARED_SCHEMA_SHAPES = (
+    "from __future__ import annotations\n"
+    "import dataclasses\n"
+    "from typing import Annotated, Callable, Literal, Optional, Union\n"
+    "from typing_extensions import TypedDict\n"
+    "from uuid import UUID\n"
+    "from pydantic import BaseModel, Field, RootModel\n"
+    "class Node(BaseModel):\n"
+    "    value: int = Field(ge=3)\n"
+    "    children: list[Node] = []\n"
+    "class Leaf(BaseModel):\n"
+    "    name: str = Field(min_length=2)\n"
+    "    when: Optional[UUID] = Field(None, min_length=36)\n"
+    "class Holder(BaseModel):\n"
+    "    node: Node\n"
+    "    leaf: Leaf\n"
+    "class Bad(BaseModel):\n"
+    "    call: Callable[[], int]\n"
+    "    again: Optional[Bad] = None\n"
+    "class Pets(RootModel[list[Leaf]]):\n"
+    "    root: list[Leaf]\n"
+    "class Wrap(RootModel[Holder]):\n"
+    "    root: Holder\n"
+    "class Cat(BaseModel):\n"
+    "    kind: Literal['cat']\n"
+    "class Dog(BaseModel):\n"
+    "    kind: Literal['dog']\n"
+    "Pet = Annotated[Union[Cat, Dog], Field(discriminator='kind')]\n"
+    "LeafAlias = Leaf\n"
+    "IntOrBad = Union[int, Bad]\n"
+    "class HoldsBad(BaseModel):\n"
+    "    inner: Union[int, Bad] = 0\n"
+    "    other: Union[int, Bad] = 0\n"
+    "IntOrHoldsBad = Union[int, HoldsBad]\n"
+    "class Document(TypedDict):\n"
+    "    leaf: Leaf\n"
+    "    count: int\n"
+    "@dataclasses.dataclass\n"
+    "class Box:\n"
+    "    holder: Holder\n"
+    "class A(BaseModel):\n"
+    "    b: Optional[B] = None\n"
+    "class B(BaseModel):\n"
+    "    a: Optional[A] = None\n"
+    "class C(BaseModel):\n"
+    "    a: A\n"
+    "class Deep3(BaseModel):\n"
+    "    xs: list[int]\n"
+    "class Deep2(BaseModel):\n"
+    "    deep: Deep3\n"
+    "class Deep1(BaseModel):\n"
+    "    deep: Deep2\n"
+    "class Deep0(BaseModel):\n"
+    "    deep: Deep1\n"
+    "class Loop(BaseModel):\n"
+    "    xs: list[int]\n"
+    "    back: Optional[Loop] = None\n"
+    "Loop.model_rebuild()\n"
+    "Node.model_rebuild()\n"
+    "Bad.model_rebuild()\n"
+    "A.model_rebuild()\n"
+    "B.model_rebuild()\n"
+)
+"""Names whose probe examples come from one schema of the whole module: a model that reaches itself, two that
+reach each other, root models, a discriminated union alias, a TypedDict and a dataclass; `Bad` reaches a definition
+invalid for JSON Schema, so its own schema, `IntOrBad`'s and through `HoldsBad` `IntOrHoldsBad`'s fail while the shared
+one leaves the definition out (their entries there would give 0). `Deep0`'s example reaches the depth limit exactly,
+as its own schema is its definition, and `Loop`'s just passes it, as its own schema refers to its definition: each
+probe changes if the example starts one level off."""
+
 SIGNATURE_CASES: dict[str, tuple[str, dict[str, str], list[dict[str, Any]] | None]] = {
     "alias_none_union": (
         "dataclasses.dataclass",
@@ -1119,6 +1189,32 @@ SIGNATURE_CASES: dict[str, tuple[str, dict[str, str], list[dict[str, Any]] | Non
             {"id": "v1", "payload": {"pair": [True, "b"], "triple": [1.5, "x", False]}},
             {"id": "i0", "payload": {"pair": ["a", 1, 2]}},
         ],
+    ),
+    "probe_examples_from_one_shared_schema": (
+        "pydantic_v2.BaseModel",
+        {"model.py": SHARED_SCHEMA_SHAPES},
+        None,
+    ),
+    "probe_examples_when_the_shared_schema_raises": (
+        "pydantic_v2.BaseModel",
+        {"model.py": SHARED_SCHEMA_SHAPES + "class CallOnly(BaseModel):\n    call: Callable[[], int]\n"},
+        None,
+    ),
+    "msgspec_probe_examples_when_the_shared_schema_raises": (
+        "msgspec.Struct",
+        {
+            "model.py": (
+                "from __future__ import annotations\n"
+                "from typing import Annotated, Optional\n"
+                "from msgspec import Meta, Struct\n"
+                "class Item(Struct):\n"
+                "    code: Annotated[str, Meta(min_length=2)]\n"
+                "    next: Optional[Item] = None\n"
+                "class Anything(Struct):\n"
+                "    value: object\n"
+            )
+        },
+        None,
     ),
     "msgspec_validation_probe": (
         "msgspec.Struct",

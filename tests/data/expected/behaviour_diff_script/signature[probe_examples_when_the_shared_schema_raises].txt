@@ -1,0 +1,504 @@
+{
+  "adapters": {
+    "A": "ok",
+    "B": "ok",
+    "Bad": "ok",
+    "Box": "ok",
+    "C": "ok",
+    "CallOnly": "ok",
+    "Cat": "ok",
+    "Deep0": "ok",
+    "Deep1": "ok",
+    "Deep2": "ok",
+    "Deep3": "ok",
+    "Document": "ok",
+    "Dog": "ok",
+    "Holder": "ok",
+    "HoldsBad": "ok",
+    "IntOrBad": "ok",
+    "IntOrHoldsBad": "ok",
+    "Leaf": "ok",
+    "LeafAlias": "ok",
+    "Loop": "ok",
+    "Node": "ok",
+    "Pet": "ok",
+    "Pets": "ok",
+    "Wrap": "ok"
+  },
+  "items": {
+    "A": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "b": {
+          "alias": null,
+          "ctype": "Union[B, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[B, None]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "B": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "a": {
+          "alias": null,
+          "ctype": "Union[A, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[A, None]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Bad": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "again": {
+          "alias": null,
+          "ctype": "Union[Bad, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Bad, None]",
+          "validation_alias": null
+        },
+        "call": {
+          "alias": null,
+          "ctype": "collections.Callable[[], int]",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "collections.Callable[[], int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Box": {
+      "bases": [],
+      "fields": {
+        "holder": {
+          "alias": null,
+          "ctype": "Holder",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "Holder",
+          "validation_alias": null
+        }
+      },
+      "kind": "dataclass",
+      "positional": [
+        "holder"
+      ]
+    },
+    "C": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "a": {
+          "alias": null,
+          "ctype": "A",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "A",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "CallOnly": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "call": {
+          "alias": null,
+          "ctype": "collections.Callable[[], int]",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "collections.Callable[[], int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Cat": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "kind": {
+          "alias": null,
+          "ctype": "Literal['cat']",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "Literal['cat']",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Deep0": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "deep": {
+          "alias": null,
+          "ctype": "Deep1",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "Deep1",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Deep1": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "deep": {
+          "alias": null,
+          "ctype": "Deep2",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "Deep2",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Deep2": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "deep": {
+          "alias": null,
+          "ctype": "Deep3",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "Deep3",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Deep3": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "xs": {
+          "alias": null,
+          "ctype": "list[int]",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "list[int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Document": {
+      "bases": [],
+      "config": {},
+      "fields": {
+        "count": {
+          "alias": null,
+          "ctype": "int",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "int",
+          "validation_alias": null
+        },
+        "leaf": {
+          "alias": null,
+          "ctype": "Leaf",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "Leaf",
+          "validation_alias": null
+        }
+      },
+      "kind": "TypedDict",
+      "readonly": []
+    },
+    "Dog": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "kind": {
+          "alias": null,
+          "ctype": "Literal['dog']",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "Literal['dog']",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Holder": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "leaf": {
+          "alias": null,
+          "ctype": "Leaf",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "Leaf",
+          "validation_alias": null
+        },
+        "node": {
+          "alias": null,
+          "ctype": "Node",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "Node",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "HoldsBad": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "inner": {
+          "alias": null,
+          "ctype": "Union[Bad, int]",
+          "default": "0",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Bad, int]",
+          "validation_alias": null
+        },
+        "other": {
+          "alias": null,
+          "ctype": "Union[Bad, int]",
+          "default": "0",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Bad, int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "IntOrBad": {
+      "kind": "alias",
+      "type": "Union[Bad, int]"
+    },
+    "IntOrHoldsBad": {
+      "kind": "alias",
+      "type": "Union[HoldsBad, int]"
+    },
+    "Leaf": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "name": {
+          "alias": null,
+          "ctype": "Annotated[str, min_length=2]",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "str",
+          "validation_alias": null
+        },
+        "when": {
+          "alias": null,
+          "ctype": "Annotated[Union[None, uuid.UUID], min_length=36]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, uuid.UUID]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "LeafAlias": {
+      "kind": "alias",
+      "type": "Leaf"
+    },
+    "Loop": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "back": {
+          "alias": null,
+          "ctype": "Union[Loop, None]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[Loop, None]",
+          "validation_alias": null
+        },
+        "xs": {
+          "alias": null,
+          "ctype": "list[int]",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "list[int]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Node": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "children": {
+          "alias": null,
+          "ctype": "list[Node]",
+          "default": "[]",
+          "required": false,
+          "serialization_alias": null,
+          "type": "list[Node]",
+          "validation_alias": null
+        },
+        "value": {
+          "alias": null,
+          "ctype": "Annotated[int, ge=3]",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "int",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Pet": {
+      "kind": "alias",
+      "type": "Annotated[Union[Cat, Dog], discriminator='kind']"
+    },
+    "Pets": {
+      "bases": [
+        "RootModel"
+      ],
+      "config": {},
+      "croot": "list[Leaf]",
+      "default": null,
+      "kind": "RootModel",
+      "root": "list[Leaf]"
+    },
+    "Wrap": {
+      "bases": [
+        "RootModel"
+      ],
+      "config": {},
+      "croot": "Holder",
+      "default": null,
+      "kind": "RootModel",
+      "root": "Holder"
+    }
+  },
+  "names": [
+    "A",
+    "B",
+    "Bad",
+    "Box",
+    "C",
+    "CallOnly",
+    "Cat",
+    "Deep0",
+    "Deep1",
+    "Deep2",
+    "Deep3",
+    "Document",
+    "Dog",
+    "Holder",
+    "HoldsBad",
+    "IntOrBad",
+    "IntOrHoldsBad",
+    "Leaf",
+    "LeafAlias",
+    "Loop",
+    "Node",
+    "Pet",
+    "Pets",
+    "Wrap"
+  ],
+  "probes": {
+    "A": "accept",
+    "B": "accept",
+    "Bad": "reject",
+    "Box": "error:TypeError: Unable to apply constraint 'min_length' to supplied value 00000000-0000-4000-800",
+    "C": "accept",
+    "CallOnly": "reject",
+    "Cat": "accept",
+    "Deep0": "accept",
+    "Deep1": "accept",
+    "Deep2": "accept",
+    "Deep3": "accept",
+    "Document": "error:TypeError: Unable to apply constraint 'min_length' to supplied value 00000000-0000-4000-800",
+    "Dog": "accept",
+    "Holder": "error:TypeError: Unable to apply constraint 'min_length' to supplied value 00000000-0000-4000-800",
+    "HoldsBad": "reject",
+    "IntOrBad": "reject",
+    "IntOrHoldsBad": "reject",
+    "Leaf": "error:TypeError: Unable to apply constraint 'min_length' to supplied value 00000000-0000-4000-800",
+    "LeafAlias": "error:TypeError: Unable to apply constraint 'min_length' to supplied value 00000000-0000-4000-800",
+    "Loop": "reject",
+    "Node": "reject",
+    "Pet": "accept",
+    "Pets": "error:TypeError: Unable to apply constraint 'min_length' to supplied value 00000000-0000-4000-800",
+    "Wrap": "error:TypeError: Unable to apply constraint 'min_length' to supplied value 00000000-0000-4000-800"
+  }
+}
