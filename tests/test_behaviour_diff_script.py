@@ -24,6 +24,7 @@ from pathlib import Path
 from types import FunctionType, ModuleType, SimpleNamespace
 from typing import TYPE_CHECKING, Any, TypeVar
 
+import pydantic
 import pytest
 import tomllib
 
@@ -43,7 +44,15 @@ from scripts._behaviour_classify import (
     kinds,
     rule_b,
 )
-from scripts._behaviour_signature import TARGETS_FLAG, Context, _pydantic_item, canonical, example_value, meta_items
+from scripts._behaviour_signature import (
+    TARGETS_FLAG,
+    Context,
+    _probe_examples,
+    _pydantic_item,
+    canonical,
+    example_value,
+    meta_items,
+)
 from scripts._change_records import Category, CellKind, CellSelector, Record, covers_block, read_records
 from tests.capabilities import needs
 from tests.conftest import assert_output
@@ -1110,6 +1119,19 @@ ROOT_MODEL_AROUND_RECURSION = (
 model. pydantic writes the RootModel as `{"$ref": Concert, "title": "Model"}`, which its own build never unpacks: one
 hop."""
 
+ROOT_MODEL_AROUND_A_CYCLE = (
+    "from __future__ import annotations\n"
+    "from pydantic import BaseModel, RootModel\n"
+    "class Event(BaseModel):\n    Place: str | None = None\n    where: str | None = None\n"
+    "class Concert(Event):\n    where: Place | None = None\n"
+    "class Place(BaseModel):\n    name: str | None = None\n    next: Concert | None = None\n"
+    "class Model(RootModel[Concert]):\n    root: Concert\n"
+    "Concert.model_rebuild()\n"
+)
+"""The models of `field_name_bindings_dataclass_bases/class_forward.json`: a RootModel around a model on a cycle of two
+(`Concert` -> `Place` -> `Concert`). Its `{"$ref": Concert, "title": "Model"}` costs one hop whichever build met
+`Concert` first, so `Model` does not start at the depth of a body on a cycle."""
+
 REQUIRED_PAST_THE_CUT = (
     "from __future__ import annotations\n"
     "from pydantic import BaseModel\n"
@@ -1971,6 +1993,41 @@ def test_probe_example_of_one_graph() -> None:
                 example = example_value({"$ref": f"#/$defs/{root}", "$defs": defs}, unpacks=True)
                 examples.setdefault(root, set()).add(json.dumps(example))
     assert_output(json.dumps({root: sorted(found) for root, found in examples.items()}, indent=2) + "\n")
+
+
+@pytest.mark.parametrize("source", [ROOT_MODEL_AROUND_RECURSION, ROOT_MODEL_AROUND_A_CYCLE], ids=["recursion", "cycle"])
+def test_probe_examples_do_not_depend_on_the_names_built_together(source: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A name's probe example is the same in the module's shared build, the reversed one, and builds of the name alone.
+
+    pydantic writes a RootModel around a model as a `$ref` with siblings, and the model's body or a `$ref` to it
+    depending on the names it built before; the root rule of `_Definitions.root_example` makes them one example.
+    """
+    monkeypatch.setitem(sys.modules, "model", module := ModuleType("model"))
+    exec(source, module.__dict__)
+    adapters = {
+        name: pydantic.TypeAdapter(value)
+        for name, value in module.__dict__.items()
+        if isinstance(value, type) and issubclass(value, pydantic.BaseModel) and value.__module__ == "model"
+    }
+
+    def definitions(names: list[str]) -> tuple[dict[str, object], dict[str, object]]:
+        entries, shared = pydantic.TypeAdapter.json_schemas([(name, "validation", adapters[name]) for name in names])
+        return {name: entries[name, "validation"] for name in names}, shared.get("$defs", {})
+
+    def own_definitions(names: list[str]) -> tuple[dict[str, object], dict[str, object]]:
+        defs = (schema := dict(adapters[names[0]].json_schema())).pop("$defs", {})
+        return {names[0]: schema}, defs
+
+    def examples(names: list[str], build: Callable[[list[str]], tuple[dict[str, object], dict[str, object]]]) -> dict:
+        return _probe_examples(names, build, lambda name: adapters[name].json_schema(), unpacks=True)
+
+    builds = [examples(list(adapters), definitions), examples(list(adapters)[::-1], definitions)]
+    builds += [examples([name], build) for name in adapters for build in (definitions, own_definitions)]
+    found: dict[str, set[str]] = {}
+    for build in builds:
+        for name, example in build.items():
+            found.setdefault(name, set()).add(json.dumps(example))
+    assert_output(json.dumps({name: sorted(examples) for name, examples in sorted(found.items())}, indent=2) + "\n")
 
 
 def _git(*args: str, cwd: Path, dates: dict[str, str] | None = None) -> str:
