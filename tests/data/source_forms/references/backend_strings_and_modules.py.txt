@@ -89,3 +89,8 @@ def inspect_typed_dict_requirements(python_version):
         python_version._meets("python.typed_dict_read_only"),
         python_target_meets("python.strenum", python_version.version_key),
     )
+
+
+def build_backend_by_mapping(value):
+    """A backend module bound to ``module`` in a ``**`` dict display."""
+    return value(**{"module": "datamodel_code_generator.model.dataclass"})

@@ -26,6 +26,7 @@ import shutil
 import subprocess
 import sys
 import sysconfig
+import warnings
 from collections import Counter
 from dataclasses import replace
 from fnmatch import fnmatchcase
@@ -60,6 +61,7 @@ from tests.test_check_ratchets_script import _repository, _stable
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator
 
+    from scripts._source_model import Scope as ModelScope
     from scripts._source_model import SourceModule
 
 pytestmark = pytest.mark.xdist_group("where-repo")
@@ -1461,14 +1463,21 @@ def _caller(module: str, model: SourceModule, node: ast.AST) -> str:
     return f"{module}.{scope.qualname}"
 
 
-def _calls(rel: str, model: SourceModule) -> Iterator[tuple[ast.Call, frozenset[str]]]:
-    """Yield every call of a module with what it calls: what heki resolves it to, and the origin of its name."""
-    callees = _callees(ROOT)
+def model_calls(model: SourceModule) -> Iterator[tuple[ast.Call, frozenset[str]]]:
+    """Yield every call of a module with the origin of the name it calls, where the source model reads one."""
     for node in ast.walk(model.tree):
         if isinstance(node, ast.Call):
             origin = model.origin(node.func)
-            heki = callees.get((rel, node.lineno, node.col_offset), frozenset())
-            yield node, heki | ({origin} if origin else set())
+            yield node, frozenset({origin} if origin else ())
+
+
+def _calls(rel: str, model: SourceModule) -> list[tuple[ast.Call, frozenset[str]]]:
+    """Return every call of a module with what it calls: what heki resolves it to, and the origin of its name."""
+    callees = _callees(ROOT)
+    return [
+        (node, callees.get((rel, node.lineno, node.col_offset), frozenset()) | named)
+        for node, named in model_calls(model)
+    ]
 
 
 def _within(caller: str, scopes: list[str]) -> bool:
@@ -1480,12 +1489,15 @@ def _within(caller: str, scopes: list[str]) -> bool:
 def _parameter_position(callee: str, parameter: str) -> int | None:
     """Return the position a call of ``callee`` binds ``parameter`` by, its receiver left out for a method.
 
-    None where the callee has no such parameter or no signature Python can read (a builtin without one).
+    None where the callee has no such parameter or no signature Python can read: a builtin without one, or a name whose
+    lookup warns (``pytest.mark.<name>`` makes a mark of any name).
     """
     try:
-        target = pkgutil.resolve_name(callee)
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            target = pkgutil.resolve_name(callee)
         names = list(inspect.signature(target).parameters)
-    except (ImportError, AttributeError, TypeError, ValueError):
+    except (ImportError, AttributeError, TypeError, ValueError, Warning):
         return None
     if parameter not in names:
         return None
@@ -1545,27 +1557,63 @@ def test_deep_warnings_name_the_frame_the_table_lists() -> None:
     anything but an integer of at most 2 is made only in a function of `DEEP_WARNINGS`, which says the frame it names,
     and every function listed there makes one, so the list holds no stale entry.
     """
-    deep: set[str] = set()
-    for rel, module, model in _modules(DEEP_WARNING_MODULES):
-        for call, callees in _calls(rel, model):
-            level = _bound(call, "stacklevel", callees)
-            value = _constant(level)
-            if level is not None and not (type(value) is int and value <= CALLER_STACKLEVEL):
-                deep.add(_caller(module, model, call))
+    deep = {
+        caller
+        for rel, module, model in _modules(DEEP_WARNING_MODULES)
+        for _, caller in deep_warnings(module, model, _calls(rel, model))
+    }
 
     assert sorted(deep - set(DEEP_WARNINGS)) == [], "list the frame each of these warnings names in DEEP_WARNINGS"
     assert sorted(set(DEEP_WARNINGS) - deep) == [], "these functions of DEEP_WARNINGS make no deep warning"
 
 
-def _keyword_mark_calls(mark: Mark, prefix: str) -> Iterator[tuple[str, SourceModule, str, ast.Call]]:
-    """Yield the calls under ``prefix`` that make a keyword mark, with the module that makes each and its caller."""
-    for rel, module, model in _modules((prefix,)):
-        for call, callees in _calls(rel, model):
-            if (
-                _names(call, callees, mark.callee)
-                and _constant(_bound(call, mark.keyword, [mark.callee])) == mark.value
-            ):
-                yield module, model, _caller(module, model, call), call
+def deep_warnings(
+    module: str, model: SourceModule, calls: Iterable[tuple[ast.Call, frozenset[str]]]
+) -> Iterator[tuple[ast.Call, str]]:
+    """Yield each call that binds a ``stacklevel`` other than an integer of at most 2, with its caller."""
+    for call, callees in calls:
+        level = _bound(call, "stacklevel", callees)
+        value = _constant(level)
+        if level is not None and not (type(value) is int and value <= CALLER_STACKLEVEL):
+            yield call, _caller(module, model, call)
+
+
+def keyword_marks(
+    mark: Mark, module: str, model: SourceModule, calls: Iterable[tuple[ast.Call, frozenset[str]]]
+) -> Iterator[tuple[ast.Call, str]]:
+    """Yield each call that makes a builder's keyword mark, with its caller."""
+    for call, callees in calls:
+        if _names(call, callees, mark.callee) and _constant(_bound(call, mark.keyword, [mark.callee])) == mark.value:
+            yield call, _caller(module, model, call)
+
+
+def backend_names(
+    module: str, model: SourceModule, calls: Iterable[tuple[ast.Call, frozenset[str]]]
+) -> Iterator[tuple[ast.Call, str, str]]:
+    """Yield each call that names a concrete backend by ``module`` or asks for a TypedDict construct.
+
+    Each comes with its caller and the argument: ``module='<backend module>'`` or ``construct='<construct>'``.
+    """
+    backends = [f"{PACKAGE_NAME}.model.{root}" for root in sorted(CONCRETE_BACKEND_ROOTS)]
+    for call, callees in calls:
+        named = _constant(_bound(call, "module", callees))
+        if isinstance(named, str) and any(named == b or named.startswith(f"{b}.") for b in backends):
+            yield call, _caller(module, model, call), f"module={named!r}"
+        for reader in (reader for reader in REQUIREMENT_READERS if _names(call, callees, reader)):
+            construct = _constant(_bound(call, "construct", [reader]))
+            if isinstance(construct, str) and fnmatchcase(construct, TYPED_DICT_CONSTRUCTS):
+                yield call, _caller(module, model, call), f"construct={construct!r}"
+
+
+def cached_properties(model: SourceModule, scope: ModelScope) -> list[ModelScope]:
+    """Return the methods of a class scope decorated with ``functools.cached_property`` (read by origin)."""
+    return [
+        child
+        for child in scope.children
+        if child.kind == "function"
+        and isinstance(child.node, ast.stmt)
+        and "functools.cached_property" in model.decorator_origins(child.node)
+    ]
 
 
 @needs("heki")
@@ -1583,9 +1631,10 @@ def test_keyword_marks_are_made_only_by_their_builders() -> None:
         allowed = [f"{build_heki_contracts._module(home.path)}.{home.name}" for home in (record.builder, *record.parts)]
         prefix = build_heki_contracts._module(f"{record.within}__init__.py")
         for mark in (mark for mark in record.marks if mark.keyword):
-            for _, _, caller, _ in _keyword_mark_calls(mark, prefix):
-                if not _within(caller, allowed):
-                    found[caller] += 1
+            for rel, module, model in _modules((prefix,)):
+                for _, caller in keyword_marks(mark, module, model, _calls(rel, model)):
+                    if not _within(caller, allowed):
+                        found[caller] += 1
 
     assert found == Counter(BUILDER_MARK_SITES), "build the output through its builder (scripts/decision_homes.py)"
 
@@ -1603,19 +1652,12 @@ def test_parser_code_names_no_backend_module_and_asks_no_typed_dict_construct() 
     """
     layers = build_heki_contracts.import_layers(default_repo())
     parsers = tuple(sorted([*layers["parser"], *layers["parser-passes"]]))
-    backends = [f"{PACKAGE_NAME}.model.{root}" for root in sorted(CONCRETE_BACKEND_ROOTS)]
-    found: list[tuple[str, str]] = []
-    for rel, module, model in _modules(parsers):
-        if module not in parsers:
-            continue
-        for call, callees in _calls(rel, model):
-            named = _constant(_bound(call, "module", callees))
-            if isinstance(named, str) and any(named == b or named.startswith(f"{b}.") for b in backends):
-                found.append((_caller(module, model, call), f"module={named!r}"))
-            for reader in (reader for reader in REQUIREMENT_READERS if _names(call, callees, reader)):
-                construct = _constant(_bound(call, "construct", [reader]))
-                if isinstance(construct, str) and fnmatchcase(construct, TYPED_DICT_CONSTRUCTS):
-                    found.append((_caller(module, model, call), f"construct={construct!r}"))
+    found = [
+        (caller, argument)
+        for rel, module, model in _modules(parsers)
+        if module in parsers
+        for _, caller, argument in backend_names(module, model, _calls(rel, model))
+    ]
 
     assert found == [], "parser code must query a neutral capability, not a backend or a TypedDict construct"
 
@@ -1639,10 +1681,7 @@ def test_no_fact_row_owner_caches_a_property_no_cache_row_names() -> None:
             continue
         found += [
             f"{name}.{method}"
-            for child in scope.children
-            if child.kind == "function"
-            and isinstance(child.node, ast.stmt)
-            and "functools.cached_property" in model.decorator_origins(child.node)
+            for child in cached_properties(model, scope)
             for method in [child.qualname.rpartition(".")[2]]
             if not any((base, method) in named for base in lineage)
         ]

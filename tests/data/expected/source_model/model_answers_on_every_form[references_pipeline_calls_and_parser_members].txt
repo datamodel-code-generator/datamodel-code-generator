@@ -30,7 +30,10 @@
 51:8 warn load in warns.<locals>.nested -> global <module> @8; origin warnings.warn
 53:11 nested load in warns -> local warns @50
 57:4 warn load in warns_later -> global <module> @8; origin warnings.warn
-uses of <module>:warn@8: call@46, call@47, call@48, call@51, call@57
+62:48 levels load in warns_for_each -> local warns_for_each @60
+62:43 _ store in warns_for_each.<locals>.<listcomp> -> local warns_for_each.<locals>.<listcomp> @62
+62:12 warn load in warns_for_each.<locals>.<listcomp> -> global <module> @8; origin warnings.warn
+uses of <module>:warn@8: call@46, call@47, call@48, call@51, call@57, call@62
 uses of <module>:decorate@11: call@29
 uses of decorate.<locals>.<lambda>:function@12: read@12
 uses of outside:parser@34: read@37, read@37, argument@37
@@ -41,4 +44,5 @@ uses of reaches_by_name:parser@40: argument@42, argument@42
 uses of reaches_by_name:read@41: call@42
 uses of warns:level@45: read@48
 uses of warns:nested@50: read@53
+uses of warns_for_each:levels@60: iterate@62
 == code objects: one per scope that compiles on this Python

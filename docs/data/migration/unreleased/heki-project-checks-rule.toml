@@ -1,0 +1,13 @@
+[[change]]
+id = "heki-project-checks-rule"
+category = "internal"
+title = "State the verdicts of the heki project checks on the source model forms"
+covers = [
+    "source_model/every_rule_states_its_verdicts[ci-test-targets].txt",
+    "source_model/every_rule_states_its_verdicts[heki-project-checks].txt",
+    "source_model/every_rule_states_its_verdicts[newest-preset-runs].txt",
+    "source_model/every_rule_states_its_verdicts[os-selection].txt",
+    "source_model/every_rule_states_its_verdicts[public-api-record].txt",
+    "source_model/model_answers_on_every_form[references_backend_strings_and_modules].txt",
+    "source_model/model_answers_on_every_form[references_pipeline_calls_and_parser_members].txt",
+]

@@ -412,6 +412,7 @@ references/backend_strings_and_modules: backend_strings_and_modules.py:17: OVERW
     OVERWRITTEN_BACKEND_MODULE = None
 references/backend_strings_and_modules: backend_strings_and_modules.py:16: TYPED_BACKEND_MODULE_ALIAS = form.backend_strings_and_modules.BACKEND_MODULE
 references/backend_strings_and_modules: backend_strings_and_modules.py:45: def build_backend(value)
+references/backend_strings_and_modules: backend_strings_and_modules.py:94: def build_backend_by_mapping(value)
 references/backend_strings_and_modules: backend_strings_and_modules.py:41: async def inspect_async_backend(value)
 references/backend_strings_and_modules: backend_strings_and_modules.py:32: def inspect_backend(value)
 references/backend_strings_and_modules: backend_strings_and_modules.py:49: def inspect_output_metadata(model, python_version)
@@ -627,6 +628,7 @@ references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:34: def outside(parser, getattr)
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:40: def reaches_by_name(parser)
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:45: def warns(level)
+references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:60: def warns_for_each(levels)
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:56: async def warns_later()
 references/portable_names_by_key: portable_names_by_key.py:11: CASES = {'ok': {'fine': 'x', 'bad:name': 'y'}, 'other': {'quote"': 'z'}}
 references/portable_names_by_key: portable_names_by_key.py:13: KEY = 'var:key'

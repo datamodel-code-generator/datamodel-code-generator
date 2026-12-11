@@ -60,6 +60,7 @@
 89:8 python_version load in inspect_typed_dict_requirements -> local inspect_typed_dict_requirements @83
 90:8 python_target_meets load in inspect_typed_dict_requirements -> local inspect_typed_dict_requirements @84; origin datamodel_code_generator._requirements.python_target_meets
 90:46 python_version load in inspect_typed_dict_requirements -> local inspect_typed_dict_requirements @83
+96:11 value load in build_backend_by_mapping -> local build_backend_by_mapping @94
 uses of <module>:importlib@5: call:import_module@18, call:import_module@23
 uses of <module>:dcg@7: read@29
 uses of <module>:msgspec@10: read@38
@@ -86,6 +87,7 @@ uses of neutral_output_capabilities:_model_field_name_collisions@68: call@77
 uses of neutral_output_capabilities:ModelType@69: read@72, read@73
 uses of inspect_typed_dict_requirements:python_version@83: read@87, read@88, call:_meets@89, read@90
 uses of inspect_typed_dict_requirements:python_target_meets@84: call@87, call@88, call@90
+uses of build_backend_by_mapping:value@94: call@96
 type positions @14: datamodel_code_generator; chains datamodel_code_generator.model.dataclass = datamodel_code_generator.model.dataclass
 type positions @16: str
 type positions @17: datamodel_code_generator; chains datamodel_code_generator.model.dataclass = datamodel_code_generator.model.dataclass

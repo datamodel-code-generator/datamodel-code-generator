@@ -55,3 +55,8 @@ def warns(level):
 
 async def warns_later():
     warn("deep", stacklevel=5)
+
+
+def warns_for_each(levels):
+    """A deep warning made in a comprehension is made by the function around it."""
+    return [warn("each", stacklevel=3) for _ in levels]

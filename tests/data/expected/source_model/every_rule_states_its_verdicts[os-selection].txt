@@ -216,6 +216,7 @@ references/backend_strings_and_modules: backend_strings_and_modules.py:50-57: in
 references/backend_strings_and_modules: backend_strings_and_modules.py:61-64: select_output_policy
 references/backend_strings_and_modules: backend_strings_and_modules.py:68-80: neutral_output_capabilities
 references/backend_strings_and_modules: backend_strings_and_modules.py:84-91: inspect_typed_dict_requirements
+references/backend_strings_and_modules: backend_strings_and_modules.py:95-96: build_backend_by_mapping
 references/builtin_shadowed_and_spelled: builtin_shadowed_and_spelled.py:7-7: shadowed
 references/builtin_shadowed_and_spelled: builtin_shadowed_and_spelled.py:11-11: module_rebinding
 references/call_arguments_by_parameter: call_arguments_by_parameter.py:10-19: cut
@@ -331,6 +332,8 @@ references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:46-53: warns
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:51-51: warns.<locals>.nested
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:57-57: warns_later
+references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:61-62: warns_for_each
+references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:62-62: warns_for_each.<locals>.<listcomp>
 references/portable_names_by_key: portable_names_by_key.py:17-18: write
 references/portable_names_by_key: portable_names_by_key.py:22-23: count
 references/portable_names_by_key: portable_names_by_key.py:27-29: run

@@ -38,9 +38,10 @@ from scripts import (
     related_tests,
     where,
 )
-from scripts.decision_homes import DecisionHome, Home
+from scripts.decision_homes import BUILDER_HOMES, DecisionHome, Home
 from tests import expected_access
 from tests import test_assert_helper_usage as assert_helper_usage
+from tests import test_build_heki_contracts_script as heki_project_checks
 from tests import test_checks_are_run as checks_are_run
 from tests import test_ci_workflow as ci_workflow
 from tests import test_generated_import_closure as import_closure
@@ -1203,6 +1204,53 @@ def _heki_contract_classes(form: Path) -> list[Finding]:
         return found
 
 
+def _heki_project_checks(form: Path) -> list[Finding]:
+    """Return what the project checks of the heki contract tests find in a form's modules, placed in the package.
+
+    Each call is read with the origin of the name it calls (heki resolves only the package's own calls): a deep
+    warning, a builder's keyword mark of `BUILDER_HOMES`, a backend named by ``module`` or a TypedDict construct, each
+    with its caller; and each method decorated with ``functools.cached_property``, by its class.
+    """
+    marks = [mark for record in BUILDER_HOMES for mark in record.marks if mark.keyword]
+    with tempfile.TemporaryDirectory() as folder:
+        repo = _form_as_package(form, Path(folder))
+        found = []
+        for rel, module in sorted(build_heki_contracts._package_modules(repo).items()):
+            place = rel.removeprefix(where.PACKAGE_DIR)
+            model = repo.model(rel)
+            calls = list(heki_project_checks.model_calls(model))
+            named = [
+                *(
+                    ("deep-warning", call, caller, "")
+                    for call, caller in heki_project_checks.deep_warnings(module, model, calls)
+                ),
+                *(
+                    ("keyword-mark", call, caller, f" {mark.callee}({mark.keyword}={mark.value!r})")
+                    for mark in marks
+                    for call, caller in heki_project_checks.keyword_marks(mark, module, model, calls)
+                ),
+                *(
+                    ("backend-name", call, caller, f" {argument}")
+                    for call, caller, argument in heki_project_checks.backend_names(module, model, calls)
+                ),
+            ]
+            found += [
+                Finding(
+                    rule,
+                    _site(form, place, call.lineno),
+                    f"{place}:{call.lineno}: {caller.removeprefix(module + '.')}{text}",
+                )
+                for rule, call, caller, text in named
+            ]
+            found += [
+                Finding("cached-property", _site(form, place, child.line), f"{place}:{child.line}: {child.qualname}")
+                for scope in model.scopes
+                if scope.kind == "class"
+                for child in heki_project_checks.cached_properties(model, scope)
+            ]
+        return found
+
+
 def _newest_preset_reads(form: Path) -> list[Finding]:
     """Return what each module-level definition of a form reads, as the newest-preset reading reads a test module.
 
@@ -1307,6 +1355,9 @@ RULES: dict[str, RuleRun] = {
     ),
     "heki-contract-classes": RuleRun(
         "scripts.build_heki_contracts", frozenset({"bindings", "references"}), _heki_contract_classes
+    ),
+    "heki-project-checks": RuleRun(
+        "tests.test_build_heki_contracts_script", frozenset({"bindings", "references"}), _heki_project_checks
     ),
     "newest-preset-runs": RuleRun(
         "scripts._newest_preset_runs", frozenset({"bindings", "references", "imports"}), _newest_preset_reads
