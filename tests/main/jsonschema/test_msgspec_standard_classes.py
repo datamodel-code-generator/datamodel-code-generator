@@ -1,4 +1,7 @@
-"""msgspec output beside a standard-library class msgspec does not constrain (#7870) or decode in a union (#7860)."""
+"""msgspec output beside a standard-library class msgspec does not constrain (#7870) or decode in a union (#7860).
+
+The warnings about unions that also hold ``typing.Any`` follow what msgspec refuses there (#7993).
+"""
 
 from __future__ import annotations
 
@@ -113,6 +116,54 @@ def test_msgspec_unions_of_standard_classes(output_file: Path, monkeypatch: pyte
         decoders = "".join(
             f"{name}: {_decoder_build(getattr(sys.modules[UNION_MODULE], name))}\n" for name in UNION_MODELS
         )
+    assert_output(decoders, name="decoders")
+
+
+ANY_MODULE = "msgspec_unions_beside_any_model"
+ANY_MODELS = (
+    "AddressOrAny",
+    "PathIntOrAny",
+    "PathIntAnnotationOrAny",
+    "PathAnyAnnotation",
+    "AnyBeforeClasses",
+    "UuidTextOrAny",
+    "MapPointOrAny",
+    "PointLineOrAny",
+    "LevelTextOrAny",
+    "NestedTextOrAny",
+    "ListsAfterAny",
+    "PathAddressOrAny",
+    "MapsOrAny",
+    "ListsOrAny",
+    "LevelSizeOrAny",
+)
+
+
+def test_msgspec_unions_beside_any(output_file: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Warn about a union that also holds Any only where msgspec refuses it.
+
+    msgspec reads the members of a union in written order and decodes the union as Any from ``typing.Any`` on, so it
+    builds ``IPv4Address | Any``, ``Path | int | Any`` (also with ``Path | int`` written as one annotation), ``Path |
+    Any``, ``Any | Path | IPv4Address``, ``UUID | str | Any``, a map beside a Struct, two Struct types that are not
+    tagged, an Enum beside ``str``, ``UUID | str`` written as a union of its own beside Any and two arrays after
+    Any; each warned before. Before Any it still refuses a second class it has no decoder for, map, array or Enum of
+    str values, so ``Path | IPv4Address | Any``, two maps, two arrays and two Enums before Any keep their warning.
+    """
+    monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", raising=False)
+    with warnings.catch_warnings(record=True) as recorded:
+        warnings.simplefilter("always", UserWarning)
+        run_main_and_assert(
+            input_path=JSON_SCHEMA_DATA_PATH / "msgspec_unions_beside_any.json",
+            output_path=output_file,
+            input_file_type="jsonschema",
+            extra_args=[*ARGS, *OPTION_SETS["plain"]],
+        )
+    assert_output(
+        "".join(sorted({f"{record.message}\n" for record in recorded if record.category is UserWarning})),
+        name="warnings",
+    )
+    with _generated_model(output_file, ANY_MODULE, "OpenUnions"):
+        decoders = "".join(f"{name}: {_decoder_build(getattr(sys.modules[ANY_MODULE], name))}\n" for name in ANY_MODELS)
     assert_output(decoders, name="decoders")
 
 

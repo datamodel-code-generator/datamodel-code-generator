@@ -156,6 +156,7 @@ from datamodel_code_generator.types import (
     _qualified_type_path,
     _standard_type_path,
     _written_member,
+    union_members,
     written_union_members,
 )
 
@@ -925,8 +926,16 @@ def _msgspec_refused_structs(structs: tuple[DataModel, ...]) -> _MsgspecRefusal:
     return structs, f"share the tag {_format_tags(values)}"
 
 
-def _msgspec_refused_member_structs(data_types: Iterable[DataType]) -> _MsgspecRefusal:
-    """Return the refused Struct types of a union, through the aliases it names."""
+def _msgspec_refused_member_structs(
+    data_types: Iterable[DataType], target_version: tuple[int, int], known_imports: tuple[ModuleType, ...]
+) -> _MsgspecRefusal:
+    """Return the refused Struct types of a union, through the aliases it names.
+
+    msgspec checks the Struct types of a union only once it has read every member, which it does not where it reads
+    ``typing.Any`` (``_msgspec_read_union``).
+    """
+    if _msgspec_read_union(data_types, target_version, known_imports)[1]:
+        return _NO_MSGSPEC_REFUSAL
     return _msgspec_refused_structs(union_structs(data_types))
 
 
@@ -941,12 +950,17 @@ def _iter_union_alias_roots(data_type: DataType) -> Iterator[DataType]:
             yield source.fields[0].data_type
 
 
-def _msgspec_refused_union_structs(data_type: DataType) -> _MsgspecRefusal:
+def _msgspec_refused_union_structs(
+    data_type: DataType, target_version: tuple[int, int], known_imports: tuple[ModuleType, ...]
+) -> _MsgspecRefusal:
     """Return the Struct types of a union msgspec refuses, unless an alias it names is refused on its own."""
     if (
         not (members := union_root_members(data_type))
-        or not (refusal := _msgspec_refused_member_structs(members))[0]
-        or any(_msgspec_refused_member_structs((root,))[0] for root in _iter_union_alias_roots(data_type))
+        or not (refusal := _msgspec_refused_member_structs(members, target_version, known_imports))[0]
+        or any(
+            _msgspec_refused_member_structs((root,), target_version, known_imports)[0]
+            for root in _iter_union_alias_roots(data_type)
+        )
     ):
         return _NO_MSGSPEC_REFUSAL
     return refusal
@@ -976,13 +990,17 @@ writes every Enum among them as a Literal."""
 
 
 def _msgspec_enum_clashes(
-    data_types: Iterable[DataType], literal_enum_ids: Collection[ModelKey]
+    data_types: Iterable[DataType],
+    literal_enum_ids: Collection[ModelKey],
+    target_version: tuple[int, int],
+    known_imports: tuple[ModuleType, ...],
 ) -> tuple[_MsgspecEnumClash, ...]:
     """Return each kind and its written members of a union that msgspec decodes once its Enums are written as Literal.
 
     msgspec decodes a union only if it holds an Enum of str values as its one str-like member and an Enum of int
     values as its one int-like member, while it takes Literal values beside each other and beside str or int. A
     member of another str-like type, such as bytes, refuses a Literal of str values too, so it leaves the str side be.
+    Where msgspec reads ``typing.Any`` (``_msgspec_read_union``), it refuses only a second Enum of a kind before it.
     ``literal_enum_ids`` holds the model keys of the Enums that ``--enum-field-as-literal all`` writes as a Literal; the
     Enums are told apart by model key, so a deep copy of a type names the Enum of its original.
     """
@@ -991,22 +1009,22 @@ def _msgspec_enum_clashes(
     names: dict[str, dict[str, None]] = {"str": {}, "int": {}}
     others: set[str] = set()
     refused: set[str] = set()
-    for member in written_union_members(data_types):
-        for leaf, _, _ in _iter_discriminator_data_types((member,)):
-            if isinstance(source := leaf.reference.source if leaf.reference else None, Enum):
-                if (kinds := _msgspec_enum_kinds(source)) in ({"str"}, {"int"}):
-                    enums[kind := next(iter(kinds))].add(key := model_key_of(source.reference))
-                    names[kind][member.type_hint] = None
-                    if key not in literal_enum_ids:
-                        classes[kind].add(key)
-            elif source is None and not leaf.data_types and not leaf.enum_member_literals:
-                if leaf.type in MSGSPEC_STR_LIKE_TYPES:
-                    refused.add("str")
-                for kind in (
-                    {literal_value_kind(literal) for literal in leaf.literals} or {leaf.type or ""}
-                ) & names.keys():
-                    others.add(kind)
-                    names[kind][member.type_hint] = None
+    read, reads_any = _msgspec_read_union(data_types, target_version, known_imports)
+    for member, leaf, _ in read:
+        if isinstance(source := leaf.reference.source if leaf.reference else None, Enum):
+            if (kinds := _msgspec_enum_kinds(source)) in ({"str"}, {"int"}):
+                enums[kind := next(iter(kinds))].add(key := model_key_of(source.reference))
+                names[kind][member.type_hint] = None
+                if key not in literal_enum_ids:
+                    classes[kind].add(key)
+        elif source is None and not leaf.data_types and not leaf.enum_member_literals and not reads_any:
+            if leaf.type in MSGSPEC_STR_LIKE_TYPES:
+                refused.add("str")
+            for kind in (
+                {literal_value_kind(literal) for literal in leaf.literals} or {leaf.type or ""}
+            ) & names.keys():
+                others.add(kind)
+                names[kind][member.type_hint] = None
     return tuple(
         (kind, (*names[kind],), not classes[kind])
         for kind, ids in enums.items()
@@ -1037,11 +1055,14 @@ def _refused_union_clashes(
     """
     if not (members := union_root_members(data_type) or _annotation_union(data_type)):
         return (), ()
-    enum_clashes = _msgspec_enum_clashes(members, literal_enum_ids)
+    enum_clashes = _msgspec_enum_clashes(members, literal_enum_ids, target_version, known_imports)
     kind_clashes = _msgspec_kind_clashes(members, enum_clashes, target_version, known_imports)
     if not enum_clashes and not kind_clashes:
         return (), ()
-    roots = [(root, _msgspec_enum_clashes((root,), literal_enum_ids)) for root in _iter_union_alias_roots(data_type)]
+    roots = [
+        (root, _msgspec_enum_clashes((root,), literal_enum_ids, target_version, known_imports))
+        for root in _iter_union_alias_roots(data_type)
+    ]
     enum_covered = {clash[0] for _, root_clashes in roots for clash in root_clashes}
     kind_covered = {
         clash[0]
@@ -1068,6 +1089,58 @@ def _annotation_union(data_type: DataType) -> tuple[DataType, ...]:
     )
 
 
+def _msgspec_members_read_with(
+    data_type: DataType, target_version: tuple[int, int], known_imports: tuple[ModuleType, ...]
+) -> Iterator[DataType]:
+    """Yield each member of a union that only the union decides, as msgspec reads it there with ``typing.Any``.
+
+    A member that is a union is written as members of the union, and so is one that a union annotation types
+    (``_annotation_union``), through the types that only hold it. Such a member refused on its own is refused in the
+    union too, unless the union reads ``typing.Any`` (``_msgspec_read_union``): then the union decides it.
+    """
+    if not _msgspec_read_union(members := union_root_members(data_type), target_version, known_imports)[1]:
+        return
+    for member in members:
+        if union_members(member):
+            yield member
+        elif _annotation_union(written := _written_member(member)):
+            yield written
+
+
+def _msgspec_field_refusals(
+    nested: Sequence[DataType],
+    literal_enum_ids: Collection[ModelKey],
+    target_version: tuple[int, int],
+    known_imports: tuple[ModuleType, ...],
+) -> tuple[_MsgspecRefusal, dict[str, _MsgspecEnumClash], dict[str, _MsgspecKindClash]]:
+    """Return what msgspec refuses in the unions among the types of a field: Struct types, and a clash of each kind.
+
+    ``nested`` holds the types of the field, outer ones first. Each is decided as a union of its own but the members
+    that an enclosing union decides (``_msgspec_members_read_with``). The first union with refused Struct types gives
+    them, and the first one refused for a kind gives the clash of the kind.
+    """
+    read_with = {
+        id(member)
+        for data_type in nested
+        for member in _msgspec_members_read_with(data_type, target_version, known_imports)
+    }
+    unions = [data_type for data_type in nested if id(data_type) not in read_with]
+    refused_clashes = [
+        _refused_union_clashes(data_type, literal_enum_ids, target_version, known_imports) for data_type in unions
+    ]
+    return (
+        next(
+            filter(
+                operator.itemgetter(0),
+                (_msgspec_refused_union_structs(data_type, target_version, known_imports) for data_type in unions),
+            ),
+            _NO_MSGSPEC_REFUSAL,
+        ),
+        _first_union_clashes(chain.from_iterable(enum for enum, _ in refused_clashes)),
+        _first_union_clashes(chain.from_iterable(kind for _, kind in refused_clashes)),
+    )
+
+
 def _first_union_clashes(clashes: Iterable[_ClashT]) -> dict[str, _ClashT]:
     """Return the clash of each kind that the unions among the types of a field are refused for, the first union's."""
     first: dict[str, _ClashT] = {}
@@ -1087,6 +1160,15 @@ _MSGSPEC_KIND_ASIDES: Final[Mapping[str, str]] = {
 counts as one member of the kind; a class msgspec has no decoder for (``custom``) it holds only beside None."""
 
 
+_MSGSPEC_READ_REFUSED_KINDS: Final = frozenset({"custom", "dict", "array"})
+"""The kinds of which msgspec refuses a second member as soon as it reads it, before ``typing.Any`` too: a class it has
+no decoder for, a dict type and an array type. It checks the Struct types, which count as a dict-like member of no
+type of their own, and the other kinds only once it has read every member (``_msgspec_read_union``)."""
+
+
+_TYPING_ANY_PATH: Final = "typing.Any"
+
+
 _MSGSPEC_ANNOTATION_KINDS: Final[Mapping[str, str]] = {
     **{
         name: "dict" if slot in MAPPINGS.slots else "array"
@@ -1099,10 +1181,21 @@ _MSGSPEC_ANNOTATION_KINDS: Final[Mapping[str, str]] = {
 (``SLOT_CLASSES``), str and the other str-like types."""
 
 
-def _msgspec_custom_path(path: str, target_version: tuple[int, int], known_imports: tuple[ModuleType, ...]) -> bool:
-    """Return whether msgspec has no decoder for the class at ``path`` (``msgspec_custom_class``)."""
-    standard = _standard_type_path(path, target_version)
-    return msgspec_custom_class(standard, known=_known_type_path(standard, target_version, known_imports))
+def _msgspec_path_kind(
+    path: str, target_version: tuple[int, int], known_imports: tuple[ModuleType, ...]
+) -> Literal["any", "custom"] | None:
+    """Return the kind msgspec reads the class at ``path`` as, where it is no kind of its other members.
+
+    ``typing.Any`` is ``any``, where msgspec stops reading a union (``_msgspec_read_union``), and a class msgspec has no
+    decoder for (``msgspec_custom_class``) is ``custom``.
+    """
+    if (standard := _standard_type_path(path, target_version)) == _TYPING_ANY_PATH:
+        return "any"
+    return (
+        "custom"
+        if msgspec_custom_class(standard, known=_known_type_path(standard, target_version, known_imports))
+        else None
+    )
 
 
 def _msgspec_annotation_slots(
@@ -1110,8 +1203,8 @@ def _msgspec_annotation_slots(
 ) -> Iterator[tuple[str, object]]:
     """Yield the kind msgspec counts of each member a Python type annotation writes, and the member it counts as.
 
-    The items of a union annotation are members of their own; a class msgspec has no decoder for counts as ``custom``
-    (``_msgspec_custom_path``), another class by its name
+    The items of a union annotation are members of their own; ``typing.Any`` counts as ``any`` and a class msgspec has
+    no decoder for as ``custom`` (``_msgspec_path_kind``), another class by its name
     (``_MSGSPEC_ANNOTATION_KINDS``), a container as its written type and a str-like type as its name.
     """
     from datamodel_code_generator._python_type_annotation import (  # noqa: PLC0415
@@ -1124,8 +1217,8 @@ def _msgspec_annotation_slots(
     if is_union_python_type_expr(expression):
         for item in python_type_expr_arguments(expression):
             yield from _msgspec_annotation_slots(item, target_version, known_imports)
-    elif _msgspec_custom_path(_qualified_type_path(expression, target_version), target_version, known_imports):
-        yield "custom", render_python_type_expr(expression)
+    elif kind := _msgspec_path_kind(_qualified_type_path(expression, target_version), target_version, known_imports):
+        yield kind, render_python_type_expr(expression)
     elif (kind := _MSGSPEC_ANNOTATION_KINDS.get(name := python_type_expr_base_name(expression))) is not None:
         yield kind, name if kind == "str" else render_python_type_expr(expression)
 
@@ -1136,8 +1229,9 @@ def _msgspec_member_slots(
     """Return each kind of a union member that msgspec counts, with the member it counts as.
 
     The Struct types of a union count as one dict-like member, and str with the str values of a Literal as one
-    str-like member; an Enum of str values is one str-like member of its own, and a class msgspec has no decoder for
-    a ``custom`` one. A type that only holds one member counts as that member, and one a Python type annotation types
+    str-like member; an Enum of str values is one str-like member of its own, a class msgspec has no decoder for
+    a ``custom`` one and ``typing.Any`` an ``any`` one. A type that only holds one member counts as that member, and
+    one a Python type annotation types
     as the members the annotation writes, where it writes any msgspec counts (``_msgspec_annotation_slots``).
     """
     leaf = _written_member(leaf)
@@ -1148,8 +1242,8 @@ def _msgspec_member_slots(
     ):
         return annotated
     slot: tuple[str, object] | None = None
-    if leaf.reference is None and _msgspec_custom_path(_leaf_type_path(leaf), target_version, known_imports):
-        slot = "custom", leaf.type_hint
+    if leaf.reference is None and (kind := _msgspec_path_kind(_leaf_type_path(leaf), target_version, known_imports)):
+        slot = kind, leaf.type_hint
     elif (source := leaf.reference.source if leaf.reference else None) is not None:
         if isinstance(source, Enum):
             if _msgspec_enum_kinds(source) == {"str"}:
@@ -1192,6 +1286,34 @@ def _msgspec_held_values(leaf: DataType) -> Iterator[Hashable]:
         yield leaf.type_hint
 
 
+class _MsgspecReadLeaf(NamedTuple):
+    """A type of a union that msgspec reads, with the member it is written as and the kinds msgspec counts of it."""
+
+    member: DataType
+    leaf: DataType
+    slots: tuple[tuple[str, object], ...]
+
+
+def _msgspec_read_union(
+    data_types: Iterable[DataType], target_version: tuple[int, int], known_imports: tuple[ModuleType, ...]
+) -> tuple[tuple[_MsgspecReadLeaf, ...], bool]:
+    """Return each type of a union that msgspec reads, in written order, and whether it reads ``typing.Any``.
+
+    msgspec reads the members of a union in the order they are written, through the aliases it names, and stops at
+    ``typing.Any``, also at an item of a union annotation: it decodes the union as Any then and reads no member after
+    it. The type that holds Any comes last, with the kinds of the items before Any (``_msgspec_member_slots``).
+    """
+    read: list[_MsgspecReadLeaf] = []
+    for member in written_union_members(data_types):
+        for leaf, _, _ in _iter_discriminator_data_types((member,)):
+            slots = _msgspec_member_slots(leaf, target_version, known_imports)
+            if "any" in (kinds := [kind for kind, _ in slots]):
+                read.append(_MsgspecReadLeaf(member, leaf, slots[: kinds.index("any")]))
+                return (*read,), True
+            read.append(_MsgspecReadLeaf(member, leaf, slots))
+    return (*read,), False
+
+
 def _msgspec_kind_clashes(
     data_types: Iterable[DataType],
     enum_clashes: Iterable[_MsgspecEnumClash],
@@ -1205,17 +1327,18 @@ def _msgspec_kind_clashes(
     times, ``UUID`` and ``Decimal``). A kind of the ``enum_clashes`` that ``_msgspec_enum_clashes`` reports for the
     union is left to them. An int ``Literal`` beside ``float`` loses the integers it does not list only where no ``int``
     member takes them. A class msgspec has no decoder for (``custom``) it holds only beside None, so such a member
-    clashes with every other value the union holds (``_msgspec_held_values``). A member a union annotation types is
-    named by the items it writes.
+    clashes with every other value the union holds (``_msgspec_held_values``). Where msgspec reads ``typing.Any``
+    (``_msgspec_read_union``), only a second member of a kind it refuses as it reads (``_MSGSPEC_READ_REFUSED_KINDS``)
+    before Any clashes. A member a union annotation types is named by the items it writes.
     """
     slots: dict[str, dict[object, None]] = {kind: {} for kind in _MSGSPEC_KIND_ASIDES}
     names: dict[str, dict[str, None]] = {kind: {} for kind in _MSGSPEC_KIND_ASIDES}
     held: dict[Hashable, None] = {}
-    members = (*written_union_members(data_types),)
-    for member in members:
-        for leaf, _, _ in _iter_discriminator_data_types((member,)):
-            held.update(dict.fromkeys(_msgspec_held_values(leaf)))
-            for kind, counted_as in _msgspec_member_slots(leaf, target_version, known_imports):
+    read, reads_any = _msgspec_read_union(data_types, target_version, known_imports)
+    for member, leaf, leaf_slots in read:
+        held.update(dict.fromkeys(_msgspec_held_values(leaf)))
+        for kind, counted_as in leaf_slots:
+            if not reads_any or (kind in _MSGSPEC_READ_REFUSED_KINDS and counted_as is not None):
                 slots[kind][counted_as] = None
                 names[kind][str(counted_as) if _annotation_union(member) else member.type_hint] = None
     covered = {clash[0] for clash in enum_clashes}
@@ -1224,7 +1347,9 @@ def _msgspec_kind_clashes(
     return tuple(
         (kind, (*names[kind],))
         for kind, counted in slots.items()
-        if (len(held) > 1 if kind == "custom" else len(counted) > 1) and counted and kind not in covered
+        if (len(held) > 1 if kind == "custom" and not reads_any else len(counted) > 1)
+        and counted
+        and kind not in covered
     )
 
 
@@ -1926,23 +2051,15 @@ def warn_about_msgspec_decoding(  # noqa: PLR0912
             member = _literal_member(field.data_type)
             discriminated = bool(field.extras.get("discriminator"))
             nested = [*field.data_type.all_data_types][::-1]
-            refusal = next(
-                filter(operator.itemgetter(0), map(_msgspec_refused_union_structs, nested)), _NO_MSGSPEC_REFUSAL
+            refusal, clashes, kind_clashes = _msgspec_field_refusals(
+                nested,
+                literal_enum_ids,
+                parser.data_type_manager.python_version.version_key,
+                parser.data_type_manager.KNOWN_TYPE_IMPORTS,
             )
             refused = bool(refusal[0]) and (
                 refusal[1] is not None or not (discriminated and parser.use_msgspec_tagged_unions)
             )
-            refused_clashes = [
-                _refused_union_clashes(
-                    data_type,
-                    literal_enum_ids,
-                    parser.data_type_manager.python_version.version_key,
-                    parser.data_type_manager.KNOWN_TYPE_IMPORTS,
-                )
-                for data_type in nested
-            ]
-            clashes = _first_union_clashes(chain.from_iterable(enum for enum, _ in refused_clashes))
-            kind_clashes = _first_union_clashes(chain.from_iterable(kind for _, kind in refused_clashes))
             wide = _msgspec_wide_int(chain.from_iterable(data_type.literals for data_type in nested))
             if member is None and not refused and not clashes and not kind_clashes and wide is None:
                 continue

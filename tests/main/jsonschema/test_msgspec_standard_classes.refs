@@ -7,6 +7,10 @@ plain	main/jsonschema/msgspec_standard_classes/msgspec_meta_on_standard_classes[
 standard	main/jsonschema/msgspec_standard_classes/msgspec_meta_on_standard_classes[standard].payloads.txt	= main/jsonschema/msgspec_standard_classes/msgspec_meta_on_standard_classes[plain].payloads.txt
 standard	main/jsonschema/msgspec_standard_classes/msgspec_meta_on_standard_classes[standard].py	= main/jsonschema/msgspec_standard_classes/msgspec_meta_on_standard_classes[plain].py
 standard	main/jsonschema/msgspec_standard_classes/msgspec_meta_on_standard_classes[standard].warnings.txt	= main/jsonschema/msgspec_standard_classes/msgspec_meta_on_standard_classes[plain].warnings.txt
+[test_msgspec_unions_beside_any]
+	main/jsonschema/msgspec_standard_classes/msgspec_unions_beside_any.decoders.txt
+	main/jsonschema/msgspec_standard_classes/msgspec_unions_beside_any.py
+	main/jsonschema/msgspec_standard_classes/msgspec_unions_beside_any.warnings.txt
 [test_msgspec_unions_of_standard_classes]
 	main/jsonschema/msgspec_standard_classes/msgspec_unions_of_standard_classes.decoders.txt
 	main/jsonschema/msgspec_standard_classes/msgspec_unions_of_standard_classes.py

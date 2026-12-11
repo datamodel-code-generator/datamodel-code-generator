@@ -1,0 +1,4 @@
+msgspec cannot decode the union LevelSizeOrAny.value: its str-like members Level, Size include an Enum, while a msgspec union holds an Enum only as its one str-like member. Pass --enum-field-as-literal all to write enums as Literal values, which msgspec decodes beside str and other Literal values.
+msgspec cannot decode the union ListsOrAny.value: it holds the array-like members list[int], list[str], while a msgspec union holds only one array-like member.
+msgspec cannot decode the union MapsOrAny.value: it holds the dict-like members dict[str, str], dict[str, int], while a msgspec union holds only one dict-like member (its Struct types count as one).
+msgspec cannot decode the union PathAddressOrAny.value: msgspec has no decoder for its members Path, IPv4Address, and a msgspec union holds such a class only beside None.
