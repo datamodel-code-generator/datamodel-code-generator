@@ -474,8 +474,8 @@
     "IntOrHoldsBad": "reject",
     "Leaf": "error:TypeError: Unable to apply constraint 'min_length' to supplied value 00000000-0000-4000-800",
     "LeafAlias": "error:TypeError: Unable to apply constraint 'min_length' to supplied value 00000000-0000-4000-800",
-    "Loop": "reject",
-    "Node": "reject",
+    "Loop": "accept",
+    "Node": "accept",
     "Pet": "accept",
     "Pets": "error:TypeError: Unable to apply constraint 'min_length' to supplied value 00000000-0000-4000-800",
     "Wrap": "error:TypeError: Unable to apply constraint 'min_length' to supplied value 00000000-0000-4000-800"

@@ -43,6 +43,7 @@ if TYPE_CHECKING:
     from _typeshed import DataclassInstance
 
 _Built = TypeVar("_Built")
+_Node = TypeVar("_Node")
 
 PYDANTIC_CONFIG_KEYS = (
     "extra",
@@ -727,6 +728,29 @@ STRING_FORMATS = {
 }
 EXAMPLE_DEPTH = 8
 MIN_ITEMS_CAP = 10
+EXAMPLE_KEYWORDS = frozenset({
+    "$ref",
+    "const",
+    "enum",
+    "anyOf",
+    "oneOf",
+    "allOf",
+    "type",
+    "properties",
+    "additionalProperties",
+    "prefixItems",
+    "items",
+    "minItems",
+    "format",
+    "minLength",
+    "minimum",
+    "maximum",
+    "exclusiveMinimum",
+    "exclusiveMaximum",
+    "multipleOf",
+    "required",
+})
+_NO_INSTANCE = object()
 
 
 def _ref_target(ref: str, root: dict[str, Any]) -> object:
@@ -765,55 +789,11 @@ def _gap(low: float | None, high: float | None) -> float:
     return 1 if low is None or high is None or high - low > 1 else (high - low) / 2
 
 
-def example_value(  # ruff: ignore[too-many-return-statements]
-    schema: object, root: dict[str, Any] | None = None, depth: int = 0
-) -> object:
-    """Return a value of a JSON Schema that reaches every property, item and map value once.
-
-    The value is the validator's own schema's witness: string keywords on a date or UUID, constraints the validator
-    can only apply at validation time, nested models behind optional fields are all exercised. Patterns are not
-    honoured; a value they reject is a plain rejection, never a crash.
-    """
-    root = schema if root is None and isinstance(schema, dict) else root or {}
-    if depth > EXAMPLE_DEPTH or not isinstance(schema, dict):
-        return None
-    if isinstance(ref := schema.get("$ref"), str):
-        return example_value(_ref_target(ref, root), root, depth + 1)
-    if "const" in schema:
-        return schema["const"]
-    if isinstance(members := schema.get("enum"), list) and members:
-        return members[0]
-    for key in ("anyOf", "oneOf"):
-        if isinstance(branches := schema.get(key), list) and branches:
-            chosen = next((b for b in branches if not (isinstance(b, dict) and b.get("type") == "null")), branches[0])
-            return example_value(chosen, root, depth + 1)
-    if isinstance(parts := schema.get("allOf"), list) and parts:
-        merged = {k: v for k, v in schema.items() if k != "allOf"}
-        for part in parts:
-            target = _ref_target(part["$ref"], root) if isinstance(part, dict) and "$ref" in part else part
-            if isinstance(target, dict):
-                merged = {**target, **merged}
-        return example_value(merged, root, depth + 1)
-    kind = schema.get("type")
-    if isinstance(kind, list):
-        kind = next((k for k in kind if k != "null"), "null")
+def _scalar_example(schema: dict[str, Any], kind: object) -> object:
+    """Return the example of a schema of `kind` with no properties or items to reach (None where `kind` is unknown)."""
     match kind:
-        case "object" | None if "properties" in schema or "additionalProperties" in schema:
-            properties = schema.get("properties") or {}
-            value = {name: example_value(sub, root, depth + 1) for name, sub in properties.items()}
-            if isinstance(extra := schema.get("additionalProperties"), dict):
-                key = "a"
-                while key in properties:
-                    key += "_"
-                value[key] = example_value(extra, root, depth + 1)
-            return value
         case "object":
             return {}
-        case "array":
-            if isinstance(prefix := schema.get("prefixItems"), list):
-                return [example_value(sub, root, depth + 1) for sub in prefix]
-            item = example_value(schema.get("items", {}), root, depth + 1)
-            return [item] * min(max(schema.get("minItems", 1), 1), MIN_ITEMS_CAP)
         case "string":
             text = STRING_FORMATS.get(schema.get("format", ""), "a")
             if schema.get("format") not in STRING_FORMATS:
@@ -826,10 +806,23 @@ def example_value(  # ruff: ignore[too-many-return-statements]
     return None
 
 
-def _probe(validate: Callable[[object], object], rejection: tuple[type[Exception], ...], schema: object) -> str:
+def example_value(schema: object, *, unpacks: bool = False) -> object:
+    """Return a value of a JSON Schema that reaches every property, item and map value once.
+
+    The value is the validator's own schema's witness: string keywords on a date or UUID, constraints the validator
+    can only apply at validation time, nested models behind optional fields are all exercised. Patterns are not
+    honoured; a value they reject is a plain rejection, never a crash. The schema's definitions are under `$defs`;
+    with `unpacks` its root is read the way pydantic's own build writes it (`_Definitions.root_example`).
+    """
+    root = schema if isinstance(schema, dict) else {}
+    entry = {key: value for key, value in root.items() if key != "$defs"} if isinstance(schema, dict) else schema
+    return _Definitions(root, [entry], unpacks=unpacks).root_example(entry)
+
+
+def _probe(validate: Callable[[object], object], rejection: tuple[type[Exception], ...], example: object) -> str:
     """Validate the example of a validator's own schema: an exception other than a rejection makes the name unusable."""
     try:
-        validate(example_value(schema))
+        validate(example)
     except rejection:
         return "reject"
     except Exception as exc:  # ruff: ignore[blind-except] - the failure is the result
@@ -878,13 +871,13 @@ def _refs_reaching(edges: dict[str, list[str]], targets: set[str]) -> set[str]:
     return reaching
 
 
-def _on_cycles(edges: dict[str, list[str]]) -> set[str]:
-    """Return the refs of `edges` that reach themselves (Tarjan's strongly connected components, without recursion)."""
-    index: dict[str, int] = {}
-    low: dict[str, int] = {}
-    stack: list[str] = []
-    on_stack: set[str] = set()
-    cyclic: set[str] = set()
+def _on_cycles(edges: dict[_Node, list[_Node]]) -> set[_Node]:
+    """Return the nodes of `edges` that reach themselves (Tarjan's strongly connected components, without recursion)."""
+    index: dict[_Node, int] = {}
+    low: dict[_Node, int] = {}
+    stack: list[_Node] = []
+    on_stack: set[_Node] = set()
+    cyclic: set[_Node] = set()
     for start, first in edges.items():
         if start in index:
             continue
@@ -917,45 +910,293 @@ def _on_cycles(edges: dict[str, list[str]]) -> set[str]:
     return cyclic
 
 
-def _own_schemas(
+class _Definitions:
+    """JSON Schema definitions read for probe examples the same way whichever spelling pydantic chose for them.
+
+    pydantic writes an alias of a model (`TypeAliasType`, `type X = Model`) either as a `$ref` to the model's
+    definition or as a copy of its body, depending on the names built before it. So that a name's example depends only
+    on its own type graph:
+    - a chain of definitions that are only a `$ref` is one hop, so both spellings unfold to the same tree;
+    - a root is unpacked the way pydantic's own build unpacks it (`root_example`);
+    - whether a definition is recursive is decided on the definitions merged where their bodies, as the example reads
+      them, are equal (a copy is equal to its original);
+    - past the depth cut the example is the definition's minimal valid value, computed once for all definitions.
+    """
+
+    def __init__(self, root: dict[str, Any], entries: list[object], *, unpacks: bool) -> None:
+        self._root = root
+        self._unpacks = unpacks
+        self._resolved: dict[str, str] = {}
+        edges: dict[str, list[str]] = {}
+        stack = [ref for entry in entries for ref in _json_refs(entry)]
+        while stack:
+            if (ref := stack.pop()) not in edges:
+                edges[ref] = _json_refs(target) if isinstance(target := _ref_target(ref, root), dict) else []
+                stack.extend(edges[ref])
+        missing = {ref for ref in edges if not isinstance(_ref_target(ref, root), dict)}
+        self.broken = missing | _refs_reaching(edges, missing)
+        self._body: dict[str, object] = {}
+        self._refs: dict[str, list[str]] = {}
+        self._merges: dict[str, list[str]] = {}
+        shapes: dict[str, str] = {}
+        stack = [self.resolve(ref) for entry in entries for ref in _json_refs(entry)]
+        while stack:
+            if (key := stack.pop()) in self._body:
+                continue
+            self._body[key] = body = _ref_target(key, root)
+            self._refs[key], self._merges[key] = refs, merges = [], []
+            shapes[key] = json.dumps(self._project(body, refs, merges), sort_keys=True)
+            stack.extend(refs)
+        self._classes = self._quotient(shapes)
+        edges_of_classes: dict[int, list[int]] = {}
+        for key, refs in self._refs.items():
+            edges_of_classes.setdefault(self._classes[key], []).extend(self._classes[ref] for ref in refs)
+        self._cyclic = _on_cycles(edges_of_classes)
+        self._minimal_values = self._minimal_fixpoint()
+
+    def resolve(self, ref: str) -> str:
+        """Return the definition a `$ref` reaches through definitions that are only a `$ref` (siblings ignored)."""
+        if (done := self._resolved.get(ref)) is not None:
+            return done
+        chain: list[str] = []
+        key = ref
+        while key not in chain:
+            chain.append(key)
+            target = _ref_target(key, self._root)
+            if not (isinstance(target, dict) and isinstance(target.get("$ref"), str)):
+                break
+            key = target["$ref"]
+        for link in chain:
+            self._resolved[link] = key
+        return key
+
+    def _project(self, schema: object, refs: list[str], merges: list[str]) -> object:
+        """Return the keywords of `schema` an example reads, each `$ref` as a mark; collect the definitions it names."""
+        if not isinstance(schema, dict):
+            return schema
+        if isinstance(ref := schema.get("$ref"), str):
+            refs.append(self.resolve(ref))
+            return "@"
+        projected: dict[str, object] = {}
+        for key in EXAMPLE_KEYWORDS & schema.keys():
+            value = schema[key]
+            if key in {"anyOf", "oneOf", "allOf", "prefixItems"} and isinstance(value, list):
+                projected[key] = [self._project(sub, refs, merges) for sub in value]
+            elif key == "properties" and isinstance(value, dict):
+                projected[key] = [[name, self._project(sub, refs, merges)] for name, sub in value.items()]
+            elif key in {"items", "additionalProperties"}:
+                projected[key] = self._project(value, refs, merges)
+            else:
+                projected[key] = value
+        if isinstance(parts := schema.get("allOf"), list):
+            merges.extend(self.resolve(ref) for part in parts if isinstance(ref := _part_ref(part), str))
+        return projected
+
+    def _quotient(self, shapes: dict[str, str]) -> dict[str, int]:
+        """Return each definition's class: definitions are in one class while their bodies and references match."""
+        ids: dict[object, int] = {}
+        classes = {key: ids.setdefault(shape, len(ids)) for key, shape in shapes.items()}
+        count = len(ids)
+        while True:
+            ids = {}
+            classes = {
+                key: ids.setdefault((classes[key], tuple(classes[ref] for ref in self._refs[key])), len(ids))
+                for key in self._body
+            }
+            if len(ids) == count:
+                return classes
+            count = len(ids)
+
+    def _minimal_fixpoint(self) -> dict[str, object]:
+        """Return each definition's minimal value that has one, the same whatever order the definitions come in.
+
+        Each round builds values only from the values of the rounds before it, and looks again only at the definitions
+        whose references (their own, or those of the definitions their `allOf` merges) got a value in the last round.
+        """
+        watchers: dict[str, set[str]] = {}
+        for key in self._body:
+            merged: set[str] = set()
+            stack = [key]
+            while stack:
+                if (part := stack.pop()) not in merged:
+                    merged.add(part)
+                    stack.extend(self._merges[part])
+                    for ref in self._refs[part]:
+                        watchers.setdefault(ref, set()).add(key)
+        values: dict[str, object] = {}
+        layer = set(self._body)
+        while layer:
+            found = {
+                key: value for key in layer if (value := self._minimal(self._body[key], values)) is not _NO_INSTANCE
+            }
+            values.update(found)
+            layer = {watcher for key in found for watcher in watchers.get(key, ()) if watcher not in values}
+        return values
+
+    def _minimal(self, schema: object, known: dict[str, object]) -> object:
+        """Return the smallest valid value of `schema` from the definitions' values in `known`, or `_NO_INSTANCE`.
+
+        Required properties only, None where null is allowed, `[]` where no item is required, the first branch that
+        has a value; scalars as `example_value` writes them.
+        """
+        if not isinstance(schema, dict):
+            return None
+        if isinstance(ref := schema.get("$ref"), str):
+            return known.get(self.resolve(ref), _NO_INSTANCE)
+        if (fixed := _fixed_value(schema)) is not _NO_INSTANCE:
+            return fixed
+        for key in ("anyOf", "oneOf"):
+            if isinstance(branches := schema.get(key), list) and branches:
+                values = (self._minimal(branch, known) for branch in branches)
+                return (
+                    None
+                    if any(isinstance(branch, dict) and branch.get("type") == "null" for branch in branches)
+                    else next((value for value in values if value is not _NO_INSTANCE), _NO_INSTANCE)
+                )
+        if isinstance(parts := schema.get("allOf"), list) and parts:
+            return self._minimal(self._merged(schema, parts), known)
+        return self._minimal_of_type(schema, known)
+
+    def _minimal_of_type(self, schema: dict[str, Any], known: dict[str, object]) -> object:
+        """Return `_minimal` of a schema read by its `type`."""
+        kind = schema.get("type")
+        if isinstance(kind, list):
+            if "null" in kind:
+                return None
+            kind = next(iter(kind), None)
+        match kind:
+            case "object" | None if "properties" in schema or "additionalProperties" in schema:
+                properties = schema.get("properties") or {}
+                value = {
+                    name: self._minimal(properties[name], known)
+                    for name in schema.get("required") or ()
+                    if name in properties
+                }
+                return _NO_INSTANCE if any(item is _NO_INSTANCE for item in value.values()) else value
+            case "array":
+                if isinstance(prefix := schema.get("prefixItems"), list):
+                    items = [self._minimal(sub, known) for sub in prefix]
+                else:
+                    count = min(schema.get("minItems", 0), MIN_ITEMS_CAP)
+                    items = [self._minimal(schema.get("items", {}), known)] * count if count else []
+                return _NO_INSTANCE if any(item is _NO_INSTANCE for item in items) else items
+        return _scalar_example(schema, kind)
+
+    def _merged(self, schema: dict[str, Any], parts: list[object]) -> dict[str, Any]:
+        """Return `schema` with the keywords of its `allOf` parts it does not set itself."""
+        merged = {key: value for key, value in schema.items() if key != "allOf"}
+        for part in parts:
+            target = _ref_target(self.resolve(ref), self._root) if isinstance(ref := _part_ref(part), str) else part
+            if isinstance(target, dict):
+                merged = {**target, **merged}
+        return merged
+
+    def example(self, schema: object, depth: int = 0) -> object:  # ruff: ignore[too-many-return-statements]
+        """Return a value of `schema` that reaches every property, item and map value once, down to the depth cut."""
+        if depth > EXAMPLE_DEPTH or not isinstance(schema, dict):
+            return None if (value := self._minimal(schema, self._minimal_values)) is _NO_INSTANCE else value
+        if isinstance(ref := schema.get("$ref"), str):
+            return self.example(self._body.get(self.resolve(ref)), depth + 1)
+        if (fixed := _fixed_value(schema)) is not _NO_INSTANCE:
+            return fixed
+        for key in ("anyOf", "oneOf"):
+            if isinstance(branches := schema.get(key), list) and branches:
+                chosen = next(
+                    (branch for branch in branches if not (isinstance(branch, dict) and branch.get("type") == "null")),
+                    branches[0],
+                )
+                return self.example(chosen, depth + 1)
+        if isinstance(parts := schema.get("allOf"), list) and parts:
+            return self.example(self._merged(schema, parts), depth + 1)
+        kind = schema.get("type")
+        if isinstance(kind, list):
+            kind = next((name for name in kind if name != "null"), "null")
+        match kind:
+            case "object" | None if "properties" in schema or "additionalProperties" in schema:
+                properties = schema.get("properties") or {}
+                value = {name: self.example(sub, depth + 1) for name, sub in properties.items()}
+                if isinstance(extra := schema.get("additionalProperties"), dict):
+                    key = "a"
+                    while key in properties:
+                        key += "_"
+                    value[key] = self.example(extra, depth + 1)
+                return value
+            case "array":
+                if isinstance(prefix := schema.get("prefixItems"), list):
+                    return [self.example(sub, depth + 1) for sub in prefix]
+                item = self.example(schema.get("items", {}), depth + 1)
+                return [item] * min(max(schema.get("minItems", 1), 1), MIN_ITEMS_CAP)
+        return _scalar_example(schema, kind)
+
+    def root_example(self, entry: object) -> object:
+        """Return a name's example from its entry, unpacked (with `unpacks`) the way pydantic's own build unpacks it.
+
+        A lone `$ref` is followed without a hop; a `$ref` with siblings (a RootModel's `{"$ref", "title"}`) is a hop, as
+        pydantic never unpacks it. A body reached starts at depth 0, or 1 where it lies on a cycle. msgspec never
+        unpacks.
+        """
+        if not self._unpacks:
+            return self.example(entry)
+        node, key, seen = entry, None, set()
+        while (
+            isinstance(node, dict)
+            and node.keys() == {"$ref"}
+            and isinstance(ref := node["$ref"], str)
+            and ref not in seen
+        ):
+            seen.add(key := ref)
+            node = _ref_target(ref, self._root)
+        if key is None or (isinstance(node, dict) and isinstance(node.get("$ref"), str)):
+            return self.example(node)
+        return self.example(node, 1 if self._classes.get(self.resolve(key)) in self._cyclic else 0)
+
+
+def _fixed_value(schema: dict[str, Any]) -> object:
+    """Return the value a `const` or a non-empty `enum` (its first member) fixes, or `_NO_INSTANCE`."""
+    if "const" in schema:
+        return schema["const"]
+    members = schema.get("enum")
+    return members[0] if isinstance(members, list) and members else _NO_INSTANCE
+
+
+def _part_ref(part: object) -> object:
+    """Return the `$ref` of an `allOf` part (None where it has none)."""
+    return part.get("$ref") if isinstance(part, dict) else None
+
+
+def _probe_examples(
     names: list[str],
-    shared: Callable[[], tuple[dict[str, object], dict[str, object]]],
+    shared: Callable[[list[str]], tuple[dict[str, object], dict[str, object]]],
     own: Callable[[str], object],
     *,
     unpacks: bool,
 ) -> dict[str, object]:
-    """Return each name's own JSON Schema as `own` builds it (None where it raises), drawn from one shared build.
+    """Return each name's probe example, drawn from one build of the names' JSON Schemas with shared definitions.
 
-    `shared` builds the schemas of all names at once with their definitions shared (`$defs`), the same definitions
-    each name's own build writes, so the module costs one build where a build per name is quadratic in it. Each
-    name's schema is its entry with the shared `$defs`; with `unpacks` (pydantic's `generate`) an entry that is only
-    the `$ref` of a definition that does not reach itself is that definition, as pydantic writes it.
-    A name is built on its own where the shared build raises, and where its schema reaches a `$ref` the shared
-    definitions lack: pydantic leaves out a definition invalid for JSON Schema, where the name's own build raises.
+    `shared` builds the schemas of the names it is given at once, the definitions shared (`$defs`), so the module costs
+    one build where a build per name is quadratic in it; `_Definitions` keeps a name's example independent of the
+    names built with it. Where the shared build raises, each half of the names is built again, down to a single name
+    built by `own`. A name whose schema reaches a `$ref` the shared definitions lack is built by `own` too: pydantic
+    leaves out a definition invalid for JSON Schema, where the name's own build raises.
     """
-    if (built := _schema_or_none(shared)) is None:  # each name's own build tells which of them fails
-        return {name: _schema_or_none(functools.partial(own, name)) for name in names}
+    if (built := _schema_or_none(functools.partial(shared, names))) is None:
+        if len(names) <= 1:
+            return {
+                name: example_value(_schema_or_none(functools.partial(own, name)), unpacks=unpacks) for name in names
+            }
+        half = len(names) // 2
+        return {
+            **_probe_examples(names[:half], shared, own, unpacks=unpacks),
+            **_probe_examples(names[half:], shared, own, unpacks=unpacks),
+        }
     entries, defs = built
-    root = {"$defs": defs}
-    edges: dict[str, list[str]] = {}
-    stack = [ref for entry in entries.values() for ref in _json_refs(entry)]
-    while stack:
-        if (ref := stack.pop()) not in edges:
-            edges[ref] = _json_refs(target) if isinstance(target := _ref_target(ref, root), dict) else []
-            stack.extend(edges[ref])
-    missing = {ref for ref in edges if not isinstance(_ref_target(ref, root), dict)}
-    broken = missing | _refs_reaching(edges, missing)
-    recursive = _on_cycles(edges)
-    schemas: dict[str, object] = {}
-    for name in names:
-        entry = entries[name]
-        if not broken.isdisjoint(_json_refs(entry)):
-            schemas[name] = _schema_or_none(functools.partial(own, name))
-            continue
-        if unpacks and isinstance(entry, dict) and entry.keys() == {"$ref"} and entry["$ref"] not in recursive:
-            entry = _ref_target(entry["$ref"], root)
-        schemas[name] = {**entry, "$defs": defs} if isinstance(entry, dict) and defs else entry
-    return schemas
+    definitions = _Definitions({"$defs": defs}, list(entries.values()), unpacks=unpacks)
+    return {
+        name: example_value(_schema_or_none(functools.partial(own, name)), unpacks=unpacks)
+        if not definitions.broken.isdisjoint(_json_refs(entries[name]))
+        else definitions.root_example(entries[name])
+        for name in names
+    }
 
 
 def _usability(
@@ -985,13 +1226,15 @@ def _usability(
             results[name] = "ok"
             types_[name] = obj
 
-        def components() -> tuple[dict[str, object], dict[str, object]]:
-            schemas, defs = msgspec.json.schema_components(types_.values())
-            return dict(zip(types_, schemas, strict=True)), defs
+        def components(names: list[str]) -> tuple[dict[str, object], dict[str, object]]:
+            schemas, defs = msgspec.json.schema_components([types_[name] for name in names])
+            return dict(zip(names, schemas, strict=True)), defs
 
-        schemas = _own_schemas(list(types_), components, lambda name: msgspec.json.schema(types_[name]), unpacks=False)
+        examples = _probe_examples(
+            list(types_), components, lambda name: msgspec.json.schema(types_[name]), unpacks=False
+        )
         probes = {
-            name: _probe(functools.partial(msgspec.convert, type=obj), (msgspec.ValidationError,), schemas[name])
+            name: _probe(functools.partial(msgspec.convert, type=obj), (msgspec.ValidationError,), examples[name])
             for name, obj in types_.items()
         }
         return "decoders", results, probes
@@ -1008,16 +1251,16 @@ def _usability(
             continue
         results[name] = "ok"
 
-    def definitions() -> tuple[dict[str, object], dict[str, object]]:
+    def definitions(names: list[str]) -> tuple[dict[str, object], dict[str, object]]:
         inputs: list[tuple[str, Literal["validation"], pydantic.TypeAdapter[object]]] = [
-            (name, "validation", adapter) for name, adapter in adapters.items()
+            (name, "validation", adapters[name]) for name in names
         ]
         entries, shared = pydantic.TypeAdapter.json_schemas(inputs)
-        return {name: entries[name, "validation"] for name in adapters}, shared.get("$defs", {})
+        return {name: entries[name, "validation"] for name in names}, shared.get("$defs", {})
 
-    schemas = _own_schemas(list(adapters), definitions, lambda name: adapters[name].json_schema(), unpacks=True)
+    examples = _probe_examples(list(adapters), definitions, lambda name: adapters[name].json_schema(), unpacks=True)
     probes = {
-        name: _probe(adapter.validate_python, (pydantic.ValidationError,), schemas[name])
+        name: _probe(adapter.validate_python, (pydantic.ValidationError,), examples[name])
         for name, adapter in adapters.items()
     }
     return "adapters", results, probes

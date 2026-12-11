@@ -1,0 +1,124 @@
+{
+  "adapters": {
+    "Leaf": "ok",
+    "Level1": "ok",
+    "Level2": "ok",
+    "Level3": "ok",
+    "Model": "ok"
+  },
+  "items": {
+    "Leaf": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "v": {
+          "alias": null,
+          "ctype": "int",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "int",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Level1": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "x": {
+          "alias": null,
+          "ctype": "Level2",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "Level2",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Level2": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "x": {
+          "alias": null,
+          "ctype": "Level3",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "Level3",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Level3": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "x": {
+          "alias": null,
+          "ctype": "Leaf",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "Leaf",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Model": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "items": {
+          "alias": null,
+          "ctype": "Union[None, list[Level1]]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, list[Level1]]",
+          "validation_alias": null
+        },
+        "x": {
+          "alias": null,
+          "ctype": "Level1",
+          "default": null,
+          "required": true,
+          "serialization_alias": null,
+          "type": "Level1",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    }
+  },
+  "names": [
+    "Leaf",
+    "Level1",
+    "Level2",
+    "Level3",
+    "Model"
+  ],
+  "probes": {
+    "Leaf": "accept",
+    "Level1": "accept",
+    "Level2": "accept",
+    "Level3": "accept",
+    "Model": "accept"
+  }
+}

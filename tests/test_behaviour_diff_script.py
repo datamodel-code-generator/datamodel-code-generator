@@ -1009,8 +1009,8 @@ SHARED_SCHEMA_SHAPES = (
 reach each other, root models, a discriminated union alias, a TypedDict and a dataclass; `Bad` reaches a definition
 invalid for JSON Schema, so its own schema, `IntOrBad`'s and through `HoldsBad` `IntOrHoldsBad`'s fail while the shared
 one leaves the definition out (their entries there would give 0). `Deep0`'s example reaches the depth limit exactly,
-as its own schema is its definition, and `Loop`'s just passes it, as its own schema refers to its definition: each
-probe changes if the example starts one level off."""
+as its own schema is its definition; `Loop`'s and `Node`'s reach past it, where the example holds their minimal valid
+values."""
 
 NESTED_MODELS = (
     "from __future__ import annotations\n"
@@ -1036,8 +1036,107 @@ ALIASED_RECURSION = (
     "ChainAlias = TypeAliasType('ChainAlias', Chain)\n"
 )
 """A model that reaches itself through a `TypeAliasType` alias of itself. The module's one schema writes the alias as a
-reference to the model where `Chain`'s own schema inlined the model's body, so the example's depth cut (`$ref` hops)
-lands one reference off and `Chain`'s probe changed from rejected to accepted."""
+reference to the model where `Chain`'s own schema inlined the model's body; the example counts the reference and the
+copy as one hop, so both give `Chain` the same probe."""
+
+ALIASED_LEVELS = (
+    "from __future__ import annotations\n"
+    "from typing import Callable, List\n"
+    "from pydantic import BaseModel\n"
+    "from typing_extensions import TypeAliasType\n"
+    "class L4(BaseModel):\n    xs: List[int]\n"
+    "class L3(BaseModel):\n    x: L4\n"
+    "class L2(BaseModel):\n    x: L3\n"
+    "class L1(BaseModel):\n    x: L2\n"
+)
+"""Four levels of required nested models. pydantic writes an alias of `L1` as a reference to it or as a copy of its
+body, depending on the names it built before; the probes of `L1Alias` and `Holder` must not depend on which."""
+
+ALIAS_HOLDER = "class Holder(BaseModel):\n    a: {a}\n    b: L1Alias\n"
+ALIAS_AFTER_HOLDER = "L1Alias = TypeAliasType('L1Alias', L1)\nHolder.model_rebuild()\n"
+ALIASED_MODEL_MODULES = {
+    "pkg/__init__.py": "",
+    "pkg/held_twice.py": ALIASED_LEVELS + ALIAS_HOLDER.format(a="L1") + ALIAS_AFTER_HOLDER,
+    "pkg/held_once.py": ALIASED_LEVELS + ALIAS_HOLDER.format(a="int") + ALIAS_AFTER_HOLDER,
+    "pkg/alias_first.py": ALIASED_LEVELS + "L1Alias = TypeAliasType('L1Alias', L1)\n" + ALIAS_HOLDER.format(a="L1"),
+    "pkg/shared_schema_raises.py": (
+        ALIASED_LEVELS
+        + ALIAS_HOLDER.format(a="L1")
+        + ALIAS_AFTER_HOLDER
+        + "class CallOnly(BaseModel):\n    call: Callable[[], int]\n"
+    ),
+}
+"""The same alias of a model in modules that differ only in what else they hold: the model held by `Holder` too or not,
+the alias written before `Holder`, and a model whose schema raises (each half of the names is then built again)."""
+
+CHAIN_AND_ALIAS = (
+    "class Chain(BaseModel):\n"
+    "    next: ChainAlias | None = None\n"
+    "    kids: list[ChainAlias] | None = None\n"
+    "ChainAlias = TypeAliasType('ChainAlias', Chain)\n"
+)
+ALIAS_IMPORTS = (
+    "from __future__ import annotations\nfrom pydantic import BaseModel\nfrom typing_extensions import TypeAliasType\n"
+)
+ALIASED_RECURSION_MODULES = {
+    "pkg/__init__.py": "",
+    "pkg/alone.py": ALIAS_IMPORTS + CHAIN_AND_ALIAS,
+    "pkg/held_first.py": ALIAS_IMPORTS + "class Pre(BaseModel):\n    c: Chain\n    d: ChainAlias\n" + CHAIN_AND_ALIAS,
+    "pkg/dataclass_map.py": (
+        "from __future__ import annotations\n"
+        "from pydantic.dataclasses import dataclass\n"
+        "from typing_extensions import TypeAliasType\n"
+        "@dataclass\n"
+        "class Chain:\n"
+        "    v: int\n"
+        "    next: ChainAlias | None = None\n"
+        "    m: dict[str, ChainAlias] | None = None\n"
+        "ChainAlias = TypeAliasType('ChainAlias', Chain)\n"
+    ),
+}
+"""A model that reaches itself only through its alias, alone, held by a model built before it, and as a dataclass
+behind a map. A copy of the model's body and the model are one definition when the example decides recursion, and past
+the depth cut the optional fields are left out, so every name is accepted."""
+
+ROOT_MODEL_AROUND_RECURSION = (
+    "from __future__ import annotations\n"
+    "from pydantic import BaseModel, RootModel\n"
+    "class Event(BaseModel):\n    children: list[Event] | None = None\n"
+    "class Concert(Event):\n    Event: str | None = None\n"
+    "class Model(RootModel[Concert]):\n    root: Concert\n"
+    "Event.model_rebuild()\nConcert.model_rebuild()\n"
+)
+"""The models of `field_name_bindings_dataclass_bases/class_self_base_in_list.json`: a RootModel around a recursive
+model. pydantic writes the RootModel as `{"$ref": Concert, "title": "Model"}`, which its own build never unpacks: one
+hop."""
+
+REQUIRED_PAST_THE_CUT = (
+    "from __future__ import annotations\n"
+    "from pydantic import BaseModel\n"
+    "class Leaf(BaseModel):\n    v: int\n"
+    "class Level3(BaseModel):\n    x: Leaf\n"
+    "class Level2(BaseModel):\n    x: Level3\n"
+    "class Level1(BaseModel):\n    x: Level2\n"
+    "class Model(BaseModel):\n    x: Level1\n    items: list[Level1] | None = None\n"
+)
+"""Required nested models deeper than the example's depth cut: past the cut the example holds each definition's minimal
+valid value (`{"v": 0}` for `Leaf`) where it held None, which rejected `Model`."""
+
+TYPE_STATEMENT_ALIAS = (
+    "from __future__ import annotations\n"
+    "from typing import List\n"
+    "from pydantic import BaseModel\n"
+    "class L4(BaseModel):\n    xs: List[int]\n"
+    "class L3(BaseModel):\n    x: L4\n"
+    "class L2(BaseModel):\n    x: L3\n"
+    "class L1(BaseModel):\n    x: L2\n"
+    "type L1Alias = L1\n"
+    "class Holder(BaseModel):\n    a: L1\n    b: L1Alias\n"
+)
+"""`type X = Model`, as `--use-type-alias` writes for Python 3.12 targets: the alias of `ALIASED_LEVELS` as a type
+statement."""
+
+TYPE_STATEMENT_CASE = "probe_examples_of_a_type_statement_alias"
 
 SIGNATURE_CASES: dict[str, tuple[str, dict[str, str], list[dict[str, Any]] | None]] = {
     "alias_none_union": (
@@ -1228,6 +1327,23 @@ SIGNATURE_CASES: dict[str, tuple[str, dict[str, str], list[dict[str, Any]] | Non
         {"model.py": ALIASED_RECURSION},
         None,
     ),
+    "probe_examples_of_an_alias_of_a_model_whatever_the_module_holds": (
+        "pydantic_v2.BaseModel",
+        ALIASED_MODEL_MODULES,
+        None,
+    ),
+    "probe_examples_of_a_recursive_model_and_its_alias": ("pydantic_v2.BaseModel", ALIASED_RECURSION_MODULES, None),
+    "probe_examples_of_a_root_model_around_a_recursive_model": (
+        "pydantic_v2.BaseModel",
+        {"model.py": ROOT_MODEL_AROUND_RECURSION},
+        None,
+    ),
+    "probe_examples_of_required_models_past_the_depth_cut": (
+        "pydantic_v2.BaseModel",
+        {"model.py": REQUIRED_PAST_THE_CUT},
+        None,
+    ),
+    "probe_examples_of_a_type_statement_alias": ("pydantic_v2.BaseModel", {"model.py": TYPE_STATEMENT_ALIAS}, None),
     "probe_examples_when_the_shared_schema_raises": (
         "pydantic_v2.BaseModel",
         {"model.py": SHARED_SCHEMA_SHAPES + "class CallOnly(BaseModel):\n    call: Callable[[], int]\n"},
@@ -1265,7 +1381,13 @@ SIGNATURE_CASES: dict[str, tuple[str, dict[str, str], list[dict[str, Any]] | Non
 }
 
 
-@pytest.mark.parametrize("case", sorted(SIGNATURE_CASES))
+@pytest.mark.parametrize(
+    "case",
+    [
+        *(case for case in sorted(SIGNATURE_CASES) if case != TYPE_STATEMENT_CASE),
+        pytest.param(TYPE_STATEMENT_CASE, marks=needs("type-statements")),
+    ],
+)
 def test_signature(case: str, tmp_path: Path) -> None:
     """The signature of a generated module is independent of how its types are spelled."""
     backend, files, payloads = SIGNATURE_CASES[case]
@@ -1785,6 +1907,21 @@ EXAMPLE_CASES: dict[str, dict[str, Any]] = {
         "$ref": "#/$defs/Node",
     },
     "any": {},
+    "reference_cycle": {"$defs": {"A": {"$ref": "#/$defs/B"}, "B": {"$ref": "#/$defs/A"}}, "$ref": "#/$defs/A"},
+    "definitions_past_the_cut": {
+        "$defs": {
+            "Base": {"type": "object", "properties": {"id": {"type": ["integer", "null"]}}, "required": ["id"]},
+            "Left": {"allOf": [{"$ref": "#/$defs/Base"}], "properties": {"l": {"type": "string"}}, "required": ["l"]},
+            "Right": {"allOf": [{"$ref": "#/$defs/Base"}, {"$ref": "#/$defs/Missing"}]},
+            "Pair": {"type": "array", "prefixItems": [{"type": "boolean"}, {"type": ["object"], "properties": {}}]},
+            "Both": {
+                "allOf": [{"$ref": "#/$defs/Left"}, {"$ref": "#/$defs/Right"}],
+                "properties": {"pair": {"$ref": "#/$defs/Pair"}, "next": {"$ref": "#/$defs/Both"}},
+                "required": ["pair"],
+            },
+        },
+        "$ref": "#/$defs/Both",
+    },
 }
 
 
@@ -1792,6 +1929,48 @@ EXAMPLE_CASES: dict[str, dict[str, Any]] = {
 def test_example_value(case: str) -> None:
     """The probe value of a validator's own schema reaches every property, map value and item."""
     assert_output(json.dumps(example_value(EXAMPLE_CASES[case])) + "\n")
+
+
+def _object(**properties: object) -> dict[str, Any]:
+    """Return an object schema whose properties are all required."""
+    return {"type": "object", "properties": properties, "required": list(properties)}
+
+
+ONE_GRAPH = {
+    "L4": _object(xs={"type": "array", "items": {"type": "integer"}}),
+    "L3": _object(x={"$ref": "#/$defs/L4"}),
+    "L2": _object(x={"$ref": "#/$defs/L3"}),
+    "L1": _object(x={"$ref": "#/$defs/L2"}),
+    "Chain": {
+        "type": "object",
+        "properties": {
+            "kids": {"anyOf": [{"type": "array", "items": {"$ref": "#/$defs/ChainAlias"}}, {"type": "null"}]}
+        },
+    },
+    "Holder": _object(a={"$ref": "#/$defs/L1"}, b={"$ref": "#/$defs/L1Alias"}, c={"$ref": "#/$defs/ChainAlias"}),
+}
+"""Definitions as pydantic writes them, but for the aliases `L1Alias` and `ChainAlias`, which
+`test_probe_example_of_one_graph` writes."""
+
+
+def test_probe_example_of_one_graph() -> None:
+    """A name's probe example is the same however its graph is written.
+
+    The definitions come in either order, and each alias is a reference to its model or a copy of the model's body, as
+    pydantic writes it depending on the names it built before.
+    """
+    spellings = {
+        "reference": {"L1Alias": {"$ref": "#/$defs/L1"}, "ChainAlias": {"$ref": "#/$defs/Chain"}},
+        "copy": {"L1Alias": ONE_GRAPH["L1"], "ChainAlias": ONE_GRAPH["Chain"]},
+    }
+    examples: dict[str, set[str]] = {}
+    for aliases in spellings.values():
+        for order in (1, -1):
+            defs = dict(list({**ONE_GRAPH, **aliases}.items())[::order])
+            for root in ("Holder", "L1Alias", "Chain", "ChainAlias"):
+                example = example_value({"$ref": f"#/$defs/{root}", "$defs": defs}, unpacks=True)
+                examples.setdefault(root, set()).add(json.dumps(example))
+    assert_output(json.dumps({root: sorted(found) for root, found in examples.items()}, indent=2) + "\n")
 
 
 def _git(*args: str, cwd: Path, dates: dict[str, str] | None = None) -> str:
