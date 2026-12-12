@@ -480,3 +480,9 @@ prs = [7515]
 incident = "the move to heki 0.4.0 passed the local quick check and failed seven tests that run heki on seeded packages in CI: a pin rewrites scripts/heki.toml, and no row selected those tests"
 paths = ["scripts/heki.toml", "scripts/heki_contracts/*"]
 tests = ["tests/test_build_heki_contracts_script.py"]
+
+[[rule]]
+id = "environment-facts"
+incident = "adding the httpx2 environment fact to tests/units.py FACTS passed the local quick check while 33 tests of the expected-output payloads failed: those tests build fact dicts from the module-level table, and a module-level change selects only the changed module's own tests"
+paths = ["tests/units.py", "tests/capabilities.py", "scripts/_ci_lanes.py"]
+tests = ["tests/test_conftest_helpers.py", "tests/test_capabilities.py"]

@@ -1,0 +1,11 @@
+[[change]]
+id = "environment-fact-httpx2"
+category = "harness"
+title = "Name the installed httpx2 as a test environment fact"
+summary = "Tests can key stored output on the installed httpx2 version; the listings of facts gain httpx2."
+refs = ["#7980"]
+covers = [
+    "capabilities/malformed_clauses_say_why.txt",
+    "source_rules/lanes_are_read_from_the_matrix_and_tox.txt",
+    "source_rules/rule_reports_its_site_and_not_the_near_miss[dead-capability].txt",
+]
