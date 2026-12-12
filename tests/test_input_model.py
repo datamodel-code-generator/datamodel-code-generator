@@ -1404,7 +1404,9 @@ def test_input_model_typed_root_python_types_option(
     A union keeps the branch Pydantic's standard JSON Schema drops (``int | Callable``) and ``type[int]`` is written
     as such, in the root and in the classes it holds, on the reuse path too. A root that already took the generation
     of a Pydantic model (``failing-root``) is written as without the option. Each case writes its output twice, with the
-    option and without it, which the stored outputs compare. The input module is written for the test.
+    option and without it, which the stored outputs compare. The input module is written for the test. msgspec takes
+    no union of a custom type with another type, so the ``union-msgspec`` output keeps ``int | Callable`` as written
+    and does not build.
     """
     monkeypatch.chdir(tmp_path)
     monkeypatch.delitem(sys.modules, "typed_roots", raising=False)

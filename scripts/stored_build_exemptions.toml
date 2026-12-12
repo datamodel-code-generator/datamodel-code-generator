@@ -1,0 +1,3229 @@
+# Stored Python outputs that do not build with the library they target, on purpose or until a fix lands.
+# scripts/check_stored_builds.py reads this table; its docstring defines the keys and the fact each kind needs.
+# One [[exempt]] line per test function (and `params` glob), naming every failing object it covers.
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "discriminator-members"
+kind = "on-purpose"
+objects = ["models.8.models:Request", "models.9.models:Request"]
+errors = ["TypeError"]
+quote = "Discriminator 'version' of Request cannot be represented as msgspec tags: a base or derived struct of RequestV1, RequestV2 keeps 'version' as a field; its variants are left untagged."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/avro/test_main_avro.py::test_main_avro_record_default_from_another_namespace"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Model"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/avro/test_main_avro.py::test_main_avro_union_default_reads_first_matching_branch"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Model"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/graphql/test_main_graphql.py::test_main_graphql_msgspec_unions"
+kind = "on-purpose"
+objects = ["model:Pet"]
+errors = ["TypeError"]
+quote = "Report a GraphQL union of several msgspec Structs, which msgspec cannot decode untagged."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/graphql/test_main_graphql.py::test_main_graphql_typename_property"
+kind = "on-purpose"
+objects = ["model:SearchResult"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union SearchResult"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/graphql/test_root_union_references.py::test_graphql_root_union_references"
+params = "custom-DataModelType.MsgspecStruct-api"
+kind = "on-purpose"
+objects = ["model:Choice", "model:Holder", "model:RootOps"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Choice: its Struct types EventOps, Other, RootOps, WriteOps are not all tagged"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/graphql/test_root_union_references.py::test_graphql_root_union_references"
+params = "mutation-DataModelType.MsgspecStruct-api"
+kind = "on-purpose"
+objects = ["model:Choice"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Choice: its Struct types Mutation, Other are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/graphql/test_root_union_references.py::test_graphql_root_union_references"
+params = "field-DataModelType.MsgspecStruct-api"
+kind = "on-purpose"
+objects = ["model:Choice"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Choice: its Struct types Other, Query are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/graphql/test_root_union_references.py::test_graphql_root_union_references"
+params = "query-DataModelType.MsgspecStruct-api"
+kind = "on-purpose"
+objects = ["model:Choice", "model:Holder", "model:Query"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Choice: its Struct types Other, Query are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/graphql/test_root_union_references.py::test_graphql_root_union_references"
+params = "ordinary-DataModelType.MsgspecStruct-api"
+kind = "on-purpose"
+objects = ["model:Choice"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Choice: its Struct types Other, Second are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/graphql/test_root_union_references.py::test_graphql_root_union_references"
+params = "subscription-DataModelType.MsgspecStruct-api"
+kind = "on-purpose"
+objects = ["model:Choice"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Choice: its Struct types Other, Subscription are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/graphql/test_typename_collisions.py::test_graphql_typename_collisions"
+params = "False-aliases-DataModelType.MsgspecStruct-api"
+kind = "on-purpose"
+objects = ["model:Choice"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Choice: its Struct types Item, Second are not all tagged"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/graphql/test_typename_collisions.py::test_graphql_typename_collisions"
+params = "False-collision-DataModelType.MsgspecStruct-api"
+kind = "on-purpose"
+objects = ["model:Choice"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Choice: its Struct types Item, Second are not all tagged"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/graphql/test_typename_collisions.py::test_graphql_typename_collisions"
+params = "False-normal-DataModelType.MsgspecStruct-api"
+kind = "on-purpose"
+objects = ["model:Choice"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Choice: its Struct types Item, Second are not all tagged"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/graphql/test_typename_collisions.py::test_graphql_typename_collisions"
+params = "False-snake-DataModelType.MsgspecStruct-api"
+kind = "on-purpose"
+objects = ["model:Choice"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Choice: its Struct types Item, Second are not all tagged"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/graphql/test_typename_collisions.py::test_graphql_typename_collisions"
+params = "True-aliases-DataModelType.MsgspecStruct-api"
+kind = "on-purpose"
+objects = ["model:Choice"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Choice: its Struct types Item, Second are not all tagged"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/graphql/test_typename_collisions.py::test_graphql_typename_collisions"
+params = "True-collision-DataModelType.MsgspecStruct-api"
+kind = "on-purpose"
+objects = ["model:Choice"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Choice: its Struct types Item, Second are not all tagged"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/graphql/test_typename_collisions.py::test_graphql_typename_collisions"
+params = "True-normal-DataModelType.MsgspecStruct-api"
+kind = "on-purpose"
+objects = ["model:Choice"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Choice: its Struct types Item, Second are not all tagged"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/graphql/test_typename_collisions.py::test_graphql_typename_collisions"
+params = "True-serialization-DataModelType.MsgspecStruct-api"
+kind = "on-purpose"
+objects = ["model:Choice"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Choice: its Struct types Item, Second are not all tagged"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/graphql/test_typename_collisions.py::test_graphql_typename_collisions"
+params = "True-snake-DataModelType.MsgspecStruct-api"
+kind = "on-purpose"
+objects = ["model:Choice"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Choice: its Struct types Item, Second are not all tagged"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_allof_union_object_branches.py::test_required_names_in_union_variant_outputs"
+kind = "on-purpose"
+objects = ["model:BesideFirst", "model:BesideLast", "model:Contact", "model:Model", "model:NamedPet", "model:OwnedPet", "model:Pet", "model:Tagged", "model:TaggedNamedPet", "model:TaggedPet", "model:VipContact"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union|numbered collisions"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_infer_union_discriminators.py::test_infer_union_discriminators"
+kind = "on-purpose"
+objects = ["model:Drawing", "model:Duplicate", "model:Event", "model:Mixed", "model:Pipeline", "model:Shape"]
+errors = ["TypeError"]
+quote = "msgspec still cannot decode ``Drawing`` and the unions that keep their output"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_literal_widened_values.py::test_float_const_bounds"
+params = "msgspec.Struct-annotated"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "a Literal of the output model cannot hold the value 1.5, so it is written as its type, which admits other values; Model.items is generated without this constraint."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_literal_widened_values.py::test_literal_widened_values"
+params = "msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "a Literal of the output model cannot hold the value 1.5, so it is written as its type, which admits other values; Model.const_float is generated without this constraint."
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_literal_widened_values.py::test_literal_widened_values"
+params = "msgspec.Struct-literal_one_as_const"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "a Literal of the output model cannot hold the value 2.5, so it is written as its type, which admits other values; Model.single is generated without this constraint."
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_discriminator_inherited_schema_tag_msgspec"
+kind = "on-purpose"
+objects = ["model:Animals", "model:Call", "model:NamedOrCustom", "model:Pets", "model:Session"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_enum_const_non_literal"
+kind = "on-purpose"
+objects = ["model:NonLiteral"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enum Float: its values are neither all str nor all int."
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_enum_const_without_option"
+kind = "on-purpose"
+objects = ["model:Holder"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enum Ratio: its values are neither all str nor all int."
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_enum_value_base_kinds"
+params = "preset-msgspec"
+kind = "on-purpose"
+objects = ["model:EnumValueBaseKinds"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enum IntThenStr: its values are neither all str nor all int"
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_enum_value_base_kinds"
+params = "py311-subclass-msgspec"
+kind = "on-purpose"
+objects = ["model:EnumValueBaseKinds"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enum IntThenStr: its values are neither all str nor all int"
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_enum_value_base_kinds"
+params = "subclass-unspecialized-msgspec"
+kind = "on-purpose"
+objects = ["model:EnumValueBaseKinds"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enum IntThenStr: its values are neither all str nor all int"
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_enum_value_base_kinds"
+params = "default-msgspec"
+kind = "on-purpose"
+objects = ["model:EnumValueBaseKinds"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enum StrThenInt: its values are neither all str nor all int."
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_enum_value_base_kinds_without_option"
+kind = "on-purpose"
+objects = ["model:EnumValueBaseKinds"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enum IntThenStr: its values are neither all str nor all int."
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_non_finite_enum_members"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "msgspec output warns that it cannot decode the enums of float values."
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_submodule_hidden_by_package"
+kind = "on-purpose"
+objects = ["pkg.pkg:Report", "pkg:Top"]
+errors = ["AttributeError", "TypeError"]
+quote = "``pkg/__init__.py`` imports from the root, 0.90.0 to 0.100.0 wrote the output: the root gets the class, which only"
+reason = "the test pins this refusal on purpose"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_recursive_container"
+kind = "on-purpose"
+objects = ["model:Branch", "model:Chain", "model:Document", "model:Expr", "model:Factor", "model:Forest", "model:Grove", "model:Hub", "model:JsonValue", "model:Knot", "model:Left", "model:Link", "model:Matrix", "model:Nested", "model:Node", "model:NodeList", "model:Pair", "model:Pair1", "model:Quoted", "model:Right", "model:Term", "model:Tree"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union (Hub|Term|Factor|Link): it holds the array-like members"
+reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_type_non_pydantic"
+kind = "on-purpose"
+objects = ["model:AnnotatedType", "model:ArrayType", "model:Model", "model:ModelWithTypeAliasField", "model:SimpleString", "model:UnionType"]
+errors = ["TypeError"]
+quote = "msgspec decodes only the TypeAliasType of typing, so msgspec output warns about the aliases it writes as that of"
+reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_type_alias_with_circular_ref_to_class_msgspec"
+kind = "on-purpose"
+objects = ["model:Defaults", "model:Either", "model:Span", "model:SpanB"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Either: its Struct types SpanB, Span are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_literal_constraints"
+kind = "on-purpose"
+objects = ["model:LiteralConstraints"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enums whose values are neither all str nor all int"
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_literal_constraints_without_option"
+kind = "on-purpose"
+objects = ["model:LiteralConstraints"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enum Step: its values are neither all str nor all int"
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_msgspec_nested_unions"
+kind = "on-purpose"
+objects = ["model:Model", "model:Pair"]
+errors = ["TypeError"]
+quote = "Report a union of untagged msgspec Structs once, where msgspec refuses it"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_msgspec_nullable_enum"
+kind = "on-purpose"
+objects = ["model:Payload"]
+errors = ["TypeError"]
+quote = "Without the option each Enum with a None member that msgspec cannot decode is reported."
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_msgspec_payload_runtime_compatibility"
+kind = "on-purpose"
+objects = ["model:Payload"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Payload"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_rust_unsupported_pattern_bytes"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["SchemaError"]
+quote = "that output imports on the releases that ignore the pattern, and the 2.14 target"
+reason = "the input's pattern is one the engine rejects; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_rust_unsupported_python_rejected"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["SchemaError"]
+quote = "Such a model fails at import with either engine, and the decision never depends on the Python running the"
+reason = "the input's pattern is one the engine rejects; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_use_default_factory_for_optional_nested_models_with_dict"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "it holds the dict-like members dict\\[str, str\\], Contact"
+reason = "msgspec cannot decode a union of these member kinds; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_x_python_type_literal_enum_members"
+kind = "on-purpose"
+objects = ["model:XPythonTypeLiteralEnumMembers"]
+errors = ["TypeError"]
+quote = "msgspec takes no enum member in a Literal, so it warns"
+reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_msgspec_inheritance_preserve_compatible_layouts"
+kind = "on-purpose"
+objects = ["model:Owner"]
+errors = ["TypeError"]
+quote = "writes a union msgspec cannot decode, and the test checks that warning"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_msgspec_inheritance_preserve_mixed_opaque_layout"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["TypeError"]
+quote = "``RightOuter`` still fails to import, as only the slots of its configured class, which the generator does not read, conflict with those of ``RightInner``"
+reason = "the test pins this refusal on purpose"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_msgspec_unused_enum_generation"
+kind = "on-purpose"
+objects = ["model:UnusedContainer"]
+errors = ["TypeError"]
+quote = "Allow a usable root alongside definitions whose Enum values msgspec cannot decode, and warn about them."
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_optional_nested_factory_constructor_requirements"
+kind = "on-purpose"
+objects = ["model:Root"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Root.item: its Struct types Item, Other are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_alias_defaults.py::test_msgspec_alias_structured_defaults"
+kind = "on-purpose"
+objects = ["model:AliasDefaults", "model:ChainedAlias", "model:Choices", "model:EmptyAlias", "model:ItemAlias", "model:ItemList", "model:ItemMap", "model:ListAlias", "model:NullableItem", "model:NullableList", "model:Number", "model:Numbers"]
+errors = ["TypeError"]
+quote = "msgspec supports native aliases, but not the unchanged typing_extensions backport."
+reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_alias_defaults.py::test_msgspec_array_member_union_defaults"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Model\\.\\w+: it holds the array-like members"
+reason = "msgspec cannot decode a union of these member kinds; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_alias_defaults.py::test_msgspec_graphql_scalar_alias_defaults"
+kind = "on-purpose"
+objects = ["model:Boolean", "model:Float", "model:ID", "model:Int", "model:ScalarDefaults", "model:String"]
+errors = ["TypeError"]
+quote = "Type 'Int' is not supported"
+reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_alias_defaults.py::test_msgspec_recursive_alias_default"
+kind = "on-purpose"
+objects = ["model:CycleA", "model:CycleB", "model:RecursiveDefaults", "model:Values"]
+errors = ["TypeError"]
+quote = "msgspec decodes no type alias on a recursion that no Struct breaks (Values, and CycleA with CycleB), which the"
+reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_alias_defaults.py::test_msgspec_struct_beside_map_defaults"
+kind = "on-purpose"
+objects = ["model:Model", "model:PodOrCounts"]
+errors = ["TypeError"]
+quote = "msgspec takes no such union, which generation warns about, so a conversion would raise in ``Model()``; the defaults"
+reason = "msgspec cannot decode a union of these member kinds; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_alias_defaults.py::test_msgspec_tagged_alias_beside_struct_list_defaults"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_alias_defaults.py::test_msgspec_typing_extensions_alias_warning"
+kind = "on-purpose"
+objects = ["model:Counts", "model:Model"]
+errors = ["TypeError"]
+quote = "msgspec may not decode the type alias Counts, or a type that uses it: it is"
+reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_alias_defaults.py::test_msgspec_untagged_structs_list_defaults"
+kind = "on-purpose"
+objects = ["model:Model", "model:Shapes"]
+errors = ["TypeError"]
+quote = "msgspec takes no union of Structs that are not all tagged, which generation warns about, so a conversion to"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_mixed_enums.py::test_msgspec_mixed_enums"
+kind = "on-purpose"
+objects = ["model:Model", "model:NullableMixed"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enum Mixed: its values are neither all str nor all int. Pass --enum-field-as-literal all to write enums as Literal values, which msgspec decodes."
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_mixed_enums.py::test_msgspec_mixed_enums_beside_literal_option"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Model.choice: its str-like members Letters, str include an Enum, while a msgspec union holds an Enum only as its one str-like member."
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_mixed_enums.py::test_msgspec_mixed_operation_enum"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enum Value: its values are neither all str nor all int. Pass --enum-field-as-literal all to write enums as Literal values, which msgspec decodes."
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_mixed_enums.py::test_msgspec_refused_member_kinds"
+params = "union_members"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "an int-like Enum beside ``int``. A union holds one dict-like member (``dict`` or Struct types), one array-like and"
+reason = "msgspec cannot decode a union of these member kinds; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_mixed_enums.py::test_msgspec_refused_member_kinds"
+params = "written_union_members"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "array-like members list[int], list[str]"
+reason = "msgspec cannot decode a union of these member kinds; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_recursive_aliases.py::test_msgspec_recursive_aliases"
+params = "3.10"
+kind = "on-purpose"
+objects = ["model:A", "model:B", "model:Model", "model:Nested", "model:Uses"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the type alias Nested, or a type that uses it: its value names itself through no Struct, while msgspec decodes a recursive type only through a Struct."
+reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_recursive_aliases.py::test_msgspec_recursive_aliases"
+params = "3.12"
+kind = "on-purpose"
+objects = ["model:A", "model:B", "model:Model", "model:Nested", "model:Uses"]
+errors = ["RecursionError"]
+quote = "msgspec cannot decode the type alias Nested, or a type that uses it: its value names itself through no Struct, while msgspec decodes a recursive type only through a Struct."
+reason = "the test pins this refusal on purpose"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_str_like_unions.py::test_msgspec_str_like_date_time_members"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "warning: msgspec cannot decode the union Model.at: it holds the str-like members time, UUID, while a msgspec union holds only one str-like member (str and Literal str values count as one)."
+reason = "msgspec cannot decode a union of these member kinds; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_str_like_unions.py::test_msgspec_str_like_number_members"
+kind = "on-purpose"
+objects = ["model:Base", "model:Child", "model:Model"]
+errors = ["TypeError"]
+quote = "items and map values, from a type array, beside null and in the field ``Child`` inherits from ``Base``; msgspec"
+reason = "msgspec cannot decode a union of these member kinds; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_str_like_unions.py::test_msgspec_str_like_union_kept_members"
+kind = "on-purpose"
+objects = ["model:LoopA", "model:LoopB", "model:Model"]
+errors = ["RecursionError"]
+quote = "names ``LoopA`` and ``LoopB``, aliases of unions that name each other through no Struct, which msgspec refuses on"
+reason = "the test pins this refusal on purpose"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_str_like_unions.py::test_msgspec_str_like_unions"
+params = "merge_enum_field_as_literal"
+kind = "on-purpose"
+objects = ["model:Kept"]
+errors = ["TypeError"]
+quote = "types. The union of ``UUID`` and an Enum of str values in ``Paint`` stays as it is, as do the unions of ``Kept``"
+reason = "msgspec cannot decode a union of these member kinds; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_str_like_unions.py::test_msgspec_str_like_unions"
+params = "merge"
+kind = "on-purpose"
+objects = ["model:Code", "model:Kept", "model:Paint"]
+errors = ["TypeError"]
+quote = "types. The union of ``UUID`` and an Enum of str values in ``Paint`` stays as it is, as do the unions of ``Kept``"
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_str_like_unions.py::test_msgspec_str_like_unions"
+params = "merge_collapse_root_models"
+kind = "on-purpose"
+objects = ["model:Code", "model:Kept", "model:Paint"]
+errors = ["TypeError"]
+quote = "types. The union of ``UUID`` and an Enum of str values in ``Paint`` stays as it is, as do the unions of ``Kept``"
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_str_like_unions.py::test_msgspec_str_like_unions"
+params = "released"
+kind = "on-purpose"
+objects = ["model:Code", "model:IdList", "model:IdOrText", "model:Kept", "model:Model", "model:Paint"]
+errors = ["TypeError"]
+quote = "types. The union of ``UUID`` and an Enum of str values in ``Paint`` stays as it is, as do the unions of ``Kept``"
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_tag_below_instance_field.py::test_msgspec_tag_below_instance_field"
+params = "tagged_unions"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "Discriminator 'k' of Model cannot be represented as msgspec tags: a base or derived struct of StrM1, StrM2 keeps 'k' as a field; its variants are left untagged."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_tag_below_instance_field.py::test_msgspec_tag_below_instance_field"
+params = "default"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Model.strings: its Struct types StrM1, StrM2 are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_tag_below_instance_field.py::test_msgspec_tag_below_instance_field"
+params = "payload_name"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Model.strings: its Struct types StrM1, StrM2 are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_wide_int_enums.py::test_msgspec_wide_int_enums"
+params = "literal_all"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["NotImplementedError"]
+quote = "a Literal of the output model cannot hold the value 1e+19, so it is written as its type, which admits other values; Model.typed is generated without this constraint."
+reason = "msgspec cannot hold an integer enum value wider than 64 bits; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_wide_int_enums.py::test_msgspec_wide_int_enums"
+params = "default"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["NotImplementedError"]
+quote = "msgspec cannot decode Model.constant: its Literal value 18446744073709551616 is beyond the 64-bit range, while msgspec decodes Enum and Literal ints only from -2**63 to 2**63 - 1."
+reason = "msgspec cannot hold an integer enum value wider than 64 bits; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_wide_int_enums.py::test_msgspec_wide_int_enums"
+params = "subclass_enum"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["NotImplementedError"]
+quote = "msgspec cannot decode the union Model"
+reason = "msgspec cannot hold an integer enum value wider than 64 bits; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_wide_int_tags.py::test_msgspec_wide_int_tags"
+params = "tagged_unions"
+kind = "on-purpose"
+objects = ["model:BigCat", "model:Model", "model:Wide"]
+errors = ["NotImplementedError"]
+quote = "Discriminator 'k' of Model cannot be represented as msgspec tags: Wide cannot take exactly one tag for it; its variants are left untagged."
+reason = "msgspec cannot hold an integer enum value wider than 64 bits; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_wide_int_tags.py::test_msgspec_wide_int_tags"
+params = "default"
+kind = "on-purpose"
+objects = ["model:BigCat", "model:Model", "model:Wide"]
+errors = ["NotImplementedError"]
+quote = "msgspec cannot decode Wide.k: its Literal value 9223372036854775808 is beyond the 64-bit range, while msgspec decodes Enum and Literal ints only from -2**63 to 2**63 - 1."
+reason = "msgspec cannot hold an integer enum value wider than 64 bits; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_plain_alias_for_recursive_models.py::test_recursive_model_alias_warns"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["PydanticUserError"]
+quote = "Keep the 0.89.0 aliases without the option, and warn about each one that two classes use, not"
+reason = "the test pins this refusal on purpose"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_ref_alias_chain.py::test_main_jsonschema_ref_alias_chain_msgspec"
+kind = "on-purpose"
+objects = ["model:Entry", "model:Loop1", "model:Loop2", "model:RefAliasChain"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the type aliases Loop1, Loop2, or a type that uses"
+reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_schema_validation_hardening.py::test_main_jsonschema_enum_names_beside_null"
+params = "msgspec.Struct"
+kind = "on-purpose"
+objects = ["model:EnumNamesBesideNull"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enum InnerNull: its member SECOND = None makes its values neither all str nor all int"
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_schema_validation_hardening.py::test_main_jsonschema_enum_names_beside_null"
+params = "msgspec.Struct-nullable-enum-alias"
+kind = "on-purpose"
+objects = ["model:EnumNamesBesideNull", "model:Objects"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enum Objects: its values are neither all str nor all int"
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_collapse_discriminators.py::test_collapse_nested_discriminators_of_msgspec_structs"
+kind = "on-purpose"
+objects = ["model:Sites"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Sites\\.besideModel"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_inherited_placeholder_module_order.py::test_subclasses_listed_before_parents_whose_bases_give_the_property"
+kind = "on-purpose"
+objects = ["pkg.com.example.pets.dogs:TagHolder"]
+errors = ["TypeError"]
+quote = "declares x with its bounds, so BoundChild takes its type already. msgspec warns that it cannot decode TagHolder.pet."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_discriminator_field_aliases_msgspec"
+kind = "on-purpose"
+objects = ["model:Pet"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Pet: its Struct types Cat, Dog are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_literal_fields_keep_model_named_literal"
+kind = "on-purpose"
+objects = ["pkg.Bar.field_1:PetOwner"]
+errors = ["TypeError"]
+quote = "ignore:msgspec cannot decode the discriminated union PetOwner.pet"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_constructor_order"
+kind = "on-purpose"
+objects = ["model:Demo"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Demo: its Struct types ObjectBase, CreateObjectRequest, UpdateObjectRequest are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_inherited_msgspec_untagged"
+kind = "on-purpose"
+objects = ["model:PetContainer"]
+errors = ["TypeError"]
+quote = "'petType' of PetContainer cannot be represented as msgspec tags: a base or derived struct of Cat, Dog,"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_mapping_msgspec_untagged"
+kind = "on-purpose"
+objects = ["model:Animal", "model:Owner"]
+errors = ["TypeError"]
+quote = "Discriminator 'shapeType' of Owner cannot be represented as msgspec tags: Circle cannot take exactly one"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_msgspec_default"
+params = "shared-variants"
+kind = "on-purpose"
+objects = ["model:Animal", "model:Kinded", "model:Owner", "model:Pet"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Animal: its Struct types Cat, Bird are not all tagged"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_msgspec_default"
+params = "fields"
+kind = "on-purpose"
+objects = ["model:Pet"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Pet: its Struct types Cat, Dog are not all tagged"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_reuse_variant_mapping"
+kind = "on-purpose"
+objects = ["model:Aquarium"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Aquarium: its Struct types Goldfish, Dog are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_typed_mapping_keys_msgspec"
+kind = "on-purpose"
+objects = ["model:ByBoolean", "model:ByBooleanAgain", "model:ByFraction", "model:Holder"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union ByBooleanAgain: its Struct types Yes, No are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_variant_tag_warnings"
+kind = "on-purpose"
+objects = ["model:Badge", "model:Drawing", "model:Emblem", "model:Figure", "model:Seal"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Figure: its Struct types Circle, Square are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_msgspec_anyof"
+kind = "on-purpose"
+objects = ["model:AnyOfArray", "model:AnyOfItem", "model:AnyOfobj"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union AnyOfArray: its Struct types Pet, Car, AnyOfArray1 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_msgspec_enum_unions"
+params = "collapse_root_models"
+kind = "on-purpose"
+objects = ["model:Item"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Item"
+reason = "msgspec cannot decode a union of these member kinds; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_msgspec_enum_unions"
+params = "default"
+kind = "on-purpose"
+objects = ["model:Code", "model:Item", "model:Level", "model:Size"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Level: its str-like members Level1, Level2 include an Enum, while a msgspec union holds an Enum only as its one str-like member"
+reason = "msgspec cannot decode a union of these member kinds; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_msgspec_enum_unions_subclass_values"
+kind = "on-purpose"
+objects = ["model:Item"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Item"
+reason = "msgspec cannot decode a union of these member kinds; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_msgspec_nullable_enum"
+params = "openapi-30"
+kind = "on-purpose"
+objects = ["model:Pet"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enum Untyped: its member NoneType_None = None makes its values neither all str nor all int"
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_msgspec_nullable_enum"
+params = "openapi-30-set-default-enum-member"
+kind = "on-purpose"
+objects = ["model:Pet"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enum Untyped: its member NoneType_None = None makes its values neither all str nor all int"
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_msgspec_tagged_base_redefined_field"
+kind = "on-purpose"
+objects = ["msgspec_tagged_base_redefined_field.app:Shelter"]
+errors = ["TypeError"]
+quote = "The struct keeps the field and decodes it, and a union of it with its base is still reported as undecodable."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_msgspec_tagged_unions_inherited"
+kind = "on-purpose"
+objects = ["model:Garage", "model:Owner", "model:Shed", "model:Tank", "model:Workshop", "model:Zoo"]
+errors = ["TypeError"]
+quote = "'petType' of Owner cannot be represented as msgspec tags: a base or derived struct of Cat keeps"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_msgspec_union_tag_clashes"
+kind = "on-purpose"
+objects = ["model:Holder"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Holder"
+reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_name_allof_union_members_after_branches"
+kind = "on-purpose"
+objects = ["model:Event", "model:Notice"]
+errors = ["TypeError"]
+quote = "ignore:msgspec cannot decode the union:UserWarning"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_naming_strategy_enclosing_model"
+kind = "on-purpose"
+objects = ["model:StreamEvent"]
+errors = ["TypeError"]
+quote = "ignore:msgspec cannot decode the union StreamEvent:UserWarning"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_read_only_write_only_variant_graph"
+kind = "on-purpose"
+objects = ["model:ApiForwardRootInlineUnionWrapperRequestModel", "model:ApiForwardRootInlineUnionWrapperResponseModel", "model:ApiInlineObjectUnionRequestModel", "model:ApiInlineObjectUnionResponseModel"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union ApiInlineObjectUnionResponseModel: its Struct types ApiInlineObjectUnionResponseModel1, ApiInlineObjectUnionModel are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_union_default_object"
+kind = "on-purpose"
+objects = ["model:Container"]
+errors = ["TypeError"]
+quote = "it holds the dict-like members dict\\[str, str\\], Interval"
+reason = "msgspec cannot decode a union of these member kinds; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_usable_discriminator_invalid_dotted_models_reuse"
+kind = "on-purpose"
+objects = ["pkg.Bar.field_1:PetOwner"]
+errors = ["TypeError"]
+quote = "ignore:msgspec cannot decode the discriminated union PetOwner.pet"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_msgspec_enum_values_in_discriminator.py::test_msgspec_enum_values_in_discriminator"
+kind = "on-purpose"
+objects = ["model:Request"]
+errors = ["TypeError"]
+quote = "when its ``version`` selects it in ``Request``: the variant decodes the documents its schema accepts then, and"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_msgspec_enum_values_in_discriminator.py::test_msgspec_enum_values_in_discriminator_keeps_members_of_other_kinds"
+kind = "on-purpose"
+objects = ["model:Bar", "model:Base", "model:Foo"]
+errors = ["TypeError"]
+quote = "msgspec refuses the first time it builds a decoder for the Struct ("
+reason = "msgspec cannot decode this self-referencing alias; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/openapi/test_ref_alias_cycle.py::test_ref_alias_cycle_no_class_uses"
+kind = "on-purpose"
+objects = ["model:A", "model:B"]
+errors = ["PydanticUserError"]
+quote = "Keep the aliases of a cycle that no class reaches beside a class that uses other aliases and a class"
+reason = "the test pins this refusal on purpose"
+
+[[exempt]]
+test = "tests/main/openapi/test_variant_tag_values.py::test_mapping_key_after_an_earlier_union"
+kind = "on-purpose"
+objects = ["model:Second"]
+errors = ["TypeError"]
+quote = "``Literal[1]``; ``Second`` maps ``'2'`` to ``Child``, an allOf subclass of ``Base``. Without the option the key"
+reason = "msgspec cannot decode a union of these member kinds; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/openapi/test_variant_tag_values.py::test_mapping_key_of_a_referenced_tag_type"
+kind = "on-purpose"
+objects = ["model:Payment", "model:Refund"]
+errors = ["TypeError"]
+quote = "reads ``Card`` and ``Cash`` after ``Payment`` wrote their tags. ``Voucher`` declares no ``kind``, so its key stays"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/openapi/test_variant_tag_values.py::test_msgspec_inline_variant_of_several_values"
+kind = "on-purpose"
+objects = ["model:Pet"]
+errors = ["TypeError"]
+quote = "``Cat.kind`` admits ``cat`` and ``kitty``, and an allOf schema that extends ``Cat`` is a variant of ``Pet``. A"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_deserialize_model_defaults.py::test_deserialize_model_default_values_leave_other_output_types"
+params = "msgspec.Struct"
+kind = "on-purpose"
+objects = ["model:Order", "model:Scalar", "model:Text"]
+errors = ["TypeError"]
+quote = "msgspec warns about the unions of Structs it cannot decode either way."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_deserialize_model_defaults.py::test_deserialize_model_default_values_leave_other_output_types"
+params = "typing.TypedDict"
+kind = "legacy"
+objects = ["model:Order", "model:Scalar", "model:Text"]
+errors = ["PydanticUndefinedAnnotation"]
+option = "--use-type-alias-type"
+reason = "builds under --use-type-alias-type; the default keeps the released output"
+
+[[exempt]]
+test = "tests/main/test_main_general.py::test_use_type_checking_imports_for_multi_module_pydantic_ruff"
+kind = "on-purpose"
+objects = ["use_type_checking_imports_for_multi_module_pydantic_ruff._internal:Result", "use_type_checking_imports_for_multi_module_pydantic_ruff.woo.boo:Chocolate"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "Allow Ruff to move typing-only imports into TYPE_CHECKING blocks. The `--use-type-checking-imports` flag explicitly re-enables Ruff's TYPE_CHECKING import moves"
+reason = "the test pins this refusal on purpose"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "discriminator_narrowing-msgspec.Struct-use-site-models-for-constrained-refs"
+kind = "on-purpose"
+objects = ["model:Holder"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Holder"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "discriminator_narrowing_inline-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Holder"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Holder"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "discriminator_narrowing_inline-msgspec.Struct-use-site-models-for-constrained-refs"
+kind = "on-purpose"
+objects = ["model:Holder"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Holder"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "ref_branches_beside_properties-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Holder"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Holder.owned: its Struct types Owned1, Owned2 are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "discriminator_narrowing-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Holder"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Holder.pet: its Struct types Cat, Dog are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "ref_branches_beside_properties-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Holder", "model:Mapped", "model:Owned"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Owned: its Struct types Owned1, Owned2 are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_beside_union_oas31-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Holder", "model:Pet"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Pet: its Struct types Cat, Dog are not all tagged"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "combined_branch_nullable_oas30-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Pet"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Pet: its Struct types Pet1, Pet2 are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "combined_branch_nullable_oas30-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Pet"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Pet: its Struct types Pet1, Pet2 are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "enum_refs_disjoint_str-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enum Disjoint: its values are neither all str nor all int"
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "combined_option_edges-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Model", "model:Named", "model:Ordered"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enum NamedEnum: its values are neither all str nor all int"
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "combined_option_edges-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Model", "model:Named", "model:Ordered"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enum NamedEnum: its values are neither all str nor all int"
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "combined_option_edges-msgspec.Struct-use-site-models-for-constrained-refs"
+kind = "on-purpose"
+objects = ["model:Model", "model:Named", "model:Ordered"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enum NamedEnum: its values are neither all str nor all int"
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "enum_refs_unholdable_str-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enum Text: its values are neither all str nor all int."
+reason = "msgspec cannot decode this enum (mixed or object values); the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_required_members-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Branch"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Branch: its Struct types A, B are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_union_member_declarations-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Formats", "model:Inline", "model:Model", "model:Own", "model:Refs", "model:RequiredBranch", "model:TwoUnions"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Inline: its Struct types Inline4, Inline5 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_union_member_declarations-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Model.inline: its Struct types Inline4, Inline5 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_beside_union-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Model.pet: its Struct types Cat, Dog are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "combined_branch_keywords-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Model", "model:Nested"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Nested: its Struct types Nested1, Nested2 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "combined_branch_keywords-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Model", "model:Nested"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Nested: its Struct types Nested1, Nested2 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_beside_discriminated_branch-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Based", "model:Holder", "model:Owned", "model:OwnedListed"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Owned: its Struct types Cat, Dog, Fish are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_beside_discriminated_branch-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Holder", "model:OwnedListed"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union OwnedListed: its Struct types Cat, Dog, Fish are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_union_through_ref-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Mid", "model:Model", "model:OwnUnion", "model:Parent"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Parent: its Struct types Parent1, Parent2 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_union_through_ref-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Mid", "model:Model", "model:OwnUnion", "model:Parent", "model:ThroughOwnUnion"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Parent: its Struct types Parent1, Parent2 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_beside_union-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Model", "model:Pet", "model:PetInline", "model:PetInlineMember", "model:PetMixed", "model:PetProps"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Pet: its Struct types Cat, Dog are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_beside_union-msgspec.Struct-use-site-models-for-constrained-refs"
+kind = "on-purpose"
+objects = ["model:Model", "model:Pet", "model:PetInline", "model:PetInlineMember", "model:PetMixed", "model:PetProps"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Pet: its Struct types Cat, Dog are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_union_parts-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Model", "model:U1", "model:U2"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union U1: its Struct types A, B are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_union_parts-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Field", "model:Hierarchy", "model:Inline", "model:Many", "model:Model", "model:Nulls", "model:Refs", "model:Roots", "model:Same", "model:U1", "model:U2", "model:WithValue"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union U1: its Struct types A, B are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_union_parts-msgspec.Struct-use-site-models-for-constrained-refs"
+kind = "on-purpose"
+objects = ["model:Field5", "model:Hierarchy", "model:Inline", "model:Many", "model:Model", "model:Nulls", "model:Refs", "model:Roots", "model:Same", "model:U1", "model:U2", "model:WithValue"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union U1: its Struct types A, B are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_value_unions-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Loop", "model:SiteProperties", "model:WithProperties"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union WithProperties: its Struct types WithProperties4, WithProperties5 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_value_unions-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Loop", "model:SiteProperties", "model:WithProperties"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union WithProperties: its Struct types WithProperties4, WithProperties5 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_value_unions-msgspec.Struct-use-site-models-for-constrained-refs"
+kind = "on-purpose"
+objects = ["model:Loop", "model:SiteProperties", "model:WithProperties"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union WithProperties: its Struct types WithProperties4, WithProperties5 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_member_parts-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Recursive", "model:WithRecursive"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union WithRecursive: its Struct types WithRecursive3, WithRecursive4 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_member_parts-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Recursive", "model:WithRecursive"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union WithRecursive: its Struct types WithRecursive3, WithRecursive4 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_member_parts-msgspec.Struct-use-site-models-for-constrained-refs"
+kind = "on-purpose"
+objects = ["model:Recursive", "model:WithRecursive"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union WithRecursive: its Struct types WithRecursive3, WithRecursive4 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "combined_any_of_one_of-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "msgspec checks all str members of a union against the constraints of each of them, so min_length of one member would reject values another member accepts; Model.untyped is generated without this constraint."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "combined_any_of_one_of-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "msgspec checks all str members of a union against the constraints of each of them, so min_length of one member would reject values another member accepts; Model.untyped is generated without this constraint."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_combined_option"
+params = "combined_branch_nullable_oas30-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Pet"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Pet: its Struct types Pet1, Pet2 are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_combined_option"
+params = "combined_branch_nullable_oas30-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Pet"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Pet: its Struct types Pet1, Pet2 are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_combined_option"
+params = "allof_required_members-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Branch"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Branch: its Struct types Branch1, Branch2 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_combined_option"
+params = "combined_branch_keywords-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Nested"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Nested: its Struct types Nested1, Nested2 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_combined_option"
+params = "combined_branch_keywords-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Nested"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Nested: its Struct types Nested1, Nested2 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_combined_option"
+params = "allof_member_parts-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Recursive", "model:WithRecursive"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union WithRecursive: its Struct types WithRecursive3, WithRecursive4 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_combined_option"
+params = "allof_member_parts-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Recursive", "model:WithRecursive"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union WithRecursive: its Struct types WithRecursive3, WithRecursive4 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_combined_option"
+params = "allof_member_parts-msgspec.Struct-use-site-models-for-constrained-refs"
+kind = "on-purpose"
+objects = ["model:Recursive", "model:WithRecursive"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union WithRecursive: its Struct types WithRecursive3, WithRecursive4 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_distribute_option"
+params = "allof_beside_site_discriminator-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Holder", "model:Mapped", "model:Named"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Named: its Struct types Named1, Named2 are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_distribute_option"
+params = "allof_beside_union_oas31-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Holder", "model:Pet"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Pet: its Struct types Pet1, Pet2 are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_distribute_option"
+params = "allof_union_member_declarations-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Formats", "model:Inline", "model:Model", "model:Own", "model:Refs", "model:RequiredBranch", "model:TwoUnions"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Inline: its Struct types Inline4, Inline5 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_distribute_option"
+params = "allof_union_member_declarations-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Model.inline: its Struct types Inline4, Inline5 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_distribute_option"
+params = "allof_union_parts-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Model", "model:U1", "model:U2"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Model.inline: its Struct types Inline6, Inline7, Inline8, Inline9 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_distribute_option"
+params = "allof_union_through_ref-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Mid", "model:Model", "model:OwnUnion", "model:Parent"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Model.leaf: its Struct types Leaf4, Leaf5 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_distribute_option"
+params = "allof_beside_union-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Model.pet: its Struct types Pet1, Pet2 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_distribute_option"
+params = "allof_beside_discriminated_branch-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Based", "model:Holder", "model:Nested", "model:Owned", "model:OwnedListed"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Owned: its Struct types Owned1, Owned2, Owned3 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_distribute_option"
+params = "allof_beside_discriminated_branch-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Holder", "model:OwnedListed"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union OwnedListed: its Struct types OwnedListed1, OwnedListed2, OwnedListed3 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_distribute_option"
+params = "allof_union_through_ref-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Coded", "model:Leaf", "model:Loosened", "model:Mid", "model:Model", "model:Narrowed", "model:OwnUnion", "model:Parent", "model:ThroughOwnUnion"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Parent: its Struct types Parent1, Parent2 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_distribute_option"
+params = "allof_beside_union-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Model", "model:Pet", "model:PetInline", "model:PetInlineMember", "model:PetMixed", "model:PetProps"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Pet: its Struct types Pet1, Pet2 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_distribute_option"
+params = "allof_beside_union-msgspec.Struct-use-site-models-for-constrained-refs"
+kind = "on-purpose"
+objects = ["model:Model", "model:Pet", "model:PetInline", "model:PetInlineMember", "model:PetMixed", "model:PetProps"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Pet: its Struct types Pet1, Pet2 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_distribute_option"
+params = "allof_union_parts-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Field", "model:Hierarchy", "model:Inline", "model:Many", "model:Model", "model:Refs", "model:Roots", "model:Same", "model:U1", "model:U2", "model:WithValue"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union U1: its Struct types A, B are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_distribute_option"
+params = "allof_union_parts-msgspec.Struct-use-site-models-for-constrained-refs"
+kind = "on-purpose"
+objects = ["model:Field5", "model:Hierarchy", "model:Inline", "model:Many", "model:Model", "model:Refs", "model:Roots", "model:Same", "model:U1", "model:U2", "model:WithValue"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union U1: its Struct types A, B are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_distribute_option"
+params = "allof_value_unions-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:SiteProperties", "model:WithProperties"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union WithProperties: its Struct types WithProperties4, WithProperties5 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_distribute_option"
+params = "allof_value_unions-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:SiteProperties", "model:WithProperties"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union WithProperties: its Struct types WithProperties4, WithProperties5 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_distribute_option"
+params = "allof_value_unions-msgspec.Struct-use-site-models-for-constrained-refs"
+kind = "on-purpose"
+objects = ["model:SiteProperties", "model:WithProperties"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union WithProperties: its Struct types WithProperties4, WithProperties5 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_without_option"
+params = "discriminator_narrowing-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Holder"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the discriminated union Holder.pet: its Struct types Cat, Dog are not all tagged. Pass --use-msgspec-tagged-unions to tag them."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_without_option"
+params = "combined_any_of_one_of-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Model.objects: its Struct types Objects, Objects1, Objects2 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_without_option"
+params = "combined_any_of_one_of-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Model.objects: its Struct types Objects, Objects1, Objects2 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_without_option"
+params = "allof_union_through_ref-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Mid", "model:Model", "model:OwnUnion", "model:Parent"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Model.through_own_union: its Struct types ThroughOwnUnion2, ThroughOwnUnion3 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_without_option"
+params = "allof_union_through_ref-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:Mid", "model:Model", "model:OwnUnion", "model:Parent", "model:ThroughOwnUnion"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union ThroughOwnUnion: its Struct types ThroughOwnUnion2, ThroughOwnUnion3 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_without_option"
+params = "allof_value_unions-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model:Loop", "model:SiteProperties", "model:WithProperties"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union WithProperties: its Struct types WithProperties4, WithProperties5 are not all tagged, and only the variants of a discriminated union are tagged, with --use-msgspec-tagged-unions."
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/xmlschema/test_main_xmlschema.py::test_main_xmlschema_output_model_types"
+kind = "on-purpose"
+objects = ["model:Model", "model:Zoo"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Zoo"
+reason = "msgspec cannot decode a union of untagged Structs; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "default-inputs"
+kind = "bug"
+objects = ["models.0.models"]
+errors = ["PydanticSchemaGenerationError"]
+issue = "#7871"
+reason = "a fix is tracked in the issue; the line goes with the fix"
+
+[[exempt]]
+test = "tests/main/avro/test_main_avro.py::test_avro_decimal_defaults"
+kind = "bug"
+objects = ["model:DecimalDefaults"]
+errors = ["TypeError"]
+issue = "#7867"
+reason = "a fix is tracked in the issue; the line goes with the fix"
+
+[[exempt]]
+test = "tests/main/avro/test_main_avro.py::test_avro_duration_defaults"
+kind = "bug"
+objects = ["model:DurationDefaults"]
+errors = ["TypeError"]
+issue = "#7867"
+reason = "a fix is tracked in the issue; the line goes with the fix"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_evaluated_alias_of_forward_reference"
+kind = "bug"
+objects = ["model:ARef", "model:Again", "model:BRef", "model:EventRef", "model:Model"]
+errors = ["PydanticUndefinedAnnotation"]
+issue = "#7869"
+reason = "an alias that names a model through a reference cycle is written as a string, so TypeAdapter of the alias cannot resolve it (the Pydantic form of the issue)"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_evaluated_alias_of_forward_reference_modular"
+kind = "bug"
+objects = ["pkg.a:EventRef"]
+errors = ["PydanticUndefinedAnnotation", "TypeError"]
+issue = "#7869"
+reason = "a fix is tracked in the issue; the line goes with the fix"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_evaluated_alias_of_forward_reference_other_backends"
+kind = "bug"
+objects = ["model:Again", "model:EventRef", "model:Model"]
+errors = ["PydanticUndefinedAnnotation", "TypeError"]
+issue = "#7869"
+reason = "a fix is tracked in the issue; the line goes with the fix"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_discriminator_multiple_aliases_pydantic_v2"
+kind = "bug"
+objects = ["model"]
+errors = ["PydanticUserError"]
+issue = "#7868"
+reason = "a fix is tracked in the issue; the line goes with the fix"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_discriminator_no_literal_multiple_aliases_pydantic_v2"
+kind = "bug"
+objects = ["model"]
+errors = ["PydanticUserError"]
+issue = "#7868"
+reason = "a fix is tracked in the issue; the line goes with the fix"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_number_constraints_on_emitted_types"
+kind = "bug"
+objects = ["model:NumberConstraintsOnCustomTypes"]
+errors = ["TypeError"]
+issue = "#7870"
+reason = "a fix is tracked in the issue; the line goes with the fix"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_x_python_type_object_root"
+kind = "bug"
+objects = ["model:Holder"]
+errors = ["TypeError"]
+issue = "#7860"
+reason = "a fix is tracked in the issue; the line goes with the fix"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_x_python_type_object_root_allof"
+kind = "bug"
+objects = ["model:Branches", "model:Holder"]
+errors = ["TypeError"]
+issue = "#7860"
+reason = "a fix is tracked in the issue; the line goes with the fix"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_standard_primitive_types.py::test_msgspec_standard_primitive_types"
+kind = "legacy"
+objects = ["model:Model"]
+errors = ["TypeError"]
+option = "--use-str-for-formats-msgspec-cannot-decode"
+reason = "released default output; the named option or preset builds it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_union_shared_bounds.py::test_msgspec_union_shared_bounds"
+kind = "bug"
+objects = ["model:Longer"]
+errors = ["TypeError"]
+issue = "#7926"
+reason = "a bound beside a one-member anyOf $ref repeats the member's Meta; the fix removes this line"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_pydantic_accepted_forms.py::test_custom_type_path_roots_import_under_an_option"
+kind = "legacy"
+objects = ["model"]
+errors = ["PydanticSchemaGenerationError"]
+option = "--use-root-model-any-for-custom-type-path"
+reason = "released default output; the named option or preset builds it"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_cross_module_evaluated_alias"
+kind = "bug"
+objects = ["pkg.a:EventRef", "pkg.b:BRef", "pkg.c:X"]
+errors = ["PydanticUndefinedAnnotation", "PydanticUserError", "TypeError"]
+issue = "#7869"
+reason = "a fix is tracked in the issue; the line goes with the fix"
+
+[[exempt]]
+test = "tests/main/openapi/test_msgspec_standard_primitive_types.py::test_msgspec_standard_primitive_types_openapi"
+kind = "legacy"
+objects = ["model:Host"]
+errors = ["TypeError"]
+option = "--use-str-for-formats-msgspec-cannot-decode"
+reason = "released default output; the named option or preset builds it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_field_constraint_sites.py::test_field_constraint_sites"
+params = "union_root_keywords-extra_args1[79]"
+kind = "bug"
+objects = ["model:ShortOrNull"]
+errors = ["TypeError"]
+issue = "#7919"
+reason = "a length keyword beside a nullable union root stays on the alias form, so null raises TypeError"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_field_constraint_sites.py::test_field_constraint_sites"
+params = "union_root_*_keywords-extra_args2[134]"
+kind = "on-purpose"
+objects = ["model:InlineLinkOrNumber", "model:LinkOrNumber", "model:Model", "model:TextOrItem"]
+errors = ["TypeError"]
+quote = "the field keeps today's output, whose ``TypeError`` for the other members stays"
+reason = "a union root whose member loses the check keeps the keyword, so the other members raise TypeError"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_schema_validator_conditional_bounds.py::test_schema_validator_conditional_bounds"
+params = "option2"
+kind = "bug"
+objects = ["model:AtMostThree", "model:Large"]
+errors = ["TypeError"]
+issue = "#7921"
+reason = "the practical presets keep gt on an untyped bound, so strings and arrays raise TypeError"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_ref_item_constraints-pydantic_v2.dataclass-field-constraints"
+kind = "bug"
+objects = ["model:Model", "model:StampItem", "model:StampMap"]
+errors = ["TypeError"]
+issue = "#7920"
+reason = "the warning says maxLength is dropped from a date-time item, but the output keeps it and every value raises"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_without_option"
+params = "allof_ref_item_constraints-pydantic_v2.BaseModel-field-constraints-collapse-root-models"
+kind = "bug"
+objects = ["model:Model", "model:StampItem", "model:StampMap"]
+errors = ["TypeError"]
+issue = "#7920"
+reason = "the warning says maxLength is dropped from a date-time item, but the output keeps it and every value raises"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_constraints_on_typing_aliases"
+params = "constraints_on_typing_literals-*"
+kind = "bug"
+objects = ["model:ConstraintsOnTypingLiterals"]
+errors = ["TypeError"]
+issue = "#7922"
+reason = "an x-python-type Literal with None keeps a number keyword, so None raises TypeError"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_number_constraints_on_declared_numbers"
+kind = "on-purpose"
+objects = ["model:NumberConstraintsOnDeclaredNumbers"]
+errors = ["TypeError"]
+quote = "a union with a number member and a ``con*`` factory override keep the keyword"
+reason = "values drawn from the output's own Any or int | str type fall outside the input schema, which keeps the keyword by rule"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_unique_items_as_set_unhashable_items"
+params = "msgspec.Struct"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "take no value a set can hold"
+reason = "msgspec sets of items no set can hold; the payloads pin hashable values only"
+
+# Lines applied from the verdicts of the stored build scan.
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "field-ownership-conflict"
+kind = "on-purpose"
+objects = ["models.0.models:E"]
+errors = ["TypeError"]
+quote = "has inconsistent method resolution order for generated bases C"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "inherited-no-merge-constraint-type-shape"
+kind = "on-purpose"
+objects = ["models.4.models:Base"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enum MixedUntypedEnumValue: its values are neither all str nor all int"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "materialized-combined-origins"
+kind = "on-purpose"
+objects = ["models.2.models:Choice"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Choice: its Struct types Choice1, Choice2, Named are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "materialized-merge-edges"
+kind = "on-purpose"
+objects = ["models.2.models:Sibling"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Sibling: its Struct types Sibling1, Sibling2 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "materialized-merge-edges"
+kind = "on-purpose"
+objects = ["models.2.models:Appended"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Appended: it holds the dict-like members Appended1, Dict[str, Any], while a msgspec union holds only one dict-like member"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "materialized-merge-edges"
+kind = "on-purpose"
+objects = ["models.2.models:Thing"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Thing: its Struct types Thing1, Thing2, Thing3 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "materialized-merge-edges"
+kind = "on-purpose"
+objects = ["models.2.models:ThingBase"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union ThingBase: its Struct types ThingBase1, ThingBase2 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "materialized-null-property-names"
+kind = "on-purpose"
+objects = ["models.2.models:Choice"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Choice: its Struct types Choice1, Choice2 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "materialized-root-merged-values"
+kind = "on-purpose"
+objects = ["models.2.models:BaseTuple", "models.2.models:TupleValue"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union BaseTuple: its Struct types BaseTupleItem, BaseTupleItem1 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "type-projection"
+kind = "bug"
+objects = ["models.0.models"]
+errors = ["PydanticSchemaGenerationError"]
+issue = "7871"
+reason = "the output does not build until #7871 is fixed"
+
+[[exempt]]
+test = "tests/main/test_deserialize_model_defaults.py::test_deserialize_model_default_values"
+params = "model"
+kind = "legacy"
+objects = ["model:Order", "model:Scalar", "model:Text"]
+errors = ["PydanticUndefinedAnnotation", "RecursionError"]
+option = "--use-type-alias-type"
+reason = "builds under --use-type-alias-type; the default keeps the released output"
+
+[[exempt]]
+test = "tests/main/test_deserialize_model_defaults.py::test_deserialize_model_default_values"
+params = "released"
+kind = "legacy"
+objects = ["model:Order", "model:Scalar", "model:Text"]
+errors = ["PydanticUndefinedAnnotation", "RecursionError"]
+option = "--use-type-alias-type"
+reason = "builds under --use-type-alias-type; the default keeps the released output"
+
+[[exempt]]
+test = "tests/main/test_deserialize_model_defaults.py::test_deserialize_model_default_values_in_fixed_length_tuples"
+kind = "legacy"
+objects = ["model:Order", "model:Scalar", "model:Text"]
+errors = ["PydanticUndefinedAnnotation", "RecursionError"]
+option = "--use-type-alias-type"
+reason = "builds under --use-type-alias-type; the default keeps the released output"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_infer_union_discriminators.py::test_infer_union_discriminators_msgspec_tagged_unions"
+params = "off"
+kind = "legacy"
+objects = ["model:Canvas", "model:Layer"]
+errors = ["TypeError"]
+option = "--infer-union-discriminators"
+reason = "builds under --infer-union-discriminators; the default keeps the released output"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_field_name_bindings_of_dataclass_base_of_the_module"
+params = "class_later_default-target2"
+kind = "bug"
+objects = ["model:Model"]
+errors = ["PydanticUndefinedAnnotation"]
+issue = "7869"
+reason = "the output does not build until #7869 is fixed"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_field_name_bindings_of_dataclass_base_of_the_module"
+params = "class_later_required-target2"
+kind = "bug"
+objects = ["model:Model"]
+errors = ["PydanticUndefinedAnnotation"]
+issue = "7869"
+reason = "the output does not build until #7869 is fixed"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_field_name_bindings_of_dataclass_base_of_the_module"
+params = "subclass_self-target2"
+kind = "bug"
+objects = ["model:Model"]
+errors = ["PydanticUndefinedAnnotation"]
+issue = "7869"
+reason = "the output does not build until #7869 is fixed"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_field_name_bindings_of_dataclass_bases"
+params = "class_of_the_module-dataclasses.dataclass"
+kind = "on-purpose"
+objects = ["pkg.venue:Concert"]
+errors = ["TypeError"]
+quote = "A required field and the other outputs bind none and keep their text."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_field_name_bindings_of_dataclass_bases"
+params = "qualifier-dataclasses.dataclass"
+kind = "on-purpose"
+objects = ["pkg.billing:Invoice"]
+errors = ["AttributeError"]
+quote = "A required field and the other outputs bind none and keep their text."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_field_type_collision_dataclass_class_var"
+kind = "on-purpose"
+objects = ["model:Leaf", "model:Payload", "model:Values"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "Pydantic reads ``Bar`` in ``list[Bar]`` as the ``ClassVar`` named ``Bar`` that the class body binds, so these classes do not build with Pydantic."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_allof_inheritance_cycle_custom_typed_dict_class_template"
+kind = "bug"
+objects = ["model:Model"]
+errors = ["PydanticUndefinedAnnotation"]
+issue = "7869"
+reason = "the output does not build until #7869 is fixed"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_allof_inheritance_mro_conflict_typed_dict"
+kind = "on-purpose"
+objects = ["model:E", "model:Model"]
+errors = ["TypeError"]
+quote = "Keep TypedDict output, whose bases do not need a method resolution order."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_read_only_write_only_untyped_map_keywords"
+params = "dedupe-pydantic_v2.dataclass"
+kind = "upstream"
+objects = ["model:NodeWithProperties"]
+errors = ["PydanticUserError"]
+version = "Pydantic 2.14.1"
+reason = "TypeAdapter of a TypeAliasType whose value is a self-referencing pydantic dataclass raises 'contains a circular reference to itself'"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_type_alias_cycle_keep_model_order"
+kind = "legacy"
+objects = ["model:A", "model:B", "model:Model"]
+errors = ["PydanticUndefinedAnnotation"]
+option = "--use-type-alias-type"
+reason = "builds under --use-type-alias-type; the default keeps the released output"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_type_overrides_unknown_bare_name_is_imported"
+kind = "on-purpose"
+objects = ["model:TypeOverridesLiterals"]
+errors = ["TypeError"]
+quote = "The override names the module ``json`` rather than a type, so Pydantic cannot build the class: ``json | None`` raises ``TypeError``."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_typed_dict_self_referencing_extra_items"
+kind = "upstream"
+objects = ["model:SelfMap"]
+errors = ["PydanticUndefinedAnnotation"]
+version = "Pydantic 2.14.1"
+reason = "a TypedDict's extra_items given as a string is resolved in the caller's namespace, not the TypedDict's module"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_plain_alias_for_recursive_models.py::test_named_back_alias_warns"
+params = "base-model-type-alias"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["PydanticUserError"]
+quote = "so the module fails to import or that model fails to validate"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_plain_alias_for_recursive_models.py::test_named_back_alias_warns"
+params = "pydantic-dataclass"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["PydanticUserError"]
+quote = "so the module fails to import or that model fails to validate"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_pydantic_accepted_forms.py::test_patterns_pydantic_2_10_may_refuse_for_size_warn"
+params = "pydantic_v2.BaseModel"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["SchemaError"]
+quote = "Write as given, with a warning, a pattern Pydantic 2.10 and later may refuse for its compiled size"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_pydantic_accepted_forms.py::test_patterns_pydantic_2_10_may_refuse_for_size_warn"
+params = "pydantic_v2.dataclass"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["SchemaError"]
+quote = "Write as given, with a warning, a pattern Pydantic 2.10 and later may refuse for its compiled size"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_root_model_type_alias_cycles.py::test_main_openapi_alias_cycle_used_from_another_module_keeps_its_name"
+kind = "legacy"
+objects = ["main_openapi_alias_cycle_used_from_another_module_keeps_its_name.bar:Z", "main_openapi_alias_cycle_used_from_another_module_keeps_its_name.bar:X", "main_openapi_alias_cycle_used_from_another_module_keeps_its_name.bar:Y", "main_openapi_alias_cycle_used_from_another_module_keeps_its_name.foo:A", "main_openapi_alias_cycle_used_from_another_module_keeps_its_name.foo:B", "main_openapi_alias_cycle_used_from_another_module_keeps_its_name.foo:C"]
+errors = ["PydanticUndefinedAnnotation"]
+option = "--use-type-alias-type"
+reason = "builds under --use-type-alias-type; the default keeps the released output"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_string_literal_text.py::test_lone_surrogate_literal_text"
+params = "dataclasses.dataclass"
+kind = "on-purpose"
+objects = ["model:Surrogate"]
+errors = ["SchemaError"]
+quote = "Neither library builds a lone surrogate: Pydantic refuses a validator that holds one and msgspec cannot encode it as UTF-8, so these outputs import but do not build."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_string_literal_text.py::test_lone_surrogate_literal_text"
+params = "typing.TypedDict"
+kind = "on-purpose"
+objects = ["model:Surrogate"]
+errors = ["SchemaError"]
+quote = "Neither library builds a lone surrogate: Pydantic refuses a validator that holds one and msgspec cannot encode it as UTF-8, so these outputs import but do not build."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_string_literal_text.py::test_lone_surrogate_typed_dict_key_text"
+kind = "on-purpose"
+objects = ["model:Surrogate"]
+errors = ["SchemaError"]
+quote = "Pydantic refuses to build a validator that holds a lone surrogate, so this output imports but does not build."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_type_alias_mutual_recursive_typealiastype_py311"
+kind = "on-purpose"
+objects = ["model:NodeA", "model:NodeB"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the type aliases NodeA, NodeB, or a type that uses"
+reason = "the msgspec output warns at generation that it cannot decode these aliases; the test asserts the warning"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_typed_dict_functional_forward_references"
+params = "type-alias"
+kind = "legacy"
+objects = ["model:Holder", "model:Chain", "model:Link"]
+errors = ["PydanticUndefinedAnnotation"]
+option = "--use-type-alias-type"
+reason = "builds under --use-type-alias-type; the default keeps the released output"
+
+[[exempt]]
+test = "tests/main/openapi/test_ref_alias_cycle.py::test_ref_alias_cycle_any"
+params = "dataclasses.dataclass-field"
+kind = "on-purpose"
+objects = ["model:A", "model:B"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "the aliases keep naming each other, as no class reaches them"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_ref_alias_cycle.py::test_ref_alias_cycle_any"
+params = "dataclasses.dataclass-users"
+kind = "on-purpose"
+objects = ["model:A", "model:B"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "the aliases keep naming each other, as no class reaches them"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_ref_alias_cycle.py::test_ref_alias_cycle_any"
+params = "typing.TypedDict-field"
+kind = "on-purpose"
+objects = ["model:A", "model:B"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "the aliases keep naming each other, as no class reaches them"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_ref_alias_cycle.py::test_ref_alias_cycle_any"
+params = "typing.TypedDict-users"
+kind = "on-purpose"
+objects = ["model:A", "model:B"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "the aliases keep naming each other, as no class reaches them"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_type_statement_forward_references.py::test_type_statement_forward_references"
+params = "future_imports-typing.TypedDict"
+kind = "upstream"
+objects = ["model:Bag"]
+errors = ["PydanticUndefinedAnnotation"]
+version = "Pydantic 2.14.1"
+reason = "a TypedDict's extra_items given as a string is resolved in the caller's namespace, not the TypedDict's module"
+
+[[exempt]]
+test = "tests/main/openapi/test_type_statement_forward_references.py::test_type_statement_forward_references"
+params = "native_deferred-typing.TypedDict"
+kind = "upstream"
+objects = ["model:Bag"]
+errors = ["PydanticUndefinedAnnotation"]
+version = "Pydantic 2.14.1"
+reason = "a TypedDict's extra_items given as a string is resolved in the caller's namespace, not the TypedDict's module"
+
+[[exempt]]
+test = "tests/main/openapi/test_type_statement_forward_references.py::test_type_statement_forward_references"
+params = "no_future_imports-typing.TypedDict"
+kind = "upstream"
+objects = ["model:Bag"]
+errors = ["PydanticUndefinedAnnotation"]
+version = "Pydantic 2.14.1"
+reason = "a TypedDict's extra_items given as a string is resolved in the caller's namespace, not the TypedDict's module"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_explicit_non_pydantic_set_imports"
+params = "msgspec.Struct-api"
+kind = "on-purpose"
+objects = ["model:Container"]
+errors = ["TypeError"]
+quote = "msgspec Structs are not hashable, so the ``set[Item]`` of this output holds no item and a non-empty array raises ``TypeError``."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_field_name_bindings_of_dataclass_bases"
+params = "annotated"
+kind = "on-purpose"
+objects = ["pkg.billing:Invoice"]
+errors = ["TypeError"]
+quote = "The base types ``home`` as an object and ``Invoice`` as an array, which no value satisfies, so an object for ``home`` meets the array's ``min_length`` and raises ``TypeError``."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_field_name_bindings_of_dataclass_bases"
+params = "field_default"
+kind = "on-purpose"
+objects = ["pkg.billing:Invoice"]
+errors = ["TypeError"]
+quote = "The base types ``home`` as an object and ``Invoice`` as an array, which no value satisfies, so an object for ``home`` meets the array's ``min_length`` and raises ``TypeError``."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_unique_items_as_set_model_items"
+params = "msgspec"
+kind = "on-purpose"
+objects = ["model:Root"]
+errors = ["TypeError"]
+quote = "A union with None keeps the set"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_prefix_items_unique_items"
+params = "msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model:PrefixItemsUniqueItems"]
+errors = ["TypeError"]
+quote = "Under ``--use-unique-items-as-set`` the closed array becomes a set of ``list[int] | str``, and a set cannot hold a list, so a payload with its list item raises ``TypeError``."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_invalid_pattern_does_not_change_generation"
+params = "builtin"
+kind = "on-purpose"
+objects = ["model:Root"]
+errors = ["PatternError"]
+quote = "Keep unsupported regex generation unchanged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-common-any"
+kind = "on-purpose"
+objects = ["models.2.models:Payload", "models.2.models:Payload1"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Payload1.value: its Struct types Value, Value1 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-common-one"
+kind = "on-purpose"
+objects = ["models.2.models:Payload", "models.2.models:Payload1"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Payload1.value: its Struct types Value, Value1 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-common-tuple"
+kind = "on-purpose"
+objects = ["models.2.models:Payload1", "models.2.models:Payload"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Payload1.values: its Struct types Value, Value1 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-discriminator-alias"
+kind = "on-purpose"
+objects = ["models.8.models:Request", "models.9.models:Request"]
+errors = ["TypeError"]
+quote = "Discriminator 'version' of Request cannot be represented as msgspec tags: a base or derived struct of RequestV1, RequestV2 keeps 'version' as a field; its variants are left untagged."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-discriminator-ambiguous"
+kind = "on-purpose"
+objects = ["models.4.models:Request"]
+errors = ["TypeError"]
+quote = "Discriminator 'version' of Request cannot be represented as msgspec tags: a base or derived struct of RequestV1, RequestV2 keeps 'version' as a field; its variants are left untagged."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-discriminator-ambiguous"
+kind = "on-purpose"
+objects = ["models.4.models:SecondRequest"]
+errors = ["TypeError"]
+quote = "Discriminator 'version' of SecondRequest cannot be represented as msgspec tags: a base or derived struct of Grandchild, RequestV2 keeps 'version' as a field"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-discriminator-collapse"
+kind = "on-purpose"
+objects = ["models.8.models.request:Request", "models.9.models.request:Request"]
+errors = ["TypeError"]
+quote = "Discriminator 'version' of Request cannot be represented as msgspec tags: a base or derived struct of RequestV1, RequestV2 keeps 'version' as a field; its variants are left untagged."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-discriminator-copied"
+kind = "on-purpose"
+objects = ["models.12.models:Request", "models.13.models:Request", "models.14.models:Request"]
+errors = ["TypeError"]
+quote = "Discriminator 'version' of Request cannot be represented as msgspec tags: a base or derived struct of RequestV1, RequestV2 keeps 'version' as a field; its variants are left untagged."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-discriminator-forward"
+kind = "on-purpose"
+objects = ["models.8.models.request:Request", "models.9.models.request:Request"]
+errors = ["TypeError"]
+quote = "Discriminator 'version' of Request cannot be represented as msgspec tags: a base or derived struct of RequestV1, RequestV2 keeps 'version' as a field; its variants are left untagged."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-final-enum"
+kind = "on-purpose"
+objects = ["models.4.models:Request"]
+errors = ["TypeError"]
+quote = "Discriminator 'version' of Request cannot be represented as msgspec tags: a base or derived struct of RequestV1, RequestV2 keeps 'version' as a field; its variants are left untagged."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-forward"
+kind = "on-purpose"
+objects = ["models.4.models:First", "models.4.models:Second"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "msgspec cannot decode the type aliases First, Second, or a type that uses them: their values name each other through no Struct"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-forward"
+kind = "on-purpose"
+objects = ["models.2.models:First", "models.2.models:Second", "models.3.models:First", "models.3.models:Second"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "In ``session-forward`` the aliases ``First`` and ``Second`` name each other through no class, so no library builds them; the case pins forward references, not models to build."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-inherited-ref-chain"
+kind = "on-purpose"
+objects = ["models.2.models:Child"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Child.payload: its Struct types Payload, Payload1 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-inherited-ref-chain"
+kind = "on-purpose"
+objects = ["models.2.models:Parent", "models.2.models:Alias"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Alias: its Struct types Alias1, Alias2 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-inherited-ref-sibling"
+kind = "on-purpose"
+objects = ["models.2.models:Child", "models.2.models:Payload"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Payload.value: its Struct types Value, Value1 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-inherited-ref-sibling"
+kind = "on-purpose"
+objects = ["models.2.models:Parent", "models.2.models:Payload1"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Payload1.value: its Struct types Value2, Value3 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-inherited-tuple"
+kind = "on-purpose"
+objects = ["models.2.models:Child"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Child.payload: its Struct types PayloadItem, PayloadItem1 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-inherited-tuple"
+kind = "on-purpose"
+objects = ["models.2.models:Parent"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union Parent.payload: its Struct types PayloadItem2, PayloadItem3 are not all tagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/avro/test_main_avro.py::test_avro_container_bytes_defaults"
+params = "api-DataModelType.MsgspecStruct-msgspec"
+kind = "on-purpose"
+objects = ["model:ContainerDefaults"]
+errors = ["TypeError"]
+quote = "msgspec decodes no union of bytes and str, so msgspec output warns about it."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/graphql/test_typename_collisions.py::test_graphql_typename_collisions"
+params = "False-scoped-DataModelType.MsgspecStruct-api"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["ValueError"]
+quote = "\"import_error\": \"Multiple fields rename to the same name, field names must be unique\""
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/graphql/test_typename_collisions.py::test_graphql_typename_collisions"
+params = "True-scoped-DataModelType.MsgspecStruct-api"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["ValueError"]
+quote = "\"import_error\": \"Multiple fields rename to the same name, field names must be unique\""
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_discriminator_enum_unnamed_tags.py::test_use_enum_values_in_discriminator_const_outside_enum"
+params = "msgspec.Struct"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "A msgspec variant cannot be tagged on a field its base declares, so it stays untagged"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_discriminator_enum_unnamed_tags.py::test_use_enum_values_in_discriminator_without_member"
+params = "msgspec.Struct"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "decodes no union of several Structs that are not tagged, so its unions are left out."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_infer_union_discriminators.py::test_infer_union_discriminators_all_of_parts"
+params = "msgspec.Struct-off"
+kind = "on-purpose"
+objects = ["model:Zoo", "model:Animal", "model:Conflict"]
+errors = ["TypeError"]
+quote = "msgspec decodes none of these unions: the cat and dog branches of ``Animal`` take ``petType`` from the base ``Pet``, which msgspec cannot tag, and ``Conflict`` and ``Forbidden`` each keep a branch without a tag."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_infer_union_discriminators.py::test_infer_union_discriminators_all_of_parts"
+params = "msgspec.Struct-on"
+kind = "on-purpose"
+objects = ["model:Zoo", "model:Animal", "model:Conflict", "model:Forbidden"]
+errors = ["TypeError"]
+quote = "msgspec decodes none of these unions: the cat and dog branches of ``Animal`` take ``petType`` from the base ``Pet``, which msgspec cannot tag, and ``Conflict`` and ``Forbidden`` each keep a branch without a tag."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_literal_widened_values.py::test_float_const_bounds"
+params = "msgspec.Struct-off"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "msgspec tags a Struct only by a str or an int, so ``variant``, whose members differ by float consts, stays a plain union that msgspec refuses, with the warning."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_collapsed_root_model_forward_site"
+params = "dataclasses.dataclass"
+kind = "on-purpose"
+objects = ["model:AliasA", "model:AliasB"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "The ``$ref`` cycle under ``nested`` gives a validator no answer"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_collapsed_root_model_forward_site"
+params = "msgspec.Struct"
+kind = "on-purpose"
+objects = ["model:AliasA", "model:AliasB"]
+errors = ["TypeError"]
+quote = "The ``$ref`` cycle under ``nested`` gives a validator no answer"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_jsonschema_collapsed_root_model_forward_site"
+params = "pydantic_v2.dataclass"
+kind = "on-purpose"
+objects = ["model:AliasA", "model:AliasB"]
+errors = ["PydanticUserError"]
+quote = "The ``$ref`` cycle under ``nested`` gives a validator no answer"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_allof_inheritance_cycle_custom_class_template"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "The allOf cycle of ``A`` and ``B`` leaves ``Model`` an alias of the quoted name ``A``, which msgspec does not decode."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_x_python_type_object_class_holders_written"
+params = "root-holding-class"
+kind = "legacy"
+objects = ["model"]
+errors = ["PydanticSchemaGenerationError"]
+option = "--collapse-root-models"
+reason = "builds under --collapse-root-models; the default keeps the released output"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_mixed_enums.py::test_msgspec_refused_member_kinds"
+params = "enum_members"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enum Aliased: its member NoneType_None = None makes its values neither all str nor all int."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_mixed_enums.py::test_msgspec_refused_member_kinds"
+params = "enum_members_nullable_alias"
+kind = "on-purpose"
+objects = ["model:Model", "model:Objects"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enum ObjectsEnum: its values are neither all str nor all int."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_str_like_unions.py::test_msgspec_str_like_number_members_openapi"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "msgspec refuses ``Model``, whose unions keep their refusal warning, as it does without the option."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_string_literal_text.py::test_lone_surrogate_literal_text"
+params = "msgspec.Struct"
+kind = "on-purpose"
+objects = ["model:Surrogate"]
+errors = ["UnicodeEncodeError"]
+quote = "Neither library builds a lone surrogate: Pydantic refuses a validator that holds one and msgspec cannot encode it as UTF-8, so these outputs import but do not build."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_inherited_placeholder_module_order.py::test_subclass_type_override_keeps_the_inherited_metadata"
+params = "msgspec"
+kind = "on-purpose"
+objects = ["pkg.com.example.pets.dogs:TagHolder"]
+errors = ["TypeError"]
+quote = "msgspec warns that its Meta takes no bound on a Decimal and leaves the bound out, and that it cannot decode TagHolder.pet."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_allof_with_anyof_ref_inferred_tags"
+params = "msgspec"
+kind = "on-purpose"
+objects = ["model:ItemPostRequest"]
+errors = ["TypeError"]
+quote = "msgspec warns that it cannot decode the untagged union of ``ItemPostRequest``, as it did before."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_allof_with_anyof_ref_inferred_tags"
+params = "msgspec"
+kind = "on-purpose"
+objects = ["model:Item"]
+errors = ["TypeError"]
+quote = "It cannot decode the untagged union ``Item`` of ``TextItem`` and ``NumberItem`` either."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_binary_request_body_pattern_warning"
+params = "refused"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["SchemaError"]
+quote = "Rust regex engine, which rejects the pattern of PredictPostRequest, so the generated models fail to import"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_float_enum_use_enum_values"
+params = "msgspec"
+kind = "on-purpose"
+objects = ["model:RequestBase", "model:RequestV1", "model:RequestV2", "model:Request"]
+errors = ["TypeError"]
+quote = "msgspec decodes no enum of float values, so the msgspec output keeps ``VersionEnum``, ``Version`` and the union ``Request`` that msgspec refuses; the generator warns about them, and the test turns the warnings off."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_discriminator_inline_variants"
+params = "msgspec.Struct-extra_args5-model_names5"
+kind = "on-purpose"
+objects = ["model:ServerEvent", "model:MixedEvent", "model:ClashingEvent", "model:SharedAEvent", "model:SharedBEvent"]
+errors = ["TypeError"]
+quote = "ignore:.*cannot be represented as msgspec tags.*"
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_msgspec_nullable_enum"
+params = "openapi-31"
+kind = "on-purpose"
+objects = ["model:Pet"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the enum Color: its member NoneType_None = None makes its values neither all str nor all int."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_main_openapi.py::test_main_openapi_read_only_write_only_variant_graph_default"
+params = "msgspec"
+kind = "on-purpose"
+objects = ["model:ApiForwardRootInlineUnionWrapperRequestModel", "model:ApiForwardRootInlineUnionWrapperResponseModel", "model:ApiInlineObjectUnionRequestModel", "model:ApiInlineObjectUnionResponseModel"]
+errors = ["TypeError"]
+quote = "msgspec output writes the anyOf of ``InlineObjectUnion`` as an untagged union of ``ApiInlineObjectUnionRequestModel1`` and ``ApiInlineObjectUnionModel``, which msgspec cannot decode, as no branch requires a tag value."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_msgspec_enum_values_in_discriminator.py::test_msgspec_enum_values_in_discriminator_enum_of_another_module"
+kind = "on-purpose"
+objects = ["enum_of_another_module.a:Request"]
+errors = ["TypeError"]
+quote = "msgspec cannot decode the union ``Request`` of ``V1`` and ``V2``: their base ``Base`` keeps ``version`` as a field, so the variants stay untagged."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/openapi/test_ref_alias_cycle.py::test_ref_alias_cycle_no_class_uses_msgspec"
+kind = "on-purpose"
+objects = ["model:A", "model:B"]
+errors = ["TypeError"]
+quote = "Type aliases of components that only reference each other, which Pydantic cannot build nor msgspec decode."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_member_parts-dataclasses.dataclass-default"
+kind = "on-purpose"
+objects = ["model:Recursive"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_member_parts-dataclasses.dataclass-use-site-models-for-constrained-refs"
+kind = "on-purpose"
+objects = ["model:Recursive"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_member_parts-typing.TypedDict-default"
+kind = "on-purpose"
+objects = ["model:Recursive"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_member_parts-typing.TypedDict-use-site-models-for-constrained-refs"
+kind = "on-purpose"
+objects = ["model:Recursive"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_value_unions-dataclasses.dataclass-default"
+kind = "on-purpose"
+objects = ["model:Loop"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "allof_value_unions-typing.TypedDict-default"
+kind = "on-purpose"
+objects = ["model:Loop"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "pattern_conjunction_edges-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["PatternError"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "pattern_conjunction_edges-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["PatternError"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "pattern_conjunction_edges-pydantic_v2.BaseModel-collapse-root-models"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["SchemaError"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "pattern_conjunction_edges-pydantic_v2.BaseModel-default"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["SchemaError"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "pattern_conjunction_edges-pydantic_v2.BaseModel-field-constraints"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["SchemaError"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "pattern_conjunction_edges-pydantic_v2.BaseModel-use-annotated"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["SchemaError"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output"
+params = "pattern_conjunction_edges-pydantic_v2.dataclass-default"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["SchemaError"]
+quote = "Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_combined_option"
+params = "allof_member_parts-dataclasses.dataclass-default"
+kind = "on-purpose"
+objects = ["model:Recursive"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "``Recursive`` is a union that lists itself, so no library builds its alias."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_combined_option"
+params = "allof_member_parts-dataclasses.dataclass-use-site-models-for-constrained-refs"
+kind = "on-purpose"
+objects = ["model:Recursive"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "``Recursive`` is a union that lists itself, so no library builds its alias."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_combined_option"
+params = "allof_member_parts-typing.TypedDict-default"
+kind = "on-purpose"
+objects = ["model:Recursive"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "``Recursive`` is a union that lists itself, so no library builds its alias."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_with_combined_option"
+params = "allof_member_parts-typing.TypedDict-use-site-models-for-constrained-refs"
+kind = "on-purpose"
+objects = ["model:Recursive"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "``Recursive`` is a union that lists itself, so no library builds its alias."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_without_option"
+params = "pattern_conjunction_edges-msgspec.Struct-collapse-root-models"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["PatternError"]
+quote = "The ``pattern_conjunction_edges`` outputs fail at import: ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_without_option"
+params = "pattern_conjunction_edges-msgspec.Struct-default"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["PatternError"]
+quote = "The ``pattern_conjunction_edges`` outputs fail at import: ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_without_option"
+params = "pattern_conjunction_edges-pydantic_v2.BaseModel-field-constraints"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["SchemaError"]
+quote = "The ``pattern_conjunction_edges`` outputs fail at import: ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_without_option"
+params = "pattern_conjunction_edges-pydantic_v2.BaseModel-use-annotated"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["SchemaError"]
+quote = "The ``pattern_conjunction_edges`` outputs fail at import: ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_without_option"
+params = "pattern_conjunction_edges-pydantic_v2.BaseModel-collapse-root-models"
+kind = "legacy"
+objects = ["model"]
+errors = ["SchemaError"]
+option = "--intersect-allof-keywords"
+reason = "builds under --intersect-allof-keywords; the default keeps the released output"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_without_option"
+params = "pattern_conjunction_edges-pydantic_v2.BaseModel-default"
+kind = "legacy"
+objects = ["model"]
+errors = ["SchemaError"]
+option = "--intersect-allof-keywords"
+reason = "builds under --intersect-allof-keywords; the default keeps the released output"
+
+[[exempt]]
+test = "tests/main/test_schema_intersection_shapes.py::test_schema_intersection_shape_output_without_option"
+params = "pattern_conjunction_edges-pydantic_v2.dataclass-default"
+kind = "legacy"
+objects = ["model"]
+errors = ["PatternError"]
+option = "--intersect-allof-keywords"
+reason = "builds under --intersect-allof-keywords; the default keeps the released output"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_discriminator_tag_value_kinds"
+params = "msgspec"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "msgspec tags a Struct only by a str or an int, so ``v`` (float tags) and ``w`` (boolean tags) stay plain unions that msgspec refuses, with the warning."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_builtin_field_names_python_315_builtins"
+params = "python-3.14"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["TypeError"]
+quote = "On a 3.14 target a field named like a Python 3.15 builtin shadows the name its annotation uses, so this output does not build and code validation is skipped."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_constraints_on_target_builtin_names"
+params = "field-constraints-3.12"
+kind = "on-purpose"
+objects = ["model:ConstraintsOnTargetBuiltinNames"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "A bare name the target has no builtin for stays undefined in the output, so it does not build and code validation is skipped."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_constraints_on_target_builtin_names"
+params = "msgspec-3.12"
+kind = "on-purpose"
+objects = ["model:ConstraintsOnTargetBuiltinNames"]
+errors = ["NameError"]
+quote = "A bare name the target has no builtin for stays undefined in the output, so it does not build and code validation is skipped."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_constraints_on_target_builtin_names"
+params = "msgspec-3.14"
+kind = "on-purpose"
+objects = ["model:ConstraintsOnTargetBuiltinNames"]
+errors = ["NameError"]
+quote = "A bare name the target has no builtin for stays undefined in the output, so it does not build and code validation is skipped."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_builtin_field_names_target_python_version"
+params = "3.10"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["TypeError"]
+quote = "The input names builtins that are no type or that the 3.10 target lacks, so this output does not build and code validation is skipped."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_builtin_field_names_target_python_version"
+params = "3.13"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["TypeError"]
+quote = "The input names builtins that are no type or that the 3.10 target lacks, so this output does not build and code validation is skipped."
+reason = "the test pins an output that does not build; the quote says why"
+
+[[exempt]]
+test = "tests/main/test_error_messages.py::test_directory_input_preserves_nonstandard_schema_files"
+params = ".py-True-jsonschema-# Shared copyright header-*"
+kind = "on-purpose"
+objects = ["tree.person"]
+errors = ["SyntaxError"]
+quote = "The output tree also contains the intentionally non-Python .py input."
+reason = "the test keeps its YAML input, named person.py, inside the output tree; the quote says so"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_generate_refreshes_custom_template_directory_between_calls"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["PydanticUserError"]
+quote = "The v1 template writes plain class attributes as revision markers, which Pydantic refuses, so that output does not build."
+reason = "the test's custom template writes the class lines; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_template_data_names_follow_target"
+params = "struct-option-3.12"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["TypeError"]
+quote = "msgspec takes no such option, so the Python 3.12 struct output does not build."
+reason = "the test's --extra-template-data writes the keyword; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_x_python_type_nested_unknown_type"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["PydanticUndefinedAnnotation"]
+quote = "``MyCustomType`` is defined nowhere, so the output does not build."
+reason = "the input's x-python-type names a type no module defines; the quote says so"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_root_model_type_alias_map_roots.py::test_constrained_map_roots_as_classes"
+params = "maps-custom-template"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["SchemaError"]
+quote = "The custom template keeps the lookaround pattern of ``LookaroundValues`` in a bare ``RootModel[...]``, which Pydantic refuses without ``python-re``, so that output does not build."
+reason = "the test's custom template writes the alias; the quote says why"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-serialize-imports-collision"
+kind = "on-purpose"
+objects = ["models.0.models"]
+errors = ["TypeError"]
+quote = "In ``session-serialize-imports-collision`` the input imports ``SerializeAsAny`` itself as a type, which Pydantic refuses as a bare annotation; the case pins the imports, not models to build."
+reason = "the input's x-python-import names SerializeAsAny as a type; the quote says why"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_dataclass_nested_mapping_default_chain"
+kind = "on-purpose"
+objects = ["<unit>"]
+errors = ["Timeout"]
+quote = "Each level's default builds two of the next level, so the default of ``M0`` makes 2**30 instances and validating values of it does not end."
+reason = "the values tier times out on a default that builds 2**30 instances; the build tier passes"
+
+[[timeout]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_nesting_within_recursion_limit"
+params = "object-45-290"
+seconds = 360
+reason = "drawing values for its 46 nested models took 141 s alone (2026-12-09) and over 180 s in a full run"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "final-imports"
+kind = "on-purpose"
+objects = ["models.0.models"]
+errors = ["ModuleNotFoundError"]
+quote = "The bindings map types to palette, custom_uuid and custom_dates, modules this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-extra-items"
+kind = "on-purpose"
+objects = ["models.2.models"]
+errors = ["ModuleNotFoundError"]
+quote = "The bindings map types to palette, custom_uuid and custom_dates, modules this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-final-imports"
+kind = "on-purpose"
+objects = ["models.0.models"]
+errors = ["ModuleNotFoundError"]
+quote = "The bindings map types to palette, custom_uuid and custom_dates, modules this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-global-imports-partial"
+kind = "on-purpose"
+objects = ["models.1.models"]
+errors = ["ModuleNotFoundError"]
+quote = "The bindings map types to palette, custom_uuid and custom_dates, modules this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-imported-helper"
+kind = "on-purpose"
+objects = ["models.0.models"]
+errors = ["ModuleNotFoundError"]
+quote = "The bindings map types to palette, custom_uuid and custom_dates, modules this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/api_generation/test_client_bindings.py::test_client_model_bindings"
+params = "session-import-override"
+kind = "on-purpose"
+objects = ["bindings.pydantic_v2_BaseModel.default.client._generated.model_bindings", "models.0.models"]
+errors = ["ModuleNotFoundError"]
+quote = "The bindings map types to palette, custom_uuid and custom_dates, modules this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/api_generation/test_fastapi_server.py::test_fastapi_entrypoint"
+kind = "on-purpose"
+objects = ["stubs.flags.services.default"]
+errors = ["ModuleNotFoundError"]
+quote = "The stubs import flags_models, the models package this run writes beside them and does not store"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/asyncapi/test_main_asyncapi.py::test_main_asyncapi_merge_message_trait_headers_of_one_mapped_reference"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["ModuleNotFoundError"]
+quote = "pkg, which --external-ref-mapping names for missing.yaml, is a module this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_literal_member_of_a_schema_class_named_like_a_module"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["ModuleNotFoundError"]
+quote = "mypkg is a module this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_names_the_target_python_binds_are_written"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["ModuleNotFoundError"]
+quote = "mypkg is a module this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_paths_the_target_python_binds_are_written_whatever_python_runs"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["ModuleNotFoundError"]
+quote = "mypkg is a module this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_template_data_names_follow_target"
+params = "typed-dict-extra-items-3.11"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["ModuleNotFoundError"]
+quote = "mypkg is a module this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_template_data_names_follow_target"
+params = "typed-dict-extra-items-3.12"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["ModuleNotFoundError"]
+quote = "mypkg is a module this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_text_holding_a_newer_letter_is_written_alike_whatever_python_runs"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["ModuleNotFoundError"]
+quote = "mypkg is a module this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_strict_types_date_time_kept"
+params = "pendulum"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["ModuleNotFoundError"]
+quote = "pendulum is not installed in the test environment, so the pendulum output does not import"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_strict_types_default_left_to_pydantic"
+params = "import-override"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["ModuleNotFoundError"]
+quote = "decimal_compat is a module this test names but does not ship"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/openapi/test_external_ref_mapping_all_of.py::test_python_import_definition_first_request_response"
+params = "dedupe"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["ModuleNotFoundError"]
+quote = "pets is a module the input's x-python-import names; this test does not ship it"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/openapi/test_external_ref_mapping_all_of.py::test_python_import_inherited_request_response"
+params = "dedupe"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["ModuleNotFoundError"]
+quote = "pets is a module the input's x-python-import names; this test does not ship it"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/openapi/test_external_ref_mapping_all_of.py::test_python_import_inherited_request_response"
+params = "dedupe-every-ref"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["ModuleNotFoundError"]
+quote = "pets is a module the input's x-python-import names; this test does not ship it"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/openapi/test_external_ref_mapping_all_of.py::test_python_import_input_document_root_request_response"
+params = "dedupe"
+kind = "on-purpose"
+objects = ["pkg.b"]
+errors = ["ModuleNotFoundError"]
+quote = "pets is a module the input's x-python-import names; this test does not ship it"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/openapi/test_external_ref_mapping_all_of.py::test_python_import_recursive_input_root_request_response"
+params = "file"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["ModuleNotFoundError"]
+quote = "trees is a module the input's x-python-import names; this test does not ship it"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/openapi/test_external_ref_mapping_all_of.py::test_python_import_recursive_input_root_request_response"
+params = "stdin"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["ModuleNotFoundError"]
+quote = "trees is a module the input's x-python-import names; this test does not ship it"
+reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/test_shadowed_modules.py::test_directory_without_init_does_not_shadow"
+kind = "on-purpose"
+objects = ["tree"]
+errors = ["ModuleNotFoundError"]
+quote = "A leftover directory without `__init__.py` loses to the module of its name"
+reason = "the test keeps a leftover module of an earlier run, shadowed by the module of its name"
+
+[[exempt]]
+test = "tests/test_input_model.py::test_input_model_typed_root_python_types_option"
+params = "union-msgspec"
+kind = "on-purpose"
+objects = ["model:WorkingUnion"]
+errors = ["TypeError"]
+quote = "msgspec takes no union of a custom type with another type"
+reason = "the option keeps a union of a custom type as written, which msgspec does not take"
+
+[[exempt]]
+test = "tests/main/openapi/test_external_ref_mapping_all_of.py::test_python_import_recursive_input_root_request_response"
+params = "url"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["ModuleNotFoundError"]
+quote = "trees is a module the input's x-python-import names; this test does not ship it"
+reason = "the output imports a module the test names and does not ship (or install)"

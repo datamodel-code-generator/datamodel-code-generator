@@ -241,7 +241,9 @@ def test_constrained_map_roots_as_classes(
     ``RootModelTypeAlias`` template, ``--use-type-alias``, root model classes and the other output model types are
     not changed. An object with a property and an ``allOf`` of such a map (``Wrapper``) keeps its default base beside
     the class, which Pydantic refuses as its base (#7626), and an OpenAPI ``nullable`` map (``ValueRoot``) is a class
-    with the same root type, which rejects ``null`` as the alias does.
+    with the same root type, which rejects ``null`` as the alias does. The custom template keeps the lookaround
+    pattern of ``LookaroundValues`` in a bare ``RootModel[...]``, which Pydantic refuses without ``python-re``, so
+    that output does not build.
     """
     openapi_input = OPEN_API_INPUTS.get(input_name)
     input_path = OPEN_API_DATA_PATH / openapi_input if openapi_input else MAP_ROOTS_PATH / f"{input_name}.json"

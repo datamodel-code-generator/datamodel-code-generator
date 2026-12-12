@@ -333,7 +333,11 @@ def test_main_openapi_discriminator_plain_enum_use_enum_values(
     ids=["pydantic-v2", "msgspec"],
 )
 def test_main_openapi_discriminator_float_enum_use_enum_values(output_file: Path, extra_args: list[str]) -> None:
-    """Keep the discriminator of float enum members, which an enum member holds where a Literal holds no float."""
+    """Keep the discriminator of float enum members, which an enum member holds where a Literal holds no float.
+
+    msgspec decodes no enum of float values, so the msgspec output keeps ``VersionEnum``, ``Version`` and the union
+    ``Request`` that msgspec refuses; the generator warns about them, and the test turns the warnings off.
+    """
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "discriminator_enum_float_values.yaml",
         output_path=output_file,
@@ -2096,6 +2100,8 @@ def test_main_openapi_allof_with_anyof_ref_inferred_tags(extra_args: list[str], 
     The inferred discriminator was written into the schema object the ``$ref`` names, which every reader of the
     target shares, so the schema graph check of the suite failed (#7249); the output stays the same. msgspec warns
     that it cannot decode the untagged union of ``ItemPostRequest``, as it did before.
+
+    It cannot decode the untagged union ``Item`` of ``TextItem`` and ``NumberItem`` either.
     """
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "allof_with_anyof_ref.yaml",
@@ -13150,6 +13156,10 @@ def test_main_openapi_read_only_write_only_variant_graph_default(output_file: Pa
 
     The temporary parse behind the 0.86.0 facts takes the name of the inline ``child`` model, so the variants of the
     two inline leaves are numbered ``Child1`` and ``Child2``.
+
+    msgspec output writes the anyOf of ``InlineObjectUnion`` as an untagged union of
+    ``ApiInlineObjectUnionRequestModel1`` and ``ApiInlineObjectUnionModel``, which msgspec cannot decode, as no branch
+    requires a tag value.
     """
     with warnings.catch_warnings(record=True):
         warnings.simplefilter("always")

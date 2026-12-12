@@ -941,6 +941,7 @@ def test_main_asyncapi_merge_message_trait_headers_of_one_mapped_reference(outpu
     whose own headers, or whose one trait's headers, are a reference to a document of ``--external-ref-mapping`` is
     typed by the import as it is without the option, and the document, which does not exist, is not read (#7395).
     """
+    # pkg, which --external-ref-mapping names for missing.yaml, is a module this test names but does not ship.
     run_main_and_assert(
         input_path=ASYNC_API_DATA_PATH / "merged_trait_headers" / "mapped_single_layer.yaml",
         output_path=output_file,

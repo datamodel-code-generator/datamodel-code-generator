@@ -5,6 +5,7 @@ scripts/check_pass_pipeline.py: test tests/parser/test_pipeline.py::test_pipelin
 scripts/check_ratchets.py: workflow .github/workflows/test.yaml
 scripts/check_sdist_test_support.py: tox pkg_meta (run by .github/workflows/test.yaml)
 scripts/check_source_rules.py: hook .pre-commit-config.yaml, ratchet
+scripts/check_stored_builds.py: workflow .github/workflows/nightly-verification.yaml, workflow .github/workflows/test.yaml
 scripts/check_source_rules.py::doc-citations: ratchet
 scripts/check_source_rules.py::ellipsis-statement: ratchet
 scripts/check_source_rules.py::private-reexport: ratchet

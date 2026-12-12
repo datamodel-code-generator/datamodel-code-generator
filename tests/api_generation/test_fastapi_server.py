@@ -288,6 +288,7 @@ def test_fastapi_entrypoint(tmp_path: Path) -> None:
     Generation keeps the modules of the user's; the entrypoint names a missing module or class, lets the error of a
     missing dependency through, and refuses a method that cannot take its route's arguments as it starts.
     """
+    # The stubs import flags_models, the models package this run writes beside them and does not store.
     report, stubs = fastapi_entrypoint_report(tmp_path)
     assert_output(report, name="report")
     assert_generated_modules_output(stubs, name="stubs")

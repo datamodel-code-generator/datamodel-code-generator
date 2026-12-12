@@ -196,6 +196,8 @@ def test_msgspec_str_like_number_members_openapi(output_file: Path) -> None:
 
     It stays so also through ``nullable: true`` and an alias, while a string ``format: decimal`` beside a plain string
     merges.
+
+    msgspec refuses ``Model``, whose unions keep their refusal warning, as it does without the option.
     """
     with pytest.warns(UserWarning, match="msgspec"):
         run_main_and_assert(

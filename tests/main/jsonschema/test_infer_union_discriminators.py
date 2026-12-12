@@ -176,6 +176,8 @@ def test_infer_union_discriminators(output_file: Path, output_model_type: str, o
     their output. Pydantic output writes ``discriminator=``, msgspec output also tags ``Shape`` and ``Event``, which it
     could not decode before; dataclasses and TypedDicts are left alone. Valid documents parse to the same values with
     and without the option in Pydantic output, invalid ones are rejected; msgspec decodes ``Shape`` only with it.
+    msgspec still cannot decode ``Drawing`` and the unions that keep their output, nor ``Shape`` and ``Event`` without
+    the option.
     """
     run_main_and_assert(
         input_path=INPUT_PATH,
@@ -316,6 +318,9 @@ def test_infer_union_discriminators_all_of_parts(output_file: Path, output_model
     on the branch itself as well as in its part, so the union is tagged by it. A branch of ``Conflict`` pins the tag
     to two values in two parts and a part of ``Forbidden`` forbids it (false), which leaves those branches without a
     tag, so both unions keep their output.
+
+    msgspec decodes none of these unions: the cat and dog branches of ``Animal`` take ``petType`` from the base ``Pet``,
+    which msgspec cannot tag, and ``Conflict`` and ``Forbidden`` each keep a branch without a tag.
     """
     run_main_and_assert(
         input_path=ALL_OF_PARTS_INPUT_PATH,
