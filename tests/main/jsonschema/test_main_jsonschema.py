@@ -27092,7 +27092,6 @@ def test_main_rust_unsupported_pattern_bytes(
         )
 
 
-@pytest.mark.filterwarnings("ignore:Pydantic 2.14 compiles patterns on bytes:UserWarning")
 @pytest.mark.parametrize("target_pydantic_version", [None, "2.14"])
 def test_main_bytes_root_pattern_beside_union(target_pydantic_version: str | None, output_file: Path) -> None:
     """Keep the pattern beside a union whose ``bytes`` root model holds a copy that the target may leave unchecked.
@@ -27103,23 +27102,29 @@ def test_main_bytes_root_pattern_beside_union(target_pydantic_version: str | Non
     """
     compiles_bytes_patterns = installed_pydantic_runs_target(TargetPydanticVersion.V2_14.value)
     runs = compiles_bytes_patterns == (target_pydantic_version == TargetPydanticVersion.V2_14.value)
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / "rust_unsupported_pattern_bytes_union.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[
-            "--output-model-type",
-            "pydantic_v2.BaseModel",
-            "--field-constraints",
-            "--use-annotated",
-            "--collapse-root-models",
-            "--collapse-constrained-root-models-as-annotated",
-            "--distribute-allof-over-unions",
-            *target_pydantic_args(target_pydantic_version),
-        ],
-        force_exec_validation=True,
-        skip_code_validation=not runs,
+    engine_warning = (
+        nullcontext()
+        if target_pydantic_version == TargetPydanticVersion.V2_14.value
+        else pytest.warns(UserWarning, match="Pydantic 2.14 compiles patterns on bytes")
     )
+    with engine_warning:
+        run_main_and_assert(
+            input_path=JSON_SCHEMA_DATA_PATH / "rust_unsupported_pattern_bytes_union.json",
+            output_path=output_file,
+            input_file_type="jsonschema",
+            extra_args=[
+                "--output-model-type",
+                "pydantic_v2.BaseModel",
+                "--field-constraints",
+                "--use-annotated",
+                "--collapse-root-models",
+                "--collapse-constrained-root-models-as-annotated",
+                "--distribute-allof-over-unions",
+                *target_pydantic_args(target_pydantic_version),
+            ],
+            force_exec_validation=True,
+            skip_code_validation=not runs,
+        )
     if runs:
         valid_json, invalid_json, attribute_path, attribute_value = _BYTES_PATTERN_PYTHON_ENGINE
         assert_generated_model_json_validation(
