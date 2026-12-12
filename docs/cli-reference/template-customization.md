@@ -3823,6 +3823,7 @@ require manual `model_rebuild()` calls for cross-module runtime references.
         root: list[Tea_1]
 
 
+    DifferentTea.model_rebuild()
     Tea_1.model_rebuild()
     ```
 
@@ -4606,6 +4607,12 @@ helps maintain consistency with codebases that prefer double-quote formatting.
 
     class Zoom(RootModel[confloat(ge=0.0, le=25.0)]):
         root: confloat(ge=0.0, le=25.0) = 0
+
+
+    MapState2.model_rebuild()
+    MapState5.model_rebuild()
+    MapState7.model_rebuild()
+    MapState.model_rebuild()
     ```
 
     <!-- fmt: on -->
@@ -5061,6 +5068,7 @@ for multi-module Pydantic output where runtime imports might otherwise be preser
         root: list[Tea_1]
 
 
+    DifferentTea.model_rebuild()
     Tea_1.model_rebuild()
     ```
 

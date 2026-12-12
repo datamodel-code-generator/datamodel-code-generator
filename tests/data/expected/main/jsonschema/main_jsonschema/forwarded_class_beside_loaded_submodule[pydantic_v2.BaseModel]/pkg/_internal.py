@@ -24,3 +24,4 @@ class X(BaseModel):
 
 
 Warn.model_rebuild()
+Order.model_rebuild()

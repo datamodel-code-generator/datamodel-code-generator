@@ -24,4 +24,5 @@ class Thing_1(BaseModel):
     other: Thing | None = None
 
 
+User.model_rebuild()
 Thing.model_rebuild()

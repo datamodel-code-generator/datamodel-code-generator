@@ -16,3 +16,6 @@ class Value(BaseModel):
 
 class A(BaseModel):
     v: Value | None = None
+
+
+Value.model_rebuild()

@@ -26,3 +26,7 @@ class Holder(BaseModel):
     items: Item | None = None
     others: ItemTwo | None = None
     v: Other | None = None
+
+
+Item.model_rebuild()
+ItemTwo.model_rebuild()

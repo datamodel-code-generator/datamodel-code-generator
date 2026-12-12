@@ -40,3 +40,6 @@ class Model(BaseModel):
 class Unit(StrEnum):
     kg = 'kg'
     lb = 'lb'
+
+
+Model.model_rebuild()

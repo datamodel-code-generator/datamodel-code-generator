@@ -15,3 +15,6 @@ class Inner(BaseModel):
     number: int | None = None
     wire_name: str | None = Field(None, alias='wire-name')
     parent: Outer | None = None
+
+
+Outer.model_rebuild()

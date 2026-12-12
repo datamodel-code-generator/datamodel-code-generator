@@ -22,3 +22,6 @@ class Friend(BaseModel):
 class Person(BaseModel):
     name: str | None = None
     best_friend: Friend | None = None
+
+
+Friend.model_rebuild()

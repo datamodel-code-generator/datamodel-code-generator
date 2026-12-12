@@ -29,3 +29,6 @@ class Person(BaseModel):
     comment: None = Field(None)
     drink: list[coffee.Coffee | tea.Tea] | None = None
     food: list[food_1.Noodle | food_1.Soup] | None = None
+
+
+Robot.model_rebuild()

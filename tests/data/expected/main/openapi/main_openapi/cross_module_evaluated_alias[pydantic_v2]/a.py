@@ -45,3 +45,6 @@ class EventOrText(RootModel[Event | str]):
 
 
 Event.model_rebuild()
+EventRef.model_rebuild()
+EventList.model_rebuild()
+EventListOrNull.model_rebuild()

@@ -88,3 +88,6 @@ class Holder(_JsonSchemaRuntimeValidationBase, RootModel[dict[str, Any]]):
 
 class Thing(BaseModel):
     box: Box | None = None
+
+
+Box.model_rebuild()

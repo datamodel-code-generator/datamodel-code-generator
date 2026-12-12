@@ -48,3 +48,4 @@ class Authorization(BaseModel):
 
 BalanceTransaction.model_rebuild()
 Invoice.model_rebuild()
+Session.model_rebuild()

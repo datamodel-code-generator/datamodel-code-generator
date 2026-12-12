@@ -252,6 +252,8 @@ class NegativeB(BaseModel):
     a: Optional[NegativeA] = None
 
 
+ForwardDictKeyMapRequest.model_rebuild()
+ForwardDictKeyMapResponse.model_rebuild()
 PositiveSccWrapperRequest.model_rebuild()
 PositiveSccWrapperResponse.model_rebuild()
 NegativeSccWrapper.model_rebuild()
