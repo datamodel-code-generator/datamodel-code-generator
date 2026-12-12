@@ -19,6 +19,8 @@ covers = [
     "main/jsonschema/field_constraint_sites/item_site_keyword_its_type_does_not_take[extra_args1].py",
     "main/jsonschema/field_constraint_sites/item_site_keyword_its_type_does_not_take[extra_args2].py",
     "main/jsonschema/field_constraint_sites/msgspec_keeps_its_output_beside_a_union.py",
+    "main/jsonschema/main_jsonschema/main_bytes_root_pattern_beside_union[2.14].py",
+    "main/jsonschema/main_jsonschema/main_bytes_root_pattern_beside_union[None].py",
     "main/jsonschema/main_jsonschema/main_constraints_on_typing_aliases[constraints_on_typing_literal_values-field_constraints].py",
     "main/jsonschema/main_jsonschema/main_constraints_on_typing_aliases[constraints_on_typing_literal_values-field_constraints].rejected.txt",
     "main/jsonschema/main_jsonschema/main_constraints_on_typing_aliases[constraints_on_typing_literal_values-pydantic_v2_dataclass].py",

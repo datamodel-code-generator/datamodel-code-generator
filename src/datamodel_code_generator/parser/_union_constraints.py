@@ -7,8 +7,9 @@ validates to, so a keyword that a member's value cannot take (``DataTypeManager.
 instance of a model, an ``int`` for ``min_length``) raises ``TypeError`` for valid values. The decision leaves such
 keywords out of the field only when every member keeps the check without them in the rendered output: the member
 enforces the keyword itself, as the root model a branch localized it into (``R1`` with ``min_length=2``) or the type
-alias whose type holds it, whose call writes it (``written_constraints``, the constraints the renderer writes); or the
-keyword applies to none of its values (an ``int`` for ``min_length``, an object model); or the member is None.
+alias whose type holds it, whose call writes it as a check every release the target supports runs on that type
+(``written_constraints``: not a ``pattern`` on ``bytes`` below Pydantic 2.14); or the keyword applies to none of its
+values (an ``int`` for ``min_length``, an object model); or the member is None.
 Otherwise the field stays as it is. A keyword the field's call does not write is no candidate, so an output that writes
 no ``Field()`` arguments (msgspec, which leaves out what a union does not take with a warning) keeps its output.
 """

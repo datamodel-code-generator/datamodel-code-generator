@@ -5900,6 +5900,9 @@ wrap-string-literal	main/jsonschema/main_jsonschema/main_builtin_generated_forma
 	main/jsonschema/main_jsonschema/main_bundled_schema_with_id_local_file.py	= main/jsonschema/bundled_schema_with_id.py
 [test_main_bundled_schema_with_id_url]
 	main/jsonschema/main_jsonschema/main_bundled_schema_with_id_url.py	= main/jsonschema/bundled_schema_with_id.py
+[test_main_bytes_root_pattern_beside_union]
+2.14	main/jsonschema/main_jsonschema/main_bytes_root_pattern_beside_union[2.14].py
+None	main/jsonschema/main_jsonschema/main_bytes_root_pattern_beside_union[None].py
 [test_main_capitalise_numbered_enum_members]
 msgspec-numbered	main/jsonschema/main_jsonschema/main_capitalise_numbered_enum_members[msgspec-numbered].py
 pydantic_v2	main/jsonschema/main_jsonschema/main_capitalise_numbered_enum_members[pydantic_v2].py
