@@ -785,8 +785,9 @@ other edges. An explicit edge replaces the derived edge of its pair; one that ru
 reads is a provisional read, listed below the table. `scripts/check_pass_pipeline.py` (run by the test suite) checks
 that the tables run every declaration once in `PASS_DECLS` order, in the phase of its segment and with its scope, that
 the segments enter the boundaries in order and satisfy the order rule, that the repair set only shrinks, that every
-decision registry follows the rules of the [Decision Phase](#decision-phase), and lists the warnings whose
-`stacklevel` reaches past their caller. heki's contracts hold the construction of `FinalFacts` to
+decision registry follows the rules of the [Decision Phase](#decision-phase); `DEEP_WARNINGS` of
+`tests/test_build_heki_contracts_script.py` lists the warnings whose `stacklevel` reaches past their caller, with the
+frame each names. heki's contracts hold the construction of `FinalFacts` to
 `GenerationStore.seal_facts` and the name-mangled members of `Parser` to its body. A pass trace (`scripts/check_pass_pipeline.py --trace`) records each pass that
 runs; the test suite keeps the traces of a few inputs and checks that some input runs every declared pass. The finality
 check ([Fact Finality](#fact-finality)) compares the writes of `fact` rows with the declarations while the generator
@@ -1352,10 +1353,11 @@ reference.
 the store mutations (`SITE_EFFECTS`, `NO_SITE_EFFECT`) through `scripts/_source_model.py` and checks the table itself:
 it fails when a row's kind, facts, freeze point or store operations contradict each other, when a model-graph class
 sets an attribute (in any method) without a row, and when an attribute or cached property row names nothing the classes
-declare. A module the source model cannot read is a problem of its own. The `__dict__` keys are heki's: every
-`write-owners` contract reports a write of a key no row names (`unlisted-dict-keys`, `MUT201`, or `MUT205` on a value
-heki cannot tie to a class), the `bookkeeping` contract names the bookkeeping rows, which any function may write, and a
-row whose attribute or key nothing in `src/` has is an error (`unmatched-contract-entries`).
+declare. A module the source model cannot read is a problem of its own. A write of a `__dict__` key no row names, on a
+class a row describes or on a value heki cannot tie to a class, fails a project check of
+`tests/test_build_heki_contracts_script.py`, which reads the writes `heki inspect --project` lists; the `bookkeeping`
+contract names the bookkeeping rows, which any function may write, and a row whose attribute or key nothing in `src/`
+has is heki's error (`unmatched-contract-entries`).
 
 heki's contracts are the one check of this rule: they judge every write site of `src/`, whether a test reaches it or
 not, and report a write through a receiver heki cannot resolve (`MUT205`) instead of passing it. The write guards of
@@ -1710,13 +1712,15 @@ file (`BUILDER_HOMES`), each with its passage of this page, which the test check
 method a table row holds that is called anywhere but where the tables are built, a table read outside its position's
 builder (its `choose` included) other than by a scope that only asks it for `typed_children`, and a call with an
 output's mark made outside its builder and the parts it hands the output to, each also through a host Protocol that
-declares the member: under `parser/`, a `DataType` (or a subclass) built with `is_dict=True` or `_container_flags` asked
-for the `"dict"` slot, and anywhere, a `Reference` (or a subclass) built by its constructor, `model_construct` or
-`model_validate`. A mark is a call that heki ties to the class or function it names and that binds the parameter to the
-constant (by keyword, by position or through a `**` dict display), and a call of the class also covers its
-`model_construct`, `model_validate` and `model_copy`, a flag dict handed on, merged or chosen by a condition before it
-reaches the call, and `functools.partial`. A flag computed from a variable slot and a call on a receiver heki cannot
-type (an unannotated parameter) are not seen; today's bypasses are in `scripts/heki_baseline.toml`.
+declares the member: anywhere, a `Reference` (or a subclass) built by its constructor, `model_construct` or
+`model_validate`; a call of the class also covers its `model_construct`, `model_validate` and `model_copy`. A call
+on a receiver heki cannot type (an unannotated parameter) is not seen; today's bypasses are in
+`scripts/heki_baseline.toml`. A mark that binds a parameter to a constant, under `parser/` a `DataType` (or a subclass)
+built with `is_dict=True` or `_container_flags` asked for the `"dict"` slot, is a test of
+`tests/test_build_heki_contracts_script.py` (heki has no argument-list target): a call that `heki inspect --project`
+ties to the class or function, or that names the member on any receiver, and binds the parameter to the constant by
+keyword, by position or through a `**` dict display. A flag dict handed on before it reaches the call is not seen;
+today's bypasses are its `BUILDER_MARK_SITES`, which the ratchet counts.
 
 **Legacy rows.** A `legacy-*` row names an exception that keeps the output of an earlier release. Every row that `src/`
 names has one record in `scripts/legacy_rows.py`: what it keeps, what deletes it (`fix`: the issue whose fix does, or

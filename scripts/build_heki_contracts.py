@@ -15,13 +15,11 @@ guards of those records do:
   ``scripts/fact_tables.py`` outside the parser run state, and the run-state rows that name store operations (the
   model lists ``Parser.results`` and ``ModuleContext.models``), one contract per kind and set of store operations; the
   operations and the generation store module may write the attributes, and each write is judged in the scope that
-  holds it. A ``__dict__`` key row names the value of its constant, and the cache contract forbids a
-  ``cached_property`` on every owner of a row outside the parser run state and the classes deriving from them, as a
-  cached property writes its own name into ``__dict__``: the baseline keeps today's, which cache rows name. Each of
-  these contracts reports a write of a ``__dict__`` key that no row names (``unlisted-dict-keys``), so a new key
-  needs its row first; the ``bookkeeping`` contract names the bookkeeping rows, which any function may write. A row
-  whose attribute or key the package no longer has is an error (``unmatched-contract-entries``), and so is one whose
-  owner only inherits the attribute from a base class (``inherited-contract-entries``).
+  holds it. A ``__dict__`` key row names the value of its constant; the ``bookkeeping`` contract names the
+  bookkeeping rows, which any function may write. A row whose attribute or key the package no longer has is an error
+  (``unmatched-contract-entries``). heki 0.29.0 has no key for the rest, which the project checks of
+  tests/test_build_heki_contracts_script.py hold: a ``cached_property`` on an owner of a row is one a cache row names,
+  a write of a ``__dict__`` key names a row, and a row names the class that declares its attribute.
 - ``call-owners`` (``MUT204``, ``MUT207``) of the store operations: each operation that
   ``GENERATION_STORE_MUTATION_METHODS`` names is called only in the store module, where ``GraphBuilder`` calls it for
   the passes, and only the store module makes a ``GraphBuilder``.
@@ -38,11 +36,11 @@ guards of those records do:
   the home modules and the callers of their rows (a def or class, a module, a directory or a layer:
   `decision_home_contracts`), where a class caller's own body counts as the code around it; the
   parse methods that dispatch tables hold, callable only where the tables are built; and the outputs that builder
-  records mark (a call of a class or function, binding a parameter to a constant where the mark asks for one: an
-  argument-list target such as ``DataType(is_dict=True)``), built only by the builder and its parts, and under the
-  record's ``within`` directory by no other function. A table, parse method or mark that is a member of a class is
-  also named as the member of every Protocol of the package that declares it, since heki judges a use through a value
-  typed with a host Protocol by the Protocol's declaration.
+  records mark by a call of a class or function, built only by the builder and its parts, and under the record's
+  ``within`` directory by no other function. A mark that binds a parameter to a constant (``DataType(is_dict=True)``) is
+  a project check of tests/test_build_heki_contracts_script.py: heki 0.29.0 has no argument-list target. A table, parse
+  method or mark that is a member of a class is also named as the member of every Protocol of the package that declares
+  it, since heki judges a use through a value typed with a host Protocol by the Protocol's declaration.
 - ``effect-boundaries`` (``EFF201``) and ``read-owners`` (``MUT203``, ``MUT206``) of the decisions: the modules of the
   decisions (``module`` of ``DECISION_DECLS`` in ``scripts/pass_decls.py``) read no render fact (an attribute or
   ``__dict__`` key of the graph whose ``ATTRIBUTE_FACTS`` row holds no ``Fact`` final at B1, or a dict attribute one of
@@ -58,7 +56,8 @@ guards of those records do:
   concern modules (`in_host_scope`: where pyproject.toml turns ruff's SLF001 off) reach a private member (one leading
   underscore, no dunder) of a class outside them, or of a Protocol inside them that is no ``*Host``, only through the
   receiver of the method that holds the access or a value typed with a ``*Host`` Protocol declaring the member
-  (``MUT205``, ``MUT206``, ``MUT207`` report what heki cannot tie to a class). heki names no member of a module
+  (``MUT205``, ``MUT206``, ``MUT207`` report what heki cannot tie to a class). heki takes in the classes deriving from
+  a ``*Host`` too, so a project check keeps each of them named ``*Host``. heki names no member of a module
   outside the package, so ruff's ``banned-api`` holds ``sys._getframe`` in these modules instead.
 - ``IMP101``: no new import cycle of the package, and no module joins a cycle or merges two (``[imports] cycle-edges``
   names every kind: module and class level, in a function, lazy and under ``TYPE_CHECKING``). heki reports each group of
@@ -98,7 +97,7 @@ guards of those records do:
   (``tests/checks/finality.py``), which holds every rule.
 - ``[groups.pass-when-state]``: the classes of the run state whose attributes a ``when`` reads as produced facts (every
   class of `WHEN_STATE` but `WHEN_OPTION_VIEWS`), which the ``pass-when`` boundary of
-  ``scripts/heki_contracts/pass_when.toml`` names in its ``read-universe``.
+  ``scripts/heki_contracts/pass_when.toml`` names in its ``forbid-reads``.
 
 The rows of a generator that differ only in their ``targets`` share one table, named by the first row and ``+<n>``
 for the others (`_joined`): the file holds one table per distinct setting, not one per target. Each kind's defaults
@@ -144,7 +143,7 @@ from scripts.check_ratchets import (
     GLUE_ADVICE,
     HEKI_CONFIG,
 )
-from scripts.decision_homes import BUILDER_HOMES, DECISION_HOMES, LAYER, Caller, Home, Mark
+from scripts.decision_homes import BUILDER_HOMES, DECISION_HOMES, LAYER, Caller, Home
 from scripts.fact_tables import (
     ATTRIBUTE_FACTS,
     DECISION_ACCESSORS,
@@ -166,7 +165,7 @@ from scripts.pass_decls import DECISION_DECLS, PASS_DECLS
 from scripts.where import ASSIGNS, DEFS, PACKAGE, PACKAGE_DIR, Page, Repo
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Mapping
+    from collections.abc import Iterable, Mapping, Sequence
 
     from scripts._source_model import Scope, SourceModule
     from scripts.decision_homes import BuilderHome, DecisionHome
@@ -193,6 +192,8 @@ HEADER = """\
 # Generated by scripts/build_heki_contracts.py from the records of the repository; do not edit by hand.
 # scripts/heki.toml includes this file: its defaults tables give the keys a table here does not set.
 """
+Code = str | dict[str, list[str]]
+"""An entry of a list of code: a pattern, or a function table (``{ modules = [...], exclude = [...] }``)."""
 DEFAULTS: Final = tomllib.loads((ROOT / HEKI_CONFIG).read_text(encoding="utf-8"))
 """scripts/heki.toml, whose ``[<kind>-defaults]`` tables give the keys the tables of this file leave out."""
 
@@ -208,14 +209,16 @@ def _array(items: Iterable[str]) -> str:
 
 
 def _value(value: object) -> str:
-    """Return a TOML boolean, string or array of strings."""
+    """Return a TOML boolean, string, inline table or array of them."""
     match value:
         case bool():
             return str(value).lower()
         case str():
             return _quote(value)
+        case dict():
+            return "{ " + ", ".join(f"{key} = {_value(item)}" for key, item in value.items()) + " }"
         case list() | tuple():
-            return _array(value)
+            return "[" + ", ".join(_value(item) for item in value) + "]"
     message = f"no TOML form for {value!r}"
     raise TypeError(message)
 
@@ -242,8 +245,9 @@ def _joined(names: list[str]) -> str:
     return f"{names[0]} +{len(names) - 1}" if len(names) > 1 else names[0]
 
 
-_POSITIONAL = frozenset({"lambda-parameters"})
-"""The list keys whose entries mean something by their position, which a group would move."""
+def _groupable(value: object) -> bool:
+    """Return whether a value is a list of strings, whose runs a group may hold (a table of names is no string)."""
+    return isinstance(value, list) and all(isinstance(entry, str) for entry in value)
 
 
 def shared_lists(tables: Iterable[str]) -> tuple[list[str], list[str]]:
@@ -263,7 +267,7 @@ def shared_lists(tables: Iterable[str]) -> tuple[list[str], list[str]]:
     places: dict[tuple[str, str], dict[int, int]] = defaultdict(dict)
     for index, (_, table) in enumerate(keys):
         for key, value in table.items():
-            if isinstance(value, list) and key not in _POSITIONAL:
+            if _groupable(value):
                 for position, entry in enumerate(value):
                     places[key, entry][index] = position
     runs: dict[tuple[str, tuple[int, ...]], list[list[tuple[str, str]]]] = defaultdict(list)
@@ -287,7 +291,7 @@ def shared_lists(tables: Iterable[str]) -> tuple[list[str], list[str]]:
     for header, table in keys:
         values = {
             key: list(dict.fromkeys(f"@{names[key, entry]}" if (key, entry) in names else entry for entry in value))
-            if isinstance(value, list) and key not in _POSITIONAL
+            if _groupable(value)
             else value
             for key, value in table.items()
         }
@@ -304,9 +308,14 @@ def _module(path: str) -> str:
 def _scope(module: str, name: str) -> list[str]:
     """Return the pattern of a scope of a module and the scopes inside it, or of the whole module without a name.
 
-    ``{,.*}`` is a glob alternative that may be empty: ``m:f{,.*}`` names ``f`` and every scope nested in it.
+    ``m.f.*`` names ``f`` and every scope nested in it; ``m`` names the code of the module, its body too.
     """
-    return [f"{module}:{name}{{,.*}}"] if name else [f"{module}:*"]
+    return [f"{module}.{name}.*"] if name else [module]
+
+
+def _functions(module: str) -> Code:
+    """Return the scopes of an effect boundary that name the code of a module but its body (``<module>``)."""
+    return {"modules": [module], "exclude": [f"{module}.<module>"]}
 
 
 def _package_modules(repo: Repo) -> dict[str, str]:
@@ -404,7 +413,7 @@ class _Classes:
     def definers(self, root: str, name: str) -> list[str]:
         """Return the scopes of the methods ``name`` that ``root`` and the classes deriving from it define."""
         return sorted(
-            f"{module}:{qualname}.{name}"
+            f"{module}.{qualname}.{name}"
             for module, qualnames in self.modules.items()
             for qualname in qualnames
             if f"{module}.{qualname}.{name}" in self.functions and self.derives(f"{module}.{qualname}", root)
@@ -451,10 +460,7 @@ def write_owner_contracts(
 ) -> list[str]:
     """Return the ``write-owners`` contracts of the fact rows.
 
-    The cache contract forbids a ``cached_property`` on every owner of a row outside the parser run state and on the
-    classes deriving from one: a cached property writes its own name into ``__dict__``, outside the store. Each
-    contract reports a write of a ``__dict__`` key no row names; the last one, ``bookkeeping``, names the bookkeeping
-    rows and lets every function write them.
+    The last one, ``bookkeeping``, names the bookkeeping rows and lets every function write them.
     """
     hooks = _store_hooks(repo, members)
     table = tuple(rows)
@@ -465,21 +471,17 @@ def write_owner_contracts(
         groups[row.kind.value, tuple(sorted(row.store_ops))].append(
             f"{row.owner}.{_attribute(repo, row.attribute, row.access)}"
         )
-    described = sorted({row.owner for row in table if row.owner not in PARSER_STATE_OWNERS})
     contracts: list[str] = []
     for (kind, operations), targets in sorted(groups.items()):
-        cached = described if kind == FactKind.CACHE.value else []
         contracts.append(
             _table(
                 "write-owners",
                 name=f"{kind}:{'|'.join(operations) or 'no store operation'}",
                 targets=sorted(targets),
                 allowed_writers=[*(f"GenerationStore.{op}" for op in operations), *_scope(STORE_MODULE, ""), *hooks],
-                **({"forbid_cached_property_on": cached} if cached else {}),
                 unresolved="report",
                 fresh_objects="report",
                 attribution="lexical",
-                unlisted_dict_keys="report",
             )
         )
     bookkeeping = {
@@ -496,7 +498,6 @@ def write_owner_contracts(
             unresolved="ignore",
             fresh_objects="allow",
             attribution="call-graph",
-            unlisted_dict_keys="ignore",
         )
     )
     return contracts
@@ -542,7 +543,7 @@ def store_member_contracts(repo: Repo) -> list[str]:
             if use is MemberUse.READ
             else (
                 "write-owners",
-                {"allowed_writers": list(owners), "fresh_objects": "allow", "unlisted_dict_keys": "ignore"},
+                {"allowed_writers": list(owners), "fresh_objects": "allow"},
             )
         )
         contracts.append(
@@ -567,7 +568,7 @@ def _whole_packages(modules: set[str], every: set[str]) -> list[str]:
     ]
     tops = [package for package in packages if not any(package.startswith(f"{other}.") for other in packages)]
     rest = [module for module in modules if not any(_under(top, [module]) for top in tops)]
-    return sorted([*(f"{top}{{,.*}}:*" for top in tops), *(f"{module}:*" for module in rest)])
+    return sorted([*(f"{top}.*" for top in tops), *rest])
 
 
 def _caller_patterns(repo: Repo, caller: Caller, layers: Mapping[str, list[str]]) -> list[str]:
@@ -585,7 +586,7 @@ def _caller_patterns(repo: Repo, caller: Caller, layers: Mapping[str, list[str]]
         every = {module for found in layers.values() for module in found}
         return _whole_packages(set(layers.get(caller.path.removeprefix(LAYER), [])), every)
     if caller.path.endswith("/"):
-        return [f"{_module(f'{caller.path}__init__.py')}{{,.*}}:*"]
+        return [f"{_module(f'{caller.path}__init__.py')}.*"]
     return _scope(_module(caller.path), "")
 
 
@@ -599,7 +600,7 @@ def decision_home_contracts(repo: Repo, records: Iterable[DecisionHome] = DECISI
     layers = import_layers(repo)
     for home, _, modules, callers in checked_homes(repo, records):
         allowed[home] = sorted({
-            *(f"{_module(module)}:*" for module in modules),
+            *(_module(module) for module in modules),
             *(pattern for caller in callers for pattern in _caller_patterns(repo, caller, layers)),
         })
     shared: dict[tuple[str, ...], list[Home]] = defaultdict(list)
@@ -651,7 +652,7 @@ def decision_writer_contracts(repo: Repo, decls: Mapping[str, PassDecl] = DECISI
         _table(
             "call-owners",
             name=_joined([f"decision-writer:{method}" for method in names]),
-            targets=list(dict.fromkeys(f"{module}:{owner}.{method}" for method in names)),
+            targets=list(dict.fromkeys(f"{module}.{owner}.{method}" for method in names)),
             allowed_callers=_scope(_module(path), ""),
             attribution="call-graph",
             unresolved="report",
@@ -684,26 +685,21 @@ def decision_contracts(
         if holds_render_facts(row) and row.owner not in PARSER_STATE_OWNERS
         for name in [_container(row) if row.access is Access.ITEM else _attribute(repo, row.attribute, row.access)]
     })
-    callees = sorted({
-        scope.replace(":", ".")
-        for scopes in _methods(repo, accessors, "DECISION_ACCESSORS").values()
-        for scope in scopes
-    })
+    callees = sorted({scope for scopes in _methods(repo, accessors, "DECISION_ACCESSORS").values() for scope in scopes})
     return [
         _table(
             "effect-boundaries",
             name="decisions-read-final-facts",
-            scopes=modules,
-            forbid=["reads-targets"],
-            read_targets=targets,
-            allowed_callees=[DECISION_WRITER, *callees],
+            scopes=[_functions(module) for module in modules],
+            forbid_reads=targets,
+            allow_calls=[DECISION_WRITER, *callees],
             message=DECISION_READ_ADVICE,
         ),
         _table(
             "read-owners",
             name="decisions-read-final-facts",
             targets=targets,
-            forbidden_readers=[f"{module}:*" for module in modules],
+            forbidden_readers=modules,
             attribution="lexical",
             unresolved="report",
         ),
@@ -723,7 +719,7 @@ def store_operation_contracts(operations: Iterable[str] = GENERATION_STORE_MUTAT
         _table(
             "call-owners",
             name=_joined([f"store-op:{operation}" for operation in names]),
-            targets=[f"{STORE_MODULE}:GenerationStore.{operation}" for operation in names],
+            targets=[f"{STORE_MODULE}.GenerationStore.{operation}" for operation in names],
             allowed_callers=_scope(STORE_MODULE, ""),
             unresolved="report",
             attribution="lexical",
@@ -733,7 +729,7 @@ def store_operation_contracts(operations: Iterable[str] = GENERATION_STORE_MUTAT
         _table(
             "call-owners",
             name="graph-builder",
-            targets=[f"{builder_module}:{builder}"],
+            targets=[f"{builder_module}.{builder}"],
             allowed_callers=_scope(STORE_MODULE, ""),
             attribution="lexical",
             references="ignore",
@@ -759,50 +755,49 @@ class _Protocols:
                     for name in scope.bindings:
                         self.members[name].add(f"{module}.{scope.qualname}.{name}")
 
-    def targets(self, target: str, arguments: str = "") -> list[str]:
+    def targets(self, target: str) -> list[str]:
         """Return a target and, for a member of a class, the same member of every Protocol that declares its name.
 
         heki judges a call or read through a value typed with a Protocol by the Protocol's declaration, so a host
-        Protocol that declares the member reaches it too; ``arguments`` is the argument list each target ends in.
+        Protocol that declares the member reaches it too.
         """
         owner, _, name = target.rpartition(".")
         protocols = self.members.get(name, set()) if owner in self.classes else set()
-        return [f"{found}{arguments}" for found in sorted({target, *protocols})]
+        return sorted({target, *protocols})
 
 
-def _mark_targets(mark: Mark, protocols: _Protocols) -> list[str]:
-    """Return the heki targets of a mark: its callee, with an argument list where it asks for a parameter's constant."""
-    value = f'"{mark.value}"' if isinstance(mark.value, str) else repr(mark.value)
-    return protocols.targets(mark.callee, f"({mark.keyword}={value})" if mark.keyword else "")
+def _class_body(module: str, name: str) -> Code:
+    """Return the body of a class alone, as a list of code names it: a class name names its methods too."""
+    return {"modules": [module], "names": [name], "exclude": [f"{module}.{name}.?*"]}
 
 
-def _table_scopes(table: Home) -> list[str]:
-    """Return the scopes that run the definition of a dispatch table.
-
-    The class whose body defines the table owns that code from heki 0.15 on; under heki 0.14 the module body does.
-    """
-    holder, _, _ = table.name.rpartition(".")
-    module = _module(table.path)
-    return [f"{module}:<module>", *([f"{module}:{holder}"] if holder else [])]
+def _table_scopes(tables: Iterable[Home]) -> list[Code]:
+    """Return the scopes that run the definitions of dispatch tables: the module body, or the body of the class."""
+    holders = sorted({(_module(table.path), table.name.rpartition(".")[0]) for table in tables})
+    return [
+        *sorted({f"{module}.<module>" for module, _ in holders}),
+        *(_class_body(module, holder) for module, holder in holders if holder),
+    ]
 
 
 def builder_contracts(repo: Repo, records: Iterable[BuilderHome] = BUILDER_HOMES) -> list[str]:
     """Return the contracts of the builder records: tables read by their builders, held parse methods, marked outputs.
 
     A table is read only by its builder and the scopes that only ask it for ``typed_children``. A call with a mark of a
-    record is made only by its builder and parts; under its ``within`` directory, by no other function of those
-    modules. Constructing a subclass of a marked class builds the output too, and every target that is a member of a
-    class also names that member of each Protocol declaring it. The held parse methods share one contract, whose
-    targets may not call each other (``targets-call-each-other``), so each is judged as a contract of its own would.
+    record is made only by its builder and parts; under its ``within`` directory, by no other function of those modules.
+    A mark that binds a parameter to a constant is a project check, not a contract. Constructing a subclass of a marked
+    class builds the output too, and every target that is a member of a class also names that member of each Protocol
+    declaring it. The held parse methods share one contract, whose targets may not call each other
+    (``targets-call-each-other``), so each is judged as a contract of its own would.
     """
     contracts: list[str] = []
     protocols = _Protocols(repo)
     records = list(records)
-    table_scopes = sorted({scope for record in records if record.table for scope in _table_scopes(record.table)})
+    table_scopes = _table_scopes(record.table for record in records if record.table)
     for record in records:
         builder = _scope(_module(record.builder.path), record.builder.name)
         if record.table:
-            readers = [f"{_module(home.path)}:{home.name}" for home in typed_children_readers(repo, record.table)]
+            readers = [f"{_module(home.path)}.{home.name}" for home in typed_children_readers(repo, record.table)]
             contracts.append(
                 _table(
                     "read-owners",
@@ -813,14 +808,14 @@ def builder_contracts(repo: Repo, records: Iterable[BuilderHome] = BUILDER_HOMES
                     unresolved="ignore",
                 )
             )
-        if record.marks:
+        if marks := [mark for mark in record.marks if not mark.keyword]:
             parts = [pattern for part in record.parts for pattern in _scope(_module(part.path), part.name)]
             within = [f"{_module(record.within.rstrip('/'))}.*"] if record.within else []
             contracts.append(
                 _table(
                     "call-owners",
                     name=f"builder:{record.builder.path}:{record.builder.name}",
-                    targets=sorted(target for mark in record.marks for target in _mark_targets(mark, protocols)),
+                    targets=sorted(target for mark in marks for target in protocols.targets(mark.callee)),
                     allowed_callers=[*builder, *parts],
                     **({"forbidden_callers": within} if within else {}),
                     attribution="lexical",
@@ -869,8 +864,8 @@ def host_contracts(repo: Repo) -> list[str]:
 
     A private member is one with a single leading underscore (dunders are Python's protocol). The concern modules
     (`HOST_SCOPES`) read, call or write such a member only through their own receiver (``self``, ``cls``,
-    ``super()``) or a value typed with a ``*Host`` Protocol, whose declaration the member must be in; a class deriving
-    from a Host is not one, and an access heki cannot tie to a class is reported.
+    ``super()``) or a value typed with a ``*Host`` Protocol, whose declaration the member must be in (heki takes in
+    the classes deriving from one, each named ``*Host`` itself), and an access heki cannot tie to a class is reported.
     """
     targets: list[str] = []
     for rel, module in sorted(_package_modules(repo).items()):
@@ -883,12 +878,11 @@ def host_contracts(repo: Repo) -> list[str]:
             and "<locals>" not in scope.qualname
             and (not concern or (protocol_bases(model, scope) and not scope.qualname.endswith("Host")))
         ]
-    concerns = [f"{pattern}:*" for pattern in HOST_SCOPES]
+    concerns = list(HOST_SCOPES)
     targets = sorted(set(targets))
     keys = {
         "own_receiver": "allow",
         "allowed_protocols": ["*Host"],
-        "protocol_subclasses": False,
         "unresolved": "report",
         "attribution": "lexical",
     }
@@ -909,7 +903,7 @@ def host_contracts(repo: Repo) -> list[str]:
                 "callers",
                 {"references": "ignore", "subclasses": True, "targets_call_each_other": "allow"},
             ),
-            ("write-owners", "write", "writers", {"fresh_objects": "allow", "unlisted_dict_keys": "ignore"}),
+            ("write-owners", "write", "writers", {"fresh_objects": "allow"}),
         )
     ]
 
@@ -1032,8 +1026,8 @@ PARSER_PASS_IMPORTS: Final = (
 
 
 def _below(*modules: str) -> list[str]:
-    """Return the patterns of modules and every module below them (``{,.*}`` is an alternative that may be empty)."""
-    return [f"{module}{{,.*}}" for module in modules]
+    """Return the patterns of modules and every module below them (``m.*`` names ``m`` too)."""
+    return [f"{module}.*" for module in modules]
 
 
 def _under(package: str, every: Iterable[str]) -> list[str]:
@@ -1044,10 +1038,10 @@ def _under(package: str, every: Iterable[str]) -> list[str]:
 def _layer(modules: Iterable[str], every: Iterable[str], *, exact: bool = False) -> tuple[list[str], list[str]]:
     """Return the fewest heki module patterns naming a set of modules, and the modules they name beyond it.
 
-    A package is named whole as ``<package>{,.*}`` (heki's ``*`` spans dots), its modules outside the set being the
-    exceptions that a contract allows or exempts, or by its own module and the patterns of its children, whichever
-    takes fewer entries. With ``exact`` a package is named whole only where all its modules are in the set, so there
-    are no exceptions.
+    A package is named whole as ``<package>.*`` (heki's ``*`` spans dots and names the package too), its modules outside
+    the set being the exceptions that a contract allows or exempts, or by its own module and the patterns of its
+    children, whichever takes fewer entries. With ``exact`` a package is named whole only where all its modules are in
+    the set, so there are no exceptions.
     """
     chosen, every = set(modules), sorted(every)
 
@@ -1063,7 +1057,7 @@ def _layer(modules: Iterable[str], every: Iterable[str], *, exact: bool = False)
             [*([package] if package in chosen else []), *(pattern for named, _ in parts for pattern in named)],
             [exception for _, exempt in parts for exception in exempt],
         )
-        whole = ([f"{package}{{,.*}}"], [module for module in under if module not in chosen])
+        whole = ([f"{package}.*"], [module for module in under if module not in chosen])
         if (exact and whole[1]) or len(split[0]) + len(split[1]) <= len(whole[0]) + len(whole[1]):
             return split
         return whole
@@ -1186,8 +1180,6 @@ def import_boundary_contracts(repo: Repo, *, partial: bool = False) -> list[str]
                 "forbidden_imports": [
                     f"{PACKAGE}.parser._*",
                     f"{PACKAGE}.parser.*._*",
-                    f"{PACKAGE}.parser:_*",
-                    f"{PACKAGE}.parser.*:_*",
                 ]
             },
             PRIVATE_PARSER_IMPORT_MESSAGE,
@@ -1234,19 +1226,17 @@ SEMANTIC_VALUES: Final = (
     "model.base.DataModel._internal_template_data",
 )
 """The other members of those classes only a backend reads."""
-REQUIREMENT_READERS: Final = ("_requirements.python_target_meets", "_format_types.PythonVersion._meets")
-"""The functions that answer whether the target Python has a construct: parser code asks them for no TypedDict one."""
 MODULE_REGISTRY_READERS: Final = (
-    "model.base:_model_rebuild_namespace",
-    "model.base:_rebuild_model_with_datamodel_namespace",
+    "model.base._model_rebuild_namespace",
+    "model.base._rebuild_model_with_datamodel_namespace",
 )
 """The shared model code that reads ``sys.modules``: both complete a pydantic model of the package with the names of
 the module that defines it, never a backend's module, so the contract, which refuses every read of the registry and
 not only one keyed by a backend module, leaves them out."""
 MODULE_NAME_READERS: Final = (
-    "parser.base:_naming_rules_of",
-    "parser.jsonschema:JsonSchemaParser._reads_schema_version_per_document",
-    "parser._passes.render_prep:deserialize_decimal_default",
+    "parser.base._naming_rules_of",
+    "parser.jsonschema.JsonSchemaParser._reads_schema_version_per_document",
+    "parser._passes.render_prep.deserialize_decimal_default",
 )
 """The parser code that reads the ``__module__`` of a class: each asks whether a class comes from this package or is
 ``decimal.Decimal``, never which backend a model is, so the contract, which refuses every read of ``__module__`` and
@@ -1260,14 +1250,14 @@ functions of the configuration read none, and the module imports only this backe
 The narrowing (owner 2026-11-26): the contract allows any module-body read of this backend, not exactly the four
 defaults the checker allowed, until heki attributes the body of a class to the class; the contract then names the
 defaults of ``ParserConfig`` alone (a heki request follows)."""
-CONFIG_DEFAULTS_HOLDER: Final = f"{PACKAGE}.config:ParserConfig"
+CONFIG_DEFAULTS_HOLDER: Final = f"{PACKAGE}.config.ParserConfig"
 """The class whose body holds the defaults of `CONFIG_DEFAULTS_BACKEND`. heki 0.15 owns the code of a class body by
 the class, not by the module body: the contract that keeps the configuration's functions off every backend leaves this
 scope out, and the contract of the module body, which keeps the others, names it too. Under heki 0.14 the scope holds
 nothing and the module body holds the defaults."""
 ENTRYPOINT_PRIVATE_READERS: Final = (
-    "_generation:_build_parser",
-    "_generation:_parse_run",
+    "_generation._build_parser",
+    "_generation._parse_run",
 )
 """The entry point code that reaches a private member of a parser class: the JSON Schema parser built from Python type
 expressions (``_from_python_type_expressions``, the one caller of that constructor) and whether a captured parser
@@ -1277,34 +1267,34 @@ factory reads the API scope (``_supports_api_scope``, a class flag of the parser
 def architecture_contracts(repo: Repo, *, partial: bool = False) -> list[str]:
     """Return the contracts of what a layer may read of another one, beyond the modules it imports.
 
-    Parser code reads no member only a backend reads and asks the target version for no TypedDict construct
-    (`SEMANTIC_METHODS`, `SEMANTIC_VALUES`, `REQUIREMENT_READERS`), names no backend module, by a ``module=`` argument
-    or by the ``__module__`` of a class of the package (the functions of `MODULE_NAME_READERS` read it, and the contract
-    allows them), and selects no output family (``DataModelType``, ``ModelType.PYDANTIC`` and ``ModelType.MSGSPEC``);
-    input model code selects none either; shared model code reads no module of the ``sys.modules`` registry (the
-    functions of `MODULE_REGISTRY_READERS` read it, and the contract allows them); the functions of the configuration
-    read no backend name, and its module body may read the backend of `CONFIG_DEFAULTS_BACKEND`; the entry point
-    reads and calls no private member of a parser, but in the functions of `ENTRYPOINT_PRIVATE_READERS`, and writes
-    none, on a parser it has just built too; no module but the root and ``__main__`` reads a name through the
-    package root, in a function, a class or a module body. Each read counts in the scope that holds it, a class
-    body too, and a read heki cannot tie to a class is reported (``MUT206``, ``MUT207``). A layer is named by package
-    patterns (`_layer`), its modules outside it allowed; a target or a module that names nothing is heki's error
-    (``unmatched-contract-entries``). A contract no module of the package is subject to raises, as in
-    `import_boundary_contracts`, and so does an allowed function the package does not define; ``partial`` is for a
+    Parser code reads no member only a backend reads (`SEMANTIC_METHODS`, `SEMANTIC_VALUES`), names no backend module by
+    the ``__module__`` of a class of the package (the functions of `MODULE_NAME_READERS` read it, and the contract
+    allows them; a ``module=`` argument naming one, and a TypedDict construct asked of the target version, are project
+    checks: heki 0.29.0 has no argument-list target), and selects no output family (``DataModelType``,
+    ``ModelType.PYDANTIC`` and ``ModelType.MSGSPEC``); input model code selects none either; shared model code reads no
+    module of the ``sys.modules`` registry (the functions of `MODULE_REGISTRY_READERS` read it, and the contract allows
+    them); the functions of the configuration read no backend name, and its module body may read the backend of
+    `CONFIG_DEFAULTS_BACKEND`; the entry point reads and calls no private member of a parser, but in the functions of
+    `ENTRYPOINT_PRIVATE_READERS`, and writes none, on a parser it has just built too; no module but the root and
+    ``__main__`` reads a name through the package root, in a function, a class or a module body. Each read counts in the
+    scope that holds it, a class body too, and a read heki cannot tie to a class is reported (``MUT206``, ``MUT207``). A
+    layer is named by package patterns (`_layer`), its modules outside it allowed; a target or a module that names
+    nothing is heki's error (``unmatched-contract-entries``). A contract no module of the package is subject to raises,
+    as in `import_boundary_contracts`, and so does an allowed function the package does not define; ``partial`` is for a
     seeded package that holds only some layers.
     """
     layers = import_layers(repo)
     every = [m for found in layers.values() for m in found]
     parsers = [*layers["parser"], *layers["parser-passes"]]
-    backends = f"{PACKAGE}.model.{{{','.join(sorted(CONCRETE_BACKEND_ROOTS))}}}"
     parser_private = [f"{PACKAGE}.parser.base.Parser._[!_]*"]
     # A seeded package without the configuration module has no holder to name (``partial``).
-    defaults_holder = [CONFIG_DEFAULTS_HOLDER] if CONFIG_DEFAULTS_HOLDER.partition(":")[0] in layers["config"] else []
-    entry_allowed = [f"{PACKAGE}.{scope}{{,.*}}" for scope in ENTRYPOINT_PRIVATE_READERS]
+    holder_module, _, holder = CONFIG_DEFAULTS_HOLDER.rpartition(".")
+    defaults_holder = [_class_body(holder_module, holder)] if holder_module in layers["config"] else []
+    entry_allowed = [f"{PACKAGE}.{scope}.*" for scope in ENTRYPOINT_PRIVATE_READERS]
     output_policy = "parser code must query output capabilities instead of selecting concrete backend policy"
     config = "configuration must receive output implementations through a neutral registry or injection"
     reads = {"references": "reads"}
-    rows: list[tuple[str, str, list[str], list[str], list[str], Mapping[str, object], str]] = [
+    rows: list[tuple[str, str, list[str], Sequence[Code], Sequence[Code], Mapping[str, object], str]] = [
         (
             "read-owners",
             "backend-semantic-inspection",
@@ -1317,30 +1307,18 @@ def architecture_contracts(repo: Repo, *, partial: bool = False) -> list[str]:
         (
             "call-owners",
             "backend-semantic-inspection",
-            [
-                *(f"{PACKAGE}.{method}" for method in SEMANTIC_METHODS),
-                *(f'{PACKAGE}.{reader}(construct="python.typed_dict_*")' for reader in REQUIREMENT_READERS),
-            ],
+            [f"{PACKAGE}.{method}" for method in SEMANTIC_METHODS],
             parsers,
             [],
             {},
             BACKEND_SEMANTIC_MESSAGE,
         ),
         (
-            "call-owners",
-            "backend-module-identity",
-            [f'*(module="{backends}{{,.*}}")'],
-            parsers,
-            [],
-            {},
-            BACKEND_IDENTITY_MESSAGE,
-        ),
-        (
             "read-owners",
             "backend-module-identity",
             [f"{PACKAGE}.*.__module__"],
             parsers,
-            [f"{PACKAGE}.{scope}{{,.*}}" for scope in MODULE_NAME_READERS],
+            [f"{PACKAGE}.{scope}.*" for scope in MODULE_NAME_READERS],
             {},
             BACKEND_IDENTITY_MESSAGE,
         ),
@@ -1368,7 +1346,7 @@ def architecture_contracts(repo: Repo, *, partial: bool = False) -> list[str]:
             "shared-model-backend-module-access",
             ["sys.modules"],
             layers["shared-model"],
-            [f"{PACKAGE}.{scope}{{,.*}}" for scope in MODULE_REGISTRY_READERS],
+            [f"{PACKAGE}.{scope}.*" for scope in MODULE_REGISTRY_READERS],
             {},
             (
                 "shared model code must not inspect a concrete backend through sys.modules; "
@@ -1379,8 +1357,8 @@ def architecture_contracts(repo: Repo, *, partial: bool = False) -> list[str]:
             (
                 "call-owners",
                 "config-backend-reference",
-                [f"{PACKAGE}.model.{{{','.join(found)}}}{{,.*}}:*"],
-                [*(f"{module}:{scope}" for module in layers["config"]), *holders],
+                [f"{PACKAGE}.model.{{{','.join(found)}}}.*"],
+                [*(f"{module}.{scope}" for module in layers["config"]), *holders],
                 exempt,
                 {**reads, "subclasses": False},
                 config,
@@ -1405,7 +1383,7 @@ def architecture_contracts(repo: Repo, *, partial: bool = False) -> list[str]:
         (
             "call-owners",
             "root-import",
-            [f"{PACKAGE}:*"],
+            [f"{PACKAGE}.?*"],
             [module for module in every if module not in {PACKAGE, f"{PACKAGE}.__main__"}],
             [],
             reads,
@@ -1417,13 +1395,12 @@ def architecture_contracts(repo: Repo, *, partial: bool = False) -> list[str]:
         raise ValueError(msg)
     defined = _package_functions(repo)
     allowed = (*MODULE_NAME_READERS, *MODULE_REGISTRY_READERS, *ENTRYPOINT_PRIVATE_READERS)
-    if not partial and (missing := [name for name in allowed if f"{PACKAGE}.{name.replace(':', '.')}" not in defined]):
+    if not partial and (missing := [name for name in allowed if f"{PACKAGE}.{name}" not in defined]):
         msg = f"architecture contracts allow functions the package does not define: {', '.join(missing)}"
         raise ValueError(msg)
     role = {"read-owners": "readers", "call-owners": "callers", "write-owners": "writers"}
     unset: dict[str, dict[str, object]] = {
         "call-owners": {"references": "ignore", "subclasses": True, "targets_call_each_other": "allow"},
-        "write-owners": {"unlisted_dict_keys": "ignore"},
     }
     return [
         _table(
@@ -1443,15 +1420,16 @@ def architecture_contracts(repo: Repo, *, partial: bool = False) -> list[str]:
     ]
 
 
-def _scopes(scopes: list[str], every: Iterable[str]) -> tuple[list[str], list[str]]:
+def _scopes(scopes: Sequence[Code], every: list[str]) -> tuple[list[Code], list[str]]:
     """Return the forbidden scopes of a layer's modules (`_layer`) and those of its packages' other modules.
 
-    A scope that already names its part of a module (``<module>:<qualname>``) is kept as it is.
+    Scopes that name a part of a module (``<module>.<qualname>``), not modules of ``every``, are kept as they are.
     """
-    if any(":" in scope for scope in scopes):
-        return scopes, []
-    patterns, exempt = _layer(scopes, every)
-    return [f"{pattern}:*" for pattern in patterns], [f"{module}:*" for module in exempt]
+    modules = [scope for scope in scopes if isinstance(scope, str) and scope in every]
+    if len(modules) < len(scopes):
+        return [*scopes], []
+    forbidden, exempt = _layer(modules, every)
+    return [*forbidden], exempt
 
 
 TABLES = "parser/_passes/_tables.py"
@@ -1577,13 +1555,13 @@ class _TableSteps:
         self.lambdas = {id(scope.node): scope for scope in self.model.scopes if scope.kind == "lambda"}
 
     def _symbol(self, dotted: str) -> str | None:
-        """Return a function or class of the package as ``module:qualname``, or None outside the package."""
+        """Return a function or class of the package as ``module.qualname``, or None outside the package."""
         dotted = self.index.resolve(dotted)
         for module in sorted(self.modules, key=len, reverse=True):
             if dotted.startswith(f"{module}."):
                 qualname = dotted.removeprefix(f"{module}.")
                 if dotted in self.classes.functions or qualname in self.classes.modules.get(module, ()):
-                    return f"{module}:{qualname}"
+                    return f"{module}.{qualname}"
                 break
         if not dotted.startswith(f"{PACKAGE}."):
             return None
@@ -1725,7 +1703,7 @@ def finality_contracts(
             "effect-boundaries",
             name=f"pass:{decl.name}",
             scopes=runs[decl.name],
-            write_universe=universe,
+            forbid_writes=universe,
             allow_writes=sorted(allowed[decl.name], key=lambda target: (writers[target], target)),
         )
         for decl in checked
@@ -1734,8 +1712,6 @@ def finality_contracts(
     glue = sorted({
         *(scope for _, scopes in hooks for scope in scopes),
         *(scope for name, _ in hooks for scope in steps.classes.definers(PARSER_CLASS, f"_{name}")),
-        *_scope(_module(PIPELINE_RUNNER), ""),
-        *_scope(_module(DECISION_PHASE), ""),
     })
     fact_targets = sorted(
         target for target, written in targets.items() if any(r.kind is FactKind.FACT for r in written)
@@ -1744,9 +1720,8 @@ def finality_contracts(
         _table(
             "effect-boundaries",
             name="pass-glue",
-            scopes=glue,
-            forbid=["writes-targets"],
-            write_targets=fact_targets,
+            scopes=[*glue, *(_functions(_module(module)) for module in (PIPELINE_RUNNER, DECISION_PHASE))],
+            forbid_writes=fact_targets,
             message=GLUE_ADVICE,
         )
     )
@@ -1756,7 +1731,7 @@ def finality_contracts(
 def when_state_group(repo: Repo) -> list[str]:
     """Return the group of the classes of the run state whose attributes no ``when`` reads: all but the option views.
 
-    The ``pass-when`` boundary (``scripts/heki_contracts/pass_when.toml``) names it in its ``read-universe``, so a read
+    The ``pass-when`` boundary (``scripts/heki_contracts/pass_when.toml``) names it in its ``forbid-reads``, so a read
     of one of their attributes is judged against its ``allow-reads``, and a read of the views is not.
     """
     state = [name for name in _Classes(repo).modules.get(WHEN_STATE, []) if name not in WHEN_OPTION_VIEWS]

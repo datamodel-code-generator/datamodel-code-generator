@@ -11,11 +11,10 @@ it, and its freeze point is derived there.
 
 heki checks the writes themselves: ``scripts/build_heki_contracts.py`` turns the rows into the ``write-owners``
 contracts of ``scripts/heki.toml``, and ``scripts/heki_baseline.toml`` records the writes outside store operations that
-exist today. A row that names nothing its owner declares, an attribute only a base class declares included, is heki's
-(``unmatched-contract-entries`` with ``inherited-contract-entries``). The ``__dict__`` keys are heki's alone: a write of
-a key no row names is a finding (``unlisted-dict-keys``). A ``cached_property``, which writes its own name into
-``__dict__``, is heki's too: the cache contract forbids one on every class the table describes and the classes deriving
-from them.
+exist today. A row that names nothing its owner declares is heki's (``unmatched-contract-entries``). The project checks
+of tests/test_build_heki_contracts_script.py hold the rest over ``heki inspect --project``: a row that names an
+attribute only a base class declares, a write of a ``__dict__`` key no row names, and a ``cached_property``, which
+writes its own name into ``__dict__``, on a class the table describes or one deriving from it that no cache row names.
 """
 
 from __future__ import annotations

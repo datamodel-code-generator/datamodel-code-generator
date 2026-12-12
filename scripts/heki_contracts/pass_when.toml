@@ -2,23 +2,21 @@
 # keyword, also of a subscripted `PassSpec[...]` and inside the bodies of module loops and segments, or a function
 # given by name, reads only the options of the run, through the helpers it calls too, so that nothing produced gates a
 # pass. A lambda's first parameter is the parser and its second a class of the run state (parser/_passes/_state.py);
-# this `lambda-parameters` types the lambdas for every contract, so a read the other contracts judge in a `when`
-# belongs to the baseline of those. What a `when` reaches reads only `allow-reads` of the parser, of the run state
+# the `lambda-parameters` table below types the lambdas for every contract, so a read the other contracts judge in a
+# `when` belongs to the baseline of those. What a `when` reaches reads only `allow-reads` of the parser, of the run state
 # (every class of _state.py but the two views of the arguments and the configuration, `_ParseArgs` and
 # `ParseConfigView`: options, all they hold; scripts/build_heki_contracts.py writes them as the group pass-when-state)
-# and of the module variables of the package. Nothing it cannot judge passes (`unresolved`), an entry that allows
+# and of the module variables of the package (`forbid-reads`). Nothing it cannot judge passes (`unresolved`), an entry that allows
 # nothing is an error, and the baseline never holds one of its sites. The message is the help the ratchet of the
 # boundary's baseline sites prints too (scripts/check_ratchets.py).
 
 [[effect-boundaries]]
 name = "pass-when"
-scopes = ["datamodel_code_generator.parser._passes._tables:PassSpec(when)"]
-lambda-parameters = ["datamodel_code_generator.parser._passes._tables.PipelineHost", "datamodel_code_generator.parser._passes._state.*"]
-read-universe = [
+scopes = [{ passed-to = "datamodel_code_generator.parser._passes._tables.PassSpec", parameter = "when" }]
+forbid-reads = [
   "datamodel_code_generator.parser.base.Parser.*",
   "@pass-when-state",
-  "datamodel_code_generator.*:*",
-  "datamodel_code_generator:*",
+  "datamodel_code_generator.*",
 ]
 # What a `when` may read, as heki names reads. The attributes of the parser that `Parser.__init__` sets from the
 # configuration and the constants of the output classes it holds, among them the run context that says whether the run
@@ -61,16 +59,21 @@ allow-reads = [
   "*.config",
   "*.suppress_settle_diagnostics",
   "*.with_import",
-  "datamodel_code_generator._naming_hint:_NAMING_HINT",
-  "datamodel_code_generator.enums:DefaultValueType",
-  "datamodel_code_generator.enums:ReuseScope",
-  "datamodel_code_generator.parser._passes._state:_PYDANTIC_FLOORS",
-  "datamodel_code_generator.parser._passes:imports",
-  "datamodel_code_generator.parser._passes:modules",
-  "datamodel_code_generator.parser.base:_DEFAULT_PARSER_RUN_CONTEXT",
+  "datamodel_code_generator._naming_hint._NAMING_HINT",
+  "datamodel_code_generator.enums.DefaultValueType",
+  "datamodel_code_generator.enums.ReuseScope",
+  "datamodel_code_generator.parser._passes._state._PYDANTIC_FLOORS",
+  "datamodel_code_generator.parser._passes.imports",
+  "datamodel_code_generator.parser._passes.modules",
+  "datamodel_code_generator.parser.base._DEFAULT_PARSER_RUN_CONTEXT",
 ]
 unresolved = "report"
 unused-allowances = "error"
 baseline = "never"
-allowed-callees = []
+allow-calls = []
 message = "A pass's when reads only options of the run (allow-reads of pass-when in scripts/heki_contracts/pass_when.toml), so that nothing produced gates a pass: a pass that waits for a produced fact decides on it in its body and returns early."
+
+[[lambda-parameters]]
+passed-to = "datamodel_code_generator.parser._passes._tables.PassSpec"
+parameter = "when"
+classes = ["datamodel_code_generator.parser._passes._tables.PipelineHost", "datamodel_code_generator.parser._passes._state.*"]

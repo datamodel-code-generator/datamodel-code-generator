@@ -110,6 +110,8 @@ references/output_policy_by_origin: output_policy_by_origin.py:14: DataModelType
 references/output_policy_by_origin: output_policy_by_origin.py:15: NamingType = datamodel_code_generator.reference.ModelType
 references/parser_pass_public_import: parser_pass_public_import.py:5: generation = datamodel_code_generator.parser.generation
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:8: warn = warnings.warn
+references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:66: partial = functools.partial
+references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:68: DataType = datamodel_code_generator.types.DataType
 references/portable_names_by_key: portable_names_by_key.py:26: run(root: Path)
 references/portable_names_by_key: portable_names_by_key.py:32: run_through_a_name(root: Path)
 references/portable_names_by_key: portable_names_by_key.py:9: Path = pathlib.Path
