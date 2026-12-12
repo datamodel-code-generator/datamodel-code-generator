@@ -109,6 +109,20 @@ CAPABILITIES: dict[str, tuple[tuple[str, ...], str]] = {
             "recursive type alias (pydantic/pydantic#13272), which ends the process"
         ),
     ),
+    "httpx2-returns-unusable-redirect": (
+        ("httpx2<2.17",),
+        (
+            "httpx2 before 2.17 raises RemoteProtocolError for a 3xx whose Location it cannot use when redirects are "
+            "not followed, where 2.17 and later return the response with its status"
+        ),
+    ),
+    "httpx2-wraps-reader-failure": (
+        ("httpx2<2.18.1",),
+        (
+            "httpx2 before 2.18.1 leaks the ExceptionGroup of a failed WebSocket reader, where 2.18.1 reports it as "
+            "WebSocketNetworkError"
+        ),
+    ),
     "no-type-statements": (
         ("python<3.12",),
         "Python 3.11 has no type statements (PEP 695): their errors read differently there",

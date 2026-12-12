@@ -1,0 +1,6 @@
+[[change]]
+id = "zizmor-1-33"
+extends = "heki-0-28"
+covers = [
+    "pre_commit_hooks/hook_dependency_pins_are_locked_versions.txt",
+]

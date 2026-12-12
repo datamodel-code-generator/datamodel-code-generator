@@ -108,7 +108,7 @@ native-boundaries	api_generation/client_runtime/client_runtime[native-boundaries
 native-codec-backends	api_generation/client_runtime/client_runtime[native-codec-backends].txt
 native-faults	api_generation/client_runtime/client_runtime[native-faults].txt
 native-wire	api_generation/client_runtime/client_runtime[native-wire].txt
-native-wire	api_generation/client_runtime/client_runtime[native-wire].txt	@platform==win32	= api_generation/client_runtime/client_runtime[native-wire]@platform-eq-win32.txt
+native-wire	api_generation/client_runtime/client_runtime[native-wire].txt	@httpx2<2.17	= api_generation/client_runtime/client_runtime[native-wire]@httpx2-lt-2.17.txt
 ndjson	api_generation/client_runtime/client_runtime[ndjson].txt
 ndjson-backends	api_generation/client_runtime/client_runtime[ndjson-backends].txt
 ndjson-split	api_generation/client_runtime/client_runtime[ndjson-split].txt
@@ -160,6 +160,7 @@ servers	api_generation/client_runtime/client_runtime[servers].txt
 signatures	api_generation/client_runtime/client_runtime[signatures].txt
 signatures-unpack	api_generation/client_runtime/client_runtime[signatures-unpack].txt
 sockets	api_generation/client_runtime/client_runtime[sockets].txt
+sockets	api_generation/client_runtime/client_runtime[sockets].txt	@httpx2<2.18.1	= api_generation/client_runtime/client_runtime[sockets]@httpx2-lt-2.18.1.txt
 stream-backends	api_generation/client_runtime/client_runtime[stream-backends].txt
 stream-events	api_generation/client_runtime/client_runtime[stream-events].txt
 stream-lifetimes	api_generation/client_runtime/client_runtime[stream-lifetimes].txt
