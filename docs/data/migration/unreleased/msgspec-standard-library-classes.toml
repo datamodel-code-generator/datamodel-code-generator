@@ -32,3 +32,9 @@ input = ["tests/data/jsonschema/number_constraints_on_custom_types.json"]
 backends = ["msgspec.Struct"]
 options = "*"
 aspects = ["constraints"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/python_import_all_of_keywords_pointer_targets"]
+backends = ["msgspec.Struct"]
+options = "*"
+aspects = ["constraints", "message", "type", "warning"]
