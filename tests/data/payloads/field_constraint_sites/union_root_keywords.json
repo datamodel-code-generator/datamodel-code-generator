@@ -2,13 +2,13 @@
   "valid": [
     {
       "length": "ab", "pattern": "ab", "bound": 3, "short": "abc", "item": "abc", "level": 1, "held": 3,
-      "items": ["abc", 5]
+      "items": ["abc", 5], "code": "abc", "count": 1, "prefix": "ab", "names": ["abc", null]
     },
     {
       "length": 5, "pattern": 5, "bound": 2.5, "short": null, "item": {"id": 1}, "level": "ab", "held": 2.5,
-      "items": []
+      "items": [], "code": null, "count": null, "prefix": null, "names": [null]
     },
-    {}
+    {"code": null, "count": null, "prefix": null}
   ],
   "invalid": [
     {"length": "a"},
@@ -20,6 +20,10 @@
     {"level": 3},
     {"held": 1},
     {"held": "abc"},
-    {"items": ["abcd"]}
+    {"items": ["abcd"]},
+    {"code": "abcd"},
+    {"count": 0},
+    {"prefix": "b"},
+    {"names": ["abcd"]}
   ]
 }

@@ -658,12 +658,15 @@ def enforced_keywords(
 ) -> frozenset[str]:
     """Return the keywords of a schema that its field's type enforces itself, which the field leaves out.
 
-    Only under ``omit_redundant_constraints``. ``leaves`` gives each type a value of the field's type validates as,
-    but ``None``: its class name (None for a container) and the values of its ``Literal`` (empty for another type).
-    Every leaf must enforce a keyword: a zero-bound class its bound, a ``Literal`` each keyword of ``constraints``
-    all its values meet (``literal_met_keywords``).
+    ``leaves`` gives each type a value of the field's type validates as, but ``None``: its class name (None for a
+    container) and the values of its ``Literal`` (empty for another type). Every leaf must enforce a keyword: a
+    zero-bound class its bound, a ``Literal`` each keyword of ``constraints`` all its values meet
+    (``literal_met_keywords``, which None meets). Only under ``omit_redundant_constraints``, but where every leaf is a
+    ``Literal`` that holds None: Pydantic checks a keyword beside such a ``Literal`` on None too, which raises
+    ``TypeError``, so the keywords its other values meet leave the field whatever the options.
     """
-    if not options.omit_redundant_constraints:
+    leaves = tuple(leaves)
+    if not (options.omit_redundant_constraints or all(None in values for _, values in leaves)):
         return NO_KEYWORDS
     return frozenset.intersection(
         *(

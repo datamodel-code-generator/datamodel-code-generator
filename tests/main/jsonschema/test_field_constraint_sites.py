@@ -79,6 +79,10 @@ MODELS_WITHOUT_LENGTH = pytest.mark.filterwarnings(
         ("union_array_string_lengths", ["--collapse-root-models"]),
         ("union_member_in_place", ["--field-constraints", "--collapse-root-models"]),
         ("union_member_in_place", ["--use-annotated", "--collapse-root-models"]),
+        (
+            "union_root_keywords",
+            ["--use-annotated", "--collapse-root-models", "--collapse-constrained-root-models-as-annotated"],
+        ),
     ],
 )
 def test_field_constraint_sites(output_file: Path, name: str, extra_args: list[str]) -> None:
@@ -141,6 +145,38 @@ def test_root_model_of_a_reference_takes_no_item_counts(output_file: Path) -> No
     )
     with _generated_model(output_file, "field_constraint_sites_array_counts_root_reference", "Model") as model:
         _model_json_validator(model)(json.dumps(["a", "b"]))
+
+
+@pytest.mark.parametrize(
+    "extra_args",
+    [
+        ["--output-model-type", "pydantic_v2.dataclass", "--field-constraints"],
+        ["--field-constraints", "--use-type-alias"],
+        ["--use-annotated", "--collapse-root-models"],
+    ],
+)
+def test_item_site_keyword_its_type_does_not_take(output_file: Path, extra_args: list[str]) -> None:
+    """Leave out of an array item the keyword of its allOf site that the item's type does not take, as the warning says.
+
+    The item ``allOf: [$ref Stamp]`` with ``maxLength`` names a date-time, which Pydantic validates to a ``datetime``
+    that takes no length, so the item is generated without it and a valid timestamp raises no ``TypeError`` (#7920).
+    The same site over a string keeps the keyword, and a long code is rejected.
+    """
+    input_path = SITES / "item_site_keywords.json"
+    with pytest.warns(UserWarning, match=r"Pydantic does not take max_length on \w+; StampModel is generated without"):
+        run_main_and_assert(
+            input_path=input_path,
+            output_path=output_file,
+            input_file_type="jsonschema",
+            extra_args=["--formatters", "builtin", *extra_args],
+        )
+    payloads = json.loads((PAYLOADS / "item_site_keywords.json").read_text(encoding="utf-8"))
+    with _generated_model(output_file, "field_constraint_sites_item_site_keywords", "Model") as model:
+        validate_json = _model_json_validator(model)
+        for payload in payloads["valid"]:
+            validate_json(json.dumps(payload))
+        for change in payloads["invalid"]:
+            _rejected(validate_json, {**payloads["valid"][0], **change})
 
 
 @pytest.mark.filterwarnings("ignore::datamodel_code_generator.NamingHintWarning")

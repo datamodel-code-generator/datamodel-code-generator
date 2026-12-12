@@ -1,0 +1,18 @@
+[[change]]
+id = "pattern-beside-bytes-root-warning"
+category = "notice"
+kind = "warning"
+action = "warn"
+title = "A pattern beside a union of a string root model and a bytes root model now warns that the field is written without it"
+summary = "Under `--field-constraints`, a `pattern` beside an `anyOf` of a string and a `format: binary` string, whose branches become root models that each write the pattern, is left out of the field that holds the union, as before. The field now emits the `UserWarning` that names the pattern and the field, because Pydantic checks a pattern on `bytes` only from 2.14 on: on older releases the root model of the `bytes` branch accepts any value. The generated output is unchanged; `--target-pydantic-version 2.14` gives no warning. A caller that turns warnings into errors gets an error."
+refs = ["#7991"]
+source = "release-note"
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/pattern_str_bytes_union.json",
+    "tests/data/jsonschema/rust_unsupported_pattern_bytes_union.json",
+]
+backends = ["pydantic_v2.BaseModel"]
+options = "*"
+match = "Pydantic does not take pattern on Blob1 \\| Blob2; Model\\.blob is generated without this constraint"

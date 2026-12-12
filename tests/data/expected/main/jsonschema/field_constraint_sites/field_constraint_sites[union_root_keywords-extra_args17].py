@@ -19,6 +19,15 @@ Item2 = TypeAliasType("Item2", int)
 Item = TypeAliasType("Item", Item1 | Item2)
 
 
+Name1 = TypeAliasType("Name1", Annotated[str, Field(..., max_length=3)])
+
+
+Name2 = TypeAliasType("Name2", None)
+
+
+Name = TypeAliasType("Name", Name1 | Name2)
+
+
 class Item3(BaseModel):
     id: int | None = None
 
@@ -67,9 +76,25 @@ ShortOrNull1 = TypeAliasType("ShortOrNull1", Annotated[str, Field(..., max_lengt
 ShortOrNull2 = TypeAliasType("ShortOrNull2", None)
 
 
-ShortOrNull = TypeAliasType(
-    "ShortOrNull", Annotated[ShortOrNull1 | ShortOrNull2, Field(..., max_length=3)]
-)
+ShortOrNull = TypeAliasType("ShortOrNull", ShortOrNull1 | ShortOrNull2)
+
+
+CountOrNull1 = TypeAliasType("CountOrNull1", Annotated[int, Field(..., ge=1)])
+
+
+CountOrNull2 = TypeAliasType("CountOrNull2", None)
+
+
+CountOrNull = TypeAliasType("CountOrNull", CountOrNull1 | CountOrNull2)
+
+
+PrefixOrNull1 = TypeAliasType("PrefixOrNull1", Annotated[str, Field(..., pattern='^a')])
+
+
+PrefixOrNull2 = TypeAliasType("PrefixOrNull2", None)
+
+
+PrefixOrNull = TypeAliasType("PrefixOrNull", PrefixOrNull1 | PrefixOrNull2)
 
 
 ShortOrItem1 = TypeAliasType("ShortOrItem1", Annotated[str, Field(..., max_length=3)])
@@ -96,3 +121,7 @@ class Model(BaseModel):
     level: LevelOrText | None = None
     held: PatternOfBounded | None = None
     items: list[Item] | None = None
+    code: ShortOrNull
+    count: CountOrNull
+    prefix: PrefixOrNull
+    names: list[Name] | None = None

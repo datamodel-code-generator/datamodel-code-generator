@@ -293,6 +293,9 @@ class DataModelField(DataModelFieldBase):
     _CONSTRAINED_TYPE: ClassVar[Callable[[DataType, Mapping[str, object]], DataType] | None] = None
     """The type of the output that writes a type with the constraint arguments of a type alias's field
     (``_written_type``), or None to leave them to the alias."""
+    _TARGET_IGNORES_PATTERN: ClassVar[Callable[[DataType, DataModel | None], bool] | None] = None
+    """Whether a release the target of a model supports leaves unchecked a pattern written on a type
+    (``written_constraints``), or None for an output that checks every pattern it writes."""
     constraints: Optional[Constraints] = None
 
     @property
@@ -808,12 +811,14 @@ class DataModelField(DataModelFieldBase):
     @property
     @override
     def written_constraints(self) -> dict[str, Any]:
-        """The constraint values the field's ``Field()`` call writes, by schema keyword, as its render plan writes them.
+        """The constraint values the field's ``Field()`` call writes as checks, by schema keyword, as its plan has them.
 
         They leave out what the call cannot write (``_constraint_arguments``) and what ``Field()`` of the output model
-        cannot express (``_UNWRITTEN_CONSTRAINT_ARGUMENTS``); a class variable writes none. They keep those that no
-        value of a type of model instances takes, which the call leaves out only after the decision phase, which reads
-        these, has left out the keywords beside a union whose every member keeps the check (#6022).
+        cannot express (``_UNWRITTEN_CONSTRAINT_ARGUMENTS``); a class variable writes none. They leave out a pattern
+        that a release the target supports leaves unchecked on the field's type (``_TARGET_IGNORES_PATTERN``): Pydantic
+        checks one on ``bytes`` only from 2.14 on. They keep those that no value of a type of model instances
+        takes, which the call leaves out only after the decision phase, which reads these, has left out the keywords
+        beside a union whose every member keeps the check (#6022).
         """
         written = (
             set()
@@ -831,11 +836,18 @@ class DataModelField(DataModelFieldBase):
             return {}
         constraints = cast("Constraints", self.constraints)
         keywords = _constraint_keywords_of(type(constraints))
-        return {
+        checks = {
             keywords[name]: value
             for name, value in constraints._exclude_unset_dump.items()  # noqa: SLF001
             if f"constraint:{name}" in written
         }
+        if (
+            "pattern" in checks
+            and (ignores := self._TARGET_IGNORES_PATTERN) is not None
+            and ignores(self.data_type, self.parent)
+        ):
+            del checks["pattern"]
+        return checks
 
     def _render_plan_text(self, plan: FieldRenderPlan) -> tuple[object, ...]:
         """Return what the field writes from ``plan``, to compare a frozen plan with a rebuilt one."""

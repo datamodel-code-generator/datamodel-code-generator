@@ -18,6 +18,15 @@ Item2: TypeAlias = int
 Item: TypeAlias = Item1 | Item2
 
 
+Name1: TypeAlias = Annotated[str, Meta(max_length=3)]
+
+
+Name2: TypeAlias = None
+
+
+Name: TypeAlias = Name1 | Name2
+
+
 class Item3(Struct):
     id: int | UnsetType = UNSET
 
@@ -63,6 +72,24 @@ ShortOrNull2: TypeAlias = None
 ShortOrNull: TypeAlias = ShortOrNull1 | ShortOrNull2
 
 
+CountOrNull1: TypeAlias = Annotated[int, Meta(ge=1)]
+
+
+CountOrNull2: TypeAlias = None
+
+
+CountOrNull: TypeAlias = CountOrNull1 | CountOrNull2
+
+
+PrefixOrNull1: TypeAlias = Annotated[str, Meta(pattern='^a')]
+
+
+PrefixOrNull2: TypeAlias = None
+
+
+PrefixOrNull: TypeAlias = PrefixOrNull1 | PrefixOrNull2
+
+
 ShortOrItem1: TypeAlias = Annotated[str, Meta(max_length=3)]
 
 
@@ -79,6 +106,9 @@ PatternOfBounded: TypeAlias = BoundedNumber
 
 
 class Model(Struct):
+    code: ShortOrNull
+    count: CountOrNull
+    prefix: PrefixOrNull
     length: LengthOrNumber | UnsetType = UNSET
     pattern: PatternOrNumber | UnsetType = UNSET
     bound: BoundedNumber | UnsetType = UNSET
@@ -87,3 +117,4 @@ class Model(Struct):
     level: LevelOrText | UnsetType = UNSET
     held: PatternOfBounded | UnsetType = UNSET
     items: list[Item] | UnsetType = UNSET
+    names: list[Name] | UnsetType = UNSET

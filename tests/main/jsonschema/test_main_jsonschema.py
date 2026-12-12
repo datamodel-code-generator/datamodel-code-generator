@@ -8757,7 +8757,9 @@ def test_main_constraints_on_typing_aliases(output_file: Path, name: str, extra_
     """Test a typing alias, an abstract collection and Annotated take the keywords of their type, at runtime too.
 
     A ``Literal`` takes the keywords every value other than ``None`` takes, and a ``bool`` value takes none; msgspec
-    does not run the float, bytes and bool values, which its ``Literal`` does not support.
+    does not run the float, bytes and bool values, which its ``Literal`` does not support. A ``Literal`` that holds
+    ``None`` leaves out the keywords all its other values meet, which Pydantic would check on ``None`` too and raise
+    ``TypeError`` (#7922), and keeps one a value fails.
     """
     run_main_and_assert(
         input_path=JSON_SCHEMA_DATA_PATH / f"{name}.json",
@@ -27081,6 +27083,53 @@ def test_main_rust_unsupported_pattern_bytes(
         assert_generated_model_json_validation(
             output_file,
             module_name="rust_unsupported_pattern_bytes",
+            model_name="Model",
+            valid_json=valid_json,
+            invalid_json=invalid_json,
+            expected_error_type="string_pattern_mismatch",
+            expected_attribute_path=attribute_path,
+            expected_attribute_value=attribute_value,
+        )
+
+
+@pytest.mark.parametrize("target_pydantic_version", [None, "2.14"])
+def test_main_bytes_root_pattern_beside_union(target_pydantic_version: str | None, output_file: Path) -> None:
+    """Keep the pattern beside a union whose ``bytes`` root model holds a copy that the target may leave unchecked.
+
+    Each branch holds the pattern beside the union, in place on the string and on the ``bytes`` root model. The
+    root's copy checks the ``bytes`` values only on a 2.14 target, so only that output leaves the pattern out of the
+    field; for any other target the field keeps it, as the releases before 2.14 check no ``bytes`` pattern.
+    """
+    compiles_bytes_patterns = installed_pydantic_runs_target(TargetPydanticVersion.V2_14.value)
+    runs = compiles_bytes_patterns == (target_pydantic_version == TargetPydanticVersion.V2_14.value)
+    engine_warning = (
+        nullcontext()
+        if target_pydantic_version == TargetPydanticVersion.V2_14.value
+        else pytest.warns(UserWarning, match="Pydantic 2.14 compiles patterns on bytes")
+    )
+    with engine_warning:
+        run_main_and_assert(
+            input_path=JSON_SCHEMA_DATA_PATH / "rust_unsupported_pattern_bytes_union.json",
+            output_path=output_file,
+            input_file_type="jsonschema",
+            extra_args=[
+                "--output-model-type",
+                "pydantic_v2.BaseModel",
+                "--field-constraints",
+                "--use-annotated",
+                "--collapse-root-models",
+                "--collapse-constrained-root-models-as-annotated",
+                "--distribute-allof-over-unions",
+                *target_pydantic_args(target_pydantic_version),
+            ],
+            force_exec_validation=True,
+            skip_code_validation=not runs,
+        )
+    if runs:
+        valid_json, invalid_json, attribute_path, attribute_value = _BYTES_PATTERN_PYTHON_ENGINE
+        assert_generated_model_json_validation(
+            output_file,
+            module_name="bytes_root_pattern_beside_union",
             model_name="Model",
             valid_json=valid_json,
             invalid_json=invalid_json,

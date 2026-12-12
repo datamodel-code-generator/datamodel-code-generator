@@ -2690,17 +2690,22 @@ class DataTypeManager(ABC):
 
         A plain string is the type ``get_data_type`` gives a string without keywords; the type that replaces it is the
         one it gives with them and ``options`` (``use_annotated``, ``target_pydantic_version``), as a dict key holds
-        its ``propertyNames`` lengths.
+        its ``propertyNames`` lengths. A string that holds them already, written as that type with the same arguments
+        and maybe others (a branch ``--collapse-constrained-root-models-as-annotated`` writes in place,
+        ``Annotated[str, StringConstraints(max_length=3)]``), is its own.
         """
-        plain = self.get_data_type(Types.string)
-        if (
-            member.reference is not None
-            or member.data_types
-            or member.kwargs
-            or member.literals
-            or member.python_type is not None
-        ):
+        if member.reference is not None or member.data_types or member.literals or member.python_type is not None:
             return None
+        if member.kwargs:
+            held = self.get_data_type(Types.string, **keywords, **options)
+            return (
+                member
+                if held.kwargs
+                and held.kwargs.items() <= member.kwargs.items()
+                and (member.type, member.strict, member.is_func) == (held.type, held.strict, held.is_func)
+                else None
+            )
+        plain = self.get_data_type(Types.string)
         if (member.type, member.strict, member.is_func) != (plain.type, plain.strict, plain.is_func):
             return None
         return self.get_data_type(Types.string, **keywords, **options)
@@ -2899,7 +2904,9 @@ class DataTypeManager(ABC):
         Without ``model_of`` a type that names a model takes every keyword (row
         ``legacy-reference-takes-every-keyword``: the L1 field assembly and msgspec read it so), and the answer is
         never None. With it, the value the type validates to decides: a union takes what every member other than None
-        takes, and the type None, an alias of it and a union of only those give None. A type alias
+        takes, and the type None, an alias of it written ``Name: TypeAlias = None`` (``writes_evaluated_alias``) and a
+        union of only those give None. Pydantic reads only such a name as None, so a ``TypeAliasType`` or ``type``
+        statement alias of None is a member none of whose values takes a keyword. A type alias
         (``DataModel.form``) stands for its type; an enum whose base is its value type (``class E(str, Enum)``, a
         ``StrEnum``, an ``IntEnum``) takes what that type takes; any other model, a root model, an object model, a
         dataclass or a plain enum, takes none, as its instance is no value of a keyword's kind. A model ``model_of``
@@ -2913,6 +2920,12 @@ class DataTypeManager(ABC):
                     return cls.constraint_keywords(node, target_version)
                 if model.form == "alias":
                     fields = model.fields
+                    if (
+                        fields
+                        and _is_plain_none(fields[0].data_type)
+                        and not getattr(model, "writes_evaluated_alias", False)
+                    ):
+                        return _applicability.NO_KEYWORDS
                     return (
                         cls._constraint_keywords(fields[0].data_type, target_version, model_of, seen | {id(reference)})
                         if fields
