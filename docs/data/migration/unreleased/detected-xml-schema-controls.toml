@@ -1,0 +1,12 @@
+[[change]]
+id = "detected-xml-schema-controls"
+category = "harness"
+title = "Check successful XML Schema inputs under detection"
+summary = "The CLI tests cover standalone and anonymous inputs and locations already resolved inside the input directory. A nested file with the same name leaves these results unchanged, even when the original location has no file."
+refs = ["#1", "#7890"]
+covers = [
+    "main/xmlschema/detected_source/anonymous_xml_keeps_its_source.py",
+    "main/xmlschema/detected_source/detected_schema_keeps_accepted_location[False].model.py",
+    "main/xmlschema/detected_source/detected_schema_keeps_accepted_location[True].model.py",
+    "main/xmlschema/detected_source/detected_schema_matches_explicit[fixed_decimal.xsd].model.py",
+]
