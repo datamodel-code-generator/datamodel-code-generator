@@ -156,7 +156,6 @@ from datamodel_code_generator.types import (
     _qualified_type_path,
     _standard_type_path,
     _written_member,
-    union_members,
     written_union_members,
 )
 
@@ -1092,19 +1091,15 @@ def _annotation_union(data_type: DataType) -> tuple[DataType, ...]:
 def _msgspec_members_read_with(
     data_type: DataType, target_version: tuple[int, int], known_imports: tuple[ModuleType, ...]
 ) -> Iterator[DataType]:
-    """Yield each member of a union that only the union decides, as msgspec reads it there with ``typing.Any``.
+    """Yield the types that a union containing ``typing.Any`` covers in the field's type tree.
 
-    A member that is a union is written as members of the union, and so is one that a union annotation types
-    (``_annotation_union``), through the types that only hold it. Such a member refused on its own is refused in the
-    union too, unless the union reads ``typing.Any`` (``_msgspec_read_union``): then the union decides it.
+    The union checks the kinds it reads before Any. Once it reads Any, msgspec builds no separate decoders
+    for the members, including the item and value types of containers on either side of Any.
     """
     if not _msgspec_read_union(members := union_root_members(data_type), target_version, known_imports)[1]:
         return
     for member in members:
-        if union_members(member):
-            yield member
-        elif _annotation_union(written := _written_member(member)):
-            yield written
+        yield from member.all_data_types
 
 
 def _msgspec_field_refusals(

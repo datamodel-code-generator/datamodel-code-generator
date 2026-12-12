@@ -48,6 +48,22 @@ class ListsAfterAny(Struct):
     value: Any | list[int] | list[str] | UnsetType = UNSET
 
 
+class AnyBeforePathList(Struct):
+    value: Any | list[Path | int] | UnsetType = UNSET
+
+
+class PathMapBeforeAny(Struct):
+    value: dict[str, Path | int] | Any | UnsetType = UNSET
+
+
+class NestedPathList(Struct):
+    value: list[Any | dict[str, list[Path | int]]] | UnsetType = UNSET
+
+
+class PathList(Struct):
+    value: list[Path | int] | UnsetType = UNSET
+
+
 class PathAddressOrAny(Struct):
     value: Path | IPv4Address | Any | UnsetType = UNSET
 

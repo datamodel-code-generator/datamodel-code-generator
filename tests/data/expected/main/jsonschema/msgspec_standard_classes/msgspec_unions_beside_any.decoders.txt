@@ -9,6 +9,10 @@ PointLineOrAny: built
 LevelTextOrAny: built
 NestedTextOrAny: built
 ListsAfterAny: built
+AnyBeforePathList: built
+PathMapBeforeAny: built
+NestedPathList: built
+PathList: refused
 PathAddressOrAny: refused
 MapsOrAny: refused
 ListsOrAny: refused

@@ -132,6 +132,10 @@ ANY_MODELS = (
     "LevelTextOrAny",
     "NestedTextOrAny",
     "ListsAfterAny",
+    "AnyBeforePathList",
+    "PathMapBeforeAny",
+    "NestedPathList",
+    "PathList",
     "PathAddressOrAny",
     "MapsOrAny",
     "ListsOrAny",
@@ -146,8 +150,9 @@ def test_msgspec_unions_beside_any(output_file: Path, monkeypatch: pytest.Monkey
     builds ``IPv4Address | Any``, ``Path | int | Any`` (also with ``Path | int`` written as one annotation), ``Path |
     Any``, ``Any | Path | IPv4Address``, ``UUID | str | Any``, a map beside a Struct, two Struct types that are not
     tagged, an Enum beside ``str``, ``UUID | str`` written as a union of its own beside Any and two arrays after
-    Any; each warned before. Before Any it still refuses a second class it has no decoder for, map, array or Enum of
-    str values, so ``Path | IPv4Address | Any``, two maps, two arrays and two Enums before Any keep their warning.
+    Any. It skips the item and value types of containers on either side of Any, even in a nested union. Without Any,
+    it refuses a list whose items are Path or int. Before Any it still refuses a second class it has no decoder
+    for, map, array or Enum of str values. The pairs of such classes, maps, arrays and Enums keep their warning.
     """
     monkeypatch.delenv("DATAMODEL_CODE_GENERATOR_CHECK_BUILTIN_FORMATTER_PARITY", raising=False)
     with warnings.catch_warnings(record=True) as recorded:
