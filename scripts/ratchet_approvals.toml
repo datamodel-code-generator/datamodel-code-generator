@@ -8,3 +8,24 @@
 # `--enforce` fails on a malformed entry and on a stale one: an entry whose key the tree already counts at `head`
 # accepts no rise, so the pull request that reaches the count removes its entry and the table holds only pending
 # approvals.
+
+[[approved]]
+key = "allowlist:stored-build-exemptions:bug"
+head = 23
+pr = 7939
+decision = ["#7939"]
+reason = "the seeded table of the stored-build check: one line per open issue a stored output waits on; the fixes remove them"
+
+[[approved]]
+key = "allowlist:stored-build-exemptions:legacy"
+head = 15
+pr = 7939
+decision = ["#7939"]
+reason = "the seeded table of the stored-build check: released default outputs that a named option or preset builds"
+
+[[approved]]
+key = "allowlist:stored-build-exemptions:upstream"
+head = 5
+pr = 7939
+decision = ["#7939"]
+reason = "the seeded table of the stored-build check: library defects a stored output meets, with the library version"
