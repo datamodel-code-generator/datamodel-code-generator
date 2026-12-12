@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reading",
+  "type": "object",
+  "properties": {
+    "ratio": {"type": "string", "x-python-type": "fractions.Fraction", "maximum": 10},
+    "share": {"type": "number", "x-python-type": "fractions.Fraction", "minimum": 0},
+    "limit": {"anyOf": [{"$ref": "#/$defs/Limit"}, {"type": "null"}]},
+    "channel": {"type": "string", "x-python-type": "logging.Logger", "minLength": 1},
+    "status": {"type": "integer", "customTypePath": "http.HTTPStatus", "maximum": 499},
+    "code": {"type": "string", "x-python-type": "typing.Text", "maxLength": 3},
+    "count": {"type": "integer", "x-python-type": "int", "maximum": 10}
+  },
+  "$defs": {
+    "Limit": {"type": "string", "x-python-type": "fractions.Fraction", "maximum": 10}
+  }
+}

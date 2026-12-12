@@ -11172,13 +11172,25 @@ def test_main_number_constraints_on_emitted_types(
 ) -> None:
     """Test each number keyword constrains a string-typed field whose emitted Python type takes it, at runtime too."""
     name = f"number_constraints_on_{source}"
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / f"{name}.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*extra_args, "--formatters", "builtin", "--disable-timestamp", "--target-python-version", "3.11"],
-        force_exec_validation=True,
-    )
+    with (
+        pytest.warns(UserWarning, match=r"^msgspec\.Meta does not take (le|ge) on Fraction; ")
+        if source == "custom_types" and "msgspec.Struct" in extra_args
+        else nullcontext()
+    ):
+        run_main_and_assert(
+            input_path=JSON_SCHEMA_DATA_PATH / f"{name}.json",
+            output_path=output_file,
+            input_file_type="jsonschema",
+            extra_args=[
+                *extra_args,
+                "--formatters",
+                "builtin",
+                "--disable-timestamp",
+                "--target-python-version",
+                "3.11",
+            ],
+            force_exec_validation=True,
+        )
     if payload_case is None:
         return
     payloads = json.loads((DATA_PATH / "payloads/number_constraints_on_python_types.json").read_text())[payload_case]

@@ -1,0 +1,9 @@
+[[change]]
+id = "msgspec-union-decision-home-listing-sites"
+extends = "quoted-alias-field-rename-pass-listing"
+refs = ["#8000"]
+covers = [
+    "where_script/where_grammar[line-in-a-method].txt",
+    "where_script/where_grammar[method-with-users].txt",
+    "where_script/where_grammar[symbol-of-a-file].txt",
+]

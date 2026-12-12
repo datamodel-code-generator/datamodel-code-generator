@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from contextlib import nullcontext
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -31,6 +32,7 @@ DOCUMENTS = {
     "address of a list is a number": {"address": "192.0.2.1", "addresses": [1]},
     "id is no UUID": {"address": "192.0.2.1", "id": "not-a-uuid"},
 }
+UNION_WARNING = r"msgspec cannot decode the union Host\.either_address: msgspec has no decoder for its members"
 
 
 @pytest.mark.parametrize(
@@ -45,18 +47,20 @@ def test_msgspec_standard_primitive_types_openapi(output_file: Path, extra_args:
 
     ``Host`` holds each format as a property, a nullable property, list items through ``Address`` and a union
     member. Without the option it keeps the standard library classes, which only a ``dec_hook`` decodes; with it
-    ``Host`` decodes the documents of the schema; ``id`` stays ``UUID``, which msgspec checks.
+    ``Host`` decodes the documents of the schema; ``id`` stays ``UUID``, which msgspec checks. Without the option
+    msgspec refuses the union ``either_address`` of two such classes, and the generator warns about it.
     """
-    run_main_and_assert(
-        input_path=INPUT,
-        output_path=output_file,
-        input_file_type="openapi",
-        extra_args=[
-            *("--output-model-type", "msgspec.Struct", "--formatters", "builtin", "--disable-timestamp"),
-            *("--target-python-version", "3.11", "--use-standard-primitive-types", "--strict-nullable"),
-            *extra_args,
-        ],
-    )
+    with nullcontext() if extra_args else pytest.warns(UserWarning, match=UNION_WARNING):
+        run_main_and_assert(
+            input_path=INPUT,
+            output_path=output_file,
+            input_file_type="openapi",
+            extra_args=[
+                *("--output-model-type", "msgspec.Struct", "--formatters", "builtin", "--disable-timestamp"),
+                *("--target-python-version", "3.11", "--use-standard-primitive-types", "--strict-nullable"),
+                *extra_args,
+            ],
+        )
     with _generated_model(output_file, "msgspec_standard_primitive_types_openapi_model", "Host") as model:
         verdicts = "".join(f"{label}: {_verdict(model, document)}\n" for label, document in DOCUMENTS.items())
     assert_output(verdicts, name="payloads")

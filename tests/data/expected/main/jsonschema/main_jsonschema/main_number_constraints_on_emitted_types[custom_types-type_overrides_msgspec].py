@@ -12,8 +12,8 @@ from msgspec import UNSET, Meta, Struct, UnsetType
 
 
 class NumberConstraintsOnCustomTypes(Struct):
-    ratio: Annotated[Fraction, Meta(le=10)] | UnsetType = UNSET
-    scale: Annotated[Fraction, Meta(ge=0)] | UnsetType = UNSET
+    ratio: Fraction | UnsetType = UNSET
+    scale: Fraction | UnsetType = UNSET
     amount: Decimal | UnsetType = UNSET
     pause: date | UnsetType = UNSET
     total: Annotated[int, Meta(ge=0)] | UnsetType = UNSET

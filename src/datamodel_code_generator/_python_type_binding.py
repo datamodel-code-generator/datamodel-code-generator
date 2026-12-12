@@ -13,13 +13,14 @@ from datamodel_code_generator._python_type_annotation import (
     PythonTypeName,
     PythonTypeRuntimeSymbol,
     iter_python_type_expr_built_leaves,
+    iter_union_choices,
     literal_values_beside_none,
     rewrite_python_type_expr,
 )
 from datamodel_code_generator.imports import _import_key
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Callable, Hashable, Mapping
 
     from datamodel_code_generator.imports import Import, _ImportKey
 
@@ -78,6 +79,10 @@ class BoundPythonType:
     def literal_values_beside_none(self) -> tuple[object, ...] | None:
         """Return the values other than None of the ``Literal`` the annotation is, where it holds None beside them."""
         return literal_values_beside_none(self.expression)
+
+    def union_choices(self) -> tuple[Hashable, ...]:
+        """Return the types other than None the annotation joins in its unions (``iter_union_choices``)."""
+        return (*iter_union_choices(self.expression),)
 
     def builtin_name(self) -> str | None:
         """Return the name of the builtin the annotation is, written bare (``float``) or bound (``builtins.float``)."""

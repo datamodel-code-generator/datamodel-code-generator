@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpenUnions",
+  "type": "object",
+  "$defs": {
+    "AddressOrAny": {"type": "object", "properties": {"value": {"anyOf": [{"type": "string", "x-python-type": "ipaddress.IPv4Address"}, {}]}}},
+    "PathIntOrAny": {"type": "object", "properties": {"value": {"anyOf": [{"type": "string", "x-python-type": "pathlib.Path"}, {"type": "integer"}, {}]}}},
+    "PathIntAnnotationOrAny": {"type": "object", "properties": {"value": {"anyOf": [{"x-python-type": "pathlib.Path | int"}, true]}}},
+    "PathAnyAnnotation": {"type": "object", "properties": {"value": {"x-python-type": "pathlib.Path | typing.Any"}}},
+    "AnyBeforeClasses": {"type": "object", "properties": {"value": {"anyOf": [{}, {"type": "string", "x-python-type": "pathlib.Path"}, {"type": "string", "x-python-type": "ipaddress.IPv4Address"}]}}},
+    "UuidTextOrAny": {"type": "object", "properties": {"value": {"anyOf": [{"type": "string", "x-python-type": "uuid.UUID"}, {"type": "string"}, {}]}}},
+    "MapPointOrAny": {"type": "object", "properties": {"value": {"anyOf": [{"type": "object", "additionalProperties": {"type": "string"}}, {"$ref": "#/$defs/Point"}, {}]}}},
+    "PointLineOrAny": {"type": "object", "properties": {"value": {"anyOf": [{"$ref": "#/$defs/Point"}, {"$ref": "#/$defs/Line"}, {}]}}},
+    "LevelTextOrAny": {"type": "object", "properties": {"value": {"anyOf": [{"$ref": "#/$defs/Level"}, {"type": "string"}, {}]}}},
+    "NestedTextOrAny": {"type": "object", "properties": {"value": {"anyOf": [{"anyOf": [{"type": "string", "x-python-type": "uuid.UUID"}, {"type": "string"}]}, {}]}}},
+    "ListsAfterAny": {"type": "object", "properties": {"value": {"anyOf": [{}, {"type": "array", "items": {"type": "integer"}}, {"type": "array", "items": {"type": "string"}}]}}},
+    "AnyBeforePathList": {"type": "object", "properties": {"value": {"anyOf": [{}, {"type": "array", "items": {"anyOf": [{"type": "string", "x-python-type": "pathlib.Path"}, {"type": "integer"}]}}]}}},
+    "PathMapBeforeAny": {"type": "object", "properties": {"value": {"anyOf": [{"type": "object", "additionalProperties": {"x-python-type": "pathlib.Path | int"}}, {}]}}},
+    "NestedPathList": {"type": "object", "properties": {"value": {"type": "array", "items": {"anyOf": [{}, {"type": "object", "additionalProperties": {"type": "array", "items": {"anyOf": [{"type": "string", "x-python-type": "pathlib.Path"}, {"type": "integer"}]}}}]}}}},
+    "PathList": {"type": "object", "properties": {"value": {"type": "array", "items": {"anyOf": [{"type": "string", "x-python-type": "pathlib.Path"}, {"type": "integer"}]}}}},
+    "PathAddressOrAny": {"type": "object", "properties": {"value": {"anyOf": [{"type": "string", "x-python-type": "pathlib.Path"}, {"type": "string", "x-python-type": "ipaddress.IPv4Address"}, {}]}}},
+    "MapsOrAny": {"type": "object", "properties": {"value": {"anyOf": [{"type": "object", "additionalProperties": {"type": "string"}}, {"type": "object", "additionalProperties": {"type": "integer"}}, {}]}}},
+    "ListsOrAny": {"type": "object", "properties": {"value": {"anyOf": [{"type": "array", "items": {"type": "integer"}}, {"type": "array", "items": {"type": "string"}}, {}]}}},
+    "LevelSizeOrAny": {"type": "object", "properties": {"value": {"anyOf": [{"$ref": "#/$defs/Level"}, {"$ref": "#/$defs/Size"}, {}]}}},
+    "Point": {"type": "object", "properties": {"x": {"type": "integer"}}},
+    "Line": {"type": "object", "properties": {"start": {"type": "integer"}}},
+    "Level": {"type": "string", "enum": ["low", "high"]},
+    "Size": {"type": "string", "enum": ["small", "large"]}
+  }
+}
