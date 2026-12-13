@@ -127,6 +127,7 @@ from datamodel_code_generator.parser._passes._shared import (
     ModuleMembersHost,
     ModuleScopeView,
     OutputOptionsHost,
+    PreparedModulesHost,
     RebuildHost,
     RecursionFactsHost,
     ReplacedRootsHost,
@@ -239,10 +240,10 @@ if TYPE_CHECKING:
     from datamodel_code_generator.parser._passes._shared import UniqueItemsPlan
     from datamodel_code_generator.parser._passes._state import (
         ModuleContextView,
+        ModuleModels,
         ModulePath,
         ProcessingRun,
         _ConstNarrowing,
-        _PreparedModule,
     )
     from datamodel_code_generator.parser._tag_plan import (
         DiscriminatorTag,
@@ -715,14 +716,6 @@ class ModuleLoopHost(RecursionFactsHost, TagPlanHost, Protocol[ConfigT, ContextT
         """Process a single module and return its context."""
 
 
-class PreparedModulesHost(Protocol):
-    """The output modules, whose model lists the passes that move models write."""
-
-    @property
-    def _prepared_modules(self) -> list[_PreparedModule[Any]]:
-        """The output modules as ``_process_single_module`` left them, for their render preparation."""
-
-
 class ModuleOrderHost(PreparedModulesHost, GraphBuilderHost, Protocol):
     """The output modules and the builder that the passes moving models write the model lists through."""
 
@@ -778,6 +771,10 @@ class ModulesRun(ModuleScopeView, Protocol):
     @property
     def model_to_module_models(self) -> dict[DataModel, tuple[ModulePath, list[DataModel]]]:
         """The module and the model list the module structure recorded for each model."""
+
+    @property
+    def module_models(self) -> ModuleModels:
+        """The model list the module structure recorded for each module."""
 
 
 def _named_enum(source: DataModel) -> Enum | None:
@@ -2653,7 +2650,7 @@ class _AliasStringReads:
     resolved in the module of the class, which the hint decides (``render_prep._hint_alias_values``). A name read that
     way that the class holds from a base is the base's field's (``base_reads``), a base of another module where
     ``bases_in_other_modules`` says so. The names a class holds from its bases are those the releases the target is
-    tested on bind (``DataModel._inherited_attribute_bindings``): the inherited defaults that only Pydantic 2.0 sets
+    tested on bind (``DataModel.inherited_attribute_bindings``): the inherited defaults that only Pydantic 2.0 sets
     (``pydantic.dataclass_body_namespace``), below the tested floor of target ``2``, do not count.
     """
 
@@ -2674,7 +2671,7 @@ class _AliasStringReads:
         if self.positions is None:
             return
         for model in models:
-            if not (bound := model._inherited_attribute_bindings()):
+            if not (bound := model.inherited_attribute_bindings()):
                 continue
             owners: dict[str, tuple[DataModel, DataModelFieldBase]] | None = None
             for field in model.fields:
@@ -3036,7 +3033,7 @@ def _rename_hiding_field(
 
 def write_aliases_read_by_class_namespaces_after_their_classes(
     parser: AliasReadMoveHost,
-    run: ProcessingRun[Any, ModuleContextView, Any],
+    run: ModulesRun,
     *,
     use_deferred_annotations: bool,
     bases_in_other_modules: bool,
@@ -3648,7 +3645,7 @@ def _replace_aliases(
 
 def _write_module_orders(
     parser: ModuleOrderHost,
-    run: ProcessingRun[Any, ModuleContextView, Any],
+    run: ModulesRun,
     follows: Mapping[int, DataModel],
     replacements: Mapping[int, DataModel] = MappingProxyType({}),
 ) -> None:

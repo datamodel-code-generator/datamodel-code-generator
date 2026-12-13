@@ -140,7 +140,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator.parser._imports_plan import ModuleImportLedger
     from datamodel_code_generator.parser._model_shapes import BaseDedup, ModelShapes, ReuseGroups, ShapeRow
     from datamodel_code_generator.parser._null_facts import NullRule
-    from datamodel_code_generator.parser._passes._state import ModuleContextView, ModulePath
+    from datamodel_code_generator.parser._passes._state import ModuleContextView, ModulePath, _PreparedModule
     from datamodel_code_generator.parser.generation import GenerationStore, GraphBuilder
     from datamodel_code_generator.reference import ModelResolver
     from datamodel_code_generator.types import DataTypeManager, DefaultValueDescriptor
@@ -330,6 +330,14 @@ class GraphBuilderHost(Protocol):
     @property
     def _graph_builder(self) -> GraphBuilder:
         """The builder that changes the model graph through the generation store."""
+
+
+class PreparedModulesHost(Protocol):
+    """The output modules, whose model lists the passes that move models write."""
+
+    @property
+    def _prepared_modules(self) -> list[_PreparedModule[Any]]:
+        """The output modules as ``_process_single_module`` left them, for their render preparation."""
 
 
 class GenerationStoreHost(GraphBuilderHost, Protocol):
