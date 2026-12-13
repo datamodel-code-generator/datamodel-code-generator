@@ -8846,6 +8846,12 @@ def test_main_literal_holding_none_keeps_its_call(output_file: Path, extra_args:
         ticket_model = vars(sys.modules[model.__module__])["Ticket"]
         validate(json.dumps({"ticket": ticket, "bug": bug}))
         results = ["None beside each check moved out: accepted"]
+
+        def accepts(payload: dict[str, object]) -> bool:
+            with suppress(ValidationError):
+                return validate(json.dumps(payload)) is not None
+            return False
+
         for model_name, field_name, value in (
             ("ticket", "status", "open"),
             ("ticket", "points", 3),
@@ -8854,12 +8860,8 @@ def test_main_literal_holding_none_keeps_its_call(output_file: Path, extra_args:
             ("bug", "severity", 4),
         ):
             payload = {"ticket": ticket, "bug": bug}
-            try:
-                validate(json.dumps(payload | {model_name: payload[model_name] | {field_name: value}}))
-            except ValidationError:
-                results.append(f"{model_name}.{field_name} {value!r}: rejected")
-            else:
-                results.append(f"{model_name}.{field_name} {value!r}: accepted")
+            outcome = accepts(payload | {model_name: payload[model_name] | {field_name: value}})
+            results.append(f"{model_name}.{field_name} {value!r}: {'accepted' if outcome else 'rejected'}")
         results.append(f"Ticket{inspect.signature(ticket_model)}")
         if is_dataclass(ticket_model):
             try:
