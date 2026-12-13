@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 from pydantic import Field
 from pydantic.dataclasses import dataclass
 
@@ -10,10 +12,14 @@ from pydantic.dataclasses import dataclass
 @dataclass
 class Unit:
     name: str | None = None
-    head: Person | None = Field(default_factory=lambda: {'name': 'lead'})
+    head: Person | None = Field(
+        default_factory=lambda: cast('Person | None', {'name': 'lead'})
+    )
 
 
 @dataclass
 class Person:
     name: str | None = None
-    unit: Unit | None = Field(default_factory=lambda: {'name': 'team'})
+    unit: Unit | None = Field(
+        default_factory=lambda: cast('Unit | None', {'name': 'team'})
+    )

@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 from pydantic import Field
 from pydantic.dataclasses import dataclass
 
@@ -10,7 +12,9 @@ from pydantic.dataclasses import dataclass
 @dataclass
 class Node:
     name: str | None = None
-    child: Node | None = Field(default_factory=lambda: {'name': 'leaf'})
+    child: Node | None = Field(
+        default_factory=lambda: cast('Node | None', {'name': 'leaf'})
+    )
 
 
 @dataclass

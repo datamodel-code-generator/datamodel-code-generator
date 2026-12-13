@@ -3,12 +3,14 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 from pydantic import BaseModel
 
 
 class Category(BaseModel):
     name: str | None = None
-    parent: Category | None = {'name': 'all'}
+    parent: Category | None = cast('Category | None', {'name': 'all'})
 
 
 Category.model_rebuild()

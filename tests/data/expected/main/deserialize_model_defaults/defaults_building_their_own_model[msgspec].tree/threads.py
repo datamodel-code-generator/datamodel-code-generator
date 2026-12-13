@@ -3,11 +3,13 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 from msgspec import UNSET, Struct, UnsetType, field
 
 
 class Comment(Struct):
     text: str | UnsetType = UNSET
     replies: list[Comment] | UnsetType = field(
-        default_factory=lambda: [{'text': 'first'}]
+        default_factory=lambda: cast('list[Comment] | UnsetType', [{'text': 'first'}])
     )

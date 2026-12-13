@@ -68,6 +68,8 @@ from datamodel_code_generator.model._render_plan import (
     written_text,
 )
 from datamodel_code_generator.model.base import (
+    _IMPORT_CAST,
+    _UNBUILT_CAST,
     UNDEFINED,
     BaseLayoutView,
     _apply_literal_default,
@@ -1494,7 +1496,8 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
             and "default_factory" not in args
         ):
             args.take("default")
-            args.put("default_factory", _ValueFactory(entry.value), MUTABLE_FACTORY, entry.items)
+            factory = _ValueFactory(entry.value, cast_to=self if _unbuilt_default(self) else None)
+            args.put("default_factory", factory, MUTABLE_FACTORY, entry.items)
 
         if (
             self._takes_nested_model_factory()
@@ -1546,6 +1549,8 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
                 symbol_imports.append((IMPORT_MSGSPEC_META, meta.why))
             if args.get("default") is UNSET:
                 symbol_imports.append((IMPORT_MSGSPEC_UNSET, _UNSET_DEFAULT))
+            if isinstance(factory := args.get("default_factory"), _ValueFactory) and factory.cast_to is not None:
+                symbol_imports.append((_IMPORT_CAST, _UNBUILT_CAST))
         form, why = (
             ("classvar", _CLASS_VAR)
             if self.is_class_var

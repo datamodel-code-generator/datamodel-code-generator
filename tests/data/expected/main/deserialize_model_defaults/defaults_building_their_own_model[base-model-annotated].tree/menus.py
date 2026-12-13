@@ -3,12 +3,16 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 from pydantic import BaseModel
 
 
 class MenuItem(BaseModel):
     label: str | None = None
-    submenus: dict[str, MenuItem] | None = {'more': {'label': 'More'}}
+    submenus: dict[str, MenuItem] | None = cast(
+        'dict[str, MenuItem] | None', {'more': {'label': 'More'}}
+    )
 
 
 MenuItem.model_rebuild()

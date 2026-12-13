@@ -3,14 +3,20 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 from msgspec import UNSET, Struct, UnsetType, field
 
 
 class Unit(Struct):
     name: str | UnsetType = UNSET
-    head: Person | UnsetType = field(default_factory=lambda: {'name': 'lead'})
+    head: Person | UnsetType = field(
+        default_factory=lambda: cast('Person | UnsetType', {'name': 'lead'})
+    )
 
 
 class Person(Struct):
     name: str | UnsetType = UNSET
-    unit: Unit | UnsetType = field(default_factory=lambda: {'name': 'team'})
+    unit: Unit | UnsetType = field(
+        default_factory=lambda: cast('Unit | UnsetType', {'name': 'team'})
+    )

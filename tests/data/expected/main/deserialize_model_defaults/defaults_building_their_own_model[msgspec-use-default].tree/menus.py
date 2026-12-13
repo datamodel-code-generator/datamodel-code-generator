@@ -3,11 +3,15 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 from msgspec import UNSET, Struct, UnsetType, field
 
 
 class MenuItem(Struct):
     label: str | UnsetType = UNSET
     submenus: dict[str, MenuItem] | UnsetType = field(
-        default_factory=lambda: {'more': {'label': 'More'}}
+        default_factory=lambda: cast(
+            'dict[str, MenuItem] | UnsetType', {'more': {'label': 'More'}}
+        )
     )

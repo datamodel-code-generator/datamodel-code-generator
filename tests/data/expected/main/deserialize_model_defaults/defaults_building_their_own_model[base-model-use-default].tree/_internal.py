@@ -3,17 +3,19 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 from pydantic import BaseModel
 
 
 class Unit(BaseModel):
     name: str | None = None
-    head: Person | None = {'name': 'lead'}
+    head: Person | None = cast('Person | None', {'name': 'lead'})
 
 
 class Person(BaseModel):
     name: str | None = None
-    unit: Unit | None = {'name': 'team'}
+    unit: Unit | None = cast('Unit | None', {'name': 'team'})
 
 
 Unit.model_rebuild()

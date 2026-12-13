@@ -3,9 +3,13 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 from msgspec import UNSET, Struct, UnsetType, field
 
 
 class Category(Struct):
     name: str | UnsetType = UNSET
-    parent: Category | None = field(default_factory=lambda: {'name': 'all'})
+    parent: Category | None = field(
+        default_factory=lambda: cast('Category | None', {'name': 'all'})
+    )

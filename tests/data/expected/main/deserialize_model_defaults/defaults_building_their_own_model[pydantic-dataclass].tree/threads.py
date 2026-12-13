@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 from pydantic import Field
 from pydantic.dataclasses import dataclass
 
@@ -10,4 +12,6 @@ from pydantic.dataclasses import dataclass
 @dataclass
 class Comment:
     text: str | None = None
-    replies: list[Comment] | None = Field(default_factory=lambda: [{'text': 'first'}])
+    replies: list[Comment] | None = Field(
+        default_factory=lambda: cast('list[Comment] | None', [{'text': 'first'}])
+    )

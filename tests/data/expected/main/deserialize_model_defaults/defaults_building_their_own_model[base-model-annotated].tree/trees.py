@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 
 class Node(BaseModel):
     name: str | None = None
-    child: Node | None = {'name': 'leaf'}
+    child: Node | None = cast('Node | None', {'name': 'leaf'})
 
 
 class Forest(BaseModel):

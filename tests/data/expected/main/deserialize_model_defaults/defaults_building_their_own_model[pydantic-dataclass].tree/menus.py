@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 from pydantic import Field
 from pydantic.dataclasses import dataclass
 
@@ -11,5 +13,7 @@ from pydantic.dataclasses import dataclass
 class MenuItem:
     label: str | None = None
     submenus: dict[str, MenuItem] | None = Field(
-        default_factory=lambda: {'more': {'label': 'More'}}
+        default_factory=lambda: cast(
+            'dict[str, MenuItem] | None', {'more': {'label': 'More'}}
+        )
     )

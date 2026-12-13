@@ -1643,20 +1643,40 @@ def _holds_render_inputs(value: object) -> bool:
     return isinstance(value, _HOLDERS) and not isinstance(value, Reference)
 
 
+_IMPORT_CAST: Final = Import.from_full_path("typing.cast")
+"""``typing.cast``, which a written default calls to give its value the field's type (``_cast_text``)."""
+_UNBUILT_CAST: Final = Why(RuleId("D4.default.unbuilt-cast"))
+"""A default whose build ``build_default_values`` withdrew is written cast to the type (``_unbuilt_default``)."""
+
+
+def _cast_text(type_hint: str, value: object) -> str:
+    """Return ``cast('<type_hint>', <value>)``: the value as it is, which a type checker reads as the field's type.
+
+    A default the runtime validates or converts into the field's models (Pydantic's ``validate_default``) and a default
+    whose build ``build_default_values`` withdrew (``_unbuilt_default``) hold JSON objects where the type names models.
+    """
+    return call_text("cast", (represent_python_value(type_hint), represent_python_value(value)))
+
+
 @final
 @record(eq=False)
 class _ValueFactory:
     """The default factory of a mutable default: ``lambda: <value>``, or the type of an empty container.
 
     ``always_lambda`` writes the lambda for an empty or false value too (a field the class body leaves unbound).
+    ``cast_to`` is the field whose default ``build_default_values`` withdrew (``_unbuilt_default``): the lambda casts
+    the value to the field's type as the module finally writes it (``_cast_text``), an empty container too.
     """
 
     value: object
     always_lambda: bool = False
+    cast_to: DataModelFieldBase | None = None
 
     @override
     def __str__(self) -> str:
         """Return the factory as the field's call writes it."""
+        if self.cast_to is not None:
+            return f"lambda: {_cast_text(self.cast_to.type_hint, self.value)}"
         if self.value or self.always_lambda:
             return f"lambda: {represent_python_value(self.value)}"
         return type(self.value).__name__

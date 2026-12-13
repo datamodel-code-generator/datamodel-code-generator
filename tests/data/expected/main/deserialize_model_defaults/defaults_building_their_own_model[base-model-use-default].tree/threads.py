@@ -3,12 +3,14 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 from pydantic import BaseModel
 
 
 class Comment(BaseModel):
     text: str | None = None
-    replies: list[Comment] | None = [{'text': 'first'}]
+    replies: list[Comment] | None = cast('list[Comment] | None', [{'text': 'first'}])
 
 
 Comment.model_rebuild()

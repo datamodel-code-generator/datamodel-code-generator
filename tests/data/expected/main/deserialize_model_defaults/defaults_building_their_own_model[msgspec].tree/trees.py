@@ -3,12 +3,16 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 from msgspec import UNSET, Struct, UnsetType, convert, field
 
 
 class Node(Struct):
     name: str | UnsetType = UNSET
-    child: Node | UnsetType = field(default_factory=lambda: {'name': 'leaf'})
+    child: Node | UnsetType = field(
+        default_factory=lambda: cast('Node | UnsetType', {'name': 'leaf'})
+    )
 
 
 class Forest(Struct):
