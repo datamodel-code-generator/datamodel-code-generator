@@ -56,6 +56,7 @@ pagination-root-pagination-documents-helper-documents	api_generation/client_gene
 references-self-references-reference-spellings	api_generation/client_generation/client_helper_spellings[references-self-references-reference-spellings].client/
 [test_client_input]
 collapsed-discriminator-unjoinable	api_generation/client_generation/client_input[collapsed-discriminator-unjoinable].txt
+distributed-discriminator-unjoinable	api_generation/client_generation/client_input[distributed-discriminator-unjoinable].txt
 input-aliases	api_generation/client_generation/client_input[input-aliases].txt
 input-cycle-dict	api_generation/client_generation/client_input[input-cycle-dict].txt
 input-cycle-list	api_generation/client_generation/client_input[input-cycle-list].txt

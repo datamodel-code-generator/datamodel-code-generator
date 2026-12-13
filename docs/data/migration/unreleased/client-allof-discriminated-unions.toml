@@ -10,6 +10,7 @@ source = "release-note"
 affects = { experimental = ["cli-option.generate-client"] }
 covers = [
     "api_generation/client_generation/client_input[collapsed-discriminator-unjoinable].txt",
+    "api_generation/client_generation/client_input[distributed-discriminator-unjoinable].txt",
     "api_generation/client_generation/client_render[allof-expanded-discriminator].dataclasses_dataclass/",
     "api_generation/client_generation/client_render[allof-expanded-discriminator].pydantic_v2_BaseModel/",
     "api_generation/client_generation/client_render[allof-expanded-discriminator].txt",

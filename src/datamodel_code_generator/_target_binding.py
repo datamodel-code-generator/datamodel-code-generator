@@ -461,7 +461,7 @@ class _TargetRecording(OpenAPIParser):
         self.module_outputs: list[tuple[ModulePath, tuple[DataModel, ...], Result]] = []
         self.model_imports: set[str] = set()
         self.unions: dict[int, _Union] = {}
-        self.located_unions: dict[tuple[SchemaLocation, str], _Union] = {}
+        self.located_unions: dict[tuple[SchemaLocation | None, str], _Union] = {}
         self.copies: dict[int, tuple[DataModelFieldBase, DataModelFieldBase]] = {}
         self.left_out: dict[str, tuple[tuple[DataModelFieldBase, ...], tuple[DataModelFieldBase, ...]]] = {}
         self.schema_records: dict[SchemaLocation, _SchemaRecord] = {}
@@ -545,8 +545,7 @@ class _TargetRecording(OpenAPIParser):
         )
         union = _Union(tuple(members), selector)
         self.unions.update((id(member), union) for member in members)
-        if obj.schema_location is not None:
-            self.located_unions[obj.schema_location, target_attribute_name] = union
+        self.located_unions[obj.schema_location, target_attribute_name] = union
         return members
 
     def _all_of_union_type(

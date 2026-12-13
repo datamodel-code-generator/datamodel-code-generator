@@ -57,6 +57,7 @@ def _client_files(root: Path) -> dict[tuple[str, ...], str]:
         "input-cycle-reference",
         "input-aliases",
         "collapsed-discriminator-unjoinable",
+        "distributed-discriminator-unjoinable",
     ],
 )
 def test_client_input(case: str, tmp_path: Path) -> None:

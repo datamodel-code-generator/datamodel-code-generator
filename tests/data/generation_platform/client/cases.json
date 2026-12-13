@@ -7367,6 +7367,17 @@
       "collapse_root_models": true
     }
   },
+  "distributed-discriminator-unjoinable": {
+    "input": "unjoinable-discriminators.yaml",
+    "backends": [
+      "dataclasses.dataclass",
+      "typing.TypedDict"
+    ],
+    "model": {
+      "collapse_root_models": true,
+      "distribute_allof_over_unions": true
+    }
+  },
   "allof-nullable-discriminator": {
     "input": "allof-nullable-discriminators.yaml",
     "backends": [
