@@ -8854,9 +8854,12 @@ def test_main_literal_holding_none_keeps_its_call(output_file: Path, extra_args:
             ("bug", "severity", 4),
         ):
             payload = {"ticket": ticket, "bug": bug}
-            with pytest.raises(ValidationError):
+            try:
                 validate(json.dumps(payload | {model_name: payload[model_name] | {field_name: value}}))
-            results.append(f"{model_name}.{field_name} {value!r}: rejected")
+            except ValidationError:
+                results.append(f"{model_name}.{field_name} {value!r}: rejected")
+            else:
+                results.append(f"{model_name}.{field_name} {value!r}: accepted")
         results.append(f"Ticket{inspect.signature(ticket_model)}")
         if is_dataclass(ticket_model):
             try:
