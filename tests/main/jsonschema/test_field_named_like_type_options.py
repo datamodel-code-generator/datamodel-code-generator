@@ -241,17 +241,18 @@ def test_field_named_like_type_an_alias_quotes(
     data: dict[str, object],
     output_file: Path,
 ) -> None:
-    """Rename a field named like a type that its class reads through the quoted name of a plain alias.
+    """Write a plain alias whose quoted name a class's field hides after the class the name gives (#7958, #8005).
 
-    ``EventRef: TypeAlias = Annotated["Event", Field(...)]`` comes before ``Event``, which names it back, so its value
-    holds the string ``"Event"``, which Pydantic resolves in the class whose annotation names the alias: there the
-    field ``Event`` was found first and the class did not build or read every valid value of ``last`` as ``None``.
-    The field takes a new name and keeps its wire name, for a field with a description, a list of the alias, a chain
-    of aliases (``First``, ``Second``), a model titled like the field (``Item``), a class reading its own field's name
-    (``Other``), an optional field with no default (``Note``), a field of a base the class inherits (``Base``, which
-    Pydantic 2.0 sets on ``Derived``), the root alias ``Model: TypeAlias = "Log"`` read through ``$ref: "#"`` and every
-    listed option. Under ``rename-type`` the type is renamed instead. A required field with no default (``Kept``)
-    binds no name in the class and keeps it. Valid data keeps its values.
+    Written before ``Event``, which names it back, ``EventRef: TypeAlias = Annotated["Event", Field(...)]`` holds the
+    string ``"Event"``, which Pydantic resolves in the class whose annotation names the alias: there the field
+    ``Event`` was found first and the class did not build or read every valid value of ``last`` as ``None``. Written
+    after ``Event``, the alias holds the class, so every field keeps its name: a field with a description, a list of
+    the alias, a chain of aliases (``First``, ``Second``), a model titled like the field (``Item``), a class reading its
+    own field's name (``Other``), an optional field with no default (``Note``), the root alias
+    ``Model: TypeAlias = "Log"`` read through ``$ref: "#"``, and under every listed option, ``rename-type`` too. The
+    field of a base (``Base``) binds the name on ``Derived`` only on Pydantic 2.0, below the releases target ``2`` is
+    tested on, and moves nothing. A required field with no default (``Kept``) binds no name in the class. Valid data
+    keeps its values.
     """
     run_main_and_assert(
         input_path=input_path,
@@ -268,17 +269,19 @@ def test_field_named_like_type_an_alias_quotes(
     "extra_args",
     [
         pytest.param([], id="kept"),
-        pytest.param(["--untrusted-input"], id="renamed"),
-        pytest.param(["--untrusted-input", "--field-type-collision-strategy", "rename-type"], id="type-renamed"),
+        pytest.param(["--untrusted-input"], id="untrusted-input"),
+        pytest.param(
+            ["--untrusted-input", "--field-type-collision-strategy", "rename-type"], id="untrusted-input-rename-type"
+        ),
     ],
 )
 def test_field_named_like_type_an_alias_quotes_in_another_module(extra_args: list[str], output_dir: Path) -> None:
-    """Rename the field of a base in another module that a class reads through the quoted name of a plain alias.
+    """Keep the field of a base in another module that a class reads through the quoted name of a plain alias.
 
-    ``b.Log`` inherits the field ``Event`` from ``a.Base`` and reads ``EventRef: TypeAlias = Annotated["Event", ...]``,
-    which Pydantic 2.0 resolves in the namespace of ``Log``, where it finds the field of the base. The option that reads
-    the input alone renames the base's field and keeps its wire name, or under ``rename-type`` renames the type; without
-    it the output is as before. Valid data keeps its values.
+    ``b.Log`` inherits the field ``Event`` from ``a.Base`` and reads ``EventRef: TypeAlias = Annotated["Event", ...]``.
+    Only Pydantic 2.0 resolves that string in the namespace of ``Log`` and finds the field of the base there; target
+    ``2`` is tested on Pydantic 2.8.2 and later, where it resolves to the class, so with or without the option that
+    reads the input alone every name and the alias stay as 0.111.0 wrote them. Valid data keeps its values.
     """
     run_main_and_assert(
         input_path=BASE_IN_ANOTHER_MODULE,
@@ -289,3 +292,52 @@ def test_field_named_like_type_an_alias_quotes_in_another_module(extra_args: lis
     )
     with _generated_package_module(output_dir, "b") as module:
         assert_output(_round_trip(module.Log, {"Event": "y", "last": {"parent": {}}}), name="parsed")
+
+
+@pytest.mark.parametrize(
+    ("input_path", "data"),
+    [
+        pytest.param(
+            JSON_SCHEMA_DATA_PATH / "field_named_like_type_through_alias_chain.json",
+            {"Event": "y", "last": {"parent": {}}, "first": {"parent": {"parent": None}}},
+            id="chain",
+        ),
+        pytest.param(
+            JSON_SCHEMA_DATA_PATH / "field_named_like_type_through_alias_chain_both_named.json",
+            {"Event": "y", "EventRef": "r", "last": {"parent": {}}},
+            id="chain-both-named",
+        ),
+        pytest.param(
+            JSON_SCHEMA_DATA_PATH / "field_named_like_type_through_mutual_aliases.json",
+            {"team": {"lead": {"team": {}}, "Person": "p"}, "person": {"Team": "t", "team": {"lead": None}}},
+            id="mutual",
+        ),
+        pytest.param(
+            JSON_SCHEMA_DATA_PATH / "field_named_like_type_through_root_alias_list.json",
+            {"Node": "n", "children": [{"Node": "c", "children": []}]},
+            id="root-alias-list",
+        ),
+    ],
+)
+def test_alias_read_by_a_class_moves_after_its_class(
+    input_path: Path, data: dict[str, object], output_file: Path
+) -> None:
+    """Move each alias whose quoted name a class hides after the class or the alias its value names.
+
+    ``EventLink`` quotes ``"EventRef"``, which quotes ``"Event"``. Where only ``Event`` is hidden (``chain``),
+    ``EventRef`` moves after ``Event`` and ``EventLink`` keeps its place and its string, which no class binds. Where
+    ``Log`` hides both names (``chain-both-named``), ``EventLink`` moves after ``EventRef``, which moves after
+    ``Event`` first. Two classes that each hide the other's name (``mutual``) take each alias after its own class, and
+    a list of the root model (``root-alias-list``) takes the root alias after the class. Every field keeps its name and
+    valid data keeps its values.
+    """
+    run_main_and_assert(
+        input_path=input_path,
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=PYDANTIC_DATACLASS_2,
+        force_exec_validation=True,
+    )
+    root = json.loads(input_path.read_text(encoding="utf-8"))["$ref"].rsplit("/", 1)[1]
+    with _generated_model(output_file, f"field_named_like_type_alias_{input_path.stem}", root) as model:
+        assert_output(_round_trip(model, data), name="parsed")

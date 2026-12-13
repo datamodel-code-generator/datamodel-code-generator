@@ -2501,8 +2501,8 @@ class _ModelPositions:
         ``legacy-forward-by-name``) by the model's class name, and one whose name is in ``hidden_names`` as if declared
         later. A ``type`` statement counts only with ``quotes_type_statements``, for a type that the module evaluates as
         it runs: its value is deferred, but its name is bound only when the statement runs, and a deferred annotation
-        reaches the name later. ``update_type_aliases`` quotes by it, and the rename of a field that a class reads
-        through the string of an alias asks it for the alias's value.
+        reaches the name later. ``update_type_aliases`` quotes by it, and the move of an alias whose string a class
+        reads asks it for the alias's value.
         """
         if (
             not (reference := data_type.reference)
