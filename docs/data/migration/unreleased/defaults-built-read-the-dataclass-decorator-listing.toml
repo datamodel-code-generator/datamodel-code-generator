@@ -1,0 +1,6 @@
+[[change]]
+id = "defaults-built-read-the-dataclass-decorator-listing"
+extends = "quoted-alias-field-rename-pass-listing"
+covers = [
+    "parser/pipeline/tables_follow_the_rules.provisional_reads.txt",
+]
