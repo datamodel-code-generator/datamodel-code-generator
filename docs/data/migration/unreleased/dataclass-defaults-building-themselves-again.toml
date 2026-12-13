@@ -17,3 +17,8 @@ covers = [
     "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[released-init-excluded-objects].defaults.txt",
     "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[released-init-excluded-objects].py",
 ]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/model_instances_in_defaults_init_excluded.json"]
+backends = ["dataclasses.dataclass"]
+options = [["--field-extra-keys", "init"]]

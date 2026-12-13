@@ -326,7 +326,29 @@ _READ_INIT = ["--field-extra-keys", "init"]
             [*_DROPPED_NESTED_FACTORY, "--deserialize-default-values", "model"],
             id="dropped-nested-factory-model",
         ),
-        pytest.param(_INIT_EXCLUDED, _READ_INIT, id="released-init-excluded-objects"),
+        pytest.param(
+            _INIT_EXCLUDED,
+            _READ_INIT,
+            id="released-init-excluded-objects",
+            marks=pytest.mark.cli_doc(
+                options=["--field-extra-keys"],
+                option_description="""Include specific extra keys in Field() definitions.
+
+A field marked `init: false` that is read with `--field-extra-keys init` keeps a default that would build its own model
+again as the JSON value of the default.""",
+                input_schema="jsonschema/model_instances_in_defaults_init_excluded.json",
+                cli_args=[
+                    "--output-model-type",
+                    "dataclasses.dataclass",
+                    "--disable-timestamp",
+                    "--formatters",
+                    "builtin",
+                    "--field-extra-keys",
+                    "init",
+                ],
+                golden_output="main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[released-init-excluded-objects].py",
+            ),
+        ),
         pytest.param(
             _INIT_EXCLUDED, [*_READ_INIT, "--deserialize-default-values", "model"], id="model-init-excluded-objects"
         ),
