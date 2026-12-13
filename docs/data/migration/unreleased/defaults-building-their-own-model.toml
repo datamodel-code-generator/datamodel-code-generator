@@ -2,7 +2,7 @@
 id = "defaults-building-their-own-model"
 category = "default-fix"
 title = "Pydantic and msgspec defaults that build their own model again no longer recurse"
-summary = "A field whose object, list or mapping default builds its own model again, directly, through other models or through a model of another module, made the model impossible to create without the field: Pydantic validated the default (`validate_default=True`) and msgspec converted it (`convert(...)`) each time, which never ended (ValidationError or RecursionError on every release). Such a default is now kept as its JSON value, as the dataclass backend already writes it, cast to the field's type as --use-annotated already wrote a validated default, so the module type-checks as before: BaseModel writes `child: Node | None = cast('Node | None', {'name': 'leaf'})`, a Pydantic dataclass `Field(default_factory=lambda: cast('Node | None', {...}))` and msgspec `field(default_factory=lambda: cast('Node | UnsetType', {...}))`. Only fields on such a cycle change, and only in modules where creating the model without them never ended; a default that builds another model once keeps being built. The unset field holds the dict where its annotation names the model, and a Pydantic dump of it warns PydanticSerializationUnexpectedValue and writes the dict. Class names, field names, bases, required-ness, constructor parameters, JSON schemas and the values valid payloads that set the field parse to are the same."
+summary = "A field whose object, list or mapping default builds its own model again, directly, through other models or through a model of another module, made the model impossible to create without the field: Pydantic validated the default (`validate_default=True`) and msgspec converted it (`convert(...)`) each time, which never ended (ValidationError or RecursionError on every release). Such a default is now kept as its JSON value, as the dataclass backend already writes it, cast to the field's type as --use-annotated already wrote a validated default, with the names in the cast's string unquoted, so the module type-checks as before (ty's disjoint-cast rule, off by default, reports the cast of a dict to a model type, as it does for the --use-annotated cast of 0.111.0): BaseModel writes `child: Node | None = cast('Node | None', {'name': 'leaf'})`, a Pydantic dataclass `Field(default_factory=lambda: cast('Node | None', {...}))` and msgspec `field(default_factory=lambda: cast('Node | UnsetType', {...}))`. Only fields on such a cycle change, and only in modules where creating the model without them never ended; a default that builds another model once keeps being built. The unset field holds the dict where its annotation names the model, and a Pydantic dump of it warns PydanticSerializationUnexpectedValue and writes the dict. Class names, field names, bases, required-ness, constructor parameters, JSON schemas and the values valid payloads that set the field parse to are the same."
 refs = ["#8019", "#8040"]
 decision = ["#8019"]
 kind = "default-output"
@@ -15,14 +15,20 @@ covers = [
     "main/deserialize_model_defaults/default_of_another_kind_builds_no_model[pydantic_v2.dataclass].model.py",
     "main/deserialize_model_defaults/defaults_building_their_own_model[base-model-annotated].defaults.txt",
     "main/deserialize_model_defaults/defaults_building_their_own_model[base-model-annotated].tree/",
+    "main/deserialize_model_defaults/defaults_building_their_own_model[base-model-disable-future-imports].defaults.txt",
+    "main/deserialize_model_defaults/defaults_building_their_own_model[base-model-disable-future-imports].tree/",
     "main/deserialize_model_defaults/defaults_building_their_own_model[base-model-use-default].defaults.txt",
     "main/deserialize_model_defaults/defaults_building_their_own_model[base-model-use-default].tree/",
     "main/deserialize_model_defaults/defaults_building_their_own_model[base-model].defaults.txt",
     "main/deserialize_model_defaults/defaults_building_their_own_model[base-model].tree/",
+    "main/deserialize_model_defaults/defaults_building_their_own_model[msgspec-disable-future-imports].defaults.txt",
+    "main/deserialize_model_defaults/defaults_building_their_own_model[msgspec-disable-future-imports].tree/",
     "main/deserialize_model_defaults/defaults_building_their_own_model[msgspec-use-default].defaults.txt",
     "main/deserialize_model_defaults/defaults_building_their_own_model[msgspec-use-default].tree/",
     "main/deserialize_model_defaults/defaults_building_their_own_model[msgspec].defaults.txt",
     "main/deserialize_model_defaults/defaults_building_their_own_model[msgspec].tree/",
+    "main/deserialize_model_defaults/defaults_building_their_own_model[pydantic-dataclass-disable-future-imports].defaults.txt",
+    "main/deserialize_model_defaults/defaults_building_their_own_model[pydantic-dataclass-disable-future-imports].tree/",
     "main/deserialize_model_defaults/defaults_building_their_own_model[pydantic-dataclass].defaults.txt",
     "main/deserialize_model_defaults/defaults_building_their_own_model[pydantic-dataclass].tree/",
     "main/deserialize_model_defaults/deserialize_model_default_values_leave_other_output_types[msgspec.Struct].model.py",

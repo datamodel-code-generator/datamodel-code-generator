@@ -1,0 +1,17 @@
+[[change]]
+id = "cast-type-names-unquoted"
+category = "output-text"
+kind = "output-text"
+action = "none"
+source = "release-note"
+title = "A default cast to its field's type names the models in the cast's string unquoted"
+summary = "A default written as `cast('<type>', value)` (--use-annotated with a model default) wrote the field's hint inside the string as the annotation writes it, so under --disable-future-imports a forward reference was quoted again inside it, `cast('Optional[\"Node\"]', {})`, which a strict type checker rejects as no type. The string now holds the hint with its names unquoted, `cast('Optional[Node]', {})`. cast returns its value unchanged, so the model, its fields, defaults and JSON schema are the same."
+refs = ["#8019", "#8040"]
+covers = [
+    "main/jsonschema/main_jsonschema/main_use_annotated_forward_reference_eager.py",
+]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/annotated_forward_reference.json"]
+backends = ["pydantic_v2.BaseModel"]
+options = [["--use-annotated", "--target-pydantic-version", "2", "--disable-future-imports"]]
