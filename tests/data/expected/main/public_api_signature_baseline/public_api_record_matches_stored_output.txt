@@ -6034,6 +6034,7 @@ class _BaseModel(BaseModel)
 class _DefaultConstruction(_DefaultReading, Protocol)
     def released_value(self, field: DataModelFieldBase) -> _BuiltModel | None
     def builds_again(self, model: DataModel, read_values: Mapping[int, object]) -> bool
+    def endless_writes(self, holders: Iterable[DataModel], written: Mapping[int, object]) -> frozenset[int]
 # named by the signature of datamodel_code_generator.model.base.DataModel
 SetItemHash: TypeAlias = Literal['value', 'identity', 'never', 'alias']
 # named by the signature of datamodel_code_generator.model.base.DataModel
