@@ -2,7 +2,7 @@
 id = "client-nullable-discriminated-unions"
 category = "experimental"
 title = "A generated client tells apart the models of a discriminated union beside null"
-summary = "A dataclass or TypedDict client stopped with 'needs a declared discriminator' where a field held a discriminated oneOf beside null or another union, such as anyOf of a $ref and null under --collapse-root-models, or an inline discriminated oneOf in an anyOf with null. Each model now keeps the discriminator of the union it comes from, so the client is generated and decodes each variant. Models and clients that generated before do not change."
+summary = "A dataclass or TypedDict client stopped with 'needs a declared discriminator' where a request or response body, a field, an item or a parameter held a discriminated oneOf beside null, a string or another union, such as anyOf of a $ref and null under --collapse-root-models, or an inline discriminated oneOf in an anyOf with null. Each model now keeps the discriminator of the union it comes from, so the client is generated and decodes each variant. Models and clients that generated before do not change."
 refs = ["#7837"]
 kind = "experimental"
 action = "none"
