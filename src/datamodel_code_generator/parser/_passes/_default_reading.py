@@ -129,9 +129,45 @@ def copied_mapping(value: dict[object, object], items: dict[object, object]) -> 
     return value if unchanged(items.values(), value.values()) else items
 
 
+class _ReadingBySoleMember(_DefaultReading):
+    """The steps ``PydanticValidation`` and ``RuntimeConstruction`` read alike: a union by its one member beside None.
+
+    A union reads a value by its one member beside ``None`` (``_sole_member``) and keeps it for another number, a tuple
+    with a type per position reads each item by the type of its position and keeps the items past the last, an array
+    keeps ``value``'s own kind of container and a container type reads a value of another kind by its members.
+    """
+
+    __slots__ = ()
+
+    @override
+    def member_value(
+        self, walk: _DefaultWalker, members: Sequence[DataType], value: object, holder: DataModel
+    ) -> object:
+        """Return the value as the one member beside ``None`` reads it, the value itself for another number."""
+        return value if (member := _sole_member(members)) is None else walk.read(member, value, holder)
+
+    @override
+    def places_value(
+        self, walk: _DefaultWalker, places: Sequence[DataType], value: _ArrayValue, holder: DataModel
+    ) -> object:
+        """Return the items read by the types of their positions, an item past the last position kept."""
+        items = [walk.read(place, item, holder) for place, item in zip(places, value, strict=False)]
+        return copied_items(value, [*items, *list(value)[len(items) :]])
+
+    @override
+    def copied_items(self, node: DataType, value: _ArrayValue, items: list[object]) -> object:
+        """Return the array as ``value``'s own kind of container."""
+        return copied_items(value, items)
+
+    @override
+    def other_kind_value(self, walk: _DefaultWalker, node: DataType, value: object, holder: DataModel) -> object:
+        """Return the value as the members of the container type read it."""
+        return walk.members_or_leaf(node, value, holder)
+
+
 @final
 @record(eq=False)
-class PydanticValidation(_DefaultReading):
+class PydanticValidation(_ReadingBySoleMember):
     """How Pydantic validates a default as Python input (``validate_default``), where a strict type refuses JSON values.
 
     A strict type refuses the JSON value it reads from a JSON document: text for bytes, a date, a time or a datetime,
@@ -174,31 +210,6 @@ class PydanticValidation(_DefaultReading):
         )
 
     @override
-    def member_value(
-        self, walk: _DefaultWalker, members: Sequence[DataType], value: object, holder: DataModel
-    ) -> object:
-        """Return the value as the one member beside ``None`` reads it, the value itself for another number."""
-        return value if (member := _sole_member(members)) is None else walk.read(member, value, holder)
-
-    @override
-    def places_value(
-        self, walk: _DefaultWalker, places: Sequence[DataType], value: _ArrayValue, holder: DataModel
-    ) -> object:
-        """Return the items read by the types of their positions, an item past the last position kept."""
-        items = [walk.read(place, item, holder) for place, item in zip(places, value, strict=False)]
-        return copied_items(value, [*items, *list(value)[len(items) :]])
-
-    @override
-    def copied_items(self, node: DataType, value: _ArrayValue, items: list[object]) -> object:
-        """Return the array as ``value``'s own kind of container."""
-        return copied_items(value, items)
-
-    @override
-    def other_kind_value(self, walk: _DefaultWalker, node: DataType, value: object, holder: DataModel) -> object:
-        """Return the value as the members of the container type read it."""
-        return walk.members_or_leaf(node, value, holder)
-
-    @override
     def leaf_value(self, node: DataType, value: object, holder: DataModel) -> object:
         """Return the Python value of a strict type's recipe, the value itself where it has none."""
         if (
@@ -216,7 +227,7 @@ class PydanticValidation(_DefaultReading):
 
 @final
 @record(eq=False)
-class RuntimeConstruction(_DefaultReading):
+class RuntimeConstruction(_ReadingBySoleMember):
     """What the runtime builds of a default when a call leaves its field out (``DataModelFieldBase._runtime_build``).
 
     Pydantic builds it where it validates the default (``validate_default``), msgspec where a factory converts it
@@ -251,31 +262,6 @@ class RuntimeConstruction(_DefaultReading):
             return value
         arguments = tuple((fields[key], walk.read(fields[key].data_type, item, target)) for key, item in value.items())
         return _BuiltModel(node, target, arguments, "runtime")
-
-    @override
-    def member_value(
-        self, walk: _DefaultWalker, members: Sequence[DataType], value: object, holder: DataModel
-    ) -> object:
-        """Return the value as the one member beside ``None`` reads it, the value itself for another number."""
-        return value if (member := _sole_member(members)) is None else walk.read(member, value, holder)
-
-    @override
-    def places_value(
-        self, walk: _DefaultWalker, places: Sequence[DataType], value: _ArrayValue, holder: DataModel
-    ) -> object:
-        """Return the items read by the types of their positions, an item past the last position kept."""
-        items = [walk.read(place, item, holder) for place, item in zip(places, value, strict=False)]
-        return copied_items(value, [*items, *list(value)[len(items) :]])
-
-    @override
-    def copied_items(self, node: DataType, value: _ArrayValue, items: list[object]) -> object:
-        """Return the array as ``value``'s own kind of container."""
-        return copied_items(value, items)
-
-    @override
-    def other_kind_value(self, walk: _DefaultWalker, node: DataType, value: object, holder: DataModel) -> object:
-        """Return the value as the members of the container type read it."""
-        return walk.members_or_leaf(node, value, holder)
 
     @override
     def leaf_value(self, node: DataType, value: object, holder: DataModel) -> object:
