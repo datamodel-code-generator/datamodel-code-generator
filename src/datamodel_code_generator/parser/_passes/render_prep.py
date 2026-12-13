@@ -62,7 +62,6 @@ from datamodel_code_generator.parser._passes._default_reading import (
     copied_mapping,
     deserialized_value,
     read_default,
-    runtime_build_of,
 )
 from datamodel_code_generator.parser._passes._import_binding import (
     ModuleImportTarget,
@@ -1512,7 +1511,7 @@ def _runtime_builds(
 ) -> list[tuple[DataModel, DataModelFieldBase, object]]:
     """Return each field whose default the runtime builds models of when a call leaves the field out, with the build.
 
-    The field declares the build (``DataModelFieldBase._runtime_build``); the default is read by
+    The field declares the build (``DataModelFieldBase.runtime_build``); the default is read by
     ``RuntimeConstruction``; a default that builds no model is left out.
     """
     alias_generator = bool(parser.config.alias_generator)
@@ -1521,7 +1520,7 @@ def _runtime_builds(
         for ctx in state.contexts
         for model in ctx.models
         for field in model.fields
-        if (build := runtime_build_of(field)) is not None
+        if (build := field.runtime_build()) is not None
         for value in (
             read_default(model, build.data_type, field.default, RuntimeConstruction(build.names, alias_generator)),
         )

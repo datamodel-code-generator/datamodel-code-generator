@@ -1457,7 +1457,7 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         return self._get_default_as_struct_model()
 
     @override
-    def _runtime_build(self) -> _RuntimeBuild | None:
+    def runtime_build(self) -> _RuntimeBuild | None:
         """Return the build of the default the factory converts to Structs, read by the names the Structs encode."""
         if (conversion := self._default_conversion()) is None:
             return None

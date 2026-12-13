@@ -1404,7 +1404,7 @@ class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
         """Check if this field has a default_factory."""
         return "default_factory" in self.extras
 
-    def _runtime_build(self) -> _RuntimeBuild | None:
+    def runtime_build(self) -> _RuntimeBuild | None:
         """Return how the runtime builds the models of the default when a call leaves the field out, None for none.
 
         A model whose defaults ``build_default_values`` writes as the values that build them gives none: the values

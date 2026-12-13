@@ -2136,6 +2136,7 @@ class DataModelFieldBase(_BaseModel)
     def needs_annotated_import(self) -> bool
     @property
     def has_default_factory(self) -> bool
+    def runtime_build(self) -> _RuntimeBuild | None
     @property
     def fall_back_to_nullable(self) -> bool
     @property
@@ -2361,6 +2362,8 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase)
     @property
     @override
     def field(self) -> str | None
+    @override
+    def runtime_build(self) -> _RuntimeBuild | None
     @property
     @override
     def type_hint(self) -> str
@@ -2661,6 +2664,8 @@ class DataModelField(_PydanticBaseDataModelField)
     PATTERN_NEEDS_HOLDER_ENGINE = staticmethod(_pattern_needs_holder_engine)
     constraints: Optional[Constraints] = None
     can_have_extra_keys: ClassVar[bool] = False
+    @override
+    def runtime_build(self) -> _RuntimeBuild | None
     @property
     @override
     def dropped_constraints_warning(self) -> str | None
@@ -6043,6 +6048,12 @@ SetItemHash: TypeAlias = Literal['value', 'identity', 'never', 'alias']
 class _RenderedDataModelField
     def __init__(self, field: DataModelFieldBase, docstring: str) -> None
     def __getattr__(self, name: str) -> Any
+# named by the signature of datamodel_code_generator.model.base.DataModelFieldBase
+@final
+@record(eq=False)
+class _RuntimeBuild
+    data_type: DataType
+    names: Literal['validation-input', 'encoded']
 # named by the signature of datamodel_code_generator.model.base.c3_merge
 _T = TypeVar('_T')
 # named by the signature of datamodel_code_generator.model.base.host_identifiers

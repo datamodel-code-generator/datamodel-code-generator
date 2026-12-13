@@ -889,7 +889,7 @@ class DataModelField(_PydanticBaseDataModelField):
     _PYDANTIC_EXTRA_PLAIN_ANNOTATION_KEY: ClassVar[str] = "pydantic_extra_plain_annotation"
 
     @override
-    def _runtime_build(self) -> _RuntimeBuild | None:
+    def runtime_build(self) -> _RuntimeBuild | None:
         """Return the build of a default Pydantic validates (``validate_default``), read as Pydantic's input."""
         if self.extras.get("validate_default") is True and not self.has_default_factory:
             return _RuntimeBuild(self.data_type, "validation-input")

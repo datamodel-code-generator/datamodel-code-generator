@@ -45,7 +45,6 @@ if TYPE_CHECKING:
         _ArrayValue,
         _DefaultConstruction,
         _DefaultWalker,
-        _RuntimeBuild,
     )
     from datamodel_code_generator.types import DataType, DataTypeManager
 
@@ -228,7 +227,7 @@ class PydanticValidation(_ReadingBySoleMember):
 @final
 @record(eq=False)
 class RuntimeConstruction(_ReadingBySoleMember):
-    """What the runtime builds of a default when a call leaves its field out (``DataModelFieldBase._runtime_build``).
+    """What the runtime builds of a default when a call leaves its field out (``DataModelFieldBase.runtime_build``).
 
     Pydantic builds it where it validates the default (``validate_default``), msgspec where a factory converts it
     (``convert``). An object for an object model is the build of that model (``_BuiltModel``) with the fields its keys
@@ -267,18 +266,6 @@ class RuntimeConstruction(_ReadingBySoleMember):
     def leaf_value(self, node: DataType, value: object, holder: DataModel) -> object:
         """Return the value: a leaf builds no model."""
         return value
-
-
-class RuntimeBuildHost(Protocol):
-    """A field as ``build_default_values`` asks it what the runtime builds of its default."""
-
-    def _runtime_build(self) -> _RuntimeBuild | None:
-        """Return how the runtime builds the models of the default when a call leaves the field out, None for none."""
-
-
-def runtime_build_of(field: RuntimeBuildHost) -> _RuntimeBuild | None:
-    """Return how the runtime builds the models of a field's default when a call leaves the field out, None for none."""
-    return field._runtime_build()
 
 
 def deserialized_value(recipe: DefaultValueRecipe, constructor_import: Import | None, value: object) -> object | None:
