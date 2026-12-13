@@ -3656,7 +3656,8 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
         By the name of each field the class body does not declare that the class holds once the library has built it
         (``none`` for ``None``, ``object`` for any other value) in a regime the target admits
         (``_inherited_attribute_regimes``), a declaration kept as the attribute being an ``object``, and each slot the
-        class holds for a field of its bases (``_inherited_slot_bindings``).
+        class holds for a field of its bases (``_inherited_slot_bindings``). The detection of a quoted alias that a class
+        reads (``write_aliases_read_by_class_namespaces_after_their_classes``) reads these as the namespace of a base.
         """
         return _merged_bindings(
             *(
