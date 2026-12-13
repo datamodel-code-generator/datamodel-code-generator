@@ -1267,7 +1267,10 @@ class DataModelField(_PydanticBaseDataModelField):
         return alias != self.name or self._alias_generator_renames(alias)
 
     def _bundle_json_schema_extra(self, args: _FieldArguments, checks: Mapping[str, Kwarg]) -> None:
-        """Move the arguments ``Field()`` does not take into ``json_schema_extra``, and the taken ``checks`` by key."""
+        """Move the arguments ``Field()`` does not take into ``json_schema_extra``, and the taken ``checks`` by key.
+
+        A key the schema already gives ``json_schema_extra`` keeps its value, as Pydantic applies that after the check.
+        """
         extra_field_keys = tuple(
             k
             for k in args.names()
@@ -1275,10 +1278,11 @@ class DataModelField(_PydanticBaseDataModelField):
             and (k != "deprecated" or not model_target_meets(self.parent, "pydantic.field_deprecated"))
         )
         existing = args.entry("json_schema_extra")
+        explicit = existing.value if existing is not None and isinstance(existing.value, dict) else {}
         json_schema_extra = {
-            **((existing.value if existing is not None else None) or {}),  # ty: ignore[invalid-argument-type]
+            **explicit,
             **{k: args.get(k) for k in extra_field_keys},
-            **{key: check.value for key, check in checks.items()},
+            **{key: check.value for key, check in checks.items() if key not in explicit},
         }
         if json_schema_extra:
             moved = [*(cast("Kwarg", args.take(key)) for key in extra_field_keys), *checks.values()]

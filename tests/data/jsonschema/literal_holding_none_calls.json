@@ -18,6 +18,7 @@
           "type": "string",
           "maxLength": 10,
           "x-display": "Status",
+          "json_schema_extra": {"maxLength": 8},
           "x-python-type": "typing.Literal['new', 'done', None]"
         },
         "stage": {"$ref": "#/$defs/Stage"},

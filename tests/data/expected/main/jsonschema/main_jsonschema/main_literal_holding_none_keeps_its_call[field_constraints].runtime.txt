@@ -4,7 +4,7 @@ ticket.points 3: rejected
 ticket.code 'bb': rejected
 ticket.prio 3: rejected
 bug.severity 4: rejected
-Ticket(*, title: Annotated[str, MinLen(min_length=1)], status: Literal['new', 'done', None], stage: literal_holding_none_calls.Stage, points: Literal[2, 4, 8, None], code: Annotated[Literal['ab', 'ac', None], MaxLen(max_length=2), _PydanticGeneralMetadata(pattern='^a')], note: Annotated[str | None, MaxLen(max_length=20)] = None, prio: Annotated[Literal[1, 2, None] | None, Ge(ge=1)] = None) -> None
+Ticket(*, title, status, stage, points, code, note=None, prio=None)
 {
   "$defs": {
     "Bug": {

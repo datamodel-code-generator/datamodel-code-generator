@@ -23,9 +23,9 @@ class Ticket(BaseModel):
     status: Literal['new', 'done', None] = Field(
         ...,
         json_schema_extra={
+            'maxLength': 8,
             'x-display': 'Status',
             'x-python-type': "typing.Literal['new', 'done', None]",
-            'maxLength': 10,
         },
     )
     stage: Stage

@@ -4,7 +4,7 @@ ticket.points 3: rejected
 ticket.code 'bb': rejected
 ticket.prio 3: rejected
 bug.severity 4: rejected
-Ticket(stage: 'Stage', title: 'str', status: "Literal['new', 'done', None]", points: 'Literal[2, 4, 8, None]', code: "Literal['ab', 'ac', None]", note: 'str | None', prio: 'Literal[1, 2, None] | None') -> None
+Ticket(stage, title, status, points, code, note, prio)
 positional: {"code": "ac", "note": "n", "points": 4, "prio": 1, "stage": "review", "status": "done", "title": "T"}
 {
   "$defs": {
