@@ -415,11 +415,48 @@ _OWN_MODEL_ROOTS = (
             ["--use-default"],
             (*_OWN_MODEL_ROOTS, ("catalog", "Category")),
             id="base-model-use-default",
+            marks=pytest.mark.cli_doc(
+                options=["--use-default"],
+                option_description="""Use default values from schema in generated models.
+
+A required field whose object default would build its own model again keeps the default as its JSON value, so the
+model builds without the field.""",
+                input_schema="openapi/model_defaults_building_their_own_model.yaml",
+                cli_args=[
+                    "--output-model-type",
+                    "pydantic_v2.BaseModel",
+                    "--disable-timestamp",
+                    "--formatters",
+                    "builtin",
+                    "--use-default",
+                ],
+                golden_output="main/deserialize_model_defaults/defaults_building_their_own_model[base-model-use-default].tree",
+            ),
         ),
         pytest.param("pydantic_v2.dataclass", [], _OWN_MODEL_ROOTS, id="pydantic-dataclass"),
         pytest.param("msgspec.Struct", [], _OWN_MODEL_ROOTS, id="msgspec"),
         pytest.param(
-            "msgspec.Struct", ["--use-default"], (*_OWN_MODEL_ROOTS, ("catalog", "Category")), id="msgspec-use-default"
+            "msgspec.Struct",
+            ["--use-default"],
+            (*_OWN_MODEL_ROOTS, ("catalog", "Category")),
+            id="msgspec-use-default",
+            marks=pytest.mark.cli_doc(
+                options=["--use-default"],
+                option_description="""Use default values from schema in generated models.
+
+A required field whose object default would build its own model again keeps the default as its JSON value, so the
+model builds without the field.""",
+                input_schema="openapi/model_defaults_building_their_own_model.yaml",
+                cli_args=[
+                    "--output-model-type",
+                    "msgspec.Struct",
+                    "--disable-timestamp",
+                    "--formatters",
+                    "builtin",
+                    "--use-default",
+                ],
+                golden_output="main/deserialize_model_defaults/defaults_building_their_own_model[msgspec-use-default].tree",
+            ),
         ),
     ],
 )

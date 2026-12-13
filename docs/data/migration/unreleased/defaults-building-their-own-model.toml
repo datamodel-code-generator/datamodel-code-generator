@@ -27,3 +27,14 @@ covers = [
     "main/deserialize_model_defaults/deserialize_model_default_values_leave_other_output_types[pydantic_v2.dataclass].model.py",
     "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_model_defaults_building_their_own_model.yaml].txt",
 ]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/model_instances_in_defaults.json",
+    "tests/data/jsonschema/model_instances_in_defaults_cycles.json",
+    "tests/data/jsonschema/model_instances_in_defaults_init_excluded.json",
+    "tests/data/openapi/model_defaults_building_their_own_model.yaml",
+]
+backends = ["msgspec.Struct", "pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["default"]
