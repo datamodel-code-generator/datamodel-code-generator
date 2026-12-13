@@ -352,7 +352,8 @@ class _DataclassConstruction(_DefaultConstruction):
         of an ``init=False`` field too, and so builds the state of each ``_BuiltModel`` the field's written value holds
         (``written``, by field ``id``), at any depth. A walk from each of ``holders`` with no field set takes the
         states; a field whose state and one it builds are of one component builds its state again without end. A call
-        that sets the field that would close the cycle builds another state, which ends.
+        that sets the field that would close the cycle builds another state, which ends. A required field's default is
+        not written (unless ``--use-default`` keeps it), so it builds nothing.
         """
         built: dict[_ConstructionState, tuple[tuple[int, _ConstructionState], ...]] = {}
 
@@ -361,7 +362,9 @@ class _DataclassConstruction(_DefaultConstruction):
             built[state] = edges = tuple(
                 (id(field), (part.model, frozenset(id(argument) for argument, _ in part.arguments)))
                 for field in get_effective_fields(model)
-                if id(field) not in given and (value := written.get(id(field))) is not None
+                if id(field) not in given
+                and not requires_value(field)
+                and (value := written.get(id(field))) is not None
                 for part in _default_parts(value)
                 if isinstance(part, _BuiltModel)
             )

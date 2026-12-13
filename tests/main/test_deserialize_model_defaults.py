@@ -30,7 +30,10 @@ COMMON_ARGS = ["--output-model-type", "dataclasses.dataclass", "--disable-timest
 
 
 def _shape(value: object) -> str:
-    """Return what a default holds at every depth: the class of each dataclass, ``dict`` for an object left as it is."""
+    """Return what a default holds at every depth: the class of each dataclass, ``dict`` for an object left as it is.
+
+    A field with no default that ``__init__`` does not set (``init=False``) shows as ``<unset>``.
+    """
     match value:
         case list() | tuple():
             opening, closing = "[]" if isinstance(value, list) else "()"
@@ -38,7 +41,7 @@ def _shape(value: object) -> str:
         case dict():
             return f"dict({', '.join(f'{key}={_shape(item)}' for key, item in value.items())})"
     if is_dataclass(value) and not isinstance(value, type):
-        items = (f"{field.name}={_shape(getattr(value, field.name))}" for field in fields(value))
+        items = (f"{field.name}={_shape(getattr(value, field.name, '<unset>'))}" for field in fields(value))
         return f"{type(value).__name__}({', '.join(items)})"
     return repr(value)
 
@@ -308,6 +311,12 @@ _INIT_EXCLUDED: tuple[Path, InputFileTypeLiteral, str] = (
     "Order",
 )
 """An input of models whose ``init: false`` object defaults build them again, beside ones whose defaults end."""
+_INIT_EXCLUDED_REQUIRED: tuple[Path, InputFileTypeLiteral, str] = (
+    JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults_init_excluded_required.json",
+    "jsonschema",
+    "B",
+)
+"""An input whose required ``init: false`` field holds a default that is dropped, beside a field of ``B`` holding ``A``."""
 _READ_INIT = ["--field-extra-keys", "init"]
 """The options that read ``init: false`` into ``field(init=False)``."""
 
@@ -357,6 +366,8 @@ the default as its JSON value.""",
             [*_READ_INIT, "--use-default-factory-for-optional-nested-models"],
             id="released-init-excluded-objects-nested-factory",
         ),
+        pytest.param(_INIT_EXCLUDED_REQUIRED, _READ_INIT, id="released-init-excluded-required"),
+        pytest.param(_INIT_EXCLUDED_REQUIRED, [*_READ_INIT, "--use-default"], id="use-default-init-excluded-required"),
     ],
 )
 def test_deserialize_model_default_values_of_models_holding_themselves(
