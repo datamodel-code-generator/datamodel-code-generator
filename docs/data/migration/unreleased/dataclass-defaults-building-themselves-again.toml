@@ -1,12 +1,12 @@
 [[change]]
 id = "dataclass-defaults-building-themselves-again"
-category = "crash-fix"
+category = "default-fix"
 title = "Dataclass defaults that build their own model again no longer recurse"
 summary = "A dataclass whose init=False field has an object default that builds the model again, directly or through other models, raised RecursionError when constructed. Such a default is now written as its JSON value, the same as an init=True field's default on a cycle. Every field on the cycle is written so, an init=True field such as B.a included, which only changes in modules where constructing the model never ended on 0.111.0. A default whose call sets the field that would close the cycle still builds the model."
 refs = ["#7836"]
 decision = ["#7836"]
 kind = "default-output"
-action = "none"
+action = "review"
 source = "release-note"
 affects = { output_model_types = ["dataclasses.dataclass"], options = ["--field-extra-keys"] }
 covers = [
@@ -22,3 +22,10 @@ covers = [
 input = ["tests/data/jsonschema/model_instances_in_defaults_init_excluded.json"]
 backends = ["dataclasses.dataclass"]
 options = [["--field-extra-keys", "init"]]
+aspects = ["default"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/model_instances_in_defaults_init_excluded.json"]
+backends = ["dataclasses.dataclass"]
+options = [["--disable-timestamp", "--formatters", "builtin", "--field-extra-keys", "init"]]
+aspects = ["default"]
