@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Any, Literal, overload
@@ -46,7 +45,7 @@ class DefaultResource:
     def create_thing(
         self,
         *,
-        body: models.Thing | Mapping[str, object],
+        body: models.Thing,
         pointer: UNSET = UNSET,
         fixed: UNSET = UNSET,
         choice: UNSET = UNSET,
@@ -71,7 +70,7 @@ class DefaultResource:
     def create_thing(
         self,
         *,
-        body: models.Thing | Mapping[str, object] | UNSET = UNSET,
+        body: models.Thing | UNSET = UNSET,
         pointer: dict[str, Any] | UNSET = UNSET,
         fixed: dict[str, str] | UNSET = UNSET,
         choice: models.Choice | UNSET = UNSET,
@@ -105,7 +104,7 @@ class DefaultWithResponse:
     def create_thing(
         self,
         *,
-        body: models.Thing | Mapping[str, object],
+        body: models.Thing,
         pointer: UNSET = UNSET,
         fixed: UNSET = UNSET,
         choice: UNSET = UNSET,
@@ -130,7 +129,7 @@ class DefaultWithResponse:
     def create_thing(
         self,
         *,
-        body: models.Thing | Mapping[str, object] | UNSET = UNSET,
+        body: models.Thing | UNSET = UNSET,
         pointer: dict[str, Any] | UNSET = UNSET,
         fixed: dict[str, str] | UNSET = UNSET,
         choice: models.Choice | UNSET = UNSET,
@@ -164,7 +163,7 @@ class DefaultWithRawResponse:
     def create_thing(
         self,
         *,
-        body: models.Thing | Mapping[str, object],
+        body: models.Thing,
         pointer: UNSET = UNSET,
         fixed: UNSET = UNSET,
         choice: UNSET = UNSET,
@@ -189,7 +188,7 @@ class DefaultWithRawResponse:
     def create_thing(
         self,
         *,
-        body: models.Thing | Mapping[str, object] | UNSET = UNSET,
+        body: models.Thing | UNSET = UNSET,
         pointer: dict[str, Any] | UNSET = UNSET,
         fixed: dict[str, str] | UNSET = UNSET,
         choice: models.Choice | UNSET = UNSET,
@@ -223,7 +222,7 @@ class DefaultWithStreamingResponse:
     def create_thing(
         self,
         *,
-        body: models.Thing | Mapping[str, object],
+        body: models.Thing,
         pointer: UNSET = UNSET,
         fixed: UNSET = UNSET,
         choice: UNSET = UNSET,
@@ -248,7 +247,7 @@ class DefaultWithStreamingResponse:
     def create_thing(
         self,
         *,
-        body: models.Thing | Mapping[str, object] | UNSET = UNSET,
+        body: models.Thing | UNSET = UNSET,
         pointer: dict[str, Any] | UNSET = UNSET,
         fixed: dict[str, str] | UNSET = UNSET,
         choice: models.Choice | UNSET = UNSET,

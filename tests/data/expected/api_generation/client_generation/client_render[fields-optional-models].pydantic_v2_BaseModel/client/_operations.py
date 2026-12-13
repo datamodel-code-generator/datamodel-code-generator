@@ -56,10 +56,7 @@ OPERATION_0: Final[OperationPlan[CreatePetResponse]] = OperationPlan(
     body=RequestBody(
         media=(
             BodyMedia(
-                media_type='application/json',
-                kind='json',
-                mapping=True,
-                codec=model_bindings.codec_1,
+                media_type='application/json', kind='json', codec=model_bindings.codec_1
             ),
             BodyMedia(
                 media_type='application/x-www-form-urlencoded',
@@ -114,10 +111,7 @@ OPERATION_1: Final[OperationPlan[UpdatePetResponse]] = OperationPlan(
     body=RequestBody(
         media=(
             BodyMedia(
-                media_type='application/json',
-                kind='json',
-                mapping=True,
-                codec=model_bindings.codec_5,
+                media_type='application/json', kind='json', codec=model_bindings.codec_5
             ),
         ),
         default='application/json',
@@ -155,10 +149,7 @@ OPERATION_2: Final[OperationPlan[LogVisitResponse]] = OperationPlan(
     body=RequestBody(
         media=(
             BodyMedia(
-                media_type='application/json',
-                kind='json',
-                mapping=True,
-                codec=model_bindings.codec_7,
+                media_type='application/json', kind='json', codec=model_bindings.codec_7
             ),
             BodyMedia(media_type='text/plain', kind='text'),
         ),
@@ -197,10 +188,7 @@ OPERATION_3: Final[OperationPlan[SetOwnerResponse]] = OperationPlan(
     body=RequestBody(
         media=(
             BodyMedia(
-                media_type='application/json',
-                kind='json',
-                mapping=True,
-                codec=model_bindings.codec_9,
+                media_type='application/json', kind='json', codec=model_bindings.codec_9
             ),
         ),
         default='application/json',
@@ -219,7 +207,6 @@ OPERATION_4: Final[OperationPlan[CreateOwnerResponse]] = OperationPlan(
                 media_type='application/json',
                 kind='json',
                 null=True,
-                mapping=True,
                 codec=model_bindings.codec_10,
             ),
         ),
@@ -261,7 +248,6 @@ OPERATION_5: Final[OperationPlan[PutLabelsResponse]] = OperationPlan(
             BodyMedia(
                 media_type='application/json',
                 kind='json',
-                mapping=True,
                 codec=model_bindings.codec_12,
             ),
         ),
@@ -337,7 +323,6 @@ OPERATION_7: Final[OperationPlan[ReplacePetResponse]] = OperationPlan(
             BodyMedia(
                 media_type='application/json',
                 kind='json',
-                mapping=True,
                 codec=model_bindings.codec_15,
             ),
         ),

@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal
@@ -50,7 +49,7 @@ class DefaultResource:
     def put_plain(
         self,
         *,
-        body: models.NullObj | Mapping[str, object],
+        body: models.NullObj,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -70,7 +69,7 @@ class DefaultResource:
     def put_wrap(
         self,
         *,
-        body: models.WrapNullable | Mapping[str, object],
+        body: models.WrapNullable,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -90,7 +89,7 @@ class DefaultResource:
     def put_wrap_nullable(
         self,
         *,
-        body: models.WrapNullable | Mapping[str, object] | None,
+        body: models.WrapNullable | None,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -135,7 +134,7 @@ class DefaultWithResponse:
     def put_plain(
         self,
         *,
-        body: models.NullObj | Mapping[str, object],
+        body: models.NullObj,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -155,7 +154,7 @@ class DefaultWithResponse:
     def put_wrap(
         self,
         *,
-        body: models.WrapNullable | Mapping[str, object],
+        body: models.WrapNullable,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -175,7 +174,7 @@ class DefaultWithResponse:
     def put_wrap_nullable(
         self,
         *,
-        body: models.WrapNullable | Mapping[str, object] | None,
+        body: models.WrapNullable | None,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -220,7 +219,7 @@ class DefaultWithRawResponse:
     def put_plain(
         self,
         *,
-        body: models.NullObj | Mapping[str, object],
+        body: models.NullObj,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -240,7 +239,7 @@ class DefaultWithRawResponse:
     def put_wrap(
         self,
         *,
-        body: models.WrapNullable | Mapping[str, object],
+        body: models.WrapNullable,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -260,7 +259,7 @@ class DefaultWithRawResponse:
     def put_wrap_nullable(
         self,
         *,
-        body: models.WrapNullable | Mapping[str, object] | None,
+        body: models.WrapNullable | None,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -305,7 +304,7 @@ class DefaultWithStreamingResponse:
     def put_plain(
         self,
         *,
-        body: models.NullObj | Mapping[str, object],
+        body: models.NullObj,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -325,7 +324,7 @@ class DefaultWithStreamingResponse:
     def put_wrap(
         self,
         *,
-        body: models.WrapNullable | Mapping[str, object],
+        body: models.WrapNullable,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -345,7 +344,7 @@ class DefaultWithStreamingResponse:
     def put_wrap_nullable(
         self,
         *,
-        body: models.WrapNullable | Mapping[str, object] | None,
+        body: models.WrapNullable | None,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,

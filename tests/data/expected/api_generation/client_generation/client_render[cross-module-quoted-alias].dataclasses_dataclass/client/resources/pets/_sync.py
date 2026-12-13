@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal, overload
@@ -46,7 +45,7 @@ class PetsResource:
     def post_pet(
         self,
         *,
-        body: a.PetRef | Mapping[str, object],
+        body: a.PetRef,
         name: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
@@ -75,7 +74,7 @@ class PetsResource:
     def post_pet(
         self,
         *,
-        body: a.PetRef | Mapping[str, object] | UNSET = UNSET,
+        body: a.PetRef | UNSET = UNSET,
         name: str | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
@@ -107,7 +106,7 @@ class PetsWithResponse:
     def post_pet(
         self,
         *,
-        body: a.PetRef | Mapping[str, object],
+        body: a.PetRef,
         name: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
@@ -136,7 +135,7 @@ class PetsWithResponse:
     def post_pet(
         self,
         *,
-        body: a.PetRef | Mapping[str, object] | UNSET = UNSET,
+        body: a.PetRef | UNSET = UNSET,
         name: str | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
@@ -168,7 +167,7 @@ class PetsWithRawResponse:
     def post_pet(
         self,
         *,
-        body: a.PetRef | Mapping[str, object],
+        body: a.PetRef,
         name: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
@@ -197,7 +196,7 @@ class PetsWithRawResponse:
     def post_pet(
         self,
         *,
-        body: a.PetRef | Mapping[str, object] | UNSET = UNSET,
+        body: a.PetRef | UNSET = UNSET,
         name: str | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
@@ -229,7 +228,7 @@ class PetsWithStreamingResponse:
     def post_pet(
         self,
         *,
-        body: a.PetRef | Mapping[str, object],
+        body: a.PetRef,
         name: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
@@ -258,7 +257,7 @@ class PetsWithStreamingResponse:
     def post_pet(
         self,
         *,
-        body: a.PetRef | Mapping[str, object] | UNSET = UNSET,
+        body: a.PetRef | UNSET = UNSET,
         name: str | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,

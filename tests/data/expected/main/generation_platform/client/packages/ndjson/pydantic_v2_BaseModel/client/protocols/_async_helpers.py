@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from functools import cached_property
 from typing import Literal
 
@@ -161,7 +160,7 @@ class AsyncSearchAllNdjson:
     async def open(
         self,
         *,
-        body: models.SearchQuery | Mapping[str, object],
+        body: models.SearchQuery,
         media_type: Literal['application/json'] | None = None,
         stream_options: StreamOptions | None = None,
         options: RequestOptions | None = None,

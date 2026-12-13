@@ -21,7 +21,6 @@ from ...options import UNSET, RequestOptions
 from .photos._sync import PetsPhotosResource
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
     from contextlib import AbstractContextManager
 
     import models
@@ -92,7 +91,7 @@ class PetsResource:
     def create_pet(
         self,
         *,
-        body: models.NewPet | Mapping[str, object],
+        body: models.NewPet,
         media_type: Literal["application/json"],
         response_media_type: Literal["application/json"] | None = None,
         options: RequestOptions | None = None,
@@ -109,7 +108,7 @@ class PetsResource:
     def create_pet(
         self,
         *,
-        body: models.NewPet | Mapping[str, object] | models.PetsPostRequest,
+        body: models.NewPet | models.PetsPostRequest,
         media_type: Literal["application/json", "text/plain"] | None = None,
         response_media_type: Literal["application/json"] | None = None,
         options: RequestOptions | None = None,
@@ -266,7 +265,7 @@ class PetsWithResponse:
     def create_pet(
         self,
         *,
-        body: models.NewPet | Mapping[str, object],
+        body: models.NewPet,
         media_type: Literal["application/json"],
         response_media_type: Literal["application/json"] | None = None,
         options: RequestOptions | None = None,
@@ -283,7 +282,7 @@ class PetsWithResponse:
     def create_pet(
         self,
         *,
-        body: models.NewPet | Mapping[str, object] | models.PetsPostRequest,
+        body: models.NewPet | models.PetsPostRequest,
         media_type: Literal["application/json", "text/plain"] | None = None,
         response_media_type: Literal["application/json"] | None = None,
         options: RequestOptions | None = None,
@@ -440,7 +439,7 @@ class PetsWithRawResponse:
     def create_pet(
         self,
         *,
-        body: models.NewPet | Mapping[str, object],
+        body: models.NewPet,
         media_type: Literal["application/json"],
         response_media_type: Literal["application/json"] | None = None,
         options: RequestOptions | None = None,
@@ -457,7 +456,7 @@ class PetsWithRawResponse:
     def create_pet(
         self,
         *,
-        body: models.NewPet | Mapping[str, object] | models.PetsPostRequest,
+        body: models.NewPet | models.PetsPostRequest,
         media_type: Literal["application/json", "text/plain"] | None = None,
         response_media_type: Literal["application/json"] | None = None,
         options: RequestOptions | None = None,
@@ -590,7 +589,7 @@ class PetsWithStreamingResponse:
     def create_pet(
         self,
         *,
-        body: models.NewPet | Mapping[str, object],
+        body: models.NewPet,
         media_type: Literal["application/json"],
         response_media_type: Literal["application/json"] | None = None,
         options: RequestOptions | None = None,
@@ -607,7 +606,7 @@ class PetsWithStreamingResponse:
     def create_pet(
         self,
         *,
-        body: models.NewPet | Mapping[str, object] | models.PetsPostRequest,
+        body: models.NewPet | models.PetsPostRequest,
         media_type: Literal["application/json", "text/plain"] | None = None,
         response_media_type: Literal["application/json"] | None = None,
         options: RequestOptions | None = None,

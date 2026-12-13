@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from functools import cached_property
 from typing import Literal
 
@@ -101,7 +100,7 @@ class JobsRunPolling:
     def start(
         self,
         *,
-        body: models.JobRequest | Mapping[str, object],
+        body: models.JobRequest,
         media_type: Literal['application/json'] | None = None,
         poll_options: PollOptions | None = None,
         options: RequestOptions | None = None,
@@ -145,7 +144,7 @@ class JobsInlinePolling:
     def start(
         self,
         *,
-        body: models.JobRequest | Mapping[str, object],
+        body: models.JobRequest,
         media_type: Literal['application/json'] | None = None,
         poll_options: PollOptions | None = None,
         options: RequestOptions | None = None,
@@ -189,7 +188,7 @@ class JobsReportPolling:
     def start(
         self,
         *,
-        body: models.JobRequest | Mapping[str, object],
+        body: models.JobRequest,
         media_type: Literal['application/json'] | None = None,
         poll_options: PollOptions | None = None,
         options: RequestOptions | None = None,
@@ -325,7 +324,7 @@ class JobsTrackedPolling:
     def start(
         self,
         *,
-        body: models.JobRequest | Mapping[str, object],
+        body: models.JobRequest,
         media_type: Literal['application/json'] | None = None,
         poll_options: PollOptions | None = None,
         options: RequestOptions | None = None,

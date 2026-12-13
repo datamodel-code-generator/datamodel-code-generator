@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from functools import cached_property
 from typing import Literal
 
@@ -261,7 +260,7 @@ class AsyncSearchesTicksSse:
         self,
         *,
         criteria: dict[str, str] | UNSET = UNSET,
-        body: models.FeedQuery | Mapping[str, object],
+        body: models.FeedQuery,
         media_type: Literal['application/json'] | None = None,
         stream_options: StreamOptions | None = None,
         options: RequestOptions | None = None,
@@ -282,7 +281,7 @@ class AsyncSearchesTicksSse:
         state: JSONValue,
         *,
         criteria: dict[str, str] | UNSET = UNSET,
-        body: models.FeedQuery | Mapping[str, object],
+        body: models.FeedQuery,
         media_type: Literal['application/json'] | None = None,
         stream_options: StreamOptions | None = None,
         options: RequestOptions | None = None,
@@ -312,7 +311,7 @@ class AsyncFeedLiveSse:
         self,
         *,
         Last_Event_ID: str | UNSET = UNSET,
-        body: models.FeedQuery | Mapping[str, object],
+        body: models.FeedQuery,
         media_type: Literal['application/json'] | None = None,
         stream_options: StreamOptions | None = None,
         options: RequestOptions | None = None,
@@ -333,7 +332,7 @@ class AsyncFeedLiveSse:
         state: JSONValue,
         *,
         Last_Event_ID: str | UNSET = UNSET,
-        body: models.FeedQuery | Mapping[str, object],
+        body: models.FeedQuery,
         media_type: Literal['application/json'] | None = None,
         stream_options: StreamOptions | None = None,
         options: RequestOptions | None = None,
@@ -570,7 +569,7 @@ class AsyncFeedTicksSse:
         self,
         *,
         Last_Event_ID: str | UNSET = UNSET,
-        body: models.FeedQuery | Mapping[str, object],
+        body: models.FeedQuery,
         media_type: Literal['application/json'] | None = None,
         stream_options: StreamOptions | None = None,
         options: RequestOptions | None = None,
@@ -591,7 +590,7 @@ class AsyncFeedTicksSse:
         state: JSONValue,
         *,
         Last_Event_ID: str | UNSET = UNSET,
-        body: models.FeedQuery | Mapping[str, object],
+        body: models.FeedQuery,
         media_type: Literal['application/json'] | None = None,
         stream_options: StreamOptions | None = None,
         options: RequestOptions | None = None,
@@ -903,7 +902,7 @@ class AsyncSearchesKeyedSse:
         self,
         *,
         criteria: dict[str, str] | UNSET = UNSET,
-        body: models.FeedQuery | Mapping[str, object],
+        body: models.FeedQuery,
         media_type: Literal['application/json'] | None = None,
         stream_options: StreamOptions | None = None,
         options: RequestOptions | None = None,
@@ -924,7 +923,7 @@ class AsyncSearchesKeyedSse:
         state: JSONValue,
         *,
         criteria: dict[str, str] | UNSET = UNSET,
-        body: models.FeedQuery | Mapping[str, object],
+        body: models.FeedQuery,
         media_type: Literal['application/json'] | None = None,
         stream_options: StreamOptions | None = None,
         options: RequestOptions | None = None,
