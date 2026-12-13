@@ -10,14 +10,20 @@ action = "review"
 source = "release-note"
 affects = { output_model_types = ["dataclasses.dataclass"], options = ["--field-extra-keys"] }
 covers = [
+    "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[model-init-excluded-objects-without-init].defaults.txt",
+    "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[model-init-excluded-objects-without-init].py",
     "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[model-init-excluded-objects].defaults.txt",
     "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[model-init-excluded-objects].py",
+    "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[released-init-excluded-objects-init-false-unwritten].py",
     "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[released-init-excluded-objects-nested-factory].py",
     "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[released-init-excluded-objects-nested-factory~62ccb910].defaults.txt",
+    "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[released-init-excluded-objects-without-init].defaults.txt",
+    "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[released-init-excluded-objects-without-init].py",
     "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[released-init-excluded-objects].defaults.txt",
     "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[released-init-excluded-objects].py",
     "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[released-init-excluded-required].defaults.txt",
     "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[released-init-excluded-required].py",
+    "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[released-init-excl~9d5b232c.defaults.txt",
     "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[use-default-init-excluded-required].defaults.txt",
     "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[use-default-init-excluded-required].py",
 ]

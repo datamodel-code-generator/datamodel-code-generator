@@ -32,7 +32,8 @@ COMMON_ARGS = ["--output-model-type", "dataclasses.dataclass", "--disable-timest
 def _shape(value: object) -> str:
     """Return what a default holds at every depth: the class of each dataclass, ``dict`` for an object left as it is.
 
-    A field with no default that ``__init__`` does not set (``init=False``) shows as ``<unset>``.
+    A field with no default that ``__init__`` does not set (``init=False``), or that no ``__init__`` sets (a class
+    decorated with ``init=False``), shows as ``<unset>``.
     """
     match value:
         case list() | tuple():
@@ -48,7 +49,7 @@ def _shape(value: object) -> str:
 
 def _defaults(instance: DataclassInstance) -> str:
     """Return the shape of each field of a dataclass built without arguments, a line each."""
-    return "".join(f"{field.name}: {_shape(getattr(instance, field.name))}\n" for field in fields(instance))
+    return "".join(f"{field.name}: {_shape(getattr(instance, field.name, '<unset>'))}\n" for field in fields(instance))
 
 
 @pytest.mark.cli_doc(
@@ -319,6 +320,8 @@ _INIT_EXCLUDED_REQUIRED: tuple[Path, InputFileTypeLiteral, str] = (
 """An input whose required ``init: false`` field holds a default the renderer drops, beside ``B.a``."""
 _READ_INIT = ["--field-extra-keys", "init"]
 """The options that read ``init: false`` into ``field(init=False)``."""
+_NO_INIT = ["--dataclass-arguments", '{"init": false}']
+"""The options that set ``init=False`` for the decorator; it writes it under ``--keep-false-dataclass-arguments``."""
 
 
 @pytest.mark.parametrize(
@@ -368,6 +371,19 @@ the default as its JSON value.""",
         ),
         pytest.param(_INIT_EXCLUDED_REQUIRED, _READ_INIT, id="released-init-excluded-required"),
         pytest.param(_INIT_EXCLUDED_REQUIRED, [*_READ_INIT, "--use-default"], id="use-default-init-excluded-required"),
+        pytest.param(
+            _INIT_EXCLUDED,
+            [*_READ_INIT, *_NO_INIT, "--keep-false-dataclass-arguments"],
+            id="released-init-excluded-objects-without-init",
+        ),
+        pytest.param(
+            _INIT_EXCLUDED,
+            [*_READ_INIT, *_NO_INIT, "--keep-false-dataclass-arguments", "--deserialize-default-values", "model"],
+            id="model-init-excluded-objects-without-init",
+        ),
+        pytest.param(
+            _INIT_EXCLUDED, [*_READ_INIT, *_NO_INIT], id="released-init-excluded-objects-init-false-unwritten"
+        ),
     ],
 )
 def test_deserialize_model_default_values_of_models_holding_themselves(
@@ -377,8 +393,9 @@ def test_deserialize_model_default_values_of_models_holding_themselves(
 
     It holds itself directly, through another model, or through the factory of an ``init=False`` field, which
     ``__init__`` runs too: an object default on such a cycle is written as its JSON value, even one the released row
-    builds, unless the call it builds sets the field that would close the cycle. A field whose nested model's factory
-    such a cycle drops
+    builds, unless the call it builds sets the field that would close the cycle. A class whose decorator writes
+    ``init=False`` has no ``__init__`` to run a factory, so its defaults are written as released. A field whose nested
+    model's factory such a cycle drops
     (``--use-default-factory-for-optional-nested-models``) has no default, so an object that does not set it builds
     nothing, with ``model`` or without.
     """

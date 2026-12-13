@@ -352,16 +352,19 @@ class _DataclassConstruction(_DefaultConstruction):
         of an ``init=False`` field too, and so builds the state of each ``_BuiltModel`` the field's written value holds
         (``written``, by field ``id``), at any depth. A walk from each of ``holders`` with no field set takes the
         states; a field whose state and one it builds are of one component builds its state again without end. A call
-        that sets the field that would close the cycle builds another state, which ends. A required field's default is
-        not written (unless ``--use-default`` keeps it), so it builds nothing.
+        that sets the field that would close the cycle builds another state, which ends. It reads what the renderer
+        writes: a required field's default is not written (``requires_value``: unless ``--use-default`` keeps it), so
+        it builds nothing, and a class whose decorator writes ``init=False`` (``written_dataclass_arguments``: with
+        ``--keep-false-dataclass-arguments``) generates no ``__init__``, so building it runs no factory.
         """
         built: dict[_ConstructionState, tuple[tuple[int, _ConstructionState], ...]] = {}
 
         def visit(state: _ConstructionState) -> list[_ConstructionState]:
             model, given = state
+            initialized = get_effective_fields(model) if model.written_dataclass_arguments.get("init", True) else ()
             built[state] = edges = tuple(
                 (id(field), (part.model, frozenset(id(argument) for argument, _ in part.arguments)))
-                for field in get_effective_fields(model)
+                for field in initialized
                 if id(field) not in given
                 and not requires_value(field)
                 and (value := written.get(id(field))) is not None
