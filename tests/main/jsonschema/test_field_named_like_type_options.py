@@ -290,10 +290,11 @@ def test_field_named_like_type_an_alias_quotes_in_another_module(
     ``2`` is tested on Pydantic 2.8.2 and later, where it resolves to the class, so with or without the option that
     reads the input alone every name and the alias stay as 0.111.0 wrote them. Valid data keeps its values.
 
-    Where the field of ``a.Base`` is required and has a description (``base-field-kept``, ``base-field-untrusted-input``),
-    Pydantic keeps its ``FieldInfo`` as the attribute of the base, which a class below it finds first on every release.
-    The input of another module is read only with ``--untrusted-input``, which then moves the alias after ``Event``;
-    without it the output stays as 0.111.0 wrote it, which Pydantic 2.8.2 and 2.10 do not build.
+    Where the field of ``a.Base`` is required and has a description (``base-field-kept`` and
+    ``base-field-untrusted-input``), Pydantic keeps its ``FieldInfo`` as the attribute of the base, which a class below
+    it finds first on every release. The input of another module is read only with ``--untrusted-input``, which then
+    moves the alias after ``Event``; without it the output stays as 0.111.0 wrote it, which Pydantic 2.8.2 and 2.10 do
+    not build.
     """
     run_main_and_assert(
         input_path=input_path,
