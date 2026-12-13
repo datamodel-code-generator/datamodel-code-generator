@@ -13136,17 +13136,19 @@ as `str = 'value'`, not `str | None = 'value'`, unless the schema allows null.
 
         from __future__ import annotations
 
+        from typing import cast
+
         from pydantic import BaseModel
 
 
         class Unit(BaseModel):
             name: str | None = None
-            head: Person | None = {'name': 'lead'}
+            head: Person | None = cast('Person | None', {'name': 'lead'})
 
 
         class Person(BaseModel):
             name: str | None = None
-            unit: Unit | None = {'name': 'team'}
+            unit: Unit | None = cast('Unit | None', {'name': 'team'})
 
 
         Unit.model_rebuild()
@@ -13157,12 +13159,14 @@ as `str = 'value'`, not `str | None = 'value'`, unless the schema allows null.
 
         from __future__ import annotations
 
+        from typing import cast
+
         from pydantic import BaseModel
 
 
         class Category(BaseModel):
             name: str | None = None
-            parent: Category | None = {'name': 'all'}
+            parent: Category | None = cast('Category | None', {'name': 'all'})
 
 
         Category.model_rebuild()
@@ -13173,12 +13177,16 @@ as `str = 'value'`, not `str | None = 'value'`, unless the schema allows null.
 
         from __future__ import annotations
 
+        from typing import cast
+
         from pydantic import BaseModel
 
 
         class MenuItem(BaseModel):
             label: str | None = None
-            submenus: dict[str, MenuItem] | None = {'more': {'label': 'More'}}
+            submenus: dict[str, MenuItem] | None = cast(
+                'dict[str, MenuItem] | None', {'more': {'label': 'More'}}
+            )
 
 
         MenuItem.model_rebuild()
@@ -13205,12 +13213,14 @@ as `str = 'value'`, not `str | None = 'value'`, unless the schema allows null.
 
         from __future__ import annotations
 
+        from typing import cast
+
         from pydantic import BaseModel
 
 
         class Comment(BaseModel):
             text: str | None = None
-            replies: list[Comment] | None = [{'text': 'first'}]
+            replies: list[Comment] | None = cast('list[Comment] | None', [{'text': 'first'}])
 
 
         Comment.model_rebuild()
@@ -13221,12 +13231,14 @@ as `str = 'value'`, not `str | None = 'value'`, unless the schema allows null.
 
         from __future__ import annotations
 
+        from typing import cast
+
         from pydantic import BaseModel, Field
 
 
         class Node(BaseModel):
             name: str | None = None
-            child: Node | None = {'name': 'leaf'}
+            child: Node | None = cast('Node | None', {'name': 'leaf'})
 
 
         class Forest(BaseModel):
