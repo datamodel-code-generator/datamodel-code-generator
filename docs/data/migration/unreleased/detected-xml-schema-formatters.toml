@@ -2,8 +2,8 @@
 id = "detected-xml-schema-formatters"
 category = "notice"
 title = "Detected XML Schema files that now resolve their dependencies can reach the formatter warning"
-summary = "When a local include, import, redefine or override previously stopped generation, the CLI never reached formatting. Successful runs with the default formatters now show the existing FutureWarning about Black and isort becoming optional. Runs that already succeeded keep the same warnings."
-refs = ["#1", "#7890"]
+summary = "When a local include, import, redefine or override previously stopped generation, the CLI never reached formatting. Successful runs now reach the existing formatter FutureWarning: the notice that the default formatters will change, or the notice that Black and isort will become optional extras when those formatters are selected. Runs that already succeeded keep the same warnings."
+refs = ["#8006", "#7890"]
 kind = "warning"
 action = "warn"
 source = "release-note"
