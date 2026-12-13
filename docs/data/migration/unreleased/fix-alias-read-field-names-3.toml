@@ -1,0 +1,9 @@
+[[change]]
+id = "fix-alias-read-field-names-3"
+extends = "quoted-alias-field-rename-pass-listing"
+covers = [
+    "parser/pipeline/tables_follow_the_rules.provisional_reads.txt",
+    "parser/pipeline/trace_matches_golden[jsonschema].txt",
+    "parser/pipeline/trace_matches_golden[openapi-modules].txt",
+    "parser/pipeline/trace_matches_golden[renamed-sequence-roots].txt",
+]
