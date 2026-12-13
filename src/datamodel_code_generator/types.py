@@ -1918,7 +1918,7 @@ def _render_apply(expr: TypeApply) -> tuple[str, NullSource | None]:
     elif not text:
         text, member_null, merged_null = _render_form(expr)
     elif node.reference is not None and text == node.alias:
-        text = node._get_wrapped_alias_type_hint(cast("str", _written_alias(node)))  # noqa: SLF001
+        text = node._get_wrapped_alias_type_hint(_written_alias(node) or text)  # noqa: SLF001
     elif (python_type := node.python_type) is not None and python_type.definitions and text == node.type:
         text = _python_type_text(node, python_type)
     if (container := expr.container) is not None:
