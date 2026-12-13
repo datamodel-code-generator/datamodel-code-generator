@@ -43,7 +43,7 @@ class Route(Struct):
 class Node(Struct):
     label: str | UnsetType = UNSET
     children: list[Node] | UnsetType = field(
-        default_factory=lambda: convert([{'label': 'leaf'}], type=list[Node])
+        default_factory=lambda: [{'label': 'leaf'}]
     )
 
 

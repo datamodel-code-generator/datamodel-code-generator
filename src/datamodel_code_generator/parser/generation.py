@@ -77,6 +77,7 @@ from datamodel_code_generator.model.base import (
     _DEFAULT_NAMED_TYPES_KEY,
     _HINT_ALIAS_VALUES_KEY,
     _HINT_BODY_TYPES_KEY,
+    _UNBUILT_DEFAULT_KEY,
     NULLABLE_WITHOUT_DEFAULT_KEY,
     _apply_literal_default,
     _path_identity_keys,
@@ -246,6 +247,7 @@ NO_SITE_EFFECT: frozenset[str] = frozenset({
     "update_model_reference",
     "use_assignment_for_forward_references",
     "use_typing_generics",
+    "withdraw_default_build",
     "write_field_call_in_annotated",
     "write_rendered_null",
 })
@@ -1997,6 +1999,17 @@ class GenerationStore:  # noqa: PLR0904
         bump_field(field_)
 
     @staticmethod
+    def withdraw_default_build(field_: DataModelFieldBase) -> None:
+        """Keep a field's default as its JSON value where building its models never ends, so the runtime builds none.
+
+        Pydantic no longer validates the default (``validate_default``) and msgspec no longer converts it
+        (``_unbuilt_default``).
+        """
+        field_.extras.pop("validate_default", None)
+        field_.__dict__[_UNBUILT_DEFAULT_KEY] = True
+        bump_field(field_)
+
+    @staticmethod
     def record_raw_schema_default(field_: DataModelFieldBase) -> None:
         """Record that the property a field is built from declares no default, which ``--default-values`` gives."""
         field_.__dict__[_RAW_SCHEMA_DEFAULT_KEY] = _RAW_SCHEMA_DEFAULT_UNDEFINED
@@ -2864,6 +2877,10 @@ class GraphBuilder:
     def record_built_default(self, field_: DataModelFieldBase, built: _BuiltModel) -> None:
         """Give a field the call that builds the dataclass of its object default as released, through the store."""
         self._store.record_built_default(field_, built)
+
+    def withdraw_default_build(self, field_: DataModelFieldBase) -> None:
+        """Keep a field's default as its JSON value where building its models never ends, through the store."""
+        self._store.withdraw_default_build(field_)
 
     def record_raw_schema_default(self, field_: DataModelFieldBase) -> None:
         """Record that the property a field is built from declares no default, through the store."""

@@ -1662,9 +1662,11 @@ BUILD_DEFAULT_VALUES = PassDecl(
         Fact.FIELD_TYPES,
         Fact.FIELD_SET,
         Fact.FIELD_NAMES,
+        Fact.FIELD_ALIASES,
         Fact.REQUIRED,
         Fact.MODEL_KIND,
         RenderFact.DEFAULT_EXPRESSION,
+        RenderFact.DEFAULT_VALIDATION,
         RenderFact.MODULE_MEMBERSHIP,
         RenderFact.CLASS_NAMES,
         RenderFact.MODULE_IMPORTS,
@@ -1673,6 +1675,7 @@ BUILD_DEFAULT_VALUES = PassDecl(
     writes=_facts(
         Fact.DEFAULTS,
         RenderFact.DEFAULT_EXPRESSION,
+        RenderFact.DEFAULT_VALIDATION,
         RenderFact.MODULE_IMPORTS,
         RenderFact.IMPORT_ALIASES,
     ),
@@ -1683,9 +1686,12 @@ BUILD_DEFAULT_VALUES = PassDecl(
         "default, kept beside the default, which a custom template still reads as the object (`_built_default`); "
         "each field keeps its copy of the types of other fields' types its default names a model or an enum by, which "
         "its module imports. A field the decided nested factories (decide_nested_model_default_factories, before) "
-        "give a factory has a default an object need not set."
+        "give a factory has a default an object need not set. A default whose building never ends, as one walk of "
+        "the construction states over the dataclass writes and what Pydantic validates and msgspec converts tells "
+        "(`_endless_builds`), is not built: a dataclass write is left out, and Pydantic no longer validates the "
+        "default and msgspec no longer converts it (`withdraw_default_build`)."
     ),
-    condition="an output model type that builds the models of defaults (dataclasses.dataclass)",
+    condition="an output model type that builds the models of defaults (dataclasses, Pydantic v2, msgspec)",
     after=(
         After("finalize_type_alias_users", "the field types and the models their references name are final"),
         After("write_converted_defaults_in_final_types", "reads the converted defaults in the form their types take"),

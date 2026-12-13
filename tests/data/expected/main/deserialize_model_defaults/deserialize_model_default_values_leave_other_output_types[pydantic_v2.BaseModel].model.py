@@ -40,7 +40,7 @@ class Route(BaseModel):
 
 class Node(BaseModel):
     label: str | None = None
-    children: list[Node] | None = Field([{'label': 'leaf'}], validate_default=True)
+    children: list[Node] | None = [{'label': 'leaf'}]
 
 
 class Depot(BaseModel):

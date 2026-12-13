@@ -50,9 +50,7 @@ class Route:
 @dataclass
 class Node:
     label: str | None = None
-    children: list[Node] | None = Field(
-        default_factory=lambda: [{'label': 'leaf'}], validate_default=True
-    )
+    children: list[Node] | None = Field(default_factory=lambda: [{'label': 'leaf'}])
 
 
 @dataclass

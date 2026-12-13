@@ -3836,6 +3836,8 @@ class GenerationStore
     @staticmethod
     def record_built_default(field_: DataModelFieldBase, built: _BuiltModel) -> None
     @staticmethod
+    def withdraw_default_build(field_: DataModelFieldBase) -> None
+    @staticmethod
     def record_raw_schema_default(field_: DataModelFieldBase) -> None
     @staticmethod
     def omit_field_default(field_: DataModelFieldBase) -> None
@@ -3962,6 +3964,7 @@ class GraphBuilder
     def record_hint_body_types(self, field_: DataModelFieldBase, data_types: Iterable[DataType]) -> None
     def record_default_named_types(self, field_: DataModelFieldBase, data_types: Iterable[DataType]) -> None
     def record_built_default(self, field_: DataModelFieldBase, built: _BuiltModel) -> None
+    def withdraw_default_build(self, field_: DataModelFieldBase) -> None
     def record_raw_schema_default(self, field_: DataModelFieldBase) -> None
     def omit_field_default(self, field_: DataModelFieldBase) -> None
     def set_field_extra(self, field_: DataModelFieldBase, key: str, value: Any) -> None
@@ -4001,7 +4004,7 @@ class ModelRename
     new_class_name: str
     scheme: RenameScheme | None
     reference_name: str
-NO_SITE_EFFECT: frozenset[str] = frozenset(<set of 59>)
+NO_SITE_EFFECT: frozenset[str] = frozenset(<set of 60>)
 OrderedSet: TypeAlias = dict[_OrderedSetItem, None]
     uses _OrderedSetItem = TypeVar('_OrderedSetItem')
 OwnerModels = typing.Any
@@ -6034,7 +6037,6 @@ class _BaseModel(BaseModel)
 class _DefaultConstruction(_DefaultReading, Protocol)
     def released_value(self, field: DataModelFieldBase) -> _BuiltModel | None
     def builds_again(self, model: DataModel, read_values: Mapping[int, object]) -> bool
-    def endless_writes(self, holders: Iterable[DataModel], written: Mapping[int, object]) -> frozenset[int]
 # named by the signature of datamodel_code_generator.model.base.DataModel
 SetItemHash: TypeAlias = Literal['value', 'identity', 'never', 'alias']
 # named by the signature of datamodel_code_generator.model.base.DataModel

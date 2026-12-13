@@ -394,6 +394,68 @@ def test_deserialize_model_default_values_of_models_holding_themselves(
         assert_output(_defaults(model()), name="defaults")
 
 
+_OWN_MODEL_ROOTS = (
+    ("trees", "Node"),
+    ("trees", "Forest"),
+    ("threads", "Comment"),
+    ("menus", "MenuItem"),
+    ("org", "Unit"),
+    ("people", "Person"),
+)
+"""The classes of ``model_defaults_building_their_own_model.yaml`` that build with no arguments."""
+
+
+@pytest.mark.parametrize(
+    ("output_model_type", "extra_args", "roots"),
+    [
+        pytest.param("pydantic_v2.BaseModel", [], _OWN_MODEL_ROOTS, id="base-model"),
+        pytest.param("pydantic_v2.BaseModel", ["--use-annotated"], _OWN_MODEL_ROOTS, id="base-model-annotated"),
+        pytest.param(
+            "pydantic_v2.BaseModel",
+            ["--use-default"],
+            (*_OWN_MODEL_ROOTS, ("catalog", "Category")),
+            id="base-model-use-default",
+        ),
+        pytest.param("pydantic_v2.dataclass", [], _OWN_MODEL_ROOTS, id="pydantic-dataclass"),
+        pytest.param("msgspec.Struct", [], _OWN_MODEL_ROOTS, id="msgspec"),
+        pytest.param(
+            "msgspec.Struct", ["--use-default"], (*_OWN_MODEL_ROOTS, ("catalog", "Category")), id="msgspec-use-default"
+        ),
+    ],
+)
+def test_defaults_building_their_own_model(
+    tmp_path: Path, output_model_type: str, extra_args: list[str], roots: tuple[tuple[str, str], ...]
+) -> None:
+    """Keep a default that would build its own model again as its JSON value, so the model builds without the field.
+
+    Pydantic validates such a default (``validate_default``) and msgspec converts it (``convert``) each time a call
+    leaves the field out, which builds the model again without end: directly (``trees.Node.child``), through a list or
+    a mapping (``threads``, ``menus``) or through a model of another module (``org`` and ``people``, written into one
+    module as they import each other). Such a field is neither validated nor converted; a default that builds another
+    model once (``trees.Forest.root``) stays built. A required field's default builds only under ``--use-default``.
+    """
+    output_path = tmp_path / "models"
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "model_defaults_building_their_own_model.yaml",
+        output_path=output_path,
+        input_file_type="openapi",
+        extra_args=[
+            "--output-model-type",
+            output_model_type,
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+            *extra_args,
+        ],
+        name="tree",
+    )
+    lines: list[str] = []
+    for module_path, class_name in roots:
+        with _generated_package_module(output_path, module_path) as module:
+            lines.append(f"{module_path}.{class_name}: {getattr(module, class_name)()!r}\n")
+    assert_output("".join(lines), name="defaults")
+
+
 def _field_source(text: str) -> str:
     """Return the source of the ``children_by_py_name`` field of ``Order`` as a comment, the one field compared."""
     order = re.search(r"^class Order\b.*?(?=^\S)", text, re.DOTALL | re.MULTILINE)

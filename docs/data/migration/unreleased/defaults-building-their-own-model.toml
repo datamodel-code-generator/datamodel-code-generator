@@ -1,0 +1,29 @@
+[[change]]
+id = "defaults-building-their-own-model"
+category = "default-fix"
+title = "Pydantic and msgspec defaults that build their own model again no longer recurse"
+summary = "A field whose object, list or mapping default builds its own model again, directly, through other models or through a model of another module, made the model impossible to create without the field: Pydantic validated the default (`validate_default=True`) and msgspec converted it (`convert(...)`) each time, which never ended (ValidationError or RecursionError on every release). Such a default is now kept as its JSON value, as the dataclass backend already writes it: BaseModel writes the value itself (`child: Node | None = {'name': 'leaf'}`, under --use-annotated without `cast`), a Pydantic dataclass `Field(default_factory=lambda: {...})` and msgspec `field(default_factory=lambda: {...})`. Only fields on such a cycle change, and only in modules where creating the model without them never ended; a default that builds another model once keeps being built. The field holds the dict where its annotation names the model, so type checkers report the assignment (a module that set the field on every call type-checked clean before), and a Pydantic dump of the unset field warns PydanticSerializationUnexpectedValue and writes the dict. Class names, field names, bases, required-ness, constructor parameters, JSON schemas and the values valid payloads that set the field parse to are the same."
+refs = ["#8019", "#1"]
+decision = ["#8019"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+affects = { output_model_types = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass", "msgspec.Struct"] }
+covers = [
+    "main/deserialize_model_defaults/defaults_building_their_own_model[base-model-annotated].defaults.txt",
+    "main/deserialize_model_defaults/defaults_building_their_own_model[base-model-annotated].tree/",
+    "main/deserialize_model_defaults/defaults_building_their_own_model[base-model-use-default].defaults.txt",
+    "main/deserialize_model_defaults/defaults_building_their_own_model[base-model-use-default].tree/",
+    "main/deserialize_model_defaults/defaults_building_their_own_model[base-model].defaults.txt",
+    "main/deserialize_model_defaults/defaults_building_their_own_model[base-model].tree/",
+    "main/deserialize_model_defaults/defaults_building_their_own_model[msgspec-use-default].defaults.txt",
+    "main/deserialize_model_defaults/defaults_building_their_own_model[msgspec-use-default].tree/",
+    "main/deserialize_model_defaults/defaults_building_their_own_model[msgspec].defaults.txt",
+    "main/deserialize_model_defaults/defaults_building_their_own_model[msgspec].tree/",
+    "main/deserialize_model_defaults/defaults_building_their_own_model[pydantic-dataclass].defaults.txt",
+    "main/deserialize_model_defaults/defaults_building_their_own_model[pydantic-dataclass].tree/",
+    "main/deserialize_model_defaults/deserialize_model_default_values_leave_other_output_types[msgspec.Struct].model.py",
+    "main/deserialize_model_defaults/deserialize_model_default_values_leave_other_output_types[pydantic_v2.BaseModel].model.py",
+    "main/deserialize_model_defaults/deserialize_model_default_values_leave_other_output_types[pydantic_v2.dataclass].model.py",
+    "yaml_fast_constructor/fast_constructor_matches_schema_fixtures[openapi_model_defaults_building_their_own_model.yaml].txt",
+]

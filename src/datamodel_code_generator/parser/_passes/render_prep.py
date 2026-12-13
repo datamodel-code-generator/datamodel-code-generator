@@ -21,7 +21,7 @@ from datamodel_code_generator._graph_links import type_children
 from datamodel_code_generator._message_text import english_list, for_count
 from datamodel_code_generator._model_keys import model_key_of
 from datamodel_code_generator._records import record
-from datamodel_code_generator._reference_graph import EdgeKind, GraphSnapshot, walk_graph
+from datamodel_code_generator._reference_graph import EdgeKind, GraphSnapshot, GroupGraph, walk_graph
 from datamodel_code_generator._requirements import pydantic_target_meets, python_target_meets
 from datamodel_code_generator.enums import DefaultValueType
 from datamodel_code_generator.model._decisions.assignment import requires_value
@@ -45,6 +45,7 @@ from datamodel_code_generator.model.base import (
     _model_key_of_model,
     _model_of_reference,
     _renamed_default,
+    get_effective_fields,
     ordering_constructor_fields,
     set_item_models_keeping_builtin_hash,
 )
@@ -55,11 +56,13 @@ from datamodel_code_generator.parser._imports_plan import ImportProducer
 from datamodel_code_generator.parser._passes._default_reading import (
     DefaultConstructionHost,
     PydanticValidation,
+    RuntimeConstruction,
     SelectedValues,
     copied_items,
     copied_mapping,
     deserialized_value,
     read_default,
+    runtime_build_of,
 )
 from datamodel_code_generator.parser._passes._import_binding import (
     ModuleImportTarget,
@@ -1444,6 +1447,11 @@ def build_default_values(parser: RenderPrepHost, state: _FinalizeState[ModuleCon
     gives its nested model's factory has a constructor default, one whose factory a reference cycle drops has none. A
     model or enum named through another field's type is named through the field's own copy of that type
     (``GenerationStore.record_default_named_types``), which the field's module imports.
+
+    A value whose building never ends is not built: the dataclass writes and what the runtime of Pydantic and msgspec
+    builds of a default it validates or converts (``_runtime_builds``) go to one walk of the construction states
+    (``_endless_builds``); a dataclass write it finds is left out, so the field keeps its JSON default as one
+    ``builds_again`` refuses does, and a runtime build is withdrawn (``GenerationStore.withdraw_default_build``).
     """
     selected = SelectedValues(
         parser.data_type_manager,
@@ -1462,10 +1470,18 @@ def build_default_values(parser: RenderPrepHost, state: _FinalizeState[ModuleCon
             for released in (construction.released_value(field),)
             if (value := _read_default_value(model, field, construction if every_depth else None, released)) is not None
         ]
-        if not reads:
+        runtime = _runtime_builds(parser, state)
+        if not reads and not runtime:
             return
-        writes = _decided_default_values(reads)
+        decided = _decided_default_values(reads)
+    holders = {id(model): model for _, model, *_ in reads} | {id(model): model for model, _, _ in runtime}
+    built = {id(field): value for _, _, field, value, _ in decided} | {id(field): value for _, field, value in runtime}
+    endless = _endless_builds(holders.values(), built)
+    writes = [write for write in decided if id(write[2]) not in endless]
     builder = parser.generation_store.builder()
+    for _, field, _ in runtime:
+        if id(field) in endless:
+            builder.withdraw_default_build(field)
     for _, _, field, value, named in writes:
         if isinstance(value, _BuiltModel) and value.row == "legacy-defaults-build-only-the-field-model":
             builder.record_built_default(field, value)
@@ -1489,6 +1505,68 @@ def build_default_values(parser: RenderPrepHost, state: _FinalizeState[ModuleCon
                 members=module_member_keys(parser, ctx.models, row="members"),
                 producer=ImportProducer("default-values", model, field),
             )
+
+
+def _runtime_builds(
+    parser: RenderPrepHost, state: _FinalizeState[ModuleContextView]
+) -> list[tuple[DataModel, DataModelFieldBase, object]]:
+    """Return each field whose default the runtime builds models of when a call leaves the field out, with the build.
+
+    The field declares the build (``DataModelFieldBase._runtime_build``); the default is read by
+    ``RuntimeConstruction``; a default that builds no model is left out.
+    """
+    alias_generator = bool(parser.config.alias_generator)
+    return [
+        (model, field, value)
+        for ctx in state.contexts
+        for model in ctx.models
+        for field in model.fields
+        if (build := runtime_build_of(field)) is not None
+        for value in (
+            read_default(model, build.data_type, field.default, RuntimeConstruction(build.names, alias_generator)),
+        )
+        if any(isinstance(part, _BuiltModel) for part in _default_parts(value))
+    ]
+
+
+_ConstructionState: TypeAlias = "tuple[DataModel, frozenset[int]]"
+"""A model as one call builds it: the model and the ``id`` of each field the call sets."""
+
+
+def _endless_builds(holders: Iterable[DataModel], built: Mapping[int, object]) -> frozenset[int]:
+    """Return the ``id`` of each field whose built default lies on a cycle of construction states.
+
+    A state is a model with the fields its call sets. Building it builds the default of every other field as the
+    runtime builds it (``built``, by field ``id``): a dataclass runs the factory of every other field, an ``init=False``
+    field too, Pydantic validates a default it is told to and msgspec runs a converting factory; and so it builds the
+    state of each ``_BuiltModel`` the value holds, at any depth. A walk from each of ``holders`` with no field set takes
+    the states; a field whose state and one it builds are of one component builds its state again without end. A call
+    that sets the field that would close the cycle builds another state, which ends. A required field's default is not
+    written (unless ``--use-default`` keeps it), so it builds nothing.
+    """
+    edges_of: dict[_ConstructionState, tuple[tuple[int, _ConstructionState], ...]] = {}
+
+    def visit(state: _ConstructionState) -> list[_ConstructionState]:
+        model, given = state
+        edges_of[state] = edges = tuple(
+            (id(field), (part.model, frozenset(id(argument) for argument, _ in part.arguments)))
+            for field in get_effective_fields(model)
+            if id(field) not in given and not requires_value(field) and (value := built.get(id(field))) is not None
+            for part in _default_parts(value)
+            if isinstance(part, _BuiltModel)
+        )
+        return [target for _, target in edges]
+
+    reach([(holder, frozenset()) for holder in holders], visit)
+    order = {state: index for index, state in enumerate(edges_of)}
+    graph = GroupGraph({order[state]: {order[target] for _, target in edges} for state, edges in edges_of.items()})
+    component_of = {state: index for index, component in enumerate(graph.components()) for state in component}
+    return frozenset(
+        field
+        for state, edges in edges_of.items()
+        for field, target in edges
+        if component_of[order[target]] == component_of[order[state]]
+    )
 
 
 def _construction_of(model: DefaultConstructionHost, selected: SelectedValues) -> _DefaultConstruction | None:
@@ -1518,9 +1596,7 @@ def _decided_default_values(reads: Sequence[_DefaultRead]) -> list[_DefaultWrite
     """Return the defaults to write: each value read, or the released row's where the value read cannot be written.
 
     It cannot where its models would build themselves again through the values read (``builds_again``), or where it
-    names a model of a module the field's module names no model of yet, as a new import could close a cycle. A value
-    whose building never ends, as the construction of the holders' backend tells from every value to write
-    (``endless_writes``), is not written: the field keeps its JSON default, as one ``builds_again`` refuses does.
+    names a model of a module the field's module names no model of yet, as a new import could close a cycle.
     """
     read_values = {id(field): value for _, _, field, _, value, _ in reads}
     named_modules: dict[int, set[str]] = {}
@@ -1535,16 +1611,7 @@ def _decided_default_values(reads: Sequence[_DefaultRead]) -> list[_DefaultWrite
             writes.append((ctx, model, field, value, named))
         elif released is not None:
             writes.append((ctx, model, field, released, []))
-    written = {id(field): value for _, _, field, value, _ in writes}
-    holders: dict[type[_DefaultConstruction], tuple[_DefaultConstruction, dict[int, DataModel]]] = {}
-    for _, model, _, construction, _, _ in reads:
-        holders.setdefault(type(construction), (construction, {}))[1][id(model)] = model
-    endless = {
-        field
-        for construction, models in holders.values()
-        for field in construction.endless_writes(models.values(), written)
-    }
-    return [write for write in writes if id(write[2]) not in endless]
+    return writes
 
 
 def _named_modules(ctx: ModuleContextView) -> set[str]:
