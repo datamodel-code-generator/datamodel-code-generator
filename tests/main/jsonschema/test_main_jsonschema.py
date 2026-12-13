@@ -8725,49 +8725,67 @@ _TYPING_CONSTRAINT_OUTPUTS = (
 
 
 @pytest.mark.parametrize(
-    ("name", "extra_args"),
+    ("name", "extra_args", "warning"),
     [
         *(
-            pytest.param("constraints_on_typing_aliases", args, id=f"constraints_on_typing_aliases-{output}")
+            pytest.param("constraints_on_typing_aliases", args, None, id=f"constraints_on_typing_aliases-{output}")
             for output, args in _TYPING_CONSTRAINT_OUTPUTS
         ),
         pytest.param(
             "constraints_on_typing_aliases",
             ["--field-constraints", "--type-overrides", _TYPING_ALIAS_TYPE_OVERRIDES],
+            None,
             id="constraints_on_typing_aliases-type_overrides",
         ),
         pytest.param(
             "constraints_on_typing_aliases",
             ["--output-model-type", "msgspec.Struct", "--type-overrides", _TYPING_ALIAS_TYPE_OVERRIDES],
+            None,
             id="constraints_on_typing_aliases-type_overrides_msgspec",
         ),
         *(
-            pytest.param("constraints_on_typing_literals", args, id=f"constraints_on_typing_literals-{output}")
+            pytest.param(
+                "constraints_on_typing_literals",
+                args,
+                r"msgspec\.Meta does not take \w+ on Literal\[.*None\]" if output == "msgspec" else None,
+                id=f"constraints_on_typing_literals-{output}",
+            )
             for output, args in _TYPING_CONSTRAINT_OUTPUTS
         ),
         *(
             pytest.param(
-                "constraints_on_typing_literal_values", args, id=f"constraints_on_typing_literal_values-{output}"
+                "constraints_on_typing_literal_values", args, None, id=f"constraints_on_typing_literal_values-{output}"
             )
             for output, args in _TYPING_CONSTRAINT_OUTPUTS[:3]
         ),
     ],
 )
-def test_main_constraints_on_typing_aliases(output_file: Path, name: str, extra_args: list[str]) -> None:
+def test_main_constraints_on_typing_aliases(
+    output_file: Path, name: str, extra_args: list[str], warning: str | None
+) -> None:
     """Test a typing alias, an abstract collection and Annotated take the keywords of their type, at runtime too.
 
     A ``Literal`` takes the keywords every value other than ``None`` takes, and a ``bool`` value takes none; msgspec
-    does not run the float, bytes and bool values, which its ``Literal`` does not support. A ``Literal`` that holds
-    ``None`` leaves out the keywords all its other values meet, which Pydantic would check on ``None`` too and raise
-    ``TypeError`` (#7922), and keeps one a value fails.
+    does not run the float, bytes and bool values, which its ``Literal`` does not support. Beside a ``Literal`` that
+    holds ``None``, Pydantic would check a keyword on ``None`` too and raise ``TypeError`` (#7922): the keywords all
+    its other values meet move into ``json_schema_extra``, one a value fails stays a check, and msgspec, whose
+    ``Meta`` takes none of them there, warns that it leaves them out.
     """
-    run_main_and_assert(
-        input_path=JSON_SCHEMA_DATA_PATH / f"{name}.json",
-        output_path=output_file,
-        input_file_type="jsonschema",
-        extra_args=[*extra_args, "--formatters", "builtin", "--disable-timestamp", "--target-python-version", "3.11"],
-        force_exec_validation=True,
-    )
+    with nullcontext() if warning is None else pytest.warns(UserWarning, match=warning):
+        run_main_and_assert(
+            input_path=JSON_SCHEMA_DATA_PATH / f"{name}.json",
+            output_path=output_file,
+            input_file_type="jsonschema",
+            extra_args=[
+                *extra_args,
+                "--formatters",
+                "builtin",
+                "--disable-timestamp",
+                "--target-python-version",
+                "3.11",
+            ],
+            force_exec_validation=True,
+        )
     payloads = json.loads((DATA_PATH / f"payloads/{name}.json").read_text())
     with _generated_model(output_file, name, "".join(map(str.title, name.split("_")))) as model:
         validate = partial(msgspec.json.decode, type=model)
@@ -8787,6 +8805,81 @@ def test_main_constraints_on_typing_aliases(output_file: Path, name: str, extra_
         "\n".join(rejected) + "\n",
         name="rejected",
     )
+
+
+_DATACLASS_FIELD_CONSTRAINTS = ["--output-model-type", "pydantic_v2.dataclass", "--field-constraints"]
+
+
+@pytest.mark.parametrize(
+    "extra_args",
+    [
+        pytest.param(["--field-constraints"], id="field_constraints"),
+        pytest.param(["--use-annotated"], id="use_annotated"),
+        pytest.param(["--field-constraints", "--collapse-root-models"], id="collapse_root_models"),
+        pytest.param(["--field-constraints", "--field-include-all-keys"], id="field_include_all_keys"),
+        pytest.param(["--field-constraints", "--field-extra-keys", "json_schema_extra"], id="field_extra_keys"),
+        pytest.param(_DATACLASS_FIELD_CONSTRAINTS, id="dataclass"),
+        pytest.param([*_DATACLASS_FIELD_CONSTRAINTS, "--keyword-only"], id="dataclass_keyword_only"),
+        pytest.param([*_DATACLASS_FIELD_CONSTRAINTS, "--strip-default-none"], id="dataclass_strip_default_none"),
+        pytest.param([*_DATACLASS_FIELD_CONSTRAINTS, "--omit-redundant-constraints"], id="dataclass_omit_redundant"),
+    ],
+)
+def test_main_literal_holding_none_keeps_its_call(output_file: Path, extra_args: list[str]) -> None:
+    """Test a ``Literal`` holding None keeps its call, and the keywords its other values meet stay in its schema.
+
+    Pydantic checks a keyword beside such a ``Literal`` on None too and raises ``TypeError`` (#7922). The keywords
+    every other value meets move into ``json_schema_extra`` under the key Pydantic exports them as, so None validates
+    while the field keeps its place in the constructor, its signature and its JSON schema (#8004). A ``Literal`` that
+    an optional field wraps in ``| None`` keeps its check, which None never reaches, and a pattern stays a check with
+    the keywords beside it. A key the schema gives ``json_schema_extra`` itself keeps its value. The constructor is
+    recorded without its annotations, whose spelling depends on the Python version.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "literal_holding_none_calls.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[*extra_args, "--formatters", "builtin", "--disable-timestamp", "--target-python-version", "3.11"],
+        force_exec_validation=True,
+    )
+    ticket = {"title": "T", "status": None, "stage": None, "points": None, "code": "ab", "note": "n", "prio": None}
+    bug = ticket | {"severity": None, "owner": "o"}
+    with _generated_model(output_file, "literal_holding_none_calls", "Tracker") as model:
+        validate = _model_json_validator(model)
+        ticket_model = vars(sys.modules[model.__module__])["Ticket"]
+        validate(json.dumps({"ticket": ticket, "bug": bug}))
+        results = ["None beside each check moved out: accepted"]
+
+        def accepts(payload: dict[str, object]) -> bool:
+            with suppress(ValidationError):
+                return validate(json.dumps(payload)) is not None
+            return False
+
+        for model_name, field_name, value in (
+            ("ticket", "status", "open"),
+            ("ticket", "points", 3),
+            ("ticket", "code", "bb"),
+            ("ticket", "prio", 3),
+            ("bug", "severity", 4),
+        ):
+            payload = {"ticket": ticket, "bug": bug}
+            outcome = accepts(payload | {model_name: payload[model_name] | {field_name: value}})
+            results.append(f"{model_name}.{field_name} {value!r}: {'accepted' if outcome else 'rejected'}")
+        signature = inspect.signature(ticket_model)
+        parameters = [
+            parameter.replace(annotation=inspect.Parameter.empty) for parameter in signature.parameters.values()
+        ]
+        results.append(f"Ticket{signature.replace(parameters=parameters, return_annotation=inspect.Signature.empty)}")
+        if is_dataclass(ticket_model):
+            try:
+                built = ticket_model("review", "T", "done", 4, "ac", "n", 1)
+            except ValidationError as error:
+                results.append(f"positional: {sorted({detail['type'] for detail in error.errors()})}")
+            else:
+                results.append(
+                    f"positional: {json.dumps(TypeAdapter(ticket_model).dump_python(built), sort_keys=True)}"
+                )
+        results.append(json.dumps(TypeAdapter(model).json_schema(), indent=2, sort_keys=True))
+    assert_output("\n".join(results) + "\n", name="runtime")
 
 
 def test_main_constraints_on_typing_protocols(output_file: Path) -> None:
