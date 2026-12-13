@@ -316,7 +316,7 @@ _INIT_EXCLUDED_REQUIRED: tuple[Path, InputFileTypeLiteral, str] = (
     "jsonschema",
     "B",
 )
-"""An input whose required ``init: false`` field holds a default that is dropped, beside a field of ``B`` holding ``A``."""
+"""An input whose required ``init: false`` field holds a default the renderer drops, beside ``B.a``."""
 _READ_INIT = ["--field-extra-keys", "init"]
 """The options that read ``init: false`` into ``field(init=False)``."""
 
