@@ -130,7 +130,14 @@ from tests.api_generation.scenarios.client_tools import (
     tool_untrusted,
     tools,
 )
-from tests.api_generation.scenarios.client_unions import copied_unions, enum_tag_bodies, split_unions, unions
+from tests.api_generation.scenarios.client_unions import (
+    copied_unions,
+    enum_tag_bodies,
+    nullable_pets,
+    nullable_unions,
+    split_unions,
+    unions,
+)
 from tests.api_generation.scenarios.client_uploads import upload_compression, uploads, uploads_oauth
 from tests.api_generation.scenarios.client_webhook_adapters import (
     webhook_adapter_imports,
@@ -1107,6 +1114,13 @@ SCENARIOS: Final[dict[str, tuple[str, tuple[str, ...], Callable[[ModuleType, lis
         "discriminator-values",
         ("typing.TypedDict", "dataclasses.dataclass"),
         enum_tag_bodies,
+    ),
+    "collapsed-nullable-discriminator": ("collapsed-nullable-discriminator", BACKENDS, nullable_unions),
+    "nested-nullable-discriminator": ("nested-nullable-discriminator", BACKENDS, nullable_unions),
+    "nullable-discriminator-30": (
+        "nullable-discriminator-30",
+        ("dataclasses.dataclass", "typing.TypedDict", "pydantic_v2.BaseModel"),
+        nullable_pets,
     ),
 }
 

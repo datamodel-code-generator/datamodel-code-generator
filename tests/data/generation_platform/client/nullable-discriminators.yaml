@@ -1,0 +1,128 @@
+openapi: 3.1.0
+info:
+  title: Nullable discriminated unions
+  version: "1"
+servers:
+  - url: https://api.example.com
+paths:
+  /rows:
+    post:
+      operationId: createRow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Row"
+      responses:
+        "200":
+          description: The stored row.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Row"
+components:
+  schemas:
+    Cat:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [cat]
+        lives:
+          type: integer
+    Dog:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [dog]
+        good:
+          type: boolean
+    Bird:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [bird]
+    Fish:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [fish]
+    Pet:
+      oneOf:
+        - $ref: "#/components/schemas/Cat"
+        - $ref: "#/components/schemas/Dog"
+      discriminator:
+        propertyName: kind
+    MappedPet:
+      oneOf:
+        - $ref: "#/components/schemas/Cat"
+        - $ref: "#/components/schemas/Dog"
+      discriminator:
+        propertyName: kind
+        mapping:
+          cat: "#/components/schemas/Cat"
+          dog: "#/components/schemas/Dog"
+    Animal:
+      oneOf:
+        - $ref: "#/components/schemas/Bird"
+        - $ref: "#/components/schemas/Fish"
+      discriminator:
+        propertyName: kind
+    MaybePet:
+      anyOf:
+        - $ref: "#/components/schemas/Pet"
+        - type: "null"
+    Row:
+      type: object
+      properties:
+        pet:
+          anyOf:
+            - $ref: "#/components/schemas/Pet"
+            - type: "null"
+        one_pet:
+          oneOf:
+            - $ref: "#/components/schemas/Pet"
+            - type: "null"
+        mapped_pet:
+          anyOf:
+            - $ref: "#/components/schemas/MappedPet"
+            - type: "null"
+        pets:
+          type: array
+          items:
+            anyOf:
+              - $ref: "#/components/schemas/Pet"
+              - type: "null"
+        pets_by_name:
+          type: object
+          additionalProperties:
+            anyOf:
+              - $ref: "#/components/schemas/Pet"
+              - type: "null"
+        pet_or_name:
+          anyOf:
+            - $ref: "#/components/schemas/Pet"
+            - type: string
+        inline_pet:
+          anyOf:
+            - oneOf:
+                - $ref: "#/components/schemas/Cat"
+                - $ref: "#/components/schemas/Dog"
+              discriminator:
+                propertyName: kind
+            - type: "null"
+        pet_or_animal:
+          anyOf:
+            - $ref: "#/components/schemas/Pet"
+            - $ref: "#/components/schemas/Animal"
+            - type: "null"
+        maybe_pet:
+          $ref: "#/components/schemas/MaybePet"

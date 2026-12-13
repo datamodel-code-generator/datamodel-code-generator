@@ -1,0 +1,94 @@
+openapi: 3.1.0
+info:
+  title: Unions of models no one discriminator tells apart
+  version: "1"
+servers:
+  - url: https://api.example.com
+paths:
+  /rows:
+    post:
+      operationId: createRow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Row"
+      responses:
+        "204":
+          description: Stored.
+  /other-rows:
+    post:
+      operationId: createOtherRow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OtherRow"
+      responses:
+        "204":
+          description: Stored.
+components:
+  schemas:
+    Cat:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [cat]
+    Dog:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [dog]
+    Plain:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [plain]
+    Circle:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [circle]
+    Square:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+          enum: [square]
+    Pet:
+      oneOf:
+        - $ref: "#/components/schemas/Cat"
+        - $ref: "#/components/schemas/Dog"
+      discriminator:
+        propertyName: kind
+    Shape:
+      oneOf:
+        - $ref: "#/components/schemas/Circle"
+        - $ref: "#/components/schemas/Square"
+      discriminator:
+        propertyName: type
+    Row:
+      type: object
+      properties:
+        pet_or_plain:
+          anyOf:
+            - $ref: "#/components/schemas/Pet"
+            - $ref: "#/components/schemas/Plain"
+    OtherRow:
+      type: object
+      properties:
+        pet_or_shape:
+          anyOf:
+            - $ref: "#/components/schemas/Pet"
+            - $ref: "#/components/schemas/Shape"

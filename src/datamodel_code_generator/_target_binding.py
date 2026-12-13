@@ -1235,20 +1235,37 @@ def _ordered_union(
     preserve_order: bool,
     hint: Callable[[tuple[TypeView, ...]], ModelHint],
     discriminator: UnionDiscriminator | None = None,
+    sources: tuple[TypeView, ...] | None = None,
 ) -> TypeView:
     """Return the union of types without repeats, spelled by a hint of its members, or the one type itself.
 
-    A union the model's annotation discriminates stays one member, as its annotation wraps it.
+    A union the model's annotation discriminates stays one member, as its annotation wraps it. Each kept member keeps
+    the discriminator of the nested union of `sources` (the members before they were flattened, `members` by default)
+    it comes from, so the codec planner can tell the members apart where `discriminator` does not.
     """
     flattened = tuple(member for value in members for member in _members(value))
     unique = merge_members(WrittenMember(member, member) for member in flattened).kept
-    discriminator = discriminator or next(
-        (value.discriminator for value in members if isinstance(value, UnionType) and value.discriminator is not None),
-        None,
-    )
     if len(unique) == 1:
         return unique[0]
-    return UnionType(unique, preserve_order, discriminator, hint(unique))
+    found = _member_discriminators(members if sources is None else sources)
+    kept = tuple((member, found[member]) for member in unique if member in found)
+    return UnionType(unique, preserve_order, discriminator, hint(unique), member_discriminators=kept)
+
+
+def _member_discriminators(values: tuple[TypeView, ...]) -> dict[TypeView, UnionDiscriminator]:
+    """Return the discriminator of each member the nested unions of `values` merge in, the outermost declaration first.
+
+    A nested union's own discriminator comes before the one its own nested unions gave the member. A member two nested
+    unions list keeps the first one's, as the codec planner keeps a member's first path.
+    """
+    found: dict[TypeView, UnionDiscriminator] = {}
+    for value in values:
+        if isinstance(value, UnionType) and value.tag is None:
+            inner = dict(value.member_discriminators)
+            for member in value.members:
+                if (declared := value.discriminator or inner.get(member)) is not None:
+                    found.setdefault(member, declared)
+    return found
 
 
 def _constraint_base(data_type: DataType, *, encoded: bool = False) -> str | None:
@@ -1921,6 +1938,7 @@ class _Projector:
                 preserve_order=preserve_order,
                 hint=lambda parts: hints.composed(data_type, members=parts, preserve_union_member_order=preserve_order),
                 discriminator=self.selector(data_type) if len(dict.fromkeys(flattened)) > 1 else None,
+                sources=projected,
             )
             if members
             else ImportedType(IMPORT_ANY)
@@ -1938,7 +1956,8 @@ class _Projector:
             hint = ModelHint(HintText(annotation.parts, (*annotation.imports, IMPORT_FIELD)), hints.of(union).static)
             hints.fixed[IMPORT_FIELD] = None
             schema = union.discriminator if isinstance(union, UnionType) else None
-            union = UnionType(parts, preserve_order, schema, hint, discriminator)
+            merged = union.member_discriminators if isinstance(union, UnionType) else ()
+            union = UnionType(parts, preserve_order, schema, hint, discriminator, merged)
         if data_type.items_admit_none and union != ImportedType(IMPORT_ANY):
             items = union
             union = _ordered_union(
