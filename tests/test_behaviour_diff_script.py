@@ -2465,7 +2465,7 @@ def test_gate_against_a_git_revision(case: str, tmp_path: Path) -> None:
     rerun = (
         f"second run, from the extracted tree and the cached base outputs: {'same' if runs[1] == runs[0] else runs[1]}"
     )
-    text = "\n".join([*runs[0], rerun, *(tree.read_text(encoding="utf-8") for tree in trees)])
+    text = "\n".join([*runs[0], rerun, *sorted(tree.read_text(encoding="utf-8") for tree in trees)])
     assert_output(
         text.replace(commits[base][:9], "<sha>").replace(commits[base][:7], "<sha>"), varies_with=("no-sys-monitoring",)
     )
@@ -3596,7 +3596,8 @@ class CellsCase:
     the passing shape it keeps. `merged` ends the subject of main's next commit with that pull request, `(#n)`, and
     `released` the release's, as a squash merge writes it. `pushed` are commits before the head, and origin/main
     points at the head: a push of several pull requests to main. `wheels` runs the gate where uv finds the stand-in
-    versions of `dcg-gate-probe` offline (`pinned_environment`), for selectors that pin it (`requires`).
+    versions of `dcg-gate-probe` offline (`pinned_environment`), for selectors that pin it (`requires`). `base_skip`
+    names an input glob a `[[base_skip]]` entry of the allowlist file names for the release.
     """
 
     verdict: str
@@ -3614,6 +3615,7 @@ class CellsCase:
     released: str = ""
     pushed: tuple[dict[str, str | None], ...] = ()
     wheels: bool = False
+    base_skip: str = ""
 
 
 COMMENT_PLAIN = _cells_src(("plain", None, "comment"))
@@ -3696,6 +3698,15 @@ with 1.0 it does not, and 3.0 requires a package no index has."""
 WARNS_WITH_PROBE = _cells_src(("plain", None, "warn-installed:dcg-gate-probe==2.0"))
 """A head that warns on `plain` only where `dcg-gate-probe` 2.0 is installed, as a package that reads the version of
 a dependency it imports."""
+
+
+WARNS_OTHER = _cells_src(("other", None, "warn:Meta drops maxLength"))
+"""A release that warns on `other`, as 0.111.0 warned on a `Literal` holding None; main's next commit drops it."""
+WARNS_OTHER_AGAIN = _cells_src(("other", None, "warn:Meta drops minLength"))
+"""A head that warns on `other` in other words than the release."""
+QUIET = _cells_src()
+"""Main's next commit after a release that warns: no output change."""
+WARNS_NOTICE = _record("other-warns", "notice", _cells("other.json", match="Meta drops"))
 
 
 def _probe_notice(*requires: str, entry: str = "probe-notice") -> dict[str, str]:
@@ -4375,6 +4386,45 @@ CELLS_CASES: dict[str, CellsCase] = {
     "fail: requires of a range": CellsCase(
         "fail", "requires, no exact pin", WARNS_WITH_PROBE | _probe_notice("dcg-gate-probe>=2"), records=True
     ),
+    "pass: a change back to the release needs no record": CellsCase(
+        "pass",
+        "restored: main dropped the release's warning, the head brings it back",
+        WARNS_OTHER,
+        release=WARNS_OTHER,
+        base=QUIET,
+    ),
+    "pass: the release run of a change back to the release": CellsCase(
+        "pass", "restored, release run", WARNS_OTHER, release=WARNS_OTHER, base=QUIET, against="tag", tier="nightly"
+    ),
+    "fail: a selector that matches restored cells only": CellsCase(
+        "fail",
+        "restored, selector matches restored cells only",
+        WARNS_OTHER | WARNS_NOTICE,
+        release=WARNS_OTHER,
+        base=QUIET,
+    ),
+    "fail: a selector of restored cells in an environment of pinned versions": CellsCase(
+        "fail",
+        "restored, requires, the release warns where the pinned version is installed",
+        WARNS_WITH_PROBE | _probe_notice("dcg-gate-probe==2.0"),
+        release=WARNS_WITH_PROBE,
+        base=QUIET,
+        wheels=True,
+    ),
+    "fail: a change back to the release the release is known to hang on": CellsCase(
+        "fail",
+        "restored, base_skip of the release",
+        WARNS_OTHER,
+        release=WARNS_OTHER,
+        base=QUIET,
+        base_skip=f"{CELLS_INPUTS}/other*",
+    ),
+    "fail: a change away from both the base and the release without a record": CellsCase(
+        "fail", "differs from both the base and the release", WARNS_OTHER_AGAIN, release=WARNS_OTHER, base=QUIET
+    ),
+    "pass: a change away from both the base and the release with its record": CellsCase(
+        "pass", "differs from both, recorded", WARNS_OTHER_AGAIN | WARNS_NOTICE, release=WARNS_OTHER, base=QUIET
+    ),
 }
 """Every fail-closed rule of the cell gate and every passing shape it must keep, with the verdict it must give."""
 
@@ -4645,12 +4695,16 @@ def _cells_verdict(case: CellsCase, tmp_path: Path) -> tuple[str, str]:
         return _cells_run(case, tmp_path, pinned_environment(patch, tmp_path) if case.wheels else sys.executable)
 
 
-def _cells_argv(tmp_path: Path, against: str, tier: str, python: str = sys.executable) -> list[str]:
-    """Return the arguments of the gate of the case's repository (`tmp_path / "repo"`) as CI runs it, by `python`."""
+def _cells_argv(tmp_path: Path, against: str, tier: str, python: str = sys.executable, skip: str = "") -> list[str]:
+    """Return the arguments of the gate of the case's repository (`tmp_path / "repo"`) as CI runs it, by `python`.
+
+    `skip` is the input glob of a `[[base_skip]]` entry for the release, if any.
+    """
     projects = tmp_path / "projects.json"
     projects.write_text('{"projects": []}', encoding="utf-8")
     allowlist = tmp_path / "allowlist.toml"
-    allowlist.write_text(f'base = "{CELLS_TAG}"\n', encoding="utf-8")
+    entry = f'[[base_skip]]\ninput = "{skip}"\nbases = ["{CELLS_TAG}"]\nreason = "hangs"\nissue = "#1"\n'
+    allowlist.write_text(f'base = "{CELLS_TAG}"\n' + entry * bool(skip), encoding="utf-8")
     argv = ["gate", against, str(tmp_path / "repo"), "--tier", tier, "--check", "--candidate-python", python]
     argv += ["--cache-dir", str(tmp_path / "cache"), "--projects", str(projects), "--allowlist", str(allowlist)]
     return [*argv, "--verdicts", str(tmp_path / "verdicts.json")]
@@ -4659,7 +4713,7 @@ def _cells_argv(tmp_path: Path, against: str, tier: str, python: str = sys.execu
 def _cells_run(case: CellsCase, tmp_path: Path, python: str) -> tuple[str, str]:
     repo = tmp_path / "repo"
     against = _cells_project(case, repo)[case.against]
-    argv = _cells_argv(tmp_path, against, case.tier, python)
+    argv = _cells_argv(tmp_path, against, case.tier, python, case.base_skip)
     verdicts = tmp_path / "verdicts.json"
     log = StringIO()
     shards = [

@@ -14,7 +14,7 @@ covered: probe-notice (notice): 1 differing cells
 {"input": "tests/data/jsonschema/plain.json", "file_type": "jsonschema", "type": "msgspec.Struct", "options": "default", "requires": [], "kind": "default", "class": "same", "notes": [], "accepted_by": []}
 {"input": "tests/data/jsonschema/plain.json", "file_type": "jsonschema", "type": "pydantic_v2.BaseModel", "options": "default", "requires": ["dcg-gate-probe==2.0"], "kind": "selector", "class": "same", "notes": [], "accepted_by": []}
 {"input": "tests/data/jsonschema/plain.json", "file_type": "jsonschema", "type": "pydantic_v2.BaseModel", "options": "default", "requires": [], "kind": "default", "class": "same", "notes": [], "accepted_by": []}
-== base outputs cached per environment: [1, 4]
+== base outputs cached per environment: [1, 1, 4]
 == sets uv cannot build or that change nothing
 exit=1
 violation: tests/data/jsonschema/plain.json | pydantic_v2.BaseModel | default | requires dcg-gate-probe==3.0
