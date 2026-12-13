@@ -302,6 +302,14 @@ _NESTED_FACTORY_CYCLE: tuple[Path, InputFileTypeLiteral, str] = (
 """An input whose ``Folder.readme`` default sets no ``folder`` of ``Document``, which holds ``Folder`` again."""
 _DROPPED_NESTED_FACTORY = ["--use-default-factory-for-optional-nested-models", "--strip-default-none"]
 """The options under which the cycle of ``Folder`` and ``Document`` drops the factory of ``Document.folder``."""
+_INIT_EXCLUDED: tuple[Path, InputFileTypeLiteral, str] = (
+    JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults_init_excluded.json",
+    "jsonschema",
+    "Order",
+)
+"""An input of models whose ``init: false`` object defaults build them again, beside ones whose defaults end."""
+_READ_INIT = ["--field-extra-keys", "init"]
+"""The options that read ``init: false`` into ``field(init=False)``."""
 
 
 @pytest.mark.parametrize(
@@ -318,6 +326,15 @@ _DROPPED_NESTED_FACTORY = ["--use-default-factory-for-optional-nested-models", "
             [*_DROPPED_NESTED_FACTORY, "--deserialize-default-values", "model"],
             id="dropped-nested-factory-model",
         ),
+        pytest.param(_INIT_EXCLUDED, _READ_INIT, id="released-init-excluded-objects"),
+        pytest.param(
+            _INIT_EXCLUDED, [*_READ_INIT, "--deserialize-default-values", "model"], id="model-init-excluded-objects"
+        ),
+        pytest.param(
+            _INIT_EXCLUDED,
+            [*_READ_INIT, "--use-default-factory-for-optional-nested-models"],
+            id="released-init-excluded-objects-nested-factory",
+        ),
     ],
 )
 def test_deserialize_model_default_values_of_models_holding_themselves(
@@ -326,7 +343,9 @@ def test_deserialize_model_default_values_of_models_holding_themselves(
     """Keep a default that builds a model holding itself as without ``model``.
 
     It holds itself directly, through another model, or through the factory of an ``init=False`` field, which
-    ``__init__`` runs too. A field whose nested model's factory such a cycle drops
+    ``__init__`` runs too: an object default on such a cycle is written as its JSON value, even one the released row
+    builds, unless the call it builds sets the field that would close the cycle. A field whose nested model's factory
+    such a cycle drops
     (``--use-default-factory-for-optional-nested-models``) has no default, so an object that does not set it builds
     nothing, with ``model`` or without.
     """

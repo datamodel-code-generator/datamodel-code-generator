@@ -1518,7 +1518,9 @@ def _decided_default_values(reads: Sequence[_DefaultRead]) -> list[_DefaultWrite
     """Return the defaults to write: each value read, or the released row's where the value read cannot be written.
 
     It cannot where its models would build themselves again through the values read (``builds_again``), or where it
-    names a model of a module the field's module names no model of yet, as a new import could close a cycle.
+    names a model of a module the field's module names no model of yet, as a new import could close a cycle. A value
+    whose building never ends, as the construction of the holders' backend tells from every value to write
+    (``endless_writes``), is not written: the field keeps its JSON default, as one ``builds_again`` refuses does.
     """
     read_values = {id(field): value for _, _, field, _, value, _ in reads}
     named_modules: dict[int, set[str]] = {}
@@ -1533,7 +1535,16 @@ def _decided_default_values(reads: Sequence[_DefaultRead]) -> list[_DefaultWrite
             writes.append((ctx, model, field, value, named))
         elif released is not None:
             writes.append((ctx, model, field, released, []))
-    return writes
+    written = {id(field): value for _, _, field, value, _ in writes}
+    holders: dict[type[_DefaultConstruction], tuple[_DefaultConstruction, dict[int, DataModel]]] = {}
+    for _, model, _, construction, _, _ in reads:
+        holders.setdefault(type(construction), (construction, {}))[1][id(model)] = model
+    endless = {
+        field
+        for construction, models in holders.values()
+        for field in construction.endless_writes(models.values(), written)
+    }
+    return [write for write in writes if id(write[2]) not in endless]
 
 
 def _named_modules(ctx: ModuleContextView) -> set[str]:
