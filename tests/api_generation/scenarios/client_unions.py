@@ -224,7 +224,7 @@ def copied_unions(package: ModuleType, lines: list[str]) -> None:
 def _rows(
     package: ModuleType,
     lines: list[str],
-    rows: tuple[tuple[str, object, bool], ...],
+    rows: tuple[tuple[str, dict[str, object], bool], ...],
     operation: tuple[str, str] = ("createRow", "create_row"),
     sent: object = None,
 ) -> None:

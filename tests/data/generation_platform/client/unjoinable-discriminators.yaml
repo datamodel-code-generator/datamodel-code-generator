@@ -41,6 +41,30 @@ paths:
       responses:
         "204":
           description: Stored.
+  /nested-sites:
+    post:
+      operationId: createNestedSite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NestedSiteRow"
+      responses:
+        "204":
+          description: Stored.
+  /mirrored-sites:
+    post:
+      operationId: createMirroredSite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MirroredSiteRow"
+      responses:
+        "204":
+          description: Stored.
 components:
   schemas:
     Cat:
@@ -113,3 +137,25 @@ components:
       properties:
         pet_and_shape:
           $ref: "#/components/schemas/PetAndShape"
+    NestedSite:
+      nullable: true
+      allOf:
+        - allOf:
+            - $ref: "#/components/schemas/Pet"
+        - $ref: "#/components/schemas/Shape"
+    MirroredSite:
+      nullable: true
+      allOf:
+        - $ref: "#/components/schemas/Pet"
+        - allOf:
+            - $ref: "#/components/schemas/Shape"
+    NestedSiteRow:
+      type: object
+      properties:
+        site:
+          $ref: "#/components/schemas/NestedSite"
+    MirroredSiteRow:
+      type: object
+      properties:
+        site:
+          $ref: "#/components/schemas/MirroredSite"

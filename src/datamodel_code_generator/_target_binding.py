@@ -395,6 +395,18 @@ def _combined_variants(union: DataType) -> tuple[tuple[Reference, DataType], ...
     return tuple((model, branch) for model, (_, branch) in links)
 
 
+def _is_one_to_one(variants: tuple[tuple[Reference, DataType], ...], part: _Union) -> bool:
+    """Tell whether the variants' branches are the members of the walked union, each taken by exactly one variant.
+
+    A member that is itself a union counts by its own members. Otherwise the parser distributed over a union the walk
+    did not see, and the tags are not the walked union's.
+    """
+    branches = [id(branch.reference) for _, branch in variants]
+    return len(set(branches)) == len(branches) and set(branches) == {
+        id(found.reference) for member in part.members for found in member.all_data_types if found.reference is not None
+    }
+
+
 @dataclass(slots=True)
 class _WalkedHolder:
     """A resolved object of the walk, where the document spells it, and the objects the walk visited in it, in order."""
@@ -564,6 +576,7 @@ class _TargetRecording(OpenAPIParser):
             and (variants := _combined_variants(union)) is not None
             and (part := self._distributed_union(obj)) is not None
             and part.selector is not None
+            and _is_one_to_one(variants, part)
         ):
             record = _Union(tuple(union.data_types), part.selector, variants)
             self.unions.update((id(member), record) for member in union.data_types)
