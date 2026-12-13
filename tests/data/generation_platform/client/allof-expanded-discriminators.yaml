@@ -1,0 +1,80 @@
+openapi: 3.0.3
+info:
+  title: A nullable discriminated union spelled with allOf, one branch a discriminated base
+  version: "1"
+servers:
+  - url: https://api.example.com
+paths:
+  /rows:
+    post:
+      operationId: createRow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Row"
+      responses:
+        "200":
+          description: The stored row.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Row"
+components:
+  schemas:
+    Pet:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+        name:
+          type: string
+      discriminator:
+        propertyName: kind
+        mapping:
+          dog: "#/components/schemas/Dog"
+          cat: "#/components/schemas/Cat"
+    Dog:
+      allOf:
+        - $ref: "#/components/schemas/Pet"
+        - type: object
+          properties:
+            bark:
+              type: boolean
+    Cat:
+      allOf:
+        - $ref: "#/components/schemas/Pet"
+        - type: object
+          properties:
+            meow:
+              type: boolean
+    Car:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [car]
+        wheels:
+          type: integer
+    Thing:
+      oneOf:
+        - $ref: "#/components/schemas/Pet"
+        - $ref: "#/components/schemas/Car"
+      discriminator:
+        propertyName: kind
+        mapping:
+          dog: "#/components/schemas/Dog"
+          cat: "#/components/schemas/Cat"
+          car: "#/components/schemas/Car"
+    OptionalThing:
+      allOf:
+        - $ref: "#/components/schemas/Thing"
+      nullable: true
+    Row:
+      type: object
+      properties:
+        thing:
+          $ref: "#/components/schemas/OptionalThing"

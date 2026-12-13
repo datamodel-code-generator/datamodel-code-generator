@@ -29,6 +29,18 @@ paths:
       responses:
         "204":
           description: Stored.
+  /joined-rows:
+    post:
+      operationId: createJoinedRow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JoinedRow"
+      responses:
+        "204":
+          description: Stored.
 components:
   schemas:
     Cat:
@@ -92,3 +104,12 @@ components:
           anyOf:
             - $ref: "#/components/schemas/Pet"
             - $ref: "#/components/schemas/Shape"
+    PetAndShape:
+      allOf:
+        - $ref: "#/components/schemas/Pet"
+        - $ref: "#/components/schemas/Shape"
+    JoinedRow:
+      type: object
+      properties:
+        pet_and_shape:
+          $ref: "#/components/schemas/PetAndShape"

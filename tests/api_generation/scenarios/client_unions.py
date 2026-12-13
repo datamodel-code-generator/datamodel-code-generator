@@ -106,6 +106,35 @@ _NULLABLE_UNIONS: Final = (
     ("maybe pet of an unknown kind", {"maybe_pet": {"kind": "lion"}}, False),
 )
 
+_ALLOF_SHAPES: Final = (
+    ("shape circle", {"shape": {"kind": "Circle", "radius": 1}}, True),
+    ("shape square", {"shape": {"kind": "Square", "side": 2}}, True),
+    ("shape null", {"shape": None}, True),
+    ("no shape", {}, True),
+    ("shape of an unknown kind", {"shape": {"kind": "Triangle"}}, False),
+    ("plain shape square", {"plain_shape": {"kind": "Square", "side": 2}}, True),
+    ("plain shape of an unknown kind", {"plain_shape": {"kind": "Triangle"}}, False),
+    ("named shape circle", {"named_shape": {"kind": "Circle", "name": "c"}}, True),
+    ("named shape null", {"named_shape": None}, True),
+    ("named shape of an unknown kind", {"named_shape": {"kind": "Triangle", "name": "t"}}, False),
+    ("mark dot", {"mark": {"type": "dot", "size": 1}}, True),
+    ("mark line", {"mark": {"type": "line", "length": 2}}, True),
+    ("mark null", {"mark": None}, True),
+    ("mark tagged by its schema name", {"mark": {"type": "Dot"}}, False),
+)
+_ALLOF_BODIES: Final = (
+    ("body circle", {"kind": "Circle", "radius": 1}, True),
+    ("body square", {"kind": "Square", "side": 2}, True),
+    ("body of an unknown kind", {"kind": "Triangle"}, False),
+)
+_ALLOF_THINGS: Final = (
+    ("thing dog", {"thing": {"kind": "dog", "bark": True}}, True),
+    ("thing cat", {"thing": {"kind": "cat", "meow": True}}, True),
+    ("thing car", {"thing": {"kind": "car", "wheels": 4}}, True),
+    ("thing null", {"thing": None}, True),
+    ("thing of an unknown kind", {"thing": {"kind": "lion"}}, False),
+)
+
 
 def unions(package: ModuleType, lines: list[str]) -> None:
     """Read every member of each selected operation's union natively, as the backend's converter tells them apart."""
@@ -192,20 +221,28 @@ def copied_unions(package: ModuleType, lines: list[str]) -> None:
             exchange.responders.clear()
 
 
-def _rows(package: ModuleType, lines: list[str], rows: tuple[tuple[str, dict[str, object], bool], ...]) -> None:
-    """Send each valid row and read it back, and read and build each invalid one, which its converter refuses."""
+def _rows(
+    package: ModuleType,
+    lines: list[str],
+    rows: tuple[tuple[str, object, bool], ...],
+    operation: tuple[str, str] = ("createRow", "create_row"),
+    sent: object = None,
+) -> None:
+    """Send each valid row and read it back, and read and build each invalid one, which its converter refuses.
+
+    ``operation`` names the operation that takes and returns the rows, by its id and its method; an invalid row is
+    read back beside ``sent``, an empty row by default.
+    """
+    operation_id, method = operation
     exchange = Exchange(lines)
     with exchange.client() as http, package.Client(http_client=http) as api:
+        send = getattr(api.default, method)
         for label, row, valid in rows:
             exchange.respond(json_response(200, row))
-            body = row if valid else {}
-            record(
-                lines,
-                label,
-                lambda body=body: api.default.create_row(body=request_body(package, "createRow", None, body)),
-            )
+            body = row if valid else sent or {}
+            record(lines, label, lambda body=body: send(body=request_body(package, operation_id, None, body)))
             if not valid:
-                record(lines, f"build {label}", lambda row=row: request_body(package, "createRow", None, row))
+                record(lines, f"build {label}", lambda row=row: request_body(package, operation_id, None, row))
             exchange.responders.clear()
 
 
@@ -220,3 +257,18 @@ def nullable_unions(package: ModuleType, lines: list[str]) -> None:
     Each model is told apart by the discriminator of the union it comes from, a named wrapper's included.
     """
     _rows(package, lines, _NULLABLE_UNIONS)
+
+
+def allof_shapes(package: ModuleType, lines: list[str]) -> None:
+    """Read and send discriminated unions an allOf names, nullable or not, beside a property or with a mapping.
+
+    Each variant of the allOf is told apart by the tag of the branch of the union it comes from, also where the
+    allOf is the body itself.
+    """
+    _rows(package, lines, _ALLOF_SHAPES)
+    _rows(package, lines, _ALLOF_BODIES, ("createShape", "create_shape"), {"kind": "Circle"})
+
+
+def allof_things(package: ModuleType, lines: list[str]) -> None:
+    """Read and send the variants an allOf distributes over a union whose branch is a discriminated base itself."""
+    _rows(package, lines, _ALLOF_THINGS)

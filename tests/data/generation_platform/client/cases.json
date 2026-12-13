@@ -7366,5 +7366,66 @@
     "model": {
       "collapse_root_models": true
     }
+  },
+  "allof-nullable-discriminator": {
+    "input": "allof-nullable-discriminators.yaml",
+    "backends": [
+      "dataclasses.dataclass",
+      "typing.TypedDict",
+      "pydantic_v2.BaseModel"
+    ],
+    "modules": [
+      [
+        "client",
+        "_generated",
+        "model_bindings.py"
+      ],
+      [
+        "models.py"
+      ]
+    ]
+  },
+  "allof-nullable-discriminator-collapsed": {
+    "input": "allof-nullable-discriminators.yaml",
+    "backends": [
+      "dataclasses.dataclass",
+      "typing.TypedDict",
+      "pydantic_v2.BaseModel"
+    ],
+    "modules": [
+      [
+        "client",
+        "_generated",
+        "model_bindings.py"
+      ],
+      [
+        "models.py"
+      ]
+    ],
+    "model": {
+      "collapse_root_models": true,
+      "distribute_allof_over_unions": true
+    }
+  },
+  "allof-expanded-discriminator": {
+    "input": "allof-expanded-discriminators.yaml",
+    "backends": [
+      "dataclasses.dataclass",
+      "typing.TypedDict",
+      "pydantic_v2.BaseModel"
+    ],
+    "modules": [
+      [
+        "client",
+        "_generated",
+        "model_bindings.py"
+      ],
+      [
+        "models.py"
+      ]
+    ],
+    "model": {
+      "distribute_allof_over_unions": true
+    }
   }
 }
