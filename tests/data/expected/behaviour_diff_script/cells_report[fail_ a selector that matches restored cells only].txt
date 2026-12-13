@@ -1,0 +1,3 @@
+records: 1 judged; differing cells accepted=0, violation=0
+restored: 30 differing cells give the latest tag's facts: no record needed
+records: entry other-warns: cells 1 matches only equal cells (some restored: the latest tag gives their facts)

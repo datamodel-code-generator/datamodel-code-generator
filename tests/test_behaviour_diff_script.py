@@ -4419,6 +4419,14 @@ CELLS_CASES: dict[str, CellsCase] = {
         base=QUIET,
         base_skip=f"{CELLS_INPUTS}/other*",
     ),
+    "pass: a selector of a restored cell and a changed one": CellsCase(
+        "pass",
+        "restored beside a change the same selector covers",
+        _cells_src(("other", None, "warn:Meta drops maxLength"), ("plain", None, "comment"))
+        | _record("plain-note", "output-text", _cells("plain.json", "other.json")),
+        release=WARNS_OTHER,
+        base=QUIET,
+    ),
     "fail: a change away from both the base and the release without a record": CellsCase(
         "fail", "differs from both the base and the release", WARNS_OTHER_AGAIN, release=WARNS_OTHER, base=QUIET
     ),
@@ -4781,6 +4789,7 @@ REPORT_LINES = (
     "back",
     "options",
     "# ",
+    "restored",
 )
 
 
@@ -4792,6 +4801,7 @@ REPORT_LINES = (
         "pass: decided-change inside aspects and match",
         "pass: output-text whose payload cases both sides refuse alike",
         "pass: output-text with a covered stored module that has no payloads",
+        "fail: a selector that matches restored cells only",
     ],
 )
 def test_cells_report(case: str, tmp_path: Path, shared_root: Path) -> None:

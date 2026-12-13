@@ -64,17 +64,17 @@ except one whose own `refs` all name pull requests merged after the latest tag u
 extends, a record of the base: a change already on main, whose cells the release runs judge), and one that changes the
 gate's own files also runs the base's gate. A release run (BASE a release version or `refs/tags/<tag>`) judges by the
 fragments the tag lacks. Presets come from the latest tag. The run adds the cells the records' selectors name and, in a
-PR run, the nightly cells of the inputs it changes; a differing cell's head runs twice unless it is restored, and the
-records that cover it must admit every kind of its difference with their categories' evidence
-(`_behaviour_classify.judge`: payload cells, rule (b), companion cells). In a PR run, a differing cell whose head gives
-the latest tag's facts is `restored` (`RESTORED`): it comes back to the release, which the release runs find equal, so
-it needs no record; the tag runs from its tree on the differing cells only (`tag_outcome`). Every selector must match a
-differing cell that is not restored (in a release run, staleness in a run of the whole nightly or release tier), judged
-by the runs that build its label space (fixture paths in every run; `payload:` and `project:` cells in the nightly and
-release tiers); the stored modules an `output-text` record covers, and the changed labels a `harness` record covers in a
-src PR, are proved by signatures, rule (b) and values drawn from their models' schemas (`_stored-module`); `--verdicts
-OUT` (shard 1) writes the verdicts on those `harness` labels by their base and head contents, which `declared_changes.py
-check --verdicts OUT` reads. The report lists the uncovered cells with a starting `[[change.cells]]` block.
+PR run, the nightly cells of the inputs it changes; a differing cell's head runs twice, and the records that cover it
+must admit every kind of its difference with their categories' evidence (`_behaviour_classify.judge`: payload cells,
+rule (b), companion cells). In a PR run, a differing cell whose head gives the latest tag's facts is `restored`
+(`RESTORED`): it comes back to the release, which the release runs find equal, so it needs no record; the tag runs from
+its tree on the differing cells only (`tag_outcome`). Every selector must match a differing cell that is not restored
+(in a release run, staleness in a run of the whole nightly or release tier), judged by the runs that build its label
+space (fixture paths in every run; `payload:` and `project:` cells in the nightly and release tiers); the stored modules
+an `output-text` record covers, and the changed labels a `harness` record covers in a src PR, are proved by signatures,
+rule (b) and values drawn from their models' schemas (`_stored-module`); `--verdicts OUT` (shard 1) writes the verdicts
+on those `harness` labels by their base and head contents, which `declared_changes.py check --verdicts OUT` reads. The
+report lists the uncovered cells with a starting `[[change.cells]]` block.
 
 A selector of paths may pin other packages (`requires`, exact `name==version` pins) for a change only those versions
 show. Its cells run on both sides in an environment of the candidate's packages with those versions, built with uv
@@ -1875,13 +1875,13 @@ def judge_cell(
     """Judge a cell by the change records where its sides' facts differ, and return the verdict and change lines.
 
     Equal facts, and sides the timeout or the memory cap stopped both, need nothing (None). A head stopped where the
-    base finished is a violation no record covers: its output is unfinished. In a PR run, a head whose facts equal the
-    latest tag's (`tag_outcome`: the same `compare_release.cell_facts` a release run compares) brings the cell back to
-    the release after an unreleased change on main moved it: it is `restored` and needs no record, as the release runs
+    base finished is a violation no record covers: its output is unfinished (also where the tag stops too). Otherwise
+    the head runs a second time, which must give the same facts. In a PR run, a head whose facts equal the latest
+    tag's (`tag_outcome`: the same `compare_release.cell_facts` a release run compares) brings the cell back to the
+    release after an unreleased change on main moved it: it is `restored` and needs no record, as the release runs
     find it equal (as `declared_changes.py` asks no record of a stored output the change brings back to the tag's).
-    Otherwise the head runs a second time, which must give the same facts; then the records that cover the cell must
-    admit every kind of its difference and explain it together with the evidence of their categories (`judge`),
-    computed only for the categories that cover it.
+    Otherwise the records that cover the cell must admit every kind of its difference and explain it together with
+    the evidence of their categories (`judge`), computed only for the categories that cover it.
     """
     base, candidate = outcomes
     old, new = compare_release.cell_facts(base), compare_release.cell_facts(candidate)
@@ -1889,14 +1889,14 @@ def judge_cell(
         return None, ()
     if candidate.stopped():
         return Verdict("violation", (HEAD_STOPPED,)), ()
-    if (tag := tag_outcome(gate, gate.plan, cell)) is not None and compare_release.cell_facts(tag) == new:
-        return Verdict(RESTORED, (f"the latest tag {gate.plan.tag} gives the head's facts: no record needed",)), ()
     if (rerun := sides_of(gate, cell).rerun) is not None:
         with tempfile.TemporaryDirectory() as name:
             repeated = compare_release.cell_facts(rerun.generate(cell.args(), Path(name)))
         if repeated != new:
             rows = (f"head: {json.dumps(new)[:300]}", f"rerun: {json.dumps(repeated)[:300]}")
             return Verdict("violation", ("nondeterministic: the head's second run gives other facts", *rows)), ()
+    if (tag := tag_outcome(gate, gate.plan, cell)) is not None and compare_release.cell_facts(tag) == new:
+        return Verdict(RESTORED, (f"the latest tag {gate.plan.tag} gives the head's facts: no record needed",)), ()
     old_sig, new_sig = sides[0].signature, sides[1].signature
     changes = (
         [*diff(old_sig, new_sig), *probe_changes(old_sig, new_sig), *payload_changes(old_sig, new_sig)]

@@ -313,7 +313,10 @@ class Explorer:
         self.counts["compared"] += 1
         result = judge_outcomes(self.gate, cell, outcomes, directory)
         if result.judged is None or result.judged.cls in {"accepted", RESTORED}:
-            self.counts["declared" if result.changed else "same outcomes"] += 1
+            kind = (
+                "same outcomes" if result.judged is None else {"accepted": "declared"}.get(result.judged.cls, RESTORED)
+            )
+            self.counts[kind] += 1
             return []
         reasons = "; ".join(result.judged.notes)
         if not (base := outcomes[0]).ok:

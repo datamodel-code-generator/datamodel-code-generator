@@ -456,7 +456,7 @@ it back to the release after an unreleased change on `main` moved it, so it need
 only such cells fails as one that matches only equal cells, as the release runs see them. This is the rule
 `declared_changes.py` keeps for a stored output brought back to the tag. The tag runs from its tree on the differing
 cells only, in the cell's environment (with its `requires`), and not on an input a `[[base_skip]]` entry names for
-the tag's version, whose cells keep their records. A PR that changes a file the gate runs also runs the base's gate. A
+the tag's version: the records judge those differing cells. A PR that changes a file the gate runs also runs the base's gate. A
 release run judges the records the latest tag lacks,
 adds their selectors' cells to the tier, and judges stale selectors. Release-time records need no backfill: only the
 records a PR adds must name cells.
