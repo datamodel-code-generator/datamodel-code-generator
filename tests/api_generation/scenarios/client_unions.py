@@ -75,6 +75,36 @@ _COPIES: Final = (
     ("list_pets", "listed pets", [{"kind": "Cat"}, {"kind": "Dog", "bark": True}]),
 )
 _SPLIT: Final = ({"radius": 1}, {"side": 2}, {"radius": 1, "id": 4}, {"side": 2, "secret": "s"})
+_NULLABLE_PETS: Final = (
+    ("pet dog", {"pet": {"kind": "dog", "good": True}}, True),
+    ("pet cat", {"pet": {"kind": "cat", "lives": 9}}, True),
+    ("pet null", {"pet": None}, True),
+    ("no pet", {}, True),
+    ("pet of an unknown kind", {"pet": {"kind": "lion"}}, False),
+)
+_NULLABLE_UNIONS: Final = (
+    *_NULLABLE_PETS,
+    ("one pet cat", {"one_pet": {"kind": "cat"}}, True),
+    ("one pet null", {"one_pet": None}, True),
+    ("mapped pet dog", {"mapped_pet": {"kind": "dog"}}, True),
+    ("mapped pet null", {"mapped_pet": None}, True),
+    ("pets with null", {"pets": [{"kind": "cat"}, None, {"kind": "dog"}]}, True),
+    ("pets of an unknown kind", {"pets": [{"kind": "lion"}]}, False),
+    ("pets by name with null", {"pets_by_name": {"a": {"kind": "cat"}, "b": None}}, True),
+    ("pets by name of an unknown kind", {"pets_by_name": {"a": {"kind": "lion"}}}, False),
+    ("pet or name dog", {"pet_or_name": {"kind": "dog"}}, True),
+    ("pet or name text", {"pet_or_name": "rex"}, True),
+    ("inline pet cat", {"inline_pet": {"kind": "cat"}}, True),
+    ("inline pet null", {"inline_pet": None}, True),
+    ("inline pet of an unknown kind", {"inline_pet": {"kind": "lion"}}, False),
+    ("pet or animal dog", {"pet_or_animal": {"kind": "dog"}}, True),
+    ("pet or animal fish", {"pet_or_animal": {"kind": "fish"}}, True),
+    ("pet or animal null", {"pet_or_animal": None}, True),
+    ("pet or animal of an unknown kind", {"pet_or_animal": {"kind": "lion"}}, False),
+    ("maybe pet cat", {"maybe_pet": {"kind": "cat"}}, True),
+    ("maybe pet null", {"maybe_pet": None}, True),
+    ("maybe pet of an unknown kind", {"maybe_pet": {"kind": "lion"}}, False),
+)
 
 
 def unions(package: ModuleType, lines: list[str]) -> None:
@@ -160,3 +190,33 @@ def copied_unions(package: ModuleType, lines: list[str]) -> None:
             exchange.respond(answer)
             record(lines, label, call)
             exchange.responders.clear()
+
+
+def _rows(package: ModuleType, lines: list[str], rows: tuple[tuple[str, dict[str, object], bool], ...]) -> None:
+    """Send each valid row and read it back, and read and build each invalid one, which its converter refuses."""
+    exchange = Exchange(lines)
+    with exchange.client() as http, package.Client(http_client=http) as api:
+        for label, row, valid in rows:
+            exchange.respond(json_response(200, row))
+            body = row if valid else {}
+            record(
+                lines,
+                label,
+                lambda body=body: api.default.create_row(body=request_body(package, "createRow", None, body)),
+            )
+            if not valid:
+                record(lines, f"build {label}", lambda row=row: request_body(package, "createRow", None, row))
+            exchange.responders.clear()
+
+
+def nullable_pets(package: ModuleType, lines: list[str]) -> None:
+    """Read and send a nullable discriminated union, each model told apart by the discriminator it declares."""
+    _rows(package, lines, _NULLABLE_PETS)
+
+
+def nullable_unions(package: ModuleType, lines: list[str]) -> None:
+    """Read and send discriminated unions beside null, a string or another union, as fields, items and values.
+
+    Each model is told apart by the discriminator of the union it comes from, a named wrapper's included.
+    """
+    _rows(package, lines, _NULLABLE_UNIONS)
