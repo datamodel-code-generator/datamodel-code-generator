@@ -5,6 +5,9 @@ title = "Pins for aliases a class reads by a quoted name in more shapes"
 summary = "Chains of aliases, aliases that name each other, a list of the root alias and the base-field cases of another module: the alias is written after the class it names, as for the shapes of the record it extends, or the output is the same as 0.111.0 (the base of another module, with and without `--untrusted-input`)."
 refs = ["#8005"]
 decision = ["#8005"]
+kind = "default-output"
+action = "review"
+source = "release-note"
 covers = [
     "main/jsonschema/field_named_like_type_options/alias_read_by_a_class_moves_after_its_class[chain-both-named].parsed.txt",
     "main/jsonschema/field_named_like_type_options/alias_read_by_a_class_moves_after_its_class[chain-both-named].py",
