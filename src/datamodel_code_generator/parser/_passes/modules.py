@@ -222,7 +222,13 @@ from datamodel_code_generator.parser._type_overrides import (
 )
 from datamodel_code_generator.python_literal import runtime_expression_imports, stable_repr
 from datamodel_code_generator.reference import ModelResolver, enum_literal_of, schema_path_of
-from datamodel_code_generator.types import DataType, Types, _alias_quoted_names, _copy_data_type
+from datamodel_code_generator.types import (
+    DataType,
+    Types,
+    _alias_quoted_names,
+    _copy_data_type,
+    _field_constraint_keywords,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
@@ -3330,15 +3336,19 @@ def constrain_fields_by_their_reference_sites(parser: ModulesHost, run: ModulesR
 
     The parse types such a site by its first ``$ref`` alone and records on that type what the other parts of the site
     add to it (``site_constraints``), which root-model collapse carries to the type it inlines; once every module is
-    processed the field types are final. A field whose type is one collapse inlined, or names a type alias, writes
-    those that the type it stands for takes (``constrained_value_type``: an alias stands for its root type, a reuse
-    alias for that of the alias it reuses): the
-    keywords that type takes in this output (``DataTypeManager.constraint_keywords``, as a type override decides
-    them) and the property counts where it is a map, which the render then normalizes for that type, as for its own
-    (the integers the bounds of an int admit), and in msgspec, which rejects a constraint twice, none the alias sets
-    itself. It is generated without the others, with the warning of a field that leaves out what its type does not
-    take: they leave its own constraints too, where the parse put them as a type that names a model takes every keyword
-    (row ``legacy-reference-takes-every-keyword``). A field whose type names a class keeps its output, as does a type
+    processed the field types are final. A field whose type is one collapse inlined, or names a type alias, writes those
+    that the type it stands for takes (``constrained_value_type``: an alias stands for its root type, a reuse alias for
+    that of the alias it reuses): the keywords that type takes in this output (``DataTypeManager.constraint_keywords``,
+    as a type override decides them) and the property counts where it is a map, which the render then normalizes for
+    that type, as for its own (the integers the bounds of an int admit), and in msgspec, which rejects a constraint
+    twice, none the alias sets itself. A keyword a field of that type does not take as its own
+    (``types._field_constraint_keywords``) leaves the field's own constraints, where the parse put it as
+    a type that names a model takes every keyword (row ``legacy-reference-takes-every-keyword``); the field is generated
+    without every site keyword it neither takes nor still holds, with the warning of a field that leaves out what its
+    type does not take. Row ``legacy-anyurl-keeps-string-keywords``: a type that names ``AnyUrl`` takes the string
+    keywords as its own, so they stay where the parse put them, but a site adds only the keywords the type takes in this
+    output, and the field is generated without the others, with the warning; ``--keep-string-keywords-beside-formats``
+    writes the format as a ``str``, which takes them. A field whose type names a class keeps its output, as does a type
     that ``--type-overrides`` replaced, whose constraints left with it.
 
     Where a ``Field()`` call is a constructor default (``REQUIRED_ASSIGNMENT_COUNTS_AS_CONSTRUCTOR_DEFAULT``, a Pydantic
@@ -3363,9 +3373,10 @@ def constrain_fields_by_their_reference_sites(parser: ModulesHost, run: ModulesR
                     value_type := field.constrained_value_type(data_type)
                 ) is None:
                     continue
-                takes = partial(parser.data_type_manager.constraint_keywords, value_type, version)
+                table = parser.data_type_manager.constraint_keywords(value_type, version)
+                takes = _field_constraint_keywords(parser.data_type_manager, value_type, version)
                 counts = ITEM_COUNT_KEYWORDS if value_type in MAPPINGS else frozenset()
-                taken = {key: value for key, value in site.items() if key in counts or key in takes()}
+                taken = {key: value for key, value in site.items() if key in counts or key in table}
                 constraints_class = _field_constraints_class(type(field))
                 if isinstance(alias, TypeAliasBase) and not layers and (root := alias.fields[0].constraints):
                     root_constraints: ConstraintsBase = root
@@ -3376,7 +3387,7 @@ def constrain_fields_by_their_reference_sites(parser: ModulesHost, run: ModulesR
                     and model.REQUIRED_ASSIGNMENT_COUNTS_AS_CONSTRUCTOR_DEFAULT
                     and not (field.use_annotated or field.field)
                 )
-                untaken = {key: value for key, value in site.items() if key not in counts and key not in takes()}
+                untaken = {key: value for key, value in site.items() if key not in counts and key not in takes}
                 own: ConstraintsBase | None = field.constraints
                 if untaken and own is not None:
                     own = type(own).model_validate({
@@ -3388,12 +3399,15 @@ def constrain_fields_by_their_reference_sites(parser: ModulesHost, run: ModulesR
                 )
                 if in_annotated:
                     builder.write_field_call_in_annotated(field)
-                if untaken:
+                kept = {*counts, *table, *(() if own is None else own.set_values())}
+                if dropped := {key: value for key, value in site.items() if key not in kept}:
                     mark_untaken_constraints(
                         parser,
                         field,
-                        {**field.untaken_constraints[0], **untaken},
-                        lambda minimum, takes=takes: takes(number_values=True, target_model_version=minimum),
+                        {**field.untaken_constraints[0], **dropped},
+                        lambda minimum, value_type=value_type: parser.data_type_manager.constraint_keywords(
+                            value_type, version, number_values=True, target_model_version=minimum
+                        ),
                     )
 
 
