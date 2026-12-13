@@ -21,6 +21,8 @@ covers = [
     "main/jsonschema/main_jsonschema/main_literal_holding_none_keeps_its_call[dataclass_strip_default_none].runtime.txt",
     "main/jsonschema/main_jsonschema/main_literal_holding_none_keeps_its_call[field_constraints].py",
     "main/jsonschema/main_jsonschema/main_literal_holding_none_keeps_its_call[field_constraints].runtime.txt",
+    "main/jsonschema/main_jsonschema/main_literal_holding_none_keeps_its_call[field_extra_keys].py",
+    "main/jsonschema/main_jsonschema/main_literal_holding_none_keeps_its_call[field_extra_keys].runtime.txt",
     "main/jsonschema/main_jsonschema/main_literal_holding_none_keeps_its_call[field_include_all_keys].py",
     "main/jsonschema/main_jsonschema/main_literal_holding_none_keeps_its_call[field_include_all_keys].runtime.txt",
     "main/jsonschema/main_jsonschema/main_literal_holding_none_keeps_its_call[use_annotated].py",
