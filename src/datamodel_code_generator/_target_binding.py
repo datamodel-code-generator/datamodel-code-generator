@@ -2061,7 +2061,10 @@ class _Projector:
         """Return the discriminator a union's schema declares, with the tags the model reads for each of its variants.
 
         A variant is named by the source of its model, which its read and write variants share. The members of a union
-        an allOf distributes over a union take the tags the branches they were combined from read in that union.
+        an allOf distributes over a union take the tags the branches they were combined from read in that union, when
+        the tag walk reads each branch as one variant. A branch the walk spreads into the variants of a union or an
+        alias it names (one the allOf kept as one model, ``legacy-union-branch-of-union-as-one``) gives its member no
+        tag of its own, so the union declares none for the members.
         """
         if (union := self.union(data_type)) is None or (selector := union.selector) is None:
             return None
@@ -2069,9 +2072,13 @@ class _Projector:
             combined = {
                 id(branch.source): member for member, base in union.variants if (branch := base.reference) is not None
             }
-            found = self.binder.parser.variant_tags(
-                selector.property_name, selector.mapping, [base for _, base in union.variants]
+            found = list(
+                self.binder.parser.variant_tags(
+                    selector.property_name, selector.mapping, [base for _, base in union.variants]
+                )
             )
+            if not all(id(branch) in combined for branch, _ in found):
+                return None
             return UnionDiscriminator(
                 selector.property_name,
                 tuple((self.binder.source(combined[id(branch)]), tuple(tags)) for branch, tags in found),

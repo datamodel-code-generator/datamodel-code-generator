@@ -557,18 +557,23 @@ def client_input_report(case_name: str, root: Path) -> str:
             copy_references(case, attempt)
             options = {**case.get("model", {}), **client_options(case.get("config", {}), attempt, PACKAGE, "models")}
             lines.append(f"{name} {backend}")
-            try:
-                with chdir(attempt):
-                    generate(
-                        source,
-                        config=model_config(attempt / "models.py" if name == "generate" else None, backend, options),
-                    )
-            except Error as error:
-                if isinstance(error, InvalidFileFormatError):
-                    raise
-                lines.append(f"  Error: {error}")
-            else:
-                lines.append("  accepted")
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always", UserWarning)
+                try:
+                    with chdir(attempt):
+                        generate(
+                            source,
+                            config=model_config(
+                                attempt / "models.py" if name == "generate" else None, backend, options
+                            ),
+                        )
+                except Error as error:
+                    if isinstance(error, InvalidFileFormatError):
+                        raise
+                    outcome = f"  Error: {error}"
+                else:
+                    outcome = "  accepted"
+            lines.extend((*(f"  {line}" for line in generator_warnings(caught)), outcome))
             files = sorted(
                 _DIGEST.sub("<sha256>", path.relative_to(attempt).as_posix())
                 for path in attempt.rglob("*")

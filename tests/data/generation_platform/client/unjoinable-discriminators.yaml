@@ -65,6 +65,18 @@ paths:
       responses:
         "204":
           description: Stored.
+  /pet-or-plain-sites:
+    post:
+      operationId: createPetOrPlainSite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PetOrPlainSiteRow"
+      responses:
+        "204":
+          description: Stored.
 components:
   schemas:
     Cat:
@@ -159,3 +171,18 @@ components:
       properties:
         site:
           $ref: "#/components/schemas/MirroredSite"
+    PetOrPlain:
+      oneOf:
+        - $ref: "#/components/schemas/Pet"
+        - $ref: "#/components/schemas/Plain"
+      discriminator:
+        propertyName: kind
+    PetOrPlainSite:
+      nullable: true
+      allOf:
+        - $ref: "#/components/schemas/PetOrPlain"
+    PetOrPlainSiteRow:
+      type: object
+      properties:
+        site:
+          $ref: "#/components/schemas/PetOrPlainSite"
