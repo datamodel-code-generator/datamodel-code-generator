@@ -334,8 +334,8 @@ _READ_INIT = ["--field-extra-keys", "init"]
                 options=["--field-extra-keys"],
                 option_description="""Include specific extra keys in Field() definitions.
 
-A field marked `init: false` that is read with `--field-extra-keys init` keeps a default that would build its own model
-again as the JSON value of the default.""",
+A field marked `init: false` (read with `--field-extra-keys init`) whose default would build its own model again keeps
+the default as its JSON value.""",
                 input_schema="jsonschema/model_instances_in_defaults_init_excluded.json",
                 cli_args=[
                     "--output-model-type",
