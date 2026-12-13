@@ -157,6 +157,7 @@ from datamodel_code_generator.parser._passes._shared import (
     get_constructor_field_adjustment,
     get_inherited_constructor_info,
     holds_own_unique_items_set,
+    inherited_attribute_bindings_of,
     keyed_module_members,
     merge_duplicate,
     merged_models,
@@ -2650,7 +2651,7 @@ class _AliasStringReads:
     resolved in the module of the class, which the hint decides (``render_prep._hint_alias_values``). A name read that
     way that the class holds from a base is the base's field's (``base_reads``), a base of another module where
     ``bases_in_other_modules`` says so. The names a class holds from its bases are those the releases the target is
-    tested on bind (``DataModel.inherited_attribute_bindings``): the inherited defaults that only Pydantic 2.0 sets
+    tested on bind (``DataModel._inherited_attribute_bindings``): the inherited defaults that only Pydantic 2.0 sets
     (``pydantic.dataclass_body_namespace``), below the tested floor of target ``2``, do not count.
     """
 
@@ -2671,7 +2672,7 @@ class _AliasStringReads:
         if self.positions is None:
             return
         for model in models:
-            if not (bound := model.inherited_attribute_bindings()):
+            if not (bound := inherited_attribute_bindings_of(model)):
                 continue
             owners: dict[str, tuple[DataModel, DataModelFieldBase]] | None = None
             for field in model.fields:

@@ -1192,6 +1192,18 @@ def assignment_facts_of(model: AssignmentFactsHost) -> Callable[[DataModelFieldB
     return facts_of
 
 
+class InheritedAttributeBindingsHost(Protocol):
+    """The model whose inherited names the library binds as attributes of a base a pass reads."""
+
+    def _inherited_attribute_bindings(self) -> dict[str, Literal["none", "object"]]:
+        """Return what the library binds on the class under the names it inherits, as the namespace of a base."""
+
+
+def inherited_attribute_bindings_of(model: InheritedAttributeBindingsHost) -> dict[str, Literal["none", "object"]]:
+    """Return what the library binds on ``model``'s class under the names it inherits, as the namespace of a base."""
+    return model._inherited_attribute_bindings()
+
+
 def get_constructor_ordering_conflicts(
     model: DataModel,
     effective_fields: Mapping[str, tuple[DataModelFieldBase, DataModel, bool | None]],

@@ -3564,10 +3564,10 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
         By the name of each inherited field whose value the namespace of the class then holds beside its class body:
         ``none`` for ``None``, ``object`` for any other value. These are the defaults the library sets on the class
         (``_inherited_default_bindings``), the inherited names it binds where a base's attribute is a field declaration
-        and the slots the class holds for the fields of its bases (``inherited_attribute_bindings``). A library with
+        and the slots the class holds for the fields of its bases (``_inherited_attribute_bindings``). A library with
         none of them binds none.
         """
-        return _merged_bindings(self._inherited_default_bindings(), self.inherited_attribute_bindings())
+        return _merged_bindings(self._inherited_default_bindings(), self._inherited_attribute_bindings())
 
     def _inherited_default_bindings(self) -> dict[str, Literal["none", "object"]]:
         """Return the inherited defaults that the library sets on the class before it evaluates its own annotations.
@@ -3638,11 +3638,11 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
 
         By the name of each field its body binds, what the class holds once the library has built it
         (``_class_attribute_kinds``, a field's declaration kept as the attribute being an ``object``), beside the
-        inherited names the library binds on it (``inherited_attribute_bindings``): ``none`` for ``None``, ``object``
+        inherited names the library binds on it (``_inherited_attribute_bindings``): ``none`` for ``None``, ``object``
         for any other value.
         """
         return {
-            **self.inherited_attribute_bindings(),
+            **self._inherited_attribute_bindings(),
             **{name: "none" if kind == "none" else "object" for name, kind in self._class_attribute_kinds().items()},
         }
 
@@ -3650,7 +3650,7 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
         """Return the regimes of ``_INHERITED_ATTRIBUTE_REGIMES`` that the releases the target admits follow: all."""
         return self._INHERITED_ATTRIBUTE_REGIMES
 
-    def inherited_attribute_bindings(self) -> dict[str, Literal["none", "object"]]:
+    def _inherited_attribute_bindings(self) -> dict[str, Literal["none", "object"]]:
         """Return what the library binds on the class under the names it inherits, as the namespace of a base.
 
         By the name of each field the class body does not declare that the class holds once the library has built it
