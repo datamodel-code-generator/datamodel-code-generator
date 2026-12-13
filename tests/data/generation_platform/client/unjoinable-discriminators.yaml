@@ -77,6 +77,18 @@ paths:
       responses:
         "204":
           description: Stored.
+  /cat-alias-sites:
+    post:
+      operationId: createCatAliasSite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CatAliasSiteRow"
+      responses:
+        "204":
+          description: Stored.
 components:
   schemas:
     Cat:
@@ -186,3 +198,20 @@ components:
       properties:
         site:
           $ref: "#/components/schemas/PetOrPlainSite"
+    CatAlias:
+      $ref: "#/components/schemas/Cat"
+    CatAliasOrDog:
+      oneOf:
+        - $ref: "#/components/schemas/CatAlias"
+        - $ref: "#/components/schemas/Dog"
+      discriminator:
+        propertyName: kind
+    CatAliasSite:
+      nullable: true
+      allOf:
+        - $ref: "#/components/schemas/CatAliasOrDog"
+    CatAliasSiteRow:
+      type: object
+      properties:
+        site:
+          $ref: "#/components/schemas/CatAliasSite"
