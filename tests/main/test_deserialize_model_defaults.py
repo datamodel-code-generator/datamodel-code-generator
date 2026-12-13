@@ -450,8 +450,23 @@ model builds without the field.""",
                 golden_output="main/deserialize_model_defaults/defaults_building_their_own_model[base-model-use-default].tree",
             ),
         ),
+        pytest.param(
+            "pydantic_v2.BaseModel",
+            ["--disable-future-imports"],
+            _OWN_MODEL_ROOTS,
+            id="base-model-disable-future-imports",
+        ),
         pytest.param("pydantic_v2.dataclass", [], _OWN_MODEL_ROOTS, id="pydantic-dataclass"),
+        pytest.param(
+            "pydantic_v2.dataclass",
+            ["--disable-future-imports"],
+            _OWN_MODEL_ROOTS,
+            id="pydantic-dataclass-disable-future-imports",
+        ),
         pytest.param("msgspec.Struct", [], _OWN_MODEL_ROOTS, id="msgspec"),
+        pytest.param(
+            "msgspec.Struct", ["--disable-future-imports"], _OWN_MODEL_ROOTS, id="msgspec-disable-future-imports"
+        ),
         pytest.param(
             "msgspec.Struct",
             ["--use-default"],
@@ -487,6 +502,8 @@ def test_defaults_building_their_own_model(
     a mapping (``threads``, ``menus``) or through a model of another module (``org`` and ``people``, written into one
     module as they import each other). Such a field is neither validated nor converted; a default that builds another
     model once (``trees.Forest.root``) stays built. A required field's default builds only under ``--use-default``.
+    A default written cast to its field's type names the models in the cast's string unquoted, even where the
+    annotation quotes them (``--disable-future-imports``).
     """
     output_path = tmp_path / "models"
     run_main_and_assert(

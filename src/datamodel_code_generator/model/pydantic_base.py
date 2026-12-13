@@ -1002,7 +1002,7 @@ class DataModelField(DataModelFieldBase):
 
     def _written_default(self, default: FieldDefault) -> str:
         """Write what the class body assigns for ``default``: its value, cast to the field's type if it casts it."""
-        return _cast_text(self.type_hint, default.value) if default.casts else represent_python_value(default.value)
+        return _cast_text(self, default.value) if default.casts else represent_python_value(default.value)
 
     def _uses_missing_sentinel(self, *, factory_present: bool) -> bool:  # noqa: ARG002, PLR6301
         """Return whether the field writes Pydantic's ``MISSING`` sentinel as its default; only Pydantic 2 does."""

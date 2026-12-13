@@ -166,6 +166,7 @@ from datamodel_code_generator.types import (
     _annotated_alias_value,
     _copy_data_type,
     _hint_null,
+    _hints_in_one_string,
     chain_as_tuple,
 )
 
@@ -1649,12 +1650,16 @@ _UNBUILT_CAST: Final = Why(RuleId("D4.default.unbuilt-cast"))
 """A default whose build ``build_default_values`` withdrew is written cast to the type (``_unbuilt_default``)."""
 
 
-def _cast_text(type_hint: str, value: object) -> str:
-    """Return ``cast('<type_hint>', <value>)``: the value as it is, which a type checker reads as the field's type.
+def _cast_text(field: DataModelFieldBase, value: object) -> str:
+    """Return ``cast('<type hint>', <value>)``: the value as it is, which a type checker reads as the field's type.
 
     A default the runtime validates or converts into the field's models (Pydantic's ``validate_default``) and a default
     whose build ``build_default_values`` withdrew (``_unbuilt_default``) hold JSON objects where the type names models.
+    The string holds the field's hint as one forward reference, so the names in it are not quoted again
+    (``_hints_in_one_string``).
     """
+    with _hints_in_one_string():
+        type_hint = field.type_hint
     return call_text("cast", (represent_python_value(type_hint), represent_python_value(value)))
 
 
@@ -1676,7 +1681,7 @@ class _ValueFactory:
     def __str__(self) -> str:
         """Return the factory as the field's call writes it."""
         if self.cast_to is not None:
-            return f"lambda: {_cast_text(self.cast_to.type_hint, self.value)}"
+            return f"lambda: {_cast_text(self.cast_to, self.value)}"
         if self.value or self.always_lambda:
             return f"lambda: {represent_python_value(self.value)}"
         return type(self.value).__name__

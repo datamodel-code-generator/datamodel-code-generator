@@ -9,14 +9,20 @@ base-model	main/deserialize_model_defaults/defaults_building_their_own_model[bas
 base-model	main/deserialize_model_defaults/defaults_building_their_own_model[base-model].tree/
 base-model-annotated	main/deserialize_model_defaults/defaults_building_their_own_model[base-model-annotated].defaults.txt	= main/deserialize_model_defaults/defaults_building_their_own_model[base-model].defaults.txt
 base-model-annotated	main/deserialize_model_defaults/defaults_building_their_own_model[base-model-annotated].tree/
+base-model-disable-future-imports	main/deserialize_model_defaults/defaults_building_their_own_model[base-model-disable-future-imports].defaults.txt	= main/deserialize_model_defaults/defaults_building_their_own_model[base-model].defaults.txt
+base-model-disable-future-imports	main/deserialize_model_defaults/defaults_building_their_own_model[base-model-disable-future-imports].tree/
 base-model-use-default	main/deserialize_model_defaults/defaults_building_their_own_model[base-model-use-default].defaults.txt
 base-model-use-default	main/deserialize_model_defaults/defaults_building_their_own_model[base-model-use-default].tree/
 msgspec	main/deserialize_model_defaults/defaults_building_their_own_model[msgspec].defaults.txt
 msgspec	main/deserialize_model_defaults/defaults_building_their_own_model[msgspec].tree/
+msgspec-disable-future-imports	main/deserialize_model_defaults/defaults_building_their_own_model[msgspec-disable-future-imports].defaults.txt	= main/deserialize_model_defaults/defaults_building_their_own_model[msgspec].defaults.txt
+msgspec-disable-future-imports	main/deserialize_model_defaults/defaults_building_their_own_model[msgspec-disable-future-imports].tree/
 msgspec-use-default	main/deserialize_model_defaults/defaults_building_their_own_model[msgspec-use-default].defaults.txt
 msgspec-use-default	main/deserialize_model_defaults/defaults_building_their_own_model[msgspec-use-default].tree/
 pydantic-dataclass	main/deserialize_model_defaults/defaults_building_their_own_model[pydantic-dataclass].defaults.txt	= main/deserialize_model_defaults/defaults_building_their_own_model[base-model].defaults.txt
 pydantic-dataclass	main/deserialize_model_defaults/defaults_building_their_own_model[pydantic-dataclass].tree/
+pydantic-dataclass-disable-future-imports	main/deserialize_model_defaults/defaults_building_their_own_model[pydantic-dataclass-disable-future-imports].defaults.txt	= main/deserialize_model_defaults/defaults_building_their_own_model[base-model].defaults.txt
+pydantic-dataclass-disable-future-imports	main/deserialize_model_defaults/defaults_building_their_own_model[pydantic-dataclass-disable-future-imports].tree/
 [test_deserialize_model_default_values]
 model	main/deserialize_model_defaults/deserialize_model_default_values[model].defaults.txt
 model	main/deserialize_model_defaults/deserialize_model_default_values[model].py
