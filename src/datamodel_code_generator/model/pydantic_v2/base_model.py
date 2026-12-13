@@ -1171,7 +1171,10 @@ class DataModelField(_PydanticBaseDataModelField):
         the hint writes no None around the ``Literal`` (``_field_null_source``). A length or number argument that every
         other value meets is returned under the key Pydantic exported it as in the JSON schema
         (``_EXPORTED_LITERAL_KEYS``), for ``json_schema_extra`` to write: the schema stays, and so does the call, so the
-        field keeps its assignment, its place in the constructor and its signature (#8004). A pattern stays a check.
+        field keeps its assignment, its place in the constructor and its signature (#8004). Nothing is taken where a
+        check would stay, a pattern or an argument some other value does not meet: None still reaches it, and beside a
+        pattern Pydantic exports the ``Literal`` as a string in the serialization schema, which a taken argument would
+        join.
         """
         if (
             (constraints := self.constraints) is None
@@ -1189,15 +1192,17 @@ class DataModelField(_PydanticBaseDataModelField):
             },
         )
         keywords = _constraint_keywords_of(type(constraints))
-        taken: dict[str, Kwarg] = {}
-        for argument in args.kwargs():
-            if argument.items and all(
-                kind == "constraint" and keywords.get(name) in met
-                for kind, _, name in (item.partition(":") for item in argument.items)
-            ):
-                args.take(argument.name)
-                taken[_EXPORTED_LITERAL_KEYS.get(argument.name, argument.name)] = argument
-        return taken
+        sourced = [(argument, [item.partition(":") for item in argument.items]) for argument in args.kwargs()]
+        checks = [
+            (argument, sources) for argument, sources in sourced if any(kind == "constraint" for kind, _, _ in sources)
+        ]
+        if not all(
+            kind == "constraint" and keywords.get(name) in met for _, sources in checks for kind, _, name in sources
+        ):
+            return {}
+        for argument, _ in checks:
+            args.take(argument.name)
+        return {_EXPORTED_LITERAL_KEYS.get(argument.name, argument.name): argument for argument, _ in checks}
 
     def _put_alias_arguments(self, args: _FieldArguments) -> None:
         """Write the alias, validation aliases and serialization alias arguments the field's aliases need."""
