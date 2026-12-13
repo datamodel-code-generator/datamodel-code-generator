@@ -31,6 +31,7 @@ THROUGH_ALIAS = JSON_SCHEMA_DATA_PATH / "field_named_like_type_through_alias.jso
 THROUGH_ROOT_ALIAS = JSON_SCHEMA_DATA_PATH / "field_named_like_type_through_root_alias.json"
 THROUGH_ALIAS_OPENAPI = OPEN_API_DATA_PATH / "field_named_like_type_through_alias.yaml"
 BASE_IN_ANOTHER_MODULE = JSON_SCHEMA_DATA_PATH / "field_named_like_type_base_in_another_module.json"
+BASE_FIELD_IN_ANOTHER_MODULE = JSON_SCHEMA_DATA_PATH / "field_named_like_type_base_field_in_another_module.json"
 PYDANTIC_DATACLASS_2 = ["--output-model-type", "pydantic_v2.dataclass", "--target-pydantic-version", "2"]
 THROUGH_ALIAS_DATA = {
     "Event": "y",
@@ -266,25 +267,36 @@ def test_field_named_like_type_an_alias_quotes(
 
 
 @pytest.mark.parametrize(
-    "extra_args",
+    ("input_path", "extra_args"),
     [
-        pytest.param([], id="kept"),
-        pytest.param(["--untrusted-input"], id="untrusted-input"),
+        pytest.param(BASE_IN_ANOTHER_MODULE, [], id="kept"),
+        pytest.param(BASE_IN_ANOTHER_MODULE, ["--untrusted-input"], id="untrusted-input"),
         pytest.param(
-            ["--untrusted-input", "--field-type-collision-strategy", "rename-type"], id="untrusted-input-rename-type"
+            BASE_IN_ANOTHER_MODULE,
+            ["--untrusted-input", "--field-type-collision-strategy", "rename-type"],
+            id="untrusted-input-rename-type",
         ),
+        pytest.param(BASE_FIELD_IN_ANOTHER_MODULE, [], id="base-field-kept"),
+        pytest.param(BASE_FIELD_IN_ANOTHER_MODULE, ["--untrusted-input"], id="base-field-untrusted-input"),
     ],
 )
-def test_field_named_like_type_an_alias_quotes_in_another_module(extra_args: list[str], output_dir: Path) -> None:
+def test_field_named_like_type_an_alias_quotes_in_another_module(
+    input_path: Path, extra_args: list[str], output_dir: Path
+) -> None:
     """Keep the field of a base in another module that a class reads through the quoted name of a plain alias.
 
     ``b.Log`` inherits the field ``Event`` from ``a.Base`` and reads ``EventRef: TypeAlias = Annotated["Event", ...]``.
     Only Pydantic 2.0 resolves that string in the namespace of ``Log`` and finds the field of the base there; target
     ``2`` is tested on Pydantic 2.8.2 and later, where it resolves to the class, so with or without the option that
     reads the input alone every name and the alias stay as 0.111.0 wrote them. Valid data keeps its values.
+
+    Where the field of ``a.Base`` is required and has a description (``base-field-kept``, ``base-field-untrusted-input``),
+    Pydantic keeps its ``FieldInfo`` as the attribute of the base, which a class below it finds first on every release.
+    The input of another module is read only with ``--untrusted-input``, which then moves the alias after ``Event``;
+    without it the output stays as 0.111.0 wrote it, which Pydantic 2.8.2 and 2.10 do not build.
     """
     run_main_and_assert(
-        input_path=BASE_IN_ANOTHER_MODULE,
+        input_path=input_path,
         output_path=output_dir,
         input_file_type="jsonschema",
         extra_args=[*PYDANTIC_DATACLASS_2, *extra_args],
@@ -317,6 +329,11 @@ def test_field_named_like_type_an_alias_quotes_in_another_module(extra_args: lis
             {"Node": "n", "children": [{"Node": "c", "children": []}]},
             id="root-alias-list",
         ),
+        pytest.param(
+            JSON_SCHEMA_DATA_PATH / "field_named_like_type_through_alias_base_field.json",
+            {"Event": "y", "last": {"parent": {}}, "other": {"label": "o"}},
+            id="base-field",
+        ),
     ],
 )
 def test_alias_read_by_a_class_moves_after_its_class(
@@ -328,8 +345,9 @@ def test_alias_read_by_a_class_moves_after_its_class(
     ``EventRef`` moves after ``Event`` and ``EventLink`` keeps its place and its string, which no class binds. Where
     ``Log`` hides both names (``chain-both-named``), ``EventLink`` moves after ``EventRef``, which moves after
     ``Event`` first. Two classes that each hide the other's name (``mutual``) take each alias after its own class, and
-    a list of the root model (``root-alias-list``) takes the root alias after the class. Every field keeps its name and
-    valid data keeps its values.
+    a list of the root model (``root-alias-list``) takes the root alias after the class. A field of a base that the
+    library keeps as an attribute (``base-field``, a required field with a description) hides the name in the classes
+    below it, so the alias moves too. Every field keeps its name and valid data keeps its values.
     """
     run_main_and_assert(
         input_path=input_path,
