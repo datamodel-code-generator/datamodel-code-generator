@@ -1665,6 +1665,7 @@ BUILD_DEFAULT_VALUES = PassDecl(
         Fact.FIELD_ALIASES,
         Fact.REQUIRED,
         Fact.MODEL_KIND,
+        RenderFact.BACKEND_CONFIG,
         RenderFact.DEFAULT_EXPRESSION,
         RenderFact.DEFAULT_VALIDATION,
         RenderFact.MODULE_MEMBERSHIP,
@@ -1754,7 +1755,10 @@ FINALIZE_SEQUENCE_INTERFACE = PassDecl(
     PassKind.TRANSFORM,
     reads=_facts(Fact.MODEL_KIND, Fact.FIELD_TYPES, RenderFact.CLASS_NAMES),
     writes=_facts(RenderFact.BACKEND_CONFIG),
-    after=(After("finalize_type_alias_users", "both write backend config; the sequence interface is decided last"),),
+    after=(
+        After("finalize_type_alias_users", "both write backend config; the sequence interface is decided last"),
+        After("build_default_values", "the defaults built read the dataclass decorator, which the interface leaves"),
+    ),
     condition="use_root_model_sequence_interface",
 )
 DECIDE_NESTED_MODEL_DEFAULT_FACTORIES = PassDecl(

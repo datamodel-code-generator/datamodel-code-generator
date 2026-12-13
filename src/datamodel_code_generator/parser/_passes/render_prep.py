@@ -1474,8 +1474,11 @@ def build_default_values(parser: RenderPrepHost, state: _FinalizeState[ModuleCon
             return
         decided = _decided_default_values(reads)
     holders = {id(model): model for _, model, *_ in reads} | {id(model): model for model, _, _ in runtime}
-    built = {id(field): value for _, _, field, value, _ in decided} | {id(field): value for _, field, value in runtime}
-    endless = _endless_builds(holders.values(), built)
+    endless = _endless_builds(
+        holders.values(),
+        {id(field): value for _, _, field, value, _ in decided},
+        {id(field): value for _, field, value in runtime},
+    )
     writes = [write for write in decided if id(write[2]) not in endless]
     builder = parser.generation_store.builder()
     for _, field, _ in runtime:
@@ -1532,21 +1535,29 @@ _ConstructionState: TypeAlias = "tuple[DataModel, frozenset[int]]"
 """A model as one call builds it: the model and the ``id`` of each field the call sets."""
 
 
-def _endless_builds(holders: Iterable[DataModel], built: Mapping[int, object]) -> frozenset[int]:
+def _endless_builds(
+    holders: Iterable[DataModel], written: Mapping[int, object], runtime: Mapping[int, object]
+) -> frozenset[int]:
     """Return the ``id`` of each field whose built default lies on a cycle of construction states.
 
     A state is a model with the fields its call sets. Building it builds the default of every other field as the
-    runtime builds it (``built``, by field ``id``): a dataclass runs the factory of every other field, an ``init=False``
-    field too, Pydantic validates a default it is told to and msgspec runs a converting factory; and so it builds the
-    state of each ``_BuiltModel`` the value holds, at any depth. A walk from each of ``holders`` with no field set takes
-    the states; a field whose state and one it builds are of one component builds its state again without end. A call
-    that sets the field that would close the cycle builds another state, which ends. A required field's default is not
-    written (unless ``--use-default`` keeps it), so it builds nothing.
+    runtime builds it, by field ``id``: the ``__init__`` of a dataclass runs the factory of every other field
+    (``written``), an ``init=False`` field too, Pydantic validates a default it is told to and msgspec runs a converting
+    factory (``runtime``); and so it builds the state of each ``_BuiltModel`` the value holds, at any depth. A walk
+    from each of ``holders`` with no field set takes the states; a field whose state and one it builds are of one
+    component builds its state again without end. A call that sets the field that would close the cycle builds another
+    state, which ends. It reads what the renderer writes: a required field's default is not written (``requires_value``:
+    unless ``--use-default`` keeps it), so it builds nothing, and a dataclass whose decorator writes ``init=False``
+    (``written_dataclass_arguments``: with ``--keep-false-dataclass-arguments``) generates no ``__init__``, so building
+    it runs no factory. A Pydantic dataclass inserts its own ``__init__`` under ``init=False`` and a msgspec ``Struct``
+    always has one, so a runtime build is read whatever the decorator writes.
     """
     edges_of: dict[_ConstructionState, tuple[tuple[int, _ConstructionState], ...]] = {}
+    initialized = {**written, **runtime}
 
     def visit(state: _ConstructionState) -> list[_ConstructionState]:
         model, given = state
+        built = initialized if model.written_dataclass_arguments.get("init", True) else runtime
         edges_of[state] = edges = tuple(
             (id(field), (part.model, frozenset(id(argument) for argument, _ in part.arguments)))
             for field in get_effective_fields(model)
