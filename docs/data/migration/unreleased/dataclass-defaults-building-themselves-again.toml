@@ -16,6 +16,10 @@ covers = [
     "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[released-init-excluded-objects-nested-factory~62ccb910].defaults.txt",
     "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[released-init-excluded-objects].defaults.txt",
     "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[released-init-excluded-objects].py",
+    "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[released-init-excluded-required].defaults.txt",
+    "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[released-init-excluded-required].py",
+    "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[use-default-init-excluded-required].defaults.txt",
+    "main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[use-default-init-excluded-required].py",
 ]
 
 [[change.cells]]
@@ -28,4 +32,10 @@ aspects = ["default"]
 input = ["tests/data/jsonschema/model_instances_in_defaults_init_excluded.json"]
 backends = ["dataclasses.dataclass"]
 options = [["--disable-timestamp", "--formatters", "builtin", "--field-extra-keys", "init"]]
+aspects = ["default"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/model_instances_in_defaults_init_excluded_required.json"]
+backends = ["dataclasses.dataclass"]
+options = [["--field-extra-keys", "init"], ["--field-extra-keys", "init", "--use-default"]]
 aspects = ["default"]
