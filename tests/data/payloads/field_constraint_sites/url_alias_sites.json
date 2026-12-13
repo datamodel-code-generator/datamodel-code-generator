@@ -4,7 +4,8 @@
       "links": ["https://e.x/a"],
       "nullableLinks": ["https://e.x/a", null],
       "optionalLinks": null,
-      "maybeLinks": ["https://e.x/a"],
+      "maybeLinks": ["https://e.x/a", null],
+      "chainLinks": ["https://e.x/a", null],
       "linkList": ["https://e.x/a"],
       "home": "https://e.x/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     },
@@ -13,6 +14,7 @@
       "nullableLinks": [],
       "optionalLinks": ["https://e.x/a"],
       "maybeLinks": [],
+      "chainLinks": [],
       "linkList": [],
       "home": "https://e.x/a"
     }
@@ -21,7 +23,6 @@
     {"links": ["https://e.x/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]},
     {"nullableLinks": ["https://e.x/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]},
     {"optionalLinks": ["https://e.x/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]},
-    {"maybeLinks": ["https://e.x/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]},
     {"linkList": ["https://e.x/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]},
     {"links": "https://e.x/a"}
   ]

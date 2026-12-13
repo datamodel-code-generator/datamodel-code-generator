@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from contextlib import nullcontext
+from contextlib import ExitStack
 from typing import TYPE_CHECKING, Any
 
 import msgspec
@@ -181,29 +181,37 @@ def test_item_site_keyword_its_type_does_not_take(output_file: Path, extra_args:
 
 
 DATACLASS = ["--output-model-type", "pydantic_v2.dataclass"]
-URL_ALIAS = "fields holding AnyUrl are written without max_length"
+URL_ALIAS = ("fields holding AnyUrl are written without max_length",)
+URL_AND_NULLABLE_ALIAS = (*URL_ALIAS, r"Pydantic does not take max_length on (Maybe|Chain)Link; ")
 
 
 @pytest.mark.parametrize(
-    ("name", "extra_args", "warning"),
+    ("name", "extra_args", "warnings"),
     [
-        pytest.param("url_alias_sites", ["--field-constraints", "--use-type-alias"], URL_ALIAS, id="url-fc-uta"),
-        pytest.param("url_alias_sites", ["--use-annotated", "--use-type-alias"], URL_ALIAS, id="url-ua-uta"),
-        pytest.param("url_alias_sites", [*DATACLASS, "--field-constraints"], URL_ALIAS, id="url-dc-fc"),
-        pytest.param("url_alias_sites", [*DATACLASS, "--use-annotated"], URL_ALIAS, id="url-dc-ua"),
         pytest.param(
-            "url_alias_sites", [*DATACLASS, "--field-constraints", "--use-type-alias"], URL_ALIAS, id="url-dc-fc-uta"
+            "url_alias_sites", ["--field-constraints", "--use-type-alias"], URL_AND_NULLABLE_ALIAS, id="url-fc-uta"
+        ),
+        pytest.param(
+            "url_alias_sites", ["--use-annotated", "--use-type-alias"], URL_AND_NULLABLE_ALIAS, id="url-ua-uta"
+        ),
+        pytest.param("url_alias_sites", [*DATACLASS, "--field-constraints"], URL_AND_NULLABLE_ALIAS, id="url-dc-fc"),
+        pytest.param("url_alias_sites", [*DATACLASS, "--use-annotated"], URL_AND_NULLABLE_ALIAS, id="url-dc-ua"),
+        pytest.param(
+            "url_alias_sites",
+            [*DATACLASS, "--field-constraints", "--use-type-alias"],
+            URL_AND_NULLABLE_ALIAS,
+            id="url-dc-fc-uta",
         ),
         pytest.param(
             "url_alias_sites",
             ["--field-constraints", "--use-type-alias", "--strict-nullable"],
-            URL_ALIAS,
+            URL_AND_NULLABLE_ALIAS,
             id="url-strict-nullable",
         ),
         pytest.param(
             "url_alias_sites",
             ["--strict-types", "str", "--field-constraints", "--use-type-alias"],
-            URL_ALIAS,
+            URL_AND_NULLABLE_ALIAS,
             id="url-strict-str",
         ),
         pytest.param("url_alias_map", ["--field-constraints", "--use-type-alias"], URL_ALIAS, id="url-map-fc-uta"),
@@ -214,23 +222,24 @@ URL_ALIAS = "fields holding AnyUrl are written without max_length"
         pytest.param(
             "url_property_site",
             ["--keep-string-keywords-beside-formats", "--field-constraints", "--use-type-alias"],
-            None,
+            (),
             id="url-property-keep-string-keywords",
         ),
     ],
 )
 def test_site_keyword_beside_a_url_alias_is_kept(
-    output_file: Path, name: str, extra_args: list[str], warning: str | None
+    output_file: Path, name: str, extra_args: list[str], warnings: tuple[str, ...]
 ) -> None:
     """Keep the keyword of an allOf site on the alias of a value that references a URL alias (#8020).
 
     ``Link`` is a ``format: uri`` string with its own ``maxLength``, an ``AnyUrl`` that takes every string keyword. An
-    array item, a map value, a nullable item, the item of a nullable array or of a ``$defs`` array, and the item over a
-    nullable ``Link`` caps it again beside ``allOf: [$ref Link]``: the alias of the value writes the keyword, so a
-    too-long URL is rejected, as 0.111.0 wrote it. Under ``--keep-string-keywords-beside-formats`` a
-    property site writes it too, as the format is written as a ``str``.
+    array item, a map value, a nullable item and the item of a nullable array or of a ``$defs`` array caps it again
+    beside ``allOf: [$ref Link]``: the alias of the value writes the keyword, so a too-long URL is rejected, as 0.111.0
+    wrote it. The item over ``MaybeLink``, which admits null, directly or through the alias ``ChainLink``, is written
+    without it, so a null item is accepted (0.111.0 raised ``TypeError`` on it). Under
+    ``--keep-string-keywords-beside-formats`` a property site writes it too, as the format is written as a ``str``.
     """
-    _assert_payloads_hold(output_file, name, extra_args, warning)
+    _assert_payloads_hold(output_file, name, extra_args, warnings)
 
 
 @ANYURL_WITHOUT_CONSTRAINTS
@@ -255,10 +264,12 @@ def test_site_keyword_beside_a_url_property_keeps_its_output(output_file: Path) 
             validate_json(json.dumps(payload))
 
 
-def _assert_payloads_hold(output_file: Path, name: str, extra_args: list[str], warning: str | None) -> None:
-    """Generate ``name`` with ``extra_args``, then check its payloads against the schema and the generated model."""
+def _assert_payloads_hold(output_file: Path, name: str, extra_args: list[str], warnings: tuple[str, ...]) -> None:
+    """Generate ``name`` with ``extra_args`` and ``warnings``, then check its payloads on the schema and the model."""
     input_path = SITES / f"{name}.json"
-    with pytest.warns(UserWarning, match=warning) if warning else nullcontext():
+    with ExitStack() as stack:
+        for warning in warnings:
+            stack.enter_context(pytest.warns(UserWarning, match=warning))
         run_main_and_assert(
             input_path=input_path,
             output_path=output_file,

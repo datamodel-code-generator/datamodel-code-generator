@@ -15,6 +15,9 @@ Link = TypeAliasType("Link", AnyUrl)
 MaybeLink = TypeAliasType("MaybeLink", AnyUrl | None)
 
 
+ChainLink = TypeAliasType("ChainLink", MaybeLink)
+
+
 LinkListItem = TypeAliasType("LinkListItem", Annotated[Link, Field(max_length=30)])
 
 
@@ -30,9 +33,10 @@ NullableLinks = TypeAliasType("NullableLinks", Annotated[Link, Field(max_length=
 OptionalLink = TypeAliasType("OptionalLink", Annotated[Link, Field(max_length=30)])
 
 
-MaybeLinkModel = TypeAliasType(
-    "MaybeLinkModel", Annotated[MaybeLink, Field(max_length=30)]
-)
+MaybeLinkModel = TypeAliasType("MaybeLinkModel", MaybeLink)
+
+
+ChainLinkModel = TypeAliasType("ChainLinkModel", ChainLink)
 
 
 class Model(BaseModel):
@@ -40,5 +44,6 @@ class Model(BaseModel):
     nullableLinks: list[NullableLinks | None]
     optionalLinks: list[OptionalLink] | None
     maybeLinks: list[MaybeLinkModel]
+    chainLinks: list[ChainLinkModel]
     linkList: LinkList
     home: Link

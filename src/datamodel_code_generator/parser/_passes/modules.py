@@ -3348,8 +3348,10 @@ def constrain_fields_by_their_reference_sites(parser: ModulesHost, run: ModulesR
     type does not take. Row ``legacy-anyurl-keeps-string-keywords``: a type that names ``AnyUrl`` takes the string
     keywords as its own, so they stay where the parse put them, but a site adds only the keywords the type takes in this
     output, and the field is generated without the others, with the warning; ``--keep-string-keywords-beside-formats``
-    writes the format as a ``str``, which takes them. A field whose type names a class keeps its output, as does a type
-    that ``--type-overrides`` replaced, whose constraints left with it.
+    writes the format as a ``str``, which takes them. Beside an alias whose value holds null (``DataModel.holds_null``
+    of an alias on the way, final once every module is processed) the field keeps only the keywords of the type table,
+    as 0.111.0's ``Annotated[Alias, Field(max_length=...)]`` raised ``TypeError`` on a null value. A field whose type
+    names a class keeps its output, as does a type that ``--type-overrides`` replaced, whose constraints left with it.
 
     Where a ``Field()`` call is a constructor default (``REQUIRED_ASSIGNMENT_COUNTS_AS_CONSTRUCTOR_DEFAULT``, a Pydantic
     dataclass), a field that writes no call takes them in ``Annotated`` metadata, as ``--use-annotated`` writes them,
@@ -3374,7 +3376,11 @@ def constrain_fields_by_their_reference_sites(parser: ModulesHost, run: ModulesR
                 ) is None:
                     continue
                 table = parser.data_type_manager.constraint_keywords(value_type, version)
-                takes = _field_constraint_keywords(parser.data_type_manager, value_type, version)
+                takes = (
+                    table
+                    if isinstance(alias, TypeAliasBase) and _alias_value_holds_null(alias)
+                    else _field_constraint_keywords(parser.data_type_manager, value_type, version)
+                )
                 counts = ITEM_COUNT_KEYWORDS if value_type in MAPPINGS else frozenset()
                 taken = {key: value for key, value in site.items() if key in counts or key in table}
                 constraints_class = _field_constraints_class(type(field))
@@ -3425,6 +3431,24 @@ def _reused_value(data_type: DataType) -> DataType:
     ):
         return source.base_classes[0]
     return data_type
+
+
+def _alias_value_holds_null(alias: TypeAliasBase) -> bool:
+    """Return whether the value a type alias stands for holds null (``DataModel.holds_null``).
+
+    It is held by the alias or by an alias the value names alone, at any depth, as ``constrained_value_type`` follows
+    them; an alias that comes back to one already read holds none more.
+    """
+    seen: set[int] = set()
+    current: object = alias
+    while isinstance(current, TypeAliasBase) and current.fields and id(current) not in seen:
+        if current.holds_null:
+            return True
+        seen.add(id(current))
+        current = (
+            None if (reference := _reused_value(current.fields[0].data_type).reference) is None else reference.source
+        )
+    return False
 
 
 def _field_constraints_class(field_type: type[DataModelFieldBase]) -> type[ConstraintsBase]:
