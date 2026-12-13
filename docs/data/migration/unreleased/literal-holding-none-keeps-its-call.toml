@@ -34,10 +34,3 @@ input = ["tests/data/jsonschema/literal_holding_none_calls.json", "tests/data/js
 backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
 options = "*"
 aspects = ["constraints", "default"]
-
-[[change.cells]]
-input = ["tests/data/jsonschema/literal_holding_none_calls.json", "tests/data/jsonschema/constraints_on_typing_literals.json"]
-backends = ["msgspec.Struct"]
-options = "*"
-aspects = ["warning"]
-match = "^\\[warning\\] added builtins\\.UserWarning: msgspec\\.Meta does not take [\\w, ]+ on Literal\\[.*None\\]; [\\w.]+ is generated without th(is constraint|ese constraints)\\.$"
