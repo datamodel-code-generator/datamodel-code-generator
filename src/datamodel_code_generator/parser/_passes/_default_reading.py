@@ -233,8 +233,9 @@ class RuntimeConstruction(_ReadingBySoleMember):
     (``convert``). An object for an object model is the build of that model (``_BuiltModel``) with the fields its keys
     set, each key read by the field that reads it: by the names Pydantic reads in every config the generator writes
     (``_certain_input_names``) or by the names a Struct encodes (``name=``, else the name). An object with a key no
-    field certainly reads, a union with more than one member beside None (``_sole_member``) and every leaf keep the
-    value, so the reading builds no more than the runtime does and a cycle of builds it shows never ends.
+    field certainly reads, a union with more than one member beside None (``_sole_member``), a value of another kind
+    than its container type (an object for an array, which the runtime refuses) and every leaf keep the value, so the
+    reading builds no more than the runtime does and a cycle of builds it shows never ends.
     """
 
     names: Literal["validation-input", "encoded"]
@@ -265,6 +266,11 @@ class RuntimeConstruction(_ReadingBySoleMember):
     @override
     def leaf_value(self, node: DataType, value: object, holder: DataModel) -> object:
         """Return the value: a leaf builds no model."""
+        return value
+
+    @override
+    def other_kind_value(self, walk: _DefaultWalker, node: DataType, value: object, holder: DataModel) -> object:
+        """Return the value: an array type refuses an object and a mapping type an array, so neither builds a model."""
         return value
 
 

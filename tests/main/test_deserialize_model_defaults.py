@@ -510,6 +510,22 @@ def test_defaults_building_their_own_model(
     assert_output("".join(lines), name="defaults")
 
 
+@pytest.mark.parametrize("output_model_type", ["pydantic_v2.BaseModel", "pydantic_v2.dataclass", "msgspec.Struct"])
+def test_default_of_another_kind_builds_no_model(tmp_path: Path, output_model_type: str) -> None:
+    """Keep validating an object default of an array of the own model: it builds no model, so no build repeats.
+
+    Pydantic refuses the object as a list (``list_type``) when a call leaves ``Node.children`` out, as it did before;
+    no cycle of builds goes through a value its type refuses.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "model_default_of_another_kind.json",
+        output_path=tmp_path / "model.py",
+        input_file_type="jsonschema",
+        extra_args=["--output-model-type", output_model_type, "--disable-timestamp", "--formatters", "builtin"],
+        name="model",
+    )
+
+
 def _field_source(text: str) -> str:
     """Return the source of the ``children_by_py_name`` field of ``Order`` as a comment, the one field compared."""
     order = re.search(r"^class Order\b.*?(?=^\S)", text, re.DOTALL | re.MULTILINE)
