@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal
@@ -75,7 +74,7 @@ class DefaultResource:
         self,
         *,
         case: str,
-        body: models.Home | Mapping[str, object],
+        body: models.Home,
         media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> PutWorkResponse:
@@ -128,7 +127,7 @@ class DefaultResource:
         self,
         *,
         case: str,
-        body: models.Person | Mapping[str, object],
+        body: models.Person,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -175,7 +174,7 @@ class DefaultWithResponse:
         self,
         *,
         case: str,
-        body: models.Home | Mapping[str, object],
+        body: models.Home,
         media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> Response[PutWorkResponse]:
@@ -228,7 +227,7 @@ class DefaultWithResponse:
         self,
         *,
         case: str,
-        body: models.Person | Mapping[str, object],
+        body: models.Person,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -275,7 +274,7 @@ class DefaultWithRawResponse:
         self,
         *,
         case: str,
-        body: models.Home | Mapping[str, object],
+        body: models.Home,
         media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> RawResponse:
@@ -328,7 +327,7 @@ class DefaultWithRawResponse:
         self,
         *,
         case: str,
-        body: models.Person | Mapping[str, object],
+        body: models.Person,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -375,7 +374,7 @@ class DefaultWithStreamingResponse:
         self,
         *,
         case: str,
-        body: models.Home | Mapping[str, object],
+        body: models.Home,
         media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> AbstractContextManager[RawResponse]:
@@ -428,7 +427,7 @@ class DefaultWithStreamingResponse:
         self,
         *,
         case: str,
-        body: models.Person | Mapping[str, object],
+        body: models.Person,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,

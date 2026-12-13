@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from contextlib import AbstractAsyncContextManager
 from functools import cached_property
 from typing import Literal
@@ -67,7 +66,7 @@ class AsyncDefaultResource:
         self,
         *,
         X_Trace: str | UNSET = UNSET,
-        body: models.Pet | Mapping[str, object],
+        body: models.Pet,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -137,7 +136,7 @@ class AsyncDefaultWithResponse:
         self,
         *,
         X_Trace: str | UNSET = UNSET,
-        body: models.Pet | Mapping[str, object],
+        body: models.Pet,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -203,7 +202,7 @@ class AsyncDefaultWithRawResponse:
         self,
         *,
         X_Trace: str | UNSET = UNSET,
-        body: models.Pet | Mapping[str, object],
+        body: models.Pet,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -269,7 +268,7 @@ class AsyncDefaultWithStreamingResponse:
         self,
         *,
         X_Trace: str | UNSET = UNSET,
-        body: models.Pet | Mapping[str, object],
+        body: models.Pet,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,

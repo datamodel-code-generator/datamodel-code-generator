@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from functools import cached_property
 from typing import Literal
 
@@ -164,7 +163,7 @@ class FeedAllSse:
     def open(
         self,
         *,
-        body: models.FeedQuery | Mapping[str, object],
+        body: models.FeedQuery,
         media_type: Literal['application/json'] | None = None,
         stream_options: StreamOptions | None = None,
         options: RequestOptions | None = None,

@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal, overload
@@ -47,7 +46,7 @@ class DefaultResource:
         self,
         *,
         tags: list[str | None] | UNSET = UNSET,
-        body: models.Row | Mapping[str, object],
+        body: models.Row,
         tail: UNSET = UNSET,
         closed: UNSET = UNSET,
         tail_null: UNSET = UNSET,
@@ -86,7 +85,7 @@ class DefaultResource:
         self,
         *,
         tags: list[str | None] | UNSET = UNSET,
-        body: models.Row | Mapping[str, object] | UNSET = UNSET,
+        body: models.Row | UNSET = UNSET,
         tail: list[str | None] | UNSET = UNSET,
         closed: list[str | None] | UNSET = UNSET,
         tail_null: list[str | int | None] | UNSET = UNSET,
@@ -139,7 +138,7 @@ class DefaultWithResponse:
         self,
         *,
         tags: list[str | None] | UNSET = UNSET,
-        body: models.Row | Mapping[str, object],
+        body: models.Row,
         tail: UNSET = UNSET,
         closed: UNSET = UNSET,
         tail_null: UNSET = UNSET,
@@ -178,7 +177,7 @@ class DefaultWithResponse:
         self,
         *,
         tags: list[str | None] | UNSET = UNSET,
-        body: models.Row | Mapping[str, object] | UNSET = UNSET,
+        body: models.Row | UNSET = UNSET,
         tail: list[str | None] | UNSET = UNSET,
         closed: list[str | None] | UNSET = UNSET,
         tail_null: list[str | int | None] | UNSET = UNSET,
@@ -231,7 +230,7 @@ class DefaultWithRawResponse:
         self,
         *,
         tags: list[str | None] | UNSET = UNSET,
-        body: models.Row | Mapping[str, object],
+        body: models.Row,
         tail: UNSET = UNSET,
         closed: UNSET = UNSET,
         tail_null: UNSET = UNSET,
@@ -270,7 +269,7 @@ class DefaultWithRawResponse:
         self,
         *,
         tags: list[str | None] | UNSET = UNSET,
-        body: models.Row | Mapping[str, object] | UNSET = UNSET,
+        body: models.Row | UNSET = UNSET,
         tail: list[str | None] | UNSET = UNSET,
         closed: list[str | None] | UNSET = UNSET,
         tail_null: list[str | int | None] | UNSET = UNSET,
@@ -323,7 +322,7 @@ class DefaultWithStreamingResponse:
         self,
         *,
         tags: list[str | None] | UNSET = UNSET,
-        body: models.Row | Mapping[str, object],
+        body: models.Row,
         tail: UNSET = UNSET,
         closed: UNSET = UNSET,
         tail_null: UNSET = UNSET,
@@ -362,7 +361,7 @@ class DefaultWithStreamingResponse:
         self,
         *,
         tags: list[str | None] | UNSET = UNSET,
-        body: models.Row | Mapping[str, object] | UNSET = UNSET,
+        body: models.Row | UNSET = UNSET,
         tail: list[str | None] | UNSET = UNSET,
         closed: list[str | None] | UNSET = UNSET,
         tail_null: list[str | int | None] | UNSET = UNSET,

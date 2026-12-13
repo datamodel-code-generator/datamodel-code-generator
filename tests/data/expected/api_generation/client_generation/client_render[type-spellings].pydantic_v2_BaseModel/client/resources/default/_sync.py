@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal, overload
@@ -47,7 +46,7 @@ class DefaultResource:
     def raw(
         self,
         *,
-        body: models.Cat | Mapping[str, object],
+        body: models.Cat,
         kind: UNSET = UNSET,
         name: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -66,7 +65,7 @@ class DefaultResource:
     def raw(
         self,
         *,
-        body: models.Cat | Mapping[str, object] | UNSET = UNSET,
+        body: models.Cat | UNSET = UNSET,
         kind: Literal[models.Kind.cat] | UNSET = UNSET,
         name: str | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -97,7 +96,7 @@ class DefaultWithResponse:
     def raw(
         self,
         *,
-        body: models.Cat | Mapping[str, object],
+        body: models.Cat,
         kind: UNSET = UNSET,
         name: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -116,7 +115,7 @@ class DefaultWithResponse:
     def raw(
         self,
         *,
-        body: models.Cat | Mapping[str, object] | UNSET = UNSET,
+        body: models.Cat | UNSET = UNSET,
         kind: Literal[models.Kind.cat] | UNSET = UNSET,
         name: str | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -147,7 +146,7 @@ class DefaultWithRawResponse:
     def raw(
         self,
         *,
-        body: models.Cat | Mapping[str, object],
+        body: models.Cat,
         kind: UNSET = UNSET,
         name: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -166,7 +165,7 @@ class DefaultWithRawResponse:
     def raw(
         self,
         *,
-        body: models.Cat | Mapping[str, object] | UNSET = UNSET,
+        body: models.Cat | UNSET = UNSET,
         kind: Literal[models.Kind.cat] | UNSET = UNSET,
         name: str | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -197,7 +196,7 @@ class DefaultWithStreamingResponse:
     def raw(
         self,
         *,
-        body: models.Cat | Mapping[str, object],
+        body: models.Cat,
         kind: UNSET = UNSET,
         name: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -216,7 +215,7 @@ class DefaultWithStreamingResponse:
     def raw(
         self,
         *,
-        body: models.Cat | Mapping[str, object] | UNSET = UNSET,
+        body: models.Cat | UNSET = UNSET,
         kind: Literal[models.Kind.cat] | UNSET = UNSET,
         name: str | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,

@@ -92,7 +92,7 @@ def stream_records(
 ```python
 def search(
     *,
-    body: models.SearchQuery | Mapping[str, object],
+    body: models.SearchQuery,
     media_type: Literal['application/json'] | None = None,
     response_media_type: Literal['application/jsonl; charset=utf-8'] | None = None,
     options: RequestOptions | None = None,

@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from functools import cached_property
 from typing import Literal
 
@@ -369,7 +368,7 @@ class AsyncUsersSearchPagination:
         self,
         *,
         cursor: str | UNSET = UNSET,
-        body: models.UserQuery | Mapping[str, object],
+        body: models.UserQuery,
         media_type: Literal['application/json'] | None = None,
         pagination_options: PaginationOptions | None = None,
         options: RequestOptions | None = None,
@@ -389,7 +388,7 @@ class AsyncUsersSearchPagination:
         self,
         *,
         cursor: str | UNSET = UNSET,
-        body: models.UserQuery | Mapping[str, object],
+        body: models.UserQuery,
         media_type: Literal['application/json'] | None = None,
         pagination_options: PaginationOptions | None = None,
         options: RequestOptions | None = None,
@@ -426,7 +425,7 @@ class AsyncUsersSearchPagination:
         state: JSONValue,
         *,
         cursor: str | UNSET = UNSET,
-        body: models.UserQuery | Mapping[str, object],
+        body: models.UserQuery,
         media_type: Literal['application/json'] | None = None,
         pagination_options: PaginationOptions | None = None,
         options: RequestOptions | None = None,
