@@ -3,4 +3,7 @@ id = "defaults-built-read-the-dataclass-decorator-listing"
 extends = "quoted-alias-field-rename-pass-listing"
 covers = [
     "parser/pipeline/tables_follow_the_rules.provisional_reads.txt",
+    "where_script/where_grammar[line-in-a-method].txt",
+    "where_script/where_grammar[method-with-users].txt",
+    "where_script/where_grammar[symbol-of-a-file].txt",
 ]

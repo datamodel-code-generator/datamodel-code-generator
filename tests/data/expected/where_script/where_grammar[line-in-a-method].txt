@@ -17,7 +17,7 @@ symbol DataType.type_hint
     src/datamodel_code_generator/_target_binding.py x1
     src/datamodel_code_generator/_target_module.py x1
     src/datamodel_code_generator/model/_field_imports.py x1
-    src/datamodel_code_generator/model/base.py x2
+    src/datamodel_code_generator/model/base.py x3
     src/datamodel_code_generator/model/msgspec.py x12
     src/datamodel_code_generator/model/pydantic_base.py x9
     src/datamodel_code_generator/model/pydantic_v2/base_model.py x3
