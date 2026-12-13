@@ -57,6 +57,7 @@ def _client_files(root: Path) -> dict[tuple[str, ...], str]:
         "input-cycle-reference",
         "input-aliases",
         "collapsed-discriminator-unjoinable",
+        "distributed-discriminator-unjoinable",
     ],
 )
 def test_client_input(case: str, tmp_path: Path) -> None:
@@ -329,6 +330,9 @@ def test_client_input(case: str, tmp_path: Path) -> None:
         "collapsed-nullable-discriminator",
         "nested-nullable-discriminator",
         "nullable-discriminator-30",
+        "allof-nullable-discriminator",
+        "allof-nullable-discriminator-collapsed",
+        "allof-expanded-discriminator",
     ],
 )
 def test_client_render(case: str, tmp_path: Path) -> None:

@@ -362,6 +362,49 @@ class _Union:
 
     members: tuple[DataType, ...]
     selector: _Selector | None
+    variants: tuple[tuple[Reference, DataType], ...] = ()
+    """For the union an allOf distributes over a union, each model member's reference and the base of the branch of
+    that union it was combined from (``_combined_branch``); the selector is that union's."""
+
+
+def _combined_branch(member: Reference) -> tuple[Reference, DataType] | None:
+    """Return the shared part and the base of the one branch the model of a member of an allOf's union was built from.
+
+    ``parse_all_of`` builds the model of each member from ``(*branches, shared)``: one branch of each union part of
+    the allOf, then the class of its other parts. None for a member that is no such model of one branch.
+    """
+    match member.source:
+        case DataModel(
+            base_classes=[DataType(reference=Reference()) as branch, DataType(reference=Reference() as shared)]
+        ):
+            return shared, branch
+        case _:
+            return None
+
+
+def _combined_variants(union: DataType) -> tuple[tuple[Reference, DataType], ...] | None:
+    """Return each model member of an allOf's union with the base of the branch it was built from.
+
+    The branch is the one ``_combined_branch`` reads. None unless every model member was built from one branch and
+    the same shared part.
+    """
+    models = [model for member in union.data_types if (model := member.reference) is not None]
+    links = [(model, link) for model in models if (link := _combined_branch(model)) is not None]
+    if not models or len(links) != len(models) or len({id(shared) for _, (shared, _) in links}) != 1:
+        return None
+    return tuple((model, branch) for model, (_, branch) in links)
+
+
+def _is_one_to_one(variants: tuple[tuple[Reference, DataType], ...], part: _Union) -> bool:
+    """Tell whether the variants' branches are the members of the walked union, each taken by exactly one variant.
+
+    A member that is itself a union counts by its own members. Otherwise the parser distributed over a union the walk
+    did not see, and the tags are not the walked union's.
+    """
+    branches = [id(branch.reference) for _, branch in variants]
+    return len(set(branches)) == len(branches) and set(branches) == {
+        id(found.reference) for member in part.members for found in member.all_data_types if found.reference is not None
+    }
 
 
 @dataclass(slots=True)
@@ -430,6 +473,7 @@ class _TargetRecording(OpenAPIParser):
         self.module_outputs: list[tuple[ModulePath, tuple[DataModel, ...], Result]] = []
         self.model_imports: set[str] = set()
         self.unions: dict[int, _Union] = {}
+        self.located_unions: dict[tuple[SchemaLocation | None, str], _Union] = {}
         self.copies: dict[int, tuple[DataModelFieldBase, DataModelFieldBase]] = {}
         self.left_out: dict[str, tuple[tuple[DataModelFieldBase, ...], tuple[DataModelFieldBase, ...]]] = {}
         self.schema_records: dict[SchemaLocation, _SchemaRecord] = {}
@@ -513,7 +557,52 @@ class _TargetRecording(OpenAPIParser):
         )
         union = _Union(tuple(members), selector)
         self.unions.update((id(member), union) for member in members)
+        self.located_unions[obj.schema_location, target_attribute_name] = union
         return members
+
+    def _all_of_union_type(
+        self, base_class_name: str, obj: JsonSchemaObject, reference: Reference | None, members: list[DataType]
+    ) -> DataType:
+        """Record the union an allOf distributes over one union with the discriminator that union declares.
+
+        Each model member subclasses one branch of that union and the allOf's shared part (``_combined_variants``), so
+        the branch's tag tells the members apart as it tells the branches apart. An allOf over two unions or more
+        records nothing, nor does one over a union that declares no discriminator.
+        """
+        data_type = super()._all_of_union_type(base_class_name, obj, reference, members)
+        union = next(iter(members)).parent
+        if (
+            isinstance(union, DataType)
+            and (variants := _combined_variants(union)) is not None
+            and (part := self._distributed_union(obj)) is not None
+            and part.selector is not None
+            and _is_one_to_one(variants, part)
+        ):
+            record = _Union(tuple(union.data_types), part.selector, variants)
+            self.unions.update((id(member), record) for member in union.data_types)
+        return data_type
+
+    def _distributed_union(self, obj: JsonSchemaObject) -> _Union | None:
+        """Return the one anyOf or oneOf an allOf site distributes over, as parsed, else None.
+
+        That is the site's own, or that of one of its allOf members, through its reference.
+        """
+        schemas = (
+            obj,
+            *(
+                self._load_ref_schema_object(item.ref) if item.ref else item
+                for item in obj.allOf
+                if isinstance(item, JsonSchemaObject)
+            ),
+        )
+        parts = [
+            (location, keyword)
+            for schema in schemas
+            if (location := schema.schema_location) is not None
+            for keyword in ("anyOf", "oneOf")
+            if getattr(schema, keyword)
+        ]
+        return self.located_unions.get(parts[0]) if len(parts) == 1 else None
 
     def _copy_model_type(self, data_type: DataType) -> DataType:
         """Record each copy of a union's member as a member of the union its source is a member of.
@@ -615,6 +704,7 @@ class _TargetRecording(OpenAPIParser):
         self.module_outputs.clear()
         self.model_imports.clear()
         self.unions.clear()
+        self.located_unions.clear()
         self.copies.clear()
         self.schema_records.clear()
         self.free_schemas.clear()
@@ -1970,10 +2060,29 @@ class _Projector:
     def selector(self, data_type: DataType) -> UnionDiscriminator | None:
         """Return the discriminator a union's schema declares, with the tags the model reads for each of its variants.
 
-        A variant is named by the source of its model, which its read and write variants share.
+        A variant is named by the source of its model, which its read and write variants share. The members of a union
+        an allOf distributes over a union take the tags the branches they were combined from read in that union, when
+        the tag walk reads each branch as one variant. A branch the walk spreads into the variants of a union or an
+        alias it names (one the allOf kept as one model, ``legacy-union-branch-of-union-as-one``) gives its member no
+        tag of its own, so the union declares none for the members.
         """
         if (union := self.union(data_type)) is None or (selector := union.selector) is None:
             return None
+        if union.variants:
+            combined = {
+                id(branch.source): member for member, base in union.variants if (branch := base.reference) is not None
+            }
+            found = list(
+                self.binder.parser.variant_tags(
+                    selector.property_name, selector.mapping, [base for _, base in union.variants]
+                )
+            )
+            if not all(id(branch) in combined for branch, _ in found):
+                return None
+            return UnionDiscriminator(
+                selector.property_name,
+                tuple((self.binder.source(combined[id(branch)]), tuple(tags)) for branch, tags in found),
+            )
         variants = self.binder.parser.variant_tags(selector.property_name, selector.mapping, data_type.data_types)
         return UnionDiscriminator(
             selector.property_name,

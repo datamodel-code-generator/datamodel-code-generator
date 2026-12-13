@@ -29,6 +29,66 @@ paths:
       responses:
         "204":
           description: Stored.
+  /joined-rows:
+    post:
+      operationId: createJoinedRow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/JoinedRow"
+      responses:
+        "204":
+          description: Stored.
+  /nested-sites:
+    post:
+      operationId: createNestedSite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NestedSiteRow"
+      responses:
+        "204":
+          description: Stored.
+  /mirrored-sites:
+    post:
+      operationId: createMirroredSite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MirroredSiteRow"
+      responses:
+        "204":
+          description: Stored.
+  /pet-or-plain-sites:
+    post:
+      operationId: createPetOrPlainSite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PetOrPlainSiteRow"
+      responses:
+        "204":
+          description: Stored.
+  /cat-alias-sites:
+    post:
+      operationId: createCatAliasSite
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CatAliasSiteRow"
+      responses:
+        "204":
+          description: Stored.
 components:
   schemas:
     Cat:
@@ -92,3 +152,66 @@ components:
           anyOf:
             - $ref: "#/components/schemas/Pet"
             - $ref: "#/components/schemas/Shape"
+    PetAndShape:
+      allOf:
+        - $ref: "#/components/schemas/Pet"
+        - $ref: "#/components/schemas/Shape"
+    JoinedRow:
+      type: object
+      properties:
+        pet_and_shape:
+          $ref: "#/components/schemas/PetAndShape"
+    NestedSite:
+      nullable: true
+      allOf:
+        - allOf:
+            - $ref: "#/components/schemas/Pet"
+        - $ref: "#/components/schemas/Shape"
+    MirroredSite:
+      nullable: true
+      allOf:
+        - $ref: "#/components/schemas/Pet"
+        - allOf:
+            - $ref: "#/components/schemas/Shape"
+    NestedSiteRow:
+      type: object
+      properties:
+        site:
+          $ref: "#/components/schemas/NestedSite"
+    MirroredSiteRow:
+      type: object
+      properties:
+        site:
+          $ref: "#/components/schemas/MirroredSite"
+    PetOrPlain:
+      oneOf:
+        - $ref: "#/components/schemas/Pet"
+        - $ref: "#/components/schemas/Plain"
+      discriminator:
+        propertyName: kind
+    PetOrPlainSite:
+      nullable: true
+      allOf:
+        - $ref: "#/components/schemas/PetOrPlain"
+    PetOrPlainSiteRow:
+      type: object
+      properties:
+        site:
+          $ref: "#/components/schemas/PetOrPlainSite"
+    CatAlias:
+      $ref: "#/components/schemas/Cat"
+    CatAliasOrDog:
+      oneOf:
+        - $ref: "#/components/schemas/CatAlias"
+        - $ref: "#/components/schemas/Dog"
+      discriminator:
+        propertyName: kind
+    CatAliasSite:
+      nullable: true
+      allOf:
+        - $ref: "#/components/schemas/CatAliasOrDog"
+    CatAliasSiteRow:
+      type: object
+      properties:
+        site:
+          $ref: "#/components/schemas/CatAliasSite"

@@ -56,6 +56,7 @@ pagination-root-pagination-documents-helper-documents	api_generation/client_gene
 references-self-references-reference-spellings	api_generation/client_generation/client_helper_spellings[references-self-references-reference-spellings].client/
 [test_client_input]
 collapsed-discriminator-unjoinable	api_generation/client_generation/client_input[collapsed-discriminator-unjoinable].txt
+distributed-discriminator-unjoinable	api_generation/client_generation/client_input[distributed-discriminator-unjoinable].txt
 input-aliases	api_generation/client_generation/client_input[input-aliases].txt
 input-cycle-dict	api_generation/client_generation/client_input[input-cycle-dict].txt
 input-cycle-list	api_generation/client_generation/client_input[input-cycle-list].txt
@@ -121,6 +122,18 @@ protocols-webhook-errors	api_generation/client_generation/client_protocols[proto
 default	api_generation/client_generation/client_regenerate_unchanged[default].txt
 ruff-isort-rules	api_generation/client_generation/client_regenerate_unchanged[ruff-isort-rules].txt	= api_generation/client_generation/client_regenerate_unchanged[default].txt
 [test_client_render]
+allof-expanded-discriminator	api_generation/client_generation/client_render[allof-expanded-discriminator].dataclasses_dataclass/
+allof-expanded-discriminator	api_generation/client_generation/client_render[allof-expanded-discriminator].pydantic_v2_BaseModel/
+allof-expanded-discriminator	api_generation/client_generation/client_render[allof-expanded-discriminator].txt
+allof-expanded-discriminator	api_generation/client_generation/client_render[allof-expanded-discriminator].typing_TypedDict/
+allof-nullable-discriminator	api_generation/client_generation/client_render[allof-nullable-discriminator].dataclasses_dataclass/
+allof-nullable-discriminator	api_generation/client_generation/client_render[allof-nullable-discriminator].pydantic_v2_BaseModel/
+allof-nullable-discriminator	api_generation/client_generation/client_render[allof-nullable-discriminator].txt
+allof-nullable-discriminator	api_generation/client_generation/client_render[allof-nullable-discriminator].typing_TypedDict/
+allof-nullable-discriminator-collapsed	api_generation/client_generation/client_render[allof-nullable-discriminator-collapsed].dataclasses_dataclass/
+allof-nullable-discriminator-collapsed	api_generation/client_generation/client_render[allof-nullable-discriminator-collapsed].pydantic_v2_BaseModel/
+allof-nullable-discriminator-collapsed	api_generation/client_generation/client_render[allof-nullable-discriminator-collapsed].txt
+allof-nullable-discriminator-collapsed	api_generation/client_generation/client_render[allof-nullable-discriminator-collapsed].typing_TypedDict/
 allowreserved-path-30	api_generation/client_generation/client_render[allowreserved-path-30].pydantic_v2_BaseModel/	= main/generation_platform/client/packages/allowreserved-path-30/pydantic_v2_BaseModel//*.py
 allowreserved-path-30	api_generation/client_generation/client_render[allowreserved-path-30].txt
 allowreserved-path-31	api_generation/client_generation/client_render[allowreserved-path-31].pydantic_v2_BaseModel/	= main/generation_platform/client/packages/allowreserved-path-31/pydantic_v2_BaseModel//*.py
