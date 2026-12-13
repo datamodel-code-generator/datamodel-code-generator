@@ -25,7 +25,6 @@ from datamodel_code_generator._constraint_applicability import (
     VALUES_AS_WRITTEN_KEY,
     DeclaredKinds,
     declared_keywords,
-    declared_string_keywords_taken,
     enforced_keywords,
     holds_number_format,
     json_integer,
@@ -42,7 +41,6 @@ from datamodel_code_generator._container_kinds import ARRAYS, CONTAINERS, MAPPIN
 from datamodel_code_generator._document_reader import as_mapping
 from datamodel_code_generator._json_schema import SCHEMA_MAP_KEYS, SCHEMA_VALUE_KEYS, non_null_types
 from datamodel_code_generator._url_redaction import named_location
-from datamodel_code_generator.imports import _import_path
 from datamodel_code_generator.model._decisions.enum_kind import (
     enum_as_literal,
     is_literal_kind,
@@ -68,7 +66,13 @@ from datamodel_code_generator.parser._schema_reading import (
     _schema_dump,
 )
 from datamodel_code_generator.parser._schema_refs import SchemaRefsHost
-from datamodel_code_generator.types import Types, _is_plain_none, _is_value_literal, untyped_value_data_type
+from datamodel_code_generator.types import (
+    Types,
+    _field_constraint_keywords,
+    _is_plain_none,
+    _is_value_literal,
+    untyped_value_data_type,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator, Mapping, Sequence
@@ -265,14 +269,6 @@ def type_list_keywords(obj: JsonSchemaObject) -> dict[str, Any]:
     ``--use-unique-items-as-set`` writes as a set as it writes a plain array; no output writes the keyword.
     """
     return {"uniqueItems": True} if obj.uniqueItems and admits_array(obj) else {}
-
-
-def _imported_type_paths(data_type: DataType) -> Iterator[str]:
-    """Yield the path of every type that a type and its members import, as a type or inside an annotation."""
-    for nested in data_type.all_data_types:
-        for import_ in (nested.import_, *(nested.python_type.imports if nested.python_type else ())):
-            if import_ is not None and import_.from_:
-                yield _import_path(import_)
 
 
 class ValueKeywordsHost(SchemaRefsHost, Protocol):
@@ -778,11 +774,11 @@ def keywords_taken(
 ) -> tuple[frozenset[str], frozenset[str]]:
     """Return the keywords of the declared kinds that a field of the emitted type writes, and those it leaves out.
 
-    An output model that writes constraints as ``Field()`` arguments writes a number keyword of a declared number
-    only when a number value of the type meets it, and a keyword of a declared string only when the type takes
-    it (``declared_string_keywords_taken``), which a ``date`` or a ``UUID`` does not; another output model writes
-    them all. The kinds of a schema type and format (``_declared_kinds``) ask it of the type they map to before a
-    field is built. ``by_type`` reads each kind's own keywords (``--read-length-keywords-by-type``).
+    An output model that writes constraints as ``Field()`` arguments writes a number keyword of a declared number only
+    when a number value of the type meets it, and a keyword of a declared string only when a field of the type takes it
+    as its own (``types._field_constraint_keywords``), which a ``date`` or a ``UUID`` does not; another
+    output model writes them all. The kinds of a schema type and format (``_declared_kinds``) ask it of the type they
+    map to before a field is built. ``by_type`` reads each kind's own keywords (``--read-length-keywords-by-type``).
     """
     if not parser.data_model_field_type.SUPPORTS_FIELD_CONSTRAINTS:
         return declared_keywords(kinds, by_type=by_type), NO_KEYWORDS
@@ -795,11 +791,7 @@ def keywords_taken(
         )
         if kinds.numbers
         else None,
-        string_taken=declared_string_keywords_taken(
-            parser.data_type_manager.constraint_keywords(data_type, target), _imported_type_paths(data_type)
-        )
-        if kinds.string
-        else None,
+        string_taken=_field_constraint_keywords(parser.data_type_manager, data_type, target) if kinds.string else None,
     )
 
 

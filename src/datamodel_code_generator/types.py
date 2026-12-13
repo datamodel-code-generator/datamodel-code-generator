@@ -2395,6 +2395,28 @@ def _leaf_type_path(data_type: DataType) -> str:
     return _import_path(import_) if (import_ := data_type.import_) and import_.from_ else data_type.type or ""
 
 
+def _imported_type_paths(data_type: DataType) -> Iterator[str]:
+    """Yield the path of every type that a type and its members import, as a type or inside an annotation."""
+    for nested in data_type.all_data_types:
+        for import_ in (nested.import_, *(nested.python_type.imports if nested.python_type else ())):
+            if import_ is not None and import_.from_:
+                yield _import_path(import_)
+
+
+def _field_constraint_keywords(
+    manager: DataTypeManager, data_type: DataType, target_version: tuple[int, int]
+) -> frozenset[str]:
+    """Return the keywords a field of an emitted type keeps as its own constraints in the output of ``manager``.
+
+    These are the keywords the type takes (``DataTypeManager.constraint_keywords``) and, row
+    ``legacy-anyurl-keeps-string-keywords`` (``declared_string_keywords_taken``), every string keyword where the type
+    or a member names ``AnyUrl``.
+    """
+    return _applicability.declared_string_keywords_taken(
+        manager.constraint_keywords(data_type, target_version), _imported_type_paths(data_type)
+    )
+
+
 def _known_type_path(path: str, target_version: tuple[int, int], known_imports: Iterable[ModuleType]) -> bool:
     """Return whether the generator knows the type at a classifying path.
 
