@@ -3,7 +3,7 @@ id = "defaults-building-their-own-model"
 category = "default-fix"
 title = "Pydantic and msgspec defaults that build their own model again no longer recurse"
 summary = "A field whose object, list or mapping default builds its own model again, directly, through other models or through a model of another module, made the model impossible to create without the field: Pydantic validated the default (`validate_default=True`) and msgspec converted it (`convert(...)`) each time, which never ended (ValidationError or RecursionError on every release). Such a default is now kept as its JSON value, as the dataclass backend already writes it: BaseModel writes the value itself (`child: Node | None = {'name': 'leaf'}`, under --use-annotated without `cast`), a Pydantic dataclass `Field(default_factory=lambda: {...})` and msgspec `field(default_factory=lambda: {...})`. Only fields on such a cycle change, and only in modules where creating the model without them never ended; a default that builds another model once keeps being built. The field holds the dict where its annotation names the model, so type checkers report the assignment (a module that set the field on every call type-checked clean before), and a Pydantic dump of the unset field warns PydanticSerializationUnexpectedValue and writes the dict. Class names, field names, bases, required-ness, constructor parameters, JSON schemas and the values valid payloads that set the field parse to are the same."
-refs = ["#8019", "#1"]
+refs = ["#8019", "#8040"]
 decision = ["#8019"]
 kind = "default-output"
 action = "review"
