@@ -1,0 +1,213 @@
+None beside each check moved out: accepted
+ticket.status 'open': rejected
+ticket.points 3: rejected
+ticket.code 'bb': rejected
+ticket.prio 3: rejected
+bug.severity 4: rejected
+Ticket(stage: 'Stage', title: 'str', status: "Literal['new', 'done', None]", points: 'Literal[2, 4, 8, None]', code: "Literal['ab', 'ac', None]", note: 'str | None' = None, prio: 'Literal[1, 2, None] | None' = None) -> None
+positional: {"code": "ac", "note": "n", "points": 4, "prio": 1, "stage": "review", "status": "done", "title": "T"}
+{
+  "$defs": {
+    "Bug": {
+      "properties": {
+        "code": {
+          "enum": [
+            "ab",
+            "ac",
+            null
+          ],
+          "maxLength": 2,
+          "title": "Code"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "maxLength": 20,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "owner": {
+          "title": "Owner",
+          "type": "string"
+        },
+        "points": {
+          "enum": [
+            2,
+            4,
+            8,
+            null
+          ],
+          "ge": 1,
+          "lt": 9,
+          "multiple_of": 2,
+          "title": "Points"
+        },
+        "prio": {
+          "anyOf": [
+            {
+              "enum": [
+                1,
+                2,
+                null
+              ],
+              "ge": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prio"
+        },
+        "severity": {
+          "enum": [
+            1,
+            2,
+            3,
+            null
+          ],
+          "ge": 1,
+          "le": 3,
+          "title": "Severity"
+        },
+        "stage": {
+          "$ref": "#/$defs/Stage"
+        },
+        "status": {
+          "enum": [
+            "new",
+            "done",
+            null
+          ],
+          "maxLength": 10,
+          "title": "Status"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stage",
+        "title",
+        "status",
+        "points",
+        "code",
+        "owner",
+        "severity"
+      ],
+      "title": "Bug",
+      "type": "object"
+    },
+    "Stage": {
+      "enum": [
+        "draft",
+        "review",
+        null
+      ],
+      "maxLength": 10
+    },
+    "Ticket": {
+      "properties": {
+        "code": {
+          "enum": [
+            "ab",
+            "ac",
+            null
+          ],
+          "maxLength": 2,
+          "title": "Code"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "maxLength": 20,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "points": {
+          "enum": [
+            2,
+            4,
+            8,
+            null
+          ],
+          "ge": 1,
+          "lt": 9,
+          "multiple_of": 2,
+          "title": "Points"
+        },
+        "prio": {
+          "anyOf": [
+            {
+              "enum": [
+                1,
+                2,
+                null
+              ],
+              "ge": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prio"
+        },
+        "stage": {
+          "$ref": "#/$defs/Stage"
+        },
+        "status": {
+          "enum": [
+            "new",
+            "done",
+            null
+          ],
+          "maxLength": 10,
+          "title": "Status"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "stage",
+        "title",
+        "status",
+        "points",
+        "code"
+      ],
+      "title": "Ticket",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "bug": {
+      "$ref": "#/$defs/Bug"
+    },
+    "ticket": {
+      "$ref": "#/$defs/Ticket"
+    }
+  },
+  "required": [
+    "ticket",
+    "bug"
+  ],
+  "title": "Tracker",
+  "type": "object"
+}

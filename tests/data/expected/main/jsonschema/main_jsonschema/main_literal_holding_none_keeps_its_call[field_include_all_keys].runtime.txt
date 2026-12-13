@@ -1,0 +1,225 @@
+None beside each check moved out: accepted
+ticket.status 'open': rejected
+ticket.points 3: rejected
+ticket.code 'bb': rejected
+ticket.prio 3: rejected
+bug.severity 4: rejected
+Ticket(*, title: Annotated[str, MinLen(min_length=1)], status: Literal['new', 'done', None], stage: literal_holding_none_calls.Stage, points: Literal[2, 4, 8, None], code: Annotated[Literal['ab', 'ac', None], MaxLen(max_length=2), _PydanticGeneralMetadata(pattern='^a')], note: Annotated[str | None, MaxLen(max_length=20)] = None, prio: Annotated[Literal[1, 2, None] | None, Ge(ge=1)] = None) -> None
+{
+  "$defs": {
+    "Bug": {
+      "properties": {
+        "code": {
+          "enum": [
+            "ab",
+            "ac",
+            null
+          ],
+          "maxLength": 2,
+          "title": "Code",
+          "x-python-type": "typing.Literal['ab', 'ac', None]"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "maxLength": 20,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "owner": {
+          "title": "Owner",
+          "type": "string"
+        },
+        "points": {
+          "enum": [
+            2,
+            4,
+            8,
+            null
+          ],
+          "ge": 1,
+          "lt": 9,
+          "multiple_of": 2,
+          "title": "Points",
+          "x-python-type": "typing.Literal[2, 4, 8, None]"
+        },
+        "prio": {
+          "anyOf": [
+            {
+              "enum": [
+                1,
+                2,
+                null
+              ],
+              "ge": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prio",
+          "x-python-type": "typing.Literal[1, 2, None]"
+        },
+        "severity": {
+          "enum": [
+            1,
+            2,
+            3,
+            null
+          ],
+          "ge": 1,
+          "le": 3,
+          "title": "Severity",
+          "x-python-type": "typing.Literal[1, 2, 3, None]"
+        },
+        "stage": {
+          "$ref": "#/$defs/Stage"
+        },
+        "status": {
+          "enum": [
+            "new",
+            "done",
+            null
+          ],
+          "maxLength": 10,
+          "title": "Status",
+          "x-display": "Status",
+          "x-python-type": "typing.Literal['new', 'done', None]"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "status",
+        "stage",
+        "points",
+        "code",
+        "severity",
+        "owner"
+      ],
+      "title": "Bug",
+      "type": "object"
+    },
+    "Stage": {
+      "enum": [
+        "draft",
+        "review",
+        null
+      ],
+      "maxLength": 10,
+      "title": "Stage",
+      "x-python-type": "typing.Literal['draft', 'review', None]"
+    },
+    "Ticket": {
+      "properties": {
+        "code": {
+          "enum": [
+            "ab",
+            "ac",
+            null
+          ],
+          "maxLength": 2,
+          "title": "Code",
+          "x-python-type": "typing.Literal['ab', 'ac', None]"
+        },
+        "note": {
+          "anyOf": [
+            {
+              "maxLength": 20,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Note"
+        },
+        "points": {
+          "enum": [
+            2,
+            4,
+            8,
+            null
+          ],
+          "ge": 1,
+          "lt": 9,
+          "multiple_of": 2,
+          "title": "Points",
+          "x-python-type": "typing.Literal[2, 4, 8, None]"
+        },
+        "prio": {
+          "anyOf": [
+            {
+              "enum": [
+                1,
+                2,
+                null
+              ],
+              "ge": 1
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prio",
+          "x-python-type": "typing.Literal[1, 2, None]"
+        },
+        "stage": {
+          "$ref": "#/$defs/Stage"
+        },
+        "status": {
+          "enum": [
+            "new",
+            "done",
+            null
+          ],
+          "maxLength": 10,
+          "title": "Status",
+          "x-display": "Status",
+          "x-python-type": "typing.Literal['new', 'done', None]"
+        },
+        "title": {
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "status",
+        "stage",
+        "points",
+        "code"
+      ],
+      "title": "Ticket",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "bug": {
+      "$ref": "#/$defs/Bug"
+    },
+    "ticket": {
+      "$ref": "#/$defs/Ticket"
+    }
+  },
+  "required": [
+    "ticket",
+    "bug"
+  ],
+  "title": "Tracker",
+  "type": "object"
+}
