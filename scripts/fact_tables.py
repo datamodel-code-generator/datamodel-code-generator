@@ -46,9 +46,9 @@ and the record of where a type's None comes from) name ``Fact.NULLABLE`` and fre
 rendered nullability once, and only the null a msgspec field strips from its copied types is written at L7; the
 schema-validator plan cache names ``RenderFact.MODULE_CODE``, the code it holds.
 
-``DECISION_ACCESSORS`` lists the methods and properties of the graph classes that a decision may call although they read
-render facts, each with what it reads, all of it final at B1; ``scripts/build_heki_contracts.py`` lets the decisions
-reach their reads.
+``DECISION_ACCESSORS`` lists the methods and properties of the graph classes, and the functions, that a decision may
+call although they read render facts, each with what it reads, all of it final at B1;
+``scripts/build_heki_contracts.py`` lets the decisions reach their reads.
 
 ``STORE_MEMBERS`` lists the members of the graph that only the generation store, the member's own class (a method)
 or module (an attribute) and the modules a row names may use: the methods that write the graph for the store
@@ -1320,10 +1320,11 @@ in its module; the parser asks the generation index for the users of a reference
 @final
 @record
 class DecisionAccessor:
-    """One row of ``DECISION_ACCESSORS``: a method or property of a graph class, by the package path of its module."""
+    """One row of ``DECISION_ACCESSORS``: a method or property of a graph class, or a function, by its module's path."""
 
     path: str
-    owner: str
+    owner: str | None
+    """The class that defines the member, or None for a function of the module."""
     name: str
     reads: str
     """What it reads, each final at B1."""
@@ -1413,7 +1414,14 @@ DECISION_ACCESSORS: tuple[DecisionAccessor, ...] = (
     DecisionAccessor(
         "model/base.py", "DataModel", "value_base", "the model kind and the base classes of an enum, final at B1"
     ),
+    DecisionAccessor(
+        "model/_field_imports.py",
+        None,
+        "field_admits_none",
+        "whether the field is required, nullable or names a default factory, whether its type holds a null, the"
+        " fall-back option and the rendered nullability of its type, the facts DataModel.holds_null reads, final at B1",
+    ),
 )
-"""The members of the graph classes a decision may call although they read render facts: each reads only facts final
-at B1. ``scripts/build_heki_contracts.py`` makes them, with their overrides, the allowed callees of the decisions'
-boundary, so the reads inside count as theirs, not the decision's."""
+"""The members of the graph classes and the functions a decision may call although they read render facts: each reads
+only facts final at B1. ``scripts/build_heki_contracts.py`` makes them, with their overrides, the allowed callees of the
+decisions' boundary, so the reads inside count as theirs, not the decision's."""
