@@ -224,8 +224,8 @@ def test_item_site_keyword_at_target_2_keeps_the_released_form(
     Pydantic before 2.10 builds a ``TypeAliasType`` that names another alias only through the validator a ``Field()``
     keyword wraps around it, so the item alias keeps ``Annotated[Stamp, Field(..., max_length=40)]`` and the module
     imports on Pydantic 2.8 again (#8059): beside a date-time, a date-time with its own length or pattern, a nullable
-    date-time and a nullable URL. The warnings are the ones 0.111.0 printed for these items. An empty list validates;
-    a non-empty one raises ``TypeError``, as released.
+    date-time and a nullable URL. The warnings are the ones 0.111.0 printed for these items. On Pydantic 2.8 and 2.9 an
+    empty list validates and a non-empty one raises ``TypeError``, as released.
     """
     input_path = SITES / f"{name}.json"
     with ExitStack() as stack:
