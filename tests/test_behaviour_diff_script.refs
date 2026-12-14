@@ -357,10 +357,12 @@ unknown_inline_choice	behaviour_diff_script/opt_in_reason[unknown_inline_choice]
 unknown_option	behaviour_diff_script/opt_in_reason[unknown_option].txt
 [test_place]
 base_skip_beside_an_entry	behaviour_diff_script/place[base_skip_beside_an_entry].txt
+base_skip_of_cells_that_do_not_run	behaviour_diff_script/place[base_skip_of_cells_that_do_not_run].txt
 entries_sharing_a_cell	behaviour_diff_script/place[entries_sharing_a_cell].txt
 entry_of_one_backend	behaviour_diff_script/place[entry_of_one_backend].txt
 entry_of_two_inputs	behaviour_diff_script/place[entry_of_two_inputs].txt
 no_entries	behaviour_diff_script/place[no_entries].txt
+selectors	behaviour_diff_script/place[selectors].txt
 [test_pr_tier_signs_no_family_cell_it_reports_only]
 the PR tier signs it once the key judges the family cells	behaviour_diff_script/pr_tier_signs_no_family_cell_it_reports_only[the PR tier signs it once the key judges the family cells].txt
 the PR tier signs no family cell it reports only	behaviour_diff_script/pr_tier_signs_no_family_cell_it_reports_only[the PR tier signs no family cell it reports only].txt
@@ -413,11 +415,11 @@ release_covers_no_cell	behaviour_diff_script/report_stale_entries_by_tier[releas
 release_listed_covers_no_cell	behaviour_diff_script/report_stale_entries_by_tier[release_listed_covers_no_cell].txt
 release_shard_covers_no_cell	behaviour_diff_script/report_stale_entries_by_tier[release_shard_covers_no_cell].txt
 [test_report_stale_entries_of_a_shard]
+another_shard	behaviour_diff_script/report_stale_entries_of_a_shard[another_shard].txt
+judging_shard_of_the_entry	behaviour_diff_script/report_stale_entries_of_a_shard[judging_shard_of_the_entry].txt
 shard_1_entries_cover_no_cell	behaviour_diff_script/report_stale_entries_of_a_shard[shard_1_entries_cover_no_cell].txt
-shard_1_holds_the_entries	behaviour_diff_script/report_stale_entries_of_a_shard[shard_1_holds_the_entries].txt
-shard_1_without_the_entries	behaviour_diff_script/report_stale_entries_of_a_shard[shard_1_without_the_entries].txt
+shard_1_of_the_run	behaviour_diff_script/report_stale_entries_of_a_shard[shard_1_of_the_run].txt
 shard_2_entries_cover_no_cell	behaviour_diff_script/report_stale_entries_of_a_shard[shard_2_entries_cover_no_cell].txt
-shard_2_holds_the_entries	behaviour_diff_script/report_stale_entries_of_a_shard[shard_2_holds_the_entries].txt
 [test_rule_b]
 a Config class key	behaviour_diff_script/rule_b[a Config class key].txt	= behaviour_diff_script/covers[an option set in another order].txt
 a class keyword the signature does not list	behaviour_diff_script/rule_b[a class keyword the signature does not list].txt	= behaviour_diff_script/covers[an option set in another order].txt

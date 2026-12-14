@@ -1,15 +1,23 @@
 {
-  "anchors": {},
   "shards": {
-    "tests/data/a.json | pydantic_v2.BaseModel": 1,
-    "tests/data/a.json | msgspec.Struct": 1,
-    "tests/data/b.json | pydantic_v2.BaseModel": 3,
-    "tests/data/b.json | msgspec.Struct": 3,
-    "tests/data/c.json | pydantic_v2.BaseModel": 2,
-    "tests/data/c.json | msgspec.Struct": 2,
-    "tests/data/d.json | pydantic_v2.BaseModel": 2,
-    "tests/data/d.json | msgspec.Struct": 2
+    "tests/data/a.json | pydantic_v2.BaseModel | default": 2,
+    "tests/data/a.json | pydantic_v2.BaseModel | --use-annotated": 2,
+    "tests/data/a.json | msgspec.Struct | default": 2,
+    "tests/data/a.json | msgspec.Struct | --use-annotated": 3,
+    "tests/data/b.json | pydantic_v2.BaseModel | default": 2,
+    "tests/data/b.json | pydantic_v2.BaseModel | --use-annotated": 2,
+    "tests/data/b.json | msgspec.Struct | default": 1,
+    "tests/data/b.json | msgspec.Struct | --use-annotated": 2,
+    "tests/data/c.json | pydantic_v2.BaseModel | default": 3,
+    "tests/data/c.json | pydantic_v2.BaseModel | --use-annotated": 2,
+    "tests/data/c.json | msgspec.Struct | default": 1,
+    "tests/data/c.json | msgspec.Struct | --use-annotated": 1,
+    "tests/data/d.json | pydantic_v2.BaseModel | default": 1,
+    "tests/data/d.json | pydantic_v2.BaseModel | --use-annotated": 2,
+    "tests/data/d.json | msgspec.Struct | default": 1,
+    "tests/data/d.json | msgspec.Struct | --use-annotated": 3
   },
-  "entries": [],
+  "entries": {},
+  "selectors": {},
   "skips": []
 }
