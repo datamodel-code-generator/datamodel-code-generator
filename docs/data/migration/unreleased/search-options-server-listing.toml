@@ -1,0 +1,13 @@
+[[change]]
+id = "search-options-server-listing"
+category = "experimental"
+title = "The experimental features a server generation lists include --search-options"
+summary = "--list-experimental beside --generate-server lists the cli-option.search-options entry like every other listing of the registry."
+refs = ["#8071", "#8058"]
+kind = "experimental"
+action = "none"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-server"] }
+covers = [
+    "api_generation/fastapi_cli/information.stdout.txt",
+]

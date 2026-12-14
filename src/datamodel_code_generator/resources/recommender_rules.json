@@ -1311,6 +1311,10 @@
       "not_recommended": "io",
       "reason": "Whether features outside the declared schema version are reported; a validation policy of the project."
     },
+    "search_options": {
+      "not_recommended": "command",
+      "reason": "Searches the option table and exits."
+    },
     "serialization_aliases": {
       "not_recommended": "style",
       "reason": "Per-field serialization names; only the project knows the names it wants."

@@ -1,7 +1,63 @@
 {
-  "jsonschema": 1280,
-  "openapi": 2628,
-  "openapi generated as a package": 245,
-  "openapi skipped for an unresolved internal $ref": 22,
-  "openapi with referenced components": 1101
+  "openapi skipped for an unresolved internal $ref": [
+    "openapi/anchor_object_documents/held_after_pointer/dangling_ref_api.yaml::components.schemas.Note",
+    "openapi/api_scope_parameter_type_aliases.yaml::components.schemas.Item",
+    "openapi/api_scope_parameter_type_aliases.yaml::paths./items/{itemId}.get.responses.200.content.application/json",
+    "openapi/api_scope_parameter_type_aliases_mixed.yaml::components.schemas.items.Item",
+    "openapi/api_scope_parameter_type_aliases_mixed.yaml::components.schemas.items.Page",
+    "openapi/api_scope_parameter_type_aliases_mixed.yaml::paths./items.get.responses.200.content.application/json",
+    "openapi/api_scope_parameter_type_aliases_mixed.yaml::paths./items/{code}.get.responses.200.content.application/json",
+    "openapi/component_embedded_ids/api.yaml::components.schemas.Holder",
+    "openapi/duplicate_models2.yaml::paths./cars.get.responses.200.content.application/json",
+    "openapi/json_pointer_boolean_key.yaml::components.schemas.Flag",
+    "openapi/json_pointer_integer_keys.yaml::components.schemas.Ok",
+    "openapi/json_pointer_integer_keys.yaml::components.schemas.Created",
+    "openapi/json_pointer_through_scalar.yaml::components.schemas.Holder",
+    "openapi/no_components.yaml::paths./pets.get.responses.200.content.application/json",
+    "openapi/no_components.yaml::paths./pets.get.responses.default.content.application/json",
+    "openapi/no_components.yaml::paths./pets.post.responses.default.content.application/json",
+    "openapi/no_components.yaml::paths./pets/{petId}.get.responses.200.content.application/json",
+    "openapi/no_components.yaml::paths./pets/{petId}.get.responses.default.content.application/json",
+    "openapi/open_enums_responses_unreadable/api.yaml::components.schemas.Pet",
+    "openapi/open_enums_responses_unreadable/api.yaml::paths./pets.get.responses.200.content.application/json",
+    "openapi/single_value_enum_as_const/extension_keys.yaml::components.schemas.Holder",
+    "openapi/single_value_enum_as_const/paths_scope.yaml::paths./x-things.get.responses.200.content.application/json"
+  ],
+  "jsonschema: reasons that skip a case": [
+    "JSON Schema array keywords without type array allow non-array payloads",
+    "JSON Schema object keywords without type object allow non-object payloads",
+    "allOf has no schema-valid payload strategy",
+    "allOf property override emits duplicate-field warnings under warning-as-error tests",
+    "combined schemas with defaults can validate generated defaults before payload input",
+    "contains external or non-fragment $ref values",
+    "contains false with minContains greater than zero has no valid array payloads",
+    "contains minContains/maxContains bounds have no valid array payloads",
+    "contains unresolved internal $ref values",
+    "dotted definition names require modular output",
+    "hypothesis-jsonschema cannot resolve recursive definition references",
+    "object property count constraints have no valid payloads",
+    "schema is invalid for its declared JSON Schema draft",
+    "the case is in EXCLUDED_CASES",
+    "uses schema features requiring non-default generator configuration"
+  ],
+  "openapi: reasons that skip a case": [
+    "allOf has no schema-valid payload strategy",
+    "allOf property override emits duplicate-field warnings under warning-as-error tests",
+    "combined schemas with defaults can validate generated defaults before payload input",
+    "contains external or non-fragment $ref values",
+    "contains unresolved internal $ref values",
+    "hypothesis-jsonschema cannot resolve recursive OpenAPI component references",
+    "schema is invalid for its declared JSON Schema draft",
+    "the case is in EXCLUDED_CASES",
+    "uses schema features requiring non-default generator configuration"
+  ],
+  "openapi generated as a package: reasons that skip a case": [
+    "combined schemas with defaults can validate generated defaults before payload input",
+    "contains external or non-fragment $ref values",
+    "contains unresolved internal $ref values",
+    "hypothesis-jsonschema cannot resolve recursive OpenAPI component references",
+    "schema is invalid for its declared JSON Schema draft",
+    "the case is in EXCLUDED_CASES",
+    "uses schema features requiring non-default generator configuration"
+  ]
 }

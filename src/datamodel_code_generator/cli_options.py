@@ -121,6 +121,7 @@ MANUAL_DOCS: frozenset[str] = frozenset({
     "--overwrite-skill",
     "--list-deprecations",
     "--list-experimental",
+    "--search-options",
 })
 
 # Backward compatibility alias
@@ -240,9 +241,8 @@ def _argparse_index() -> _ArgparseIndex:
     from datamodel_code_generator.arguments import arg_parser as argument_parser  # noqa: PLC0415
 
     index = _ArgparseIndex({}, {}, {})
-    for action in argument_parser._actions:  # noqa: SLF001
-        if not (options := tuple(action.option_strings)):
-            continue  # pragma: no cover - not proven unreachable
+    for action in _option_actions(argument_parser):
+        options = tuple(action.option_strings)
         canonical = max(options, key=_canonical_option_key)
         for option in options:
             index.canonical[option] = canonical
@@ -269,7 +269,12 @@ def _actions_by_dest(parser: ArgumentParser | None) -> dict[str, Action]:
     """Map argparse destination names to the actions that have option strings."""
     if parser is None:
         return {}
-    return {action.dest: action for action in parser._actions if action.option_strings}  # noqa: SLF001
+    return {action.dest: action for action in _option_actions(parser)}
+
+
+def _option_actions(parser: ArgumentParser) -> list[Action]:
+    """Return the actions of the parser that have option strings, in the order its help lists them."""
+    return [action for action in parser._actions if action.option_strings]  # noqa: SLF001
 
 
 def _no_option(action: Action) -> str | None:

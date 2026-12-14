@@ -640,6 +640,7 @@ def test_recommend_options_reads_requires_python(
         pytest.param(["--install-skill", "codex"], "--install-skill", id="install-skill"),
         pytest.param(["--list-deprecations"], "--list-deprecations", id="list-deprecations"),
         pytest.param(["--list-experimental"], "--list-experimental", id="list-experimental"),
+        pytest.param(["--search-options", "x"], "--search-options", id="search-options"),
     ],
 )
 def test_recommend_options_rejects_other_commands(

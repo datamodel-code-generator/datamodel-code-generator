@@ -404,6 +404,7 @@ datamodel-codegen [OPTIONS]
 | [`--output-format-json-schema`](utility-options.md#output-format-json-schema) | Output JSON Schema for structured command output or JSON configuration |
 | [`--overwrite-skill`](utility-options.md#overwrite-skill) | Replace an existing Agent Skill installation |
 | [`--profile`](utility-options.md#profile) | Use a named profile from pyproject.toml |
+| [`--search-options`](utility-options.md#search-options) | Look up options by flag, config field or words (experimental) |
 | [`--skill-scope`](utility-options.md#skill-scope) | Choose an Agent Skill installation scope |
 | [`--version`](utility-options.md#version) | Show program version and exit |
 
@@ -641,6 +642,7 @@ All options sorted alphabetically:
 - [`--schema-validator-type`](template-customization.md#schema-validator-type) - Select the schema-derived runtime validator backend.
 - [`--schema-version`](base-options.md#schema-version) - Schema version to use for parsing.
 - [`--schema-version-mode`](base-options.md#schema-version-mode) - Schema version validation mode.
+- [`--search-options`](utility-options.md#search-options) - Look up options by flag, config field or words (experimental)
 - [`--serialization-aliases`](field-customization.md#serialization-aliases) - Apply custom Pydantic v2 serialization aliases via inline JS...
 - [`--server-body-mode`](target-generation-options.md#server-body-mode) - Choose how service methods receive request bodies (experimen...
 - [`--server-body-modes`](target-generation-options.md#server-body-modes) - Set the body mode of single operations (experimental).

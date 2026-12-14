@@ -24,6 +24,7 @@ def _recommend_options_conflict(args: Namespace) -> str | None:
         (args.install_skill is not None, "--install-skill"),
         (args.list_deprecations is not None, "--list-deprecations"),
         (args.list_experimental is not None, "--list-experimental"),
+        (args.search_options is not None, "--search-options"),
     )
     return _first_conflict(conflicts)
 

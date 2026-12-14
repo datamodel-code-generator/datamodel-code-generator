@@ -251,32 +251,26 @@ def _has_unsatisfiable_property_count(value: Any) -> bool:
     return _any_schema_node(value, has_unsatisfiable_property_count)
 
 
-def _has_read_only_exclusion(schema: dict[str, Any], *, is_openapi: bool = False) -> bool:
-    """Return whether one of the reasons of ``_schema_exclusion_reason`` that only read the schema applies."""
-    return (
-        _has_external_ref(schema)
-        or _has_unresolved_internal_ref(schema)
-        or _has_unsupported_keyword(schema)
-        or _has_dotted_definition_name(schema)
-        or _has_allof_property_override(schema)
-        or _has_recursive_definition_ref(schema)
-        or _has_recursive_component_ref(schema)
-        or _has_default_on_combined_schema(schema)
-        or _has_unsatisfiable_contains_false(schema)
-        or _has_unsatisfiable_contains_bounds(schema)
-        or _has_unsatisfiable_property_count(schema)
-        or (not is_openapi and _has_object_keywords_without_object_type(schema))
-        or (not is_openapi and _has_array_keywords_without_array_type(schema))
-    )
-
-
-def _schema_exclusion_reason(schema: dict[str, Any], *, is_openapi: bool = False) -> str | None:  # noqa: PLR0911, PLR0912
+def _is_invalid_for_its_draft(schema: dict[str, Any]) -> bool:
     try:
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", DeprecationWarning)
             warnings.filterwarnings("error", _RE_GLOBAL_FLAGS_AFTER_START, DeprecationWarning)
             validators.validator_for(schema).check_schema(schema)
     except (exceptions.SchemaError, DeprecationWarning):
+        return True
+    return False
+
+
+def _schema_exclusion_reason(  # noqa: PLR0911, PLR0912
+    schema: dict[str, Any], *, is_openapi: bool = False, cheap_only: bool = False
+) -> str | None:
+    """Return why a schema is left out of the payload suite, or None.
+
+    ``cheap_only`` leaves out the two checks that run a validator (the metaschema and the allOf strategy): a schema
+    one of the other checks excludes has some reason in any order, and this finds it without them.
+    """
+    if not cheap_only and _is_invalid_for_its_draft(schema):
         return "schema is invalid for its declared JSON Schema draft"
     if _has_external_ref(schema):
         return "contains external or non-fragment $ref values"
@@ -300,7 +294,11 @@ def _schema_exclusion_reason(schema: dict[str, Any], *, is_openapi: bool = False
         return "contains minContains/maxContains bounds have no valid array payloads"
     if _has_unsatisfiable_property_count(schema):
         return "object property count constraints have no valid payloads"
-    if _any_schema_node(schema, lambda node: "allOf" in node) and from_schema(deepcopy(schema)).is_empty:
+    if (
+        not cheap_only
+        and _any_schema_node(schema, lambda node: "allOf" in node)
+        and from_schema(deepcopy(schema)).is_empty
+    ):
         return "allOf has no schema-valid payload strategy"
     if not is_openapi and _has_object_keywords_without_object_type(schema):
         return "JSON Schema object keywords without type object allow non-object payloads"

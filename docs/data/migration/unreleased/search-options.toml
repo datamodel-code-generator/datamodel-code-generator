@@ -1,0 +1,43 @@
+[[change]]
+id = "search-options"
+category = "new-surface"
+title = "Look up the command line's own options with --search-options"
+summary = "--search-options QUERY (experimental) prints the options a flag, a config field or words find, with their category, help, choices, pyproject.toml key, relations, the dated presets that set them and the recommender's decision, then exits; with --output-format json they are the items of a search-options payload. Generation output is unchanged."
+refs = ["#8071", "#8058"]
+surface = ["--search-options"]
+covers = [
+    "main/main_general/list_experimental.stdout.txt",
+    "main/main_general/list_experimental_json.stdout.txt",
+    "main/main_general/show_help[False].txt",
+    "main/main_general/show_help[True].txt",
+    "main/main_search_options/every_flag_finds_its_own_option.txt",
+    "main/main_search_options/search_options_by_config_field_set_by_two_flags.field.txt",
+    "main/main_search_options/search_options_by_config_field_set_by_two_flags.flag.txt",
+    "main/main_search_options/search_options_by_words[json].stdout.txt",
+    "main/main_search_options/search_options_by_words[text].stdout.txt",
+    "main/main_search_options/search_options_finds_an_option_by_each_spelling.help.txt",
+    "main/main_search_options/search_options_finds_an_option_by_each_spelling.stdout.txt",
+    "main/main_search_options/search_options_json[choices-and-not-set-by-rules].stdout.txt",
+    "main/main_search_options/search_options_json[conditional-preset-groups].stdout.txt",
+    "main/main_search_options/search_options_json[decided-by-the-presets].stdout.txt",
+    "main/main_search_options/search_options_json[deprecated-and-dropped-by-the-presets].stdout.txt",
+    "main/main_search_options/search_options_json[documented-no-form-and-rules].stdout.txt",
+    "main/main_search_options/search_options_json[python-preset-group].stdout.txt",
+    "main/main_search_options/search_options_json[relation-from-the-no-form].stdout.txt",
+    "main/main_search_options/search_options_json[relation-with-value].stdout.txt",
+    "main/main_search_options/search_options_lists_the_options_in_the_order_of_the_help.flags.txt",
+    "main/main_search_options/search_options_no_match[json].stdout.txt",
+    "main/main_search_options/search_options_no_match[misspelled-flag].stdout.txt",
+    "main/main_search_options/search_options_no_match[text].stdout.txt",
+    "main/main_search_options/search_options_reads_no_project.stdout.txt",
+    "main/main_search_options/search_options_text_names_the_condition_of_a_relation.message.txt",
+    "main/main_search_options/search_options_text_names_the_condition_of_a_relation.when.txt",
+    "main_kr/generate_prompt_basic.stdout.txt",
+    "main_kr/generate_prompt_json.stdout.txt",
+    "main_kr/generate_prompt_with_list_options.stdout.txt",
+    "main_kr/generate_prompt_with_options.stdout.txt",
+    "main_kr/generate_prompt_with_question.stdout.txt",
+    "main_kr/help_shows_new_options.txt",
+    "main_kr/output_format_json_list_experimental.stdout.txt",
+    "main_kr/output_format_json_schema_structured_output.stdout.txt",
+]

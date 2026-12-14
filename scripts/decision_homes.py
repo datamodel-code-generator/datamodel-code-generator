@@ -4379,6 +4379,26 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
     ),
     DecisionHome(
         decision=(
+            "how an option of the command line is found and described: the item of each option (its flags, "
+            "documentation row, relations, `pyproject.toml` key, the dated presets that set it and the recommender's "
+            "decision), the query rules and the text and JSON items of `--search-options`"
+        ),
+        homes=(
+            Home("_option_search.py", "option_records"),
+            Home("_option_search.py", "preset_participation"),
+            Home("_option_search.py", "recommender_decision"),
+            Home("_option_search.py", "search_options"),
+            Home("_option_search.py", "render_option_search"),
+            Home("_option_search.py", "label_lines"),
+        ),
+        core=(
+            "`_option_search.py`: `option_records`, `preset_participation`, `recommender_decision`, `search_options`, "
+            "`render_option_search`, `label_lines`"
+        ),
+        callers=(Caller("__main__.py", "_print_option_search"),),
+    ),
+    DecisionHome(
+        decision=(
             "the JSON Schemas `--output-format-json-schema` prints: their names, in the order of the option's choices, "
             "the function that writes each, and where the command line prints it, row `argv` (before the argument "
             "parser loads, when the request is the whole command: `config`, `generation`, `model-metadata`, "

@@ -316,6 +316,14 @@ def _recommend_mode(value: str) -> str:
     return value
 
 
+def _search_query(value: str) -> str:
+    """Accept the query of --search-options as given; a blank one names nothing to search for."""
+    if not value.strip():
+        msg = "give a flag, a config field or words to search for"
+        raise ArgumentTypeError(msg)
+    return value
+
+
 def _package_options(kind: str) -> tuple[Option, ...]:
     """Return the output directory and package options of the generated server or client package."""
     return tuple(
@@ -2788,6 +2796,17 @@ OPTIONS: Final[tuple[Option, ...]] = (
         "Optionally provide your question as an argument. "
         "Pipe to CLI tools (e.g., `| claude -p`, `| codex exec`) "
         "or copy to clipboard (e.g., `| pbcopy`, `| xclip`) for web LLM chats.",
+        config=False,
+    ),
+    value(
+        Section.GENERAL,
+        "--search-options",
+        type=_search_query,
+        metavar="QUERY",
+        help="Print the options whose flag, config field, category, group, help or choices match QUERY, with their "
+        "relations, the dated presets that set them and the recommender's decision, then exit (experimental). A flag "
+        "or a config field finds that option; words find the options that contain all of them. With --output-format "
+        "json the options are JSON items.",
         config=False,
     ),
     value(

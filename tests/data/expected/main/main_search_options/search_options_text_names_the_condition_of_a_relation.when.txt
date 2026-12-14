@@ -1,0 +1,7 @@
+--output-model-type
+  category: Model Customization
+  Output model type (default: pydantic_v2.BaseModel)
+  choices: pydantic_v2.BaseModel, pydantic_v2.dataclass, dataclasses.dataclass, typing.TypedDict, msgspec.Struct
+  pyproject.toml: output-model-type
+  implies --use-annotated=True when --output-model-type=msgspec.Struct
+  recommender: not set by its rules (target): The model library the project uses; the recommender reads it and picks the preset for it.
