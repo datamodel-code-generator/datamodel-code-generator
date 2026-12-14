@@ -1,0 +1,47 @@
+[[change]]
+id = "nullable-union-shapes-tests"
+category = "harness"
+title = "Cover nullable union shapes with e2e cases"
+summary = "New e2e cases and fixture shapes for nullable discriminated oneOf roots and items, with no change to what dcg generates."
+refs = ["#8022", "#8023", "#8026", "#8027", "#8028"]
+covers = [
+    "main/openapi/collapse_nullable_roots/collapse_nullable_roots[msgspec-keep].payloads.txt",
+    "main/openapi/collapse_nullable_roots/collapse_nullable_roots[msgspec-keep].py",
+    "main/openapi/collapse_nullable_roots/collapse_nullable_roots[msgspec-keep_child].payloads.txt",
+    "main/openapi/collapse_nullable_roots/collapse_nullable_roots[msgspec-keep_child].py",
+    "main/openapi/collapse_nullable_roots/collapse_nullable_roots[msgspec-keep_parent].payloads.txt",
+    "main/openapi/collapse_nullable_roots/collapse_nullable_roots[msgspec-keep_parent].py",
+    "main/openapi/collapse_nullable_roots/collapse_nullable_roots[msgspec-released].payloads.txt",
+    "main/openapi/collapse_nullable_roots/collapse_nullable_roots[msgspec-released].py",
+    "main/openapi/collapse_nullable_roots/collapse_nullable_roots[pydantic_v2-keep].payloads.txt",
+    "main/openapi/collapse_nullable_roots/collapse_nullable_roots[pydantic_v2-keep].py",
+    "main/openapi/collapse_nullable_roots/collapse_nullable_roots[pydantic_v2-keep_child].payloads.txt",
+    "main/openapi/collapse_nullable_roots/collapse_nullable_roots[pydantic_v2-keep_child].py",
+    "main/openapi/collapse_nullable_roots/collapse_nullable_roots[pydantic_v2-keep_parent].payloads.txt",
+    "main/openapi/collapse_nullable_roots/collapse_nullable_roots[pydantic_v2-keep_parent].py",
+    "main/openapi/collapse_nullable_roots/collapse_nullable_roots[pydantic_v2-released].payloads.txt",
+    "main/openapi/collapse_nullable_roots/collapse_nullable_roots[pydantic_v2-released].py",
+    "main/openapi/nullable_item_forms/nullable_item_forms[dataclasses.dataclass-default].payloads.txt",
+    "main/openapi/nullable_item_forms/nullable_item_forms[dataclasses.dataclass-default].py",
+    "main/openapi/nullable_item_forms/nullable_item_forms[dataclasses.dataclass-option].payloads.txt",
+    "main/openapi/nullable_item_forms/nullable_item_forms[dataclasses.dataclass-option].py",
+    "main/openapi/nullable_item_forms/nullable_item_forms[msgspec.Struct-default].payloads.txt",
+    "main/openapi/nullable_item_forms/nullable_item_forms[msgspec.Struct-default].py",
+    "main/openapi/nullable_item_forms/nullable_item_forms[msgspec.Struct-option].payloads.txt",
+    "main/openapi/nullable_item_forms/nullable_item_forms[msgspec.Struct-option].py",
+    "main/openapi/nullable_item_forms/nullable_item_forms[pydantic_v2.BaseModel-default].payloads.txt",
+    "main/openapi/nullable_item_forms/nullable_item_forms[pydantic_v2.BaseModel-default].py",
+    "main/openapi/nullable_item_forms/nullable_item_forms[pydantic_v2.BaseModel-option].payloads.txt",
+    "main/openapi/nullable_item_forms/nullable_item_forms[pydantic_v2.BaseModel-option].py",
+    "main/openapi/nullable_item_forms/nullable_item_forms[pydantic_v2.dataclass-default].payloads.txt",
+    "main/openapi/nullable_item_forms/nullable_item_forms[pydantic_v2.dataclass-default].py",
+    "main/openapi/nullable_item_forms/nullable_item_forms[pydantic_v2.dataclass-option].payloads.txt",
+    "main/openapi/nullable_item_forms/nullable_item_forms[pydantic_v2.dataclass-option].py",
+    "main/openapi/nullable_item_forms/nullable_item_forms[typing.TypedDict-default].payloads.txt",
+    "main/openapi/nullable_item_forms/nullable_item_forms[typing.TypedDict-default].py",
+    "main/openapi/nullable_item_forms/nullable_item_forms[typing.TypedDict-option].payloads.txt",
+    "main/openapi/nullable_item_forms/nullable_item_forms[typing.TypedDict-option].py",
+    "main/openapi/nullable_item_forms/with_single_dict_maps[map-null-left-to-field].py",
+    "main/openapi/nullable_item_forms/with_single_dict_maps[single-dict].py",
+    "main/openapi/nullable_item_forms/without_strict_nullable.py",
+]
