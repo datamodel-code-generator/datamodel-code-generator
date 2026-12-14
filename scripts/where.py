@@ -25,14 +25,12 @@ from __future__ import annotations
 import argparse
 import ast
 import difflib
-import json
 import re
 import sys
 from dataclasses import dataclass
 from enum import Enum, unique
 from fnmatch import fnmatchcase
 from functools import cache
-from importlib.resources import files
 from operator import itemgetter
 from pathlib import Path
 from typing import TYPE_CHECKING, NamedTuple
@@ -41,6 +39,8 @@ import tomllib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from datamodel_code_generator import _option_search  # ruff: ignore[import-private-name] - the labels' home
+from datamodel_code_generator.arguments import arg_parser
 from datamodel_code_generator.cli_options import (
     CLI_OPTION_META,
     OPTION_RELATIONS,
@@ -48,7 +48,6 @@ from datamodel_code_generator.cli_options import (
     get_cli_option_doc_path,
 )
 from datamodel_code_generator.parser.base import Parser
-from datamodel_code_generator.preset import get_preset_infos
 from scripts._source_model import SourceModule, SourceTree
 from scripts.decision_homes import read_places
 from scripts.fact_tables import ATTRIBUTE_FACTS, RENDER_FACT_FREEZE_POINTS, Fact, FreezePoint, RenderFact
@@ -344,11 +343,6 @@ def _rules(root: Path) -> list[dict]:
 
 
 @cache
-def _recommender_options() -> dict[str, dict]:
-    resource = files(f"{PACKAGE}.resources").joinpath("recommender_rules.json")
-    return json.loads(resource.read_text(encoding="utf-8"))["options"]
-
-
 def _registry(cls: type[Parser]) -> list[PassDecl]:
     """Return the declarations of a parser class's decision registry, in the order the decision phase runs them."""
     return [DECISION_DECLS[decision.spec["name"]] for decision in cls._DECISION_PASSES]
@@ -881,22 +875,6 @@ def fact_block(member: Fact | RenderFact) -> Block:
     return Block(Kind.FACT, f"fact {type(member).__name__}.{member.name}", sections)
 
 
-def _presets_line(dest: str) -> str:
-    """Return the first dated preset of each family that sets a config field, with the value."""
-    first: dict[str, tuple[str, str]] = {}
-    for info in get_preset_infos():
-        family, _, _ = info.name.value.partition("-")
-        date = info.name.value.rpartition("-")[2]
-        for group in info.option_groups:
-            for item in group.config.items():
-                if item.field_name == dest and (family not in first or date < first[family][0]):
-                    value = item.value.value if isinstance(item.value, Enum) else item.value
-                    first[family] = (date, str(value))
-    if not first:
-        return "presets: no dated preset sets it"
-    return "presets: " + "; ".join(f"{family} from {date} ({value})" for family, (date, value) in sorted(first.items()))
-
-
 def _option_lines(option: OptionInfo) -> list[str]:
     """Return what the option tables say about an option: help section, relations, recommender, presets, docs."""
     flag = option.flag
@@ -917,14 +895,8 @@ def _option_lines(option: OptionInfo) -> list[str]:
         for relation in OPTION_RELATIONS
         if flag in {relation.pair[0], relation.pair[2]} and relation.stage
     ]
-    entry = _recommender_options().get(option.dest, {})
-    if "rules" in entry:
-        lines.append(f"recommender: rules {', '.join(entry['rules'])}")
-    else:
-        lines.append(
-            f"recommender: not recommended ({entry.get('not_recommended')}): {short(entry.get('reason', ''), 100)}"
-        )
-    lines.append(_presets_line(option.dest))
+    record = next(record for record in _option_search.option_records(arg_parser) if flag in record.flags)
+    lines += [short(line) for line in _option_search.label_lines(record)]
     docs = get_cli_option_doc_path(flag)
     return [*lines, f"docs: docs/cli-reference/{docs}"] if docs else lines
 
