@@ -162,12 +162,23 @@ jobs:
           path: shards
           merge-multiple: true
       - name: Combine cells and write job summary
+        id: cells
         run: |
           set -euo pipefail
-          # Sorted, so the file (and the release draft's first differing cells) does not depend on the shard count.
-          cat shards/*.jsonl | jq -s -c \
-            'sort_by(.input, .file_type, .type, (.options | tostring), (.requires | tostring), .kind)[]' > "$CELLS.jsonl"
           find shards -name '*.txt' | sort -V | xargs cat > "$CELLS.txt"
+          # Every shard that ran names the shard count on its `cells:` line. The cells are published only when every
+          # shard wrote its cells: the release draft reads the artifact as the whole tier, and a shard that failed
+          # before the gate ran leaves no cells (it says the gate did not run when there is no artifact).
+          total=$(sed -n 's/^cells: [0-9]* (tier [^,]*, shard [0-9]*\/\([0-9]*\)).*/\1/p' shards/*.txt | sort -u)
+          written=$(find shards -name '*.jsonl' | wc -l)
+          if [ -n "$total" ] && [ "$written" -eq "$total" ]; then
+            # Sorted, so the file (and the release draft's first differing cells) does not depend on the shard count.
+            cat shards/*.jsonl | jq -s -c \
+              'sort_by(.input, .file_type, .type, (.options | tostring), (.requires | tostring), .kind)[]' > "$CELLS.jsonl"
+            echo "complete=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::$written of ${total:-?} shards wrote their cells: $CELLS is not published"
+          fi
           # The text goes to a file first: with pipefail, `head` closing the pipe of a longer text would fail the step
           # (SIGPIPE) and skip the upload below.
           for report in shards/*.txt; do
@@ -189,6 +200,7 @@ jobs:
             fi
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload combined cells
+        if: steps.cells.outputs.complete == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: ${{ env.CELLS }}
