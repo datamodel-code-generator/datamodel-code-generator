@@ -2548,9 +2548,15 @@ def judged_selectors(plan: Plan, ns: argparse.Namespace) -> list[tuple[int, Reco
     ]
 
 
-def judged_entries(gate: Gate, ns: argparse.Namespace) -> range:
-    """Return the `[[accepted]]` entries whose staleness the run judges: all, but none in the PR tier (a sample)."""
-    return range(len(gate.allowlist.entries) if ns.tier != "pr" else 0)
+def judged_entries(gate: Gate, ns: argparse.Namespace, run: Placement) -> list[int]:
+    """Return the `[[accepted]]` entries whose staleness the run judges.
+
+    None in the PR tier (a sample); in the full tiers each entry that covers a cell of the run, and in a run of the
+    whole tier (no `--select`, which narrows the inputs) also each entry that covers none.
+    """
+    if ns.tier == "pr":
+        return []
+    return [index for index in range(len(gate.allowlist.entries)) if not ns.select or run.entries[index].covered]
 
 
 @contextlib.contextmanager
@@ -2603,7 +2609,7 @@ def settle(
         ]
     nodes += [
         (f"allowlist entry {index + 1}", node, lambda result, index=index: index in result.verdict.accepted_by)
-        for index in judged_entries(gate, ns)
+        for index in judged_entries(gate, ns, run)
         if (node := run.entries[index]).judge(ns.shard_total) == here
         and not any(index in result.verdict.accepted_by for result in local)
     ]
@@ -2757,7 +2763,7 @@ def _report(results: list[Result], gate: Gate, ns: argparse.Namespace, shard: Sh
     problems += [
         f"allowlist entry {index + 1} ({gate.allowlist.entries[index].get('input')}) is stale: "
         + ("it accepted no change" if node.covered else "it covers no cell")
-        for index in judged_entries(gate, ns)
+        for index in judged_entries(gate, ns, run)
         if index not in used and (node := run.entries[index]).judge(ns.shard_total) == ns.shard_index
     ]
     for problem in problems:

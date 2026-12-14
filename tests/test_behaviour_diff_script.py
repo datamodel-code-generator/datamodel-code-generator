@@ -592,6 +592,13 @@ REPORT_CASES = {
     "pr_covered_unused": ("pr", [REPORT_ENTRY], "tests/data/a.json", "1/1"),
     "pr_covers_no_cell": ("pr", [REPORT_ENTRY], "tests/data/a.yaml", "1/1"),
     "nightly_covered_unused": ("nightly", [REPORT_ENTRY], "tests/data/a.json", "1/1"),
+    "nightly_select_covers_no_cell": (
+        "nightly",
+        [{**REPORT_ENTRY, "input": ["tests/data/b.json"]}],
+        "tests/data/a.json",
+        "1/1",
+        ["tests/data/a.json"],
+    ),
     "nightly_listed_unused": (
         "nightly",
         [{**REPORT_ENTRY, "input": ["tests/data/b.json", "tests/data/a.json"]}],
@@ -614,7 +621,7 @@ REPORT_CASES = {
 @pytest.mark.parametrize("case", sorted(REPORT_CASES))
 def test_report_stale_entries_by_tier(case: str) -> None:
     """The PR tier is a sample and judges no staleness; the full tiers do; malformed entries fail every tier."""
-    tier, entries, label, shard = REPORT_CASES[case]
+    tier, entries, label, shard, *select = REPORT_CASES[case]
     allowlist = Allowlist("0.86.0", entries)
     cell = behaviour_diff.Cell(Path(label), label, "jsonschema", "pydantic_v2.BaseModel")
     result = SimpleNamespace(
@@ -635,7 +642,7 @@ def test_report_stale_entries_by_tier(case: str) -> None:
         shard=shard,
         shard_index=int(index),
         shard_total=int(total),
-        select=[],
+        select=select[0] if select else [],
         check=True,
         json=None,
     )
