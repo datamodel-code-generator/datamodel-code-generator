@@ -7495,5 +7495,12 @@
     "model": {
       "distribute_allof_over_unions": true
     }
+  },
+  "repeated-branch-unjoinable": {
+    "input": "allof-repeated-branches.yaml",
+    "backends": [
+      "dataclasses.dataclass",
+      "typing.TypedDict"
+    ]
   }
 }

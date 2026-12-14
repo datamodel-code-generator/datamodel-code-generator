@@ -9,6 +9,7 @@ action = "none"
 source = "release-note"
 affects = { experimental = ["cli-option.generate-client"] }
 covers = [
+    "api_generation/client_generation/client_input[repeated-branch-unjoinable].txt",
     "api_generation/client_runtime/client_runtime[allof-alias-members].txt",
     "api_generation/client_runtime/client_runtime[allof-nested-unions].txt",
     "api_generation/client_runtime/client_runtime[allof-read-through].txt",
