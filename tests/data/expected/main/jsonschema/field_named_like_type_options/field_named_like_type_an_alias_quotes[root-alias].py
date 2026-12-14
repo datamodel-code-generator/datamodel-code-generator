@@ -4,22 +4,22 @@
 
 from __future__ import annotations
 
-from typing import Optional, TypeAlias
+from typing import TypeAlias
 
-from pydantic import Field
 from pydantic.dataclasses import dataclass
-
-Model: TypeAlias = "Log"
 
 
 @dataclass
 class Log:
-    Log_1: str | None = Field('x', alias='Log')
-    parent: Optional[Model] = None
+    Log: str | None = 'x'
+    parent: Model | None = None
     feed: Feed | None = None
+
+
+Model: TypeAlias = Log
 
 
 @dataclass
 class Feed:
-    Log_1: str | None = Field('x', alias='Log')
-    up: Optional[Model] = None
+    Log: str | None = 'x'
+    up: Model | None = None

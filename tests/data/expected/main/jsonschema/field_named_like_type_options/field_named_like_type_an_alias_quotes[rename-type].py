@@ -19,44 +19,42 @@ class Base:
 Model: TypeAlias = "Log"
 
 
-EventRef: TypeAlias = Annotated["Event_1_1_1", Field(..., description='The event.')]
-
-
 @dataclass
-class Event_1_1_1:
+class Event:
     parent: EventRef | None = None
     Other: str | None = 'x'
     other: OtherRef | None = None
 
 
-OtherRef: TypeAlias = Annotated[
-    "Other_1_1_1", Field(..., description='The other event.')
-]
+EventRef: TypeAlias = Annotated[Event, Field(..., description='The event.')]
 
 
 @dataclass
-class Other_1_1_1:
+class Other:
     Other: str | None = 'x'
     back: OtherRef | None = None
+
+
+OtherRef: TypeAlias = Annotated[Other, Field(..., description='The other event.')]
 
 
 First: TypeAlias = Annotated["Second", Field(..., description='The first step.')]
 
 
-Second: TypeAlias = Annotated["Step_1", Field(..., description='The second step.')]
-
-
 @dataclass
-class Step_1:
+class Step:
     next: First | None = None
 
 
-ItemRef: TypeAlias = Annotated["Item_1", Field(..., description='The item.')]
+Second: TypeAlias = Annotated[Step, Field(..., description='The second step.')]
 
 
 @dataclass
-class Item_1:
+class Item:
     parent: ItemRef | None = None
+
+
+ItemRef: TypeAlias = Annotated[Item, Field(..., description='The item.')]
 
 
 @dataclass
