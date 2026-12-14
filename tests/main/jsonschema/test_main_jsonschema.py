@@ -22529,6 +22529,25 @@ def test_main_jsonschema_type_alias_chain_model_default_object_ref(output_file: 
     )
 
 
+def test_main_jsonschema_type_alias_reused_default(output_file: Path) -> None:
+    """Read a default through the alias ``--reuse-model`` makes of a duplicate, at the head and mid-chain."""
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "type_alias_reused_default.json",
+        output_path=output_file,
+        input_file_type=None,
+        extra_args=[
+            "--formatters",
+            "builtin",
+            "--reuse-model",
+            "--use-type-alias",
+            "--target-python-version",
+            "3.12",
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+        ],
+    )
+
+
 @pytest.mark.skipif(
     int(black.__version__.split(".")[0]) < 23,
     reason="Installed black doesn't support the new 'type' statement",
