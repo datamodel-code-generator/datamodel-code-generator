@@ -25,7 +25,7 @@ from datamodel_code_generator._structured_output import (
     PresetParticipation,
     RecommenderDecision,
 )
-from datamodel_code_generator.arguments import SortingHelpFormatter
+from datamodel_code_generator.arguments import _in_help_order
 from datamodel_code_generator.cli_options import CLI_OPTION_META, OPTION_RELATION_KINDS
 from datamodel_code_generator.preset import _preset_date, get_preset_infos
 from datamodel_code_generator.prompt import _option_metadata, _serialize_value
@@ -49,7 +49,7 @@ def option_records(parser: ArgumentParser) -> tuple[OptionSearchItem, ...]:
     return tuple(
         _record(action)
         for section in parser._action_groups  # noqa: SLF001
-        for action in SortingHelpFormatter.in_help_order(section._group_actions)  # noqa: SLF001
+        for action in _in_help_order(section._group_actions)  # noqa: SLF001
         if action.option_strings
     )
 
