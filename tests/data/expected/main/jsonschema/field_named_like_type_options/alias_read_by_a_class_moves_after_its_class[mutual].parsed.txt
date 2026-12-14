@@ -1,0 +1,19 @@
+{
+  "team": {
+    "lead": {
+      "team": {
+        "lead": null,
+        "Person": "lead"
+      },
+      "Team": "none"
+    },
+    "Person": "p"
+  },
+  "person": {
+    "team": {
+      "lead": null,
+      "Person": "lead"
+    },
+    "Team": "t"
+  }
+}

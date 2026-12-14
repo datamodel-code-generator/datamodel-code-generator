@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "EventLink": {
+      "$ref": "#/$defs/EventRef",
+      "description": "The link to the event."
+    },
+    "EventRef": {
+      "$ref": "#/$defs/Event",
+      "description": "The event."
+    },
+    "Event": {
+      "type": "object",
+      "properties": {
+        "parent": {
+          "$ref": "#/$defs/EventLink"
+        }
+      }
+    },
+    "Log": {
+      "type": "object",
+      "properties": {
+        "Event": {
+          "type": "string",
+          "default": "click"
+        },
+        "EventRef": {
+          "type": "string",
+          "default": "ref"
+        },
+        "last": {
+          "$ref": "#/$defs/EventLink"
+        }
+      }
+    }
+  },
+  "$ref": "#/$defs/Log"
+}
