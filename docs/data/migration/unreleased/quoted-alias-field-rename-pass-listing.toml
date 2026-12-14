@@ -1,7 +1,7 @@
 [[change]]
 id = "quoted-alias-field-rename-pass-listing"
 category = "internal"
-title = "List the pass that renames fields a quoted alias reads"
+title = "List the pass that writes an alias a class reads after its class"
 covers = [
     "parser/pipeline/tables_follow_the_rules.provisional_reads.txt",
     "parser/pipeline/trace_matches_golden[jsonschema].txt",

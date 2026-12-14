@@ -1934,6 +1934,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Caller("parser/_passes/modules.py"),
             Caller("parser/_passes/render_prep.py"),
             Caller("parser/_type_overrides.py"),
+            Caller("parser/_union_constraints.py"),
             Caller("parser/generation.py", "GenerationIndex.inlined_holders_of"),
             Caller("parser/generation.py", "GenerationStore._cache_owners_for_data_type"),
             Caller("parser/generation.py", "_tree_nodes"),

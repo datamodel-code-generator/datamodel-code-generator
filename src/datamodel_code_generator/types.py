@@ -17,7 +17,7 @@ from decimal import Decimal
 from enum import Enum, auto
 from fractions import Fraction
 from functools import cache, lru_cache
-from itertools import chain, repeat, starmap
+from itertools import chain, repeat
 from re import Pattern
 from types import MappingProxyType
 from typing import (
@@ -1649,7 +1649,7 @@ def _written_alias_values(
             not (
                 names := _alias_quoted_names(reference, model_of, value_row="first-argument", quoted=_quoted_text_name)
             )
-            or all(starmap(binds, names))
+            or all(binds(name, named) for name, named, _ in names)
             or (value := _evaluated_alias_value(model_of(reference), value_row="whole")) is None
         ):
             continue
@@ -1685,7 +1685,7 @@ def _alias_quoted_names(
     *,
     value_row: _AliasValueRow,
     quoted: Callable[[object, DataType], str | None],
-) -> tuple[tuple[str, Reference], ...]:
+) -> tuple[tuple[str, Reference, object], ...]:
     """Return the names the value of the evaluated ``TypeAlias`` a reference names holds as quoted text at runtime.
 
     An alias written ``Name: TypeAlias = value`` (``writes_evaluated_alias``) is its value at runtime, so a quoted name
@@ -1694,12 +1694,13 @@ def _alias_quoted_names(
     ``value_row``), read with every type it holds and the values of the evaluated aliases those name, each alias once.
     ``quoted`` gives, for the alias model and a type its value holds, the name the type is written as a string, or None:
     the text quoted now (``_quoted_text_name``), or the name a module's order will quote. Each name comes with the
-    reference of the type that quotes it, the model the alias's module binds to the name. Empty where the reference
-    names no such alias or its value quotes no model. An alias's value holds no forward-reference string (the passes
+    reference of the type that quotes it, the model the alias's module binds to the name, and the alias whose value
+    holds it: the alias the reference names or one its value reaches. Empty where the reference names no such alias or
+    its value quotes no model. An alias's value holds no forward-reference string (the passes
     that write one prepare class fields and the deferred hints of ``TypeAliasType``), so its quoted text
     (``is_quoted_text``) of a model is a quoted name.
     """
-    names: list[tuple[str, Reference]] = []
+    names: list[tuple[str, Reference, object]] = []
     seen: set[int] = set()
     pending: list[Reference | None] = [reference]
     while pending:
@@ -1710,7 +1711,7 @@ def _alias_quoted_names(
             continue
         for held in value.all_data_types:
             if (name := quoted(alias, held)) is not None and (named := held.reference) is not None:
-                names.append((name, named))
+                names.append((name, named, alias))
             pending.append(held.reference)
     return tuple(names)
 
@@ -2820,10 +2821,12 @@ class DataTypeManager(ABC):
     def copy_data_type(data_type: DataType) -> DataType:
         """Copy a type-map prototype for caller-owned mutation.
 
-        Leaf prototypes (no nested data types, reference, dict key, or parent)
-        take the one-node copy (``_copied_node``) with a list of members of its
-        own, which is equivalent to deepcopy because every other shared value is
-        immutable (scalars, enums, and the frozen Import dataclass).
+        A leaf prototype (no nested data types, reference, dict key, or parent)
+        takes the one-node copy (``_copied_node``) with a list of members of its
+        own; any other, as ``dict[str, Any]``, takes the one-node copy of each
+        node (``_copy_data_type``) without a parent. Both match deepcopy, as no
+        prototype holds a reference and every other shared value is immutable
+        (scalars, enums, and the frozen Import dataclass).
         """
         if (
             data_type.data_types
@@ -2831,10 +2834,7 @@ class DataTypeManager(ABC):
             or data_type.dict_key is not None
             or data_type.parent is not None
         ):
-            copied_data_type = deepcopy(data_type)
-            for nested_data_type in copied_data_type.all_data_types:
-                nested_data_type.children = []
-            return copied_data_type
+            return _copy_data_type(data_type, register_references=False, link_parents=False)
         copied_data_type = _copied_node(data_type)
         copied_data_type.data_types = []
         return copied_data_type

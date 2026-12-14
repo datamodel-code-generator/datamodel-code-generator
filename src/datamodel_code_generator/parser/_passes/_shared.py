@@ -140,7 +140,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator.parser._imports_plan import ModuleImportLedger
     from datamodel_code_generator.parser._model_shapes import BaseDedup, ModelShapes, ReuseGroups, ShapeRow
     from datamodel_code_generator.parser._null_facts import NullRule
-    from datamodel_code_generator.parser._passes._state import ModuleContextView, ModulePath
+    from datamodel_code_generator.parser._passes._state import ModuleContextView, ModulePath, _PreparedModule
     from datamodel_code_generator.parser.generation import GenerationStore, GraphBuilder
     from datamodel_code_generator.reference import ModelResolver
     from datamodel_code_generator.types import DataTypeManager, DefaultValueDescriptor
@@ -330,6 +330,14 @@ class GraphBuilderHost(Protocol):
     @property
     def _graph_builder(self) -> GraphBuilder:
         """The builder that changes the model graph through the generation store."""
+
+
+class PreparedModulesHost(Protocol):
+    """The output modules, whose model lists the passes that move models write."""
+
+    @property
+    def _prepared_modules(self) -> list[_PreparedModule[Any]]:
+        """The output modules as ``_process_single_module`` left them, for their render preparation."""
 
 
 class GenerationStoreHost(GraphBuilderHost, Protocol):
@@ -1182,6 +1190,18 @@ def assignment_facts_of(model: AssignmentFactsHost) -> Callable[[DataModelFieldB
         return found
 
     return facts_of
+
+
+class InheritedAttributeBindingsHost(Protocol):
+    """The model whose inherited names the library binds as attributes of a base a pass reads."""
+
+    def _inherited_attribute_bindings(self) -> dict[str, Literal["none", "object"]]:
+        """Return what the library binds on the class under the names it inherits, as the namespace of a base."""
+
+
+def inherited_attribute_bindings_of(model: InheritedAttributeBindingsHost) -> dict[str, Literal["none", "object"]]:
+    """Return what the library binds on ``model``'s class under the names it inherits, as the namespace of a base."""
+    return model._inherited_attribute_bindings()
 
 
 def get_constructor_ordering_conflicts(
@@ -2501,8 +2521,8 @@ class _ModelPositions:
         ``legacy-forward-by-name``) by the model's class name, and one whose name is in ``hidden_names`` as if declared
         later. A ``type`` statement counts only with ``quotes_type_statements``, for a type that the module evaluates as
         it runs: its value is deferred, but its name is bound only when the statement runs, and a deferred annotation
-        reaches the name later. ``update_type_aliases`` quotes by it, and the rename of a field that a class reads
-        through the string of an alias asks it for the alias's value.
+        reaches the name later. ``update_type_aliases`` quotes by it, and the move of an alias whose string a class
+        reads asks it for the alias's value.
         """
         if (
             not (reference := data_type.reference)

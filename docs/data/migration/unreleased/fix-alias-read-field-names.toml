@@ -1,0 +1,30 @@
+[[change]]
+id = "fix-alias-read-field-names"
+category = "default-fix"
+title = "Pins for aliases a class reads by a quoted name in more shapes"
+summary = "Chains of aliases, aliases that name each other, a list of the root alias and a field of a base that Pydantic keeps as an attribute: the alias is written after the class it names, as for the shapes of the record it extends. The base of another module is read only with `--untrusted-input`: without it the output is the same as 0.111.0, with it the alias moves like one of the module's own base."
+refs = ["#8005", "#8012"]
+decision = ["#8005"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+covers = [
+    "main/jsonschema/field_named_like_type_options/alias_read_by_a_class_moves_after_its_class[base-field].parsed.txt",
+    "main/jsonschema/field_named_like_type_options/alias_read_by_a_class_moves_after_its_class[base-field].py",
+    "main/jsonschema/field_named_like_type_options/alias_read_by_a_class_moves_after_its_class[chain-both-named].parsed.txt",
+    "main/jsonschema/field_named_like_type_options/alias_read_by_a_class_moves_after_its_class[chain-both-named].py",
+    "main/jsonschema/field_named_like_type_options/alias_read_by_a_class_moves_after_its_class[chain].parsed.txt",
+    "main/jsonschema/field_named_like_type_options/alias_read_by_a_class_moves_after_its_class[chain].py",
+    "main/jsonschema/field_named_like_type_options/alias_read_by_a_class_moves_after_its_class[mutual].parsed.txt",
+    "main/jsonschema/field_named_like_type_options/alias_read_by_a_class_moves_after_its_class[mutual].py",
+    "main/jsonschema/field_named_like_type_options/alias_read_by_a_class_moves_after_its_class[root-alias-list].parsed.txt",
+    "main/jsonschema/field_named_like_type_options/alias_read_by_a_class_moves_after_its_class[root-alias-list].py",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes_in_another_module[base-field-kept].parsed.txt",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes_in_another_module[base-field-kept]/",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes_in_another_module[base-field-untrusted-input].parsed.txt",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes_in_another_module[base-field-untrusted-input]/",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes_in_another_module[untrusted-input-rename-type].parsed.txt",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes_in_another_module[untrusted-input-rename-type]/",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes_in_another_module[untrusted-input].parsed.txt",
+    "main/jsonschema/field_named_like_type_options/field_named_like_type_an_alias_quotes_in_another_module[untrusted-input]/",
+]

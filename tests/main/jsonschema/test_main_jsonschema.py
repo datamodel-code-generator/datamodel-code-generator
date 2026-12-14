@@ -27199,11 +27199,11 @@ def test_main_rust_unsupported_pattern_bytes(
 
 @pytest.mark.parametrize("target_pydantic_version", [None, "2.14"])
 def test_main_bytes_root_pattern_beside_union(target_pydantic_version: str | None, output_file: Path) -> None:
-    """Keep the pattern beside a union whose ``bytes`` root model holds a copy that the target may leave unchecked.
+    """Leave the pattern beside a union to its members, the string in place and the ``bytes`` root model (#8037).
 
-    Each branch holds the pattern beside the union, in place on the string and on the ``bytes`` root model. The
-    root's copy checks the ``bytes`` values only on a 2.14 target, so only that output leaves the pattern out of the
-    field; for any other target the field keeps it, as the releases before 2.14 check no ``bytes`` pattern.
+    Each branch holds the pattern beside the union, so the field writes none, for every target: on 0.111.0 a field
+    keyword on the union raised ``TypeError`` for valid values. Pydantic checks the root's copy on ``bytes`` values
+    from 2.14 on, and the engine warning says so for any other target.
     """
     compiles_bytes_patterns = installed_pydantic_runs_target(TargetPydanticVersion.V2_14.value)
     runs = compiles_bytes_patterns == (target_pydantic_version == TargetPydanticVersion.V2_14.value)

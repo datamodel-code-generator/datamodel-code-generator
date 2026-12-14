@@ -928,7 +928,8 @@ SEEDED_DECISION_READS = {
     ),
     f"{PACKAGE}/model/helpers.py": (
         "from datamodel_code_generator.types import DataType\n\n\n"
-        "def reads_render_fact(data_type: DataType) -> bool:\n    return data_type.is_optional\n"
+        "def reads_render_fact(data_type: DataType) -> bool:\n    return data_type.is_optional\n\n\n"
+        "def admits(data_type: DataType) -> bool:\n    return data_type.is_optional\n"
     ),
     f"{PACKAGE}/parser/__init__.py": "",
     f"{PACKAGE}/parser/_phases.py": (
@@ -937,22 +938,23 @@ SEEDED_DECISION_READS = {
     ),
     f"{PACKAGE}/parser/_held_null.py": (
         "from datamodel_code_generator.model.base import DataModel, DataModelFieldBase\n"
-        "from datamodel_code_generator.model.helpers import reads_render_fact\n"
+        "from datamodel_code_generator.model.helpers import admits, reads_render_fact\n"
         "from datamodel_code_generator.parser._phases import _DecisionWriter\n\n\n"
         "def reads_facts(model: DataModel, writer: _DecisionWriter) -> object:\n"
         "    writer.rename(model)\n    return model.data_type.type, model.data_type.admits_none\n\n\n"
         "def direct(model: DataModel) -> bool:\n    return model.data_type.is_optional\n\n\n"
         "def name(model: DataModel) -> str:\n    return model.class_name\n\n\n"
         "def through_a_helper(model: DataModel) -> bool:\n    return reads_render_fact(model.data_type)\n\n\n"
+        "def through_a_function(model: DataModel) -> bool:\n    return admits(model.data_type)\n\n\n"
         "def untyped(data_type) -> bool:\n    return data_type.is_optional\n\n\n"
         "def factory(field: DataModelFieldBase) -> bool:\n    return field.has_default_factory\n\n\n"
         "def keyword_only(field: DataModelFieldBase) -> object:\n    return field.extras['kw_only']\n"
     ),
     f"{PACKAGE}/parser/_incomplete_defaults.py": "def decide() -> None:\n    pass\n",
 }
-"""A decision module that reads the facts of a model, the rendered nullability through an accessor and through the
-decision writer, whether a field names a default factory through an accessor, and render facts: directly, the name of a
-model, through a helper of another module, on an untyped value and an entry of a dict attribute."""
+"""A decision module that reads the facts of a model, the rendered nullability through an accessor, an accessor function
+and the decision writer, whether a field names a default factory through an accessor, and render facts: directly, the
+name of a model, through a helper of another module, on an untyped value and an entry of a dict attribute."""
 SEEDED_DECISION_ROWS = [
     replace(row, owner=owner)
     for row in ATTRIBUTE_FACTS
@@ -971,9 +973,9 @@ SEEDED_DECISION_ROWS = [
 def test_heki_reports_a_decision_that_reads_a_render_fact(tmp_path: Path) -> None:
     """A decision reads only the facts final at B1: a render fact it reads, also through a helper, is a finding.
 
-    Reads inside the decision writer and an accessor ``DECISION_ACCESSORS`` lists are theirs; a read of a render
-    fact's attribute on an untyped value is one heki cannot tell, which it reports. An entry that holds a render fact
-    makes its whole dict attribute one, as heki reads an entry as the attribute.
+    Reads inside the decision writer and an accessor ``DECISION_ACCESSORS`` lists (a member or a function) are theirs; a
+    read of a render fact's attribute on an untyped value is one heki cannot tell, which it reports. An entry that holds
+    a render fact makes its whole dict attribute one, as heki reads an entry as the attribute.
     """
     _write_seeded_files(tmp_path, SEEDED_DECISION_READS)
     repo = build_heki_contracts.Repo(tmp_path, build_heki_contracts.Page([], [], [], []))
@@ -981,6 +983,7 @@ def test_heki_reports_a_decision_that_reads_a_render_fact(tmp_path: Path) -> Non
     accessors = [
         DecisionAccessor("types.py", "DataType", "admits_none", "the rendered nullability"),
         DecisionAccessor("model/base.py", "DataModelFieldBase", "has_default_factory", "the default factory entry"),
+        DecisionAccessor("model/helpers.py", None, "admits", "the rendered nullability"),
     ]
     _contracts_file(
         contracts, build_heki_contracts.decision_contracts(repo, SEEDED_DECISION_DECLS, accessors, SEEDED_DECISION_ROWS)
