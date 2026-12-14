@@ -1,0 +1,11 @@
+{
+  "valid": [
+    {"blob": "aa"},
+    {"blob": null},
+    {}
+  ],
+  "invalid": [
+    {"blob": "qq"},
+    {"blob": 5}
+  ]
+}
