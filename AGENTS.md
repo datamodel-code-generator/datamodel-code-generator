@@ -39,6 +39,10 @@ becomes final and where a decision belongs.
 - List the facts a decision reads and put it after the pass where the last of them becomes final, or move the pass
   that sets the fact earlier. Never predict what a later pass will do. Decide scope on the schema object (a marker set
   where the document is rewritten), not from the parse path.
+- Read a decision where the code that made it records it. Never rebuild it later from the shape of the built models
+  (`base_classes`, `data_types`, `reference.source`), from a schema path or by loading the schema again; if nothing
+  records it yet, record it where it is made. A fix that adds more than 80 lines or three functions to `src` usually
+  rebuilds such a decision: find where it is made and change it there.
 - Never change a node that other models share in place: replace it in each holder through the generation store's
   mutation APIs. heki (pre-commit hook `heki`, `scripts/heki.toml`) reports graph writes and store calls outside the
   store; its baseline `scripts/heki_baseline.toml` only shrinks. A new attribute of the graph gets a row in

@@ -101,3 +101,17 @@ pulls = [7021, 7034]
 [[item.trigger]]
 paths = ["src/**/*.py"]
 added = ['^\s*(?:async\s+)?def\s']
+
+[[item]]
+id = "decision-read-where-recorded"
+title = "A later step reads a parse decision where it is recorded"
+rule = "AGENTS.md"
+words = "Read a decision where the code that made it records it."
+question = """The diff reads the shape of built models (base classes, data types, a reference's source, a schema \
+path) outside the parser to tell which branch, alias or variant a model came from. Does the parser already know it \
+where it builds the model? Record it there and read the record, rather than add a helper that matches the shape."""
+pulls = [8036, 7114]
+
+[[item.trigger]]
+paths = ["src/datamodel_code_generator/_target_*.py", "src/datamodel_code_generator/_client/**/*.py"]
+added = ['\.base_classes\b', '\.reference\.source\b', '\bbase_classes=\[', '_load_ref_schema_object\(']
