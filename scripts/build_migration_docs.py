@@ -752,7 +752,8 @@ def _check_links(changes: dict[str, dict[str, Any]], order: dict[str, int], prob
 def keep_config(flags: list[str]) -> dict[str, Any]:
     """Return the pyproject.toml values the command-line flags set, keyed as pyproject.toml spells them.
 
-    Raises ValueError with the parser's message when the flags are not valid options of this source tree.
+    Raises ValueError with the parser's message when the flags are not valid options of this source tree: the text of
+    its error line, without the lines after it, such as the flag Python 3.14 suggests for a misspelled one.
     """
     from datamodel_code_generator.__main__ import (  # ruff: ignore[import-outside-top-level]
         generate_pyproject_config,
@@ -764,7 +765,8 @@ def keep_config(flags: list[str]) -> dict[str, Any]:
         with contextlib.redirect_stderr(stderr):
             namespace = arg_parser.parse_args(flags)
     except SystemExit:
-        raise ValueError(stderr.getvalue().strip().splitlines()[-1].partition("error: ")[2]) from None
+        error = next(line for line in stderr.getvalue().splitlines() if "error: " in line)
+        raise ValueError(error.partition("error: ")[2]) from None
     return tomllib.loads(generate_pyproject_config(namespace))["tool"]["datamodel-codegen"]
 
 
