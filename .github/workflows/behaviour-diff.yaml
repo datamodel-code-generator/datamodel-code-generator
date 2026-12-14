@@ -216,15 +216,25 @@ jobs:
         run: |
           set -euo pipefail
           cat shards/*.jsonl > behaviour-diff.jsonl
+          # The text goes to a file first: with pipefail, `head` closing the pipe of a longer text would fail the step
+          # (SIGPIPE) and skip the upload below.
+          for report in shards/*.txt; do
+            awk '/^violation: /{p=1; print; next} /^    /{if (p) print; next} {p=0} /^(allowlist|summary|cells): /{print}' \
+              "$report"
+          done > behaviour-diff-summary.txt
+          size=$(wc -c < behaviour-diff-summary.txt)
           {
             echo "## Behaviour diff ($TIER tier)"
             echo
             echo '```text'
-            for report in shards/*.txt; do
-              awk '/^violation: /{p=1; print; next} /^    /{if (p) print; next} {p=0} /^(allowlist|summary|cells): /{print}' \
-                "$report"
-            done | head -c 60000
-            echo '```'
+            head -c 60000 behaviour-diff-summary.txt
+            if [ "$size" -gt 60000 ]; then
+              echo
+              echo '```'
+              echo "Cut at 60000 of $size bytes: the behaviour-diff artifact holds every cell."
+            else
+              echo '```'
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload combined cells
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
