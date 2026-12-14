@@ -16,6 +16,7 @@ from __future__ import annotations
 from dataclasses import replace
 from functools import partial
 from itertools import chain
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Final, Literal, NamedTuple, TypeAlias, cast, final, get_args
 
 from typing_extensions import Protocol, Unpack, override
@@ -126,6 +127,7 @@ from datamodel_code_generator.parser._passes._shared import (
     ModuleMembersHost,
     ModuleScopeView,
     OutputOptionsHost,
+    PreparedModulesHost,
     RebuildHost,
     RecursionFactsHost,
     ReplacedRootsHost,
@@ -155,6 +157,7 @@ from datamodel_code_generator.parser._passes._shared import (
     get_constructor_field_adjustment,
     get_inherited_constructor_info,
     holds_own_unique_items_set,
+    inherited_attribute_bindings_of,
     keyed_module_members,
     merge_duplicate,
     merged_models,
@@ -244,10 +247,10 @@ if TYPE_CHECKING:
     from datamodel_code_generator.parser._passes._shared import UniqueItemsPlan
     from datamodel_code_generator.parser._passes._state import (
         ModuleContextView,
+        ModuleModels,
         ModulePath,
         ProcessingRun,
         _ConstNarrowing,
-        _PreparedModule,
     )
     from datamodel_code_generator.parser._tag_plan import (
         DiscriminatorTag,
@@ -285,7 +288,6 @@ __all__ = [
     "record_decimal_alias_models",
     "remove_overridden_models",
     "rename_fields_hiding_types",
-    "rename_fields_read_through_alias_strings",
     "replace_merged_unique_list_to_set",
     "replace_unhashable_unique_set_to_list",
     "replace_unique_list_to_set",
@@ -301,6 +303,7 @@ __all__ = [
     "type_const_narrowed_values",
     "type_dict_keys_by_root_types",
     "type_users_of_looping_ref_chains_by_any",
+    "write_aliases_read_by_class_namespaces_after_their_classes",
     "write_plain_aliases_for_recursive_models",
     "write_rule_aliases_as_classes",
 ]
@@ -720,12 +723,12 @@ class ModuleLoopHost(RecursionFactsHost, TagPlanHost, Protocol[ConfigT, ContextT
         """Process a single module and return its context."""
 
 
-class RuleAliasHost(ImportFromHost, DataModelTypeHost, RebuildHost, Protocol):
-    """The options, run state and hook of the parser that writing rule aliases as classes reads and calls."""
+class ModuleOrderHost(PreparedModulesHost, GraphBuilderHost, Protocol):
+    """The output modules and the builder that the passes moving models write the model lists through."""
 
-    @property
-    def _prepared_modules(self) -> list[_PreparedModule[Any]]:
-        """The output modules as ``_process_single_module`` left them, for their render preparation."""
+
+class RuleAliasHost(ImportFromHost, DataModelTypeHost, RebuildHost, PreparedModulesHost, Protocol):
+    """The options, run state and hook of the parser that writing rule aliases as classes reads and calls."""
 
 
 class PlainAliasHost(RuleAliasHost, Protocol):
@@ -741,6 +744,10 @@ class PlainAliasMoveHost(PlainAliasHost, RecursionFactsHost, Protocol):
 
     The classes the aliases move after take the reference update action (``require_update_action``).
     """
+
+
+class AliasReadMoveHost(ModulesHost, PreparedModulesHost, Protocol):
+    """The parser that writes the plain aliases whose quoted names a class's namespace binds after their classes."""
 
 
 class ModuleStateView(ModuleScopeView, ModuleImportsView, Protocol):
@@ -771,6 +778,10 @@ class ModulesRun(ModuleScopeView, Protocol):
     @property
     def model_to_module_models(self) -> dict[DataModel, tuple[ModulePath, list[DataModel]]]:
         """The module and the model list the module structure recorded for each model."""
+
+    @property
+    def module_models(self) -> ModuleModels:
+        """The model list the module structure recorded for each module."""
 
 
 def _named_enum(source: DataModel) -> Enum | None:
@@ -2644,32 +2655,34 @@ class _AliasStringReads:
     alias, where a field bound to that name is found first. The value walker of the aliases (``_alias_quoted_names``,
     row ``first-argument``) reads the names through the aliases of the module; a string of another module's alias is
     resolved in the module of the class, which the hint decides (``render_prep._hint_alias_values``). A name read that
-    way that the class holds from a base (``DataModel.inherited_namespace_bindings``) is the base's field's: the base
-    hides the type from the class (``bases``), a base of another module where ``bases_in_other_modules`` says so.
+    way that the class holds from a base is the base's field's (``base_reads``), a base of another module where
+    ``bases_in_other_modules`` says so. The names a class holds from its bases are those the releases the target is
+    tested on bind (``DataModel._inherited_attribute_bindings``): the inherited defaults that only Pydantic 2.0 sets
+    (``pydantic.dataclass_body_namespace``), below the tested floor of target ``2``, do not count.
     """
 
-    __slots__ = ("_reads", "bases", "positions")
+    __slots__ = ("_reads", "base_reads", "positions")
 
     def __init__(self, models: list[DataModel], site: str, *, bases_in_other_modules: bool) -> None:
         """Index the module's ``models``, which ``site`` names in a violation."""
-        self._reads: dict[int, tuple[tuple[str, Reference], ...]] = {}
+        self._reads: dict[int, tuple[tuple[str, Reference, int], ...]] = {}
         self.positions = (
             _ModelPositions(models, site)
             if any(isinstance(model, TypeAliasBase) and model.writes_evaluated_alias for model in models)
             else None
         )
         """The positions of the module's models, or None where the module writes no plain alias."""
-        self.bases: dict[int, tuple[DataModel, DataModelFieldBase, list[Reference]]] = {}
-        """By the ``id`` of a base's field, the base, the field and the types that the classes of the module read
-        through an alias by its name."""
+        self.base_reads: list[tuple[Reference, int]] = []
+        """The types that the classes of the module read through an alias by the name of a base's field, each with the
+        position of the alias whose value quotes it."""
         if self.positions is None:
             return
         for model in models:
-            if not (bound := model.inherited_namespace_bindings()):
+            if not (bound := inherited_attribute_bindings_of(model)):
                 continue
             owners: dict[str, tuple[DataModel, DataModelFieldBase]] | None = None
             for field in model.fields:
-                for name, named in self.of(model, field):
+                for name, named, alias in self.of(model, field):
                     if (
                         name not in bound
                         or (
@@ -2681,28 +2694,29 @@ class _AliasStringReads:
                     ):
                         continue
                     if bases_in_other_modules or self.positions.get(owner[0].reference) is not None:
-                        self.bases.setdefault(id(owner[1]), (owner[0], owner[1], []))[2].append(named)
+                        self.base_reads.append((named, alias))
 
-    def of(self, model: DataModel, field: DataModelFieldBase) -> tuple[tuple[str, Reference], ...]:
+    def of(self, model: DataModel, field: DataModelFieldBase) -> tuple[tuple[str, Reference, int], ...]:
         """Return the names the annotation of the model's ``field`` reads through the strings of the module's aliases.
 
-        Each name comes with the type the alias quotes by it. Empty for a model of another module, and for the
-        standard dataclass and msgspec, which resolve the alias's string from the module, so that a field of that name
-        does not capture it and nothing is renamed.
+        Each name comes with the type the alias quotes by it and the position of the alias in the module. Empty for a
+        model of another module, and for the standard dataclass and msgspec, which resolve the alias's string from the
+        module, so that a field of that name does not capture it.
         """
         if (positions := self.positions) is None or type(model).RESOLVES_STRING_ANNOTATIONS_FROM_MODULE:
             return ()
         if (reads := self._reads.get(id(field))) is None:
             reads = self._reads[id(field)] = (
                 tuple(
-                    read
+                    (name, named, position)
                     for _, reference in _written_type_names((field,))
-                    for read in _alias_quoted_names(
+                    for name, named, alias in _alias_quoted_names(
                         reference,
                         _reference_source,
                         value_row="first-argument",
                         quoted=partial(_quoted_by_order, positions),
                     )
+                    if isinstance(alias, DataModel) and (position := positions.get(alias.reference)) is not None
                 )
                 if positions.get(model.reference) is not None
                 else ()
@@ -2720,8 +2734,8 @@ def _quoted_by_order(positions: _ModelPositions, alias: object, held: DataType) 
 
     It quotes every type of an evaluated alias's value as the alias's definition evaluates it, by the test it asks
     of each (``_ModelPositions.forward_name``, ``type`` statements included); the alias binds no field name in a class
-    body, so it hides no type. The module order and the values are final here: the rename runs after the last pass
-    that writes them. An alias of another module is quoted by its own module.
+    body, so it hides no type. The module order and the values are final here: the move of such aliases runs after the
+    last pass that writes them. An alias of another module is quoted by its own module.
     """
     if not isinstance(alias, DataModel) or (index := positions.get(alias.reference)) is None:
         return None
@@ -2812,44 +2826,43 @@ def hides_named_type(
 
 
 def _alias_string_hidings(
-    parser: ModulesHost, reads: _AliasStringReads, models: list[DataModel], *, use_deferred_annotations: bool
-) -> Iterator[tuple[DataModel, DataModelFieldBase, list[Reference], bool]]:
-    """Yield the fields named like a type that a class of the module reads through the string of an alias.
+    parser: ModulesHost,
+    reads: _AliasStringReads,
+    positions: _ModelPositions,
+    models: list[DataModel],
+    *,
+    use_deferred_annotations: bool,
+) -> Iterator[tuple[Reference, int]]:
+    """Yield the types that a class of the module hides where it reads them by name through the string of an alias.
 
-    Each comes with its model, the types read by its name and whether the finished class hides them: the class's own
-    field where the class attribute of that name hides a type that an annotation resolves from a string once the class
-    exists (``class_attribute_hides_named_type``), the field of a base that the class holds in its namespace always
-    (``reads.bases``). A model that keeps its field names, such as an alias, is left out.
+    ``positions`` are those of ``reads``, of a module that writes a plain alias. Each type comes with the position of
+    the alias whose value quotes it. The class's own field hides the type where the class attribute of that name hides
+    a type that an annotation resolves from a string once the class exists (``class_attribute_hides_named_type``), and
+    the field of a base that the class holds in its namespace always (``reads.base_reads``). A model that keeps its
+    field names, such as an alias, is left out.
     """
-    if (positions := reads.positions) is None:
-        return
     model_type = parser.data_model_type
     for model in models:
         if _keeps_field_names(model, model_type):
             continue
         users: dict[str, list[DataModelFieldBase]] = {}
-        named: dict[str, list[Reference]] = {}
+        named: dict[str, list[tuple[Reference, int]]] = {}
         for user in model.fields:
-            for name, reference in reads.of(model, user):
+            for name, reference, alias in reads.of(model, user):
                 users.setdefault(name, []).append(user)
-                named.setdefault(name, []).append(reference)
+                named.setdefault(name, []).append((reference, alias))
         for field in model.fields:
             if (name := field.name) is None or name not in users:
                 continue
             assigned = _assigned_by_class_body(
                 parser, model, field, positions, use_deferred_annotations=use_deferred_annotations
             )
-            yield (
-                model,
-                field,
-                named[name],
-                any(
-                    model.class_attribute_hides_named_type(user, assigned=assigned, resolved_late=True, as_string=True)
-                    for user in users[name]
-                ),
-            )
-    for base, field, named_by_base in reads.bases.values():
-        yield base, field, named_by_base, True
+            if any(
+                model.class_attribute_hides_named_type(user, assigned=assigned, resolved_late=True, as_string=True)
+                for user in users[name]
+            ):
+                yield from named[name]
+    yield from reads.base_reads
 
 
 def _adopt_keyless_references(
@@ -3029,45 +3042,74 @@ def _rename_hiding_field(
     _rename_keeping_wire_name(parser, field, new_name)
 
 
-def rename_fields_read_through_alias_strings(
-    parser: ModulesHost, run: ModulesRun, *, use_deferred_annotations: bool, bases_in_other_modules: bool
+def write_aliases_read_by_class_namespaces_after_their_classes(
+    parser: AliasReadMoveHost,
+    run: ModulesRun,
+    *,
+    use_deferred_annotations: bool,
+    bases_in_other_modules: bool,
 ) -> None:
-    """Rename a field named like a type that a class reads through the string of an alias of its module.
+    """Write each plain alias whose quoted name a class's namespace binds right after the class the name gives.
 
-    The library resolves that string in the namespace of the class (``_AliasStringReads``), where the class's own field
-    of that name, or the field of a base that the library binds there, is found first. The field is renamed for its
-    family where a class of the family hides the type so (``_alias_string_hidings``), as ``rename_fields_hiding_types``
-    renames a field that hides a type an annotation names, once every module is processed: the reads are those of the
-    class's module and the bindings those of the base's, which a module processed after it may hold. It runs after the
-    last pass that writes the module order and the aliases (``write_plain_aliases_for_recursive_models``), so the names
-    it reads quoted are those ``update_type_aliases`` quotes (``_quoted_by_order``). The field of a
-    base of another module is renamed only with ``bases_in_other_modules``. Under ``--field-type-collision-strategy
-    rename-type`` the types of the class's module that the alias quotes by the field's name are renamed instead.
+    The library resolves the string of such an alias in the namespace of the class that reads the alias
+    (``_AliasStringReads``), where the class's own field of that name, or the field of a base that the library binds
+    there, is found first (``_alias_string_hidings``). Written after the class its value names, the alias names the
+    class itself, which ``update_type_aliases`` no longer quotes, so the fields keep their names. The aliases move as
+    ``_alias_moves`` orders them, in every model list of the run. It runs once every module is processed, after the
+    last pass that writes the module order and the aliases (``write_plain_aliases_for_recursive_models``), so the
+    names it reads quoted are those ``update_type_aliases`` quotes (``_quoted_by_order``); the bindings are those of
+    the class's module and of its bases, which a module processed after it may hold. The field of a base of another
+    module counts only with ``bases_in_other_modules``.
     """
-    if not run.contexts:
-        return
-    found: dict[tuple[int, int], tuple[DataModel, DataModelFieldBase, list[Reference], set[str]]] = {}
-    hiding: list[tuple[DataModel, str | None]] = []
-    for index, ctx in enumerate(run.contexts):
-        class_names = {model.class_name for model in ctx.models}
+    follows: dict[int, DataModel] = {}
+    for ctx in run.contexts:
         reads = _AliasStringReads(ctx.models, "hidden named types", bases_in_other_modules=bases_in_other_modules)
-        for model, field, named, hides in _alias_string_hidings(
-            parser, reads, ctx.models, use_deferred_annotations=use_deferred_annotations
+        if (positions := reads.positions) is None:
+            continue
+        targets: dict[int, int] = {}
+        for named, alias in _alias_string_hidings(
+            parser, reads, positions, ctx.models, use_deferred_annotations=use_deferred_annotations
         ):
-            found.setdefault((id(field), index), (model, field, [], class_names))[2].extend(named)
-            if hides:
-                hiding.append((model, field.name))
-    if not hiding:
-        return
-    all_models = _parsed_and_module_models(parser, [model for ctx in run.contexts for model in ctx.models])
-    derived_models = _derived_models(all_models)
-    hidden = {(key, name) for model, name in hiding for key in _model_family(model, derived_models)}
-    keyed = keyed_models(all_models if renames_colliding_types(parser) else (), "renamed types")
-    for model, field, named, class_names in found.values():
-        if (model_key_of(model.reference), field.name) in hidden:
-            _rename_hiding_field(
-                parser, model, field, named, _HidingRenameScope(class_names, all_models, derived_models, keyed)
-            )
+            if (target := positions.get(named)) is not None and target > targets.get(alias, -1):
+                targets[alias] = target
+        follows.update(_alias_moves(ctx.models, targets))
+    if follows:
+        _write_module_orders(parser, run, follows)
+
+
+def _alias_moves(models: list[DataModel], targets: Mapping[int, int]) -> dict[int, DataModel]:
+    """Return the model that each alias moving in the module's list ``models`` is written right after, by its ``id``.
+
+    ``targets`` gives, by position, the model each alias moves after: the last of those its value quotes by a name a
+    class hides. An evaluated alias that names a moving alias, between that alias and the class it ends up after, moves
+    right after it, as its value would name an alias written later. The result is ordered for
+    ``_after_their_classes``: an alias that moves after another moving alias comes after that alias.
+    """
+    after = dict(targets)
+    pending = list(after)
+    while pending:
+        moving = pending.pop()
+        end = moving
+        while end in after:
+            end = after[end]
+        followers = [
+            position
+            for position in range(moving + 1, end)
+            if position not in after
+            and isinstance(model := models[position], TypeAliasBase)
+            and model.writes_evaluated_alias
+            and id(models[moving].reference) in _names(model)
+        ]
+        after.update(dict.fromkeys(followers, moving))
+        pending.extend(followers)
+
+    def depth(position: int) -> int:
+        return 0 if (target := after[position]) not in after else depth(target) + 1
+
+    return {
+        id(models[position]): models[after[position]]
+        for position in sorted(after, key=lambda position: (depth(position), position))
+    }
 
 
 def remove_overridden_models(parser: ModulesHost, state: ModuleStateView) -> None:
@@ -3638,6 +3680,23 @@ def _replace_aliases(
 
     ``follows`` maps the id of a replacement to the class it is written right after, in each list that holds both.
     """
+    _write_module_orders(parser, run, follows, replacements)
+    for model in aliases:
+        parser._graph_builder.replace_model(model, replacements[id(model)])
+    run.model_identities = carried_model_identities(run.model_identities, replacements)
+
+
+def _write_module_orders(
+    parser: ModuleOrderHost,
+    run: ModulesRun,
+    follows: Mapping[int, DataModel],
+    replacements: Mapping[int, DataModel] = MappingProxyType({}),
+) -> None:
+    """Write every model list of the run with the models ``follows`` maps moved after their classes.
+
+    Each model of a list is first replaced by its replacement in ``replacements``, by its ``id``; ``follows`` maps the
+    ``id`` of a model as written to the class it is written right after (``_after_their_classes``).
+    """
     prepared_modules = parser._prepared_modules
     for model_list in chain(
         (ctx.models for ctx in run.contexts),
@@ -3648,9 +3707,6 @@ def _replace_aliases(
         parser._graph_builder.set_module_models(
             model_list, _after_their_classes([replacements.get(id(m), m) for m in model_list], follows)
         )
-    for model in aliases:
-        parser._graph_builder.replace_model(model, replacements[id(model)])
-    run.model_identities = carried_model_identities(run.model_identities, replacements)
 
 
 def _after_their_classes(models: list[DataModel], follows: Mapping[int, DataModel]) -> list[DataModel]:

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "TeamRef": {
+      "$ref": "#/$defs/Team",
+      "description": "The team."
+    },
+    "PersonRef": {
+      "$ref": "#/$defs/Person",
+      "description": "The person."
+    },
+    "Team": {
+      "type": "object",
+      "properties": {
+        "lead": {
+          "$ref": "#/$defs/PersonRef"
+        },
+        "Person": {
+          "type": "string",
+          "default": "lead"
+        }
+      }
+    },
+    "Person": {
+      "type": "object",
+      "properties": {
+        "team": {
+          "$ref": "#/$defs/TeamRef"
+        },
+        "Team": {
+          "type": "string",
+          "default": "none"
+        }
+      }
+    },
+    "Roster": {
+      "type": "object",
+      "properties": {
+        "team": {
+          "$ref": "#/$defs/TeamRef"
+        },
+        "person": {
+          "$ref": "#/$defs/PersonRef"
+        }
+      }
+    }
+  },
+  "$ref": "#/$defs/Roster"
+}

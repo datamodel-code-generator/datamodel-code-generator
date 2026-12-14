@@ -1,0 +1,12 @@
+{
+  "valid": [
+    {"token": "aa", "id": "aa", "names": "aa"},
+    {"token": 5, "id": 5, "names": ["b"]},
+    {}
+  ],
+  "invalid": [
+    {"token": 1.5},
+    {"id": 1.5},
+    {"names": [1]}
+  ]
+}

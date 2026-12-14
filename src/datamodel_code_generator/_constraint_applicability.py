@@ -352,7 +352,8 @@ _PYDANTIC_TYPE_KEYWORDS: Final[Mapping[str, frozenset[str]]] = MappingProxyType(
         NUMBER_BOUND_KEYWORDS,
     ),
     **dict.fromkeys(
-        (f"pydantic.{name}" for name in ("constr", "StrictStr", "StrictBytes", "EmailStr")), STRING_KEYWORDS
+        (f"pydantic.{name}" for name in ("constr", "StringConstraints", "StrictStr", "StrictBytes", "EmailStr")),
+        STRING_KEYWORDS,
     ),
     **dict.fromkeys(("pydantic.Base64Str", "pydantic.EncodedStr"), _BASE64_DECODED_KEYWORDS),
     **dict.fromkeys(("pydantic.Base64Bytes", "pydantic.EncodedBytes"), _BASE64_BYTES_KEYWORDS),
