@@ -7502,5 +7502,25 @@
       "dataclasses.dataclass",
       "typing.TypedDict"
     ]
+  },
+  "allof-polymorphism-reused": {
+    "input": "allof-polymorphism-reused.yaml",
+    "backends": [
+      "dataclasses.dataclass",
+      "typing.TypedDict"
+    ],
+    "modules": [
+      [
+        "client",
+        "_generated",
+        "model_bindings.py"
+      ],
+      [
+        "models.py"
+      ]
+    ],
+    "model": {
+      "reuse_model": true
+    }
   }
 }

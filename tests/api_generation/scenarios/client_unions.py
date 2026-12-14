@@ -147,6 +147,10 @@ _ALLOF_INLINE_SITES: Final = (
     ("inline site null", {"inline_site": None}, True),
     ("inline site of an unknown kind", {"inline_site": {"kind": "lion"}}, False),
 )
+_POLYMORPHIC_PETS: Final = (
+    ("cat", {"cat": {"petType": "cat", "meow": True}}, True),
+    ("cat of an unknown kind", {"cat": {"petType": "lion"}}, False),
+)
 
 
 def unions(package: ModuleType, lines: list[str]) -> None:
@@ -299,3 +303,8 @@ def allof_nested_sites(package: ModuleType, lines: list[str]) -> None:
     """Read and send a discriminated union that a nested allOf member holds, named or written in place."""
     _rows(package, lines, _ALLOF_SITES)
     _rows(package, lines, _ALLOF_INLINE_SITES)
+
+
+def allof_polymorphism(package: ModuleType, lines: list[str]) -> None:
+    """Read and send a parent that lists its children, each child an allOf over the parent, with reuse_model."""
+    _rows(package, lines, _POLYMORPHIC_PETS)

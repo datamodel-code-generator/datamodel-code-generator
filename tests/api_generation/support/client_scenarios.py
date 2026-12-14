@@ -132,6 +132,7 @@ from tests.api_generation.scenarios.client_tools import (
 )
 from tests.api_generation.scenarios.client_unions import (
     allof_nested_sites,
+    allof_polymorphism,
     allof_shapes,
     allof_sites,
     allof_things,
@@ -1134,6 +1135,7 @@ SCENARIOS: Final[dict[str, tuple[str, tuple[str, ...], Callable[[ModuleType, lis
     "allof-nested-unions": ("allof-nested-unions", _ALLOF_SITE_BACKENDS, allof_nested_sites),
     "allof-alias-members": ("allof-alias-members", _ALLOF_SITE_BACKENDS, allof_sites),
     "allof-read-through": ("allof-read-through", _ALLOF_SITE_BACKENDS, allof_sites),
+    "allof-polymorphism-reused": ("allof-polymorphism-reused", _ALLOF_SITE_BACKENDS, allof_polymorphism),
 }
 
 

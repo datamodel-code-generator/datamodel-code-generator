@@ -17,6 +17,7 @@ allof-expanded-discriminator	api_generation/client_runtime/client_runtime[allof-
 allof-nested-unions	api_generation/client_runtime/client_runtime[allof-nested-unions].txt
 allof-nullable-discriminator	api_generation/client_runtime/client_runtime[allof-nullable-discriminator].txt
 allof-nullable-discriminator-collapsed	api_generation/client_runtime/client_runtime[allof-nullable-discriminator-collapsed].txt
+allof-polymorphism-reused	api_generation/client_runtime/client_runtime[allof-polymorphism-reused].txt
 allof-read-through	api_generation/client_runtime/client_runtime[allof-read-through].txt
 allowreserved-path-30	api_generation/client_runtime/client_runtime[allowreserved-path-30].txt
 allowreserved-path-30-shorthand	api_generation/client_runtime/client_runtime[allowreserved-path-30-shorthand].txt	= api_generation/client_runtime/client_runtime[allowreserved-path-30].txt
