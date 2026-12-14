@@ -1,0 +1,77 @@
+openapi: 3.1.0
+info:
+  title: Defaults holding an object of their own model, also through a model of another module
+  version: "1"
+paths: {}
+components:
+  schemas:
+    trees.Node:
+      type: object
+      properties:
+        name:
+          type: string
+        child:
+          $ref: '#/components/schemas/trees.Node'
+          default:
+            name: leaf
+    trees.Forest:
+      type: object
+      properties:
+        root:
+          $ref: '#/components/schemas/trees.Node'
+          default:
+            name: root
+    threads.Comment:
+      type: object
+      properties:
+        text:
+          type: string
+        replies:
+          type: array
+          items:
+            $ref: '#/components/schemas/threads.Comment'
+          default:
+            - text: first
+    menus.MenuItem:
+      type: object
+      properties:
+        label:
+          type: string
+        submenus:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/menus.MenuItem'
+          default:
+            more:
+              label: More
+    org.Unit:
+      type: object
+      properties:
+        name:
+          type: string
+        head:
+          $ref: '#/components/schemas/people.Person'
+          default:
+            name: lead
+    people.Person:
+      type: object
+      properties:
+        name:
+          type: string
+        unit:
+          $ref: '#/components/schemas/org.Unit'
+          default:
+            name: team
+    catalog.Category:
+      type: object
+      required:
+        - parent
+      properties:
+        name:
+          type: string
+        parent:
+          anyOf:
+            - $ref: '#/components/schemas/catalog.Category'
+            - type: 'null'
+          default:
+            name: all

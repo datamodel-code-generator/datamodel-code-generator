@@ -26,7 +26,9 @@ Legacy rows, each named by the function that decides it:
 * ``legacy-anyurl-keeps-string-keywords`` (``declared_string_keywords_taken``; the constraint decision after the field's
   final type removes it with the render-time drop): a type that names ``AnyUrl`` takes every keyword a declared string
   holds, and the Pydantic outputs leave out every constraint of a field whose type holds it outside a container when
-  they write the field, with a warning.
+  they write the field, with a warning. A reference site adds to a field whose value is an alias of ``AnyUrl`` only the
+  keywords of the type table (``DataTypeManager.constraint_keywords``), with the warning; the field keeps the string
+  keywords it holds as its own (``types._field_constraint_keywords``).
 * ``legacy-format-types-drop-string-keywords`` (``format_keyword_form``): without
   ``--keep-string-keywords-beside-formats`` a Pydantic string whose format is written as a class that is no ``constr``
   (``AnyUrl``, ``EmailStr``, ``Base64Str``) is written without the string keywords beside it, unless
@@ -350,7 +352,8 @@ _PYDANTIC_TYPE_KEYWORDS: Final[Mapping[str, frozenset[str]]] = MappingProxyType(
         NUMBER_BOUND_KEYWORDS,
     ),
     **dict.fromkeys(
-        (f"pydantic.{name}" for name in ("constr", "StrictStr", "StrictBytes", "EmailStr")), STRING_KEYWORDS
+        (f"pydantic.{name}" for name in ("constr", "StringConstraints", "StrictStr", "StrictBytes", "EmailStr")),
+        STRING_KEYWORDS,
     ),
     **dict.fromkeys(("pydantic.Base64Str", "pydantic.EncodedStr"), _BASE64_DECODED_KEYWORDS),
     **dict.fromkeys(("pydantic.Base64Bytes", "pydantic.EncodedBytes"), _BASE64_BYTES_KEYWORDS),
@@ -581,7 +584,9 @@ def declared_string_keywords_taken(taken: frozenset[str], type_paths: Iterable[s
     the render-time drop): a type that names ``AnyUrl`` takes them all, as in every release, so the root-model and
     collapsing decisions see them; the Pydantic outputs leave every constraint out of a field whose type holds
     ``AnyUrl`` outside a container when they write it, with a warning, though Pydantic checks ``maxLength`` on it, and
-    ``minLength`` from 2.10 on.
+    ``minLength`` from 2.10 on. They are the keywords a field takes as its own (``types._field_constraint_keywords``); a
+    reference site adds only those of the type table to a field whose value is an alias of ``AnyUrl``, and the field is
+    generated without the others, with a warning.
     """
     return taken | STRING_KEYWORDS if _STRING_KEYWORDS_KEPT_TYPE in type_paths else taken
 

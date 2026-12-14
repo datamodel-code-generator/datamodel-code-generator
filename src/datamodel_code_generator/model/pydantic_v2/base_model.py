@@ -96,6 +96,7 @@ from datamodel_code_generator.model.base import (
     _model_written,
     _ModelKeys,
     _overrides_runtime_validation_helper,
+    _RuntimeBuild,
     _uses_original_template_loader,
     _written_name,
     get_effective_fields,
@@ -835,18 +836,6 @@ def _validates_as_union(data_type: DataType) -> bool:
     return len({*iter_union_choices(bound.expression)}) > 1
 
 
-def _target_ignores_pattern(data_type: DataType, model: DataModel | None) -> bool:
-    """Return whether a release the target of ``model`` supports leaves unchecked a pattern written on ``data_type``.
-
-    That is a pattern only a ``bytes`` member takes (``_pattern_data_type``), which Pydantic checks from 2.14 on,
-    ignores from 2.11 to 2.13 and refuses at import before (``_string_pattern_data_type``).
-    """
-    return (
-        _string_pattern_data_type(data_type, model) is None
-        and _pattern_data_type(data_type, includes_bytes=True) is not None
-    )
-
-
 _UNION_MODES: Final[dict[str, UnionMode]] = {mode.value: mode for mode in UnionMode}
 """The ``union_mode`` text a schema keeps as a field extra, by the Pydantic mode it names; the field takes the mode,
 the form ``--union-mode`` stores."""
@@ -865,7 +854,6 @@ class DataModelField(_PydanticBaseDataModelField):
     PREPARE_TYPE_ALIAS_FIELD = staticmethod(_prepare_type_alias_field)
     _TYPE_WITHOUT_PATTERN = staticmethod(_type_without_pattern)
     _CONSTRAINED_TYPE = staticmethod(_constrained_type)
-    _TARGET_IGNORES_PATTERN = staticmethod(_target_ignores_pattern)
     NEEDS_MODEL_REGEX_ENGINE = staticmethod(_needs_model_regex_engine)
     WRITES_NO_CALL_WITHOUT_PLAN = staticmethod(_writes_no_call_without_plan)
     PATTERN_NEEDS_HOLDER_ENGINE = staticmethod(_pattern_needs_holder_engine)
@@ -886,6 +874,13 @@ class DataModelField(_PydanticBaseDataModelField):
     can_have_extra_keys: ClassVar[bool] = False
     _PYDANTIC_EXTRA_FIELD_NAME: ClassVar[str] = "__pydantic_extra__"
     _PYDANTIC_EXTRA_PLAIN_ANNOTATION_KEY: ClassVar[str] = "pydantic_extra_plain_annotation"
+
+    @override
+    def runtime_build(self) -> _RuntimeBuild | None:
+        """Return the build of a default Pydantic validates (``validate_default``), read as Pydantic's input."""
+        if self.extras.get("validate_default") is True and not self.has_default_factory:
+            return _RuntimeBuild(self.data_type, "validation-input")
+        return None
 
     @override
     def _pydantic_constructs(self) -> tuple[PydanticConstruct, ...]:

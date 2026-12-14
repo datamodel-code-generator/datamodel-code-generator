@@ -68,6 +68,8 @@ from datamodel_code_generator.model._render_plan import (
     written_text,
 )
 from datamodel_code_generator.model.base import (
+    _IMPORT_CAST,
+    _UNBUILT_CAST,
     UNDEFINED,
     BaseLayoutView,
     _apply_literal_default,
@@ -85,7 +87,9 @@ from datamodel_code_generator.model.base import (
     _nested_model_factory,
     _NestedModelFactory,
     _normalized_constraint_kwargs,
+    _RuntimeBuild,
     _same_model,
+    _unbuilt_default,
     _ValueFactory,
     linearize_data_models,
 )
@@ -1439,6 +1443,30 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         """For backwards compatibility."""
         return self._plan_text(self._render_plan()) or None
 
+    def _default_conversion(self) -> _StructConversion | None:
+        """Return the factory the field's call writes to convert the default to Structs (``convert``), or None.
+
+        A required field, a default that is no value, a factory the schema gives and a default whose build
+        ``build_default_values`` withdrew (``_unbuilt_default``) convert nothing.
+        """
+        if (
+            requires_value(self)
+            or _default_state(self.default) != "value"
+            or "default_factory" in self.extras
+            or _unbuilt_default(self)
+        ):
+            return None
+        return self._get_default_as_struct_model()
+
+    @override
+    def runtime_build(self) -> _RuntimeBuild | None:
+        """Return the build of the default the factory converts to Structs, read by the names the Structs encode."""
+        if (conversion := self._default_conversion()) is None:
+            return None
+        return _RuntimeBuild(
+            conversion.container or (self.data_type if conversion.of_list else conversion.target), "encoded"
+        )
+
     def _field_call_arguments(self, omitted: list[Omitted]) -> tuple[CallArguments, bool]:
         """Build the ``field(...)`` arguments in the order the call writes them, and whether one converts Structs."""
         args = CallArguments(omitted)
@@ -1457,11 +1485,7 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         if requires_value(self):
             args.pop("default", "factory-not-applicable", REQUIRED_FIELD)
             args.pop("default_factory", "factory-not-applicable", REQUIRED_FIELD)
-        elif (
-            _default_state(self.default) == "value"
-            and "default_factory" not in args
-            and (conversion := self._get_default_as_struct_model()) is not None
-        ):
+        elif (conversion := self._default_conversion()) is not None:
             default = cast("Kwarg", args.take("default"))
             args.put("default_factory", conversion, _STRUCT_CONVERSION, default.items)
             converts = True
@@ -1472,7 +1496,8 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
             and "default_factory" not in args
         ):
             args.take("default")
-            args.put("default_factory", _ValueFactory(entry.value), MUTABLE_FACTORY, entry.items)
+            factory = _ValueFactory(entry.value, cast_to=self if _unbuilt_default(self) else None)
+            args.put("default_factory", factory, MUTABLE_FACTORY, entry.items)
 
         if (
             self._takes_nested_model_factory()
@@ -1524,6 +1549,8 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
                 symbol_imports.append((IMPORT_MSGSPEC_META, meta.why))
             if args.get("default") is UNSET:
                 symbol_imports.append((IMPORT_MSGSPEC_UNSET, _UNSET_DEFAULT))
+            if isinstance(factory := args.get("default_factory"), _ValueFactory) and factory.cast_to is not None:
+                symbol_imports.append((_IMPORT_CAST, _UNBUILT_CAST))
         form, why = (
             ("classvar", _CLASS_VAR)
             if self.is_class_var

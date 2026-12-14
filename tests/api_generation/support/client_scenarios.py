@@ -130,7 +130,16 @@ from tests.api_generation.scenarios.client_tools import (
     tool_untrusted,
     tools,
 )
-from tests.api_generation.scenarios.client_unions import copied_unions, enum_tag_bodies, split_unions, unions
+from tests.api_generation.scenarios.client_unions import (
+    allof_shapes,
+    allof_things,
+    copied_unions,
+    enum_tag_bodies,
+    nullable_pets,
+    nullable_unions,
+    split_unions,
+    unions,
+)
 from tests.api_generation.scenarios.client_uploads import upload_compression, uploads, uploads_oauth
 from tests.api_generation.scenarios.client_webhook_adapters import (
     webhook_adapter_imports,
@@ -869,6 +878,7 @@ BACKENDS: Final = (
 )
 ALL_BUT_MSGSPEC: Final = BACKENDS[:-1]
 STRUCTURAL: Final = BACKENDS[2:]
+_ALLOF_BACKENDS: Final = ("pydantic_v2.BaseModel", "dataclasses.dataclass", "typing.TypedDict")
 _PYDANTIC_DOCS: Final = re.compile(r"errors\.pydantic\.dev/[0-9.]+/")
 _VALIDATION_ERRORS: Final = re.compile(r"(?P<count>\d+) validation errors for [^\n]+\n")
 _VALIDATION_ERROR: Final = re.compile(
@@ -1108,6 +1118,16 @@ SCENARIOS: Final[dict[str, tuple[str, tuple[str, ...], Callable[[ModuleType, lis
         ("typing.TypedDict", "dataclasses.dataclass"),
         enum_tag_bodies,
     ),
+    "collapsed-nullable-discriminator": ("collapsed-nullable-discriminator", BACKENDS, nullable_unions),
+    "nested-nullable-discriminator": ("nested-nullable-discriminator", BACKENDS, nullable_unions),
+    "nullable-discriminator-30": (
+        "nullable-discriminator-30",
+        ("dataclasses.dataclass", "typing.TypedDict", "pydantic_v2.BaseModel"),
+        nullable_pets,
+    ),
+    "allof-nullable-discriminator": ("allof-nullable-discriminator", _ALLOF_BACKENDS, allof_shapes),
+    "allof-nullable-discriminator-collapsed": ("allof-nullable-discriminator-collapsed", _ALLOF_BACKENDS, allof_shapes),
+    "allof-expanded-discriminator": ("allof-expanded-discriminator", _ALLOF_BACKENDS, allof_things),
 }
 
 

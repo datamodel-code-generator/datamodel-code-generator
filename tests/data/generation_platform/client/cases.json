@@ -7297,5 +7297,146 @@
   "bound-text-import-overrides": {
     "input": "bound-text-import-overrides.yaml",
     "model": {"import_overrides": {"Mapping": "typing_extensions", "Sequence": "typing_extensions"}}
+  },
+  "collapsed-nullable-discriminator": {
+    "input": "nullable-discriminators.yaml",
+    "backends": [
+      "dataclasses.dataclass",
+      "typing.TypedDict",
+      "pydantic_v2.BaseModel",
+      "msgspec.Struct"
+    ],
+    "modules": [
+      [
+        "client",
+        "_generated",
+        "model_bindings.py"
+      ],
+      [
+        "models.py"
+      ]
+    ],
+    "model": {
+      "collapse_root_models": true
+    }
+  },
+  "nested-nullable-discriminator": {
+    "input": "nullable-discriminators.yaml",
+    "backends": [
+      "dataclasses.dataclass",
+      "typing.TypedDict",
+      "pydantic_v2.BaseModel",
+      "msgspec.Struct"
+    ],
+    "modules": [
+      [
+        "client",
+        "_generated",
+        "model_bindings.py"
+      ],
+      [
+        "models.py"
+      ]
+    ]
+  },
+  "nullable-discriminator-30": {
+    "input": "nullable-discriminator-30.yaml",
+    "backends": [
+      "dataclasses.dataclass",
+      "typing.TypedDict",
+      "pydantic_v2.BaseModel"
+    ],
+    "modules": [
+      [
+        "client",
+        "_generated",
+        "model_bindings.py"
+      ],
+      [
+        "models.py"
+      ]
+    ]
+  },
+  "collapsed-discriminator-unjoinable": {
+    "input": "unjoinable-discriminators.yaml",
+    "backends": [
+      "dataclasses.dataclass",
+      "typing.TypedDict"
+    ],
+    "model": {
+      "collapse_root_models": true
+    }
+  },
+  "distributed-discriminator-unjoinable": {
+    "input": "unjoinable-discriminators.yaml",
+    "backends": [
+      "dataclasses.dataclass",
+      "typing.TypedDict"
+    ],
+    "model": {
+      "collapse_root_models": true,
+      "distribute_allof_over_unions": true
+    }
+  },
+  "allof-nullable-discriminator": {
+    "input": "allof-nullable-discriminators.yaml",
+    "backends": [
+      "dataclasses.dataclass",
+      "typing.TypedDict",
+      "pydantic_v2.BaseModel"
+    ],
+    "modules": [
+      [
+        "client",
+        "_generated",
+        "model_bindings.py"
+      ],
+      [
+        "models.py"
+      ]
+    ]
+  },
+  "allof-nullable-discriminator-collapsed": {
+    "input": "allof-nullable-discriminators.yaml",
+    "backends": [
+      "dataclasses.dataclass",
+      "typing.TypedDict",
+      "pydantic_v2.BaseModel"
+    ],
+    "modules": [
+      [
+        "client",
+        "_generated",
+        "model_bindings.py"
+      ],
+      [
+        "models.py"
+      ]
+    ],
+    "model": {
+      "collapse_root_models": true,
+      "distribute_allof_over_unions": true
+    }
+  },
+  "allof-expanded-discriminator": {
+    "input": "allof-expanded-discriminators.yaml",
+    "backends": [
+      "dataclasses.dataclass",
+      "typing.TypedDict",
+      "pydantic_v2.BaseModel"
+    ],
+    "modules": [
+      [
+        "client",
+        "_generated",
+        "model_bindings.py"
+      ],
+      [
+        "models.py"
+      ]
+    ],
+    "model": {
+      "distribute_allof_over_unions": true
+    }
   }
 }

@@ -1,0 +1,66 @@
+[[change]]
+id = "url-alias-site-keywords-restored"
+category = "default-fix"
+title = "A keyword beside a reference to a URL alias is written as in 0.111.0, and the AnyUrl warning names the real reason"
+summary = "A `maxLength` or `minLength` beside `allOf: [$ref]` to a `format: uri` type is written again on the array item, map value, nullable item or `$defs` array item that caps it (`LinkModel = TypeAliasType(\"LinkModel\", Annotated[Link, Field(..., max_length=30)])` under `--field-constraints --use-type-alias`), so a too-long URL is rejected again; the output equals 0.111.0's. Beside a reference to a URL type that admits null (`type: [string, null]`, directly or through an alias of it) the keyword stays left out, with the warning, as 0.111.0's form raised `TypeError` on a null value. The warning such an item printed, that Pydantic does not take the keyword on the URL type, is gone, as the keyword is written; the warning of a field that holds `AnyUrl` outside a container no longer adds that Pydantic does not take `max_length` or `min_length` on `AnyUrl`, which it does, and says only that the field is written without them. A property beside such a reference keeps 0.111.0's output and warning; `--keep-string-keywords-beside-formats` writes the keyword there."
+refs = ["#8034", "#8020"]
+decision = ["#8020"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+covers = [
+    "main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-dc-fc-uta].py",
+    "main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-dc-fc].py",
+    "main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-dc-ua].py",
+    "main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-fc-uta].py",
+    "main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-map-dc-fc].py",
+    "main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-map-fc-uta].py",
+    "main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-min-length].py",
+    "main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-property-keep-string-keywords].py",
+    "main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-strict-nullable].py",
+    "main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-strict-str].py",
+    "main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-ua-uta].py",
+    "main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_property_keeps_its_output.py",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_jsonschema_fiel~794839d3.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_jsonschema_fiel~89eaad21.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_jsonschema_fiel~a4371e2d.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[msgspec_jsonschema_fiel~b9e01c1a.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_j~25771145.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_j~2a724785.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_j~72e9db20.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_j~d85a9277.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_jsonschema_~6947412f.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_jsonschema_~b54e217d.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_jsonschema_~b6b92903.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_jsonschema_~e032bb03.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~0e21a073.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~3fdc22f4.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~63c4a0a5.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~b64a71b7.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_field_con~135b5c46.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_field_con~6f5ca1c1.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_field_con~70a96e2b.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_field_con~cde3cd69.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_field_constraint_sites_url_alias_map.json].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_field_constraint_sites_url_alias_sites.json~accecfe7].errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_field_constra~52b4e22c.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_field_constra~f663d108.errors.txt",
+]
+
+[[change.cells]]
+input = [
+    "tests/data/jsonschema/field_constraint_sites/url_alias_min_length.json",
+    "tests/data/jsonschema/field_constraint_sites/url_alias_sites.json",
+    "tests/data/jsonschema/field_constraint_sites/url_property_site.json",
+]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["warning"]
+match = "^\\[warning\\] (added builtins\\.UserWarning: fields holding AnyUrl are written without [\\w, ]+; [\\w.]+ is generated without th(is constraint|ese constraints)\\.|removed builtins\\.UserWarning: (fields holding AnyUrl are written without [\\w, ]+; )?Pydantic does not take [\\w, ]+ on [\\w |\\[\\],]+; [\\w.]+ is generated without th(is constraint|ese constraints)\\.)$"
+
+[[change.cells]]
+input = ["tests/data/jsonschema/field_constraint_sites"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["message", "warning"]
+match = "^\\[(warning\\] (added builtins\\.UserWarning: fields holding AnyUrl are written without [\\w, ]+; [\\w.]+ is generated without th(is constraint|ese constraints)\\.|removed builtins\\.UserWarning: (fields holding AnyUrl are written without [\\w, ]+; )?Pydantic does not take [\\w, ]+ on [\\w |\\[\\],]+; [\\w.]+ is generated without th(is constraint|ese constraints)\\.)|message\\] (added|removed) first attempt: .*Modular references require an output directory, not a file.*)$"

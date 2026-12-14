@@ -1,0 +1,6 @@
+trees.Node: Node(name=None, child={'name': 'leaf'})
+trees.Forest: Forest(root=Node(name='root', child={'name': 'leaf'}))
+threads.Comment: Comment(text=None, replies=[{'text': 'first'}])
+menus.MenuItem: MenuItem(label=None, submenus={'more': {'label': 'More'}})
+org.Unit: Unit(name=None, head={'name': 'lead'})
+people.Person: Person(name=None, unit={'name': 'team'})

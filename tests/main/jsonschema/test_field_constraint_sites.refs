@@ -8,6 +8,9 @@ array_item_roots-extra_args0	main/jsonschema/field_constraint_sites/field_constr
 array_item_roots-extra_args1	main/jsonschema/field_constraint_sites/field_constraint_sites[array_item_roots-extra_args1].py	= main/jsonschema/field_constraint_sites/field_constraint_sites[array_item_roots-extra_args0].py
 array_item_roots-extra_args2	main/jsonschema/field_constraint_sites/field_constraint_sites[array_item_roots-extra_args2].py
 array_item_roots-extra_args3	main/jsonschema/field_constraint_sites/field_constraint_sites[array_item_roots-extra_args3].py	= main/jsonschema/field_constraint_sites/field_constraint_sites[array_item_roots-extra_args0].py
+bytes_null_union_pattern-extra_args32	main/jsonschema/field_constraint_sites/field_constraint_sites[bytes_null_union_pattern-extra_args32].py
+bytes_union_pattern-extra_args30	main/jsonschema/field_constraint_sites/field_constraint_sites[bytes_union_pattern-extra_args30].py
+bytes_union_pattern-extra_args31	main/jsonschema/field_constraint_sites/field_constraint_sites[bytes_union_pattern-extra_args31].py
 enum_literal_properties-extra_args4	main/jsonschema/field_constraint_sites/field_constraint_sites[enum_literal_properties-extra_args4].py
 enum_literal_properties-extra_args5	main/jsonschema/field_constraint_sites/field_constraint_sites[enum_literal_properties-extra_args5].py
 literal_patterns-extra_args10	main/jsonschema/field_constraint_sites/field_constraint_sites[literal_patterns-extra_args10].py
@@ -39,3 +42,17 @@ extra_args2	main/jsonschema/field_constraint_sites/item_site_keyword_its_type_do
 	main/jsonschema/field_constraint_sites/msgspec_keeps_its_output_beside_a_union.py
 [test_root_model_of_a_reference_takes_no_item_counts]
 	main/jsonschema/field_constraint_sites/root_model_of_a_reference_takes_no_item_counts.py
+[test_site_keyword_beside_a_url_alias_is_kept]
+url-dc-fc	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-dc-fc].py
+url-dc-fc-uta	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-dc-fc-uta].py	= main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-dc-fc].py
+url-dc-ua	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-dc-ua].py
+url-fc-uta	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-fc-uta].py
+url-map-dc-fc	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-map-dc-fc].py
+url-map-fc-uta	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-map-fc-uta].py
+url-min-length	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-min-length].py
+url-property-keep-string-keywords	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-property-keep-string-keywords].py
+url-strict-nullable	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-strict-nullable].py	= main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-fc-uta].py
+url-strict-str	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-strict-str].py	= main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-fc-uta].py
+url-ua-uta	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-ua-uta].py
+[test_site_keyword_beside_a_url_property_keeps_its_output]
+	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_property_keeps_its_output.py

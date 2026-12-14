@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from contextlib import ExitStack
 from typing import TYPE_CHECKING, Any
 
 import msgspec
@@ -83,6 +84,9 @@ MODELS_WITHOUT_LENGTH = pytest.mark.filterwarnings(
             "union_root_keywords",
             ["--use-annotated", "--collapse-root-models", "--collapse-constrained-root-models-as-annotated"],
         ),
+        ("bytes_union_pattern", ["--field-constraints", "--output-model-type", "pydantic_v2.dataclass"]),
+        ("bytes_union_pattern", ["--field-constraints", "--collapse-root-models"]),
+        ("bytes_null_union_pattern", ["--field-constraints", "--output-model-type", "pydantic_v2.dataclass"]),
     ],
 )
 def test_field_constraint_sites(output_file: Path, name: str, extra_args: list[str]) -> None:
@@ -106,8 +110,12 @@ def test_field_constraint_sites(output_file: Path, name: str, extra_args: list[s
     the field keeps today's output, whose ``TypeError`` for the other members stays; the payloads of those fields use
     the members that keep the check. A keyword that no member's value takes, all of them instances
     of models (the root model of a branch and one that names itself again), is left out with a warning, as each raised
-    ``TypeError`` (#6035). Without ``--field-constraints``, a string length beside a union of an array and a string
-    limits the string only, at a property and at the items of an array, as 0.88.0 wrote it (#6189).
+    ``TypeError`` (#6035). A pattern beside a union of a binary string and an integer or an array stays on
+    the ``bytes`` member, which takes it in place, so an integer or a list raises no ``TypeError``, as
+    0.111.0 wrote it (#8037); beside a union of a binary string and a null that an optional field holds, no None
+    reaches the pattern, so it stays beside the union and checks the bytes, as 0.111.0 wrote it. Without
+    ``--field-constraints``, a string length beside a union of an array and a string limits the string only, at a
+    property and at the items of an array, as 0.88.0 wrote it (#6189).
     """
     input_path = SITES / f"{name}.json"
     run_main_and_assert(
@@ -172,6 +180,119 @@ def test_item_site_keyword_its_type_does_not_take(output_file: Path, extra_args:
         )
     payloads = json.loads((PAYLOADS / "item_site_keywords.json").read_text(encoding="utf-8"))
     with _generated_model(output_file, "field_constraint_sites_item_site_keywords", "Model") as model:
+        validate_json = _model_json_validator(model)
+        for payload in payloads["valid"]:
+            validate_json(json.dumps(payload))
+        for change in payloads["invalid"]:
+            _rejected(validate_json, {**payloads["valid"][0], **change})
+
+
+DATACLASS = ["--output-model-type", "pydantic_v2.dataclass"]
+URL_ALIAS = ("fields holding AnyUrl are written without max_length",)
+URL_AND_NULLABLE_ALIAS = (*URL_ALIAS, r"Pydantic does not take max_length on (Maybe|Chain)Link; ")
+
+
+@pytest.mark.parametrize(
+    ("name", "extra_args", "warnings"),
+    [
+        pytest.param(
+            "url_alias_sites", ["--field-constraints", "--use-type-alias"], URL_AND_NULLABLE_ALIAS, id="url-fc-uta"
+        ),
+        pytest.param(
+            "url_alias_sites", ["--use-annotated", "--use-type-alias"], URL_AND_NULLABLE_ALIAS, id="url-ua-uta"
+        ),
+        pytest.param("url_alias_sites", [*DATACLASS, "--field-constraints"], URL_AND_NULLABLE_ALIAS, id="url-dc-fc"),
+        pytest.param("url_alias_sites", [*DATACLASS, "--use-annotated"], URL_AND_NULLABLE_ALIAS, id="url-dc-ua"),
+        pytest.param(
+            "url_alias_sites",
+            [*DATACLASS, "--field-constraints", "--use-type-alias"],
+            URL_AND_NULLABLE_ALIAS,
+            id="url-dc-fc-uta",
+        ),
+        pytest.param(
+            "url_alias_sites",
+            ["--field-constraints", "--use-type-alias", "--strict-nullable"],
+            URL_AND_NULLABLE_ALIAS,
+            id="url-strict-nullable",
+        ),
+        pytest.param(
+            "url_alias_sites",
+            ["--strict-types", "str", "--field-constraints", "--use-type-alias"],
+            URL_AND_NULLABLE_ALIAS,
+            id="url-strict-str",
+        ),
+        pytest.param("url_alias_map", ["--field-constraints", "--use-type-alias"], URL_ALIAS, id="url-map-fc-uta"),
+        pytest.param("url_alias_map", [*DATACLASS, "--field-constraints"], URL_ALIAS, id="url-map-dc-fc"),
+        pytest.param(
+            "url_alias_min_length", ["--field-constraints", "--use-type-alias"], URL_ALIAS, id="url-min-length"
+        ),
+        pytest.param(
+            "url_property_site",
+            ["--keep-string-keywords-beside-formats", "--field-constraints", "--use-type-alias"],
+            (),
+            id="url-property-keep-string-keywords",
+        ),
+    ],
+)
+def test_site_keyword_beside_a_url_alias_is_kept(
+    output_file: Path, name: str, extra_args: list[str], warnings: tuple[str, ...]
+) -> None:
+    """Keep the keyword of an allOf site on the alias of a value that references a URL alias (#8020).
+
+    ``Link`` is a ``format: uri`` string with its own ``maxLength``, an ``AnyUrl`` that takes every string keyword. An
+    array item, a map value, a nullable item and the item of a nullable array or of a ``$defs`` array caps it again
+    beside ``allOf: [$ref Link]``: the alias of the value writes the keyword, so a too-long URL is rejected, as 0.111.0
+    wrote it. The item over ``MaybeLink``, which admits null, directly or through the alias ``ChainLink``, is written
+    without it, so a null item is accepted (0.111.0 raised ``TypeError`` on it). Under
+    ``--keep-string-keywords-beside-formats`` a property site writes it too, as the format is written as a ``str``.
+    """
+    _assert_payloads_hold(output_file, name, extra_args, warnings)
+
+
+@ANYURL_WITHOUT_CONSTRAINTS
+def test_site_keyword_beside_a_url_property_keeps_its_output(output_file: Path) -> None:
+    """Generate a property whose allOf site caps a URL alias without the keyword, with the warning, as 0.111.0 does.
+
+    Row ``legacy-anyurl-keeps-string-keywords``: a reference site adds to an ``AnyUrl`` value only the keywords of the
+    type table, so the property ``link: Link`` is written as released and valid URLs are accepted;
+    ``--keep-string-keywords-beside-formats`` writes the keyword (``test_site_keyword_beside_a_url_alias_is_kept``).
+    """
+    with pytest.warns(UserWarning, match="Pydantic does not take max_length on Link; Model.link is generated without"):
+        run_main_and_assert(
+            input_path=SITES / "url_property_site.json",
+            output_path=output_file,
+            input_file_type="jsonschema",
+            extra_args=["--formatters", "builtin", "--field-constraints", "--use-type-alias"],
+        )
+    payloads = json.loads((PAYLOADS / "url_property_site.json").read_text(encoding="utf-8"))
+    with _generated_model(output_file, "field_constraint_sites_url_property_site", "Model") as model:
+        validate_json = _model_json_validator(model)
+        for payload in payloads["valid"]:
+            validate_json(json.dumps(payload))
+
+
+def _assert_payloads_hold(output_file: Path, name: str, extra_args: list[str], warnings: tuple[str, ...]) -> None:
+    """Generate ``name`` with ``extra_args`` and ``warnings``, then check its payloads on the schema and the model."""
+    input_path = SITES / f"{name}.json"
+    with ExitStack() as stack:
+        for warning in warnings:
+            stack.enter_context(pytest.warns(UserWarning, match=warning))
+        run_main_and_assert(
+            input_path=input_path,
+            output_path=output_file,
+            input_file_type="jsonschema",
+            extra_args=["--formatters", "builtin", *extra_args],
+        )
+    payloads = json.loads((PAYLOADS / f"{name}.json").read_text(encoding="utf-8"))
+    validator = Draft202012Validator(
+        json.loads(input_path.read_text(encoding="utf-8")), format_checker=Draft202012Validator.FORMAT_CHECKER
+    )
+    for payload in payloads["valid"]:
+        validator.validate(payload)
+    for change in payloads["invalid"]:
+        with pytest.raises(SchemaValidationError):
+            validator.validate({**payloads["valid"][0], **change})
+    with _generated_model(output_file, f"field_constraint_sites_{name}", "Model") as model:
         validate_json = _model_json_validator(model)
         for payload in payloads["valid"]:
             validate_json(json.dumps(payload))

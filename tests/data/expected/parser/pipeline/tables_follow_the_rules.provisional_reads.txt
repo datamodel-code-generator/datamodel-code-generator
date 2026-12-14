@@ -84,6 +84,7 @@ build_default_values reads DEFAULT_EXPRESSION, MODULE_IMPORTS before apply_decid
 finalize_type_alias_users reads MODULE_IMPORTS before finalize_structured_imports writes it (aliases imports after the copies a model redeclares imported their models)
 apply_decided_import_aliases reads DEFAULT_EXPRESSION, IMPORT_ALIASES before finalize_structured_imports writes it (aliases imports after the types written late took the decided aliases)
 build_default_values reads DEFAULT_EXPRESSION, MODULE_IMPORTS before finalize_structured_imports writes it (aliases imports after the defaults built imported what they name)
+build_default_values reads BACKEND_CONFIG before finalize_sequence_interface writes it (the defaults built read the dataclass decorator, which the interface leaves)
 build_default_values reads REQUIRED before order_constructor_fields_by_decided_nested_factories writes it (orders the fields after the defaults they read are written)
 snapshot_model_imports reads MODELS_EXIST before remove_unused_models writes it (the snapshot holds the imports of unused models, which leave with them)
 remove_unused_imports reads MODULE_IMPORTS before resolve_module_import_conflicts writes it (resolves the conflicts of the imports that are used)
