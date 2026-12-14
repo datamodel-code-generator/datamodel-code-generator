@@ -621,7 +621,7 @@ REPORT_CASES = {
 @pytest.mark.parametrize("case", sorted(REPORT_CASES))
 def test_report_stale_entries_by_tier(case: str) -> None:
     """The PR tier is a sample and judges no staleness; the full tiers do; malformed entries fail every tier."""
-    tier, entries, label, shard, *select = REPORT_CASES[case]
+    tier, entries, label, shard = REPORT_CASES[case][:4]
     allowlist = Allowlist("0.86.0", entries)
     cell = behaviour_diff.Cell(Path(label), label, "jsonschema", "pydantic_v2.BaseModel")
     result = SimpleNamespace(
@@ -642,7 +642,7 @@ def test_report_stale_entries_by_tier(case: str) -> None:
         shard=shard,
         shard_index=int(index),
         shard_total=int(total),
-        select=select[0] if select else [],
+        select=next(iter(REPORT_CASES[case][4:]), []),
         check=True,
         json=None,
     )
