@@ -877,19 +877,18 @@ def test_place(case: str) -> None:
     """Each cell runs in the shard of its own key; an entry or a selector is judged in the shard of its first cell.
 
     One that covers no cell is judged in shard 1. A cell the release lacks an option of covers as in the unsharded run,
-    but a `[[base_skip]]` entry is used only by a cell that runs; a cell that only reports uses it but covers nothing.
+    but a `[[base_skip]]` entry is used only by a cell that runs; a cell that only reports uses it, and an entry that
+    covers one is listed under `reported`.
     """
     entries, skips, selectors, opt_in = PLACE_CASES[case][:4]
     reported = next(iter(PLACE_CASES[case][4:]), ())
     opt_ins = {cell: behaviour_diff.opt_in_result(cell, "--x", {}) for cell in PLACE_CELLS if cell.label in opt_in}
     allowlist = Allowlist("0.86.0", entries, skips)
-    run = behaviour_diff.place(
-        [cell for cell in PLACE_CELLS if cell.label not in reported],
-        opt_ins,
-        allowlist,
-        "0.86.0",
-        selectors,
-        reported=[cell for cell in PLACE_CELLS if cell.label in reported],
+    run = behaviour_diff.with_reported(
+        behaviour_diff.place(
+            [cell for cell in PLACE_CELLS if cell.label not in reported], opt_ins, allowlist, "0.86.0", selectors
+        ),
+        behaviour_diff.place([cell for cell in PLACE_CELLS if cell.label in reported], opt_ins, allowlist, "0.86.0"),
     )
 
     def nodes(placed: dict[int, behaviour_diff.Node]) -> dict[int, dict[str, object]]:
@@ -903,6 +902,7 @@ def test_place(case: str) -> None:
         "entries": nodes(run.entries),
         "selectors": nodes(run.selectors),
         "skips": sorted(run.skips),
+        "reported": sorted(run.reported),
     }
     assert_output(json.dumps(data, indent=2) + "\n")
 

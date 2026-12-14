@@ -42,5 +42,6 @@
       "covered": []
     }
   },
-  "skips": []
+  "skips": [],
+  "reported": []
 }

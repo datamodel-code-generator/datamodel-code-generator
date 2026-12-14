@@ -1142,14 +1142,16 @@ class Placement:
     """The nodes of a run (`place`) and the `[[base_skip]]` entries it uses.
 
     `selectors` holds each selector by its position in `Plan.selectors`, `entries` each `[[accepted]]` entry by its
-    index, `skips` the `[[base_skip]]` entries that skip the release on a cell of the run that runs, and `opt_ins` the
-    result of each cell that runs nowhere, as the release lacks one of its options (`opt_in_result`).
+    index, `skips` the `[[base_skip]]` entries that skip the release on a cell of the run that runs, `opt_ins` the
+    result of each cell that runs nowhere, as the release lacks one of its options (`opt_in_result`), and `reported`
+    the `[[accepted]]` entries that cover a cell that runs but only reports (`with_reported`).
     """
 
     selectors: dict[int, Node] = field(default_factory=dict)
     entries: dict[int, Node] = field(default_factory=dict)
     skips: frozenset[int] = frozenset()
     opt_ins: Mapping[Cell, Result] = field(default_factory=dict)
+    reported: frozenset[int] = frozenset()
 
     @staticmethod
     def shard(cell: Cell, total: int) -> int:
@@ -1163,14 +1165,11 @@ def place(
     allowlist: Allowlist,
     version: str,
     selectors: Sequence[CellSelector] = (),
-    *,
-    reported: Sequence[Cell] = (),
 ) -> Placement:
     """Return the nodes of a run whose verdict counts these cells (`in_verdict`), of every shard.
 
     A cell in `opt_ins` runs nowhere (the release lacks one of its options): it has that result. A `[[base_skip]]`
-    entry is used where it skips the release `version` on a cell that runs, as `run_cell` skips it, `reported` cells
-    included: the cells that run but only report (`report_families`), which no selector or `[[accepted]]` entry judges.
+    entry is used where it skips the release `version` on a cell that runs, as `run_cell` skips it.
     """
     ordered = sorted(cells, key=cell_key)
     return Placement(
@@ -1184,10 +1183,23 @@ def place(
         },
         frozenset(
             skip
-            for cell in [*cells, *reported]
+            for cell in cells
             if cell not in opt_ins and (skip := allowlist.skip_for(cell.label, version)) is not None
         ),
         opt_ins,
+    )
+
+
+def with_reported(run: Placement, reported: Placement) -> Placement:
+    """Return `run` with `reported`, the placement of the cells that run but only report (`report_families`), added.
+
+    Those cells use `[[base_skip]]` entries like every cell that runs; an `[[accepted]]` entry that covers one of them
+    is not judged unless it covers a cell of the verdict too (`judged_entries`).
+    """
+    return replace(
+        run,
+        skips=run.skips | reported.skips,
+        reported=frozenset(index for index, node in reported.entries.items() if node.covered),
     )
 
 
@@ -2555,11 +2567,16 @@ def judged_entries(gate: Gate, ns: argparse.Namespace, run: Placement) -> list[i
     """Return the `[[accepted]]` entries whose staleness the run judges.
 
     None in the PR tier (a sample); in the full tiers each entry that covers a cell of the run, and in a run of the
-    whole tier (no `--select`, which narrows the inputs) also each entry that covers none.
+    whole tier (no `--select`, which narrows the inputs) also each entry that covers none, unless it covers a cell
+    that only reports (`Placement.reported`).
     """
     if ns.tier == "pr":
         return []
-    return [index for index in range(len(gate.allowlist.entries)) if not ns.select or run.entries[index].covered]
+    return [
+        index
+        for index in range(len(gate.allowlist.entries))
+        if run.entries[index].covered or (not ns.select and index not in run.reported)
+    ]
 
 
 @contextlib.contextmanager
@@ -2958,7 +2975,9 @@ def gate_main(ns: argparse.Namespace) -> int:
     selectors = [selector for *_, selector in plan.selectors()] if plan is not None else []
     judged = [cell for cell in cells if in_verdict(gate, cell)]
     reported = [cell for cell in cells if not in_verdict(gate, cell)]
-    run = place(judged, opt_ins, gate.allowlist, ns.base, selectors, reported=reported)
+    run = with_reported(
+        place(judged, opt_ins, gate.allowlist, ns.base, selectors), place(reported, opt_ins, gate.allowlist, ns.base)
+    )
     cells = [cell for cell in cells if Placement.shard(cell, ns.shard_total) == ns.shard_index]
     runnable = [cell for cell in cells if cell not in opt_ins]
     pool = ThreadPoolExecutor(ns.j)

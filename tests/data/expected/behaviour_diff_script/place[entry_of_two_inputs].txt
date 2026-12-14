@@ -33,5 +33,6 @@
     }
   },
   "selectors": {},
-  "skips": []
+  "skips": [],
+  "reported": []
 }

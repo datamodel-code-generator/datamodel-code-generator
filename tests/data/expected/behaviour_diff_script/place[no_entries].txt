@@ -19,5 +19,6 @@
   },
   "entries": {},
   "selectors": {},
-  "skips": []
+  "skips": [],
+  "reported": []
 }
