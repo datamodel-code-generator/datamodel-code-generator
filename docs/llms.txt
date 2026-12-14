@@ -104,6 +104,7 @@
 - [List Experimental](https://datamodel-code-generator.koxudaxi.dev/cli-reference/manual/list-experimental/)
 - [Output Format](https://datamodel-code-generator.koxudaxi.dev/cli-reference/manual/output-format/)
 - [Output Format Json Schema](https://datamodel-code-generator.koxudaxi.dev/cli-reference/manual/output-format-json-schema/)
+- [Search Options](https://datamodel-code-generator.koxudaxi.dev/cli-reference/manual/search-options/)
 
 
 - [Conformance Dashboard](https://datamodel-code-generator.koxudaxi.dev/conformance/): This page summarizes the external conformance and end-to-end corpus checks that CI runs for datamodel-code-generator. The table is generated from `...

@@ -17,7 +17,7 @@
 | [`--output-format-json-schema`](#output-format-json-schema) | Output JSON Schema for structured command output or JSON configuration |
 | [`--overwrite-skill`](#overwrite-skill) | Replace an existing Agent Skill installation |
 | [`--profile`](#profile) | Use a named profile from pyproject.toml |
-| [`--search-options`](#search-options) |  |
+| [`--search-options`](#search-options) | Look up options by flag, config field or words (experimental) |
 | [`--skill-scope`](#skill-scope) | Choose an Agent Skill installation scope |
 | [`--version`](#version) | Show program version and exit |
 
