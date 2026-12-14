@@ -96,3 +96,6 @@ class Services(_JsonSchemaRuntimeValidationBase):
     )
 
     name: str | None = None
+
+
+Owner.model_rebuild()

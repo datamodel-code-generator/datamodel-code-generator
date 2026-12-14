@@ -27,3 +27,4 @@ class S(BaseModel):
 
 RootThing.model_rebuild()
 Item.model_rebuild()
+P.model_rebuild()

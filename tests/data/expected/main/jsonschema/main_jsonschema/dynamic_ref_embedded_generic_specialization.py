@@ -80,3 +80,4 @@ class Child1(RootModel[Tree1]):
 Collections.model_rebuild()
 Tree.model_rebuild()
 Tree1.model_rebuild()
+CountTree.model_rebuild()

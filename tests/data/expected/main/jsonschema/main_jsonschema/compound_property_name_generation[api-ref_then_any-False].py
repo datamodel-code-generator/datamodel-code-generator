@@ -15,3 +15,6 @@ class Root(RootModel[dict[Union["Name", Any], Any]]):
 class Name(Enum):
     a = 'a'
     b = 'b'
+
+
+Root.model_rebuild()

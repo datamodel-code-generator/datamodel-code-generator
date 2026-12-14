@@ -54,3 +54,6 @@ class Ext(RootModel[str]):
 
 class Id(RootModel[UUID]):
     root: UUID
+
+
+Model.model_rebuild()

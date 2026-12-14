@@ -63,4 +63,5 @@ class List(RootModel[list[Tea_1]]):
     root: list[Tea_1]
 
 
+DifferentTea.model_rebuild()
 Tea_1.model_rebuild()

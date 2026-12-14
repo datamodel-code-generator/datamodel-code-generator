@@ -85,3 +85,6 @@ class Holder(_JsonSchemaRuntimeValidationBase, RootModel[dict[str, Any]]):
     )
 
     root: dict[str, Any]
+
+
+Box.model_rebuild()
