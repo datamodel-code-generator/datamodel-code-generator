@@ -15066,6 +15066,17 @@ def test_main_openapi_include_schemas_selects(output_file: Path, args: list[str]
     )
 
 
+def test_main_openapi_include_schemas_selects_with_an_external_document(output_file: Path) -> None:
+    """Generate every schema of a document a selected schema references, as ``--openapi-include-paths`` does."""
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "include_schemas" / "external.yaml",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=["--openapi-include-schemas", "Wanted", "--output-model-type", "pydantic_v2.BaseModel"],
+        force_exec_validation=True,
+    )
+
+
 def test_main_openapi_include_schemas_selects_nothing(capsys: pytest.CaptureFixture, output_file: Path) -> None:
     """End with "Models not found" when ``--openapi-include-schemas`` selects no schema, as include-paths does."""
     run_main_and_assert(

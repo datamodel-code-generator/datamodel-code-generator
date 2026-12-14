@@ -1575,6 +1575,8 @@ discriminator-parent	main/openapi/main_openapi/include_schemas_selects[discrimin
 glob	main/openapi/main_openapi/include_schemas_selects[glob].py	= main/openapi/main_openapi/include_schemas_selects[alone].py
 schemas-paths	main/openapi/main_openapi/include_schemas_selects[schemas-paths].py	= main/openapi/main_openapi/include_schemas_selects[api-scope].py
 two-patterns	main/openapi/main_openapi/include_schemas_selects[two-patterns].py
+[test_main_openapi_include_schemas_selects_with_an_external_document]
+	main/openapi/main_openapi/include_schemas_selects_with_an_external_document.py
 [test_main_openapi_item_schema]
 	main/openapi/main_openapi/item_schema.py
 [test_main_openapi_item_schema_beside_null_schema]

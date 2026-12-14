@@ -717,7 +717,7 @@ allowed-callers = ["datamodel_code_generator._client.codec_plan:*", "datamodel_c
 [[call-owners]]
 name = "home:_openapi_objects.py:held_schemas +1"
 targets = ["datamodel_code_generator._openapi_objects.held_schemas", "datamodel_code_generator._openapi_objects.object_members"]
-allowed-callers = ["datamodel_code_generator._openapi_objects:*", "datamodel_code_generator.parser._schema_documents:*", "datamodel_code_generator.parser._usage_sides:path_item_schema_roots{,.*}"]
+allowed-callers = ["datamodel_code_generator._openapi_objects:*", "datamodel_code_generator._recommend._signals:*", "datamodel_code_generator.parser._schema_documents:*", "datamodel_code_generator.parser._usage_sides:path_item_schema_roots{,.*}", "datamodel_code_generator.parser.openapi_scope:*"]
 
 [[call-owners]]
 name = "home:_openapi_paths.py:effective_operation +8"

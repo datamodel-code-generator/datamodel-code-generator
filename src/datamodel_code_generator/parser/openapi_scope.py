@@ -13,7 +13,12 @@ from typing_extensions import Unpack, override
 
 from datamodel_code_generator._document_reader import descend, string_key
 from datamodel_code_generator._json_pointer import document_part
-from datamodel_code_generator._openapi_objects import COMPONENT_ROLES, ignored_header_parameter, ignores_header
+from datamodel_code_generator._openapi_objects import (
+    API_DECLARATIONS,
+    COMPONENT_ROLES,
+    ignored_header_parameter,
+    ignores_header,
+)
 from datamodel_code_generator._openapi_paths import (
     PATHS_PARAMETERS,
     effective_operation,
@@ -485,13 +490,7 @@ class ApiOpenAPIParser(OpenAPIParser):
                 continue
             self._parse_raw_member(key, schemas, key, [*path_parts, "#/components", "schemas", key])
             self._processed_declarations.add(declaration)
-        categories: tuple[tuple[Literal["parameters", "requestBodies", "responses", "headers"], str], ...] = (
-            ("parameters", "Parameter"),
-            ("requestBodies", "Request"),
-            ("responses", "Response"),
-            ("headers", "Header"),
-        )
-        for category, suffix in categories:
+        for category, suffix in API_DECLARATIONS.items():
             entries = _mapping(components.get(category, {}), ["#/components", category])
             for key, value in self._named_components(entries, [*path_parts, "#/components", category]).items():
                 path = [*path_parts, "#/components", category, key]

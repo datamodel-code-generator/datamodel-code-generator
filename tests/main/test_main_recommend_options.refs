@@ -89,6 +89,7 @@ explicit-options	main/main_recommend_options/recommend_options_for_schemas[expli
 formats-needing-extras	main/main_recommend_options/recommend_options_for_schemas[formats-needing-extras].stdout.txt
 formats-needing-extras-msgspec	main/main_recommend_options/recommend_options_for_schemas[formats-needing-extras-msgspec].stdout.txt
 included-schemas	main/main_recommend_options/recommend_options_for_schemas[included-schemas].stdout.txt
+included-schemas-api-components	main/main_recommend_options/recommend_options_for_schemas[included-schemas-api-components].stdout.txt
 included-schemas-api-scope	main/main_recommend_options/recommend_options_for_schemas[included-schemas-api-scope].stdout.txt
 integer-definition-keys	main/main_recommend_options/recommend_options_for_schemas[integer-definition-keys].stdout.txt
 json	main/main_recommend_options/recommend_options_for_schemas[json].stdout.txt

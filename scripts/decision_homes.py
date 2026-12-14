@@ -3298,7 +3298,10 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
         decision=(
             "which members of an OpenAPI object of each role (path item, operation, parameter, header, media type, "
             "encoding, request body, response, callback, the root and its components) hold other objects, in one, a "
-            "list or a map, and their role; the component kind of each role a reference can name; and the schemas an "
+            "list or a map, and their role; the component kind of each role a reference can name, and the kinds the "
+            "api scope declares models for (`API_DECLARATIONS`, with each model's name suffix) or walks whole "
+            "(`API_COMPONENT_ROOTS`: those and path items and callbacks), which the recommender reads when it measures "
+            "`--openapi-include-schemas`; and the schemas an "
             "object of a role holds, through the objects between them: a document a reference names at its root holds "
             "the object that reference's position expects (OpenAPI: \"a document containing a referenceable Object at "
             'its root based on the expected type of the reference"), so those schemas declare its `$id` and `$anchor` '
@@ -3309,14 +3312,21 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_openapi_objects.py", "OBJECT_MEMBERS"),
             Home("_openapi_objects.py", "COMPONENT_KINDS"),
             Home("_openapi_objects.py", "COMPONENT_ROLES"),
+            Home("_openapi_objects.py", "API_DECLARATIONS"),
+            Home("_openapi_objects.py", "API_COMPONENT_ROOTS"),
             Home("_openapi_objects.py", "object_members"),
             Home("_openapi_objects.py", "held_schemas"),
         ),
         core=(
-            "`_openapi_objects.py`: `OBJECT_MEMBERS`, `COMPONENT_KINDS`, `COMPONENT_ROLES`, `object_members`, "
-            "`held_schemas`"
+            "`_openapi_objects.py`: `OBJECT_MEMBERS`, `COMPONENT_KINDS`, `COMPONENT_ROLES`, `API_DECLARATIONS`, "
+            "`API_COMPONENT_ROOTS`, `object_members`, `held_schemas`"
         ),
-        callers=(Caller("parser/_schema_documents.py"), Caller("parser/_usage_sides.py", "path_item_schema_roots")),
+        callers=(
+            Caller("_recommend/_signals.py"),
+            Caller("parser/_schema_documents.py"),
+            Caller("parser/_usage_sides.py", "path_item_schema_roots"),
+            Caller("parser/openapi_scope.py"),
+        ),
     ),
     DecisionHome(
         decision=(

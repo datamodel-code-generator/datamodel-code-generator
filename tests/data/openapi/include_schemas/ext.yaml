@@ -10,3 +10,8 @@ components:
       properties:
         w:
           type: string
+    ExtSibling:
+      type: object
+      properties:
+        v:
+          type: string

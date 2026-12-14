@@ -36,6 +36,7 @@ from datamodel_code_generator._json_schema import (
     json_nodes,
     schema_positions,
 )
+from datamodel_code_generator._openapi_objects import API_COMPONENT_ROOTS, COMPONENT_ROLES, held_schemas
 from datamodel_code_generator._openapi_paths import (
     OPERATION_METHODS,
     PathKeyRow,
@@ -436,13 +437,13 @@ def _scope_operations(
 def _scoped_schemas(
     document: Mapping[str, Any], scopes: AbstractSet[str], operations: Iterable[tuple[str, str, Any]]
 ) -> Iterator[tuple[str, object]]:
-    """Yield the request, response, parameter, and request body schemas the OpenAPI scopes read, in each holder."""
+    """Yield the schemas the OpenAPI scopes read in each holder: operations, and the component kinds the scope walks."""
     for _, name, operation in operations:
         yield from _operation_parts(document, name, operation)
     components = as_mapping(document.get("components"))
-    bodies = components.get("requestBodies") if "api" in scopes or "requestbodies" in scopes else None
-    for name, body in as_mapping(bodies).items():
-        yield from _media_schemas(document, name, body)
+    for kind in API_COMPONENT_ROOTS if "api" in scopes else ("requestBodies",) if "requestbodies" in scopes else ():
+        for name, holder in as_mapping(components.get(kind)).items():
+            yield from ((f"{kind} {name}", schema) for _, schema in held_schemas(holder, COMPONENT_ROLES[kind]))
 
 
 def _operation_schemas(

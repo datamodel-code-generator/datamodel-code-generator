@@ -372,7 +372,8 @@ datamodel-codegen --input api.yaml --openapi-scopes schemas paths --openapi-incl
   --openapi-include-schemas UserCreatedEvent
 ```
 
-A name is the key under `components/schemas`, matched with `*` and `?` as in `--openapi-include-paths`. Selecting a
+The option selects component schemas to start from. The other active scopes (`paths`, `api`) still generate the schemas
+that their operations and declarations reference. A name is the key under `components/schemas`, matched with `*` and `?` as in `--openapi-include-paths`. Selecting a
 discriminator parent does not select its `allOf` subtypes: name them too. The schemas of another document that a
 selected schema references are all generated, as with `--openapi-include-paths`.
 

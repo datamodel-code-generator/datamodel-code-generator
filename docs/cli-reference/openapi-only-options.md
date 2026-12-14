@@ -1555,11 +1555,16 @@ reference.
             dep:
               $ref: "#/components/schemas/Dep"
             ext:
-              $ref: "ext.yaml#/components/schemas/Ext"
+              $ref: "#/components/schemas/Ext"
         Dep:
           type: object
           properties:
             y:
+              type: string
+        Ext:
+          type: object
+          properties:
+            w:
               type: string
         Unused:
           type: object
@@ -1600,12 +1605,12 @@ reference.
     from pydantic import BaseModel
 
 
-    class Ext(BaseModel):
-        w: str | None = None
-
-
     class Dep(BaseModel):
         y: str | None = None
+
+
+    class Ext(BaseModel):
+        w: str | None = None
 
 
     class Category(BaseModel):

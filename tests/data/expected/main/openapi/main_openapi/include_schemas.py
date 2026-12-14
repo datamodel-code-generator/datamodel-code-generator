@@ -7,12 +7,12 @@ from __future__ import annotations
 from pydantic import BaseModel
 
 
-class Ext(BaseModel):
-    w: str | None = None
-
-
 class Dep(BaseModel):
     y: str | None = None
+
+
+class Ext(BaseModel):
+    w: str | None = None
 
 
 class Category(BaseModel):
