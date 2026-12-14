@@ -249,6 +249,6 @@ Read `references/workflows.md` for commands by input type and scenario.
 
 Read `references/cli-options.md` when choosing naming, optionality, formatting, splitting, or reuse flags.
 
-Run `datamodel-codegen --search-options "<flag or words>"` to look up one option: its spelling, choices, relations, dated presets, and recommender decision (experimental; `--output-format json` prints JSON items).
+Run `datamodel-codegen --search-options="<flag or words>"` to look up one option: its spelling, choices, relations, dated presets, and recommender decision (experimental; `--output-format json` prints JSON items).
 
 Read `references/troubleshooting.md` when generation fails, imports fail, field names look wrong, optionality is surprising, or large specs are slow.

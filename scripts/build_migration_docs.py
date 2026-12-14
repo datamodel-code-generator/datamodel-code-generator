@@ -753,7 +753,7 @@ def keep_config(flags: list[str]) -> dict[str, Any]:
     """Return the pyproject.toml values the command-line flags set, keyed as pyproject.toml spells them.
 
     Raises ValueError with the parser's message when the flags are not valid options of this source tree: the text of
-    its error line, without the lines after it, such as the flag Python 3.14 suggests for a misspelled one.
+    its error line, without the lines after it, such as the close flag the parser suggests for an unknown one.
     """
     from datamodel_code_generator.__main__ import (  # ruff: ignore[import-outside-top-level]
         generate_pyproject_config,

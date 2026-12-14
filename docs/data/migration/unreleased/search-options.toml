@@ -3,7 +3,7 @@ id = "search-options"
 category = "new-surface"
 title = "Look up the command line's own options with --search-options"
 summary = "--search-options QUERY (experimental) prints the options a flag, a config field or words find, with their category, help, choices, pyproject.toml key, relations, the dated presets that set them and the recommender's decision, then exits; with --output-format json they are the items of a search-options payload. Generation output is unchanged."
-refs = ["#1"]
+refs = ["#1", "#8058"]
 surface = ["--search-options"]
 covers = [
     "main/main_general/list_experimental.stdout.txt",

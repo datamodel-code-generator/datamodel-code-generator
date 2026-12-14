@@ -32,7 +32,7 @@ a final `datamodel-codegen` command.
 1. Inspect the user's goal and the input schema when it is available.
 2. Start from any options the user or existing project already selected.
 3. To check one option's spelling, choices, relations, dated presets and recommender
-   decision, run `datamodel-codegen --search-options "<flag or words>"` (experimental;
+   decision, run `datamodel-codegen --search-options="<flag or words>"` (experimental;
    add `--output-format json` for JSON items) instead of reading `--help`.
 4. Run `datamodel-codegen [known options] --generate-prompt "<goal>"`. When the input
    schema is available, add `--recommend-options` (experimental) so the prompt includes
@@ -77,7 +77,7 @@ The JSON payload includes the user question, current options, options grouped by
 category, full option metadata from argparse, and help text without ANSI color
 codes.
 
-`--search-options "<flag or words>" --output-format json` (experimental) prints only
+`--search-options="<flag or words>" --output-format json` (experimental) prints only
 the options a query finds, as the `items` of a `search-options` payload: the same
 option metadata, with the option's `pyproject.toml` key, relations, dated presets and
 recommender decision.
