@@ -3227,3 +3227,76 @@ objects = ["model"]
 errors = ["ModuleNotFoundError"]
 quote = "trees is a module the input's x-python-import names; this test does not ship it"
 reason = "the output imports a module the test names and does not ship (or install)"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_field_named_like_type_options.py::test_field_named_like_type_an_alias_quotes"
+kind = "bug"
+objects = ["model:Model"]
+errors = ["PydanticUndefinedAnnotation"]
+issue = "#7869"
+reason = "the root alias comes before the model of a reference cycle it names, so it is written as a string that TypeAdapter of the alias cannot resolve"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_bytes_root_pattern_beside_union"
+params = "None"
+kind = "on-purpose"
+objects = ["model"]
+errors = ["SchemaError"]
+quote = "Pydantic 2.14 compiles patterns on bytes"
+reason = "an unset target writes what the releases before 2.14 import, which 2.14 refuses; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_standard_classes.py::test_msgspec_unions_beside_any"
+kind = "on-purpose"
+objects = ["model:LevelSizeOrAny"]
+errors = ["TypeError"]
+quote = "while a msgspec union holds an Enum only as its one str-like member"
+reason = "msgspec cannot decode a union of these member kinds; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_standard_classes.py::test_msgspec_unions_beside_any"
+kind = "on-purpose"
+objects = ["model:ListsOrAny"]
+errors = ["TypeError"]
+quote = "while a msgspec union holds only one array-like member"
+reason = "msgspec cannot decode a union of these member kinds; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_standard_classes.py::test_msgspec_unions_beside_any"
+kind = "on-purpose"
+objects = ["model:MapsOrAny"]
+errors = ["TypeError"]
+quote = "while a msgspec union holds only one dict-like member"
+reason = "msgspec cannot decode a union of these member kinds; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_standard_classes.py::test_msgspec_unions_beside_any"
+kind = "on-purpose"
+objects = ["model:PathAddressOrAny", "model:PathList"]
+errors = ["TypeError"]
+quote = "and a msgspec union holds such a class only beside None"
+reason = "msgspec has no decoder for these classes beside other types; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_standard_classes.py::test_msgspec_unions_of_standard_classes"
+kind = "on-purpose"
+objects = ["model:MomentAnnotation"]
+errors = ["TypeError"]
+quote = "while a msgspec union holds only one str-like member"
+reason = "msgspec cannot decode a union of these member kinds; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_standard_classes.py::test_msgspec_unions_of_standard_classes"
+kind = "on-purpose"
+objects = ["model:OrderedOrInt", "model:PathAnnotation", "model:PathIntOrNull", "model:PathItems", "model:PathOrAddress", "model:PathOrInt", "model:PathOrPoint"]
+errors = ["TypeError"]
+quote = "and a msgspec union holds such a class only beside None"
+reason = "msgspec has no decoder for these classes beside other types; the output warns and the test pins it"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_standard_classes.py::test_msgspec_unions_of_standard_classes"
+kind = "on-purpose"
+objects = ["model:FractionOrInt", "model:LoggerOrInt"]
+errors = ["TypeError"]
+quote = "``Fraction`` and ``Logger`` are classes the generator does not know, like a user's class, so their unions stay unwarned although msgspec refuses them too."
+reason = "msgspec refuses a union of a class the generator does not know, as of a user's class; the test pins it unwarned"
