@@ -11,3 +11,6 @@ class DescriptionType(BaseModel):
 
 class Metadata(BaseModel):
     title: str | None = None
+
+
+DescriptionType.model_rebuild()

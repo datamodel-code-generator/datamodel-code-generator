@@ -269,6 +269,8 @@ class ApiNegativeBModel(BaseModel):
     a: ApiNegativeAModel | None = None
 
 
+ApiForwardDictKeyMapRequestModel.model_rebuild()
+ApiForwardDictKeyMapResponseModel.model_rebuild()
 ApiPositiveSccWrapperRequestModel.model_rebuild()
 ApiPositiveSccWrapperResponseModel.model_rebuild()
 ApiNegativeSccWrapperModel.model_rebuild()

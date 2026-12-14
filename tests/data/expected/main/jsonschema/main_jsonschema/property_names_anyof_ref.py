@@ -22,3 +22,6 @@ class KeyA(Enum):
 class KeyB(Enum):
     c = 'c'
     d = 'd'
+
+
+AnyOfKeys.model_rebuild()

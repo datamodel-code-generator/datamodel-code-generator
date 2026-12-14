@@ -21,3 +21,7 @@ class Holder(BaseModel):
 class Kind(StrEnum):
     a = 'a'
     b = 'b'
+
+
+Fields.model_rebuild()
+Holder.model_rebuild()

@@ -16,3 +16,6 @@ class Value(BaseModel):
 
 class Left(BaseModel):
     x: str | None = None
+
+
+Holder.model_rebuild()

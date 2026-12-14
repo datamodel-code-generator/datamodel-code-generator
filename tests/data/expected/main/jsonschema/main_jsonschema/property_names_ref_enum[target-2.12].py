@@ -17,3 +17,6 @@ class EnumKey(Enum):
     name = 'name'
     age = 'age'
     email = 'email'
+
+
+EnumKeys.model_rebuild()

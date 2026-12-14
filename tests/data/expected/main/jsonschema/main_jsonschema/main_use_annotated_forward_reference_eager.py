@@ -43,3 +43,4 @@ class Twigs(RootModel[list[Branches]]):
 
 Tree.model_rebuild()
 Branches.model_rebuild()
+Node.model_rebuild()

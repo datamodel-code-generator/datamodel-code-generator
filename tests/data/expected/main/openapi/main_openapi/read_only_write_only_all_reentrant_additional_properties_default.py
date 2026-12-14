@@ -38,3 +38,4 @@ class Node(BaseModel):
 
 ChildRequest.model_rebuild()
 Child.model_rebuild()
+NodeRequest.model_rebuild()

@@ -54,3 +54,4 @@ class ExtendedProcessingTasks(RootModel[list[ExtendedProcessingTask]]):
 
 
 ProcessingTask.model_rebuild()
+ProcessingTasksTitle.model_rebuild()

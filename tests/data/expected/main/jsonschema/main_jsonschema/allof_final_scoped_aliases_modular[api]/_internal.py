@@ -18,3 +18,6 @@ class ApiChildSchema(ApiBaseSchema):
     renamed: str = Field(..., alias='x')
     y: int | None = 2
     z: bool | None = True
+
+
+ApiRootSchema.model_rebuild()

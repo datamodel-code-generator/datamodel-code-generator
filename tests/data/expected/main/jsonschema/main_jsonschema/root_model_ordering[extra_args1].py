@@ -39,3 +39,4 @@ class Zoo(BaseModel):
 Bird.model_rebuild()
 Cat.model_rebuild()
 Dog.model_rebuild()
+Animals.model_rebuild()

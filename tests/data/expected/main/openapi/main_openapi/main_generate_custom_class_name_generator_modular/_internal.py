@@ -62,4 +62,5 @@ class CustomList(RootModel[list[CustomTea_1]]):
     root: list[CustomTea_1]
 
 
+CustomDifferentTea.model_rebuild()
 CustomTea_1.model_rebuild()

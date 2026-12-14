@@ -28,3 +28,4 @@ class Tree(BaseModel):
 
 Node.model_rebuild()
 Branch.model_rebuild()
+Holder.model_rebuild()
