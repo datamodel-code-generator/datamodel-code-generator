@@ -22,3 +22,10 @@ head = 11
 pr = 7995
 decision = ["#7995"]
 reason = "heki 0.29.0 drops the argument-list targets that held the builder keyword marks; #7995 moves the 7 sites heki 0.28.0 listed into the project test's counted allowlist and adds the 4 calls that pass a dict on to DataType, which the new handed-on check finds"
+
+[[approved]]
+key = "allowlist:heki-baseline"
+head = 431
+pr = 8080
+decision = ["#8080"]
+reason = "owner approved 2026-12-15: heki 0.30 rule enable set, 17 entries"
