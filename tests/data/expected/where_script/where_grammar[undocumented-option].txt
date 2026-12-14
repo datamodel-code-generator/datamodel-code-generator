@@ -2,8 +2,7 @@ exit status 0
 option --treat-dot-as-module (config field treat_dot_as_module)
   Model customization; no documentation row
   help: Treat dotted schema names as module paths, creating nested directory structures (e.g., 'foo.bar.Model' becomes 'foo/bar.py'). U...
-  recommender: rules dotted-keys.flat-when-namespaces-cycle
-  presets: no dated preset sets it
+  recommender: set by rules dotted-keys.flat-when-namespaces-cycle when the schema matches
   docs: docs/cli-reference/template-customization.md#treat-dot-as-module
   declared as a field in (9):
     src/datamodel_code_generator/_types/generate_config_dict.py

@@ -3,8 +3,9 @@ option --use-annotated (config field use_annotated)
   Typing customization; Typing Customization/type-syntax; since -
   help: Use typing.Annotated for Field(). Also, `--field-constraints` option will be enabled. Will become default for Pydantic v2 in a ...
   implies --field-constraints=True
-  recommender: not recommended (preset): Set by every dated preset; the recommendation starts from the preset.
-  presets: practical from 20260619 (True); standard from 20260619 (True)
+  preset standard: since 20260619; 20261208 sets True
+  preset practical: since 20260619; 20261208 sets True
+  recommender: not set by its rules (preset): Set by every dated preset; the recommendation starts from the preset.
   docs: docs/cli-reference/typing-customization.md#use-annotated
   declared as a field in (8):
     src/datamodel_code_generator/_types/generate_config_dict.py

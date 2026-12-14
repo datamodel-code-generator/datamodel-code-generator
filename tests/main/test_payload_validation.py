@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import os
-from collections import Counter
 from collections.abc import Mapping, Sequence
 from copy import deepcopy
 from dataclasses import replace
@@ -51,8 +50,8 @@ from .payload_validation import (
     SchemaCase,
     backend_acceptance_exclusion_reason,
     backend_rejection_exclusion_reason,
+    discover_skips,
     discover_unaccounted_files,
-    discover_unresolved_openapi_candidates,
     generate_payload_adapter,
     has_rejection_oracle_constraints,
     invalid_payload_mutations,
@@ -477,26 +476,25 @@ def test_payload_openapi_cases_keep_the_components_in_document_order() -> None:
 
 
 def test_payload_validation_cases_cover_discovered_schema_files() -> None:
-    """Every discovered schema fixture must be validated or explicitly excluded; the cases are counted.
+    """Every discovered schema fixture must be validated or explicitly excluded; the skipped cases are listed.
 
-    The count of the OpenAPI cases that hold the components they reference shows a change that skips them again, and
-    the count of the OpenAPI candidates skipped for a reference their case cannot resolve shows those skips.
-    The count of the cases that hold a dotted component name, whose models form a package, shows a change that skips
-    them again.
+    The listing holds what only changes when a case is skipped or stops being held, never a total that grows with
+    every schema file. An OpenAPI case that stops holding the components it references holds a reference it cannot
+    resolve, so it joins the candidates skipped for an unresolved internal reference. A reason that starts to skip
+    a kind of case (a JSON Schema file, an OpenAPI component, a case that generates a package from a dotted component
+    name) shows as a new line, and so does a reader that drops a case without a reason. An existing reason that
+    skips more cases than before shows nowhere: the listing keeps no count.
     """
-    unaccounted = discover_unaccounted_files(SCHEMA_CASES)
-    if unaccounted:  # pragma: no cover
-        pytest.fail(
-            "Schema files must be covered by payload validation or added to EXCLUDED_FILES with a reason:\n"
-            + "\n".join(unaccounted)
-        )
-    counts = Counter(case.input_file_type for case in SCHEMA_CASES)
-    counts["openapi with referenced components"] = sum(
-        bool(case.source_schema["components"]["schemas"]) for case in SCHEMA_CASES if case.input_file_type == "openapi"
-    )
-    counts["openapi skipped for an unresolved internal $ref"] = len(discover_unresolved_openapi_candidates())
-    counts["openapi generated as a package"] = sum(case.modular for case in SCHEMA_CASES)
-    assert_output(json.dumps(dict(sorted(counts.items())), indent=2) + "\n")
+    unselected, skips = discover_skips(SCHEMA_CASES)
+    problems = {
+        "Schema files must be covered by payload validation or added to EXCLUDED_FILES with a reason": (
+            discover_unaccounted_files(SCHEMA_CASES)
+        ),
+        "Candidates the skip decision keeps are not cases of the suite": unselected,
+    }
+    if any(problems.values()):  # pragma: no cover
+        pytest.fail("\n".join(f"{problem}:\n" + "\n".join(files) for problem, files in problems.items() if files))
+    assert_output(json.dumps(skips, indent=2) + "\n")
 
 
 def test_payload_rejection_oracle_policy_is_classified() -> None:

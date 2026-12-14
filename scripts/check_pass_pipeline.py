@@ -48,7 +48,6 @@ for path in (SRC, ROOT):
 from datamodel_code_generator.__main__ import main as generate_main  # noqa: E402
 from datamodel_code_generator.parser._facts import Phase  # noqa: E402, PLC2701
 from datamodel_code_generator.parser._passes import _tables  # noqa: E402, PLC2701
-from datamodel_code_generator.parser._passes._tables import PIPELINE  # noqa: E402, PLC2701
 from datamodel_code_generator.parser._phases import DecisionPass, FinalFacts  # noqa: E402, PLC2701
 from datamodel_code_generator.parser._pipeline import (  # noqa: E402, PLC2701
     ForEachModule,
@@ -182,7 +181,7 @@ def _scoped(steps: Iterable[StepLike[Any, Any]], *, per_module: bool = False) ->
                 yield from _scoped(_steps(step), per_module=per_module)
 
 
-def label_problems(pipeline: tuple[StepLike[Any, Any], ...] = PIPELINE) -> list[str]:
+def label_problems(pipeline: tuple[StepLike[Any, Any], ...] = _tables.PIPELINE) -> list[str]:
     """Return the labels of ``scripts/pass_decls.py`` that name no segment or hook, and the hooks without a body."""
     segments = {step.name for step in _walk(pipeline) if isinstance(step, Segment)}
     hooks = {step.name for step in _walk(pipeline) if isinstance(step, HookCall)}
@@ -196,7 +195,7 @@ def label_problems(pipeline: tuple[StepLike[Any, Any], ...] = PIPELINE) -> list[
     ]
 
 
-def table_problems(pipeline: tuple[StepLike[Any, Any], ...] = PIPELINE) -> list[str]:
+def table_problems(pipeline: tuple[StepLike[Any, Any], ...] = _tables.PIPELINE) -> list[str]:
     """Return what is wrong with the pipeline tables, against the declarations and the rules above."""
     problems = label_problems(pipeline)
     table = list(flatten(pipeline))
@@ -227,7 +226,7 @@ def table_problems(pipeline: tuple[StepLike[Any, Any], ...] = PIPELINE) -> list[
     return problems
 
 
-def provisional_reads(pipeline: tuple[StepLike[Any, Any], ...] = PIPELINE) -> list[str]:
+def provisional_reads(pipeline: tuple[StepLike[Any, Any], ...] = _tables.PIPELINE) -> list[str]:
     """Return the provisional reads the explicit edges of every segment record, in table order."""
     return [read for _, body in segment_bodies(pipeline) for read in check_order(body).provisional_reads]
 

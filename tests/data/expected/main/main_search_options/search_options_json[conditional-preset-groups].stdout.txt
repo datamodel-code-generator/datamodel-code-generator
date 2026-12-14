@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "format": "json",
+  "kind": "search-options",
+  "content": "--snake-case-field, --no-snake-case-field\n  category: Field Customization\n  Change camel-case field name to snake-case\n  pyproject.toml: snake-case-field\n  preset standard: since 20260619; 20261208 sets True for pydantic_v2.BaseModel, pydantic_v2.dataclass; True for msgspec.Struct\n  preset practical: since 20260619; 20261208 sets True for pydantic_v2.BaseModel, pydantic_v2.dataclass; True for msgspec.Struct\n  recommender: not set by its rules (preset): Field naming convention set by the dated presets for outputs with aliases; the recommendation starts from the preset.",
+  "query": "--snake-case-field",
+  "items": [
+    {
+      "name": "--snake-case-field",
+      "flags": [
+        "--snake-case-field",
+        "--no-snake-case-field"
+      ],
+      "dest": "snake_case_field",
+      "category": "Field Customization",
+      "description": "Change camel-case field name to snake-case",
+      "choices": null,
+      "nargs": 0,
+      "default": null,
+      "required": false,
+      "metavar": null,
+      "type": null,
+      "action": "BooleanOptionalAction",
+      "deprecated": false,
+      "deprecated_message": null,
+      "group": null,
+      "pyproject_key": "snake-case-field",
+      "relations": [],
+      "presets": [
+        {
+          "kind": "standard",
+          "first": "20260619",
+          "newest": "20261208",
+          "groups": [
+            {
+              "title": "Pydantic v2 BaseModel and dataclass output",
+              "value": true,
+              "output_model_types": [
+                "pydantic_v2.BaseModel",
+                "pydantic_v2.dataclass"
+              ],
+              "input_file_types": [],
+              "python_strenum": false
+            },
+            {
+              "title": "msgspec Struct output",
+              "value": true,
+              "output_model_types": [
+                "msgspec.Struct"
+              ],
+              "input_file_types": [],
+              "python_strenum": false
+            }
+          ]
+        },
+        {
+          "kind": "practical",
+          "first": "20260619",
+          "newest": "20261208",
+          "groups": [
+            {
+              "title": "Pydantic v2 BaseModel and dataclass output",
+              "value": true,
+              "output_model_types": [
+                "pydantic_v2.BaseModel",
+                "pydantic_v2.dataclass"
+              ],
+              "input_file_types": [],
+              "python_strenum": false
+            },
+            {
+              "title": "msgspec Struct output",
+              "value": true,
+              "output_model_types": [
+                "msgspec.Struct"
+              ],
+              "input_file_types": [],
+              "python_strenum": false
+            }
+          ]
+        }
+      ],
+      "recommender": {
+        "decision": "not-set-by-rules",
+        "rules": [],
+        "category": "preset",
+        "reason": "Field naming convention set by the dated presets for outputs with aliases; the recommendation starts from the preset."
+      }
+    }
+  ]
+}
