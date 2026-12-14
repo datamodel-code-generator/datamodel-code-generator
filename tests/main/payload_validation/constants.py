@@ -891,6 +891,10 @@ ROUND_TRIP_EXCLUDED_CASES: dict[str, str] = {
     "jsonschema/external_child_root.json": (
         "schema requires a property absent from properties, so the generated model has no field to dump"
     ),
+    "jsonschema/field_constraint_sites/item_alias_of_alias_sites.json": (
+        "Pydantic's AnyUrl adds a trailing slash to a URL with an empty path, so an item URL at the site's maxLength "
+        "dumps one character longer than the source schema allows (#8042)"
+    ),
     "jsonschema/nested_json_pointer.json": (
         "schema requires a property absent from properties, so the generated model has no field to dump"
     ),
