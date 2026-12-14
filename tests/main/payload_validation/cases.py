@@ -12,8 +12,9 @@ import time
 import uuid
 from contextlib import ExitStack, suppress
 from copy import deepcopy
+from itertools import starmap
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, NamedTuple, TypeAlias
 
 from datamodel_code_generator import load_yaml
 from tests.main.conftest import JSON_SCHEMA_DATA_PATH, OPEN_API_DATA_PATH
@@ -30,7 +31,6 @@ from .models import SchemaCase
 from .schema import (
     _apply_component_discriminator_payload_constraints,
     _apply_every_discriminator_payload_constraints,
-    _has_read_only_exclusion,
     _has_unresolved_internal_ref,
     _normalize_schema_dialect,
     _openapi_components,
@@ -43,7 +43,7 @@ from .schema import (
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
-    CandidateFile = tuple[Path, Callable[[Path], Iterator[SchemaCase]]]
+    CandidateFile = tuple[Path, Callable[[Path], Iterator["Candidate"]]]
 
 
 def _load_mapping(path: Path) -> dict[str, Any]:
@@ -156,27 +156,49 @@ def _make_openapi_case(path: Path, document: dict[str, Any], candidate_name: str
     )
 
 
-_SUPPORTED: dict[tuple[bytes, bool], bool] = {}
-"""Whether each schema met in this process has no exclusion reason, by its pickled form: equal schemas, one verdict."""
+SchemaObject: TypeAlias = dict[str, Any]
+"""A schema read from a file."""
 
 
-def _schema_is_supported(schema: dict[str, Any], *, is_openapi: bool = False) -> bool:
-    """Return whether ``_schema_exclusion_reason`` finds no reason, once per distinct schema of the process.
+class Candidate(NamedTuple):
+    """What a schema file offers the suite: the schema the skip decision judges, and how to make its case."""
+
+    id: str
+    is_openapi: bool
+    schema: SchemaObject
+    make: Callable[[], SchemaCase]
+
+
+_SCHEMA_REASONS: dict[tuple[bytes, bool], str | None] = {}
+"""Why each schema met in this process is excluded, by its pickled form: equal schemas, one verdict."""
+
+
+def _schema_skip_reason(schema: SchemaObject, *, is_openapi: bool) -> str | None:
+    """Return the ``_schema_exclusion_reason`` of a schema, once per distinct schema of the process.
 
     The checks that only read the schema run first: a schema one of them excludes has some reason in any order, so
     it skips the metaschema validation. A check that fails on a schema leaves the verdict to the full order.
     """
-    if (supported := _SUPPORTED.get(key := (pickle.dumps(schema), is_openapi))) is None:
+    if (key := (pickle.dumps(schema), is_openapi)) not in _SCHEMA_REASONS:
+        reason = None
         with suppress(Exception):
-            if _has_read_only_exclusion(schema, is_openapi=is_openapi):
-                _SUPPORTED[key] = False
-                return False
-        supported = _SUPPORTED[key] = _schema_exclusion_reason(schema, is_openapi=is_openapi) is None
-    return supported
+            reason = _schema_exclusion_reason(schema, is_openapi=is_openapi, cheap_only=True)
+        _SCHEMA_REASONS[key] = reason or _schema_exclusion_reason(schema, is_openapi=is_openapi)
+    return _SCHEMA_REASONS[key]
 
 
-def _case_is_supported(case: SchemaCase) -> bool:
-    return _schema_is_supported(case.source_schema, is_openapi=case.input_file_type == "openapi")
+def _skip_reason(candidate: Candidate) -> str | None:
+    """Return why the suite runs no payload test for a candidate, or None when it runs them.
+
+    This is the one decision of which candidates become cases: the readers keep the cases of the candidates it finds
+    no reason for, and the listing of the skips stores the reasons it gives. A candidate that references a component
+    named like the payload class is left out: its case could not hold both under that name.
+    """
+    if candidate.is_openapi and PAYLOAD_CLASS_NAME in candidate.schema["components"]["schemas"]:
+        return "a component is named like the payload class"
+    if reason := _schema_skip_reason(candidate.schema, is_openapi=candidate.is_openapi):
+        return reason
+    return "the case is in EXCLUDED_CASES" if candidate.id in EXCLUDED_CASES else None
 
 
 def _iter_openapi_schema_candidates(document: dict[str, Any]) -> Iterator[tuple[str, dict[str, Any]]]:
@@ -186,30 +208,44 @@ def _iter_openapi_schema_candidates(document: dict[str, Any]) -> Iterator[tuple[
     yield from _iter_openapi_json_body_schemas(document)
 
 
-def _jsonschema_file_candidates(path: Path) -> Iterator[SchemaCase]:
-    if _looks_like_json_schema(schema := _load_mapping(path)) and _schema_is_supported(schema):
-        yield _make_jsonschema_case(path, schema)
+def _jsonschema_file_candidates(path: Path) -> Iterator[Candidate]:
+    """Yield the candidate of a JSON Schema file, whether the suite runs it or not."""
+    if _looks_like_json_schema(schema := _load_mapping(path)):
+        yield Candidate(
+            _relative_case_path(path), is_openapi=False, schema=schema, make=lambda: _make_jsonschema_case(path, schema)
+        )
 
 
-def _openapi_file_candidates(path: Path) -> Iterator[SchemaCase]:
-    """Yield the supported cases of an OpenAPI document's components and JSON bodies.
+def _openapi_file_candidates(path: Path) -> Iterator[Candidate]:
+    """Yield the candidate of each component and JSON body of an OpenAPI document, whether the suite runs it or not.
 
     Each candidate is judged with the components it references, as its case holds them: alone, a reference to another
-    component of the document would be unresolved. A candidate that references a component named like the payload
-    class is left out: its case could not hold both under that name. A case that holds a dotted component name
-    generates a package (``SchemaCase.modular``).
+    component of the document would be unresolved. A case that holds a dotted component name generates a package
+    (``SchemaCase.modular``).
     """
     document = _load_mapping(path)
     if not _is_openapi_document(document):
         return
     for name, schema in _iter_openapi_schema_candidates(document):
         case = _make_openapi_case(path, document, name, schema)
-        if PAYLOAD_CLASS_NAME not in case.source_schema["components"]["schemas"] and _case_is_supported(case):
-            yield case
+        yield Candidate(case.id, is_openapi=True, schema=case.source_schema, make=lambda case=case: case)
+
+
+def _judged_candidates(
+    path: Path, read: Callable[[Path], Iterator[Candidate]]
+) -> Iterator[tuple[Candidate, str | None]]:
+    """Yield each candidate of a file with the reason it is skipped, None for the cases of the suite."""
+    for candidate in read(path):
+        yield candidate, _skip_reason(candidate)
+
+
+def _file_cases(path: Path, read: Callable[[Path], Iterator[Candidate]]) -> list[SchemaCase]:
+    """Return the cases of a file: the candidates the decision finds no reason to skip."""
+    return [candidate.make() for candidate, reason in _judged_candidates(path, read) if reason is None]
 
 
 def _candidate_files() -> list[CandidateFile]:
-    """Return each schema fixture file that may hold cases, in discovery order, with the reader of its cases."""
+    """Return each schema fixture file that may hold cases, in discovery order, with the reader of its candidates."""
     return [
         (path, read)
         for base_path, read in (
@@ -223,7 +259,7 @@ def _candidate_files() -> list[CandidateFile]:
 
 def _iter_case_candidates() -> Iterator[SchemaCase]:
     for path, read in _candidate_files():
-        yield from read(path)
+        yield from _file_cases(path, read)
 
 
 _CHUNKS_PER_WORKER = 4
@@ -236,7 +272,7 @@ seconds.
 
 
 def _read_chunk(files: list[CandidateFile]) -> list[list[SchemaCase]]:
-    return [list(read(path)) for path, read in files]
+    return list(starmap(_file_cases, files))
 
 
 def _claim(path: Path) -> bool:
@@ -304,45 +340,41 @@ def _discover_cases() -> list[SchemaCase]:
         by_file[chunk::chunks] = _chunk_cases(
             directory / f"{chunk}.pickle", directory / f"{chunk}.claim", files[chunk::chunks], deadline
         )
-    return [case for cases in by_file for case in cases if case.id not in EXCLUDED_CASES]
+    return [case for cases in by_file for case in cases]
 
 
-def _openapi_candidate_cases() -> Iterator[SchemaCase]:
-    """Yield the case of every OpenAPI candidate of the discovered documents, those the suite skips too."""
+def discover_skips(cases: list[SchemaCase]) -> tuple[list[str], dict[str, list[str]]]:
+    """Return what the skipped candidates show, from one walk over every candidate with the reason it is skipped.
+
+    The listing holds what only changes when a case is skipped or stops being held, never a total that grows with
+    every schema file: the OpenAPI candidates whose case still holds a reference it cannot resolve (the case holds
+    the components it references; a reference to another part of the document or to nothing stays unresolved), and
+    the distinct reasons that skip a candidate, per kind of case. A case-specific reason of ``EXCLUDED_CASES``
+    counts as one reason. A reason that starts to skip a kind of case, or stops, shows; an existing reason that
+    skips more cases does not.
+
+    Also returns the candidates the decision does not skip but ``cases`` lacks, whichever reader dropped them.
+    """
+    unresolved: list[str] = []
+    reasons: dict[str, set[str]] = {"jsonschema": set(), "openapi": set(), "openapi generated as a package": set()}
+    unselected: list[str] = []
+    selected = {case.id for case in cases}
     for path, read in _candidate_files():
-        if read is _openapi_file_candidates and _is_openapi_document(document := _load_mapping(path)):
-            for name, schema in _iter_openapi_schema_candidates(document):
-                yield _make_openapi_case(path, document, name, schema)
-
-
-def discover_unresolved_openapi_candidates() -> list[str]:
-    """Return the OpenAPI candidates whose case still holds a reference it cannot resolve, which the suite skips.
-
-    The case holds the components it references; a reference to another part of the document (parameters, ``x-``
-    keys, a name the component's ``$id`` scopes) or to nothing stays unresolved.
-    """
-    return [case.id for case in _openapi_candidate_cases() if _has_unresolved_internal_ref(case.source_schema)]
-
-
-def discover_modular_skip_reasons() -> list[str]:
-    """Return the distinct reasons the suite skips an OpenAPI candidate whose case generates a package.
-
-    A case-specific reason of ``EXCLUDED_CASES`` counts as one reason, so that the list changes when a new kind of
-    skip reaches the cases of a package, not with the number of schema files.
-    """
-    return sorted({
-        reason
-        for case in _openapi_candidate_cases()
-        if case.modular
-        and (
-            reason := (
-                "a component is named like the payload class"
-                if PAYLOAD_CLASS_NAME in case.source_schema["components"]["schemas"]
-                else _schema_exclusion_reason(case.source_schema, is_openapi=True)
-                or ("the case is in EXCLUDED_CASES" if case.id in EXCLUDED_CASES else None)
-            )
-        )
-    })
+        for candidate, reason in _judged_candidates(path, read):
+            kind = "openapi" if candidate.is_openapi else "jsonschema"
+            if candidate.is_openapi and _has_unresolved_internal_ref(candidate.schema):
+                unresolved.append(candidate.id)
+            if reason is None:
+                if candidate.id not in selected:
+                    unselected.append(candidate.id)
+                continue
+            reasons[kind].add(reason)
+            if candidate.is_openapi and candidate.make().modular:
+                reasons["openapi generated as a package"].add(reason)
+    return unselected, {
+        "openapi skipped for an unresolved internal $ref": unresolved,
+        **{f"{kind}: reasons that skip a case": sorted(found) for kind, found in reasons.items()},
+    }
 
 
 def discover_unaccounted_files(cases: list[SchemaCase]) -> list[str]:

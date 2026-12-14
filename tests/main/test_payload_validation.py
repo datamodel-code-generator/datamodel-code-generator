@@ -50,9 +50,8 @@ from .payload_validation import (
     SchemaCase,
     backend_acceptance_exclusion_reason,
     backend_rejection_exclusion_reason,
-    discover_modular_skip_reasons,
+    discover_skips,
     discover_unaccounted_files,
-    discover_unresolved_openapi_candidates,
     generate_payload_adapter,
     has_rejection_oracle_constraints,
     invalid_payload_mutations,
@@ -481,25 +480,21 @@ def test_payload_validation_cases_cover_discovered_schema_files() -> None:
 
     The listing holds what only changes when a case is skipped or stops being held, never a total that grows with
     every schema file. An OpenAPI case that stops holding the components it references holds a reference it cannot
-    resolve, so it joins the candidates skipped for an unresolved internal reference. The reasons that keep a case of
-    a package (a dotted component name) out of the suite show a change that skips those cases again.
+    resolve, so it joins the candidates skipped for an unresolved internal reference. A reason that starts to skip
+    a kind of case (a JSON Schema file, an OpenAPI component, a case that generates a package from a dotted component
+    name) shows as a new line, and so does a reader that drops a case without a reason. An existing reason that
+    skips more cases than before shows nowhere: the listing keeps no count.
     """
-    unaccounted = discover_unaccounted_files(SCHEMA_CASES)
-    if unaccounted:  # pragma: no cover
-        pytest.fail(
-            "Schema files must be covered by payload validation or added to EXCLUDED_FILES with a reason:\n"
-            + "\n".join(unaccounted)
-        )
-    assert_output(
-        json.dumps(
-            {
-                "openapi skipped for an unresolved internal $ref": discover_unresolved_openapi_candidates(),
-                "reasons that skip an openapi case generated as a package": discover_modular_skip_reasons(),
-            },
-            indent=2,
-        )
-        + "\n"
-    )
+    unselected, skips = discover_skips(SCHEMA_CASES)
+    problems = {
+        "Schema files must be covered by payload validation or added to EXCLUDED_FILES with a reason": (
+            discover_unaccounted_files(SCHEMA_CASES)
+        ),
+        "Candidates the skip decision keeps are not cases of the suite": unselected,
+    }
+    if any(problems.values()):  # pragma: no cover
+        pytest.fail("\n".join(f"{problem}:\n" + "\n".join(files) for problem, files in problems.items() if files))
+    assert_output(json.dumps(skips, indent=2) + "\n")
 
 
 def test_payload_rejection_oracle_policy_is_classified() -> None:
