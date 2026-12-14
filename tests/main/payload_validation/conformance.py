@@ -160,6 +160,10 @@ PYDANTIC_V2_DATACLASS_IMPORT_EXCLUDED_CASES: Final[dict[str, str]] = {
     "jsonschema/field_has_same_name.json": (
         "pydantic dataclass forward-reference evaluation is confused by a generated field named Field"
     ),
+    "openapi/collapse_nullable_roots.yaml::components.schemas.Holder": (
+        "an array of a nullable discriminated oneOf writes Field(None, discriminator=...) inside its TypeAliasType, "
+        "and Pydantic 2.12 and later refuse that default at import with UnsupportedFieldAttributeWarning (#8045)"
+    ),
 }
 PYDANTIC_V2_DATACLASS_VALIDATION_EXCLUDED_CASES: Final[dict[str, str]] = {
     "jsonschema/deprecated_dataclass.json": (
