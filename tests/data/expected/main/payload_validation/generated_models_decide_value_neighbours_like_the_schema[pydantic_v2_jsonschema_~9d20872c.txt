@@ -1,0 +1,3 @@
+[
+  "/maybeLinks/0 maxLength \"https://example.com////////////\": invalid, model accepts"
+]

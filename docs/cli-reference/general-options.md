@@ -447,6 +447,7 @@ uses the complete module path. Requires `--all-exports-scope=recursive`.
         root: list[Tea_1]
 
 
+    DifferentTea.model_rebuild()
     Tea_1.model_rebuild()
 
     # bar.py
@@ -1020,6 +1021,7 @@ Use 'recursive' to include all descendant exports with collision handling.
         root: list[Tea_1]
 
 
+    DifferentTea.model_rebuild()
     Tea_1.model_rebuild()
 
     # bar.py

@@ -1,0 +1,16 @@
+# allof-polymorphism-reused dataclasses.dataclass
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 37] b'{"cat":{"meow":true,"petType":"cat"}}'
+  cat = Row(pet=None, cat=Cat5(meow=True, petType='cat'))
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  cat of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"cat":{"petType":"lion"}}', truncated=False, cause=KeyError('lion')] invalid_value
+  build cat of an unknown kind ! KeyError: 'lion' []
+# allof-polymorphism-reused typing.TypedDict
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 37] b'{"cat":{"meow":true,"petType":"cat"}}'
+  cat = {'cat': {'meow': True, 'petType': 'cat'}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  cat of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"cat":{"petType":"lion"}}', truncated=False, cause=KeyError('lion')] invalid_value
+  build cat of an unknown kind ! KeyError: 'lion' []

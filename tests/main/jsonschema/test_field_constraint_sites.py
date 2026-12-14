@@ -187,6 +187,61 @@ def test_item_site_keyword_its_type_does_not_take(output_file: Path, extra_args:
             _rejected(validate_json, {**payloads["valid"][0], **change})
 
 
+AT_TARGET_2 = ["--use-type-alias", "--target-pydantic-version", "2"]
+STAMP_ALIAS = (
+    r"Pydantic does not take max_length on \w+; StampModel is generated without",
+    r"need pydantic>=2\.10, .* \(StampModel, CodeModel\)",
+)
+ALIASES_OF_ALIASES = (
+    "Pydantic does not take min_length on AwareDatetime; LongStamp is generated without",
+    "Pydantic does not take max_length on AwareDatetime; ShortStamp is generated without",
+    "Pydantic does not take min_length on LongStamp; SinceItem is generated without",
+    "Pydantic does not take pattern on ShortStamp; Start is generated without",
+    "Pydantic does not take max_length on MaybeStamp; MaybeStampModel is generated without",
+    "Pydantic does not take max_length on MaybeLink; MaybeLinkModel is generated without",
+    r"need pydantic>=2\.10, .* \(SinceItem, Start, MaybeStampModel and 1 more\)",
+)
+
+
+@pytest.mark.parametrize(
+    ("name", "extra_args", "warnings"),
+    [
+        pytest.param("item_site_keywords", ["--field-constraints", *AT_TARGET_2], STAMP_ALIAS, id="stamp-fc"),
+        pytest.param("item_site_keywords", ["--use-annotated", *AT_TARGET_2], STAMP_ALIAS, id="stamp-ua"),
+        pytest.param(
+            "item_alias_of_alias_sites", ["--field-constraints", *AT_TARGET_2], ALIASES_OF_ALIASES, id="aliases-fc"
+        ),
+        pytest.param(
+            "item_alias_of_alias_sites", ["--use-annotated", *AT_TARGET_2], ALIASES_OF_ALIASES, id="aliases-ua"
+        ),
+    ],
+)
+def test_item_site_keyword_at_target_2_keeps_the_released_form(
+    output_file: Path, name: str, extra_args: list[str], warnings: tuple[str, ...]
+) -> None:
+    """Write the allOf site keyword of an array item beside another alias as 0.111.0 did, at target Pydantic 2.
+
+    Pydantic before 2.10 builds a ``TypeAliasType`` that names another alias only through the validator a ``Field()``
+    keyword wraps around it, so the item alias keeps ``Annotated[Stamp, Field(..., max_length=40)]`` and the module
+    imports on Pydantic 2.8 again (#8059): beside a date-time, a date-time with its own length or pattern, a nullable
+    date-time and a nullable URL. The warnings are the ones 0.111.0 printed for these items. On Pydantic 2.8 and 2.9 an
+    empty list validates and a non-empty one raises ``TypeError``, as released.
+    """
+    input_path = SITES / f"{name}.json"
+    with ExitStack() as stack:
+        for warning in warnings:
+            stack.enter_context(pytest.warns(UserWarning, match=warning))
+        run_main_and_assert(
+            input_path=input_path,
+            output_path=output_file,
+            input_file_type="jsonschema",
+            extra_args=["--formatters", "builtin", *extra_args],
+        )
+    required = json.loads(input_path.read_text(encoding="utf-8"))["required"]
+    with _generated_model(output_file, f"field_constraint_sites_target_2_{name}", "Model") as model:
+        _model_json_validator(model)(json.dumps({key: [] for key in required}))
+
+
 DATACLASS = ["--output-model-type", "pydantic_v2.dataclass"]
 URL_ALIAS = ("fields holding AnyUrl are written without max_length",)
 URL_AND_NULLABLE_ALIAS = (*URL_ALIAS, r"Pydantic does not take max_length on (Maybe|Chain)Link; ")

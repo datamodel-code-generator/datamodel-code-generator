@@ -1,0 +1,64 @@
+openapi: 3.0.3
+info:
+  title: A discriminated union an alias names, as a member of an allOf beside a name
+  version: "1"
+servers:
+  - url: https://api.example.com
+paths:
+  /rows:
+    post:
+      operationId: createRow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Row"
+      responses:
+        "200":
+          description: The stored row.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Row"
+components:
+  schemas:
+    Cat:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [cat]
+        meow:
+          type: boolean
+    Dog:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [dog]
+        bark:
+          type: boolean
+    Pet:
+      oneOf:
+        - $ref: "#/components/schemas/Cat"
+        - $ref: "#/components/schemas/Dog"
+      discriminator:
+        propertyName: kind
+    PetAlias:
+      $ref: "#/components/schemas/Pet"
+    Site:
+      nullable: true
+      allOf:
+        - $ref: "#/components/schemas/PetAlias"
+        - type: object
+          properties:
+            name:
+              type: string
+    Row:
+      type: object
+      properties:
+        site:
+          $ref: "#/components/schemas/Site"

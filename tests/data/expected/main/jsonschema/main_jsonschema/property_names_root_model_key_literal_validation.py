@@ -67,3 +67,6 @@ class Kind(RootModel[constr(max_length=5)]):
         return value
 
     root: constr(max_length=5)
+
+
+Model.model_rebuild()

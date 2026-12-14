@@ -27,3 +27,6 @@ class Item(BaseModel):
 
 class Value(Attrs):
     pass
+
+
+Holder.model_rebuild()

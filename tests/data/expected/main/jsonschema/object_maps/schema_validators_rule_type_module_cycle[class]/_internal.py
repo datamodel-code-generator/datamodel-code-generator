@@ -87,3 +87,6 @@ class Holder(_JsonSchemaRuntimeValidationBase):
             'allow_unmatched': True,
         },
     )
+
+
+Box.model_rebuild()
