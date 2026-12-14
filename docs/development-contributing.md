@@ -450,7 +450,14 @@ except a record of a change already on main: its own `refs` name only pull reque
 tag (the `(#n)` that ends their squash commits' subjects on the merge base's first-parent history), and, if it extends a
 record, that record is the merge base's. Such a record names the cells the release runs judge, which the PR run cannot
 (the change is on both sides); add it in a PR of its own, as in a PR that changes `src/` its selectors are judged as
-every other record's. A PR that changes a file the gate runs also runs the base's gate. A release run judges the records the latest tag lacks,
+every other record's. A cell of a PR run whose head differs from the merge base but gives the latest release tag's
+facts (exit status, output files, warnings and messages, as the release runs compare them) is `restored`: the PR brings
+it back to the release after an unreleased change on `main` moved it, so it needs no record, and a selector that matches
+only such cells fails as one that matches only equal cells, as the release runs see them. This is the rule
+`declared_changes.py` keeps for a stored output brought back to the tag. The tag runs from its tree on the differing
+cells only, in the cell's environment (with its `requires`), and not on an input a `[[base_skip]]` entry names for
+the tag's version: the records judge those differing cells. A PR that changes a file the gate runs also runs the base's gate. A
+release run judges the records the latest tag lacks,
 adds their selectors' cells to the tier, and judges stale selectors. Release-time records need no backfill: only the
 records a PR adds must name cells.
 
@@ -519,7 +526,7 @@ pinned versions) with its reasons, then the problems of the records, and exits 1
 | `<id> (<category>): <reason>` | the category's evidence does not hold on the cell (the table above): fix the code, or declare the change with the category it is (an `output-text` change that alters a type expression is a `decided-change`) |
 | `no covering record admits the cell's <kind> difference` | the category cannot cover that kind of difference (an `output-text` record covers no warning): add a record of a category that does |
 | `the cell without the feature's options differs too: it needs a record` | the change is not limited to the experimental feature: add a record for the companion cell |
-| `entry <id>: cells <n> matches no cell of the run` or `only equal cells` | the selector names no differing cell: correct or widen it to the cell the change is on, or drop it if it is obsolete (a stale selector in a release run: edit the record) |
+| `entry <id>: cells <n> matches no cell of the run` or `only equal cells` | the selector names no differing cell: correct or widen it to the cell the change is on, or drop it if it is obsolete (a stale selector in a release run: edit the record; `some restored`: the PR brings those cells back to the latest release, drop the selector) |
 | `entry <id>: cells <n> names <N> cells, more than the 1500 a run may take` | narrow its `input`, `backends` or `options` |
 | `entry <id>: cells <n> name <item>, which <tag> lacks` | unreleased surface is judged by the stored outputs, not by cells: drop the selector |
 | `entry <id>: a record of the base gains [[change.cells]]; add a record with extends instead` | move the new selectors to an `extends` record |

@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal, overload
@@ -51,7 +50,7 @@ class EventsResource:
     def post_event(
         self,
         *,
-        body: a.Event | Mapping[str, object],
+        body: a.Event,
         parent: UNSET = UNSET,
         name: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -72,7 +71,7 @@ class EventsResource:
     def post_event(
         self,
         *,
-        body: a.Event | Mapping[str, object] | UNSET = UNSET,
+        body: a.Event | UNSET = UNSET,
         parent: a.Event | UNSET = UNSET,
         name: str | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -155,7 +154,7 @@ class EventsWithResponse:
     def post_event(
         self,
         *,
-        body: a.Event | Mapping[str, object],
+        body: a.Event,
         parent: UNSET = UNSET,
         name: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -176,7 +175,7 @@ class EventsWithResponse:
     def post_event(
         self,
         *,
-        body: a.Event | Mapping[str, object] | UNSET = UNSET,
+        body: a.Event | UNSET = UNSET,
         parent: a.Event | UNSET = UNSET,
         name: str | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -259,7 +258,7 @@ class EventsWithRawResponse:
     def post_event(
         self,
         *,
-        body: a.Event | Mapping[str, object],
+        body: a.Event,
         parent: UNSET = UNSET,
         name: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -280,7 +279,7 @@ class EventsWithRawResponse:
     def post_event(
         self,
         *,
-        body: a.Event | Mapping[str, object] | UNSET = UNSET,
+        body: a.Event | UNSET = UNSET,
         parent: a.Event | UNSET = UNSET,
         name: str | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -363,7 +362,7 @@ class EventsWithStreamingResponse:
     def post_event(
         self,
         *,
-        body: a.Event | Mapping[str, object],
+        body: a.Event,
         parent: UNSET = UNSET,
         name: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -384,7 +383,7 @@ class EventsWithStreamingResponse:
     def post_event(
         self,
         *,
-        body: a.Event | Mapping[str, object] | UNSET = UNSET,
+        body: a.Event | UNSET = UNSET,
         parent: a.Event | UNSET = UNSET,
         name: str | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,

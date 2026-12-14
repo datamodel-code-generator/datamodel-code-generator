@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal, overload
@@ -64,7 +63,7 @@ class PetsResource:
     def create_pet(
         self,
         *,
-        body: models.NewPet | Mapping[str, object],
+        body: models.NewPet,
         name: UNSET = UNSET,
         tag: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -85,7 +84,7 @@ class PetsResource:
     def create_pet(
         self,
         *,
-        body: models.NewPet | Mapping[str, object] | UNSET = UNSET,
+        body: models.NewPet | UNSET = UNSET,
         name: str | UNSET = UNSET,
         tag: str | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -136,7 +135,7 @@ class PetsWithResponse:
     def create_pet(
         self,
         *,
-        body: models.NewPet | Mapping[str, object],
+        body: models.NewPet,
         name: UNSET = UNSET,
         tag: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -157,7 +156,7 @@ class PetsWithResponse:
     def create_pet(
         self,
         *,
-        body: models.NewPet | Mapping[str, object] | UNSET = UNSET,
+        body: models.NewPet | UNSET = UNSET,
         name: str | UNSET = UNSET,
         tag: str | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -208,7 +207,7 @@ class PetsWithRawResponse:
     def create_pet(
         self,
         *,
-        body: models.NewPet | Mapping[str, object],
+        body: models.NewPet,
         name: UNSET = UNSET,
         tag: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -229,7 +228,7 @@ class PetsWithRawResponse:
     def create_pet(
         self,
         *,
-        body: models.NewPet | Mapping[str, object] | UNSET = UNSET,
+        body: models.NewPet | UNSET = UNSET,
         name: str | UNSET = UNSET,
         tag: str | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -280,7 +279,7 @@ class PetsWithStreamingResponse:
     def create_pet(
         self,
         *,
-        body: models.NewPet | Mapping[str, object],
+        body: models.NewPet,
         name: UNSET = UNSET,
         tag: UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
@@ -301,7 +300,7 @@ class PetsWithStreamingResponse:
     def create_pet(
         self,
         *,
-        body: models.NewPet | Mapping[str, object] | UNSET = UNSET,
+        body: models.NewPet | UNSET = UNSET,
         name: str | UNSET = UNSET,
         tag: str | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,

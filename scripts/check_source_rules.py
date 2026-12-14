@@ -1695,9 +1695,9 @@ def floor_syntax(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
     Every ``.py`` file under ``tests`` except stored output counts, test data included: a file the oldest Python
     cannot parse breaks collection (a test module) or the run that reads it. The grammar is that of ``ast.parse(...,
     feature_version=<requires-python>)``: it refuses syntax that is newer (type statements and parameters, ``except``
-    without parentheses, template strings) and not library features, and it does not know every newer form (PEP 701
-    f-strings, PEP 810 ``lazy import``). A file this Python cannot parse at all holds no finding; the oldest Python,
-    which reads less, finds the same files or fewer, so a count never rises for another Python. A tree that states no
+    without parentheses, template strings) but misses some newer forms such as PEP 701 f-strings. Python 3.15
+    versions also disagree on whether an older grammar accepts lazy imports. Use the model's import sites as well,
+    reporting only the first violation per file. A file this Python cannot parse has no finding. A tree that states no
     ``requires-python``, in a checkout that states none either (a copy run outside a checkout), has no floor to break.
 
     Review class: a failure only the oldest Python's lane shows (#7030: a fixture with type parameters kept as ``.py``).
@@ -1710,12 +1710,18 @@ def floor_syntax(tree: Tree, _base: Tree | None) -> Iterator[Finding]:
             ast.parse(text)
         except (SyntaxError, ValueError):
             continue
+        site = None
         try:
             ast.parse(text, feature_version=floor)
         except SyntaxError as error:
-            yield Finding(
-                module.rel, error.lineno or 1, "floor-syntax", f"{error.msg} (oldest supported: {floor[0]}.{floor[1]})"
-            )
+            site = (error.lineno or 1, error.msg)
+        if floor < (3, 15) <= sys.version_info:
+            lazy = next((item.node.lineno for item in module.model.imports if item.lazy), None)
+            if lazy is not None and (site is None or lazy <= site[0]):
+                site = (lazy, "Lazy imports require Python 3.15")
+        if site is not None:
+            line, message = site
+            yield Finding(module.rel, line, "floor-syntax", f"{message} (oldest supported: {floor[0]}.{floor[1]})")
 
 
 def unportable_name(part: str, *, whole: bool = True) -> str | None:

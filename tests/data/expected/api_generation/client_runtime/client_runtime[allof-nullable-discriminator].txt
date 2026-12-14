@@ -1,0 +1,231 @@
+# allof-nullable-discriminator pydantic_v2.BaseModel
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 38] b'{"shape":{"kind":"Circle","radius":1}}'
+  shape circle = Row(shape=OptionalShape(root=OptionalShape2(kind='Circle', radius=1)), plain_shape=None, named_shape=None, mark=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 36] b'{"shape":{"kind":"Square","side":2}}'
+  shape square = Row(shape=OptionalShape(root=OptionalShape3(kind='Square', side=2)), plain_shape=None, named_shape=None, mark=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 14] b'{"shape":null}'
+  shape null = Row(shape=None, plain_shape=None, named_shape=None, mark=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  no shape = Row(shape=None, plain_shape=None, named_shape=None, mark=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  shape of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"shape":{"kind":"Triangle"}}', truncated=False, cause=2 validation errors for Row
+shape.OptionalShape2.kind
+  Input should be 'Circle' [type=literal_error, input_value='Triangle', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+shape.OptionalShape3.kind
+  Input should be 'Square' [type=literal_error, input_value='Triangle', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error] invalid_value
+  build shape of an unknown kind ! ValidationError: 2 validation errors for Row
+shape.OptionalShape2.kind
+  Input should be 'Circle' [type=literal_error, input_value='Triangle', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+shape.OptionalShape3.kind
+  Input should be 'Square' [type=literal_error, input_value='Triangle', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 42] b'{"plain_shape":{"kind":"Square","side":2}}'
+  plain shape square = Row(shape=None, plain_shape=PlainShape(root=PlainShape3(kind='Square', side=2)), named_shape=None, mark=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  plain shape of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"plain_shape":{"kind":"Triangle"}}', truncated=False, cause=2 validation errors for Row
+plain_shape.PlainShape2.kind
+  Input should be 'Circle' [type=literal_error, input_value='Triangle', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+plain_shape.PlainShape3.kind
+  Input should be 'Square' [type=literal_error, input_value='Triangle', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error] invalid_value
+  build plain shape of an unknown kind ! ValidationError: 2 validation errors for Row
+plain_shape.PlainShape2.kind
+  Input should be 'Circle' [type=literal_error, input_value='Triangle', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+plain_shape.PlainShape3.kind
+  Input should be 'Square' [type=literal_error, input_value='Triangle', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 44] b'{"named_shape":{"name":"c","kind":"Circle"}}'
+  named shape circle = Row(shape=None, plain_shape=None, named_shape=NamedShape(root=NamedShape2(name='c', kind='Circle', radius=None)), mark=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 20] b'{"named_shape":null}'
+  named shape null = Row(shape=None, plain_shape=None, named_shape=None, mark=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  named shape of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"named_shape":{"kind":"Triangle","name":"t"}}', truncated=False, cause=2 validation errors for Row
+named_shape.NamedShape2.kind
+  Input should be 'Circle' [type=literal_error, input_value='Triangle', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+named_shape.NamedShape3.kind
+  Input should be 'Square' [type=literal_error, input_value='Triangle', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error] invalid_value
+  build named shape of an unknown kind ! ValidationError: 2 validation errors for Row
+named_shape.NamedShape2.kind
+  Input should be 'Circle' [type=literal_error, input_value='Triangle', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+named_shape.NamedShape3.kind
+  Input should be 'Square' [type=literal_error, input_value='Triangle', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 32] b'{"mark":{"type":"dot","size":1}}'
+  mark dot = Row(shape=None, plain_shape=None, named_shape=None, mark=OptionalMark(root=OptionalMark2(type='dot', size=1)))
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 35] b'{"mark":{"type":"line","length":2}}'
+  mark line = Row(shape=None, plain_shape=None, named_shape=None, mark=OptionalMark(root=OptionalMark3(type='line', length=2)))
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 13] b'{"mark":null}'
+  mark null = Row(shape=None, plain_shape=None, named_shape=None, mark=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  mark tagged by its schema name ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"mark":{"type":"Dot"}}', truncated=False, cause=2 validation errors for Row
+mark.OptionalMark2.type
+  Input should be 'dot' [type=literal_error, input_value='Dot', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+mark.OptionalMark3.type
+  Input should be 'line' [type=literal_error, input_value='Dot', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error] invalid_value
+  build mark tagged by its schema name ! ValidationError: 2 validation errors for Row
+mark.OptionalMark2.type
+  Input should be 'dot' [type=literal_error, input_value='Dot', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+mark.OptionalMark3.type
+  Input should be 'line' [type=literal_error, input_value='Dot', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error []
+  > POST https://api.example.com/shapes
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 28] b'{"kind":"Circle","radius":1}'
+  body circle = OptionalShape(root=OptionalShape2(kind='Circle', radius=1))
+  > POST https://api.example.com/shapes
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 26] b'{"kind":"Square","side":2}'
+  body square = OptionalShape(root=OptionalShape3(kind='Square', side=2))
+  > POST https://api.example.com/shapes
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 17] b'{"kind":"Circle"}'
+  body of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createShape', reason='invalid_value') [operation_id='createShape', body_bytes=b'{"kind":"Triangle"}', truncated=False, cause=2 validation errors for OptionalShape
+OptionalShape2.kind
+  Input should be 'Circle' [type=literal_error, input_value='Triangle', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+OptionalShape3.kind
+  Input should be 'Square' [type=literal_error, input_value='Triangle', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error] invalid_value
+  build body of an unknown kind ! ValidationError: 2 validation errors for OptionalShape
+OptionalShape2.kind
+  Input should be 'Circle' [type=literal_error, input_value='Triangle', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+OptionalShape3.kind
+  Input should be 'Square' [type=literal_error, input_value='Triangle', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error []
+# allof-nullable-discriminator dataclasses.dataclass
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 38] b'{"shape":{"kind":"Circle","radius":1}}'
+  shape circle = Row(shape=OptionalShape2(kind='Circle', radius=1), plain_shape=None, named_shape=None, mark=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 36] b'{"shape":{"kind":"Square","side":2}}'
+  shape square = Row(shape=OptionalShape3(kind='Square', side=2), plain_shape=None, named_shape=None, mark=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  shape null = Row(shape=None, plain_shape=None, named_shape=None, mark=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  no shape = Row(shape=None, plain_shape=None, named_shape=None, mark=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  shape of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"shape":{"kind":"Triangle"}}', truncated=False, cause=KeyError('Triangle')] invalid_value
+  build shape of an unknown kind ! KeyError: 'Triangle' []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 42] b'{"plain_shape":{"kind":"Square","side":2}}'
+  plain shape square = Row(shape=None, plain_shape=PlainShape3(kind='Square', side=2), named_shape=None, mark=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  plain shape of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"plain_shape":{"kind":"Triangle"}}', truncated=False, cause=KeyError('Triangle')] invalid_value
+  build plain shape of an unknown kind ! KeyError: 'Triangle' []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 44] b'{"named_shape":{"name":"c","kind":"Circle"}}'
+  named shape circle = Row(shape=None, plain_shape=None, named_shape=NamedShape2(name='c', kind='Circle', radius=None), mark=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  named shape null = Row(shape=None, plain_shape=None, named_shape=None, mark=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  named shape of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"named_shape":{"kind":"Triangle","name":"t"}}', truncated=False, cause=KeyError('Triangle')] invalid_value
+  build named shape of an unknown kind ! KeyError: 'Triangle' []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 32] b'{"mark":{"type":"dot","size":1}}'
+  mark dot = Row(shape=None, plain_shape=None, named_shape=None, mark=OptionalMark2(type='dot', size=1))
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 35] b'{"mark":{"type":"line","length":2}}'
+  mark line = Row(shape=None, plain_shape=None, named_shape=None, mark=OptionalMark3(type='line', length=2))
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  mark null = Row(shape=None, plain_shape=None, named_shape=None, mark=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  mark tagged by its schema name ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"mark":{"type":"Dot"}}', truncated=False, cause=KeyError('Dot')] invalid_value
+  build mark tagged by its schema name ! KeyError: 'Dot' []
+  > POST https://api.example.com/shapes
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 28] b'{"kind":"Circle","radius":1}'
+  body circle = OptionalShape2(kind='Circle', radius=1)
+  > POST https://api.example.com/shapes
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 26] b'{"kind":"Square","side":2}'
+  body square = OptionalShape3(kind='Square', side=2)
+  > POST https://api.example.com/shapes
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 17] b'{"kind":"Circle"}'
+  body of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createShape', reason='invalid_value') [operation_id='createShape', body_bytes=b'{"kind":"Triangle"}', truncated=False, cause=KeyError('Triangle')] invalid_value
+  build body of an unknown kind ! KeyError: 'Triangle' []
+# allof-nullable-discriminator typing.TypedDict
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 38] b'{"shape":{"kind":"Circle","radius":1}}'
+  shape circle = {'shape': {'kind': 'Circle', 'radius': 1}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 36] b'{"shape":{"kind":"Square","side":2}}'
+  shape square = {'shape': {'kind': 'Square', 'side': 2}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 14] b'{"shape":null}'
+  shape null = {'shape': None}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  no shape = {}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  shape of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"shape":{"kind":"Triangle"}}', truncated=False, cause=KeyError('Triangle')] invalid_value
+  build shape of an unknown kind ! KeyError: 'Triangle' []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 42] b'{"plain_shape":{"kind":"Square","side":2}}'
+  plain shape square = {'plain_shape': {'kind': 'Square', 'side': 2}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  plain shape of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"plain_shape":{"kind":"Triangle"}}', truncated=False, cause=KeyError('Triangle')] invalid_value
+  build plain shape of an unknown kind ! KeyError: 'Triangle' []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 44] b'{"named_shape":{"name":"c","kind":"Circle"}}'
+  named shape circle = {'named_shape': {'name': 'c', 'kind': 'Circle'}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 20] b'{"named_shape":null}'
+  named shape null = {'named_shape': None}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  named shape of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"named_shape":{"kind":"Triangle","name":"t"}}', truncated=False, cause=KeyError('Triangle')] invalid_value
+  build named shape of an unknown kind ! KeyError: 'Triangle' []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 32] b'{"mark":{"type":"dot","size":1}}'
+  mark dot = {'mark': {'type': 'dot', 'size': 1}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 35] b'{"mark":{"type":"line","length":2}}'
+  mark line = {'mark': {'type': 'line', 'length': 2}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 13] b'{"mark":null}'
+  mark null = {'mark': None}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  mark tagged by its schema name ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"mark":{"type":"Dot"}}', truncated=False, cause=KeyError('Dot')] invalid_value
+  build mark tagged by its schema name ! KeyError: 'Dot' []
+  > POST https://api.example.com/shapes
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 28] b'{"kind":"Circle","radius":1}'
+  body circle = {'kind': 'Circle', 'radius': 1}
+  > POST https://api.example.com/shapes
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 26] b'{"kind":"Square","side":2}'
+  body square = {'kind': 'Square', 'side': 2}
+  > POST https://api.example.com/shapes
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 17] b'{"kind":"Circle"}'
+  body of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createShape', reason='invalid_value') [operation_id='createShape', body_bytes=b'{"kind":"Triangle"}', truncated=False, cause=KeyError('Triangle')] invalid_value
+  build body of an unknown kind ! KeyError: 'Triangle' []

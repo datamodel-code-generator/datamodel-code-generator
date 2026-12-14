@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model",
+  "type": "object",
+  "required": ["stamps", "codes"],
+  "$defs": {
+    "Stamp": {"type": "string", "format": "date-time"},
+    "Code": {"type": "string"}
+  },
+  "properties": {
+    "stamps": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/Stamp"}], "maxLength": 40}},
+    "codes": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/Code"}], "maxLength": 5}}
+  }
+}

@@ -99,7 +99,7 @@ def list_pets(
 def create_pet(
     *,
     X_Trace: str | UNSET = UNSET,
-    body: models.Pet | Mapping[str, object],
+    body: models.Pet,
     media_type: Literal['application/json'] | None = None,
     response_media_type: Literal['application/json'] | None = None,
     options: RequestOptions | None = None,

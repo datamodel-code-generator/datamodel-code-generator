@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Any, Literal, overload
@@ -46,7 +45,7 @@ class DefaultResource:
     def send_rows(
         self,
         *,
-        body: models.Row | Mapping[str, object],
+        body: models.Row,
         text: UNSET = UNSET,
         labels: UNSET = UNSET,
         item: UNSET = UNSET,
@@ -79,7 +78,7 @@ class DefaultResource:
     def send_rows(
         self,
         *,
-        body: models.Row | Mapping[str, object] | UNSET = UNSET,
+        body: models.Row | UNSET = UNSET,
         text: str | None | UNSET = UNSET,
         labels: dict[str, str] | None | UNSET = UNSET,
         item: models.Item | None | UNSET = UNSET,
@@ -117,7 +116,7 @@ class DefaultWithResponse:
     def send_rows(
         self,
         *,
-        body: models.Row | Mapping[str, object],
+        body: models.Row,
         text: UNSET = UNSET,
         labels: UNSET = UNSET,
         item: UNSET = UNSET,
@@ -150,7 +149,7 @@ class DefaultWithResponse:
     def send_rows(
         self,
         *,
-        body: models.Row | Mapping[str, object] | UNSET = UNSET,
+        body: models.Row | UNSET = UNSET,
         text: str | None | UNSET = UNSET,
         labels: dict[str, str] | None | UNSET = UNSET,
         item: models.Item | None | UNSET = UNSET,
@@ -188,7 +187,7 @@ class DefaultWithRawResponse:
     def send_rows(
         self,
         *,
-        body: models.Row | Mapping[str, object],
+        body: models.Row,
         text: UNSET = UNSET,
         labels: UNSET = UNSET,
         item: UNSET = UNSET,
@@ -221,7 +220,7 @@ class DefaultWithRawResponse:
     def send_rows(
         self,
         *,
-        body: models.Row | Mapping[str, object] | UNSET = UNSET,
+        body: models.Row | UNSET = UNSET,
         text: str | None | UNSET = UNSET,
         labels: dict[str, str] | None | UNSET = UNSET,
         item: models.Item | None | UNSET = UNSET,
@@ -259,7 +258,7 @@ class DefaultWithStreamingResponse:
     def send_rows(
         self,
         *,
-        body: models.Row | Mapping[str, object],
+        body: models.Row,
         text: UNSET = UNSET,
         labels: UNSET = UNSET,
         item: UNSET = UNSET,
@@ -292,7 +291,7 @@ class DefaultWithStreamingResponse:
     def send_rows(
         self,
         *,
-        body: models.Row | Mapping[str, object] | UNSET = UNSET,
+        body: models.Row | UNSET = UNSET,
         text: str | None | UNSET = UNSET,
         labels: dict[str, str] | None | UNSET = UNSET,
         item: models.Item | None | UNSET = UNSET,

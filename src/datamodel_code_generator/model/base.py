@@ -166,6 +166,7 @@ from datamodel_code_generator.types import (
     _annotated_alias_value,
     _copy_data_type,
     _hint_null,
+    _hints_in_one_string,
     chain_as_tuple,
 )
 
@@ -233,6 +234,9 @@ default holds a member of, by the ``id`` of the type (``GenerationStore.record_d
 _BUILT_DEFAULT_KEY: Final = "_built_default"
 """The call that builds the dataclass of a field's object default as released, which the built-in renderer writes in
 place of the object (``GenerationStore.record_built_default``)."""
+_UNBUILT_DEFAULT_KEY: Final = "_unbuilt_default"
+"""Whether the runtime would build the models of a field's default without end, so the field keeps the JSON value and
+the runtime builds none of it (``GenerationStore.withdraw_default_build``)."""
 _HINT_ALIAS_VALUES_KEY: Final = "_hint_alias_values"
 """The values of the evaluated type aliases that the hint of a field writes in their place, by the ``id`` of the
 reference to the alias (``GenerationStore.record_hint_alias_values``)."""
@@ -1401,6 +1405,13 @@ class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
         """Check if this field has a default_factory."""
         return "default_factory" in self.extras
 
+    def runtime_build(self) -> _RuntimeBuild | None:
+        """Return how the runtime builds the models of the default when a call leaves the field out, None for none.
+
+        A model whose defaults ``build_default_values`` writes as the values that build them gives none: the values
+        written are what it builds.
+        """
+
     @property
     def fall_back_to_nullable(self) -> bool:
         """Check if optional fields should be nullable by default."""
@@ -1633,20 +1644,44 @@ def _holds_render_inputs(value: object) -> bool:
     return isinstance(value, _HOLDERS) and not isinstance(value, Reference)
 
 
+_IMPORT_CAST: Final = Import.from_full_path("typing.cast")
+"""``typing.cast``, which a written default calls to give its value the field's type (``_cast_text``)."""
+_UNBUILT_CAST: Final = Why(RuleId("D4.default.unbuilt-cast"))
+"""A default whose build ``build_default_values`` withdrew is written cast to the type (``_unbuilt_default``)."""
+
+
+def _cast_text(field: DataModelFieldBase, value: object) -> str:
+    """Return ``cast('<type hint>', <value>)``: the value as it is, which a type checker reads as the field's type.
+
+    A default the runtime validates or converts into the field's models (Pydantic's ``validate_default``) and a default
+    whose build ``build_default_values`` withdrew (``_unbuilt_default``) hold JSON objects where the type names models.
+    The string holds the field's hint as one forward reference, so the names in it are not quoted again
+    (``_hints_in_one_string``).
+    """
+    with _hints_in_one_string():
+        type_hint = field.type_hint
+    return call_text("cast", (represent_python_value(type_hint), represent_python_value(value)))
+
+
 @final
 @record(eq=False)
 class _ValueFactory:
     """The default factory of a mutable default: ``lambda: <value>``, or the type of an empty container.
 
     ``always_lambda`` writes the lambda for an empty or false value too (a field the class body leaves unbound).
+    ``cast_to`` is the field whose default ``build_default_values`` withdrew (``_unbuilt_default``): the lambda casts
+    the value to the field's type as the module finally writes it (``_cast_text``), an empty container too.
     """
 
     value: object
     always_lambda: bool = False
+    cast_to: DataModelFieldBase | None = None
 
     @override
     def __str__(self) -> str:
         """Return the factory as the field's call writes it."""
+        if self.cast_to is not None:
+            return f"lambda: {_cast_text(self.cast_to, self.value)}"
         if self.value or self.always_lambda:
             return f"lambda: {represent_python_value(self.value)}"
         return type(self.value).__name__
@@ -4327,6 +4362,14 @@ def _built_default(field: DataModelFieldBase) -> _BuiltModel | None:
     return field.__dict__.get(_BUILT_DEFAULT_KEY)
 
 
+def _unbuilt_default(field: DataModelFieldBase) -> bool:
+    """Return whether the runtime would build the models of a field's default without end, so it builds none of it.
+
+    False until ``build_default_values`` withdraws the build (``GenerationStore.withdraw_default_build``).
+    """
+    return field.__dict__.get(_UNBUILT_DEFAULT_KEY, False)
+
+
 @final
 class _Untaken:
     """The type of ``_UNTAKEN``."""
@@ -4338,9 +4381,10 @@ _UNTAKEN: Final = _Untaken()
 _ArrayValue: TypeAlias = "list[object] | tuple[object, ...] | set[object] | frozenset[object]"
 """A value a default of an array type holds: a JSON array, or a set ``--use-unique-items-as-set`` wrote."""
 
-_BuildRow: TypeAlias = Literal["every-depth", "legacy-defaults-build-only-the-field-model"]
+_BuildRow: TypeAlias = Literal["every-depth", "legacy-defaults-build-only-the-field-model", "runtime"]
 """How a default builds the dataclasses it holds: at every depth under ``--deserialize-default-values model``, or
-only where it is one object for the field's model (row ``legacy-defaults-build-only-the-field-model``)."""
+only where it is one object for the field's model (row ``legacy-defaults-build-only-the-field-model``); ``runtime``
+for what the runtime of a model builds of a default it validates or converts (``_RuntimeBuild``)."""
 
 
 @final
@@ -4410,6 +4454,19 @@ def _default_parts(value: object) -> Iterator[_BuiltModel | _MemberUse]:
                 pending.extend(current)
             case dict():
                 pending.extend(current.values())
+
+
+@final
+@record(eq=False)
+class _RuntimeBuild:
+    """How the runtime of a model builds the models a field's default holds when a call leaves the field out.
+
+    It reads the default with ``data_type``; an object for a model sets the fields its keys name, by the names Pydantic
+    reads in every config the generator writes (``validation-input``) or by the names the class encodes (``encoded``).
+    """
+
+    data_type: DataType
+    names: Literal["validation-input", "encoded"]
 
 
 def _built_sources(value: object) -> Iterator[DataModel]:

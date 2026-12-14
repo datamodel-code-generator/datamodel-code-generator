@@ -42,6 +42,7 @@ CAPABILITIES: dict[str, tuple[tuple[str, ...], str]] = {
     "symlinks": (("platform!=win32",), "Windows creates symlinks and hard links only with elevated privileges"),
     "linux": (("platform==linux",), "RLIMIT_DATA caps the memory of a run on Linux only"),
     "type-statements": (("python>=3.12",), "type statements and type parameter syntax (PEP 695) need Python 3.12"),
+    "lazy-imports": (("python>=3.15",), "lazy imports (PEP 810) need Python 3.15"),
     "fstring-nested-syntax": (("python>=3.12",), "a comment in an f-string's replacement field needs Python 3.12"),
     "sys-monitoring": (
         ("python>=3.12",),

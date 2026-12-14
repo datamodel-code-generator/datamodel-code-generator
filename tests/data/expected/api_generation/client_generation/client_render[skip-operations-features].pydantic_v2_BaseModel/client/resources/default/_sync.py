@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal
@@ -73,7 +72,7 @@ class DefaultResource:
     def post_kit(
         self,
         *,
-        body: models.Kit | Mapping[str, object] | UNSET = UNSET,
+        body: models.Kit | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> PostKitResponse:
@@ -128,7 +127,7 @@ class DefaultWithResponse:
     def post_kit(
         self,
         *,
-        body: models.Kit | Mapping[str, object] | UNSET = UNSET,
+        body: models.Kit | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> Response[PostKitResponse]:
@@ -183,7 +182,7 @@ class DefaultWithRawResponse:
     def post_kit(
         self,
         *,
-        body: models.Kit | Mapping[str, object] | UNSET = UNSET,
+        body: models.Kit | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> RawResponse:
@@ -238,7 +237,7 @@ class DefaultWithStreamingResponse:
     def post_kit(
         self,
         *,
-        body: models.Kit | Mapping[str, object] | UNSET = UNSET,
+        body: models.Kit | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> AbstractContextManager[RawResponse]:

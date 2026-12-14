@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from datetime import date
 from typing import Final, Literal
 
@@ -22,7 +21,7 @@ class Operation0Arguments(TypedDict):
     """The keyword arguments of one signature of create_pet."""
 
     tag: NotRequired[str | UNSET]
-    body: models.NewPet | Mapping[str, object]
+    body: models.NewPet
     name: NotRequired[UNSET]
     kind: NotRequired[UNSET]
     pet_tag: NotRequired[UNSET]
@@ -86,7 +85,7 @@ class Operation0Arguments4(TypedDict):
     """The keyword arguments of one signature of create_pet."""
 
     tag: NotRequired[str | UNSET]
-    body: NotRequired[models.NewPet | Mapping[str, object] | models.PetForm | UNSET]
+    body: NotRequired[models.NewPet | models.PetForm | UNSET]
     name: NotRequired[str | UNSET]
     kind: NotRequired[models.Kind | UNSET]
     pet_tag: NotRequired[str | None | UNSET]
@@ -104,7 +103,7 @@ class Operation1Arguments(TypedDict):
     """The keyword arguments of one signature of update_pet."""
 
     petId: int
-    body: models.PetPatch | Mapping[str, object]
+    body: models.PetPatch
     name: NotRequired[UNSET]
     tag: NotRequired[UNSET]
     media_type: NotRequired[Literal['application/json'] | None]
@@ -148,7 +147,7 @@ class Operation1Arguments4(TypedDict):
     """The keyword arguments of one signature of update_pet."""
 
     petId: int
-    body: NotRequired[models.PetPatch | Mapping[str, object] | UNSET]
+    body: NotRequired[models.PetPatch | UNSET]
     name: NotRequired[str | UNSET]
     tag: NotRequired[str | None | UNSET]
     media_type: NotRequired[Literal['application/json'] | None]
@@ -159,7 +158,7 @@ class Operation2Arguments(TypedDict):
     """The keyword arguments of one signature of log_visit."""
 
     petId: int
-    body: models.Visit | Mapping[str, object]
+    body: models.Visit
     note: NotRequired[UNSET]
     visit_options: NotRequired[UNSET]
     media_type: Literal['application/json']
@@ -192,7 +191,7 @@ class Operation2Arguments3(TypedDict):
     """The keyword arguments of one signature of log_visit."""
 
     petId: int
-    body: NotRequired[models.Visit | Mapping[str, object] | str | UNSET]
+    body: NotRequired[models.Visit | str | UNSET]
     note: NotRequired[str | UNSET]
     visit_options: NotRequired[list[str] | UNSET]
     media_type: NotRequired[Literal['application/json', 'text/plain'] | None]
@@ -203,7 +202,7 @@ class Operation3Arguments(TypedDict):
     """The keyword arguments of one signature of set_owner."""
 
     petId: int
-    body: NotRequired[models.Owner | Mapping[str, object] | UNSET]
+    body: NotRequired[models.Owner | UNSET]
     media_type: NotRequired[Literal['application/json'] | None]
     options: NotRequired[RequestOptions | None]
 
@@ -211,7 +210,7 @@ class Operation3Arguments(TypedDict):
 class Operation4Arguments(TypedDict):
     """The keyword arguments of one signature of create_owner."""
 
-    body: models.OwnersPostRequest | Mapping[str, object]
+    body: models.OwnersPostRequest
     email: NotRequired[UNSET]
     nickName: NotRequired[UNSET]
     media_type: NotRequired[Literal['application/json'] | None]
@@ -231,7 +230,7 @@ class Operation4Arguments1(TypedDict):
 class Operation4Arguments2(TypedDict):
     """The keyword arguments of one signature of create_owner."""
 
-    body: NotRequired[models.OwnersPostRequest | Mapping[str, object] | UNSET]
+    body: NotRequired[models.OwnersPostRequest | UNSET]
     email: NotRequired[str | UNSET]
     nickName: NotRequired[str | UNSET]
     media_type: NotRequired[Literal['application/json'] | None]
@@ -242,7 +241,7 @@ class Operation5Arguments(TypedDict):
     """The keyword arguments of one signature of put_labels."""
 
     petId: int
-    body: models.Labels | Mapping[str, object]
+    body: models.Labels
     size: NotRequired[UNSET]
     media_type: NotRequired[Literal['application/json'] | None]
     options: NotRequired[RequestOptions | None]
@@ -262,7 +261,7 @@ class Operation5Arguments2(TypedDict):
     """The keyword arguments of one signature of put_labels."""
 
     petId: int
-    body: NotRequired[models.Labels | Mapping[str, object] | UNSET]
+    body: NotRequired[models.Labels | UNSET]
     size: NotRequired[str | UNSET]
     media_type: NotRequired[Literal['application/json'] | None]
     options: NotRequired[RequestOptions | None]
@@ -290,7 +289,7 @@ class Operation7Arguments(TypedDict):
     """The keyword arguments of one signature of replace_pet."""
 
     petId: int
-    body: models.Pet | Mapping[str, object]
+    body: models.Pet
     name: NotRequired[UNSET]
     tag: NotRequired[UNSET]
     media_type: NotRequired[Literal['application/json'] | None]
@@ -312,7 +311,7 @@ class Operation7Arguments2(TypedDict):
     """The keyword arguments of one signature of replace_pet."""
 
     petId: int
-    body: NotRequired[models.Pet | Mapping[str, object] | UNSET]
+    body: NotRequired[models.Pet | UNSET]
     name: NotRequired[str | UNSET]
     tag: NotRequired[str | None | UNSET]
     media_type: NotRequired[Literal['application/json'] | None]

@@ -5,3 +5,6 @@ extension_strings
 string_unions
 strings_with_none
 nested_strings
+numbers_with_none
+short_with_none
+union_with_none

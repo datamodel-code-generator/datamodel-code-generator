@@ -81,7 +81,7 @@ The `with_response`, `with_raw_response`, and `with_streaming_response` attribut
 def subscribe(
     *,
     dry_run: bool | UNSET = UNSET,
-    body: models.Subscription | Mapping[str, object],
+    body: models.Subscription,
     media_type: Literal['application/json'] | None = None,
     options: RequestOptions | None = None,
 ) -> SubscribeResponse: ...

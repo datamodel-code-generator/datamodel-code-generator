@@ -26,7 +26,9 @@ Legacy rows, each named by the function that decides it:
 * ``legacy-anyurl-keeps-string-keywords`` (``declared_string_keywords_taken``; the constraint decision after the field's
   final type removes it with the render-time drop): a type that names ``AnyUrl`` takes every keyword a declared string
   holds, and the Pydantic outputs leave out every constraint of a field whose type holds it outside a container when
-  they write the field, with a warning.
+  they write the field, with a warning. A reference site adds to a field whose value is an alias of ``AnyUrl`` only the
+  keywords of the type table (``DataTypeManager.constraint_keywords``), with the warning; the field keeps the string
+  keywords it holds as its own (``types._field_constraint_keywords``).
 * ``legacy-format-types-drop-string-keywords`` (``format_keyword_form``): without
   ``--keep-string-keywords-beside-formats`` a Pydantic string whose format is written as a class that is no ``constr``
   (``AnyUrl``, ``EmailStr``, ``Base64Str``) is written without the string keywords beside it, unless
@@ -406,7 +408,9 @@ class OutputKeywords:
     ``regex_engines`` are the engines the models compile a ``pattern`` on (``_regex_syntax.read_pattern``): none for
     the standard-library outputs, Python's ``re`` for msgspec, and Rust beside it for Pydantic. ``format_keyword_forms``
     maps a mapped type (a ``types.py:Types`` name) written as a class that is no ``con*`` call to how the output keeps
-    the string keywords beside it (``format_keyword_form``).
+    the string keywords beside it (``format_keyword_form``). ``lists_standard_types`` tells that ``type_keywords``
+    lists every standard-library type the output's constraint call takes keywords on, so that call takes none on an
+    unlisted one, as on a known type (msgspec's ``Meta``).
 
     The number rows say which values the output writes: ``int_values`` is the range of the ints it takes as a number
     constraint, an ``Enum`` or ``Literal`` value or a tag (None when it takes every int), and
@@ -427,6 +431,7 @@ class OutputKeywords:
     drops_non_finite_bounds: bool
     refused_literal_types: tuple[type, ...]
     regex_engines: frozenset[str] = frozenset()
+    lists_standard_types: bool = False
     format_keyword_forms: Mapping[str, FormatKeywordForm] = field(default_factory=lambda: MappingProxyType({}))
 
 
@@ -473,6 +478,7 @@ MSGSPEC_OUTPUT: Final = replace(
     drops_non_finite_bounds=True,
     refused_literal_types=(float, bytes),
     regex_engines=frozenset({"python"}),
+    lists_standard_types=True,
 )
 """The rows of the msgspec type manager, as the msgspec type table lists what ``msgspec.Meta`` checks."""
 
@@ -577,7 +583,9 @@ def declared_string_keywords_taken(taken: frozenset[str], type_paths: Iterable[s
     the render-time drop): a type that names ``AnyUrl`` takes them all, as in every release, so the root-model and
     collapsing decisions see them; the Pydantic outputs leave every constraint out of a field whose type holds
     ``AnyUrl`` outside a container when they write it, with a warning, though Pydantic checks ``maxLength`` on it, and
-    ``minLength`` from 2.10 on.
+    ``minLength`` from 2.10 on. They are the keywords a field takes as its own (``types._field_constraint_keywords``); a
+    reference site adds only those of the type table to a field whose value is an alias of ``AnyUrl``, and the field is
+    generated without the others, with a warning.
     """
     return taken | STRING_KEYWORDS if _STRING_KEYWORDS_KEPT_TYPE in type_paths else taken
 

@@ -49,10 +49,22 @@ def _client_files(root: Path) -> dict[tuple[str, ...], str]:
 
 
 @pytest.mark.parametrize(
-    "case", ["input-cycle-dict", "input-cycle-list", "input-cycle-mutual", "input-cycle-reference", "input-aliases"]
+    "case",
+    [
+        "input-cycle-dict",
+        "input-cycle-list",
+        "input-cycle-mutual",
+        "input-cycle-reference",
+        "input-aliases",
+        "collapsed-discriminator-unjoinable",
+        "distributed-discriminator-unjoinable",
+    ],
 )
 def test_client_input(case: str, tmp_path: Path) -> None:
-    """Accept cyclic input the loader keeps, which nothing traverses, and shared aliases."""
+    """Accept cyclic input the loader keeps, which nothing traverses, and shared aliases.
+
+    Refuse a union of models that no one discriminator tells apart, as a converter needs one.
+    """
     assert_output(client_input_report(case, tmp_path))
 
 
@@ -315,6 +327,12 @@ def test_client_input(case: str, tmp_path: Path) -> None:
         "tools-mcp-patterns",
         "tools-mcp-patterns-fields",
         "bound-text-import-overrides",
+        "collapsed-nullable-discriminator",
+        "nested-nullable-discriminator",
+        "nullable-discriminator-30",
+        "allof-nullable-discriminator",
+        "allof-nullable-discriminator-collapsed",
+        "allof-expanded-discriminator",
     ],
 )
 def test_client_render(case: str, tmp_path: Path) -> None:
@@ -422,19 +440,6 @@ def test_client_protocols(case: str, tmp_path: Path) -> None:
             assert_generated_modules_output(
                 {parts: content for parts, content in rendered[backend].items() if parts[0] != "client"}, name=backend
             )
-
-
-def test_body_mapping_surfaces(tmp_path: Path) -> None:
-    """Take a JSON object body as its model or the JSON object it sends, keeping the type of every other body.
-
-    A form body, an array, a string, a mapping of strings and a union keep theirs, and so does a TypedDict body, which
-    is a mapping itself.
-    """
-    report, rendered = client_render("body-mappings", tmp_path)
-    assert_output(report)
-    for backend in BACKENDS:
-        if backend in rendered:
-            assert_generated_modules_output(rendered[backend], name=backend)
 
 
 def test_event_stream_schema_declared_helper_wins(tmp_path: Path) -> None:

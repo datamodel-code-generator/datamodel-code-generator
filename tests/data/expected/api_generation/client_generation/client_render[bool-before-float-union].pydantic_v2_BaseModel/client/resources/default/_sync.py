@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal, overload
@@ -49,7 +48,7 @@ class DefaultResource:
         level: bool | float | str | UNSET = UNSET,
         scale: bool | float | UNSET = UNSET,
         setting: bool | float | str | None | UNSET = UNSET,
-        body: models.Reading | Mapping[str, object],
+        body: models.Reading,
         value: UNSET = UNSET,
         level_1: UNSET = UNSET,
         scale_1: UNSET = UNSET,
@@ -99,7 +98,7 @@ class DefaultResource:
         level: bool | float | str | UNSET = UNSET,
         scale: bool | float | UNSET = UNSET,
         setting: bool | float | str | None | UNSET = UNSET,
-        body: models.Reading | Mapping[str, object] | UNSET = UNSET,
+        body: models.Reading | UNSET = UNSET,
         value: bool | float | UNSET = UNSET,
         level_1: bool | float | str | UNSET = UNSET,
         scale_1: bool | float | UNSET = UNSET,
@@ -138,7 +137,7 @@ class DefaultWithResponse:
         level: bool | float | str | UNSET = UNSET,
         scale: bool | float | UNSET = UNSET,
         setting: bool | float | str | None | UNSET = UNSET,
-        body: models.Reading | Mapping[str, object],
+        body: models.Reading,
         value: UNSET = UNSET,
         level_1: UNSET = UNSET,
         scale_1: UNSET = UNSET,
@@ -188,7 +187,7 @@ class DefaultWithResponse:
         level: bool | float | str | UNSET = UNSET,
         scale: bool | float | UNSET = UNSET,
         setting: bool | float | str | None | UNSET = UNSET,
-        body: models.Reading | Mapping[str, object] | UNSET = UNSET,
+        body: models.Reading | UNSET = UNSET,
         value: bool | float | UNSET = UNSET,
         level_1: bool | float | str | UNSET = UNSET,
         scale_1: bool | float | UNSET = UNSET,
@@ -227,7 +226,7 @@ class DefaultWithRawResponse:
         level: bool | float | str | UNSET = UNSET,
         scale: bool | float | UNSET = UNSET,
         setting: bool | float | str | None | UNSET = UNSET,
-        body: models.Reading | Mapping[str, object],
+        body: models.Reading,
         value: UNSET = UNSET,
         level_1: UNSET = UNSET,
         scale_1: UNSET = UNSET,
@@ -277,7 +276,7 @@ class DefaultWithRawResponse:
         level: bool | float | str | UNSET = UNSET,
         scale: bool | float | UNSET = UNSET,
         setting: bool | float | str | None | UNSET = UNSET,
-        body: models.Reading | Mapping[str, object] | UNSET = UNSET,
+        body: models.Reading | UNSET = UNSET,
         value: bool | float | UNSET = UNSET,
         level_1: bool | float | str | UNSET = UNSET,
         scale_1: bool | float | UNSET = UNSET,
@@ -316,7 +315,7 @@ class DefaultWithStreamingResponse:
         level: bool | float | str | UNSET = UNSET,
         scale: bool | float | UNSET = UNSET,
         setting: bool | float | str | None | UNSET = UNSET,
-        body: models.Reading | Mapping[str, object],
+        body: models.Reading,
         value: UNSET = UNSET,
         level_1: UNSET = UNSET,
         scale_1: UNSET = UNSET,
@@ -366,7 +365,7 @@ class DefaultWithStreamingResponse:
         level: bool | float | str | UNSET = UNSET,
         scale: bool | float | UNSET = UNSET,
         setting: bool | float | str | None | UNSET = UNSET,
-        body: models.Reading | Mapping[str, object] | UNSET = UNSET,
+        body: models.Reading | UNSET = UNSET,
         value: bool | float | UNSET = UNSET,
         level_1: bool | float | str | UNSET = UNSET,
         scale_1: bool | float | UNSET = UNSET,

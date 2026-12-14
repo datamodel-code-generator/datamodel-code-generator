@@ -371,7 +371,6 @@ overrides it for that operation.
 
     from __future__ import annotations
 
-    from collections.abc import Mapping
     from contextlib import AbstractContextManager
     from functools import cached_property
     from typing import Literal, overload
@@ -430,7 +429,7 @@ overrides it for that operation.
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             name: UNSET = UNSET,
             tag: UNSET = UNSET,
             media_type: Literal['application/json'] | None = None,
@@ -451,7 +450,7 @@ overrides it for that operation.
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object] | UNSET = UNSET,
+            body: models.NewPet | UNSET = UNSET,
             name: str | UNSET = UNSET,
             tag: str | UNSET = UNSET,
             media_type: Literal['application/json'] | None = None,
@@ -502,7 +501,7 @@ overrides it for that operation.
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             name: UNSET = UNSET,
             tag: UNSET = UNSET,
             media_type: Literal['application/json'] | None = None,
@@ -523,7 +522,7 @@ overrides it for that operation.
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object] | UNSET = UNSET,
+            body: models.NewPet | UNSET = UNSET,
             name: str | UNSET = UNSET,
             tag: str | UNSET = UNSET,
             media_type: Literal['application/json'] | None = None,
@@ -574,7 +573,7 @@ overrides it for that operation.
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             name: UNSET = UNSET,
             tag: UNSET = UNSET,
             media_type: Literal['application/json'] | None = None,
@@ -595,7 +594,7 @@ overrides it for that operation.
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object] | UNSET = UNSET,
+            body: models.NewPet | UNSET = UNSET,
             name: str | UNSET = UNSET,
             tag: str | UNSET = UNSET,
             media_type: Literal['application/json'] | None = None,
@@ -646,7 +645,7 @@ overrides it for that operation.
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             name: UNSET = UNSET,
             tag: UNSET = UNSET,
             media_type: Literal['application/json'] | None = None,
@@ -667,7 +666,7 @@ overrides it for that operation.
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object] | UNSET = UNSET,
+            body: models.NewPet | UNSET = UNSET,
             name: str | UNSET = UNSET,
             tag: str | UNSET = UNSET,
             media_type: Literal['application/json'] | None = None,
@@ -1000,10 +999,7 @@ servers keep them.
         body=RequestBody(
             media=(
                 BodyMedia(
-                    media_type='application/json',
-                    kind='json',
-                    mapping=True,
-                    codec=model_bindings.codec_3,
+                    media_type='application/json', kind='json', codec=model_bindings.codec_3
                 ),
             ),
             default='application/json',
@@ -1117,7 +1113,6 @@ generates.
 
     from __future__ import annotations
 
-    from collections.abc import Mapping
     from contextlib import AbstractContextManager
     from functools import cached_property
     from typing import Literal
@@ -1175,7 +1170,7 @@ generates.
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
@@ -1222,7 +1217,7 @@ generates.
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
@@ -1269,7 +1264,7 @@ generates.
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
@@ -1316,7 +1311,7 @@ generates.
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
@@ -1449,7 +1444,6 @@ such as `{"application/json": {"petName": "pet_name"}}`), and `runtime`: `reques
 
     from __future__ import annotations
 
-    from collections.abc import Mapping
     from contextlib import AbstractContextManager
     from functools import cached_property
     from typing import Literal
@@ -1507,7 +1501,7 @@ such as `{"application/json": {"petName": "pet_name"}}`), and `runtime`: `reques
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
@@ -1554,7 +1548,7 @@ such as `{"application/json": {"petName": "pet_name"}}`), and `runtime`: `reques
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
@@ -1601,7 +1595,7 @@ such as `{"application/json": {"petName": "pet_name"}}`), and `runtime`: `reques
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
@@ -1648,7 +1642,7 @@ such as `{"application/json": {"petName": "pet_name"}}`), and `runtime`: `reques
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
@@ -1772,7 +1766,6 @@ directory, and the `client-output` key of pyproject.toml is relative to the pypr
 
     from __future__ import annotations
 
-    from collections.abc import Mapping
     from contextlib import AbstractContextManager
     from functools import cached_property
     from typing import Literal
@@ -1830,7 +1823,7 @@ directory, and the `client-output` key of pyproject.toml is relative to the pypr
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
@@ -1877,7 +1870,7 @@ directory, and the `client-output` key of pyproject.toml is relative to the pypr
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
@@ -1924,7 +1917,7 @@ directory, and the `client-output` key of pyproject.toml is relative to the pypr
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
@@ -1971,7 +1964,7 @@ directory, and the `client-output` key of pyproject.toml is relative to the pypr
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
@@ -2094,7 +2087,6 @@ generation prints name the package by it; the package imports its own modules re
 
     from __future__ import annotations
 
-    from collections.abc import Mapping
     from contextlib import AbstractContextManager
     from functools import cached_property
     from typing import Literal
@@ -2152,7 +2144,7 @@ generation prints name the package by it; the package imports its own modules re
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
@@ -2199,7 +2191,7 @@ generation prints name the package by it; the package imports its own modules re
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
@@ -2246,7 +2238,7 @@ generation prints name the package by it; the package imports its own modules re
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
@@ -2293,7 +2285,7 @@ generation prints name the package by it; the package imports its own modules re
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
@@ -2652,7 +2644,6 @@ pyproject.toml, `client-resource-names` is a table, and a command-line value rep
 
     from __future__ import annotations
 
-    from collections.abc import Mapping
     from contextlib import AbstractContextManager
     from functools import cached_property
     from typing import Literal
@@ -2710,7 +2701,7 @@ pyproject.toml, `client-resource-names` is a table, and a command-line value rep
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
@@ -2757,7 +2748,7 @@ pyproject.toml, `client-resource-names` is a table, and a command-line value rep
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
@@ -2804,7 +2795,7 @@ pyproject.toml, `client-resource-names` is a table, and a command-line value rep
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
@@ -2851,7 +2842,7 @@ pyproject.toml, `client-resource-names` is a table, and a command-line value rep
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
@@ -3030,10 +3021,7 @@ against the document's URL when it is read from one.
         body=RequestBody(
             media=(
                 BodyMedia(
-                    media_type='application/json',
-                    kind='json',
-                    mapping=True,
-                    codec=model_bindings.codec_3,
+                    media_type='application/json', kind='json', codec=model_bindings.codec_3
                 ),
             ),
             default='application/json',
@@ -3755,7 +3743,6 @@ or later. Like every client setting, it can also be set in `[tool.datamodel-code
 
     from __future__ import annotations
 
-    from collections.abc import Mapping
     from contextlib import AbstractContextManager
     from functools import cached_property
     from typing import Literal
@@ -3813,7 +3800,7 @@ or later. Like every client setting, it can also be set in `[tool.datamodel-code
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
@@ -3860,7 +3847,7 @@ or later. Like every client setting, it can also be set in `[tool.datamodel-code
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
@@ -3907,7 +3894,7 @@ or later. Like every client setting, it can also be set in `[tool.datamodel-code
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,
@@ -3954,7 +3941,7 @@ or later. Like every client setting, it can also be set in `[tool.datamodel-code
         def create_pet(
             self,
             *,
-            body: models.NewPet | Mapping[str, object],
+            body: models.NewPet,
             media_type: Literal['application/json'] | None = None,
             response_media_type: Literal['application/json'] | None = None,
             options: RequestOptions | None = None,

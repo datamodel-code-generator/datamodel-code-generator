@@ -19,7 +19,14 @@ if TYPE_CHECKING:
 
     from datamodel_code_generator.types import DataType
 
-__all__ = ["MSGSPEC_STR_LIKE_TYPES", "STR", "merged_str_like_union_message", "msgspec_str_like_leaf"]
+__all__ = [
+    "MSGSPEC_DECODED_STANDARD_CLASSES",
+    "MSGSPEC_STR_LIKE_TYPES",
+    "STR",
+    "merged_str_like_union_message",
+    "msgspec_custom_class",
+    "msgspec_str_like_leaf",
+]
 
 MSGSPEC_STR_LIKE_TYPES: Final[frozenset[str]] = frozenset({
     "bytes",
@@ -32,6 +39,21 @@ MSGSPEC_STR_LIKE_TYPES: Final[frozenset[str]] = frozenset({
     "Decimal",
 })
 """The types besides ``str`` that msgspec decodes from a JSON string, of which a union holds at most one."""
+
+MSGSPEC_DECODED_STANDARD_CLASSES: Final[frozenset[str]] = frozenset({
+    "datetime.datetime",
+    "datetime.date",
+    "datetime.time",
+    "datetime.timedelta",
+    "uuid.UUID",
+    "decimal.Decimal",
+    "collections.abc.Mapping",
+    "collections.abc.MutableMapping",
+})
+"""The standard-library classes in a module that msgspec decodes, by the path that classifies them."""
+
+_UNCOUNTED_MODULES: Final[frozenset[str]] = frozenset({"typing", "typing_extensions", "enum"})
+"""The modules whose names are forms msgspec reads (``Any``, ``Mapping``) or Enum classes, which it decodes."""
 
 STR: Final = "str"
 """The builtin str, which the str values of a ``Literal`` count as."""
@@ -48,6 +70,18 @@ def msgspec_str_like_leaf(leaf: DataType) -> str | None:
     else:
         counted = leaf.type if leaf.type == STR or leaf.type in MSGSPEC_STR_LIKE_TYPES else None
     return None if leaf.data_types or leaf.enum_member_literals else counted
+
+
+def msgspec_custom_class(path: str, *, known: bool) -> bool:
+    """Return whether msgspec has no decoder for the class at a classifying path, so a union holds it only beside None.
+
+    Such a class is one the generator knows (``known``) in a module other than typing and enum, outside
+    ``MSGSPEC_DECODED_STANDARD_CLASSES``: ``Path``, the ``ipaddress`` classes, ``OrderedDict``, ``deque`` and
+    the other collections, ``re.Pattern``. A class the generator does not know (a user's class, ``Fraction``,
+    ``Logger``) counts as none: a NewType or an alias of a type msgspec decodes is one too.
+    """
+    module, dot, _ = path.partition(".")
+    return known and bool(dot) and module not in _UNCOUNTED_MODULES and path not in MSGSPEC_DECODED_STANDARD_CLASSES
 
 
 def merged_str_like_union_message(name: str, members: Sequence[str]) -> str:
