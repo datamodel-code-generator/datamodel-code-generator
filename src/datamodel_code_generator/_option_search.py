@@ -2,8 +2,7 @@
 
 This module joins the four homes of an option, each of which stays the home of its own facts and is only read here:
 the option table and the argparse action built from its row, the documentation row (``CLI_OPTION_META``) with its
-relations, the dated preset groups and the recommender's registry. It also holds the one rule that a field the dated
-standard presets set in every context needs no registry entry (``preset_decided_fields``).
+relations, the dated preset groups and the recommender's registry.
 
 Only the command and the scripts that print an option import it, as it loads the presets and the recommender's rules;
 the JSON payload of its items is a command output payload of ``_structured_output``.
@@ -123,27 +122,11 @@ def _group_item(group: PresetOptionGroup, field: str) -> PresetGroupItem:
     )
 
 
-@cache
-def preset_decided_fields() -> frozenset[str]:
-    """Return the config fields a dated standard preset sets in every context; they need no registry entry.
-
-    The recommendation starts from a dated preset, so the preset decides such a field.
-    """
-    return frozenset(
-        item.field_name
-        for info in get_preset_infos()
-        if info.name.value.startswith("standard-")
-        for group in info.option_groups
-        if not (group.input_file_types or group.output_model_types or group.requires_python_strenum)
-        for item in group.config.items()
-    )
-
-
 def recommender_decision(dest: str) -> RecommenderDecision:
     """Return what the recommender's registry says of a field; one without an entry is decided by the presets.
 
-    ``test_every_option_is_registered_with_the_recommender`` fails for a field that has no entry and that the presets
-    do not decide (``preset_decided_fields``).
+    ``test_every_option_is_registered_with_the_recommender`` fails for a field that has no entry and that no dated
+    standard preset sets in every context.
     """
     entry = load_rules().data.options.get(dest)
     if entry is None:

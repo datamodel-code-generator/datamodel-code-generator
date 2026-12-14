@@ -4369,21 +4369,19 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
         decision=(
             "how an option of the command line is found and described: the item of each option (its flags, "
             "documentation row, relations, `pyproject.toml` key, the dated presets that set it and the recommender's "
-            "decision), the query rules and the text and JSON items of `--search-options`, and the fields the dated "
-            "presets decide without a recommender registry entry"
+            "decision), the query rules and the text and JSON items of `--search-options`"
         ),
         homes=(
             Home("_option_search.py", "option_records"),
             Home("_option_search.py", "preset_participation"),
             Home("_option_search.py", "recommender_decision"),
-            Home("_option_search.py", "preset_decided_fields"),
             Home("_option_search.py", "search_options"),
             Home("_option_search.py", "render_option_search"),
             Home("_option_search.py", "label_lines"),
         ),
         core=(
-            "`_option_search.py`: `option_records`, `preset_participation`, `recommender_decision`, "
-            "`preset_decided_fields`, `search_options`, `render_option_search`, `label_lines`"
+            "`_option_search.py`: `option_records`, `preset_participation`, `recommender_decision`, `search_options`, "
+            "`render_option_search`, `label_lines`"
         ),
         callers=(Caller("__main__.py", "_print_option_search"),),
     ),

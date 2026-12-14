@@ -6,8 +6,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from datamodel_code_generator._option_search import option_records, search_options
-from datamodel_code_generator.arguments import arg_parser
+from datamodel_code_generator.cli_options import get_all_argparse_options
 from tests.conftest import assert_output
 from tests.main.conftest import run_main_with_args, run_main_with_system_exit
 
@@ -109,15 +108,11 @@ def test_search_options_reads_no_project(
     )
 
 
-def test_every_flag_finds_its_own_option() -> None:
-    """Every flag of the command line finds exactly the option it belongs to."""
-    records = option_records(arg_parser)
-    assert_output(
-        "\n".join(
-            flag
-            for record in records
-            for flag in record.flags
-            if [found.flags for found in search_options(flag, records)] != [record.flags]
-        )
-        or "none"
-    )
+def test_every_flag_finds_its_own_option(capsys: pytest.CaptureFixture[str]) -> None:
+    """Every flag of the command line finds one option, the one whose flags hold it."""
+    missed = []
+    for flag in sorted(get_all_argparse_options()):
+        run_main_with_args([f"--search-options={flag}"])
+        blocks = capsys.readouterr().out.rstrip("\n").split("\n\n")
+        missed += [] if len(blocks) == 1 and flag in blocks[0].partition("\n")[0].split(", ") else [flag]
+    assert_output("\n".join(missed) or "none")

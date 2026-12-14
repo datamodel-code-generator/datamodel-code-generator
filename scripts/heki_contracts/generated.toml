@@ -754,8 +754,8 @@ targets = ["datamodel_code_generator._option_rules.enable_implied_options", "dat
 allowed-callers = ["datamodel_code_generator._cli_config:*", "datamodel_code_generator._option_rules:*", "datamodel_code_generator._option_stages:*", "datamodel_code_generator.base_config:*", "datamodel_code_generator.model:*", "datamodel_code_generator.parser.jsonschema:*", "datamodel_code_generator.preset:*"]
 
 [[call-owners]]
-name = "home:_option_search.py:label_lines +6"
-targets = ["datamodel_code_generator._option_search.label_lines", "datamodel_code_generator._option_search.option_records", "datamodel_code_generator._option_search.preset_decided_fields", "datamodel_code_generator._option_search.preset_participation", "datamodel_code_generator._option_search.recommender_decision", "datamodel_code_generator._option_search.render_option_search", "datamodel_code_generator._option_search.search_options"]
+name = "home:_option_search.py:label_lines +5"
+targets = ["datamodel_code_generator._option_search.label_lines", "datamodel_code_generator._option_search.option_records", "datamodel_code_generator._option_search.preset_participation", "datamodel_code_generator._option_search.recommender_decision", "datamodel_code_generator._option_search.render_option_search", "datamodel_code_generator._option_search.search_options"]
 allowed-callers = ["datamodel_code_generator.__main__:_print_option_search{,.*}", "datamodel_code_generator._option_search:*"]
 
 [[call-owners]]
