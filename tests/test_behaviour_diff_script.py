@@ -870,7 +870,7 @@ def test_place(case: str) -> None:
     allowlist = Allowlist("0.86.0", entries, skips)
     run = behaviour_diff.place(PLACE_CELLS, opt_ins, allowlist, "0.86.0", selectors)
 
-    def nodes(placed: dict[int, behaviour_diff.Node]) -> dict[int, dict[str, Any]]:
+    def nodes(placed: dict[int, behaviour_diff.Node]) -> dict[int, dict[str, object]]:
         return {
             index: {"judge": node.judge(3), "covered": [cell.run_label for cell in node.covered]}
             for index, node in placed.items()
