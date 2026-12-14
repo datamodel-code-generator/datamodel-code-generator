@@ -133,6 +133,7 @@ _NON_GENERATION_CLI_OPTIONS = frozenset({
     "--list-experimental",
     "--output-format",
     "--output-format-json-schema",
+    "--search-options",
     "--version",
     "--watch",
 })

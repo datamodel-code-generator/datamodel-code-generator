@@ -31,12 +31,15 @@ a final `datamodel-codegen` command.
 
 1. Inspect the user's goal and the input schema when it is available.
 2. Start from any options the user or existing project already selected.
-3. Run `datamodel-codegen [known options] --generate-prompt "<goal>"`. When the input
+3. To check one option's spelling, choices, relations, dated presets and recommender
+   decision, run `datamodel-codegen --search-options="<flag or words>"` (experimental;
+   add `--output-format json` for JSON items) instead of reading `--help`.
+4. Run `datamodel-codegen [known options] --generate-prompt "<goal>"`. When the input
    schema is available, add `--recommend-options` (experimental) so the prompt includes
    the schema analysis and the recommended command to start from.
-4. Preserve current options unless they conflict with the goal or another option.
-5. Choose the minimal additional options needed for the requested output.
-6. Return the final CLI command, reasons for each non-obvious option, rejected
+5. Preserve current options unless they conflict with the goal or another option.
+6. Choose the minimal additional options needed for the requested output.
+7. Return the final CLI command, reasons for each non-obvious option, rejected
    alternatives, and a verification command.
 
 Use current options in the prompt command so the generated prompt reflects the
@@ -73,6 +76,11 @@ datamodel-codegen --generate-prompt "How do I generate strict Pydantic v2 models
 The JSON payload includes the user question, current options, options grouped by
 category, full option metadata from argparse, and help text without ANSI color
 codes.
+
+`--search-options="<flag or words>" --output-format json` (experimental) prints only
+the options a query finds, as the `items` of a `search-options` payload: the same
+option metadata, with the option's `pyproject.toml` key, relations, dated presets and
+recommender decision.
 
 Use `--output-format-json-schema` when a tool or agent needs a JSON Schema before
 it consumes command output:

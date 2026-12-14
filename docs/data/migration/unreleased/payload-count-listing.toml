@@ -1,0 +1,9 @@
+[[change]]
+id = "payload-count-listing"
+category = "harness"
+title = "The payload test stores the skipped cases, not totals"
+summary = "The list of discovered schema files no longer stores totals per input type; it lists the candidates skipped for an unresolved reference and the reasons that skip an OpenAPI case generated as a package."
+refs = ["#8076"]
+covers = [
+    "main/payload_validation/cases_cover_discovered_schema_files.txt",
+]
