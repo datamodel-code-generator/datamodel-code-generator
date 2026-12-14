@@ -1,8 +1,0 @@
-[[change]]
-id = "fix-literal-none-constraint-order"
-extends = "constraint-keywords-a-field-type-cannot-take"
-covers = [
-    "main/jsonschema/main_jsonschema/main_constraints_on_typing_aliases[constraints_on_typing_literals-field_constraints].py",
-    "main/jsonschema/main_jsonschema/main_constraints_on_typing_aliases[constraints_on_typing_literals-pydantic_v2_dataclass].py",
-    "main/jsonschema/main_jsonschema/main_constraints_on_typing_aliases[constraints_on_typing_literals-use_annotated].py",
-]
