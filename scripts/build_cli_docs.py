@@ -374,6 +374,7 @@ MANUAL_OPTION_DESCRIPTIONS = {
     "--overwrite-skill": "Replace an existing Agent Skill installation",
     "--list-deprecations": "List registered deprecations and scheduled breaking changes",
     "--list-experimental": "List registered experimental features",
+    "--search-options": "Look up options by flag, config field or words (experimental)",
 }
 
 # Regex pattern for detecting MkDocs Material admonitions in docstrings

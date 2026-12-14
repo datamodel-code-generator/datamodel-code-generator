@@ -1689,6 +1689,16 @@ def _last_line(path: Path) -> str:
     return lines[-1] if lines else "error"
 
 
+def _failure_line(path: Path) -> str:
+    """Return the line of a failed run's log that says why it failed.
+
+    That is the command line parser's error line where the parser refused the arguments, since lines such as the
+    options it suggests for a misspelled one follow it, and the last line otherwise (a traceback ends with the error).
+    """
+    lines = path.read_text(encoding="utf-8", errors="replace").strip().splitlines()
+    return next((line for line in lines if re.match(r"\S+: error: ", line)), lines[-1] if lines else "error")
+
+
 def ran_out_of_memory(last_line: str) -> bool:
     """Tell from the last log line of a failed run under a memory cap whether the cap stopped it.
 
@@ -1830,7 +1840,7 @@ class Runner:
             return f"timed out after {self.timeout}s"
         if rc == OUT_OF_MEMORY and self.memory_mb:
             return f"ran out of its {self.memory_mb} MB"
-        return _last_line(log)
+        return _failure_line(log)
 
     def close(self) -> None:
         """Stop all workers."""

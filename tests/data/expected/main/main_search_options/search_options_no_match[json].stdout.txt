@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "format": "json",
+  "kind": "search-options",
+  "content": "No option matches \"zzzz-absent\".",
+  "query": "zzzz-absent",
+  "items": []
+}

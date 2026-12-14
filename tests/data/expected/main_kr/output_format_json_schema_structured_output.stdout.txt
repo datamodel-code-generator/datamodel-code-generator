@@ -795,6 +795,369 @@
       "title": "OptionMetadataPayload",
       "type": "object"
     },
+    "OptionRelationItem": {
+      "additionalProperties": false,
+      "description": "A documented relation of an option to another: from which of its flags, of what kind, with value and when.",
+      "properties": {
+        "flag": {
+          "title": "Flag",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "implies",
+            "requires",
+            "conflicts"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "option": {
+          "title": "Option",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Value"
+        },
+        "when": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "When"
+        },
+        "message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Message"
+        }
+      },
+      "required": [
+        "flag",
+        "kind",
+        "option",
+        "value",
+        "when",
+        "message"
+      ],
+      "title": "OptionRelationItem",
+      "type": "object"
+    },
+    "OptionSearchItem": {
+      "additionalProperties": false,
+      "description": "One option that ``--search-options`` finds: the prompt's metadata of the option, with what the search adds.",
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "flags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Flags",
+          "type": "array"
+        },
+        "dest": {
+          "title": "Dest",
+          "type": "string"
+        },
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "description": {
+          "title": "Description",
+          "type": "string"
+        },
+        "choices": {
+          "anyOf": [
+            {
+              "items": {},
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Choices"
+        },
+        "nargs": {
+          "title": "Nargs"
+        },
+        "default": {
+          "title": "Default"
+        },
+        "required": {
+          "title": "Required",
+          "type": "boolean"
+        },
+        "metavar": {
+          "title": "Metavar"
+        },
+        "type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Type"
+        },
+        "action": {
+          "title": "Action",
+          "type": "string"
+        },
+        "deprecated": {
+          "title": "Deprecated",
+          "type": "boolean"
+        },
+        "deprecated_message": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Deprecated Message"
+        },
+        "group": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Group"
+        },
+        "pyproject_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Pyproject Key"
+        },
+        "relations": {
+          "items": {
+            "$ref": "#/$defs/OptionRelationItem"
+          },
+          "title": "Relations",
+          "type": "array"
+        },
+        "presets": {
+          "items": {
+            "$ref": "#/$defs/PresetParticipation"
+          },
+          "title": "Presets",
+          "type": "array"
+        },
+        "recommender": {
+          "$ref": "#/$defs/RecommenderDecision"
+        }
+      },
+      "required": [
+        "name",
+        "flags",
+        "dest",
+        "category",
+        "description",
+        "choices",
+        "nargs",
+        "default",
+        "required",
+        "metavar",
+        "type",
+        "action",
+        "deprecated",
+        "deprecated_message",
+        "group",
+        "pyproject_key",
+        "relations",
+        "presets",
+        "recommender"
+      ],
+      "title": "OptionSearchItem",
+      "type": "object"
+    },
+    "OptionSearchOutputPayload": {
+      "additionalProperties": false,
+      "description": "Structured JSON payload emitted by --search-options (experimental).",
+      "properties": {
+        "version": {
+          "const": 1,
+          "title": "Version",
+          "type": "integer"
+        },
+        "format": {
+          "const": "json",
+          "title": "Format",
+          "type": "string"
+        },
+        "kind": {
+          "const": "search-options",
+          "title": "Kind",
+          "type": "string"
+        },
+        "content": {
+          "title": "Content",
+          "type": "string"
+        },
+        "query": {
+          "title": "Query",
+          "type": "string"
+        },
+        "items": {
+          "items": {
+            "$ref": "#/$defs/OptionSearchItem"
+          },
+          "title": "Items",
+          "type": "array"
+        }
+      },
+      "required": [
+        "version",
+        "format",
+        "kind",
+        "content",
+        "query",
+        "items"
+      ],
+      "title": "OptionSearchOutputPayload",
+      "type": "object"
+    },
+    "PresetGroupItem": {
+      "additionalProperties": false,
+      "description": "An option group of a dated preset that sets the option's field: the value and the outputs it applies to.",
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "value": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "string"
+            },
+            {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            }
+          ],
+          "title": "Value"
+        },
+        "output_model_types": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Output Model Types",
+          "type": "array"
+        },
+        "input_file_types": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Input File Types",
+          "type": "array"
+        },
+        "python_strenum": {
+          "title": "Python Strenum",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "title",
+        "value",
+        "output_model_types",
+        "input_file_types",
+        "python_strenum"
+      ],
+      "title": "PresetGroupItem",
+      "type": "object"
+    },
+    "PresetParticipation": {
+      "additionalProperties": false,
+      "description": "The presets of one kind that set the field: the first date, the newest date and its groups that set it.",
+      "properties": {
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "first": {
+          "title": "First",
+          "type": "string"
+        },
+        "newest": {
+          "title": "Newest",
+          "type": "string"
+        },
+        "groups": {
+          "items": {
+            "$ref": "#/$defs/PresetGroupItem"
+          },
+          "title": "Groups",
+          "type": "array"
+        }
+      },
+      "required": [
+        "kind",
+        "first",
+        "newest",
+        "groups"
+      ],
+      "title": "PresetParticipation",
+      "type": "object"
+    },
     "PromptPayload": {
       "additionalProperties": false,
       "description": "Structured JSON payload emitted by --generate-prompt --output-format json.",
@@ -1788,6 +2151,58 @@
       "title": "RecommendTrialPayload",
       "type": "object"
     },
+    "RecommenderDecision": {
+      "additionalProperties": false,
+      "description": "What the recommender's registry says of the field: the rules that set it, why none does, or no entry.",
+      "properties": {
+        "decision": {
+          "enum": [
+            "rules",
+            "not-set-by-rules",
+            "preset"
+          ],
+          "title": "Decision",
+          "type": "string"
+        },
+        "rules": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Rules",
+          "type": "array"
+        },
+        "category": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Category"
+        },
+        "reason": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reason"
+        }
+      },
+      "required": [
+        "decision",
+        "rules",
+        "category",
+        "reason"
+      ],
+      "title": "RecommenderDecision",
+      "type": "object"
+    },
     "TargetPayload": {
       "additionalProperties": false,
       "description": "The package a server or client generation renders and the requirements it needs at run time.",
@@ -1881,7 +2296,8 @@
       "input-diff": "#/$defs/CheckOutputPayload",
       "prompt": "#/$defs/PromptPayload",
       "pyproject-config": "#/$defs/PyprojectConfigOutputPayload",
-      "recommend-options": "#/$defs/RecommendOptionsPayload"
+      "recommend-options": "#/$defs/RecommendOptionsPayload",
+      "search-options": "#/$defs/OptionSearchOutputPayload"
     },
     "propertyName": "kind"
   },
@@ -1900,6 +2316,9 @@
     },
     {
       "$ref": "#/$defs/ExperimentalOutputPayload"
+    },
+    {
+      "$ref": "#/$defs/OptionSearchOutputPayload"
     },
     {
       "$ref": "#/$defs/CheckOutputPayload"
