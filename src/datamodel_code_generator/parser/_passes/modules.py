@@ -2826,17 +2826,21 @@ def hides_named_type(
 
 
 def _alias_string_hidings(
-    parser: ModulesHost, reads: _AliasStringReads, models: list[DataModel], *, use_deferred_annotations: bool
+    parser: ModulesHost,
+    reads: _AliasStringReads,
+    positions: _ModelPositions,
+    models: list[DataModel],
+    *,
+    use_deferred_annotations: bool,
 ) -> Iterator[tuple[Reference, int]]:
     """Yield the types that a class of the module hides where it reads them by name through the string of an alias.
 
-    Each comes with the position of the alias whose value quotes it. The class's own field hides the type where the
-    class attribute of that name hides a type that an annotation resolves from a string once the class exists
-    (``class_attribute_hides_named_type``), and the field of a base that the class holds in its namespace always
-    (``reads.base_reads``). A model that keeps its field names, such as an alias, is left out.
+    ``positions`` are those of ``reads``, of a module that writes a plain alias. Each type comes with the position of
+    the alias whose value quotes it. The class's own field hides the type where the class attribute of that name hides
+    a type that an annotation resolves from a string once the class exists (``class_attribute_hides_named_type``), and
+    the field of a base that the class holds in its namespace always (``reads.base_reads``). A model that keeps its
+    field names, such as an alias, is left out.
     """
-    if (positions := reads.positions) is None:
-        return
     model_type = parser.data_model_type
     for model in models:
         if _keeps_field_names(model, model_type):
@@ -3064,7 +3068,7 @@ def write_aliases_read_by_class_namespaces_after_their_classes(
             continue
         targets: dict[int, int] = {}
         for named, alias in _alias_string_hidings(
-            parser, reads, ctx.models, use_deferred_annotations=use_deferred_annotations
+            parser, reads, positions, ctx.models, use_deferred_annotations=use_deferred_annotations
         ):
             if (target := positions.get(named)) is not None and target > targets.get(alias, -1):
                 targets[alias] = target
