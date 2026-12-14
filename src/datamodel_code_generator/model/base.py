@@ -4520,6 +4520,9 @@ class _DefaultConstruction(_DefaultReading, Protocol):
     def builds_again(self, model: DataModel, read_values: Mapping[int, object]) -> bool:
         """Return whether building ``model`` builds it again through its defaults, ``read_values`` by field ``id``."""
 
+    def endless_writes(self, holders: Iterable[DataModel], written: Mapping[int, object]) -> frozenset[int]:
+        """Return the ``id`` of each field whose written default, ``written`` by field ``id``, never ends building."""
+
 
 def _hint_alias_values(field: DataModelFieldBase) -> Mapping[int, DataType]:
     """Return the values of the evaluated type aliases that the hint of a field writes in their place.

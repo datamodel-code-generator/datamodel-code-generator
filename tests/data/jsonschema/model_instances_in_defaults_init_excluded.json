@@ -1,0 +1,340 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Order",
+  "type": "object",
+  "$defs": {
+    "Node": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "child": {
+          "$ref": "#/$defs/Node",
+          "init": false,
+          "default": {
+            "name": "c"
+          }
+        }
+      }
+    },
+    "A": {
+      "type": "object",
+      "properties": {
+        "n": {
+          "type": "integer"
+        },
+        "b": {
+          "$ref": "#/$defs/B",
+          "init": false,
+          "default": {
+            "m": 1
+          }
+        }
+      }
+    },
+    "B": {
+      "type": "object",
+      "properties": {
+        "m": {
+          "type": "integer"
+        },
+        "a": {
+          "$ref": "#/$defs/A",
+          "default": {
+            "n": 2
+          }
+        }
+      }
+    },
+    "C": {
+      "type": "object",
+      "properties": {
+        "n": {
+          "type": "integer"
+        },
+        "d": {
+          "$ref": "#/$defs/D",
+          "init": false,
+          "default": {
+            "m": 1
+          }
+        }
+      }
+    },
+    "D": {
+      "type": "object",
+      "properties": {
+        "m": {
+          "type": "integer"
+        },
+        "c": {
+          "$ref": "#/$defs/C",
+          "init": false,
+          "default": {
+            "n": 2
+          }
+        }
+      }
+    },
+    "Req": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "next": {
+          "$ref": "#/$defs/Req",
+          "init": false,
+          "default": {
+            "name": "tail"
+          }
+        }
+      }
+    },
+    "E": {
+      "type": "object",
+      "properties": {
+        "n": {
+          "type": "integer"
+        },
+        "f": {
+          "$ref": "#/$defs/F",
+          "init": false,
+          "default": {
+            "m": 1,
+            "e": {
+              "n": 5
+            }
+          }
+        }
+      }
+    },
+    "F": {
+      "type": "object",
+      "properties": {
+        "m": {
+          "type": "integer"
+        },
+        "e": {
+          "$ref": "#/$defs/E",
+          "default": {
+            "n": 2
+          }
+        }
+      }
+    },
+    "Leaf": {
+      "type": "object",
+      "properties": {
+        "v": {
+          "type": "integer"
+        }
+      }
+    },
+    "Plain": {
+      "type": "object",
+      "properties": {
+        "leaf": {
+          "$ref": "#/$defs/Leaf",
+          "init": false,
+          "default": {
+            "v": 1
+          }
+        }
+      }
+    },
+    "P": {
+      "type": "object",
+      "properties": {
+        "n": {
+          "type": "integer"
+        },
+        "q": {
+          "$ref": "#/$defs/Q",
+          "init": false,
+          "default": {
+            "m": 1
+          }
+        }
+      }
+    },
+    "Q": {
+      "type": "object",
+      "properties": {
+        "m": {
+          "type": "integer"
+        },
+        "p": {
+          "$ref": "#/$defs/P",
+          "default": {
+            "bogus": 2
+          }
+        }
+      }
+    },
+    "Link": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "next": {
+          "$ref": "#/$defs/Link",
+          "init": false,
+          "default": {}
+        }
+      }
+    },
+    "Tree": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Tree"
+          },
+          "init": false,
+          "default": [
+            {
+              "name": "leaf"
+            }
+          ]
+        }
+      }
+    },
+    "R": {
+      "type": "object",
+      "properties": {
+        "n": {
+          "type": "integer"
+        },
+        "s": {
+          "$ref": "#/$defs/S",
+          "init": false,
+          "default": {
+            "m": 1
+          }
+        }
+      }
+    },
+    "S": {
+      "type": "object",
+      "properties": {
+        "m": {
+          "type": "integer"
+        },
+        "r": {
+          "$ref": "#/$defs/R"
+        }
+      }
+    },
+    "Bare": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "child": {
+          "$ref": "#/$defs/Bare",
+          "init": false
+        }
+      }
+    },
+    "Self": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "child": {
+          "$ref": "#/$defs/Self",
+          "default": {
+            "name": "c"
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "node": {
+      "$ref": "#/$defs/Node",
+      "default": {
+        "name": "x"
+      }
+    },
+    "a": {
+      "$ref": "#/$defs/A",
+      "default": {
+        "n": 1
+      }
+    },
+    "c": {
+      "$ref": "#/$defs/C",
+      "default": {
+        "n": 1
+      }
+    },
+    "req": {
+      "$ref": "#/$defs/Req",
+      "default": {
+        "name": "r"
+      }
+    },
+    "e": {
+      "$ref": "#/$defs/E",
+      "default": {
+        "n": 1
+      }
+    },
+    "plain": {
+      "$ref": "#/$defs/Plain",
+      "default": {}
+    },
+    "p": {
+      "$ref": "#/$defs/P",
+      "default": {
+        "n": 1
+      }
+    },
+    "link": {
+      "$ref": "#/$defs/Link",
+      "default": {
+        "name": "x"
+      }
+    },
+    "tree": {
+      "$ref": "#/$defs/Tree",
+      "default": {
+        "name": "root"
+      }
+    },
+    "r": {
+      "$ref": "#/$defs/R",
+      "default": {
+        "n": 1
+      }
+    },
+    "bare": {
+      "$ref": "#/$defs/Bare",
+      "default": {
+        "name": "b"
+      }
+    },
+    "self_": {
+      "$ref": "#/$defs/Self",
+      "default": {
+        "name": "s"
+      }
+    }
+  }
+}
