@@ -74,6 +74,7 @@ from typing_extensions import (
 from typing_extensions import final as final
 
 from datamodel_code_generator._alias_generators import generate_alias as generate_alias
+from datamodel_code_generator._all_of_union import AllOfUnion, UnionPart
 from datamodel_code_generator._constraint_applicability import (
     LENGTH_KEYWORD_ORDER,
     NO_KEYWORDS,
@@ -960,25 +961,6 @@ class _UnionWalk(NamedTuple):
     """The branch each model of a union part is parsed from, by the model's path."""
     within: frozenset[SchemaLocation]
     """The schemas the walk has read the unions of so far, the site's first (``_union_chain``)."""
-
-
-class _UnionPart(NamedTuple):
-    """One union part of an allOf: the models of its branches, and the site and keyword of the union it parses."""
-
-    site: tuple[SchemaLocation | None, str]
-    models: list[Reference]
-
-
-class AllOfUnion(NamedTuple):
-    """The union an allOf builds over its union parts (``parse_all_of``).
-
-    ``models`` are its union models, each with the branches it combines with the shared part, and ``values`` the types
-    of its value branches after them.
-    """
-
-    parts: list[_UnionPart]
-    models: list[tuple[DataType, tuple[Reference, ...]]]
-    values: list[DataType]
 
 
 class _HeldBase(NamedTuple):
@@ -4856,7 +4838,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         fields: list[DataModelFieldBase],
         base_classes: list[Reference],
         required: list[str],
-        union_parts: list[_UnionPart],
+        union_parts: list[UnionPart],
         declared_property_names: frozenset[str],
         inherited_parent_refs: Iterable[Reference] = (),
         *,
@@ -4958,7 +4940,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         name: str,
         schema: JsonSchemaObject,
         path: list[str],
-        union_parts: list[_UnionPart],
+        union_parts: list[UnionPart],
         walk: _UnionWalk,
     ) -> None:
         """Parse the ``anyOf`` and the ``oneOf`` of an allOf member, each one more union part of the allOf.
@@ -5021,7 +5003,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                             else branch
                         )
                         part.append(data_type.reference)
-                union_parts.append(_UnionPart((schema.schema_location, keyword), part))
+                union_parts.append(UnionPart((schema.schema_location, keyword), part))
 
     def _parsed_branch_models(self, data_type: DataType, written: JsonSchemaObject) -> list[Reference]:
         """Return the models the parse of a ``$ref`` branch built for it where that parse gave a union of models.
@@ -5086,7 +5068,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             and bool(read.anyOf) != bool(read.oneOf)
             and not read.allOf
         ):
-            nested: list[_UnionPart] = []
+            nested: list[UnionPart] = []
             self._parse_all_of_union_parts(name, read, branch.path, nested, walk)
             return nested[0].models
         member = (
@@ -5582,7 +5564,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             fields: list[DataModelFieldBase] = []
             base_classes: list[Reference] = []
             required: list[str] = []
-            union_parts: list[_UnionPart] = []
+            union_parts: list[UnionPart] = []
             branch_schemas: dict[str, JsonSchemaObject] = {}
             self._parse_all_of_item(
                 name,
@@ -5708,7 +5690,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         return reference
 
     def _all_of_union_combinations(
-        self, obj: JsonSchemaObject, union_parts: list[_UnionPart]
+        self, obj: JsonSchemaObject, union_parts: list[UnionPart]
     ) -> list[tuple[Reference, ...]]:
         """Return the branch models of each union model of an allOf, which also takes the class of its other parts.
 

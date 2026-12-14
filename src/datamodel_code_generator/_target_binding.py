@@ -4759,6 +4759,7 @@ def _unnamed(parser: TargetParser) -> str:
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Container, Generator, Iterable, Iterator, Mapping, Sequence
 
+    from datamodel_code_generator._all_of_union import AllOfUnion
     from datamodel_code_generator._asyncapi_connections import (
         ReadChannel,
         ReadHandshakeParameter,
@@ -4785,7 +4786,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator.imports import Imports
     from datamodel_code_generator.model._render_plan import AssignmentFacts
     from datamodel_code_generator.parser.base import ForwarderMap, ModuleContext, ModulePath, ParseConfig, Result
-    from datamodel_code_generator.parser.jsonschema import AllOfUnion
     from datamodel_code_generator.parser.openapi_media import MediaOwner
     from datamodel_code_generator.parser.openapi_scope import (
         ApiIgnoredDeclaration,
