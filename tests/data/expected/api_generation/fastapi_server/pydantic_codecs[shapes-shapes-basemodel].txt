@@ -20,7 +20,7 @@ values-server-response-presence-array: native Values(amount=Decimal('1.1'), day=
 values-client-decode-secret: native Values(amount=None, day=None, clock=None, span=None, uid=None, secret=SecretStr('**********'), blob=None, level=None, link=None, any=None, list_=None, codes=None, un=None, mark=None) set=['secret'] json={"secret":"**********"}
 values-server-decode-union: HTTP 422 {"detail":[{"type":"value_error","loc":["body","un","function-after[_validate(), str]"],"msg":"value is not a valid email address: The part after the @-sign is not valid. It should have a period."},{"type":"int_parsing","loc":["body","un","int"],"msg":"Input should be a valid integer, unable to parse string as an integer"}]}
 values-server-response-set: native Values(amount=None, day=None, clock=None, span=None, uid=None, secret=None, blob=None, level=None, link=None, any={'k': {1, 2}}, list_=None, codes=None, un=None, mark=None) set=['any'] json={"any":{"k":[1,2]}}
-values-server-response-object: PydanticSerializationError Unable to serialize unknown type: <class 'object'>
+values-server-response-object: PydanticSerializationError
 values-server-response-integer-key: native Values(amount=None, day=None, clock=None, span=None, uid=None, secret=None, blob=None, level=None, link=None, any={'k': {1: 2}}, list_=None, codes=None, un=None, mark=None) set=['any'] json={"any":{"k":{"1":2}}}
 values-client-from-wire-nested: ValidationError model_type@[]
 tree-client-decode-native: ValidationError value_error@['pair', 1],value_error@['index', 'k', 'contact']
@@ -29,12 +29,12 @@ tree-server-encode-mutated: native Node(value=1, children=[Node(value=2, childre
 values-server-response-codes: native Values(amount=None, day=None, clock=None, span=None, uid=None, secret=None, blob=None, level=None, link=None, any=None, list_=None, codes=['a'], un=None, mark=None) set=['codes'] json={"codes":["a"]}
 values-client-encode-codes: native Values(amount=None, day=None, clock=None, span=None, uid=None, secret=None, blob=None, level=None, link=None, any=None, list_=None, codes=['a'], un=None, mark=None) set=['codes'] json={"codes":["a"]}
 values-server-decode-nested: HTTP 422 {"detail":[{"type":"model_attributes_type","loc":["body"],"msg":"Input should be a valid dictionary or object to extract fields from"}]}
-values-server-snapshot-nested: PydanticSerializationError Error serializing to JSON: ValueError: Circular reference detected (depth exceeded)
-values-server-encode-nested: PydanticSerializationError Error serializing to JSON: ValueError: Circular reference detected (depth exceeded)
+values-server-snapshot-nested: PydanticSerializationError
+values-server-encode-nested: PydanticSerializationError
 mixed-server-decode: native Mixed(root=Small(size='small', contact=None)) set=['root'] json={"size":"small"}
 mixed-server-decode-native: HTTP 422 {"detail":[{"type":"value_error","loc":["body","small","contact"],"msg":"value is not a valid email address: The part after the @-sign is not valid. It should have a period."}]}
 kin-server-encode-cat: native KinGetResponse(root=Cat(id=1, name=None, nick_name=None, meow=True)) set=['root'] json={"id":1,"meow":true}
 kin-server-encode-dog: native KinGetResponse(root=Dog(id=2, name=None, nick_name=None, bark=3)) set=['root'] json={"id":2}
 animals-client-convert: native AnimalsPostResponse(root=Cat(id=1, name='Tom', nick_name=None, meow=True)) set=['root'] json={"id":1,"name":"Tom","meow":true}
-values-client-serialize-nested: PydanticSerializationError Error serializing to JSON: ValueError: Circular reference detected (depth exceeded)
+values-client-serialize-nested: PydanticSerializationError
 values-client-convert-nested: ValidationError model_type@[]

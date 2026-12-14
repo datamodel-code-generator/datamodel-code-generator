@@ -1,0 +1,4 @@
+{
+  "valid": [{"links": ["https://example.com/abcdefgh"]}, {"links": []}],
+  "invalid": [{"links": ["https://e.x/a"]}]
+}

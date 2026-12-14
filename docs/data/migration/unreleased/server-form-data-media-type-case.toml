@@ -1,0 +1,13 @@
+[[change]]
+id = "server-form-data-media-type-case"
+category = "experimental"
+title = "A generated server reads a multipart/form-data body whose media type is written in capitals"
+summary = "Media types compare without case. The generated FastAPI server read the parts of a form-data body only when its Content-Type spelled multipart/form-data in lower case; a body sent as Multipart/Form-Data got a 422 for its missing members. It now reads the parts, as python-multipart 0.0.34 and later already did."
+refs = ["#7974"]
+kind = "experimental"
+action = "none"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-server"] }
+covers = [
+    "api_generation/fastapi_server/generated_client[forms].txt",
+]

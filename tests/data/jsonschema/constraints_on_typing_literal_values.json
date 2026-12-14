@@ -33,6 +33,16 @@
       "type": "integer",
       "x-python-type": "typing.Literal[b\"a\", b\"bb\"]",
       "minLength": 2
+    },
+    "bytes_with_none": {
+      "type": "string",
+      "x-python-type": "typing.Literal[b\"a\", None]",
+      "minLength": 2
+    },
+    "members_with_none": {
+      "type": "integer",
+      "x-python-type": "typing.Literal[http.HTTPStatus.OK, None]",
+      "minimum": 300
     }
   }
 }

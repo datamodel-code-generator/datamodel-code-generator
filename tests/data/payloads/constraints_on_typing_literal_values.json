@@ -9,6 +9,7 @@
     "floats_on_string": 1.5,
     "numbers_on_string": 1,
     "booleans_on_string": false,
-    "boolean_on_string": true
+    "boolean_on_string": true,
+    "members_with_none": 200
   }
 }

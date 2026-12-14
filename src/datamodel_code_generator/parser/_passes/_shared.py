@@ -2486,6 +2486,37 @@ class _ModelPositions:
         """
         return self.rank(reference, view=view) >= index
 
+    def forward_name(
+        self,
+        data_type: DataType,
+        model: DataModel,
+        index: int,
+        hidden_names: Collection[str | None] = (),
+        *,
+        quotes_type_statements: bool = False,
+    ) -> str | None:
+        """Return the name the module quotes ``data_type`` by in an annotation of ``model``, at ``index``, or None.
+
+        It quotes a type that names a model of the model's module declared at or after the model (row
+        ``legacy-forward-by-name``) by the model's class name, and one whose name is in ``hidden_names`` as if declared
+        later. A ``type`` statement counts only with ``quotes_type_statements``, for a type that the module evaluates as
+        it runs: its value is deferred, but its name is bound only when the statement runs, and a deferred annotation
+        reaches the name later. ``update_type_aliases`` quotes by it, and the rename of a field that a class reads
+        through the string of an alias asks it for the alias's value.
+        """
+        if (
+            not (reference := data_type.reference)
+            or not isinstance(source := reference.source, DataModel)
+            or source.module_path != model.module_path
+        ):
+            return None
+        name = reference.short_name
+        if name in hidden_names and not data_type.alias:
+            return name
+        if isinstance(source, TypeStatement) and not quotes_type_statements:
+            return None
+        return name if self.names_at_or_after(reference, index, view="legacy-forward-by-name") else None
+
 
 def _derived_models(models: Iterable[DataModel]) -> dict[ModelKey, list[DataModel]]:
     """Map the model key of each base model to the models of ``models`` derived from it directly."""

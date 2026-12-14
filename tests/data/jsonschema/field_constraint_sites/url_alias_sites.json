@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["links", "nullableLinks", "optionalLinks", "maybeLinks", "chainLinks", "linkList", "home"],
+  "$defs": {
+    "Link": {"type": "string", "format": "uri", "maxLength": 100},
+    "MaybeLink": {"type": ["string", "null"], "format": "uri", "maxLength": 100},
+    "ChainLink": {"$ref": "#/$defs/MaybeLink"},
+    "LinkList": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/Link"}], "maxLength": 30}}
+  },
+  "properties": {
+    "links": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/Link"}], "maxLength": 30}},
+    "nullableLinks": {
+      "type": "array",
+      "items": {"anyOf": [{"allOf": [{"$ref": "#/$defs/Link"}], "maxLength": 30}, {"type": "null"}]}
+    },
+    "optionalLinks": {"type": ["array", "null"], "items": {"allOf": [{"$ref": "#/$defs/Link"}], "maxLength": 30}},
+    "maybeLinks": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/MaybeLink"}], "maxLength": 30}},
+    "chainLinks": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/ChainLink"}], "maxLength": 30}},
+    "linkList": {"$ref": "#/$defs/LinkList"},
+    "home": {"$ref": "#/$defs/Link"}
+  }
+}

@@ -55,7 +55,10 @@ from datamodel_code_generator.model._render_plan import (
 )
 from datamodel_code_generator.model._render_plan import CallArguments as _FieldArguments
 from datamodel_code_generator.model.base import (
+    _IMPORT_CAST,
+    _UNBUILT_CAST,
     _alias_values_written,
+    _cast_text,
     _default_state,
     _field_render,
     _hint_body_types,
@@ -63,11 +66,13 @@ from datamodel_code_generator.model.base import (
     _nested_model_factory,
     _NestedModelFactory,
     _normalized_constraint_kwargs,
+    _unbuilt_default,
 )
 from datamodel_code_generator.python_literal import represent_python_value
 from datamodel_code_generator.types import (
     DataType,
     DataTypeManager,
+    _annotated_alias_value,
     _copy_data_type,
     _non_finite_as_written,
 )
@@ -194,7 +199,6 @@ def _annotated_call_imports(annotated_call: CallPlan | None) -> tuple[tuple[Impo
 
 _MODEL_CAST = Why(RuleId("D4.default.model-cast"), option="--use-annotated")
 """The class body casts the default of an ``Annotated`` field to the field's type, which Pydantic validates it into."""
-_IMPORT_CAST = Import.from_full_path("typing.cast")
 _LITERAL_KINDS: Final[Mapping[type, ContainerKind]] = {dict: MAPPINGS, list: SEQUENCES, set: SETS, frozenset: SETS}
 """The container kind whose type a type checker reads a literal of each container type as."""
 _LITERAL_TYPES: Final[Mapping[type, frozenset[str]]] = {
@@ -240,21 +244,26 @@ def _value_has_type(value: object, data_type: DataType) -> bool:
     )
 
 
-def _casts_default(field: DataModelField) -> bool:
-    """Return whether an ``Annotated`` field's class body casts its default to the field's type.
+def _default_cast(field: DataModelField) -> Why | None:
+    """Return why the field writes its default cast to the field's type, None where it writes the value as it is.
 
-    Pydantic validates the default into the field's models at instantiation (``validate_default``), but type checkers
-    read the value assigned in the class body as the literal it is, which a model does not take (``_value_has_type``);
-    ``cast`` keeps the value and gives it the field's type. Only the class body of a model class assigns a default; an
-    alias writes none.
+    Type checkers read the value written as the literal it is, which a model does not take (``_value_has_type``);
+    ``cast`` keeps the value and gives it the field's type. A default whose build ``build_default_values`` withdrew
+    (``_unbuilt_default``) is cast on every model kind, so the module type-checks as it did while Pydantic validated
+    the default. An ``Annotated`` field's class body casts the default Pydantic validates into the field's models at
+    instantiation (``validate_default``); only the class body of a model class assigns a default, an alias writes none.
     """
-    return (
+    if _unbuilt_default(field):
+        return _UNBUILT_CAST
+    if (
         field.use_annotated
         and isinstance(parent := field.parent, BaseModelBase)
         and not parent.is_alias
         and field.extras.get("validate_default") is True
         and not _value_has_type(field.default, field.data_type)
-    )
+    ):
+        return _MODEL_CAST
+    return None
 
 
 class DataModelField(DataModelFieldBase):
@@ -292,6 +301,9 @@ class DataModelField(DataModelFieldBase):
     _CONSTRAINED_TYPE: ClassVar[Callable[[DataType, Mapping[str, object]], DataType] | None] = None
     """The type of the output that writes a type with the constraint arguments of a type alias's field
     (``_written_type``), or None to leave them to the alias."""
+    _TARGET_IGNORES_PATTERN: ClassVar[Callable[[DataType, DataModel | None], bool] | None] = None
+    """Whether a release the target of a model supports leaves unchecked a pattern written on a type
+    (``written_constraints``), or None for an output that checks every pattern it writes."""
     constraints: Optional[Constraints] = None
 
     @property
@@ -807,12 +819,14 @@ class DataModelField(DataModelFieldBase):
     @property
     @override
     def written_constraints(self) -> dict[str, Any]:
-        """The constraint values the field's ``Field()`` call writes, by schema keyword, as its render plan writes them.
+        """The constraint values the field's ``Field()`` call writes as checks, by schema keyword, as its plan has them.
 
         They leave out what the call cannot write (``_constraint_arguments``) and what ``Field()`` of the output model
-        cannot express (``_UNWRITTEN_CONSTRAINT_ARGUMENTS``); a class variable writes none. They keep those that no
-        value of a type of model instances takes, which the call leaves out only after the decision phase, which reads
-        these, has left out the keywords beside a union whose every member keeps the check (#6022).
+        cannot express (``_UNWRITTEN_CONSTRAINT_ARGUMENTS``); a class variable writes none. They leave out a pattern
+        that a release the target supports leaves unchecked on the field's type (``_TARGET_IGNORES_PATTERN``): Pydantic
+        checks one on ``bytes`` only from 2.14 on. They keep those that no value of a type of model instances
+        takes, which the call leaves out only after the decision phase, which reads these, has left out the keywords
+        beside a union whose every member keeps the check (#6022).
         """
         written = (
             set()
@@ -830,11 +844,18 @@ class DataModelField(DataModelFieldBase):
             return {}
         constraints = cast("Constraints", self.constraints)
         keywords = _constraint_keywords_of(type(constraints))
-        return {
+        checks = {
             keywords[name]: value
             for name, value in constraints._exclude_unset_dump.items()  # noqa: SLF001
             if f"constraint:{name}" in written
         }
+        if (
+            "pattern" in checks
+            and (ignores := self._TARGET_IGNORES_PATTERN) is not None
+            and ignores(self.data_type, self.parent)
+        ):
+            del checks["pattern"]
+        return checks
 
     def _render_plan_text(self, plan: FieldRenderPlan) -> tuple[object, ...]:
         """Return what the field writes from ``plan``, to compare a frozen plan with a rebuilt one."""
@@ -975,14 +996,13 @@ class DataModelField(DataModelFieldBase):
 
     def _field_default(self, *, missing: bool) -> FieldDefault:
         """Return the default the field writes: its value, the ``MISSING`` sentinel, or its value cast to its type."""
-        if _casts_default(self):
-            return FieldDefault(self.default, missing, _MODEL_CAST, casts=True)
+        if (why := _default_cast(self)) is not None:
+            return FieldDefault(self.default, missing, why, casts=True)
         return FieldDefault(self.default, missing, MISSING_DEFAULT if missing else DEFAULT_VALUE)
 
     def _written_default(self, default: FieldDefault) -> str:
         """Write what the class body assigns for ``default``: its value, cast to the field's type if it casts it."""
-        value = represent_python_value(default.value)
-        return call_text("cast", (represent_python_value(self.type_hint), value)) if default.casts else value
+        return _cast_text(self, default.value) if default.casts else represent_python_value(default.value)
 
     def _uses_missing_sentinel(self, *, factory_present: bool) -> bool:  # noqa: ARG002, PLR6301
         """Return whether the field writes Pydantic's ``MISSING`` sentinel as its default; only Pydantic 2 does."""
@@ -1066,6 +1086,19 @@ class DataModelField(DataModelFieldBase):
         return subscript_text("Annotated", (self.type_hint, field))
 
     @override
+    def alias_whole_value(self) -> DataType | None:
+        """Return the value a type alias of the field writes: ``Annotated`` with the ``Field()`` call, else None.
+
+        The call is the one ``annotated`` writes where the field has one, else its ``field``.
+        """
+        call = str(self) if self.annotated else self.field
+        if not call:
+            return None
+        render = _field_render(self)
+        imports = self._written_call_imports(None if render.writes_no_call() else render.plan(), statement=True)
+        return _annotated_alias_value(self.data_type, call, imports)
+
+    @override
     def _import_state_data_type(self) -> DataType | None:
         return self._import_state_target(
             needs_annotated=self.use_annotated and not self.is_class_var and self._has_field_statement(),
@@ -1080,21 +1113,30 @@ class DataModelField(DataModelFieldBase):
         The field class is asked first whether it writes ``Field()`` (``_has_field_statement``), so a class outside the
         package can override that hook. A field known to write no call (``writes_no_call``) reads no plan. The calls'
         imports are those of the plan, with those of the ``annotated_call`` the hint writes on its type also where no
-        call follows; a field class outside the package imports ``Field`` for its call.
+        call follows; a field class outside the package imports ``Field`` for its call. A default the class body writes
+        cast without a call (``_default_cast``) imports ``cast``.
         """
         statement = self._has_field_statement()
         render = _field_render(self)
         plan = None if render.writes_no_call() else render.plan()
         annotated_call = None if plan is None else plan.annotated_call
         if not statement and annotated_call is None:
-            return self._collect_field_imports(needs_annotated=False)
+            hint = self._collect_field_imports(needs_annotated=False)
+            return hint if _default_cast(self) is None else (*hint, _IMPORT_CAST)
         hint = self._collect_field_imports(needs_annotated=statement and self.use_annotated and not self.is_class_var)
+        return (*hint, *self._written_call_imports(plan, statement=statement))
+
+    def _written_call_imports(self, plan: FieldRenderPlan | None, *, statement: bool) -> tuple[Import, ...]:
+        """Return the imports of the calls the field writes: those of ``plan``, the field's render plan or None.
+
+        A field class outside the package, or a field without a plan, imports ``Field`` where it writes the call
+        (``statement``) and those of the ``annotated_call`` of the plan.
+        """
         if plan is not None and _package_class(type(self)):
-            return (*hint, *self._call_imports(plan))
+            return self._call_imports(plan)
         return (
-            *hint,
             *((IMPORT_FIELD,) if statement else ()),
-            *(import_ for import_, _ in _annotated_call_imports(annotated_call)),
+            *(import_ for import_, _ in _annotated_call_imports(None if plan is None else plan.annotated_call)),
         )
 
 

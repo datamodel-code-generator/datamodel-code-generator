@@ -263,6 +263,8 @@ class UnionType:
     The discriminator is metadata of this occurrence, so it takes no part in comparing types. `tag` is the property
     the model's own annotation discriminates the members by, as Pydantic's `Field(discriminator=...)` does; such a
     union validates differently, so it is a type of its own and is never merged into an enclosing union.
+    `member_discriminators` holds, for each member a nested union merged in, the discriminator that nested union
+    declares: metadata too, which tells the members apart where the union declares none of its own.
     """
 
     members: tuple[TypeView, ...]
@@ -270,6 +272,9 @@ class UnionType:
     discriminator: UnionDiscriminator | None = dataclasses.field(default=None, compare=False)
     hint: ModelHint | None = dataclasses.field(default=None, compare=False, repr=False)
     tag: str | None = None
+    member_discriminators: tuple[tuple[TypeView, UnionDiscriminator], ...] = dataclasses.field(
+        default=(), compare=False, repr=False
+    )
 
 
 @dataclass(frozen=True, slots=True)

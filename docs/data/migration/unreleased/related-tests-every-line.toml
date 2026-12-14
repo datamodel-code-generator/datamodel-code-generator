@@ -1,0 +1,9 @@
+[[change]]
+id = "related-tests-every-line"
+category = "harness"
+title = "The related-tests selection keeps every changed line"
+summary = "The package writes the same output; scripts/related_tests.py keeps each changed line's tests when another line of the file needs the whole file, and the where script's stored line count of it moves."
+refs = ["#7987"]
+covers = [
+    "where_script/where_reads_other_inputs[line-past-the-file].txt",
+]

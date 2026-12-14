@@ -2,20 +2,51 @@
 
 from __future__ import annotations
 
+import json
 import sys
 from typing import TYPE_CHECKING
 
 import pytest
+from pydantic import TypeAdapter
 
+from tests.capabilities import needs
 from tests.conftest import assert_output
-from tests.main.conftest import JSON_SCHEMA_DATA_PATH, _generated_model, run_main_and_assert
+from tests.main.conftest import (
+    JSON_SCHEMA_DATA_PATH,
+    OPEN_API_DATA_PATH,
+    _generated_model,
+    _generated_package_module,
+    run_main_and_assert,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from tests.main.conftest import InputFileTypeLiteral
+
 REDECLARED = JSON_SCHEMA_DATA_PATH / "field_named_like_type_redeclared.json"
 ASSIGNED = JSON_SCHEMA_DATA_PATH / "field_named_like_type_assigned.json"
 GUARDS = JSON_SCHEMA_DATA_PATH / "field_named_like_type_guards.json"
+THROUGH_ALIAS = JSON_SCHEMA_DATA_PATH / "field_named_like_type_through_alias.json"
+THROUGH_ROOT_ALIAS = JSON_SCHEMA_DATA_PATH / "field_named_like_type_through_root_alias.json"
+THROUGH_ALIAS_OPENAPI = OPEN_API_DATA_PATH / "field_named_like_type_through_alias.yaml"
+BASE_IN_ANOTHER_MODULE = JSON_SCHEMA_DATA_PATH / "field_named_like_type_base_in_another_module.json"
+PYDANTIC_DATACLASS_2 = ["--output-model-type", "pydantic_v2.dataclass", "--target-pydantic-version", "2"]
+THROUGH_ALIAS_DATA = {
+    "Event": "y",
+    "last": {"parent": {}, "Other": "y", "other": {"Other": "y", "back": {}}},
+    "events": [{"parent": {"parent": None}}],
+    "Step": "y",
+    "first": {"next": {}},
+    "Item": "y",
+    "item": {"parent": {}},
+    "derived": {"Event": "y", "Other": "y", "last": {}, "other": {"Other": "y"}, "first": {"next": {}}},
+    "Twin": "y",
+    "twin": {"next": {}},
+    "note": {"Event": "y", "last": {}},
+    "kept": {"Event": "y", "last": {}},
+}
+THROUGH_ROOT_ALIAS_DATA = {"Log": "y", "parent": {"Log": "z"}, "feed": {"Log": "y", "up": {}}}
 FOLLOW = "--rename-redeclared-fields-hiding-types"
 FROM_CHECKERS = "--rename-fields-hiding-types-from-type-checkers"
 BACKENDS = [
@@ -25,6 +56,12 @@ BACKENDS = [
     "msgspec.Struct",
     "typing.TypedDict",
 ]
+
+
+def _round_trip(model: object, data: dict[str, object]) -> str:
+    """Return ``data`` as the generated model reads it, dumped by the wire names."""
+    adapter = TypeAdapter(model)
+    return json.dumps(adapter.dump_python(adapter.validate_python(data), by_alias=True, mode="json"), indent=2) + "\n"
 
 
 def _fields_of_the_key(model: type) -> str:
@@ -159,3 +196,96 @@ def test_static_hide_renames(backend: str, extra_args: list[str], output_file: P
         extra_args=["--output-model-type", backend, *extra_args],
         force_exec_validation=True,
     )
+
+
+@pytest.mark.parametrize(
+    ("input_path", "input_file_type", "extra_args", "data"),
+    [
+        pytest.param(THROUGH_ALIAS, "jsonschema", [], THROUGH_ALIAS_DATA, id="described"),
+        pytest.param(
+            THROUGH_ALIAS,
+            "jsonschema",
+            ["--target-python-version", "3.14"],
+            THROUGH_ALIAS_DATA,
+            id="python-3.14",
+            marks=needs("native-deferred-annotations"),
+        ),
+        pytest.param(THROUGH_ALIAS, "jsonschema", ["--use-annotated"], THROUGH_ALIAS_DATA, id="annotated"),
+        pytest.param(THROUGH_ALIAS, "jsonschema", ["--keyword-only"], THROUGH_ALIAS_DATA, id="keyword-only"),
+        pytest.param(
+            THROUGH_ALIAS,
+            "jsonschema",
+            ["--use-plain-alias-for-recursive-models"],
+            THROUGH_ALIAS_DATA,
+            id="plain-alias-for-recursive-models",
+        ),
+        pytest.param(
+            THROUGH_ALIAS, "jsonschema", ["--collapse-root-models"], THROUGH_ALIAS_DATA, id="collapse-root-models"
+        ),
+        pytest.param(THROUGH_ALIAS, "jsonschema", ["--reuse-model"], THROUGH_ALIAS_DATA, id="reuse-model"),
+        pytest.param(
+            THROUGH_ALIAS,
+            "jsonschema",
+            ["--field-type-collision-strategy", "rename-type"],
+            THROUGH_ALIAS_DATA,
+            id="rename-type",
+        ),
+        pytest.param(THROUGH_ROOT_ALIAS, "jsonschema", [], THROUGH_ROOT_ALIAS_DATA, id="root-alias"),
+        pytest.param(THROUGH_ALIAS_OPENAPI, "openapi", [], {"Event": "y", "last": {"parent": {}}}, id="openapi"),
+    ],
+)
+def test_field_named_like_type_an_alias_quotes(
+    input_path: Path,
+    input_file_type: InputFileTypeLiteral,
+    extra_args: list[str],
+    data: dict[str, object],
+    output_file: Path,
+) -> None:
+    """Rename a field named like a type that its class reads through the quoted name of a plain alias.
+
+    ``EventRef: TypeAlias = Annotated["Event", Field(...)]`` comes before ``Event``, which names it back, so its value
+    holds the string ``"Event"``, which Pydantic resolves in the class whose annotation names the alias: there the
+    field ``Event`` was found first and the class did not build or read every valid value of ``last`` as ``None``.
+    The field takes a new name and keeps its wire name, for a field with a description, a list of the alias, a chain
+    of aliases (``First``, ``Second``), a model titled like the field (``Item``), a class reading its own field's name
+    (``Other``), an optional field with no default (``Note``), a field of a base the class inherits (``Base``, which
+    Pydantic 2.0 sets on ``Derived``), the root alias ``Model: TypeAlias = "Log"`` read through ``$ref: "#"`` and every
+    listed option. Under ``rename-type`` the type is renamed instead. A required field with no default (``Kept``)
+    binds no name in the class and keeps it. Valid data keeps its values.
+    """
+    run_main_and_assert(
+        input_path=input_path,
+        output_path=output_file,
+        input_file_type=input_file_type,
+        extra_args=[*PYDANTIC_DATACLASS_2, *extra_args],
+        force_exec_validation=True,
+    )
+    with _generated_model(output_file, f"field_named_like_type_alias_{input_path.stem}", "Log") as model:
+        assert_output(_round_trip(model, data), name="parsed")
+
+
+@pytest.mark.parametrize(
+    "extra_args",
+    [
+        pytest.param([], id="kept"),
+        pytest.param(["--untrusted-input"], id="renamed"),
+        pytest.param(["--untrusted-input", "--field-type-collision-strategy", "rename-type"], id="type-renamed"),
+    ],
+)
+def test_field_named_like_type_an_alias_quotes_in_another_module(extra_args: list[str], output_dir: Path) -> None:
+    """Rename the field of a base in another module that a class reads through the quoted name of a plain alias.
+
+    ``b.Log`` inherits the field ``Event`` from ``a.Base`` and reads ``EventRef: TypeAlias = Annotated["Event", ...]``,
+    which Pydantic 2.0 resolves in the namespace of ``Log``, where it finds the field of the base. The option that reads
+    the input alone renames the base's field and keeps its wire name, or under ``rename-type`` renames the type; without
+    it the output is as before. Valid data keeps its values.
+    """
+    run_main_and_assert(
+        input_path=BASE_IN_ANOTHER_MODULE,
+        output_path=output_dir,
+        input_file_type="jsonschema",
+        extra_args=[*PYDANTIC_DATACLASS_2, *extra_args],
+        force_exec_validation=True,
+    )
+    with _generated_package_module(output_dir, "b") as module:
+        assert_output(_round_trip(module.Log, {"Event": "y", "last": {"parent": {}}}), name="parsed")

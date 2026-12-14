@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["links"],
+  "$defs": {"Link": {"type": "string", "format": "uri", "maxLength": 100}},
+  "properties": {
+    "links": {"type": "object", "additionalProperties": {"allOf": [{"$ref": "#/$defs/Link"}], "maxLength": 30}}
+  }
+}

@@ -1,0 +1,8 @@
+msgspec cannot decode the union MomentAnnotation.value: it holds the str-like members str, datetime, while a msgspec union holds only one str-like member (str and Literal str values count as one).
+msgspec cannot decode the union OrderedOrInt.value: msgspec has no decoder for its member OrderedDict[str, int], and a msgspec union holds such a class only beside None.
+msgspec cannot decode the union PathAnnotation.value: msgspec has no decoder for its member Path, and a msgspec union holds such a class only beside None.
+msgspec cannot decode the union PathIntOrNull.value: msgspec has no decoder for its member Path, and a msgspec union holds such a class only beside None.
+msgspec cannot decode the union PathItems.value: msgspec has no decoder for its member Path, and a msgspec union holds such a class only beside None.
+msgspec cannot decode the union PathOrAddress.value: msgspec has no decoder for its members Path, IPv4Address, and a msgspec union holds such a class only beside None.
+msgspec cannot decode the union PathOrInt.value: msgspec has no decoder for its member FilePath, and a msgspec union holds such a class only beside None.
+msgspec cannot decode the union PathOrPoint.value: msgspec has no decoder for its member Path, and a msgspec union holds such a class only beside None.

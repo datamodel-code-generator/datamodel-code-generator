@@ -340,8 +340,6 @@ def _outcome(decode: Callable[[str], Any], rejected: type[Exception], instance: 
         decode(json.dumps(instance))
     except rejected:
         return "rejected"
-    except TypeError:
-        return "raised TypeError"
     return "accepted"
 
 
