@@ -4861,6 +4861,71 @@ def test_cells_report(case: str, tmp_path: Path, shared_root: Path) -> None:
     assert_output("\n".join(sorted(set(lines), key=lines.index)) + "\n")
 
 
+PLAIN_NOTE = _record("plain-note", "output-text", _cells("plain.json"))
+"""A record of a comment on every cell of `plain`."""
+SHARD_CASES = {
+    "a selector whose only differing cell another shard holds": CellsCase(
+        "pass",
+        "one msgspec option set of plain changes; the selector's first cell is in another shard",
+        _cells_src(("plain", "--keyword-only", "comment"))
+        | _record("plain-keyword-only", "output-text", _cells("plain.json", backends=["msgspec.Struct"])),
+    ),
+    "stale selectors over several shards": CellsCase(
+        "fail",
+        "two selectors of other, whose cells are all equal, beside a change of plain; one shard judges both",
+        COMMENT_PLAIN
+        | _record("plain-note", "output-text", _cells("plain.json"))
+        | _record(
+            "other-stale", "output-text", _cells("other.json"), _cells("other.json", backends=["pydantic_v2.BaseModel"])
+        ),
+    ),
+    "a stale selector of cells the release lacks an option of": CellsCase(
+        "fail",
+        "a selector of plain with an option only the head has: its cells run nowhere",
+        _cells_src(("plain", "--new-flag", "comment"), flags=(*CELLS_FLAGS, "--new-flag"))
+        | _record("flag-note", "output-text", _cells("plain.json", options=[["--new-flag"]])),
+    ),
+}
+"""Runs whose shards each judge part of the selectors of their records."""
+SHARD_PROBLEMS = ("violation:", "allowlist:", "records: entry")
+"""The lines of a gate's verdict on cells, entries and selectors."""
+
+
+@needs("posix")
+@pytest.mark.parametrize("case", sorted(SHARD_CASES))
+def test_cells_shards_report_what_the_unsharded_run_reports(case: str, tmp_path: Path, shared_root: Path) -> None:
+    """Four shards of a run give the verdict and the problems of the unsharded run.
+
+    The shard of a selector's first cell judges it, and runs the selector's cells of the other shards where none of
+    its own settles it (`probed`, the count of cells as the pool's timing leaves it): a selector whose only differing
+    cell another shard holds passes, and a stale selector fails once, with the message of the unsharded run, also
+    where its cells run nowhere (the release lacks one of their options). The problems of the records themselves are
+    printed by every shard.
+    """
+    shape = SHARD_CASES[case]
+    against = _cells_project(shape, tmp_path / "repo")[shape.against]
+    argv = [*_cells_argv(tmp_path, against, shape.tier), "-j", "2"]
+    outputs, problems, codes = [], {}, {}
+    with shared_runs(shared_root):
+        for shard in ("1/1", "1/4", "2/4", "3/4", "4/4"):
+            log = StringIO()
+            codes[shard] = _cells_exit(lambda shard=shard: behaviour_diff.main([*argv, "--shard", shard]), log)
+            lines = log.getvalue().splitlines()
+            problems[shard] = [line for line in lines if line.startswith(SHARD_PROBLEMS)]
+            probes = [re.sub(r": \d+ cells", ": N cells", line) for line in lines if line.startswith("probed:")]
+            outputs += [f"shard {shard}: exit={codes[shard]}", *problems[shard], *probes]
+    union = sorted(line for name, found in problems.items() if name != "1/1" for line in found)
+    sharded = max(code for name, code in codes.items() if name != "1/1")
+    verdict = {"pass" if code == 0 else "fail" for code in (codes["1/1"], sharded)}
+    stale = [line for line in union if " matches " in line]
+    outputs += [
+        f"shards == unsharded: {set(union) == set(problems['1/1'])}",
+        f"each stale selector in one shard: {len(stale) == len(set(stale))}",
+        f"verdict: {' / '.join(sorted(verdict))}",
+    ]
+    assert_output("\n".join(outputs) + "\n")
+
+
 @pytest.mark.allow_direct_assert(
     "an oracle case fails on its own verdict, never through a stored output a fix run accepts"
 )

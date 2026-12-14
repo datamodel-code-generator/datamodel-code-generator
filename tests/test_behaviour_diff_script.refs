@@ -51,6 +51,10 @@ fail: an uncovered differing cell	behaviour_diff_script/cells_report[fail_ an un
 pass: decided-change inside aspects and match	behaviour_diff_script/cells_report[pass_ decided-change inside aspects and match].txt
 pass: output-text whose payload cases both sides refuse alike	behaviour_diff_script/cells_report[pass_ output-text whose payload cases both sides refuse alike].txt
 pass: output-text with a covered stored module that has no payloads	behaviour_diff_script/cells_report[pass_ output-text with a covered stored module that has no payloads].txt
+[test_cells_shards_report_what_the_unsharded_run_reports]
+a selector whose only differing cell another shard holds	behaviour_diff_script/cells_shards_report_what_the_unsharded_run_reports[a selector whose only differing cell another shard holds].txt
+a stale selector of cells the release lacks an option of	behaviour_diff_script/cells_shards_report_what_the_unsharded_run_reports[a stale selector of cells the release lacks an option of].txt
+stale selectors over several shards	behaviour_diff_script/cells_shards_report_what_the_unsharded_run_reports[stale selectors over several shards].txt
 [test_change_lines]
 a message line added	behaviour_diff_script/change_lines[a message line added].txt
 a message line printed once more	behaviour_diff_script/change_lines[a message line printed once more].txt
