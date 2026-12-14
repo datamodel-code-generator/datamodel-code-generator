@@ -1,0 +1,10 @@
+[[change]]
+id = "item-alias-of-alias-input-constraints"
+extends = "constraint-keywords-a-field-type-cannot-take"
+refs = ["#7991"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/field_constraint_sites/item_alias_of_alias_sites.json"]
+backends = "*"
+options = "*"
+aspects = ["constraints", "type"]
