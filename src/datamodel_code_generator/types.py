@@ -2820,10 +2820,12 @@ class DataTypeManager(ABC):
     def copy_data_type(data_type: DataType) -> DataType:
         """Copy a type-map prototype for caller-owned mutation.
 
-        Leaf prototypes (no nested data types, reference, dict key, or parent)
-        take the one-node copy (``_copied_node``) with a list of members of its
-        own, which is equivalent to deepcopy because every other shared value is
-        immutable (scalars, enums, and the frozen Import dataclass).
+        A leaf prototype (no nested data types, reference, dict key, or parent)
+        takes the one-node copy (``_copied_node``) with a list of members of its
+        own; any other, as ``dict[str, Any]``, takes the one-node copy of each
+        node (``_copy_data_type``) without a parent. Both match deepcopy, as no
+        prototype holds a reference and every other shared value is immutable
+        (scalars, enums, and the frozen Import dataclass).
         """
         if (
             data_type.data_types
@@ -2831,10 +2833,7 @@ class DataTypeManager(ABC):
             or data_type.dict_key is not None
             or data_type.parent is not None
         ):
-            copied_data_type = deepcopy(data_type)
-            for nested_data_type in copied_data_type.all_data_types:
-                nested_data_type.children = []
-            return copied_data_type
+            return _copy_data_type(data_type, register_references=False, link_parents=False)
         copied_data_type = _copied_node(data_type)
         copied_data_type.data_types = []
         return copied_data_type

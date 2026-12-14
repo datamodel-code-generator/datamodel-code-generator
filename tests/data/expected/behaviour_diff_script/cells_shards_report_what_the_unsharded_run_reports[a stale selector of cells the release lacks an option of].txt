@@ -1,0 +1,15 @@
+shard 1/1: exit=1
+records: entry flag-note: cells 1 name --new-flag, which 0.1.0 lacks; unreleased surface is judged by the stored outputs only
+records: entry flag-note: cells 1 matches only equal cells
+shard 1/4: exit=1
+records: entry flag-note: cells 1 name --new-flag, which 0.1.0 lacks; unreleased surface is judged by the stored outputs only
+shard 2/4: exit=1
+records: entry flag-note: cells 1 name --new-flag, which 0.1.0 lacks; unreleased surface is judged by the stored outputs only
+records: entry flag-note: cells 1 matches only equal cells
+shard 3/4: exit=1
+records: entry flag-note: cells 1 name --new-flag, which 0.1.0 lacks; unreleased surface is judged by the stored outputs only
+shard 4/4: exit=1
+records: entry flag-note: cells 1 name --new-flag, which 0.1.0 lacks; unreleased surface is judged by the stored outputs only
+shards == unsharded: True
+each stale selector in one shard: True
+verdict: fail
