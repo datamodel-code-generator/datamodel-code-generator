@@ -134,6 +134,23 @@ _ALLOF_THINGS: Final = (
     ("thing null", {"thing": None}, True),
     ("thing of an unknown kind", {"thing": {"kind": "lion"}}, False),
 )
+_ALLOF_SITES: Final = (
+    ("site cat", {"site": {"kind": "cat", "meow": True, "name": "a"}}, True),
+    ("site dog", {"site": {"kind": "dog", "bark": True, "name": "b"}}, True),
+    ("site null", {"site": None}, True),
+    ("no site", {}, True),
+    ("site of an unknown kind", {"site": {"kind": "lion"}}, False),
+)
+_ALLOF_INLINE_SITES: Final = (
+    ("inline site cat", {"inline_site": {"kind": "cat", "meow": True, "name": "a"}}, True),
+    ("inline site dog", {"inline_site": {"kind": "dog", "bark": True, "name": "b"}}, True),
+    ("inline site null", {"inline_site": None}, True),
+    ("inline site of an unknown kind", {"inline_site": {"kind": "lion"}}, False),
+)
+_POLYMORPHIC_PETS: Final = (
+    ("cat", {"cat": {"petType": "cat", "meow": True}}, True),
+    ("cat of an unknown kind", {"cat": {"petType": "lion"}}, False),
+)
 
 
 def unions(package: ModuleType, lines: list[str]) -> None:
@@ -272,3 +289,22 @@ def allof_shapes(package: ModuleType, lines: list[str]) -> None:
 def allof_things(package: ModuleType, lines: list[str]) -> None:
     """Read and send the variants an allOf distributes over a union whose branch is a discriminated base itself."""
     _rows(package, lines, _ALLOF_THINGS)
+
+
+def allof_sites(package: ModuleType, lines: list[str]) -> None:
+    """Read and send a discriminated union an allOf holds beside another member, as an alias or through an allOf.
+
+    Each variant of the outer allOf is told apart by the tag of the union.
+    """
+    _rows(package, lines, _ALLOF_SITES)
+
+
+def allof_nested_sites(package: ModuleType, lines: list[str]) -> None:
+    """Read and send a discriminated union that a nested allOf member holds, named or written in place."""
+    _rows(package, lines, _ALLOF_SITES)
+    _rows(package, lines, _ALLOF_INLINE_SITES)
+
+
+def allof_polymorphism(package: ModuleType, lines: list[str]) -> None:
+    """Read and send a parent that lists its children, each child an allOf over the parent, with reuse_model."""
+    _rows(package, lines, _POLYMORPHIC_PETS)

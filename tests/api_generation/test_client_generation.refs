@@ -62,6 +62,7 @@ input-cycle-dict	api_generation/client_generation/client_input[input-cycle-dict]
 input-cycle-list	api_generation/client_generation/client_input[input-cycle-list].txt
 input-cycle-mutual	api_generation/client_generation/client_input[input-cycle-mutual].txt
 input-cycle-reference	api_generation/client_generation/client_input[input-cycle-reference].txt
+repeated-branch-unjoinable	api_generation/client_generation/client_input[repeated-branch-unjoinable].txt
 [test_client_output_options]
 black-isort	api_generation/client_generation/client_output_options[black-isort].py
 builtin-line-length	api_generation/client_generation/client_output_options[builtin-line-length].py
