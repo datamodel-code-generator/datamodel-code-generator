@@ -54,7 +54,7 @@ def _called(
 ) -> str:
     try:
         return (_header_details if headers else _details)(call())
-    except Exception as error:  # ruff: ignore[blind-except]
+    except Exception as error:  # ruff: ignore[catch-exception-or-base-exception]
         return error_details(error)
 
 
@@ -66,7 +66,7 @@ async def _acalled(
 ) -> str:
     try:
         return (_header_details if headers else _details)(await call())
-    except Exception as error:  # ruff: ignore[blind-except]
+    except Exception as error:  # ruff: ignore[catch-exception-or-base-exception]
         return error_details(error)
 
 

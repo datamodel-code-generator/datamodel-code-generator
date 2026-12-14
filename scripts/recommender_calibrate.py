@@ -585,7 +585,7 @@ def _execute(task: _Task) -> dict[str, Any]:
             code = _cli()(arguments)
         except SystemExit as exc:
             code = exc.code
-        except Exception as exc:  # ruff: ignore[blind-except] - one schema's failure is a result, not the run's
+        except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception] - one schema's failure is a result, not the run's
             return {"error": _describe(exc)}
     if code:
         return {"error": _failure(stderr.getvalue(), code)}

@@ -299,8 +299,8 @@ def test_install_skill_rejects_unsupported_destination_values(
     """The typed installer still fails safely if called by an untyped client."""
     with pytest.raises(AgentSkillError) as exception_info:
         install_agent_skill(
-            cast(AgentName, agent),  # ruff: ignore[runtime-cast-value]
-            cast(SkillScope, scope),  # ruff: ignore[runtime-cast-value]
+            cast(AgentName, agent),  # ruff: ignore[cast-with-unquoted-type]
+            cast(SkillScope, scope),  # ruff: ignore[cast-with-unquoted-type]
             overwrite=False,
             cwd=tmp_path,
         )

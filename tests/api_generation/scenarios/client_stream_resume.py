@@ -58,7 +58,7 @@ def _drained(lines: list[str], label: str, stream: Any) -> Any:
     lines.append(f"  {label}")
     try:
         lines.extend(f"    {_event(event)}" for event in stream)
-    except Exception as error:  # ruff: ignore[blind-except]
+    except Exception as error:  # ruff: ignore[catch-exception-or-base-exception]
         _kept(lines, error)
         return _failure(stream.checkpoint)
     lines.append("    end")
@@ -71,7 +71,7 @@ async def _adrained(lines: list[str], label: str, stream: Any) -> Any:
     try:
         async for event in stream:
             lines.append(f"    {_event(event)}")  # ruff: ignore[manual-list-comprehension] - Keep events delivered before an interruption.
-    except Exception as error:  # ruff: ignore[blind-except]
+    except Exception as error:  # ruff: ignore[catch-exception-or-base-exception]
         _kept(lines, error)
         return _failure(stream.checkpoint)
     lines.append("    end")
@@ -439,7 +439,7 @@ def _failure(call: Callable[[], object]) -> Any:
     """Return what a call returns, or the failure it raises."""
     try:
         return call()
-    except Exception as error:  # ruff: ignore[blind-except]
+    except Exception as error:  # ruff: ignore[catch-exception-or-base-exception]
         return error
 
 
@@ -633,7 +633,7 @@ def _refused(lines: list[str], label: str, stream: Iterable[Any]) -> None:
     lines.append(f"  {label}")
     try:
         lines.extend(f"    {_event(event)}" for event in stream)
-    except Exception as error:  # ruff: ignore[blind-except]
+    except Exception as error:  # ruff: ignore[catch-exception-or-base-exception]
         _origins(lines, error)
 
 
@@ -752,7 +752,7 @@ async def _async_resume(package: ModuleType, lines: list[str]) -> None:
         try:
             await anext(stream)
             await anext(stream)
-        except Exception as error:  # ruff: ignore[blind-except]
+        except Exception as error:  # ruff: ignore[catch-exception-or-base-exception]
             _origins(lines, error)
         resumes.reply(b'id: 1\ndata: {"text": "a"}\n\n', _Stop())
         stream = await helper.open(stream_options=resumes.reconnect)
@@ -805,7 +805,7 @@ def _guarded(lines: list[str], label: str, action: Callable[[], Any]) -> None:
     lines.append(label)
     try:
         result = action()
-    except Exception as error:  # ruff: ignore[blind-except]
+    except Exception as error:  # ruff: ignore[catch-exception-or-base-exception]
         _guard_failure(lines, error)
     else:
         lines.append(f"  returned {type(result).__name__}")
@@ -818,7 +818,7 @@ async def _aguarded(lines: list[str], label: str, action: Callable[[], Any]) -> 
     lines.append(label)
     try:
         result = await action()
-    except Exception as error:  # ruff: ignore[blind-except]
+    except Exception as error:  # ruff: ignore[catch-exception-or-base-exception]
         _guard_failure(lines, error)
     else:
         lines.append(f"  returned {type(result).__name__}")

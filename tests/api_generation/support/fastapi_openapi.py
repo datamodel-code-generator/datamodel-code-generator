@@ -77,12 +77,12 @@ def _stand_in(protocol: type) -> object:
     def method(name: str) -> Callable[..., object]:
         if inspect.iscoroutinefunction(getattr(protocol, name)):
 
-            async def answer_later(self: object, **_: object) -> None:  # ruff: ignore[unused-function-argument, unused-async]
+            async def answer_later(self: object, **_: object) -> None:  # ruff: ignore[unused-function-parameter, unused-async]
                 return None
 
             return answer_later
 
-        def answer(self: object, **_: object) -> None:  # ruff: ignore[unused-function-argument]
+        def answer(self: object, **_: object) -> None:  # ruff: ignore[unused-function-parameter]
             return None
 
         return answer
@@ -101,7 +101,7 @@ def _connected(builder: Callable[..., Any], **settings: Any) -> Any:
         and name != "authorize"
     }
     if "authorize" in inspect.signature(builder).parameters:
-        settings.setdefault("authorize", lambda requirement_sets, credentials: None)  # ruff: ignore[unused-lambda-argument]
+        settings.setdefault("authorize", lambda requirement_sets, credentials: None)  # ruff: ignore[unused-lambda-parameter]
     return builder(**services, **settings)
 
 

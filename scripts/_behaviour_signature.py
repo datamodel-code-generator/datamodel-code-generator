@@ -290,7 +290,7 @@ def _evaluated(node: ast.expr, ctx: Context) -> object:
     """Return the value of an annotation's expression in the module namespace; `_UNRESOLVED` where it raises."""
     try:
         return _evaluate(node, ctx)
-    except Exception:  # ruff: ignore[blind-except] - an unresolvable expression keeps its source text
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception] - an unresolvable expression keeps its source text
         return _UNRESOLVED
 
 
@@ -825,7 +825,7 @@ def _probe(validate: Callable[[object], object], rejection: tuple[type[Exception
         validate(example)
     except rejection:
         return "reject"
-    except Exception as exc:  # ruff: ignore[blind-except] - the failure is the result
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception] - the failure is the result
         return "error:" + _short_error(exc)
     return "accept"
 
@@ -833,7 +833,7 @@ def _probe(validate: Callable[[object], object], rejection: tuple[type[Exception
 def _schema_or_none(build: Callable[[], _Built]) -> _Built | None:
     try:
         return build()
-    except Exception:  # ruff: ignore[blind-except] - without a schema the probe validates None
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception] - without a schema the probe validates None
         return None
 
 
@@ -1227,7 +1227,7 @@ def _usability(
                 continue
             try:
                 msgspec.json.Decoder(obj)
-            except Exception as exc:  # ruff: ignore[blind-except] - the failure is the result
+            except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception] - the failure is the result
                 results[name] = _short_error(exc)
                 continue
             results[name] = "ok"
@@ -1253,7 +1253,7 @@ def _usability(
             continue
         try:
             adapters[name] = pydantic.TypeAdapter(module.__dict__[name])
-        except Exception as exc:  # ruff: ignore[blind-except] - the failure is the result
+        except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception] - the failure is the result
             results[name] = _short_error(exc)
             continue
         results[name] = "ok"
@@ -1284,7 +1284,7 @@ def module_signature(
             continue
         try:
             items[name] = item_signature(name, module.__dict__[name], ctx, callables=callables)
-        except Exception as exc:  # ruff: ignore[blind-except] - an introspection failure makes the name unusable
+        except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception] - an introspection failure makes the name unusable
             items[name] = {"kind": "error", "error": _short_error(exc, 120)}
     signature: dict[str, Any] = {"names": sorted(items), "items": items}
     exports = {}
@@ -1347,7 +1347,7 @@ def payload_verdicts(
     """Validate each payload: msgspec.convert for msgspec Structs, a pydantic TypeAdapter for the other types."""
     try:
         validate, rejection = _validator(_payload_type(module), output_model_type)
-    except Exception as exc:  # ruff: ignore[blind-except] - no validator means every payload errors
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception] - no validator means every payload errors
         return {"verdicts": dict.fromkeys((p["id"] for p in payloads), "error:lookup"), "lookup": _short_error(exc)}
     verdicts: dict[str, str] = {}
     values: dict[str, str] = {}
@@ -1380,7 +1380,7 @@ def _verdict(
         return "accept", validate(payload)
     except rejection:
         return "reject", None
-    except Exception as exc:  # ruff: ignore[blind-except] - another exception is a verdict of its own
+    except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception] - another exception is a verdict of its own
         return f"error:{type(exc).__name__}", None
 
 
@@ -1490,7 +1490,7 @@ def signature_of(
     if not path.is_dir():
         try:
             module = _import_file(path)
-        except Exception as exc:  # ruff: ignore[blind-except] - a failed import is the result
+        except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception] - a failed import is the result
             return {"import_error": _short_error(exc, 200)}
         signature = module_signature(module, path.read_text(encoding="utf-8"), output_model_type)
         if payloads is not None:
@@ -1512,7 +1512,7 @@ def signature_of(
             continue
         try:
             module = _import_module(name)
-        except Exception as exc:  # ruff: ignore[blind-except] - a failed import is the result
+        except Exception as exc:  # ruff: ignore[catch-exception-or-base-exception] - a failed import is the result
             package[key] = {"import_error": _short_error(exc, 200)}
             continue
         package[key] = module_signature(
