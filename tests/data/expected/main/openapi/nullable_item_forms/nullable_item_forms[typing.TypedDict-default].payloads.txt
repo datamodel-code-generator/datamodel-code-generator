@@ -11,3 +11,6 @@
 {"owner_map": {"a": null}}: rejected (dict_type)
 {"kinds": ["a"]}: accepted
 {"kinds": [null]}: rejected (literal_error)
+{"cats": [null, {"kind": "cat"}]}: rejected (dict_type)
+{"cats": [{"kind": "bird"}]}: rejected (literal_error)
+{"cat_map": {"a": null, "b": {"kind": "cat", "lives": 9}}}: rejected (dict_type)

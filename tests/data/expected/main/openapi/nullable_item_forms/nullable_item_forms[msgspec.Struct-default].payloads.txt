@@ -11,3 +11,6 @@
 {"owner_map": {"a": null}}: rejected
 {"kinds": ["a"]}: accepted
 {"kinds": [null]}: rejected
+{"cats": [null, {"kind": "cat"}]}: rejected
+{"cats": [{"kind": "bird"}]}: rejected
+{"cat_map": {"a": null, "b": {"kind": "cat", "lives": 9}}}: rejected

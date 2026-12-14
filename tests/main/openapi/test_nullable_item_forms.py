@@ -39,8 +39,32 @@ PAYLOADS: tuple[dict[str, object], ...] = (
     {"owner_map": {"a": None}},
     {"kinds": ["a"]},
     {"kinds": [None]},
+    {"cats": [None, {"kind": "cat"}]},
+    {"cats": [{"kind": "bird"}]},
+    {"cat_map": {"a": None, "b": {"kind": "cat", "lives": 9}}},
 )
 """The values of one property each: null items and values, and values no output takes."""
+
+
+UNION_PAYLOADS: tuple[dict[str, object], ...] = (
+    {"pets": [None, {"kind": "dog", "bark": "w"}]},
+    {"pets": [{"kind": "bird"}]},
+    {"pet_map": {"a": None, "b": {"kind": "cat"}}},
+    {"pets_reversed": [None, {"kind": "cat"}]},
+    {"pets_reversed": [{"kind": "bird"}]},
+    {"pet_reversed_map": {"a": None, "b": {"kind": "dog"}}},
+    {"maybe_pet": None},
+    {"maybe_pet": {"kind": "cat"}},
+    {"maybe_pet": {"kind": "bird"}},
+    {"inline_maybe_pet": None},
+    {"inline_maybe_pet": {"kind": "dog"}},
+    {"maybe_pets": [None, {"kind": "dog"}]},
+    {"either_items": [None, {"kind": "cat"}]},
+    {"pet_items": [None, {"kind": "dog"}]},
+    {"pet_items": [{"kind": "bird"}]},
+)
+"""The values of one property each of a union item, a union map value and a nullable `allOf` of a union."""
+UNION_OUTPUT_MODEL_TYPES = ("pydantic_v2.BaseModel", "typing.TypedDict", "msgspec.Struct")
 
 
 def _decode(model: type, output_model_type: str, document: object) -> str:
@@ -58,10 +82,12 @@ def _decode(model: type, output_model_type: str, document: object) -> str:
     return "accepted"
 
 
-def _payload_lines(output_file: Path, output_model_type: str) -> str:
+def _payload_lines(
+    output_file: Path, output_model_type: str, payloads: tuple[dict[str, object], ...] = PAYLOADS
+) -> str:
     """Return the verdict of the generated model on each payload."""
     with _generated_model(output_file, "nullable_item_forms_model", "Matrix") as model:
-        return "".join(f"{json.dumps(payload)}: {_decode(model, output_model_type, payload)}\n" for payload in PAYLOADS)
+        return "".join(f"{json.dumps(payload)}: {_decode(model, output_model_type, payload)}\n" for payload in payloads)
 
 
 @pytest.mark.cli_doc(
@@ -103,6 +129,33 @@ def test_nullable_item_forms(output_file: Path, output_model_type: str, option: 
         ],
     )
     assert_output(_payload_lines(output_file, output_model_type), name="payloads")
+
+
+@pytest.mark.parametrize("option", [pytest.param((), id="default"), pytest.param((OPTION,), id="option")])
+@pytest.mark.parametrize(
+    "output_model_type",
+    [
+        pytest.param(output_model_type, marks=[TYPED_DICT_SKIP] if output_model_type == "typing.TypedDict" else [])
+        for output_model_type in UNION_OUTPUT_MODEL_TYPES
+    ],
+)
+def test_nullable_item_union_forms(output_file: Path, output_model_type: str, option: tuple[str, ...]) -> None:
+    """Keep the null of a nullable `allOf` of a discriminated `oneOf` and of a nullable `oneOf` item with the option.
+
+    An array item and a map value that are an `allOf` of a `$ref` to a discriminated `oneOf` in either member order,
+    a named and an inline nullable `allOf` of one, and an inline nullable `oneOf` item with and without a
+    discriminator, reject null without the option and take it with it. A value of an unknown kind is rejected.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "nullable_item_union_forms.yaml",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[
+            *("--formatters", "builtin", "--output-model-type", output_model_type, "--strict-nullable", *option),
+            "--disable-timestamp",
+        ],
+    )
+    assert_output(_payload_lines(output_file, output_model_type, UNION_PAYLOADS), name="payloads")
 
 
 @pytest.mark.parametrize(
