@@ -17,7 +17,7 @@ This documentation is auto-generated from test cases.
 | 📋 [GraphQL-only Options](graphql-only-options.md) | 1 |  |
 | ⚙️ [General Options](general-options.md) | 28 | Utilities and meta options |
 | 🚀 [Target Generation Options](target-generation-options.md) | 28 | Server and client generation with the models (experimental) |
-| 📝 [Utility Options](utility-options.md) | 15 | Help, version, debug options |
+| 📝 [Utility Options](utility-options.md) | 16 | Help, version, debug options |
 
 ## 🎯 Focused Topics
 
@@ -396,6 +396,7 @@ These links are generated from CLI option metadata and summarize options that im
 - [`--schema-validator-type`](template-customization.md#schema-validator-type)
 - [`--schema-version`](base-options.md#schema-version)
 - [`--schema-version-mode`](base-options.md#schema-version-mode)
+- [`--search-options`](utility-options.md#search-options)
 - [`--serialization-aliases`](field-customization.md#serialization-aliases)
 - [`--server-body-mode`](target-generation-options.md#server-body-mode)
 - [`--server-body-modes`](target-generation-options.md#server-body-modes)

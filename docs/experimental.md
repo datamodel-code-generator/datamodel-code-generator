@@ -17,6 +17,7 @@ This page lists features that are available but still experimental.
 | `cli-option.install-skill` | cli-option | `--install-skill, --skill-scope, and --overwrite-skill` | 0.76.0 | - |
 | `cli-option.recommend-options` | cli-option | `--recommend-options, its rule data, its candidate comparison, its JSON payload, and --generate-prompt --recommend-options with the prompt JSON field recommendation` | 0.86.0 | - |
 | `cli-option.schema-validator-type` | cli-option | `--schema-validator-type` | 0.66.1 | - |
+| `cli-option.search-options` | cli-option | `--search-options and its search-options JSON payload` | 0.112.0 | - |
 | `cli-option.untrusted-input` | cli-option | `--untrusted-input` | 0.92.0 | - |
 | `cli-option.use-missing-sentinel` | cli-option | `--use-missing-sentinel` | 0.66.1 | - |
 | `cli-option.use-type-alias` | cli-option | `--use-type-alias` | 0.36.0 | - |
@@ -142,6 +143,16 @@ Option recommendations are experimental; the rules, the schema signals they read
 Schema-derived runtime validator backend selection is experimental and may change as validation backends are added.
 
 The only currently implemented backend is 'pydantic-v2', which preserves the existing generated Pydantic v2 validator behavior.
+
+### `cli-option.search-options`
+
+- **Kind:** cli-option
+- **Target:** `--search-options and its search-options JSON payload`
+- **Since:** 0.112.0
+
+The option search is experimental; how a query matches and the preset and recommender keys of its items may change.
+
+One word that starts with a dash finds only the option of that flag; one word that names an option or a config field finds that option; other words find the options whose flags, config field, category, group, help or choices hold all of them.
 
 ### `cli-option.untrusted-input`
 
