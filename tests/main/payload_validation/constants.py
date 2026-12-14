@@ -842,7 +842,13 @@ PAYLOAD_BACKEND_EXTRA_ARGS_BY_CASE_ID: dict[str, dict[PayloadBackend, tuple[str,
         f"jsonschema/field_constraint_sites/{name}.json": dict.fromkeys(
             PayloadBackend, ("--keep-string-keywords-beside-formats",)
         )
-        for name in ("url_alias_map", "url_alias_min_length", "url_alias_sites", "url_property_site")
+        for name in (
+            "item_alias_of_alias_sites",
+            "url_alias_map",
+            "url_alias_min_length",
+            "url_alias_sites",
+            "url_property_site",
+        )
     },
     "jsonschema/event_log_untyped/event_log_untyped.json": dict.fromkeys(
         (PayloadBackend.PYDANTIC_V2, PayloadBackend.PYDANTIC_V2_DATACLASS),
