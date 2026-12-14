@@ -52,7 +52,7 @@ UNION_PAYLOADS: tuple[dict[str, object], ...] = (
     {"pet_map": {"a": None, "b": {"kind": "cat"}}},
     {"pets_reversed": [None, {"kind": "cat"}]},
     {"pets_reversed": [{"kind": "bird"}]},
-    {"pet_reversed_map": {"a": None, "b": {"kind": "dog"}}},
+    {"pets_reverse_map": {"a": None, "b": {"kind": "dog"}}},
     {"maybe_pet": None},
     {"maybe_pet": {"kind": "cat"}},
     {"maybe_pet": {"kind": "bird"}},

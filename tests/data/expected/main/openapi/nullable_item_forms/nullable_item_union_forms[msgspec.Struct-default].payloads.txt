@@ -3,7 +3,7 @@
 {"pet_map": {"a": null, "b": {"kind": "cat"}}}: rejected
 {"pets_reversed": [null, {"kind": "cat"}]}: rejected
 {"pets_reversed": [{"kind": "bird"}]}: rejected
-{"pet_reversed_map": {"a": null, "b": {"kind": "dog"}}}: accepted
+{"pets_reverse_map": {"a": null, "b": {"kind": "dog"}}}: rejected
 {"maybe_pet": null}: accepted
 {"maybe_pet": {"kind": "cat"}}: accepted
 {"maybe_pet": {"kind": "bird"}}: rejected
