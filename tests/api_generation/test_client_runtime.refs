@@ -12,9 +12,13 @@ pets	api_generation/client_runtime/client_readme_examples[pets].txt
 sockets	api_generation/client_runtime/client_readme_examples[sockets].txt
 streams	api_generation/client_runtime/client_readme_examples[streams].txt
 [test_client_runtime]
+allof-alias-members	api_generation/client_runtime/client_runtime[allof-alias-members].txt
 allof-expanded-discriminator	api_generation/client_runtime/client_runtime[allof-expanded-discriminator].txt
+allof-nested-unions	api_generation/client_runtime/client_runtime[allof-nested-unions].txt
 allof-nullable-discriminator	api_generation/client_runtime/client_runtime[allof-nullable-discriminator].txt
 allof-nullable-discriminator-collapsed	api_generation/client_runtime/client_runtime[allof-nullable-discriminator-collapsed].txt
+allof-polymorphism-reused	api_generation/client_runtime/client_runtime[allof-polymorphism-reused].txt
+allof-read-through	api_generation/client_runtime/client_runtime[allof-read-through].txt
 allowreserved-path-30	api_generation/client_runtime/client_runtime[allowreserved-path-30].txt
 allowreserved-path-30-shorthand	api_generation/client_runtime/client_runtime[allowreserved-path-30-shorthand].txt	= api_generation/client_runtime/client_runtime[allowreserved-path-30].txt
 allowreserved-path-30-shorthand	api_generation/client_runtime/client_runtime[allowreserved-path-30-shorthand]/	= main/generation_platform/client/packages/allowreserved-path-30/pydantic_v2_BaseModel//*.py

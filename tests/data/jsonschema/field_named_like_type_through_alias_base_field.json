@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Base": {
+      "type": "object",
+      "properties": {
+        "Event": {
+          "type": "string",
+          "description": "The name of the event."
+        }
+      },
+      "required": ["Event"]
+    },
+    "EventRef": {
+      "$ref": "#/$defs/Event",
+      "description": "The event."
+    },
+    "Event": {
+      "type": "object",
+      "properties": {
+        "parent": {
+          "$ref": "#/$defs/EventRef"
+        }
+      }
+    },
+    "OtherRef": {
+      "$ref": "#/$defs/Other",
+      "description": "The other event."
+    },
+    "Other": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "back": {
+          "$ref": "#/$defs/OtherRef"
+        }
+      }
+    },
+    "Log": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Base"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "last": {
+              "$ref": "#/$defs/EventRef"
+            },
+            "other": {
+              "$ref": "#/$defs/OtherRef"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$ref": "#/$defs/Log"
+}

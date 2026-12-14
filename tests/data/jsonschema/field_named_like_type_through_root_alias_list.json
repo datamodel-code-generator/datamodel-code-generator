@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "Node": {
+      "type": "object",
+      "properties": {
+        "Node": {
+          "type": "string",
+          "default": "x"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#"
+          }
+        }
+      }
+    }
+  },
+  "$ref": "#/$defs/Node"
+}

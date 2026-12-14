@@ -30,6 +30,7 @@ from datamodel_code_generator.parser._passes._shared import (
     DataModelTypeHost,
     GraphBuilderHost,
     InheritedFieldHost,
+    PreparedModulesHost,
     RecursionFactsHost,
     ReuseOptionsHost,
     override_required_field,
@@ -58,13 +59,6 @@ __all__ = [
 ]
 
 
-class _Clearable(Protocol):
-    """Run state that the next parse starts without."""
-
-    def clear(self) -> None:
-        """Remove every entry."""
-
-
 class FlattenHost(InheritedFieldHost, GraphBuilderHost, Protocol):
     """What making a model declare the fields of its bases reads and writes of the parser."""
 
@@ -73,7 +67,9 @@ class FlattenHost(InheritedFieldHost, GraphBuilderHost, Protocol):
         """Whether a field only a base requires keeps its default (``--keep-defaults-of-inherited-required-fields``)."""
 
 
-class PlansHost(RecursionFactsHost, FlattenHost, ReuseOptionsHost, DataModelTypeHost, TagPlanHost, Protocol):
+class PlansHost(
+    RecursionFactsHost, FlattenHost, ReuseOptionsHost, DataModelTypeHost, TagPlanHost, PreparedModulesHost, Protocol
+):
     """The options, run state and hooks of the parser that the plan passes read and write."""
 
     _emitting_module_lists: list[tuple[str, list[DataModel]]]
@@ -107,10 +103,6 @@ class PlansHost(RecursionFactsHost, FlattenHost, ReuseOptionsHost, DataModelType
     @property
     def _model_type_override_imports(self) -> dict[str, Import]:
         """The imports of the types that override models, by model name."""
-
-    @property
-    def _prepared_modules(self) -> _Clearable:
-        """The modules prepared for rendering."""
 
     @property
     def _removed_reuse_users(self) -> dict[int, tuple[DataType, list[str]]]:

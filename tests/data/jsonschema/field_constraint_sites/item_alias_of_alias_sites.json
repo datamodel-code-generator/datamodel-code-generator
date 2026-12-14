@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model",
+  "type": "object",
+  "required": ["since", "starts", "maybeStamps", "maybeLinks"],
+  "$defs": {
+    "LongStamp": {"type": "string", "format": "date-time", "minLength": 10},
+    "ShortStamp": {"type": "string", "format": "date-time", "maxLength": 30},
+    "MaybeStamp": {"type": ["string", "null"], "format": "date-time"},
+    "MaybeLink": {"type": ["string", "null"], "format": "uri"}
+  },
+  "properties": {
+    "since": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/LongStamp"}], "minLength": 20}},
+    "starts": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/ShortStamp"}], "pattern": "^2"}},
+    "maybeStamps": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/MaybeStamp"}], "maxLength": 40}},
+    "maybeLinks": {"type": "array", "items": {"allOf": [{"$ref": "#/$defs/MaybeLink"}], "maxLength": 30}}
+  }
+}

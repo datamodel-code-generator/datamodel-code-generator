@@ -601,6 +601,11 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
                 per_module=True,
             ),
             PassSpec(
+                "follow_hiding_field_renames",
+                late(modules.follow_hiding_field_renames),
+                when=lambda self, _: modules.follows_hiding_field_renames(self),
+            ),
+            PassSpec(
                 "settle_kept_parent_roots",
                 late(modules.settle_kept_parent_roots),
             ),
@@ -622,6 +627,11 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
                 late(modules.apply_base_stand_in_imports),
             ),
             PassSpec(
+                "settle_discriminated_unions",
+                late(modules.settle_discriminated_unions),
+                when=lambda self, _: self._tag_capabilities.writes_argument,
+            ),
+            PassSpec(
                 "constrain_fields_by_their_reference_sites",
                 late(modules.constrain_fields_by_their_reference_sites),
                 when=lambda self, _: self._output_model_context.checks_constraints,
@@ -637,24 +647,14 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
                 when=lambda self, _: self.data_model_type._READ_BY_PYDANTIC,
             ),
             PassSpec(
-                "rename_fields_read_through_alias_strings",
-                lambda self, run: modules.rename_fields_read_through_alias_strings(
+                "write_aliases_read_by_class_namespaces_after_their_classes",
+                lambda self, run: modules.write_aliases_read_by_class_namespaces_after_their_classes(
                     self,
                     run,
                     use_deferred_annotations=run.config.use_deferred_annotations,
                     bases_in_other_modules=self.untrusted_input,
                 ),
                 when=lambda self, _: modules.renames_hiding_fields(self),
-            ),
-            PassSpec(
-                "follow_hiding_field_renames",
-                late(modules.follow_hiding_field_renames),
-                when=lambda self, _: modules.follows_hiding_field_renames(self),
-            ),
-            PassSpec(
-                "settle_discriminated_unions",
-                late(modules.settle_discriminated_unions),
-                when=lambda self, _: self._tag_capabilities.writes_argument,
             ),
         ),
     ),

@@ -1,0 +1,9 @@
+[[change]]
+id = "item-alias-site-input-count"
+category = "docs-text"
+title = "The payload validation listing counts the input of the item alias sites at target Pydantic 2"
+summary = "The count of JSON Schema inputs the payload validation runs grows by the input of the item alias site test at `--target-pydantic-version 2` (1278 to 1279)."
+refs = ["#8059"]
+covers = [
+    "main/payload_validation/cases_cover_discovered_schema_files.txt",
+]
