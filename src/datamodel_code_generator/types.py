@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import re
 from abc import ABC, abstractmethod
+from contextlib import contextmanager
+from contextvars import ContextVar
 from copy import deepcopy
 from dataclasses import fields, replace
 from decimal import Decimal
@@ -129,6 +131,8 @@ _TYPE_NULL_DATA_TYPE_KEY = "_type_null"
 _LITERAL_IMPORT_DATA_TYPE_KEY = "_literal_import"
 _UNTYPED_VALUE_DATA_TYPE_KEY = "_untyped_value_name"
 """The name an untyped value is written as under --untyped-value-type, on the ``Any`` type that stands for it."""
+_HINTS_IN_ONE_STRING: Final[ContextVar[bool]] = ContextVar("hints_in_one_string", default=False)
+"""Whether the hints rendered now are written inside one string (``_hints_in_one_string``)."""
 _DEEP_COPY_LEAVES_OUT: Final = frozenset({_LITERAL_IMPORT_DATA_TYPE_KEY})
 """The private state of a type that a deep copy leaves out and every other copy keeps: the ``Literal`` import alias."""
 _RenderStateWrite: TypeAlias = Literal["reference-null", "member-null", "null-moved-to-union"]
@@ -229,7 +233,7 @@ __getattr__, __dir__ = _module_hooks(__name__, _LAZY_EXPORTS)
 
 if TYPE_CHECKING:
     import builtins
-    from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+    from collections.abc import Callable, Generator, Iterable, Iterator, Mapping, Sequence
     from types import ModuleType
 
     from datamodel_code_generator._parse_memo import ParseMemo
@@ -1087,7 +1091,7 @@ class DataType(_BaseModel):  # noqa: PLR0904
     @property
     def _is_quoted_reference(self) -> bool:
         """Return whether the referenced model is written as a quoted name."""
-        return (reference := self.reference) is not None and self.alias == f'"{reference.short_name}"'
+        return _quoted_reference_name(self) is not None
 
     @property
     def _is_forward_reference(self) -> bool:
@@ -1856,6 +1860,38 @@ def _hint_member_nulls(node: DataType, core: ModuleType) -> Iterator[bool]:
         ).takes_null
 
 
+@contextmanager
+def _hints_in_one_string() -> Generator[None, None, None]:
+    """Write the hints rendered inside as text that one string holds, such as the type of ``typing.cast``.
+
+    The whole hint is a forward reference already, so it writes no string of its own: a name the module quotes as a
+    forward reference (``DataType._is_quoted_reference``) is written by the name, and a type written as one
+    forward-reference string (``DataType._is_forward_reference``) as its text, the names inside it unquoted already.
+    """
+    token = _HINTS_IN_ONE_STRING.set(True)
+    try:
+        yield
+    finally:
+        _HINTS_IN_ONE_STRING.reset(token)
+
+
+def _quoted_reference_name(node: DataType) -> str | None:
+    """Return the name of the model ``node`` names by that name quoted (``DataType._is_quoted_reference``), or None."""
+    if (reference := node.reference) is not None and node.alias == f'"{reference.short_name}"':
+        return reference.short_name
+    return None
+
+
+def _written_alias(node: DataType) -> str | None:
+    """Return the alias ``node`` names its model by; inside one string, a quoted name unquoted.
+
+    See ``_hints_in_one_string``.
+    """
+    if _HINTS_IN_ONE_STRING.get() and (name := _quoted_reference_name(node)) is not None:
+        return name
+    return node.alias
+
+
 def render_type_expr(expr: TypeExpr, /) -> str:
     """Write a type expression, through the rendering hooks of the data types that it holds."""
     if isinstance(expr, TypeApply):
@@ -1882,7 +1918,7 @@ def _render_apply(expr: TypeApply) -> tuple[str, NullSource | None]:
     elif not text:
         text, member_null, merged_null = _render_form(expr)
     elif node.reference is not None and text == node.alias:
-        text = node._get_wrapped_alias_type_hint(text)  # noqa: SLF001
+        text = node._get_wrapped_alias_type_hint(_written_alias(node) or text)  # noqa: SLF001
     elif (python_type := node.python_type) is not None and python_type.definitions and text == node.type:
         text = _python_type_text(node, python_type)
     if (container := expr.container) is not None:
@@ -1896,7 +1932,7 @@ def _render_apply(expr: TypeApply) -> tuple[str, NullSource | None]:
             text = subscript_text(container, (text, "...") if expr.variadic else (text,))
         else:
             text = container
-    if not expr.base and node._is_forward_reference:  # noqa: SLF001
+    if not expr.base and node._is_forward_reference and not _HINTS_IN_ONE_STRING.get():  # noqa: SLF001
         text = stable_repr(text) if '"' in text or "\\" in text else f'"{text}"'
     null = _hint_null(node, reference=expr.form != "base", member_null=merged_null)
     if null is not None and (member_null or null != "member") and text != ANY:
@@ -1920,7 +1956,7 @@ def _python_type_text(node: DataType, python_type: BoundPythonType) -> str:
     )
 
     written = {
-        name: member.alias or (member.reference.short_name if member.reference else member.type_hint)
+        name: _written_alias(member) or (member.reference.short_name if member.reference else member.type_hint)
         for (name, _), member in zip(python_type.definitions, node.data_types, strict=True)
     }
 
@@ -2784,10 +2820,12 @@ class DataTypeManager(ABC):
     def copy_data_type(data_type: DataType) -> DataType:
         """Copy a type-map prototype for caller-owned mutation.
 
-        Leaf prototypes (no nested data types, reference, dict key, or parent)
-        take the one-node copy (``_copied_node``) with a list of members of its
-        own, which is equivalent to deepcopy because every other shared value is
-        immutable (scalars, enums, and the frozen Import dataclass).
+        A leaf prototype (no nested data types, reference, dict key, or parent)
+        takes the one-node copy (``_copied_node``) with a list of members of its
+        own; any other, as ``dict[str, Any]``, takes the one-node copy of each
+        node (``_copy_data_type``) without a parent. Both match deepcopy, as no
+        prototype holds a reference and every other shared value is immutable
+        (scalars, enums, and the frozen Import dataclass).
         """
         if (
             data_type.data_types
@@ -2795,10 +2833,7 @@ class DataTypeManager(ABC):
             or data_type.dict_key is not None
             or data_type.parent is not None
         ):
-            copied_data_type = deepcopy(data_type)
-            for nested_data_type in copied_data_type.all_data_types:
-                nested_data_type.children = []
-            return copied_data_type
+            return _copy_data_type(data_type, register_references=False, link_parents=False)
         copied_data_type = _copied_node(data_type)
         copied_data_type.data_types = []
         return copied_data_type

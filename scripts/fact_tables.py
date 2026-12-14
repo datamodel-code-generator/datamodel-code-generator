@@ -622,7 +622,13 @@ ATTRIBUTE_FACTS: tuple[AttributeFact, ...] = (
         FactKind.FACT,
         (Fact.METADATA, RenderFact.IMPORT_ALIASES),
         Phase.IMPORTS,
-        store_ops=("drop_field_discriminator", "drop_field_extra", "set_field_extra", "set_field_extras"),
+        store_ops=(
+            "drop_field_discriminator",
+            "drop_field_extra",
+            "set_field_extra",
+            "set_field_extras",
+            "withdraw_default_build",
+        ),
         access=Access.CONTAINER,
     ),
     AttributeFact(
@@ -864,6 +870,15 @@ ATTRIBUTE_FACTS: tuple[AttributeFact, ...] = (
         (RenderFact.DEFAULT_EXPRESSION,),
         Phase.RENDER_PREPARATION,
         store_ops=("record_built_default",),
+        access=Access.DICT_KEY,
+    ),
+    AttributeFact(
+        "DataModelFieldBase",
+        "_UNBUILT_DEFAULT_KEY",
+        FactKind.PRESENTATION,
+        (RenderFact.DEFAULT_EXPRESSION,),
+        Phase.RENDER_PREPARATION,
+        store_ops=("withdraw_default_build",),
         access=Access.DICT_KEY,
     ),
     AttributeFact(

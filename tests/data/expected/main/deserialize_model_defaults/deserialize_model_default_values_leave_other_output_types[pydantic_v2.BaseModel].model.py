@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Any, Union
+from typing import Any, Union, cast
 
 from pydantic import BaseModel, Field, RootModel
 
@@ -40,7 +40,7 @@ class Route(BaseModel):
 
 class Node(BaseModel):
     label: str | None = None
-    children: list[Node] | None = Field([{'label': 'leaf'}], validate_default=True)
+    children: list[Node] | None = cast('list[Node] | None', [{'label': 'leaf'}])
 
 
 class Depot(BaseModel):

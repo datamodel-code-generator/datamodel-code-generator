@@ -1,0 +1,20 @@
+[[change]]
+id = "gate-balance-by-cell"
+category = "harness"
+title = "Balance the behaviour gate shards by cell"
+summary = "The gate places each cell by its own key and judges each selector and accepted entry in the shard of its first cell; only the gate script and its tests change."
+covers = [
+    "behaviour_diff_script/gate_shards_judge_the_stale_entries_of_an_unsharded_run.txt",
+    "behaviour_diff_script/place[base_skip_beside_an_entry].txt",
+    "behaviour_diff_script/place[entries_sharing_a_cell].txt",
+    "behaviour_diff_script/place[entry_of_one_backend].txt",
+    "behaviour_diff_script/place[entry_of_two_inputs].txt",
+    "behaviour_diff_script/place[no_entries].txt",
+    "behaviour_diff_script/record_shards_merge_into_the_unsharded_record.txt",
+    "behaviour_diff_script/report_base_skipped_cells_and_stale_entries[nightly_shard_covers_no_cell].txt",
+    "behaviour_diff_script/report_stale_entries_of_a_shard[shard_1_entries_cover_no_cell].txt",
+    "behaviour_diff_script/report_stale_entries_of_a_shard[shard_1_holds_the_entries].txt",
+    "behaviour_diff_script/report_stale_entries_of_a_shard[shard_1_without_the_entries].txt",
+    "behaviour_diff_script/report_stale_entries_of_a_shard[shard_2_entries_cover_no_cell].txt",
+    "behaviour_diff_script/report_stale_entries_of_a_shard[shard_2_holds_the_entries].txt",
+]
