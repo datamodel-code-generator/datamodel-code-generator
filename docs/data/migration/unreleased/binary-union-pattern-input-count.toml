@@ -1,0 +1,6 @@
+[[change]]
+id = "binary-union-pattern-input-count"
+extends = "open-enums-responses"
+covers = [
+    "main/payload_validation/cases_cover_discovered_schema_files.txt",
+]

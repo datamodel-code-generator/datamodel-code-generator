@@ -1,0 +1,33 @@
+[[change]]
+id = "pattern-beside-binary-union-restored"
+category = "default-fix"
+title = "A pattern beside a union of a binary string and another type is written as in 0.111.0"
+summary = "A `pattern` beside an `anyOf` or `oneOf` of a `format: binary` string and an integer, an object, an array or a string stays on the bytes member that checks it (`root: bytes = Field(..., pattern='^a+$')`) and is no longer written again on the field that holds the union, where it raised TypeError on the other members' valid values; the output equals 0.111.0's. A string member written in place with `StringConstraints` takes the keywords `constr` takes, so a keyword beside a union whose members all hold strings stays on the field as in 0.111.0. A keyword beside a union that also holds a null, held by an optional field, stays beside the union as in 0.111.0 (`blob: Blob | None = None` with `Blob = Annotated[Blob1 | Blob2, Field(..., pattern='^a+$')]`): no None reaches it there, so the member of None no longer drops it, which let a binary string that broke the pattern through below Pydantic 2.14 and dropped a `maxLength` or `pattern` beside a `minLength` string and another string member under `--use-annotated`. Where a None reaches the keyword (a required field, a list item, a map value), it stays dropped and raises no TypeError. Where the union becomes a root model of the binary member, the warning that Pydantic does not take the pattern on it is no longer printed, as in 0.111.0: the root model writes it. Pydantic checks a pattern on bytes from 2.14 on, as before. Class names, field names, bases and the values valid payloads parse to are the same."
+refs = ["#8037", "#7991"]
+decision = ["#8037"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+covers = [
+    "main/jsonschema/field_constraint_sites/field_constraint_sites[bytes_null_union_pattern-extra_args32].py",
+    "main/jsonschema/field_constraint_sites/field_constraint_sites[bytes_union_pattern-extra_args30].py",
+    "main/jsonschema/field_constraint_sites/field_constraint_sites[bytes_union_pattern-extra_args31].py",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_field_con~177dd4d4.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_field_con~dbf07fcb.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_field_constra~18c3c75d.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_field_constra~55d5c0fe.errors.txt",
+]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/field_constraint_sites"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["constraints", "type"]
+match = "^\\[(constraints|type)\\] (bytes_union_pattern:Model:(token|id|names)|bytes_null_union_pattern:(Model:blob|Blob)|union_root_keywords:(Model:(short|code|prefix|names)|Name)): "
+
+[[change.cells]]
+input = ["tests/data/jsonschema/field_constraint_sites"]
+backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
+options = "*"
+aspects = ["message", "warning"]
+match = "^\\[(warning\\] removed builtins\\.UserWarning: Pydantic does not take pattern on Blob1 \\| None; Model\\.blob |message\\] (added|removed) first attempt: .*Modular references require an output directory, not a file)"

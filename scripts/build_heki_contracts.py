@@ -417,16 +417,19 @@ def _methods(
     """Return each row of a table that names a method, with the scopes of the method and of its overrides.
 
     An override is a method of that name in a class of the package that derives from the row's class, through bases
-    read by origin.
+    read by origin. A row without a class names a function of its module, which has no override.
     """
     classes = _Classes(repo)
     methods: dict[StoreMember | DecisionAccessor, list[str]] = {}
     for member in members:
-        owner = f"{_module(member.path)}.{member.owner}"
-        if f"{owner}.{member.name}" not in classes.functions:
-            message = f"{table}: {member.path} defines no method {member.owner}.{member.name}"
+        module = _module(member.path)
+        qualname = ".".join(filter(None, (member.owner, member.name)))
+        if f"{module}.{qualname}" not in classes.functions:
+            message = f"{table}: {member.path} defines no method {qualname}"
             raise SystemExit(message)
-        methods[member] = classes.definers(owner, member.name)
+        methods[member] = (
+            classes.definers(f"{module}.{member.owner}", member.name) if member.owner else [f"{module}:{qualname}"]
+        )
     return methods
 
 
