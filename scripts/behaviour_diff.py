@@ -140,7 +140,7 @@ from typing import TYPE_CHECKING, Any, Final, TypedDict
 import tomllib
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Collection, Generator, Iterable, Mapping, Sequence
+    from collections.abc import Callable, Generator, Iterable, Mapping, Sequence
 
     from scripts._change_records import CellSelector, Record
 
@@ -1127,12 +1127,14 @@ def cell_key(cell: Cell) -> str:
 class Node:
     """A selector of the change records or an `[[accepted]]` entry, as a run places it (`place`).
 
-    `covered` are the cells of the run it covers, by key (`cell_key`); `judge` is the shard that judges it: that of its
-    first cell, shard 1 where it covers none.
+    `covered` are the cells of the run it covers, by key (`cell_key`).
     """
 
     covered: tuple[Cell, ...] = ()
-    judge: int = 1
+
+    def judge(self, total: int) -> int:
+        """Return the shard of `total` that judges the node: that of its first cell, shard 1 where it covers none."""
+        return Placement.shard(self.covered[0], total) if self.covered else 1
 
 
 @dataclass(frozen=True)
@@ -1140,12 +1142,14 @@ class Placement:
     """The nodes of a run (`place`) and the `[[base_skip]]` entries it uses.
 
     `selectors` holds each selector by its position in `Plan.selectors`, `entries` each `[[accepted]]` entry by its
-    index, and `skips` the `[[base_skip]]` entries that skip the release on a cell of the run that runs.
+    index, `skips` the `[[base_skip]]` entries that skip the release on a cell of the run that runs, and `opt_ins` the
+    result of each cell that runs nowhere, as the release lacks one of its options (`opt_in_result`).
     """
 
     selectors: dict[int, Node] = field(default_factory=dict)
     entries: dict[int, Node] = field(default_factory=dict)
     skips: frozenset[int] = frozenset()
+    opt_ins: Mapping[Cell, Result] = field(default_factory=dict)
 
     @staticmethod
     def shard(cell: Cell, total: int) -> int:
@@ -1155,30 +1159,24 @@ class Placement:
 
 def place(
     cells: Sequence[Cell],
-    opt_ins: Collection[Cell],
+    opt_ins: Mapping[Cell, Result],
     allowlist: Allowlist,
     version: str,
-    *,
     selectors: Sequence[CellSelector] = (),
-    total: int = 1,
 ) -> Placement:
-    """Return the nodes of a run of `total` shards whose verdict counts these cells (`in_verdict`).
+    """Return the nodes of a run whose verdict counts these cells (`in_verdict`), of every shard.
 
-    `cells` are the cells of every shard; a cell in `opt_ins` runs nowhere (the release lacks one of its options). A
-    `[[base_skip]]` entry is used where it skips the release `version` on a cell that runs, as `run_cell` skips it.
+    A cell in `opt_ins` runs nowhere (the release lacks one of its options): it has that result. A `[[base_skip]]`
+    entry is used where it skips the release `version` on a cell that runs, as `run_cell` skips it.
     """
     ordered = sorted(cells, key=cell_key)
-
-    def node(covered: list[Cell]) -> Node:
-        return Node(tuple(covered), Placement.shard(covered[0], total) if covered else 1)
-
     return Placement(
         {
-            position: node([cell for cell in ordered if covers(selector, cell)])
+            position: Node(tuple(cell for cell in ordered if covers(selector, cell)))
             for position, selector in enumerate(selectors)
         },
         {
-            index: node([cell for cell in ordered if allowlist.covers(index, cell.label, cell.backend)])
+            index: Node(tuple(cell for cell in ordered if allowlist.covers(index, cell.label, cell.backend)))
             for index in range(len(allowlist.entries))
         },
         frozenset(
@@ -1186,6 +1184,7 @@ def place(
             for cell in cells
             if cell not in opt_ins and (skip := allowlist.skip_for(cell.label, version)) is not None
         ),
+        opt_ins,
     )
 
 
@@ -2580,8 +2579,6 @@ def settle(
     ns: argparse.Namespace,
     run: Placement,
     results: list[Result],
-    *,
-    opt_ins: Mapping[Cell, Result],
     pool: ThreadPoolExecutor,
 ) -> dict[Cell, Result]:
     """Run the other shards' cells of each node this shard judges and none of its own results settles.
@@ -2590,9 +2587,9 @@ def settle(
     accepted. The cells of the unsettled nodes go to the pool in key order, each cell at most once; a node waits until
     one of its results settles it or it has them all, and the cells no unsettled node still waits for are cancelled
     before they start. So a node no result settles has the result of every cell it covers, as in the unsharded run: a
-    cell the release lacks an option of has its run-less result (`opt_ins`). The cells run apart (`apart`): the
-    evidence, the payload notes and the shard's own cells' cached-output count (`ShardRun.cached`) leave them out;
-    their base outputs join the cache. An exception of a cell fails the shard.
+    cell the release lacks an option of has its run-less result (`Placement.opt_ins`). The cells run apart (`apart`):
+    the evidence, the payload notes and the shard's own cells' cached-output count (`ShardRun.cached`) leave them
+    out; their base outputs join the cache. An exception of a cell fails the shard.
     """
     here = ns.shard_index
     local = [result for result in results if in_verdict(gate, result.cell)]
@@ -2601,13 +2598,13 @@ def settle(
         nodes += [
             (f"entry {record.id}: cells {index}", node, lambda result: result.changed)
             for position, record, index, selector in judged_selectors(gate.plan, ns)
-            if (node := run.selectors[position]).judge == here
+            if (node := run.selectors[position]).judge(ns.shard_total) == here
             and not any(result.changed for result in local if covers(selector, result.cell))
         ]
     nodes += [
         (f"allowlist entry {index + 1}", node, lambda result, index=index: index in result.verdict.accepted_by)
         for index in judged_entries(gate, ns)
-        if (node := run.entries[index]).judge == here
+        if (node := run.entries[index]).judge(ns.shard_total) == here
         and not any(index in result.verdict.accepted_by for result in local)
     ]
     todo = [
@@ -2621,8 +2618,8 @@ def settle(
         waiting: dict[str, tuple[Callable[[Result], bool], list[Future[Result]]]] = {}
         for name, meets, remote in todo:
             for cell in remote:
-                if cell in opt_ins:
-                    probed[cell] = opt_ins[cell]
+                if cell in run.opt_ins:
+                    probed[cell] = run.opt_ins[cell]
                 elif cell not in futures:
                     futures[cell] = pool.submit(run_cell, gate, cell)
             waiting[name] = (meets, [futures[cell] for cell in remote if cell in futures])
@@ -2657,7 +2654,7 @@ def selector_problems(plan: Plan, results: list[Result], ns: argparse.Namespace,
     found = []
     for position, record, index, selector in judged_selectors(plan, ns):
         node = shard.run.selectors[position]
-        if node.judge != ns.shard_index:
+        if node.judge(ns.shard_total) != ns.shard_index:
             continue
         matched = [result for result in results if covers(selector, result.cell)]
         matched += [shard.probed[cell] for cell in node.covered if cell in shard.probed]
@@ -2759,9 +2756,9 @@ def _report(results: list[Result], gate: Gate, ns: argparse.Namespace, shard: Sh
     ]
     problems += [
         f"allowlist entry {index + 1} ({gate.allowlist.entries[index].get('input')}) is stale: "
-        + ("it accepted no change" if run.entries[index].covered else "it covers no cell")
+        + ("it accepted no change" if node.covered else "it covers no cell")
         for index in judged_entries(gate, ns)
-        if index not in used and run.entries[index].judge == ns.shard_index
+        if index not in used and (node := run.entries[index]).judge(ns.shard_total) == ns.shard_index
     ]
     for problem in problems:
         print(f"allowlist: {problem}")
@@ -2951,14 +2948,14 @@ def gate_main(ns: argparse.Namespace) -> int:
     }
     selectors = [selector for *_, selector in plan.selectors()] if plan is not None else []
     judged = [cell for cell in cells if in_verdict(gate, cell)]
-    run = place(judged, opt_ins, gate.allowlist, ns.base, selectors=selectors, total=ns.shard_total)
+    run = place(judged, opt_ins, gate.allowlist, ns.base, selectors)
     cells = [cell for cell in cells if Placement.shard(cell, ns.shard_total) == ns.shard_index]
     runnable = [cell for cell in cells if cell not in opt_ins]
     pool = ThreadPoolExecutor(ns.j)
     try:
         results = list(pool.map(lambda cell: run_cell(gate, cell), runnable))
         cached = cached_outputs(gate)
-        shard = ShardRun(run, settle(gate, ns, run, results, opt_ins=opt_ins, pool=pool), cached)
+        shard = ShardRun(run, settle(gate, ns, run, results, pool), cached)
     except BaseException:
         pool.shutdown(wait=True, cancel_futures=True)
         raise

@@ -639,7 +639,7 @@ def test_report_stale_entries_by_tier(case: str) -> None:
         check=True,
         json=None,
     )
-    run = behaviour_diff.place([cell], {}, allowlist, "0.86.0", total=int(total))
+    run = behaviour_diff.place([cell], {}, allowlist, "0.86.0")
     stdout = StringIO()
     with redirect_stdout(stdout):
         code = behaviour_diff._report([result], gate, ns, behaviour_diff.ShardRun(run))
@@ -750,7 +750,7 @@ def test_report_base_skipped_cells_and_stale_entries(case: str) -> None:
         check=True,
         json=None,
     )
-    run = behaviour_diff.place([cell], {}, allowlist, base, total=ns.shard_total)
+    run = behaviour_diff.place([cell], {}, allowlist, base)
     stdout = StringIO()
     with redirect_stdout(stdout):
         code = behaviour_diff._report([result, result], gate, ns, behaviour_diff.ShardRun(run))
@@ -778,8 +778,8 @@ def test_report_stale_entries_of_a_shard(case: str) -> None:
     missing = {**BASE_SKIP_ENTRY, "input": "tests/data/missing.json"}
     allowlist = Allowlist("0.86.0", [REPORT_ENTRY], [BASE_SKIP_ENTRY, missing])
     cells = [behaviour_diff.Cell(Path(label), label, "jsonschema", "pydantic_v2.BaseModel") for label in labels]
-    run = behaviour_diff.place(cells, {}, allowlist, "0.86.0", total=3)
-    judge = run.entries[0].judge
+    run = behaviour_diff.place(cells, {}, allowlist, "0.86.0")
+    judge = run.entries[0].judge(3)
     index = {"judge": judge, "other": judge % 3 + 1}.get(which) or int(which)
     verdict = SimpleNamespace(cls="same", accepted_by=set(), notes=[])
     results = [
@@ -866,13 +866,13 @@ def test_place(case: str) -> None:
     but a `[[base_skip]]` entry is used only by a cell that runs.
     """
     entries, skips, selectors, opt_in = PLACE_CASES[case]
-    opt_ins = {cell: cell for cell in PLACE_CELLS if cell.label in opt_in}
+    opt_ins = {cell: behaviour_diff.opt_in_result(cell, "--x", {}) for cell in PLACE_CELLS if cell.label in opt_in}
     allowlist = Allowlist("0.86.0", entries, skips)
-    run = behaviour_diff.place(PLACE_CELLS, opt_ins, allowlist, "0.86.0", selectors=selectors, total=3)
+    run = behaviour_diff.place(PLACE_CELLS, opt_ins, allowlist, "0.86.0", selectors)
 
     def nodes(placed: dict[int, behaviour_diff.Node]) -> dict[int, dict[str, Any]]:
         return {
-            index: {"judge": node.judge, "covered": [cell.run_label for cell in node.covered]}
+            index: {"judge": node.judge(3), "covered": [cell.run_label for cell in node.covered]}
             for index, node in placed.items()
         }
 
