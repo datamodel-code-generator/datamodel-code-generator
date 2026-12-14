@@ -88,7 +88,7 @@ from datamodel_code_generator.model.base import (
 )
 from datamodel_code_generator.model.enum import Enum, Member, _enum_class, enum_value_base, get_raw_enum_member_value
 from datamodel_code_generator.model.type_alias import TypeAlias as PlainTypeAlias
-from datamodel_code_generator.model.type_alias import TypeAliasBase
+from datamodel_code_generator.model.type_alias import TypeAliasBase, _alias_links
 from datamodel_code_generator.parser._graph_ids import UNRESOLVED_MODEL_KEY, keyed_models
 from datamodel_code_generator.parser._imports_plan import ImportProducer
 from datamodel_code_generator.parser._model_shapes import REUSE_MODEL
@@ -3412,11 +3412,9 @@ def constrain_fields_by_their_reference_sites(parser: ModulesHost, run: ModulesR
             for field in model.fields:
                 if not (site := site_constraints(field.data_type)):
                     continue
-                alias = (
-                    None
-                    if (reference := (data_type := _reused_value(field.data_type)).reference) is None
-                    else reference.source
-                )
+                if (links := list(_alias_links(data_type := field.data_type))) and not links[0][1].fields:
+                    data_type = links[0][2]
+                alias = None if (reference := data_type.reference) is None else reference.source
                 if (reference is not None and not isinstance(alias, TypeAliasBase)) or (
                     value_type := field.constrained_value_type(data_type)
                 ) is None:
@@ -3424,12 +3422,11 @@ def constrain_fields_by_their_reference_sites(parser: ModulesHost, run: ModulesR
                 table = parser.data_type_manager.constraint_keywords(value_type, version)
                 takes = (
                     table
-                    if isinstance(alias, TypeAliasBase) and _alias_value_holds_null(alias)
+                    if any(alias.holds_null for _, alias, _ in links)
                     else _field_constraint_keywords(parser.data_type_manager, value_type, version)
                 )
                 counts = ITEM_COUNT_KEYWORDS if value_type in MAPPINGS else frozenset()
                 taken = {key: value for key, value in site.items() if key in counts or key in table}
-                constraints_class = _field_constraints_class(type(field))
                 if isinstance(alias, TypeAliasBase) and not layers and (root := alias.fields[0].constraints):
                     root_constraints: ConstraintsBase = root
                     written = root_constraints.set_values()
@@ -3448,7 +3445,9 @@ def constrain_fields_by_their_reference_sites(parser: ModulesHost, run: ModulesR
                 written = field.constraints if _alias_body_keeps_parsed_constraints(parser, model, alias) else own
                 builder.set_field_constraints(
                     field,
-                    ConstraintsBase.merge_constraints(written, constraints_class.model_validate(taken))
+                    ConstraintsBase.merge_constraints(
+                        written, _field_constraints_class(type(field)).model_validate(taken)
+                    )
                     if taken
                     else written,
                 )
@@ -3479,40 +3478,6 @@ def _alias_body_keeps_parsed_constraints(parser: ModulesHost, model: DataModel, 
         and isinstance(alias, TypeAliasBase)
         and not pydantic_target_meets("pydantic.model_type_alias", parser.target_pydantic_version)
     )
-
-
-def _reused_value(data_type: DataType) -> DataType:
-    """Return the type that holds the value ``data_type`` names: the base of the alias it names where that is a reuse.
-
-    A type alias that ``--reuse-model`` makes of a duplicate has no field and names the alias it reuses as its base,
-    whose field holds its value.
-    """
-    if (
-        (reference := data_type.reference) is not None
-        and isinstance(source := reference.source, TypeAliasBase)
-        and not source.fields
-        and source.base_classes
-    ):
-        return source.base_classes[0]
-    return data_type
-
-
-def _alias_value_holds_null(alias: TypeAliasBase) -> bool:
-    """Return whether the value a type alias stands for holds null (``DataModel.holds_null``).
-
-    It is held by the alias or by an alias the value names alone, at any depth, as ``constrained_value_type`` follows
-    them; an alias that comes back to one already read holds none more.
-    """
-    seen: set[int] = set()
-    current: object = alias
-    while isinstance(current, TypeAliasBase) and current.fields and id(current) not in seen:
-        if current.holds_null:
-            return True
-        seen.add(id(current))
-        current = (
-            None if (reference := _reused_value(current.fields[0].data_type).reference) is None else reference.source
-        )
-    return False
 
 
 def _field_constraints_class(field_type: type[DataModelFieldBase]) -> type[ConstraintsBase]:

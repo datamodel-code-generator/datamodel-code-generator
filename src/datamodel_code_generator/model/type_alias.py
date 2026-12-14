@@ -25,6 +25,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator._requirements import PydanticConstruct
     from datamodel_code_generator.model._decisions.hashability import SetItemHash
     from datamodel_code_generator.model.base import DataModelFieldBase
+    from datamodel_code_generator.reference import Reference
     from datamodel_code_generator.types import DataType
 
 
@@ -72,6 +73,25 @@ def _alias_value(data_type: DataType) -> tuple[TypeAliasBase, DataModelFieldBase
     ):
         return None
     return alias, alias.fields[0]
+
+
+def _alias_links(data_type: DataType) -> Iterator[tuple[Reference, TypeAliasBase, DataType]]:
+    """Yield the aliases ``data_type`` names alone, one after another, with the reference naming each and its value.
+
+    The value is the type of the alias's field, or for the fieldless alias ``--reuse-model`` makes of a duplicate, its
+    base: the alias it reuses. The links end at a type that names no such alias or one already passed; a reader stops
+    where its own rule does.
+    """
+    seen: set[int] = set()
+    while (
+        (reference := data_type.reference) is not None
+        and isinstance(alias := reference.source, TypeAliasBase)
+        and (alias.fields or alias.base_classes)
+        and id(alias) not in seen
+    ):
+        seen.add(id(alias))
+        data_type = alias.fields[0].data_type if alias.fields else alias.base_classes[0]
+        yield reference, alias, data_type
 
 
 class TypeAlias(TypeAliasBase):
