@@ -548,10 +548,13 @@ class _XMLSchemaConverter:
         use_xmlschema_datetime_default: bool = False,
         source_safe_non_finite: bool = False,
         input_files: frozenset[Path] | None = None,
+        detected_file: Path | None = None,
     ) -> None:
         """Convert XML Schema sources read from ``base_path``.
 
         With ``input_files`` (under --untrusted-input), an include, import, redefine or override reads only those files.
+        For a root read as text during detection, ``detected_file`` anchors locations the old base would refuse.
+        A location already inside the input directory keeps its meaning even when the file is missing.
         """
         self.base_path = base_path
         self.encoding = encoding
@@ -560,6 +563,7 @@ class _XMLSchemaConverter:
         self.use_xmlschema_datetime_default = use_xmlschema_datetime_default
         self.source_safe_non_finite = source_safe_non_finite
         self.input_files = input_files
+        self.detected_file = detected_file
         self.namespaces: dict[str, str] = {}
         self.simple_types: dict[QNameKey, ET.Element] = {}
         self.complex_types: dict[QNameKey, ET.Element] = {}
@@ -671,11 +675,10 @@ class _XMLSchemaConverter:
         self, root: ET.Element, source_path: Path, seen: set[Path] | None = None
     ) -> Iterator[tuple[ET.Element, Path, ET.Element]]:
         """Parse each local schema an include, import, redefine or override names, skipping `seen` locations."""
-        source_dir = source_path.parent if source_path.name else self.base_path
         for child in _xsd_children(root, "include", "import", "redefine", "override"):
             if not (schema_location := child.get("schemaLocation")):
                 continue
-            location = self._resolve_schema_location(source_dir, schema_location)
+            location = self._resolve_schema_location(source_path, schema_location)
             # Refused before the existence check, so that the outcome tells nothing about files outside the input; a
             # location already seen was read, so it is a file of the input.
             if self.input_files is not None and location not in self.input_files:
@@ -692,9 +695,12 @@ class _XMLSchemaConverter:
                 seen.add(location)
             yield child, location, self._parse_schema(_read_xml_text(location, self.encoding), location)
 
-    def _resolve_schema_location(self, source_dir: Path, schema_location: str) -> Path:
+    def _resolve_schema_location(self, source_path: Path, schema_location: str) -> Path:
         base_path = self.base_path.resolve()
+        source_dir = source_path.parent if source_path.name else self.base_path
         location = (source_dir / schema_location).resolve()
+        if self.detected_file is not None and source_path == self.base_path and not location.is_relative_to(base_path):
+            location = (self.detected_file.parent / schema_location).resolve()
         if location.is_relative_to(base_path):
             return location
 
@@ -1724,6 +1730,8 @@ class XMLSchemaParser(JsonSchemaParser):
     def parse_raw(self) -> None:
         """Parse all XML Schema input sources into data models."""
         options = self._converter_options()
+        if isinstance(self.source, str) and (document := self._input_file_document()) is not None:
+            options["detected_file"] = self.base_path / document
         _schema_documents.parse_converted_sources(
             self, lambda: _XMLSchemaConverter(self.base_path, self.encoding, **options)
         )

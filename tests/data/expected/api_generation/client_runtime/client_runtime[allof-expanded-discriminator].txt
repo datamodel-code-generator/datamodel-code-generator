@@ -1,0 +1,51 @@
+# allof-expanded-discriminator pydantic_v2.BaseModel
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 36] b'{"thing":{"kind":"dog","bark":true}}'
+  thing dog = Row(thing=OptionalThing(root=OptionalThing2(kind='dog', name=None, bark=True)))
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 36] b'{"thing":{"kind":"cat","meow":true}}'
+  thing cat = Row(thing=OptionalThing(root=OptionalThing3(kind='cat', name=None, meow=True)))
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 35] b'{"thing":{"kind":"car","wheels":4}}'
+  thing car = Row(thing=OptionalThing(root=OptionalThing4(kind=<Kind.car: 'car'>, wheels=4)))
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 14] b'{"thing":null}'
+  thing null = Row(thing=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  thing of an unknown kind = Row(thing=OptionalThing(root=OptionalThing2(kind='lion', name=None, bark=None)))
+  build thing of an unknown kind = Row(thing=OptionalThing(root=OptionalThing2(kind='lion', name=None, bark=None)))
+# allof-expanded-discriminator dataclasses.dataclass
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 36] b'{"thing":{"kind":"dog","bark":true}}'
+  thing dog = Row(thing=OptionalThing2(kind='dog', name=None, bark=True))
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 36] b'{"thing":{"kind":"cat","meow":true}}'
+  thing cat = Row(thing=OptionalThing3(kind='cat', name=None, meow=True))
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 35] b'{"thing":{"kind":"car","wheels":4}}'
+  thing car = Row(thing=OptionalThing4(kind=<Kind.car: 'car'>, wheels=4))
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  thing null = Row(thing=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  thing of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"thing":{"kind":"lion"}}', truncated=False, cause=KeyError('lion')] invalid_value
+  build thing of an unknown kind ! KeyError: 'lion' []
+# allof-expanded-discriminator typing.TypedDict
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 36] b'{"thing":{"kind":"dog","bark":true}}'
+  thing dog = {'thing': {'kind': 'dog', 'bark': True}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 36] b'{"thing":{"kind":"cat","meow":true}}'
+  thing cat = {'thing': {'kind': 'cat', 'meow': True}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 35] b'{"thing":{"kind":"car","wheels":4}}'
+  thing car = {'thing': {'kind': 'car', 'wheels': 4}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 14] b'{"thing":null}'
+  thing null = {'thing': None}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  thing of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"thing":{"kind":"lion"}}', truncated=False, cause=KeyError('lion')] invalid_value
+  build thing of an unknown kind ! KeyError: 'lion' []

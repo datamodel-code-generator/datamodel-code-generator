@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal
@@ -78,7 +77,7 @@ class DefaultResource:
     def adopt_pet(
         self,
         *,
-        body: Pet | Mapping[str, object],
+        body: Pet,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -98,7 +97,7 @@ class DefaultResource:
     def put_field(
         self,
         *,
-        body: Field | Mapping[str, object],
+        body: Field,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -118,7 +117,7 @@ class DefaultResource:
     def post_reason(
         self,
         *,
-        body: Unset | Mapping[str, object] | UNSET = UNSET,
+        body: Unset | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> PostReasonResponse:
@@ -136,7 +135,7 @@ class DefaultResource:
     def patch_reason(
         self,
         *,
-        body: Response | Mapping[str, object],
+        body: Response,
         media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> PatchReasonResponse:
@@ -181,7 +180,7 @@ class DefaultWithResponse:
     def adopt_pet(
         self,
         *,
-        body: Pet | Mapping[str, object],
+        body: Pet,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -201,7 +200,7 @@ class DefaultWithResponse:
     def put_field(
         self,
         *,
-        body: Field | Mapping[str, object],
+        body: Field,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -221,7 +220,7 @@ class DefaultWithResponse:
     def post_reason(
         self,
         *,
-        body: Unset | Mapping[str, object] | UNSET = UNSET,
+        body: Unset | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> Response_1[PostReasonResponse]:
@@ -239,7 +238,7 @@ class DefaultWithResponse:
     def patch_reason(
         self,
         *,
-        body: Response | Mapping[str, object],
+        body: Response,
         media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> Response_1[PatchReasonResponse]:
@@ -284,7 +283,7 @@ class DefaultWithRawResponse:
     def adopt_pet(
         self,
         *,
-        body: Pet | Mapping[str, object],
+        body: Pet,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -304,7 +303,7 @@ class DefaultWithRawResponse:
     def put_field(
         self,
         *,
-        body: Field | Mapping[str, object],
+        body: Field,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -324,7 +323,7 @@ class DefaultWithRawResponse:
     def post_reason(
         self,
         *,
-        body: Unset | Mapping[str, object] | UNSET = UNSET,
+        body: Unset | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> RawResponse:
@@ -342,7 +341,7 @@ class DefaultWithRawResponse:
     def patch_reason(
         self,
         *,
-        body: Response | Mapping[str, object],
+        body: Response,
         media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> RawResponse:
@@ -387,7 +386,7 @@ class DefaultWithStreamingResponse:
     def adopt_pet(
         self,
         *,
-        body: Pet | Mapping[str, object],
+        body: Pet,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -407,7 +406,7 @@ class DefaultWithStreamingResponse:
     def put_field(
         self,
         *,
-        body: Field | Mapping[str, object],
+        body: Field,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -427,7 +426,7 @@ class DefaultWithStreamingResponse:
     def post_reason(
         self,
         *,
-        body: Unset | Mapping[str, object] | UNSET = UNSET,
+        body: Unset | UNSET = UNSET,
         media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> AbstractContextManager[RawResponse]:
@@ -445,7 +444,7 @@ class DefaultWithStreamingResponse:
     def patch_reason(
         self,
         *,
-        body: Response | Mapping[str, object],
+        body: Response,
         media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> AbstractContextManager[RawResponse]:

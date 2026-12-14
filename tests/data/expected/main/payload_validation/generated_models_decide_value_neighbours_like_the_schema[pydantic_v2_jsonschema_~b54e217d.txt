@@ -1,0 +1,14 @@
+[
+  "/chainLinks/0 maxLength \"https://example.com////////////\": invalid, model accepts",
+  "/chainLinks/0 maxLength \"https://example.com/////////////////////////////////////////////////////////////////////////////////\": invalid, model accepts",
+  "/linkList/0 maxLength \"https://example.com////////////\": invalid, model accepts",
+  "/linkList/0 maxLength \"https://example.com/////////////////////////////////////////////////////////////////////////////////\": invalid, model accepts",
+  "/links/0 maxLength \"https://example.com////////////\": invalid, model accepts",
+  "/links/0 maxLength \"https://example.com/////////////////////////////////////////////////////////////////////////////////\": invalid, model accepts",
+  "/maybeLinks/0 maxLength \"https://example.com////////////\": invalid, model accepts",
+  "/maybeLinks/0 maxLength \"https://example.com/////////////////////////////////////////////////////////////////////////////////\": invalid, model accepts",
+  "/nullableLinks/0 maxLength \"https://example.com////////////\": invalid, model accepts",
+  "/nullableLinks/0 maxLength \"https://example.com/////////////////////////////////////////////////////////////////////////////////\": invalid, model accepts",
+  "/optionalLinks/0 maxLength \"https://example.com////////////\": invalid, model accepts",
+  "/optionalLinks/0 maxLength \"https://example.com/////////////////////////////////////////////////////////////////////////////////\": invalid, model accepts"
+]

@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from contextlib import AbstractAsyncContextManager
 from functools import cached_property
 from typing import Literal
@@ -65,7 +64,7 @@ class AsyncPetsResource:
     async def create_pet(
         self,
         *,
-        body: models.NewPet | Mapping[str, object],
+        body: models.NewPet,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -114,7 +113,7 @@ class AsyncPetsWithResponse:
     async def create_pet(
         self,
         *,
-        body: models.NewPet | Mapping[str, object],
+        body: models.NewPet,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -161,7 +160,7 @@ class AsyncPetsWithRawResponse:
     async def create_pet(
         self,
         *,
-        body: models.NewPet | Mapping[str, object],
+        body: models.NewPet,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -208,7 +207,7 @@ class AsyncPetsWithStreamingResponse:
     def create_pet(
         self,
         *,
-        body: models.NewPet | Mapping[str, object],
+        body: models.NewPet,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,

@@ -12,6 +12,9 @@ pets	api_generation/client_runtime/client_readme_examples[pets].txt
 sockets	api_generation/client_runtime/client_readme_examples[sockets].txt
 streams	api_generation/client_runtime/client_readme_examples[streams].txt
 [test_client_runtime]
+allof-expanded-discriminator	api_generation/client_runtime/client_runtime[allof-expanded-discriminator].txt
+allof-nullable-discriminator	api_generation/client_runtime/client_runtime[allof-nullable-discriminator].txt
+allof-nullable-discriminator-collapsed	api_generation/client_runtime/client_runtime[allof-nullable-discriminator-collapsed].txt
 allowreserved-path-30	api_generation/client_runtime/client_runtime[allowreserved-path-30].txt
 allowreserved-path-30-shorthand	api_generation/client_runtime/client_runtime[allowreserved-path-30-shorthand].txt	= api_generation/client_runtime/client_runtime[allowreserved-path-30].txt
 allowreserved-path-30-shorthand	api_generation/client_runtime/client_runtime[allowreserved-path-30-shorthand]/	= main/generation_platform/client/packages/allowreserved-path-30/pydantic_v2_BaseModel//*.py
@@ -42,8 +45,6 @@ auth-parameters	api_generation/client_runtime/client_runtime[auth-parameters].tx
 auth-shared-wire	api_generation/client_runtime/client_runtime[auth-shared-wire].txt
 auth-values	api_generation/client_runtime/client_runtime[auth-values].txt
 bodies	api_generation/client_runtime/client_runtime[bodies].txt
-body-mappings	api_generation/client_runtime/client_runtime[body-mappings].txt
-body-mappings-refused	api_generation/client_runtime/client_runtime[body-mappings-refused].txt
 body-replay	api_generation/client_runtime/client_runtime[body-replay].txt
 body-replay-faults	api_generation/client_runtime/client_runtime[body-replay-faults].txt
 cache	api_generation/client_runtime/client_runtime[cache].txt
@@ -51,6 +52,7 @@ cache-backends	api_generation/client_runtime/client_runtime[cache-backends].txt
 cache-stores	api_generation/client_runtime/client_runtime[cache-stores].txt
 call-layers	api_generation/client_runtime/client_runtime[call-layers].txt
 codings	api_generation/client_runtime/client_runtime[codings].txt
+collapsed-nullable-discriminator	api_generation/client_runtime/client_runtime[collapsed-nullable-discriminator].txt
 compression	api_generation/client_runtime/client_runtime[compression].txt
 cross-module-quoted-alias	api_generation/client_runtime/client_runtime[cross-module-quoted-alias].txt
 deadline-cleanup	api_generation/client_runtime/client_runtime[deadline-cleanup].txt
@@ -112,9 +114,11 @@ native-wire	api_generation/client_runtime/client_runtime[native-wire].txt	@platf
 ndjson	api_generation/client_runtime/client_runtime[ndjson].txt
 ndjson-backends	api_generation/client_runtime/client_runtime[ndjson-backends].txt
 ndjson-split	api_generation/client_runtime/client_runtime[ndjson-split].txt
+nested-nullable-discriminator	api_generation/client_runtime/client_runtime[nested-nullable-discriminator].txt
 no-success	api_generation/client_runtime/client_runtime[no-success].txt
 no-success-unpack	api_generation/client_runtime/client_runtime[no-success-unpack].txt
 nullable-bodies	api_generation/client_runtime/client_runtime[nullable-bodies].txt
+nullable-discriminator-30	api_generation/client_runtime/client_runtime[nullable-discriminator-30].txt
 nullable-enums	api_generation/client_runtime/client_runtime[nullable-enums].txt
 nullable-parameters	api_generation/client_runtime/client_runtime[nullable-parameters].txt
 oauth-client-credentials	api_generation/client_runtime/client_runtime[oauth-client-credentials].txt

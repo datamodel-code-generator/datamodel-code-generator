@@ -96,6 +96,7 @@ from datamodel_code_generator.model.base import (
     _model_written,
     _ModelKeys,
     _overrides_runtime_validation_helper,
+    _RuntimeBuild,
     _uses_original_template_loader,
     _written_name,
     get_effective_fields,
@@ -106,6 +107,7 @@ from datamodel_code_generator.model.pydantic_base import (
     PYTHON_ENGINE_BUILDS_KEY,
     BaseModelBase,
     _constraint_arguments,
+    _constraint_keywords_of,
     _FieldArguments,
 )
 from datamodel_code_generator.model.pydantic_base import Constraints as _Constraints
@@ -368,6 +370,12 @@ _SERIALIZATION_ALIAS_FROM_ALIAS = Why(
     RuleId("D9.alias.serialization"), keyword="alias", option="--use-serialization-alias"
 )
 _JSON_SCHEMA_EXTRA = Why(RuleId("D11.pydantic.json-schema-extra"))
+_EXPORTED_LITERAL_KEYS: Final[Mapping[str, str]] = MappingProxyType({
+    "max_length": "maxLength",
+    "min_length": "minLength",
+})
+"""The key of the JSON schema under which Pydantic exports a length argument beside a ``Literal``; it exports a number
+argument under its own name (``ge``, ``multiple_of``) and a pattern under none."""
 _NULL_DEFAULT = Why(RuleId("D4.default.pydantic-null-type"), keyword="default")
 _LEGACY_PYDANTIC_EXTRA_TEMPLATE_PATTERN = re.compile(
     r"{%-?\s*(?:if|elif)\s+(?:not\s+)?field\.use_pydantic_extra_annotation_assignment\b"
@@ -828,6 +836,18 @@ def _validates_as_union(data_type: DataType) -> bool:
     return len({*iter_union_choices(bound.expression)}) > 1
 
 
+def _target_ignores_pattern(data_type: DataType, model: DataModel | None) -> bool:
+    """Return whether a release the target of ``model`` supports leaves unchecked a pattern written on ``data_type``.
+
+    That is a pattern only a ``bytes`` member takes (``_pattern_data_type``), which Pydantic checks from 2.14 on,
+    ignores from 2.11 to 2.13 and refuses at import before (``_string_pattern_data_type``).
+    """
+    return (
+        _string_pattern_data_type(data_type, model) is None
+        and _pattern_data_type(data_type, includes_bytes=True) is not None
+    )
+
+
 _UNION_MODES: Final[dict[str, UnionMode]] = {mode.value: mode for mode in UnionMode}
 """The ``union_mode`` text a schema keeps as a field extra, by the Pydantic mode it names; the field takes the mode,
 the form ``--union-mode`` stores."""
@@ -846,6 +866,7 @@ class DataModelField(_PydanticBaseDataModelField):
     PREPARE_TYPE_ALIAS_FIELD = staticmethod(_prepare_type_alias_field)
     _TYPE_WITHOUT_PATTERN = staticmethod(_type_without_pattern)
     _CONSTRAINED_TYPE = staticmethod(_constrained_type)
+    _TARGET_IGNORES_PATTERN = staticmethod(_target_ignores_pattern)
     NEEDS_MODEL_REGEX_ENGINE = staticmethod(_needs_model_regex_engine)
     WRITES_NO_CALL_WITHOUT_PLAN = staticmethod(_writes_no_call_without_plan)
     PATTERN_NEEDS_HOLDER_ENGINE = staticmethod(_pattern_needs_holder_engine)
@@ -866,6 +887,13 @@ class DataModelField(_PydanticBaseDataModelField):
     can_have_extra_keys: ClassVar[bool] = False
     _PYDANTIC_EXTRA_FIELD_NAME: ClassVar[str] = "__pydantic_extra__"
     _PYDANTIC_EXTRA_PLAIN_ANNOTATION_KEY: ClassVar[str] = "pydantic_extra_plain_annotation"
+
+    @override
+    def runtime_build(self) -> _RuntimeBuild | None:
+        """Return the build of a default Pydantic validates (``validate_default``), read as Pydantic's input."""
+        if self.extras.get("validate_default") is True and not self.has_default_factory:
+            return _RuntimeBuild(self.data_type, "validation-input")
+        return None
 
     @override
     def _pydantic_constructs(self) -> tuple[PydanticConstruct, ...]:
@@ -1142,7 +1170,47 @@ class DataModelField(_PydanticBaseDataModelField):
                 args.omit_entry(union_mode, "union-mode-inapplicable", _UNION_MODE)
 
         self._put_alias_arguments(args)
-        self._bundle_json_schema_extra(args)
+        self._bundle_json_schema_extra(args, self._take_checks_on_none(args))
+
+    def _take_checks_on_none(self, args: _FieldArguments) -> dict[str, Kwarg]:
+        """Take out of the checks the constraint arguments that a ``Literal`` holding None meets with its other values.
+
+        Pydantic checks an argument beside such a ``Literal`` on its None too, which raises ``TypeError`` (#7922), where
+        the hint writes no None around the ``Literal`` (``_field_null_source``). A length or number argument that every
+        other value meets is returned under the key Pydantic exported it as in the JSON schema
+        (``_EXPORTED_LITERAL_KEYS``), for ``json_schema_extra`` to write: the schema stays, and so does the call, so the
+        field keeps its assignment, its place in the constructor and its signature (#8004). Nothing is taken where a
+        check would stay, a pattern or an argument some other value does not meet: None still reaches it, and beside a
+        pattern Pydantic exports the ``Literal`` as a string in the serialization schema, which a taken argument would
+        join.
+        """
+        if (
+            (constraints := self.constraints) is None
+            or (python_type := self.data_type.python_type) is None
+            or (values := python_type.literal_values_beside_none()) is None
+            or self._field_null_source(self.data_type) is not None
+        ):
+            return {}
+        met = _applicability.literal_met_keywords(
+            values,
+            {
+                keyword: value
+                for keyword, value in constraints.set_values().items()
+                if keyword in _applicability.LITERAL_DECIDABLE_KEYWORDS and keyword != "pattern"
+            },
+        )
+        keywords = _constraint_keywords_of(type(constraints))
+        sourced = [(argument, [item.partition(":") for item in argument.items]) for argument in args.kwargs()]
+        checks = [
+            (argument, sources) for argument, sources in sourced if any(kind == "constraint" for kind, _, _ in sources)
+        ]
+        if not all(
+            kind == "constraint" and keywords.get(name) in met for _, sources in checks for kind, _, name in sources
+        ):
+            return {}
+        for argument, _ in checks:
+            args.take(argument.name)
+        return {_EXPORTED_LITERAL_KEYS.get(argument.name, argument.name): argument for argument, _ in checks}
 
     def _put_alias_arguments(self, args: _FieldArguments) -> None:
         """Write the alias, validation aliases and serialization alias arguments the field's aliases need."""
@@ -1206,8 +1274,11 @@ class DataModelField(_PydanticBaseDataModelField):
         """Return whether serializing under ``alias`` needs it written: it is not the name the generator gives it."""
         return alias != self.name or self._alias_generator_renames(alias)
 
-    def _bundle_json_schema_extra(self, args: _FieldArguments) -> None:
-        """Move the arguments ``Field()`` does not take into ``json_schema_extra``."""
+    def _bundle_json_schema_extra(self, args: _FieldArguments, checks: Mapping[str, Kwarg]) -> None:
+        """Move the arguments ``Field()`` does not take into ``json_schema_extra``, and the taken ``checks`` by key.
+
+        A key the schema already gives ``json_schema_extra`` keeps its value, as Pydantic applies that after the check.
+        """
         extra_field_keys = tuple(
             k
             for k in args.names()
@@ -1215,12 +1286,14 @@ class DataModelField(_PydanticBaseDataModelField):
             and (k != "deprecated" or not model_target_meets(self.parent, "pydantic.field_deprecated"))
         )
         existing = args.entry("json_schema_extra")
+        explicit = existing.value if existing is not None and isinstance(existing.value, dict) else {}
         json_schema_extra = {
-            **((existing.value if existing is not None else None) or {}),  # ty: ignore[invalid-argument-type]
+            **explicit,
             **{k: args.get(k) for k in extra_field_keys},
+            **{key: check.value for key, check in checks.items() if key not in explicit},
         }
         if json_schema_extra:
-            moved = [cast("Kwarg", args.take(key)) for key in extra_field_keys]
+            moved = [*(cast("Kwarg", args.take(key)) for key in extra_field_keys), *checks.values()]
             items = tuple(item for argument in moved for item in argument.items)
             if existing is None:
                 args.put("json_schema_extra", json_schema_extra, _JSON_SCHEMA_EXTRA, items)

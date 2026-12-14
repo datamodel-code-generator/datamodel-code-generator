@@ -17,6 +17,14 @@ class Item(RootModel[Item1 | int]):
     root: Item1 | int
 
 
+class Name1(RootModel[str]):
+    root: str = Field(..., max_length=3)
+
+
+class Name(RootModel[Name1 | None]):
+    root: Name1 | None
+
+
 class Item3(BaseModel):
     id: int | None = None
 
@@ -46,6 +54,14 @@ class ShortOrNull1(RootModel[str]):
     root: str = Field(..., max_length=3)
 
 
+class CountOrNull1(RootModel[int]):
+    root: int = Field(..., ge=1)
+
+
+class PrefixOrNull1(RootModel[str]):
+    root: str = Field(..., pattern='^a')
+
+
 class ShortOrItem1(RootModel[str]):
     root: str = Field(..., max_length=3)
 
@@ -63,3 +79,7 @@ class Model(BaseModel):
     level: Level | LevelOrText1 | None = None
     held: BoundedNumber1 | BoundedNumber2 | None = None
     items: list[Item] | None = None
+    code: ShortOrNull1 | None
+    count: CountOrNull1 | None
+    prefix: PrefixOrNull1 | None
+    names: list[Name | None] | None = None

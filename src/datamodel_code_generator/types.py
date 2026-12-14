@@ -9,6 +9,8 @@ from __future__ import annotations
 
 import re
 from abc import ABC, abstractmethod
+from contextlib import contextmanager
+from contextvars import ContextVar
 from copy import deepcopy
 from dataclasses import fields, replace
 from decimal import Decimal
@@ -80,6 +82,7 @@ from datamodel_code_generator._model_keys import NodeKey
 from datamodel_code_generator._module_paths import dotted_name
 from datamodel_code_generator._parse_memo import PARSE_MEMO, rendering_memo
 from datamodel_code_generator._python_syntax import call_text, keyword_argument, subscript_text
+from datamodel_code_generator._python_target_names import target_stdlib_module_names
 from datamodel_code_generator._records import record
 from datamodel_code_generator._requirements import pydantic_target_meets
 from datamodel_code_generator.enums import DefaultValueType, TargetPydanticVersion
@@ -128,6 +131,8 @@ _TYPE_NULL_DATA_TYPE_KEY = "_type_null"
 _LITERAL_IMPORT_DATA_TYPE_KEY = "_literal_import"
 _UNTYPED_VALUE_DATA_TYPE_KEY = "_untyped_value_name"
 """The name an untyped value is written as under --untyped-value-type, on the ``Any`` type that stands for it."""
+_HINTS_IN_ONE_STRING: Final[ContextVar[bool]] = ContextVar("hints_in_one_string", default=False)
+"""Whether the hints rendered now are written inside one string (``_hints_in_one_string``)."""
 _DEEP_COPY_LEAVES_OUT: Final = frozenset({_LITERAL_IMPORT_DATA_TYPE_KEY})
 """The private state of a type that a deep copy leaves out and every other copy keeps: the ``Literal`` import alias."""
 _RenderStateWrite: TypeAlias = Literal["reference-null", "member-null", "null-moved-to-union"]
@@ -228,7 +233,7 @@ __getattr__, __dir__ = _module_hooks(__name__, _LAZY_EXPORTS)
 
 if TYPE_CHECKING:
     import builtins
-    from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
+    from collections.abc import Callable, Generator, Iterable, Iterator, Mapping, Sequence
     from types import ModuleType
 
     from datamodel_code_generator._parse_memo import ParseMemo
@@ -1086,7 +1091,7 @@ class DataType(_BaseModel):  # noqa: PLR0904
     @property
     def _is_quoted_reference(self) -> bool:
         """Return whether the referenced model is written as a quoted name."""
-        return (reference := self.reference) is not None and self.alias == f'"{reference.short_name}"'
+        return _quoted_reference_name(self) is not None
 
     @property
     def _is_forward_reference(self) -> bool:
@@ -1855,6 +1860,38 @@ def _hint_member_nulls(node: DataType, core: ModuleType) -> Iterator[bool]:
         ).takes_null
 
 
+@contextmanager
+def _hints_in_one_string() -> Generator[None, None, None]:
+    """Write the hints rendered inside as text that one string holds, such as the type of ``typing.cast``.
+
+    The whole hint is a forward reference already, so it writes no string of its own: a name the module quotes as a
+    forward reference (``DataType._is_quoted_reference``) is written by the name, and a type written as one
+    forward-reference string (``DataType._is_forward_reference``) as its text, the names inside it unquoted already.
+    """
+    token = _HINTS_IN_ONE_STRING.set(True)
+    try:
+        yield
+    finally:
+        _HINTS_IN_ONE_STRING.reset(token)
+
+
+def _quoted_reference_name(node: DataType) -> str | None:
+    """Return the name of the model ``node`` names by that name quoted (``DataType._is_quoted_reference``), or None."""
+    if (reference := node.reference) is not None and node.alias == f'"{reference.short_name}"':
+        return reference.short_name
+    return None
+
+
+def _written_alias(node: DataType) -> str | None:
+    """Return the alias ``node`` names its model by; inside one string, a quoted name unquoted.
+
+    See ``_hints_in_one_string``.
+    """
+    if _HINTS_IN_ONE_STRING.get() and (name := _quoted_reference_name(node)) is not None:
+        return name
+    return node.alias
+
+
 def render_type_expr(expr: TypeExpr, /) -> str:
     """Write a type expression, through the rendering hooks of the data types that it holds."""
     if isinstance(expr, TypeApply):
@@ -1881,7 +1918,7 @@ def _render_apply(expr: TypeApply) -> tuple[str, NullSource | None]:
     elif not text:
         text, member_null, merged_null = _render_form(expr)
     elif node.reference is not None and text == node.alias:
-        text = node._get_wrapped_alias_type_hint(text)  # noqa: SLF001
+        text = node._get_wrapped_alias_type_hint(_written_alias(node) or text)  # noqa: SLF001
     elif (python_type := node.python_type) is not None and python_type.definitions and text == node.type:
         text = _python_type_text(node, python_type)
     if (container := expr.container) is not None:
@@ -1895,7 +1932,7 @@ def _render_apply(expr: TypeApply) -> tuple[str, NullSource | None]:
             text = subscript_text(container, (text, "...") if expr.variadic else (text,))
         else:
             text = container
-    if not expr.base and node._is_forward_reference:  # noqa: SLF001
+    if not expr.base and node._is_forward_reference and not _HINTS_IN_ONE_STRING.get():  # noqa: SLF001
         text = stable_repr(text) if '"' in text or "\\" in text else f'"{text}"'
     null = _hint_null(node, reference=expr.form != "base", member_null=merged_null)
     if null is not None and (member_null or null != "member") and text != ANY:
@@ -1919,7 +1956,7 @@ def _python_type_text(node: DataType, python_type: BoundPythonType) -> str:
     )
 
     written = {
-        name: member.alias or (member.reference.short_name if member.reference else member.type_hint)
+        name: _written_alias(member) or (member.reference.short_name if member.reference else member.type_hint)
         for (name, _), member in zip(python_type.definitions, node.data_types, strict=True)
     }
 
@@ -2389,6 +2426,50 @@ def _type_manager_writes_import(path: str, known_imports: Iterable[ModuleType]) 
     return not path or any(path in _import_paths(module) for module in known_imports)
 
 
+def _leaf_type_path(data_type: DataType) -> str:
+    """Return the path that names the class of a type no annotation types: the path its import names, else its name."""
+    return _import_path(import_) if (import_ := data_type.import_) and import_.from_ else data_type.type or ""
+
+
+def _imported_type_paths(data_type: DataType) -> Iterator[str]:
+    """Yield the path of every type that a type and its members import, as a type or inside an annotation."""
+    for nested in data_type.all_data_types:
+        for import_ in (nested.import_, *(nested.python_type.imports if nested.python_type else ())):
+            if import_ is not None and import_.from_:
+                yield _import_path(import_)
+
+
+def _field_constraint_keywords(
+    manager: DataTypeManager, data_type: DataType, target_version: tuple[int, int]
+) -> frozenset[str]:
+    """Return the keywords a field of an emitted type keeps as its own constraints in the output of ``manager``.
+
+    These are the keywords the type takes (``DataTypeManager.constraint_keywords``) and, row
+    ``legacy-anyurl-keeps-string-keywords`` (``declared_string_keywords_taken``), every string keyword where the type
+    or a member names ``AnyUrl``.
+    """
+    return _applicability.declared_string_keywords_taken(
+        manager.constraint_keywords(data_type, target_version), _imported_type_paths(data_type)
+    )
+
+
+def _known_type_path(path: str, target_version: tuple[int, int], known_imports: Iterable[ModuleType]) -> bool:
+    """Return whether the generator knows the type at a classifying path.
+
+    It does for a type its type manager writes the import of itself (``_type_manager_writes_import``), a Python
+    builtin and a standard-library type of the import registry that the target has.
+    """
+    from datamodel_code_generator._python_type_import_registry import is_known_python_type_path  # noqa: PLC0415
+
+    return _type_manager_writes_import(path, known_imports) or is_known_python_type_path(path, target_version)
+
+
+def _standard_library_path(path: str, target_version: tuple[int, int]) -> bool:
+    """Return whether ``path`` names a class of a standard-library module of the target (``module.Class``)."""
+    module, dot, _ = path.partition(".")
+    return bool(dot) and module in target_stdlib_module_names(target_version)
+
+
 def _copied_node(data_type: DataType) -> DataType:
     """Copy one node of a DataType tree with lists and ``kwargs`` of its own and the private state of the original.
 
@@ -2563,6 +2644,8 @@ class DataTypeManager(ABC):
     """The regex engines the models compile a schema's ``pattern`` on (``_regex_syntax.read_pattern``)."""
     _WRITES_CONSTRAINED_TYPES: ClassVar[bool] = _applicability.BASE_OUTPUT.writes_constrained_types
     """Whether the type manager writes scalar constraints into ``con*`` types (``OutputKeywords``)."""
+    _LISTS_STANDARD_TYPES: ClassVar[bool] = _applicability.BASE_OUTPUT.lists_standard_types
+    """Whether a standard-library class ``CONSTRAINT_KEYWORDS`` does not list takes none (``OutputKeywords``)."""
     WRITES_UNTYPED_VALUE_TYPE: ClassVar[bool] = True
     """Whether the output writes the untyped values as the type --untyped-value-type gives; else they stay ``Any``."""
     type_map: dict[Types, DataType]
@@ -2690,17 +2773,22 @@ class DataTypeManager(ABC):
 
         A plain string is the type ``get_data_type`` gives a string without keywords; the type that replaces it is the
         one it gives with them and ``options`` (``use_annotated``, ``target_pydantic_version``), as a dict key holds
-        its ``propertyNames`` lengths.
+        its ``propertyNames`` lengths. A string that holds them already, written as that type with the same arguments
+        and maybe others (a branch ``--collapse-constrained-root-models-as-annotated`` writes in place,
+        ``Annotated[str, StringConstraints(max_length=3)]``), is its own.
         """
-        plain = self.get_data_type(Types.string)
-        if (
-            member.reference is not None
-            or member.data_types
-            or member.kwargs
-            or member.literals
-            or member.python_type is not None
-        ):
+        if member.reference is not None or member.data_types or member.literals or member.python_type is not None:
             return None
+        if member.kwargs:
+            held = self.get_data_type(Types.string, **keywords, **options)
+            return (
+                member
+                if held.kwargs
+                and held.kwargs.items() <= member.kwargs.items()
+                and (member.type, member.strict, member.is_func) == (held.type, held.strict, held.is_func)
+                else None
+            )
+        plain = self.get_data_type(Types.string)
         if (member.type, member.strict, member.is_func) != (plain.type, plain.strict, plain.is_func):
             return None
         return self.get_data_type(Types.string, **keywords, **options)
@@ -2899,7 +2987,9 @@ class DataTypeManager(ABC):
         Without ``model_of`` a type that names a model takes every keyword (row
         ``legacy-reference-takes-every-keyword``: the L1 field assembly and msgspec read it so), and the answer is
         never None. With it, the value the type validates to decides: a union takes what every member other than None
-        takes, and the type None, an alias of it and a union of only those give None. A type alias
+        takes, and the type None, an alias of it written ``Name: TypeAlias = None`` (``writes_evaluated_alias``) and a
+        union of only those give None. Pydantic reads only such a name as None, so a ``TypeAliasType`` or ``type``
+        statement alias of None is a member none of whose values takes a keyword. A type alias
         (``DataModel.form``) stands for its type; an enum whose base is its value type (``class E(str, Enum)``, a
         ``StrEnum``, an ``IntEnum``) takes what that type takes; any other model, a root model, an object model, a
         dataclass or a plain enum, takes none, as its instance is no value of a keyword's kind. A model ``model_of``
@@ -2913,6 +3003,12 @@ class DataTypeManager(ABC):
                     return cls.constraint_keywords(node, target_version)
                 if model.form == "alias":
                     fields = model.fields
+                    if (
+                        fields
+                        and _is_plain_none(fields[0].data_type)
+                        and not getattr(model, "writes_evaluated_alias", False)
+                    ):
+                        return _applicability.NO_KEYWORDS
                     return (
                         cls._constraint_keywords(fields[0].data_type, target_version, model_of, seen | {id(reference)})
                         if fields
@@ -2962,9 +3058,8 @@ class DataTypeManager(ABC):
                 counts_keys=counts_keys,
             )
         if node.python_type is None:
-            import_ = node.import_
             return cls.type_constraint_keywords(
-                _import_path(import_) if import_ and import_.from_ else node.type or "",
+                _leaf_type_path(node),
                 target_version,
                 number_values=number_values,
                 target_model_version=target_model_version,
@@ -3132,7 +3227,11 @@ class DataTypeManager(ABC):
         number_values: bool,
         target_model_version: TargetPydanticVersion | str | None,
     ) -> frozenset[str]:
-        """Return the keywords of a classified path: its table entry, else none for a known type and all for another."""
+        """Return the keywords of a classified path: its table entry, else none for a known type and all for another.
+
+        Where the table lists every standard-library type the output's constraint call takes keywords on
+        (``_LISTS_STANDARD_TYPES``), a path of a standard-library module of the target is known too.
+        """
         if (
             keywords := _applicability.listed_type_keywords(
                 path,
@@ -3144,13 +3243,10 @@ class DataTypeManager(ABC):
             )
         ) is not None:
             return keywords
-        if _type_manager_writes_import(path, cls.KNOWN_TYPE_IMPORTS):
-            return _applicability.unlisted_type_keywords(known=True)
-        from datamodel_code_generator._python_type_import_registry import (  # noqa: PLC0415
-            is_known_python_type_path,
+        return _applicability.unlisted_type_keywords(
+            known=_known_type_path(path, target_version, cls.KNOWN_TYPE_IMPORTS)
+            or (cls._LISTS_STANDARD_TYPES and _standard_library_path(path, target_version))
         )
-
-        return _applicability.unlisted_type_keywords(known=is_known_python_type_path(path, target_version))
 
     def get_data_type_from_full_path(self, full_path: str, is_custom_type: bool) -> DataType:  # noqa: FBT001
         """Create a DataType from a fully qualified Python path."""

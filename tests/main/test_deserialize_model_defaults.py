@@ -30,7 +30,11 @@ COMMON_ARGS = ["--output-model-type", "dataclasses.dataclass", "--disable-timest
 
 
 def _shape(value: object) -> str:
-    """Return what a default holds at every depth: the class of each dataclass, ``dict`` for an object left as it is."""
+    """Return what a default holds at every depth: the class of each dataclass, ``dict`` for an object left as it is.
+
+    A field with no default that ``__init__`` does not set (``init=False``), or that no ``__init__`` sets (a class
+    decorated with ``init=False``), shows as ``<unset>``.
+    """
     match value:
         case list() | tuple():
             opening, closing = "[]" if isinstance(value, list) else "()"
@@ -38,14 +42,14 @@ def _shape(value: object) -> str:
         case dict():
             return f"dict({', '.join(f'{key}={_shape(item)}' for key, item in value.items())})"
     if is_dataclass(value) and not isinstance(value, type):
-        items = (f"{field.name}={_shape(getattr(value, field.name))}" for field in fields(value))
+        items = (f"{field.name}={_shape(getattr(value, field.name, '<unset>'))}" for field in fields(value))
         return f"{type(value).__name__}({', '.join(items)})"
     return repr(value)
 
 
 def _defaults(instance: DataclassInstance) -> str:
     """Return the shape of each field of a dataclass built without arguments, a line each."""
-    return "".join(f"{field.name}: {_shape(getattr(instance, field.name))}\n" for field in fields(instance))
+    return "".join(f"{field.name}: {_shape(getattr(instance, field.name, '<unset>'))}\n" for field in fields(instance))
 
 
 @pytest.mark.cli_doc(
@@ -302,6 +306,22 @@ _NESTED_FACTORY_CYCLE: tuple[Path, InputFileTypeLiteral, str] = (
 """An input whose ``Folder.readme`` default sets no ``folder`` of ``Document``, which holds ``Folder`` again."""
 _DROPPED_NESTED_FACTORY = ["--use-default-factory-for-optional-nested-models", "--strip-default-none"]
 """The options under which the cycle of ``Folder`` and ``Document`` drops the factory of ``Document.folder``."""
+_INIT_EXCLUDED: tuple[Path, InputFileTypeLiteral, str] = (
+    JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults_init_excluded.json",
+    "jsonschema",
+    "Order",
+)
+"""An input of models whose ``init: false`` object defaults build them again, beside ones whose defaults end."""
+_INIT_EXCLUDED_REQUIRED: tuple[Path, InputFileTypeLiteral, str] = (
+    JSON_SCHEMA_DATA_PATH / "model_instances_in_defaults_init_excluded_required.json",
+    "jsonschema",
+    "B",
+)
+"""An input whose required ``init: false`` field holds a default the renderer drops, beside ``B.a``."""
+_READ_INIT = ["--field-extra-keys", "init"]
+"""The options that read ``init: false`` into ``field(init=False)``."""
+_NO_INIT = ["--dataclass-arguments", '{"init": false}']
+"""The options that set ``init=False`` for the decorator; it writes it under ``--keep-false-dataclass-arguments``."""
 
 
 @pytest.mark.parametrize(
@@ -318,6 +338,52 @@ _DROPPED_NESTED_FACTORY = ["--use-default-factory-for-optional-nested-models", "
             [*_DROPPED_NESTED_FACTORY, "--deserialize-default-values", "model"],
             id="dropped-nested-factory-model",
         ),
+        pytest.param(
+            _INIT_EXCLUDED,
+            _READ_INIT,
+            id="released-init-excluded-objects",
+            marks=pytest.mark.cli_doc(
+                options=["--field-extra-keys"],
+                option_description="""Include specific extra keys in Field() definitions.
+
+A field marked `init: false` (read with `--field-extra-keys init`) whose default would build its own model again keeps
+the default as its JSON value.""",
+                input_schema="jsonschema/model_instances_in_defaults_init_excluded.json",
+                cli_args=[
+                    "--output-model-type",
+                    "dataclasses.dataclass",
+                    "--disable-timestamp",
+                    "--formatters",
+                    "builtin",
+                    "--field-extra-keys",
+                    "init",
+                ],
+                golden_output="main/deserialize_model_defaults/deserialize_model_default_values_of_models_holding_themselves[released-init-excluded-objects].py",
+            ),
+        ),
+        pytest.param(
+            _INIT_EXCLUDED, [*_READ_INIT, "--deserialize-default-values", "model"], id="model-init-excluded-objects"
+        ),
+        pytest.param(
+            _INIT_EXCLUDED,
+            [*_READ_INIT, "--use-default-factory-for-optional-nested-models"],
+            id="released-init-excluded-objects-nested-factory",
+        ),
+        pytest.param(_INIT_EXCLUDED_REQUIRED, _READ_INIT, id="released-init-excluded-required"),
+        pytest.param(_INIT_EXCLUDED_REQUIRED, [*_READ_INIT, "--use-default"], id="use-default-init-excluded-required"),
+        pytest.param(
+            _INIT_EXCLUDED,
+            [*_READ_INIT, *_NO_INIT, "--keep-false-dataclass-arguments"],
+            id="released-init-excluded-objects-without-init",
+        ),
+        pytest.param(
+            _INIT_EXCLUDED,
+            [*_READ_INIT, *_NO_INIT, "--keep-false-dataclass-arguments", "--deserialize-default-values", "model"],
+            id="model-init-excluded-objects-without-init",
+        ),
+        pytest.param(
+            _INIT_EXCLUDED, [*_READ_INIT, *_NO_INIT], id="released-init-excluded-objects-init-false-unwritten"
+        ),
     ],
 )
 def test_deserialize_model_default_values_of_models_holding_themselves(
@@ -326,7 +392,10 @@ def test_deserialize_model_default_values_of_models_holding_themselves(
     """Keep a default that builds a model holding itself as without ``model``.
 
     It holds itself directly, through another model, or through the factory of an ``init=False`` field, which
-    ``__init__`` runs too. A field whose nested model's factory such a cycle drops
+    ``__init__`` runs too: an object default on such a cycle is written as its JSON value, even one the released row
+    builds, unless the call it builds sets the field that would close the cycle. A class whose decorator writes
+    ``init=False`` has no ``__init__`` to run a factory, so its defaults are written as released. A field whose nested
+    model's factory such a cycle drops
     (``--use-default-factory-for-optional-nested-models``) has no default, so an object that does not set it builds
     nothing, with ``model`` or without.
     """
@@ -340,6 +409,138 @@ def test_deserialize_model_default_values_of_models_holding_themselves(
     )
     with _generated_model(output_file, input_path.stem, root) as model:
         assert_output(_defaults(model()), name="defaults")
+
+
+_OWN_MODEL_ROOTS = (
+    ("trees", "Node"),
+    ("trees", "Forest"),
+    ("threads", "Comment"),
+    ("menus", "MenuItem"),
+    ("org", "Unit"),
+    ("people", "Person"),
+)
+"""The classes of ``model_defaults_building_their_own_model.yaml`` that build with no arguments."""
+
+
+@pytest.mark.parametrize(
+    ("output_model_type", "extra_args", "roots"),
+    [
+        pytest.param("pydantic_v2.BaseModel", [], _OWN_MODEL_ROOTS, id="base-model"),
+        pytest.param("pydantic_v2.BaseModel", ["--use-annotated"], _OWN_MODEL_ROOTS, id="base-model-annotated"),
+        pytest.param(
+            "pydantic_v2.BaseModel",
+            ["--use-default"],
+            (*_OWN_MODEL_ROOTS, ("catalog", "Category")),
+            id="base-model-use-default",
+            marks=pytest.mark.cli_doc(
+                options=["--use-default"],
+                option_description="""Use default values from schema in generated models.
+
+A required field whose object default would build its own model again keeps the default as its JSON value, so the
+model builds without the field.""",
+                input_schema="openapi/model_defaults_building_their_own_model.yaml",
+                cli_args=[
+                    "--output-model-type",
+                    "pydantic_v2.BaseModel",
+                    "--disable-timestamp",
+                    "--formatters",
+                    "builtin",
+                    "--use-default",
+                ],
+                golden_output="main/deserialize_model_defaults/defaults_building_their_own_model[base-model-use-default].tree",
+            ),
+        ),
+        pytest.param(
+            "pydantic_v2.BaseModel",
+            ["--disable-future-imports"],
+            _OWN_MODEL_ROOTS,
+            id="base-model-disable-future-imports",
+        ),
+        pytest.param("pydantic_v2.dataclass", [], _OWN_MODEL_ROOTS, id="pydantic-dataclass"),
+        pytest.param(
+            "pydantic_v2.dataclass",
+            ["--disable-future-imports"],
+            _OWN_MODEL_ROOTS,
+            id="pydantic-dataclass-disable-future-imports",
+        ),
+        pytest.param("msgspec.Struct", [], _OWN_MODEL_ROOTS, id="msgspec"),
+        pytest.param(
+            "msgspec.Struct", ["--disable-future-imports"], _OWN_MODEL_ROOTS, id="msgspec-disable-future-imports"
+        ),
+        pytest.param(
+            "msgspec.Struct",
+            ["--use-default"],
+            (*_OWN_MODEL_ROOTS, ("catalog", "Category")),
+            id="msgspec-use-default",
+            marks=pytest.mark.cli_doc(
+                options=["--use-default"],
+                option_description="""Use default values from schema in generated models.
+
+A required field whose object default would build its own model again keeps the default as its JSON value, so the
+model builds without the field.""",
+                input_schema="openapi/model_defaults_building_their_own_model.yaml",
+                cli_args=[
+                    "--output-model-type",
+                    "msgspec.Struct",
+                    "--disable-timestamp",
+                    "--formatters",
+                    "builtin",
+                    "--use-default",
+                ],
+                golden_output="main/deserialize_model_defaults/defaults_building_their_own_model[msgspec-use-default].tree",
+            ),
+        ),
+    ],
+)
+def test_defaults_building_their_own_model(
+    tmp_path: Path, output_model_type: str, extra_args: list[str], roots: tuple[tuple[str, str], ...]
+) -> None:
+    """Keep a default that would build its own model again as its JSON value, so the model builds without the field.
+
+    Pydantic validates such a default (``validate_default``) and msgspec converts it (``convert``) each time a call
+    leaves the field out, which builds the model again without end: directly (``trees.Node.child``), through a list or
+    a mapping (``threads``, ``menus``) or through a model of another module (``org`` and ``people``, written into one
+    module as they import each other). Such a field is neither validated nor converted; a default that builds another
+    model once (``trees.Forest.root``) stays built. A required field's default builds only under ``--use-default``.
+    A default written cast to its field's type names the models in the cast's string unquoted, even where the
+    annotation quotes them (``--disable-future-imports``).
+    """
+    output_path = tmp_path / "models"
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "model_defaults_building_their_own_model.yaml",
+        output_path=output_path,
+        input_file_type="openapi",
+        extra_args=[
+            "--output-model-type",
+            output_model_type,
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+            *extra_args,
+        ],
+        name="tree",
+    )
+    lines: list[str] = []
+    for module_path, class_name in roots:
+        with _generated_package_module(output_path, module_path) as module:
+            lines.append(f"{module_path}.{class_name}: {getattr(module, class_name)()!r}\n")
+    assert_output("".join(lines), name="defaults")
+
+
+@pytest.mark.parametrize("output_model_type", ["pydantic_v2.BaseModel", "pydantic_v2.dataclass", "msgspec.Struct"])
+def test_default_of_another_kind_builds_no_model(tmp_path: Path, output_model_type: str) -> None:
+    """Keep validating an object default of an array of the own model: it builds no model, so no build repeats.
+
+    Pydantic refuses the object as a list (``list_type``) when a call leaves ``Node.children`` out, as it did before;
+    no cycle of builds goes through a value its type refuses.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "model_default_of_another_kind.json",
+        output_path=tmp_path / "model.py",
+        input_file_type="jsonschema",
+        extra_args=["--output-model-type", output_model_type, "--disable-timestamp", "--formatters", "builtin"],
+        name="model",
+    )
 
 
 def _field_source(text: str) -> str:

@@ -84,7 +84,7 @@ The `with_response`, `with_raw_response`, and `with_streaming_response` attribut
 def create_pet(
     *,
     tag: str | UNSET = UNSET,
-    body: models.NewPet | Mapping[str, object] | models.PetForm | UNSET = UNSET,
+    body: models.NewPet | models.PetForm | UNSET = UNSET,
     name: str | UNSET = UNSET,
     kind: models.Kind | UNSET = UNSET,
     pet_tag: str | None | UNSET = UNSET,
@@ -109,7 +109,7 @@ def create_pet(
 def update_pet(
     *,
     petId: int,
-    body: models.PetPatch | Mapping[str, object] | UNSET = UNSET,
+    body: models.PetPatch | UNSET = UNSET,
     name: str | UNSET = UNSET,
     tag: str | None | UNSET = UNSET,
     media_type: Literal['application/json'] | None = None,
@@ -130,7 +130,7 @@ def update_pet(
 def log_visit(
     *,
     petId: int,
-    body: models.Visit | Mapping[str, object] | str | UNSET = UNSET,
+    body: models.Visit | str | UNSET = UNSET,
     note: str | UNSET = UNSET,
     visit_options: list[str] | UNSET = UNSET,
     media_type: Literal['application/json', 'text/plain'] | None = None,
@@ -148,7 +148,7 @@ def log_visit(
 def set_owner(
     *,
     petId: int,
-    body: models.Owner | Mapping[str, object] | UNSET = UNSET,
+    body: models.Owner | UNSET = UNSET,
     media_type: Literal['application/json'] | None = None,
     options: RequestOptions | None = None,
 ) -> SetOwnerResponse: ...
@@ -163,7 +163,7 @@ def set_owner(
 ```python
 def create_owner(
     *,
-    body: models.OwnersPostRequest | Mapping[str, object] | UNSET = UNSET,
+    body: models.OwnersPostRequest | UNSET = UNSET,
     email: str | UNSET = UNSET,
     nickName: str | UNSET = UNSET,
     media_type: Literal['application/json'] | None = None,
@@ -183,7 +183,7 @@ def create_owner(
 def put_labels(
     *,
     petId: int,
-    body: models.Labels | Mapping[str, object] | UNSET = UNSET,
+    body: models.Labels | UNSET = UNSET,
     size: str | UNSET = UNSET,
     media_type: Literal['application/json'] | None = None,
     options: RequestOptions | None = None,
@@ -218,7 +218,7 @@ def put_photo(
 def replace_pet(
     *,
     petId: int,
-    body: models.Pet | Mapping[str, object] | UNSET = UNSET,
+    body: models.Pet | UNSET = UNSET,
     name: str | UNSET = UNSET,
     tag: str | None | UNSET = UNSET,
     media_type: Literal['application/json'] | None = None,

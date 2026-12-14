@@ -1,0 +1,120 @@
+openapi: 3.0.3
+info:
+  title: Nullable discriminated unions spelled with allOf
+  version: "1"
+servers:
+  - url: https://api.example.com
+paths:
+  /rows:
+    post:
+      operationId: createRow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Row"
+      responses:
+        "200":
+          description: The stored row.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Row"
+  /shapes:
+    post:
+      operationId: createShape
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OptionalShape"
+      responses:
+        "200":
+          description: The stored shape.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OptionalShape"
+components:
+  schemas:
+    Circle:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [Circle]
+        radius:
+          type: integer
+    Square:
+      type: object
+      required: [kind]
+      properties:
+        kind:
+          type: string
+          enum: [Square]
+        side:
+          type: integer
+    Shape:
+      oneOf:
+        - $ref: "#/components/schemas/Circle"
+        - $ref: "#/components/schemas/Square"
+      discriminator:
+        propertyName: kind
+    OptionalShape:
+      allOf:
+        - $ref: "#/components/schemas/Shape"
+      nullable: true
+    PlainShape:
+      allOf:
+        - $ref: "#/components/schemas/Shape"
+    NamedShape:
+      allOf:
+        - $ref: "#/components/schemas/Shape"
+        - type: object
+          properties:
+            name:
+              type: string
+      nullable: true
+    Dot:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+        size:
+          type: integer
+    Line:
+      type: object
+      required: [type]
+      properties:
+        type:
+          type: string
+        length:
+          type: integer
+    Mark:
+      oneOf:
+        - $ref: "#/components/schemas/Dot"
+        - $ref: "#/components/schemas/Line"
+      discriminator:
+        propertyName: type
+        mapping:
+          dot: "#/components/schemas/Dot"
+          line: "#/components/schemas/Line"
+    OptionalMark:
+      allOf:
+        - $ref: "#/components/schemas/Mark"
+      nullable: true
+    Row:
+      type: object
+      properties:
+        shape:
+          $ref: "#/components/schemas/OptionalShape"
+        plain_shape:
+          $ref: "#/components/schemas/PlainShape"
+        named_shape:
+          $ref: "#/components/schemas/NamedShape"
+        mark:
+          $ref: "#/components/schemas/OptionalMark"

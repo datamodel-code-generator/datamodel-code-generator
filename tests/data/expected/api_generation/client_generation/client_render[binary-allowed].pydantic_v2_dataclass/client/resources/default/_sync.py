@@ -5,7 +5,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
 from contextlib import AbstractContextManager
 from functools import cached_property
 from typing import Literal
@@ -140,7 +139,7 @@ class DefaultResource:
     def store_record(
         self,
         *,
-        body: models.Record | Mapping[str, object],
+        body: models.Record,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -249,7 +248,7 @@ class DefaultWithResponse:
     def store_record(
         self,
         *,
-        body: models.Record | Mapping[str, object],
+        body: models.Record,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -358,7 +357,7 @@ class DefaultWithRawResponse:
     def store_record(
         self,
         *,
-        body: models.Record | Mapping[str, object],
+        body: models.Record,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
@@ -467,7 +466,7 @@ class DefaultWithStreamingResponse:
     def store_record(
         self,
         *,
-        body: models.Record | Mapping[str, object],
+        body: models.Record,
         media_type: Literal['application/json'] | None = None,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,

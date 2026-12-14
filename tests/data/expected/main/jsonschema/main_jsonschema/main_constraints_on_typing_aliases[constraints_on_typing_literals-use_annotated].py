@@ -18,3 +18,10 @@ class ConstraintsOnTypingLiterals(BaseModel):
     mixed_values: Literal['a', 1]
     strings_with_none: Annotated[Literal['a', 'bb', None], Field(min_length=2)]
     nested_strings: Annotated[Literal[Literal['a', 'bb'], 'ccc'], Field(min_length=2)]
+    numbers_with_none: Annotated[
+        Literal[1, 2, None], Field(json_schema_extra={'ge': 1})
+    ]
+    short_with_none: Annotated[
+        Literal['a', 'b', None], Field(json_schema_extra={'maxLength': 3})
+    ]
+    union_with_none: Literal[1, 2, None] | None

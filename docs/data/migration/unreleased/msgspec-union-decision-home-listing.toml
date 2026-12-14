@@ -1,0 +1,8 @@
+[[change]]
+id = "msgspec-union-decision-home-listing"
+category = "internal"
+title = "List the msgspec union warning among the callers of the plain None check"
+refs = ["#8000"]
+covers = [
+    "where_script/where_answers[claimed-by-two-rows].txt",
+]

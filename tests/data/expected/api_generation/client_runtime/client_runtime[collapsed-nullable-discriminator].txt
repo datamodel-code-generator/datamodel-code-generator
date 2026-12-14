@@ -1,0 +1,578 @@
+# collapsed-nullable-discriminator pydantic_v2.BaseModel
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 34] b'{"pet":{"kind":"dog","good":true}}'
+  pet dog = Row(pet=Dog(kind='dog', good=True), one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 32] b'{"pet":{"kind":"cat","lives":9}}'
+  pet cat = Row(pet=Cat(kind='cat', lives=9), one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 12] b'{"pet":null}'
+  pet null = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  no pet = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  pet of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"pet":{"kind":"lion"}}', truncated=False, cause=2 validation errors for Row
+pet.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pet.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error] invalid_value
+  build pet of an unknown kind ! ValidationError: 2 validation errors for Row
+pet.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pet.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 26] b'{"one_pet":{"kind":"cat"}}'
+  one pet cat = Row(pet=None, one_pet=Cat(kind='cat', lives=None), mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 16] b'{"one_pet":null}'
+  one pet null = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 29] b'{"mapped_pet":{"kind":"dog"}}'
+  mapped pet dog = Row(pet=None, one_pet=None, mapped_pet=Dog(kind='dog', good=None), pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 19] b'{"mapped_pet":null}'
+  mapped pet null = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 45] b'{"pets":[{"kind":"cat"},null,{"kind":"dog"}]}'
+  pets with null = Row(pet=None, one_pet=None, mapped_pet=None, pets=[Cat(kind='cat', lives=None), None, Dog(kind='dog', good=None)], pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  pets of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"pets":[{"kind":"lion"}]}', truncated=False, cause=2 validation errors for Row
+pets.0.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pets.0.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error] invalid_value
+  build pets of an unknown kind ! ValidationError: 2 validation errors for Row
+pets.0.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pets.0.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 46] b'{"pets_by_name":{"a":{"kind":"cat"},"b":null}}'
+  pets by name with null = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name={'a': Cat(kind='cat', lives=None), 'b': None}, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  pets by name of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"pets_by_name":{"a":{"kind":"lion"}}}', truncated=False, cause=2 validation errors for Row
+pets_by_name.a.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pets_by_name.a.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error] invalid_value
+  build pets by name of an unknown kind ! ValidationError: 2 validation errors for Row
+pets_by_name.a.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pets_by_name.a.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 30] b'{"pet_or_name":{"kind":"dog"}}'
+  pet or name dog = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=Dog(kind='dog', good=None), inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 21] b'{"pet_or_name":"rex"}'
+  pet or name text = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name='rex', inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 29] b'{"inline_pet":{"kind":"cat"}}'
+  inline pet cat = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=Cat(kind='cat', lives=None), pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 19] b'{"inline_pet":null}'
+  inline pet null = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  inline pet of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"inline_pet":{"kind":"lion"}}', truncated=False, cause=2 validation errors for Row
+inline_pet.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+inline_pet.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error] invalid_value
+  build inline pet of an unknown kind ! ValidationError: 2 validation errors for Row
+inline_pet.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+inline_pet.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 32] b'{"pet_or_animal":{"kind":"dog"}}'
+  pet or animal dog = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=Dog(kind='dog', good=None), maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 33] b'{"pet_or_animal":{"kind":"fish"}}'
+  pet or animal fish = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=Fish(kind='fish'), maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 22] b'{"pet_or_animal":null}'
+  pet or animal null = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  pet or animal of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"pet_or_animal":{"kind":"lion"}}', truncated=False, cause=4 validation errors for Row
+pet_or_animal.Bird.kind
+  Input should be 'bird' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pet_or_animal.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pet_or_animal.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pet_or_animal.Fish.kind
+  Input should be 'fish' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error] invalid_value
+  build pet or animal of an unknown kind ! ValidationError: 4 validation errors for Row
+pet_or_animal.Bird.kind
+  Input should be 'bird' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pet_or_animal.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pet_or_animal.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pet_or_animal.Fish.kind
+  Input should be 'fish' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 28] b'{"maybe_pet":{"kind":"cat"}}'
+  maybe pet cat = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=Cat(kind='cat', lives=None))
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 18] b'{"maybe_pet":null}'
+  maybe pet null = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  maybe pet of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"maybe_pet":{"kind":"lion"}}', truncated=False, cause=2 validation errors for Row
+maybe_pet.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+maybe_pet.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error] invalid_value
+  build maybe pet of an unknown kind ! ValidationError: 2 validation errors for Row
+maybe_pet.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+maybe_pet.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error []
+# collapsed-nullable-discriminator pydantic_v2.dataclass
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 34] b'{"pet":{"kind":"dog","good":true}}'
+  pet dog = Row(pet=Dog(kind='dog', good=True), one_pet=MISSING, mapped_pet=MISSING, pets=MISSING, pets_by_name=MISSING, pet_or_name=MISSING, inline_pet=MISSING, pet_or_animal=MISSING, maybe_pet=MISSING)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 32] b'{"pet":{"kind":"cat","lives":9}}'
+  pet cat = Row(pet=Cat(kind='cat', lives=9), one_pet=MISSING, mapped_pet=MISSING, pets=MISSING, pets_by_name=MISSING, pet_or_name=MISSING, inline_pet=MISSING, pet_or_animal=MISSING, maybe_pet=MISSING)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 12] b'{"pet":null}'
+  pet null = Row(pet=None, one_pet=MISSING, mapped_pet=MISSING, pets=MISSING, pets_by_name=MISSING, pet_or_name=MISSING, inline_pet=MISSING, pet_or_animal=MISSING, maybe_pet=MISSING)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  no pet = Row(pet=MISSING, one_pet=MISSING, mapped_pet=MISSING, pets=MISSING, pets_by_name=MISSING, pet_or_name=MISSING, inline_pet=MISSING, pet_or_animal=MISSING, maybe_pet=MISSING)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  pet of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"pet":{"kind":"lion"}}', truncated=False, cause=2 validation errors for Row
+pet.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pet.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error] invalid_value
+  build pet of an unknown kind ! ValidationError: 2 validation errors for Row
+pet.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pet.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 26] b'{"one_pet":{"kind":"cat"}}'
+  one pet cat = Row(pet=MISSING, one_pet=Cat(kind='cat', lives=MISSING), mapped_pet=MISSING, pets=MISSING, pets_by_name=MISSING, pet_or_name=MISSING, inline_pet=MISSING, pet_or_animal=MISSING, maybe_pet=MISSING)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 16] b'{"one_pet":null}'
+  one pet null = Row(pet=MISSING, one_pet=None, mapped_pet=MISSING, pets=MISSING, pets_by_name=MISSING, pet_or_name=MISSING, inline_pet=MISSING, pet_or_animal=MISSING, maybe_pet=MISSING)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 29] b'{"mapped_pet":{"kind":"dog"}}'
+  mapped pet dog = Row(pet=MISSING, one_pet=MISSING, mapped_pet=Dog(kind='dog', good=MISSING), pets=MISSING, pets_by_name=MISSING, pet_or_name=MISSING, inline_pet=MISSING, pet_or_animal=MISSING, maybe_pet=MISSING)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 19] b'{"mapped_pet":null}'
+  mapped pet null = Row(pet=MISSING, one_pet=MISSING, mapped_pet=None, pets=MISSING, pets_by_name=MISSING, pet_or_name=MISSING, inline_pet=MISSING, pet_or_animal=MISSING, maybe_pet=MISSING)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 45] b'{"pets":[{"kind":"cat"},null,{"kind":"dog"}]}'
+  pets with null = Row(pet=MISSING, one_pet=MISSING, mapped_pet=MISSING, pets=[Cat(kind='cat', lives=MISSING), None, Dog(kind='dog', good=MISSING)], pets_by_name=MISSING, pet_or_name=MISSING, inline_pet=MISSING, pet_or_animal=MISSING, maybe_pet=MISSING)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  pets of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"pets":[{"kind":"lion"}]}', truncated=False, cause=2 validation errors for Row
+pets.0.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pets.0.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error] invalid_value
+  build pets of an unknown kind ! ValidationError: 2 validation errors for Row
+pets.0.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pets.0.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 46] b'{"pets_by_name":{"a":{"kind":"cat"},"b":null}}'
+  pets by name with null = Row(pet=MISSING, one_pet=MISSING, mapped_pet=MISSING, pets=MISSING, pets_by_name={'a': Cat(kind='cat', lives=MISSING), 'b': None}, pet_or_name=MISSING, inline_pet=MISSING, pet_or_animal=MISSING, maybe_pet=MISSING)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  pets by name of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"pets_by_name":{"a":{"kind":"lion"}}}', truncated=False, cause=2 validation errors for Row
+pets_by_name.a.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pets_by_name.a.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error] invalid_value
+  build pets by name of an unknown kind ! ValidationError: 2 validation errors for Row
+pets_by_name.a.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pets_by_name.a.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 30] b'{"pet_or_name":{"kind":"dog"}}'
+  pet or name dog = Row(pet=MISSING, one_pet=MISSING, mapped_pet=MISSING, pets=MISSING, pets_by_name=MISSING, pet_or_name=Dog(kind='dog', good=MISSING), inline_pet=MISSING, pet_or_animal=MISSING, maybe_pet=MISSING)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 21] b'{"pet_or_name":"rex"}'
+  pet or name text = Row(pet=MISSING, one_pet=MISSING, mapped_pet=MISSING, pets=MISSING, pets_by_name=MISSING, pet_or_name='rex', inline_pet=MISSING, pet_or_animal=MISSING, maybe_pet=MISSING)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 29] b'{"inline_pet":{"kind":"cat"}}'
+  inline pet cat = Row(pet=MISSING, one_pet=MISSING, mapped_pet=MISSING, pets=MISSING, pets_by_name=MISSING, pet_or_name=MISSING, inline_pet=Cat(kind='cat', lives=MISSING), pet_or_animal=MISSING, maybe_pet=MISSING)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 19] b'{"inline_pet":null}'
+  inline pet null = Row(pet=MISSING, one_pet=MISSING, mapped_pet=MISSING, pets=MISSING, pets_by_name=MISSING, pet_or_name=MISSING, inline_pet=None, pet_or_animal=MISSING, maybe_pet=MISSING)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  inline pet of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"inline_pet":{"kind":"lion"}}', truncated=False, cause=2 validation errors for Row
+inline_pet.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+inline_pet.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error] invalid_value
+  build inline pet of an unknown kind ! ValidationError: 2 validation errors for Row
+inline_pet.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+inline_pet.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 32] b'{"pet_or_animal":{"kind":"dog"}}'
+  pet or animal dog = Row(pet=MISSING, one_pet=MISSING, mapped_pet=MISSING, pets=MISSING, pets_by_name=MISSING, pet_or_name=MISSING, inline_pet=MISSING, pet_or_animal=Dog(kind='dog', good=MISSING), maybe_pet=MISSING)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 33] b'{"pet_or_animal":{"kind":"fish"}}'
+  pet or animal fish = Row(pet=MISSING, one_pet=MISSING, mapped_pet=MISSING, pets=MISSING, pets_by_name=MISSING, pet_or_name=MISSING, inline_pet=MISSING, pet_or_animal=Fish(kind='fish'), maybe_pet=MISSING)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 22] b'{"pet_or_animal":null}'
+  pet or animal null = Row(pet=MISSING, one_pet=MISSING, mapped_pet=MISSING, pets=MISSING, pets_by_name=MISSING, pet_or_name=MISSING, inline_pet=MISSING, pet_or_animal=None, maybe_pet=MISSING)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  pet or animal of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"pet_or_animal":{"kind":"lion"}}', truncated=False, cause=4 validation errors for Row
+pet_or_animal.Bird.kind
+  Input should be 'bird' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pet_or_animal.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pet_or_animal.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pet_or_animal.Fish.kind
+  Input should be 'fish' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error] invalid_value
+  build pet or animal of an unknown kind ! ValidationError: 4 validation errors for Row
+pet_or_animal.Bird.kind
+  Input should be 'bird' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pet_or_animal.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pet_or_animal.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+pet_or_animal.Fish.kind
+  Input should be 'fish' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 28] b'{"maybe_pet":{"kind":"cat"}}'
+  maybe pet cat = Row(pet=MISSING, one_pet=MISSING, mapped_pet=MISSING, pets=MISSING, pets_by_name=MISSING, pet_or_name=MISSING, inline_pet=MISSING, pet_or_animal=MISSING, maybe_pet=Cat(kind='cat', lives=MISSING))
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 18] b'{"maybe_pet":null}'
+  maybe pet null = Row(pet=MISSING, one_pet=MISSING, mapped_pet=MISSING, pets=MISSING, pets_by_name=MISSING, pet_or_name=MISSING, inline_pet=MISSING, pet_or_animal=MISSING, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  maybe pet of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"maybe_pet":{"kind":"lion"}}', truncated=False, cause=2 validation errors for Row
+maybe_pet.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+maybe_pet.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error] invalid_value
+  build maybe pet of an unknown kind ! ValidationError: 2 validation errors for Row
+maybe_pet.Cat.kind
+  Input should be 'cat' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error
+maybe_pet.Dog.kind
+  Input should be 'dog' [type=literal_error, input_value='lion', input_type=str]
+    For further information visit https://errors.pydantic.dev/<version>/v/literal_error []
+# collapsed-nullable-discriminator dataclasses.dataclass
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 34] b'{"pet":{"kind":"dog","good":true}}'
+  pet dog = Row(pet=Dog(kind='dog', good=True), one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 32] b'{"pet":{"kind":"cat","lives":9}}'
+  pet cat = Row(pet=Cat(kind='cat', lives=9), one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  pet null = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  no pet = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  pet of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"pet":{"kind":"lion"}}', truncated=False, cause=KeyError('lion')] invalid_value
+  build pet of an unknown kind ! KeyError: 'lion' []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 26] b'{"one_pet":{"kind":"cat"}}'
+  one pet cat = Row(pet=None, one_pet=Cat(kind='cat', lives=None), mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  one pet null = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 29] b'{"mapped_pet":{"kind":"dog"}}'
+  mapped pet dog = Row(pet=None, one_pet=None, mapped_pet=Dog(kind='dog', good=None), pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  mapped pet null = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 45] b'{"pets":[{"kind":"cat"},null,{"kind":"dog"}]}'
+  pets with null = Row(pet=None, one_pet=None, mapped_pet=None, pets=[Cat(kind='cat', lives=None), None, Dog(kind='dog', good=None)], pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  pets of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"pets":[{"kind":"lion"}]}', truncated=False, cause=KeyError('lion')] invalid_value
+  build pets of an unknown kind ! KeyError: 'lion' []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 46] b'{"pets_by_name":{"a":{"kind":"cat"},"b":null}}'
+  pets by name with null = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name={'a': Cat(kind='cat', lives=None), 'b': None}, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  pets by name of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"pets_by_name":{"a":{"kind":"lion"}}}', truncated=False, cause=KeyError('lion')] invalid_value
+  build pets by name of an unknown kind ! KeyError: 'lion' []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 30] b'{"pet_or_name":{"kind":"dog"}}'
+  pet or name dog = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=Dog(kind='dog', good=None), inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 21] b'{"pet_or_name":"rex"}'
+  pet or name text = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name='rex', inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 29] b'{"inline_pet":{"kind":"cat"}}'
+  inline pet cat = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=Cat(kind='cat', lives=None), pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  inline pet null = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  inline pet of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"inline_pet":{"kind":"lion"}}', truncated=False, cause=KeyError('lion')] invalid_value
+  build inline pet of an unknown kind ! KeyError: 'lion' []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 32] b'{"pet_or_animal":{"kind":"dog"}}'
+  pet or animal dog = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=Dog(kind='dog', good=None), maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 33] b'{"pet_or_animal":{"kind":"fish"}}'
+  pet or animal fish = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=Fish(kind='fish'), maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  pet or animal null = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  pet or animal of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"pet_or_animal":{"kind":"lion"}}', truncated=False, cause=KeyError('lion')] invalid_value
+  build pet or animal of an unknown kind ! KeyError: 'lion' []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 28] b'{"maybe_pet":{"kind":"cat"}}'
+  maybe pet cat = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=Cat(kind='cat', lives=None))
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  maybe pet null = Row(pet=None, one_pet=None, mapped_pet=None, pets=None, pets_by_name=None, pet_or_name=None, inline_pet=None, pet_or_animal=None, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  maybe pet of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"maybe_pet":{"kind":"lion"}}', truncated=False, cause=KeyError('lion')] invalid_value
+  build maybe pet of an unknown kind ! KeyError: 'lion' []
+# collapsed-nullable-discriminator typing.TypedDict
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 34] b'{"pet":{"kind":"dog","good":true}}'
+  pet dog = {'pet': {'kind': 'dog', 'good': True}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 32] b'{"pet":{"kind":"cat","lives":9}}'
+  pet cat = {'pet': {'kind': 'cat', 'lives': 9}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 12] b'{"pet":null}'
+  pet null = {'pet': None}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  no pet = {}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  pet of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"pet":{"kind":"lion"}}', truncated=False, cause=KeyError('lion')] invalid_value
+  build pet of an unknown kind ! KeyError: 'lion' []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 26] b'{"one_pet":{"kind":"cat"}}'
+  one pet cat = {'one_pet': {'kind': 'cat'}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 16] b'{"one_pet":null}'
+  one pet null = {'one_pet': None}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 29] b'{"mapped_pet":{"kind":"dog"}}'
+  mapped pet dog = {'mapped_pet': {'kind': 'dog'}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 19] b'{"mapped_pet":null}'
+  mapped pet null = {'mapped_pet': None}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 45] b'{"pets":[{"kind":"cat"},null,{"kind":"dog"}]}'
+  pets with null = {'pets': [{'kind': 'cat'}, None, {'kind': 'dog'}]}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  pets of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"pets":[{"kind":"lion"}]}', truncated=False, cause=KeyError('lion')] invalid_value
+  build pets of an unknown kind ! KeyError: 'lion' []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 46] b'{"pets_by_name":{"a":{"kind":"cat"},"b":null}}'
+  pets by name with null = {'pets_by_name': {'a': {'kind': 'cat'}, 'b': None}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  pets by name of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"pets_by_name":{"a":{"kind":"lion"}}}', truncated=False, cause=KeyError('lion')] invalid_value
+  build pets by name of an unknown kind ! KeyError: 'lion' []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 30] b'{"pet_or_name":{"kind":"dog"}}'
+  pet or name dog = {'pet_or_name': {'kind': 'dog'}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 21] b'{"pet_or_name":"rex"}'
+  pet or name text = {'pet_or_name': 'rex'}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 29] b'{"inline_pet":{"kind":"cat"}}'
+  inline pet cat = {'inline_pet': {'kind': 'cat'}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 19] b'{"inline_pet":null}'
+  inline pet null = {'inline_pet': None}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  inline pet of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"inline_pet":{"kind":"lion"}}', truncated=False, cause=KeyError('lion')] invalid_value
+  build inline pet of an unknown kind ! KeyError: 'lion' []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 32] b'{"pet_or_animal":{"kind":"dog"}}'
+  pet or animal dog = {'pet_or_animal': {'kind': 'dog'}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 33] b'{"pet_or_animal":{"kind":"fish"}}'
+  pet or animal fish = {'pet_or_animal': {'kind': 'fish'}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 22] b'{"pet_or_animal":null}'
+  pet or animal null = {'pet_or_animal': None}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  pet or animal of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"pet_or_animal":{"kind":"lion"}}', truncated=False, cause=KeyError('lion')] invalid_value
+  build pet or animal of an unknown kind ! KeyError: 'lion' []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 28] b'{"maybe_pet":{"kind":"cat"}}'
+  maybe pet cat = {'maybe_pet': {'kind': 'cat'}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 18] b'{"maybe_pet":null}'
+  maybe pet null = {'maybe_pet': None}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  maybe pet of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"maybe_pet":{"kind":"lion"}}', truncated=False, cause=KeyError('lion')] invalid_value
+  build maybe pet of an unknown kind ! KeyError: 'lion' []
+# collapsed-nullable-discriminator msgspec.Struct
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 34] b'{"pet":{"kind":"dog","good":true}}'
+  pet dog = Row(pet=Dog(good=True), one_pet=UNSET, mapped_pet=UNSET, pets=UNSET, pets_by_name=UNSET, pet_or_name=UNSET, inline_pet=UNSET, pet_or_animal=UNSET, maybe_pet=UNSET)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 32] b'{"pet":{"kind":"cat","lives":9}}'
+  pet cat = Row(pet=Cat(lives=9), one_pet=UNSET, mapped_pet=UNSET, pets=UNSET, pets_by_name=UNSET, pet_or_name=UNSET, inline_pet=UNSET, pet_or_animal=UNSET, maybe_pet=UNSET)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 12] b'{"pet":null}'
+  pet null = Row(pet=None, one_pet=UNSET, mapped_pet=UNSET, pets=UNSET, pets_by_name=UNSET, pet_or_name=UNSET, inline_pet=UNSET, pet_or_animal=UNSET, maybe_pet=UNSET)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  no pet = Row(pet=UNSET, one_pet=UNSET, mapped_pet=UNSET, pets=UNSET, pets_by_name=UNSET, pet_or_name=UNSET, inline_pet=UNSET, pet_or_animal=UNSET, maybe_pet=UNSET)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  pet of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"pet":{"kind":"lion"}}', truncated=False, cause=ValidationError("Invalid value 'lion' - at `$.pet.kind`")] invalid_value
+  build pet of an unknown kind ! ValidationError: Invalid value 'lion' - at `$.pet.kind` []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 26] b'{"one_pet":{"kind":"cat"}}'
+  one pet cat = Row(pet=UNSET, one_pet=Cat(lives=UNSET), mapped_pet=UNSET, pets=UNSET, pets_by_name=UNSET, pet_or_name=UNSET, inline_pet=UNSET, pet_or_animal=UNSET, maybe_pet=UNSET)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 16] b'{"one_pet":null}'
+  one pet null = Row(pet=UNSET, one_pet=None, mapped_pet=UNSET, pets=UNSET, pets_by_name=UNSET, pet_or_name=UNSET, inline_pet=UNSET, pet_or_animal=UNSET, maybe_pet=UNSET)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 29] b'{"mapped_pet":{"kind":"dog"}}'
+  mapped pet dog = Row(pet=UNSET, one_pet=UNSET, mapped_pet=Dog(good=UNSET), pets=UNSET, pets_by_name=UNSET, pet_or_name=UNSET, inline_pet=UNSET, pet_or_animal=UNSET, maybe_pet=UNSET)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 19] b'{"mapped_pet":null}'
+  mapped pet null = Row(pet=UNSET, one_pet=UNSET, mapped_pet=None, pets=UNSET, pets_by_name=UNSET, pet_or_name=UNSET, inline_pet=UNSET, pet_or_animal=UNSET, maybe_pet=UNSET)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 45] b'{"pets":[{"kind":"cat"},null,{"kind":"dog"}]}'
+  pets with null = Row(pet=UNSET, one_pet=UNSET, mapped_pet=UNSET, pets=[Cat(lives=UNSET), None, Dog(good=UNSET)], pets_by_name=UNSET, pet_or_name=UNSET, inline_pet=UNSET, pet_or_animal=UNSET, maybe_pet=UNSET)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  pets of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"pets":[{"kind":"lion"}]}', truncated=False, cause=ValidationError("Invalid value 'lion' - at `$.pets[0].kind`")] invalid_value
+  build pets of an unknown kind ! ValidationError: Invalid value 'lion' - at `$.pets[0].kind` []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 46] b'{"pets_by_name":{"a":{"kind":"cat"},"b":null}}'
+  pets by name with null = Row(pet=UNSET, one_pet=UNSET, mapped_pet=UNSET, pets=UNSET, pets_by_name={'a': Cat(lives=UNSET), 'b': None}, pet_or_name=UNSET, inline_pet=UNSET, pet_or_animal=UNSET, maybe_pet=UNSET)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  pets by name of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"pets_by_name":{"a":{"kind":"lion"}}}', truncated=False, cause=ValidationError("Invalid value 'lion' - at `$.pets_by_name[...].kind`")] invalid_value
+  build pets by name of an unknown kind ! ValidationError: Invalid value 'lion' - at `$.pets_by_name[...].kind` []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 30] b'{"pet_or_name":{"kind":"dog"}}'
+  pet or name dog = Row(pet=UNSET, one_pet=UNSET, mapped_pet=UNSET, pets=UNSET, pets_by_name=UNSET, pet_or_name=Dog(good=UNSET), inline_pet=UNSET, pet_or_animal=UNSET, maybe_pet=UNSET)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 21] b'{"pet_or_name":"rex"}'
+  pet or name text = Row(pet=UNSET, one_pet=UNSET, mapped_pet=UNSET, pets=UNSET, pets_by_name=UNSET, pet_or_name='rex', inline_pet=UNSET, pet_or_animal=UNSET, maybe_pet=UNSET)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 29] b'{"inline_pet":{"kind":"cat"}}'
+  inline pet cat = Row(pet=UNSET, one_pet=UNSET, mapped_pet=UNSET, pets=UNSET, pets_by_name=UNSET, pet_or_name=UNSET, inline_pet=Cat(lives=UNSET), pet_or_animal=UNSET, maybe_pet=UNSET)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 19] b'{"inline_pet":null}'
+  inline pet null = Row(pet=UNSET, one_pet=UNSET, mapped_pet=UNSET, pets=UNSET, pets_by_name=UNSET, pet_or_name=UNSET, inline_pet=None, pet_or_animal=UNSET, maybe_pet=UNSET)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  inline pet of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"inline_pet":{"kind":"lion"}}', truncated=False, cause=ValidationError("Invalid value 'lion' - at `$.inline_pet.kind`")] invalid_value
+  build inline pet of an unknown kind ! ValidationError: Invalid value 'lion' - at `$.inline_pet.kind` []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 32] b'{"pet_or_animal":{"kind":"dog"}}'
+  pet or animal dog = Row(pet=UNSET, one_pet=UNSET, mapped_pet=UNSET, pets=UNSET, pets_by_name=UNSET, pet_or_name=UNSET, inline_pet=UNSET, pet_or_animal=Dog(good=UNSET), maybe_pet=UNSET)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 33] b'{"pet_or_animal":{"kind":"fish"}}'
+  pet or animal fish = Row(pet=UNSET, one_pet=UNSET, mapped_pet=UNSET, pets=UNSET, pets_by_name=UNSET, pet_or_name=UNSET, inline_pet=UNSET, pet_or_animal=Fish(), maybe_pet=UNSET)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 22] b'{"pet_or_animal":null}'
+  pet or animal null = Row(pet=UNSET, one_pet=UNSET, mapped_pet=UNSET, pets=UNSET, pets_by_name=UNSET, pet_or_name=UNSET, inline_pet=UNSET, pet_or_animal=None, maybe_pet=UNSET)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  pet or animal of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"pet_or_animal":{"kind":"lion"}}', truncated=False, cause=ValidationError("Invalid value 'lion' - at `$.pet_or_animal.kind`")] invalid_value
+  build pet or animal of an unknown kind ! ValidationError: Invalid value 'lion' - at `$.pet_or_animal.kind` []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 28] b'{"maybe_pet":{"kind":"cat"}}'
+  maybe pet cat = Row(pet=UNSET, one_pet=UNSET, mapped_pet=UNSET, pets=UNSET, pets_by_name=UNSET, pet_or_name=UNSET, inline_pet=UNSET, pet_or_animal=UNSET, maybe_pet=Cat(lives=UNSET))
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 18] b'{"maybe_pet":null}'
+  maybe pet null = Row(pet=UNSET, one_pet=UNSET, mapped_pet=UNSET, pets=UNSET, pets_by_name=UNSET, pet_or_name=UNSET, inline_pet=UNSET, pet_or_animal=UNSET, maybe_pet=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  maybe pet of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"maybe_pet":{"kind":"lion"}}', truncated=False, cause=ValidationError("Invalid value 'lion' - at `$.maybe_pet.kind`")] invalid_value
+  build maybe pet of an unknown kind ! ValidationError: Invalid value 'lion' - at `$.maybe_pet.kind` []

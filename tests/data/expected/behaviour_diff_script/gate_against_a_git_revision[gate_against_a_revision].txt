@@ -13,4 +13,6 @@ tests/data/jsonschema/plain.json | default | no-behaviour | []
 tests/data/jsonschema/set.json | default | same | []
 tests/data/jsonschema/warns.json | default | same | []
 second run, from the extracted tree and the cached base outputs: same
+__version__ = '0.1.0'
+
 __version__ = '0.1.1.dev1+g<sha>'
