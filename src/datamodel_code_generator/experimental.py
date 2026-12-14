@@ -307,7 +307,7 @@ EXPERIMENTAL_FEATURES: dict[ExperimentalFeatureId, ExperimentalFeature] = {
             "The option search is experimental; how a query matches and the preset and recommender keys of its "
             "items may change."
         ),
-        since_version="0.112.0",
+        since_version="0.113.0",
         note=(
             "One word that starts with a dash finds only the option of that flag; one word that names an option or a "
             "config field finds that option; other words find the options whose flags, config field, category, "
