@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import operator
+import warnings
 from contextlib import nullcontext
 from decimal import Inexact, Rounded, localcontext
 from typing import TYPE_CHECKING, cast
@@ -468,6 +469,138 @@ def test_avro_mapped_logical_defaults(output_file: Path, output_model_type: Data
 
 
 @pytest.mark.parametrize(
+    ("output_model_type", "backend"),
+    [
+        (DataModelType.PydanticV2BaseModel, "pydantic_v2"),
+        (DataModelType.DataclassesDataclass, "dataclass"),
+        (DataModelType.MsgspecStruct, "msgspec"),
+    ],
+)
+@pytest.mark.parametrize(
+    ("mapped_to", "mappings"),
+    [
+        ("string", ["decimal=string", "duration=string", "date=string"]),
+        ("number", ["decimal=number", "date=number"]),
+    ],
+    ids=["string", "number"],
+)
+def test_avro_remapped_logical_defaults(
+    output_file: Path, output_model_type: DataModelType, backend: str, mapped_to: str, mappings: list[str]
+) -> None:
+    """Write a logical default in the first form its field's type takes where ``--type-mappings`` remaps the type.
+
+    Without ``--collapse-root-models`` the classes of a named decimal and duration ``fixed`` stay, and a field of one,
+    and the items of a list of them, are read as the type the class holds. Mapped to ``str``, they get the text, and a
+    union of a date and a timestamp that the mappings write as ``str | AwareDatetime`` takes the text, as no member is a
+    date. Mapped to ``float``, the decimal keeps its object, as ``float`` takes neither the text nor the bytes Avro
+    encodes, and the union, written as ``float | AwareDatetime``, takes the day count.
+    """
+    run_main_and_assert(
+        input_path=AVRO_DATA_PATH / "remapped_logical_defaults.avsc",
+        output_path=output_file,
+        input_file_type="avro",
+        extra_args=[
+            "--target-python-version",
+            "3.10",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+            "--output-model-type",
+            output_model_type.value,
+            "--type-mappings",
+            *mappings,
+        ],
+        force_exec_validation=True,
+    )
+    with _generated_model(output_file, f"remapped_defaults_{mapped_to}_{backend}", "Ledger") as model:
+        assert_output(f"{model()!r}\n", name="remapped_logical_defaults")
+
+
+@pytest.mark.parametrize(
+    "output_model_type",
+    [DataModelType.PydanticV2BaseModel, DataModelType.PydanticV2Dataclass],
+    ids=["model", "dataclass"],
+)
+@pytest.mark.parametrize(
+    ("fixture", "model_name"),
+    [("strict_remapped_logical_defaults", "Stop"), ("invalid_temporal_default_date_max", "Invalid")],
+    ids=["nested", "out_of_range"],
+)
+def test_avro_strict_remapped_logical_defaults(
+    output_file: Path, output_model_type: DataModelType, fixture: str, model_name: str
+) -> None:
+    """Write the value Avro encodes where a Pydantic strict class holds a logical type kept physical.
+
+    ``--type-mappings`` keeps the date, decimal and duration physical and ``--strict-types`` writes them as strict
+    classes. ``StrictInt`` and ``StrictBytes`` take the integer and the bytes as ``int`` and ``bytes`` do: in a field,
+    in the items of a list, the values of a map, the fields of a record default and a named ``fixed``, and also for a
+    date outside Python's range, which only the logical type cannot hold.
+    """
+    run_main_and_assert(
+        input_path=AVRO_DATA_PATH / f"{fixture}.avsc",
+        output_path=output_file,
+        input_file_type="avro",
+        extra_args=[
+            "--target-python-version",
+            "3.10",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+            "--output-model-type",
+            output_model_type.value,
+            "--type-mappings",
+            "date=integer",
+            "decimal=binary",
+            "duration=binary",
+            "--strict-types",
+            "int",
+            "bytes",
+        ],
+        force_exec_validation=True,
+    )
+    with _generated_model(output_file, f"strict_remapped_{fixture}_{output_model_type.name}", model_name) as model:
+        assert_output(f"{model()!r}\n", name="defaults")
+
+
+@pytest.mark.parametrize(
+    "output_model_type",
+    [
+        DataModelType.PydanticV2BaseModel,
+        DataModelType.PydanticV2Dataclass,
+        DataModelType.DataclassesDataclass,
+        DataModelType.MsgspecStruct,
+    ],
+    ids=["pydantic", "pydantic-dataclass", "dataclass", "msgspec"],
+)
+def test_avro_container_override_logical_defaults(output_file: Path, output_model_type: DataModelType) -> None:
+    """Read the items and values of a container that ``--type-overrides`` spells by the types it spells.
+
+    ``list[int]`` and ``dict[str, int]`` over an array and a map of dates take the day counts Avro encodes, as a date
+    field that an ``int`` override replaces does. A date default of a union with an array of dates is read by the date
+    member, which the array beside it does not change.
+    """
+    run_main_and_assert(
+        input_path=AVRO_DATA_PATH / "container_override_logical_defaults.avsc",
+        output_path=output_file,
+        input_file_type="avro",
+        extra_args=[
+            "--target-python-version",
+            "3.10",
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+            "--output-model-type",
+            output_model_type.value,
+            "--type-overrides",
+            json.dumps({"Trip.days": "list[int]", "Trip.byName": "dict[str,int]"}),
+        ],
+        force_exec_validation=True,
+    )
+    with _generated_model(output_file, f"container_override_{output_model_type.name}", "Trip") as model:
+        assert_output(f"{model()!r}\n", name="defaults")
+
+
+@pytest.mark.parametrize(
     "case",
     json.loads((AVRO_DATA_PATH / "logical_default_overrides.json").read_text(encoding="utf-8")),
     ids=operator.itemgetter("name"),
@@ -607,7 +740,24 @@ def test_main_avro_temporal_defaults_unused_by_typed_dict(output_file: Path) -> 
     )
 
 
-@pytest.mark.parametrize("type_overrides", [{}, {"Other.value": "builtins.int"}])
+@pytest.mark.parametrize(
+    "type_options",
+    [
+        pytest.param(["--type-overrides", "{}"], id="type_overrides0"),
+        pytest.param(["--type-overrides", json.dumps({"Other.value": "builtins.int"})], id="type_overrides1"),
+        pytest.param(
+            [
+                "--class-name",
+                "Renamed",
+                "--aliases",
+                json.dumps({"Renamed.value": "count"}),
+                "--type-overrides",
+                json.dumps({"Renamed.count": "builtins.int"}),
+            ],
+            id="override_of_the_root_class",
+        ),
+    ],
+)
 @pytest.mark.parametrize(
     ("fixture", "message"),
     [
@@ -630,15 +780,19 @@ def test_main_avro_unrepresentable_temporal_default(
     capsys: pytest.CaptureFixture[str],
     fixture: str,
     message: str,
-    type_overrides: dict[str, str],
+    type_options: list[str],
 ) -> None:
-    """Report only temporal range and exactness errors through the real CLI."""
+    """Report only temporal range and exactness errors through the real CLI.
+
+    Also where an override names another class, or only the root model that ``--class-name`` names apart from the
+    root type: the type's own class keeps the logical type, which cannot hold the default.
+    """
     run_main_and_assert(
         input_path=AVRO_DATA_PATH / f"invalid_temporal_default_{fixture}.avsc",
         output_path=output_file,
         input_file_type="avro",
         expected_exit=Exit.ERROR,
-        extra_args=["--type-overrides", json.dumps(type_overrides)],
+        extra_args=type_options,
         capsys=capsys,
         expected_stderr_contains=message,
     )
@@ -765,6 +919,12 @@ def test_main_avro_fixed_type_overrides_keep_physical_defaults(output_file: Path
             "10 Decimal default values were emitted as serialized data",
             id="decimal_default_controls",
         ),
+        pytest.param(
+            "decimal_default_controls",
+            ["--deserialize-default-values", "decimal"],
+            "10 Decimal default values could not be deserialized",
+            id="decimal_default_controls-deserialized",
+        ),
         *(
             pytest.param(
                 "decimal_defaults_simple",
@@ -775,9 +935,7 @@ def test_main_avro_fixed_type_overrides_keep_physical_defaults(output_file: Path
                     "decimal=binary",
                     *(["--deserialize-default-values", "decimal"] if deserialize else []),
                 ],
-                "1 Decimal default value could not be deserialized"
-                if deserialize
-                else "1 Decimal default value was emitted as serialized data",
+                None,
                 id=f"logical_override_mapping-{'deserialized' if deserialize else 'serialized'}",
             )
             for deserialize in (False, True)
@@ -785,10 +943,20 @@ def test_main_avro_fixed_type_overrides_keep_physical_defaults(output_file: Path
     ],
 )
 def test_main_avro_decimal_default_controls(
-    output_file: Path, fixture: str, extra_args: list[str], warning: str
+    output_file: Path, fixture: str, extra_args: list[str], warning: str | None
 ) -> None:
-    """Keep ordinary bytes, unsupported metadata and default-free logical schemas unchanged."""
-    with pytest.warns(DefaultValueTypeWarning, match=warning):
+    """Keep ordinary bytes, unsupported metadata and default-free logical schemas unchanged.
+
+    Under ``--deserialize-default-values decimal`` the bytes of a ``Decimal`` field that no decimal metadata converts
+    (a ``big-decimal``, a decimal whose precision or scale is invalid) stay serialized, with a warning. A
+    ``decimal.Decimal`` override of a decimal that ``--type-mappings`` maps to bytes takes the decimal itself, which
+    needs no warning.
+    """
+    with (
+        pytest.warns(DefaultValueTypeWarning, match=warning)
+        if warning
+        else warnings.catch_warnings(action="error", category=DefaultValueTypeWarning)
+    ):
         run_main_and_assert(
             input_path=AVRO_DATA_PATH / f"{fixture}.avsc",
             output_path=output_file,
@@ -819,6 +987,21 @@ def test_main_avro_decimal_defaults_unused_by_typed_dict(output_file: Path) -> N
             DataModelType.TypingTypedDict.value,
         ],
         force_exec_validation=True,
+    )
+
+
+def test_main_avro_unrepresentable_default_in_untyped_mapping(
+    output_file: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Report a decimal default that its class cannot hold inside a record default that ``Any`` replaces."""
+    run_main_and_assert(
+        input_path=AVRO_DATA_PATH / "mapping_override_unrepresentable_default.avsc",
+        output_path=output_file,
+        input_file_type="avro",
+        expected_exit=Exit.ERROR,
+        extra_args=["--type-overrides", json.dumps({"Holder.any_amount": "Any"})],
+        capsys=capsys,
+        expected_stderr_contains="Avro decimal default exceeds precision 2: 258",
     )
 
 

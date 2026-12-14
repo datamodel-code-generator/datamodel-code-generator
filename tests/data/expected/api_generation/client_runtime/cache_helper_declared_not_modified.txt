@@ -1,0 +1,7 @@
+# not-modified pydantic_v2.BaseModel
+  > GET https://api.example.com/item
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
+  fetch = "network 200 Item(name='cached')"
+  > GET https://api.example.com/item
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, if-none-match: "v1"] b''
+  revalidated = "revalidated 200 Item(name='cached')"

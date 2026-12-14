@@ -1,0 +1,17 @@
+mypy pets/resources/default and pets/types/default and not_modified.py: clean
+pyright pets/resources/default and pets/types/default and not_modified.py: clean
+ty pets/resources/default and pets/types/default and not_modified.py: clean
+pyrefly pets/resources/default and pets/types/default and not_modified.py: clean
+not_modified_negative.py 2 marked lines
+mypy not_modified_negative.py: 2/2 marked lines with one error, 0 elsewhere, 0 in other files
+  14 union-attr
+  15 assignment
+pyright not_modified_negative.py: 2/2 marked lines with one error, 0 elsewhere, 0 in other files
+  14 reportOptionalMemberAccess
+  15 reportAssignmentType
+ty not_modified_negative.py: 2/2 marked lines with one error, 0 elsewhere, 0 in other files
+  14 missing-union-attribute
+  15 invalid-assignment
+pyrefly not_modified_negative.py: 2/2 marked lines with one error, 0 elsewhere, 0 in other files
+  14 missing-attribute
+  15 bad-assignment

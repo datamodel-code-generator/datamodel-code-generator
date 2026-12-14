@@ -31,6 +31,8 @@ from datamodel_code_generator.model.base import (
     _NestedModelFactory,
     _order_refusals,
     _reference_names_model,
+    _unbuilt_default,
+    _ValueFactory,
     get_effective_fields,
 )
 from datamodel_code_generator.model.dataclass import _DataclassReuseMixin
@@ -60,6 +62,7 @@ from datamodel_code_generator.model.pydantic_v2.base_model import (
 from datamodel_code_generator.model.pydantic_v2.imports import IMPORT_PYDANTIC_DATACLASS
 from datamodel_code_generator.model.pydantic_v2.version import _includes_dict_key_reference_classes, model_target_meets
 from datamodel_code_generator.python_literal import represent_python_value
+from datamodel_code_generator.types import _writes_alias_annotated_value
 
 has_field_assignment = _dataclass_module.has_field_assignment
 _MUTABLE_DEFAULT_FACTORY = Why(RuleId("D4.default.dataclass-mutable-factory"), keyword="default")
@@ -596,10 +599,17 @@ class DataModelField(DataModelFieldV2):
 
     @override
     def _call_default_factory(self, args: _FieldArguments) -> Kwarg | None:
-        """Use dataclass-safe factories for mutable schema defaults."""
+        """Use dataclass-safe factories for mutable defaults, cast to the field's type where a build is withdrawn.
+
+        A default whose build ``build_default_values`` withdrew (``_unbuilt_default``) holds JSON objects where the type
+        names models; its factory casts the value (``_ValueFactory.cast_to``) and the field imports ``cast``
+        (``_default_cast``).
+        """
         if (factory := super()._call_default_factory(args)) is not None or requires_value(self):
             return factory
         match self.default:
+            case list() | dict() | set() as default if _unbuilt_default(self):
+                return Kwarg("default_factory", _ValueFactory(default, cast_to=self), _MUTABLE_DEFAULT_FACTORY)
             case list() | dict() | set() as default:
                 return Kwarg(
                     "default_factory",
@@ -733,13 +743,15 @@ class DataModelField(DataModelFieldV2):
         Row ``legacy.pdc-annotated-strip``: the import goes whenever the dataclass must see the field's metadata, also
         when the type itself writes ``Annotated`` (``NameError`` at import); the module import plan keeps the imports
         the rendered text uses and deletes the row. The imports of the plan's ``annotated_call``, which the hint
-        writes on the type, are those of the calls and stay.
+        writes on the type, are those of the calls and stay, and so does ``Annotated`` where the hint writes the whole
+        value of an alias of another module in place of the alias (``_writes_alias_annotated_value``), which the row
+        is older than.
         """
         imports = super()._collect_field_imports(needs_annotated=needs_annotated, data_type=data_type)
         if not (
             self.use_annotated
             and self._requires_dataclass_field_assignment(self._get_field_render_plan().default_factory)
-        ):
+        ) or _writes_alias_annotated_value(data_type or self._hint_data_type()):
             return imports
         return tuple(import_ for import_ in imports if import_ != IMPORT_ANNOTATED)
 

@@ -330,6 +330,15 @@ def test_a_run_out_of_memory_closes_its_worker(tmp_path: Path) -> None:
     assert_output(_worker_runs(runner, tmp_path, [({}, "memory", ()), ({"memory_mb": 0}, "plain", ())]))
 
 
+def test_a_run_that_takes_its_worker_past_the_memory_bound_is_its_last(tmp_path: Path) -> None:
+    """A worker whose memory passed `recycle_mb` (a run of 64 MB, 32 MB over its warm peak) is replaced after it."""
+    runner = _fake_runner(tmp_path, 0, import_check=False)
+    (warm := tmp_path / "warm").mkdir()
+    runner.generate(["--input", str(tmp_path / "plain.txt")], warm)
+    runner.recycle_mb = next(iter(runner.workers.values())).peak_mb + 32
+    assert_output(_worker_runs(runner, tmp_path, [({}, "plain", ()), ({}, "memory", ()), ({}, "plain", ())]))
+
+
 STAND_IN_ARGUMENTS = """import argparse
 
 arg_parser = argparse.ArgumentParser()

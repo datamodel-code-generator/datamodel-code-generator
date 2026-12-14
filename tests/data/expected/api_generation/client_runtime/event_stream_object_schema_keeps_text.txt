@@ -1,0 +1,7 @@
+# event-streams-text pydantic_v2.BaseModel
+  > GET https://api.example.com/chunks
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: text/event-stream] b''
+  object schema
+    1 message id=None retry=None data=str'{"text": "hi"}' raw='{"text": "hi"}'
+    2 message id=None retry=None data=str'not JSON' raw='not JSON'
+    end

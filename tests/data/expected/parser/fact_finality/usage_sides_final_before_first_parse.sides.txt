@@ -1,0 +1,5 @@
+a.yaml#/components/schemas/Item: response
+a.yaml#/paths/~1items/get/responses/200/content/application~1json/schema: response
+b.yaml#/components/schemas/Level: response
+b.yaml#/components/schemas/Status: request response
+b.yaml#/paths/~1filters/post/requestBody/content/application~1json/schema: request

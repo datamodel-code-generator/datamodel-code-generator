@@ -63,16 +63,18 @@ lacks; a PR that changes nothing under src/ passes without generating (a record 
 except one whose own `refs` all name pull requests merged after the latest tag up to that base, extending, if it
 extends, a record of the base: a change already on main, whose cells the release runs judge), and one that changes the
 gate's own files also runs the base's gate. A release run (BASE a release version or `refs/tags/<tag>`) judges by the
-fragments the tag lacks. Presets come from the latest tag. The run adds the cells the records' selectors name and, in
-a PR run, the nightly cells of the inputs it changes; a differing cell's head runs twice, and the records that cover
-it must admit every kind of its difference with their categories' evidence (`_behaviour_classify.judge`: payload
-cells, rule (b), companion cells). Every selector must match a differing cell (in a release run, staleness in a run of
-the whole nightly or release tier), judged by the runs that build its label space (fixture paths in every run;
-`payload:` and `project:` cells in the nightly and release tiers); the stored modules an `output-text` record covers,
-and the changed labels a `harness` record covers in a src PR, are proved by signatures, rule (b) and values drawn from
-their models' schemas (`_stored-module`); `--verdicts OUT` (shard 1) writes the verdicts on those `harness` labels by
-their base and head contents, which `declared_changes.py check --verdicts OUT` reads. The report lists the uncovered
-cells with a starting `[[change.cells]]` block.
+fragments the tag lacks. Presets come from the latest tag. The run adds the cells the records' selectors name and, in a
+PR run, the nightly cells of the inputs it changes; a differing cell's head runs twice, and the records that cover it
+must admit every kind of its difference with their categories' evidence (`_behaviour_classify.judge`: payload cells,
+rule (b), companion cells). In a PR run, a differing cell whose head gives the latest tag's facts is `restored`
+(`RESTORED`): it comes back to the release, which the release runs find equal, so it needs no record; the tag runs from
+its tree on the differing cells only (`tag_outcome`). Every selector must match a differing cell that is not restored
+(in a release run, staleness in a run of the whole nightly or release tier), judged by the runs that build its label
+space (fixture paths in every run; `payload:` and `project:` cells in the nightly and release tiers); the stored modules
+an `output-text` record covers, and the changed labels a `harness` record covers in a src PR, are proved by signatures,
+rule (b) and values drawn from their models' schemas (`_stored-module`); `--verdicts OUT` (shard 1) writes the verdicts
+on those `harness` labels by their base and head contents, which `declared_changes.py check --verdicts OUT` reads. The
+report lists the uncovered cells with a starting `[[change.cells]]` block.
 
 A selector of paths may pin other packages (`requires`, exact `name==version` pins) for a change only those versions
 show. Its cells run on both sides in an environment of the candidate's packages with those versions, built with uv
@@ -126,7 +128,7 @@ import sys
 import tempfile
 import threading
 import time
-from collections import Counter
+from collections import Counter, deque
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
@@ -135,7 +137,7 @@ from typing import TYPE_CHECKING, Any, Final, TypedDict
 import tomllib
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Sequence
+    from collections.abc import Callable, Generator, Iterable, Sequence
 
     from scripts._change_records import CellSelector, Record
 
@@ -164,7 +166,7 @@ from scripts._behaviour_classify import (  # ruff: ignore[module-import-not-at-t
     rule_b,
     selector_paths,
 )
-from scripts._behaviour_report import compare_records, redact, summarize_gate  # ruff: ignore[module-import-not-at-top-of-file]
+from scripts._behaviour_report import compare_records, redact, signer_of, summarize_gate  # ruff: ignore[module-import-not-at-top-of-file]
 from scripts._change_records import (  # ruff: ignore[module-import-not-at-top-of-file]
     COMPOSITION_SPACE,
     FAMILY_SPACE,
@@ -185,6 +187,11 @@ from scripts._change_records import (  # ruff: ignore[module-import-not-at-top-o
 )
 
 SIGNATURE_SCRIPT = Path(__file__).with_name("_behaviour_signature.py")
+SIGNATURE_BASE_MEMORY = 200 << 20
+"""Peak memory of signing a small output: at most 0.16 GB measured for outputs up to 215 KB (#7984)."""
+SIGNATURE_MEMORY_PER_BYTE = 3300
+"""Peak memory of a signature per byte of the Python it imports, the largest ratio measured (#7984): the GitHub API
+schema's models (tests/data/graphql/github-api.graphql, 1.5 MB) take 4.8 GB to import, every smaller output less."""
 DEFAULT_ALLOWLIST = Path(__file__).with_name("behaviour_diff_allowlist.toml")
 MIGRATION_DATA = ROOT / "docs" / "data" / "migration"
 FIXTURE_DIRS = (
@@ -329,6 +336,12 @@ UNSIGNED_CLASS = "differs-unsigned"
 The PR tier signs no such cell: a target cell signs every module of its packages in a process of its own (about 5 s a
 cell on a runner), and the class would change nothing. The nightly tier signs and classes every family cell.
 """
+RESTORED = "restored"
+"""The records' verdict, in a PR run, on a cell whose facts differ from the merge base's and equal the latest tag's.
+
+Its head brings the cell back to the release after an unreleased change on main moved it, so no record is needed:
+the release runs find the cell equal (`tag_outcome`), and `selector_problems` treats it as an equal cell.
+"""
 VERDICTS_OPTION = "--verdicts"
 PICK_OPTION = "--pick"
 HEAD_ONLY_OPTIONS = (VERDICTS_OPTION, PICK_OPTION)
@@ -466,7 +479,8 @@ class Result:
     """The classification of one cell and, where its facts differ, the verdict of the change records on it.
 
     `judged` is None for a cell whose sides' facts are equal, or that the timeout or the memory cap stopped on both
-    sides; `lines` are the change lines of a differing cell.
+    sides, and `restored` (`RESTORED`) for one whose head's facts equal the latest tag's in a PR run; `lines` are the
+    change lines of a differing cell.
     """
 
     cell: Cell
@@ -479,6 +493,11 @@ class Result:
     def final(self) -> Verdict:
         """The verdict the run fails on: the records' where the facts differ, else the classification."""
         return self.judged or self.verdict
+
+    @property
+    def changed(self) -> bool:
+        """Whether the records judge the cell as a change for users: its facts differ, and not back to the tag's."""
+        return self.judged is not None and self.judged.cls != RESTORED
 
 
 @dataclass
@@ -581,7 +600,8 @@ class Gate:
 
     `sides` holds the sides of each set of pins a cell of the run needs (`sides_of`), or why its environment cannot be
     built; they are built below `requires_dir`, from `base_spec` (None for an installed base, `--base-python`) and
-    `cache_dir`.
+    `cache_dir`. `tags` holds, in a PR run, the sides whose base is the latest tag in each such environment
+    (`tag_outcome`), and `tag_skips` the allowlist file's `[[base_skip]]` entries they keep to.
     """
 
     base: compare_release.Runner
@@ -620,6 +640,8 @@ class Gate:
     requires_lock: threading.Lock = field(default_factory=threading.Lock)
     base_spec: str | None = None
     cache_dir: Path = Path()
+    tag_skips: Allowlist = field(default_factory=Allowlist)
+    tags: dict[tuple[str, ...], Sides] = field(default_factory=dict)
 
 
 def environment_sides(
@@ -694,6 +716,32 @@ def _requirement_sides(gate: Gate, requires: tuple[str, ...]) -> Sides | str:
     return environment_sides(base, replace(candidate, python=python), cache, limits, rerun=gate.rerun is not None)
 
 
+def tag_outcome(gate: Gate, plan: Plan, cell: Cell) -> compare_release.Outcome | None:
+    """Return what the latest tag generates for a cell of a PR run, or None where it does not run: a release run.
+
+    The tag runs from its tree with the cell's interpreter (that of its pins, `sides_of`), as `tag_inventory` reads
+    its options and as a release run given `refs/tags/<tag>` runs it; its outputs are cached by that environment's
+    packages, so a tag that is the merge base reuses the base's. It does not run where a `[[base_skip]]` entry names
+    the tag's version for the input, as the release runs do not. `judge_cell` asks only for a cell whose facts differ
+    from the merge base's, so a run pays one generation per differing cell.
+    """
+    if plan.release or gate.tag_skips.skip_for(cell.label, plan.tag) is not None:
+        return None
+    python = sides_of(gate, cell).candidate.side.python
+    with gate.requires_lock:
+        if cell.requires not in gate.tags:
+            base = compare_release.resolve_base(
+                f"refs/tags/{plan.tag}", python, gate.cache_dir, gate.candidate_info.repo
+            )
+            cache = compare_release.OutputCache(gate.cache_dir / "outputs" / base.cache_name)
+            limits = (gate.base.timeout, gate.base.memory_mb)
+            candidate = replace(gate.candidate_info, python=python)
+            gate.tags[cell.requires] = environment_sides(base, candidate, cache, limits, rerun=False)
+        sides = gate.tags[cell.requires]
+    with tempfile.TemporaryDirectory() as name:
+        return sides.base_outcome(cell.input, cell.args(), Path(name))
+
+
 def pinned_sides(gate: Gate) -> list[Sides]:
     """Return the sides of each set of pins the gate built, read under its lock: other cells may be adding theirs."""
     with gate.requires_lock:
@@ -707,7 +755,7 @@ def every_sides(gate: Gate) -> list[Sides]:
 
 def close_gate(gate: Gate) -> None:
     """Stop the workers of every side of the gate and remove the environments of its sets of pins."""
-    for sides in every_sides(gate):
+    for sides in [*every_sides(gate), *gate.tags.values()]:
         sides.close()
     if gate.requires_dir is not None:
         shutil.rmtree(gate.requires_dir, ignore_errors=True)
@@ -1163,20 +1211,70 @@ def signature_of(python: Path, timeout: int, target: Path, backend: str, payload
     return _signed(python, timeout, target, [backend, *([str(payloads)] if payloads else [])])
 
 
+class SignatureMemory:
+    """Keep the memory of the signatures running at once within half of the machine's.
+
+    The other half is left to the gate and its generation workers (no budget where Python cannot tell the machine's
+    memory, on Windows). A signature holds the estimate of its peak (`signature_memory`) while it runs, so `-j`
+    signatures of large outputs do not run out of memory together; one larger than the budget runs alone. Signatures
+    start in the order they asked, so a large one is not passed over by small ones.
+    """
+
+    def __init__(self) -> None:
+        pages = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") if hasattr(os, "sysconf") else 0
+        self.total = pages // 2 or sys.maxsize
+        self.held = 0
+        self.waiting: deque[object] = deque()
+        self.changed = threading.Condition()
+
+    @contextlib.contextmanager
+    def hold(self, size: int) -> Generator[None, None, None]:
+        """Wait until `size` fits beside the signatures running and every earlier one started, then hold it."""
+        size, turn = min(size, self.total), object()
+        with self.changed:
+            self.waiting.append(turn)
+            try:
+                self.changed.wait_for(lambda: self.waiting[0] is turn and self.held + size <= self.total)
+            finally:
+                self.waiting.remove(turn)
+                self.changed.notify_all()
+            self.held += size
+        try:
+            yield
+        finally:
+            with self.changed:
+                self.held -= size
+                self.changed.notify_all()
+
+
+SIGNATURES = SignatureMemory()
+"""The one budget of every signature this process starts."""
+
+
+def signature_memory(target: Path) -> int:
+    """Return the estimated peak memory of signing `target` (a module, or a directory of packages) by its size."""
+    files = target.rglob("*.py") if target.is_dir() else [target]
+    return SIGNATURE_BASE_MEMORY + SIGNATURE_MEMORY_PER_BYTE * sum(file.stat().st_size for file in files)
+
+
 def _signed(python: Path, timeout: int, target: Path, arguments: list[str]) -> dict[str, object]:
-    """Run `scripts/_behaviour_signature.py` on `target` with `arguments` in a fresh process of `python`."""
+    """Run `scripts/_behaviour_signature.py` on `target` with `arguments` in a fresh process of `python`.
+
+    It runs once its memory fits the budget of the signatures running at once (`SignatureMemory`).
+    """
     env = {k: v for k, v in os.environ.items() if not k.startswith("DATAMODEL_CODE_GENERATOR")}
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     try:
-        result = subprocess.run(
-            [str(python), "-I", str(SIGNATURE_SCRIPT), str(target), *arguments],
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-            cwd=target.parent,
-            env=env,
-            check=False,
-        )
+        with SIGNATURES.hold(signature_memory(target)):
+            result = subprocess.run(
+                [str(python), "-I", str(SIGNATURE_SCRIPT), str(target), *arguments],
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                cwd=target.parent,
+                env=env,
+                check=False,
+            )
     except subprocess.TimeoutExpired:
         return {"import_error": f"signature timed out after {timeout}s", SIGNATURE_FAILED: True}
     try:
@@ -1751,7 +1849,7 @@ def companion_equal(gate: Gate, cell: Cell, records: Sequence[Record]) -> bool:
     if (rest := without_features(cell.options, features)) == cell.options:
         return True
     companion = run_cell(gate, replace(cell, options=rest, kind="companion"))
-    return companion.judged is None or companion.judged.cls == "accepted"
+    return companion.judged is None or companion.judged.cls in {"accepted", RESTORED}
 
 
 def removed_options(gate: Gate, cell: Cell) -> frozenset[str]:
@@ -1777,10 +1875,13 @@ def judge_cell(
     """Judge a cell by the change records where its sides' facts differ, and return the verdict and change lines.
 
     Equal facts, and sides the timeout or the memory cap stopped both, need nothing (None). A head stopped where the
-    base finished is a violation no record covers: its output is unfinished. Otherwise the head runs a second time,
-    which must give the same facts; then the records that cover the cell must admit every kind of its difference and
-    explain it together with the evidence of their categories (`judge`), computed only for the categories that cover
-    it.
+    base finished is a violation no record covers: its output is unfinished (also where the tag stops too). Otherwise
+    the head runs a second time, which must give the same facts. In a PR run, a head whose facts equal the latest
+    tag's (`tag_outcome`: the same `compare_release.cell_facts` a release run compares) brings the cell back to the
+    release after an unreleased change on main moved it: it is `restored` and needs no record, as the release runs
+    find it equal (as `declared_changes.py` asks no record of a stored output the change brings back to the tag's).
+    Otherwise the records that cover the cell must admit every kind of its difference and explain it together with
+    the evidence of their categories (`judge`), computed only for the categories that cover it.
     """
     base, candidate = outcomes
     old, new = compare_release.cell_facts(base), compare_release.cell_facts(candidate)
@@ -1794,6 +1895,8 @@ def judge_cell(
         if repeated != new:
             rows = (f"head: {json.dumps(new)[:300]}", f"rerun: {json.dumps(repeated)[:300]}")
             return Verdict("violation", ("nondeterministic: the head's second run gives other facts", *rows)), ()
+    if (tag := tag_outcome(gate, gate.plan, cell)) is not None and compare_release.cell_facts(tag) == new:
+        return Verdict(RESTORED, (f"the latest tag {gate.plan.tag} gives the head's facts: no record needed",)), ()
     old_sig, new_sig = sides[0].signature, sides[1].signature
     changes = (
         [*diff(old_sig, new_sig), *probe_changes(old_sig, new_sig), *payload_changes(old_sig, new_sig)]
@@ -2405,8 +2508,9 @@ def selector_problems(
 ) -> list[str]:
     """Return the selectors that match no differing cell of the run (9.3): no cell, or only equal ones.
 
-    A PR run judges every selector of its records; a release run judges staleness in a run of the whole nightly or
-    release tier only, as the PR tier is a sample. A selection may leave a selector's cells out, so it judges none.
+    A `restored` cell of a PR run counts as an equal one: the release runs find it equal (`RESTORED`). A PR run
+    judges every selector of its records; a release run judges staleness in a run of the whole nightly or release
+    tier only, as the PR tier is a sample. A selection may leave a selector's cells out, so it judges none.
     A selector is judged in the shard that runs its cells (`place`), or in shard 1 where it covers no cell at all.
     A run judges only the selectors of the label spaces it builds (`Plan.spaces`): the PR tier has no payload or
     project cells, and no run of this gate the random tier's compositions.
@@ -2423,8 +2527,10 @@ def selector_problems(
         if position not in here.groups and not (lead and position not in run.groups):
             continue
         matched = [result for result in results if covers(selector, result.cell)]
-        if not any(result.judged is not None for result in matched):
+        if not any(result.changed for result in matched):
+            restored = any(result.judged is not None for result in matched)
             what = "only equal cells" if matched else "no cell of the run"
+            what += " (some restored: the latest tag gives their facts)" * restored
             landed = (
                 f" (it records {', '.join(plan.landed[record.id])}, merged before {(plan.base or '')[:12]}: name its "
                 "cells in a PR that changes nothing under src/)"
@@ -2540,6 +2646,8 @@ def _report(results: list[Result], gate: Gate, ns: argparse.Namespace, run: Plac
         accepted, violations = verdicts["accepted"], verdicts["violation"]
         if verdicts or records:
             print(f"records: {len(plan.judged)} judged; differing cells accepted={accepted}, violation={violations}")
+        if verdicts[RESTORED]:
+            print(f"restored: {verdicts[RESTORED]} differing cells give the latest tag's facts: no record needed")
         print("".join(f"records: {problem}\n" for problem in records), end="")
         applied = Counter(
             index for result in results if result.judged is not None for index in result.judged.accepted_by
@@ -2582,8 +2690,8 @@ def build_gate(ns: argparse.Namespace) -> Gate:
         if ns.base_python is not None
         else compare_release.resolve_base(spec, candidate.python, cache_dir, candidate.repo)
     )
-    listed = not ns.identity and base.revision is None and ns.allowlist.exists()
-    allowlist = Allowlist.load(ns.allowlist) if listed else Allowlist()
+    loaded = Allowlist.load(ns.allowlist) if not ns.identity and ns.allowlist.exists() else Allowlist()
+    allowlist = loaded if base.revision is None else Allowlist()
     units = (
         compare_release.changed_units(
             candidate.python, candidate.repo, base, candidate.revision, candidate.root / "src"
@@ -2621,6 +2729,7 @@ def build_gate(ns: argparse.Namespace) -> Gate:
         rerun=sides.rerun,
         base_spec=None if ns.base_python is not None else spec,
         cache_dir=cache_dir,
+        tag_skips=Allowlist(base_skips=loaded.base_skips),
     )
     if units is not None:
         gate.base.probes, gate.candidate.probes = units.probes["base"], units.probes["head"]
@@ -2816,8 +2925,20 @@ def release_environment(python: Path) -> str:
     return json.dumps([*compare_release._probe(python), pins])  # ruff: ignore[private-member-access]
 
 
-def record_cell(gate: Gate, cell: Cell, args: list[str], out: Path, environment: str) -> dict[str, Any]:
-    """Generate one cell with the recorded release and store its signature under `out/signatures`."""
+def signer_hash() -> str:
+    """Return the content hash of the signer (`_behaviour_signature.py` imports only the standard library).
+
+    A signature is only comparable with one the same signer wrote, so records and their signature files carry it.
+    """
+    return hashlib.sha256(SIGNATURE_SCRIPT.read_bytes()).hexdigest()
+
+
+def record_cell(gate: Gate, cell: Cell, args: list[str], out: Path, identity: str) -> dict[str, Any]:
+    """Generate one cell with the recorded release and store its signature under `out/signatures`.
+
+    `identity` is who made the signature: the release environment and the signer's hash (`signer_hash`), so a signature
+    file an older signer wrote is not reused.
+    """
     with tempfile.TemporaryDirectory() as name:
         tmp = Path(name)
         outcome = sides_of_locked(gate).base_outcome(cell.input, args, tmp)
@@ -2825,7 +2946,7 @@ def record_cell(gate: Gate, cell: Cell, args: list[str], out: Path, environment:
             return {"gen": "fail", "error": redact(outcome.error)[:200]}
         payloads = payloads_for(gate, cell)
         payload_text = payloads.read_text(encoding="utf-8") if payloads else ""
-        key = _stable(json.dumps([outcome.tree, cell.backend, payload_text, environment]))[:24]
+        key = _stable(json.dumps([outcome.tree, cell.backend, payload_text, identity]))[:24]
         path = out / "signatures" / f"{key}.json"
         if not path.exists():
             _write_json(path, cell_signature(gate, cell, outcome.tree, tmp / "sig", payloads))
@@ -2916,20 +3037,22 @@ def record_main(ns: argparse.Namespace) -> int:
         cells += [cell for cell in payload_cells(gate, types) if _selected(cell.label, ns.select)]
     cells = [cell for cell in cells if Placement().shard(cell, ns.shard_total) == ns.shard_index]
     inventory = option_inventory(python, env)
+    signer = signer_hash()
+    identity = json.dumps([environment, signer])
 
     def run(cell: Cell) -> tuple[str, dict[str, Any]]:
         key = f"{cell.label}|{cell.backend}|{cell.option_label}"
         args = _drop_unsupported_formatters(cell.args(), inventory)
         if reason := opt_in_reason(args, inventory):
             return key, {"gen": "unsupported", "error": f"the release has no {reason}"}
-        return key, record_cell(gate, cell, args, out, environment)
+        return key, record_cell(gate, cell, args, out, identity)
 
     try:
         with ThreadPoolExecutor(ns.j) as pool:
             entries = dict(pool.map(run, cells))
     finally:
         runner.close()
-    record: dict[str, Any] = {"version": ns.version, "types": types, "cells": entries}
+    record: dict[str, Any] = {"version": ns.version, "types": types, "signer": signer, "cells": entries}
     if ns.shard_total > 1:
         record["shard"] = [ns.shard_index, ns.shard_total]
     _write_json(out / f"{ns.version}.json", record)
@@ -2950,13 +3073,17 @@ def merge_record_main(ns: argparse.Namespace) -> int:
     if any(record["types"] != records[0]["types"] for record in records):
         msg = f"merge-record {ns.version}: the parts record different types"
         raise SystemExit(msg)
+    if len(signers := sorted({signer_of(record) for record in records})) > 1:
+        msg = f"merge-record {ns.version}: the parts were signed by different signers: {', '.join(signers)}"
+        raise SystemExit(msg)
     (out / "signatures").mkdir(parents=True, exist_ok=True)
     for part in ns.parts:
         for path in sorted((part / "signatures").glob("*.json")):
             if not (target := out / "signatures" / path.name).exists():
                 shutil.copyfile(path, target)
     cells = {key: entry for record in records for key, entry in record["cells"].items()}
-    _write_json(out / f"{ns.version}.json", {"version": ns.version, "types": records[0]["types"], "cells": cells})
+    merged = {"version": ns.version, "types": records[0]["types"], "signer": signers[0], "cells": cells}
+    _write_json(out / f"{ns.version}.json", merged)
     print(f"merged {ns.version}: {len(cells)} cells from {total} shards")
     return 0
 
@@ -2995,7 +3122,11 @@ def query_main(ns: argparse.Namespace) -> int:
     if parts := [v for v in (*olds, ns.version) if "shard" in records[v]]:
         msg = f"query: {', '.join(parts)} in {ns.records} is a shard part: merge the parts with `merge-record` first"
         raise SystemExit(msg)
-    comparisons = [compare_records(records, old, ns.version, load) for old in olds]
+    try:
+        comparisons = [compare_records(records, old, ns.version, load) for old in olds]
+    except ValueError as error:
+        msg = f"query: {error}"
+        raise SystemExit(msg) from error
     data: dict[str, Any] = (
         {"schema_version": 1, "to": ns.version, "rows": comparisons} if ns.base == "all" else comparisons[0]
     )

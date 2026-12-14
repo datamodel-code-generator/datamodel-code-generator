@@ -1,0 +1,2 @@
+Trip(days=[19000, 19001], byName={'a': 19000}, dayOrDays=19000)
+{'days': [19000, 19001], 'byName': {'a': 19000}, 'dayOrDays': 19000}

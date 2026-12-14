@@ -912,7 +912,7 @@
 "imports/guarded_by_other_conditions" = "no finding: the form holds none of the shapes a source rule reports"
 "imports/import_dotted_as" = "no finding: the form holds none of the shapes a source rule reports"
 "imports/import_error_fallback" = "no finding: the form holds none of the shapes a source rule reports"
-"imports/lazy_import" = "no finding: the form holds none of the shapes a source rule reports"
+"imports/lazy_import" = "finding: floor-syntax tests:7"
 "imports/modules_in_written_order" = "no finding: the form holds none of the shapes a source rule reports"
 "imports/package_binding_before_submodule" = "no finding: the form holds none of the shapes a source rule reports"
 "imports/platform_branches" = "no finding: the form holds none of the shapes a source rule reports"

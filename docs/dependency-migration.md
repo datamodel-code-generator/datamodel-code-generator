@@ -196,7 +196,7 @@ These are follow-up targets, not changes to this release's requirements:
 
 | Dependency | Current requirement | Proposed later requirement |
 | --- | --- | --- |
-| isort | `>=4.3.21,<9` | `>=6,<9` (keep 6, 7 and 8) |
+| isort | `>=4.3.21,<9` on Python <3.12; `>=5.1,<9` on Python >=3.12 | `>=6,<9` (keep 6, 7 and 8) |
 | Black, Python <3.15 | `>=19.10b0` | `>=24.3.0` |
 | Black, Python >=3.15 | `>=26.5` | Unchanged |
 

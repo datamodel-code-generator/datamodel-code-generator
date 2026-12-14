@@ -1,0 +1,9 @@
+{
+  "default": {
+    "kind": "sse",
+    "operation": "/paths/~1declared/get",
+    "media": "text/event-stream",
+    "event_schema": {"pointer": "/components/schemas/ChatChunk"},
+    "completion": {"kind": "eof"}
+  }
+}

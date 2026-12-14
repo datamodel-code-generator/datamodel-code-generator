@@ -104,6 +104,10 @@ class PythonRuntimeExpression:
         """Return self unless module-wide import resolution changed a referenced binding."""
         if (import_ := aliases.get(_import_key(self.import_))) is None or import_ is self.import_:
             return self
+        return self._with_import(import_)
+
+    def _with_import(self, import_: Import) -> Self:
+        """Return the expression with ``import_`` in place of its import."""
         return self.__class__(import_, self.prefix, self.suffix, self._value)
 
     def __str__(self) -> str:
@@ -121,6 +125,53 @@ class PythonRuntimeExpression:
         return self
 
 
+@dataclass(frozen=True, slots=True, eq=False, init=False, repr=False)
+class _LogicalDefault(PythonRuntimeExpression):
+    """A default a schema converter read as a logical value: the expression that builds it, its text and physical value.
+
+    The converter cannot know the type a field is written as: the output's mappings and ``--type-overrides`` decide
+    it later (``render_prep.write_converted_defaults_in_final_types``), which writes the first of the logical object,
+    the text and the physical value the schema encodes it as (an Avro ``int``, ``long``, ``bytes`` or ``fixed``
+    value; None for XML Schema, which has none) that a member of the field's type takes. ``kind`` names the logical
+    class: ``date``, ``time``, ``datetime``, ``timedelta`` or ``decimal``.
+    """
+
+    kind: str
+    text: str
+    physical: object
+
+    def __init__(self, expression: PythonRuntimeExpression, *, kind: str, text: str, physical: object = None) -> None:
+        """Write ``expression``, which writes no value of its own; retain the ``kind``, ``text`` and ``physical``."""
+        PythonRuntimeExpression.__init__(self, expression.import_, expression.prefix, expression.suffix)
+        object.__setattr__(self, "kind", kind)
+        object.__setattr__(self, "text", text)
+        object.__setattr__(self, "physical", physical)
+
+    @override
+    def _with_import(self, import_: Import) -> Self:
+        """Return the default with ``import_`` in place of its expression's import, keeping its other forms."""
+        return self.__class__(
+            PythonRuntimeExpression(import_, self.prefix, self.suffix),
+            kind=self.kind,
+            text=self.text,
+            physical=self.physical,
+        )
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _UnrepresentableDefault:
+    """A default a schema converter read as a logical value that the logical class cannot hold, and its physical value.
+
+    An Avro ``timestamp-nanos`` below microsecond precision, a temporal value outside Python's range, a decimal over its
+    precision or a duration with months or days: a field with a member of its type that takes the ``physical`` value
+    gets it (``render_prep.write_converted_defaults_in_final_types``); any other raises ``error``, the error the
+    conversion met.
+    """
+
+    physical: object
+    error: Exception
+
+
 def _datetime_expression(suffix: str, *, prefix: str = "") -> PythonRuntimeExpression:
     """Return an expression on the ``datetime`` module, which generated code imports under one alias."""
     return PythonRuntimeExpression(IMPORT_DATETIME_MODULE, prefix, suffix)
@@ -129,6 +180,16 @@ def _datetime_expression(suffix: str, *, prefix: str = "") -> PythonRuntimeExpre
 def _isoformat_expression(kind: str, text: str) -> PythonRuntimeExpression:
     """Return the expression that builds the ``datetime`` module's ``kind`` (date, time, datetime) from ISO ``text``."""
     return _datetime_expression(call_text(f".{kind}.fromisoformat", (stable_repr(text),)))
+
+
+def _logical_default(
+    expression: PythonRuntimeExpression, kind: str, text: str, physical: object = None
+) -> _LogicalDefault:
+    """Return ``expression``, which writes no value of its own, as the ``kind`` default a converter read from ``text``.
+
+    ``physical`` is the value the schema encodes it as, None where the schema has none.
+    """
+    return _LogicalDefault(expression, kind=kind, text=text, physical=physical)
 
 
 _RFC3339_DATE: Final = r"([0-9]{4})-([0-9]{2})-([0-9]{2})"

@@ -158,6 +158,10 @@ def calls(kit: Kit) -> Calls:
             "/images media type in capitals",
             lambda: _raw(kit, "/images", _IMAGE_PART, "Multipart/Form-Data; boundary=b"),
         ),
+        (
+            "/mixed body of another multipart media type",
+            lambda: _raw(kit, "/mixed", _IMAGE_PART, "multipart/mixed; boundary=b"),
+        ),
         ("/images without a boundary", lambda: _raw(kit, "/images", _IMAGE_PART, "multipart/form-data")),
         ("post_styled_parts", lambda: api.post_styled_parts(body=parts)),
         (

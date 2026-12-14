@@ -1,0 +1,9 @@
+[[change]]
+id = "usage-sides-before-first-parse-outputs"
+category = "harness"
+title = "Store the usage sides the finality test reads before the first parse"
+summary = "The package writes the same output; the finality test of the usage-side walk stores the sides it reads instead of asserting them in the test."
+covers = [
+    "parser/fact_finality/usage_sides_final_before_first_parse.parses.txt",
+    "parser/fact_finality/usage_sides_final_before_first_parse.sides.txt",
+]

@@ -1,0 +1,4 @@
+[
+  "/link maxLength \"https://example.com////////////\": invalid, model accepts",
+  "/link maxLength \"https://example.com/////////////////////////////////////////////////////////////////////////////////\": invalid, model accepts"
+]

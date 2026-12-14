@@ -28,9 +28,28 @@ union_root_keywords-extra_args16	main/jsonschema/field_constraint_sites/field_co
 union_root_keywords-extra_args17	main/jsonschema/field_constraint_sites/field_constraint_sites[union_root_keywords-extra_args17].py
 union_root_keywords-extra_args18	main/jsonschema/field_constraint_sites/field_constraint_sites[union_root_keywords-extra_args18].py
 union_root_keywords-extra_args19	main/jsonschema/field_constraint_sites/field_constraint_sites[union_root_keywords-extra_args19].py
+union_root_keywords-extra_args29	main/jsonschema/field_constraint_sites/field_constraint_sites[union_root_keywords-extra_args29].py
 union_root_url_keywords-extra_args23	main/jsonschema/field_constraint_sites/field_constraint_sites[union_root_url_keywords-extra_args23].py
 union_root_url_keywords-extra_args24	main/jsonschema/field_constraint_sites/field_constraint_sites[union_root_url_keywords-extra_args24].py
+[test_item_site_keyword_its_type_does_not_take]
+extra_args0	main/jsonschema/field_constraint_sites/item_site_keyword_its_type_does_not_take[extra_args0].py
+extra_args1	main/jsonschema/field_constraint_sites/item_site_keyword_its_type_does_not_take[extra_args1].py
+extra_args2	main/jsonschema/field_constraint_sites/item_site_keyword_its_type_does_not_take[extra_args2].py
 [test_msgspec_keeps_its_output_beside_a_union]
 	main/jsonschema/field_constraint_sites/msgspec_keeps_its_output_beside_a_union.py
 [test_root_model_of_a_reference_takes_no_item_counts]
 	main/jsonschema/field_constraint_sites/root_model_of_a_reference_takes_no_item_counts.py
+[test_site_keyword_beside_a_url_alias_is_kept]
+url-dc-fc	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-dc-fc].py
+url-dc-fc-uta	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-dc-fc-uta].py	= main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-dc-fc].py
+url-dc-ua	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-dc-ua].py
+url-fc-uta	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-fc-uta].py
+url-map-dc-fc	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-map-dc-fc].py
+url-map-fc-uta	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-map-fc-uta].py
+url-min-length	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-min-length].py
+url-property-keep-string-keywords	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-property-keep-string-keywords].py
+url-strict-nullable	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-strict-nullable].py	= main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-fc-uta].py
+url-strict-str	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-strict-str].py	= main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-fc-uta].py
+url-ua-uta	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_alias_is_kept[url-ua-uta].py
+[test_site_keyword_beside_a_url_property_keeps_its_output]
+	main/jsonschema/field_constraint_sites/site_keyword_beside_a_url_property_keeps_its_output.py

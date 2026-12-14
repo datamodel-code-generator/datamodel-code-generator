@@ -1,0 +1,10 @@
+[[change]]
+id = "usage-sides-pass-listing"
+category = "internal"
+title = "List the usage-side walk among the writers of the pass tables"
+summary = "The where script lists parse_raw, which walks the operation sides before the first parse, among the writers of a fact."
+refs = ["#7955"]
+covers = [
+    "where_script/where_grammar[ambiguous-name].txt",
+    "where_script/where_grammar[kind-fact].txt",
+]

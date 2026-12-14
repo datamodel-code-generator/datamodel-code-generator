@@ -1,0 +1,40 @@
+openapi: 3.1.0
+info:
+  title: Operations another document holds
+  version: 1.0.0
+paths:
+  /status:
+    get:
+      responses:
+        '200':
+          description: The status.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Status'
+  /jobs:
+    $ref: 'shared.yaml#/components/pathItems/Jobs'
+  /events:
+    post:
+      requestBody:
+        $ref: 'shared.yaml#/components/requestBodies/Event'
+      responses:
+        '202':
+          description: Accepted.
+      callbacks:
+        onDone:
+          $ref: 'shared.yaml#/components/callbacks/OnDone'
+components:
+  schemas:
+    Status:
+      type: object
+      properties:
+        state:
+          type: string
+          enum: [up, down]
+    Note:
+      type: object
+      properties:
+        level:
+          type: string
+          enum: [info, error]

@@ -1,0 +1,1 @@
+Trip(days=[19000, 19001], byName={'a': 19000}, dayOrDays=datetime.date(2022, 1, 8))

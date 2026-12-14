@@ -1,0 +1,74 @@
+{
+  "adapters": {
+    "Concert": "ok",
+    "Event": "ok",
+    "Model": "ok"
+  },
+  "items": {
+    "Concert": {
+      "bases": [
+        "Event"
+      ],
+      "config": {},
+      "fields": {
+        "Event": {
+          "alias": null,
+          "ctype": "Union[None, str]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, str]",
+          "validation_alias": null
+        },
+        "children": {
+          "alias": null,
+          "ctype": "Union[None, list[Event]]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, list[Event]]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Event": {
+      "bases": [
+        "BaseModel"
+      ],
+      "config": {},
+      "fields": {
+        "children": {
+          "alias": null,
+          "ctype": "Union[None, list[Event]]",
+          "default": "None",
+          "required": false,
+          "serialization_alias": null,
+          "type": "Union[None, list[Event]]",
+          "validation_alias": null
+        }
+      },
+      "kind": "BaseModel"
+    },
+    "Model": {
+      "bases": [
+        "RootModel"
+      ],
+      "config": {},
+      "croot": "Concert",
+      "default": null,
+      "kind": "RootModel",
+      "root": "Concert"
+    }
+  },
+  "names": [
+    "Concert",
+    "Event",
+    "Model"
+  ],
+  "probes": {
+    "Concert": "accept",
+    "Event": "accept",
+    "Model": "accept"
+  }
+}

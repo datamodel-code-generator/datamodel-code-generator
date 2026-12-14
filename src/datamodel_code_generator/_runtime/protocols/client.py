@@ -92,12 +92,20 @@ def _page(
     decoder: ResponseDecoder[T],
     info: ResponseInfo,
     body: ReceivedBody,
+    *,
+    body_required: bool,
 ) -> tuple[T, JSONValue, bytes]:
-    """Return a page's value, wire value, and body, or raise the failure of a page that does not decode."""
+    """Return a page's value, wire value, and body, or raise the failure of a page that does not decode.
+
+    A page whose body the helper reads fails at a status that never has content, such as a 204 or a 304, with the
+    failure of a status the operation does not declare: the helper has nothing to read.
+    """
     if (problem := body.problem) is not None and body.success:
         raise problem
     content = body.content
-    data, wire = decoder.decode_page(info, content, truncated=body.truncated or problem is not None, problem=problem)
+    data, wire = decoder.decode_page(
+        info, content, truncated=body.truncated or problem is not None, problem=problem, body_required=body_required
+    )
     return data, wire, content
 
 
@@ -533,13 +541,15 @@ class _ProtocolCore(Core[AdapterT, HandleT]):
         session: OperationSession,
         read_request: Callable[[str, HeadersView], None] | None = None,
         failed: Callable[[BaseException, Delivery], None] | None = None,
+        body_required: bool = False,
     ) -> R:
         """Execute one page of a helper session as a child logical call, building what the page's response gives.
 
         The page uses the ordinary response limit. Its arguments, body, and any URL a server gave are taken when
         the call prepares; `body` is the caller's. What the
         page gives is built from its decoded body and its bytes, with the URL of the hop that returned it and the query
-        fields a followed URL is without.
+        fields a followed URL is without. `body_required` makes a status that never has content the failure of a
+        status the operation does not declare.
         """
         settings = self._call_settings(options, operation.operation_id)
         call = _SessionCall(settings, operation, session)
@@ -550,7 +560,7 @@ class _ProtocolCore(Core[AdapterT, HandleT]):
         async def receive(response: httpx2.Response, info: ResponseInfo) -> tuple[Response[T], R]:
             received = await self._read(response, info, decoder, call)
 
-            data, wire, content = _page(decoder, info, received)
+            data, wire, content = _page(decoder, info, received, body_required=body_required)
             url = str(response.url) if response.history else call.url
             result = build(data, wire, content, info, url, self.follow_query())
 
@@ -695,6 +705,7 @@ class ClientCore(_ProtocolCore["httpx2.Client", "RawResponse"], NativeClientCore
         session: OperationSession,
         read_request: Callable[[str, HeadersView], None] | None = None,
         failed: Callable[[BaseException, Delivery], None] | None = None,
+        body_required: bool = False,
     ) -> R:
         """Execute one page of a helper session as a child logical call, building what the page's response gives."""
         return run_sync(
@@ -708,6 +719,7 @@ class ClientCore(_ProtocolCore["httpx2.Client", "RawResponse"], NativeClientCore
                 session=session,
                 read_request=read_request,
                 failed=failed,
+                body_required=body_required,
             )
         )
 
@@ -793,6 +805,7 @@ class AsyncClientCore(_ProtocolCore["httpx2.AsyncClient", "AsyncRawResponse"], N
         session: OperationSession,
         read_request: Callable[[str, HeadersView], None] | None = None,
         failed: Callable[[BaseException, Delivery], None] | None = None,
+        body_required: bool = False,
     ) -> R:
         """Execute one page of a helper session as a child logical call, building what the page's response gives."""
         return await self._execute_page(
@@ -805,6 +818,7 @@ class AsyncClientCore(_ProtocolCore["httpx2.AsyncClient", "AsyncRawResponse"], N
             session=session,
             read_request=read_request,
             failed=failed,
+            body_required=body_required,
         )
 
     async def acache_identity(self, prepared: CacheRequest) -> CacheIdentity:

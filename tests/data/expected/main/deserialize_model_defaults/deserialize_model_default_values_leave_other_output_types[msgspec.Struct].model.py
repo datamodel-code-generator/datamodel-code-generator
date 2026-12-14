@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from enum import Enum
-from typing import Annotated, Any, TypeAlias, Union
+from typing import Annotated, Any, TypeAlias, Union, cast
 
 from msgspec import UNSET, Meta, Struct, UnsetType, convert, field
 
@@ -43,7 +43,7 @@ class Route(Struct):
 class Node(Struct):
     label: str | UnsetType = UNSET
     children: list[Node] | UnsetType = field(
-        default_factory=lambda: convert([{'label': 'leaf'}], type=list[Node])
+        default_factory=lambda: cast('list[Node] | UnsetType', [{'label': 'leaf'}])
     )
 
 

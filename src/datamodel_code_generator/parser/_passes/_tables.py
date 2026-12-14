@@ -121,6 +121,10 @@ class PipelineHost(
     def use_root_model_sequence_interface(self) -> bool:
         """Whether root models of sequences render the sequence interface."""
 
+    @property
+    def untrusted_input(self) -> bool:
+        """Whether the input is a schema from an untrusted source (``--untrusted-input``)."""
+
     def _check_model_inheritance(self, contexts: Sequence[Any]) -> None:
         """Reject invalid builtin inheritance."""
 
@@ -379,6 +383,9 @@ FINALIZE_SEGMENTS: tuple[StepLike[PipelineHost, _FinalizeState[Any]], ...] = (
                 late(render_prep.decide_nested_model_default_factories),
                 when=lambda self, _: self.use_default_factory_for_optional_nested_models,
             ),
+            PassSpec(
+                "write_converted_defaults_in_final_types", late(render_prep.write_converted_defaults_in_final_types)
+            ),
             PassSpec("build_default_values", late(render_prep.build_default_values)),
             PassSpec(
                 "mark_set_item_models_hashable",
@@ -594,11 +601,6 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
                 per_module=True,
             ),
             PassSpec(
-                "follow_hiding_field_renames",
-                late(modules.follow_hiding_field_renames),
-                when=lambda self, _: modules.follows_hiding_field_renames(self),
-            ),
-            PassSpec(
                 "settle_kept_parent_roots",
                 late(modules.settle_kept_parent_roots),
             ),
@@ -620,11 +622,6 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
                 late(modules.apply_base_stand_in_imports),
             ),
             PassSpec(
-                "settle_discriminated_unions",
-                late(modules.settle_discriminated_unions),
-                when=lambda self, _: self._tag_capabilities.writes_argument,
-            ),
-            PassSpec(
                 "constrain_fields_by_their_reference_sites",
                 late(modules.constrain_fields_by_their_reference_sites),
                 when=lambda self, _: self._output_model_context.checks_constraints,
@@ -638,6 +635,26 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
                 "write_plain_aliases_for_recursive_models",
                 late(modules.write_plain_aliases_for_recursive_models),
                 when=lambda self, _: self.data_model_type._READ_BY_PYDANTIC,
+            ),
+            PassSpec(
+                "rename_fields_read_through_alias_strings",
+                lambda self, run: modules.rename_fields_read_through_alias_strings(
+                    self,
+                    run,
+                    use_deferred_annotations=run.config.use_deferred_annotations,
+                    bases_in_other_modules=self.untrusted_input,
+                ),
+                when=lambda self, _: modules.renames_hiding_fields(self),
+            ),
+            PassSpec(
+                "follow_hiding_field_renames",
+                late(modules.follow_hiding_field_renames),
+                when=lambda self, _: modules.follows_hiding_field_renames(self),
+            ),
+            PassSpec(
+                "settle_discriminated_unions",
+                late(modules.settle_discriminated_unions),
+                when=lambda self, _: self._tag_capabilities.writes_argument,
             ),
         ),
     ),
@@ -817,6 +834,11 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
                 "set_nested_model_default_factory_metadata",
                 lambda self, run: self._set_nested_model_default_factory_metadata(run.contexts),
                 when=lambda self, _: self.use_default_factory_for_optional_nested_models,
+            ),
+            PassSpec(
+                "reject_python_regex_untrusted_input",
+                lambda self, run: imports.reject_python_regex_untrusted_input(self, run.contexts),
+                when=lambda self, _: self.untrusted_input,
             ),
             PassSpec(
                 "record_pydantic_floor",

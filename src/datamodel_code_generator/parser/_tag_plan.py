@@ -53,7 +53,6 @@ Four readings differ from the rule of their home where output depends on it; the
 
 from __future__ import annotations
 
-import re
 from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import field
@@ -68,6 +67,7 @@ from datamodel_code_generator._internal_utils import to_hashable
 from datamodel_code_generator._model_keys import model_key_of, ref_branch_schema_of
 from datamodel_code_generator._records import mutable_record, record
 from datamodel_code_generator._reference_graph import EdgeKind
+from datamodel_code_generator._regex_syntax import schema_pattern_finds
 from datamodel_code_generator._shared_types import Error
 from datamodel_code_generator.model._decisions.enum_kind import values_no_literal_holds
 from datamodel_code_generator.model._decisions.tag_value import (
@@ -657,12 +657,10 @@ def collapsed_duplicate(collapsed_users: CollapsedReuseUsers, data_type: DataTyp
 def tag_satisfies_pattern(value: DiscriminatorValue, pattern: str) -> bool:
     """Return whether a tag value satisfies a pattern as ``re.search`` finds it, which a non-string always does.
 
-    A pattern Python cannot compile counts as satisfied.
+    A pattern Python cannot compile counts as satisfied, and so does a value ``schema_pattern_finds`` leaves undecided
+    under ``--untrusted-input``.
     """
-    try:
-        return not isinstance(value, str) or re.search(pattern, value) is not None
-    except re.error:
-        return True
+    return not isinstance(value, str) or schema_pattern_finds(pattern, value, uncompiled=True)
 
 
 def _tag_field_patterns(variant: DataModel, tag_name: str, mode: TagFieldMatch) -> tuple[str, ...]:

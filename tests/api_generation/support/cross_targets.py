@@ -224,7 +224,10 @@ def _generate(scenario: ModuleType, root: Path, package: str) -> str:
                 client_model_package=f"{package}{suffix}_models",
                 **client,
             )
-        warned.extend(f"client{suffix.replace('_', ' ', 1)} {line}\n" for line in generator_warnings(caught))
+        warned.extend(
+            f"client{suffix.replace('_', ' ', 1)} {line.replace(str(root), '<root>')}\n"
+            for line in generator_warnings(caught)
+        )
     return f"models shared {models.read_bytes() == served}\n" + "".join(warned)
 
 

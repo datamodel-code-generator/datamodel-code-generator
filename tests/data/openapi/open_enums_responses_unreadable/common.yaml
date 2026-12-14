@@ -1,0 +1,12 @@
+openapi: 3.1.0
+info:
+  title: Classes of an existing package
+  version: 1.0.0
+paths: {}
+components:
+  schemas:
+    Entity:
+      type: object
+      properties:
+        id:
+          type: integer

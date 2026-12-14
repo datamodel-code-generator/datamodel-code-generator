@@ -172,6 +172,19 @@ paths:
               additionalProperties: {type: string, format: binary}
       responses:
         "204": {description: Done.}
+  /mixed:
+    post:
+      operationId: postMixed
+      requestBody:
+        required: true
+        content:
+          multipart/mixed:
+            schema:
+              type: object
+              properties:
+                title: {type: string}
+      responses:
+        "204": {description: Done.}
 components:
   schemas:
     Point:

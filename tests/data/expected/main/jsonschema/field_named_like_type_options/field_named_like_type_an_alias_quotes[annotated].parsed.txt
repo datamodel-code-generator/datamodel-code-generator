@@ -1,0 +1,81 @@
+{
+  "Event": "y",
+  "last": {
+    "parent": {
+      "parent": null,
+      "Other": "x",
+      "other": null
+    },
+    "Other": "y",
+    "other": {
+      "Other": "y",
+      "back": {
+        "Other": "x",
+        "back": null
+      }
+    }
+  },
+  "events": [
+    {
+      "parent": {
+        "parent": null,
+        "Other": "x",
+        "other": null
+      },
+      "Other": "x",
+      "other": null
+    }
+  ],
+  "Step": "y",
+  "first": {
+    "next": {
+      "next": null
+    }
+  },
+  "Item": "y",
+  "item": {
+    "parent": {
+      "parent": null
+    }
+  },
+  "derived": {
+    "Event": "y",
+    "Other": "y",
+    "last": {
+      "parent": null,
+      "Other": "x",
+      "other": null
+    },
+    "other": {
+      "Other": "y",
+      "back": null
+    },
+    "first": {
+      "next": {
+        "next": null
+      }
+    }
+  },
+  "Twin": "y",
+  "twin": {
+    "next": {
+      "next": null
+    }
+  },
+  "note": {
+    "Event": "y",
+    "last": {
+      "parent": null,
+      "Other": "x",
+      "other": null
+    }
+  },
+  "kept": {
+    "Event": "y",
+    "last": {
+      "parent": null,
+      "Other": "x",
+      "other": null
+    }
+  }
+}

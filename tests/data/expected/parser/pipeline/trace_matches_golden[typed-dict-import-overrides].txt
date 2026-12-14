@@ -55,6 +55,7 @@ keep_string_alias_names_out_of_union_operator
 finalize_rendered_nullability
 collect_all_models
 finalize_type_alias_users
+write_converted_defaults_in_final_types
 build_default_values
 mark_set_item_models_hashable
 apply_decided_import_aliases

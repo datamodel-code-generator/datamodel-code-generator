@@ -1,0 +1,14 @@
+{
+  "Concert": [
+    "{\"Place\": \"a\", \"where\": {\"name\": \"a\", \"next\": {\"Place\": \"a\", \"where\": {}}}}"
+  ],
+  "Event": [
+    "{\"Place\": \"a\", \"where\": \"a\"}"
+  ],
+  "Model": [
+    "{\"Place\": \"a\", \"where\": {\"name\": \"a\", \"next\": {\"Place\": \"a\", \"where\": {}}}}"
+  ],
+  "Place": [
+    "{\"name\": \"a\", \"next\": {\"Place\": \"a\", \"where\": {\"name\": \"a\", \"next\": {}}}}"
+  ]
+}

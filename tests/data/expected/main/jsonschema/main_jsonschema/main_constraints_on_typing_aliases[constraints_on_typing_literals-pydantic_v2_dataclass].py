@@ -13,6 +13,7 @@ from typing_extensions import Literal as Literal_1
 @dataclass
 class ConstraintsOnTypingLiterals:
     mixed_values: Literal['a', 1]
+    union_with_none: Literal[1, 2, None] | None
     strings_on_integer: Literal['a', 'bb'] = Field(..., min_length=2)
     integers_on_string: Literal[1, 2, 3] = Field(..., multiple_of=2)
     integer_bound_on_string: Literal[1, 2, 3] = Field(..., ge=2)
@@ -20,3 +21,7 @@ class ConstraintsOnTypingLiterals:
     string_unions: Literal['a', 'bb'] | Literal['ccc'] = Field(..., pattern='^b')
     strings_with_none: Literal['a', 'bb', None] = Field(..., min_length=2)
     nested_strings: Literal[Literal['a', 'bb'], 'ccc'] = Field(..., min_length=2)
+    numbers_with_none: Literal[1, 2, None] = Field(..., json_schema_extra={'ge': 1})
+    short_with_none: Literal['a', 'b', None] = Field(
+        ..., json_schema_extra={'maxLength': 3}
+    )

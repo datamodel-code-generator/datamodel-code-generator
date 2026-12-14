@@ -1,0 +1,15 @@
+mypy pets/protocols and event_streams_text.py: clean
+pyright pets/protocols and event_streams_text.py: clean
+ty pets/protocols and event_streams_text.py: clean
+pyrefly pets/protocols and event_streams_text.py: clean
+event_streams_text_negative.py 1 marked lines
+mypy event_streams_text_negative.py: 1/1 marked lines with one error, 0 elsewhere, 0 in other files
+  14 attr-defined
+pyright event_streams_text_negative.py: 0/1 marked lines with one error, 0 elsewhere, 0 in other files
+  14 reportAttributeAccessIssue
+  14 reportUnknownMemberType
+  14 reportUnknownVariableType
+ty event_streams_text_negative.py: 1/1 marked lines with one error, 0 elsewhere, 0 in other files
+  14 missing-attribute
+pyrefly event_streams_text_negative.py: 1/1 marked lines with one error, 0 elsewhere, 0 in other files
+  14 missing-attribute

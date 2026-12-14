@@ -1,0 +1,191 @@
+{
+  "package": {
+    "__init__": {
+      "adapters": {},
+      "items": {},
+      "names": []
+    },
+    "alone": {
+      "adapters": {
+        "Chain": "ok",
+        "ChainAlias": "ok"
+      },
+      "items": {
+        "Chain": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "kids": {
+              "alias": null,
+              "ctype": "Union[None, list[Chain]]",
+              "default": "None",
+              "required": false,
+              "serialization_alias": null,
+              "type": "Union[None, list[Chain]]",
+              "validation_alias": null
+            },
+            "next": {
+              "alias": null,
+              "ctype": "Union[Chain, None]",
+              "default": "None",
+              "required": false,
+              "serialization_alias": null,
+              "type": "Union[Chain, None]",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        },
+        "ChainAlias": {
+          "kind": "alias",
+          "type": "Chain"
+        }
+      },
+      "names": [
+        "Chain",
+        "ChainAlias"
+      ],
+      "probes": {
+        "Chain": "accept",
+        "ChainAlias": "accept"
+      }
+    },
+    "dataclass_map": {
+      "adapters": {
+        "Chain": "ok",
+        "ChainAlias": "ok"
+      },
+      "items": {
+        "Chain": {
+          "bases": [],
+          "fields": {
+            "m": {
+              "alias": null,
+              "ctype": "Union[None, dict[str, Chain]]",
+              "default": "None",
+              "required": false,
+              "serialization_alias": null,
+              "type": "Union[None, dict[str, Chain]]",
+              "validation_alias": null
+            },
+            "next": {
+              "alias": null,
+              "ctype": "Union[Chain, None]",
+              "default": "None",
+              "required": false,
+              "serialization_alias": null,
+              "type": "Union[Chain, None]",
+              "validation_alias": null
+            },
+            "v": {
+              "alias": null,
+              "ctype": "int",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "int",
+              "validation_alias": null
+            }
+          },
+          "kind": "pydantic.dataclass",
+          "positional": [
+            "v",
+            "next",
+            "m"
+          ]
+        },
+        "ChainAlias": {
+          "kind": "alias",
+          "type": "Chain"
+        }
+      },
+      "names": [
+        "Chain",
+        "ChainAlias"
+      ],
+      "probes": {
+        "Chain": "accept",
+        "ChainAlias": "accept"
+      }
+    },
+    "held_first": {
+      "adapters": {
+        "Chain": "ok",
+        "ChainAlias": "ok",
+        "Pre": "ok"
+      },
+      "items": {
+        "Chain": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "kids": {
+              "alias": null,
+              "ctype": "Union[None, list[Chain]]",
+              "default": "None",
+              "required": false,
+              "serialization_alias": null,
+              "type": "Union[None, list[Chain]]",
+              "validation_alias": null
+            },
+            "next": {
+              "alias": null,
+              "ctype": "Union[Chain, None]",
+              "default": "None",
+              "required": false,
+              "serialization_alias": null,
+              "type": "Union[Chain, None]",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        },
+        "ChainAlias": {
+          "kind": "alias",
+          "type": "Chain"
+        },
+        "Pre": {
+          "bases": [
+            "BaseModel"
+          ],
+          "config": {},
+          "fields": {
+            "c": {
+              "alias": null,
+              "ctype": "Chain",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "Chain",
+              "validation_alias": null
+            },
+            "d": {
+              "alias": null,
+              "ctype": "Chain",
+              "default": null,
+              "required": true,
+              "serialization_alias": null,
+              "type": "Chain",
+              "validation_alias": null
+            }
+          },
+          "kind": "BaseModel"
+        }
+      },
+      "names": [
+        "Chain",
+        "ChainAlias",
+        "Pre"
+      ],
+      "probes": {
+        "Chain": "accept",
+        "ChainAlias": "accept",
+        "Pre": "accept"
+      }
+    }
+  }
+}

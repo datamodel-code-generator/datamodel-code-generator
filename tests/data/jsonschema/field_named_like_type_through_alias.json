@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "EventRef": {
+      "$ref": "#/$defs/Event",
+      "description": "The event."
+    },
+    "Event": {
+      "type": "object",
+      "properties": {
+        "parent": {
+          "$ref": "#/$defs/EventRef"
+        },
+        "Other": {
+          "type": "string",
+          "default": "x"
+        },
+        "other": {
+          "$ref": "#/$defs/OtherRef"
+        }
+      }
+    },
+    "OtherRef": {
+      "$ref": "#/$defs/Other",
+      "description": "The other event."
+    },
+    "Other": {
+      "type": "object",
+      "properties": {
+        "Other": {
+          "type": "string",
+          "default": "x"
+        },
+        "back": {
+          "$ref": "#/$defs/OtherRef"
+        }
+      }
+    },
+    "First": {
+      "$ref": "#/$defs/Second",
+      "description": "The first step."
+    },
+    "Second": {
+      "$ref": "#/$defs/Step",
+      "description": "The second step."
+    },
+    "Step": {
+      "type": "object",
+      "properties": {
+        "next": {
+          "$ref": "#/$defs/First"
+        }
+      }
+    },
+    "ItemRef": {
+      "$ref": "#/$defs/item",
+      "description": "The item."
+    },
+    "item": {
+      "title": "Item",
+      "type": "object",
+      "properties": {
+        "parent": {
+          "$ref": "#/$defs/ItemRef"
+        }
+      }
+    },
+    "Base": {
+      "type": "object",
+      "properties": {
+        "Event": {
+          "type": "string",
+          "default": "x"
+        },
+        "Other": {
+          "type": "string",
+          "default": "x"
+        }
+      }
+    },
+    "Derived": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/Base"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "last": {
+              "$ref": "#/$defs/EventRef"
+            },
+            "other": {
+              "$ref": "#/$defs/OtherRef"
+            },
+            "first": {
+              "$ref": "#/$defs/First"
+            }
+          }
+        }
+      ]
+    },
+    "Log": {
+      "type": "object",
+      "properties": {
+        "Event": {
+          "type": "string",
+          "default": "x",
+          "description": "The kind of the last event."
+        },
+        "last": {
+          "$ref": "#/$defs/EventRef"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EventRef"
+          }
+        },
+        "Step": {
+          "type": "string",
+          "default": "x"
+        },
+        "first": {
+          "$ref": "#/$defs/First"
+        },
+        "Item": {
+          "type": "string",
+          "default": "x"
+        },
+        "item": {
+          "$ref": "#/$defs/ItemRef"
+        },
+        "derived": {
+          "$ref": "#/$defs/Derived"
+        },
+        "Twin": {
+          "type": "string",
+          "default": "x"
+        },
+        "twin": {
+          "$ref": "#/$defs/Twin"
+        },
+        "note": {
+          "$ref": "#/$defs/Note"
+        },
+        "kept": {
+          "$ref": "#/$defs/Kept"
+        }
+      }
+    },
+    "Twin": {
+      "type": "object",
+      "properties": {
+        "next": {
+          "$ref": "#/$defs/First"
+        }
+      }
+    },
+    "Note": {
+      "type": "object",
+      "properties": {
+        "Event": {
+          "type": "string"
+        },
+        "last": {
+          "$ref": "#/$defs/EventRef"
+        }
+      }
+    },
+    "Kept": {
+      "type": "object",
+      "required": [
+        "Event"
+      ],
+      "properties": {
+        "Event": {
+          "type": "string"
+        },
+        "last": {
+          "$ref": "#/$defs/EventRef"
+        }
+      }
+    }
+  },
+  "$ref": "#/$defs/Log"
+}

@@ -1,0 +1,3 @@
+[
+  "/code enum null: invalid, model accepts"
+]

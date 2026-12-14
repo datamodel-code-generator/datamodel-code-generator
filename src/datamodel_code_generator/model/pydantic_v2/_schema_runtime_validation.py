@@ -191,15 +191,16 @@ def render_property_count_validation_base(class_name: str, base_class_name: str)
         return data"""
 
 
-def render_constant_types_validation_base(class_name: str, base_class_name: str) -> str:
+def render_constant_types_validation_base(
+    class_name: str, base_class_name: str, *, matches_with_pydantic_core: bool = False
+) -> str:
     """Render the shared validator base that rejects the other JSON type for the constants on raw paths.
 
     A path takes the steps of the uniqueItems paths; the value at its end is rejected where it is a boolean equal
     only to numbers of the constants, or a number equal only to booleans of them.
     """
     return _render_path_validation_base(
-        class_name,
-        base_class_name,
+        f"class {class_name}({base_class_name}):",
         "constant_types",
         "values",
         """            if (
@@ -211,10 +212,13 @@ def render_constant_types_validation_base(class_name: str, base_class_name: str)
                 )
             ):
                 raise ValueError('Expected the JSON type of the schema constant')""",
+        matches_with_pydantic_core=matches_with_pydantic_core,
     )
 
 
-def render_contains_validation_base(class_name: str, base_class_name: str) -> str:
+def render_contains_validation_base(
+    class_name: str, base_class_name: str, *, matches_with_pydantic_core: bool = False
+) -> str:
     """Render the shared validator base that counts the items of the arrays on raw paths that a matcher accepts.
 
     A path takes the steps of the uniqueItems paths. The matcher holds the keywords of the ``contains`` schema and
@@ -225,9 +229,9 @@ def render_contains_validation_base(class_name: str, base_class_name: str) -> st
     once enum members are read as their values (a model instance, a ``Decimal``) is not known to match: it counts
     toward the most matches but not the fewest, so that no such item gets a list rejected.
     """
+    search = _pattern_search(matches_with_pydantic_core=matches_with_pydantic_core)
     walk = _render_path_validation_base(
-        class_name,
-        base_class_name,
+        f"class {class_name}({base_class_name}):",
         "contains",
         "counts",
         """            if not isinstance(value, (list, tuple)):
@@ -238,6 +242,7 @@ def render_contains_validation_base(class_name: str, base_class_name: str) -> st
                 raise ValueError(f'Expected at least {min_contains} items to match contains')
             if max_contains is not None and matches.count(True) > max_contains:
                 raise ValueError(f'Expected at most {max_contains} items to match contains')""",
+        matches_with_pydantic_core=matches_with_pydantic_core,
     )
     return f"""{walk}
 
@@ -315,7 +320,7 @@ def render_contains_validation_base(class_name: str, base_class_name: str) -> st
                 return any(cls._json_schema_conditional_equal(item, value) for value in expected)
             case 'pattern' | 'minLength' | 'maxLength' if string:
                 return not (
-                    (keyword == 'pattern' and not re.search(expected, item))
+                    (keyword == 'pattern' and not {search}(expected, item))
                     or (keyword == 'minLength' and len(item) < expected)
                     or (keyword == 'maxLength' and len(item) > expected)
                 )
@@ -362,21 +367,26 @@ def render_contains_validation_base(class_name: str, base_class_name: str) -> st
 
 
 def _render_path_validation_base(
-    class_name: str,
-    base_class_name: str,
+    class_line: str,
     stem: str,
     rule_argument: str,
     end_check: str,
+    *,
+    matches_with_pydantic_core: bool,
 ) -> str:
     """Render a shared validator base that walks each rule's raw path and runs ``end_check`` on the value at its end.
 
-    The steps are those of the uniqueItems paths; a rule is a ``path`` and the ``rule_argument`` that ``end_check``
-    reads.
+    ``class_line`` is the line that opens the class. The steps are those of the uniqueItems paths; a rule is a
+    ``path`` and the ``rule_argument`` that ``end_check`` reads. A step selects the names of a mapping by pattern
+    with ``re.search``, or with pydantic-core's engine where ``matches_with_pydantic_core``
+    (``_PATTERN_SEARCH_HELPER``, written in the class).
     """
     method = f"_validate_json_schema_{stem}_path"
     call = f"cls.{method}({{}}, path, position + 1, {rule_argument})"
-    return f"""class {class_name}({base_class_name}):
-    __json_schema_{stem}__: ClassVar[tuple[tuple[object, ...], ...]] = ()
+    search = _pattern_search(matches_with_pydantic_core=matches_with_pydantic_core)
+    helper = f"\n\n{_PATTERN_SEARCH_HELPER}" if matches_with_pydantic_core else ""
+    return f"""{class_line}
+    __json_schema_{stem}__: ClassVar[tuple[tuple[object, ...], ...]] = (){helper}
 
     @model_validator(mode='before')
     @classmethod
@@ -420,7 +430,7 @@ def _render_path_validation_base(
                 if not (isinstance(value, dict) or isinstance(value, _Mapping)):
                     return
                 for name, item in value.items():
-                    if re.search(pattern, name):
+                    if {search}(pattern, name):
                         {call.format("item")}
             case ('__json_schema_mapping_additional_values__', tuple() as declared_name_groups, tuple() as patterns):
                 if not (isinstance(value, dict) or isinstance(value, _Mapping)):
@@ -430,7 +440,7 @@ def _render_path_validation_base(
                     for names in declared_name_groups
                 }}
                 for name, item in value.items():
-                    if name in declared_names or any(re.search(pattern, name) for pattern in patterns):
+                    if name in declared_names or any({search}(pattern, name) for pattern in patterns):
                         continue
                     {call.format("item")}
             case tuple() as input_names:
@@ -440,6 +450,29 @@ def _render_path_validation_base(
                     if name in value:
                         {call.format("value[name]")}
                         return"""
+
+
+_PATTERN_SEARCH_HELPER = """    __json_schema_pattern_matchers__: ClassVar[dict[str, Any]] = {}
+
+    @classmethod
+    def _json_schema_pattern_search(cls, pattern: str, text: str) -> bool:
+        if (matcher := cls.__json_schema_pattern_matchers__.get(pattern)) is None:
+            matcher = cls.__json_schema_pattern_matchers__[pattern] = _SchemaValidator(
+                _core_schema.str_schema(pattern=pattern, strict=True)
+            ).isinstance_python
+        return matcher(text)"""
+"""The class members that find a pattern in a string with pydantic-core's engine, as ``re.search`` finds it.
+
+pydantic-core searches a ``str`` pattern anywhere in the text, in time linear in its length; its engine builds each
+pattern once, and the validator built from it answers whether a string, a subclass or a ``str`` enum member included,
+holds a match. Only the patterns it finds where ``re.search`` does reach it (``searches_alike``,
+``patterns_matched_with_python_re``).
+"""
+
+
+def _pattern_search(*, matches_with_pydantic_core: bool) -> str:
+    """Return the call that the validators find a pattern in a name or an item with."""
+    return "cls._json_schema_pattern_search" if matches_with_pydantic_core else "re.search"
 
 
 _GROUP_ROWS: tuple[tuple[str, str, str], ...] = (
@@ -540,8 +573,9 @@ def render_core_rule_helpers(facts: Mapping[str, bool]) -> str:
     the raw paths; it reads a property by any of its input names. One condition evaluator
     (``_json_schema_condition_matches``) reads an if condition, for this part and for the conditional bounds layer:
     a property by the first of its input names the input holds, the one the field's value comes from, with JSON
-    equality (a boolean is no number). ``facts`` are those of the module's rules; each piece is written where a rule
-    reads it.
+    equality (a boolean is no number). Where the template selects names by pattern with pydantic-core's engine
+    (``matches_with_pydantic_core``), the members that do it (``_PATTERN_SEARCH_HELPER``). ``facts`` are those of the
+    module's rules; each piece is written where a rule reads it.
     """
     rows = [
         f"    __json_schema_{stem}_required_groups__: ClassVar[tuple[Any, ...]] = ()"
@@ -583,10 +617,16 @@ def render_core_rule_helpers(facts: Mapping[str, bool]) -> str:
         parts.append(_JSON_VALUE_HELPER)
     if facts.get("has_conditional_json_equality"):
         parts.append(_JSON_EQUALITY_HELPER)
+    if facts.get("matches_with_pydantic_core") and (
+        facts.get("has_pattern_properties") or facts.get("has_unique_items_regex_paths")
+    ):
+        parts.append(_PATTERN_SEARCH_HELPER)
     return "\n\n".join(parts)
 
 
-def render_required_group_paths_validation_base(class_name: str, base_class_name: str) -> str:
+def render_required_group_paths_validation_base(
+    class_name: str, base_class_name: str, *, matches_with_pydantic_core: bool = False
+) -> str:
     """Render the shared validator base that checks the group rule sets of the objects on raw paths.
 
     A path takes the steps of the uniqueItems paths; the object at its end is checked by the group evaluator of the
@@ -594,11 +634,11 @@ def render_required_group_paths_validation_base(class_name: str, base_class_name
     mapping unchecked.
     """
     return _render_path_validation_base(
-        class_name,
-        base_class_name,
+        f"class {class_name}({base_class_name}):",
         "required_groups_paths",
         "rules",
         "            cls._validate_json_schema_group_rules(value, *rules)",
+        matches_with_pydantic_core=matches_with_pydantic_core,
     )
 
 

@@ -1,0 +1,5 @@
+msgspec.Meta does not take ge on Fraction; Reading.share is generated without this constraint.
+msgspec.Meta does not take le on Fraction; Limit is generated without this constraint.
+msgspec.Meta does not take le on Fraction; Reading.ratio is generated without this constraint.
+msgspec.Meta does not take le on HTTPStatus; Reading.status is generated without this constraint.
+msgspec.Meta does not take min_length on Logger; Reading.channel is generated without this constraint.

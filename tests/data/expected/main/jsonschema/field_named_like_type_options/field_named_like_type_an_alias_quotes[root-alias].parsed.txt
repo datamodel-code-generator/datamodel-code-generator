@@ -1,0 +1,16 @@
+{
+  "Log": "y",
+  "parent": {
+    "Log": "z",
+    "parent": null,
+    "feed": null
+  },
+  "feed": {
+    "Log": "y",
+    "up": {
+      "Log": "x",
+      "parent": null,
+      "feed": null
+    }
+  }
+}

@@ -26,7 +26,7 @@ from datamodel_code_generator._json_schema import (
     admitted_types,
     json_value_key,
 )
-from datamodel_code_generator._regex_syntax import python_rejects
+from datamodel_code_generator._regex_syntax import python_rejects, schema_pattern_finds
 from datamodel_code_generator.enums import AliasGenerator
 from datamodel_code_generator.model import DataModel
 from datamodel_code_generator.model.base import (
@@ -354,11 +354,11 @@ def _ref_siblings_read(parser: SchemaValidatorsHost, schema: JsonSchemaObject) -
 
 
 def _searches_any(pattern: str, names: Iterable[str]) -> bool:
-    """Return whether ``pattern`` searches one of ``names`` as the generated validator does; an invalid one, none."""
-    try:
-        return any(re.search(pattern, name) for name in names)
-    except re.error:
-        return False
+    """Return whether ``pattern`` searches one of ``names`` as the generated validator does; an invalid one, none.
+
+    ``schema_pattern_finds`` decides: under ``--untrusted-input`` a name it leaves undecided counts as found.
+    """
+    return any(schema_pattern_finds(pattern, name, uncompiled=False) for name in names)
 
 
 def _is_empty_property_schema(item: JsonSchemaObject, *, allowed_keywords: frozenset[str] = frozenset()) -> bool:
@@ -1828,16 +1828,16 @@ def pattern_rejects_declared_value(
     pattern_properties: dict[str, JsonSchemaObject | bool],
     declared_properties: dict[str, Any],
 ) -> bool:
-    """Return whether a pattern matches a declared key and rejects a value of its simple declared schema."""
-    for pattern, schema in pattern_properties.items():
-        for name, declared in declared_properties.items():
-            try:
-                matches = re.search(pattern, name)
-            except re.error:
-                continue
-            if matches and declared_pattern_rejects_value(cls, declared, schema):
-                return True
-    return False
+    """Return whether a pattern matches a declared key and rejects a value of its simple declared schema.
+
+    ``schema_pattern_finds`` decides whether it matches: an invalid pattern matches no key, and under
+    ``--untrusted-input`` a key it leaves undecided counts as matched.
+    """
+    return any(
+        schema_pattern_finds(pattern, name, uncompiled=False) and declared_pattern_rejects_value(cls, declared, schema)
+        for pattern, schema in pattern_properties.items()
+        for name, declared in declared_properties.items()
+    )
 
 
 def pattern_validation_loses_raw_value(

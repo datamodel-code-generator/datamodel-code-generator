@@ -21,6 +21,18 @@ class Item(RootModel[Item1 | Item2]):
     root: Item1 | Item2
 
 
+class Name1(RootModel[str]):
+    root: str = Field(..., max_length=3)
+
+
+class Name2(RootModel[None]):
+    root: None
+
+
+class Name(RootModel[Name1 | Name2]):
+    root: Name1 | Name2
+
+
 class Item3(BaseModel):
     id: int | None = None
 
@@ -78,6 +90,30 @@ class ShortOrNull(RootModel[ShortOrNull1 | ShortOrNull2]):
     root: ShortOrNull1 | ShortOrNull2
 
 
+class CountOrNull1(RootModel[int]):
+    root: int = Field(..., ge=1)
+
+
+class CountOrNull2(RootModel[None]):
+    root: None
+
+
+class CountOrNull(RootModel[CountOrNull1 | CountOrNull2]):
+    root: CountOrNull1 | CountOrNull2
+
+
+class PrefixOrNull1(RootModel[str]):
+    root: str = Field(..., pattern='^a')
+
+
+class PrefixOrNull2(RootModel[None]):
+    root: None
+
+
+class PrefixOrNull(RootModel[PrefixOrNull1 | PrefixOrNull2]):
+    root: PrefixOrNull1 | PrefixOrNull2
+
+
 class ShortOrItem1(RootModel[str]):
     root: str = Field(..., max_length=3)
 
@@ -107,3 +143,7 @@ class Model(BaseModel):
     level: LevelOrText | None = None
     held: PatternOfBounded | None = None
     items: list[Item] | None = None
+    code: ShortOrNull | None
+    count: CountOrNull | None
+    prefix: PrefixOrNull | None
+    names: list[Name | None] | None = None

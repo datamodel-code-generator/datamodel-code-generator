@@ -219,6 +219,7 @@ def test_checker_uses_generation_store_api_surface() -> None:
             "update_model_reference",
             "use_assignment_for_forward_references",
             "use_typing_generics",
+            "withdraw_default_build",
             "write_field_call_in_annotated",
             "write_rendered_null",
         ],
@@ -287,7 +288,7 @@ def test_fact_vocabulary_and_table_shape() -> None:
         "MemberUse": ("CALL", "READ", "WRITE"),
     })
     assert Counter(row.kind.name for row in ATTRIBUTE_FACTS) == snapshot(
-        Counter({"FACT": 80, "PRESENTATION": 64, "BOOKKEEPING": 35, "CACHE": 11})
+        Counter({"FACT": 81, "PRESENTATION": 67, "BOOKKEEPING": 35, "CACHE": 11})
     )
     assert [(row.owner, row.attribute, row.store_ops, row.access.name) for row in ATTRIBUTE_FACTS] == [
         (row.owner, row.attribute, row.store_ops, row.access) for row in checker.ATTRIBUTE_FACTS
@@ -307,6 +308,7 @@ def test_fact_vocabulary_and_table_shape() -> None:
         "RootModel",
         "TemplateBase",
         "TypedDict",
+        "_AliasAnnotatedValue",
         "_MetaAnnotatedType",
         "_MetaType",
         "_RenderedDataModelField",

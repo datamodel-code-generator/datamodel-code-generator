@@ -297,7 +297,8 @@ class _Planner:
         """Yield the members a union stands for, through its aliases and root models, each with its discriminator.
 
         A member's discriminator is the outermost declaration on its path, as ``shape`` passes it on: the union's, then
-        the one of each alias or root model, or of the union it wraps, it passes through.
+        the one of each alias or root model, or of the union it wraps, it passes through, then the one of the nested
+        union the wrapped union merged the member from.
         """
         for member in members:
             if (
@@ -307,14 +308,18 @@ class _Planner:
                 own = self.symbols[member.symbol].discriminator or (
                     facts.type.discriminator if isinstance(facts.type, UnionType) else None
                 )
-                yield from self.flattened(present(facts.type), declared or own, seen | {member.symbol})
+                inner = dict(facts.type.member_discriminators) if isinstance(facts.type, UnionType) else {}
+                for item in present(facts.type):
+                    yield from self.flattened((item,), declared or own or inner.get(item), seen | {member.symbol})
             elif not is_none(member):
                 yield member, declared
 
     def union(self, value: UnionType, schema: SourceLocation | None, declared: UnionDiscriminator | None) -> Shape:
         flat: dict[TypeView, UnionDiscriminator | None] = {}
-        for member, given in self.flattened(value.members):
-            flat.setdefault(member, given)
+        merged = dict(value.member_discriminators)
+        for item in value.members:
+            for member, given in self.flattened((item,), merged.get(item)):
+                flat.setdefault(member, given)
         members = tuple(flat)
         shapes = [(member, self.shape(member, schema)) for member in members]
         if not any(shape is not None for _, shape in shapes):

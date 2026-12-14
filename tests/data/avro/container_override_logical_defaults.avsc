@@ -1,0 +1,24 @@
+{
+  "type": "record",
+  "name": "Trip",
+  "fields": [
+    {
+      "name": "days",
+      "type": {"type": "array", "items": {"type": "int", "logicalType": "date"}},
+      "default": [19000, 19001]
+    },
+    {
+      "name": "byName",
+      "type": {"type": "map", "values": {"type": "int", "logicalType": "date"}},
+      "default": {"a": 19000}
+    },
+    {
+      "name": "dayOrDays",
+      "type": [
+        {"type": "int", "logicalType": "date"},
+        {"type": "array", "items": {"type": "int", "logicalType": "date"}}
+      ],
+      "default": 19000
+    }
+  ]
+}

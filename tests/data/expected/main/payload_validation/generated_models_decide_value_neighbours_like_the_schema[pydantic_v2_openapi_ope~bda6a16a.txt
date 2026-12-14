@@ -1,0 +1,4 @@
+[
+  "/mood enum null: invalid, model accepts",
+  "/state enum null: invalid, model accepts"
+]

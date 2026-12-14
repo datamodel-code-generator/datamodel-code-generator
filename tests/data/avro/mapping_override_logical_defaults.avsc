@@ -1,0 +1,16 @@
+{
+  "type": "record",
+  "name": "Holder",
+  "fields": [
+    {
+      "name": "any_day",
+      "type": {
+        "type": "record",
+        "name": "Day",
+        "fields": [{"name": "d", "type": {"type": "int", "logicalType": "date"}}]
+      },
+      "default": {"d": 19000}
+    },
+    {"name": "union_day", "type": "Day", "default": {"d": 19001}}
+  ]
+}

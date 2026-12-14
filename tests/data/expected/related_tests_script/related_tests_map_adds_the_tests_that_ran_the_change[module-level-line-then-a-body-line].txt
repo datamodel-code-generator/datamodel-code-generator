@@ -1,0 +1,10 @@
+exit status 0
+tests/test_guide.py::test_one
+map stale: <map> built 2026-01-01T00:00Z (older than 7 days)
+map: capped src/datamodel_code_generator/mapped.py: 1 of its units select over 3 tests (largest 9)
+map: 1 tests added, environments typing-nocov-e2e
+exit status 0
+typing-nocov-e2e	map
+map stale: <map> built 2026-01-01T00:00Z (older than 7 days)
+map: capped src/datamodel_code_generator/mapped.py: 1 of its units select over 3 tests (largest 9)
+map: 1 tests added, environments typing-nocov-e2e

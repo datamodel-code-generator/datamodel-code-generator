@@ -2126,6 +2126,31 @@ def test_floor_syntax_follows_requires_python(
     assert_output(_run(capsys, "--root", str(tmp_path), "--rule", "floor-syntax"))
 
 
+@pytest.mark.parametrize("requires", [">=3.11", ">=3.14", ">=3.15"], ids=["3.11", "3.14", "3.15"])
+@needs("lazy-imports")
+def test_lazy_import_floor(requires: str, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Report the first unsupported statement once, even where feature_version accepts lazy imports.
+
+    A multiline import starts on the line with ``lazy``. Multiple aliases and later statements add no site.
+    An earlier grammar error still wins. An ordinary name spelled ``lazy`` does not require a newer grammar.
+    """
+    _write(
+        tmp_path,
+        {
+            "pyproject.toml": f'[project]\nrequires-python = "{requires}"\n',
+            "tests/plain.py": "lazy import json as data, sys\nlazy import os\n",
+            "tests/relative.py": "lazy from . import other as name\n",
+            "tests/group.py": "import sys\nlazy from os import (\n    name,\n    path,\n)\n",
+            "tests/nested.py": "if True:\n    lazy import json\n",
+            "tests/first.py": "lazy import json\ntype Alias = int\n",
+            "tests/last.py": "type Alias = int\nlazy import json\n",
+            "tests/eager.py": "import json as lazy\nfrom os import path\ntext = 'lazy import json'\n",
+            "tests/unreadable.py": "lazy import json\ndef broken(:\n",
+        },
+    )
+    assert_output(_run(capsys, "--root", str(tmp_path), "--rule", "floor-syntax"))
+
+
 @pytest.mark.parametrize(
     "name",
     [

@@ -1,0 +1,11 @@
+[[change]]
+id = "dynamic-models-generic-specializations"
+category = "default-fix"
+title = "Dynamic models return a generic specialization only where the generated code names it"
+summary = "generate_dynamic_models() and generate_dynamic_module() returned every class whose module was the generated one. Pydantic binds a module-level specialization such as Foo[int] or RootModel[str] under that name in the module that creates it, and gives it that module or the origin's depending on its version, so the result held entries such as 'Foo[int]' on some Pydantic releases and not on others, and missed an assignment such as IntFoo = Foo[int] when Pydantic gave it the origin's module. A specialization of a Pydantic model is now returned exactly when the generated code assigns it to a name, whatever its module. The generated code and the CLI output are unchanged."
+refs = ["#7974"]
+decision = ["#7974"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+affects = { python_api = ["datamodel_code_generator.generate_dynamic_models", "datamodel_code_generator.generate_dynamic_module"] }

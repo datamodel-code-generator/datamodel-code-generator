@@ -1,0 +1,51 @@
+openapi: 3.0.3
+info:
+  title: Usage sides of enums in a specification split into files
+  version: 1.0.0
+paths:
+  parameters:
+    - name: region
+      in: query
+      schema:
+        $ref: '#/components/schemas/Region'
+  /pets:
+    $ref: 'paths/pets.yaml'
+  /orders:
+    get:
+      parameters:
+        - $ref: 'parameters.yaml#/Sort'
+      responses:
+        '200':
+          description: The orders.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderPage'
+components:
+  schemas:
+    Pet:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [available, sold]
+        size:
+          $ref: '#/components/schemas/Size'
+    Size:
+      type: string
+      enum: [small, large]
+    Sort:
+      type: string
+      enum: [newest, oldest]
+    Region:
+      type: string
+      enum: [eu, us]
+    OrderPage:
+      type: object
+      properties:
+        sort:
+          $ref: '#/components/schemas/Sort'
+        region:
+          $ref: '#/components/schemas/Region'
+        total:
+          type: integer

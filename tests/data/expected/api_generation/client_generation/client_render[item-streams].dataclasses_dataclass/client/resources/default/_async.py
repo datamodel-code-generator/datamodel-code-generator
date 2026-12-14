@@ -11,12 +11,19 @@ from typing import Literal, overload
 
 import models
 
-from ..._operations import OPERATION_0, OPERATION_1, OPERATION_2, OPERATION_3
+from ..._operations import (
+    OPERATION_0,
+    OPERATION_1,
+    OPERATION_2,
+    OPERATION_3,
+    OPERATION_4,
+)
 from ..._runtime.client.client import AsyncClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import AsyncRawResponse, Response
 from ...types.default import (
     GetExcerptResponse,
+    StreamBothResponse,
     StreamRecordsResponse,
     TailLogsResponse,
     WatchEventsResponse,
@@ -65,6 +72,24 @@ class AsyncDefaultResource:
             )
         ).data
 
+    async def stream_both(
+        self,
+        *,
+        response_media_type: Literal['text/event-stream'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> StreamBothResponse:
+        """
+        Call GET /both.
+        """
+        return (
+            await self._core.execute(
+                OPERATION_1,
+                (),
+                options=options,
+                response_media_type=response_media_type,
+            )
+        ).data
+
     async def tail_logs(
         self,
         *,
@@ -76,7 +101,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                OPERATION_1,
+                OPERATION_2,
                 (),
                 options=options,
                 response_media_type=response_media_type,
@@ -94,7 +119,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                OPERATION_2,
+                OPERATION_3,
                 (),
                 options=options,
                 response_media_type=response_media_type,
@@ -135,7 +160,7 @@ class AsyncDefaultResource:
         """
         return (
             await self._core.execute(
-                OPERATION_3,
+                OPERATION_4,
                 (),
                 options=options,
                 response_media_type=response_media_type,
@@ -168,6 +193,22 @@ class AsyncDefaultWithResponse:
             response_media_type=response_media_type,
         )
 
+    async def stream_both(
+        self,
+        *,
+        response_media_type: Literal['text/event-stream'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> Response[StreamBothResponse]:
+        """
+        Call GET /both.
+        """
+        return await self._core.execute(
+            OPERATION_1,
+            (),
+            options=options,
+            response_media_type=response_media_type,
+        )
+
     async def tail_logs(
         self,
         *,
@@ -178,7 +219,7 @@ class AsyncDefaultWithResponse:
         Call GET /logs.
         """
         return await self._core.execute(
-            OPERATION_1,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -194,7 +235,7 @@ class AsyncDefaultWithResponse:
         Call GET /records.
         """
         return await self._core.execute(
-            OPERATION_2,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -233,7 +274,7 @@ class AsyncDefaultWithResponse:
         Call GET /excerpt.
         """
         return await self._core.execute(
-            OPERATION_3,
+            OPERATION_4,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -265,6 +306,22 @@ class AsyncDefaultWithRawResponse:
             response_media_type=response_media_type,
         )
 
+    async def stream_both(
+        self,
+        *,
+        response_media_type: Literal['text/event-stream'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> AsyncRawResponse:
+        """
+        Call GET /both.
+        """
+        return await self._core.execute_raw(
+            OPERATION_1,
+            (),
+            options=options,
+            response_media_type=response_media_type,
+        )
+
     async def tail_logs(
         self,
         *,
@@ -275,7 +332,7 @@ class AsyncDefaultWithRawResponse:
         Call GET /logs.
         """
         return await self._core.execute_raw(
-            OPERATION_1,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -291,7 +348,7 @@ class AsyncDefaultWithRawResponse:
         Call GET /records.
         """
         return await self._core.execute_raw(
-            OPERATION_2,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -309,7 +366,7 @@ class AsyncDefaultWithRawResponse:
         Call GET /excerpt.
         """
         return await self._core.execute_raw(
-            OPERATION_3,
+            OPERATION_4,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -341,6 +398,22 @@ class AsyncDefaultWithStreamingResponse:
             response_media_type=response_media_type,
         )
 
+    def stream_both(
+        self,
+        *,
+        response_media_type: Literal['text/event-stream'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> AbstractAsyncContextManager[AsyncRawResponse]:
+        """
+        Call GET /both.
+        """
+        return self._core.stream(
+            OPERATION_1,
+            (),
+            options=options,
+            response_media_type=response_media_type,
+        )
+
     def tail_logs(
         self,
         *,
@@ -351,7 +424,7 @@ class AsyncDefaultWithStreamingResponse:
         Call GET /logs.
         """
         return self._core.stream(
-            OPERATION_1,
+            OPERATION_2,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -367,7 +440,7 @@ class AsyncDefaultWithStreamingResponse:
         Call GET /records.
         """
         return self._core.stream(
-            OPERATION_2,
+            OPERATION_3,
             (),
             options=options,
             response_media_type=response_media_type,
@@ -385,7 +458,7 @@ class AsyncDefaultWithStreamingResponse:
         Call GET /excerpt.
         """
         return self._core.stream(
-            OPERATION_3,
+            OPERATION_4,
             (),
             options=options,
             response_media_type=response_media_type,

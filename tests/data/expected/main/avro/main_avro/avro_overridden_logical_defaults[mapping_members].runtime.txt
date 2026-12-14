@@ -1,0 +1,2 @@
+Holder(any_day={'d': datetime.date(2022, 1, 8)}, union_day={'d': '2022-01-09'})
+{'any_day': {'d': datetime.date(2022, 1, 8)}, 'union_day': {'d': '2022-01-09'}}

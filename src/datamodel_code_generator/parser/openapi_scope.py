@@ -13,7 +13,7 @@ from typing_extensions import Unpack, override
 
 from datamodel_code_generator._document_reader import descend, string_key
 from datamodel_code_generator._json_pointer import document_part
-from datamodel_code_generator._openapi_objects import COMPONENT_ROLES
+from datamodel_code_generator._openapi_objects import COMPONENT_ROLES, ignored_header_parameter, ignores_header
 from datamodel_code_generator._openapi_paths import (
     PATHS_PARAMETERS,
     effective_operation,
@@ -620,11 +620,7 @@ class ApiOpenAPIParser(OpenAPIParser):
                 ):
                     msg = "API_INVALID_OBJECT: querystring requires OpenAPI 3.2 and content only"
                     raise SchemaParseError(msg, path=path)
-                if (
-                    location == "header"
-                    and isinstance(wire_name := raw.get("name"), str)
-                    and wire_name.lower() in {"accept", "content-type", "authorization"}
-                ):
+                if (wire_name := ignored_header_parameter(raw)) is not None:
                     self._ignore_declaration(target.declaration, "oas_header_ignored", "parameter", wire_name=wire_name)
                     return
                 if location != "querystring" and not isinstance(raw.get("name"), str):
@@ -983,8 +979,8 @@ class ApiOpenAPIParser(OpenAPIParser):
         owner: MediaOwner,
         media: str | None = None,
     ) -> bool:
-        """Return whether header ``key`` of ``holder`` at ``path`` is ``Content-Type``, which is recorded as ignored."""
-        if self._key_name(headers, key, path, "header name").lower() != "content-type":
+        """Return whether header ``key`` of ``holder`` at ``path`` is ignored (``ignores_header``), recorded so."""
+        if not ignores_header(self._key_name(headers, key, path, "header name")):
             return False
         declaration = self._declared(holder).child("headers", key)
         self._ignore_declaration(declaration, "oas_header_ignored", owner, media=media, wire_name=key)
