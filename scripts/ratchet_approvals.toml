@@ -8,10 +8,3 @@
 # `--enforce` fails on a malformed entry and on a stale one: an entry whose key the tree already counts at `head`
 # accepts no rise, so the pull request that reaches the count removes its entry and the table holds only pending
 # approvals.
-
-[[approved]]
-key = "ruff:SLF001@src"
-head = 1481
-pr = 8060
-decision = ["#8005"]
-reason = "#8060 reads the private inherited attribute bindings of a base model in one more place; the owner chose one more private access over a new public method or attribute (owner decision, 2026-12-14)"
