@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "format": "json",
+  "kind": "search-options",
+  "content": "--set-default-enum-member\n  category: Field Customization\n  Deprecated: --set-default-enum-member is deprecated. Use --deserialize-default-values\n  enum instead.\n  pyproject.toml: set-default-enum-member\n  preset standard: since 20260619; 20261208 sets nothing\n  preset practical: since 20260619; 20261208 sets nothing\n  recommender: not set by its rules (compat): Deprecated; use --deserialize-default-values enum.",
+  "query": "--set-default-enum-member",
+  "items": [
+    {
+      "name": "--set-default-enum-member",
+      "flags": [
+        "--set-default-enum-member"
+      ],
+      "dest": "set_default_enum_member",
+      "category": "Field Customization",
+      "description": "Deprecated: --set-default-enum-member is deprecated. Use --deserialize-default-values enum instead.",
+      "choices": null,
+      "nargs": 0,
+      "default": null,
+      "required": false,
+      "metavar": null,
+      "type": null,
+      "action": "StoreTrueAction",
+      "deprecated": true,
+      "deprecated_message": "--set-default-enum-member is deprecated. Use --deserialize-default-values enum instead.",
+      "group": null,
+      "pyproject_key": "set-default-enum-member",
+      "relations": [],
+      "presets": [
+        {
+          "kind": "standard",
+          "first": "20260619",
+          "newest": "20261208",
+          "groups": []
+        },
+        {
+          "kind": "practical",
+          "first": "20260619",
+          "newest": "20261208",
+          "groups": []
+        }
+      ],
+      "recommender": {
+        "decision": "not-set-by-rules",
+        "rules": [],
+        "category": "compat",
+        "reason": "Deprecated; use --deserialize-default-values enum."
+      }
+    }
+  ]
+}

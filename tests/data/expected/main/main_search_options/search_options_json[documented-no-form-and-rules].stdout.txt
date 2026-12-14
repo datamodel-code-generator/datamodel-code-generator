@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "format": "json",
+  "kind": "search-options",
+  "content": "--treat-dot-as-module, --no-treat-dot-as-module\n  category: Template Customization\n  Treat dotted schema names as module paths, creating nested directory structures (e.g.,\n  'foo.bar.Model' becomes 'foo/bar.py'). Use --no-treat-dot-as-module to keep dots in\n  names as underscores for single-file output.\n  pyproject.toml: treat-dot-as-module\n  recommender: set by rules dotted-keys.flat-when-namespaces-cycle when the schema matches",
+  "query": "--no-treat-dot-as-module",
+  "items": [
+    {
+      "name": "--treat-dot-as-module",
+      "flags": [
+        "--treat-dot-as-module",
+        "--no-treat-dot-as-module"
+      ],
+      "dest": "treat_dot_as_module",
+      "category": "Template Customization",
+      "description": "Treat dotted schema names as module paths, creating nested directory structures (e.g., 'foo.bar.Model' becomes 'foo/bar.py'). Use --no-treat-dot-as-module to keep dots in names as underscores for single-file output.",
+      "choices": null,
+      "nargs": 0,
+      "default": null,
+      "required": false,
+      "metavar": null,
+      "type": null,
+      "action": "BooleanOptionalAction",
+      "deprecated": false,
+      "deprecated_message": null,
+      "group": null,
+      "pyproject_key": "treat-dot-as-module",
+      "relations": [],
+      "presets": [],
+      "recommender": {
+        "decision": "rules",
+        "rules": [
+          "dotted-keys.flat-when-namespaces-cycle"
+        ],
+        "category": null,
+        "reason": null
+      }
+    }
+  ]
+}

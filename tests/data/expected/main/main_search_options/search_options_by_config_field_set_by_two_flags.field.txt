@@ -1,0 +1,26 @@
+--formatters
+  category: Template Customization
+  Formatters (current default: black, isort; future default: builtin). For Ruff
+  projects, use --formatters ruff-check ruff-format (install with pip install
+  'datamodel-code-generator[ruff]'). Use --formatters builtin when no external formatter
+  is used or generation speed takes priority. Keep --formatters black isort to preserve
+  existing formatting. Presets dated 20260909 or later include builtin; explicit
+  formatters override presets. The future builtin default reduces installation
+  dependencies and version constraints. Black/isort remain required today; declare
+  [black,isort] extras for their later optional installation. Review custom-template
+  output with builtin. Details:
+  https://datamodel-code-generator.koxudaxi.dev/formatter-behavior/
+  choices: builtin, black, isort, ruff-check, ruff-format
+  pyproject.toml: formatters
+  preset standard: since 20260909; 20261208 sets [builtin]
+  preset practical: since 20260909; 20261208 sets [builtin]
+  recommender: not set by its rules (formatting): Use the formatter of the project; presets dated 20260909 or later select builtin.
+
+--no-formatters
+  category: Template Customization
+  Select no formatter, not even the default or a preset's formatters;
+  --custom-formatters still run.
+  pyproject.toml: formatters
+  preset standard: since 20260909; 20261208 sets [builtin]
+  preset practical: since 20260909; 20261208 sets [builtin]
+  recommender: not set by its rules (formatting): Use the formatter of the project; presets dated 20260909 or later select builtin.

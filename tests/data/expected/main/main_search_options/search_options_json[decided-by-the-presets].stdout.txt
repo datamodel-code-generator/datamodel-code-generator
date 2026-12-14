@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "format": "json",
+  "kind": "search-options",
+  "content": "--collapse-shared-parent-wrappers, --no-collapse-shared-parent-wrappers\n  category: Model Customization\n  Under --collapse-root-models-name-strategy parent, make every model that references a\n  wrapper reference the inner model that takes its name, as its first model does;\n  without it, where --field-type-collision-strategy rename-type can rename the wrapper\n  apart from the inner model in their module, the later models keep the wrapper\n  pyproject.toml: collapse-shared-parent-wrappers\n  preset standard: since 20261027; 20261208 sets True\n  preset practical: since 20261027; 20261208 sets True\n  recommender: no registry entry; the dated preset it starts from decides it",
+  "query": "--collapse-shared-parent-wrappers",
+  "items": [
+    {
+      "name": "--collapse-shared-parent-wrappers",
+      "flags": [
+        "--collapse-shared-parent-wrappers",
+        "--no-collapse-shared-parent-wrappers"
+      ],
+      "dest": "collapse_shared_parent_wrappers",
+      "category": "Model Customization",
+      "description": "Under --collapse-root-models-name-strategy parent, make every model that references a wrapper reference the inner model that takes its name, as its first model does; without it, where --field-type-collision-strategy rename-type can rename the wrapper apart from the inner model in their module, the later models keep the wrapper",
+      "choices": null,
+      "nargs": 0,
+      "default": null,
+      "required": false,
+      "metavar": null,
+      "type": null,
+      "action": "BooleanOptionalAction",
+      "deprecated": false,
+      "deprecated_message": null,
+      "group": "root-model",
+      "pyproject_key": "collapse-shared-parent-wrappers",
+      "relations": [],
+      "presets": [
+        {
+          "kind": "standard",
+          "first": "20261027",
+          "newest": "20261208",
+          "groups": [
+            {
+              "title": "Shared parent wrappers collapsed",
+              "value": true,
+              "output_model_types": [],
+              "input_file_types": [],
+              "python_strenum": false
+            }
+          ]
+        },
+        {
+          "kind": "practical",
+          "first": "20261027",
+          "newest": "20261208",
+          "groups": [
+            {
+              "title": "Shared parent wrappers collapsed",
+              "value": true,
+              "output_model_types": [],
+              "input_file_types": [],
+              "python_strenum": false
+            }
+          ]
+        }
+      ],
+      "recommender": {
+        "decision": "preset",
+        "rules": [],
+        "category": null,
+        "reason": null
+      }
+    }
+  ]
+}

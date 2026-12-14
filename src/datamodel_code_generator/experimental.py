@@ -31,6 +31,7 @@ ExperimentalFeatureId = Literal[
     "cli-option.install-skill",
     "cli-option.recommend-options",
     "cli-option.schema-validator-type",
+    "cli-option.search-options",
     "cli-option.untrusted-input",
     "cli-option.use-missing-sentinel",
     "cli-option.use-type-alias",
@@ -296,6 +297,21 @@ EXPERIMENTAL_FEATURES: dict[ExperimentalFeatureId, ExperimentalFeature] = {
         note=(
             "The only currently implemented backend is 'pydantic-v2', which preserves the existing generated "
             "Pydantic v2 validator behavior."
+        ),
+    ),
+    "cli-option.search-options": ExperimentalFeature(
+        id="cli-option.search-options",
+        kind="cli-option",
+        target="--search-options and its search-options JSON payload",
+        message=(
+            "The option search is experimental; how a query matches and the preset and recommender keys of its "
+            "items may change."
+        ),
+        since_version="0.112.0",
+        note=(
+            "One word that starts with a dash finds only the option of that flag; one word that names an option or a "
+            "config field finds that option; other words find the options whose flags, config field, category, "
+            "group, help or choices hold all of them."
         ),
     ),
     "cli-option.untrusted-input": ExperimentalFeature(
