@@ -29,5 +29,5 @@ match = "^\\[(constraints|type)\\] (bytes_union_pattern:Model:(token|id|names)|b
 input = ["tests/data/jsonschema/field_constraint_sites"]
 backends = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass"]
 options = "*"
-aspects = ["warning"]
-match = "^\\[warning\\] removed builtins\\.UserWarning: Pydantic does not take pattern on Blob1 \\| None; Model\\.blob "
+aspects = ["message", "warning"]
+match = "^\\[(warning\\] removed builtins\\.UserWarning: Pydantic does not take pattern on Blob1 \\| None; Model\\.blob |message\\] (added|removed) first attempt: .*Modular references require an output directory, not a file)"
