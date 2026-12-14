@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+from enum import Enum
 from typing import TypeAlias
 
 from msgspec import UNSET, Struct, UnsetType
@@ -15,6 +16,22 @@ class Pet(Struct):
 NullablePet: TypeAlias = Pet | None
 
 
+class Kind(Enum):
+    cat = 'cat'
+
+
+class Cat(Struct, tag_field='kind', tag='cat'):
+    lives: int | UnsetType = UNSET
+
+
+class Kind1(Enum):
+    dog = 'dog'
+
+
+class Dog(Struct, tag_field='kind', tag='dog'):
+    bark: str | UnsetType = UNSET
+
+
 class Holder(Struct):
     names: list[str]
     label: str
@@ -23,3 +40,9 @@ class Holder(Struct):
     mapped: dict[str, list[str]] | UnsetType = UNSET
     first: NullablePet | UnsetType = UNSET
     second: NullablePet | UnsetType = UNSET
+    animal: Cat | Dog | UnsetType = UNSET
+    animal_reversed: Dog | Cat | UnsetType = UNSET
+    either: Cat | Dog | UnsetType = UNSET
+    animals: list[Cat | Dog] | UnsetType = UNSET
+    inline_animals: list[Cat | Dog] | UnsetType = UNSET
+    inline_animals_reversed: list[Dog | Cat] | UnsetType = UNSET

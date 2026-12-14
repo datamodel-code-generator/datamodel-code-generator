@@ -10,7 +10,13 @@ import pydantic
 import pytest
 
 from tests.conftest import assert_output
-from tests.main.conftest import DATA_PATH, OPEN_API_DATA_PATH, _generated_model, run_main_and_assert
+from tests.main.conftest import (
+    DATA_PATH,
+    EXPERIMENTAL_MISSING_IMPORT_WARNING,
+    OPEN_API_DATA_PATH,
+    _generated_model,
+    run_main_and_assert,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -54,6 +60,21 @@ def test_collapse_nullable_roots(output_file: Path, output_model_type: str, opti
     gives the model a nullable root names, whether its first holder or, under the parent strategy, a later holder
     takes that model. Every non-null valid payload decodes and every invalid one is rejected under every option set.
     """
+    _assert_payload_verdicts(output_file, output_model_type, OPTION_SETS[option_set])
+
+
+@EXPERIMENTAL_MISSING_IMPORT_WARNING
+def test_collapse_nullable_roots_with_missing_sentinel(output_file: Path) -> None:
+    """Keep the null of a nullable root where collapse inlines it, beside the missing sentinel (#8027).
+
+    A nullable discriminated or plain `oneOf` root, in either member order, keeps its null in a field, an array item
+    and an inline item under both options, and the sentinel only marks the optional fields.
+    """
+    _assert_payload_verdicts(output_file, "pydantic_v2.BaseModel", (*OPTION_SETS["keep"], "--use-missing-sentinel"))
+
+
+def _assert_payload_verdicts(output_file: Path, output_model_type: str, option_args: tuple[str, ...]) -> None:
+    """Generate the document and store what the model accepts of each payload."""
     run_main_and_assert(
         input_path=INPUT,
         output_path=output_file,
@@ -61,7 +82,7 @@ def test_collapse_nullable_roots(output_file: Path, output_model_type: str, opti
         extra_args=[
             *("--output-model-type", output_model_type, "--collapse-root-models"),
             *("--formatters", "builtin", "--disable-timestamp"),
-            *OPTION_SETS[option_set],
+            *option_args,
         ],
     )
     payloads = json.loads(PAYLOADS.read_text())

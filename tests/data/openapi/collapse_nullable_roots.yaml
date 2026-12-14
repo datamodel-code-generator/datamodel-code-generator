@@ -23,6 +23,47 @@ components:
     NullablePet:
       $ref: '#/components/schemas/Pet'
       nullable: true
+    Cat:
+      type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          enum:
+            - cat
+        lives:
+          type: integer
+    Dog:
+      type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          enum:
+            - dog
+        bark:
+          type: string
+    NullableAnimal:
+      oneOf:
+        - $ref: '#/components/schemas/Cat'
+        - $ref: '#/components/schemas/Dog'
+      discriminator:
+        propertyName: kind
+      nullable: true
+    NullableAnimalReversed:
+      oneOf:
+        - $ref: '#/components/schemas/Dog'
+        - $ref: '#/components/schemas/Cat'
+      discriminator:
+        propertyName: kind
+      nullable: true
+    NullableEither:
+      oneOf:
+        - $ref: '#/components/schemas/Cat'
+        - $ref: '#/components/schemas/Dog'
+      nullable: true
     Holder:
       type: object
       required:
@@ -47,3 +88,31 @@ components:
           $ref: '#/components/schemas/NullablePet'
         second:
           $ref: '#/components/schemas/NullablePet'
+        animal:
+          $ref: '#/components/schemas/NullableAnimal'
+        animal_reversed:
+          $ref: '#/components/schemas/NullableAnimalReversed'
+        either:
+          $ref: '#/components/schemas/NullableEither'
+        animals:
+          type: array
+          items:
+            $ref: '#/components/schemas/NullableAnimal'
+        inline_animals:
+          type: array
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/Cat'
+              - $ref: '#/components/schemas/Dog'
+            discriminator:
+              propertyName: kind
+            nullable: true
+        inline_animals_reversed:
+          type: array
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/Dog'
+              - $ref: '#/components/schemas/Cat'
+            discriminator:
+              propertyName: kind
+            nullable: true
