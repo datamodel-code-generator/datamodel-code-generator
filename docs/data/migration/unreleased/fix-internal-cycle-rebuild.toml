@@ -656,3 +656,9 @@ input = ["tests/data/openapi/read_only_write_only_external_directory"]
 backends = ["pydantic_v2.BaseModel"]
 options = "*"
 aspects = ["payload-verdict", "parsed-value"]
+
+[[change.cells]]
+input = ["tests/data/jsonschema/field_named_like_type_through_alias.json"]
+backends = ["pydantic_v2.BaseModel"]
+options = "*"
+aspects = ["payload-verdict", "parsed-value"]
