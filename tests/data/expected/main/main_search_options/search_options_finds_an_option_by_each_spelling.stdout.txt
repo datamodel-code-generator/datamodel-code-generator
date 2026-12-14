@@ -1,7 +1,7 @@
 --use-annotated, --no-use-annotated
   category: Typing Customization
-  Use typing.Annotated for Field(). Also, `--field-constraints` option will be enabled.
-  Will become default for Pydantic v2 in a future version.
+  Use typing.Annotated for Field(). Also, `--field-constraints` option will be enabled. Will become
+  default for Pydantic v2 in a future version.
   pyproject.toml: use-annotated
   implies --field-constraints=True
   preset standard: since 20260619; 20261208 sets True

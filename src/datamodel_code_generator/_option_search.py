@@ -10,10 +10,10 @@ the JSON payload of its items is a command output payload of ``_structured_outpu
 
 from __future__ import annotations
 
-import textwrap
 from functools import cache
 from typing import TYPE_CHECKING
 
+from datamodel_code_generator._message_text import wrapped_lines
 from datamodel_code_generator._option_names import option_flag
 from datamodel_code_generator._option_table import OPTIONS
 from datamodel_code_generator._recommend._rules import NotRecommendedOption, load_rules
@@ -35,15 +35,14 @@ if TYPE_CHECKING:
 
     from datamodel_code_generator.preset import PresetOptionGroup
 
-WIDTH = 88
-"""The width the help of a row is wrapped at, never the terminal's, so that the text is the same everywhere."""
 INDENT = "  "
 NO_MATCH = 'No option matches "{query}".'
 
 
-def option_records(parser: ArgumentParser) -> list[OptionSearchItem]:
+@cache
+def option_records(parser: ArgumentParser) -> tuple[OptionSearchItem, ...]:
     """Return one item for each option of the parser, in the order its help lists them."""
-    return [_record(action) for action in _option_actions(parser)]
+    return tuple(_record(action) for action in _option_actions(parser))
 
 
 def _record(action: Action) -> OptionSearchItem:
@@ -183,14 +182,7 @@ def _row_lines(row: OptionSearchItem) -> list[str]:
     lines = [
         ", ".join(row.flags),
         f"{INDENT}category: {row.category}",
-        *textwrap.wrap(
-            row.description,
-            WIDTH,
-            initial_indent=INDENT,
-            subsequent_indent=INDENT,
-            break_long_words=False,
-            break_on_hyphens=False,
-        ),
+        *wrapped_lines(row.description, INDENT),
     ]
     if row.choices:
         lines.append(f"{INDENT}choices: {', '.join(_text(choice) for choice in row.choices)}")

@@ -2,7 +2,7 @@
   "version": 1,
   "format": "json",
   "kind": "search-options",
-  "content": "--client-tools\n  category: Target Generation Options\n  Add a tool table over the client's operations for agents: tools.py, whose Toolset and\n  AsyncToolset search the tools, give their JSON schemas from the models, and call them\n  with JSON arguments; mcp also adds mcp_server.py, which serves them over MCP\n  (experimental).\n  choices: functions, mcp\n  pyproject.toml: client-tools\n  requires --generate-client\n  recommender: not set by its rules (platform): Server and client generation settings; they do not change the models.",
+  "content": "--client-tools\n  category: Target Generation Options\n  Add a tool table over the client's operations for agents: tools.py, whose Toolset and AsyncToolset\n  search the tools, give their JSON schemas from the models, and call them with JSON arguments; mcp\n  also adds mcp_server.py, which serves them over MCP (experimental).\n  choices: functions, mcp\n  pyproject.toml: client-tools\n  requires --generate-client\n  recommender: not set by its rules (platform): Server and client generation settings; they do not change the models.",
   "query": "--client-tools",
   "items": [
     {

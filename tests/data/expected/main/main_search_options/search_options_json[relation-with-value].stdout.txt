@@ -2,7 +2,7 @@
   "version": 1,
   "format": "json",
   "kind": "search-options",
-  "content": "--collapse-root-models-name-strategy\n  category: Model Customization\n  Strategy for naming when collapsing root models that reference other models. 'child':\n  Keep inner model's name (default). 'parent': Use wrapper's name for inner model.\n  Requires --collapse-root-models to be set.\n  choices: child, parent\n  pyproject.toml: collapse-root-models-name-strategy\n  requires --collapse-root-models=True\n  recommender: not set by its rules (style): Which name survives --collapse-root-models; a naming preference.",
+  "content": "--collapse-root-models-name-strategy\n  category: Model Customization\n  Strategy for naming when collapsing root models that reference other models. 'child': Keep inner\n  model's name (default). 'parent': Use wrapper's name for inner model. Requires\n  --collapse-root-models to be set.\n  choices: child, parent\n  pyproject.toml: collapse-root-models-name-strategy\n  requires --collapse-root-models=True\n  recommender: not set by its rules (style): Which name survives --collapse-root-models; a naming preference.",
   "query": "--collapse-root-models-name-strategy",
   "items": [
     {

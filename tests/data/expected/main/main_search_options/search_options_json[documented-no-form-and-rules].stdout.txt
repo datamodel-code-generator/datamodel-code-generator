@@ -2,7 +2,7 @@
   "version": 1,
   "format": "json",
   "kind": "search-options",
-  "content": "--treat-dot-as-module, --no-treat-dot-as-module\n  category: Template Customization\n  Treat dotted schema names as module paths, creating nested directory structures (e.g.,\n  'foo.bar.Model' becomes 'foo/bar.py'). Use --no-treat-dot-as-module to keep dots in\n  names as underscores for single-file output.\n  pyproject.toml: treat-dot-as-module\n  recommender: set by rules dotted-keys.flat-when-namespaces-cycle when the schema matches",
+  "content": "--treat-dot-as-module, --no-treat-dot-as-module\n  category: Template Customization\n  Treat dotted schema names as module paths, creating nested directory structures (e.g.,\n  'foo.bar.Model' becomes 'foo/bar.py'). Use --no-treat-dot-as-module to keep dots in names as\n  underscores for single-file output.\n  pyproject.toml: treat-dot-as-module\n  recommender: set by rules dotted-keys.flat-when-namespaces-cycle when the schema matches",
   "query": "--no-treat-dot-as-module",
   "items": [
     {
