@@ -2,7 +2,7 @@
 id = "search-options-where"
 category = "internal"
 title = "scripts/where.py prints the preset and recommender lines of --search-options"
-refs = ["#1", "#8058"]
+refs = ["#8071", "#8058"]
 covers = [
     "where_script/where_answers[option].txt",
     "where_script/where_grammar[config-field].txt",

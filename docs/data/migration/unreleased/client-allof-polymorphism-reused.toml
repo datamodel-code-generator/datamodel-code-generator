@@ -1,0 +1,7 @@
+[[change]]
+id = "client-allof-polymorphism-reused"
+extends = "client-allof-discriminated-unions"
+refs = ["#8067"]
+covers = [
+    "api_generation/client_runtime/client_runtime[allof-polymorphism-reused].txt",
+]
