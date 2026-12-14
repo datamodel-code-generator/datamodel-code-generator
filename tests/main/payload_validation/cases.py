@@ -307,19 +307,42 @@ def _discover_cases() -> list[SchemaCase]:
     return [case for cases in by_file for case in cases if case.id not in EXCLUDED_CASES]
 
 
+def _openapi_candidate_cases() -> Iterator[SchemaCase]:
+    """Yield the case of every OpenAPI candidate of the discovered documents, those the suite skips too."""
+    for path, read in _candidate_files():
+        if read is _openapi_file_candidates and _is_openapi_document(document := _load_mapping(path)):
+            for name, schema in _iter_openapi_schema_candidates(document):
+                yield _make_openapi_case(path, document, name, schema)
+
+
 def discover_unresolved_openapi_candidates() -> list[str]:
     """Return the OpenAPI candidates whose case still holds a reference it cannot resolve, which the suite skips.
 
     The case holds the components it references; a reference to another part of the document (parameters, ``x-``
     keys, a name the component's ``$id`` scopes) or to nothing stays unresolved.
     """
-    return [
-        case.id
-        for path, read in _candidate_files()
-        if read is _openapi_file_candidates and _is_openapi_document(document := _load_mapping(path))
-        for name, schema in _iter_openapi_schema_candidates(document)
-        if _has_unresolved_internal_ref((case := _make_openapi_case(path, document, name, schema)).source_schema)
-    ]
+    return [case.id for case in _openapi_candidate_cases() if _has_unresolved_internal_ref(case.source_schema)]
+
+
+def discover_modular_skip_reasons() -> list[str]:
+    """Return the distinct reasons the suite skips an OpenAPI candidate whose case generates a package.
+
+    A case-specific reason of ``EXCLUDED_CASES`` counts as one reason, so that the list changes when a new kind of
+    skip reaches the cases of a package, not with the number of schema files.
+    """
+    return sorted({
+        reason
+        for case in _openapi_candidate_cases()
+        if case.modular
+        and (
+            reason := (
+                "a component is named like the payload class"
+                if PAYLOAD_CLASS_NAME in case.source_schema["components"]["schemas"]
+                else _schema_exclusion_reason(case.source_schema, is_openapi=True)
+                or ("the case is in EXCLUDED_CASES" if case.id in EXCLUDED_CASES else None)
+            )
+        )
+    })
 
 
 def discover_unaccounted_files(cases: list[SchemaCase]) -> list[str]:

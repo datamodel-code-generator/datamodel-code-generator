@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
-from .cases import SCHEMA_CASES, discover_unaccounted_files, discover_unresolved_openapi_candidates
+from .cases import (
+    SCHEMA_CASES,
+    discover_modular_skip_reasons,
+    discover_unaccounted_files,
+    discover_unresolved_openapi_candidates,
+)
 from .codegen import (
     PayloadAdapterError,
     PayloadRuntime,
@@ -65,6 +70,7 @@ __all__ = [
     "SchemaCase",
     "backend_acceptance_exclusion_reason",
     "backend_rejection_exclusion_reason",
+    "discover_modular_skip_reasons",
     "discover_unaccounted_files",
     "discover_unresolved_openapi_candidates",
     "generate_payload_adapter",
