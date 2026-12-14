@@ -86,6 +86,7 @@ MODELS_WITHOUT_LENGTH = pytest.mark.filterwarnings(
         ),
         ("bytes_union_pattern", ["--field-constraints", "--output-model-type", "pydantic_v2.dataclass"]),
         ("bytes_union_pattern", ["--field-constraints", "--collapse-root-models"]),
+        ("bytes_null_union_pattern", ["--field-constraints", "--output-model-type", "pydantic_v2.dataclass"]),
     ],
 )
 def test_field_constraint_sites(output_file: Path, name: str, extra_args: list[str]) -> None:
@@ -111,8 +112,10 @@ def test_field_constraint_sites(output_file: Path, name: str, extra_args: list[s
     of models (the root model of a branch and one that names itself again), is left out with a warning, as each raised
     ``TypeError`` (#6035). A pattern beside a union of a binary string and an integer or an array stays on
     the ``bytes`` member, which takes it in place, so an integer or a list raises no ``TypeError``, as
-    0.111.0 wrote it (#8037). Without ``--field-constraints``, a string length beside a union of an array and a string
-    limits the string only, at a property and at the items of an array, as 0.88.0 wrote it (#6189).
+    0.111.0 wrote it (#8037); beside a union of a binary string and a null that an optional field holds, no None
+    reaches the pattern, so it stays beside the union and checks the bytes, as 0.111.0 wrote it. Without
+    ``--field-constraints``, a string length beside a union of an array and a string limits the string only, at a
+    property and at the items of an array, as 0.88.0 wrote it (#6189).
     """
     input_path = SITES / f"{name}.json"
     run_main_and_assert(
