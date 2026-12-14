@@ -50,4 +50,6 @@ class Id(Optional):
     pass
 
 
+DifferentTea.model_rebuild()
+Tea.model_rebuild()
 Tea_1.model_rebuild()

@@ -16,3 +16,6 @@ class Warn(BaseModel):
 class Order(BaseModel):
     detail: Warn_1.Detail | None = None
     warn: Warn | None = None
+
+
+Warn.model_rebuild()

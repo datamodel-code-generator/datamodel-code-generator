@@ -39,4 +39,5 @@ type Later = list[Bag | int]
 
 
 Holder.model_rebuild()
+Link.model_rebuild()
 Bag.model_rebuild()

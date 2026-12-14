@@ -27,3 +27,6 @@ class Warn(BaseModel):
 
 class Detail(BaseModel):
     message: str | None = None
+
+
+Top.model_rebuild()

@@ -40,3 +40,7 @@ class Pet(BaseModel):
 
 class Pets(RootModel[Pet]):
     root: Pet
+
+
+Animal.model_rebuild()
+Animals.model_rebuild()

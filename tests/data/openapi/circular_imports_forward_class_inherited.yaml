@@ -1,0 +1,37 @@
+openapi: "3.0.3"
+info:
+  title: shop
+  version: "1"
+paths: {}
+components:
+  schemas:
+    orders.Order:
+      type: object
+      properties:
+        id:
+          type: string
+        customer:
+          $ref: "#/components/schemas/customers.Customer"
+    customers.Customer:
+      type: object
+      properties:
+        name:
+          type: string
+        lastOrder:
+          $ref: "#/components/schemas/orders.Order"
+    customers.Vip:
+      allOf:
+        - $ref: "#/components/schemas/customers.Customer"
+        - type: object
+          properties:
+            level:
+              type: integer
+    shipping.Order:
+      type: object
+      required:
+        - trackingNumber
+      properties:
+        trackingNumber:
+          type: string
+        customer:
+          $ref: "#/components/schemas/customers.Vip"

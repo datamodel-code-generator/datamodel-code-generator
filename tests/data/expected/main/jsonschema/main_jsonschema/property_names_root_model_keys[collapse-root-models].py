@@ -31,3 +31,6 @@ class Chain(RootModel[constr(pattern=r'^[a-z]+$', max_length=3)]):
 class Kind(Enum):
     p = 'p'
     q = 'q'
+
+
+Model.model_rebuild()

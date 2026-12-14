@@ -1,0 +1,13 @@
+[[change]]
+id = "fix-internal-cycle-rebuild-listings"
+category = "docs-text"
+title = "The CLI listings of modular output print the rebuild calls of a class another module imports"
+refs = ["#7948"]
+covers = [
+    "main_kr/custom_formatter_resolves_relative_resources_from_the_output_directory_with_ruff/",
+    "main_kr/main_modular/",
+    "main_kr/main_modular_json_no_file.stdout.txt",
+    "main_kr/main_modular_no_file.stdout.py",
+    "main_kr/output_format_json_generation_output_directory.txt",
+    "main_kr/output_format_json_generation_output_directory/",
+]

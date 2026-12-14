@@ -2180,6 +2180,98 @@ def test_main_modular_reuse_model(output_dir: Path) -> None:
         )
 
 
+_ORDER_OF_CUSTOMER = {"trackingNumber": "t", "customer": {"name": "A", "lastOrder": {"id": "o"}}}
+
+
+@pytest.mark.allow_direct_assert("whether the merged module's classes are complete after import is the fact under test")
+@pytest.mark.parametrize(
+    ("input_name", "args", "module", "model", "data"),
+    [
+        pytest.param(
+            "circular_imports_forward_class_first.yaml", (), "shipping", "Order", _ORDER_OF_CUSTOMER, id="issue"
+        ),
+        pytest.param(
+            "circular_imports_forward_class_inherited.yaml", (), "shipping", "Order", _ORDER_OF_CUSTOMER, id="inherit"
+        ),
+        pytest.param(
+            "circular_imports_forward_class_through_root.yaml",
+            ("--use-type-alias",),
+            "shipping",
+            "Order",
+            {"trackingNumber": "t", "customer": {"name": "A", "orders": [{"id": "o"}]}},
+            id="root",
+        ),
+        pytest.param(
+            "circular_imports_type_statement_cycle.yaml",
+            ("--use-type-alias", "--target-python-version", "3.14"),
+            "z",
+            "Node",
+            {"w": "w", "nodes": {"k": {"rank": {"j": {}}}}},
+            id="node",
+            marks=needs("native-deferred-annotations"),
+        ),
+    ],
+)
+def test_internal_cycle_rebuilds_forward_class(
+    output_dir: Path, input_name: str, args: tuple[str, ...], module: str, model: str, data: dict[str, object]
+) -> None:
+    """The merged module of a cycle rebuilds each class that names a class it defines later (#7948).
+
+    The cycle ``orders.Order`` <-> ``customers.Customer`` goes into ``_internal``, which writes ``Customer`` before
+    ``Order``. ``Customer`` stayed incomplete, and ``shipping.Order``, which uses it, resolved its ``lastOrder`` to
+    itself: the payload failed for a missing ``trackingNumber``. The same held for a subclass of ``Customer`` (an
+    ``allOf``) and for ``Order`` named through a root model. The ``node`` case, with ``type`` statements, pins that
+    ``b.Node``, whose ``rank`` names the alias ``Rank`` of its own value, is complete too; it does not fail by value.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / input_name,
+        output_path=output_dir,
+        input_file_type="openapi",
+        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--disable-timestamp", *args],
+        force_exec_validation=True,
+        runtime_validation_module=module,
+        runtime_validation_model_name=model,
+        runtime_validation_data=data,
+    )
+    with _generated_package_module(output_dir, "_internal") as internal:
+        assert [
+            name
+            for name, value in vars(internal).items()
+            if isinstance(value, type)
+            and issubclass(value, pydantic.BaseModel)
+            and value.__module__ == internal.__name__
+            and not value.__pydantic_complete__
+        ] == []
+
+
+@pytest.mark.allow_direct_assert("the user's class that captures the reference is the fact under test")
+def test_single_module_rebuilds_forward_class(output_file: Path) -> None:
+    """A class that names a class written after it is rebuilt in a single module too (#7948).
+
+    Pydantic completes ``Customer`` on first use from the namespace of the class that uses it, so a class of the
+    user's code named ``Order`` took the place of the generated ``Order``.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "circular_imports_forward_class_single_module.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--disable-timestamp", "--keep-model-order"],
+    )
+    spec = importlib.util.spec_from_file_location("single_module_forward_class", output_file)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    class Order(pydantic.BaseModel):
+        tracking: str
+        customer: module.Customer
+
+    order = Order.model_validate({"tracking": "t", "customer": {"name": "A", "lastOrder": {"id": "o"}}})
+    assert order.customer.lastOrder is not None
+    assert order.customer.lastOrder.id == "o"
+
+
 def test_main_modular_allof_inheritance_mro_conflict(output_dir: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Reject an inconsistent method resolution order across generated modules."""
     run_main_and_assert(

@@ -90,3 +90,6 @@ class AaaServices(_JsonSchemaRuntimeValidationBase):
             'allow_unmatched': False,
         },
     )
+
+
+Compose.model_rebuild()
