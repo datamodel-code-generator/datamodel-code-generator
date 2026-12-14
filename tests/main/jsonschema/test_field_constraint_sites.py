@@ -84,6 +84,8 @@ MODELS_WITHOUT_LENGTH = pytest.mark.filterwarnings(
             "union_root_keywords",
             ["--use-annotated", "--collapse-root-models", "--collapse-constrained-root-models-as-annotated"],
         ),
+        ("bytes_union_pattern", ["--field-constraints", "--output-model-type", "pydantic_v2.dataclass"]),
+        ("bytes_union_pattern", ["--field-constraints", "--collapse-root-models"]),
     ],
 )
 def test_field_constraint_sites(output_file: Path, name: str, extra_args: list[str]) -> None:
@@ -107,7 +109,9 @@ def test_field_constraint_sites(output_file: Path, name: str, extra_args: list[s
     the field keeps today's output, whose ``TypeError`` for the other members stays; the payloads of those fields use
     the members that keep the check. A keyword that no member's value takes, all of them instances
     of models (the root model of a branch and one that names itself again), is left out with a warning, as each raised
-    ``TypeError`` (#6035). Without ``--field-constraints``, a string length beside a union of an array and a string
+    ``TypeError`` (#6035). A pattern beside a union of a binary string and an integer or an array stays on
+    the ``bytes`` member, which takes it in place, so an integer or a list raises no ``TypeError``, as
+    0.111.0 wrote it (#8037). Without ``--field-constraints``, a string length beside a union of an array and a string
     limits the string only, at a property and at the items of an array, as 0.88.0 wrote it (#6189).
     """
     input_path = SITES / f"{name}.json"

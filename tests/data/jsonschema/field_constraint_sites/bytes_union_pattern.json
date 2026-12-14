@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model",
+  "type": "object",
+  "$defs": {
+    "Token": {"pattern": "^a+$", "anyOf": [{"type": "string", "format": "binary"}, {"type": "integer"}]},
+    "Id": {"pattern": "^a+$", "anyOf": [{"type": "integer"}, {"type": "string", "format": "binary"}]},
+    "Names": {"pattern": "^a+$", "anyOf": [{"type": "array", "items": {"type": "string"}}, {"type": "string", "format": "binary"}]}
+  },
+  "properties": {
+    "token": {"$ref": "#/$defs/Token"},
+    "id": {"$ref": "#/$defs/Id"},
+    "names": {"$ref": "#/$defs/Names"}
+  }
+}
