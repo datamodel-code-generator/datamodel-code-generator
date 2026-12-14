@@ -19046,3 +19046,22 @@ def test_main_openapi_bool_before_float_nullable_nested(options: tuple[str, ...]
         ],
         force_exec_validation=True,
     )
+
+
+def test_main_openapi_nested_object_default_runtime_imports(output_file: Path) -> None:
+    """Import the module of an object default two objects deep with a date-time at the bottom (#8084)."""
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "nested_object_default_runtime_imports.yaml",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--strict-types",
+            "datetime",
+            "--formatters",
+            "builtin",
+            "--disable-timestamp",
+        ],
+        force_exec_validation=True,
+    )

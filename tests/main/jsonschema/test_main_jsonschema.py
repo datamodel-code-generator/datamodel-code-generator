@@ -44918,3 +44918,26 @@ def test_main_jsonschema_singular_words_kept_by_inflect_7_6(output_file: Path, e
             "builtin",
         ],
     )
+
+
+@pytest.mark.parametrize(
+    "shape",
+    ["object_in_object", "list_of_objects_in_object", "sibling_objects"],
+)
+def test_main_jsonschema_nested_object_default_runtime_imports(shape: str, output_file: Path) -> None:
+    """Import the module of an object default holding objects, with a date-time at the bottom (#8084)."""
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / f"nested_object_default_runtime_imports_{shape}.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--strict-types",
+            "datetime",
+            "--formatters",
+            "builtin",
+            "--disable-timestamp",
+        ],
+        force_exec_validation=True,
+    )
