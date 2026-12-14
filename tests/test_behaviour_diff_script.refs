@@ -362,6 +362,7 @@ unknown_option	behaviour_diff_script/opt_in_reason[unknown_option].txt
 [test_place]
 base_skip_beside_an_entry	behaviour_diff_script/place[base_skip_beside_an_entry].txt
 base_skip_of_cells_that_do_not_run	behaviour_diff_script/place[base_skip_of_cells_that_do_not_run].txt	= behaviour_diff_script/place[no_entries].txt
+base_skip_of_cells_that_only_report	behaviour_diff_script/place[base_skip_of_cells_that_only_report].txt
 entries_sharing_a_cell	behaviour_diff_script/place[entries_sharing_a_cell].txt
 entry_of_one_backend	behaviour_diff_script/place[entry_of_one_backend].txt
 entry_of_two_inputs	behaviour_diff_script/place[entry_of_two_inputs].txt

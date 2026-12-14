@@ -1163,11 +1163,14 @@ def place(
     allowlist: Allowlist,
     version: str,
     selectors: Sequence[CellSelector] = (),
+    *,
+    reported: Sequence[Cell] = (),
 ) -> Placement:
     """Return the nodes of a run whose verdict counts these cells (`in_verdict`), of every shard.
 
     A cell in `opt_ins` runs nowhere (the release lacks one of its options): it has that result. A `[[base_skip]]`
-    entry is used where it skips the release `version` on a cell that runs, as `run_cell` skips it.
+    entry is used where it skips the release `version` on a cell that runs, as `run_cell` skips it, `reported` cells
+    included: the cells that run but only report (`report_families`), which no selector or `[[accepted]]` entry judges.
     """
     ordered = sorted(cells, key=cell_key)
     return Placement(
@@ -1181,7 +1184,7 @@ def place(
         },
         frozenset(
             skip
-            for cell in cells
+            for cell in [*cells, *reported]
             if cell not in opt_ins and (skip := allowlist.skip_for(cell.label, version)) is not None
         ),
         opt_ins,
@@ -2954,7 +2957,8 @@ def gate_main(ns: argparse.Namespace) -> int:
     }
     selectors = [selector for *_, selector in plan.selectors()] if plan is not None else []
     judged = [cell for cell in cells if in_verdict(gate, cell)]
-    run = place(judged, opt_ins, gate.allowlist, ns.base, selectors)
+    reported = [cell for cell in cells if not in_verdict(gate, cell)]
+    run = place(judged, opt_ins, gate.allowlist, ns.base, selectors, reported=reported)
     cells = [cell for cell in cells if Placement.shard(cell, ns.shard_total) == ns.shard_index]
     runnable = [cell for cell in cells if cell not in opt_ins]
     pool = ThreadPoolExecutor(ns.j)

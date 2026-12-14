@@ -846,6 +846,13 @@ PLACE_CASES = {
         (),
         (),
     ),
+    "base_skip_of_cells_that_only_report": (
+        [{**PLACE_ENTRY, "input": "tests/data/d.json"}],
+        [{**BASE_SKIP_ENTRY, "input": "tests/data/d.json"}],
+        (),
+        (),
+        ("tests/data/d.json",),
+    ),
     "base_skip_of_cells_that_do_not_run": (
         [],
         [{**BASE_SKIP_ENTRY, "input": "tests/data/d.json"}],
@@ -870,12 +877,20 @@ def test_place(case: str) -> None:
     """Each cell runs in the shard of its own key; an entry or a selector is judged in the shard of its first cell.
 
     One that covers no cell is judged in shard 1. A cell the release lacks an option of covers as in the unsharded run,
-    but a `[[base_skip]]` entry is used only by a cell that runs.
+    but a `[[base_skip]]` entry is used only by a cell that runs; a cell that only reports uses it but covers nothing.
     """
-    entries, skips, selectors, opt_in = PLACE_CASES[case]
+    entries, skips, selectors, opt_in = PLACE_CASES[case][:4]
+    reported = next(iter(PLACE_CASES[case][4:]), ())
     opt_ins = {cell: behaviour_diff.opt_in_result(cell, "--x", {}) for cell in PLACE_CELLS if cell.label in opt_in}
     allowlist = Allowlist("0.86.0", entries, skips)
-    run = behaviour_diff.place(PLACE_CELLS, opt_ins, allowlist, "0.86.0", selectors)
+    run = behaviour_diff.place(
+        [cell for cell in PLACE_CELLS if cell.label not in reported],
+        opt_ins,
+        allowlist,
+        "0.86.0",
+        selectors,
+        reported=[cell for cell in PLACE_CELLS if cell.label in reported],
+    )
 
     def nodes(placed: dict[int, behaviour_diff.Node]) -> dict[int, dict[str, object]]:
         return {
