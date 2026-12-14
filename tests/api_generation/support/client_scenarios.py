@@ -131,7 +131,9 @@ from tests.api_generation.scenarios.client_tools import (
     tools,
 )
 from tests.api_generation.scenarios.client_unions import (
+    allof_nested_sites,
     allof_shapes,
+    allof_sites,
     allof_things,
     copied_unions,
     enum_tag_bodies,
@@ -879,6 +881,7 @@ BACKENDS: Final = (
 ALL_BUT_MSGSPEC: Final = BACKENDS[:-1]
 STRUCTURAL: Final = BACKENDS[2:]
 _ALLOF_BACKENDS: Final = ("pydantic_v2.BaseModel", "dataclasses.dataclass", "typing.TypedDict")
+_ALLOF_SITE_BACKENDS: Final = ("dataclasses.dataclass", "typing.TypedDict")
 _PYDANTIC_DOCS: Final = re.compile(r"errors\.pydantic\.dev/[0-9.]+/")
 _VALIDATION_ERRORS: Final = re.compile(r"(?P<count>\d+) validation errors for [^\n]+\n")
 _VALIDATION_ERROR: Final = re.compile(
@@ -1128,6 +1131,9 @@ SCENARIOS: Final[dict[str, tuple[str, tuple[str, ...], Callable[[ModuleType, lis
     "allof-nullable-discriminator": ("allof-nullable-discriminator", _ALLOF_BACKENDS, allof_shapes),
     "allof-nullable-discriminator-collapsed": ("allof-nullable-discriminator-collapsed", _ALLOF_BACKENDS, allof_shapes),
     "allof-expanded-discriminator": ("allof-expanded-discriminator", _ALLOF_BACKENDS, allof_things),
+    "allof-nested-unions": ("allof-nested-unions", _ALLOF_SITE_BACKENDS, allof_nested_sites),
+    "allof-alias-members": ("allof-alias-members", _ALLOF_SITE_BACKENDS, allof_sites),
+    "allof-read-through": ("allof-read-through", _ALLOF_SITE_BACKENDS, allof_sites),
 }
 
 

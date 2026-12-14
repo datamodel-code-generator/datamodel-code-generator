@@ -7438,5 +7438,62 @@
     "model": {
       "distribute_allof_over_unions": true
     }
+  },
+  "allof-nested-unions": {
+    "input": "allof-nested-unions.yaml",
+    "backends": [
+      "dataclasses.dataclass",
+      "typing.TypedDict"
+    ],
+    "modules": [
+      [
+        "client",
+        "_generated",
+        "model_bindings.py"
+      ],
+      [
+        "models.py"
+      ]
+    ]
+  },
+  "allof-alias-members": {
+    "input": "allof-alias-members.yaml",
+    "backends": [
+      "dataclasses.dataclass",
+      "typing.TypedDict"
+    ],
+    "modules": [
+      [
+        "client",
+        "_generated",
+        "model_bindings.py"
+      ],
+      [
+        "models.py"
+      ]
+    ],
+    "model": {
+      "intersect_combined_schema_keywords": true
+    }
+  },
+  "allof-read-through": {
+    "input": "allof-read-through.yaml",
+    "backends": [
+      "dataclasses.dataclass",
+      "typing.TypedDict"
+    ],
+    "modules": [
+      [
+        "client",
+        "_generated",
+        "model_bindings.py"
+      ],
+      [
+        "models.py"
+      ]
+    ],
+    "model": {
+      "distribute_allof_over_unions": true
+    }
   }
 }
