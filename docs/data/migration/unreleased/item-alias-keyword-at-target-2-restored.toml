@@ -1,0 +1,21 @@
+[[change]]
+id = "item-alias-keyword-at-target-2-restored"
+category = "default-fix"
+title = "At --target-pydantic-version 2 an array item alias beside a $ref to another alias keeps its keyword as in 0.111.0"
+summary = "With `--use-type-alias` and `--target-pydantic-version 2`, the alias of an array item that adds a keyword beside `allOf: [$ref]` to another alias is written as in 0.111.0 again (`StampModel = TypeAliasType(\"StampModel\", Annotated[Stamp, Field(..., max_length=40)])`, or the same `type` statement under `--target-python-version 3.12`), so the module imports on Pydantic 2.8 and 2.9 again: Pydantic before 2.10 builds an alias of another alias only through the validator such a keyword wraps around it. This covers the two cases that leave the keyword out at other targets: a type that takes no such keyword, like a date-time (`constraint-keywords-a-field-type-cannot-take`), and a type that admits null, like a nullable URL (`url-alias-site-keywords-restored`). As in 0.111.0, a non-empty list of such items still raises `TypeError`. The warnings stay as they were, and no output changes at an unset target or at 2.10 and newer."
+refs = ["#8059", "#7991", "#8034"]
+decision = ["#8059"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+covers = [
+    "main/jsonschema/field_constraint_sites/item_site_keyword_at_target_2_keeps_the_released_form[aliases-fc].py",
+    "main/jsonschema/field_constraint_sites/item_site_keyword_at_target_2_keeps_the_released_form[aliases-ua].py",
+    "main/jsonschema/field_constraint_sites/item_site_keyword_at_target_2_keeps_the_released_form[stamp-fc].py",
+    "main/jsonschema/field_constraint_sites/item_site_keyword_at_target_2_keeps_the_released_form[stamp-ua].py",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_dataclass_j~7b696e7e.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_jsonschema_~9d20872c.txt",
+    "main/payload_validation/generated_models_decide_value_neighbours_like_the_schema[pydantic_v2_schema_vali~b9925d52.txt",
+    "main/payload_validation/generated_pydantic_v2_model_accepts_schema_derived_payloads[jsonschema_field_con~482d40a2.errors.txt",
+    "main/payload_validation/generated_pydantic_v2_model_dumps_schema_valid_payloads[jsonschema_field_constra~ff0b706d.errors.txt",
+]

@@ -3392,8 +3392,12 @@ def constrain_fields_by_their_reference_sites(parser: ModulesHost, run: ModulesR
     output, and the field is generated without the others, with the warning; ``--keep-string-keywords-beside-formats``
     writes the format as a ``str``, which takes them. Beside an alias whose value holds null (``DataModel.holds_null``
     of an alias on the way, final once every module is processed) the field keeps only the keywords of the type table,
-    as 0.111.0's ``Annotated[Alias, Field(max_length=...)]`` raised ``TypeError`` on a null value. A field whose type
-    names a class keeps its output, as does a type that ``--type-overrides`` replaced, whose constraints left with it.
+    as 0.111.0's ``Annotated[Alias, Field(max_length=...)]`` raised ``TypeError`` on a null value. Below the target
+    where Pydantic builds an alias of an alias (``pydantic.model_type_alias``, 2.10), the body of a ``TypeAliasType`` or
+    ``type`` statement alias that names another alias keeps the constraints the parse gave it, nullable or not, as
+    0.111.0 wrote them: Pydantic applies such a keyword with a validator that wraps the named alias, and before 2.10
+    only that wrapper lets it build the alias. A field whose type names a class keeps its output, as does a type that
+    ``--type-overrides`` replaced, whose constraints left with it.
 
     Where a ``Field()`` call is a constructor default (``REQUIRED_ASSIGNMENT_COUNTS_AS_CONSTRUCTOR_DEFAULT``, a Pydantic
     dataclass), a field that writes no call takes them in ``Annotated`` metadata, as ``--use-annotated`` writes them,
@@ -3441,9 +3445,12 @@ def constrain_fields_by_their_reference_sites(parser: ModulesHost, run: ModulesR
                     own = type(own).model_validate({
                         key: value for key, value in own.set_values().items() if key not in untaken
                     })
+                written = field.constraints if _alias_body_keeps_parsed_constraints(parser, model, alias) else own
                 builder.set_field_constraints(
                     field,
-                    ConstraintsBase.merge_constraints(own, constraints_class.model_validate(taken)) if taken else own,
+                    ConstraintsBase.merge_constraints(written, constraints_class.model_validate(taken))
+                    if taken
+                    else written,
                 )
                 if in_annotated:
                     builder.write_field_call_in_annotated(field)
@@ -3457,6 +3464,21 @@ def constrain_fields_by_their_reference_sites(parser: ModulesHost, run: ModulesR
                             value_type, version, number_values=True, target_model_version=minimum
                         ),
                     )
+
+
+def _alias_body_keeps_parsed_constraints(parser: ModulesHost, model: DataModel, alias: object) -> bool:
+    """Return whether the alias ``model``, whose value names the alias ``alias``, keeps the constraints of the parse.
+
+    Below the target where Pydantic builds an alias of an alias (``pydantic.model_type_alias``), it builds a
+    ``TypeAliasType`` or ``type`` statement that names another alias only through the validator a keyword wraps
+    around it, as 0.111.0 wrote it; an alias written as an evaluated ``TypeAlias`` is no such alias.
+    """
+    return (
+        isinstance(model, TypeAliasBase)
+        and not model.writes_evaluated_alias
+        and isinstance(alias, TypeAliasBase)
+        and not pydantic_target_meets("pydantic.model_type_alias", parser.target_pydantic_version)
+    )
 
 
 def _reused_value(data_type: DataType) -> DataType:
