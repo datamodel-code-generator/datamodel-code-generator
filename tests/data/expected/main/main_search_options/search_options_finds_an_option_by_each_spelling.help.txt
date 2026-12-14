@@ -1,0 +1,4 @@
+-h, --help
+  category: General Options
+  show this help message and exit
+  recommender: not set by its rules (command): Prints help and exits.

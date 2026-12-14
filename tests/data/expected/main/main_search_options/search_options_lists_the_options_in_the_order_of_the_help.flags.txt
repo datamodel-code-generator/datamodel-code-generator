@@ -1,0 +1,13 @@
+--allow-private-network, --no-allow-private-network
+--allow-remote-refs, --no-allow-remote-refs
+--formatters
+--http-backend
+--http-headers
+--http-ignore-tls
+--http-local-ref-path
+--http-query-parameters
+--http-timeout
+--read-ids-with-empty-fragment, --no-read-ids-with-empty-fragment
+--url
+--use-status-code-in-response-name
+--generate-client

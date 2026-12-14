@@ -14,7 +14,7 @@ from datamodel_code_generator._recommend_vocabulary import (  # noqa: TC001 - py
     OptionValue,
     RecommendMode,
 )
-from datamodel_code_generator.prompt import PromptPayload, _Envelope, _Payload
+from datamodel_code_generator.prompt import OptionMetadataPayload, PromptPayload, _Envelope, _Payload
 
 if TYPE_CHECKING:
     from pydantic.json_schema import JsonDict
@@ -136,6 +136,7 @@ CommandOutputKind: TypeAlias = Literal[
     "cli-command",
     "deprecations",
     "experimental",
+    "search-options",
 ]
 
 
@@ -211,6 +212,64 @@ class ExperimentalOutputPayload(_Envelope):
     kind: Literal["experimental"]
     content: str
     items: list[ExperimentalItemPayload]
+
+
+class OptionRelationItem(_Payload):
+    """A documented relation of an option to another: from which of its flags, of what kind, with value and when."""
+
+    flag: str
+    kind: Literal["implies", "requires", "conflicts"]
+    option: str
+    value: OptionValue | None
+    when: OptionValue | None
+    message: str | None
+
+
+class PresetGroupItem(_Payload):
+    """An option group of a dated preset that sets the option's field: the value and the outputs it applies to."""
+
+    title: str
+    value: OptionValue
+    output_model_types: list[str]
+    input_file_types: list[str]
+    python_strenum: bool
+
+
+class PresetParticipation(_Payload):
+    """The presets of one kind that set the field: the first date, the newest date and its groups that set it."""
+
+    kind: str
+    first: str
+    newest: str
+    groups: list[PresetGroupItem]
+
+
+class RecommenderDecision(_Payload):
+    """What the recommender's registry says of the field: the rules that set it, why none does, or no entry."""
+
+    decision: Literal["rules", "not-set-by-rules", "preset"]
+    rules: list[str]
+    category: str | None
+    reason: str | None
+
+
+class OptionSearchItem(OptionMetadataPayload):
+    """One option that ``--search-options`` finds: the prompt's metadata of the option, with what the search adds."""
+
+    group: str | None
+    pyproject_key: str | None
+    relations: list[OptionRelationItem]
+    presets: list[PresetParticipation]
+    recommender: RecommenderDecision
+
+
+class OptionSearchOutputPayload(_Envelope):
+    """Structured JSON payload emitted by --search-options (experimental)."""
+
+    kind: Literal["search-options"]
+    content: str
+    query: str
+    items: list[OptionSearchItem]
 
 
 class CheckDifferencePayload(_Payload):
@@ -470,7 +529,11 @@ class RecommendOptionsPayload(_Envelope):
 
 
 CommandOutputPayload: TypeAlias = (
-    PyprojectConfigOutputPayload | CliCommandOutputPayload | DeprecationsOutputPayload | ExperimentalOutputPayload
+    PyprojectConfigOutputPayload
+    | CliCommandOutputPayload
+    | DeprecationsOutputPayload
+    | ExperimentalOutputPayload
+    | OptionSearchOutputPayload
 )
 StructuredOutputPayload: TypeAlias = Annotated[
     GenerationPayload
@@ -478,6 +541,7 @@ StructuredOutputPayload: TypeAlias = Annotated[
     | CliCommandOutputPayload
     | DeprecationsOutputPayload
     | ExperimentalOutputPayload
+    | OptionSearchOutputPayload
     | CheckOutputPayload
     | BatchOutputPayload
     | PromptPayload
@@ -490,6 +554,7 @@ _COMMAND_OUTPUT_PAYLOADS: dict[CommandOutputKind, type[CommandOutputPayload]] = 
     "cli-command": CliCommandOutputPayload,
     "deprecations": DeprecationsOutputPayload,
     "experimental": ExperimentalOutputPayload,
+    "search-options": OptionSearchOutputPayload,
 }
 _STRUCTURED_OUTPUT_ADAPTER = TypeAdapter(StructuredOutputPayload)
 

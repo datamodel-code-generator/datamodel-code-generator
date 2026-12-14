@@ -1,0 +1,10 @@
+--client-tools
+  category: Target Generation Options
+  Add a tool table over the client's operations for agents: tools.py, whose Toolset and AsyncToolset
+  search the tools, give their JSON schemas from the models, and call them with JSON arguments; mcp
+  also adds mcp_server.py, which serves them over MCP (experimental).
+  choices: functions, mcp
+  pyproject.toml: client-tools
+  requires --generate-client
+    `--client-tools` requires `--generate-client httpx2`.
+  recommender: not set by its rules (platform): Server and client generation settings; they do not change the models.
