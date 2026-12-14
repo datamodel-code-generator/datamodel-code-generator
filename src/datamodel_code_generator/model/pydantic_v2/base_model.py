@@ -96,6 +96,7 @@ from datamodel_code_generator.model.base import (
     _model_written,
     _ModelKeys,
     _overrides_runtime_validation_helper,
+    _RuntimeBuild,
     _uses_original_template_loader,
     _written_name,
     get_effective_fields,
@@ -886,6 +887,13 @@ class DataModelField(_PydanticBaseDataModelField):
     can_have_extra_keys: ClassVar[bool] = False
     _PYDANTIC_EXTRA_FIELD_NAME: ClassVar[str] = "__pydantic_extra__"
     _PYDANTIC_EXTRA_PLAIN_ANNOTATION_KEY: ClassVar[str] = "pydantic_extra_plain_annotation"
+
+    @override
+    def runtime_build(self) -> _RuntimeBuild | None:
+        """Return the build of a default Pydantic validates (``validate_default``), read as Pydantic's input."""
+        if self.extras.get("validate_default") is True and not self.has_default_factory:
+            return _RuntimeBuild(self.data_type, "validation-input")
+        return None
 
     @override
     def _pydantic_constructs(self) -> tuple[PydanticConstruct, ...]:

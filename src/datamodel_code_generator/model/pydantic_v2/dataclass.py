@@ -31,6 +31,8 @@ from datamodel_code_generator.model.base import (
     _NestedModelFactory,
     _order_refusals,
     _reference_names_model,
+    _unbuilt_default,
+    _ValueFactory,
     get_effective_fields,
 )
 from datamodel_code_generator.model.dataclass import _DataclassReuseMixin
@@ -597,10 +599,17 @@ class DataModelField(DataModelFieldV2):
 
     @override
     def _call_default_factory(self, args: _FieldArguments) -> Kwarg | None:
-        """Use dataclass-safe factories for mutable schema defaults."""
+        """Use dataclass-safe factories for mutable defaults, cast to the field's type where a build is withdrawn.
+
+        A default whose build ``build_default_values`` withdrew (``_unbuilt_default``) holds JSON objects where the type
+        names models; its factory casts the value (``_ValueFactory.cast_to``) and the field imports ``cast``
+        (``_default_cast``).
+        """
         if (factory := super()._call_default_factory(args)) is not None or requires_value(self):
             return factory
         match self.default:
+            case list() | dict() | set() as default if _unbuilt_default(self):
+                return Kwarg("default_factory", _ValueFactory(default, cast_to=self), _MUTABLE_DEFAULT_FACTORY)
             case list() | dict() | set() as default:
                 return Kwarg(
                     "default_factory",

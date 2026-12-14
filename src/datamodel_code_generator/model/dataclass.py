@@ -6,7 +6,7 @@ Generates Python dataclasses using the @dataclass decorator.
 from __future__ import annotations
 
 import re
-from typing import TYPE_CHECKING, Any, ClassVar, Final, Literal, Optional, TypeAlias, cast
+from typing import TYPE_CHECKING, Any, ClassVar, Final, Literal, Optional, cast
 
 from typing_extensions import final, override
 
@@ -18,9 +18,8 @@ from datamodel_code_generator._format_types import (
     PythonVersion,
     PythonVersionMin,
 )
-from datamodel_code_generator._graph import reach
 from datamodel_code_generator._records import record
-from datamodel_code_generator._reference_graph import EdgeKind, GraphSnapshot, GroupGraph, walk_graph
+from datamodel_code_generator._reference_graph import EdgeKind, GraphSnapshot, walk_graph
 from datamodel_code_generator.model import DataModel, DataModelFieldBase, _rebuild_model_with_datamodel_namespace
 from datamodel_code_generator.model._constraints import Constraints  # noqa: TC001 # needed for pydantic
 from datamodel_code_generator.model._decisions.assignment import (
@@ -61,7 +60,6 @@ from datamodel_code_generator.model.base import (
     _built_sources,
     _BuiltModel,
     _classify_field_assignment,
-    _default_parts,
     _default_state,
     _DefaultConstruction,
     _DefaultWalker,
@@ -92,10 +90,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator.model._render_plan import Omitted
     from datamodel_code_generator.reference import Reference
     from datamodel_code_generator.types import DataType, StrictTypes
-
-
-_ConstructionState: TypeAlias = "tuple[DataModel, frozenset[int]]"
-"""A model as one call builds it: the model and the ``id`` of each field the call sets."""
 
 
 def has_field_assignment(field: DataModelFieldBase) -> bool:
@@ -343,46 +337,6 @@ class _DataclassConstruction(_DefaultConstruction):
                     yield from (built for built in _built_sources(value) if isinstance(built, DataClass))
 
         return isinstance(model, DataClass) and _has_recursive_nested_mapping_default(model, materialized)
-
-    @override
-    def endless_writes(self, holders: Iterable[DataModel], written: Mapping[int, object]) -> frozenset[int]:
-        """Return the ``id`` of each field whose written default lies on a cycle of construction states.
-
-        A state is a dataclass with the fields its call sets. Its ``__init__`` runs the factory of every other field,
-        of an ``init=False`` field too, and so builds the state of each ``_BuiltModel`` the field's written value holds
-        (``written``, by field ``id``), at any depth. A walk from each of ``holders`` with no field set takes the
-        states; a field whose state and one it builds are of one component builds its state again without end. A call
-        that sets the field that would close the cycle builds another state, which ends. It reads what the renderer
-        writes: a required field's default is not written (``requires_value``: unless ``--use-default`` keeps it), so
-        it builds nothing, and a class whose decorator writes ``init=False`` (``written_dataclass_arguments``: with
-        ``--keep-false-dataclass-arguments``) generates no ``__init__``, so building it runs no factory.
-        """
-        built: dict[_ConstructionState, tuple[tuple[int, _ConstructionState], ...]] = {}
-
-        def visit(state: _ConstructionState) -> list[_ConstructionState]:
-            model, given = state
-            initialized = get_effective_fields(model) if model.written_dataclass_arguments.get("init", True) else ()
-            built[state] = edges = tuple(
-                (id(field), (part.model, frozenset(id(argument) for argument, _ in part.arguments)))
-                for field in initialized
-                if id(field) not in given
-                and not requires_value(field)
-                and (value := written.get(id(field))) is not None
-                for part in _default_parts(value)
-                if isinstance(part, _BuiltModel)
-            )
-            return [target for _, target in edges]
-
-        reach([(holder, frozenset()) for holder in holders], visit)
-        order = {state: index for index, state in enumerate(built)}
-        graph = GroupGraph({order[state]: {order[target] for _, target in edges} for state, edges in built.items()})
-        component_of = {state: index for index, component in enumerate(graph.components()) for state in component}
-        return frozenset(
-            field
-            for state, edges in built.items()
-            for field, target in edges
-            if component_of[order[target]] == component_of[order[state]]
-        )
 
 
 def _built_items(value: _ArrayValue, items: list[object], *, as_tuple: bool) -> object:
