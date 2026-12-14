@@ -2,7 +2,7 @@
   "version": 1,
   "format": "json",
   "kind": "search-options",
-  "content": "--server-include-request, --no-server-include-request\n  category: Target Generation Options\n  Pass the Starlette Request to every service method (experimental).\n  pyproject.toml: server-include-request\n  requires --generate-server\n  requires --generate-server (from --no-server-include-request)\n  recommender: not set by its rules (platform): Server and client generation settings; they do not change the models.",
+  "content": "--server-include-request, --no-server-include-request\n  category: Target Generation Options\n  Pass the Starlette Request to every service method (experimental).\n  pyproject.toml: server-include-request\n  requires --generate-server\n    `--server-include-request` requires `--generate-server fastapi`.\n  requires --generate-server (from --no-server-include-request)\n    `--no-server-include-request` requires `--generate-server fastapi`.\n  recommender: not set by its rules (platform): Server and client generation settings; they do not change the models.",
   "query": "--server-include-request",
   "items": [
     {

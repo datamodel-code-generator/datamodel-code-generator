@@ -42,10 +42,14 @@ class SortingHelpFormatter(RawDescriptionHelpFormatter):
             return ", ".join(action.option_strings)
         return super()._format_action_invocation(action)
 
+    @staticmethod
+    def in_help_order(actions: Iterable[Action]) -> list[Action]:
+        """Return the actions of one section of the help as it lists them: sorted by option strings."""
+        return sorted(actions, key=attrgetter("option_strings"))
+
     def add_arguments(self, actions: Iterable[Action]) -> None:
         """Add arguments sorted by option strings."""
-        actions = sorted(actions, key=attrgetter("option_strings"))
-        super().add_arguments(actions)
+        super().add_arguments(self.in_help_order(actions))
 
     def start_section(self, heading: str | None) -> None:
         """Start a section with optional colored heading."""

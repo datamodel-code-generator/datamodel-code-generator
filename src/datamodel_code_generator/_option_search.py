@@ -25,7 +25,8 @@ from datamodel_code_generator._structured_output import (
     PresetParticipation,
     RecommenderDecision,
 )
-from datamodel_code_generator.cli_options import CLI_OPTION_META, OPTION_RELATION_KINDS, _option_actions
+from datamodel_code_generator.arguments import SortingHelpFormatter
+from datamodel_code_generator.cli_options import CLI_OPTION_META, OPTION_RELATION_KINDS
 from datamodel_code_generator.preset import _preset_date, get_preset_infos
 from datamodel_code_generator.prompt import _option_metadata, _serialize_value
 
@@ -41,8 +42,16 @@ NO_MATCH = 'No option matches "{query}".'
 
 @cache
 def option_records(parser: ArgumentParser) -> tuple[OptionSearchItem, ...]:
-    """Return one item for each option of the parser, in the order its help lists them."""
-    return tuple(_record(action) for action in _option_actions(parser))
+    """Return one item for each option of the parser, in the order its help lists them.
+
+    The help lists the options of each section sorted by their option strings, the sections in the order of the parser.
+    """
+    return tuple(
+        _record(action)
+        for section in parser._action_groups  # noqa: SLF001
+        for action in SortingHelpFormatter.in_help_order(section._group_actions)  # noqa: SLF001
+        if action.option_strings
+    )
 
 
 def _record(action: Action) -> OptionSearchItem:
@@ -188,14 +197,20 @@ def _row_lines(row: OptionSearchItem) -> list[str]:
         lines.append(f"{INDENT}choices: {', '.join(_text(choice) for choice in row.choices)}")
     if row.pyproject_key is not None:
         lines.append(f"{INDENT}pyproject.toml: {row.pyproject_key}")
-    lines += [f"{INDENT}{_relation_text(row, relation)}" for relation in row.relations]
+    for relation in row.relations:
+        lines += _relation_lines(row, relation)
     return [*lines, *(f"{INDENT}{line}" for line in label_lines(row))]
 
 
-def _relation_text(row: OptionSearchItem, relation: OptionRelationItem) -> str:
+def _relation_lines(row: OptionSearchItem, relation: OptionRelationItem) -> list[str]:
+    """Return the lines of a relation: it, the value of its flag it holds for, then the message that explains it."""
     value = "" if relation.value is None else f"={_text(relation.value)}"
     source = "" if relation.flag == row.name else f" (from {relation.flag})"
-    return f"{relation.kind} {relation.option}{value}{source}"
+    when = "" if relation.when is None else f" when {relation.flag}={_text(relation.when)}"
+    return [
+        f"{INDENT}{relation.kind} {relation.option}{value}{source}{when}",
+        *(wrapped_lines(relation.message, INDENT * 2) if relation.message else ()),
+    ]
 
 
 def label_lines(item: OptionSearchItem) -> list[str]:

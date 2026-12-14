@@ -20,9 +20,14 @@ documented-no-form-and-rules	main/main_search_options/search_options_json[docume
 python-preset-group	main/main_search_options/search_options_json[python-preset-group].stdout.txt
 relation-from-the-no-form	main/main_search_options/search_options_json[relation-from-the-no-form].stdout.txt
 relation-with-value	main/main_search_options/search_options_json[relation-with-value].stdout.txt
+[test_search_options_lists_the_options_in_the_order_of_the_help]
+	main/main_search_options/search_options_lists_the_options_in_the_order_of_the_help.flags.txt
 [test_search_options_no_match]
 json	main/main_search_options/search_options_no_match[json].stdout.txt
 misspelled-flag	main/main_search_options/search_options_no_match[misspelled-flag].stdout.txt
 text	main/main_search_options/search_options_no_match[text].stdout.txt
 [test_search_options_reads_no_project]
 	main/main_search_options/search_options_reads_no_project.stdout.txt
+[test_search_options_text_names_the_condition_of_a_relation]
+	main/main_search_options/search_options_text_names_the_condition_of_a_relation.message.txt
+	main/main_search_options/search_options_text_names_the_condition_of_a_relation.when.txt

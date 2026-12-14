@@ -42,6 +42,21 @@ def test_search_options_by_words(output_format: list[str], capsys: pytest.Captur
     )
 
 
+def test_search_options_text_names_the_condition_of_a_relation(capsys: pytest.CaptureFixture[str]) -> None:
+    """A relation that holds for one value of its flag says so, and the message that explains it follows."""
+    run_main_with_args(["--search-options=--output-model-type"])
+    assert_output(capsys.readouterr().out, name="when")
+    run_main_with_args(["--search-options=--use-missing-sentinel"])
+    assert_output(capsys.readouterr().out, name="message")
+
+
+def test_search_options_lists_the_options_in_the_order_of_the_help(capsys: pytest.CaptureFixture[str]) -> None:
+    """The help sorts the options of each section by their option strings; the search lists the options so."""
+    run_main_with_args(["--search-options", "http"])
+    blocks = capsys.readouterr().out.split("\n\n")
+    assert_output("\n".join(block.partition("\n")[0] for block in blocks), name="flags")
+
+
 @pytest.mark.parametrize(
     "flag",
     [

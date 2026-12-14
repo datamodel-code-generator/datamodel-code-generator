@@ -30,7 +30,9 @@ date that set it, with their values) and `recommender` (`decision` is `rules` wi
 it). `--output-format-json-schema structured-output` describes the payload.
 
 The search runs before generation and before `pyproject.toml` is read, so input and generation options beside it are
-ignored, as are `--list-deprecations` and `--list-experimental`. `--recommend-options` cannot be used with it.
+ignored, as are `--list-deprecations` and `--list-experimental`. `--recommend-options` cannot be used with it. A
+command that prints and exits before it runs instead, and nothing is searched: `--install-skill`, `--version`,
+`--output-format-json-schema`, `--generate-pyproject-config` and `--generate-prompt`.
 
 !!! tip "Usage"
 

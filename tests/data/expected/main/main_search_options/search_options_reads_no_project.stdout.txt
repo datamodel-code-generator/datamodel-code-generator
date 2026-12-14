@@ -6,4 +6,5 @@
   choices: functions, mcp
   pyproject.toml: client-tools
   requires --generate-client
+    `--client-tools` requires `--generate-client httpx2`.
   recommender: not set by its rules (platform): Server and client generation settings; they do not change the models.
