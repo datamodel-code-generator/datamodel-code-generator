@@ -93,7 +93,8 @@ models.
     [Root Models and Type Aliases](root-model-and-type-alias.md#api-scope-references).
 
 Adding other scopes alongside `api` does not repeat schema generation. `--openapi-include-paths` filters root paths and their reachable
-callbacks; webhooks and standalone components retain their declarations.
+callbacks; webhooks and standalone components retain their declarations. `--openapi-include-schemas` keeps only the
+component schemas it names and what they reach.
 
 Use standard JSON Pointer escaping in references: `~1` represents a slash in a key and
 `~0` represents a tilde. API scope rejects malformed or ambiguous pointer spellings.

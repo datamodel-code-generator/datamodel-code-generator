@@ -525,6 +525,7 @@ def _define_format_parser_configs(name: str) -> type[ParserConfig]:
         skip_path_extension_keys: bool = False
         use_enum_field_as_literal_in_operations: bool = False
         openapi_include_paths: list[str] | None = None
+        openapi_include_schemas: list[str] | None = None
         openapi_include_info_version: bool = False
         openapi_as_definitions: Sequence[OpenAPIAsDefinitions] = ()
         openapi_version: OpenAPIVersion | None = None
@@ -540,6 +541,7 @@ def _define_format_parser_configs(name: str) -> type[ParserConfig]:
         skip_path_extension_keys: bool = False
         use_enum_field_as_literal_in_operations: bool = False
         openapi_include_paths: list[str] | None = None
+        openapi_include_schemas: list[str] | None = None
         openapi_include_info_version: bool = False
         openapi_as_definitions: Sequence[OpenAPIAsDefinitions] = ()
         openapi_version: OpenAPIVersion | None = None

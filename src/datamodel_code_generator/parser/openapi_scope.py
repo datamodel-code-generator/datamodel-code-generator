@@ -480,7 +480,7 @@ class ApiOpenAPIParser(OpenAPIParser):
         self._collect_discriminator_schemas()
         components = _mapping(specification.get("components", {}), [*path_parts, "#/components"])
         schemas = _mapping(components.get("schemas", {}), ["#/components/schemas"])
-        for key in schemas:
+        for key in self._selected_components(schemas, [*path_parts, "#/components", "schemas"]):
             if (declaration := self._declared(schemas).child(key)) in self._processed_declarations:
                 continue
             self._parse_raw_member(key, schemas, key, [*path_parts, "#/components", "schemas", key])

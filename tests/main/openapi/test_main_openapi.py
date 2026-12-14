@@ -14963,6 +14963,122 @@ def test_main_openapi_include_paths_match_case_and_slash_on_every_os(output_file
     )
 
 
+INCLUDE_SCHEMAS_INPUT = OPEN_API_DATA_PATH / "include_schemas" / "api.yaml"
+
+
+@pytest.mark.cli_doc(
+    options=["--openapi-include-schemas"],
+    option_description="""Filter OpenAPI component schemas to include in model generation.
+
+The `--openapi-include-schemas` flag keeps only the component schemas whose names match, with the schemas they
+reference.""",
+    input_schema="openapi/include_schemas/api.yaml",
+    cli_args=[
+        "--openapi-scopes",
+        "schemas",
+        "paths",
+        "--openapi-include-paths",
+        "*/some_path",
+        "--openapi-include-schemas",
+        "AdditionalSchemaNotInPath",
+    ],
+    golden_output="openapi/main_openapi/include_schemas.py",
+)
+def test_main_openapi_include_schemas(output_file: Path) -> None:
+    """Filter OpenAPI component schemas to include in model generation.
+
+    The `--openapi-include-schemas` flag keeps only the component schemas whose names match, with the schemas they
+    reference. Beside `--openapi-include-paths` it adds schemas that no selected path uses, such as webhook payloads,
+    without generating every component schema. A name is the key under `components/schemas`, matched with `*` and `?`
+    as in `--openapi-include-paths`; letter case counts. The schemas of a document another file references are all
+    generated, as with `--openapi-include-paths`. Selecting a discriminator parent does not select its `allOf`
+    subtypes: name them too (`'Animal' 'Dog'`, or `'Pet*'`). Only OpenAPI: it filters the `schemas` scope (the
+    default) and the `api` scope.
+    """
+    run_main_and_assert(
+        input_path=INCLUDE_SCHEMAS_INPUT,
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[
+            "--openapi-scopes",
+            "schemas",
+            "paths",
+            "--openapi-include-paths",
+            "*/some_path",
+            "--openapi-include-schemas",
+            "AdditionalSchemaNotInPath",
+        ],
+    )
+
+
+def test_main_openapi_include_schemas_from_pyproject(output_file: Path, tmp_path: Path) -> None:
+    """Read ``openapi-include-schemas`` from pyproject.toml as the command line option."""
+    with chdir(tmp_path):
+        run_main_and_assert(
+            input_path=INCLUDE_SCHEMAS_INPUT,
+            output_path=output_file,
+            input_file_type="openapi",
+            copy_files=[(DATA_PATH / "config" / "pyproject_openapi_include_schemas.toml", tmp_path / "pyproject.toml")],
+        )
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        pytest.param(["--openapi-include-schemas", "AdditionalSchemaNotInPath"], id="alone"),
+        pytest.param(["--openapi-include-schemas", "*NotInPath"], id="glob"),
+        pytest.param(["--openapi-include-schemas", "Pet", "Dep*"], id="two-patterns"),
+        pytest.param(
+            [
+                "--openapi-scopes",
+                "schemas",
+                "paths",
+                "--openapi-include-paths",
+                "*/some_path",
+                "--openapi-include-schemas",
+                "additionalschemanotinpath",
+            ],
+            id="case",
+        ),
+        pytest.param(
+            ["--openapi-scopes", "schemas", "paths", "--openapi-include-schemas", "AdditionalSchemaNotInPath"],
+            id="schemas-paths",
+        ),
+        pytest.param(
+            ["--openapi-scopes", "schemas", "api", "--openapi-include-schemas", "AdditionalSchemaNotInPath"],
+            id="api-scope",
+        ),
+        pytest.param(["--openapi-include-schemas", "Animal"], id="discriminator-parent"),
+    ],
+)
+def test_main_openapi_include_schemas_selects(output_file: Path, args: list[str]) -> None:
+    """Generate the component schemas ``--openapi-include-schemas`` selects and what they reference, by their keys.
+
+    Under the default scopes only those schemas are generated; beside the paths or api scope the operations' schemas
+    too. Letter case counts on every OS, and a discriminator parent is generated without its ``allOf`` subtypes.
+    """
+    run_main_and_assert(
+        input_path=INCLUDE_SCHEMAS_INPUT,
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[*args, "--output-model-type", "pydantic_v2.BaseModel", "--disable-timestamp"],
+        force_exec_validation=True,
+    )
+
+
+def test_main_openapi_include_schemas_selects_nothing(capsys: pytest.CaptureFixture, output_file: Path) -> None:
+    """End with "Models not found" when ``--openapi-include-schemas`` selects no schema, as include-paths does."""
+    run_main_and_assert(
+        input_path=INCLUDE_SCHEMAS_INPUT,
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=["--openapi-include-schemas", "NoSuch"],
+        expected_exit=Exit.ERROR,
+        capsys=capsys,
+        expected_stderr_contains="Models not found in the input data",
+    )
+
+
 @pytest.mark.parametrize(
     "scope_args",
     [
@@ -15019,8 +15135,12 @@ def test_main_openapi_paths_parameters_object_is_a_path_item(output_file: Path) 
     )
 
 
-def test_main_openapi_include_paths_warning_without_paths_scope() -> None:
-    """Warn when --openapi-include-paths used without paths scope."""
+@pytest.mark.parametrize(
+    ("scope", "other_scope", "pattern"),
+    [pytest.param("paths", "schemas", "/pets*", id="paths"), pytest.param("schemas", "paths", "Pet", id="schemas")],
+)
+def test_main_openapi_include_option_warning_without_its_scope(scope: str, other_scope: str, pattern: str) -> None:
+    """Warn when ``--openapi-include-paths`` or ``--openapi-include-schemas`` is used without its scope."""
     import warnings
 
     from datamodel_code_generator.__main__ import main
@@ -15033,11 +15153,11 @@ def test_main_openapi_include_paths_warning_without_paths_scope() -> None:
             "--input-file-type",
             "openapi",
             "--openapi-scopes",
-            "schemas",
-            "--openapi-include-paths",
-            "/pets*",
+            other_scope,
+            f"--openapi-include-{scope}",
+            pattern,
         ])
-        assert_warnings_contain(w, "--openapi-include-paths has no effect without --openapi-scopes paths")
+        assert_warnings_contain(w, f"--openapi-include-{scope} has no effect without --openapi-scopes {scope}")
 
 
 def test_main_openapi_deprecated_field(output_file: Path) -> None:

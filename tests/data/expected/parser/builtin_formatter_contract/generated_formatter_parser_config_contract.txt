@@ -268,6 +268,7 @@ reviewed-safe name_converted_payloads_by_message
 reviewed-safe openapi_as_definitions
 reviewed-safe openapi_include_info_version
 reviewed-safe openapi_include_paths
+reviewed-safe openapi_include_schemas
 reviewed-safe openapi_scopes
 reviewed-safe openapi_version
 reviewed-safe skip_path_extension_keys

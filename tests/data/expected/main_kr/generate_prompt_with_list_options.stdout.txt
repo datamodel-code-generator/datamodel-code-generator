@@ -414,6 +414,7 @@
 - `--openapi-as-definitions`: Give OpenAPI paths bodies or ref components the models their definitions get.
 - `--openapi-include-info-version`: Emit OpenAPI info.version as a generated constant.
 - `--openapi-include-paths`: Filter OpenAPI paths to include in model generation.
+- `--openapi-include-schemas`: Filter OpenAPI component schemas to include in model generation.
 - `--openapi-scopes`: Specify OpenAPI scopes to generate (schemas, paths, parameters).
 - `--read-only-write-only-model-type`: Generate separate request and response models for readOnly/writeOnly fields.
 - `--skip-path-extension-keys`: Skip the `x-` keys of `paths` in the `paths` scope, as the `api` scope does.
@@ -2385,6 +2386,13 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         Use wildcards: '*' matches any chars, '?' matches
                         single char. Example: '/users/*' '/products'. Requires
                         '--openapi-scopes' to include 'paths'.
+  --openapi-include-schemas PATTERN [PATTERN ...]
+                        Include only the component schemas whose names match
+                        fnmatch patterns, with the schemas they reference. Use
+                        wildcards: '*' matches any chars, '?' matches single
+                        char. Example: 'User' 'Order*'. Requires '--openapi-
+                        scopes' to include 'schemas' (the default) or 'api'
+                        (Only OpenAPI).
   --openapi-scopes {schemas,paths,tags,parameters,webhooks,requestbodies,api} [{schemas,paths,tags,parameters,webhooks,requestbodies,api} ...]
                         Scopes of OpenAPI model generation (default: schemas)
   --read-only-write-only-model-type {request-response,all}
@@ -2662,6 +2670,7 @@ Recommend a final CLI command for the user's schema and target runtime. Include:
 
 - `--use-annotated` also enables `--field-constraints`; prefer it for constrained Pydantic v2 fields.
 - `--openapi-include-paths` only has an effect when `--openapi-scopes paths` is included.
+- `--openapi-include-schemas` only has an effect when `--openapi-scopes schemas` (the default) or `api` is included.
 - `--strict-types` requires one or more values: `str`, `int`, `float`, `bool`, `bytes`, `datetime`, `date`, or `time`.
 - `--use-specialized-enum` requires `--target-python-version >= 3.11`.
 - `--output-format json` is supported for generation, `--generate-prompt`, `--recommend-options`, `--check`, and `--diff-against`; not for `--watch`.

@@ -40,6 +40,7 @@ from datamodel_code_generator._openapi_paths import (
     OPERATION_METHODS,
     PathKeyRow,
     holds_path_item,
+    name_selected,
     path_item_operations,
     path_key_row,
     path_selected,
@@ -1031,12 +1032,14 @@ def _count_names(counts: Counter[str], walker: _Walker, keys: AbstractSet[str]) 
     return shared
 
 
-def _walk_components(walker: _Walker, components: Mapping[str, Any], roots: Iterable[str] | None) -> dict[str, Any]:
-    """Walk the named schemas generation emits: all of them, or those the roots reference when roots are given."""
+def _walk_components(
+    walker: _Walker, components: Mapping[str, Any], roots: Iterable[str] | None, selected: Iterable[str] = ()
+) -> dict[str, Any]:
+    """Walk the named schemas generation emits: all of them, or the selected ones and those the roots reference."""
     pending = (
         sorted(components)
         if roots is None
-        else sorted({target for root in roots for target in walker.references[root]})
+        else sorted({*selected, *(target for root in roots for target in walker.references[root])})
     )
     walked: dict[str, Any] = {}
 
@@ -1054,14 +1057,16 @@ def measure_signals(
     kind: SchemaKind,
     *,
     openapi_scopes: AbstractSet[str],
-    include_paths: Sequence[str] = (),
+    include: Mapping[str, Sequence[str]],
     skip_path_extension_keys: bool = False,
 ) -> Signals:
     """Measure the naming-relevant signals of one OpenAPI, AsyncAPI, or JSON Schema document.
 
     For OpenAPI, the scopes select what is measured as generation would emit it: component schemas with the schemas
     scope (otherwise only those the operations reference), and request, response, and parameter schemas with the
-    path scopes.
+    path scopes. ``include`` holds the patterns that filter a scope by its name: those of ``--openapi-include-paths``
+    under ``paths`` and those of ``--openapi-include-schemas`` under ``schemas``, which keep only the component schemas
+    they select and those the operations reference.
     """
     whole = kind != "openapi" or bool({"schemas", "api"} & openapi_scopes)
     all_components = _components(document, kind, read=whole)
@@ -1073,7 +1078,7 @@ def measure_signals(
         operations = _scope_operations(
             document,
             openapi_scopes,
-            include_paths,
+            include.get("paths", ()),
             openapi_32=walker.dialect.openapi_32,
             skip_extension_keys=skip_path_extension_keys,
         )
@@ -1085,7 +1090,12 @@ def measure_signals(
         walker.walk_named(key, node)
     components = sorted(
         [
-            *_walk_components(walker, all_components, None if whole else [key for key, _ in extra]).items(),
+            *_walk_components(
+                walker,
+                all_components,
+                None if whole and not (kind == "openapi" and include.get("schemas")) else [key for key, _ in extra],
+                [key for key in all_components if whole and name_selected(key, include.get("schemas"))],
+            ).items(),
             *walker.converted_components,
         ],
         key=itemgetter(0),

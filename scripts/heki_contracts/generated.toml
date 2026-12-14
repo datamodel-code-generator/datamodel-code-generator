@@ -720,8 +720,8 @@ targets = ["datamodel_code_generator._openapi_objects.held_schemas", "datamodel_
 allowed-callers = ["datamodel_code_generator._openapi_objects:*", "datamodel_code_generator.parser._schema_documents:*", "datamodel_code_generator.parser._usage_sides:path_item_schema_roots{,.*}"]
 
 [[call-owners]]
-name = "home:_openapi_paths.py:effective_operation +7"
-targets = ["datamodel_code_generator._openapi_paths.effective_operation", "datamodel_code_generator._openapi_paths.effective_parameters", "datamodel_code_generator._openapi_paths.holds_path_item", "datamodel_code_generator._openapi_paths.inherited_security", "datamodel_code_generator._openapi_paths.operation_responses", "datamodel_code_generator._openapi_paths.path_item_operations", "datamodel_code_generator._openapi_paths.path_selected", "datamodel_code_generator._openapi_paths.rooted_path"]
+name = "home:_openapi_paths.py:effective_operation +8"
+targets = ["datamodel_code_generator._openapi_paths.effective_operation", "datamodel_code_generator._openapi_paths.effective_parameters", "datamodel_code_generator._openapi_paths.holds_path_item", "datamodel_code_generator._openapi_paths.inherited_security", "datamodel_code_generator._openapi_paths.name_selected", "datamodel_code_generator._openapi_paths.operation_responses", "datamodel_code_generator._openapi_paths.path_item_operations", "datamodel_code_generator._openapi_paths.path_selected", "datamodel_code_generator._openapi_paths.rooted_path"]
 allowed-callers = ["datamodel_code_generator._openapi_paths:*", "datamodel_code_generator._recommend._signals:*", "datamodel_code_generator._target_binding:*", "datamodel_code_generator.parser.openapi:*", "datamodel_code_generator.parser.openapi_scope:*"]
 
 [[call-owners]]
@@ -1681,7 +1681,7 @@ message = "the paths of the written modules are a leaf that every layer reads: i
 name = "openapi-paths-import"
 importers = ["datamodel_code_generator._openapi_paths"]
 allowed-imports = ["<stdlib>", "typing_extensions{,.*}"]
-message = "the operation fields of a path item and the paths --openapi-include-paths selects are a leaf that the parsers, the targets and the recommender read: import only the standard library and typing_extensions"
+message = "the operation fields of a path item, the paths --openapi-include-paths selects and the component schemas --openapi-include-schemas selects are a leaf that the parsers, the targets and the recommender read: import only the standard library and typing_extensions"
 
 [[import-boundaries]]
 name = "python-syntax-import"

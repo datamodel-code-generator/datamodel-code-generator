@@ -1,0 +1,80 @@
+openapi: 3.0.3
+info:
+  title: Vendor API
+  version: "1"
+servers:
+  - url: https://api.example.com
+paths:
+  /v1/some_path:
+    get:
+      operationId: getPet
+      responses:
+        "200":
+          description: The pet.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Pet"
+  /v1/other:
+    get:
+      operationId: getOther
+      responses:
+        "200":
+          description: Something no selected path uses.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Other"
+components:
+  schemas:
+    Pet:
+      type: object
+      properties:
+        category:
+          $ref: "#/components/schemas/Category"
+    Category:
+      type: object
+      properties:
+        name:
+          type: string
+    Other:
+      type: object
+      properties:
+        x:
+          type: integer
+    AdditionalSchemaNotInPath:
+      description: A webhook payload that no path references.
+      type: object
+      properties:
+        dep:
+          $ref: "#/components/schemas/Dep"
+        ext:
+          $ref: "ext.yaml#/components/schemas/Ext"
+    Dep:
+      type: object
+      properties:
+        y:
+          type: string
+    Unused:
+      type: object
+      properties:
+        z:
+          type: string
+    Animal:
+      type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+      discriminator:
+        propertyName: kind
+        mapping:
+          dog: "#/components/schemas/Dog"
+    Dog:
+      allOf:
+        - $ref: "#/components/schemas/Animal"
+        - type: object
+          properties:
+            bark:
+              type: boolean

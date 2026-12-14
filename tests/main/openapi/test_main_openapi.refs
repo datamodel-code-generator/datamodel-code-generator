@@ -1563,6 +1563,18 @@ backslash	main/openapi/main_openapi/include_paths_match_case_and_slash_on_every_
 upper-case	main/openapi/main_openapi/include_paths_match_case_and_slash_on_every_os[upper-case].py	= main/openapi/main_openapi/include_paths_match_case_and_slash_on_every_os[backslash].py
 [test_main_openapi_include_paths_without_leading_slash]
 	main/openapi/main_openapi/include_paths_without_leading_slash.py	= main/openapi/main_openapi/include_paths.py
+[test_main_openapi_include_schemas]
+	main/openapi/main_openapi/include_schemas.py
+[test_main_openapi_include_schemas_from_pyproject]
+	main/openapi/main_openapi/include_schemas_from_pyproject.py	= main/openapi/main_openapi/include_schemas.py
+[test_main_openapi_include_schemas_selects]
+alone	main/openapi/main_openapi/include_schemas_selects[alone].py
+api-scope	main/openapi/main_openapi/include_schemas_selects[api-scope].py
+case	main/openapi/main_openapi/include_schemas_selects[case].py
+discriminator-parent	main/openapi/main_openapi/include_schemas_selects[discriminator-parent].py
+glob	main/openapi/main_openapi/include_schemas_selects[glob].py	= main/openapi/main_openapi/include_schemas_selects[alone].py
+schemas-paths	main/openapi/main_openapi/include_schemas_selects[schemas-paths].py	= main/openapi/main_openapi/include_schemas_selects[api-scope].py
+two-patterns	main/openapi/main_openapi/include_schemas_selects[two-patterns].py
 [test_main_openapi_item_schema]
 	main/openapi/main_openapi/item_schema.py
 [test_main_openapi_item_schema_beside_null_schema]

@@ -1,4 +1,4 @@
-<!-- related-cli-options: --model-name-map, --infer-union-variant-names, --use-tag-as-union-variant-name, --extra-fields, --type-mappings, --output-datetime-class, --disable-future-imports, --use-subclass-enum, --use-specialized-enum, --skip-root-model, --custom-file-header, --custom-file-header-mode, --disable-timestamp, --base-class, --base-class-map, --use-single-value-enum-as-const, --allof-merge-mode, --distribute-allof-over-unions, --openapi-scopes, --openapi-include-paths -->
+<!-- related-cli-options: --model-name-map, --infer-union-variant-names, --use-tag-as-union-variant-name, --extra-fields, --type-mappings, --output-datetime-class, --disable-future-imports, --use-subclass-enum, --use-specialized-enum, --skip-root-model, --custom-file-header, --custom-file-header-mode, --disable-timestamp, --base-class, --base-class-map, --use-single-value-enum-as-const, --allof-merge-mode, --distribute-allof-over-unions, --openapi-scopes, --openapi-include-paths, --openapi-include-schemas -->
 
 # 🔁 Options That Replace Post-Processing
 
@@ -23,7 +23,7 @@ Each option is listed with the first release that has it. The examples use
 | [Replaces `BaseModel` with a project base class](#base-classes) | `--base-class`, `--base-class-map` | 0.13.0 or older, 0.48.0 |
 | [Flattens a `oneOf` of single-value enums into one enum](#single-value-enum-branches) | `--use-single-value-enum-as-const` | 0.86.0 |
 | [Flattens `allOf` or copies shared properties into union branches](#allof-merging) | `--allof-merge-mode`, `--distribute-allof-over-unions` | 0.44.0, 0.90.0 |
-| [Removes the parts of an OpenAPI document you do not use](#only-the-parts-you-use) | `--openapi-scopes`, `--openapi-include-paths` | 0.13.0 or older, 0.52.0 |
+| [Removes the parts of an OpenAPI document you do not use](#only-the-parts-you-use) | `--openapi-scopes`, `--openapi-include-paths`, `--openapi-include-schemas` | 0.13.0 or older, 0.52.0, 0.113.0 |
 
 ## Numbered class names
 
@@ -362,9 +362,21 @@ class User(BaseModel):
 ```
 
 Without the options, the same document also generates `Order` (used only by `/orders`) and `Unused`.
-`--openapi-include-paths` filters the operations only: with `--openapi-scopes schemas paths`, every component schema
-is still generated.
+
+`--openapi-include-schemas` keeps only the named component schemas of the input document and what they reference, so
+schemas that no path uses, such as webhook payloads, can be added to the selected paths without generating every
+component schema:
+
+```bash
+datamodel-codegen --input api.yaml --openapi-scopes schemas paths --openapi-include-paths '/users/*' \
+  --openapi-include-schemas UserCreatedEvent
+```
+
+A name is the key under `components/schemas`, matched with `*` and `?` as in `--openapi-include-paths`. Selecting a
+discriminator parent does not select its `allOf` subtypes: name them too. The schemas of another document that a
+selected schema references are all generated, as with `--openapi-include-paths`.
 
 See [OpenAPI Options](openapi-options.md),
-[`--openapi-scopes`](cli-reference/openapi-only-options.md#openapi-scopes) and
-[`--openapi-include-paths`](cli-reference/openapi-only-options.md#openapi-include-paths).
+[`--openapi-scopes`](cli-reference/openapi-only-options.md#openapi-scopes),
+[`--openapi-include-paths`](cli-reference/openapi-only-options.md#openapi-include-paths) and
+[`--openapi-include-schemas`](cli-reference/openapi-only-options.md#openapi-include-schemas).

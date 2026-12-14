@@ -3256,8 +3256,9 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "parameters of every path, and no `x-` extension key; row `legacy-object-extension-paths` reads such a key "
             "that holds an object as a path, row `legacy-object-parameters-path` of `--skip-path-extension-keys` only "
             "a `parameters` key), which paths `--openapi-include-paths` selects (each path and pattern with a leading "
-            "slash, by `fnmatch.fnmatch`), which entries of an operation's Responses Object are responses (its status "
-            "codes and `default`; an `x-` extension that holds no object is none, and row "
+            "slash, by `name_selected`) and which component schemas `--openapi-include-schemas` selects (the key, by "
+            "`fnmatch.fnmatchcase` in `name_selected`), which entries of an operation's Responses Object are "
+            "responses (its status codes and `default`; an `x-` extension that holds no object is none, and row "
             "`legacy-object-extension-responses` reads one that holds an object as a response), and the operation in "
             "effect: its own parameters, then those of its path item (after those of `paths`) it does not override, "
             "and the document's security requirement unless it declares its own (an empty list included), on a copy "
@@ -3274,6 +3275,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_openapi_paths.py", "holds_path_item"),
             Home("_openapi_paths.py", "operation_responses"),
             Home("_openapi_paths.py", "path_selected"),
+            Home("_openapi_paths.py", "name_selected"),
             Home("_openapi_paths.py", "rooted_path"),
             Home("_openapi_paths.py", "effective_parameters"),
             Home("_openapi_paths.py", "inherited_security"),
@@ -3282,8 +3284,8 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
         core=(
             "`_openapi_paths.py`: `PATH_ITEM_METHODS`, `OPERATION_METHODS`, `QUERY_METHOD`, `ADDITIONAL_OPERATIONS`, "
             "`FIXED_HTTP_METHODS`, `PATHS_PARAMETERS`, `path_item_operations`, `holds_path_item`, "
-            "`operation_responses`, `path_selected`, `rooted_path`, `effective_parameters`, `inherited_security`, "
-            "`effective_operation`"
+            "`operation_responses`, `path_selected`, `name_selected`, `rooted_path`, `effective_parameters`, "
+            "`inherited_security`, `effective_operation`"
         ),
         callers=(
             Caller("_recommend/_signals.py"),
