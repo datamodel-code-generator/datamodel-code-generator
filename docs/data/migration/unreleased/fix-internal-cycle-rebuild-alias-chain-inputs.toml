@@ -1,7 +1,7 @@
 [[change]]
 id = "fix-internal-cycle-rebuild-alias-chain-inputs"
 extends = "fix-internal-cycle-rebuild"
-refs = ["#7948"]
+refs = ["#7961"]
 
 [[change.cells]]
 input = [
