@@ -12,36 +12,33 @@ from pydantic.dataclasses import dataclass
 
 @dataclass
 class Base:
-    Event_1: str | None = Field('x', alias='Event')
-    Other_1: str | None = Field('x', alias='Other')
+    Event: str | None = 'x'
+    Other: str | None = 'x'
 
 
 Model: TypeAlias = "Log"
 
 
-EventRef: TypeAlias = Annotated["Event", Field(..., description='The event.')]
-
-
 @dataclass
 class Event:
     parent: EventRef | None = None
-    Other_1: str | None = Field('x', alias='Other')
+    Other: str | None = 'x'
     other: OtherRef | None = None
 
 
-OtherRef: TypeAlias = Annotated["Other", Field(..., description='The other event.')]
+EventRef: TypeAlias = Annotated[Event, Field(..., description='The event.')]
 
 
 @dataclass
 class Other:
-    Other_1: str | None = Field('x', alias='Other')
+    Other: str | None = 'x'
     back: OtherRef | None = None
 
 
+OtherRef: TypeAlias = Annotated[Other, Field(..., description='The other event.')]
+
+
 First: TypeAlias = Annotated["Second", Field(..., description='The first step.')]
-
-
-Second: TypeAlias = Annotated["Step", Field(..., description='The second step.')]
 
 
 @dataclass
@@ -49,12 +46,15 @@ class Step:
     next: First | None = None
 
 
-ItemRef: TypeAlias = Annotated["Item", Field(..., description='The item.')]
+Second: TypeAlias = Annotated[Step, Field(..., description='The second step.')]
 
 
 @dataclass
 class Item:
     parent: ItemRef | None = None
+
+
+ItemRef: TypeAlias = Annotated[Item, Field(..., description='The item.')]
 
 
 @dataclass
@@ -66,14 +66,12 @@ class Derived(Base):
 
 @dataclass
 class Log:
-    Event_1: str | None = Field(
-        'x', alias='Event', description='The kind of the last event.'
-    )
+    Event: str | None = Field('x', description='The kind of the last event.')
     last: EventRef | None = None
     events: list[EventRef] | None = None
-    Step_1: str | None = Field('x', alias='Step')
+    Step: str | None = 'x'
     first: First | None = None
-    Item_1: str | None = Field('x', alias='Item')
+    Item: str | None = 'x'
     item: ItemRef | None = None
     derived: Derived | None = None
     Twin_1: str | None = Field('x', alias='Twin')
@@ -89,7 +87,7 @@ class Twin:
 
 @dataclass
 class Note:
-    Event_1: str | None = Field(None, alias='Event')
+    Event: str | None = None
     last: EventRef | None = None
 
 
