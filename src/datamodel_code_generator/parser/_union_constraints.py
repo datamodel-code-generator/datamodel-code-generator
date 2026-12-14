@@ -135,10 +135,9 @@ def _models_none_never_reaches(facts: FinalFacts) -> frozenset[ModelKey]:
     pending_keys = [*reached, *(key for key in passes if key not in named)]
     reached.update(pending_keys)
     while pending_keys:
-        for key in passes.get(pending_keys.pop(), ()):
-            if key not in reached:
-                reached.add(key)
-                pending_keys.append(key)
+        passed = passes.get(pending_keys.pop(), set()) - reached
+        reached |= passed
+        pending_keys.extend(passed)
     return frozenset(named - reached)
 
 
