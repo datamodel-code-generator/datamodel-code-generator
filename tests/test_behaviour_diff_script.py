@@ -592,6 +592,13 @@ REPORT_CASES = {
     "pr_covered_unused": ("pr", [REPORT_ENTRY], "tests/data/a.json", "1/1"),
     "pr_covers_no_cell": ("pr", [REPORT_ENTRY], "tests/data/a.yaml", "1/1"),
     "nightly_covered_unused": ("nightly", [REPORT_ENTRY], "tests/data/a.json", "1/1"),
+    "nightly_select_covers_no_cell": (
+        "nightly",
+        [{**REPORT_ENTRY, "input": ["tests/data/b.json"]}],
+        "tests/data/a.json",
+        "1/1",
+        ["tests/data/a.json"],
+    ),
     "nightly_listed_unused": (
         "nightly",
         [{**REPORT_ENTRY, "input": ["tests/data/b.json", "tests/data/a.json"]}],
@@ -614,9 +621,9 @@ REPORT_CASES = {
 @pytest.mark.parametrize("case", sorted(REPORT_CASES))
 def test_report_stale_entries_by_tier(case: str) -> None:
     """The PR tier is a sample and judges no staleness; the full tiers do; malformed entries fail every tier."""
-    tier, entries, label, shard = REPORT_CASES[case]
+    tier, entries, label, shard = REPORT_CASES[case][:4]
     allowlist = Allowlist("0.86.0", entries)
-    cell = SimpleNamespace(label=label, backend="pydantic_v2.BaseModel")
+    cell = behaviour_diff.Cell(Path(label), label, "jsonschema", "pydantic_v2.BaseModel")
     result = SimpleNamespace(
         cell=cell, verdict=SimpleNamespace(cls="same", accepted_by=set(), notes=[]), base_skip=None
     )
@@ -635,13 +642,14 @@ def test_report_stale_entries_by_tier(case: str) -> None:
         shard=shard,
         shard_index=int(index),
         shard_total=int(total),
-        select=[],
+        select=next(iter(REPORT_CASES[case][4:]), []),
         check=True,
         json=None,
     )
+    run = behaviour_diff.place([cell], {}, allowlist, "0.86.0")
     stdout = StringIO()
     with redirect_stdout(stdout):
-        code = behaviour_diff._report([result], gate, ns)
+        code = behaviour_diff._report([result], gate, ns, behaviour_diff.ShardRun(run))
     assert_output(f"exit={code}\n{stdout.getvalue()}")
 
 
@@ -724,10 +732,11 @@ BASE_SKIP_REPORT_CASES = {
 
 @pytest.mark.parametrize("case", sorted(BASE_SKIP_REPORT_CASES))
 def test_report_base_skipped_cells_and_stale_entries(case: str) -> None:
-    """The report counts the skipped cells per entry; a whole-tier run fails an entry that covers no cell."""
+    """The report counts the skipped cells per entry; shard 1 of a whole-tier run fails an entry that covers no cell."""
     tier, shard, select, used, base = BASE_SKIP_REPORT_CASES[case]
     allowlist = Allowlist("0.86.0", [], [BASE_SKIP_ENTRY])
-    cell = SimpleNamespace(label="tests/data/a.json", backend="pydantic_v2.BaseModel", option_label="default")
+    label = "tests/data/a.json" if used else "tests/data/a.yaml"
+    cell = behaviour_diff.Cell(Path(label), label, "jsonschema", "pydantic_v2.BaseModel")
     verdict = SimpleNamespace(cls="base-skipped" if used else "same", accepted_by=set(), notes=[])
     result = SimpleNamespace(cell=cell, verdict=verdict, base_skip=0 if used else None)
     gate = SimpleNamespace(
@@ -748,67 +757,75 @@ def test_report_base_skipped_cells_and_stale_entries(case: str) -> None:
         check=True,
         json=None,
     )
+    run = behaviour_diff.place([cell], {}, allowlist, base)
     stdout = StringIO()
     with redirect_stdout(stdout):
-        code = behaviour_diff._report([result, result], gate, ns)
+        code = behaviour_diff._report([result, result], gate, ns, behaviour_diff.ShardRun(run))
     assert_output(f"exit={code}\n{stdout.getvalue()}")
 
 
+SHARDED_REPORT_LABELS = ("tests/data/a.json", "tests/data/b.json", "tests/data/c.json", "tests/data/a.yaml")
 SHARDED_REPORT_CASES = {
-    "shard_1_holds_the_entries": ("1/2", "tests/data/a.json", ["tests/data/a.json", "tests/data/a.yaml"]),
-    "shard_2_holds_the_entries": ("2/2", "tests/data/a.json", ["tests/data/a.json", "tests/data/a.yaml"]),
-    "shard_1_without_the_entries": ("1/2", "tests/data/a.yaml", ["tests/data/a.json", "tests/data/a.yaml"]),
-    "shard_1_entries_cover_no_cell": ("1/2", "tests/data/a.yaml", ["tests/data/a.yaml"]),
-    "shard_2_entries_cover_no_cell": ("2/2", "tests/data/a.yaml", ["tests/data/a.yaml"]),
+    "judging_shard_of_the_entry": ("judge", SHARDED_REPORT_LABELS),
+    "another_shard": ("other", SHARDED_REPORT_LABELS),
+    "shard_1_of_the_run": ("1", SHARDED_REPORT_LABELS),
+    "shard_1_entries_cover_no_cell": ("1", ("tests/data/a.yaml",)),
+    "shard_2_entries_cover_no_cell": ("2", ("tests/data/a.yaml",)),
 }
 
 
 @pytest.mark.parametrize("case", sorted(SHARDED_REPORT_CASES))
 def test_report_stale_entries_of_a_shard(case: str) -> None:
-    """The shard that runs the cells of an entry judges it; shard 1 also fails the entries that cover no cell."""
-    shard, label, run_labels = SHARDED_REPORT_CASES[case]
-    allowlist = Allowlist("0.86.0", [REPORT_ENTRY], [BASE_SKIP_ENTRY])
-    cell = SimpleNamespace(label=label, backend="pydantic_v2.BaseModel", option_label="default")
+    """The shard of an entry's first cell judges it, shard 1 the entries that cover no cell and every base skip.
+
+    An `[[accepted]]` entry and a `[[base_skip]]` entry cover the run's .json cells, which three shards hold; another
+    `[[base_skip]]` entry covers no cell. The shard reports its own cells (all the same on both sides).
+    """
+    which, labels = SHARDED_REPORT_CASES[case]
+    missing = {**BASE_SKIP_ENTRY, "input": "tests/data/missing.json"}
+    allowlist = Allowlist("0.86.0", [REPORT_ENTRY], [BASE_SKIP_ENTRY, missing])
+    cells = [behaviour_diff.Cell(Path(label), label, "jsonschema", "pydantic_v2.BaseModel") for label in labels]
+    run = behaviour_diff.place(cells, {}, allowlist, "0.86.0")
+    judge = run.entries[0].judge(3)
+    index = {"judge": judge, "other": judge % 3 + 1}.get(which) or int(which)
     verdict = SimpleNamespace(cls="same", accepted_by=set(), notes=[])
-    result = SimpleNamespace(cell=cell, verdict=verdict, base_skip=allowlist.skip_for(label, "0.86.0"))
-    run = behaviour_diff.place([(name, cell.backend) for name in run_labels], allowlist, "0.86.0")
-    gate = SimpleNamespace(
-        allowlist=allowlist,
-        loaded_allowlist=allowlist,
-        cache=SimpleNamespace(hits=0),
-        sides={},
-        requires_lock=threading.Lock(),
-        plan=None,
-    )
-    index, _, total = shard.partition("/")
+    results = [
+        SimpleNamespace(cell=cell, verdict=verdict, base_skip=None)
+        for cell in cells
+        if behaviour_diff.Placement.shard(cell, 3) == index
+    ]
+    gate = SimpleNamespace(allowlist=allowlist, loaded_allowlist=allowlist, plan=None)
     ns = SimpleNamespace(
         base="0.86.0",
         tier="nightly",
-        shard=shard,
-        shard_index=int(index),
-        shard_total=int(total),
+        shard=f"{index}/3",
+        shard_index=index,
+        shard_total=3,
         select=[],
         check=True,
         json=None,
     )
     stdout = StringIO()
     with redirect_stdout(stdout):
-        code = behaviour_diff._report([result], gate, ns, run)
-    assert_output(f"exit={code}\n{stdout.getvalue()}")
+        code = behaviour_diff._report(results, gate, ns, behaviour_diff.ShardRun(run))
+    assert_output(f"shard {index}/3, entry judged in shard {judge}: exit={code}\n{stdout.getvalue()}")
 
 
 PLACE_ENTRY = {"reason": "r", "decision": "#1"}
-PLACE_PAIRS = [
-    (f"tests/data/{name}", backend)
+PLACE_CELLS = [
+    behaviour_diff.Cell(Path(f"tests/data/{name}"), f"tests/data/{name}", "jsonschema", backend, options)
     for name in ("a.json", "b.json", "c.json", "d.json")
     for backend in ("pydantic_v2.BaseModel", "msgspec.Struct")
+    for options in ((), ("--use-annotated",))
 ]
 PLACE_CASES = {
-    "no_entries": ([], []),
-    "entry_of_two_inputs": ([{**PLACE_ENTRY, "input": ["tests/data/b.json", "tests/data/d.json"]}], []),
+    "no_entries": ([], [], (), ()),
+    "entry_of_two_inputs": ([{**PLACE_ENTRY, "input": ["tests/data/b.json", "tests/data/d.json"]}], [], (), ()),
     "entry_of_one_backend": (
         [{**PLACE_ENTRY, "input": "tests/data/[bd].json", "backends": ["msgspec.Struct"]}],
         [],
+        (),
+        (),
     ),
     "entries_sharing_a_cell": (
         [
@@ -817,6 +834,8 @@ PLACE_CASES = {
             {**PLACE_ENTRY, "input": "tests/data/missing.json"},
         ],
         [],
+        (),
+        (),
     ),
     "base_skip_beside_an_entry": (
         [{**PLACE_ENTRY, "input": "tests/data/c.json"}],
@@ -824,21 +843,68 @@ PLACE_CASES = {
             {**BASE_SKIP_ENTRY, "input": ["tests/data/b.json", "tests/data/c.json"]},
             {**BASE_SKIP_ENTRY, "input": "tests/data/d.json", "bases": ["0.85.0"]},
         ],
+        (),
+        (),
+    ),
+    "base_skip_of_cells_that_only_report": (
+        [{**PLACE_ENTRY, "input": "tests/data/d.json"}],
+        [{**BASE_SKIP_ENTRY, "input": "tests/data/d.json"}],
+        (),
+        (),
+        ("tests/data/d.json",),
+    ),
+    "base_skip_of_cells_that_do_not_run": (
+        [],
+        [{**BASE_SKIP_ENTRY, "input": "tests/data/d.json"}],
+        (),
+        ("tests/data/d.json",),
+    ),
+    "selectors": (
+        [],
+        [],
+        (
+            CellSelector(("tests/data/b.json",), input_file_type="jsonschema"),
+            CellSelector(("tests/data/*.json",), ("msgspec.Struct",), (("--use-annotated",),), "jsonschema"),
+            CellSelector(("tests/data/missing.json",), input_file_type="jsonschema"),
+        ),
+        ("tests/data/b.json",),
     ),
 }
 
 
 @pytest.mark.parametrize("case", sorted(PLACE_CASES))
 def test_place(case: str) -> None:
-    """The cells of entries that share a cell run in the shard of their first input; the others by their own input."""
-    entries, skips = PLACE_CASES[case]
-    run = behaviour_diff.place(PLACE_PAIRS, Allowlist("0.86.0", entries, skips), "0.86.0")
-    shards = {
-        f"{label} | {backend}": run.shard(behaviour_diff.Cell(Path(label), label, "jsonschema", backend), 3)
-        for label, backend in PLACE_PAIRS
+    """Each cell runs in the shard of its own key; an entry or a selector is judged in the shard of its first cell.
+
+    One that covers no cell is judged in shard 1. A cell the release lacks an option of covers as in the unsharded run,
+    but a `[[base_skip]]` entry is used only by a cell that runs; a cell that only reports uses it, and an entry that
+    covers one is listed under `reported`.
+    """
+    entries, skips, selectors, opt_in = PLACE_CASES[case][:4]
+    reported = next(iter(PLACE_CASES[case][4:]), ())
+    opt_ins = {cell: behaviour_diff.opt_in_result(cell, "--x", {}) for cell in PLACE_CELLS if cell.label in opt_in}
+    allowlist = Allowlist("0.86.0", entries, skips)
+    run = behaviour_diff.with_reported(
+        behaviour_diff.place(
+            [cell for cell in PLACE_CELLS if cell.label not in reported], opt_ins, allowlist, "0.86.0", selectors
+        ),
+        behaviour_diff.place([cell for cell in PLACE_CELLS if cell.label in reported], opt_ins, allowlist, "0.86.0"),
+    )
+
+    def nodes(placed: dict[int, behaviour_diff.Node]) -> dict[int, dict[str, object]]:
+        return {
+            index: {"judge": node.judge(3), "covered": [cell.run_label for cell in node.covered]}
+            for index, node in placed.items()
+        }
+
+    data = {
+        "shards": {cell.run_label: behaviour_diff.Placement.shard(cell, 3) for cell in PLACE_CELLS},
+        "entries": nodes(run.entries),
+        "selectors": nodes(run.selectors),
+        "skips": sorted(run.skips),
+        "reported": sorted(run.reported),
     }
-    data = {"anchors": {" | ".join(pair): anchor for pair, anchor in sorted(run.anchors.items())}, "shards": shards}
-    assert_output(json.dumps({**data, "entries": sorted(run.entries), "skips": sorted(run.skips)}, indent=2) + "\n")
+    assert_output(json.dumps(data, indent=2) + "\n")
 
 
 OPT_IN_CASES = {
@@ -1523,7 +1589,10 @@ def test_gate_skips_the_release_on_a_listed_input(tmp_path: Path) -> None:
 
 @needs("posix")
 def test_gate_shards_judge_the_stale_entries_of_an_unsharded_run(tmp_path: Path) -> None:
-    """The shards of a run report the stale entries the unsharded run reports, each from the shard of its cells."""
+    """The shards of a run report the stale entries the unsharded run reports, each from the shard of its first cell.
+
+    Every cell is the same on both sides, so the shard judging an entry runs its cells of the other shards (`probed`).
+    """
     allowlist = tmp_path / "allowlist.toml"
     allowlist.write_text(
         'base = "0.0.0"\n[[accepted]]\ninput = ["tests/data/jsonschema/const.json", '
@@ -1565,7 +1634,7 @@ def test_gate_shards_judge_the_stale_entries_of_an_unsharded_run(tmp_path: Path)
             ])
         lines = stdout.getvalue().splitlines()
         problems[shard] = [line for line in lines if line.startswith("allowlist:")]
-        cells = [line.partition(", cached")[0] for line in lines if line.startswith("cells:")]
+        cells = [line.partition(", cached")[0] for line in lines if line.startswith(("cells:", "probed:"))]
         outputs += [f"shard {shard}: exit={code}", *problems[shard], *cells]
     union = sorted(line for name, found in problems.items() if name != "1/1" for line in found)
     assert_output("\n".join([*outputs, f"shards == unsharded: {union == sorted(problems['1/1'])}"]) + "\n")
@@ -4812,6 +4881,71 @@ def test_cells_report(case: str, tmp_path: Path, shared_root: Path) -> None:
     _, log = cells_verdict(CELLS_CASES[case], tmp_path, shared_root)
     lines = [line for line in log.splitlines() if line.startswith(REPORT_LINES)]
     assert_output("\n".join(sorted(set(lines), key=lines.index)) + "\n")
+
+
+PLAIN_NOTE = _record("plain-note", "output-text", _cells("plain.json"))
+"""A record of a comment on every cell of `plain`."""
+SHARD_CASES = {
+    "a selector whose only differing cell another shard holds": CellsCase(
+        "pass",
+        "one msgspec option set of plain changes; the selector's first cell is in another shard",
+        _cells_src(("plain", "--keyword-only", "comment"))
+        | _record("plain-keyword-only", "output-text", _cells("plain.json", backends=["msgspec.Struct"])),
+    ),
+    "stale selectors over several shards": CellsCase(
+        "fail",
+        "two selectors of other, whose cells are all equal, beside a change of plain; one shard judges both",
+        COMMENT_PLAIN
+        | _record("plain-note", "output-text", _cells("plain.json"))
+        | _record(
+            "other-stale", "output-text", _cells("other.json"), _cells("other.json", backends=["pydantic_v2.BaseModel"])
+        ),
+    ),
+    "a stale selector of cells the release lacks an option of": CellsCase(
+        "fail",
+        "a selector of plain with an option only the head has: its cells run nowhere",
+        _cells_src(("plain", "--new-flag", "comment"), flags=(*CELLS_FLAGS, "--new-flag"))
+        | _record("flag-note", "output-text", _cells("plain.json", options=[["--new-flag"]])),
+    ),
+}
+"""Runs whose shards each judge part of the selectors of their records."""
+SHARD_PROBLEMS = ("violation:", "allowlist:", "records: entry")
+"""The lines of a gate's verdict on cells, entries and selectors."""
+
+
+@needs("posix")
+@pytest.mark.parametrize("case", sorted(SHARD_CASES))
+def test_cells_shards_report_what_the_unsharded_run_reports(case: str, tmp_path: Path, shared_root: Path) -> None:
+    """Four shards of a run give the verdict and the problems of the unsharded run.
+
+    The shard of a selector's first cell judges it, and runs the selector's cells of the other shards where none of
+    its own settles it (`probed`, the count of cells as the pool's timing leaves it): a selector whose only differing
+    cell another shard holds passes, and a stale selector fails once, with the message of the unsharded run, also
+    where its cells run nowhere (the release lacks one of their options). The problems of the records themselves are
+    printed by every shard.
+    """
+    shape = SHARD_CASES[case]
+    against = _cells_project(shape, tmp_path / "repo")[shape.against]
+    argv = [*_cells_argv(tmp_path, against, shape.tier), "-j", "2"]
+    outputs, problems, codes = [], {}, {}
+    with shared_runs(shared_root):
+        for shard in ("1/1", "1/4", "2/4", "3/4", "4/4"):
+            log = StringIO()
+            codes[shard] = _cells_exit(lambda shard=shard: behaviour_diff.main([*argv, "--shard", shard]), log)
+            lines = log.getvalue().splitlines()
+            problems[shard] = [line for line in lines if line.startswith(SHARD_PROBLEMS)]
+            probes = [re.sub(r": \d+ cells", ": N cells", line) for line in lines if line.startswith("probed:")]
+            outputs += [f"shard {shard}: exit={codes[shard]}", *problems[shard], *probes]
+    union = sorted(line for name, found in problems.items() if name != "1/1" for line in found)
+    sharded = max(code for name, code in codes.items() if name != "1/1")
+    verdict = {"pass" if code == 0 else "fail" for code in (codes["1/1"], sharded)}
+    stale = [line for line in union if " matches " in line]
+    outputs += [
+        f"shards == unsharded: {set(union) == set(problems['1/1'])}",
+        f"each stale selector in one shard: {len(stale) == len(set(stale))}",
+        f"verdict: {' / '.join(sorted(verdict))}",
+    ]
+    assert_output("\n".join(outputs) + "\n")
 
 
 @pytest.mark.allow_direct_assert(
