@@ -3755,15 +3755,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
 
         return None
 
-    def _select_inherited_distributed_shape(
-        self,
-        child: dict[str, Any],
-        distributed_fields: frozenset[str],
-        parent_types: frozenset[str],
-    ) -> dict[str, Any]:
-        """Select child keywords that apply to one inherited JSON type branch."""
-        return _inherited_schemas.select_inherited_distributed_shape(self, child, distributed_fields, parent_types)
-
     def _drop_incompatible_inherited_constraints(
         self,
         child: dict[str, Any],
@@ -7302,7 +7293,9 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """Build a shallow schema retaining only keywords valid for one union branch."""
         schema = obj.model_dump(exclude_unset=True, by_alias=True)
         distributed_fields = _inherited_schemas.get_inherited_distributed_fields(self, obj)
-        branch_schema = self._select_inherited_distributed_shape(schema, distributed_fields, frozenset({type_}))
+        branch_schema = _inherited_schemas.select_inherited_distributed_shape(
+            self, schema, distributed_fields, frozenset({type_})
+        )
         branch_schema["type"] = type_
         if obj.format is not None:
             branch_schema["format"] = obj.format
