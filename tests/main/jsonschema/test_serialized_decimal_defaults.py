@@ -496,6 +496,26 @@ def test_deserialize_decimal_defaults_respects_import_override(output_file: Path
     )
 
 
+def test_deserialize_decimal_defaults_respects_condecimal_import_override(output_file: Path) -> None:
+    """Keep the Decimal bounds of a redirected condecimal while another field's default becomes a Decimal."""
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "collapse_root_models_decimal_defaults.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            *BACKEND_GOLDEN_TARGET_ARGS,
+            "--disable-timestamp",
+            "--formatters",
+            "builtin",
+            "--deserialize-default-values",
+            "decimal",
+            "--import-overrides",
+            '{"condecimal": "pydantic.types"}',
+        ],
+        force_exec_validation=True,
+    )
+
+
 def test_deserialize_decimal_defaults_bounded_warning(output_file: Path) -> None:
     """Keep warning memory bounded and preserve importable output for many invalid defaults."""
     with warnings.catch_warnings(record=True) as recorded_warnings:
