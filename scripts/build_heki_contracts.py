@@ -52,13 +52,6 @@ guards of those records do:
   every other public method only in the decision phase.
 - ``read-owners`` (``MUT203``): each recorded dispatch table, read only by its builder and by the scopes that only ask
   it for ``typed_children`` (`scripts._decision_home_reads.typed_children_readers`).
-- ``read-owners``, ``call-owners`` and ``write-owners`` of the host rule (``MUT201``, ``MUT203``, ``MUT204``): the
-  concern modules (`in_host_scope`: where pyproject.toml turns ruff's SLF001 off) reach a private member (one leading
-  underscore, no dunder) of a class outside them, or of a Protocol inside them that is no ``*Host``, only through the
-  receiver of the method that holds the access or a value typed with a ``*Host`` Protocol declaring the member
-  (``MUT205``, ``MUT206``, ``MUT207`` report what heki cannot tie to a class). heki takes in the classes deriving from
-  a ``*Host`` too, so a project check keeps each of them named ``*Host``. heki names no member of a module
-  outside the package, so ruff's ``banned-api`` holds ``sys._getframe`` in these modules instead.
 - ``IMP101``: no new import cycle of the package, and no module joins a cycle or merges two (``[imports] cycle-edges``
   names every kind: module and class level, in a function, lazy and under ``TYPE_CHECKING``). heki reports each group of
   modules that import each other once, its modules as the target, so the baseline holds today's groups and a changed
@@ -117,7 +110,6 @@ import argparse
 import ast
 import sys
 from collections import Counter, defaultdict
-from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, NamedTuple, get_args
 
@@ -845,70 +837,6 @@ def builder_contracts(repo: Repo, records: Iterable[BuilderHome] = BUILDER_HOMES
         if held
     ]
     return contracts
-
-
-HOST_SCOPES: Final = (f"{PACKAGE}.parser", f"{PACKAGE}.parser._*", f"{PACKAGE}.model._field_imports")
-"""The concern modules, as heki module patterns (``*`` spans dots): the files the SLF001 per-file ignores of
-pyproject.toml match, every module below a ``parser/_*`` module or package (``parser/__init__.py`` too), and
-``model/_field_imports.py``."""
-
-
-def in_host_scope(path: Path) -> bool:
-    """Return whether the host contracts (and not ruff's SLF001, see pyproject.toml) own private access in a file."""
-    try:
-        relative = path.resolve().relative_to(SOURCE_ROOT).as_posix()
-    except ValueError:
-        return False
-    return any(fnmatchcase(_module(relative), pattern) for pattern in HOST_SCOPES)
-
-
-def host_contracts(repo: Repo) -> list[str]:
-    """Return the contracts of the host rule: the concern modules reach no private member of other classes.
-
-    A private member is one with a single leading underscore (dunders are Python's protocol). The concern modules
-    (`HOST_SCOPES`) read, call or write such a member only through their own receiver (``self``, ``cls``,
-    ``super()``) or a value typed with a ``*Host`` Protocol, whose declaration the member must be in (heki takes in
-    the classes deriving from one, each named ``*Host`` itself), and an access heki cannot tie to a class is reported.
-    """
-    targets: list[str] = []
-    for rel, module in sorted(_package_modules(repo).items()):
-        concern = in_host_scope(ROOT / rel)
-        model = repo.model(rel)
-        targets += [
-            f"{module}.{scope.qualname}._[!_]*"
-            for scope in model.scopes
-            if scope.kind == "class"
-            and "<locals>" not in scope.qualname
-            and (not concern or (protocol_bases(model, scope) and not scope.qualname.endswith("Host")))
-        ]
-    concerns = list(HOST_SCOPES)
-    targets = sorted(set(targets))
-    keys = {
-        "own_receiver": "allow",
-        "allowed_protocols": ["*Host"],
-        "unresolved": "report",
-        "attribution": "lexical",
-    }
-    return [
-        _table(
-            kind,
-            name=f"host-private-{use}",
-            targets=targets,
-            **{f"forbidden_{role}": concerns},
-            **keys,
-            **own,
-        )
-        for kind, use, role, own in (
-            ("read-owners", "read", "readers", {}),
-            (
-                "call-owners",
-                "call",
-                "callers",
-                {"references": "ignore", "subclasses": True, "targets_call_each_other": "allow"},
-            ),
-            ("write-owners", "write", "writers", {"fresh_objects": "allow"}),
-        )
-    ]
 
 
 _LEAF_IMPORTS: Final[dict[str, tuple[tuple[str, ...], str]]] = {
@@ -1759,7 +1687,6 @@ def generate() -> str:
         *decision_writer_contracts(repo),
         *decision_contracts(repo),
         *builder_contracts(repo),
-        *host_contracts(repo),
         *import_boundary_contracts(repo),
         *architecture_contracts(repo),
         *finality_contracts(repo),

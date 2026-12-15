@@ -615,7 +615,7 @@ In the parser concern modules (every module below a `parser/_*` module or
 package, and `model/_field_imports.py`: the files where the `pyproject.toml`
 per-file ignores turn off ruff's `SLF001`) heki's host contracts own private
 access (`host-private-read`, `host-private-call` and `host-private-write` of
-`scripts/heki.toml`): a private member (one leading underscore, not a dunder) of
+`scripts/heki_contracts/host_private.toml`): a private member (one leading underscore, not a dunder) of
 a class outside these modules, or of a Protocol inside them that is not a
 `*Host`, is read, called or written only through the receiver of the method that
 holds the access (`self`, `cls` or `super()`, not in a nested function, lambda
