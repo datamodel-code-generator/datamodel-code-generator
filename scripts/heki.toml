@@ -8,16 +8,29 @@ include = ["heki_contracts/environment.toml", "heki_contracts/pass_when.toml", "
 
 # At least the heki that the heki dependency group of pyproject.toml pins (tests/test_build_heki_contracts_script.py
 # checks it), so an older heki stops with a clear error instead of failing on a key it does not know.
-required-version = ">=0.29"
+required-version = ">=0.30"
 
 # No contract is about the files outside src, so a run over src covers the whole project and can tell that an allowance
 # no code uses any more (`unused-allowances`).
 extend-exclude = ["tests", "scripts", "docs"]
 
 [lint]
-select = ["EFF101", "EFF105", "EFF109", "EFF116", "EFF201", "IMP101", "IMP201", "IMP202", "MUT201", "MUT202", "MUT203", "MUT204", "MUT205", "MUT206", "MUT207"]
+select = [
+  "ALL",
+  "EFF105", "EFF201", "IMP101", "IMP201", "IMP202", "MUT201", "MUT202", "MUT203", "MUT204", "MUT205", "MUT206", "MUT207",
+  "DATA104", "EFF106", "EFF107", "EFF117", "EFF118", "EFF119", "IMP105", "IMP106", "MUT106", "MUT107", "MUT108",
+  "MUT118", "MUT121",
+  "EFF110", "EFF112", "EFF115", "IMP102", "IMP104", "IMP302", "MUT113", "MUT120",
+]
+heuristic = true
+# heuristic rules whose reports on dcg are false positives; reported to heki
+ignore = ["DATA102", "DATA103", "EFF114", "EFF121", "EFF124", "MUT101", "MUT111", "MUT112", "MUT115"]
 # IMP101 reports a cycle as a warning; the contracts fail through `fail = true` of their defaults tables.
-fail = ["IMP101"]
+fail = [
+  "IMP101", "DATA101", "DATA104", "EFF101", "EFF102", "EFF103", "EFF106", "EFF107", "EFF109", "EFF110", "EFF112",
+  "EFF115", "EFF116", "EFF117", "EFF118", "EFF119", "IMP102", "IMP104", "IMP105", "IMP106", "IMP302", "MUT106",
+  "MUT107", "MUT108", "MUT110", "MUT113", "MUT114", "MUT118", "MUT119", "MUT120", "MUT121",
+]
 # An entry that names nothing in src is an error, so a row whose attribute or key the code no longer has fails the
 # check, in every run, also one over part of the package. That a `Class.attr` entry names the class that declares
 # `attr`, not one that only inherits it, is checked by `test_each_row_names_the_class_that_declares_its_attribute` in
@@ -40,7 +53,7 @@ attribution = "lexical"
 fail = true
 
 [call-owners-defaults]
-references = "reads"
+references = "all"
 attribution = "lexical"
 targets-call-each-other = "report"
 fail = true

@@ -31,7 +31,7 @@ guards of those records do:
   reference are read or written only by the store module, their class's module and the modules their row names.
 - ``call-owners`` (``MUT204``): the def and class homes of ``scripts/decision_homes.py``
   (`scripts._decision_home_reads.checked_homes`), read at run time (called, subclassed, handed on or read as a value:
-  ``references = "reads"``; an annotation and a name imported only under ``if TYPE_CHECKING:`` read none, and a name
+  ``references = "all"``; an annotation and a name imported only under ``if TYPE_CHECKING:`` read none, and a name
   bound to the home by itself counts only where it is read by name, not through ``self``, ``cls`` or its class) only by
   the home modules and the callers of their rows (a def or class, a module, a directory or a layer:
   `decision_home_contracts`), where a class caller's own body counts as the code around it; the
@@ -616,7 +616,7 @@ def decision_home_contracts(repo: Repo, records: Iterable[DecisionHome] = DECISI
             targets=[f"{_module(home.path)}.{home.name}" for home in homes],
             targets_call_each_other="report",
             allowed_callers=list(callers),
-            references="reads",
+            references="all",
             subclasses=False,
             attribution="lexical",
         )
@@ -1197,7 +1197,7 @@ def import_boundary_contracts(repo: Repo, *, partial: bool = False) -> list[str]
             "import-boundaries",
             name=name,
             importers=patterns,
-            **({"exempt_importers": exempt} if exempt else {}),
+            **({"exclude": exempt} if exempt else {}),
             **keys,
             type_checking="report",
             unresolved="report",
@@ -1296,7 +1296,7 @@ def architecture_contracts(repo: Repo, *, partial: bool = False) -> list[str]:
     entry_allowed = [f"{PACKAGE}.{scope}.*" for scope in ENTRYPOINT_PRIVATE_READERS]
     output_policy = "parser code must query output capabilities instead of selecting concrete backend policy"
     config = "configuration must receive output implementations through a neutral registry or injection"
-    reads = {"references": "reads"}
+    reads = {"references": "all"}
     rows: list[tuple[str, str, list[str], Sequence[Code], Sequence[Code], Mapping[str, object], str]] = [
         (
             "read-owners",
