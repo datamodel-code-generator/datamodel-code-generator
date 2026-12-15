@@ -10,7 +10,7 @@ from typing import Final
 from .._generated import model_bindings
 from .._runtime.client.tools import ToolArgument, ToolPlan
 from .._runtime.model_codecs.pydantic_models import PydanticCodec
-from ..types.pets import ListPetsResponse, UpdatePetResponse
+from ..types.pets import CreatePetResponse, ListPetsResponse, UpdatePetResponse
 
 TOOLS: Final[tuple[ToolPlan, ...]] = (
     ToolPlan(
@@ -57,5 +57,23 @@ TOOLS: Final[tuple[ToolPlan, ...]] = (
             ),
         ),
         result=PydanticCodec[ListPetsResponse](ListPetsResponse),
+    ),
+    ToolPlan(
+        name='pets_create_pet',
+        resource='pets',
+        method='create_pet',
+        route='POST /pets',
+        tags=('pets',),
+        description='Call POST /pets.',
+        signature='def pets_create_pet(\n    *,\n    x__: str | UNSET = UNSET,\n    body: models.NewPet,\n) -> CreatePetResponse: ...',
+        arguments=(
+            ToolArgument(
+                name='x__',
+                codec=model_bindings.codec_7,
+                description='A name no identifier has.',
+            ),
+            ToolArgument(name='body', codec=model_bindings.codec_8, required=True),
+        ),
+        result=PydanticCodec[CreatePetResponse](CreatePetResponse),
     ),
 )

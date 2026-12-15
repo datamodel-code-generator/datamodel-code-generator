@@ -14,6 +14,14 @@ class Pet(BaseModel):
     tags: list[str] | None = None
 
 
+class NewPet(BaseModel):
+    name: str = Field(..., description="The pet's call name.")
+    birth_date: str | None = Field(
+        None, alias='birth-date', description='Leave out when unknown.'
+    )
+    note: str | None = None
+
+
 PetsPetIdPutPathPetIdParameter = TypeAliasType("PetsPetIdPutPathPetIdParameter", int)
 
 
@@ -33,3 +41,6 @@ PetsGetQueryLimitParameter = TypeAliasType("PetsGetQueryLimitParameter", int)
 
 class PetsGetResponse(RootModel[list[Pet]]):
     root: list[Pet]
+
+
+PetsPostQueryXParameter = TypeAliasType("PetsPostQueryXParameter", str)

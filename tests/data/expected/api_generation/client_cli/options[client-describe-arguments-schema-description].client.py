@@ -11,11 +11,11 @@ from typing import Literal
 
 import models
 
-from ..._operations import OPERATION_0, OPERATION_1
+from ..._operations import OPERATION_0, OPERATION_1, OPERATION_2
 from ..._runtime.client.client import ClientCore
 from ...options import UNSET, RequestOptions
 from ...responses import RawResponse, Response
-from ...types.pets import ListPetsResponse, UpdatePetResponse
+from ...types.pets import CreatePetResponse, ListPetsResponse, UpdatePetResponse
 
 
 class PetsResource:
@@ -103,6 +103,37 @@ class PetsResource:
             response_media_type=response_media_type,
         ).data
 
+    def create_pet(
+        self,
+        *,
+        x__: str | UNSET = UNSET,
+        body: models.NewPet,
+        media_type: Literal['application/json'] | None = None,
+        response_media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> CreatePetResponse:
+        """
+        Create a pet
+
+        Args:
+            x__ (query, sent as 'x-🫨'): A name no identifier has.
+            body (required): A pet to register.
+
+        Returns:
+            201: Created.
+                A pet to register.
+
+        HTTP: POST /pets
+        """
+        return self._core.execute(
+            OPERATION_2,
+            (x__,),
+            body=body,
+            media_type=media_type,
+            options=options,
+            response_media_type=response_media_type,
+        ).data
+
 
 class PetsWithResponse:
     """The pets operations, returning each result with its response metadata."""
@@ -170,6 +201,37 @@ class PetsWithResponse:
         return self._core.execute(
             OPERATION_1,
             (limit,),
+            options=options,
+            response_media_type=response_media_type,
+        )
+
+    def create_pet(
+        self,
+        *,
+        x__: str | UNSET = UNSET,
+        body: models.NewPet,
+        media_type: Literal['application/json'] | None = None,
+        response_media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> Response[CreatePetResponse]:
+        """
+        Create a pet
+
+        Args:
+            x__ (query, sent as 'x-🫨'): A name no identifier has.
+            body (required): A pet to register.
+
+        Returns:
+            201: Created.
+                A pet to register.
+
+        HTTP: POST /pets
+        """
+        return self._core.execute(
+            OPERATION_2,
+            (x__,),
+            body=body,
+            media_type=media_type,
             options=options,
             response_media_type=response_media_type,
         )
@@ -245,6 +307,37 @@ class PetsWithRawResponse:
             response_media_type=response_media_type,
         )
 
+    def create_pet(
+        self,
+        *,
+        x__: str | UNSET = UNSET,
+        body: models.NewPet,
+        media_type: Literal['application/json'] | None = None,
+        response_media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> RawResponse:
+        """
+        Create a pet
+
+        Args:
+            x__ (query, sent as 'x-🫨'): A name no identifier has.
+            body (required): A pet to register.
+
+        Returns:
+            201: Created.
+                A pet to register.
+
+        HTTP: POST /pets
+        """
+        return self._core.execute_raw(
+            OPERATION_2,
+            (x__,),
+            body=body,
+            media_type=media_type,
+            options=options,
+            response_media_type=response_media_type,
+        )
+
 
 class PetsWithStreamingResponse:
     """The pets operations, returning blocks that send each call on entry and stream its response."""
@@ -312,6 +405,37 @@ class PetsWithStreamingResponse:
         return self._core.stream(
             OPERATION_1,
             (limit,),
+            options=options,
+            response_media_type=response_media_type,
+        )
+
+    def create_pet(
+        self,
+        *,
+        x__: str | UNSET = UNSET,
+        body: models.NewPet,
+        media_type: Literal['application/json'] | None = None,
+        response_media_type: Literal['application/json'] | None = None,
+        options: RequestOptions | None = None,
+    ) -> AbstractContextManager[RawResponse]:
+        """
+        Create a pet
+
+        Args:
+            x__ (query, sent as 'x-🫨'): A name no identifier has.
+            body (required): A pet to register.
+
+        Returns:
+            201: Created.
+                A pet to register.
+
+        HTTP: POST /pets
+        """
+        return self._core.stream(
+            OPERATION_2,
+            (x__,),
+            body=body,
+            media_type=media_type,
             options=options,
             response_media_type=response_media_type,
         )

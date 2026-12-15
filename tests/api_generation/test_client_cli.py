@@ -1588,14 +1588,15 @@ value does not tell apart stay left out. `--no-client-deep-object-brackets` turn
 
 An operation method's docstring is its route, or with `--use-schema-description` the operation's summary and
 description. This option adds an `Args:` section with each parameter's location, requiredness, deprecation, wire name
-when it differs from the argument's, and description (the parameter's own, else its schema's), and the request body's
-description; a `Returns:` section with the description of each success response; and the route as an `HTTP:` line.
+when it differs from the argument's, and description (the parameter's own, else its schema's), the request body's
+description (its own, else its schema's), and each body field `--client-body-arguments both` takes as an argument; a
+`Returns:` section with the description of each success response and its schema; and the route as an `HTTP:` line.
 With `--client-tools`, the JSON schema of each tool argument takes its parameter's description too, which agents
 read when they choose arguments; `--untrusted-input` leaves it out. `--no-client-describe-arguments` turns off the
 `client-describe-arguments` key of pyproject.toml.""",
                 input_schema="generation_platform/client/cli/options-described.yaml",
                 cli_args=[*DOC_OPTIONS, "--use-schema-description", "--client-describe-arguments"],
-                golden_output="api_generation/client_cli/options[client-describe-arguments].client.py",
+                golden_output="api_generation/client_cli/options[client-describe-arguments-schema-description].client.py",
             ),
         ),
         pytest.param(
@@ -1609,6 +1610,12 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
             ["--client-describe-arguments", "--client-tools", "functions"],
             "client/_generated/tools.py",
             id="client-describe-arguments-tools",
+        ),
+        pytest.param(
+            "options-described.yaml",
+            ["--client-describe-arguments", "--client-body-arguments", "both"],
+            SYNC,
+            id="client-describe-arguments-body-fields",
         ),
         pytest.param(
             "options.yaml",

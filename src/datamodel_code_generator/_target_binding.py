@@ -196,6 +196,7 @@ _HEADER_ROLES: Final[frozenset[TypeUseRole]] = frozenset({
     "request_encoding_header",
     "response_encoding_header",
 })
+_DESCRIBED_ROLES: Final[frozenset[TypeUseRole]] = frozenset({"parameter", "request_body", "response_body"})
 _DOCUMENT_FACTS: Final = ("info", "tags", "servers")
 _DEFAULT_KINDS: Final = cast(
     "dict[type, Literal['bool', 'int', 'float', 'str']]", {kind: kind.__name__ for kind in (bool, int, float, str)}
@@ -688,8 +689,8 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
         super().__init__(source, config=config)
 
     def _schema_record(self, declaration: SchemaLocation, role: TypeUseRole) -> _SchemaRecord:
-        """Record what an acquired parameter schema says that its model types do not: its default and keywords."""
-        return _UNRECORDED if role != "parameter" else _record(self.ref_annotations(declaration, self._site_facts))
+        """Record what an acquired parameter or body schema says that its model types do not: default and keywords."""
+        return _record(self.ref_annotations(declaration, self._site_facts)) if role in _DESCRIBED_ROLES else _UNRECORDED
 
     def _resolve_local_ref_path(self, path: Path, ref: str) -> Path:
         """Refuse a local file that a served source document would publish, before reading it.
@@ -824,8 +825,8 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
     ) -> None:
         """Record the declaration's engine key, even when it was already generated, and what its schema says.
 
-        Once a parameter's schema is generated, its default and keywords are recorded as the documents spell them,
-        since its model types do not say them.
+        Once a parameter's or a body's schema is generated, its default and keywords are recorded as the documents
+        spell them, since its model types do not say them.
         """
         self.acquisitions.setdefault((declaration, "value"), self.model_resolver.join_path(tuple(path)))
         if (visited := self._visited()) is not None:
@@ -1088,7 +1089,7 @@ def _held(others: _Others, extra: Literal["allow", "forbid", "ignore"] | None) -
 
 @dataclass(frozen=True, slots=True)
 class _SchemaRecord:
-    """What the walk recorded of an acquired parameter schema that its model types do not say."""
+    """What the walk recorded of an acquired parameter or body schema that its model types do not say."""
 
     default: LiteralScalar | None
     keywords: tuple[tuple[str, FrozenLiteral], ...]
@@ -2371,6 +2372,7 @@ def _field_facts(
         field.required if backend == "typeddict" else in_init and default_kind == "absent",
         in_init,
         _default(field.default) if _default_state(field.default) == "value" else None,
+        described if isinstance(described := field.extras.get("description"), str) else "",
     )
 
 
@@ -4048,11 +4050,12 @@ class _Contracts(_Octets):
     ) -> tuple[TypeUseId, ...]:
         """Record what the models say of a media's own schema keyword, or a parameter's or header's, on its uses.
 
-        A multipart media's uses get its parts (``parts``) and a parameter's schema or content its default and
-        keywords; the uses of a parameter's, a header's or a form's media get the text encoding of their values
-        (``encodings``). A body's models decide how it travels (``whole``), and a use that carries its values as text
-        is refused where the first raw binary string sits in them (``first``), as a multipart body is in a part
-        holding no files. A schema with no media (`media` None) is a parameter's or a header's own.
+        A multipart media's uses get its parts (``parts``), a parameter's schema or content its default, and a
+        parameter's or a body's its keywords; the uses of a parameter's, a header's or a form's media get the text
+        encoding of their values (``encodings``). A body's models decide how it travels (``whole``), and a use that
+        carries its values as text is refused where the first raw binary string sits in them (``first``), as a
+        multipart body is in a part holding no files. A schema with no media (`media` None) is a parameter's or a
+        header's own.
         """
         multipart = media is not None and _multipart(media)
         record = self.record(schema)

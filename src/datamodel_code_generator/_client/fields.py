@@ -139,6 +139,7 @@ class _Fields:
                         wire_name=item.wire_name,
                         required=item.required,
                         type=item.type,
+                        description=item.description,
                     )
                     for item in fields
                 ),

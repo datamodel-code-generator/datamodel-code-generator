@@ -1413,7 +1413,7 @@ class _Resources(_Typing):
         self.use_schema_description = use_schema_description
         self.use_single_line_docstring = use_single_line_docstring
         self.describe_arguments = describe_arguments
-        self.docstrings: dict[int, str] = {}
+        self.docstrings: dict[tuple[int, tuple[str, ...]], str] = {}
 
     def defaults(self, module: TargetModule) -> Plan:
         """Return the generated defaults of the clients."""
@@ -1963,14 +1963,14 @@ class _Resources(_Typing):
 
         `names` are the keyword arguments of the method, which `describe_arguments` documents.
         """
-        if (found := self.docstrings.get(spec.index)) is None:
+        if (found := self.docstrings.get((spec.index, names))) is None:
             text = operation_docstring(
                 spec.contract, schema=self.use_schema_description, verb=CLIENT.verb, description=spec.description
             )
             if self.describe_arguments:
                 routed = text == f"{CLIENT.verb} {_label(spec.contract)}."
                 text = f"{text}\n\n{sections(spec, names, route=not routed)}"
-            found = self.docstrings[spec.index] = format_docstring(
+            found = self.docstrings[spec.index, names] = format_docstring(
                 text, 8, use_single_line_docstring=self.use_single_line_docstring
             )
         return found

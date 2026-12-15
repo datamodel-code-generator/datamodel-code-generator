@@ -1019,8 +1019,9 @@ Document each operation's arguments, responses and route (experimental).
 
 An operation method's docstring is its route, or with `--use-schema-description` the operation's summary and
 description. This option adds an `Args:` section with each parameter's location, requiredness, deprecation, wire name
-when it differs from the argument's, and description (the parameter's own, else its schema's), and the request body's
-description; a `Returns:` section with the description of each success response; and the route as an `HTTP:` line.
+when it differs from the argument's, and description (the parameter's own, else its schema's), the request body's
+description (its own, else its schema's), and each body field `--client-body-arguments both` takes as an argument; a
+`Returns:` section with the description of each success response and its schema; and the route as an `HTTP:` line.
 With `--client-tools`, the JSON schema of each tool argument takes its parameter's description too, which agents
 read when they choose arguments; `--untrusted-input` leaves it out. `--no-client-describe-arguments` turns off the
 `client-describe-arguments` key of pyproject.toml.
@@ -1101,6 +1102,23 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
                   schema:
                     type: array
                     items: {$ref: '#/components/schemas/Pet'}
+        post:
+          operationId: createPet
+          tags: [pets]
+          summary: Create a pet
+          parameters:
+            - {name: "x-\U0001FAE8", in: query, description: A name no identifier has., schema: {type: string}}
+          requestBody:
+            required: true
+            content:
+              application/json:
+                schema: {$ref: '#/components/schemas/NewPet'}
+          responses:
+            '201':
+              description: Created.
+              content:
+                application/json:
+                  schema: {$ref: '#/components/schemas/NewPet'}
     components:
       schemas:
         Pet:
@@ -1111,6 +1129,14 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
             tags:
               type: array
               items: {type: string}
+        NewPet:
+          type: object
+          description: A pet to register.
+          required: [name]
+          properties:
+            name: {type: string, description: The pet's call name.}
+            birth-date: {type: string, description: Leave out when unknown.}
+            note: {type: string}
     ```
 
     **Output:**
@@ -1131,11 +1157,11 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
 
     import models
 
-    from ..._operations import OPERATION_0, OPERATION_1
+    from ..._operations import OPERATION_0, OPERATION_1, OPERATION_2
     from ..._runtime.client.client import ClientCore
     from ...options import UNSET, RequestOptions
     from ...responses import RawResponse, Response
-    from ...types.pets import ListPetsResponse, UpdatePetResponse
+    from ...types.pets import CreatePetResponse, ListPetsResponse, UpdatePetResponse
 
 
     class PetsResource:
@@ -1173,7 +1199,9 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
             options: RequestOptions | None = None,
         ) -> UpdatePetResponse:
             """
-            Call PUT /pets/{petId}.
+            Update a pet
+
+            Replace the pet's name and tags.
 
             Args:
                 petId (path, required): The pet's id.
@@ -1184,6 +1212,8 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
 
             Returns:
                 200: The updated pet.
+
+            HTTP: PUT /pets/{petId}
             """
             return self._core.execute(
                 OPERATION_0,
@@ -1219,6 +1249,37 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
                 response_media_type=response_media_type,
             ).data
 
+        def create_pet(
+            self,
+            *,
+            x__: str | UNSET = UNSET,
+            body: models.NewPet,
+            media_type: Literal['application/json'] | None = None,
+            response_media_type: Literal['application/json'] | None = None,
+            options: RequestOptions | None = None,
+        ) -> CreatePetResponse:
+            """
+            Create a pet
+
+            Args:
+                x__ (query, sent as 'x-🫨'): A name no identifier has.
+                body (required): A pet to register.
+
+            Returns:
+                201: Created.
+                    A pet to register.
+
+            HTTP: POST /pets
+            """
+            return self._core.execute(
+                OPERATION_2,
+                (x__,),
+                body=body,
+                media_type=media_type,
+                options=options,
+                response_media_type=response_media_type,
+            ).data
+
 
     class PetsWithResponse:
         """The pets operations, returning each result with its response metadata."""
@@ -1240,7 +1301,9 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
             options: RequestOptions | None = None,
         ) -> Response[UpdatePetResponse]:
             """
-            Call PUT /pets/{petId}.
+            Update a pet
+
+            Replace the pet's name and tags.
 
             Args:
                 petId (path, required): The pet's id.
@@ -1251,6 +1314,8 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
 
             Returns:
                 200: The updated pet.
+
+            HTTP: PUT /pets/{petId}
             """
             return self._core.execute(
                 OPERATION_0,
@@ -1286,6 +1351,37 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
                 response_media_type=response_media_type,
             )
 
+        def create_pet(
+            self,
+            *,
+            x__: str | UNSET = UNSET,
+            body: models.NewPet,
+            media_type: Literal['application/json'] | None = None,
+            response_media_type: Literal['application/json'] | None = None,
+            options: RequestOptions | None = None,
+        ) -> Response[CreatePetResponse]:
+            """
+            Create a pet
+
+            Args:
+                x__ (query, sent as 'x-🫨'): A name no identifier has.
+                body (required): A pet to register.
+
+            Returns:
+                201: Created.
+                    A pet to register.
+
+            HTTP: POST /pets
+            """
+            return self._core.execute(
+                OPERATION_2,
+                (x__,),
+                body=body,
+                media_type=media_type,
+                options=options,
+                response_media_type=response_media_type,
+            )
+
 
     class PetsWithRawResponse:
         """The pets operations, returning each raw response with its body read into memory."""
@@ -1307,7 +1403,9 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
             options: RequestOptions | None = None,
         ) -> RawResponse:
             """
-            Call PUT /pets/{petId}.
+            Update a pet
+
+            Replace the pet's name and tags.
 
             Args:
                 petId (path, required): The pet's id.
@@ -1318,6 +1416,8 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
 
             Returns:
                 200: The updated pet.
+
+            HTTP: PUT /pets/{petId}
             """
             return self._core.execute_raw(
                 OPERATION_0,
@@ -1349,6 +1449,37 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
             return self._core.execute_raw(
                 OPERATION_1,
                 (limit,),
+                options=options,
+                response_media_type=response_media_type,
+            )
+
+        def create_pet(
+            self,
+            *,
+            x__: str | UNSET = UNSET,
+            body: models.NewPet,
+            media_type: Literal['application/json'] | None = None,
+            response_media_type: Literal['application/json'] | None = None,
+            options: RequestOptions | None = None,
+        ) -> RawResponse:
+            """
+            Create a pet
+
+            Args:
+                x__ (query, sent as 'x-🫨'): A name no identifier has.
+                body (required): A pet to register.
+
+            Returns:
+                201: Created.
+                    A pet to register.
+
+            HTTP: POST /pets
+            """
+            return self._core.execute_raw(
+                OPERATION_2,
+                (x__,),
+                body=body,
+                media_type=media_type,
                 options=options,
                 response_media_type=response_media_type,
             )
@@ -1374,7 +1505,9 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
             options: RequestOptions | None = None,
         ) -> AbstractContextManager[RawResponse]:
             """
-            Call PUT /pets/{petId}.
+            Update a pet
+
+            Replace the pet's name and tags.
 
             Args:
                 petId (path, required): The pet's id.
@@ -1385,6 +1518,8 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
 
             Returns:
                 200: The updated pet.
+
+            HTTP: PUT /pets/{petId}
             """
             return self._core.stream(
                 OPERATION_0,
@@ -1416,6 +1551,37 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
             return self._core.stream(
                 OPERATION_1,
                 (limit,),
+                options=options,
+                response_media_type=response_media_type,
+            )
+
+        def create_pet(
+            self,
+            *,
+            x__: str | UNSET = UNSET,
+            body: models.NewPet,
+            media_type: Literal['application/json'] | None = None,
+            response_media_type: Literal['application/json'] | None = None,
+            options: RequestOptions | None = None,
+        ) -> AbstractContextManager[RawResponse]:
+            """
+            Create a pet
+
+            Args:
+                x__ (query, sent as 'x-🫨'): A name no identifier has.
+                body (required): A pet to register.
+
+            Returns:
+                201: Created.
+                    A pet to register.
+
+            HTTP: POST /pets
+            """
+            return self._core.stream(
+                OPERATION_2,
+                (x__,),
+                body=body,
+                media_type=media_type,
                 options=options,
                 response_media_type=response_media_type,
             )

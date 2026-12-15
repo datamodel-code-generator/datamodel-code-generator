@@ -263,12 +263,16 @@ class ServerSpec:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class FieldArgument:
-    """One field of a body that a call may give as its own keyword argument, typed as its final field type."""
+    """One field of a body that a call may give as its own keyword argument, typed as its final field type.
+
+    `description` is what the document says of the field.
+    """
 
     python_name: str
     wire_name: str
     required: bool
     type: TypeView
+    description: str = ""
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

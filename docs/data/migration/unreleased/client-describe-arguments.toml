@@ -5,6 +5,8 @@ title = "Document client method arguments, responses and routes with --client-de
 summary = "--client-describe-arguments adds Args, Returns and HTTP sections to each generated client method's docstring from the parameter, body and response descriptions of the document, and puts each parameter's description in the JSON schema of its tool argument with --client-tools. The default output is unchanged."
 surface = ["--client-describe-arguments"]
 covers = [
+    "api_generation/client_cli/options[client-describe-arguments-body-fields].client.py",
+    "api_generation/client_cli/options[client-describe-arguments-body-fields].py",
     "api_generation/client_cli/options[client-describe-arguments-schema-description].client.py",
     "api_generation/client_cli/options[client-describe-arguments-schema-description].py",
     "api_generation/client_cli/options[client-describe-arguments-tools].client.py",

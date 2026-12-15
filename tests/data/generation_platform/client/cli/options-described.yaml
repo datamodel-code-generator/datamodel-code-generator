@@ -57,6 +57,23 @@ paths:
               schema:
                 type: array
                 items: {$ref: '#/components/schemas/Pet'}
+    post:
+      operationId: createPet
+      tags: [pets]
+      summary: Create a pet
+      parameters:
+        - {name: "x-\U0001FAE8", in: query, description: A name no identifier has., schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: {$ref: '#/components/schemas/NewPet'}
+      responses:
+        '201':
+          description: Created.
+          content:
+            application/json:
+              schema: {$ref: '#/components/schemas/NewPet'}
 components:
   schemas:
     Pet:
@@ -67,3 +84,11 @@ components:
         tags:
           type: array
           items: {type: string}
+    NewPet:
+      type: object
+      description: A pet to register.
+      required: [name]
+      properties:
+        name: {type: string, description: The pet's call name.}
+        birth-date: {type: string, description: Leave out when unknown.}
+        note: {type: string}

@@ -10,11 +10,12 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from datamodel_code_generator._target_contract import fact, label, scalar_fact
+from datamodel_code_generator.python_literal import stable_repr
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
 
-    from datamodel_code_generator._client.plan import OperationSpec, ParameterSpec
+    from datamodel_code_generator._client.plan import BodySpec, OperationSpec, ParameterSpec
 
 
 def parameter_description(parameter: ParameterSpec) -> str:
@@ -27,8 +28,9 @@ def parameter_description(parameter: ParameterSpec) -> str:
 def sections(spec: OperationSpec, names: Iterable[str], *, route: bool = True) -> str:
     """Return the Args, Returns and HTTP sections of an operation method that takes the keyword arguments `names`.
 
-    An argument is listed when it stands for a parameter or for the whole request body (`body`); the call options a
-    method takes beside them are not. Without `route`, for a docstring that already names it, no HTTP line is added.
+    An argument is listed when it stands for a parameter, the whole request body (`body`) or one of its fields; the
+    call options a method takes beside them are not. Without `route`, for a docstring that already names it, no HTTP
+    line is added.
     """
     taken = set(names)
     blocks = [
@@ -55,22 +57,43 @@ def _arguments(spec: OperationSpec, taken: set[str]) -> Iterator[str]:
             flags.append("required")
         if parameter.deprecated:
             flags.append("deprecated")
-        if parameter.wire_name and parameter.wire_name != parameter.python_name:
-            flags.append(f"sent as {parameter.wire_name!r}")
+        flags.extend(_sent_as(parameter.python_name, (parameter.wire_name,)))
         yield _item(f"{parameter.python_name} ({', '.join(flags)})", parameter_description(parameter))
+    fields = [name for name in spec.field_names if name in taken]
     if "body" in taken and spec.body is not None:
-        body = spec.contract.request_body
-        text = "" if body is None else _text(fact(body, "description"))
-        if not text:
-            text = next(
-                (
-                    found
-                    for media in spec.body.media
-                    if media.use is not None and (found := _text(scalar_fact(media.use.keywords, "description")))
-                ),
-                "",
-            )
-        yield _item(f"body ({'required' if spec.body.required else 'optional'})", text)
+        flag = (
+            "optional" if not spec.body.required else "required unless its fields are given" if fields else "required"
+        )
+        yield _item(f"body ({flag})", _body_description(spec, spec.body))
+    for name in fields:
+        yield _field(spec, name)
+
+
+def _body_description(spec: OperationSpec, body: BodySpec) -> str:
+    """Return what the document says of the request body: its own description, else its first described schema's."""
+    if (declared := spec.contract.request_body) is not None and (text := _text(fact(declared, "description"))):
+        return text
+    schemas = (_text(scalar_fact(media.use.keywords, "description")) for media in body.media if media.use is not None)
+    return next(filter(None, schemas), "")
+
+
+def _field(spec: OperationSpec, name: str) -> str:
+    """Return the entry of a body field's argument, which stands for that field in each media that has it."""
+    found = [[field for field in branch.fields if field.python_name == name] for branch in spec.fields]
+    fields = [field for branch in found for field in branch]
+    flags = ["body field"]
+    if all(any(field.required for field in branch) for branch in found):
+        flags.append("required without body")
+    flags.extend(_sent_as(name, dict.fromkeys(field.wire_name for field in fields)))
+    return _item(
+        f"{name} ({', '.join(flags)})", next((text for field in fields if (text := field.description.strip())), "")
+    )
+
+
+def _sent_as(name: str, wire_names: Iterable[str]) -> Iterator[str]:
+    """Yield the wire names of an argument when they are not just its own name."""
+    if (names := tuple(wire_names)) != (name,):
+        yield f"sent as {' or '.join(map(stable_repr, names))}"
 
 
 def _returns(spec: OperationSpec) -> Iterator[str]:

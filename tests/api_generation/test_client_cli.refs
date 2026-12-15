@@ -107,8 +107,10 @@ client-default-base-url	api_generation/client_cli/options[client-default-base-ur
 client-default-base-url	api_generation/client_cli/options[client-default-base-url].py
 client-describe-arguments	api_generation/client_cli/options[client-describe-arguments].client.py
 client-describe-arguments	api_generation/client_cli/options[client-describe-arguments].py
+client-describe-arguments-body-fields	api_generation/client_cli/options[client-describe-arguments-body-fields].client.py
+client-describe-arguments-body-fields	api_generation/client_cli/options[client-describe-arguments-body-fields].py	= api_generation/client_cli/options[client-describe-arguments].py
 client-describe-arguments-schema-description	api_generation/client_cli/options[client-describe-arguments-schema-description].client.py
-client-describe-arguments-schema-description	api_generation/client_cli/options[client-describe-arguments-schema-description].py	= api_generation/client_cli/options[client-describe-arguments].py
+client-describe-arguments-schema-description	api_generation/client_cli/options[client-describe-arguments-schema-description].py
 client-describe-arguments-tools	api_generation/client_cli/options[client-describe-arguments-tools].client.py
 client-describe-arguments-tools	api_generation/client_cli/options[client-describe-arguments-tools].py	= api_generation/client_cli/options[client-describe-arguments].py
 client-model-package	api_generation/client_cli/options[client-model-package].client.py	= api_generation/client_cli/generate.client.py
