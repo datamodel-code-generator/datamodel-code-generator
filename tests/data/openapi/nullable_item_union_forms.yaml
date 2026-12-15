@@ -1,0 +1,98 @@
+openapi: 3.0.3
+info:
+  title: Nullable union items
+  version: "1"
+paths: {}
+components:
+  schemas:
+    Cat:
+      type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          enum:
+            - cat
+        lives:
+          type: integer
+    Dog:
+      type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          enum:
+            - dog
+        bark:
+          type: string
+    Pet:
+      oneOf:
+        - $ref: '#/components/schemas/Cat'
+        - $ref: '#/components/schemas/Dog'
+      discriminator:
+        propertyName: kind
+    PetReversed:
+      oneOf:
+        - $ref: '#/components/schemas/Dog'
+        - $ref: '#/components/schemas/Cat'
+      discriminator:
+        propertyName: kind
+    MaybePet:
+      allOf:
+        - $ref: '#/components/schemas/Pet'
+      nullable: true
+    Matrix:
+      type: object
+      properties:
+        pets:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/Pet'
+            nullable: true
+        pet_map:
+          type: object
+          additionalProperties:
+            allOf:
+              - $ref: '#/components/schemas/Pet'
+            nullable: true
+        pets_reversed:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/PetReversed'
+            nullable: true
+        pets_reverse_map:
+          type: object
+          additionalProperties:
+            allOf:
+              - $ref: '#/components/schemas/PetReversed'
+            nullable: true
+        maybe_pet:
+          $ref: '#/components/schemas/MaybePet'
+        inline_maybe_pet:
+          allOf:
+            - $ref: '#/components/schemas/Pet'
+          nullable: true
+        maybe_pets:
+          type: array
+          items:
+            $ref: '#/components/schemas/MaybePet'
+        either_items:
+          type: array
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/Cat'
+              - $ref: '#/components/schemas/Dog'
+            nullable: true
+        pet_items:
+          type: array
+          items:
+            oneOf:
+              - $ref: '#/components/schemas/Cat'
+              - $ref: '#/components/schemas/Dog'
+            discriminator:
+              propertyName: kind
+            nullable: true

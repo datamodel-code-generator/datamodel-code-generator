@@ -10,6 +10,17 @@ components:
       properties:
         name:
           type: string
+    Cat:
+      type: object
+      required:
+        - kind
+      properties:
+        kind:
+          type: string
+          enum:
+            - cat
+        lives:
+          type: integer
     Matrix:
       type: object
       properties:
@@ -87,4 +98,16 @@ components:
             enum:
               - a
               - b
+            nullable: true
+        cats:
+          type: array
+          items:
+            allOf:
+              - $ref: '#/components/schemas/Cat'
+            nullable: true
+        cat_map:
+          type: object
+          additionalProperties:
+            allOf:
+              - $ref: '#/components/schemas/Cat'
             nullable: true

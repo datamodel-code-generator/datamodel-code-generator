@@ -13,6 +13,14 @@ class Pet(Struct):
 type NullablePet = Pet
 
 
+class Cat(Struct, tag_field='kind', tag='cat'):
+    lives: int | UnsetType = UNSET
+
+
+class Dog(Struct, tag_field='kind', tag='dog'):
+    bark: str | UnsetType = UNSET
+
+
 class Holder(Struct):
     names: list[str] | None
     label: str | None
@@ -21,3 +29,9 @@ class Holder(Struct):
     mapped: dict[str, list[str] | None] | UnsetType = UNSET
     first: NullablePet | UnsetType = UNSET
     second: NullablePet | UnsetType = UNSET
+    animal: Cat | Dog | None | UnsetType = UNSET
+    animal_reversed: Dog | Cat | None | UnsetType = UNSET
+    either: Cat | Dog | None | UnsetType = UNSET
+    animals: list[Cat | Dog | None] | UnsetType = UNSET
+    inline_animals: list[Cat | Dog | None] | UnsetType = UNSET
+    inline_animals_reversed: list[Dog | Cat | None] | UnsetType = UNSET
