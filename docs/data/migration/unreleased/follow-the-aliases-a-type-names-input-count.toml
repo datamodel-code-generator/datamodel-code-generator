@@ -1,0 +1,3 @@
+[[change]]
+id = "follow-the-aliases-a-type-names-input-count"
+extends = "fix-internal-cycle-rebuild-input-count"
