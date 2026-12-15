@@ -1,0 +1,22 @@
+openapi: 3.0.3
+info:
+  title: Orders
+  version: "1"
+paths: {}
+components:
+  schemas:
+    Schedule:
+      type: object
+      properties:
+        window:
+          type: object
+          properties:
+            range:
+              type: object
+              properties:
+                opens:
+                  type: string
+                  format: date-time
+          default:
+            range:
+              opens: "2026-01-01T09:00:00Z"

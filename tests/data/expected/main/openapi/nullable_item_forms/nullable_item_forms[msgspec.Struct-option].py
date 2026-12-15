@@ -13,10 +13,19 @@ class Owner(Struct):
     name: str | UnsetType = UNSET
 
 
+class Kind(Enum):
+    cat = 'cat'
+
+
+class Cat(Struct):
+    kind: Kind
+    lives: int | UnsetType = UNSET
+
+
 CountedRow: TypeAlias = Annotated[list[float], Meta(min_length=1)] | None
 
 
-class Kind(Enum):
+class Kind1(Enum):
     a = 'a'
     b = 'b'
 
@@ -31,4 +40,6 @@ class Matrix(Struct):
     pair: tuple[list[float] | None, str] | UnsetType = UNSET
     owners: list[Owner | None] | UnsetType = UNSET
     owner_map: dict[str, Owner | None] | UnsetType = UNSET
-    kinds: list[Kind] | UnsetType = UNSET
+    kinds: list[Kind1] | UnsetType = UNSET
+    cats: list[Cat | None] | UnsetType = UNSET
+    cat_map: dict[str, Cat | None] | UnsetType = UNSET

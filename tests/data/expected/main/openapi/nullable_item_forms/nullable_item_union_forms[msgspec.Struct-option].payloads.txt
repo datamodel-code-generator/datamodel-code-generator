@@ -1,0 +1,15 @@
+{"pets": [null, {"kind": "dog", "bark": "w"}]}: accepted
+{"pets": [{"kind": "bird"}]}: rejected
+{"pet_map": {"a": null, "b": {"kind": "cat"}}}: accepted
+{"pets_reversed": [null, {"kind": "cat"}]}: accepted
+{"pets_reversed": [{"kind": "bird"}]}: rejected
+{"pets_reverse_map": {"a": null, "b": {"kind": "dog"}}}: accepted
+{"maybe_pet": null}: accepted
+{"maybe_pet": {"kind": "cat"}}: accepted
+{"maybe_pet": {"kind": "bird"}}: rejected
+{"inline_maybe_pet": null}: accepted
+{"inline_maybe_pet": {"kind": "dog"}}: accepted
+{"maybe_pets": [null, {"kind": "dog"}]}: accepted
+{"either_items": [null, {"kind": "cat"}]}: accepted
+{"pet_items": [null, {"kind": "dog"}]}: accepted
+{"pet_items": [{"kind": "bird"}]}: rejected

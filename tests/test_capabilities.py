@@ -16,8 +16,9 @@ FACTS = {
     "platform": "linux",
     "pydantic": "2.0.3",
     "heki": "0.2.4",
+    "httpx2": "",
 }
-"""A lane with black 24.1, Pydantic 2.0.3 and heki 0.2.4 on Linux, without isort; set explicitly, never read here."""
+"""A lane with black 24.1, Pydantic 2.0.3 and heki 0.2.4 on Linux, without isort or httpx2; set here, never read."""
 CLAUSES = (
     "platform!=win32",
     "platform==win32",

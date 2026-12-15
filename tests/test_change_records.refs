@@ -5,6 +5,7 @@
 [test_owner_of]
 a Jinja oracle of the builtin templates is internal	change_records/owner_of[a Jinja oracle of the builtin templates is internal].txt
 a payload classification stays model output	change_records/owner_of[a payload classification stays model output].txt
+the checks the tree runs are internal	change_records/owner_of[the checks the tree runs are internal].txt	= change_records/owner_of[a Jinja oracle of the builtin templates is internal].txt
 the count of the discovered schema files is a listing	change_records/owner_of[the count of the discovered schema files is a listing].txt
 the deprecation lists are a listing	change_records/owner_of[the deprecation lists are a listing].txt	= change_records/owner_of[the count of the discovered schema files is a listing].txt
 the list of the builtin templates is a listing	change_records/owner_of[the list of the builtin templates is a listing].txt	= change_records/owner_of[the count of the discovered schema files is a listing].txt

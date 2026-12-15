@@ -9,15 +9,16 @@ from typing import Annotated, TypeAlias
 from pydantic import Field
 from pydantic.dataclasses import dataclass
 
-EventRef: TypeAlias = Annotated["Event", Field(..., description='The event.')]
-
 
 @dataclass
 class Event:
     parent: EventRef | None = None
 
 
+EventRef: TypeAlias = Annotated[Event, Field(..., description='The event.')]
+
+
 @dataclass
 class Log:
-    Event_1: str | None = Field('x', alias='Event')
+    Event: str | None = 'x'
     last: EventRef | None = None

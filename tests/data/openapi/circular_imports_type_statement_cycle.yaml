@@ -1,0 +1,25 @@
+openapi: "3.0.3"
+info:
+  title: graph
+  version: "1"
+paths: {}
+components:
+  schemas:
+    a.Rank:
+      type: object
+      additionalProperties:
+        $ref: "#/components/schemas/b.Node"
+    b.Node:
+      type: object
+      properties:
+        rank:
+          $ref: "#/components/schemas/a.Rank"
+    z.Node:
+      type: object
+      required:
+        - w
+      properties:
+        w:
+          type: string
+        nodes:
+          $ref: "#/components/schemas/a.Rank"

@@ -22547,6 +22547,25 @@ def test_main_jsonschema_type_alias_chain_model_default_object_ref(output_file: 
     )
 
 
+def test_main_jsonschema_type_alias_reused_default(output_file: Path) -> None:
+    """Read a default through the alias ``--reuse-model`` makes of a duplicate, at the head and mid-chain."""
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "type_alias_reused_default.json",
+        output_path=output_file,
+        input_file_type=None,
+        extra_args=[
+            "--formatters",
+            "builtin",
+            "--reuse-model",
+            "--use-type-alias",
+            "--target-python-version",
+            "3.12",
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+        ],
+    )
+
+
 @pytest.mark.skipif(
     int(black.__version__.split(".")[0]) < 23,
     reason="Installed black doesn't support the new 'type' statement",
@@ -27217,11 +27236,11 @@ def test_main_rust_unsupported_pattern_bytes(
 
 @pytest.mark.parametrize("target_pydantic_version", [None, "2.14"])
 def test_main_bytes_root_pattern_beside_union(target_pydantic_version: str | None, output_file: Path) -> None:
-    """Keep the pattern beside a union whose ``bytes`` root model holds a copy that the target may leave unchecked.
+    """Leave the pattern beside a union to its members, the string in place and the ``bytes`` root model (#8037).
 
-    Each branch holds the pattern beside the union, in place on the string and on the ``bytes`` root model. The
-    root's copy checks the ``bytes`` values only on a 2.14 target, so only that output leaves the pattern out of the
-    field; for any other target the field keeps it, as the releases before 2.14 check no ``bytes`` pattern.
+    Each branch holds the pattern beside the union, so the field writes none, for every target: on 0.111.0 a field
+    keyword on the union raised ``TypeError`` for valid values. Pydantic checks the root's copy on ``bytes`` values
+    from 2.14 on, and the engine warning says so for any other target.
     """
     compiles_bytes_patterns = installed_pydantic_runs_target(TargetPydanticVersion.V2_14.value)
     runs = compiles_bytes_patterns == (target_pydantic_version == TargetPydanticVersion.V2_14.value)
@@ -44978,4 +44997,27 @@ def test_main_jsonschema_singular_words_kept_by_inflect_7_6(output_file: Path, e
             "--formatters",
             "builtin",
         ],
+    )
+
+
+@pytest.mark.parametrize(
+    "shape",
+    ["object_in_object", "list_of_objects_in_object", "sibling_objects"],
+)
+def test_main_jsonschema_nested_object_default_runtime_imports(shape: str, output_file: Path) -> None:
+    """Import the module of an object default holding objects, with a date-time at the bottom (#8084)."""
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / f"nested_object_default_runtime_imports_{shape}.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=[
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--strict-types",
+            "datetime",
+            "--formatters",
+            "builtin",
+            "--disable-timestamp",
+        ],
+        force_exec_validation=True,
     )

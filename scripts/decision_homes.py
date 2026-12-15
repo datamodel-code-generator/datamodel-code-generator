@@ -1934,6 +1934,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Caller("parser/_passes/modules.py"),
             Caller("parser/_passes/render_prep.py"),
             Caller("parser/_type_overrides.py"),
+            Caller("parser/_union_constraints.py"),
             Caller("parser/generation.py", "GenerationIndex.inlined_holders_of"),
             Caller("parser/generation.py", "GenerationStore._cache_owners_for_data_type"),
             Caller("parser/generation.py", "_tree_nodes"),
@@ -4366,6 +4367,26 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
     ),
     DecisionHome(
         decision=(
+            "how an option of the command line is found and described: the item of each option (its flags, "
+            "documentation row, relations, `pyproject.toml` key, the dated presets that set it and the recommender's "
+            "decision), the query rules and the text and JSON items of `--search-options`"
+        ),
+        homes=(
+            Home("_option_search.py", "option_records"),
+            Home("_option_search.py", "preset_participation"),
+            Home("_option_search.py", "recommender_decision"),
+            Home("_option_search.py", "search_options"),
+            Home("_option_search.py", "render_option_search"),
+            Home("_option_search.py", "label_lines"),
+        ),
+        core=(
+            "`_option_search.py`: `option_records`, `preset_participation`, `recommender_decision`, `search_options`, "
+            "`render_option_search`, `label_lines`"
+        ),
+        callers=(Caller("__main__.py", "_print_option_search"),),
+    ),
+    DecisionHome(
+        decision=(
             "the JSON Schemas `--output-format-json-schema` prints: their names, in the order of the option's choices, "
             "the function that writes each, and where the command line prints it, row `argv` (before the argument "
             "parser loads, when the request is the whole command: `config`, `generation`, `model-metadata`, "
@@ -4797,6 +4818,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Caller("_input_model_transport.py"),
             Caller("_recommend/_metrics.py"),
             Caller("_recommend/_signals.py"),
+            Caller("input_model.py"),
             Caller("input_model_result.py"),
             Caller("parser/_all_of_values.py"),
             Caller("parser/_inherited_schemas.py"),

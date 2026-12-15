@@ -12,9 +12,13 @@ pets	api_generation/client_runtime/client_readme_examples[pets].txt
 sockets	api_generation/client_runtime/client_readme_examples[sockets].txt
 streams	api_generation/client_runtime/client_readme_examples[streams].txt
 [test_client_runtime]
+allof-alias-members	api_generation/client_runtime/client_runtime[allof-alias-members].txt
 allof-expanded-discriminator	api_generation/client_runtime/client_runtime[allof-expanded-discriminator].txt
+allof-nested-unions	api_generation/client_runtime/client_runtime[allof-nested-unions].txt
 allof-nullable-discriminator	api_generation/client_runtime/client_runtime[allof-nullable-discriminator].txt
 allof-nullable-discriminator-collapsed	api_generation/client_runtime/client_runtime[allof-nullable-discriminator-collapsed].txt
+allof-polymorphism-reused	api_generation/client_runtime/client_runtime[allof-polymorphism-reused].txt
+allof-read-through	api_generation/client_runtime/client_runtime[allof-read-through].txt
 allowreserved-path-30	api_generation/client_runtime/client_runtime[allowreserved-path-30].txt
 allowreserved-path-30-shorthand	api_generation/client_runtime/client_runtime[allowreserved-path-30-shorthand].txt	= api_generation/client_runtime/client_runtime[allowreserved-path-30].txt
 allowreserved-path-30-shorthand	api_generation/client_runtime/client_runtime[allowreserved-path-30-shorthand]/	= main/generation_platform/client/packages/allowreserved-path-30/pydantic_v2_BaseModel//*.py
@@ -110,7 +114,7 @@ native-boundaries	api_generation/client_runtime/client_runtime[native-boundaries
 native-codec-backends	api_generation/client_runtime/client_runtime[native-codec-backends].txt
 native-faults	api_generation/client_runtime/client_runtime[native-faults].txt
 native-wire	api_generation/client_runtime/client_runtime[native-wire].txt
-native-wire	api_generation/client_runtime/client_runtime[native-wire].txt	@platform==win32	= api_generation/client_runtime/client_runtime[native-wire]@platform-eq-win32.txt
+native-wire	api_generation/client_runtime/client_runtime[native-wire].txt	@httpx2<2.17	= api_generation/client_runtime/client_runtime[native-wire]@httpx2-lt-2.17.txt
 ndjson	api_generation/client_runtime/client_runtime[ndjson].txt
 ndjson-backends	api_generation/client_runtime/client_runtime[ndjson-backends].txt
 ndjson-split	api_generation/client_runtime/client_runtime[ndjson-split].txt
@@ -164,6 +168,7 @@ servers	api_generation/client_runtime/client_runtime[servers].txt
 signatures	api_generation/client_runtime/client_runtime[signatures].txt
 signatures-unpack	api_generation/client_runtime/client_runtime[signatures-unpack].txt
 sockets	api_generation/client_runtime/client_runtime[sockets].txt
+sockets	api_generation/client_runtime/client_runtime[sockets].txt	@httpx2<2.18.1	= api_generation/client_runtime/client_runtime[sockets]@httpx2-lt-2.18.1.txt
 stream-backends	api_generation/client_runtime/client_runtime[stream-backends].txt
 stream-events	api_generation/client_runtime/client_runtime[stream-events].txt
 stream-lifetimes	api_generation/client_runtime/client_runtime[stream-lifetimes].txt

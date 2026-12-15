@@ -10,7 +10,7 @@ msgspec.Struct-default	main/openapi/nullable_item_forms/nullable_item_forms[msgs
 msgspec.Struct-option	main/openapi/nullable_item_forms/nullable_item_forms[msgspec.Struct-option].payloads.txt
 msgspec.Struct-option	main/openapi/nullable_item_forms/nullable_item_forms[msgspec.Struct-option].py
 pydantic_v2.BaseModel-default	main/openapi/nullable_item_forms/nullable_item_forms[pydantic_v2.BaseModel-default].payloads.txt
-pydantic_v2.BaseModel-default	main/openapi/nullable_item_forms/nullable_item_forms[pydantic_v2.BaseModel-default].py
+pydantic_v2.BaseModel-default	main/openapi/nullable_item_forms/nullable_item_forms[pydantic_v2.BaseModel-default].py	= main/openapi/nullable_item_forms/without_strict_nullable.py
 pydantic_v2.BaseModel-option	main/openapi/nullable_item_forms/nullable_item_forms[pydantic_v2.BaseModel-option].payloads.txt
 pydantic_v2.BaseModel-option	main/openapi/nullable_item_forms/nullable_item_forms[pydantic_v2.BaseModel-option].py
 pydantic_v2.dataclass-default	main/openapi/nullable_item_forms/nullable_item_forms[pydantic_v2.dataclass-default].payloads.txt
@@ -25,4 +25,17 @@ typing.TypedDict-option	main/openapi/nullable_item_forms/nullable_item_forms[typ
 map-null-left-to-field	main/openapi/nullable_item_forms/with_single_dict_maps[map-null-left-to-field].py	= main/openapi/nullable_item_forms/nullable_item_forms[pydantic_v2.BaseModel-option].py
 single-dict	main/openapi/nullable_item_forms/with_single_dict_maps[single-dict].py	= main/openapi/nullable_item_forms/nullable_item_forms[pydantic_v2.BaseModel-option].py
 [test_nullable_item_forms_without_strict_nullable]
-	main/openapi/nullable_item_forms/without_strict_nullable.py	= main/openapi/nullable_item_forms/nullable_item_forms[pydantic_v2.BaseModel-default].py
+	main/openapi/nullable_item_forms/without_strict_nullable.py
+[test_nullable_item_union_forms]
+msgspec.Struct-default	main/openapi/nullable_item_forms/nullable_item_union_forms[msgspec.Struct-default].payloads.txt
+msgspec.Struct-default	main/openapi/nullable_item_forms/nullable_item_union_forms[msgspec.Struct-default].py
+msgspec.Struct-option	main/openapi/nullable_item_forms/nullable_item_union_forms[msgspec.Struct-option].payloads.txt
+msgspec.Struct-option	main/openapi/nullable_item_forms/nullable_item_union_forms[msgspec.Struct-option].py
+pydantic_v2.BaseModel-default	main/openapi/nullable_item_forms/nullable_item_union_forms[pydantic_v2.BaseModel-default].payloads.txt
+pydantic_v2.BaseModel-default	main/openapi/nullable_item_forms/nullable_item_union_forms[pydantic_v2.BaseModel-default].py
+pydantic_v2.BaseModel-option	main/openapi/nullable_item_forms/nullable_item_union_forms[pydantic_v2.BaseModel-option].payloads.txt
+pydantic_v2.BaseModel-option	main/openapi/nullable_item_forms/nullable_item_union_forms[pydantic_v2.BaseModel-option].py
+typing.TypedDict-default	main/openapi/nullable_item_forms/nullable_item_union_forms[typing.TypedDict-default].payloads.txt
+typing.TypedDict-default	main/openapi/nullable_item_forms/nullable_item_union_forms[typing.TypedDict-default].py
+typing.TypedDict-option	main/openapi/nullable_item_forms/nullable_item_union_forms[typing.TypedDict-option].payloads.txt
+typing.TypedDict-option	main/openapi/nullable_item_forms/nullable_item_union_forms[typing.TypedDict-option].py

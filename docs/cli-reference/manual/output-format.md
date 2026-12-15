@@ -47,7 +47,8 @@ and for a client, `usage`, code that calls its first operation. Its paths are
 relative like those of `files`.
 
 Use `--output-format json` with `--generate-prompt` to emit structured option
-metadata instead of Markdown. Use `--output-format-json-schema` when an LLM
+metadata instead of Markdown, and with `--search-options` (experimental) to emit
+the options a search finds as the items of a `search-options` payload. Use `--output-format-json-schema` when an LLM
 agent or tool needs the schema for a JSON payload.
 
 Schema targets are intentionally scoped. `generate-prompt` emits the
@@ -55,8 +56,8 @@ Schema targets are intentionally scoped. `generate-prompt` emits the
 `generation` emits only the `GenerationPayload` schema for generated-file JSON.
 `model-metadata` emits the schema for files written by `--emit-model-metadata`.
 `structured-output` emits the broader `StructuredOutputPayload` schema, a union
-covering `GenerationPayload`, `PromptPayload`, `CommandOutputPayload`, and
-`CheckOutputPayload`. Structured payloads use `kind` as the discriminator.
+covering `GenerationPayload`, `PromptPayload`, `CommandOutputPayload` (the
+`search-options` payload included), and `CheckOutputPayload`. Structured payloads use `kind` as the discriminator.
 
 !!! tip "Usage"
 

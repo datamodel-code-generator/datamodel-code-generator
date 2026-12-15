@@ -15,7 +15,9 @@ class Item(RootModel[Annotated[str, StringConstraints(max_length=3)] | int]):
 
 
 class Name(RootModel[Annotated[str, StringConstraints(max_length=3)] | None]):
-    root: Annotated[str, StringConstraints(max_length=3)] | None
+    root: Annotated[
+        Annotated[str, StringConstraints(max_length=3)] | None, Field(max_length=3)
+    ]
 
 
 class Item3(BaseModel):
@@ -43,12 +45,18 @@ class Model(BaseModel):
     length: Annotated[str, StringConstraints(min_length=2)] | int | None = None
     pattern: Annotated[str, StringConstraints(pattern=r'^a')] | int | None = None
     bound: BoundedNumber1 | BoundedNumber2 | None = None
-    short: Annotated[str, StringConstraints(max_length=3)] | None = None
+    short: Annotated[
+        Annotated[str, StringConstraints(max_length=3)] | None, Field(max_length=3)
+    ] = None
     item: Item3 | Annotated[str, StringConstraints(max_length=3)] | None = None
     level: Level | Annotated[str, StringConstraints(min_length=2)] | None = None
     held: BoundedNumber1 | BoundedNumber2 | None = None
     items: list[Item] | None = None
-    code: Annotated[str, StringConstraints(max_length=3)] | None
+    code: Annotated[
+        Annotated[str, StringConstraints(max_length=3)] | None, Field(max_length=3)
+    ]
     count: CountOrNull1 | None
-    prefix: Annotated[str, StringConstraints(pattern=r'^a')] | None
+    prefix: Annotated[
+        Annotated[str, StringConstraints(pattern=r'^a')] | None, Field(pattern='^a')
+    ]
     names: list[Name | None] | None = None

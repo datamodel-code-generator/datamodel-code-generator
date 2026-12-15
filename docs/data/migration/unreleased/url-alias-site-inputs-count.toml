@@ -1,9 +1,0 @@
-[[change]]
-id = "url-alias-site-inputs-count"
-category = "docs-text"
-title = "The payload validation listing counts the four URL alias site inputs"
-summary = "The count of JSON Schema inputs the payload validation runs grows by the four inputs of the URL alias site tests (1272 to 1276)."
-refs = ["#8034"]
-covers = [
-    "main/payload_validation/cases_cover_discovered_schema_files.txt",
-]

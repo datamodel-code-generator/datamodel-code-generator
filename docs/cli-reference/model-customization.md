@@ -5604,6 +5604,17 @@ admits it with or without the option.
           properties:
             name:
               type: string
+        Cat:
+          type: object
+          required:
+            - kind
+          properties:
+            kind:
+              type: string
+              enum:
+                - cat
+            lives:
+              type: integer
         Matrix:
           type: object
           properties:
@@ -5682,6 +5693,18 @@ admits it with or without the option.
                   - a
                   - b
                 nullable: true
+            cats:
+              type: array
+              items:
+                allOf:
+                  - $ref: '#/components/schemas/Cat'
+                nullable: true
+            cat_map:
+              type: object
+              additionalProperties:
+                allOf:
+                  - $ref: '#/components/schemas/Cat'
+                nullable: true
     ```
 
     **Output:**
@@ -5707,12 +5730,21 @@ admits it with or without the option.
             name: str | None = None
 
 
+        class Kind(Enum):
+            cat = 'cat'
+
+
+        class Cat(BaseModel):
+            kind: Kind
+            lives: int | None = None
+
+
         CountedRow = TypeAliasType(
             "CountedRow", Annotated[list[float] | None, Field(min_length=1)]
         )
 
 
-        class Kind(Enum):
+        class Kind1(Enum):
             a = 'a'
             b = 'b'
 
@@ -5727,7 +5759,9 @@ admits it with or without the option.
             pair: tuple[list[float] | None, str] | None = None
             owners: list[Owner | None] | None = None
             owner_map: dict[str, Owner | None] | None = None
-            kinds: list[Kind] | None = None
+            kinds: list[Kind1] | None = None
+            cats: list[Cat | None] | None = None
+            cat_map: dict[str, Cat | None] | None = None
         ```
 
         <!-- fmt: on -->
@@ -5753,12 +5787,21 @@ admits it with or without the option.
             name: str | None = None
 
 
+        class Kind(Enum):
+            cat = 'cat'
+
+
+        class Cat(BaseModel):
+            kind: Kind
+            lives: int | None = None
+
+
         CountedRow = TypeAliasType(
             "CountedRow", Annotated[list[float] | None, Field(min_length=1)]
         )
 
 
-        class Kind(Enum):
+        class Kind1(Enum):
             a = 'a'
             b = 'b'
 
@@ -5773,7 +5816,9 @@ admits it with or without the option.
             pair: tuple[list[float], str] | None = None
             owners: list[Owner] | None = None
             owner_map: dict[str, Owner] | None = None
-            kinds: list[Kind] | None = None
+            kinds: list[Kind1] | None = None
+            cats: list[Cat] | None = None
+            cat_map: dict[str, Cat] | None = None
         ```
 
         <!-- fmt: on -->
@@ -5828,6 +5873,47 @@ also where a name strategy gives the field the model a nullable root names.
         NullablePet:
           $ref: '#/components/schemas/Pet'
           nullable: true
+        Cat:
+          type: object
+          required:
+            - kind
+          properties:
+            kind:
+              type: string
+              enum:
+                - cat
+            lives:
+              type: integer
+        Dog:
+          type: object
+          required:
+            - kind
+          properties:
+            kind:
+              type: string
+              enum:
+                - dog
+            bark:
+              type: string
+        NullableAnimal:
+          oneOf:
+            - $ref: '#/components/schemas/Cat'
+            - $ref: '#/components/schemas/Dog'
+          discriminator:
+            propertyName: kind
+          nullable: true
+        NullableAnimalReversed:
+          oneOf:
+            - $ref: '#/components/schemas/Dog'
+            - $ref: '#/components/schemas/Cat'
+          discriminator:
+            propertyName: kind
+          nullable: true
+        NullableEither:
+          oneOf:
+            - $ref: '#/components/schemas/Cat'
+            - $ref: '#/components/schemas/Dog'
+          nullable: true
         Holder:
           type: object
           required:
@@ -5852,6 +5938,34 @@ also where a name strategy gives the field the model a nullable root names.
               $ref: '#/components/schemas/NullablePet'
             second:
               $ref: '#/components/schemas/NullablePet'
+            animal:
+              $ref: '#/components/schemas/NullableAnimal'
+            animal_reversed:
+              $ref: '#/components/schemas/NullableAnimalReversed'
+            either:
+              $ref: '#/components/schemas/NullableEither'
+            animals:
+              type: array
+              items:
+                $ref: '#/components/schemas/NullableAnimal'
+            inline_animals:
+              type: array
+              items:
+                oneOf:
+                  - $ref: '#/components/schemas/Cat'
+                  - $ref: '#/components/schemas/Dog'
+                discriminator:
+                  propertyName: kind
+                nullable: true
+            inline_animals_reversed:
+              type: array
+              items:
+                oneOf:
+                  - $ref: '#/components/schemas/Dog'
+                  - $ref: '#/components/schemas/Cat'
+                discriminator:
+                  propertyName: kind
+                nullable: true
     ```
 
     **Output:**
@@ -5866,7 +5980,10 @@ also where a name strategy gives the field the model a nullable root names.
 
         from __future__ import annotations
 
-        from pydantic import BaseModel, RootModel
+        from enum import Enum
+        from typing import Annotated, Literal
+
+        from pydantic import BaseModel, Field, RootModel
 
 
         class Pet(BaseModel):
@@ -5877,6 +5994,24 @@ also where a name strategy gives the field the model a nullable root names.
             root: Pet | None = None
 
 
+        class Kind(Enum):
+            cat = 'cat'
+
+
+        class Cat(BaseModel):
+            kind: Literal['cat']
+            lives: int | None = None
+
+
+        class Kind1(Enum):
+            dog = 'dog'
+
+
+        class Dog(BaseModel):
+            kind: Literal['dog']
+            bark: str | None = None
+
+
         class Holder(BaseModel):
             names: list[str] | None
             label: str | None
@@ -5885,6 +6020,18 @@ also where a name strategy gives the field the model a nullable root names.
             mapped: dict[str, list[str] | None] | None = None
             first: NullablePet | None = None
             second: NullablePet | None = None
+            animal: Cat | Dog | None = Field(None, discriminator='kind')
+            animal_reversed: Dog | Cat | None = Field(None, discriminator='kind')
+            either: Cat | Dog | None = None
+            animals: list[Annotated[Cat | Dog, Field(discriminator='kind')] | None] | None = (
+                None
+            )
+            inline_animals: (
+                list[Annotated[Cat | Dog, Field(discriminator='kind')] | None] | None
+            ) = None
+            inline_animals_reversed: (
+                list[Annotated[Dog | Cat, Field(discriminator='kind')] | None] | None
+            ) = None
         ```
 
         <!-- fmt: on -->
@@ -5899,7 +6046,10 @@ also where a name strategy gives the field the model a nullable root names.
 
         from __future__ import annotations
 
-        from pydantic import BaseModel, RootModel
+        from enum import Enum
+        from typing import Annotated, Literal
+
+        from pydantic import BaseModel, Field, RootModel
 
 
         class Pet(BaseModel):
@@ -5910,6 +6060,24 @@ also where a name strategy gives the field the model a nullable root names.
             root: Pet | None = None
 
 
+        class Kind(Enum):
+            cat = 'cat'
+
+
+        class Cat(BaseModel):
+            kind: Literal['cat']
+            lives: int | None = None
+
+
+        class Kind1(Enum):
+            dog = 'dog'
+
+
+        class Dog(BaseModel):
+            kind: Literal['dog']
+            bark: str | None = None
+
+
         class Holder(BaseModel):
             names: list[str]
             label: str
@@ -5918,6 +6086,16 @@ also where a name strategy gives the field the model a nullable root names.
             mapped: dict[str, list[str]] | None = None
             first: NullablePet | None = None
             second: NullablePet | None = None
+            animal: Cat | Dog | None = Field(None, discriminator='kind')
+            animal_reversed: Dog | Cat | None = Field(None, discriminator='kind')
+            either: Cat | Dog | None = None
+            animals: list[Annotated[Cat | Dog, Field(discriminator='kind')]] | None = None
+            inline_animals: list[Annotated[Cat | Dog, Field(discriminator='kind')]] | None = (
+                None
+            )
+            inline_animals_reversed: (
+                list[Annotated[Dog | Cat, Field(discriminator='kind')]] | None
+            ) = None
         ```
 
         <!-- fmt: on -->
@@ -10875,6 +11053,9 @@ for the generated code. Supported values include `pydantic_v2.BaseModel`,
 
             Film.model_rebuild()
             Person.model_rebuild()
+            Planet.model_rebuild()
+            Species.model_rebuild()
+            Starship.model_rebuild()
             ```
 
             <!-- fmt: on -->

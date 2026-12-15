@@ -155,15 +155,18 @@ PASS = ("EFF201", "pass:run:Model.fields", "pass:run")
 GLUE = ("EFF201", "pass-glue:Parser.state", "pass-glue")
 HASH_SPLIT = ("MUT204", '<any>.partition("#")', "hash-split")
 UNKNOWN_KIND = ("EFF201", "new-boundary:Model.fields", "new-boundary")
+ANY_CONTRACT = ("MUT205", "*", "")
 """Baseline entries as (rule, target, contract): a write, a read of the environment, a write of a pass, a write between
-the passes, a cut at ``#`` and a boundary of a kind the counter has no key and no help for."""
+the passes, a cut at ``#``, a boundary of a kind the counter has no key and no help for, and a write of a key that
+holds for every contract of its kind (no contract named)."""
 
 
 def _baseline(sites: dict[tuple[str, str, str], int]) -> str:
     """Return a baseline of version 7 with an entry of each (rule, target, contract) and its count of sites."""
     entries = "".join(
-        f'  {{ path = "src/pkg/a.py", qualname = "run", rule_code = "{rule}", target = \'{target}\', count = {count}, '
-        f'contracts = ["{contract}"] }},\n'
+        f'  {{ path = "src/pkg/a.py", qualname = "run", rule_code = "{rule}", target = \'{target}\', count = {count}'
+        + (f', contracts = ["{contract}"]' if contract else "")
+        + " },\n"
         for (rule, target, contract), count in sites.items()
     )
     return f'version = 7\nwritten-by = "0.16.0"\nentries = [\n{entries}]\n'
@@ -182,6 +185,7 @@ RATCHET_CASES: dict[str, tuple[str | None, str]] = {
         _baseline({RUN: 1, PASS: 1, GLUE: 1}),
     ),
     "unknown-boundary-kind": (_baseline({RUN: 1, ENVIRONMENT: 1}), _baseline({RUN: 1, UNKNOWN_KIND: 1})),
+    "any-contract": (_baseline({RUN: 2}), _baseline({RUN: 1, ANY_CONTRACT: 1})),
     "unreadable": (None, "version = 7\n[[entries]\n"),
     "no-contracts": (
         None,
@@ -201,7 +205,8 @@ def test_the_ratchet_counts_the_baseline_per_contract(
     The sites of each kind of effect boundary count under a key of their own, those of the hash-split contract under
     its source rule and the rest under one key, so a site of one kind cannot pay for another. A baseline the summary
     refuses, or whose entries name no contract (a version before 7), is unreadable, and so is a boundary of a kind the
-    counter has no help for: both fail.
+    counter has no help for: both fail. An entry that names no contract counts with the rest where the summary says it
+    holds for every contract of its kind (``any_contract``, from heki 0.29.0); elsewhere it is unreadable too.
     """
     base, head = RATCHET_CASES[case]
     for name in ("GITHUB_EVENT_NAME", "GITHUB_REF"):
@@ -923,7 +928,8 @@ SEEDED_DECISION_READS = {
     ),
     f"{PACKAGE}/model/helpers.py": (
         "from datamodel_code_generator.types import DataType\n\n\n"
-        "def reads_render_fact(data_type: DataType) -> bool:\n    return data_type.is_optional\n"
+        "def reads_render_fact(data_type: DataType) -> bool:\n    return data_type.is_optional\n\n\n"
+        "def admits(data_type: DataType) -> bool:\n    return data_type.is_optional\n"
     ),
     f"{PACKAGE}/parser/__init__.py": "",
     f"{PACKAGE}/parser/_phases.py": (
@@ -932,22 +938,23 @@ SEEDED_DECISION_READS = {
     ),
     f"{PACKAGE}/parser/_held_null.py": (
         "from datamodel_code_generator.model.base import DataModel, DataModelFieldBase\n"
-        "from datamodel_code_generator.model.helpers import reads_render_fact\n"
+        "from datamodel_code_generator.model.helpers import admits, reads_render_fact\n"
         "from datamodel_code_generator.parser._phases import _DecisionWriter\n\n\n"
         "def reads_facts(model: DataModel, writer: _DecisionWriter) -> object:\n"
         "    writer.rename(model)\n    return model.data_type.type, model.data_type.admits_none\n\n\n"
         "def direct(model: DataModel) -> bool:\n    return model.data_type.is_optional\n\n\n"
         "def name(model: DataModel) -> str:\n    return model.class_name\n\n\n"
         "def through_a_helper(model: DataModel) -> bool:\n    return reads_render_fact(model.data_type)\n\n\n"
+        "def through_a_function(model: DataModel) -> bool:\n    return admits(model.data_type)\n\n\n"
         "def untyped(data_type) -> bool:\n    return data_type.is_optional\n\n\n"
         "def factory(field: DataModelFieldBase) -> bool:\n    return field.has_default_factory\n\n\n"
         "def keyword_only(field: DataModelFieldBase) -> object:\n    return field.extras['kw_only']\n"
     ),
     f"{PACKAGE}/parser/_incomplete_defaults.py": "def decide() -> None:\n    pass\n",
 }
-"""A decision module that reads the facts of a model, the rendered nullability through an accessor and through the
-decision writer, whether a field names a default factory through an accessor, and render facts: directly, the name of a
-model, through a helper of another module, on an untyped value and an entry of a dict attribute."""
+"""A decision module that reads the facts of a model, the rendered nullability through an accessor, an accessor function
+and the decision writer, whether a field names a default factory through an accessor, and render facts: directly, the
+name of a model, through a helper of another module, on an untyped value and an entry of a dict attribute."""
 SEEDED_DECISION_ROWS = [
     replace(row, owner=owner)
     for row in ATTRIBUTE_FACTS
@@ -966,9 +973,9 @@ SEEDED_DECISION_ROWS = [
 def test_heki_reports_a_decision_that_reads_a_render_fact(tmp_path: Path) -> None:
     """A decision reads only the facts final at B1: a render fact it reads, also through a helper, is a finding.
 
-    Reads inside the decision writer and an accessor ``DECISION_ACCESSORS`` lists are theirs; a read of a render
-    fact's attribute on an untyped value is one heki cannot tell, which it reports. An entry that holds a render fact
-    makes its whole dict attribute one, as heki reads an entry as the attribute.
+    Reads inside the decision writer and an accessor ``DECISION_ACCESSORS`` lists (a member or a function) are theirs; a
+    read of a render fact's attribute on an untyped value is one heki cannot tell, which it reports. An entry that holds
+    a render fact makes its whole dict attribute one, as heki reads an entry as the attribute.
     """
     _write_seeded_files(tmp_path, SEEDED_DECISION_READS)
     repo = build_heki_contracts.Repo(tmp_path, build_heki_contracts.Page([], [], [], []))
@@ -976,6 +983,7 @@ def test_heki_reports_a_decision_that_reads_a_render_fact(tmp_path: Path) -> Non
     accessors = [
         DecisionAccessor("types.py", "DataType", "admits_none", "the rendered nullability"),
         DecisionAccessor("model/base.py", "DataModelFieldBase", "has_default_factory", "the default factory entry"),
+        DecisionAccessor("model/helpers.py", None, "admits", "the rendered nullability"),
     ]
     _contracts_file(
         contracts, build_heki_contracts.decision_contracts(repo, SEEDED_DECISION_DECLS, accessors, SEEDED_DECISION_ROWS)

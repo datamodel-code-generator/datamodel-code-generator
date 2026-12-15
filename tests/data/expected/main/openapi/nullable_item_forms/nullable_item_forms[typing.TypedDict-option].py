@@ -12,6 +12,11 @@ class Owner(TypedDict):
     name: NotRequired[str]
 
 
+class Cat(TypedDict):
+    kind: Literal['cat']
+    lives: NotRequired[int]
+
+
 class Matrix(TypedDict):
     rows: NotRequired[list[list[float] | None]]
     by_name: NotRequired[dict[str, list[float] | None]]
@@ -23,3 +28,5 @@ class Matrix(TypedDict):
     owners: NotRequired[list[Owner | None]]
     owner_map: NotRequired[dict[str, Owner | None]]
     kinds: NotRequired[list[Literal['a', 'b']]]
+    cats: NotRequired[list[Cat | None]]
+    cat_map: NotRequired[dict[str, Cat | None]]

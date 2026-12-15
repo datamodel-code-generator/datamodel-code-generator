@@ -13,6 +13,16 @@ class Owner:
 
 
 class Kind(Enum):
+    cat = 'cat'
+
+
+@dataclass
+class Cat:
+    kind: Kind
+    lives: int | None = None
+
+
+class Kind1(Enum):
     a = 'a'
     b = 'b'
 
@@ -28,4 +38,6 @@ class Matrix:
     pair: tuple[list[float] | None, str] | None = None
     owners: list[Owner | None] | None = None
     owner_map: dict[str, Owner | None] | None = None
-    kinds: list[Kind] | None = None
+    kinds: list[Kind1] | None = None
+    cats: list[Cat | None] | None = None
+    cat_map: dict[str, Cat | None] | None = None

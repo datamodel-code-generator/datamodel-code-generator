@@ -34,4 +34,5 @@ class Recursive(RootModel[Union[Recursive1, list["Recursive"]]]):
     root: Union[Recursive1, list["Recursive"]]
 
 
+Model.model_rebuild()
 Recursive.model_rebuild()

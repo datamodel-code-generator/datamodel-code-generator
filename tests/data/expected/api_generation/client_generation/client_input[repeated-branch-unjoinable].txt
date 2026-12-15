@@ -1,0 +1,17 @@
+# repeated-branch-unjoinable
+render dataclasses.dataclass
+  Error: /paths/~1rows/post/requestBody: The union of Site2 and Site4 needs a declared discriminator for the dataclasses.dataclass converter
+  files []
+  runtime files 0
+generate dataclasses.dataclass
+  Error: /paths/~1rows/post/requestBody: The union of Site2 and Site4 needs a declared discriminator for the dataclasses.dataclass converter
+  files []
+  runtime files 0
+render typing.TypedDict
+  Error: /paths/~1rows/post/requestBody: The union of Site2 and Site4 needs a declared discriminator for the typing.TypedDict converter
+  files []
+  runtime files 0
+generate typing.TypedDict
+  Error: /paths/~1rows/post/requestBody: The union of Site2 and Site4 needs a declared discriminator for the typing.TypedDict converter
+  files []
+  runtime files 0

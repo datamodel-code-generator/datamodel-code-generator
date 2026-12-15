@@ -25,8 +25,5 @@ class Model(BaseModel):
     model_config = ConfigDict(
         regex_engine="python-re",
     )
-    blob: Annotated[
-        Blob2 | Annotated[str, StringConstraints(pattern=r'^(a)\1$')] | None,
-        Field(pattern='^(a)\\1$'),
-    ] = None
+    blob: Blob2 | Annotated[str, StringConstraints(pattern=r'^(a)\1$')] | None = None
     code: Annotated[str | None, Field(pattern='^abc$')] = None

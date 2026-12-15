@@ -29,6 +29,11 @@ namespace = Namespace()
 _reset_namespace(namespace)
 
 
+def _in_help_order(actions: Iterable[Action]) -> list[Action]:
+    """Return the actions of one section of the help as it lists them: sorted by option strings."""
+    return sorted(actions, key=attrgetter("option_strings"))
+
+
 class SortingHelpFormatter(RawDescriptionHelpFormatter):
     """Help formatter that sorts arguments, adds color to section headers, and preserves epilog formatting."""
 
@@ -44,8 +49,7 @@ class SortingHelpFormatter(RawDescriptionHelpFormatter):
 
     def add_arguments(self, actions: Iterable[Action]) -> None:
         """Add arguments sorted by option strings."""
-        actions = sorted(actions, key=attrgetter("option_strings"))
-        super().add_arguments(actions)
+        super().add_arguments(_in_help_order(actions))
 
     def start_section(self, heading: str | None) -> None:
         """Start a section with optional colored heading."""

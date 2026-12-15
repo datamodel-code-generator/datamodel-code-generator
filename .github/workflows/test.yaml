@@ -279,6 +279,10 @@ jobs:
             name: Client deadlines Python 3.11
             os: ubuntu-24.04
             coverage: true
+          - tox_env: client-httpx2-min-e2e
+            name: Client HTTPX2 minimum HTTP/1.1, HTTP/2 and WebSocket
+            os: ubuntu-24.04
+            coverage: true
     runs-on: ${{ matrix.os }}
     env: &test-http-backends-env
       OS: ${{ matrix.os }}
@@ -919,10 +923,16 @@ jobs:
         if [ "$OS" != "ubuntu-24.04" ]; then
           python_bin=".tox/$TOX_ENV/bin/python"
           [ -x "$python_bin" ] || python_bin=".tox/$TOX_ENV/Scripts/python.exe"
-          "$python_bin" scripts/os_selection.py ubuntu-only > .tox/ubuntu-only.txt
+          # On Windows the list read back from a redirected file left nothing out (#8052): read it through a pipe,
+          # and fail when it is empty so a lost list cannot pass unnoticed again.
+          ubuntu_only=$("$python_bin" scripts/os_selection.py ubuntu-only)
+          if [ -z "${ubuntu_only//[[:space:]]/}" ]; then
+            echo "::error::scripts/os_selection.py ubuntu-only printed no module"
+            exit 1
+          fi
           while IFS= read -r module; do
             exclude_args+=(--exclude "${module%$'\r'}")
-          done < .tox/ubuntu-only.txt
+          done <<< "$ubuntu_only"
         fi
         python scripts/select_ci_test_shard.py --profile "$SHARD_PROFILE" "${exclude_args[@]}" --write-recipe .tox/ci-shard-recipe.json
         python scripts/select_ci_test_shard.py "$SHARD_INDEX" "$SHARD_TOTAL" \

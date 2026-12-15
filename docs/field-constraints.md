@@ -268,7 +268,7 @@ keywords, so `typing.List[int]`, `collections.abc.Sequence[int]` and `Annotated[
 
 | Python type | Pydantic | msgspec |
 |-------------|----------|---------|
-| `str`, `constr`, `StrictStr` | `minLength`, `maxLength`, `pattern` | `minLength`, `maxLength`, `pattern` |
+| `str`, `constr`, `Annotated[str, StringConstraints(...)]`, `StrictStr` | `minLength`, `maxLength`, `pattern` | `minLength`, `maxLength`, `pattern` |
 | `bytes`, `StrictBytes` | `minLength`, `maxLength`, `pattern` | `minLength`, `maxLength` |
 | `EmailStr` | `minLength`, `maxLength`, `pattern` | none |
 | `Base64Str` | `minLength`, `maxLength`, `pattern`, which Pydantic checks on the decoded value | none |

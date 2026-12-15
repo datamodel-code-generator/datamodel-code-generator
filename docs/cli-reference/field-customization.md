@@ -1358,6 +1358,9 @@ store fields not defined in the schema. Options: allow, ignore, forbid.
 
     Film.model_rebuild()
     Person.model_rebuild()
+    Planet.model_rebuild()
+    Species.model_rebuild()
+    Starship.model_rebuild()
     ```
 
     <!-- fmt: on -->
@@ -6879,6 +6882,9 @@ members are all RootModels is typed by the root types with or without the option
 
         class Id(RootModel[UUID]):
             root: UUID
+
+
+        Model.model_rebuild()
         ```
 
         <!-- fmt: on -->
@@ -6920,6 +6926,9 @@ members are all RootModels is typed by the root types with or without the option
 
         class Id(RootModel[UUID]):
             root: UUID
+
+
+        Model.model_rebuild()
         ```
 
         <!-- fmt: on -->
@@ -7995,6 +8004,9 @@ This is useful when schemas have descriptive titles that should be preserved.
 
 
     ProcessingTaskTitle.model_rebuild()
+    ProcessingTasksTitle.model_rebuild()
+    ExtendedProcessingTask.model_rebuild()
+    ExtendedProcessingTasksTitle.model_rebuild()
     ```
 
     <!-- fmt: on -->

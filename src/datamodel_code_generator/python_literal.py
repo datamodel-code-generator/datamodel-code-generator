@@ -268,7 +268,7 @@ def runtime_expression_imports(value: object) -> tuple[Import, ...]:
 
     imports: list[Import] = []
     stack: list[object] = [value]
-    seen: set[int] = set()
+    seen: dict[int, object] = {}
     while stack:
         value = stack.pop()
         if isinstance(value, PythonRuntimeExpression):
@@ -279,7 +279,7 @@ def runtime_expression_imports(value: object) -> tuple[Import, ...]:
         value_id = id(value)
         if value_id in seen:
             continue
-        seen.add(value_id)
+        seen[value_id] = value
         stack.extend(items)
     return tuple(imports)
 

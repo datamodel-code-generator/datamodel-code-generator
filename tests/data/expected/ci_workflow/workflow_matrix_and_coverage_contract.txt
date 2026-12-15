@@ -16,6 +16,7 @@
     "client-e2e:ubuntu-24.04:1/3:",
     "client-e2e:ubuntu-24.04:2/3:",
     "client-e2e:ubuntu-24.04:3/3:",
+    "client-httpx2-min-e2e:ubuntu-24.04:/:",
     "client-py311-e2e:ubuntu-24.04:/:",
     "client-py312-nocov-e2e,client-py314-nocov-e2e,client-py315-nocov-e2e:ubuntu-24.04:/:",
     "fastapi-e2e:ubuntu-24.04:/:",
@@ -212,12 +213,12 @@
     "typing-pydantic214-nocov-e2e:ubuntu-24.04:3/4:",
     "typing-pydantic214-nocov-e2e:ubuntu-24.04:4/4:"
   ],
-  "coverage_count": 73,
+  "coverage_count": 74,
   "coverage_if": "!cancelled() && needs.test-coverage.result == 'success' && needs.test-formatter-coverage.result == 'success' && needs.test-http-backends.result == 'success' && needs.test-shard.result == 'success'",
   "coverage_if_reads_every_need": true,
   "coverage_needs_only_producers": true,
   "coverage_producers_run_in_pull_requests": true,
-  "coverage_unique": 73,
+  "coverage_unique": 74,
   "exclude_only_without_coverage": true,
   "exclude_tests": [
     "tests/main/test_payload_validation.py"
@@ -235,7 +236,7 @@
   "gate_always": "always()",
   "gate_main_only_jobs_match": true,
   "gate_needs_all_jobs": true,
-  "job_count": 207,
+  "job_count": 208,
   "main_only_jobs": [
     "test-shard-nocov-main"
   ],

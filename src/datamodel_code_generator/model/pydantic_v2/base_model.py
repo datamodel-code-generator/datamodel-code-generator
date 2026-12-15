@@ -836,18 +836,6 @@ def _validates_as_union(data_type: DataType) -> bool:
     return len({*iter_union_choices(bound.expression)}) > 1
 
 
-def _target_ignores_pattern(data_type: DataType, model: DataModel | None) -> bool:
-    """Return whether a release the target of ``model`` supports leaves unchecked a pattern written on ``data_type``.
-
-    That is a pattern only a ``bytes`` member takes (``_pattern_data_type``), which Pydantic checks from 2.14 on,
-    ignores from 2.11 to 2.13 and refuses at import before (``_string_pattern_data_type``).
-    """
-    return (
-        _string_pattern_data_type(data_type, model) is None
-        and _pattern_data_type(data_type, includes_bytes=True) is not None
-    )
-
-
 _UNION_MODES: Final[dict[str, UnionMode]] = {mode.value: mode for mode in UnionMode}
 """The ``union_mode`` text a schema keeps as a field extra, by the Pydantic mode it names; the field takes the mode,
 the form ``--union-mode`` stores."""
@@ -866,7 +854,6 @@ class DataModelField(_PydanticBaseDataModelField):
     PREPARE_TYPE_ALIAS_FIELD = staticmethod(_prepare_type_alias_field)
     _TYPE_WITHOUT_PATTERN = staticmethod(_type_without_pattern)
     _CONSTRAINED_TYPE = staticmethod(_constrained_type)
-    _TARGET_IGNORES_PATTERN = staticmethod(_target_ignores_pattern)
     NEEDS_MODEL_REGEX_ENGINE = staticmethod(_needs_model_regex_engine)
     WRITES_NO_CALL_WITHOUT_PLAN = staticmethod(_writes_no_call_without_plan)
     PATTERN_NEEDS_HOLDER_ENGINE = staticmethod(_pattern_needs_holder_engine)
@@ -1619,23 +1606,6 @@ def _pattern_sites(
             yield pattern, engine, data_type, field
 
 
-def _site_engines(
-    sites: Iterable[tuple[str, PatternEngine, DataType, DataModelFieldBase]],
-) -> Iterator[tuple[str, PatternEngine]]:
-    """Return each pattern of ``sites`` with what it asks of the config that builds it."""
-    return ((pattern, engine) for pattern, engine, _, _ in sites)
-
-
-def _pattern_engines(
-    fields: Iterable[DataModelFieldBase],
-    *,
-    include_compiled: bool = True,
-    counts: Callable[[str], bool] = _counts_every_pattern,
-) -> Iterator[tuple[str, PatternEngine]]:
-    """Yield each pattern of the fields with what it asks of the config that builds it (``_pattern_sites``)."""
-    return _site_engines(_pattern_sites(fields, include_compiled=include_compiled, counts=counts))
-
-
 def _followed_fields(fields: list[DataModelFieldBase]) -> Iterator[list[DataModelFieldBase]]:
     """Yield the fields, then those of every model they reach (``_pattern_models_followed``), each read once."""
     yield fields
@@ -1668,7 +1638,7 @@ def has_lookaround_pattern(
         (
             engine
             for scope in scopes
-            for _, engine in _pattern_engines(
+            for _, engine, _, _ in _pattern_sites(
                 scope, include_compiled=include_compiled, counts=_counts_every_pattern if follow_references else counts
             )
         ),
@@ -1959,11 +1929,6 @@ def _alias_pattern_sites(alias: DataModel) -> Iterator[tuple[str, PatternEngine,
     return _pattern_sites(alias.fields, include_compiled=False, counts=alias_pattern_counter(alias))
 
 
-def _alias_pattern_engines(alias: DataModel) -> Iterator[tuple[str, PatternEngine]]:
-    """Yield what the string patterns of a type alias ask of the config of the models that use it."""
-    return _site_engines(_alias_pattern_sites(alias))
-
-
 def _reaching_aliases(models: list[DataModel], aliases: Iterable[DataModel]) -> set[int]:
     """Return the ids of ``aliases`` and of the models that reach one of them through fields and base classes."""
     return reaching(
@@ -1986,7 +1951,7 @@ def models_reaching_string_pattern_aliases(models: Iterable[DataModel]) -> set[i
     pending = [
         alias
         for alias in _type_aliases(models)
-        if selects_python_engine((engine for _, engine in _alias_pattern_engines(alias)), surrogates=False)
+        if selects_python_engine((engine for _, engine, _, _ in _alias_pattern_sites(alias)), surrogates=False)
     ]
     return _reaching_aliases(models, pending) if pending else set()
 
@@ -2116,11 +2081,6 @@ def _config_pattern_sites(model: DataModel) -> Iterator[tuple[str, PatternEngine
         yield from _alias_pattern_sites(current) if alias else _pattern_sites(current.fields)
 
 
-def _config_pattern_engines(model: DataModel) -> Iterator[tuple[str, PatternEngine]]:
-    """Yield the patterns that the config a model applies builds, with what each asks of it."""
-    return _site_engines(_config_pattern_sites(model))
-
-
 def _uses_reached_alias(model: _PydanticV2Model, reached: Collection[int]) -> bool:
     """Return whether a model names a model of ``reached`` in its fields or ``_bases_without_inherited_config``."""
     return any(
@@ -2141,7 +2101,7 @@ def _select_surrogate_regex_engines(models: list[DataModel], alias_users: type[D
 
     The default engine reads a lone surrogate as U+FFFD, so a model wants Python's engine for one in a pattern of its
     fields (``_surrogate_pattern_scopes``) or of a type alias it reaches as ``finalize_type_alias_users`` reads it,
-    and the patterns of the config decide (``selects_python_engine``): those it builds (``_config_pattern_engines``)
+    and the patterns of the config decide (``selects_python_engine``): those it builds (``_config_pattern_sites``)
     and those of every model the engine reaches (``_takes_engine_of``). Where one of them runs on the default
     engine as written, switching would change how Python reads it or refuse it at import, so the model keeps the
     default engine and warns.
@@ -2155,7 +2115,7 @@ def _select_surrogate_regex_engines(models: list[DataModel], alias_users: type[D
         model
         for model in models
         if isinstance(model, TypeAliasBase)
-        and any(asks_surrogate_engine(engine) for _, engine in _alias_pattern_engines(model))
+        and any(asks_surrogate_engine(engine) for _, engine, _, _ in _alias_pattern_sites(model))
     ]
     reached = _reaching_aliases(models, surrogate_aliases) if surrogate_aliases else set()
     takers: defaultdict[int, list[_PydanticV2Model]] = defaultdict(list)
@@ -2168,20 +2128,20 @@ def _select_surrogate_regex_engines(models: list[DataModel], alias_users: type[D
         own = [
             pattern
             for scope in model._surrogate_pattern_scopes()  # noqa: SLF001
-            for pattern, engine in _pattern_engines(scope)
+            for pattern, engine, _, _ in _pattern_sites(scope)
             if asks_surrogate_engine(engine)
         ]
         if not (own or through_alias):
             continue
-        engines = list(_config_pattern_engines(model))
-        if any(asks_python_engine(engine) for _, engine in engines):
+        sites = list(_config_pattern_sites(model))
+        if any(asks_python_engine(engine) for _, engine, _, _ in sites):
             continue
         family = reach((model,), lambda current: takers[id(current)], key=id)
         blocker = next(
             (
                 pattern
                 for member in family
-                for pattern, engine in (engines if member is model else _config_pattern_engines(member))
+                for pattern, engine, _, _ in (sites if member is model else _config_pattern_sites(member))
                 if runs_on_default_engine(engine)
             ),
             None,
@@ -2189,7 +2149,7 @@ def _select_surrogate_regex_engines(models: list[DataModel], alias_users: type[D
         if blocker is None:
             _select_python_engine(model, through_alias=through_alias)
             continue
-        surrogate = next(chain(own, (pattern for pattern, engine in engines if asks_surrogate_engine(engine))))
+        surrogate = next(chain(own, (pattern for pattern, engine, _, _ in sites if asks_surrogate_engine(engine))))
         warn(
             f"Pydantic's default regex engine reads the lone surrogate in the pattern {stable_repr(surrogate)} as "
             f"U+FFFD, so {model.class_name} accepts text the schema rejects: its config keeps that engine for the "
@@ -2218,7 +2178,7 @@ def _warn_about_pattern_sizes(models: list[DataModel], python_engine: Collection
             patterns := list(
                 dict.fromkeys(
                     str(pattern)
-                    for pattern, engine in _pattern_engines(
+                    for pattern, engine, _, _ in _pattern_sites(
                         (field,),
                         include_compiled=False,
                         counts=alias_pattern_counter(model) if id(model) in aliases else _counts_every_pattern,
