@@ -453,7 +453,7 @@ and nullability (`model/_decisions/literal_default.py`). Dataclass-like models (
 msgspec Structs) sort their fields when they are built, by `DataModel.FIELD_CONSTRUCTION_ORDER_KEY`. The key reads only
 facts known then: on a Pydantic dataclass, a `None` default that `--strip-default-none` may keep counts as no default,
 while a msgspec Struct counts every optional field as having one, as it never strips its defaults.
-`fix_constructor_field_ordering` (`parser/_passes/render_prep.py`), after the decision phase, decides with the output
+`fix_constructor_field_ordering` (`parser/_passes/_constructor_order.py`), after the decision phase, decides with the output
 model's assignment facts
 (`DataModel._field_assignment_facts`, the row `FIELD_ASSIGNMENT_CHECKER` is a view of), which state what the template
 writes, and moves fields whose default the template keeps after the fields without one. An inherited field that two

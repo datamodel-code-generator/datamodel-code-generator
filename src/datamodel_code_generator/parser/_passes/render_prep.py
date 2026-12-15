@@ -1,13 +1,8 @@
 """The render preparation passes (L6, ``RENDER_PREPARATION``): what the models take once every decision is written.
 
-Each pass is a function of the parser and the state of one output module (``_PreparedModule``, as
-``_process_single_module`` left it) or of every module (``_FinalizeState``, of ``_finalize_modules``), called from the
-pipeline tables of ``parser/_passes/_tables.py``; the parser comes in through ``RenderPrepHost``, which ``Parser``
-satisfies structurally. Constructor ordering also runs early, in the module body, under the form of
-``--order-constructor-fields-by final-names`` off.
-
-The passes that write a row of ``tests/checks/freezes.py`` live in one module per group of rows (``_type_aliases``,
-``_defaults``, ``_constructor_order``, ``_backend_config``, ``_rendered_nullability``); here the others and the host.
+Each pass is a function of the parser (``RenderPrepHost``) and of the state of one module or of every module, called
+from ``parser/_passes/_tables.py``. The passes that write a row of ``tests/checks/freezes.py`` live in one module per
+group of rows: ``_type_aliases``, ``_defaults``, ``_constructor_order``, ``_backend_config``, ``_rendered_nullability``.
 """
 
 from __future__ import annotations
@@ -17,9 +12,7 @@ from typing import TYPE_CHECKING, Any, cast
 from typing_extensions import Protocol
 
 from datamodel_code_generator.model._render_plan import RENDER_READY
-from datamodel_code_generator.parser._passes._import_binding import (
-    ReferenceExpressionHost,
-)
+from datamodel_code_generator.parser._passes._import_binding import ReferenceExpressionHost
 from datamodel_code_generator.parser._passes._shared import (
     ConstructorInfoHost,
     GenerationStoreHost,
@@ -49,28 +42,11 @@ if TYPE_CHECKING:
         PlannedField,
         RenderReady,
     )
-    from datamodel_code_generator.model.base import (
-        DataModel,
-        DataModelFieldBase,
-    )
+    from datamodel_code_generator.model.base import DataModel, DataModelFieldBase
     from datamodel_code_generator.parser._field_rows import FieldCopyFacts, FieldIdentity
-    from datamodel_code_generator.parser._passes._shared import (
-        UnusedModelsHolder,
-    )
-    from datamodel_code_generator.parser._passes._state import (
-        _FinalizeState,
-        _PreparedModule,
-    )
+    from datamodel_code_generator.parser._passes._shared import UnusedModelsHolder
+    from datamodel_code_generator.parser._passes._state import _FinalizeState, _PreparedModule
     from datamodel_code_generator.types import DataTypeManager
-
-__all__ = [
-    "RenderPrepHost",
-    "collect_all_models",
-    "collect_live_models",
-    "freeze_field_render_plans",
-    "settle_module_unused_models",
-    "unbind_hidden_type_fields",
-]
 
 
 class RenderPrepHost(
