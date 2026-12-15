@@ -1,0 +1,6 @@
+[[change]]
+id = "ci-os-split"
+extends = "client-httpx2-minimum-coverage-job"
+covers = [
+    "ci_workflow/workflow_matrix_and_coverage_contract.txt",
+]
