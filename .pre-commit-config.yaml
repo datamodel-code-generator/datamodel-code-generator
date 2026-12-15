@@ -91,6 +91,6 @@ repos:
     name: Audit the workflows, actions and Dependabot configuration with zizmor
     entry: zizmor --offline --config .github/zizmor.yml .
     language: python
-    additional_dependencies: [zizmor==1.32.0]
+    additional_dependencies: [zizmor==1.33.1]
     files: ^(\.github/.*\.ya?ml|action\.yml|\.pre-commit-config\.yaml|\.pre-commit-hooks\.yaml)$
     pass_filenames: false

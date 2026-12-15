@@ -1,6 +1,6 @@
 {
   "code": 0,
-  "prepared": 73,
+  "prepared": 74,
   "stderr": "",
-  "stdout": "Downloaded 73 coverage artifacts\nValidated 73 coverage artifacts\n"
+  "stdout": "Downloaded 74 coverage artifacts\nValidated 74 coverage artifacts\n"
 }
