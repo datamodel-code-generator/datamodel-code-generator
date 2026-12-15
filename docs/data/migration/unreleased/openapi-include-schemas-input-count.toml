@@ -1,0 +1,6 @@
+[[change]]
+id = "openapi-include-schemas-input-count"
+category = "docs-text"
+title = "The payload validation listing counts the inputs of --openapi-include-schemas"
+summary = "The counts of the payload validation cases grow with the two OpenAPI documents of the --openapi-include-schemas tests (OpenAPI 2616 to 2624, with referenced components 1097 to 1100, JSON Schema 1279 to 1280)."
+refs = ["#8082"]

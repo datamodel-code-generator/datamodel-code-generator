@@ -1145,6 +1145,10 @@
       "not_recommended": "io",
       "reason": "Selects which OpenAPI paths to generate; the project decides what it needs."
     },
+    "openapi_include_schemas": {
+      "not_recommended": "io",
+      "reason": "Selects which OpenAPI component schemas to generate; the project decides what it needs."
+    },
     "openapi_scopes": {
       "not_recommended": "style",
       "reason": "Which OpenAPI sections generate models; the project decides which models it needs."

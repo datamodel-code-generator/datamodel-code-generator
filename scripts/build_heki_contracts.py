@@ -765,8 +765,8 @@ _LEAF_IMPORTS: Final[dict[str, tuple[tuple[str, ...], str]]] = {
     "openapi-paths": (
         (),
         (
-            "the operation fields of a path item and the paths --openapi-include-paths selects are a leaf that the "
-            "parsers, the targets and the recommender read"
+            "the operation fields of a path item, the paths --openapi-include-paths selects and the component schemas "
+            "--openapi-include-schemas selects are a leaf that the parsers, the targets and the recommender read"
         ),
     ),
     "python-syntax": (

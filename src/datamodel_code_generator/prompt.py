@@ -139,6 +139,10 @@ PROMPT_GUIDANCE_SECTIONS: tuple[tuple[str, tuple[str, ...]], ...] = (
             "- `--use-annotated` also enables `--field-constraints`; prefer it for constrained Pydantic v2 fields.",
             "- `--openapi-include-paths` only has an effect when `--openapi-scopes paths` is included.",
             (
+                "- `--openapi-include-schemas` only has an effect when `--openapi-scopes schemas` (the default) or "
+                "`api` is included."
+            ),
+            (
                 "- `--strict-types` requires one or more values: `str`, `int`, `float`, `bool`, `bytes`, `datetime`, "
                 "`date`, or `time`."
             ),

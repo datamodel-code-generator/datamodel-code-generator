@@ -35,6 +35,7 @@ from datamodel_code_generator._openapi_paths import (
     effective_operation,
     effective_parameters,
     holds_path_item,
+    name_selected,
     operation_responses,
     path_item_operations,
     path_key_row,
@@ -639,19 +640,20 @@ class OpenAPIParser(JsonSchemaParser):
         self.skip_path_extension_keys: bool = self.config.skip_path_extension_keys
         self.use_enum_field_as_literal_in_operations: bool = self.config.use_enum_field_as_literal_in_operations
         self.openapi_include_paths: list[str] | None = self.config.openapi_include_paths
+        self.openapi_include_schemas: list[str] | None = self.config.openapi_include_schemas
         self.openapi_include_info_version: bool = self.config.openapi_include_info_version
         self.openapi_info_version: str | None = None
         self.inline_object_bodies = False
         self.swagger_2 = False
-        if (
-            self.openapi_include_paths
-            and OpenAPIScope.Paths not in self.open_api_scopes
-            and OpenAPIScope.Api not in self.open_api_scopes
+        for scope, patterns in (
+            (OpenAPIScope.Paths, self.openapi_include_paths),
+            (OpenAPIScope.Schemas, self.openapi_include_schemas),
         ):
-            warn(
-                "--openapi-include-paths has no effect without --openapi-scopes paths",
-                stacklevel=2,
-            )
+            if patterns and scope not in self.open_api_scopes and OpenAPIScope.Api not in self.open_api_scopes:
+                warn(
+                    f"--openapi-include-{scope.value} has no effect without --openapi-scopes {scope.value}",
+                    stacklevel=2,
+                )
         self._discriminator_documents: set[str] = set()
         self._discriminator_schemas: dict[str, dict[str, Any]] = {}
         self._discriminator_subtypes: dict[str, list[str]] = defaultdict(list)
@@ -713,6 +715,12 @@ class OpenAPIParser(JsonSchemaParser):
         string_keys(components, "component name", self._key_path(components, path))
         return components
 
+    def _selected_components(self, schemas: dict[str, YamlValue], path: list[str]) -> list[str]:
+        """Return the keys of ``components/schemas`` parsed as roots: those ``--openapi-include-schemas`` selects."""
+        return [
+            name for name in self._named_components(schemas, path) if name_selected(name, self.openapi_include_schemas)
+        ]
+
     @property
     def models_not_found_hint(self) -> str:
         """Return what ends the "Models not found in the input data" message of this parse, or an empty text."""
@@ -737,7 +745,7 @@ class OpenAPIParser(JsonSchemaParser):
                 stacklevel=2,
             )
         if OpenAPIScope.Schemas in self.open_api_scopes:
-            for obj_name in self._named_components(schemas, [*path_parts, "#/components", "schemas"]):
+            for obj_name in self._selected_components(schemas, [*path_parts, "#/components", "schemas"]):
                 self._parse_raw_member(obj_name, schemas, obj_name, [*path_parts, "#/components", "schemas", obj_name])
         if OpenAPIScope.Paths in self.open_api_scopes:
             paths = _mapping(paths, [*path_parts, "#/paths"])

@@ -6,7 +6,8 @@ added ``QUERY_METHOD``, which the paths scope, the API walk of an earlier docume
 ``parser.openapi.OPERATION_NAMES`` lists them in this order). ``path_item_operations`` reads the operations of a path
 item as the API walk does, ``additionalOperations`` of OpenAPI 3.2 included. ``holds_path_item`` tells which key of
 ``paths`` holds a path item; ``path_selected`` is the test of ``--openapi-include-paths`` that generation and the
-recommender apply to such a key, and ``operation_responses`` tells which entries of an operation's Responses Object are
+recommender apply to such a key, ``name_selected`` the match it shares with ``--openapi-include-schemas``, and
+``operation_responses`` tells which entries of an operation's Responses Object are
 responses. ``effective_parameters``, ``inherited_security`` and ``effective_operation`` give an operation as the paths
 scope's walk and the API walk hand it on: with the parameters of its path item it does not override and the document's
 security requirement unless it declares its own. This module imports only the standard library, so every layer may use
@@ -33,6 +34,7 @@ __all__ = [
     "effective_parameters",
     "holds_path_item",
     "inherited_security",
+    "name_selected",
     "operation_responses",
     "path_item_operations",
     "path_key_row",
@@ -127,14 +129,22 @@ def rooted_path(path: str) -> str:
     return path if path.startswith("/") else f"/{path}"
 
 
+def name_selected(name: str, patterns: Sequence[str] | None) -> bool:
+    """Return whether patterns keep a name: every name without patterns, else one a pattern matches.
+
+    A name and a pattern are compared by ``fnmatch.fnmatchcase``: letter case and every character count on every OS.
+    ``--openapi-include-schemas`` compares the keys of ``components/schemas`` so, ``path_selected`` the paths.
+    """
+    return not patterns or any(fnmatchcase(name, pattern) for pattern in patterns)
+
+
 def path_selected(path: str, patterns: Sequence[str] | None, rooted: Callable[[str], str] = rooted_path) -> bool:
     """Return whether ``--openapi-include-paths`` keeps a path: every path without patterns, else one a pattern matches.
 
-    The path and each pattern are compared with a leading slash (``rooted``), by ``fnmatch.fnmatchcase``: letter case
-    and every character count on every OS, as in the path templates of OpenAPI.
+    The path and each pattern are compared with a leading slash (``rooted``), by ``name_selected``, as in the path
+    templates of OpenAPI.
     """
-    path = rooted(path)
-    return not patterns or any(fnmatchcase(path, rooted(pattern)) for pattern in patterns)
+    return name_selected(rooted(path), patterns and [rooted(pattern) for pattern in patterns])
 
 
 def effective_parameters(own: Sequence[_T], inherited: Iterable[_T], key: Callable[[_T], Hashable | None]) -> list[_T]:

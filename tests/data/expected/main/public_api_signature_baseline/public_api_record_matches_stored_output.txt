@@ -334,7 +334,7 @@ class DirectoryChangedFile(NamedTuple)
     diff_lines: list[str]
 EXCLUDED_CONFIG_OPTIONS: frozenset[str] = COMMAND_DESTS | {'check', 'diff_against', 'debug', 'disable_warnings', 'list_deprecations', 'list_experimental', 'watch', 'watch_delay'}
     uses COMMAND_DESTS: Final = frozenset((option.dest for option in OPTIONS if not option.config))
-    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 334>
+    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 335>
     uses JSON_SCHEMA_NAMES: Final = tuple(_JSON_SCHEMAS)
     uses DEFAULT_WATCH_DELAY: Final = 0.5
     uses _JSON_SCHEMAS: Final[Mapping[str, _JsonSchemaSource]] = MappingProxyType({'config': _JsonSchemaSource('json_config', 'json_config_json_schema', 'argv'), 'generate-prompt': _JsonSchemaSource('prompt', 'generate_prompt_json_schema', 'parsed'), 'generation': _JsonSchemaSource('_structured_output', 'generation_output_json_schema', 'argv'), 'model-metadata': _JsonSchemaSource('model_metadata', 'model_metadata_json_schema', 'argv'), 'recommend-options': _JsonSchemaSource('_structured_output', 'recommend_options_json_schema', 'main'), 'structured-output': _JsonSchemaSource('_structured_output', 'structured_output_json_schema', 'argv')})
@@ -548,6 +548,7 @@ class BaseGenerateConfig(BaseModel)
     model_extra_keys_without_x_prefix: set[str] | None = None
     include_path_parameters: bool = False
     openapi_include_paths: list[str] | None = None
+    openapi_include_schemas: list[str] | None = None
     openapi_include_info_version: bool = False
     openapi_as_definitions: Sequence[OpenAPIAsDefinitions] = ()
     graphql_no_typename: bool = False
@@ -756,7 +757,7 @@ class CLIOptionMeta
     requires: tuple[CLIOptionRelation, ...] = ()
     conflicts: tuple[CLIOptionRelation, ...] = ()
 CLI_OPTION_META: dict[str, CLIOptionMeta] = _with_relation_rows(_documented_options(OPTIONS))
-    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 334>
+    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 335>
     uses JSON_SCHEMA_NAMES: Final = tuple(_JSON_SCHEMAS)
     uses DEFAULT_WATCH_DELAY: Final = 0.5
     uses _JSON_SCHEMAS: Final[Mapping[str, _JsonSchemaSource]] = MappingProxyType({'config': _JsonSchemaSource('json_config', 'json_config_json_schema', 'argv'), 'generate-prompt': _JsonSchemaSource('prompt', 'generate_prompt_json_schema', 'parsed'), 'generation': _JsonSchemaSource('_structured_output', 'generation_output_json_schema', 'argv'), 'model-metadata': _JsonSchemaSource('model_metadata', 'model_metadata_json_schema', 'argv'), 'recommend-options': _JsonSchemaSource('_structured_output', 'recommend_options_json_schema', 'main'), 'structured-output': _JsonSchemaSource('_structured_output', 'structured_output_json_schema', 'argv')})
@@ -804,6 +805,7 @@ class AsyncAPIParserConfig(JSONSchemaParserConfig)  [built by _define_format_par
     skip_path_extension_keys: bool = False
     use_enum_field_as_literal_in_operations: bool = False
     openapi_include_paths: list[str] | None = None
+    openapi_include_schemas: list[str] | None = None
     openapi_include_info_version: bool = False
     openapi_as_definitions: Sequence[OpenAPIAsDefinitions] = ()
     openapi_version: OpenAPIVersion | None = None
@@ -850,6 +852,7 @@ class OpenAPIParserConfig(JSONSchemaParserConfig)  [built by _define_format_pars
     skip_path_extension_keys: bool = False
     use_enum_field_as_literal_in_operations: bool = False
     openapi_include_paths: list[str] | None = None
+    openapi_include_schemas: list[str] | None = None
     openapi_include_info_version: bool = False
     openapi_as_definitions: Sequence[OpenAPIAsDefinitions] = ()
     openapi_version: OpenAPIVersion | None = None
@@ -4600,6 +4603,7 @@ class OpenAPIParser(JsonSchemaParser)
     self.skip_path_extension_keys
     self.use_enum_field_as_literal_in_operations
     self.openapi_include_paths
+    self.openapi_include_schemas
     self.openapi_include_info_version
     self.openapi_info_version
     self.inline_object_bodies
@@ -5239,11 +5243,11 @@ class OptionMetadataPayload(_Payload)
     deprecated_message: str | None
 PROMPT_EXCLUDED_OPTIONS: frozenset[str] = COMMAND_DESTS - {'profile', 'job', 'all_jobs', 'ignore_pyproject', 'fail_on_multi_module_stdout'}
     uses COMMAND_DESTS: Final = frozenset((option.dest for option in OPTIONS if not option.config))
-    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 334>
+    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 335>
     uses JSON_SCHEMA_NAMES: Final = tuple(_JSON_SCHEMAS)
     uses DEFAULT_WATCH_DELAY: Final = 0.5
     uses _JSON_SCHEMAS: Final[Mapping[str, _JsonSchemaSource]] = MappingProxyType({'config': _JsonSchemaSource('json_config', 'json_config_json_schema', 'argv'), 'generate-prompt': _JsonSchemaSource('prompt', 'generate_prompt_json_schema', 'parsed'), 'generation': _JsonSchemaSource('_structured_output', 'generation_output_json_schema', 'argv'), 'model-metadata': _JsonSchemaSource('model_metadata', 'model_metadata_json_schema', 'argv'), 'recommend-options': _JsonSchemaSource('_structured_output', 'recommend_options_json_schema', 'main'), 'structured-output': _JsonSchemaSource('_structured_output', 'structured_output_json_schema', 'argv')})
-PROMPT_GUIDANCE_SECTIONS: tuple[tuple[str, tuple[str, ...]], ...] = (('Agent Task', ("Recommend a final CLI command for the user's schema and target runtime. Include:", '- Final `datamodel-codegen` command in a shell code block.', '- Brief explanation for each selected option.', '- Rejected alternatives with the reason they do not fit.', '- Verification command, such as `datamodel-codegen ... --output models.py --check` (`--check` requires `--output`) or a diff against expected output.')), ('Decision Checklist', ("- Schema-specific options: when the input schema is available, add `--recommend-options` to this command (experimental) to include the schema's facts and the options recommended for it on top of the latest dated preset.", '- Input type: auto-detected schema/data, OpenAPI, AsyncAPI, JSON Schema, MCP tools, XML Schema, Protocol Buffers, Avro, GraphQL, CSV, Python input model, or raw JSON/YAML/dict data.', '- Output model type: `pydantic_v2.BaseModel`, `pydantic_v2.dataclass`, `dataclasses.dataclass`, `typing.TypedDict`, or `msgspec.Struct`.', '- Python/Pydantic version: align `--target-python-version`, `--output-model-type`, and `--target-pydantic-version` when generating Pydantic v2 models.', '- Strictness: choose `--strict-types` values, `--strict-nullable`, `--field-constraints`, and `--extra-fields`.', '- Aliases/naming: decide between API-compatible aliases and normalized names such as `--snake-case-field`.', '- Module layout: choose one file or an output directory with `--module-split-mode` and reuse options.', '- Structured output: use `--output-format json` for machine-readable prompt or generation output, `--emit-model-metadata` for generated model maps, and `--output-format-json-schema` when a tool needs a validation schema.', '- Runtime model base: use `--base-class` for a custom base class; it is separate from `--output-model-type`.', '- Validation constraints: prefer `--field-constraints`; add `--use-annotated` for Pydantic v2.')), ('Common Recipes', ('- Strict Pydantic v2: `--output-model-type pydantic_v2.BaseModel --target-pydantic-version 2.11 --use-annotated --field-constraints`, plus needed `--strict-types` values.', '- OpenAPI request/response models: `--input-file-type openapi --openapi-scopes schemas paths --read-only-write-only-model-type request-response`.', '- TypedDict modern syntax: `--output-model-type typing.TypedDict --target-python-version 3.12 --use-standard-collections --use-union-operator`.', '- Multi-module OpenAPI output: set `--output` to a directory and use `--module-split-mode single --all-exports-scope recursive --use-exact-imports`.', '- Machine-readable agent flow: run `--generate-prompt --output-format json` first, then validate tool integration with `--output-format-json-schema generate-prompt` or `structured-output`.')), ('Important Option Relationships', ('- `--use-annotated` also enables `--field-constraints`; prefer it for constrained Pydantic v2 fields.', '- `--openapi-include-paths` only has an effect when `--openapi-scopes paths` is included.', '- `--strict-types` requires one or more values: `str`, `int`, `float`, `bool`, `bytes`, `datetime`, `date`, or `time`.', '- `--use-specialized-enum` requires `--target-python-version >= 3.11`.', '- `--output-format json` is supported for generation, `--generate-prompt`, `--recommend-options`, `--check`, and `--diff-against`; not for `--watch`.', f"- `--output-format-json-schema` accepts " f"{english_list((f'`{name}`' for name in JSON_SCHEMA_NAMES), 'or', 'serial')}; " "use `config` for JSON configuration schemas.", '- `--validation` is deprecated; use `--field-constraints` for generated Field constraints.')))
+PROMPT_GUIDANCE_SECTIONS: tuple[tuple[str, tuple[str, ...]], ...] = (('Agent Task', ("Recommend a final CLI command for the user's schema and target runtime. Include:", '- Final `datamodel-codegen` command in a shell code block.', '- Brief explanation for each selected option.', '- Rejected alternatives with the reason they do not fit.', '- Verification command, such as `datamodel-codegen ... --output models.py --check` (`--check` requires `--output`) or a diff against expected output.')), ('Decision Checklist', ("- Schema-specific options: when the input schema is available, add `--recommend-options` to this command (experimental) to include the schema's facts and the options recommended for it on top of the latest dated preset.", '- Input type: auto-detected schema/data, OpenAPI, AsyncAPI, JSON Schema, MCP tools, XML Schema, Protocol Buffers, Avro, GraphQL, CSV, Python input model, or raw JSON/YAML/dict data.', '- Output model type: `pydantic_v2.BaseModel`, `pydantic_v2.dataclass`, `dataclasses.dataclass`, `typing.TypedDict`, or `msgspec.Struct`.', '- Python/Pydantic version: align `--target-python-version`, `--output-model-type`, and `--target-pydantic-version` when generating Pydantic v2 models.', '- Strictness: choose `--strict-types` values, `--strict-nullable`, `--field-constraints`, and `--extra-fields`.', '- Aliases/naming: decide between API-compatible aliases and normalized names such as `--snake-case-field`.', '- Module layout: choose one file or an output directory with `--module-split-mode` and reuse options.', '- Structured output: use `--output-format json` for machine-readable prompt or generation output, `--emit-model-metadata` for generated model maps, and `--output-format-json-schema` when a tool needs a validation schema.', '- Runtime model base: use `--base-class` for a custom base class; it is separate from `--output-model-type`.', '- Validation constraints: prefer `--field-constraints`; add `--use-annotated` for Pydantic v2.')), ('Common Recipes', ('- Strict Pydantic v2: `--output-model-type pydantic_v2.BaseModel --target-pydantic-version 2.11 --use-annotated --field-constraints`, plus needed `--strict-types` values.', '- OpenAPI request/response models: `--input-file-type openapi --openapi-scopes schemas paths --read-only-write-only-model-type request-response`.', '- TypedDict modern syntax: `--output-model-type typing.TypedDict --target-python-version 3.12 --use-standard-collections --use-union-operator`.', '- Multi-module OpenAPI output: set `--output` to a directory and use `--module-split-mode single --all-exports-scope recursive --use-exact-imports`.', '- Machine-readable agent flow: run `--generate-prompt --output-format json` first, then validate tool integration with `--output-format-json-schema generate-prompt` or `structured-output`.')), ('Important Option Relationships', ('- `--use-annotated` also enables `--field-constraints`; prefer it for constrained Pydantic v2 fields.', '- `--openapi-include-paths` only has an effect when `--openapi-scopes paths` is included.', '- `--openapi-include-schemas` only has an effect when `--openapi-scopes schemas` (the default) or `api` is included.', '- `--strict-types` requires one or more values: `str`, `int`, `float`, `bool`, `bytes`, `datetime`, `date`, or `time`.', '- `--use-specialized-enum` requires `--target-python-version >= 3.11`.', '- `--output-format json` is supported for generation, `--generate-prompt`, `--recommend-options`, `--check`, and `--diff-against`; not for `--watch`.', f"- `--output-format-json-schema` accepts " f"{english_list((f'`{name}`' for name in JSON_SCHEMA_NAMES), 'or', 'serial')}; " "use `config` for JSON configuration schemas.", '- `--validation` is deprecated; use `--field-constraints` for generated Field constraints.')))
     uses JSON_SCHEMA_NAMES: Final = tuple(_JSON_SCHEMAS)
     uses _JSON_SCHEMAS: Final[Mapping[str, _JsonSchemaSource]] = MappingProxyType({'config': _JsonSchemaSource('json_config', 'json_config_json_schema', 'argv'), 'generate-prompt': _JsonSchemaSource('prompt', 'generate_prompt_json_schema', 'parsed'), 'generation': _JsonSchemaSource('_structured_output', 'generation_output_json_schema', 'argv'), 'model-metadata': _JsonSchemaSource('model_metadata', 'model_metadata_json_schema', 'argv'), 'recommend-options': _JsonSchemaSource('_structured_output', 'recommend_options_json_schema', 'main'), 'structured-output': _JsonSchemaSource('_structured_output', 'structured_output_json_schema', 'argv')})
 class PromptPayload(_Envelope)
@@ -5261,7 +5265,7 @@ def option_arguments(field: str, value: object, *, negative: Callable[[str], str
     # identity datamodel_code_generator._option_names.option_arguments
 
 [datamodel_code_generator.prompt_data]
-OPTION_DESCRIPTIONS: dict[str, str] = <dict of 329>
+OPTION_DESCRIPTIONS: dict[str, str] = <dict of 330>
 
 [datamodel_code_generator.python_literal]
 class PythonCode(str)
@@ -6149,6 +6153,7 @@ class AsyncAPIParserConfigDict(JSONSchemaParserConfigDict, closed=True)
     skip_path_extension_keys: NotRequired[bool]
     use_enum_field_as_literal_in_operations: NotRequired[bool]
     openapi_include_paths: NotRequired[list[str] | None]
+    openapi_include_schemas: NotRequired[list[str] | None]
     openapi_include_info_version: NotRequired[bool]
     openapi_as_definitions: NotRequired[Sequence[OpenAPIAsDefinitions]]
     openapi_version: NotRequired[OpenAPIVersion | None]
@@ -6547,6 +6552,7 @@ class OpenAPIParserConfigDict(JSONSchemaParserConfigDict, closed=True)
     skip_path_extension_keys: NotRequired[bool]
     use_enum_field_as_literal_in_operations: NotRequired[bool]
     openapi_include_paths: NotRequired[list[str] | None]
+    openapi_include_schemas: NotRequired[list[str] | None]
     openapi_include_info_version: NotRequired[bool]
     openapi_as_definitions: NotRequired[Sequence[OpenAPIAsDefinitions]]
     openapi_version: NotRequired[OpenAPIVersion | None]
@@ -6686,6 +6692,7 @@ class BaseGenerateConfig(TypedDict)
     model_extra_keys_without_x_prefix: NotRequired[set[str] | None]
     include_path_parameters: NotRequired[bool]
     openapi_include_paths: NotRequired[list[str] | None]
+    openapi_include_schemas: NotRequired[list[str] | None]
     openapi_include_info_version: NotRequired[bool]
     openapi_as_definitions: NotRequired[Sequence[OpenAPIAsDefinitions]]
     graphql_no_typename: NotRequired[bool]

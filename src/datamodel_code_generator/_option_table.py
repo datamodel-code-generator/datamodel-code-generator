@@ -2471,6 +2471,16 @@ OPTIONS: Final[tuple[Option, ...]] = (
         "Example: '/users/*' '/products'. "
         "Requires '--openapi-scopes' to include 'paths'.",
     ),
+    value(
+        (Section.OPENAPI, _G.OPENAPI_SCOPES),
+        "--openapi-include-schemas",
+        nargs="+",
+        metavar="PATTERN",
+        help="Include only the component schemas whose names match fnmatch patterns, with the schemas they reference. "
+        "Use wildcards: '*' matches any chars, '?' matches single char. "
+        "Example: 'User' 'Order*'. "
+        "Requires '--openapi-scopes' to include 'schemas' (the default) or 'api' (Only OpenAPI).",
+    ),
     flag(
         Section.OPENAPI,
         "--openapi-include-info-version",

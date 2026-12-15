@@ -1,0 +1,17 @@
+openapi: 3.0.3
+info:
+  title: Vendor API
+  version: "1"
+paths: {}
+components:
+  schemas:
+    Wanted:
+      type: object
+      properties:
+        ext:
+          $ref: "ext.yaml#/components/schemas/Ext"
+    Skipped:
+      type: object
+      properties:
+        z:
+          type: string

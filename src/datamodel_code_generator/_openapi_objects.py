@@ -22,6 +22,8 @@ if TYPE_CHECKING:
     from datamodel_code_generator._source import YamlValue
 
 __all__ = [
+    "API_COMPONENT_ROOTS",
+    "API_DECLARATIONS",
     "COMPONENT_KINDS",
     "COMPONENT_ROLES",
     "OBJECT_MEMBERS",
@@ -87,6 +89,15 @@ COMPONENT_KINDS: Final[Mapping[str, str]] = {
 """The component kind of each role a reference can name."""
 COMPONENT_ROLES: Final[Mapping[str, str]] = {kind: role for role, kind in COMPONENT_KINDS.items()}
 """The role of the objects of each component kind."""
+API_DECLARATIONS: Final[Mapping[str, str]] = {
+    "parameters": "Parameter",
+    "requestBodies": "Request",
+    "responses": "Response",
+    "headers": "Header",
+}
+"""The component kinds the api scope generates models for, in its order, with the suffix of each model's name."""
+API_COMPONENT_ROOTS: Final[tuple[str, ...]] = (*API_DECLARATIONS, "pathItems", "callbacks")
+"""The component kinds the api scope walks whole, whatever ``--openapi-include-schemas`` selects among the schemas."""
 _HOLDERS: Final[Mapping[str, Mapping[str, Member]]] = {
     **OBJECT_MEMBERS,
     "root": {"paths": ("map", "pathItem"), "webhooks": ("map", "pathItem"), "components": ("one", "components")},

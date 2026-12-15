@@ -191,6 +191,7 @@ class BaseGenerateConfig(TypedDict):
     model_extra_keys_without_x_prefix: NotRequired[set[str] | None]
     include_path_parameters: NotRequired[bool]
     openapi_include_paths: NotRequired[list[str] | None]
+    openapi_include_schemas: NotRequired[list[str] | None]
     openapi_include_info_version: NotRequired[bool]
     openapi_as_definitions: NotRequired[Sequence[OpenAPIAsDefinitions]]
     graphql_no_typename: NotRequired[bool]

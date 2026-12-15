@@ -519,7 +519,7 @@ message = "the paths of the written modules are a leaf that every layer reads: i
 name = "openapi-paths-import"
 importers = ["datamodel_code_generator._openapi_paths"]
 allowed-imports = ["<stdlib>", "typing_extensions.*"]
-message = "the operation fields of a path item and the paths --openapi-include-paths selects are a leaf that the parsers, the targets and the recommender read: import only the standard library and typing_extensions"
+message = "the operation fields of a path item, the paths --openapi-include-paths selects and the component schemas --openapi-include-schemas selects are a leaf that the parsers, the targets and the recommender read: import only the standard library and typing_extensions"
 
 [[import-boundaries]]
 name = "python-syntax-import"

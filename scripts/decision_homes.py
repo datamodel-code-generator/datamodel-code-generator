@@ -3256,8 +3256,9 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "parameters of every path, and no `x-` extension key; row `legacy-object-extension-paths` reads such a key "
             "that holds an object as a path, row `legacy-object-parameters-path` of `--skip-path-extension-keys` only "
             "a `parameters` key), which paths `--openapi-include-paths` selects (each path and pattern with a leading "
-            "slash, by `fnmatch.fnmatch`), which entries of an operation's Responses Object are responses (its status "
-            "codes and `default`; an `x-` extension that holds no object is none, and row "
+            "slash, by `name_selected`) and which component schemas `--openapi-include-schemas` selects (the key, by "
+            "`fnmatch.fnmatchcase` in `name_selected`), which entries of an operation's Responses Object are "
+            "responses (its status codes and `default`; an `x-` extension that holds no object is none, and row "
             "`legacy-object-extension-responses` reads one that holds an object as a response), and the operation in "
             "effect: its own parameters, then those of its path item (after those of `paths`) it does not override, "
             "and the document's security requirement unless it declares its own (an empty list included), on a copy "
@@ -3274,6 +3275,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_openapi_paths.py", "holds_path_item"),
             Home("_openapi_paths.py", "operation_responses"),
             Home("_openapi_paths.py", "path_selected"),
+            Home("_openapi_paths.py", "name_selected"),
             Home("_openapi_paths.py", "rooted_path"),
             Home("_openapi_paths.py", "effective_parameters"),
             Home("_openapi_paths.py", "inherited_security"),
@@ -3282,8 +3284,8 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
         core=(
             "`_openapi_paths.py`: `PATH_ITEM_METHODS`, `OPERATION_METHODS`, `QUERY_METHOD`, `ADDITIONAL_OPERATIONS`, "
             "`FIXED_HTTP_METHODS`, `PATHS_PARAMETERS`, `path_item_operations`, `holds_path_item`, "
-            "`operation_responses`, `path_selected`, `rooted_path`, `effective_parameters`, `inherited_security`, "
-            "`effective_operation`"
+            "`operation_responses`, `path_selected`, `name_selected`, `rooted_path`, `effective_parameters`, "
+            "`inherited_security`, `effective_operation`"
         ),
         callers=(
             Caller("_recommend/_signals.py"),
@@ -3296,7 +3298,10 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
         decision=(
             "which members of an OpenAPI object of each role (path item, operation, parameter, header, media type, "
             "encoding, request body, response, callback, the root and its components) hold other objects, in one, a "
-            "list or a map, and their role; the component kind of each role a reference can name; and the schemas an "
+            "list or a map, and their role; the component kind of each role a reference can name, and the kinds the "
+            "api scope declares models for (`API_DECLARATIONS`, with each model's name suffix) or walks whole "
+            "(`API_COMPONENT_ROOTS`: those and path items and callbacks), which the recommender reads when it measures "
+            "`--openapi-include-schemas`; and the schemas an "
             "object of a role holds, through the objects between them: a document a reference names at its root holds "
             "the object that reference's position expects (OpenAPI: \"a document containing a referenceable Object at "
             'its root based on the expected type of the reference"), so those schemas declare its `$id` and `$anchor` '
@@ -3307,14 +3312,21 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_openapi_objects.py", "OBJECT_MEMBERS"),
             Home("_openapi_objects.py", "COMPONENT_KINDS"),
             Home("_openapi_objects.py", "COMPONENT_ROLES"),
+            Home("_openapi_objects.py", "API_DECLARATIONS"),
+            Home("_openapi_objects.py", "API_COMPONENT_ROOTS"),
             Home("_openapi_objects.py", "object_members"),
             Home("_openapi_objects.py", "held_schemas"),
         ),
         core=(
-            "`_openapi_objects.py`: `OBJECT_MEMBERS`, `COMPONENT_KINDS`, `COMPONENT_ROLES`, `object_members`, "
-            "`held_schemas`"
+            "`_openapi_objects.py`: `OBJECT_MEMBERS`, `COMPONENT_KINDS`, `COMPONENT_ROLES`, `API_DECLARATIONS`, "
+            "`API_COMPONENT_ROOTS`, `object_members`, `held_schemas`"
         ),
-        callers=(Caller("parser/_schema_documents.py"), Caller("parser/_usage_sides.py", "path_item_schema_roots")),
+        callers=(
+            Caller("_recommend/_signals.py"),
+            Caller("parser/_schema_documents.py"),
+            Caller("parser/_usage_sides.py", "path_item_schema_roots"),
+            Caller("parser/openapi_scope.py"),
+        ),
     ),
     DecisionHome(
         decision=(

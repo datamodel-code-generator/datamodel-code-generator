@@ -1,0 +1,77 @@
+openapi: 3.1.0
+info:
+  title: Component declarations
+  version: 1.0.0
+paths: {}
+components:
+  schemas:
+    Selected:
+      type: object
+      properties:
+        id:
+          type: integer
+    FromResponse:
+      type: object
+      properties:
+        status:
+          type: string
+    FromParameter:
+      type: string
+      enum: [asc, desc]
+    FromHeader:
+      type: integer
+    FromPathItem:
+      type: object
+      properties:
+        name:
+          type: string
+    FromCallback:
+      type: object
+      properties:
+        event:
+          type: string
+    Unreferenced:
+      type: object
+      properties:
+        note:
+          type: string
+  responses:
+    Saved:
+      description: Saved
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/FromResponse'
+  parameters:
+    Order:
+      name: order
+      in: query
+      schema:
+        $ref: '#/components/schemas/FromParameter'
+  headers:
+    Total:
+      schema:
+        $ref: '#/components/schemas/FromHeader'
+  pathItems:
+    Created:
+      post:
+        requestBody:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FromPathItem'
+        responses:
+          '204':
+            description: Created
+  callbacks:
+    Notify:
+      '{$request.body#/url}':
+        post:
+          requestBody:
+            content:
+              application/json:
+                schema:
+                  $ref: '#/components/schemas/FromCallback'
+          responses:
+            '200':
+              description: Received

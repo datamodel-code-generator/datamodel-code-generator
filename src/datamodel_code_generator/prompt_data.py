@@ -171,6 +171,7 @@ OPTION_DESCRIPTIONS: dict[str, str] = {
     "--openapi-as-definitions": "Give OpenAPI paths bodies or ref components the models their definitions get.",
     "--openapi-include-info-version": "Emit OpenAPI info.version as a generated constant.",
     "--openapi-include-paths": "Filter OpenAPI paths to include in model generation.",
+    "--openapi-include-schemas": "Filter OpenAPI component schemas to include in model generation.",
     "--openapi-scopes": "Specify OpenAPI scopes to generate (schemas, paths, parameters).",
     "--order-bool-before-float-union-members": "Write the bool members of a union before its first float member.",
     "--order-constructor-fields-by": "Order constructor fields by final names or by written defaults.",
