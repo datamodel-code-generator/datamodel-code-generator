@@ -1,12 +1,12 @@
 """The post-parse pipeline of ``Parser.parse()``: its steps and segments, and the runner that executes them.
 
 The tables of ``parser/_passes/_tables.py`` hold the pipeline, which ``Parser`` runs. A ``PassSpec`` runs one pass,
-named as its declaration in ``scripts/pass_decls.py``; a ``ForEachModule`` runs passes once per output module; a
+named as the pass trace names it; a ``ForEachModule`` runs passes once per output module; a
 ``HookCall`` calls an overridable parser method whose default runs a table of its own; a ``Segment`` runs the steps of
 one phase, entering the phase first. The ``Runner`` is the only caller of a pass: it skips a pass whose ``when`` is
 false and runs every other one. A ``DecisionPhase`` runs the decision passes of the parser's registry
-(``parser/_phases.py``) in registry order. ``scripts/check_pass_pipeline.py`` checks the tables and
-the registries against the declarations and the order rule. ``PARSE_CALLER``, set to ``parse_caller()``, and
+(``parser/_phases.py``) in registry order. ``tests/parser/test_pipeline.py`` compares the pass trace of a few runs with
+stored ones. ``PARSE_CALLER``, set to ``parse_caller()``, and
 ``warn_at_parse_caller`` let a warning name the code that called ``Parser.parse()`` however deep in the pipeline
 it is emitted.
 """

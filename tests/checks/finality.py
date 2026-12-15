@@ -5,46 +5,39 @@ wrappers of ``parse.py`` open around the pipeline of ``parser/base.py`` (the sco
 checkpoints) are one shared no-op. That graph facts change only inside store operations is heki's check (the
 ``write-owners`` contracts of ``scripts/heki.toml``), not this module's.
 
-Every pass runs inside ``ParseChecks.fact_pass`` with its declaration from ``scripts/pass_decls.py``
-(``parse.run_pass``). The parse keeps one fingerprint per model: the values of the ``fact`` rows of ``ATTRIBUTE_FACTS``
-on the model, its fields and every data type of their types and of its bases, holding the objects it keys. When a pass
-ends, the fingerprints of the models it touched are compared with the stored ones: for a module pass the models of its
-module and the models they reference, the models that guarded writes and store operations reached during the pass,
-and the models the pass reported changed
-(``GenerationStore.note_changed_models``, ``DataModelFieldBase.invalidate_semantic_caches``). With
-``DATAMODEL_CODE_GENERATOR_CHECK_FACT_FINALITY_SWEEP`` on as well, a global pass that transforms or repairs compares
-every model. Every model is compared whenever the pipeline enters a phase (``GenerationStore.enter_phase``), which
-includes the freeze points B1 and B2. A fingerprint keeps the state it was read from (``_Shape``): by identity, the
-class and the ``__dict__`` of each object, the entries its rows read there, the items of every list, set and dict
-``_freeze`` read and the attributes it read of other values. A comparison reads a model anew only when some of that
-state changed: while none did, the reading gives the same fingerprint. A changed row is
+Every pass runs inside ``ParseChecks.fact_pass`` with what the pipeline tables of ``parser/_passes/_tables.py`` say of
+it (``Pass``, built by ``parse.run_pass``): its name, the phase of its segment, whether it runs once per output module,
+and the module of the code it runs. The parse keeps one fingerprint per model: the values of the ``fact`` rows of
+``ATTRIBUTE_FACTS`` on the model, its fields and every data type of their types and of its bases, holding the objects it
+keys. When a pass ends, the fingerprints of the models it touched are compared with the stored ones: for a module pass
+the models of its module and the models they reference, the models that guarded writes and store operations reached
+during the pass, and the models the pass reported changed (``GenerationStore.note_changed_models``,
+``DataModelFieldBase.invalidate_semantic_caches``). With ``DATAMODEL_CODE_GENERATOR_CHECK_FACT_FINALITY_SWEEP`` on as
+well, every global pass compares every model. Every model is compared whenever the pipeline enters a phase
+(``GenerationStore.enter_phase``), which includes the freeze points B1 and B2. A fingerprint keeps the state it was read
+from (``_Shape``): by identity, the class and the ``__dict__`` of each object, the entries its rows read there, the
+items of every list, set and dict ``_freeze`` read and the attributes it read of other values. A comparison reads a
+model anew only when some of that state changed: while none did, the reading gives the same fingerprint. A changed row
+is
 
-* ``undeclared`` when the pass declares none of the row's facts,
 * ``other-module`` when a module pass changed a model of another module,
-* ``frozen`` when every declared fact of the row is final at a freeze point the pipeline has passed (B1 for facts,
-  which a decision may still write during ``DECIDE`` and which freeze when ``RENDER_PREPARATION`` begins, B2 for the
-  rendered nullability rows, the ``RENDER_FACT_FREEZE_POINTS`` entry for render facts),
-* ``after-final`` when the phase is later than the row's ``final_after``; a decision writes the facts it declares
-  until ``DECIDE`` ends.
+* ``frozen`` when the pipeline has passed the row's freeze point in ``FREEZES`` (``freezes.py``: B1 when
+  ``RENDER_PREPARATION`` begins, unless the list names B2 or render) and the module of the pass is not one of the row's
+  late writers there; late writers write until render, and render writes only the rows that freeze at render.
 
 A change that no pass covers is ``unattributed``, found at the next comparison of its model: when a pass touches it,
 when the next pass starts (a guarded write outside every pass), at the start and the end of each module
 (``ParseChecks.module_checkpoint``) and when the pipeline leaves a phase (``GenerationStore.enter_phase``). A pass that
-runs in another phase than it declares is ``wrong-phase``. On entering ``IMPORTS`` (B2), the ordering-input check
-compares the fields that a pass read from the bases of a model for constructor ordering, after the decision phase, with
-the facts the ordering pass declares as reads, with those fields now (``ordering-input``). Only type aliases hold
+runs in another phase than the phase of its segment is ``wrong-phase``. On entering ``IMPORTS`` (B2), the ordering-input
+check compares the fields that a pass read from the bases of a model for constructor ordering, after the decision phase,
+with the facts ``ORDERING_READS`` lists, with those fields now (``ordering-input``). Only type aliases hold
 ``TYPE_ALIAS_BODY`` in their rows. That a decision reads no render fact is heki's check (the ``effect-boundaries`` and
 ``read-owners`` contracts of the decision modules in ``scripts/heki.toml``), not this module's.
 
 Once a freeze point has passed, the check also seals the graph: each guarded write to an object that a fingerprint
 holds, an assignment that changes the attribute or a mutation of a guarded list (``fields``, ``base_classes``,
-``data_types``, ...), is judged when it is made, inside store operations too, and is ``frozen`` by the rule above, with
-all of the row's facts for a write outside every pass. This covers presentation rows as well.
-
-A row is judged by the freeze points of the facts the pass declares: a pass that declares only ``IMPORT_ALIASES`` (final
-at render) can change ``DataType.type``, ``python_type``, ``kwargs``, ``extras`` or ``enum_member_literals`` after B1
-without a report, and one that declares only ``TYPE_ALIAS_BODY`` (final at B2) can change a type alias's ``data_type``
-or ``data_types`` after B1, although ``FIELD_TYPES`` of those rows is final at B1. ``KNOWN_WRITES`` lists the
+``data_types``, ...), is judged when it is made, inside store operations too, and is ``frozen`` by the rule above; a
+write outside every pass has no late writer. This covers presentation rows as well. ``KNOWN_WRITES`` lists the
 violations of today's pipeline with a witness each; they are reported with ``report:<path>`` and never raise.
 Presentation rows, parser state, module imports and rows a model class computes with a property are not fingerprinted.
 
@@ -96,7 +89,6 @@ from datamodel_code_generator.model.type_alias import TypeAliasBase
 from datamodel_code_generator.parser._facts import Phase
 from datamodel_code_generator.reference import Reference
 from datamodel_code_generator.types import DataType
-from scripts import pass_decls as decls
 from scripts.fact_tables import (
     ATTRIBUTE_FACTS,
     Access,
@@ -105,11 +97,10 @@ from scripts.fact_tables import (
     FactKind,
     FreezePoint,
     RenderFact,
-    freeze_point,
 )
-from scripts.pass_decls import PassDecl, PassKind, Scope
 from tests.checks import areas
 from tests.checks.areas import Area, Mode
+from tests.checks.freezes import FREEZES, ORDERING_READS, Freeze
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Container, Generator, Iterable, Iterator, Mapping, Sequence
@@ -122,6 +113,7 @@ __all__ = [
     "PARSE_CHECKS",
     "KnownWrite",
     "ParseChecks",
+    "Pass",
     "Rule",
     "parse_checks",
 ]
@@ -299,10 +291,8 @@ _CLASS_GUARDS: Final = _ClassGuards()
 class Rule(Enum):
     """Why the finality check reports a change."""
 
-    UNDECLARED = "undeclared"
     OTHER_MODULE = "other-module"
     FROZEN = "frozen"
-    AFTER_FINAL = "after-final"
     UNATTRIBUTED = "unattributed"
     WRONG_PHASE = "wrong-phase"
     ORDERING_INPUT = "ordering-input"
@@ -314,7 +304,7 @@ class KnownWrite:
     """A finality violation of today's pipeline: reported, never raised, and made by its witness."""
 
     pass_name: str
-    """The declaration name of the pass, or ``<PHASE>`` for an unattributed change."""
+    """The name of the pass, or ``<PHASE>`` for an unattributed change."""
     rule: Rule
     row: str
     """The ``ATTRIBUTE_FACTS`` row as ``Owner.attribute``, or ``-`` for a pass that runs in the wrong phase."""
@@ -438,8 +428,12 @@ records compiled patterns in field extras after B1 (the field render plan holds 
 """
 
 _KNOWN: Final = frozenset((known.pass_name, known.rule, known.row) for known in KNOWN_WRITES)
-_SWEEPING_KINDS: Final = frozenset({PassKind.TRANSFORM, PassKind.REPAIR})
-_PHASE_FREEZE_POINTS: Final = {FreezePoint.B1: Phase.RENDER_PREPARATION, FreezePoint.B2: Phase.IMPORTS}
+_PHASE_FREEZE_POINTS: Final = {
+    FreezePoint.B1: Phase.RENDER_PREPARATION,
+    FreezePoint.B2: Phase.IMPORTS,
+    FreezePoint.RENDER: Phase.RENDER,
+}
+_UNLISTED: Final = Freeze(FreezePoint.B1)
 _SEALED_FROM: Final = min(_PHASE_FREEZE_POINTS.values(), key=lambda phase: phase.value)
 """The first phase in which a freeze point has passed, from which guarded writes are judged when they are made."""
 _ITEM_ROW: Final = re.compile(r'(\w+)\["([^"]+)"\]')
@@ -458,7 +452,6 @@ _BRANCHES: Final[dict[type | tuple[type], tuple[_Branch, Any]]] = {}
 """The branch of ``_freeze`` of each type met, and of each class met as a value (by a tuple of the class), with the
 built-in base or the dataclass field names it reads."""
 _NO_ENTRIES: Final[Mapping[int, Any]] = MappingProxyType({})
-_ORDERING_READS: Final = decls.FIX_CONSTRUCTOR_FIELD_ORDERING.reads
 _BASE_CLASSES: Final = "base_classes"
 _BASE_LISTS: Final = frozenset({list, tuple, _GuardedList})
 """The types of ``base_classes`` whose items a shape records; ``_entries`` reads their ids for the base flags."""
@@ -948,15 +941,28 @@ def _row_facts(entry: _Entry, row: AttributeFact) -> frozenset[Fact | RenderFact
     return frozenset(Fact.BASES if isinstance(fact, Fact) else fact for fact in facts)
 
 
-def _final_phase(row: AttributeFact, decl: PassDecl) -> Phase:
-    """Return the last phase in which ``decl`` may write ``row``: for a decision, at the earliest the end of DECIDE."""
-    if decl.phase is Phase.DECIDE and row.final_after.value < Phase.DECIDE.value:
-        return Phase.DECIDE
-    return row.final_after
+def _frozen(row: AttributeFact, module: str | None, phase: Phase) -> bool:
+    """Return whether code of ``module`` (None outside every pass) may no longer change ``row`` in ``phase``."""
+    freeze = FREEZES.get(_row_name(row), _UNLISTED)
+    if phase.value < _PHASE_FREEZE_POINTS[freeze.point].value:
+        return False
+    if phase is Phase.RENDER and freeze.point is not FreezePoint.RENDER:
+        return True
+    return module not in freeze.writers
 
 
-def _passed(point: FreezePoint, phase: Phase) -> bool:
-    return (entered := _PHASE_FREEZE_POINTS.get(point)) is not None and phase.value >= entered.value
+@final
+@record
+class Pass:
+    """A pass or decision as the pipeline tables run it (``parse.run_pass``, ``parse.run_decision``)."""
+
+    name: str
+    module: str
+    """The module of the code it runs, below the package: whether it is a late writer of a row (``FREEZES``)."""
+    phase: Phase | None
+    """The phase of the segment that runs it, None outside every segment."""
+    per_module: bool = False
+    """Whether it runs once per output module: in a ``ForEachModule`` body or in the per-module hook."""
 
 
 @final
@@ -964,7 +970,7 @@ def _passed(point: FreezePoint, phase: Phase) -> bool:
 class _PassRun:
     """One pass running inside ``ParseChecks.fact_pass``."""
 
-    decl: PassDecl
+    pass_: Pass
     own: set[int]
     """The ids of the models of the module a module pass runs for."""
     touched: dict[int, DataModel] = field(default_factory=dict)
@@ -1165,15 +1171,11 @@ class _Finality:
         if run is None:
             self._violation(f"<{phase.name}>", Rule.UNATTRIBUTED, row, model, facts)
             return
-        decl = run.decl
-        if not (declared := facts & decl.writes):
-            self._violation(decl.name, Rule.UNDECLARED, row, model, facts)
-        elif decl.scope is Scope.MODULE and id(model) not in run.own:
-            self._violation(decl.name, Rule.OTHER_MODULE, row, model, facts, module_done=id(model) in self.done)
-        elif all(_passed(freeze_point(row, fact), phase) for fact in declared):
-            self._violation(decl.name, Rule.FROZEN, row, model, declared)
-        elif phase.value > (final_after := _final_phase(row, decl)).value:
-            self._violation(decl.name, Rule.AFTER_FINAL, row, model, facts, final_after=final_after.name)
+        current = run.pass_
+        if current.per_module and id(model) not in run.own:
+            self._violation(current.name, Rule.OTHER_MODULE, row, model, facts, module_done=id(model) in self.done)
+        elif _frozen(row, current.module, phase):
+            self._violation(current.name, Rule.FROZEN, row, model, facts)
 
     def _violation(
         self,
@@ -1253,34 +1255,34 @@ class _Finality:
         """Note the fingerprinted models of ``owner`` changed outside every pass, to compare when the next starts."""
         self.loose.update((id(model), model) for model in self.models_of(owner) if id(model) in self.prints)
 
-    def pass_scope(self, decl: PassDecl, models: Sequence[DataModel] | None) -> AbstractContextManager[None]:
+    def pass_scope(self, current: Pass, models: Sequence[DataModel] | None) -> AbstractContextManager[None]:
         """Run one pass and compare the models it touched when it ends; a pass inside another is a pass of its own."""
-        return _PassScope(self, decl, models)
+        return _PassScope(self, current, models)
 
-    def enter_pass(self, decl: PassDecl, models: Sequence[DataModel] | None) -> _PassRun:
-        """Start the pass ``decl`` declares and return its run (``pass_scope``)."""
+    def enter_pass(self, current: Pass, models: Sequence[DataModel] | None) -> _PassRun:
+        """Start the pass ``current`` and return its run (``pass_scope``)."""
         if self.loose:
             self._settle(tuple(self.loose.values()))
-        if decl.phase is not self.store.phase:
-            self._violation(decl.name, Rule.WRONG_PHASE, None, None, (), declared_phase=decl.phase.name)
+        if current.phase is not None and current.phase is not self.store.phase:
+            self._violation(current.name, Rule.WRONG_PHASE, None, None, (), segment_phase=current.phase.name)
         own = {id(model) for model in models or ()}
-        if decl.scope is Scope.MODULE and (module := self.module) is not None:
+        if current.per_module and (module := self.module) is not None:
             own.update(module)
-        run = _PassRun(decl, own)
+        run = _PassRun(current, own)
         self.run = run
         return run
 
     def end_pass(self, run: _PassRun, models: Sequence[DataModel] | None) -> None:
         """Compare the models the pass of ``run`` ran for and touched, once it ended without raising."""
-        decl = run.decl
+        per_module = run.pass_.per_module
         checked: dict[int, DataModel] = {}
         if models is not None:
             run.own.update(id(model) for model in models)
             checked.update((id(model), model) for model in models)
         checked.update(run.touched)
-        if self.sweep and decl.scope is Scope.GLOBAL and decl.kind in _SWEEPING_KINDS:
+        if self.sweep and not per_module:
             checked.update((model_id, model_print.model) for model_id, model_print in self.prints.items())
-        self._settle(checked.values(), run, reach=decl.scope is Scope.MODULE)
+        self._settle(checked.values(), run, reach=per_module)
 
     @contextmanager
     def module_scope(self, models: list[DataModel]) -> Generator[None, None, None]:
@@ -1317,7 +1319,7 @@ class _Finality:
                     (id(entry.owner), row, value)
                     for entry in entries.values()
                     for row, value in zip(entry.rows, entry.values, strict=True)
-                    if not _ORDERING_READS.isdisjoint(row.facts)
+                    if not ORDERING_READS.isdisjoint(row.facts)
                 )
                 held = (*(entry.owner for entry in entries.values()), *referenced)
                 result.append(_OrderingField(base_field, base, values, held))
@@ -1327,7 +1329,7 @@ class _Finality:
         self, model: DataModel, bases: Iterable[DataModel], stand_ins: Mapping[int, Reference | None]
     ) -> None:
         """Record the constructor fields that the running pass, or the phase, reads from the bases of ``model``."""
-        pass_name = f"<{self.store.phase.name}>" if (run := self.run) is None else run.decl.name
+        pass_name = f"<{self.store.phase.name}>" if (run := self.run) is None else run.pass_.name
         read = tuple(bases)
         self.ordering_reads.append(_OrderingRead(pass_name, model, read, self._ordering_fields(read), stand_ins))
 
@@ -1335,8 +1337,8 @@ class _Finality:
         """Report a guarded write of ``name`` of ``owner`` that comes after the facts it writes froze.
 
         Only objects a fingerprint holds now are judged, and an assignment of ``value`` that ``name`` holds already
-        changes nothing, also a list holding the same items as the one it holds. The running pass writes the facts it
-        declares among the row's facts; a write outside every pass, any of them.
+        changes nothing, also a list holding the same items as the one it holds. A write outside every pass has no late
+        writer.
         """
         phase = self.store.phase
         if (
@@ -1348,10 +1350,8 @@ class _Finality:
         model, entry = held
         run = self.run
         for row in self._write_rows(type(owner)).get(name, ()):
-            facts = _row_facts(entry, row)
-            declared = facts if run is None else facts & run.decl.writes
-            if declared and all(_passed(freeze_point(row, fact), phase) for fact in declared):
-                self._violation(f"<{phase.name}>" if run is None else run.decl.name, Rule.FROZEN, row, model, declared)
+            if (facts := _row_facts(entry, row)) and _frozen(row, None if run is None else run.pass_.module, phase):
+                self._violation(f"<{phase.name}>" if run is None else run.pass_.name, Rule.FROZEN, row, model, facts)
 
     def _held_entry(self, owner: object) -> tuple[DataModel, _Entry] | None:
         """Return a model whose fingerprint holds ``owner`` now, with the entry of ``owner``, or None."""
@@ -1402,11 +1402,11 @@ def _is_data_model(value: object) -> TypeIs[DataModel]:
 class _PassScope(AbstractContextManager[None]):
     """The scope ``_Finality.pass_scope`` runs one pass in, restoring the pass around it when it ends."""
 
-    __slots__ = ("_decl", "_finality", "_models", "_outer", "_run")
+    __slots__ = ("_current", "_finality", "_models", "_outer", "_run")
 
-    def __init__(self, finality: _Finality, decl: PassDecl, models: Sequence[DataModel] | None) -> None:
+    def __init__(self, finality: _Finality, current: Pass, models: Sequence[DataModel] | None) -> None:
         self._finality = finality
-        self._decl = decl
+        self._current = current
         self._models = models
         self._outer: _PassRun | None = None
         self._run: _PassRun | None = None
@@ -1414,7 +1414,7 @@ class _PassScope(AbstractContextManager[None]):
     @override
     def __enter__(self) -> None:
         outer = self._finality.run
-        self._run = self._finality.enter_pass(self._decl, self._models)
+        self._run = self._finality.enter_pass(self._current, self._models)
         self._outer = outer
 
     @override
@@ -1455,9 +1455,9 @@ class ParseChecks:
     """The store ``arm`` started to guard, set first so that ``disarm`` undoes a partial arming too."""
     _attributes: dict[type, tuple[frozenset[str], frozenset[str]]] = field(default_factory=dict)
 
-    def fact_pass(self, decl: PassDecl, models: Sequence[DataModel] | None) -> AbstractContextManager[None]:
-        """Run the pass ``decl`` declares inside the finality check; a no-op before the parse is armed."""
-        return NO_SCOPE if (finality := self.finality) is None else finality.pass_scope(decl, models)
+    def fact_pass(self, current: Pass, models: Sequence[DataModel] | None) -> AbstractContextManager[None]:
+        """Run the pass ``current`` inside the finality check; a no-op before the parse is armed."""
+        return NO_SCOPE if (finality := self.finality) is None else finality.pass_scope(current, models)
 
     def module_checkpoint(self, models: list[DataModel]) -> AbstractContextManager[None]:
         """Process the module of ``models`` inside the finality check; a no-op before the parse is armed."""

@@ -10,20 +10,6 @@
 # approvals.
 
 [[approved]]
-key = "allowlist:DEEP_WARNINGS"
-head = 10
-pr = 7995
-decision = ["#7995"]
-reason = "heki 0.29.0 drops the deep-warnings contract key; #7995 moves its 10 sites, each with its reason, from heki's configuration into the project test's counted allowlist, so the sites are the ones heki 0.28.0 already listed"
-
-[[approved]]
-key = "allowlist:BUILDER_MARK_SITES"
-head = 11
-pr = 7995
-decision = ["#7995"]
-reason = "heki 0.29.0 drops the argument-list targets that held the builder keyword marks; #7995 moves the 7 sites heki 0.28.0 listed into the project test's counted allowlist and adds the 4 calls that pass a dict on to DataType, which the new handed-on check finds"
-
-[[approved]]
 key = "allowlist:heki-baseline"
 head = 431
 pr = 8080
@@ -32,10 +18,10 @@ reason = "owner approved 2026-12-15: heki 0.30 rule enable set, 17 entries"
 
 [[approved]]
 key = "allowlist:stored-build-exemptions:bug"
-head = 23
+head = 24
 pr = 7939
 decision = ["#7939"]
-reason = "the seeded table of the stored-build check: one line per open issue a stored output waits on; the fixes remove them"
+reason = "the seeded table of the stored-build check: one line per open issue a stored output waits on; the fixes remove them (24 with the alias output of #7869 that main added)"
 
 [[approved]]
 key = "allowlist:stored-build-exemptions:legacy"

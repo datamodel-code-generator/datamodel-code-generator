@@ -1,7 +1,7 @@
 """The phases of the pipeline of ``Parser.parse()``, which the generation store enters in order.
 
 What each phase may write, and which attribute holds which fact, is checked outside the package: the fact tables are
-``scripts/fact_tables.py`` and the pass declarations ``scripts/pass_decls.py``.
+``scripts/fact_tables.py`` and the freeze list ``tests/checks/freezes.py``.
 """
 
 from __future__ import annotations

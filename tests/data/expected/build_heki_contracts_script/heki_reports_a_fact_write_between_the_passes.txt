@@ -1,0 +1,2 @@
+exit: 1
+src/datamodel_code_generator/parser/base.py:10: EFF201 Parser._process_single_module pass-glue:DataModelFieldBase.read_only
