@@ -3566,14 +3566,14 @@ def _draw_payloads(root: Path, case_id: str, out: Path) -> None:
     from hypothesis import strategies as st  # ruff: ignore[import-outside-top-level]
 
     from tests.main.payload_validation import (  # ruff: ignore[import-outside-top-level]
-        SCHEMA_CASES,
+        cases,
         invalid_payload_mutations,
         payload_strategy,
         source_schema_validator,
     )
     from tests.main.payload_validation.native_numeric import native_float_multiple_errors  # ruff: ignore[import-outside-top-level]
 
-    case = next(case for case in SCHEMA_CASES if case.id == case_id)
+    case = next(case for case in cases.SCHEMA_CASES if case.id == case_id)
     signal.alarm(PAYLOAD_DRAW_TIMEOUT)
     validator = source_schema_validator(case)
     valid: list[Any] = []
