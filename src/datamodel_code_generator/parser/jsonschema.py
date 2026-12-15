@@ -568,7 +568,7 @@ def _update_false_schema_refs(
 def _is_counted_map(item: JsonSchemaObject) -> bool:
     """Return whether a schema is a map whose property counts the type alias of a nested site holds.
 
-    An object or a ``propertyNames`` schema that no array type joins; ``_has_effective_constraints`` gives the counts
+    An object or a ``propertyNames`` schema that no array type joins; ``has_effective_constraints`` gives the counts
     and leaves out one with properties, pattern properties or required names, which a model or a union of maps types.
     """
     return (item.is_object or item.propertyNames is not None) and not item.is_array
@@ -1781,24 +1781,9 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             _enum_without_positions(obj, {position for position, keeps in enumerate(admitted) if not keeps}), obj.enum
         )
 
-    def _enum_literal(self, obj: JsonSchemaObject, written: frozenset[str] = NO_KEYWORDS) -> DataType:
-        """Return the Literal type of the enum values that meet the constraints its field leaves out.
-
-        A type of only some of the values (``_literal_view``) keeps them as written.
-        """
-        return _value_keywords.enum_literal(self, obj, written)
-
     def is_constraints_field(self, obj: JsonSchemaObject, data_type: DataType | None = None) -> bool:
         """Check if a field should include constraints; ``data_type`` is the type the field holds, if built."""
         return _value_keywords.is_constraints_field(self, obj, data_type)
-
-    def _has_effective_constraints(self, obj: JsonSchemaObject) -> bool:
-        """Return whether direct or derived constraints require a generated field."""
-        return _value_keywords.has_effective_constraints(self, obj)
-
-    def _is_fixed_length_tuple(self, obj: JsonSchemaObject) -> bool:
-        """Check if an array field represents a fixed-length tuple."""
-        return _value_keywords.is_fixed_length_tuple(self, obj)
 
     @staticmethod
     def _property_names_forbids_all_keys(property_names: JsonSchemaObject | bool | None) -> bool:  # noqa: FBT001
@@ -1859,10 +1844,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 max_items.append(obj.maxItems)
             constraints["maxItems"] = min(max_items)
         return constraints
-
-    def _get_data_type_from_json_value(self, value: object) -> DataType:
-        """Infer a normal Python type from a JSON value."""
-        return _value_keywords.get_data_type_from_json_value(self, value)
 
     def _get_const_data_type(self, const: object, obj: JsonSchemaObject | None = None) -> DataType:
         """Return a DataType for a JSON Schema const value: its Literal (``const_type``) or its value's type.
@@ -3720,7 +3701,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             return self._get_const_data_type(schema.extras["const"], schema)
 
         if schema.enum:
-            return self._enum_literal(schema)
+            return _value_keywords.enum_literal(self, schema)
 
         if schema.is_array:
             return _lightweight_types.build_lightweight_array_type(
@@ -3773,15 +3754,6 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             )
 
         return None
-
-    def _select_inherited_distributed_shape(
-        self,
-        child: dict[str, Any],
-        distributed_fields: frozenset[str],
-        parent_types: frozenset[str],
-    ) -> dict[str, Any]:
-        """Select child keywords that apply to one inherited JSON type branch."""
-        return _inherited_schemas.select_inherited_distributed_shape(self, child, distributed_fields, parent_types)
 
     def _drop_incompatible_inherited_constraints(
         self,
@@ -6119,7 +6091,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                         "extras": extras,
                     }
                 )
-        if not self._has_effective_constraints(value_schema):
+        if not _value_keywords.has_effective_constraints(self, value_schema):
             return None
         return value_schema, preserve_root_model
 
@@ -6677,7 +6649,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         return bool(
             item.__dict__.get(_INHERITED_MATERIALIZED_TYPE_SHAPE_KEY)
             and (item.is_array or item.is_object or item.propertyNames is not None)
-            and self._has_effective_constraints(item)
+            and _value_keywords.has_effective_constraints(self, item)
         )
 
     def _types_item_by_root_model(self, site: _Site) -> bool:
@@ -6700,7 +6672,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
 
         Without --field-constraints, under which a nested array writes them on a root model of its own, an output that
         writes constraints in ``Annotated`` (``supports_internal_annotated_constraints``) gives the array the
-        ``Annotated`` form a member of a type list takes, where it declares item counts (``_has_effective_constraints``)
+        ``Annotated`` form a member of a type list takes, where it declares item counts (``has_effective_constraints``)
         that its type does not fix itself, as a fixed-length tuple does, and no type list or enum its own build writes.
         A map of no properties (``additionalProperties`` or ``propertyNames``) takes the form for its property counts
         alike, which no output writes elsewhere at such a site, also under --field-constraints.
@@ -6710,8 +6682,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             and self._output_model_context.supports_internal_annotated_constraints
             and not item.enum
             and not self._get_array_union_non_array_types(item)
-            and self._has_effective_constraints(item)
-            and not self._is_fixed_length_tuple(item)
+            and _value_keywords.has_effective_constraints(self, item)
+            and not _value_keywords.is_fixed_length_tuple(self, item)
         )
 
     def _types_item_counts_by_alias(self, site: _Site) -> bool:
@@ -7321,7 +7293,9 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         """Build a shallow schema retaining only keywords valid for one union branch."""
         schema = obj.model_dump(exclude_unset=True, by_alias=True)
         distributed_fields = _inherited_schemas.get_inherited_distributed_fields(self, obj)
-        branch_schema = self._select_inherited_distributed_shape(schema, distributed_fields, frozenset({type_}))
+        branch_schema = _inherited_schemas.select_inherited_distributed_shape(
+            self, schema, distributed_fields, frozenset({type_})
+        )
         branch_schema["type"] = type_
         if obj.format is not None:
             branch_schema["format"] = obj.format
@@ -7337,7 +7311,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
     ) -> DataType:
         """Parse a constrained union branch through the backend-compatible alias path."""
         branch_schema = self._get_array_union_branch_schema(obj, type_)
-        if not self._has_effective_constraints(branch_schema):
+        if not _value_keywords.has_effective_constraints(self, branch_schema):
             return fallback_data_type or self._get_format_data_type(obj, type_)
 
         branch_path = get_special_path(f"array-union-{type_}", path)
@@ -7718,8 +7692,10 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 elif (site_keywords := _all_of_values.legacy_site_keywords(self, values)) is not None:
                     constraint_obj = site_keywords
                 data_type = (
-                    self._enum_literal(
-                        value_obj, _value_keywords.literal_written(self, constraint_obj, value_obj.enum, writes=writes)
+                    _value_keywords.enum_literal(
+                        self,
+                        value_obj,
+                        _value_keywords.literal_written(self, constraint_obj, value_obj.enum, writes=writes),
                     )
                     if value_obj.enum and "const" not in value_obj.extras
                     else self._build_lightweight_type(value_obj)
@@ -7737,8 +7713,10 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                     case "literal":
                         narrowed = self._const_narrowed_enum(obj)
                         data_type = _with_enum_literal(
-                            self._enum_literal(
-                                narrowed, _value_keywords.literal_written(self, narrowed, narrowed.enum, writes=writes)
+                            _value_keywords.enum_literal(
+                                self,
+                                narrowed,
+                                _value_keywords.literal_written(self, narrowed, narrowed.enum, writes=writes),
                             )
                         )
                     case _:  # pragma: no cover - not proven unreachable: the class form of an enum root
@@ -7886,7 +7864,9 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             constraints = constraints or {}
             constraints.update(property_counts)
         keeps_lengths = (
-            site.keeps_tuple_lengths and (field_constraints or preserve) and self._is_fixed_length_tuple(obj)
+            site.keeps_tuple_lengths
+            and (field_constraints or preserve)
+            and _value_keywords.is_fixed_length_tuple(self, obj)
         )
         if not (built or keeps_lengths):
             if (
@@ -7897,7 +7877,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             ):
                 constraints = constraints or {}
                 constraints.update(item_counts)
-            if constraints and self._is_fixed_length_tuple(obj):
+            if constraints and _value_keywords.is_fixed_length_tuple(self, obj):
                 _value_keywords.suppress_array_length_constraints(constraints)
         records = (field_constraints and not skip) if site.records_by_option else constraints is not None
         dropped_counts = _value_keywords.dropped_property_counts(self, obj, data_type)
@@ -8234,8 +8214,8 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         return enum_type
 
     def parse_enum_as_literal(self, obj: JsonSchemaObject) -> DataType:
-        """Parse enum values as a Literal type, of those that meet the constraints beside them (``_enum_literal``)."""
-        return self._enum_literal(obj)
+        """Parse enum values as a Literal type, of those that meet the constraints beside them (``enum_literal``)."""
+        return _value_keywords.enum_literal(self, obj)
 
     def _literal_values_type(self, values: list[Any]) -> DataType:
         """Return the Literal type of enum values, joined with the types of values no Literal holds (``_widened``)."""
@@ -8250,7 +8230,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         data_types: list[DataType] = []
         if literal_values:
             data_types.append(self.data_type(literals=literal_values))
-        data_types.extend(self._get_data_type_from_json_value(i) for i in non_literal_values)
+        data_types.extend(_value_keywords.get_data_type_from_json_value(self, i) for i in non_literal_values)
         if not data_types:  # pragma: no cover - not proven unreachable
             data_types.append(self.data_type_manager.get_data_type(Types.null))
         return self._widened(build_union(self.data_type, data_types, nullable=has_null), non_literal_values)

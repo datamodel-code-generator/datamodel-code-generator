@@ -342,14 +342,8 @@ class FieldImportsHost(Protocol[_D]):
     ) -> FieldNullSource | None:
         """Return why the field writes None around the hint of ``data_type``."""
 
-    def _collect_field_imports_without_type_hint(self, *, data_type: _D) -> tuple[Import, ...]:
-        """Return the imports of a simple type, collected without rendering its hint."""
-
     def _import_state_target(self, *, needs_annotated: bool, data_type: _D) -> _D | None:
         """Return the data type ``imports`` collects from, or None when it collects without a type hint."""
-
-    def _write_pre_render_nullability(self, data_type: _D) -> None:
-        """Write the None of the nullable models ``data_type`` names and of its bare None union members."""
 
     @staticmethod
     def _import_key(import_: Import | None) -> tuple[str, str | None, str | None, str | None] | None:
@@ -371,32 +365,9 @@ class FieldImportsHost(Protocol[_D]):
     def _has_explicit_typing_import_requirements(data_type: _D) -> bool:
         """Return whether the annotations ``data_type`` writes itself name a typing import."""
 
-    def _typing_import_requirements(
-        self,
-        *,
-        needs_annotated: bool,
-        data_type: _D | None = None,
-    ) -> _TypingImportNames:
-        """Return the typing imports the field's hint needs."""
-
-    def _add_typing_import_names(self, data_type: _D, names: _TypingImportNames) -> None:
-        """Add the typing imports the hint of ``data_type`` needs to ``names``."""
-
-    def _add_union_typing_import_names(self, data_type: _D, names: _TypingImportNames) -> None:
-        """Add the typing imports a union needs."""
-
     @staticmethod
     def _add_explicit_typing_import_names(data_type: _D, names: _TypingImportNames) -> None:
         """Add the typing imports the annotations ``data_type`` writes itself name."""
-
-    def _data_type_needs_optional_import(self, data_type: _D) -> bool:
-        """Return whether ``data_type`` writes ``Optional`` around its hint."""
-
-    def _needs_field_optional_import_from_structure(self, *, data_type: _D | None = None) -> bool:
-        """Return whether the field writes ``Optional`` around the hint of ``data_type``."""
-
-    def _data_type_renders_importable_hint(self, data_type: _D) -> bool:
-        """Return whether ``data_type`` writes a hint other than None."""
 
     @classmethod
     def _data_type_writes_hint(cls, data_type: _D) -> bool:
@@ -413,18 +384,6 @@ class FieldImportsHost(Protocol[_D]):
     def _data_type_renders_none(self, data_type: _D) -> bool:
         """Return whether ``data_type`` writes None."""
 
-    def _data_type_import_key(self, data_type: _D) -> tuple[Any, ...]:
-        """Return what tells the imports of ``data_type`` apart from those of another union member."""
-
-    def _can_skip_data_type_imports(self, *, data_type: _D | None = None) -> bool:
-        """Return whether the simple DataType cannot contribute imports."""
-
-    def _needs_optional_import_without_type_hint(self, *, data_type: _D | None = None) -> bool:
-        """Return whether the field-level nullable wrapper needs typing.Optional."""
-
-    def _has_renderable_data_type_without_type_hint(self, *, data_type: _D | None = None) -> bool:
-        """Return whether this simple DataType renders to something other than None."""
-
 
 def collect_field_imports(
     field: FieldImportsHost[_D],
@@ -438,8 +397,8 @@ def collect_field_imports(
     """
     data_type = data_type or field.data_type
     if field._can_collect_imports_without_type_hint(needs_annotated=needs_annotated, data_type=data_type):
-        return field._collect_field_imports_without_type_hint(data_type=data_type)
-    requirements = field._typing_import_requirements(needs_annotated=needs_annotated, data_type=data_type)
+        return collect_field_imports_without_type_hint(field, data_type=data_type)
+    requirements = typing_import_requirements(field, needs_annotated=needs_annotated, data_type=data_type)
     imports = tuple(data_type.all_imports)
     if requirements.any_ and IMPORT_ANY not in imports:
         imports = (*requirements.leading_imports, *imports)
@@ -452,8 +411,8 @@ def collect_field_imports(
 
 
 def collect_field_imports_without_type_hint(field: FieldImportsHost[_D], *, data_type: _D) -> tuple[Import, ...]:
-    needs_optional = field._needs_optional_import_without_type_hint(data_type=data_type)
-    if field._can_skip_data_type_imports(data_type=data_type):
+    needs_optional = needs_optional_import_without_type_hint(field, data_type=data_type)
+    if can_skip_data_type_imports(field, data_type=data_type):
         return (IMPORT_OPTIONAL,) if needs_optional else ()
 
     imports = tuple(data_type.all_imports)
@@ -481,7 +440,7 @@ def write_pre_render_nullability(field: FieldImportsHost[_D], data_type: _D) -> 
         data_type._materialize_render_state("reference-null")
 
     for child in type_children(data_type):
-        field._write_pre_render_nullability(child)
+        write_pre_render_nullability(field, child)
 
     if not takes_member_null(
         is_container=data_type._is_container,
@@ -547,10 +506,10 @@ def typing_import_requirements(
 ) -> _TypingImportNames:
     data_type = data_type or field.data_type
     names = _TypingImportNames()
-    field._add_typing_import_names(data_type, names)
+    add_typing_import_names(field, data_type, names)
     if needs_annotated:
         names.add(IMPORT_ANNOTATED.import_)
-    if not names.optional and field._needs_field_optional_import_from_structure(data_type=data_type):
+    if not names.optional and needs_field_optional_import_from_structure(field, data_type=data_type):
         names.add(IMPORT_OPTIONAL.import_)
     return names
 
@@ -560,18 +519,18 @@ def add_typing_import_names(field: FieldImportsHost[_D], data_type: _D, names: _
     field._add_explicit_typing_import_names(data_type, names)
 
     if data_type.is_union:
-        field._add_union_typing_import_names(data_type, names)
+        add_union_typing_import_names(field, data_type, names)
     elif len(data_type.data_types) == 1:
-        field._add_typing_import_names(data_type.data_types[0], names)
+        add_typing_import_names(field, data_type.data_types[0], names)
 
     if data_type.dict_key:
-        field._add_typing_import_names(data_type.dict_key, names)
+        add_typing_import_names(field, data_type.dict_key, names)
         if not field._mapping_writes_value(data_type):
             names.any_ = True
 
     if data_type.discriminator:
         names.add(IMPORT_ANNOTATED.import_)
-    if field._data_type_needs_optional_import(data_type):
+    if data_type_needs_optional_import(field, data_type):
         names.add(IMPORT_OPTIONAL.import_)
 
 
@@ -581,11 +540,11 @@ def add_union_typing_import_names(field: FieldImportsHost[_D], data_type: _D, na
     has_none = False
     writes_member = False
     for child in data_type.data_types:
-        field._add_typing_import_names(child, names)
+        add_typing_import_names(field, child, names)
         if field._data_type_renders_none(child):
             has_none = True
             continue
-        branch_keys.add(field._data_type_import_key(child))
+        branch_keys.add(data_type_import_key(field, child))
         writes_member = writes_member or field._data_type_writes_hint(child)
 
     if has_none and not data_type.preserve_union_member_order and not data_type.use_union_operator:
@@ -615,12 +574,12 @@ def add_explicit_typing_import_names(data_type: _DataTypeView, names: _TypingImp
 def data_type_needs_optional_import(field: FieldImportsHost[_D], data_type: _D) -> bool:
     if data_type.use_union_operator or data_type.type == _ANY:
         return False
-    return data_type.admits_none and field._data_type_renders_importable_hint(data_type)
+    return data_type.admits_none and data_type_renders_importable_hint(field, data_type)
 
 
 def needs_field_optional_import_from_structure(field: FieldImportsHost[_D], *, data_type: _D | None = None) -> bool:
     data_type = data_type or field.data_type
-    if field._use_union_operator or not field._data_type_renders_importable_hint(data_type):
+    if field._use_union_operator or not data_type_renders_importable_hint(field, data_type):
         return False
     return field._field_null_source(data_type) is not None
 
@@ -686,8 +645,8 @@ def data_type_import_key(field: FieldImportsHost[_D], data_type: _D) -> tuple[An
         field._import_key(data_type.import_),
         data_type.reference.path if data_type.reference else None,
         field._reference_source_import_key(data_type.reference),
-        tuple(field._data_type_import_key(child) for child in data_type.data_types),
-        field._data_type_import_key(data_type.dict_key) if data_type.dict_key else None,
+        tuple(data_type_import_key(field, child) for child in data_type.data_types),
+        data_type_import_key(field, data_type.dict_key) if data_type.dict_key else None,
         tuple(data_type.literals),
         tuple(data_type.enum_member_literals),
         to_hashable(data_type.kwargs),
@@ -724,7 +683,7 @@ def needs_optional_import_without_type_hint(field: FieldImportsHost[_D], *, data
     No hint is rendered here, so the None of a nullable model that the type names is not written yet.
     """
     data_type = data_type or field.data_type
-    if field._use_union_operator or not field._has_renderable_data_type_without_type_hint(data_type=data_type):
+    if field._use_union_operator or not has_renderable_data_type_without_type_hint(field, data_type=data_type):
         return False
     return field._field_null_source(data_type, pending_reference_null=data_type.names_nullable_model) is not None
 
