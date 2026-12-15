@@ -38,9 +38,10 @@ from scripts import (
     related_tests,
     where,
 )
-from scripts.decision_homes import DecisionHome, Home
+from scripts.decision_homes import BUILDER_HOMES, Home
 from tests import expected_access
 from tests import test_assert_helper_usage as assert_helper_usage
+from tests import test_build_heki_contracts_script as heki_project_checks
 from tests import test_checks_are_run as checks_are_run
 from tests import test_ci_workflow as ci_workflow
 from tests import test_generated_import_closure as import_closure
@@ -1091,42 +1092,25 @@ def _public_api_record(form: Path) -> list[Finding]:
         ]
 
 
-def _decision_home_contracts(form: Path) -> list[Finding]:
-    """Return the homes that get no heki contract when each module-level def or class of a form is a home.
+def _typed_children_reads(form: Path) -> list[Finding]:
+    """Return the scopes of a form that read a module-level def or class only to ask it for ``typed_children``.
 
-    The form keeps its layout under ``scripts/`` (as `_where_disagreements` places it), which stands as the package:
-    each module is a row of its own definitions with no adapter site. `checked_homes` returns the homes that
-    ``scripts/build_heki_contracts.py`` writes a contract for; a class that derives from ``BaseException`` through
-    builtins or other classes of the form gets none.
+    The form's modules stand as modules of the package (`_form_as_package`); each such def or class stands as a
+    dispatch table that `typed_children_readers` follows the reads of, by name and as an attribute.
     """
     with tempfile.TemporaryDirectory() as folder:
-        root = Path(folder)
-        (root / "src" / where.PACKAGE).mkdir(parents=True)
-        for path in sorted(form.rglob("*.py")) if form.is_dir() else [form]:
-            target = (
-                root
-                / "scripts"
-                / (form.name / path.relative_to(form) if form.is_dir() else path.name.removesuffix(".txt"))
-            )
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(path.read_text(encoding="utf-8"), encoding="utf-8")
-        repo = where.Repo(root, where.Page([], [], [], []))
+        repo = _form_as_package(form, Path(folder))
         homes = {
-            Home(place, scope.qualname): scope.line
+            Home(path.removeprefix(where.PACKAGE_DIR), scope.qualname): scope.line
             for path in sorted(repo.names)
-            for place in [path.removeprefix("scripts/")]
+            if path.startswith(where.PACKAGE_DIR)
             for scope in repo.model(path).scopes
             if scope.kind in where.DEFS and scope.parent is not None and scope.parent.kind == "module"
         }
-        records = [
-            DecisionHome(place, homes=tuple(home for home in homes if home.path == place), core="", callers=())
-            for place in sorted({home.path for home in homes})
-        ]
-        checked = {home for home, *_ in home_reads.checked_homes(repo, records, "scripts/")}
         return [
-            Finding("unchecked", _site(form, home.path, line), f"{home.path}:{home.name}:{line}: no contract")
+            Finding("typed-children", _site(form, home.path, line), f"{reader.path}:{reader.name}: reads {home.name}")
             for home, line in homes.items()
-            if home not in checked
+            for reader in home_reads.typed_children_readers(repo, home)
         ]
 
 
@@ -1176,7 +1160,7 @@ def _package_layer_reads(form: Path) -> list[Finding]:
 def _heki_contract_classes(form: Path) -> list[Finding]:
     """Return the classes of a form the heki contracts read: the bases of each by origin, the members of a Protocol.
 
-    The form's modules stand as modules of the package, as `_decision_home_contracts` places them under ``scripts/``.
+    The form's modules stand as modules of the package (`_form_as_package`).
     """
     with tempfile.TemporaryDirectory() as folder:
         repo = _form_as_package(form, Path(folder))
@@ -1200,6 +1184,59 @@ def _heki_contract_classes(form: Path) -> list[Finding]:
                     for rule, listed in (("class-bases", classes.bases[name]), ("protocol-members", members))
                     if listed
                 ]
+        return found
+
+
+def _heki_project_checks(form: Path) -> list[Finding]:
+    """Return what the project checks of the heki contract tests find in a form's modules, placed in the package.
+
+    Each call is read with the origin of the name it calls (heki resolves only the package's own calls): a deep
+    warning, a builder's keyword mark of `BUILDER_HOMES` (made, or handed on in a ``**`` dict or a partial), a backend
+    named by ``module`` or a TypedDict construct, each with its caller; and each method decorated with
+    ``functools.cached_property``, by its class.
+    """
+    marks = [mark for record in BUILDER_HOMES for mark in record.marks if mark.keyword]
+    with tempfile.TemporaryDirectory() as folder:
+        repo = _form_as_package(form, Path(folder))
+        found = []
+        for rel, module in sorted(build_heki_contracts._package_modules(repo).items()):
+            place = rel.removeprefix(where.PACKAGE_DIR)
+            model = repo.model(rel)
+            calls = list(heki_project_checks.model_calls(model))
+            named = [
+                *(
+                    ("deep-warning", call, caller, "")
+                    for call, caller in heki_project_checks.deep_warnings(module, model, calls)
+                ),
+                *(
+                    ("keyword-mark", call, caller, f" {mark.callee}({mark.keyword}={mark.value!r})")
+                    for mark in marks
+                    for call, caller in heki_project_checks.keyword_marks(mark, module, model, calls)
+                ),
+                *(
+                    ("flag-handed-on", call, caller, f" {mark.callee}({mark.keyword}={mark.value!r})")
+                    for mark in marks
+                    for call, caller in heki_project_checks.handed_on_flags(mark, module, model, calls)
+                ),
+                *(
+                    ("backend-name", call, caller, f" {argument}")
+                    for call, caller, argument in heki_project_checks.backend_names(module, model, calls)
+                ),
+            ]
+            found += [
+                Finding(
+                    rule,
+                    _site(form, place, call.lineno),
+                    f"{place}:{call.lineno}: {caller.removeprefix(module + '.')}{text}",
+                )
+                for rule, call, caller, text in named
+            ]
+            found += [
+                Finding("cached-property", _site(form, place, child.line), f"{place}:{child.line}: {child.qualname}")
+                for scope in model.scopes
+                if scope.kind == "class"
+                for child in heki_project_checks.cached_properties(model, scope)
+            ]
         return found
 
 
@@ -1292,8 +1329,8 @@ RULES: dict[str, RuleRun] = {
     "rule-b": RuleRun(
         "scripts._behaviour_classify", frozenset({"bindings", "imports", "references"}), _rule_b_of_unparsed_text
     ),
-    "decision-home-callers": RuleRun(
-        "scripts._decision_home_reads", frozenset({"bindings", "references", "extents"}), _decision_home_contracts
+    "typed-children-reads": RuleRun(
+        "scripts._decision_home_reads", frozenset({"bindings", "references", "extents"}), _typed_children_reads
     ),
     "changed-test-units": RuleRun("scripts.related_tests", frozenset({"references", "extents"}), _test_units),
     "shape-family-client-reads": RuleRun(
@@ -1307,6 +1344,9 @@ RULES: dict[str, RuleRun] = {
     ),
     "heki-contract-classes": RuleRun(
         "scripts.build_heki_contracts", frozenset({"bindings", "references"}), _heki_contract_classes
+    ),
+    "heki-project-checks": RuleRun(
+        "tests.test_build_heki_contracts_script", frozenset({"bindings", "references"}), _heki_project_checks
     ),
     "newest-preset-runs": RuleRun(
         "scripts._newest_preset_runs", frozenset({"bindings", "references", "imports"}), _newest_preset_reads

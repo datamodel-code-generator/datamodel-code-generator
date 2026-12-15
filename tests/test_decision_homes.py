@@ -40,8 +40,7 @@ from scripts.decision_homes import (
     read_places,
 )
 from scripts.fact_tables import Fact, RenderFact
-from scripts.pass_decls import DECISION_DECLS, PASS_DECLS
-from scripts.where import SPAN, Page, Repo
+from scripts.where import SPAN, Page, Repo, table_passes
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -123,14 +122,13 @@ def _problems(records: Iterable[DecisionHome]) -> list[str]:
 
 
 def placement_problems(records: Iterable[Placement]) -> list[str]:
-    """Return what is wrong with placement records: a pass that is not declared or writes none of the row's facts.
+    """Return what is wrong with placement records: a pass no pipeline table runs, or one the place cell leaves out.
 
-    A pass of ``after`` is a pass or a decision of ``scripts/pass_decls.py`` that writes a fact the row reads, as
-    `scripts/check_pass_pipeline.py` asks of an ``After`` edge, and the place cell names it in a code span; a pass the
-    place cell names is in ``after``. Every fact is a member of ``Fact`` or ``RenderFact``, and no two records read
-    the same.
+    A pass of ``after`` is a pass of the pipeline tables (``scripts.where.table_passes``) or a decision of the
+    registry, and the place cell names it in a code span; a pass the place cell names is in ``after``. Every fact is
+    a member of ``Fact`` or ``RenderFact``, and no two records read the same.
     """
-    declared = {decl.name: decl for decl in (*PASS_DECLS, *DECISION_DECLS.values())}
+    declared = {table_pass.name for table_pass in table_passes()}
     problems: list[str] = []
     for record in records:
         key = f"{record.reads[:60]}..."
@@ -141,10 +139,8 @@ def placement_problems(records: Iterable[Placement]) -> list[str]:
             if not isinstance(fact, (Fact, RenderFact))
         )
         for name in record.after:
-            if (decl := declared.get(name)) is None:
-                problems.append(f"{key}: {name} is no pass of scripts/pass_decls.py")
-            elif not decl.writes & record.facts:
-                problems.append(f"{key}: after {name}, which writes none of its facts")
+            if name not in declared:
+                problems.append(f"{key}: {name} is no pass of the pipeline tables")
             if name not in spans:
                 problems.append(f"{key}: the place cell does not name {name}")
         problems.extend(
@@ -267,8 +263,8 @@ def test_the_page_table_is_written_from_the_records() -> None:
 
 
 @pytest.mark.allow_direct_assert("an invariant of the records must fail the test, not be stored as an expected output")
-def test_placements_name_declared_passes_that_write_their_facts() -> None:
-    """Every pass a placement row puts its decision after is declared, named by its place and writes a fact it reads."""
+def test_placements_name_passes_of_the_pipeline_tables() -> None:
+    """Every pass a placement row puts its decision after is a pass of the pipeline tables and named by its place."""
     problems = placement_problems(PLACEMENTS)
 
     assert not problems, "\n".join(problems)
@@ -521,13 +517,7 @@ def test_builder_problems_on_seeded_records(tmp_path: Path) -> None:
 
 
 SEEDED_PLACEMENTS = (
-    Placement("seeded: a pass pass_decls.py lacks", frozenset({Fact.BASES}), "after `no_such_pass`", ("no_such_pass",)),
-    Placement(
-        "seeded: a pass that writes none of its facts",
-        frozenset({Fact.METADATA}),
-        "after L2 `name_models`",
-        ("name_models",),
-    ),
+    Placement("seeded: a pass no table runs", frozenset({Fact.BASES}), "after `no_such_pass`", ("no_such_pass",)),
     Placement(
         "seeded: a pass the place cell does not name",
         frozenset({RenderFact.CLASS_NAMES}),
@@ -538,15 +528,14 @@ SEEDED_PLACEMENTS = (
     Placement("seeded: a fact of no fact table", frozenset({"field_set"}), "L1 at that object"),
     Placement("seeded: a fact of no fact table", frozenset(), "any pass"),
 )
-"""Placement records whose passes are not declared, write none of their facts or differ from their place cell."""
+"""Placement records whose passes no table runs or differ from their place cell."""
 
 
 @pytest.mark.allow_direct_assert("the problems of seeded records are the check's verdict, not a stored output")
 def test_placement_check_fails_on_seeded_records() -> None:
-    """A pass undeclared, writing none of the facts, unnamed or left out, a fact of no table, a repeat: problems."""
+    """A pass no table runs, unnamed or left out, a fact of no table, a repeat: problems."""
     assert placement_problems(SEEDED_PLACEMENTS) == [
-        "seeded: a pass pass_decls.py lacks...: no_such_pass is no pass of scripts/pass_decls.py",
-        "seeded: a pass that writes none of its facts...: after name_models, which writes none of its facts",
+        "seeded: a pass no table runs...: no_such_pass is no pass of the pipeline tables",
         "seeded: a pass the place cell does not name...: the place cell does not name name_models",
         (
             "seeded: a pass the record leaves out...: "

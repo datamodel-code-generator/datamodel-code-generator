@@ -1,0 +1,21 @@
+# The decisions of model/_decisions/ are pure cores that the output models, the parser and the modules of the root
+# package call. No other subpackage imports them (the importers: every subpackage but model and parser): a target or
+# the runtime reads a decision through what the parser recorded, not by taking it again. Every import counts, under
+# TYPE_CHECKING too.
+
+[[import-boundaries]]
+name = "model-decisions-import"
+importers = [
+  "datamodel_code_generator._client.*",
+  "datamodel_code_generator._fastapi.*",
+  "datamodel_code_generator._recommend.*",
+  "datamodel_code_generator._runtime.*",
+  "datamodel_code_generator._types.*",
+]
+forbidden-imports = ["datamodel_code_generator.model._decisions.*"]
+exclude = [
+  # the client's codec plan writes the tag of a discriminated union as the models do (tag_value.tag_key)
+  "datamodel_code_generator._client.codec_plan",
+]
+unused-allowances = "error"
+message = "model/_decisions is imported only by model, parser and the root package: read what the parser recorded"

@@ -4,8 +4,7 @@
 ``DATAMODEL_CODE_GENERATOR_CHECK_FACT_FINALITY`` reports but never raises. Each entry names a
 witness, the arguments of one ``datamodel-codegen`` run that makes it. The script runs every witness with the check
 reporting and lists the entries whose witness no longer makes their violation: the change that removed it removes the
-entry too. The pass declarations (``scripts/pass_decls.py``) refuse their own contradictions when they are built, so
-importing this script checks them.
+entry too.
 
 Usage:
     python scripts/check_fact_finality.py
@@ -30,12 +29,19 @@ for path in (SRC, ROOT):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
+from datamodel_code_generator.parser._phases import DecisionPass  # noqa: E402, PLC2701
 from tests.checks.finality import KNOWN_WRITES  # noqa: E402
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Callable, Iterable
 
     from tests.checks.finality import KnownWrite
+
+
+def decision(name: str, run: Callable[..., None]) -> DecisionPass:
+    """Return the decision ``name`` that runs ``run`` with the final facts and the decision writer."""
+    return DecisionPass({"name": name, "issue": "#0"}, run)
+
 
 WITNESS_RUNNER = """\
 import json, os, shlex, sys

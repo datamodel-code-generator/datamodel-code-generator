@@ -6,7 +6,7 @@ must give each response once as text; otherwise it is a schema error. Each reade
 path its error names, which only the reader can locate, as a function called when the error is raised. The walk of JSON
 pointer tokens through a loaded document is here too, with the rows that say how each reader reads one member, the
 fields of an AsyncAPI channel that each hold an operation, the value that wraps an AsyncAPI schema in a format and the
-schema and format it holds (``is_multi_format_schema_object``, ``held_schema``), the order an AsyncAPI operation or
+schema and format it holds (``_is_multi_format_schema_object``, ``held_schema``), the order an AsyncAPI operation or
 message and its traits apply in (``trait_layers``), the reference a discriminator mapping value names
 (``discriminator_mapping_ref``), the error a read of nested schemas ends in when it exceeds the Python recursion limit
 (``nesting_limit``) and the size limits of a document under --untrusted-input (``refuse_oversized_document``).
@@ -43,7 +43,6 @@ __all__ = [
     "discriminator_mapping_ref",
     "document_statuses",
     "held_schema",
-    "is_multi_format_schema_object",
     "member",
     "member_key",
     "nesting_limit",
@@ -238,7 +237,7 @@ def string_keyed(mapping: dict[Any, YamlValue]) -> dict[str, YamlValue]:
     return {key: value for key, value in mapping.items() if isinstance(key, str)}
 
 
-def is_multi_format_schema_object(value: object) -> bool:
+def _is_multi_format_schema_object(value: object) -> bool:
     """Return whether an AsyncAPI value is a Multi Format Schema Object, a wrapper of the schema in its ``schema``.
 
     A mapping with a ``schemaFormat`` is one, and so is a mapping whose keys, but the ``x-`` extensions and the keys
@@ -256,7 +255,7 @@ def held_schema(value: object, inherited: object = None) -> tuple[YamlValue, obj
 
     The format is the object's own, else the one it inherits: a message's, for its payload.
     """
-    if not is_multi_format_schema_object(value):
+    if not _is_multi_format_schema_object(value):
         return None
     wrapper = as_mapping(value)
     return wrapper.get("schema"), wrapper.get("schemaFormat") or inherited
