@@ -70,7 +70,6 @@ paths = [
   "src/datamodel_code_generator/preset.py",
   "src/datamodel_code_generator/cli_options.py",
   "src/datamodel_code_generator/config.py",
-  "scripts/pass_decls.py",
   "src/datamodel_code_generator/parser/_passes/*",
   "src/datamodel_code_generator/_recommend/*",
   "src/datamodel_code_generator/resources/*",

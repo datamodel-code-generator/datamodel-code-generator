@@ -19,11 +19,11 @@ changed-test-units	source_model/every_rule_states_its_verdicts[changed-test-unit
 check-run-on-the-tree	source_model/every_rule_states_its_verdicts[check-run-on-the-tree].txt
 ci-test-targets	source_model/every_rule_states_its_verdicts[ci-test-targets].txt
 coverage-exclusions	source_model/every_rule_states_its_verdicts[coverage-exclusions].txt
-decision-home-callers	source_model/every_rule_states_its_verdicts[decision-home-callers].txt	= source_model/every_rule_states_its_verdicts[source-model-compiler-check].txt
 expected-access	source_model/every_rule_states_its_verdicts[expected-access].txt
 generated-import-closure	source_model/every_rule_states_its_verdicts[generated-import-closure].txt
 generation-store-usage	source_model/every_rule_states_its_verdicts[generation-store-usage].txt	= source_model/every_rule_states_its_verdicts[source-model-compiler-check].txt
 heki-contract-classes	source_model/every_rule_states_its_verdicts[heki-contract-classes].txt
+heki-project-checks	source_model/every_rule_states_its_verdicts[heki-project-checks].txt
 import-cycle	source_model/every_rule_states_its_verdicts[import-cycle].txt
 legacy-row-reads	source_model/every_rule_states_its_verdicts[legacy-row-reads].txt
 newest-preset-runs	source_model/every_rule_states_its_verdicts[newest-preset-runs].txt
@@ -38,6 +38,7 @@ source-model-compiler-check	source_model/every_rule_states_its_verdicts[source-m
 source-rules	source_model/every_rule_states_its_verdicts[source-rules].txt
 stored-build-reads	source_model/every_rule_states_its_verdicts[stored-build-reads].txt
 template-assignments	source_model/every_rule_states_its_verdicts[template-assignments].txt
+typed-children-reads	source_model/every_rule_states_its_verdicts[typed-children-reads].txt	= source_model/every_rule_states_its_verdicts[source-model-compiler-check].txt
 where-agrees-with-the-model	source_model/every_rule_states_its_verdicts[where-agrees-with-the-model].txt	= source_model/every_rule_states_its_verdicts[source-model-compiler-check].txt
 [test_model_answers_on_every_form]
 bindings/annotation_without_value	source_model/model_answers_on_every_form[bindings_annotation_without_value].txt

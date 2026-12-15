@@ -1,1 +1,1 @@
-{"pass_name": "prepare_type_alias_fields", "rule": "frozen", "row": "DataModelFieldBase.extras", "facts": ["METADATA"], "model": "MappingAdditionalProperty", "phase": "RENDER_PREPARATION", "known": true}
+{"pass_name": "prepare_type_alias_fields", "rule": "frozen", "row": "DataModelFieldBase.extras", "facts": ["IMPORT_ALIASES", "METADATA"], "model": "MappingAdditionalProperty", "phase": "RENDER_PREPARATION", "known": true}

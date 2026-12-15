@@ -3237,6 +3237,14 @@ issue = "#7869"
 reason = "the root alias comes before the model of a reference cycle it names, so it is written as a string that TypeAdapter of the alias cannot resolve"
 
 [[exempt]]
+test = "tests/main/jsonschema/test_field_named_like_type_options.py::test_alias_read_by_a_class_moves_after_its_class"
+kind = "bug"
+objects = ["model:Model"]
+errors = ["PydanticUndefinedAnnotation"]
+issue = "#7869"
+reason = "the root alias comes before the model of a reference cycle it names, so it is written as a string that TypeAdapter of the alias cannot resolve"
+
+[[exempt]]
 test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_bytes_root_pattern_beside_union"
 params = "None"
 kind = "on-purpose"

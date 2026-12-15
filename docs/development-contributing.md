@@ -657,7 +657,7 @@ In the parser concern modules (every module below a `parser/_*` module or
 package, and `model/_field_imports.py`: the files where the `pyproject.toml`
 per-file ignores turn off ruff's `SLF001`) heki's host contracts own private
 access (`host-private-read`, `host-private-call` and `host-private-write` of
-`scripts/heki.toml`): a private member (one leading underscore, not a dunder) of
+`scripts/heki_contracts/host_private.toml`): a private member (one leading underscore, not a dunder) of
 a class outside these modules, or of a Protocol inside them that is not a
 `*Host`, is read, called or written only through the receiver of the method that
 holds the access (`self`, `cls` or `super()`, not in a nested function, lambda
@@ -702,7 +702,7 @@ run it need the `heki` capability), checks the same records statically:
 a kind share, once in the kind's `[<kind>-defaults]` table, and the files of
 `scripts/heki_contracts/` it includes. Those files hold the contracts written by
 hand, and `generated.toml` the contracts that `scripts/build_heki_contracts.py`
-writes from the fact rows of `scripts/fact_tables.py`, the homes and builders of
+writes from the fact rows of `scripts/fact_tables.py`, the builders of
 `scripts/decision_homes.py` and the concern modules above; it writes a run of
 entries that several lists of one key share once, as a named group of
 `[groups]` that the lists name as `@<group>`.
@@ -906,16 +906,15 @@ measure performance outside pytest with the variables unset as well.
 `FACT_FINALITY` raises only for violations that `KNOWN_WRITES` in `tests/checks/finality.py` does not list; the listed ones are today's, each with the roadmap item that removes it and a witness, the
 `datamodel-codegen` arguments of one run that makes it. `python scripts/check_fact_finality.py` (and the
 test suite) run the witnesses and fail for an entry whose witness no longer makes its violation: remove the entry. The
-list only shrinks. A new pass is declared in `scripts/pass_decls.py` and gets an entry, by name, in the pipeline
-tables of `Parser`; the check runs it inside the scope of that declaration (`tests/checks/parse.py:run_pass`), building
-the declarations refuses a contradiction in them, `scripts/check_pass_pipeline.py` checks the tables and their order, and a test that fails with "... undeclared: ..."
-made a write its pass does not declare. heki checks the same declarations statically, only for the calls it resolves:
-the `pass:<name>` boundaries of `scripts/heki_contracts/generated.toml`, which `scripts/build_heki_contracts.py` builds from the
-declarations and the fact tables, report a write of a row whose facts the pass does not declare, or after they are
-frozen, and the `pass-glue` boundary a fact write between the passes. Most passes also reach calls and writes heki
-cannot resolve (a `getattr` call, a method of a protocol or of an object of unknown class, a callable kept in a table),
-where a boundary reports nothing; the boundaries leave `unresolved` at its default, so a write there passes heki, and
-`FACT_FINALITY` keeps every rule, on the shards and runs that keep the value checks on.
+list only shrinks. The check runs each pass of the pipeline tables of `Parser` inside the scope of what the tables say
+of it (`tests/checks/parse.py:run_pass`): the phase of its segment, whether it runs once per output module and the
+module of its code. A test that fails with "... frozen: ..." made a write after the row's freeze point from a module
+that `tests/checks/freezes.py` does not name as a late writer of the row. A new pass is an entry of the pipeline
+tables, nothing else. heki holds only the glue between the passes (the `pass-glue` boundary of
+`scripts/heki_contracts/generated.toml`: no fact write outside a pass); what a pass writes, and when, is
+`FACT_FINALITY`'s, on the shards and runs that keep the value checks on. It fingerprints the facts of models, their
+fields and their data types (the `fact` rows of `ATTRIBUTE_FACTS`); a parser attribute such as
+`Parser._recursion_facts` is outside it, so a late write there is not reported.
 
 | Area | Checks |
 | --- | --- |
@@ -925,8 +924,8 @@ where a boundary reports nothing; the boundaries leave `unresolved` at its defau
 | `SCHEMA_GRAPH` | no reader writes a loaded document, a value a document record keeps for a pointer or a schema site the target bindings read, and no string `$ref` of a schema site leads to no loaded schema when the site is read; heki's `MUT202` holds the schema objects the schema graph validated once and shares (`tests/checks/schema_graph.py`, [Layers](architecture.md#layers), L0) |
 | `TEMPLATE_ASSIGNMENTS` | every class-scope field line that a model's built-in template renders after B2, annotated or assigned, binds the field's name (`= value`) exactly where the model's row of `classify_assignment` decides that the class body binds the field, as the compiled renderer or Jinja writes it; not checked: renders before B2, models under a custom root template, models whose class brings its own assignment hooks (rule `hook`), fields the text writes no line for, and text the running Python cannot parse; the shapes of `LEGACY_ROWS` (`legacy-annotated-factory-binds`, `legacy-typed-dict-binds`, `legacy-enum-member-unbound`) differ today and are only recorded with a report file (`tests/checks/template_assignments.py`, [Model Processing Passes](architecture.md#model-processing-passes)) |
 | `RENDER_MEMOS` | every value a per-parse memo returns equals the value computed anew where it is read (`tests/checks/memos.py`, [Generation Store](architecture.md#generation-store)) |
-| `FACT_FINALITY` | each pass changes only the facts its declaration in `scripts/pass_decls.py` lists, on the models its scope allows, before they are final ([Fact Finality](architecture.md#fact-finality)) |
-| `FACT_FINALITY_SWEEP` | with `FACT_FINALITY` on, a global pass that transforms or repairs compares every model, not only those it touched; it reports nothing itself, so `1` and `report:<path>` both turn it on |
+| `FACT_FINALITY` | each pass changes a row only before its freeze point or as a late writer that `tests/checks/freezes.py` names, a module pass only the models of its module, and constructor ordering reads no base field that changes before B2 ([Fact Finality](architecture.md#fact-finality)) |
+| `FACT_FINALITY_SWEEP` | with `FACT_FINALITY` on, every global pass compares every model, not only those it touched; it reports nothing itself, so `1` and `report:<path>` both turn it on |
 
 A new area adds a member to `Area` in `tests/checks/areas.py` and its seams to `tests/checks/seams.py`, its variable
 to `CHECK_AREA_ENVS` in `tests/conftest.py` and a row to this table, and keeps tests that run it on and off.

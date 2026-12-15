@@ -182,7 +182,7 @@ fastapi = [
   "uvicorn>=0.54",
 ]
 fix = [ "prek>=0.2.22" ]
-heki = [ "heki==0.28" ]
+heki = [ "heki==0.30" ]
 isort6 = [ "isort>=6,<7" ]
 isort7 = [ "isort>=7,<8" ]
 pkg-meta = [ "check-wheel-contents>=0.6.1", "twine>=7", "uv>=0.13.4" ]
@@ -392,7 +392,6 @@ src.exclude = [
   "scripts/_template_compiler",
   "scripts/_source_model.py",
   "scripts/check_generation_store_usage.py",
-  "scripts/check_pass_pipeline.py",
   "scripts/coverage_exclusions.py",
   "scripts/_change_units.py",
   "scripts/behaviour_diff.py",

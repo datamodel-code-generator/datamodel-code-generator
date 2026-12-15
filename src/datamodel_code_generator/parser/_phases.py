@@ -4,13 +4,10 @@
 (``Parser._DECISION_PASSES``) holds decisions, ``GenerationStore.seal_facts`` builds the one ``FinalFacts`` of the
 parse: the live models of every module, of which a decision reads only the facts final at B1. Each ``DecisionPass``
 then runs, in registry order, with ``FinalFacts`` and ``_DecisionWriter``, the one writer over the store; a decision
-calls only its own writes, the methods that ``writer_methods`` of its declaration names (heki's contracts in
-``scripts/heki.toml``, which ``scripts/build_heki_contracts.py`` writes, report any other call and the reads of a render
-fact). Its ``DecisionSpec``
-names its declaration in ``scripts/pass_decls.py`` (``DECISION_DECLS``), to which the finality check of the test suite
-(``tests/checks/finality.py``) holds its writes; ``scripts/check_pass_pipeline.py`` checks that the registry lists the
-decisions in the order the order rule computes from their declarations: a decision that reads what another writes runs
-after it, every other conflict needs an ``After`` edge, and the registration order breaks ties.
+calls only its own writes, the methods that the table of its module in ``scripts/heki_contracts/decisions.toml`` names
+(heki's contracts in ``scripts/heki.toml`` report any other call and the reads of a render fact). The finality check of
+the test suite (``tests/checks/finality.py``) holds its writes to the freeze list (``tests/checks/freezes.py``), and
+the registration order is the order the decisions run in.
 """
 
 from __future__ import annotations
@@ -50,7 +47,7 @@ __all__ = [
 
 
 class DecisionSpec(TypedDict, closed=True):
-    """A decision: the name of its declaration (``scripts/pass_decls.py:DECISION_DECLS``) and the issue it fixes."""
+    """A decision: its name, which the pass trace and the freeze list use, and the issue it fixes."""
 
     name: ReadOnly[str]
     issue: ReadOnly[str]
@@ -178,8 +175,8 @@ class DecisionPass:
 class _DecisionWriter:
     """The writes of the decisions, over the generation store; it records the models it changes.
 
-    Each write belongs to one decision, which names it in ``writer_methods`` of its declaration
-    (``scripts/pass_decls.py``).
+    Each write belongs to one decision, which the table of its module in ``scripts/heki_contracts/decisions.toml``
+    lets call it.
     """
 
     __slots__ = ("_changed", "_copy", "_merged_str_like_unions", "_store")
