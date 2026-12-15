@@ -522,9 +522,6 @@ class PlannedField(Protocol):
     def _render_plan_text(self, plan: FieldRenderPlan) -> tuple[object, ...]:
         """Return what the field writes from ``plan``."""
 
-    def _declared_render_items(self) -> frozenset[str]:
-        """Return the items the field declares that its plan must write or omit."""
-
     def _render_inputs(self) -> RenderInputs:
         """Return what the field's plan reads from the field, as ``RenderInputs``."""
 
