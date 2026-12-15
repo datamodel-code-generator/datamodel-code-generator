@@ -88,7 +88,7 @@ from datamodel_code_generator.model.base import (
 )
 from datamodel_code_generator.model.enum import Enum, Member, _enum_class, enum_value_base, get_raw_enum_member_value
 from datamodel_code_generator.model.type_alias import TypeAlias as PlainTypeAlias
-from datamodel_code_generator.model.type_alias import TypeAliasBase
+from datamodel_code_generator.model.type_alias import TypeAliasBase, _alias_links
 from datamodel_code_generator.parser._graph_ids import UNRESOLVED_MODEL_KEY, keyed_models
 from datamodel_code_generator.parser._imports_plan import ImportProducer
 from datamodel_code_generator.parser._model_shapes import REUSE_MODEL
@@ -2347,7 +2347,17 @@ def apply_discriminator_type(  # noqa: PLR0912, PLR0914, PLR0915
 
         tags: list[DiscriminatorTag] = []
         union_name = site_display_name(parser, model, field)
-        collapsed_unions = get_collapsed_unions(parser, model, field)
+        collapsed_unions: list[tuple[str, list[DataType], dict[str, str]]] = []
+        for _, duplicate, removed in parser._collapsed_reuse_unions.get(id(field), ()):
+            if len(duplicate.fields) != len(model.fields):
+                continue  # pragma: no cover - #8091: a flattened layout skips the union's tags
+            if len(types := removed.data_type.data_types) != len(field.data_type.data_types):
+                continue  # pragma: no cover - not proven unreachable
+            collapsed_unions.append((
+                site_display_name(parser, duplicate, removed),
+                types,
+                located_mapping(removed.extras["discriminator"].get("mapping"), types),
+            ))
         reused_variant = has_reused_variant(field.data_type.data_types)
         for index, data_type in (
             *enumerate(field.data_type.data_types),
@@ -2532,33 +2542,6 @@ def set_nested_discriminator_literal_defaults(parser: DiscriminatorHost, tag_fie
     for _, tag_field, values in tag_fields:
         if tag_field.data_type.literals == [*values]:
             set_tag_literal_default(parser, tag_field, values[0], "tag")
-
-
-def get_collapsed_unions(
-    parser: DiscriminatorHost, model: DataModel, field: DataModelFieldBase
-) -> list[tuple[str, list[DataType], dict[str, str]]]:
-    """Return the discriminated unions that collapsed reuse removed as duplicates of a union field of a model.
-
-    Users of a removed duplicate use the kept model, so their union decodes only the tags the kept one gives.
-    """
-    unions: list[tuple[str, list[DataType], dict[str, str]]] = []
-    if not (duplicates := parser._collapsed_reuse_models.get(id(model))):
-        return unions
-    index = model.fields.index(field)
-    for duplicate in duplicates:
-        if len(duplicate.fields) != len(model.fields):  # pragma: no cover - not proven unreachable
-            continue
-        duplicate_field = duplicate.fields[index]
-        if not isinstance(discriminator := duplicate_field.extras.get("discriminator"), dict) or len(
-            data_types := duplicate_field.data_type.data_types
-        ) != len(field.data_type.data_types):  # pragma: no cover - not proven unreachable
-            continue
-        unions.append((
-            site_display_name(parser, duplicate, duplicate_field),
-            data_types,
-            located_mapping(discriminator.get("mapping"), data_types),
-        ))
-    return unions
 
 
 def const_narrowed_data_type(
@@ -3412,11 +3395,9 @@ def constrain_fields_by_their_reference_sites(parser: ModulesHost, run: ModulesR
             for field in model.fields:
                 if not (site := site_constraints(field.data_type)):
                     continue
-                alias = (
-                    None
-                    if (reference := (data_type := _reused_value(field.data_type)).reference) is None
-                    else reference.source
-                )
+                if (links := list(_alias_links(data_type := field.data_type))) and not links[0][1].fields:
+                    data_type = links[0][2]
+                alias = None if (reference := data_type.reference) is None else reference.source
                 if (reference is not None and not isinstance(alias, TypeAliasBase)) or (
                     value_type := field.constrained_value_type(data_type)
                 ) is None:
@@ -3424,12 +3405,11 @@ def constrain_fields_by_their_reference_sites(parser: ModulesHost, run: ModulesR
                 table = parser.data_type_manager.constraint_keywords(value_type, version)
                 takes = (
                     table
-                    if isinstance(alias, TypeAliasBase) and _alias_value_holds_null(alias)
+                    if any(alias.holds_null for _, alias, _ in links)
                     else _field_constraint_keywords(parser.data_type_manager, value_type, version)
                 )
                 counts = ITEM_COUNT_KEYWORDS if value_type in MAPPINGS else frozenset()
                 taken = {key: value for key, value in site.items() if key in counts or key in table}
-                constraints_class = _field_constraints_class(type(field))
                 if isinstance(alias, TypeAliasBase) and not layers and (root := alias.fields[0].constraints):
                     root_constraints: ConstraintsBase = root
                     written = root_constraints.set_values()
@@ -3448,7 +3428,9 @@ def constrain_fields_by_their_reference_sites(parser: ModulesHost, run: ModulesR
                 written = field.constraints if _alias_body_keeps_parsed_constraints(parser, model, alias) else own
                 builder.set_field_constraints(
                     field,
-                    ConstraintsBase.merge_constraints(written, constraints_class.model_validate(taken))
+                    ConstraintsBase.merge_constraints(
+                        written, _field_constraints_class(type(field)).model_validate(taken)
+                    )
                     if taken
                     else written,
                 )
@@ -3479,40 +3461,6 @@ def _alias_body_keeps_parsed_constraints(parser: ModulesHost, model: DataModel, 
         and isinstance(alias, TypeAliasBase)
         and not pydantic_target_meets("pydantic.model_type_alias", parser.target_pydantic_version)
     )
-
-
-def _reused_value(data_type: DataType) -> DataType:
-    """Return the type that holds the value ``data_type`` names: the base of the alias it names where that is a reuse.
-
-    A type alias that ``--reuse-model`` makes of a duplicate has no field and names the alias it reuses as its base,
-    whose field holds its value.
-    """
-    if (
-        (reference := data_type.reference) is not None
-        and isinstance(source := reference.source, TypeAliasBase)
-        and not source.fields
-        and source.base_classes
-    ):
-        return source.base_classes[0]
-    return data_type
-
-
-def _alias_value_holds_null(alias: TypeAliasBase) -> bool:
-    """Return whether the value a type alias stands for holds null (``DataModel.holds_null``).
-
-    It is held by the alias or by an alias the value names alone, at any depth, as ``constrained_value_type`` follows
-    them; an alias that comes back to one already read holds none more.
-    """
-    seen: set[int] = set()
-    current: object = alias
-    while isinstance(current, TypeAliasBase) and current.fields and id(current) not in seen:
-        if current.holds_null:
-            return True
-        seen.add(id(current))
-        current = (
-            None if (reference := _reused_value(current.fields[0].data_type).reference) is None else reference.source
-        )
-    return False
 
 
 def _field_constraints_class(field_type: type[DataModelFieldBase]) -> type[ConstraintsBase]:
@@ -3754,26 +3702,21 @@ def _alias_chain(model: DataModel) -> tuple[DataModel, tuple[DataModel, ...]] | 
     next alias or the class; the aliases come outermost first, ``model`` among them. A chain that comes back to an
     alias it walked names no class: ``reject_alias_cycles_without_schema`` refuses such a loop where a class uses it.
     """
+    if not isinstance(model, TypeAliasBase) or len(model.fields) != 1:
+        return None
     links: list[DataModel] = []
-    current = model
-    while all(current is not link for link in links):
+    for alias in (model, *(link for _, link, _ in _alias_links(model.fields[0].data_type))):
         if (
-            not isinstance(current, TypeAliasBase)
-            or not current._WRITES_REFERENCE_ALIAS_TYPE
-            or len(current.fields) != 1
-        ):
-            return None
-        data_type = current.fields[0].data_type
-        if (
-            (reference := data_type.reference) is None
+            not alias._WRITES_REFERENCE_ALIAS_TYPE
+            or len(alias.fields) != 1
+            or (reference := (data_type := alias.fields[0].data_type).reference) is None
             or not isinstance(target := reference.source, DataModel)
-            or current.fields[0].type_hint.strip("\"'") != _written_name(data_type, reference)
+            or alias.fields[0].type_hint.strip("\"'") != _written_name(data_type, reference)
         ):
             return None
-        links.append(current)
+        links.append(alias)
         if not target.IS_ALIAS:
             return target, tuple(links)
-        current = target
     return None
 
 

@@ -1,0 +1,6 @@
+[[change]]
+id = "heki-0-30-2"
+extends = "heki-0-29-contract-reports"
+covers = [
+    "build_heki_contracts_script/heki_reports_the_seeded_violations[fact_writes].txt",
+]

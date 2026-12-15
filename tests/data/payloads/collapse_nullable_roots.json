@@ -1,12 +1,19 @@
 {
   "valid": [
-    {"names": ["a"], "label": "x", "alias": ["b"], "listed": [["c"]], "mapped": {"k": ["d"]}, "first": {"n": "p"}},
-    {"names": null, "label": null, "alias": null, "listed": [null], "mapped": {"k": null}, "first": null, "second": null}
+    {"names": ["a"], "label": "x", "alias": ["b"], "listed": [["c"]], "mapped": {"k": ["d"]}, "first": {"n": "p"},
+     "animal": {"kind": "cat"}, "animal_reversed": {"kind": "dog", "bark": "w"}, "either": {"kind": "dog"},
+     "animals": [{"kind": "cat", "lives": 9}], "inline_animals": [{"kind": "dog"}], "inline_animals_reversed": [{"kind": "cat"}]},
+    {"names": null, "label": null, "alias": null, "listed": [null], "mapped": {"k": null}, "first": null, "second": null,
+     "animal": null, "animal_reversed": null, "either": null, "animals": [null], "inline_animals": [null],
+     "inline_animals_reversed": [null]}
   ],
   "invalid": [
     {"names": "a", "label": "x"},
     {"names": [1], "label": "x"},
     {"names": ["a"], "label": 1},
-    {"names": ["a"], "label": "x", "listed": [1]}
+    {"names": ["a"], "label": "x", "listed": [1]},
+    {"names": ["a"], "label": "x", "animal": {"kind": "bird"}},
+    {"names": ["a"], "label": "x", "inline_animals": [{"kind": "bird"}]},
+    {"names": ["a"], "label": "x", "animal_reversed": 1}
   ]
 }

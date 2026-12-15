@@ -1,0 +1,49 @@
+# The host rule. The concern modules (every module below a `parser/_*` module or package, `parser/__init__.py` and
+# `model/_field_imports.py`: the files where the per-file ignores of pyproject.toml turn ruff's SLF001 off) reach a
+# private member (one leading underscore, not a dunder) of a class outside them, or of a Protocol inside them that is no
+# `*Host`, only through the receiver of the method that holds the access or a value typed with a `*Host` Protocol that
+# declares the member. heki takes in the classes deriving from a `*Host` too, so
+# `test_every_class_deriving_from_a_host_is_a_host` keeps each of them named `*Host`. heki names no member of a module
+# outside the package, so ruff's `banned-api` holds `sys._getframe` in these modules instead. MUT205, MUT206 and MUT207
+# report what heki cannot tie to a class.
+
+[groups]
+host-concerns = [
+  "datamodel_code_generator.parser",
+  "datamodel_code_generator.parser._*",
+  "datamodel_code_generator.model._field_imports",
+]
+host-private-attributes = [
+  { classes = { modules = ["datamodel_code_generator.*"], exclude = [{ modules = ["@host-concerns"] }] }, attributes = "_[!_]*" },
+  { classes = { modules = ["@host-concerns"], subclasses-of = ["typing.Protocol"], exclude = [{ names = ["*Host"] }] }, attributes = "_[!_]*" },
+]
+host-private-methods = [
+  { modules = ["datamodel_code_generator.*"], exclude = [{ modules = ["@host-concerns"] }], methods = "_[!_]*" },
+  { modules = ["@host-concerns"], subclasses-of = ["typing.Protocol"], exclude = [{ names = ["*Host.*"] }], methods = "_[!_]*" },
+]
+
+[[read-owners]]
+name = "host-private-read"
+targets = ["@host-private-attributes"]
+forbidden-readers = ["@host-concerns"]
+own-receiver = "allow"
+allowed-protocols = ["*Host"]
+
+[[call-owners]]
+name = "host-private-call"
+targets = ["@host-private-methods"]
+forbidden-callers = ["@host-concerns"]
+own-receiver = "allow"
+allowed-protocols = ["*Host"]
+unresolved = "report"
+references = "ignore"
+subclasses = true
+targets-call-each-other = "allow"
+
+[[write-owners]]
+name = "host-private-write"
+targets = ["@host-private-attributes"]
+forbidden-writers = ["@host-concerns"]
+own-receiver = "allow"
+allowed-protocols = ["*Host"]
+fresh-objects = "allow"

@@ -4,25 +4,38 @@
 # scripts/build_heki_contracts.py writes from the records of the repository (do not edit it by hand). A table there
 # takes the keys of the defaults tables below that it does not set.
 
-include = ["heki_contracts/environment.toml", "heki_contracts/pass_when.toml", "heki_contracts/hash_split.toml", "heki_contracts/import_ledger.toml", "heki_contracts/pipeline.toml", "heki_contracts/shared_objects.toml", "heki_contracts/deep_warnings.toml", "heki_contracts/generated.toml"]
+include = ["heki_contracts/environment.toml", "heki_contracts/pass_when.toml", "heki_contracts/import_ledger.toml", "heki_contracts/pipeline.toml", "heki_contracts/shared_objects.toml", "heki_contracts/built_model_reads.toml", "heki_contracts/host_private.toml", "heki_contracts/model_decisions.toml", "heki_contracts/decisions.toml", "heki_contracts/generated.toml"]
 
 # At least the heki that the heki dependency group of pyproject.toml pins (tests/test_build_heki_contracts_script.py
 # checks it), so an older heki stops with a clear error instead of failing on a key it does not know.
-required-version = ">=0.28"
+required-version = ">=0.30"
 
 # No contract is about the files outside src, so a run over src covers the whole project and can tell that an allowance
 # no code uses any more (`unused-allowances`).
 extend-exclude = ["tests", "scripts", "docs"]
 
 [lint]
-select = ["EFF101", "EFF105", "EFF109", "EFF116", "EFF201", "IMP101", "IMP201", "IMP202", "MUT201", "MUT202", "MUT203", "MUT204", "MUT205", "MUT206", "MUT207"]
+select = [
+  "ALL",
+  "EFF105", "EFF201", "IMP101", "IMP201", "IMP202", "MUT201", "MUT202", "MUT203", "MUT204", "MUT205", "MUT206", "MUT207",
+  "DATA104", "EFF106", "EFF107", "EFF117", "EFF118", "EFF119", "IMP105", "IMP106", "MUT106", "MUT107", "MUT108",
+  "MUT118", "MUT121",
+  "EFF110", "EFF112", "EFF115", "IMP102", "IMP104", "IMP302", "MUT113", "MUT120",
+]
+heuristic = true
+# heuristic rules whose reports on dcg are false positives; reported to heki
+ignore = ["DATA102", "DATA103", "EFF114", "EFF121", "EFF124", "MUT101", "MUT111", "MUT112", "MUT115"]
 # IMP101 reports a cycle as a warning; the contracts fail through `fail = true` of their defaults tables.
-fail = ["IMP101"]
+fail = [
+  "IMP101", "DATA101", "DATA104", "EFF101", "EFF102", "EFF103", "EFF106", "EFF107", "EFF109", "EFF110", "EFF112",
+  "EFF115", "EFF116", "EFF117", "EFF118", "EFF119", "IMP102", "IMP104", "IMP105", "IMP106", "IMP302", "MUT106",
+  "MUT107", "MUT108", "MUT110", "MUT113", "MUT114", "MUT118", "MUT119", "MUT120", "MUT121",
+]
 # An entry that names nothing in src is an error, so a row whose attribute or key the code no longer has fails the
-# check, in every run, also one over part of the package; so is a `Class.attr` entry whose class declares nothing named
-# `attr` where only a base class does, so that a row names the class that declares its attribute.
+# check, in every run, also one over part of the package. That a `Class.attr` entry names the class that declares
+# `attr`, not one that only inherits it, is checked by `test_each_row_names_the_class_that_declares_its_attribute` in
+# tests/test_build_heki_contracts_script.py.
 unmatched-contract-entries = "error"
-inherited-contract-entries = true
 
 [imports]
 # The imports that close an IMP101 cycle: every import, those in a function and under TYPE_CHECKING too.
@@ -37,11 +50,10 @@ cycle-edges = ["body", "lazy", "function", "type-checking"]
 unresolved = "report"
 fresh-objects = "report"
 attribution = "lexical"
-unlisted-dict-keys = "report"
 fail = true
 
 [call-owners-defaults]
-references = "reads"
+references = "all"
 attribution = "lexical"
 targets-call-each-other = "report"
 fail = true
@@ -56,7 +68,7 @@ unresolved = "report"
 # The functions that read the call stack to place a warning, which no fact row holds. heki models no frame object
 # (`heki assumptions`: frame introspection), so a pass that warns reaches calls it cannot judge; they write no
 # attribute of the graph, so each pass boundary and the glue allow them.
-allowed-callees = [
+allow-calls = [
   # walks `f_back` from the current frame to the frame a warning names
   "datamodel_code_generator._warning_control.frame_at",
   # reads `f_globals` of a frame to skip the wrappers of `--debug`
@@ -70,8 +82,6 @@ allowed-callees = [
   # warns for that frame, or counts the stack for `warn()`
   "datamodel_code_generator.parser._pipeline.warn_at_parse_caller",
 ]
-# The help of each pass boundary, which the ratchet of their baseline sites prints too (scripts/check_ratchets.py).
-message = "A pass writes only the facts its declaration in scripts/pass_decls.py lists, before they are final: declare the fact, or move the write to a pass that runs before its freeze point."
 fail = true
 
 [import-boundaries-defaults]

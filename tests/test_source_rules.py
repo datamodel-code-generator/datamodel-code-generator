@@ -129,6 +129,63 @@ LANES: dict[str, str] = {
 The package requires black, isort and Pydantic, so every lane has them; only the heki lane's group installs heki.
 """
 TREES: dict[str, dict[str, str]] = {
+    "hash-split": {
+        f"{PACKAGE}/_json_pointer.py": """
+            def document_part(key):
+                return key.partition("#")[0]
+        """,
+        f"{PACKAGE}/reader.py": """
+            def document(ref):
+                return ref.rsplit("#", 1)[0]
+
+            def keyword(ref):
+                return ref.split(sep="#", maxsplit=1)[0], ref.rsplit(maxsplit=1, sep="#")
+
+            def unbound(ref):
+                return str.split(ref, "#")[0], str.partition(ref, "#")
+
+            def path_parts(ref):
+                return ref.startswith("#"), ref.split("/"), ref.split(sep="/"), str.split(ref, "/"), ref.find("/")
+        """,
+        f"{PACKAGE}/_marks.py": """
+            HASH = "#"
+            SLASH = "/"
+            CHANGING = "#"
+            CHANGING = "/"
+            COMPUTED = "".join(["#"])
+        """,
+        f"{PACKAGE}/named.py": """
+            import datamodel_code_generator._marks as marks
+            from datamodel_code_generator import _marks
+            from datamodel_code_generator._marks import HASH as MARK
+            from datamodel_code_generator._marks import CHANGING, COMPUTED, SLASH
+            from datamodel_code_generator.missing import HASH as MISSING
+            from elsewhere import HASH as FOREIGN
+
+            HERE = "#"
+            LOCAL_SLASH = "/"
+
+            def held_here(ref):
+                return ref.partition(HERE), ref.split(sep=HERE), str.rsplit(ref, HERE)
+
+            def imported(ref):
+                return ref.split(MARK), ref.rpartition(marks.HASH), ref.partition(_marks.HASH)
+
+            def near_misses(ref, HERE):
+                return (
+                    ref.split(LOCAL_SLASH),
+                    ref.split(SLASH),
+                    ref.split(CHANGING),
+                    ref.split(COMPUTED),
+                    ref.split(FOREIGN),
+                    ref.split(MISSING),
+                    ref.split(HERE),
+                    ref.split(UNBOUND),
+                    ref.split(separator()),
+                    ref.split(HERE + SLASH),
+                )
+        """,
+    },
     "doc-citations": {
         f"{PACKAGE}/__init__.py": "",
         f"{PACKAGE}/parser/base.py": """
@@ -1802,7 +1859,7 @@ def test_a_tree_without_the_architecture_page_cites_nothing(tmp_path: Path, caps
 
 def test_counts_are_printed_as_ratchet_keys(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """``--count`` prints one key per rule that ran, with the count of each file."""
-    _write(tmp_path, {**TREES["globals-registry"], **TREES["ellipsis-statement"], "docs/architecture.md": ""})
+    _write(tmp_path, {**TREES["hash-split"], **TREES["ellipsis-statement"], "docs/architecture.md": ""})
 
     assert_output(_run(capsys, "--root", str(tmp_path), "--count"))
 

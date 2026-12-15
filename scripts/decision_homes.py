@@ -19,8 +19,8 @@ checks the records and heki's contracts (``scripts/build_heki_contracts.py``) re
 One ``Placement`` per row of the table of the Placement Guide that says where a decision reading some facts goes, in
 its order; ``scripts/build_architecture_docs.py`` writes that table from ``PLACEMENTS``. The two cells stay the Markdown
 the page shows; ``facts`` (members of ``Fact`` and ``RenderFact`` of ``scripts/fact_tables.py``) and ``after`` (passes
-of ``scripts/pass_decls.py``) are what ``tests/test_decision_homes.py`` checks: every pass a place names is declared,
-writes a fact its row reads and is named by the place cell, which names no other pass.
+of the pipeline tables, ``parser/_passes/_tables.py``) are what ``tests/test_decision_homes.py`` checks: every pass a
+place names is one a table runs and is named by the place cell, which names no other pass.
 """
 
 from __future__ import annotations
@@ -235,7 +235,7 @@ class Placement(NamedTuple):
     place: str
     """The Markdown of the earliest correct place."""
     after: tuple[str, ...] = ()
-    """The passes of ``scripts/pass_decls.py`` that ``place`` puts the decision after; empty where the
+    """The passes of the pipeline tables that ``place`` puts the decision after; empty where the
     place is no pass (L1, the module loop, the end of a hook, render, any pass)."""
 
 
@@ -4830,6 +4830,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Caller("_input_model_transport.py"),
             Caller("_recommend/_metrics.py"),
             Caller("_recommend/_signals.py"),
+            Caller("input_model.py"),
             Caller("input_model_result.py"),
             Caller("parser/_all_of_values.py"),
             Caller("parser/_inherited_schemas.py"),
@@ -5660,8 +5661,8 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "are `schema` alone; an OpenAPI or JSON Schema document has no such wrapper, so a `schema` key there is an "
             "unknown keyword"
         ),
-        homes=(Home("_document_reader.py", "is_multi_format_schema_object"),),
-        core="`_document_reader.py:is_multi_format_schema_object`",
+        homes=(Home("_document_reader.py", "_is_multi_format_schema_object"),),
+        core="`_document_reader.py:_is_multi_format_schema_object`",
     ),
     DecisionHome(
         decision=(

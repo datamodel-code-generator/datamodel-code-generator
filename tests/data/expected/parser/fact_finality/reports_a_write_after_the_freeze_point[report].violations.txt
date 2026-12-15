@@ -1,0 +1,1 @@
+{"pass_name": "check_model_inheritance", "rule": "frozen", "row": "DataModel.description", "facts": ["METADATA"], "model": "Person", "phase": "IMPORTS", "known": false}

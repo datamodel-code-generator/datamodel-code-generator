@@ -14,12 +14,21 @@ class Owner(BaseModel):
     name: str | None = None
 
 
+class Kind(Enum):
+    cat = 'cat'
+
+
+class Cat(BaseModel):
+    kind: Kind
+    lives: int | None = None
+
+
 CountedRow = TypeAliasType(
     "CountedRow", Annotated[list[float] | None, Field(min_length=1)]
 )
 
 
-class Kind(Enum):
+class Kind1(Enum):
     a = 'a'
     b = 'b'
 
@@ -34,4 +43,6 @@ class Matrix(BaseModel):
     pair: tuple[list[float] | None, str] | None = None
     owners: list[Owner | None] | None = None
     owner_map: dict[str, Owner | None] | None = None
-    kinds: list[Kind] | None = None
+    kinds: list[Kind1] | None = None
+    cats: list[Cat | None] | None = None
+    cat_map: dict[str, Cat | None] | None = None

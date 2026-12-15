@@ -66,6 +66,7 @@ from datamodel_code_generator.model.base import (
     _hint_types_beyond_fields,
     _inherited_field_owners,
     _keyword_only_last_places,
+    _model_of_reference,
     _ModelKeys,
     _written_name,
     direct_base_models,
@@ -74,7 +75,7 @@ from datamodel_code_generator.model.base import (
     sort_data_models_for_mro,
 )
 from datamodel_code_generator.model.enum import Enum, get_raw_enum_member_value
-from datamodel_code_generator.model.type_alias import TypeAliasBase, TypeStatement, _alias_value
+from datamodel_code_generator.model.type_alias import TypeAliasBase, TypeStatement, _alias_links, _alias_value
 from datamodel_code_generator.parser._field_rows import uses_default_with_required
 from datamodel_code_generator.parser._graph_ids import keyed_models
 from datamodel_code_generator.parser._intersection import inherits_keyword
@@ -195,29 +196,16 @@ def iter_models_field_data_types(
                 yield model, field, data_type
 
 
-def _unwrap_type_alias(data_type: DataType) -> DataType:
-    return follow_type_aliases(data_type, _type_alias_source)
+def _unwrap_type_alias(data_type: DataType, model_of: Callable[[Reference], object] = _model_of_reference) -> DataType:
+    """Return the type the aliases ``data_type`` names alone stand for: the value of the last one with a field.
 
-
-def _type_alias_source(reference: Reference) -> TypeAliasBase | None:
-    """Return the type alias a reference names, or None for any other target."""
-    return source if isinstance(source := reference.source, TypeAliasBase) else None
-
-
-def follow_type_aliases(data_type: Any, alias_of: Callable[[Any], Any]) -> Any:
-    """Follow the references to type aliases from ``data_type`` to the type of the last alias's field.
-
-    ``alias_of`` gives the type alias a reference names, or None for any other target; an alias without a field, or
-    one met again, ends the walk.
+    ``model_of`` gives the model a reference names; an alias it gives not, or one without a field, ends the walk.
     """
-    current = data_type
-    seen: set[int] = set()
-    while (reference := current.reference) is not None and (alias := alias_of(reference)) is not None:
-        if id(alias) in seen or not alias.fields:
+    for reference, alias, value in _alias_links(data_type):
+        if not alias.fields or model_of(reference) is not alias:
             break
-        seen.add(id(alias))
-        current = alias.fields[0].data_type
-    return current
+        data_type = value
+    return data_type
 
 
 def required_fields_a_default_lacks(
@@ -232,15 +220,11 @@ def required_fields_a_default_lacks(
     """
     if requires_value(field) or not isinstance(default := field.default, dict):
         return None
-
-    def alias_of(reference: Reference) -> DataModel | None:
-        return model if (model := model_of(reference)) is not None and model.form == "alias" else None
-
-    data_type: DataType = follow_type_aliases(field.data_type, alias_of)
+    data_type = _unwrap_type_alias(field.data_type, model_of)
     if data_type._writes_nothing_of_its_own:
         if (member := _sole_member(data_type.data_types)) is None:
             return None
-        data_type = follow_type_aliases(member, alias_of)
+        data_type = _unwrap_type_alias(member, model_of)
     if (reference := data_type.reference) is None or (model := model_of(reference)) is None or model.form != "object":
         return None
     lacked = [
@@ -368,8 +352,8 @@ class CollapsedReuseHost(GenerationStoreHost, MergedReferenceNullHost, MergedDup
     """The duplicates collapsed reuse removed and the users it redirected, with the builder that redirects them."""
 
     @property
-    def _collapsed_reuse_models(self) -> dict[int, list[DataModel]]:
-        """The models collapsed reuse removed, by the id of their canonical model."""
+    def _collapsed_reuse_unions(self) -> dict[int, list[tuple[DataModelFieldBase, DataModel, DataModelFieldBase]]]:
+        """The union fields of each duplicate collapsed reuse removed, with the duplicate, by the kept field's id."""
 
     @property
     def _collapsed_reuse_users(self) -> dict[int, tuple[DataType, Reference]]:
@@ -868,7 +852,10 @@ def merge_duplicate(
         collapsed_users = host._collapsed_reuse_users
         for user in users:
             collapsed_users.setdefault(id(user), (user, duplicate.reference))
-        host._collapsed_reuse_models.setdefault(id(canonical), []).append(duplicate)
+        unions = host._collapsed_reuse_unions
+        for kept, removed in zip(canonical.fields, duplicate.fields, strict=False):
+            if isinstance(removed.extras.get("discriminator"), dict):
+                unions.setdefault(id(kept), []).append((kept, duplicate, removed))
     if (base_dedup := row.base_dedup) is not None:
         _distinct_bases(host, base_dedup, duplicate)
     settle_python_bases(host, canonical.reference)

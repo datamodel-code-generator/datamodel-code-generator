@@ -1149,7 +1149,7 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
         the field's id, which the field takes back where its sets turn back into lists after collapse."""
         self._emitting_module_names: dict[int, str] = {}
         self._emitting_module_lists: list[tuple[str, list[DataModel]]] = []
-        self._collapsed_reuse_models: dict[int, list[DataModel]] = {}
+        self._collapsed_reuse_unions: dict[int, list[tuple[DataModelFieldBase, DataModel, DataModelFieldBase]]] = {}
         self._merged_duplicates: dict[int, list[DataModel]] = {}
         """The duplicates deduplication and reuse merged into each model, by the id of that model."""
         self._collapsed_reuse_users: dict[int, tuple[DataType, Reference]] = {}

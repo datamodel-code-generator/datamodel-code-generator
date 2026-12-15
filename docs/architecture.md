@@ -745,28 +745,19 @@ pass `decide_config_items` once the helpers are planned (`model/pydantic_v2/root
 the `ConfigDict` import comes with the writer of each item's source, so the module imports collect it. A RootModel
 rendered outside a parse decides them, and its `ConfigDict` import, when it renders.
 
-### Pass Declarations
-
-Every pass is declared in `scripts/pass_decls.py` as a `PassDecl`: its name, phase, scope (once over every model, or
-once per output module over that module's models), kind (`transform`, `plan`, `repair`, `check`, `setup`,
-`bookkeeping`), the `Fact` and `RenderFact` members of `scripts/fact_tables.py` it reads and writes, explicit order
-edges (`after`), the change that removes a repair (`removed_by`) and the phase it moves to (`target`). The package
-holds no declaration: only the checks read them, and they join a declaration to its pass by name.
-`scripts/pass_decls.py` refuses a contradiction when it builds the declarations: a name declared twice, a phase that
-goes back in execution order, a repair without what removes it, and a setup, check or bookkeeping pass that writes a
-fact (a check pass may write the pseudo-fact `STDERR`, the warnings it emits, so that two passes that warn are
-ordered).
+### Pass Table
 
 `Parser.parse()` runs the passes from the tables of `parser/_passes/_tables.py` (`PIPELINE`, with the bodies
 `STRUCTURE_BODY`, `MODULE_BODY` and `FINALIZE_SEGMENTS` of the overridable hooks `_build_module_structure`,
-`_process_single_module` and `_finalize_modules`), built from the steps
-of `parser/_pipeline.py`: a `PassSpec` runs one pass, named as its declaration, when its condition holds; a
-`ForEachModule` runs passes module by module; a `HookCall` calls an overridable method whose default runs a sub-table; a
-`Segment` enters a phase on the store (`GenerationStore.enter_phase`, read as `GenerationStore.phase`), then runs its
-steps. The labels that only the checks read live in `scripts/pass_decls.py`: the boundary each segment enters
-(`BOUNDARY_BEFORE`: `PARSED`, B1, `DECIDED`, B2) and the sub-table of each hook (`HOOK_BODIES`). The `Runner` is the
-only caller of a pass; the finality check of the test suite (`tests/checks/parse.py`) runs each one inside the scope
-of its declaration with the models it compares (`CHECKED_MODELS`); steps call passes through the parser instance, so overrides and `--debug` tracing apply as to any
+`_process_single_module` and `_finalize_modules`), built from the steps of `parser/_pipeline.py`: a `PassSpec` runs one
+pass, by its name, when its condition holds; a `ForEachModule` runs passes module by module; a `HookCall` calls an
+overridable method whose default runs a sub-table; a `DecisionPhase` runs the decision registry
+([Decision Phase](#decision-phase)); a `Segment` enters a phase on the store (`GenerationStore.enter_phase`, read as
+`GenerationStore.phase`), then runs its steps. The tables are the one record of a pass: its phase is the phase of the
+segment that runs it, and its scope is whether it runs in a module body (once per output module, over that module's
+models) or once over every model. The `Runner` is the only caller of a pass; the finality check of the test suite
+(`tests/checks/parse.py`) runs each one inside the scope the tables give it, with the models it compares
+(`CHECKED_MODELS`); steps call passes through the parser instance, so overrides and `--debug` tracing apply as to any
 method. The diagnostics warnings that name the code calling
 `parse()` (the dangling and schema-resource references, and each `enum` that lists no value, which the schema objects of
 a document collect as they are validated) find that frame however deep the pipeline is (`warn_at_parse_caller`).
@@ -778,268 +769,163 @@ its body iterates or a factor of the set it computes, never on a proxy fact such
 the pass makes runs on every input, and the stored outputs and the finality check see it as they see the writes of every
 other pass.
 
-The order rule (`scripts/check_pass_pipeline.py:check_order`): two passes of one segment conflict when one writes what
-the other reads or both write the same fact. Where only the earlier writes what the later reads, a derived edge orders
-them; every other conflicting pair needs explicit `after` edges, with their reasons, that connect it directly or through
-other edges. An explicit edge replaces the derived edge of its pair; one that runs a reader before a writer of what it
-reads is a provisional read, listed below the table. `scripts/check_pass_pipeline.py` (run by the test suite) checks
-that the tables run every declaration once in `PASS_DECLS` order, in the phase of its segment and with its scope, that
-the segments enter the boundaries in order and satisfy the order rule, that the repair set only shrinks, that every
-decision registry follows the rules of the [Decision Phase](#decision-phase), and lists the warnings whose
-`stacklevel` reaches past their caller. heki's contracts hold the construction of `FinalFacts` to
-`GenerationStore.seal_facts` and the name-mangled members of `Parser` to its body. A pass trace (`scripts/check_pass_pipeline.py --trace`) records each pass that
-runs; the test suite keeps the traces of a few inputs and checks that some input runs every declared pass. The finality
-check ([Fact Finality](#fact-finality)) compares the writes of `fact` rows with the declarations while the generator
-runs; reads and the writes of presentation rows are declared from the code. heki's pass boundaries check the same
-declarations statically for the calls heki resolves ([Fact Finality](#fact-finality)). A new pass gets a declaration
-and a table entry.
+`DEEP_WARNINGS` of `tests/test_build_heki_contracts_script.py` lists the warnings whose `stacklevel` reaches past their
+caller, with the frame each names. heki's contracts hold the construction of `FinalFacts` to
+`GenerationStore.seal_facts` and the name-mangled members of `Parser` to its body. The test suite keeps the pass traces
+of a few inputs (`tests/parser/test_pipeline.py`: each pass that runs, and a `-- module` line where the pipeline starts
+each output module) and checks that some input runs every pass of the tables. The finality check
+([Fact Finality](#fact-finality)) compares the writes of `fact` rows with the freeze list while the generator runs. A
+new pass gets a table entry; `python -m scripts.where <pass>` prints where it runs.
 
-<!-- BEGIN AUTO-GENERATED PASS DECLARATIONS -->
+<!-- BEGIN AUTO-GENERATED PASS TABLE -->
 !!! note "Generated pass table"
-    Generated by `scripts/build_architecture_docs.py` from `scripts/pass_decls.py`, in execution order.
+    Generated by `scripts/build_architecture_docs.py` from the pipeline tables of
+    `parser/_passes/_tables.py`, in execution order.
 
-| Phase | Pass | Scope | Kind | Writes | Reads | Notes |
-| --- | --- | --- | --- | --- | --- | --- |
-| PARSE | `refresh_custom_template_paths` | global | setup | - | - | Clears the template lookups of the custom template directory. Runs when: custom_template_dir. |
-| PARSE | `set_typed_extra_annotation_mode` | global | setup | - | - | Chooses how typed extra items are annotated. |
-| PARSE | `parse_raw` | global | transform | every Fact, CLASS_NAMES, MODEL_ORDER, PLANS | - | L0 and L1, the parser subclass hook: builds and registers every model. An OpenAPI parse under `--open-enums responses` walks the sides the operations of the input documents prepared before the first schema parse reach (`_usage_sides`): the one input, or every input under `--read-refs-in-their-resources`. |
-| PARSE | `index_const_narrowed_values` | global | bookkeeping | - | FIELD_TYPES | Indexes the data types whose value a const narrows, by data type. |
-| SETTLE | `settle_yielding_names` | global | transform | CLASS_NAMES, PLANS | CLASS_NAMES | Gives the names that yield to --model-name-map their final form, and records the reuse groups plan: the models whose names yield, and the site models, yield the canonical place of a group of duplicates. |
-| SETTLE | `name_models` | global | transform | CLASS_NAMES, PLANS | CLASS_NAMES | Plans the names of the models after their last claim (parser/_naming.py:NamingPlan), which L3 reads for the name a model was numbered from; under the legacy policy the plan is empty and no model is renamed. After `settle_yielding_names`: plans the names the yielding names leave. |
-| SETTLE | `report_parse_diagnostics` | global | check | STDERR | - | Reports dangling references and other parse diagnostics (parser hook). |
-| SETTLE | `warn_about_unmatched_model_name_keys` | global | check | STDERR | CLASS_NAMES | Runs when: no earlier parse of the generation run reported the settle diagnostics. After `report_parse_diagnostics`: parse diagnostics are reported first. |
-| SETTLE | `prepare_parse_config` | global | setup | - | - |  |
-| SETTLE | `sort_data_models` | global | plan | MODEL_ORDER, PLANS | BASES, FIELD_TYPES, MODEL_ORDER | Orders models by dependency and lists those that need forward-reference updates. After `settle_yielding_names`: both write plans; the recursion facts are listed for the named models. After `name_models`: both write plans; the recursion facts are listed for the named models. |
-| SETTLE | `record_source_reference_paths` | global | bookkeeping | - | MODEL_ORDER | Runs when: collect_model_metadata. |
-| SETTLE | `sort_base_classes_for_mro` | global | transform | BASES | BASES, MODEL_ORDER | After `sort_data_models`: the model order reads the bases as parsed; the MRO order of bases follows it. |
-| STRUCTURE | `group_models_by_module` | global | plan | MODULE_MEMBERSHIP | MODEL_ORDER |  |
-| STRUCTURE | `reset_collapsed_reuse_state` | global | bookkeeping | - | - |  |
-| STRUCTURE | `snapshot_union_tags` | global | plan | PLANS | DISCRIMINATOR_TAGS | Records the tags of discriminated unions before any model is merged. Runs when: reuse_model. |
-| STRUCTURE | `delete_duplicate_models` | module | transform | BACKEND_CONFIG, BASES, CLASS_NAMES, FIELD_ALIASES, FIELD_TYPES, MODELS_EXIST, NULLABLE | every Fact, CLASS_NAMES, FIELD_ORDER, MODULE_MEMBERSHIP, PLANS | Removes models of the module that render the same as another and redirects their users. |
-| STRUCTURE | `replace_duplicate_name_in_module` | module | transform | CLASS_NAMES, NULLABLE | CLASS_NAMES, MODULE_IMPORTS, PLANS | Makes class names unique within a module; row legacy-l3-import-nullability writes nullability first. After `delete_duplicate_models`: renames the duplicates that deletion keeps. |
-| STRUCTURE | `alias_fieldless_children_of_root_aliases` | global | transform | BASES, FIELD_SET, FIELD_TYPES, MODELS_EXIST, MODEL_KIND | BACKEND_CONFIG, BASES, CONTAINERS, FIELD_SET, FIELD_TYPES, MODELS_EXIST, MODEL_KIND, MODULE_MEMBERSHIP | Rebuilds each model that adds nothing to a root model written as a type alias as an alias of that root, in its place in its module. Runs when: --keep-root-model-bases-of-fieldless-children. After `delete_duplicate_models`: reads the roots deduplication settled and the children it left on them. |
-| STRUCTURE | `apply_forced_invalid_dotted_stdout_repair` | global | transform | CLASS_NAMES, MODULE_MEMBERSHIP | CLASS_NAMES, MODULE_MEMBERSHIP | Flattens the modules of dotted stdout output that a retry found invalid, then regroups. After `replace_duplicate_name_in_module`: flattens invalid roots under the names deduplication gave. After `alias_fieldless_children_of_root_aliases`: regroups the module lists that hold the rebuilt aliases. |
-| STRUCTURE | `rename_submodules_hidden_by_classes` | global | transform | MODULE_MEMBERSHIP | CLASS_NAMES, MODULE_MEMBERSHIP | Renames each submodule named like a class of its package, by the names an earlier attempt found the package to bind in its output where the run has them, then regroups. Runs when: rename_submodules_hidden_by_classes. After `apply_forced_invalid_dotted_stdout_repair`: reads the class names and module paths of the repaired layout. After `alias_fieldless_children_of_root_aliases`: regroups the module lists that hold the rebuilt aliases. |
-| STRUCTURE | `reuse_model_tree_scope` | global | transform | BASES, CLASS_NAMES, FIELD_SET, FIELD_TYPES, MODELS_EXIST, MODULE_MEMBERSHIP, NULLABLE, PLANS | every Fact, CLASS_NAMES, FIELD_ORDER, MODULE_MEMBERSHIP, PLANS | Moves models duplicated across modules into a shared module, whose canonicals of one name take distinct names (the last keeps it); every user names the subclass of a duplicate in an import cycle that an earlier attempt found to fail. Runs when: reuse_model with the tree scope. After `apply_forced_invalid_dotted_stdout_repair`: shares the duplicates of the repaired module layout. After `rename_submodules_hidden_by_classes`: shares the duplicates of the renamed submodules. After `alias_fieldless_children_of_root_aliases`: compares the children as the aliases they became. |
-| STRUCTURE | `resolve_circular_imports` | global | transform | CLASS_NAMES, MODULE_MEMBERSHIP | BASES, FIELD_TYPES, MODULE_MEMBERSHIP | Merges modules that import each other, or whose import an earlier attempt found to fail, into _internal modules. After `reuse_model_tree_scope`: breaks the cycles of the modules tree-scope reuse leaves, its shared module included. After `rename_submodules_hidden_by_classes`: merges the renamed submodules under the names the merge gives. After `alias_fieldless_children_of_root_aliases`: reads the aliases, which name their roots instead of bases. |
-| STRUCTURE | `configure_code_formatter` | global | setup | - | MODULE_MEMBERSHIP | Runs when: format_. |
-| STRUCTURE | `detect_standard_generation_templates` | global | setup | - | - |  |
-| PLAN | `reset_per_run_state` | global | bookkeeping | - | - |  |
-| PLAN | `flatten_conflicting_base_layouts` | global | transform | BACKEND_CONFIG, BASES, FIELD_ORDER, FIELD_SET | BASES, DISCRIMINATOR_TAGS, FIELD_SET, FIELD_TYPES | Copies base fields into msgspec Structs whose generated bases have conflicting layouts. Runs when: msgspec. |
-| PLAN | `unconstrain_union_members` | global | transform | CONSTRAINTS, FIELD_TYPES | FIELD_TYPES | Runs when: msgspec. After `flatten_conflicting_base_layouts`: layouts are flattened with the union members as parsed. |
-| PLAN | `set_circular_root_model_paths` | global | plan | PLANS | FIELD_TYPES, MODULE_MEMBERSHIP | Runs when: collapse_root_models. |
-| PLAN | `record_emitting_modules` | global | bookkeeping | - | MODULE_MEMBERSHIP | Records the module that writes each model, for the names --collapse-root-models-name-strategy gives. |
-| MODULES | `record_decimal_alias_models` | module | bookkeeping | - | FIELD_NAMES | Runs when: a field of the module is named Decimal. |
-| MODULES | `alias_shadowed_imports` | module | transform | DEFAULT_EXPRESSION, IMPORT_ALIASES | FIELD_NAMES, MODULE_IMPORTS | Aliases imports that field names shadow, in types and in runtime expressions of defaults. |
-| MODULES | `override_required_field` | module | transform | DEFAULTS, FIELD_ALIASES, FIELD_NAMES, FIELD_SET, REQUIRED | BASES, DEFAULTS, FIELD_SET, REQUIRED | Replaces inherited placeholders by copies of the inherited fields. After `record_decimal_alias_models`: restoring inherited names swaps names within a model, so the names the Decimal check read stay. After `alias_shadowed_imports`: restoring inherited names swaps names within a model, so the names the import aliases read stay. |
-| MODULES | `replace_unique_list_to_set` | module | transform | CONTAINERS, DEFAULTS, FIELD_TYPES | CONSTRAINTS, DEFAULTS, FIELD_TYPES, NULLABLE, REQUIRED | Runs when: use_unique_items_as_set, not by value. After `override_required_field`: converts the defaults that inherited required fields bring. |
-| MODULES | `change_from_import` | module | transform | IMPORT_ALIASES, MODULE_IMPORTS, NULLABLE, QUOTING | CLASS_NAMES, FIELD_TYPES, MODULE_MEMBERSHIP | After `alias_shadowed_imports`: imports referenced models after shadowed imports took their aliases. After `replace_unique_list_to_set`: writes the nullability of imported types after the sets read it. |
-| MODULES | `extract_inherited_enum` | module | transform | MODELS_EXIST, MODEL_KIND | BASES, FIELD_SET, MODEL_KIND, MODULE_IMPORTS |  |
-| MODULES | `mark_unused_models_start` | module | bookkeeping | - | - |  |
-| MODULES | `set_reference_default_value_to_field` | module | transform | DEFAULTS | DEFAULTS, FIELD_TYPES | After `replace_unique_list_to_set`: turns defaults into references after unique lists became sets. |
-| MODULES | `reuse_model` | module | transform | BASES, FIELD_SET, FIELD_TYPES, MODELS_EXIST, NULLABLE, PLANS | every Fact, FIELD_ORDER, PLANS | Replaces duplicates of the module by empty subclasses, or removes them and redirects their users. Runs when: reuse_model without the tree scope. After `set_reference_default_value_to_field`: compares models with their final defaults. After `extract_inherited_enum`: compares models after inherited enums became models of their own. |
-| MODULES | `replace_merged_unique_list_to_set` | module | transform | BACKEND_CONFIG, CONTAINERS, DEFAULTS, FIELD_TYPES | BACKEND_CONFIG, BASES, CONSTRAINTS, DEFAULTS, FIELD_TYPES, MODELS_EXIST, NULLABLE, REQUIRED | Writes the other uniqueItems arrays as sets where every model merged into the model declares them. Runs when: use_unique_items_as_set, not by value. After `reuse_model`: converts the arrays reuse compares as lists once every merge into its model is known. |
-| MODULES | `collapse_root_models` | module | transform | CLASS_NAMES, CONSTRAINTS, DEFAULTS, DISCRIMINATOR_TAGS, FIELD_TYPES, METADATA, MODELS_EXIST, MODULE_IMPORTS, NULLABLE, PLANS, REQUIRED | CONSTRAINTS, DISCRIMINATOR_TAGS, FIELD_TYPES, MODEL_KIND, PLANS | Inlines the root models the module references. Runs when: collapse_root_models. After `reuse_model`: inlines the root models that reuse keeps. After `replace_merged_unique_list_to_set`: inlines root models into the sets written after reuse. |
-| MODULES | `replace_unhashable_unique_set_to_list` | module | transform | BACKEND_CONFIG, CONTAINERS, DEFAULTS, FIELD_TYPES | BACKEND_CONFIG, BASES, CONSTRAINTS, CONTAINERS, DEFAULTS, FIELD_TYPES, MODEL_KIND, NULLABLE, REQUIRED | Writes back as lists the uniqueItems sets that cannot hold their items once root models collapsed. Runs when: use_unique_items_as_set, not by value. After `collapse_root_models`: reads the models the items of a set name once collapse inlined root models. |
-| MODULES | `set_default_enum_member` | module | transform | DEFAULTS | DEFAULTS, FIELD_TYPES | Runs when: set_default_enum_member, or enum members among deserialize_default_value_types. After `collapse_root_models`: writes enum members as defaults of the types collapse inlined. After `replace_merged_unique_list_to_set`: writes enum members as defaults of the sets written after reuse. After `replace_unhashable_unique_set_to_list`: writes enum members as defaults of the sets that stay sets after collapse. |
-| MODULES | `sort_models` | module | transform | MODEL_ORDER | BASES, FIELD_TYPES, MODEL_ORDER | Runs when: keep_model_order. |
-| MODULES | `change_field_name` | module | transform | CLASS_NAMES, FIELD_ALIASES, FIELD_NAMES, FIELD_TYPES | CLASS_NAMES, FIELD_NAMES | Runs when: an output that renames and normalizes field names. After `collapse_root_models`: renames fields against the class names collapse settled. After `record_decimal_alias_models`: the Decimal check reads the field names as parsed. After `set_default_enum_member`: enum defaults read the types before a rename gives a keyless one its model's. After `sort_models`: models are ordered by their types before a rename gives a keyless one its model's. |
-| MODULES | `restore_inherited_field_names_for_unique_aliases` | module | transform | FIELD_ALIASES, FIELD_NAMES | BASES, FIELD_ALIASES, FIELD_NAMES | After `change_field_name`: restores the inherited names that renaming changed. |
-| MODULES | `apply_discriminator_type` | module | transform | CONSTRAINTS, DEFAULTS, DISCRIMINATOR_TAGS, FIELD_SET, FIELD_TYPES, MODULE_IMPORTS, NULLABLE, REQUIRED | BASES, DISCRIMINATOR_TAGS, FIELD_SET, FIELD_TYPES | Writes the tag of each discriminated union into its variants, in any module. After `sort_models`: models are ordered by their types before tags rewrite the variant types. After `set_default_enum_member`: enum defaults read the types before tags rewrite them. After `change_field_name`: tags are written into the types that a rename gave a keyless one its model's. |
-| MODULES | `type_const_narrowed_values` | module | transform | FIELD_TYPES, MODULE_IMPORTS | FIELD_TYPES | Types each value by the const that narrows the enum it names. After `apply_discriminator_type`: narrows the types that tags wrote. |
-| MODULES | `set_one_literal_on_default` | module | transform | DEFAULTS, NULLABLE, REQUIRED | FIELD_TYPES, REQUIRED | Runs when: use_one_literal_as_default. |
-| MODULES | `refresh_field_config` | module | transform | BACKEND_CONFIG | CONSTRAINTS, DEFAULTS, FIELD_ALIASES, NULLABLE, REQUIRED | Lets each model refresh its backend field configuration (model hook). |
-| MODULES | `rename_fields_hiding_types` | module | transform | CLASS_NAMES, FIELD_ALIASES, FIELD_NAMES, FIELD_TYPES | BASES, CLASS_NAMES, DEFAULTS, FIELD_NAMES, FIELD_SET, FORCED_ASSIGNMENT, KEYWORD_ONLY, NULLABLE, REQUIRED | Runs when: an output that renames fields, or --rename-fields-hiding-types-from-type-checkers. After `refresh_field_config`: the field config is refreshed with the aliases before renaming. |
-| MODULES | `remove_overridden_models` | module | transform | MODELS_EXIST | BASES, CLASS_NAMES, TYPE_OVERRIDES | Keeps the models that a model-level --type-overrides replaces, the stand-ins and the empty models of x-python-import schemas that no model names (#5533) out of the module. |
-| MODULES | `apply_field_type_overrides` | module | transform | CONSTRAINTS, FIELD_TYPES, MODULE_IMPORTS, TYPE_OVERRIDES | FIELD_NAMES, TYPE_OVERRIDES | Runs when: --type-overrides gives a key. After `remove_overridden_models`: overrides apply to the models kept after model-level overrides (#4958). |
-| MODULES | `type_dict_keys_by_root_types` | module | transform | BACKEND_CONFIG, CONSTRAINTS, FIELD_TYPES, IMPORT_ALIASES, MODULE_IMPORTS | CONSTRAINTS, FIELD_TYPES, METADATA, MODEL_KIND, MODULE_MEMBERSHIP | Types each dict key that names a root model whose instances cannot be dict keys by its root type. After `apply_field_type_overrides`: types dict keys after field types are overridden. |
-| MODULES | `fix_constructor_field_ordering_early` | module | transform | FIELD_ORDER, FORCED_ASSIGNMENT, KEYWORD_ONLY, REQUIRED | BACKEND_CONFIG, DEFAULTS, FIELD_NAMES, FIELD_ORDER, FIELD_SET, FIELD_TYPES, FORCED_ASSIGNMENT, KEYWORD_ONLY, MODEL_KIND, NULLABLE, REQUIRED | Orders constructor fields while the modules are processed, before every field has its final name. Runs when: without --order-constructor-fields-by final-names. |
-| MODULES | `snapshot_module_unused_models` | module | bookkeeping | - | - |  |
-| MODULES | `apply_base_class_type_overrides` | module | transform | BASES, MODULE_IMPORTS, TYPE_OVERRIDES | TYPE_OVERRIDES | Runs when: --type-overrides gives a model-level key. After `type_dict_keys_by_root_types`: both add module imports; base overrides come after field types are final. |
-| MODULES | `follow_hiding_field_renames` | global | transform | FIELD_ALIASES, FIELD_NAMES | FIELD_NAMES | After every module is processed: holds a field that a class redeclares under the name its family gave the field that hides its type, so the class has one field for the wire key. Runs when: --rename-redeclared-fields-hiding-types or --rename-fields-hiding-types-from-type-checkers. After `record_decimal_alias_models`: the Decimal check reads the field names as parsed. After `alias_shadowed_imports`: the import aliases read the field names as parsed. After `reuse_model`: reuse reads the field names of the models it merges as parsed. After `change_field_name`: applies the renames it recorded for the family. After `restore_inherited_field_names_for_unique_aliases`: the inherited names it restores are those before a family rename. After `refresh_field_config`: the field config is refreshed with the aliases before renaming. After `rename_fields_hiding_types`: applies the renames it recorded for the family. After `apply_field_type_overrides`: scoped overrides name the fields as parsed. After `fix_constructor_field_ordering_early`: the early ordering reads the names before every field has its own. |
-| MODULES | `settle_kept_parent_roots` | global | transform | FIELD_TYPES, IMPORT_ALIASES, MODELS_EXIST, MODULE_IMPORTS | CLASS_NAMES, MODELS_EXIST, MODULE_MEMBERSHIP | After every module is processed: makes the later holders of a root model that the `parent` strategy of `collapse_root_models` kept follow its first holder where the root model still has its inner model's class name, and warns for the others. Runs when: --collapse-root-models-name-strategy parent --field-type-collision-strategy rename-type. After `remove_overridden_models`: reads the models that model-level overrides kept. After `apply_field_type_overrides`: redirects only the holder types that field overrides left. After `type_dict_keys_by_root_types`: the holders it redirects name object models, which no dict key names. After `fix_constructor_field_ordering_early`: a redirected holder keeps its name, default and requiredness; only its type names the same-named inner model. After `apply_base_class_type_overrides`: adds module imports once every module has written its own. |
-| MODULES | `write_rule_aliases_as_classes` | global | transform | IMPORT_ALIASES, MODEL_KIND, MODULE_IMPORTS | CLASS_NAMES, MODELS_EXIST, MODEL_KIND, MODULE_MEMBERSHIP | After every module is processed: writes each type alias that holds schema validator rules and that `collapse_root_models` left written as the RootModel class, under its model key, and imports the models of other modules that its rules name. Runs when: --generate-schema-validators. After `settle_kept_parent_roots`: reads which root models stay written once the kept roots are decided. After `type_dict_keys_by_root_types`: the aliases written as classes are object maps, which no dict key names. After `apply_base_class_type_overrides`: imports what the rules of the new classes name once every module has written its imports. |
-| MODULES | `name_inner_models_in_rules` | global | transform | FIELD_TYPES, IMPORT_ALIASES, MODULE_IMPORTS | CLASS_NAMES, MODELS_EXIST, MODULE_MEMBERSHIP | After every module is processed: makes the schema validator rules that name a root model the `parent` strategy of `collapse_root_models` replaced name its inner model, and imports it in their modules. Runs when: --generate-schema-validators --collapse-root-models-name-strategy parent. After `write_rule_aliases_as_classes`: the aliases written as classes import what their rules name, which this pass then redirects. After `fix_constructor_field_ordering_early`: the types of rules are no constructor fields. After `settle_kept_parent_roots`: reads the root models it retires. |
-| MODULES | `apply_base_stand_in_imports` | global | transform | BASES, MODULE_IMPORTS | BASES | After every module is processed: replaces the bases that name a stand-in (a schema that a base names and the output types by an import) by that import, so that the passes of every module read the stand-in as a generated base whatever the module order. Runs when: a base names a stand-in. After `apply_base_class_type_overrides`: every module reads the stand-ins as the bases of models of other modules before imports replace them. After `name_inner_models_in_rules`: both add module imports once every module is processed. After `settle_kept_parent_roots`: both add module imports once every module is processed. |
-| MODULES | `settle_discriminated_unions` | global | transform | DISCRIMINATOR_TAGS | BASES, DEFAULTS, DISCRIMINATOR_TAGS, FIELD_NAMES, FIELD_SET, FIELD_TYPES, MODEL_KIND, NULLABLE, REQUIRED | After every module is processed: writes no `discriminator=` for the union of a lone `$ref` variant that has no tag, which a union of any module may still write into it, nor for a lone variant that is no model (a scalar, `Any` or None, as a collapsed alias or an inline schema leaves it), nor for a union a nested choice of which gives it a variant without the tag in the field its class has, nor for a union that takes a root model, or a type alias, with a default as a variant, nor for a union two of whose choices hold one tag in the tag fields that were written; the last two also where `--collapse-root-models` inlines the union into the items of a list, where a union whose choices do not all carry the tag it names takes the name the site of its root model writes, or none. Runs when: the output fields write `discriminator=`. |
-| MODULES | `constrain_fields_by_their_reference_sites` | global | transform | ASSIGNMENT_FORM, CONSTRAINTS | ASSIGNMENT_FORM, CONSTRAINTS, DEFAULTS, FIELD_ALIASES, FIELD_TYPES, METADATA, MODEL_KIND, REQUIRED, TYPE_OVERRIDES | After every module is processed: writes on each field whose whole type an allOf site names by its first `$ref` alone the constraints the site adds to that target, where the type is one `collapse_root_models` inlined or names a type alias; a field whose type names a class keeps its output. A Pydantic dataclass field that writes no `Field()` call takes them in `Annotated`, so it keeps its place in the constructor. Runs when: output that checks constraints. After `apply_field_type_overrides`: a field type override replaces a type, and its site constraints, first. After `settle_kept_parent_roots`: reads the types the holders of kept roots settled on. |
-| MODULES | `type_users_of_looping_ref_chains_by_any` | global | transform | BACKEND_CONFIG, FIELD_TYPES | BACKEND_CONFIG, CONSTRAINTS, FIELD_TYPES, MODELS_EXIST, MODEL_KIND | After every module is processed: types every user of a `$ref` chain that loops back without reaching a schema by `Any` (fields, types, dict keys and typed additional properties): a root model whose root names itself, which deduplication dropped, and a loop of type aliases that only name each other, outside the loop, as no module writes a type for them. Runs when: output that nothing builds from its annotations. After `apply_field_type_overrides`: a field type override replaces a type before it is read. After `type_dict_keys_by_root_types`: reads the dict keys that root types typed. After `fix_constructor_field_ordering_early`: the constructor order reads no type it writes. After `settle_kept_parent_roots`: reads the types the holders of kept roots settled on. After `name_inner_models_in_rules`: both retype once every module is processed. After `settle_discriminated_unions`: both retype once every module is processed. After `constrain_fields_by_their_reference_sites`: a field types by Any only once its reference site constraints are written beside the type it names. |
-| MODULES | `write_plain_aliases_for_recursive_models` | global | transform | MODEL_KIND, MODEL_ORDER, PLANS, STDERR | FIELD_TYPES, MODELS_EXIST, MODEL_KIND, MODULE_MEMBERSHIP | After every module is processed: writes each Pydantic type alias of a class that names itself or names the alias, and the aliases between, as a plain `TypeAlias` under --use-plain-alias-for-recursive-models, the aliases the class names back right after it, and warns about them without it. Runs when: Pydantic output. After `write_rule_aliases_as_classes`: reads the aliases that stay aliases once those with rules are classes. After `name_inner_models_in_rules`: reads the alias values once the rules name their inner models. After `type_users_of_looping_ref_chains_by_any`: reads the alias values once every user is typed. After `constrain_fields_by_their_reference_sites`: the fields that name a type alias take its site constraints while it is still a type alias. |
-| MODULES | `write_aliases_read_by_class_namespaces_after_their_classes` | global | transform | MODEL_ORDER | BASES, CLASS_NAMES, DEFAULTS, FIELD_NAMES, FIELD_SET, FIELD_TYPES, FORCED_ASSIGNMENT, KEYWORD_ONLY, MODEL_KIND, MODEL_ORDER, NULLABLE, REQUIRED | After every module is processed: writes each plain alias whose quoted name a class binds, by a field of the class or of a base, right after the class the name gives, so that the alias names the class unquoted; the field of a base of another module counts only with --untrusted-input. Runs when: an output that renames fields, or --rename-fields-hiding-types-from-type-checkers. After `write_plain_aliases_for_recursive_models`: it reads the module order and the aliases that pass leaves final. |
-| CROSS_MODULE | `tag_fields_of_tagged_bases` | global | transform | BASES, DISCRIMINATOR_TAGS, FIELD_ALIASES, FIELD_NAMES, FIELD_SET, FIELD_TYPES, IMPORT_ALIASES, MODULE_IMPORTS | BASES, DISCRIMINATOR_TAGS, FIELD_SET, MODULE_IMPORTS, MODULE_MEMBERSHIP | Tags the structs that declare the tag field of a tagged base, or opts them out of the tag, and opts out the structs whose tag field a base keeps as a field, typing their tag field by its const again; a struct that reuse made an empty subclass of that base declares the fields of its base instead and keeps its tag, importing the models of other modules that those fields name. Runs when: msgspec. |
-| CROSS_MODULE | `flatten_conflicting_final_layouts` | global | transform | BACKEND_CONFIG, BASES, DEFAULTS, FIELD_ALIASES, FIELD_NAMES, FIELD_ORDER, FIELD_SET, FIELD_TYPES, IMPORT_ALIASES, MODULE_IMPORTS, REQUIRED | BASES, CONTAINERS, DISCRIMINATOR_TAGS, FIELD_NAMES, FIELD_SET, FIELD_TYPES, METADATA, MODULE_IMPORTS, MODULE_MEMBERSHIP, NULLABLE, REQUIRED, TYPE_OVERRIDES | Makes a msgspec Struct whose generated bases conflict once every module is processed (the layouts the L4 prediction of reuse did not foresee) declare every field of its bases without them, bases first, importing the models of other modules that the copied fields name. After `tag_fields_of_tagged_bases`: both make models of any module declare the fields of their bases and import what those fields name. |
-| CROSS_MODULE | `flatten_narrowed_inherited_fields` | global | transform | BASES, DEFAULTS, FIELD_SET, FIELD_TYPES, IMPORT_ALIASES, MODULE_IMPORTS, REQUIRED | BASES, CONTAINERS, FIELD_NAMES, FIELD_SET, FIELD_TYPES, METADATA, MODULE_IMPORTS, MODULE_MEMBERSHIP, NULLABLE, REQUIRED | Makes a TypedDict whose key narrows a key of a generated base, as a type checker holds to the base's type, requiredness and ReadOnly, or a functional TypedDict, which writes no base, declare every key of its bases without them, bases first, importing the models of other modules that the copied keys name. Runs when: an output whose subclasses keep inherited field types (TypedDict). After `tag_fields_of_tagged_bases`: both make models of any module declare the fields of their bases and import what those fields name. After `flatten_conflicting_final_layouts`: both make models of any module declare the fields of their bases and import what those fields name. |
-| CROSS_MODULE | `write_enum_member_tags_as_values` | global | transform | FIELD_TYPES | DISCRIMINATOR_TAGS, FIELD_TYPES | Writes the values of the enum members that tag a variant, where the output's Literal holds no member. Runs when: an output whose Literal holds no enum member (msgspec). After `tag_fields_of_tagged_bases`: the tags read a member literal as no literal until the structs are tagged. After `flatten_narrowed_inherited_fields`: writes the values of the tags that models copy from their bases with the other fields. After `flatten_conflicting_final_layouts`: writes the values of the tags that structs copy from their bases with the other fields. |
-| CROSS_MODULE | `warn_enums_admitting_other_values` | global | check | STDERR | DISCRIMINATOR_TAGS, FIELD_TYPES |  |
-| CROSS_MODULE | `import_removed_reuse_canonicals` | global | repair | IMPORT_ALIASES, MODULE_IMPORTS | MODELS_EXIST, MODULE_IMPORTS, MODULE_MEMBERSHIP | Removed by the step that writes imports from module import plans. After `tag_fields_of_tagged_bases`: repairs the imports of every module once the fields reused structs copy from their bases import theirs. After `flatten_narrowed_inherited_fields`: repairs the imports of every module once the fields models copy from their bases import theirs. After `flatten_conflicting_final_layouts`: repairs the imports of every module once the fields structs copy from their bases import theirs. |
-| CROSS_MODULE | `import_renamed_types` | global | repair | IMPORT_ALIASES, MODULE_IMPORTS | CLASS_NAMES, MODULE_IMPORTS | Removed by the step that writes imports from module import plans. After `tag_fields_of_tagged_bases`: imports renamed types once the fields reused structs copy from their bases import theirs. After `flatten_narrowed_inherited_fields`: imports renamed types once the fields models copy from their bases import theirs. After `flatten_conflicting_final_layouts`: imports renamed types once the fields structs copy from their bases import theirs. After `import_removed_reuse_canonicals`: imports renamed types next to the canonicals of removed reuse duplicates. |
-| CROSS_MODULE | `import_enum_member_literal_classes` | global | repair | FIELD_TYPES, IMPORT_ALIASES, MODULE_IMPORTS | DEFAULTS, FIELD_TYPES, MODULE_IMPORTS | Removed by the step that writes imports from module import plans. After `import_renamed_types`: imports literal classes next to the renamed types. After `warn_enums_admitting_other_values`: the warning reads the enum types before literal classes replace them. |
-| CROSS_MODULE | `apply_generic_base_class` | global | transform | BASES, MODELS_EXIST | BACKEND_CONFIG, BASES, CLASS_NAMES, IMPORT_ALIASES, MODULE_IMPORTS | Inserts the generated base model, in the module an earlier attempt seeded where its import failed, renames it while a kept base or another class or import of the output binds its name, and rewrites the base classes; B1 follows. Runs when: use_generic_base_class with a configuration for the base class. |
-| RENDER_PREPARATION | `assign_forward_reference_fields` | module | transform | ASSIGNMENT_FORM, FIELD_ORDER | DEFAULTS, FIELD_ORDER, FIELD_TYPES, MODEL_ORDER | Runs when: use_annotated with deferred annotations. |
-| RENDER_PREPARATION | `fix_constructor_field_ordering` | global | transform | FIELD_ORDER, FIELD_SET, FORCED_ASSIGNMENT, IMPORT_ALIASES, KEYWORD_ONLY, MODULE_IMPORTS, REQUIRED | ASSIGNMENT_FORM, BACKEND_CONFIG, CLASS_NAMES, DEFAULTS, FIELD_NAMES, FIELD_ORDER, FIELD_SET, FIELD_TYPES, FORCED_ASSIGNMENT, KEYWORD_ONLY, MODEL_KIND, MODULE_IMPORTS, NULLABLE, REQUIRED | Orders constructor fields so that fields without a default come first, reading the fields of bases, each model after its bases; an inherited field that bases put after a default gets a keyword-only copy. After `assign_forward_reference_fields`: a field written by assignment is a dataclass default, which ordering reads from the bases of every module. |
-| RENDER_PREPARATION | `settle_module_unused_models` | global | bookkeeping | - | - | Keeps live the unused models that removal leaves written in a merged module (#5905). Runs when: a module leaves models unused. |
-| RENDER_PREPARATION | `unbind_hidden_type_fields` | module | transform | UNBOUND_FIELDS | CLASS_NAMES, FIELD_NAMES | Leaves fields unbound that hide a type their class names (model hook). |
-| RENDER_PREPARATION | `update_type_aliases` | module | transform | FIELD_TYPES, NULLABLE, QUOTING, TYPE_ALIAS_BODY | BASES, CLASS_NAMES, FIELD_NAMES, FIELD_SET, FIELD_TYPES, MODEL_ORDER, UNBOUND_FIELDS | Quotes forward references and defers recursive containers. Removed by the step that quotes and binds references at render time without writing shared nodes. After `fix_constructor_field_ordering`: ordering reads the field types before aliases quote them. After `assign_forward_reference_fields`: the forward-reference assignment reads the field types unquoted. |
-| RENDER_PREPARATION | `collect_live_models` | module | bookkeeping | - | - |  |
-| RENDER_PREPARATION | `set_validate_default_on_fields` | module | transform | CONSTRAINTS, DEFAULTS, DEFAULT_EXPRESSION, DEFAULT_VALIDATION, IMPORT_ALIASES | BACKEND_CONFIG, BASES, DEFAULTS, FIELD_NAMES, FIELD_SET, FIELD_TYPES, MODELS_EXIST, REQUIRED | After `assign_forward_reference_fields`: the forward-reference assignment reads which fields have a default, which deserializing it keeps. |
-| RENDER_PREPARATION | `warn_required_assignments_after_defaults` | module | check | STDERR | DEFAULTS, FIELD_ORDER, FORCED_ASSIGNMENT, KEYWORD_ONLY, REQUIRED |  |
-| RENDER_PREPARATION | `keep_string_alias_names_out_of_union_operator` | global | transform | QUOTING | FIELD_TYPES, MODEL_KIND, NULLABLE, QUOTING, TYPE_ALIAS_BODY | Writes Union and Optional where a union joins the name of a TypeAlias whose value is a string; the value of an alias of a model writes no annotation or call (prepare_type_alias_fields constrains no model). After `update_type_aliases`: an alias's value is a string once its module quotes it, and a module may name the alias of another one. |
-| RENDER_PREPARATION | `fix_tag_opt_out_field_ordering` | global | repair | KEYWORD_ONLY | BACKEND_CONFIG, BASES, DEFAULTS, FIELD_ORDER, FIELD_SET, KEYWORD_ONLY, REQUIRED | Runs when: msgspec. Removed by the step that validates a default only against the type it belongs to. After `warn_required_assignments_after_defaults`: the pydantic warning and this msgspec repair never read or write the same models. |
-| RENDER_PREPARATION | `finalize_rendered_nullability` | global | transform | FIELD_TYPES, NULLABLE | FIELD_TYPES, NULLABLE, QUOTING | Writes the None each type hint renders, once, after the module bodies set union operators and quotes; rendering and import collection write none. |
-| RENDER_PREPARATION | `collect_all_models` | global | bookkeeping | - | - |  |
-| RENDER_PREPARATION | `prepare_type_alias_fields` | global | transform | METADATA, MODULE_IMPORTS, TYPE_ALIAS_BODY | FIELD_TYPES, MODELS_EXIST, MODEL_KIND | Rewrites the bodies of type aliases (alias bodies are not part of FIELD_TYPES) and compiles patterns. Runs when: an output that prepares the fields of type aliases (Pydantic). |
-| RENDER_PREPARATION | `finalize_type_alias_users` | global | transform | BACKEND_CONFIG, HINT_BODY_TYPES, IMPORT_ALIASES, MODULE_IMPORTS | BASES, CLASS_NAMES, CONSTRAINTS, DEFAULTS, FIELD_TYPES, METADATA, MODEL_KIND, MODULE_IMPORTS, MODULE_MEMBERSHIP, QUOTING, REQUIRED, TYPE_ALIAS_BODY | Lets the backend configure the regex engine of its models from their final patterns, also through the type aliases they use, and the arbitrary types they allow from their final field types (model hook), gives each field its copies of the types naming a model that its hint writes from type alias bodies, and in a module other than an evaluated alias's own the alias's value where it quotes a name (#7652, #7660), then imports the models that those and the inherited fields a model redeclares name. After `prepare_type_alias_fields`: the alias bodies, whose patterns the copies leave out, are final. |
-| RENDER_PREPARATION | `decide_nested_model_default_factories` | global | plan | - | FIELD_TYPES, MODELS_EXIST, MODEL_ORDER | Decides, from the final model order and reference cycles, the default factories of optional nested models that the render plans read (row legacy.L-NF). Runs when: use_default_factory_for_optional_nested_models. |
-| RENDER_PREPARATION | `write_converted_defaults_in_final_types` | global | transform | DEFAULTS, DEFAULT_EXPRESSION, MODULE_IMPORTS | BASES, DEFAULTS, DEFAULT_EXPRESSION, FIELD_NAMES, FIELD_SET, FIELD_TYPES, MODEL_KIND | Writes each default a schema converter read as a logical value (an XML Schema date, time, dateTime or dayTimeDuration; an Avro date, time, timestamp, decimal or duration) in the first form a member of the field's final type takes, a root model or type alias read by the type it holds: the logical object where a member is its class, the text it read where one is `str`, the physical value Avro encodes it as where one is `int`, `float` or `bool` for an integer or `bytes` for bytes; else the logical object, or the conversion's error where the logical class cannot hold the value; the values in a list, a mapping or an object default are read by the item, value and field types; the imports of an expression left out leave. After `finalize_type_alias_users`: the field types the mappings and type overrides give are final. |
-| RENDER_PREPARATION | `build_default_values` | global | transform | DEFAULTS, DEFAULT_EXPRESSION, DEFAULT_VALIDATION, IMPORT_ALIASES, MODULE_IMPORTS | BACKEND_CONFIG, CLASS_NAMES, DEFAULTS, DEFAULT_EXPRESSION, DEFAULT_VALIDATION, FIELD_ALIASES, FIELD_NAMES, FIELD_SET, FIELD_TYPES, MODEL_KIND, MODULE_IMPORTS, MODULE_MEMBERSHIP, QUOTING, REQUIRED | Writes the defaults of fields as the values that build the models they hold, as the model type declares (`DataModel._default_construction`): under `--deserialize-default-values model` read whole at every depth (`read_default`) into the default; else the released row that builds the field's model from one object default, kept beside the default, which a custom template still reads as the object (`_built_default`); each field keeps its copy of the types of other fields' types its default names a model or an enum by, which its module imports. A field the decided nested factories (decide_nested_model_default_factories, before) give a factory has a default an object need not set. A default whose building never ends, as one walk of the construction states over the dataclass writes and what Pydantic validates and msgspec converts tells (`_endless_builds`), is not built: a dataclass write is left out, and Pydantic no longer validates the default and msgspec no longer converts it (`withdraw_default_build`). Runs when: an output model type that builds the models of defaults (dataclasses, Pydantic v2, msgspec). After `finalize_type_alias_users`: the field types and the models their references name are final. After `write_converted_defaults_in_final_types`: reads the converted defaults in the form their types take. |
-| RENDER_PREPARATION | `mark_set_item_models_hashable` | global | transform | SET_ITEM_HASH | CONTAINERS, FIELD_TYPES |  |
-| RENDER_PREPARATION | `apply_decided_import_aliases` | global | transform | DEFAULT_EXPRESSION, IMPORT_ALIASES, MODULE_IMPORTS | BASES, DEFAULT_EXPRESSION, FIELD_TYPES, IMPORT_ALIASES, MODULE_MEMBERSHIP | Writes the import aliases each module decided (alias_shadowed_imports) into the types, annotations, runtime expressions, base classes and additional imports that passes after the decision wrote, such as type overrides and collapsed root types. After `prepare_type_alias_fields`: aliases the types of alias bodies once they are final. After `finalize_type_alias_users`: aliases the types the copies a model redeclares name. After `build_default_values`: aliases the runtime expressions and the copies of types the defaults built name. |
-| RENDER_PREPARATION | `finalize_structured_imports` | global | transform | DEFAULT_EXPRESSION, IMPORT_ALIASES, MODULE_IMPORTS | CONSTRAINTS, DEFAULTS, FIELD_NAMES, MODULE_IMPORTS | Aliases imports that runtime default expressions shadow. Moves to IMPORTS. After `prepare_type_alias_fields`: aliases imports after alias bodies dropped their con* imports. After `finalize_type_alias_users`: aliases imports after the copies a model redeclares imported their models. After `apply_decided_import_aliases`: aliases imports after the types written late took the decided aliases. After `build_default_values`: aliases imports after the defaults built imported what they name. |
-| RENDER_PREPARATION | `finalize_sequence_interface` | global | transform | BACKEND_CONFIG | CLASS_NAMES, FIELD_TYPES, MODEL_KIND | Runs when: use_root_model_sequence_interface. After `finalize_type_alias_users`: both write backend config; the sequence interface is decided last. After `build_default_values`: the defaults built read the dataclass decorator, which the interface leaves. |
-| RENDER_PREPARATION | `order_constructor_fields_by_decided_nested_factories` | global | transform | FIELD_ORDER, FORCED_ASSIGNMENT, KEYWORD_ONLY, REQUIRED | BACKEND_CONFIG, DEFAULTS, FIELD_NAMES, FIELD_ORDER, FIELD_SET, FIELD_TYPES, FORCED_ASSIGNMENT, KEYWORD_ONLY, NULLABLE, REQUIRED | Orders constructor fields again by the decided nested factories, which the orderings before leave out under --order-constructor-fields-by written-defaults. Runs when: use_default_factory_for_optional_nested_models and order_constructor_fields_by_written_defaults. After `build_default_values`: orders the fields after the defaults they read are written. |
-| RENDER_PREPARATION | `freeze_field_render_plans` | global | plan | - | every Fact, BACKEND_CONFIG, DEFAULT_EXPRESSION, DEFAULT_VALIDATION, FIELD_ORDER, FORCED_ASSIGNMENT, HINT_BODY_TYPES, KEYWORD_ONLY | Freezes one render plan per field of the built-in output models, which rendering reads; B2 follows. |
-| IMPORTS | `snapshot_model_imports` | global | plan | - | every Fact, BACKEND_CONFIG, DEFAULT_EXPRESSION, HINT_BODY_TYPES, IMPORT_ALIASES, QUOTING, TYPE_ALIAS_BODY | Collects the imports of every model once; B2 precedes it. |
-| IMPORTS | `append_model_imports` | global | transform | MODULE_IMPORTS | - |  |
-| IMPORTS | `remove_unused_models` | global | transform | MODELS_EXIST, MODULE_IMPORTS, MODULE_MEMBERSHIP | MODELS_EXIST | Removes the models that collapse left unused from their modules. After `append_model_imports`: removes the imports of unused models after every model added its imports. After `snapshot_model_imports`: the snapshot holds the imports of unused models, which leave with them. |
-| IMPORTS | `validate_explicit_field_aliases` | global | check | - | FIELD_ALIASES, FIELD_NAMES | Runs when: aliases. |
-| IMPORTS | `prepare_schema_runtime_validation_module_code` | global | transform | MODULE_CODE, MODULE_IMPORTS | CLASS_NAMES, FIELD_NAMES | Runs when: generate_schema_validators. After `remove_unused_models`: plans validator helpers for the kept models. |
-| IMPORTS | `sync_schema_runtime_validation_module_imports` | global | transform | MODULE_IMPORTS | MODULE_CODE | Runs when: generate_schema_validators. After `prepare_schema_runtime_validation_module_code`: adds the imports of the planned helpers. |
-| IMPORTS | `merge_runtime_expression_imports` | global | transform | MODULE_IMPORTS | DEFAULT_EXPRESSION | Runs when: a pass created a runtime expression (_has_runtime_expressions). After `sync_schema_runtime_validation_module_imports`: both add module imports; runtime expressions come after validator helpers. |
-| IMPORTS | `remove_unused_imports` | global | repair | MODULE_IMPORTS | CLASS_NAMES, FIELD_TYPES, MODULE_CODE, MODULE_IMPORTS | Drops the imports no rendered name uses; becomes a check. Removed by the step that writes imports from module import plans. After `merge_runtime_expression_imports`: removes unused imports once every producer added its imports. |
-| IMPORTS | `resolve_module_import_conflicts` | global | transform | IMPORT_ALIASES, MODULE_IMPORTS | FIELD_NAMES, MODULE_IMPORTS | Lets the backend alias imports that clash with names of the module (model hook). After `remove_unused_imports`: resolves the conflicts of the imports that are used. |
-| IMPORTS | `alias_builtin_shadowing_module_imports` | global | transform | IMPORT_ALIASES, MODULE_IMPORTS, QUOTING | FIELD_TYPES, IMPORT_ALIASES, MODULE_IMPORTS, MODULE_MEMBERSHIP | Aliases a module import named like a builtin that its module also writes bare, e.g. ``list[str]``. After `resolve_module_import_conflicts`: aliases the module imports once their names are final. |
-| IMPORTS | `alias_builtins_hidden_by_submodules` | global | transform | IMPORT_ALIASES, MODULE_IMPORTS, QUOTING | FIELD_TYPES, IMPORT_ALIASES, MODULE_IMPORTS, MODULE_MEMBERSHIP | Renames the import of a model that a package's own submodule hides the name of, and imports a builtin that it hides, e.g. ``list``, under an alias for its bare uses. After `alias_builtin_shadowing_module_imports`: aliases the builtins once the module imports are aliased. |
-| IMPORTS | `bind_module_field_names` | global | repair | IMPORT_ALIASES, UNBOUND_FIELDS | FIELD_NAMES, MODULE_IMPORTS | Binds the names that a field name hides from the text of its class under aliases (``object_aliased``) before the renames read the names the module imports; elsewhere the module render binds them. Runs when: a class takes a name its module imports, which ``change_imported_model_name`` reads. Removed by the step that writes imports from module import plans. After `resolve_module_import_conflicts`: binds field names against the final import names. After `alias_builtin_shadowing_module_imports`: binds field names against the aliases of module imports. After `alias_builtins_hidden_by_submodules`: binds field names against the aliases of hidden builtins. |
-| IMPORTS | `change_imported_model_name` | global | transform | CLASS_NAMES | CLASS_NAMES, FIELD_TYPES, MODULE_IMPORTS | Renames models that collide with imports, or with an import every module writes that a type of the module names as text, the last class-name change. |
-| IMPORTS | `import_models_of_hidden_submodules` | global | transform | IMPORT_ALIASES, MODULE_IMPORTS, QUOTING | BACKEND_CONFIG, CLASS_NAMES, FIELD_NAMES, FIELD_TYPES, IMPORT_ALIASES, MODELS_EXIST, MODEL_ORDER, MODULE_IMPORTS, MODULE_MEMBERSHIP, UNBOUND_FIELDS | Imports a model of a submodule from the submodule where its package's ``__init__`` binds the submodule's name itself, by its ``__future__`` import or a class it defines or forwards from an import cycle merge, e.g. ``from .annotations import Item``, or where another import of the module binds the name of its module import, e.g. ``from .BaseModel import Thing`` beside ``pydantic.BaseModel``, names the enum of an enum member literal through that import, e.g. ``Literal[Kind.book]``, and imports under an alias what the ``__init__`` imports by the name of a submodule that the output loads, e.g. ``Any_aliased``. After `change_imported_model_name`: decides on the final class names; the new imports take names that no class holds. After `bind_module_field_names`: imports the models anew once field names are bound; the new imports take names that no field holds. |
-| IMPORTS | `name_final_classes_of_additional_properties` | global | transform | BACKEND_CONFIG | CLASS_NAMES, IMPORT_ALIASES, MODEL_ORDER, MODULE_MEMBERSHIP | Renders backend settings that name the classes of additional properties (TypedDict extra_items) from their final names, a class of another module through its import (model hook), as a string only where a class it names is not bound when the class statement runs: the class itself or one its module declares later. Runs when: additional properties reference classes. After `import_models_of_hidden_submodules`: names the classes of other modules through their final imports; backend config is written after the hidden submodules are decided, as `decide_config_items` writes it later. |
-| IMPORTS | `refresh_sequence_interface_after_renames` | global | repair | BACKEND_CONFIG | CLASS_NAMES | Runs when: use_root_model_sequence_interface and a model was renamed. Removed by the step that writes imports from module import plans. After `name_final_classes_of_additional_properties`: both write backend config; the sequence interface is decided last. After `import_models_of_hidden_submodules`: backend config is written after the hidden submodules are decided, as `decide_config_items` writes it later. |
-| IMPORTS | `replan_schema_validators_after_renames` | global | repair | MODULE_CODE, MODULE_IMPORTS | CLASS_NAMES | Runs when: generate_schema_validators and a model was renamed. Removed by the step that writes imports from module import plans. After `change_imported_model_name`: plans the validator helpers again for the renamed models. After `bind_module_field_names`: binding reads the module imports before the helpers are planned again. After `import_models_of_hidden_submodules`: adds the imports of the helpers once the models of hidden submodules are imported. |
-| IMPORTS | `decide_config_items` | global | plan | BACKEND_CONFIG, MODULE_CODE | BACKEND_CONFIG, CONSTRAINTS, MODULE_CODE | Decides the config items each model's class writes (model hook). After `name_final_classes_of_additional_properties`: both write backend config; config items are decided last. After `refresh_sequence_interface_after_renames`: both write backend config; config items are decided last. After `replan_schema_validators_after_renames`: reads the neutral extra config that planning the validator helpers sets on root models. |
-| IMPORTS | `remap_import_overrides` | global | transform | MODULE_IMPORTS | MODULE_IMPORTS | Runs when: import_overrides. After `replan_schema_validators_after_renames`: import overrides move the final imports. After `import_models_of_hidden_submodules`: import overrides move the final imports. |
-| IMPORTS | `reject_unavailable_imports` | global | check | - | MODULE_IMPORTS | Runs when: a configured type is unavailable on the target Python. |
-| IMPORTS | `record_generated_class_names` | global | bookkeeping | - | CLASS_NAMES | Runs when: class names are collected, or the run records what it names. |
-| IMPORTS | `translate_final_name_keys` | global | bookkeeping | - | CLASS_NAMES | Records the output names of the models renamed after L2 that keys of the options read at L1 name, by the path the model had at L2, for the parse again that gives them to those models. Runs when: a key of the options read at L1 exists, a model was renamed after L2, and the run neither applies such names nor records what it names. |
-| IMPORTS | `record_model_placement` | global | bookkeeping | - | CLASS_NAMES, MODULE_MEMBERSHIP | Runs when: typed or untyped nullable maps. |
-| IMPORTS | `check_model_inheritance` | global | check | - | BASES, FIELD_SET, MODULE_MEMBERSHIP |  |
-| IMPORTS | `reject_alias_cycles_without_schema` | global | check | - | CONSTRAINTS, FIELD_TYPES, MODELS_EXIST, MODEL_KIND, MODULE_MEMBERSHIP, NULLABLE, TYPE_ALIAS_BODY | Runs when: output that Pydantic builds or msgspec decodes. |
-| IMPORTS | `reject_lone_surrogates_pydantic_reads` | global | check | - | DEFAULTS, FIELD_ALIASES, FIELD_SET, FIELD_TYPES, MODEL_KIND | Runs when: output that Pydantic builds. |
-| IMPORTS | `warn_about_dropped_constraints` | global | check | STDERR | CONSTRAINTS, FIELD_TYPES |  |
-| IMPORTS | `warn_about_decimal_defaults` | global | check | STDERR | DEFAULTS | After `warn_about_dropped_constraints`: warnings keep their order. |
-| IMPORTS | `warn_about_variant_discriminator_tags` | global | check | STDERR | DISCRIMINATOR_TAGS | After `warn_about_decimal_defaults`: warnings keep their order. |
-| IMPORTS | `warn_about_msgspec_decoding` | global | check | STDERR | FIELD_TYPES | Runs when: msgspec. After `warn_about_variant_discriminator_tags`: warnings keep their order. |
-| IMPORTS | `warn_about_unmatched_type_override_keys` | global | check | STDERR | CLASS_NAMES, FIELD_NAMES, TYPE_OVERRIDES | Runs when: type_overrides. After `warn_about_msgspec_decoding`: warnings keep their order. |
-| IMPORTS | `set_nested_model_default_factory_metadata` | global | transform | DEFAULT_EXPRESSION | - | Publishes the nested-factory decision on the models, for the models that render without frozen plans (GraphQL unions, custom output models; row legacy.L-NF). Runs when: use_default_factory_for_optional_nested_models. |
-| IMPORTS | `reject_python_regex_untrusted_input` | global | check | - | BACKEND_CONFIG, CONSTRAINTS, FIELD_SET, FIELD_TYPES, MODEL_KIND, TYPE_ALIAS_BODY | Runs when: untrusted_input. |
-| IMPORTS | `record_pydantic_floor` | global | check | - | BACKEND_CONFIG, CONSTRAINTS, FIELD_ALIASES, FIELD_TYPES, MODEL_KIND, TYPE_ALIAS_BODY | Runs when: a generation run records the Pydantic floors. |
-| IMPORTS | `add_root_init_result` | global | bookkeeping | - | MODULE_MEMBERSHIP |  |
-| RENDER | `render_modules` | global | transform | FIELD_TYPES, IMPORT_ALIASES, UNBOUND_FIELDS | every Fact, ASSIGNMENT_FORM, BACKEND_CONFIG, CLASS_NAMES, DEFAULT_EXPRESSION, DEFAULT_VALIDATION, FIELD_ORDER, FORCED_ASSIGNMENT, HINT_BODY_TYPES, IMPORT_ALIASES, KEYWORD_ONLY, MODEL_ORDER, MODULE_CODE, MODULE_IMPORTS, MODULE_MEMBERSHIP, PLANS, QUOTING, SET_ITEM_HASH, STDERR, TYPE_ALIAS_BODY, UNBOUND_FIELDS | L7: renders every module; binds the names that a field name hides from the text it renders under aliases (``object_aliased``); seeds a parse again where a module of a modular output fails to import, or where the names a package binds disagree with the renames of its submodules. |
-
-Provisional reads, from the explicit edges:
-
-- `settle_yielding_names` reads CLASS_NAMES before `name_models` writes it: plans the names the yielding names leave.
-- `sort_data_models` reads BASES before `sort_base_classes_for_mro` writes it: the model order reads the bases as parsed; the MRO order of bases follows it.
-- `delete_duplicate_models` reads CLASS_NAMES, NULLABLE before `replace_duplicate_name_in_module` writes it: renames the duplicates that deletion keeps.
-- `delete_duplicate_models` reads BASES, FIELD_SET, FIELD_TYPES, MODELS_EXIST, MODEL_KIND before `alias_fieldless_children_of_root_aliases` writes it: reads the roots deduplication settled and the children it left on them.
-- `replace_duplicate_name_in_module` reads CLASS_NAMES before `apply_forced_invalid_dotted_stdout_repair` writes it: flattens invalid roots under the names deduplication gave.
-- `alias_fieldless_children_of_root_aliases` reads MODULE_MEMBERSHIP before `apply_forced_invalid_dotted_stdout_repair` writes it: regroups the module lists that hold the rebuilt aliases.
-- `apply_forced_invalid_dotted_stdout_repair` reads MODULE_MEMBERSHIP before `rename_submodules_hidden_by_classes` writes it: reads the class names and module paths of the repaired layout.
-- `alias_fieldless_children_of_root_aliases` reads MODULE_MEMBERSHIP before `rename_submodules_hidden_by_classes` writes it: regroups the module lists that hold the rebuilt aliases.
-- `apply_forced_invalid_dotted_stdout_repair` reads CLASS_NAMES, MODULE_MEMBERSHIP before `reuse_model_tree_scope` writes it: shares the duplicates of the repaired module layout.
-- `rename_submodules_hidden_by_classes` reads CLASS_NAMES, MODULE_MEMBERSHIP before `reuse_model_tree_scope` writes it: shares the duplicates of the renamed submodules.
-- `alias_fieldless_children_of_root_aliases` reads BASES, FIELD_SET, FIELD_TYPES, MODELS_EXIST, MODULE_MEMBERSHIP before `reuse_model_tree_scope` writes it: compares the children as the aliases they became.
-- `reuse_model_tree_scope` reads CLASS_NAMES, MODULE_MEMBERSHIP before `resolve_circular_imports` writes it: breaks the cycles of the modules tree-scope reuse leaves, its shared module included.
-- `rename_submodules_hidden_by_classes` reads CLASS_NAMES, MODULE_MEMBERSHIP before `resolve_circular_imports` writes it: merges the renamed submodules under the names the merge gives.
-- `alias_fieldless_children_of_root_aliases` reads MODULE_MEMBERSHIP before `resolve_circular_imports` writes it: reads the aliases, which name their roots instead of bases.
-- `flatten_conflicting_base_layouts` reads FIELD_TYPES before `unconstrain_union_members` writes it: layouts are flattened with the union members as parsed.
-- `record_decimal_alias_models` reads FIELD_NAMES before `override_required_field` writes it: restoring inherited names swaps names within a model, so the names the Decimal check read stay.
-- `alias_shadowed_imports` reads FIELD_NAMES before `override_required_field` writes it: restoring inherited names swaps names within a model, so the names the import aliases read stay.
-- `override_required_field` reads DEFAULTS before `replace_unique_list_to_set` writes it: converts the defaults that inherited required fields bring.
-- `alias_shadowed_imports` reads MODULE_IMPORTS before `change_from_import` writes it: imports referenced models after shadowed imports took their aliases.
-- `replace_unique_list_to_set` reads NULLABLE before `change_from_import` writes it: writes the nullability of imported types after the sets read it.
-- `replace_unique_list_to_set` reads DEFAULTS before `set_reference_default_value_to_field` writes it: turns defaults into references after unique lists became sets.
-- `set_reference_default_value_to_field` reads FIELD_TYPES before `reuse_model` writes it: compares models with their final defaults.
-- `extract_inherited_enum` reads BASES, FIELD_SET before `reuse_model` writes it: compares models after inherited enums became models of their own.
-- `reuse_model` reads CONTAINERS, DEFAULTS, FIELD_TYPES before `replace_merged_unique_list_to_set` writes it: converts the arrays reuse compares as lists once every merge into its model is known.
-- `reuse_model` reads CONSTRAINTS, DEFAULTS, DISCRIMINATOR_TAGS, FIELD_TYPES, METADATA, MODELS_EXIST, NULLABLE, PLANS, REQUIRED before `collapse_root_models` writes it: inlines the root models that reuse keeps.
-- `replace_merged_unique_list_to_set` reads CONSTRAINTS, DEFAULTS, FIELD_TYPES, MODELS_EXIST, NULLABLE, REQUIRED before `collapse_root_models` writes it: inlines root models into the sets written after reuse.
-- `collapse_root_models` reads FIELD_TYPES before `replace_unhashable_unique_set_to_list` writes it: reads the models the items of a set name once collapse inlined root models.
-- `replace_merged_unique_list_to_set` reads DEFAULTS before `set_default_enum_member` writes it: writes enum members as defaults of the sets written after reuse.
-- `replace_unhashable_unique_set_to_list` reads DEFAULTS before `set_default_enum_member` writes it: writes enum members as defaults of the sets that stay sets after collapse.
-- `collapse_root_models` reads FIELD_TYPES before `change_field_name` writes it: renames fields against the class names collapse settled.
-- `record_decimal_alias_models` reads FIELD_NAMES before `change_field_name` writes it: the Decimal check reads the field names as parsed.
-- `set_default_enum_member` reads FIELD_TYPES before `change_field_name` writes it: enum defaults read the types before a rename gives a keyless one its model's.
-- `sort_models` reads FIELD_TYPES before `change_field_name` writes it: models are ordered by their types before a rename gives a keyless one its model's.
-- `change_field_name` reads FIELD_NAMES before `restore_inherited_field_names_for_unique_aliases` writes it: restores the inherited names that renaming changed.
-- `sort_models` reads FIELD_TYPES before `apply_discriminator_type` writes it: models are ordered by their types before tags rewrite the variant types.
-- `set_default_enum_member` reads DEFAULTS, FIELD_TYPES before `apply_discriminator_type` writes it: enum defaults read the types before tags rewrite them.
-- `apply_discriminator_type` reads FIELD_TYPES before `type_const_narrowed_values` writes it: narrows the types that tags wrote.
-- `refresh_field_config` reads FIELD_ALIASES before `rename_fields_hiding_types` writes it: the field config is refreshed with the aliases before renaming.
-- `remove_overridden_models` reads TYPE_OVERRIDES before `apply_field_type_overrides` writes it: overrides apply to the models kept after model-level overrides (#4958).
-- `record_decimal_alias_models` reads FIELD_NAMES before `follow_hiding_field_renames` writes it: the Decimal check reads the field names as parsed.
-- `alias_shadowed_imports` reads FIELD_NAMES before `follow_hiding_field_renames` writes it: the import aliases read the field names as parsed.
-- `reuse_model` reads FIELD_ALIASES, FIELD_NAMES before `follow_hiding_field_renames` writes it: reuse reads the field names of the models it merges as parsed.
-- `change_field_name` reads FIELD_NAMES before `follow_hiding_field_renames` writes it: applies the renames it recorded for the family.
-- `restore_inherited_field_names_for_unique_aliases` reads FIELD_ALIASES, FIELD_NAMES before `follow_hiding_field_renames` writes it: the inherited names it restores are those before a family rename.
-- `refresh_field_config` reads FIELD_ALIASES before `follow_hiding_field_renames` writes it: the field config is refreshed with the aliases before renaming.
-- `rename_fields_hiding_types` reads FIELD_NAMES before `follow_hiding_field_renames` writes it: applies the renames it recorded for the family.
-- `apply_field_type_overrides` reads FIELD_NAMES before `follow_hiding_field_renames` writes it: scoped overrides name the fields as parsed.
-- `fix_constructor_field_ordering_early` reads FIELD_NAMES before `follow_hiding_field_renames` writes it: the early ordering reads the names before every field has its own.
-- `type_dict_keys_by_root_types` reads FIELD_TYPES before `settle_kept_parent_roots` writes it: the holders it redirects name object models, which no dict key names.
-- `fix_constructor_field_ordering_early` reads FIELD_TYPES before `settle_kept_parent_roots` writes it: a redirected holder keeps its name, default and requiredness; only its type names the same-named inner model.
-- `type_dict_keys_by_root_types` reads MODEL_KIND before `write_rule_aliases_as_classes` writes it: the aliases written as classes are object maps, which no dict key names.
-- `fix_constructor_field_ordering_early` reads FIELD_TYPES before `name_inner_models_in_rules` writes it: the types of rules are no constructor fields.
-- `type_dict_keys_by_root_types` reads FIELD_TYPES before `type_users_of_looping_ref_chains_by_any` writes it: reads the dict keys that root types typed.
-- `fix_constructor_field_ordering_early` reads BACKEND_CONFIG, FIELD_TYPES before `type_users_of_looping_ref_chains_by_any` writes it: the constructor order reads no type it writes.
-- `settle_discriminated_unions` reads FIELD_TYPES before `type_users_of_looping_ref_chains_by_any` writes it: both retype once every module is processed.
-- `constrain_fields_by_their_reference_sites` reads FIELD_TYPES before `type_users_of_looping_ref_chains_by_any` writes it: a field types by Any only once its reference site constraints are written beside the type it names.
-- `write_rule_aliases_as_classes` reads MODEL_KIND before `write_plain_aliases_for_recursive_models` writes it: reads the aliases that stay aliases once those with rules are classes.
-- `type_users_of_looping_ref_chains_by_any` reads MODEL_KIND before `write_plain_aliases_for_recursive_models` writes it: reads the alias values once every user is typed.
-- `constrain_fields_by_their_reference_sites` reads MODEL_KIND before `write_plain_aliases_for_recursive_models` writes it: the fields that name a type alias take its site constraints while it is still a type alias.
-- `tag_fields_of_tagged_bases` reads BASES, FIELD_SET, MODULE_IMPORTS before `flatten_conflicting_final_layouts` writes it: both make models of any module declare the fields of their bases and import what those fields name.
-- `tag_fields_of_tagged_bases` reads BASES, FIELD_SET, MODULE_IMPORTS before `flatten_narrowed_inherited_fields` writes it: both make models of any module declare the fields of their bases and import what those fields name.
-- `flatten_conflicting_final_layouts` reads BASES, FIELD_SET, FIELD_TYPES, MODULE_IMPORTS, REQUIRED before `flatten_narrowed_inherited_fields` writes it: both make models of any module declare the fields of their bases and import what those fields name.
-- `flatten_narrowed_inherited_fields` reads FIELD_TYPES before `write_enum_member_tags_as_values` writes it: writes the values of the tags that models copy from their bases with the other fields.
-- `flatten_conflicting_final_layouts` reads FIELD_TYPES before `write_enum_member_tags_as_values` writes it: writes the values of the tags that structs copy from their bases with the other fields.
-- `tag_fields_of_tagged_bases` reads MODULE_IMPORTS before `import_removed_reuse_canonicals` writes it: repairs the imports of every module once the fields reused structs copy from their bases import theirs.
-- `flatten_narrowed_inherited_fields` reads MODULE_IMPORTS before `import_removed_reuse_canonicals` writes it: repairs the imports of every module once the fields models copy from their bases import theirs.
-- `flatten_conflicting_final_layouts` reads MODULE_IMPORTS before `import_removed_reuse_canonicals` writes it: repairs the imports of every module once the fields structs copy from their bases import theirs.
-- `tag_fields_of_tagged_bases` reads MODULE_IMPORTS before `import_renamed_types` writes it: imports renamed types once the fields reused structs copy from their bases import theirs.
-- `flatten_narrowed_inherited_fields` reads MODULE_IMPORTS before `import_renamed_types` writes it: imports renamed types once the fields models copy from their bases import theirs.
-- `flatten_conflicting_final_layouts` reads MODULE_IMPORTS before `import_renamed_types` writes it: imports renamed types once the fields structs copy from their bases import theirs.
-- `import_removed_reuse_canonicals` reads MODULE_IMPORTS before `import_renamed_types` writes it: imports renamed types next to the canonicals of removed reuse duplicates.
-- `import_renamed_types` reads MODULE_IMPORTS before `import_enum_member_literal_classes` writes it: imports literal classes next to the renamed types.
-- `warn_enums_admitting_other_values` reads FIELD_TYPES before `import_enum_member_literal_classes` writes it: the warning reads the enum types before literal classes replace them.
-- `assign_forward_reference_fields` reads FIELD_ORDER before `fix_constructor_field_ordering` writes it: a field written by assignment is a dataclass default, which ordering reads from the bases of every module.
-- `fix_constructor_field_ordering` reads FIELD_TYPES, NULLABLE before `update_type_aliases` writes it: ordering reads the field types before aliases quote them.
-- `assign_forward_reference_fields` reads FIELD_TYPES before `update_type_aliases` writes it: the forward-reference assignment reads the field types unquoted.
-- `assign_forward_reference_fields` reads DEFAULTS before `set_validate_default_on_fields` writes it: the forward-reference assignment reads which fields have a default, which deserializing it keeps.
-- `warn_required_assignments_after_defaults` reads KEYWORD_ONLY before `fix_tag_opt_out_field_ordering` writes it: the pydantic warning and this msgspec repair never read or write the same models.
-- `finalize_type_alias_users` reads DEFAULTS, MODULE_IMPORTS before `write_converted_defaults_in_final_types` writes it: the field types the mappings and type overrides give are final.
-- `finalize_type_alias_users` reads DEFAULTS, MODULE_IMPORTS before `build_default_values` writes it: the field types and the models their references name are final.
-- `write_converted_defaults_in_final_types` reads DEFAULTS, DEFAULT_EXPRESSION before `build_default_values` writes it: reads the converted defaults in the form their types take.
-- `finalize_type_alias_users` reads MODULE_IMPORTS before `apply_decided_import_aliases` writes it: aliases the types the copies a model redeclares name.
-- `build_default_values` reads DEFAULT_EXPRESSION, MODULE_IMPORTS before `apply_decided_import_aliases` writes it: aliases the runtime expressions and the copies of types the defaults built name.
-- `finalize_type_alias_users` reads MODULE_IMPORTS before `finalize_structured_imports` writes it: aliases imports after the copies a model redeclares imported their models.
-- `apply_decided_import_aliases` reads DEFAULT_EXPRESSION, IMPORT_ALIASES before `finalize_structured_imports` writes it: aliases imports after the types written late took the decided aliases.
-- `build_default_values` reads DEFAULT_EXPRESSION, MODULE_IMPORTS before `finalize_structured_imports` writes it: aliases imports after the defaults built imported what they name.
-- `build_default_values` reads BACKEND_CONFIG before `finalize_sequence_interface` writes it: the defaults built read the dataclass decorator, which the interface leaves.
-- `build_default_values` reads REQUIRED before `order_constructor_fields_by_decided_nested_factories` writes it: orders the fields after the defaults they read are written.
-- `snapshot_model_imports` reads MODELS_EXIST before `remove_unused_models` writes it: the snapshot holds the imports of unused models, which leave with them.
-- `remove_unused_imports` reads MODULE_IMPORTS before `resolve_module_import_conflicts` writes it: resolves the conflicts of the imports that are used.
-- `resolve_module_import_conflicts` reads MODULE_IMPORTS before `alias_builtin_shadowing_module_imports` writes it: aliases the module imports once their names are final.
-- `alias_builtin_shadowing_module_imports` reads IMPORT_ALIASES, MODULE_IMPORTS before `alias_builtins_hidden_by_submodules` writes it: aliases the builtins once the module imports are aliased.
-- `alias_builtin_shadowing_module_imports` reads IMPORT_ALIASES before `bind_module_field_names` writes it: binds field names against the aliases of module imports.
-- `alias_builtins_hidden_by_submodules` reads IMPORT_ALIASES before `bind_module_field_names` writes it: binds field names against the aliases of hidden builtins.
-- `change_imported_model_name` reads MODULE_IMPORTS before `import_models_of_hidden_submodules` writes it: decides on the final class names; the new imports take names that no class holds.
-- `bind_module_field_names` reads MODULE_IMPORTS before `import_models_of_hidden_submodules` writes it: imports the models anew once field names are bound; the new imports take names that no field holds.
-- `import_models_of_hidden_submodules` reads BACKEND_CONFIG before `name_final_classes_of_additional_properties` writes it: names the classes of other modules through their final imports; backend config is written after the hidden submodules are decided, as `decide_config_items` writes it later.
-- `import_models_of_hidden_submodules` reads BACKEND_CONFIG before `refresh_sequence_interface_after_renames` writes it: backend config is written after the hidden submodules are decided, as `decide_config_items` writes it later.
-- `change_imported_model_name` reads MODULE_IMPORTS before `replan_schema_validators_after_renames` writes it: plans the validator helpers again for the renamed models.
-- `bind_module_field_names` reads MODULE_IMPORTS before `replan_schema_validators_after_renames` writes it: binding reads the module imports before the helpers are planned again.
-- `import_models_of_hidden_submodules` reads MODULE_IMPORTS before `replan_schema_validators_after_renames` writes it: adds the imports of the helpers once the models of hidden submodules are imported.
-- `import_models_of_hidden_submodules` reads MODULE_IMPORTS before `remap_import_overrides` writes it: import overrides move the final imports.
-<!-- END AUTO-GENERATED PASS DECLARATIONS -->
+| Phase | Pass | Scope |
+| --- | --- | --- |
+| PARSE | `refresh_custom_template_paths` | global |
+| PARSE | `set_typed_extra_annotation_mode` | global |
+| PARSE | `parse_raw` | global |
+| PARSE | `index_const_narrowed_values` | global |
+| SETTLE | `settle_yielding_names` | global |
+| SETTLE | `name_models` | global |
+| SETTLE | `report_parse_diagnostics` | global |
+| SETTLE | `warn_about_unmatched_model_name_keys` | global |
+| SETTLE | `prepare_parse_config` | global |
+| SETTLE | `sort_data_models` | global |
+| SETTLE | `record_source_reference_paths` | global |
+| SETTLE | `sort_base_classes_for_mro` | global |
+| STRUCTURE | `group_models_by_module` | global |
+| STRUCTURE | `reset_collapsed_reuse_state` | global |
+| STRUCTURE | `snapshot_union_tags` | global |
+| STRUCTURE | `delete_duplicate_models` | module |
+| STRUCTURE | `replace_duplicate_name_in_module` | module |
+| STRUCTURE | `alias_fieldless_children_of_root_aliases` | global |
+| STRUCTURE | `apply_forced_invalid_dotted_stdout_repair` | global |
+| STRUCTURE | `rename_submodules_hidden_by_classes` | global |
+| STRUCTURE | `reuse_model_tree_scope` | global |
+| STRUCTURE | `resolve_circular_imports` | global |
+| STRUCTURE | `configure_code_formatter` | global |
+| STRUCTURE | `detect_standard_generation_templates` | global |
+| PLAN | `reset_per_run_state` | global |
+| PLAN | `flatten_conflicting_base_layouts` | global |
+| PLAN | `unconstrain_union_members` | global |
+| PLAN | `set_circular_root_model_paths` | global |
+| PLAN | `record_emitting_modules` | global |
+| MODULES | `record_decimal_alias_models` | module |
+| MODULES | `alias_shadowed_imports` | module |
+| MODULES | `override_required_field` | module |
+| MODULES | `replace_unique_list_to_set` | module |
+| MODULES | `change_from_import` | module |
+| MODULES | `extract_inherited_enum` | module |
+| MODULES | `mark_unused_models_start` | module |
+| MODULES | `set_reference_default_value_to_field` | module |
+| MODULES | `reuse_model` | module |
+| MODULES | `replace_merged_unique_list_to_set` | module |
+| MODULES | `collapse_root_models` | module |
+| MODULES | `replace_unhashable_unique_set_to_list` | module |
+| MODULES | `set_default_enum_member` | module |
+| MODULES | `sort_models` | module |
+| MODULES | `change_field_name` | module |
+| MODULES | `restore_inherited_field_names_for_unique_aliases` | module |
+| MODULES | `apply_discriminator_type` | module |
+| MODULES | `type_const_narrowed_values` | module |
+| MODULES | `set_one_literal_on_default` | module |
+| MODULES | `refresh_field_config` | module |
+| MODULES | `rename_fields_hiding_types` | module |
+| MODULES | `remove_overridden_models` | module |
+| MODULES | `apply_field_type_overrides` | module |
+| MODULES | `type_dict_keys_by_root_types` | module |
+| MODULES | `fix_constructor_field_ordering_early` | module |
+| MODULES | `snapshot_module_unused_models` | module |
+| MODULES | `apply_base_class_type_overrides` | module |
+| MODULES | `follow_hiding_field_renames` | global |
+| MODULES | `settle_kept_parent_roots` | global |
+| MODULES | `write_rule_aliases_as_classes` | global |
+| MODULES | `name_inner_models_in_rules` | global |
+| MODULES | `apply_base_stand_in_imports` | global |
+| MODULES | `settle_discriminated_unions` | global |
+| MODULES | `constrain_fields_by_their_reference_sites` | global |
+| MODULES | `type_users_of_looping_ref_chains_by_any` | global |
+| MODULES | `write_plain_aliases_for_recursive_models` | global |
+| MODULES | `write_aliases_read_by_class_namespaces_after_their_classes` | global |
+| CROSS_MODULE | `tag_fields_of_tagged_bases` | global |
+| CROSS_MODULE | `flatten_conflicting_final_layouts` | global |
+| CROSS_MODULE | `flatten_narrowed_inherited_fields` | global |
+| CROSS_MODULE | `write_enum_member_tags_as_values` | global |
+| CROSS_MODULE | `warn_enums_admitting_other_values` | global |
+| CROSS_MODULE | `import_removed_reuse_canonicals` | global |
+| CROSS_MODULE | `import_renamed_types` | global |
+| CROSS_MODULE | `import_enum_member_literal_classes` | global |
+| CROSS_MODULE | `apply_generic_base_class` | global |
+| DECIDE | `omit_held_null` | global |
+| DECIDE | `serialize_as_any_for_every_subclass` | global |
+| DECIDE | `merge_msgspec_str_like_union_members` | global |
+| DECIDE | `omit_untaken_union_constraints` | global |
+| DECIDE | `write_unique_items_as_sets` | global |
+| DECIDE | `order_bool_before_float_union_members` | global |
+| DECIDE | `omit_incomplete_model_defaults` | global |
+| RENDER_PREPARATION | `assign_forward_reference_fields` | module |
+| RENDER_PREPARATION | `fix_constructor_field_ordering` | global |
+| RENDER_PREPARATION | `settle_module_unused_models` | global |
+| RENDER_PREPARATION | `unbind_hidden_type_fields` | module |
+| RENDER_PREPARATION | `update_type_aliases` | module |
+| RENDER_PREPARATION | `collect_live_models` | module |
+| RENDER_PREPARATION | `set_validate_default_on_fields` | module |
+| RENDER_PREPARATION | `warn_required_assignments_after_defaults` | module |
+| RENDER_PREPARATION | `keep_string_alias_names_out_of_union_operator` | global |
+| RENDER_PREPARATION | `fix_tag_opt_out_field_ordering` | global |
+| RENDER_PREPARATION | `finalize_rendered_nullability` | global |
+| RENDER_PREPARATION | `collect_all_models` | global |
+| RENDER_PREPARATION | `prepare_type_alias_fields` | global |
+| RENDER_PREPARATION | `finalize_type_alias_users` | global |
+| RENDER_PREPARATION | `decide_nested_model_default_factories` | global |
+| RENDER_PREPARATION | `write_converted_defaults_in_final_types` | global |
+| RENDER_PREPARATION | `build_default_values` | global |
+| RENDER_PREPARATION | `mark_set_item_models_hashable` | global |
+| RENDER_PREPARATION | `apply_decided_import_aliases` | global |
+| RENDER_PREPARATION | `finalize_structured_imports` | global |
+| RENDER_PREPARATION | `finalize_sequence_interface` | global |
+| RENDER_PREPARATION | `order_constructor_fields_by_decided_nested_factories` | global |
+| RENDER_PREPARATION | `freeze_field_render_plans` | global |
+| IMPORTS | `snapshot_model_imports` | global |
+| IMPORTS | `append_model_imports` | global |
+| IMPORTS | `remove_unused_models` | global |
+| IMPORTS | `validate_explicit_field_aliases` | global |
+| IMPORTS | `prepare_schema_runtime_validation_module_code` | global |
+| IMPORTS | `sync_schema_runtime_validation_module_imports` | global |
+| IMPORTS | `merge_runtime_expression_imports` | global |
+| IMPORTS | `remove_unused_imports` | global |
+| IMPORTS | `resolve_module_import_conflicts` | global |
+| IMPORTS | `alias_builtin_shadowing_module_imports` | global |
+| IMPORTS | `alias_builtins_hidden_by_submodules` | global |
+| IMPORTS | `bind_module_field_names` | global |
+| IMPORTS | `change_imported_model_name` | global |
+| IMPORTS | `import_models_of_hidden_submodules` | global |
+| IMPORTS | `name_final_classes_of_additional_properties` | global |
+| IMPORTS | `refresh_sequence_interface_after_renames` | global |
+| IMPORTS | `replan_schema_validators_after_renames` | global |
+| IMPORTS | `decide_config_items` | global |
+| IMPORTS | `remap_import_overrides` | global |
+| IMPORTS | `reject_unavailable_imports` | global |
+| IMPORTS | `record_generated_class_names` | global |
+| IMPORTS | `translate_final_name_keys` | global |
+| IMPORTS | `record_model_placement` | global |
+| IMPORTS | `check_model_inheritance` | global |
+| IMPORTS | `reject_alias_cycles_without_schema` | global |
+| IMPORTS | `reject_lone_surrogates_pydantic_reads` | global |
+| IMPORTS | `warn_about_dropped_constraints` | global |
+| IMPORTS | `warn_about_decimal_defaults` | global |
+| IMPORTS | `warn_about_variant_discriminator_tags` | global |
+| IMPORTS | `warn_about_msgspec_decoding` | global |
+| IMPORTS | `warn_about_unmatched_type_override_keys` | global |
+| IMPORTS | `set_nested_model_default_factory_metadata` | global |
+| IMPORTS | `reject_python_regex_untrusted_input` | global |
+| IMPORTS | `record_pydantic_floor` | global |
+| IMPORTS | `add_root_init_result` | global |
+| RENDER | `render_modules` | global |
+<!-- END AUTO-GENERATED PASS TABLE -->
 
 ### Decision Phase
 
@@ -1065,9 +951,7 @@ hashes by value. `omit_incomplete_model_defaults` (`parser/_incomplete_defaults.
 with the default None and the nullability the parse records for it without the default
 (`DataModelFieldBase.nullable_without_default`, as `--strict-nullable` reads a property with a default as not null),
 so the constructor ordering places it as a field without a default. A decision is a
-`DecisionPass`: a `DecisionSpec` (the name of its `PassDecl` in
-`DECISION_DECLS` of `scripts/pass_decls.py`, a global transform of `DECIDE` that reads and writes `Fact` members only,
-and the issue it fixes), `run(facts, writer)` and, for a decision behind an option, `when(parser)`. When a decision
+`DecisionPass`: a `DecisionSpec` (its name and the issue it fixes), `run(facts, writer)` and, for a decision behind an option, `when(parser)`. When a decision
 runs, `GenerationStore.seal_facts` builds the one `FinalFacts` of the parse: per output module, the models that render
 (unused models, which leave their modules later, are left out), and the keywords the value of a union member takes in
 the output model (`member_keywords`), with the type that holds keywords in place of a plain string member
@@ -1075,23 +959,18 @@ the output model (`member_keywords`), with the type that holds keywords in place
 never the `is_optional` that render preparation writes nor a presentation attribute: heki's
 `decisions-read-final-facts` contracts report a read of a render fact (an attribute or `__dict__` key whose row in
 `scripts/fact_tables.py` holds no `Fact` final at B1; heki reads a key of `extras` as the whole attribute, so a dict
-attribute one of whose keys is a render fact is one as a whole) in the modules of the decisions (`module` of their `PassDecl`), also through the functions they
-call, except inside the decision writer and the members `DECISION_ACCESSORS` lists with what they read, and a read
+attribute one of whose keys is a render fact is one as a whole) in the modules of the decisions (the
+`decision-modules` group of `scripts/heki_contracts/decisions.toml`), also through the functions they call, except inside the decision writer and the members `DECISION_ACCESSORS` lists with what they read, and a read
 of such an attribute on a value heki cannot tie to a class. Every decision writes through `_DecisionWriter`, the
 one writer over the store, which records the models it changes (`DecisionOutcome`); a decision calls only its own
-writes, the methods `writer_methods` of its `PassDecl` names, which heki's `decision-writer:` contracts hold to the
-module of the decision (`module`; the contracts are not built while a declaration lacks either), and only the decision
-phase (`parser/_passes/decide.py`) calls a public method of the writer that no declaration names. A
+writes: heki's `decision-writer:` contracts (`scripts/heki_contracts/decisions.toml`, one per decision module) hold
+each public method of the writer to the module of the decision that writes through it, and `outcome` to the decision
+phase (`parser/_passes/decide.py`). A
 writer never changes a data type node that other fields share: it replaces the node in the one field with a copy
 first.
 
-The decisions run in registry order, which must be the order the order rule computes from their declarations
-(`decision_order`): a decision that reads what another writes runs after it, every other conflicting pair needs an
-`After` edge in the `after` of its declaration (the only explicit edges a decision has), and the registration order
-breaks ties. The finality check runs each inside the
-scope of its declaration, so it holds its writes to the facts it declares ([Fact Finality](#fact-finality)).
-`scripts/check_pass_pipeline.py` checks every registry: unique names that no table pass has, global transforms of
-`DECIDE` that read and write facts only, an issue each, and the order rule, whose order the registry lists.
+The decisions run in registry order. The finality check runs each as a pass of `DECIDE`, before B1, so it may write
+every fact ([Fact Finality](#fact-finality)).
 
 ### Hidden Couplings
 
@@ -1176,64 +1055,50 @@ which is removed from the module that holds it: unused roots of other collapses 
 change presentation or derive from those facts.
 
 The finality check (`tests/checks/finality.py`, `DATAMODEL_CODE_GENERATOR_CHECK_FACT_FINALITY`) checks
-this table and the pass declarations while the generator runs. It is a value check of the test suite: the pull request
+this table while the generator runs. It is a value check of the test suite: the pull request
 shards pass `--skip-value-checks` except the Python 3.14 coverage shards, and runs of `main`, the schedule and manual runs keep
-it on. It keeps a fingerprint per model: the values of the
+it on. It reads what the pipeline tables of `parser/_passes/_tables.py` say of each pass (the phase of its segment,
+whether it runs in a `ForEachModule` body or the per-module hook, the module of the code it runs) and the freeze list
+`tests/checks/freezes.py`, and keeps a fingerprint per model: the values of the
 `fact` rows of `scripts/fact_tables.py` on the model, its fields and the data types of their types and of its bases,
 holding the objects it keys. When a pass ends, it compares the models the pass touched (the models of its module and the
 models they reference, for a module pass; the models that guarded writes and store operations reached; the models the
 pass reported changed with `GenerationStore.note_changed_models` or a field's `invalidate_semantic_caches`) and reports
 a changed row as
 
-- `undeclared` when the pass declares none of the row's facts,
 - `other-module` when a module pass changed a model of another module (whether that module is done is in the report),
-- `frozen` when every declared fact of the row is final at a freeze point the pipeline has passed: B1 (entering
-  `DECIDE`, right after `apply_generic_base_class`) for facts, B2 (entering `IMPORTS`) for the rendered nullability
-  rows and the render facts that `RENDER_FACT_FREEZE_POINTS` freezes there,
-- `after-final` when the phase is later than the row's `final_after`; a decision writes the facts it declares until
-  `DECIDE` ends, whatever the row's `final_after`.
+- `frozen` when the pipeline has passed the row's freeze point (B1, entering `RENDER_PREPARATION`, for every row the
+  freeze list does not name; B2, entering `IMPORTS`, or render, entering `RENDER`, where it says so) and the module of
+  the pass is not one of the row's late writers in the list. Late writers write until render; render writes only the
+  rows that freeze at render, from their writers.
 
 A change that no pass covers is `unattributed`, found at the next comparison of its model: when a pass touches it, when
 the next pass starts (for a guarded write outside every pass), at the start and the end of each module and when the
 pipeline leaves a phase: entering a phase (`GenerationStore.enter_phase`, which includes B1 and B2) compares every
-model. With `DATAMODEL_CODE_GENERATOR_CHECK_FACT_FINALITY_SWEEP` on as well (the test suite on the newest Python), a
-global pass that transforms or repairs compares every model too. A pass that runs in another phase than it declares is `wrong-phase`. At B2 the ordering-input
-check compares the fields of bases that constructor ordering read after the decision phase
-(`get_inherited_constructor_info` of `parser/_passes/_shared.py`), with the facts `fix_constructor_field_ordering` declares as reads, with those
-fields at B2 (`ordering-input`): render preparation of a later module must not change what an earlier module's
-ordering read. `KNOWN_WRITES` in
+model. With `DATAMODEL_CODE_GENERATOR_CHECK_FACT_FINALITY_SWEEP` on as well (the test suite on the newest Python), every
+global pass compares every model too. A pass that runs in another phase than the phase of its segment is `wrong-phase`.
+At B2 the ordering-input check compares the fields of bases that constructor ordering read after the decision phase
+(`get_inherited_constructor_info` of `parser/_passes/_shared.py`), with the facts `ORDERING_READS` of the freeze list
+names, with those fields at B2 (`ordering-input`): render preparation of a later module must not change what an earlier
+module's ordering read. `KNOWN_WRITES` in
 `tests/checks/finality.py` lists the violations of today's pipeline, each with the roadmap item that removes it and a
 witness, the `datamodel-codegen` arguments of one run that makes it; they are reported with `report:<path>` and never
 raise. `python scripts/check_fact_finality.py` (and the test suite) run the witnesses and report the entries
 whose witness no longer makes them, so the list only shrinks. Presentation rows, parser state, module imports and
-computed rows (a property of the model class) are not fingerprinted, and only type aliases hold `TYPE_ALIAS_BODY` in
-their rows. A row is judged by the freeze points of the facts the pass declares, so a pass that declares only
-`IMPORT_ALIASES` (final at render) can change `DataType.type`, `python_type`, `kwargs`, `extras` or
-`enum_member_literals` after B1 without a report, and one that declares only `TYPE_ALIAS_BODY` (final at B2) can
-change a type alias's `data_type` or `data_types` after B1, although `FIELD_TYPES` of those rows is final at B1. That
+computed rows (a property of the model class) are not fingerprinted. That
 a decision of the decision phase reads no render fact is heki's check ([Decision Phase](#decision-phase)), not this
 one's.
 
 The check also seals the graph at the freeze points: once the pipeline has passed B1, each guarded write to an object
 that a fingerprint holds (an attribute assignment of a fact or presentation row, or a mutation of a guarded list such as
 `fields`, `base_classes` or `data_types`) is judged when it is made, inside store operations as well, with the same
-`frozen` rule: the facts the running pass declares among the row's facts, or all of the row's facts outside every pass.
+`frozen` rule; a write outside every pass has no late writer.
 A write that changes no value is not judged, and it covers presentation rows, which no fingerprint holds.
 
-heki checks the declared writes statically as well, for the calls it resolves. `scripts/build_heki_contracts.py`
-builds an effect boundary `pass:<name>` for each pass after L1 and each decision from `scripts/pass_decls.py` and
-`scripts/fact_tables.py`: its scopes are the functions the table step runs (read from `parser/_passes/_tables.py`), or
-the `DecisionPass` of the decision, and it may write the rows of the facts the pass declares that are not frozen at a
-freeze point the pipeline has passed and whose `final_after` is not earlier than its phase; the `pass-glue` boundary (the hooks, the parser
-methods they call, `parser/_pipeline.py`) may write no fact row. A finding means the pass, through the calls heki
-follows, writes another row (`pass:<name>:<row>`), and `scripts/heki_baseline.toml` keeps today's findings that
-`KNOWN_FINDINGS` of the builder lists with what removes each. The boundaries leave `unresolved` at its default: most
-passes reach calls heki resolves to no function (a `getattr` call, a method of a protocol or of an object of unknown
-class, a callable kept in a table or passed as an argument) or writes on an object of unknown class, and a boundary
-says nothing there. A boundary cannot tell a type alias from another model either, so it lets a pass that declares
-`TYPE_ALIAS_BODY` write those rows on every model, and the `when` callables of a `PassSpec`, which the
-runner calls through an attribute, are in no scope. No heki finding therefore does not mean a pass keeps to its
-declaration, and the finality check keeps every rule above.
+heki holds the glue between the passes statically: the `pass-glue` effect boundary of
+`scripts/build_heki_contracts.py` (the hooks of the tables, the parser methods they call, `parser/_pipeline.py` and the
+decision phase) may write no fact row, and `scripts/heki_baseline.toml` keeps today's findings that `KNOWN_FINDINGS`
+of the builder lists with what removes each. What each pass writes, and when, is the finality check's alone.
 
 ### Generation Store
 
@@ -1314,7 +1179,7 @@ attribute, `__dict__` key, dict entry (`extras["kw_only"]`) or cached property, 
 `cache` or `bookkeeping`), the `Fact` and `RenderFact` members a write changes, the store operations allowed to write
 it, the `Phase` whose passes write it last today and its freeze point: the latest freeze point among its facts (every
 `Fact` at B1, every `RenderFact` at its `RENDER_FACT_FREEZE_POINTS` entry), after which nothing may write it once the
-pass pipeline is in place. The finality checks still check each `Fact` at B1 unless a pass declares an exception.
+pass pipeline is in place. The finality checks still check each `Fact` at B1 unless the freeze list `tests/checks/freezes.py` names the row.
 Bookkeeping rows name no fact and no store operation. The module docstring lists the three allowed exceptions to the
 kind rules (plan rows, rendered nullability, the schema-validator plan cache). The module imports only the standard
 library and `typing_extensions` (`scripts/_package_layers.py` classifies it as the `facts` leaf layer,
@@ -1339,10 +1204,11 @@ reference.
 the store mutations (`SITE_EFFECTS`, `NO_SITE_EFFECT`) through `scripts/_source_model.py` and checks the table itself:
 it fails when a row's kind, facts, freeze point or store operations contradict each other, when a model-graph class
 sets an attribute (in any method) without a row, and when an attribute or cached property row names nothing the classes
-declare. A module the source model cannot read is a problem of its own. The `__dict__` keys are heki's: every
-`write-owners` contract reports a write of a key no row names (`unlisted-dict-keys`, `MUT201`, or `MUT205` on a value
-heki cannot tie to a class), the `bookkeeping` contract names the bookkeeping rows, which any function may write, and a
-row whose attribute or key nothing in `src/` has is an error (`unmatched-contract-entries`).
+declare. A module the source model cannot read is a problem of its own. A write of a `__dict__` key no row names, on a
+class a row describes or on a value heki cannot tie to a class, fails a project check of
+`tests/test_build_heki_contracts_script.py`, which reads the writes `heki inspect --project` lists; the `bookkeeping`
+contract names the bookkeeping rows, which any function may write, and a row whose attribute or key nothing in `src/`
+has is heki's error (`unmatched-contract-entries`).
 
 heki's contracts are the one check of this rule: they judge every write site of `src/`, whether a test reaches it or
 not, and report a write through a receiver heki cannot resolve (`MUT205`) instead of passing it. The write guards of
@@ -1426,9 +1292,8 @@ step 3 applies.
 
 Each row of the table above is a record of `scripts/decision_homes.py` (`PLACEMENTS`): its two cells, the facts of
 `scripts/fact_tables.py` it reads and the passes its place puts the decision after. `tests/test_decision_homes.py`
-fails for such a pass that `scripts/pass_decls.py` does not declare, that writes none of the row's facts or that the
-place cell does not name, for a pass the cell names that the record leaves out, and for a fact that is no member of
-`Fact` or `RenderFact`.
+fails for such a pass that no pipeline table runs or that the place cell does not name, for a pass the cell names that
+the record leaves out, and for a fact that is no member of `Fact` or `RenderFact`.
 
 **One home per decision.** A decision that several passes or backends need is one pure function in
 `model/_decisions/` over the immutable facts it reads, passed by keyword (or as a frozen record), or, for a decision
@@ -1616,7 +1481,7 @@ A table that `types.py` reads while it is imported is a top-level leaf instead, 
 | targets: the id of a type use a binding records (`TypeUseId`): the sites a use is located at (its use site, schema and declaration, each in its loaded document), the direction its role reads or sends (`neutral` for a schema's own use), and the neutral value use a schema has of itself, which `schema_uses` binds and the lookups of the extra and helper schemas find by that id | `_target_binding.py:_SchemaUses.use_id` | callers: `_target_binding.py` |
 | what the wire declarations of an operation hold, read alike by the wire plan and both targets: the children of a declaration of one kind, in order (`children_of`: a response's media, headers and links, a body's media, a media's encodings, an encoding's headers), the media of an operation's request body, none without one (`request_media`), and the headers the encodings of that body declare (`encoding_headers`) | `_target_contract.py`: `children_of`, `request_media`, `encoding_headers` | callers: `_client/plan.py` (`Planner._headers`, `Planner.media_list`, `_encoded`, `encoding_header_uses`, `form_uses`, `style_uses`), `_client/target.py`, `_fastapi/plan.py`, `_openapi_wire_plan.py` (`_headers`, `_unnamed`, `media_encodings`); not routed: `_openapi_wire_plan.py` (`operation_uses`, `_content_parameter`), `_client/plan.py` (`Planner.media`): the children a use walk descends into, the content of a content parameter and the encodings of a media that need a header only parts carry |
 | the style a parameter or a form member's encoding writes and whether it explodes (OpenAPI: the Encoding Object's `style` and `explode` follow the Parameter Object's): the style defaults by the location, and an `explode` that is not given is true for the form and cookie styles | `_openapi_wire_plan.py:_style_of` | not routed: `_fastapi/plan.py` (`_planned`), `_client/plan.py` (`_encoded`): whether an encoding's written facts differ from the defaults |
-| which keywords of a schema hold subschemas, the shape of each value (a map of named schemas, a list, one, or one or a list) and the roles each keyword plays (applicator, in place, conditional, child of an array or an object, unmatched, unevaluated, held as a `JsonSchemaObject` field, definitions); a walker that visits another set or order than a role gives keeps it as a named view of the table; the keywords that hold schemas only for references (`DEFINITION_KEYS`) and those whose values are instance data; the subschemas one keyword holds, read by its shape, and the walk over every value of a loaded JSON value (the tool table of a generated client keeps its own copy of the keywords that hold schemas, `_runtime/client/tools.py`: `_NAMING` and `_HOLDING`, as the runtime never imports the generator) | `_json_schema.py`: `SCHEMA_POSITIONS`, `SCHEMA_SHAPES`, `schema_positions`, `DEFINITION_KEYS`, `INSTANCE_DATA_KEYWORDS`, `subschema_entries`, `json_nodes`; views `SCHEMA_MAP_KEYS`, `SCHEMA_VALUE_KEYS`, `COMBINATOR_POSITIONS`, `NAMED_SCHEMA_MAPS`, `MODELED_SCHEMA_MAPS`, `ITEM_POSITIONS`, `NAMESPACE_DEFINITION_KEYS`, `MODEL_VALUE_POSITIONS`, `REF_PRE_PASS_FIELDS`, `REF_PRE_PASS_POSITIONS` | callers: `_client/protocols.py`, `_input_model_transport.py`, `_recommend/_metrics.py`, `_recommend/_signals.py`, `input_model_result.py`, `parser/_all_of_values.py`, `parser/_inherited_schemas.py`, `parser/_intersection.py`, `parser/_schema_documents.py`, `parser/_schema_object.py`, `parser/_schema_reading.py`, `parser/_schema_refs.py`, `parser/_schema_validators.py`, `parser/jsonschema.py`, `parser/xmlschema.py` |
+| which keywords of a schema hold subschemas, the shape of each value (a map of named schemas, a list, one, or one or a list) and the roles each keyword plays (applicator, in place, conditional, child of an array or an object, unmatched, unevaluated, held as a `JsonSchemaObject` field, definitions); a walker that visits another set or order than a role gives keeps it as a named view of the table; the keywords that hold schemas only for references (`DEFINITION_KEYS`) and those whose values are instance data; the subschemas one keyword holds, read by its shape, and the walk over every value of a loaded JSON value (the tool table of a generated client keeps its own copy of the keywords that hold schemas, `_runtime/client/tools.py`: `_NAMING` and `_HOLDING`, as the runtime never imports the generator) | `_json_schema.py`: `SCHEMA_POSITIONS`, `SCHEMA_SHAPES`, `schema_positions`, `DEFINITION_KEYS`, `INSTANCE_DATA_KEYWORDS`, `subschema_entries`, `json_nodes`; views `SCHEMA_MAP_KEYS`, `SCHEMA_VALUE_KEYS`, `COMBINATOR_POSITIONS`, `NAMED_SCHEMA_MAPS`, `MODELED_SCHEMA_MAPS`, `ITEM_POSITIONS`, `NAMESPACE_DEFINITION_KEYS`, `MODEL_VALUE_POSITIONS`, `REF_PRE_PASS_FIELDS`, `REF_PRE_PASS_POSITIONS` | callers: `_client/protocols.py`, `_input_model_transport.py`, `_recommend/_metrics.py`, `_recommend/_signals.py`, `input_model.py`, `input_model_result.py`, `parser/_all_of_values.py`, `parser/_inherited_schemas.py`, `parser/_intersection.py`, `parser/_schema_documents.py`, `parser/_schema_object.py`, `parser/_schema_reading.py`, `parser/_schema_refs.py`, `parser/_schema_validators.py`, `parser/jsonschema.py`, `parser/xmlschema.py` |
 | how a block runs with the generator's own warnings ignored (a retry parse, a recommendation trial, a probe of a type: the run the user sees reports them): the warning filters saved, one category (every warning by default) ignored while the block runs, and the filters restored after it | `_warning_control.py:quiet` | callers: `__main__.py`, `_generation.py`, `_recommend/_trial.py`, `parser/_inherited_schemas.py`, `parser/base.py`, `parser/jsonschema.py` |
 | whether a warning about a schema is shown: once per parse for each key it reports (the schema's location, with the keywords or patterns it names), recorded in that warning's set of the parser once the warning is shown, so a block whose warnings the filters ignore (`quiet`, as the inherited property map and the request/response walk read schemas) leaves the key to the parse that shows it | `_warning_control.py:first_report` | callers: `parser/jsonschema.py` |
 | which frames a warning's `stacklevel` and the caller of `Parser.parse()` skip: the wrappers that `--debug` puts around the functions it traces | `_warning_control.py:is_tracer_frame` | callers: `parser/_pipeline.py` |
@@ -1664,7 +1529,7 @@ A table that `types.py` reads while it is imported is a top-level leaf instead, 
 | which fields of an AsyncAPI 2 channel hold an operation, in order: `publish`, then `subscribe` | `_document_reader.py:CHANNEL_OPERATIONS` | callers: `_asyncapi_connections.py`, `_recommend/_signals.py`, `parser/asyncapi.py` |
 | what a read of nested schemas ends in when it exceeds the Python recursion limit: the error "Schema nesting is too deep to generate", for a document whose schemas nest too deep and for one that holds a schema in itself through a YAML alias | `_document_reader.py:nesting_limit` | callers: `_recommend/__init__.py`, `parser/_passes/settle.py` |
 | which schema a media type object holds, and whether it is its `itemSchema`: the `schema`, else the `itemSchema` of OpenAPI 3.2; a key set to null holds nothing, so `schema: null` reads the `itemSchema` as an absent `schema` does | `parser/openapi.py:OpenAPIParser._pick_media_schema` | callers: `parser/openapi_scope.py` |
-| whether an AsyncAPI value is a Multi Format Schema Object, the wrapper of a schema in its `schema`: a mapping with a `schemaFormat`, or one whose keys other than `x-` extensions and keys that are no string are `schema` alone; an OpenAPI or JSON Schema document has no such wrapper, so a `schema` key there is an unknown keyword | `_document_reader.py:is_multi_format_schema_object` | - |
+| whether an AsyncAPI value is a Multi Format Schema Object, the wrapper of a schema in its `schema`: a mapping with a `schemaFormat`, or one whose keys other than `x-` extensions and keys that are no string are `schema` alone; an OpenAPI or JSON Schema document has no such wrapper, so a `schema` key there is an unknown keyword | `_document_reader.py:_is_multi_format_schema_object` | - |
 | the schema an AsyncAPI Multi Format Schema Object holds and the `schemaFormat` it is read in: its `schema`, in its own `schemaFormat`, else in the one it inherits (a message's, for its payload), so an empty or null `schemaFormat` inherits too | `_document_reader.py:held_schema` | callers: `_asyncapi_connections.py`, `_recommend/_signals.py`, `parser/_schema_documents.py`, `parser/asyncapi.py` |
 | the order an AsyncAPI operation or message and its traits apply in, the strongest last: the traits in their order, then the object, whose own fields win; under AsyncAPI 2, which merges each trait into the object by JSON Merge Patch, the object first, so each trait's fields win (row `legacy-own-headers-win-v2` keeps the message's own headers winning in the models under both versions) | `_document_reader.py:trait_layers` | callers: `_asyncapi_connections.py`, `parser/asyncapi.py` |
 | the media type an AsyncAPI `schemaFormat` or `contentType` names: its text before any `;` parameter, stripped and lowercased, so `application/vnd.apache.avro+json;version=1.9.0` names `application/vnd.apache.avro+json` | `_document_reader.py:schema_format_media_type` | callers: `_asyncapi_connections.py`, `parser/asyncapi.py` |
@@ -1687,24 +1552,25 @@ reads raw facts and hands them to the core; calling the core needs no adapter. E
 of `scripts/decision_homes.py`: its three cells and its homes, the definitions of its core where they are defined, and
 its sites, the defs, classes and modules its adapters cell names. `scripts/build_architecture_docs.py` writes the table
 from those records, and `tests/test_decision_homes.py` fails for a home or site that `src/` does not define and for one
-its cell does not name. heki's contracts (`scripts/build_heki_contracts.py`) report code of the package outside a row's
-home modules and sites that reads a def or class home of the row at run time (an annotation and a name imported only
-under `if TYPE_CHECKING:` read none; a name bound to a home by itself, such as `factory = Home` in a class body, counts
-where it is read by name but not through `self`, `cls` or its class; a class site holds its bases, class attributes and
-methods; and a method, constant, exception class or module home is not checked); today's readers that no row lists are
-in `scripts/heki_baseline.toml`, which may only shrink. The builder homes that L1 states (the parse method each position
-chooses from its dispatch table, the one builder of object maps, the resolver that names models) are records of the same
-file (`BUILDER_HOMES`), each with its passage of this page, which the test checks. heki's contracts report a parse
+its cell does not name. Who may call a home is not a list of today's callers: a home that only its own module calls is
+a private name, which Ruff checks (`SLF001`, `PLC2701`), a home in a private module is kept to its package by the
+import rules of the layers, and the decisions of `model/_decisions/` are imported only by `model`, `parser`, the
+modules of the root package and the client's codec plan (heki's `model-decisions-import`,
+`scripts/heki_contracts/model_decisions.toml`). The builder homes that L1 states (the parse method each position chooses from its dispatch table, the one builder of object
+maps, the resolver that names models) are records of the same file (`BUILDER_HOMES`), each with its passage of this
+page, which the test checks. heki's contracts report a parse
 method a table row holds that is called anywhere but where the tables are built, a table read outside its position's
 builder (its `choose` included) other than by a scope that only asks it for `typed_children`, and a call with an
 output's mark made outside its builder and the parts it hands the output to, each also through a host Protocol that
-declares the member: under `parser/`, a `DataType` (or a subclass) built with `is_dict=True` or `_container_flags` asked
-for the `"dict"` slot, and anywhere, a `Reference` (or a subclass) built by its constructor, `model_construct` or
-`model_validate`. A mark is a call that heki ties to the class or function it names and that binds the parameter to the
-constant (by keyword, by position or through a `**` dict display), and a call of the class also covers its
-`model_construct`, `model_validate` and `model_copy`, a flag dict handed on, merged or chosen by a condition before it
-reaches the call, and `functools.partial`. A flag computed from a variable slot and a call on a receiver heki cannot
-type (an unannotated parameter) are not seen; today's bypasses are in `scripts/heki_baseline.toml`.
+declares the member: anywhere, a `Reference` (or a subclass) built by its constructor, `model_construct` or
+`model_validate`; a call of the class also covers its `model_construct`, `model_validate` and `model_copy`. A call
+on a receiver heki cannot type (an unannotated parameter) is not seen; today's bypasses are in
+`scripts/heki_baseline.toml`. A mark that binds a parameter to a constant, under `parser/` a `DataType` (or a subclass)
+built with `is_dict=True` or `_container_flags` asked for the `"dict"` slot, is a test of
+`tests/test_build_heki_contracts_script.py` (heki has no argument-list target): a call that `heki inspect --project`
+ties to the class or function, or that names the member on any receiver, and binds the parameter to the constant by
+keyword, by position or through a `**` dict display. A flag dict handed on before it reaches the call is not seen;
+today's bypasses are its `BUILDER_MARK_SITES`, which the ratchet counts.
 
 **Legacy rows.** A `legacy-*` row names an exception that keeps the output of an earlier release. Every row that `src/`
 names has one record in `scripts/legacy_rows.py`: what it keeps, what deletes it (`fix`: the issue whose fix does, or

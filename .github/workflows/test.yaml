@@ -279,6 +279,10 @@ jobs:
             name: Client deadlines Python 3.11
             os: ubuntu-24.04
             coverage: true
+          - tox_env: client-httpx2-min-e2e
+            name: Client HTTPX2 minimum HTTP/1.1, HTTP/2 and WebSocket
+            os: ubuntu-24.04
+            coverage: true
     runs-on: ${{ matrix.os }}
     env: &test-http-backends-env
       OS: ${{ matrix.os }}
@@ -1139,7 +1143,7 @@ jobs:
             coverage: false
             os_selection: tests/os_selection.toml
             shard: 1
-            shard_total: 2
+            shard_total: 3
           - tox_env: py315-nocov-parallel
             name: "3.15"
             profile: "windows"
@@ -1147,7 +1151,15 @@ jobs:
             coverage: false
             os_selection: tests/os_selection.toml
             shard: 2
-            shard_total: 2
+            shard_total: 3
+          - tox_env: py315-nocov-parallel
+            name: "3.15"
+            profile: "windows"
+            os: windows-latest
+            coverage: false
+            os_selection: tests/os_selection.toml
+            shard: 3
+            shard_total: 3
           - tox_env: py311-nocov-parallel
             name: "3.11"
             profile: "windows"
@@ -1155,7 +1167,7 @@ jobs:
             coverage: false
             os_selection: tests/os_selection.toml
             shard: 1
-            shard_total: 2
+            shard_total: 3
           - tox_env: py311-nocov-parallel
             name: "3.11"
             profile: "windows"
@@ -1163,7 +1175,15 @@ jobs:
             coverage: false
             os_selection: tests/os_selection.toml
             shard: 2
-            shard_total: 2
+            shard_total: 3
+          - tox_env: py311-nocov-parallel
+            name: "3.11"
+            profile: "windows"
+            os: windows-latest
+            coverage: false
+            os_selection: tests/os_selection.toml
+            shard: 3
+            shard_total: 3
           - tox_env: py315-nocov-parallel
             name: "3.15"
             profile: "macos"
@@ -1187,7 +1207,15 @@ jobs:
             coverage: false
             os_selection: tests/os_selection.toml
             shard: 1
-            shard_total: 1
+            shard_total: 2
+          - tox_env: py311-nocov-parallel
+            name: "3.11"
+            profile: "macos"
+            os: macos-latest
+            coverage: false
+            os_selection: tests/os_selection.toml
+            shard: 2
+            shard_total: 2
     runs-on: ${{ matrix.os }}
     env: *test-shard-env
     steps: *test-shard-steps
