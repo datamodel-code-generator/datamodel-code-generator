@@ -39,6 +39,8 @@ tests = [
   "tests/main/test_dynamic_models.py::test_generated_root_model_aliases",
   "tests/main/test_generation_attempts.py::test_generation_attempt_lifetime",
   "tests/main/openapi/test_main_openapi.py::test_main_openapi_include_paths_match_case_and_slash_on_every_os",
+  # The letter case of --openapi-include-schemas patterns counts on every OS, as that of --openapi-include-paths.
+  "tests/main/openapi/test_main_openapi.py::test_main_openapi_include_schemas_selects",
 ]
 # Written by `python scripts/os_selection.py cover MAP`: the cheapest test functions that run the arcs of the platform
 # functions the rest of the selection leaves unrun.

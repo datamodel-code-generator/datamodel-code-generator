@@ -159,6 +159,17 @@ def test_recommend_options(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -
         ),
         pytest.param("swagger.yaml", ["--input-file-type", "jsonschema"], id="swagger-definitions"),
         pytest.param("operations.yaml", ["--openapi-scopes", "schemas", "paths"], id="paths-scope"),
+        pytest.param("operations.yaml", ["--openapi-include-schemas", "Adoption"], id="included-schemas"),
+        pytest.param(
+            "operations.yaml",
+            ["--openapi-scopes", "api", "--openapi-include-schemas", "Unused"],
+            id="included-schemas-api-scope",
+        ),
+        pytest.param(
+            "include_schemas_components.yaml",
+            ["--openapi-scopes", "api", "--openapi-include-schemas", "Selected"],
+            id="included-schemas-api-components",
+        ),
         pytest.param(
             "operations.yaml",
             [
@@ -313,7 +324,10 @@ def test_recommend_options_for_schemas(
     and a boolean, by a type list or by anyOf members, suggests writing bool before float only for
     ``--target-pydantic-version 2``, which reaches the Pydantic releases whose union serializer dumps such a bool as a
     float. An allOf, anyOf or oneOf of one schema, beside no property, reference or discriminator, is a one-member
-    site, which suggests reading it as its member for a preset that does not set that.
+    site, which suggests reading it as its member for a preset that does not set that. The component schemas
+    ``--openapi-include-schemas`` selects count, with those they and the declarations of the api scope (operations and
+    the parameters, request bodies, responses, headers, path items and callbacks of the components) reference, and no
+    other.
     """
     extra = [] if "--preset" in args else ["--target-python-version", "3.14"]
     _recommend(tmp_path, capsys, ["--input", source, *extra, *args], inputs=_inputs(INPUT_PATH / source))

@@ -1,0 +1,4 @@
+[tool.datamodel-codegen]
+openapi-scopes = ["schemas", "paths"]
+openapi-include-paths = ["*/some_path"]
+openapi-include-schemas = ["AdditionalSchemaNotInPath"]

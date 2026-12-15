@@ -298,10 +298,12 @@ datamodel-codegen --input openapi.yaml --input-file-type openapi --recommend-opt
 - It reads the input once and measures the schema signals without generating models: how the schemas are named and
   nested, and which constraint keywords and formats they use. Keywords beside a `$ref` count where the document's
   version applies them (JSON Schema 2019-09 and later, OpenAPI 3.1 and later, AsyncAPI 3).
-- For OpenAPI, it measures what your `--openapi-scopes` generate: component schemas with the `schemas` scope
-  (otherwise only those the operations reference), and request, response, parameter, webhook, and request body
-  schemas with those scopes, filtered by `--openapi-include-paths`; parameter schemas follow every walked operation. A
-  path item, request body or response that is a local `$ref` (percent-encoded or not) counts as the object it names,
+- For OpenAPI, it measures what your `--openapi-scopes` generate. With the `schemas` or `api` scope that is every
+  component schema; with `--openapi-include-schemas` only the ones it selects, and those they and the operations and
+  declarations of the other scopes reference. With neither scope it is the component schemas that the operations of
+  the selected scopes reference. It also measures request, response, parameter, webhook, and request body schemas with
+  those scopes; `--openapi-include-paths` filters the paths, not the webhooks; parameter schemas follow every walked
+  operation. A path item, request body or response that is a local `$ref` (percent-encoded or not) counts as the object it names,
   once however many operations name it.
   For AsyncAPI, it measures component schemas and the payload and header schemas of messages in components and
   channels, including multi-format schema objects.

@@ -241,6 +241,7 @@ def _baseline_generate(
     openapi_scopes: list[OpenAPIScope] | None = None,
     include_path_parameters: bool = False,
     openapi_include_paths: list[str] | None = None,
+    openapi_include_schemas: list[str] | None = None,
     openapi_include_info_version: bool = False,
     openapi_as_definitions: Sequence[OpenAPIAsDefinitions] = (),
     graphql_scopes: list[GraphQLScope] | None = None,
