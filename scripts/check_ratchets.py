@@ -33,9 +33,7 @@ the area is ``src``, ``tests``, ``scripts`` or ``other``; keys of configuration 
 - ``source-rule:<rule>``: the sites of each rule of `scripts/check_source_rules.py` that runs without a base, as its
   ``--count`` prints them. A rule absolute in the head or in the base revision (read with the base's own rules) fails
   on any site, whatever the base holds. The base-relative rules (``lost-last-caller``) report candidates that need
-  coverage data to decide: a run with ``--base`` prints them and never fails on them. ``source-rule:hash-split``
-  counts the cuts of a string at ``#`` outside the reference home, which heki's ``hash-split`` contract reports: the
-  sites of its baseline entries (`HASH_SPLIT_CONTRACT`).
+  coverage data to decide: a run with ``--base`` prints them and never fails on them.
 - ``private-scope-walk``, in ``scripts`` and ``tests``: a check that reads bindings, scopes, imports or comments with
   ``ast``, ``symtable`` or ``tokenize`` itself instead of through ``scripts/_source_model.py`` (`scope_walk_sites`),
   read by origin with the model; the model and its test are not counted.
@@ -63,7 +61,7 @@ the area is ``src``, ``tests``, ``scripts`` or ``other``; keys of configuration 
   the effect boundaries, the reads of the environment the package runs in, the fact writes of the passes and the facts
   a decision reads, one key per kind of boundary (`BOUNDARY_KINDS`), so that no other key and no other kind budgets a
   site and a rise prints the help of its kind (`boundary_help`);
-  ``source-rule:hash-split`` for the sites of the ``hash-split`` contract; ``allowlist:heki-baseline`` for the rest;
+  ``allowlist:heki-baseline`` for the rest;
   a site of no known kind counts under ``allowlist:heki-baseline:EFF201:unreadable``, and a baseline the summary
   refuses or whose entries name no contract under ``allowlist:heki-baseline:unreadable``, which always fail), and the
   allowlists of the test style and architecture checks (``allowlist:<NAME>:unreadable`` when one is written in a form
@@ -215,12 +213,6 @@ BOUNDARY_KINDS = frozenset({"no-environment-reads", "pass", "pass-glue", "decisi
 prints the message of its boundaries in scripts/heki.toml (`boundary_help`)."""
 
 
-HASH_SPLIT_KEY = "source-rule:hash-split"
-HASH_SPLIT_CONTRACT = "hash-split"
-"""The name of heki's contract of the cuts at ``#`` (scripts/heki_contracts/hash_split.toml), whose baseline sites count
-under ``HASH_SPLIT_KEY`` and whose message is the help of that key."""
-
-
 def heki_boundary_key(rule: str, kind: str) -> str:
     """Return the key of the baseline sites of one rule of `HEKI_OWN_KEY_RULES` and one kind of its boundary."""
     return f"allowlist:heki-baseline:{rule}:{kind}"
@@ -324,7 +316,6 @@ HEKI_RULES = {
     "retry-repeats-effects": "EFF124",
     "unretained-async-task": "EFF107",
     "effect-boundary-violation": "EFF201",
-    "path-boundary-violation": "EFF202",
     "import-cycle": "IMP101",
     "circular-import-failure": "IMP102",
     "development-code-import": "IMP104",
@@ -421,6 +412,7 @@ ALLOWLISTS = (
         }),
     ),
     ("tests/generated_import_closure_allowlist.py", frozenset({"UNBOUND_NAME_VIOLATIONS"})),
+    ("tests/test_build_heki_contracts_script.py", frozenset({"DEEP_WARNINGS", "BUILDER_MARK_SITES"})),
     ("tests/test_checks_are_run.py", frozenset({"UNREACHED"})),
 )
 PLAIN_COMMENT_AREAS = frozenset({"src"})
@@ -1143,12 +1135,12 @@ def _heki_baseline_tally(tally: Tally, root: Path) -> None:
     """Count the sites of heki's baseline as ``heki baseline summary`` counts them, per contract.
 
     The sites of `HEKI_OWN_KEY_RULES` in an effect boundary count under a key per rule and kind of boundary (the kind
-    its contract's name says, `boundary_kind`), so each kind is budgeted on its own (`heki_boundary_key`); those of the
-    ``MUT204`` rule in the `HASH_SPLIT_CONTRACT` under ``HASH_SPLIT_KEY``; the rest under ``allowlist:heki-baseline``.
-    An entry that holds for every contract of its kind (the summary's ``any_contract``, which names none) counts with
-    the rest, or in an effect boundary as a site of no known kind. A baseline the summary refuses, or one with entries
-    that name no contract otherwise (versions before 7), is unreadable, and so is an effect-boundary site of a kind
-    `BOUNDARY_KINDS` does not know: no help could say how to fix it.
+    its contract's name says, `boundary_kind`), so each kind is budgeted on its own (`heki_boundary_key`); the rest
+    under ``allowlist:heki-baseline``. An entry that holds for every contract of its kind (the summary's
+    ``any_contract``, which names none) counts with the rest, or in an effect boundary as a site of no known kind. A
+    baseline the summary refuses, or one with entries that name no contract otherwise (versions before 7), is
+    unreadable, and so is an effect-boundary site of a kind `BOUNDARY_KINDS` does not know: no help could say how to
+    fix it.
     """
     file = root / HEKI_BASELINE
     if not file.is_file():
@@ -1173,11 +1165,9 @@ def _heki_baseline_tally(tally: Tally, root: Path) -> None:
         return
     for kind, name, rule, sites in counted:
         boundary = boundary_kind(name)
-        if kind == "call-owners" and name == HASH_SPLIT_CONTRACT and rule == "MUT204":
-            key, site = HASH_SPLIT_KEY, HEKI_BASELINE
-        elif kind != "effect-boundaries" or rule not in HEKI_OWN_KEY_RULES:
+        if kind != "effect-boundaries" or rule not in HEKI_OWN_KEY_RULES:
             continue
-        elif boundary in BOUNDARY_KINDS:
+        if boundary in BOUNDARY_KINDS:
             key, site = heki_boundary_key(rule, boundary), HEKI_BASELINE
         else:
             key, site = heki_boundary_key(rule, "unreadable"), f"{HEKI_BASELINE} (no boundary kind {boundary!r})"
@@ -1638,10 +1628,6 @@ def _advice(key: str) -> str:
     prefix = heki_boundary_key("EFF201", "")
     if key.startswith(prefix) and (kind := key.removeprefix(prefix)) in BOUNDARY_KINDS:
         return boundary_help(kind)
-    if key == HASH_SPLIT_KEY:
-        message = " ".join(sorted(heki_messages("call-owners", lambda name: name == HASH_SPLIT_CONTRACT)))
-        command = f"heki check --config {HEKI_CONFIG} --baseline {HEKI_BASELINE} src"
-        return f"{message}; `{command}` prints each new site of the hash-split contract."
     return ADVICE.get(key, ADVICE.get(_kind(key), ""))
 
 

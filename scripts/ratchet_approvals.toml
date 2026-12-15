@@ -10,18 +10,11 @@
 # approvals.
 
 [[approved]]
-key = "allowlist:DEEP_WARNINGS"
-head = 10
-pr = 7995
-decision = ["#7995"]
-reason = "heki 0.29.0 drops the deep-warnings contract key; #7995 moves its 10 sites, each with its reason, from heki's configuration into the project test's counted allowlist, so the sites are the ones heki 0.28.0 already listed"
-
-[[approved]]
-key = "allowlist:BUILDER_MARK_SITES"
-head = 11
-pr = 7995
-decision = ["#7995"]
-reason = "heki 0.29.0 drops the argument-list targets that held the builder keyword marks; #7995 moves the 7 sites heki 0.28.0 listed into the project test's counted allowlist and adds the 4 calls that pass a dict on to DataType, which the new handed-on check finds"
+key = "allowlist:heki-baseline"
+head = 414
+pr = 8066
+decision = ["#8064"]
+reason = "#8066 forbids reads of DataModel.base_classes and Reference.source in the target and client modules; the 19 reads there today are baselined, each a site #8064 removes (owner decision, 2026-12-14)"
 
 [[approved]]
 key = "allowlist:heki-baseline"

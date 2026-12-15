@@ -1,0 +1,14 @@
+verdict problems: none
+undeclared questions: none
+references/backend_strings_and_modules: backend_strings_and_modules.py:96: build_backend_by_mapping module='datamodel_code_generator.model.dataclass'
+references/backend_strings_and_modules: backend_strings_and_modules.py:87: inspect_typed_dict_requirements construct='python.typed_dict_closed'
+references/backend_strings_and_modules: backend_strings_and_modules.py:88: inspect_typed_dict_requirements construct='python.typed_dict_not_required'
+references/backend_strings_and_modules: backend_strings_and_modules.py:89: inspect_typed_dict_requirements construct='python.typed_dict_read_only'
+references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:47: warns
+references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:48: warns
+references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:57: warns_later
+references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:51: warns.<locals>.nested
+references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:62: warns_for_each
+references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:72: spreads_a_dict datamodel_code_generator.types.DataType(is_dict=True)
+references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:76: partials_of_the_builder_class datamodel_code_generator.types.DataType(is_dict=True)
+references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py:76: partials_of_the_builder_class datamodel_code_generator.types.DataType(is_dict=True)
