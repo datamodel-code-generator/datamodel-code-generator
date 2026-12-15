@@ -4910,7 +4910,8 @@ _ClassVarRow: TypeAlias = Literal["declared", "no-place"]
 
 * ``declared``: like any other declaration, so one overrides an inherited field of its name.
 * ``no-place``: not at all, as msgspec leaves class variables out of a struct's fields: a field named like an inherited
-  class variable comes after the inherited fields (`parser/_passes/render_prep.py:fix_tag_opt_out_field_ordering`).
+  class variable comes after the inherited fields
+  (`parser/_passes/_constructor_order.py:fix_tag_opt_out_field_ordering`).
 """
 
 

@@ -2637,8 +2637,8 @@ class _AliasStringReads:
     (``RESOLVES_STRING_ANNOTATIONS_FROM_MODULE``) resolves in the namespace of the class whose annotation names the
     alias, where a field bound to that name is found first. The value walker of the aliases (``_alias_quoted_names``,
     row ``first-argument``) reads the names through the aliases of the module; a string of another module's alias is
-    resolved in the module of the class, which the hint decides (``render_prep._hint_alias_values``). A name read that
-    way that the class holds from a base is the base's field's (``base_reads``), a base of another module where
+    resolved in the module of the class, which the hint decides (``_backend_config._hint_alias_values``). A name read
+    that way that the class holds from a base is the base's field's (``base_reads``), a base of another module where
     ``bases_in_other_modules`` says so. The names a class holds from its bases are those the releases the target is
     tested on bind (``DataModel._inherited_attribute_bindings``): the inherited defaults that only Pydantic 2.0 sets
     (``pydantic.dataclass_body_namespace``), below the tested floor of target ``2``, do not count.

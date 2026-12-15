@@ -130,7 +130,7 @@ class _LogicalDefault(PythonRuntimeExpression):
     """A default a schema converter read as a logical value: the expression that builds it, its text and physical value.
 
     The converter cannot know the type a field is written as: the output's mappings and ``--type-overrides`` decide
-    it later (``render_prep.write_converted_defaults_in_final_types``), which writes the first of the logical object,
+    it later (``_defaults.write_converted_defaults_in_final_types``), which writes the first of the logical object,
     the text and the physical value the schema encodes it as (an Avro ``int``, ``long``, ``bytes`` or ``fixed``
     value; None for XML Schema, which has none) that a member of the field's type takes. ``kind`` names the logical
     class: ``date``, ``time``, ``datetime``, ``timedelta`` or ``decimal``.
@@ -164,7 +164,7 @@ class _UnrepresentableDefault:
 
     An Avro ``timestamp-nanos`` below microsecond precision, a temporal value outside Python's range, a decimal over its
     precision or a duration with months or days: a field with a member of its type that takes the ``physical`` value
-    gets it (``render_prep.write_converted_defaults_in_final_types``); any other raises ``error``, the error the
+    gets it (``_defaults.write_converted_defaults_in_final_types``); any other raises ``error``, the error the
     conversion met.
     """
 

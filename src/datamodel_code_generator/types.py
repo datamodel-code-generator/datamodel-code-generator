@@ -701,7 +701,7 @@ def _groups_members(data_type: DataType) -> bool:
     """Return whether the type groups its members and writes nothing else, by the facts final at B1.
 
     The decision of ``parser/_union_member_order.py`` spreads such a member of a union; render preparation spreads it
-    when it is no forward reference either (``render_prep._only_groups_members``).
+    when it is no forward reference either (``_type_aliases._only_groups_members``).
     """
     return (
         bool(data_type.data_types)
