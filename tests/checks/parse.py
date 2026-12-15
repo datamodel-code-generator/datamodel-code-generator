@@ -4,7 +4,8 @@ The run of the whole pipeline (``PIPELINE``) of a parse reads the modes of its c
 on, opens the finality check of ``finality.py`` (``PARSE_CHECKS``). When the pipeline enters ``PARSED``, the checks of
 L1 run and the finality check arms; when the modules are final (``FINALIZE_SEGMENTS``), the model graph check compares
 the models they write with the emitted ones; from B2 on (``render_ready``), every fact and render plan of the parse is
-final. Every pass and decision runs inside the finality scope of its declaration, and every output module inside its
+final. Every pass and decision runs inside the finality scope of what the pipeline tables say of it (``Pass``: the
+phase of its segment, whether it runs per output module, the module of its code), and every output module inside its
 module checkpoint, as the pass trace (``trace.py``) records them. ``Parser.parse`` itself stays unwrapped: it remembers
 the frame that called it, which warnings name.
 """
@@ -14,13 +15,16 @@ from __future__ import annotations
 from contextvars import ContextVar
 from dataclasses import replace
 from functools import wraps
+from inspect import getclosurevars
+from types import FunctionType, ModuleType
 from typing import TYPE_CHECKING, Any, Final
 
-from scripts.pass_decls import BOUNDARY_BEFORE, DECISION_DECLS, HOOK_BODIES, PASS_DECLS, Boundary
+from datamodel_code_generator.parser._facts import Phase
 from tests.checks.areas import MODES, Area, read_modes
 from tests.checks.finality import (
     NO_SCOPE,
     PARSE_CHECKS,
+    Pass,
     parse_checks,
 )
 from tests.checks.model_graph import check_emitted_models, check_model_owners
@@ -38,13 +42,20 @@ if TYPE_CHECKING:
 _IN_MODULE: Final[ContextVar[bool]] = ContextVar("in_module", default=False)
 """Whether the parse that runs processes an output module now: an override that calls its base processes it once."""
 _PARSED_STEPS: Final[set[int]] = set()
-"""The ids of the steps of the segments that enter ``PARSED`` (``BOUNDARY_BEFORE``)."""
+"""The ids of the steps of the segments that enter ``SETTLE``: L1 is over there (``PARSED``)."""
 _RENDER_READY_STEPS: Final[set[int]] = set()
-"""The ids of the steps of the segments that enter B2 (``Boundary.RENDER_READY`` in ``BOUNDARY_BEFORE``)."""
+"""The ids of the steps of the segments that enter ``IMPORTS``: render preparation is over there (B2)."""
+_SEGMENT_PHASES: Final[dict[int, Phase]] = {}
+"""The phase of each segment of the pipeline tables, by the id of its steps."""
+_MODULE_BODIES: Final[set[int]] = set()
+"""The ids of the bodies of the ``ForEachModule`` steps of the pipeline tables."""
 _PAST_RENDER_READY: Final[ContextVar[bool]] = ContextVar("past_render_ready", default=False)
 """Whether the parse that runs has entered B2."""
-_DECLS: Final = {decl.name: decl for decl in PASS_DECLS}
-"""The declaration of each table pass, by the name of its ``PassSpec``."""
+_SEGMENT_PHASE: Final[ContextVar[Phase | None]] = ContextVar("segment_phase", default=None)
+"""The phase of the segment whose steps run now."""
+_PER_MODULE: Final[ContextVar[bool]] = ContextVar("per_module", default=False)
+"""Whether the steps that run now are the body of a ``ForEachModule``, run for one output module."""
+_PACKAGE_PREFIX: Final = "datamodel_code_generator."
 _HOOKS: Final = ("_process_single_module",)
 """The parser methods wrapped on the class that defines them in the running parser's MRO (``seams.py`` rule 2)."""
 
@@ -65,21 +76,51 @@ def _traced(name: str) -> None:
         trace.append(name)
 
 
-def _segment_boundaries(steps: Iterable[Any]) -> None:
+def _index_tables() -> None:
+    """Index the segments and module bodies of every table of ``parser/_passes/_tables.py``, the hook bodies too."""
     from datamodel_code_generator.parser._passes import _tables
-    from datamodel_code_generator.parser._pipeline import ForEachModule, HookCall, Segment
+
+    for table in vars(_tables).values():
+        if isinstance(table, tuple) and table and all(hasattr(step, "execute") for step in table):
+            _index_steps(table)
+
+
+def _index_steps(steps: Iterable[Any]) -> None:
+    from datamodel_code_generator.parser._pipeline import ForEachModule, Segment
 
     for step in steps:
         if isinstance(step, Segment):
-            if (boundary := BOUNDARY_BEFORE.get(step.name)) is Boundary.PARSED:
+            _SEGMENT_PHASES[id(step.steps)] = step.phase
+            if step.enters_phase and step.phase is Phase.SETTLE:
                 _PARSED_STEPS.add(id(step.steps))
-            elif boundary is Boundary.RENDER_READY:
+            elif step.enters_phase and step.phase is Phase.IMPORTS:
                 _RENDER_READY_STEPS.add(id(step.steps))
-            _segment_boundaries(step.steps)
+            _index_steps(step.steps)
         elif isinstance(step, ForEachModule):
-            _segment_boundaries(step.body)
-        elif isinstance(step, HookCall):
-            _segment_boundaries(getattr(_tables, HOOK_BODIES[step.name]))
+            _MODULE_BODIES.add(id(step.body))
+            _index_steps(step.body)
+
+
+def _code_module(run: FunctionType, parser: object) -> str:
+    """Return the module of the code a pass or decision runs, below the package.
+
+    That is the module whose function ``late`` looks up (the only closure of the tables), the module of a function,
+    and for a lambda of the tables the first package module, function or parser method it names.
+    """
+    module = getclosurevars(run).nonlocals.get("module", run.__module__) if run.__closure__ else run.__module__
+    if run.__name__ == "<lambda>":
+        named = (run.__globals__.get(name) or getattr(type(parser), name, None) for name in run.__code__.co_names)
+        found = (
+            value.__name__ if isinstance(value, ModuleType) else getattr(value, "__module__", None) or ""
+            for value in named
+        )
+        module = next((name for name in found if name.startswith(_PACKAGE_PREFIX)), module)
+    return module.removeprefix(_PACKAGE_PREFIX)
+
+
+def _pass(name: str, module: str) -> Pass:
+    """Return the pass ``name`` running now, with the phase of its segment and whether it runs for one module."""
+    return Pass(name, module, _SEGMENT_PHASE.get(), per_module=_PER_MODULE.get() or _IN_MODULE.get())
 
 
 def _models(_parser: object, models: Sequence[Any]) -> Sequence[Any]:
@@ -213,7 +254,13 @@ def run_steps(original: Callable[..., None]) -> Callable[..., None]:
             _enter_parsed(parser)
         if id(steps) in _RENDER_READY_STEPS:
             _PAST_RENDER_READY.set(True)
-        return original(self, steps, parser, state)
+        phase = _SEGMENT_PHASE.set(_SEGMENT_PHASES.get(id(steps), _SEGMENT_PHASE.get()))
+        per_module = _PER_MODULE.set(id(steps) in _MODULE_BODIES or _PER_MODULE.get())
+        try:
+            return original(self, steps, parser, state)
+        finally:
+            _PER_MODULE.reset(per_module)
+            _SEGMENT_PHASE.reset(phase)
 
     return run_steps
 
@@ -224,15 +271,18 @@ def _run_pipeline(original: Callable[..., None], runner: Any, steps: Any, parser
     While ``FACT_FINALITY`` is on, the pipeline runs inside the state of the finality check of the parse.
     """
     if not _PARSED_STEPS:
-        _segment_boundaries(steps)
+        _index_tables()
     _wrap_hooks(type(parser))
     modes = read_modes()
     token, module, ready = MODES.set(modes), _IN_MODULE.set(False), _PAST_RENDER_READY.set(False)
+    phase, per_module = _SEGMENT_PHASE.set(None), _PER_MODULE.set(False)
     try:
         start_naming(parser)
         with NO_SCOPE if (finality := modes.get(Area.FACT_FINALITY)) is None else _checks(finality):
             return original(runner, steps, parser, state)
     finally:
+        _PER_MODULE.reset(per_module)
+        _SEGMENT_PHASE.reset(phase)
         _PAST_RENDER_READY.reset(ready)
         _IN_MODULE.reset(module)
         MODES.reset(token)
@@ -244,7 +294,7 @@ def _checks(mode: Mode) -> AbstractContextManager[None]:
 
 
 def run_pass(original: Callable[..., None]) -> Callable[..., None]:
-    """Wrap ``Runner.run_pass``: a pass that runs is traced and runs inside the finality scope of its declaration.
+    """Wrap ``Runner.run_pass``: a pass that runs is traced and runs inside the finality scope of its ``Pass``.
 
     ``when`` is evaluated by the original: the pass it runs is the instrumented one, which the checks of a parse make
     once for each pass spec (``ParseChecks.passes``).
@@ -259,11 +309,12 @@ def run_pass(original: Callable[..., None]) -> Callable[..., None]:
         if (known := passes.get(id(spec))) is not None and known[0] is spec:
             return original(self, known[1], parser, state)
         run, checked_models = spec.run, CHECKED_MODELS.get(spec.name)
+        module = _code_module(run, parser)
 
         def instrumented(parser: object, state: object) -> None:
             models = None if checks is None or checked_models is None else checked_models(parser, state)
             _traced(spec.name)
-            with NO_SCOPE if checks is None else checks.fact_pass(_DECLS[spec.name], models):
+            with NO_SCOPE if checks is None else checks.fact_pass(_pass(spec.name, module), models):
                 run(parser, state)
 
         passes[id(spec)] = (spec, scoped := replace(spec, run=instrumented))
@@ -273,17 +324,14 @@ def run_pass(original: Callable[..., None]) -> Callable[..., None]:
 
 
 def run_decision(original: Callable[..., None]) -> Callable[..., None]:
-    """Wrap ``Runner.run_decision``: a decision is traced and runs inside the finality scope of its declaration.
-
-    The declaration is the entry of ``DECISION_DECLS`` that the decision names.
-    """
+    """Wrap ``Runner.run_decision``: a decision is traced and runs inside the finality scope of its ``Pass``."""
 
     @wraps(original)
     def run_decision(self: Any, decision: Any, facts: object, writer: object) -> None:
         name = decision.spec["name"]
         _traced(name)
         checks = PARSE_CHECKS.get()
-        with NO_SCOPE if checks is None else checks.fact_pass(DECISION_DECLS[name], None):
+        with NO_SCOPE if checks is None else checks.fact_pass(_pass(name, _code_module(decision.run, None)), None):
             return original(self, decision, facts, writer)
 
     return run_decision
