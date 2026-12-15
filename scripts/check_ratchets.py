@@ -1145,8 +1145,10 @@ def _heki_baseline_tally(tally: Tally, root: Path) -> None:
     The sites of `HEKI_OWN_KEY_RULES` in an effect boundary count under a key per rule and kind of boundary (the kind
     its contract's name says, `boundary_kind`), so each kind is budgeted on its own (`heki_boundary_key`); those of the
     ``MUT204`` rule in the `HASH_SPLIT_CONTRACT` under ``HASH_SPLIT_KEY``; the rest under ``allowlist:heki-baseline``.
-    A baseline the summary refuses, or one with entries that name no contract (versions before 7), is unreadable, and
-    so is an effect-boundary site of a kind `BOUNDARY_KINDS` does not know: no help could say how to fix it.
+    An entry that holds for every contract of its kind (the summary's ``any_contract``, which names none) counts with
+    the rest, or in an effect boundary as a site of no known kind. A baseline the summary refuses, or one with entries
+    that name no contract otherwise (versions before 7), is unreadable, and so is an effect-boundary site of a kind
+    `BOUNDARY_KINDS` does not know: no help could say how to fix it.
     """
     file = root / HEKI_BASELINE
     if not file.is_file():
@@ -1157,7 +1159,12 @@ def _heki_baseline_tally(tally: Tally, root: Path) -> None:
         document = json.loads(summary.stdout) if summary.returncode == 0 else {}
         rest = document["total"]["sites"]
         counted = [
-            (contract["kind"], contract["name"], rule["rule_code"], rule["sites"])
+            (
+                contract["kind"],
+                "" if contract.get("any_contract") else contract["name"],
+                rule["rule_code"],
+                rule["sites"],
+            )
             for contract in document["contracts"]
             for rule in contract["rules"]
         ]
