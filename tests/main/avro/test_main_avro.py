@@ -1800,3 +1800,20 @@ def test_main_avro_record_default_with_a_key_the_record_does_not_declare(tmp_pat
         input_file_type="avro",
         extra_args=["--target-python-version", "3.10", "--disable-timestamp", "--formatters", "builtin"],
     )
+
+
+def test_main_avro_nested_record_default_runtime_imports(output_file: Path) -> None:
+    """Import the module of a record default two records deep with a date at the bottom (#8084)."""
+    run_main_and_assert(
+        input_path=AVRO_DATA_PATH / "nested_record_default_runtime_imports.avsc",
+        output_path=output_file,
+        input_file_type="avro",
+        extra_args=[
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--formatters",
+            "builtin",
+            "--disable-timestamp",
+        ],
+        force_exec_validation=True,
+    )

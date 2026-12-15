@@ -1,0 +1,26 @@
+{
+  "type": "record",
+  "name": "Root",
+  "fields": [
+    {
+      "name": "outer",
+      "type": {
+        "type": "record",
+        "name": "Outer",
+        "fields": [
+          {
+            "name": "inner",
+            "type": {
+              "type": "record",
+              "name": "Inner",
+              "fields": [
+                {"name": "d", "type": {"type": "int", "logicalType": "date"}}
+              ]
+            }
+          }
+        ]
+      },
+      "default": {"inner": {"d": 18000}}
+    }
+  ]
+}

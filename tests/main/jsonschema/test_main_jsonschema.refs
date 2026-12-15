@@ -7916,6 +7916,10 @@ custom-template-union-operator-PythonVersion.PY_315	main/jsonschema/main_jsonsch
 	main/jsonschema/main_jsonschema/nested_defs_namespace_ref.py
 [test_main_jsonschema_nested_id_ref_with_query]
 	main/jsonschema/main_jsonschema/nested_id_ref_with_query.py
+[test_main_jsonschema_nested_object_default_runtime_imports]
+list_of_objects_in_object	main/jsonschema/main_jsonschema/nested_object_default_runtime_imports[list_of_objects_in_object].py
+object_in_object	main/jsonschema/main_jsonschema/nested_object_default_runtime_imports[object_in_object].py
+sibling_objects	main/jsonschema/main_jsonschema/nested_object_default_runtime_imports[sibling_objects].py
 [test_main_jsonschema_nested_skip]
 	main/jsonschema/main_jsonschema/nested_skip/
 [test_main_jsonschema_no_empty_collapsed_external_model]

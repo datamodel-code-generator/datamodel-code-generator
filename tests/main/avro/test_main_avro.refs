@@ -360,6 +360,8 @@ per-document	main/avro/main_avro/named_type_field_defaults[per-document].py	= ma
 [test_main_avro_namespace_collisions]
 	main/avro/main_avro/namespace_collisions.py
 	main/avro/main_avro/namespace_collisions.py	@python>=3.14	= main/avro/main_avro/namespace_collisions@python-ge-3.14.py
+[test_main_avro_nested_record_default_runtime_imports]
+	main/avro/main_avro/nested_record_default_runtime_imports.py
 [test_main_avro_official_c_schema_pass_corpus]
 array	main/avro/main_avro/official_c_schema_pass_corpus[array].py
 array	main/avro/main_avro/official_c_schema_pass_corpus[array].py	@python>=3.14	= main/avro/main_avro/official_c_schema_pass_corpus[array]@python-ge-3.14.py
