@@ -1331,10 +1331,23 @@ def fingerprint(value: object) -> object:  # ruff: ignore[too-many-return-statem
     return [type(value).__name__, repr(value)]
 
 
+def module_classes(module: types.ModuleType) -> dict[str, type]:
+    """Return the classes a module's code binds at top level, by name.
+
+    pydantic stores a parametrized generic such as `RootModel[Pet]` in the namespace of the module that subscripts it,
+    under its bracketed name and with that module as `__module__`; code binds identifiers only, so those are left out.
+    """
+    return {
+        name: value
+        for name, value in vars(module).items()
+        if isinstance(value, type) and value.__module__ == module.__name__ and name.isidentifier()
+    }
+
+
 def _payload_type(module: types.ModuleType) -> type:
     if PAYLOAD_CLASS_NAME in module.__dict__:
         return module.__dict__[PAYLOAD_CLASS_NAME]
-    generated = [v for v in module.__dict__.values() if isinstance(v, type) and v.__module__ == module.__name__]
+    generated = list(module_classes(module).values())
     if len(generated) == 1:
         return generated[0]
     msg = f"{len(generated)} generated types instead of {PAYLOAD_CLASS_NAME}"
@@ -1422,8 +1435,8 @@ def model_types(path: Path) -> dict[str, type]:
     return {
         f"{module.__name__}:{name}": value
         for module in modules
-        for name, value in vars(module).items()
-        if isinstance(value, type) and value.__module__ == module.__name__ and not name.startswith("_")
+        for name, value in module_classes(module).items()
+        if not name.startswith("_")
     }
 
 
