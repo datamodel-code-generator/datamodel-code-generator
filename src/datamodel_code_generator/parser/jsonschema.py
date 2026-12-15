@@ -568,7 +568,7 @@ def _update_false_schema_refs(
 def _is_counted_map(item: JsonSchemaObject) -> bool:
     """Return whether a schema is a map whose property counts the type alias of a nested site holds.
 
-    An object or a ``propertyNames`` schema that no array type joins; ``_has_effective_constraints`` gives the counts
+    An object or a ``propertyNames`` schema that no array type joins; ``has_effective_constraints`` gives the counts
     and leaves out one with properties, pattern properties or required names, which a model or a union of maps types.
     """
     return (item.is_object or item.propertyNames is not None) and not item.is_array
@@ -6672,7 +6672,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
 
         Without --field-constraints, under which a nested array writes them on a root model of its own, an output that
         writes constraints in ``Annotated`` (``supports_internal_annotated_constraints``) gives the array the
-        ``Annotated`` form a member of a type list takes, where it declares item counts (``_has_effective_constraints``)
+        ``Annotated`` form a member of a type list takes, where it declares item counts (``has_effective_constraints``)
         that its type does not fix itself, as a fixed-length tuple does, and no type list or enum its own build writes.
         A map of no properties (``additionalProperties`` or ``propertyNames``) takes the form for its property counts
         alike, which no output writes elsewhere at such a site, also under --field-constraints.
@@ -8214,7 +8214,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         return enum_type
 
     def parse_enum_as_literal(self, obj: JsonSchemaObject) -> DataType:
-        """Parse enum values as a Literal type, of those that meet the constraints beside them (``_enum_literal``)."""
+        """Parse enum values as a Literal type, of those that meet the constraints beside them (``enum_literal``)."""
         return _value_keywords.enum_literal(self, obj)
 
     def _literal_values_type(self, values: list[Any]) -> DataType:
