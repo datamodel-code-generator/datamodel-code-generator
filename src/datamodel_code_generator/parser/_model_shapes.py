@@ -239,11 +239,6 @@ class _ReferenceLike(Protocol):
     """The parts of a reference that the keys read."""
 
     @property
-    def path(self) -> str:
-        """The path that identifies the reference."""
-        raise NotImplementedError
-
-    @property
     def short_name(self) -> str:
         """The name type hints render for the reference."""
         raise NotImplementedError

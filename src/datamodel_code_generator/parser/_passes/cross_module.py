@@ -128,10 +128,6 @@ class CrossModuleHost(ReimportHost, GenerationStoreHost, Protocol):
     def keep_bases_beside_generic_base_class(self) -> bool:
         """Whether a model keeps the classes it is configured to inherit beside the generated base class."""
 
-    @property
-    def use_generic_base_class(self) -> bool:
-        """Whether the models share a generated base class."""
-
     def _root_model_form(self, model: DataModel) -> RootModelForm | None:
         """Return how a model is a root model, in the configured representation or as a root model class, if it is."""
 

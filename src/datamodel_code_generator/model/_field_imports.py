@@ -213,42 +213,6 @@ class _DataTypeView(Protocol):  # noqa: PLR0904
         """Whether the type is a function call."""
 
     @property
-    def is_dict(self) -> bool:
-        """Whether the type is a dict."""
-
-    @property
-    def is_list(self) -> bool:
-        """Whether the type is a list."""
-
-    @property
-    def is_set(self) -> bool:
-        """Whether the type is a set."""
-
-    @property
-    def is_frozen_set(self) -> bool:
-        """Whether the type is a frozen set."""
-
-    @property
-    def is_mapping(self) -> bool:
-        """Whether the type is a mapping."""
-
-    @property
-    def is_sequence(self) -> bool:
-        """Whether the type is a sequence."""
-
-    @property
-    def is_tuple(self) -> bool:
-        """Whether the type is a tuple."""
-
-    @property
-    def given_container(self) -> str | None:
-        """The container class an ``x-python-type`` gives the type, which it is written as."""
-
-    @property
-    def tuple_item_count(self) -> int | None:
-        """The number of items of a fixed-length tuple."""
-
-    @property
     def strict(self) -> bool:
         """Whether the type is strict."""
 
