@@ -1016,9 +1016,6 @@ class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
             self, needs_annotated=needs_annotated, data_type=data_type or self._hint_data_type()
         )
 
-    def _collect_field_imports_without_type_hint(self, *, data_type: DataType) -> tuple[Import, ...]:
-        return _field_imports.collect_field_imports_without_type_hint(self, data_type=data_type)
-
     def _import_state_data_type(self) -> DataType | None:
         """Return the data type ``imports`` collects from, or None when it collects without a type hint."""
         return _field_imports.import_state_data_type(self)
@@ -1040,7 +1037,7 @@ class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
     def _write_own_pre_render_nullability(self) -> None:
         """Write the pre-render nullability of the field's own type when its hint renders that type."""
         if self._hint_renders_own_type():
-            self._write_pre_render_nullability(self.data_type)
+            _field_imports.write_pre_render_nullability(self, self.data_type)
 
     def _hint_renders_own_type(self) -> bool:  # noqa: PLR6301
         """Return whether the type hint renders the field's own data type rather than a copy of it."""
@@ -1048,10 +1045,6 @@ class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
 
     def _import_state_target(self, *, needs_annotated: bool, data_type: DataType) -> DataType | None:
         return _field_imports.import_state_target(self, needs_annotated=needs_annotated, data_type=data_type)
-
-    def _write_pre_render_nullability(self, data_type: DataType) -> None:
-        """Write the None of the nullable models the type names and of bare None union members, as L3 imports did."""
-        _field_imports.write_pre_render_nullability(self, data_type)
 
     @staticmethod
     def _import_key(import_: Import | None) -> tuple[str, str | None, str | None, str | None] | None:
@@ -1061,48 +1054,13 @@ class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
     def _reference_source_import_key(reference: Reference | None) -> tuple[bool, bool] | None:
         return _field_imports.reference_source_import_key(reference)
 
-    def _can_collect_imports_without_type_hint(
-        self,
-        *,
-        needs_annotated: bool,
-        data_type: DataType | None = None,
-    ) -> bool:
-        return _field_imports.can_collect_imports_without_type_hint(
-            self, needs_annotated=needs_annotated, data_type=data_type
-        )
-
     @staticmethod
     def _has_explicit_typing_import_requirements(data_type: DataType) -> bool:
         return _field_imports.has_explicit_typing_import_requirements(data_type)
 
-    def _typing_import_requirements(
-        self,
-        *,
-        needs_annotated: bool,
-        data_type: DataType | None = None,
-    ) -> _TypingImportNames:
-        return _field_imports.typing_import_requirements(self, needs_annotated=needs_annotated, data_type=data_type)
-
-    def _add_typing_import_names(self, data_type: DataType, names: _TypingImportNames) -> None:
-        """Add the typing imports the hint of ``data_type`` needs to ``names``."""
-        _field_imports.add_typing_import_names(self, data_type, names)
-
-    def _add_union_typing_import_names(self, data_type: DataType, names: _TypingImportNames) -> None:
-        """Add the typing imports a union needs; one whose members all write nothing or None renders ``Any``."""
-        _field_imports.add_union_typing_import_names(self, data_type, names)
-
     @staticmethod
     def _add_explicit_typing_import_names(data_type: DataType, names: _TypingImportNames) -> None:
         _field_imports.add_explicit_typing_import_names(data_type, names)
-
-    def _data_type_needs_optional_import(self, data_type: DataType) -> bool:
-        return _field_imports.data_type_needs_optional_import(self, data_type)
-
-    def _needs_field_optional_import_from_structure(self, *, data_type: DataType | None = None) -> bool:
-        return _field_imports.needs_field_optional_import_from_structure(self, data_type=data_type)
-
-    def _data_type_renders_importable_hint(self, data_type: DataType) -> bool:
-        return _field_imports.data_type_renders_importable_hint(self, data_type)
 
     @classmethod
     def _data_type_writes_hint(cls, data_type: DataType) -> bool:
@@ -1118,30 +1076,8 @@ class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
     def _data_type_has_renderable_structure(data_type: DataType) -> bool:
         return _field_imports.data_type_has_renderable_structure(data_type)
 
-    def _admits_none(self) -> bool:
-        """Return whether the field's annotation admits None, from the facts final at B1 and without rendering it."""
-        return _field_imports.field_admits_none(self)
-
     def _data_type_renders_none(self, data_type: DataType) -> bool:  # noqa: PLR6301
         return data_type._renders_none  # noqa: SLF001
-
-    def _data_type_import_key(self, data_type: DataType) -> tuple[Any, ...]:
-        return _field_imports.data_type_import_key(self, data_type)
-
-    def _can_skip_data_type_imports(self, *, data_type: DataType | None = None) -> bool:
-        """Return whether the simple DataType cannot contribute imports."""
-        return _field_imports.can_skip_data_type_imports(self, data_type=data_type)
-
-    def _needs_optional_import_without_type_hint(self, *, data_type: DataType | None = None) -> bool:
-        """Return whether the field-level nullable wrapper needs typing.Optional.
-
-        No hint is rendered here, so the None of a nullable model that the type names is not written yet.
-        """
-        return _field_imports.needs_optional_import_without_type_hint(self, data_type=data_type)
-
-    def _has_renderable_data_type_without_type_hint(self, *, data_type: DataType | None = None) -> bool:
-        """Return whether this simple DataType renders to something other than None."""
-        return _field_imports.has_renderable_data_type_without_type_hint(self, data_type=data_type)
 
     @property
     def docstring(self) -> str | None:
@@ -3249,7 +3185,7 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
         """
         for field in self.fields:
             if (data_type := field._import_state_data_type()) is not None:  # noqa: SLF001
-                field._write_pre_render_nullability(data_type)  # noqa: SLF001
+                _field_imports.write_pre_render_nullability(field, data_type)
 
     def _render_dedup_key(self, class_name: str | None) -> tuple[Any, ...]:
         """Render the hashable deduplication key for a class name without caching it.
@@ -3898,7 +3834,11 @@ class DataModel(TemplateBase, Nullable, ABC):  # noqa: PLR0904
 
         A type that names it restates no None under ``--omit-redundant-reference-null``.
         """
-        return (self.IS_ROOT_MODEL or self.IS_ALIAS) and len(fields := self.fields) == 1 and fields[0]._admits_none()  # noqa: SLF001
+        return (
+            (self.IS_ROOT_MODEL or self.IS_ALIAS)
+            and len(fields := self.fields) == 1
+            and _field_imports.field_admits_none(fields[0])
+        )
 
     @property
     def form(self) -> ModelForm:

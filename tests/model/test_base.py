@@ -2981,50 +2981,6 @@ def test_data_field() -> None:
 
 
 @pytest.mark.parametrize(
-    "data_type",
-    [
-        DataType(data_types=[DataType(type="str")]),
-        DataType(is_dict=True, dict_key=DataType(type="str")),
-        DataType(literals=["value"]),
-        DataType(enum_member_literals=[("EnumModel", "VALUE")]),
-        DataType(type=ANY, is_optional=True),
-    ],
-)
-def test_field_import_fast_path_skips_complex_data_types(data_type: DataType) -> None:
-    """Test that complex DataTypes keep the side-effect-preserving import path."""
-    field = DataModelFieldBase(name="a", data_type=data_type, required=True)
-
-    assert field._can_collect_imports_without_type_hint(needs_annotated=False) is False
-
-
-def test_field_import_fast_path_skips_annotated_fields() -> None:
-    """Test that annotated fields keep the rendered type-hint import path."""
-    field = DataModelFieldBase(name="a", data_type=DataType(type="str"), required=True)
-
-    assert field._can_collect_imports_without_type_hint(needs_annotated=True) is False
-
-
-def test_field_import_fast_path_skips_forward_reference_parent() -> None:
-    """Test fields in forward-reference models keep rendered type-hint import detection."""
-    field = DataModelFieldBase(name="a", data_type=DataType(type="str"), required=False)
-    model = BaseModel(
-        fields=[field],
-        reference=Reference(path="Model", original_name="Model", name="Model"),
-    )
-    model.has_forward_reference = True
-
-    assert field._can_collect_imports_without_type_hint(needs_annotated=False) is False
-
-
-@pytest.mark.parametrize("type_name", ["Optional[str]", "Union[str, int]"])
-def test_field_import_fast_path_skips_explicit_typing_names(type_name: str) -> None:
-    """Test explicit typing names keep legacy import detection."""
-    field = DataModelFieldBase(name="a", data_type=DataType(type=type_name), required=True)
-
-    assert field._can_collect_imports_without_type_hint(needs_annotated=False) is False
-
-
-@pytest.mark.parametrize(
     ("field", "expected_imports"),
     [
         (DataModelFieldBase(name="a", data_type=DataType(type="str"), required=False), (IMPORT_OPTIONAL,)),

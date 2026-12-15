@@ -365,9 +365,6 @@ class AllOfValuesHost(LightweightTypesHost, Protocol):
     def _merge_all_of_root_validation_keywords(self, merged: dict[str, Any], sources: list[JsonSchemaObject]) -> None:
         """Preserve literal and item intersections while materializing a value reference."""
 
-    def _merge_primitive_schemas_for_allof(self, items: list[JsonSchemaObject]) -> JsonSchemaObject | None:
-        """Return the one primitive schema the parts of an allOf merge into, if they merge."""
-
     def _merge_value_schemas(self, schemas: list[JsonSchemaObject]) -> JsonSchemaObject | None:
         """Merge schemas that constrain one value, unless their types, formats or literals disagree."""
 
@@ -1103,7 +1100,7 @@ def handle_allof_root_model_with_constraints(  # noqa: PLR0911, PLR0912, PLR0915
                 site_types = None
 
     all_items = [ref_schema, *constraint_items]
-    merged_schema = parser._merge_primitive_schemas_for_allof(all_items)
+    merged_schema = _lightweight_types.merge_primitive_schemas_for_allof(parser, all_items)
     if merged_schema is None:
         return None
     if (intersection := _merged_root_intersection(parser, site)) is not None:

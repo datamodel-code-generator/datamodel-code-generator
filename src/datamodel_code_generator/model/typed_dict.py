@@ -16,7 +16,12 @@ from datamodel_code_generator._model_keys import model_key_of
 from datamodel_code_generator._python_syntax import SINGLE_QUOTED_ESCAPES, keyword_argument, subscript_text
 from datamodel_code_generator._target_unicode import is_python_name
 from datamodel_code_generator.imports import Import, _holds, _remove_all
-from datamodel_code_generator.model import DataModel, DataModelFieldBase, _rebuild_model_with_datamodel_namespace
+from datamodel_code_generator.model import (
+    DataModel,
+    DataModelFieldBase,
+    _field_imports,
+    _rebuild_model_with_datamodel_namespace,
+)
 from datamodel_code_generator.model._render_plan import FieldRenderPlan, RuleId, Why
 from datamodel_code_generator.model.base import (
     _USE_CLOSED_TYPED_DICT_TEMPLATE_DATA_KEY,
@@ -110,7 +115,7 @@ def _key_declaration(field: DataModelFieldBase) -> tuple[object, ...]:
     return (
         field.required,
         field.use_frozen_field and field.read_only,
-        field._admits_none(),  # noqa: SLF001
+        _field_imports.field_admits_none(field),
         _written_union((field.data_type,))[0],
     )
 

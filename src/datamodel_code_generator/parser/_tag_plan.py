@@ -69,6 +69,7 @@ from datamodel_code_generator._records import mutable_record, record
 from datamodel_code_generator._reference_graph import EdgeKind
 from datamodel_code_generator._regex_syntax import schema_pattern_finds
 from datamodel_code_generator._shared_types import Error
+from datamodel_code_generator.model import _field_imports
 from datamodel_code_generator.model._decisions.enum_kind import values_no_literal_holds
 from datamodel_code_generator.model._decisions.tag_value import (
     SCALAR_TAG_TYPES,
@@ -1771,7 +1772,8 @@ def _variant_carries_tag(
     if not data_type.reference:
         return data_type.type == NONE
     return isinstance(source := data_type.reference.source, DataModel) and any(
-        _is_tag_type(tag_field.data_type, root_model_tags=root_model_tags) and not tag_field._admits_none()
+        _is_tag_type(tag_field.data_type, root_model_tags=root_model_tags)
+        and not _field_imports.field_admits_none(tag_field)
         for tag_field in islice(
             _class_tag_field(source, field_name)
             if order == "collected"

@@ -565,17 +565,10 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         """For backwards compatibility."""
         return str(self) or None
 
-    def _get_default_factory_for_nested_model(self) -> _NestedModelFactory | None:
-        """Get default_factory for nested dataclass model fields.
-
-        Returns the factory of the nested model if the field type references a DataClass, otherwise None.
-        """
-        return _nested_model_factory(self, DataClass)
-
     def _nested_model_factory_argument(self) -> _NestedModelFactory | None:
         """Return the nested model's factory the field writes: optional, no declared factory, a factory found."""
         if self._takes_nested_model_factory() and not self.has_default_factory:
-            return self._get_default_factory_for_nested_model()
+            return _nested_model_factory(self, DataClass)
         return None
 
     def _written_default(self) -> object:
