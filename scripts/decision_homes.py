@@ -4818,6 +4818,7 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Caller("_input_model_transport.py"),
             Caller("_recommend/_metrics.py"),
             Caller("_recommend/_signals.py"),
+            Caller("input_model.py"),
             Caller("input_model_result.py"),
             Caller("parser/_all_of_values.py"),
             Caller("parser/_inherited_schemas.py"),
