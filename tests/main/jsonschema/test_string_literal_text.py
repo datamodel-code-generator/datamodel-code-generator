@@ -389,6 +389,9 @@ def test_lone_surrogate_literal_text(output_file: Path, output_type: str) -> Non
 
     Writing the module raised ``UnicodeEncodeError``, where the ``Literal`` of a const already wrote ``'\ud800'``.
     The schema is written here, as a YAML parser rejects the escape of a lone surrogate in a fixture file.
+
+    Neither library builds a lone surrogate: Pydantic refuses a validator that holds one and msgspec cannot encode it as
+    UTF-8, so these outputs import but do not build.
     """
     schema = {
         "title": "Surrogate",
@@ -410,6 +413,8 @@ def test_lone_surrogate_typed_dict_key_text(output_file: Path) -> None:
 
     Writing the module raised ``UnicodeEncodeError``. The schema is written here, as a YAML parser rejects the escape
     of a lone surrogate in a fixture file.
+
+    Pydantic refuses to build a validator that holds a lone surrogate, so this output imports but does not build.
     """
     schema = {
         "title": "Surrogate",

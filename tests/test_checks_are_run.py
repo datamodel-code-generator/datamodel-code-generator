@@ -106,6 +106,7 @@ TREE_RUNS: dict[str, RunRule] = {
         and args["count"] is None
     ),
     "scripts/check_sdist_test_support.py": lambda args: args["dist_dir"] == Path("{env_tmp_dir}"),
+    "scripts/check_stored_builds.py": lambda args: bool(args["base"]) or args["all"] is True,
 }
 """How each check that needs arguments runs on the tree, from the values its parser reads.
 

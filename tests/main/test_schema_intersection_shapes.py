@@ -253,7 +253,11 @@ def _args(
 def test_schema_intersection_shape_output(
     output_file: Path, stem: str, backend: DataModelType, options: tuple[str, ...]
 ) -> None:
-    """Pin the code each backend and option set writes for every intersection shape with --intersect-allof-keywords."""
+    """Pin the code each backend and option set writes for every intersection shape with --intersect-allof-keywords.
+
+    Some outputs do not build on purpose: ``Recursive`` and ``Loop`` are unions that list themselves, which no library
+    builds, and ``BadRange`` keeps the reversed range ``[z-a]``, which every regex engine rejects at import.
+    """
     _assert_shape_output(output_file, stem, backend, options, OPTION_ARGS)
 
 
@@ -265,6 +269,9 @@ def test_schema_intersection_shape_output_without_option(
 
     The keyword of the last part wins where the parts disagree: the sibling of a ``$ref``, the overriding property and
     the last member of an ``allOf``.
+
+    The ``pattern_conjunction_edges`` outputs fail at import: ``BadRange`` keeps the reversed range ``[z-a]``, which
+    every regex engine rejects.
     """
     _assert_shape_output(output_file, stem, backend, options, ())
 
@@ -285,6 +292,8 @@ def test_schema_intersection_shape_output_with_combined_option(
     allOf member reads the siblings of its ``$ref`` as a part where the dialect does (2020-12, not draft 7), names the
     target of a ``$ref`` alias as its base, and an allOf union admits null where every part does. A field, an item
     or a branch whose allOf adds ``required`` names to the one model it names is a model of its own that requires them.
+
+    ``Recursive`` is a union that lists itself, so no library builds its alias.
     """
     _assert_shape_output(output_file, stem, backend, options, COMBINED_OPTION_ARGS)
 

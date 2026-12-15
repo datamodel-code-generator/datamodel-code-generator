@@ -1406,6 +1406,8 @@ def test_input_model_typed_root_python_types_option(
     of a Pydantic model (``failing-root``) is written as without the option. Each case writes its output twice, with the
     option and without it, which the stored outputs compare. The input module is written for the test. msgspec has no
     decoder for ``Callable``, so it refuses ``int | Callable``, and the msgspec output warns about it under the option.
+    msgspec takes no union of a custom type with another type, so the ``union-msgspec`` output keeps ``int | Callable``
+    as written and does not build.
     """
     monkeypatch.chdir(tmp_path)
     monkeypatch.delitem(sys.modules, "typed_roots", raising=False)
