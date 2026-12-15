@@ -293,7 +293,7 @@ def outcome(call: Callable[[], Any]) -> str:
     """Describe a verification's result, or its failure with its delivery state when it has one."""
     try:
         result = call()
-    except Exception as error:  # ruff: ignore[blind-except]
+    except Exception as error:  # ruff: ignore[catch-exception-or-base-exception]
         return describe(error)
     return shown(result)
 
@@ -632,7 +632,7 @@ def _zones(hooks: Adapters) -> None:
             )
             try:
                 result = shown(call())
-            except Exception as error:  # ruff: ignore[blind-except]
+            except Exception as error:  # ruff: ignore[catch-exception-or-base-exception]
                 result = f"{describe(error)} context={error.__context__!r}"
             reads = f" offset reads={current.reads}" if isinstance(current, _Zone) else ""
             mode = " async" if asynchronous else ""
@@ -655,7 +655,7 @@ def _verifier_errors(hooks: Adapters) -> None:
                     asyncio.run(helper.verify_async(body, headers, keys, verifier=verifier, now=_STAMP))
                 else:
                     helper.verify(body, headers, keys, verifier=verifier, now=_STAMP)
-            except (Exception, asyncio.CancelledError) as raised:  # ruff: ignore[blind-except]
+            except (Exception, asyncio.CancelledError) as raised:  # ruff: ignore[catch-exception-or-base-exception]
                 mode = " async" if asynchronous else ""
                 hooks.lines.append(
                     f"  {label}{mode} propagated={raised is error} calls={len(verifier.calls)} "
@@ -756,7 +756,7 @@ def _secrecy(hooks: Adapters) -> None:
                 module.decode_unverified(body)
             else:
                 module.verify(body, headers, keys, verifier=verifier, now=now)
-        except Exception as error:  # ruff: ignore[blind-except]
+        except Exception as error:  # ruff: ignore[catch-exception-or-base-exception]
             hooks.lines.append(f"  {label} ! {describe(error)} context={error.__context__!r}")
             texts.extend(reachable(error, set()))
     hooks.lines.append(f"  markers shown={[text for text in texts if 'MARKER' in text]}")

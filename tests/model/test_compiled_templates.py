@@ -1284,7 +1284,7 @@ def test_template_base_extension_seams_and_unknown_templates_stay_on_jinja(tmp_p
             return self._render(class_name="Direct", py_type="str", description=None)
 
     class ExplicitRenderOverride(BaseModel):
-        def _render(self, *args: Any, **kwargs: Any) -> str:  # ruff: ignore[unused-method-argument]
+        def _render(self, *args: Any, **kwargs: Any) -> str:  # ruff: ignore[unused-method-parameter]
             return f"external override: {kwargs['class_name']}"
 
     class ExternalJinjaConsumer(BaseModel):

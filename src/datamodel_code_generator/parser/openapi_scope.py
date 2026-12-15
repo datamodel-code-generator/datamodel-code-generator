@@ -592,7 +592,7 @@ class ApiOpenAPIParser(OpenAPIParser):
         ):
             self.parse_raw_obj(name, array_schema, projected_path)
 
-    def _visiting(self, kind: ApiObjectKind, key: object, target: _Visited) -> AbstractContextManager[None]:  # ruff: ignore[no-self-use, unused-method-argument]
+    def _visiting(self, kind: ApiObjectKind, key: object, target: _Visited) -> AbstractContextManager[None]:  # ruff: ignore[unused-self, unused-method-parameter]
         """Return the context the walk visits an object of an operation in; ``key`` names it in its holder.
 
         ``key`` is as the document spells it, so a YAML status such as ``200:`` is a number.

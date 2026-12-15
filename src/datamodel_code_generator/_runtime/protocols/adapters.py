@@ -63,7 +63,7 @@ def _utc(value: object) -> datetime | None:
     try:
         offset = value.utcoffset()
         moment = None if offset is None else (value.replace(tzinfo=None) - offset).replace(tzinfo=timezone.utc)
-    except Exception:  # ruff: ignore[blind-except]
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]
         moment = None
     return moment
 
@@ -100,7 +100,7 @@ def _fenced(plan: AdapterPlan[T], signature: object) -> VerifiedSignature:
     raise ConfigurationError(field_path=("verifier",), reason="invalid_result")
 
 
-def _authenticate(  # ruff: ignore[too-many-arguments]
+def _authenticate(  # ruff: ignore[too-many-parameters]
     plan: AdapterPlan[T],
     raw_body: bytes,
     headers: Sequence[tuple[str, str]],
@@ -122,7 +122,7 @@ def _authenticate(  # ruff: ignore[too-many-arguments]
     return facts
 
 
-def verify_adapted(  # ruff: ignore[too-many-arguments]
+def verify_adapted(  # ruff: ignore[too-many-parameters]
     plan: AdapterPlan[T],
     raw_body: bytes,
     headers: Sequence[tuple[str, str]],
@@ -145,7 +145,7 @@ def verify_adapted(  # ruff: ignore[too-many-arguments]
     return received(plan, raw_body, authenticated)
 
 
-async def averify_adapted(  # ruff: ignore[too-many-arguments, unused-async]
+async def averify_adapted(  # ruff: ignore[too-many-parameters, unused-async]
     plan: AdapterPlan[T],
     raw_body: bytes,
     headers: Sequence[tuple[str, str]],

@@ -161,7 +161,7 @@ _NON_ASSERTING_KEYWORDS = _ANNOTATION_KEYWORDS | {"contentEncoding", "contentMed
 
 
 def _validation_keywords(
-    value: dict[str, Any] | bool,  # ruff: ignore[boolean-type-hint-positional-argument]
+    value: dict[str, Any] | bool,  # ruff: ignore[boolean-annotated-positional-parameter]
     canonical_ref: Callable[[str], str],
 ) -> object:
     """Return the keywords of a dumped schema that decide what it accepts, to compare schemas by what they accept.
@@ -1198,7 +1198,7 @@ def warn_unchecked_prefix_positions(parser: ValueKeywordsHost, obj: JsonSchemaOb
 
 def get_position_validation_keywords(
     parser: ValueKeywordsHost,
-    schema: JsonSchemaObject | bool,  # ruff: ignore[boolean-type-hint-positional-argument]
+    schema: JsonSchemaObject | bool,  # ruff: ignore[boolean-annotated-positional-parameter]
     canonical_ref: Callable[[str], str],
 ) -> object:
     """Return the keywords that decide what a position accepts, following a position that is only a ``$ref``.

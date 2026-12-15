@@ -259,7 +259,7 @@ class ReferenceDropped:
 class FutureExtracted:
     """``Imports.extract_future``: moves the ``__future__`` imports out, to be written first."""
 
-    def apply_to(self, imports: Imports) -> None:  # ruff: ignore[no-self-use]
+    def apply_to(self, imports: Imports) -> None:  # ruff: ignore[unused-self]
         """Write the operation into the imports."""
         imports.extract_future()
 

@@ -1349,7 +1349,7 @@ def _qualified_type_export(nested_type: type) -> str | None:
             parent = owner
             namespace = type.__dict__["__dict__"].__get__(owner)
         return qualname if namespace.get(name) is nested_type and getattr(parent, name, None) is nested_type else None
-    except Exception:  # ruff: ignore[blind-except]
+    except Exception:  # ruff: ignore[catch-exception-or-base-exception]
         # A user attribute hook may reject this optional path while the short export still works.
         return None
 
@@ -1567,7 +1567,7 @@ def _exported_runtime_symbol(tp: object, modules: list[str]) -> PythonTypeRuntim
                 if value is tp and name.isidentifier():
                     try:
                         exported = getattr(module, name)
-                    except Exception:  # ruff: ignore[blind-except]
+                    except Exception:  # ruff: ignore[catch-exception-or-base-exception]
                         # A module hook can refuse an otherwise visible static export.
                         exported = None
                     if exported is tp:
@@ -1632,7 +1632,7 @@ def _reused_generic_definition(
     )
 
 
-def _filter_defs_by_strategy(  # ruff: ignore[too-many-positional-arguments]
+def _filter_defs_by_strategy(  # ruff: ignore[too-many-positional-parameters]
     schema: dict[str, Any],
     nested_models: dict[str, type],
     output_family: _OutputModelFamily | None,

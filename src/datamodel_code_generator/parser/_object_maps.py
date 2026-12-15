@@ -504,7 +504,7 @@ def _constrained_pattern_values(
 
 def _pattern_keys_checked(
     parser: ObjectMapsHost,
-    property_names: JsonSchemaObject | bool | None,  # ruff: ignore[boolean-type-hint-positional-argument]
+    property_names: JsonSchemaObject | bool | None,  # ruff: ignore[boolean-annotated-positional-parameter]
 ) -> bool:
     """Return whether the dict of a pattern map rejects every key that matches none of its patterns.
 
@@ -525,7 +525,7 @@ def parse_pattern_map(  # noqa: PLR0917
     name: str,
     pattern_properties: dict[str, JsonSchemaObject | bool],
     path: list[str],
-    property_names: JsonSchemaObject | bool | None,  # ruff: ignore[boolean-type-hint-positional-argument]
+    property_names: JsonSchemaObject | bool | None,  # ruff: ignore[boolean-annotated-positional-parameter]
     other_keys: JsonSchemaObject,
 ) -> DataType:
     """Build the dict of a pattern map whose additionalProperties ``other_keys`` types the keys no pattern matches.
@@ -552,7 +552,7 @@ def pattern_map_type(
     parser: ObjectMapsHost,
     patterns: list[str],
     value_types: list[DataType],
-    property_names: JsonSchemaObject | bool | None,  # ruff: ignore[boolean-type-hint-positional-argument]
+    property_names: JsonSchemaObject | bool | None,  # ruff: ignore[boolean-annotated-positional-parameter]
     *,
     joins_patterns: bool,
 ) -> DataType:
@@ -608,7 +608,7 @@ def map_value_schema(parser: ObjectMapsHost, obj: JsonSchemaObject) -> JsonSchem
 
 def is_direct_key_schema(
     parser: ObjectMapsHost,
-    property_names: JsonSchemaObject | bool | None,  # ruff: ignore[boolean-type-hint-positional-argument]
+    property_names: JsonSchemaObject | bool | None,  # ruff: ignore[boolean-annotated-positional-parameter]
 ) -> bool:
     """Return whether propertyNames is a schema that constrains keys without a ``$ref`` or a combined schema."""
     match property_names:
@@ -899,7 +899,7 @@ def get_additional_properties_root_field(
 
 def object_map_key_type(
     parser: ObjectMapsHost,
-    property_names: JsonSchemaObject | bool | None,  # ruff: ignore[boolean-type-hint-positional-argument]
+    property_names: JsonSchemaObject | bool | None,  # ruff: ignore[boolean-annotated-positional-parameter]
     row: Literal["pattern-map", "property-names-map", "extra-field"],
     *,
     pattern: str | None = None,

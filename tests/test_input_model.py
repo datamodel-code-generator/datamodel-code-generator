@@ -4019,12 +4019,12 @@ def test_python_generic_reuse(  # noqa: PLR0912, PLR0914
                 "results": {},
             }
             leaf_ids = {}
-            for label, annotations in [
+            for label, field_annotations in [
                 ("native", native_annotations),
                 ("generated", generated_annotations),
             ]:
                 leaf_ids[label] = {}
-                for field, annotation in annotations.items():
+                for field, annotation in field_annotations.items():
                     pending = [annotation]
                     leaves = []
                     while pending:

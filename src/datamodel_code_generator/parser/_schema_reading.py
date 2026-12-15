@@ -65,7 +65,7 @@ def _with_ref_siblings(parser: _RefSiblingsMerger, schema: JsonSchemaObject) -> 
     return parser._merge_ref_with_schema(schema) if _merges_ref_siblings(schema) else schema
 
 
-def _schema_dump(schema: JsonSchemaObject | bool) -> dict[str, Any] | bool:  # ruff: ignore[boolean-type-hint-positional-argument]
+def _schema_dump(schema: JsonSchemaObject | bool) -> dict[str, Any] | bool:  # ruff: ignore[boolean-annotated-positional-parameter]
     """Return the keywords a schema object sets as a dict, or a boolean schema itself."""
     return schema.model_dump(exclude_unset=True, by_alias=True) if isinstance(schema, JsonSchemaObject) else schema
 
