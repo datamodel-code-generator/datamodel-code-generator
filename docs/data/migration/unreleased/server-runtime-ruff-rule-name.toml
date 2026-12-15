@@ -1,5 +1,5 @@
 [[change]]
-id = "precommit-update"
+id = "server-runtime-ruff-rule-name"
 category = "experimental"
 title = "A comment in the generated runtime names the renamed ruff rule"
 summary = "The generated server runtime carries a ruff ignore comment. Ruff 0.17.7 renames the rule in it from set-attr-with-constant to setattr-with-constant. Only the comment changes."
