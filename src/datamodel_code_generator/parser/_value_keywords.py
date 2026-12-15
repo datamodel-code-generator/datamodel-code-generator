@@ -396,9 +396,6 @@ class ValueKeywordsHost(SchemaRefsHost, Protocol):
     def _open_enum_without_base(self, obj: JsonSchemaObject) -> bool:
         """Return whether the enum of a schema is open with no base for its class, so it is written as a Literal."""
 
-    def _ref_schema_exists(self, resolved_ref: str) -> bool:
-        """Return whether a resolved JSON pointer identifies a source schema."""
-
     def _with_open_enum_type(self, obj: JsonSchemaObject, literal: DataType) -> DataType:
         """Return the Literal type of an open enum joined with the type of its schema, else the Literal type."""
 
@@ -1212,7 +1209,7 @@ def get_position_validation_keywords(
         and keywords.keys() == {"$ref"}
         and (ref := keywords["$ref"]) not in followed
         and parser._resolve_external_ref_mapping(ref) is None
-        and parser._ref_schema_exists(ref)
+        and _schema_refs.ref_schema_exists(parser, ref)
     ):
         followed.add(ref)
         target = parser._load_inherited_schema_object(ref)

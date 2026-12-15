@@ -170,7 +170,7 @@ TagFieldMatch: TypeAlias = Literal[
 FieldTagSite: TypeAlias = Literal["schema", "variant-field", "legacy-nested-root-model-tag", "legacy-literal-only"]
 """Where ``field_tag`` asks for the tag of a field.
 
-* ``schema``: L1, the property schema of a union branch (``JsonSchemaParser._get_single_literal_value``): its
+* ``schema``: L1, the property schema of a union branch (``_union_tags.get_single_literal_value``): its
   ``const``, else the one value of its ``enum``, else the schema its ``$ref`` names; a value no ``Literal`` holds is no
   tag, and such a ``const`` ends the search.
 * ``variant-field``: L5, the tag field of a variant a union lists (``_get_discriminator_field_value``): its ``const``,

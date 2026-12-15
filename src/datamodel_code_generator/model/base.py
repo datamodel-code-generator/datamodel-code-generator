@@ -1054,16 +1054,6 @@ class DataModelFieldBase(_BaseModel):  # noqa: PLR0904
     def _reference_source_import_key(reference: Reference | None) -> tuple[bool, bool] | None:
         return _field_imports.reference_source_import_key(reference)
 
-    def _can_collect_imports_without_type_hint(
-        self,
-        *,
-        needs_annotated: bool,
-        data_type: DataType | None = None,
-    ) -> bool:
-        return _field_imports.can_collect_imports_without_type_hint(
-            self, needs_annotated=needs_annotated, data_type=data_type
-        )
-
     @staticmethod
     def _has_explicit_typing_import_requirements(data_type: DataType) -> bool:
         return _field_imports.has_explicit_typing_import_requirements(data_type)

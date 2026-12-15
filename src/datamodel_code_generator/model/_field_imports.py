@@ -353,14 +353,6 @@ class FieldImportsHost(Protocol[_D]):
     def _reference_source_import_key(reference: Any) -> tuple[bool, bool] | None:
         """Return what of a reference's source changes the imports."""
 
-    def _can_collect_imports_without_type_hint(
-        self,
-        *,
-        needs_annotated: bool,
-        data_type: _D | None = None,
-    ) -> bool:
-        """Return whether imports can be collected without rendering the type hint."""
-
     @staticmethod
     def _has_explicit_typing_import_requirements(data_type: _D) -> bool:
         """Return whether the annotations ``data_type`` writes itself name a typing import."""
@@ -396,7 +388,7 @@ def collect_field_imports(
     ``needs_annotated`` is passed in so subclasses can precompute it.
     """
     data_type = data_type or field.data_type
-    if field._can_collect_imports_without_type_hint(needs_annotated=needs_annotated, data_type=data_type):
+    if can_collect_imports_without_type_hint(field, needs_annotated=needs_annotated, data_type=data_type):
         return collect_field_imports_without_type_hint(field, data_type=data_type)
     requirements = typing_import_requirements(field, needs_annotated=needs_annotated, data_type=data_type)
     imports = tuple(data_type.all_imports)
@@ -429,7 +421,7 @@ def import_state_data_type(field: FieldImportsHost[_D]) -> _D | None:
 
 
 def import_state_target(field: FieldImportsHost[_D], *, needs_annotated: bool, data_type: _D) -> _D | None:
-    if field._can_collect_imports_without_type_hint(needs_annotated=needs_annotated, data_type=data_type):
+    if can_collect_imports_without_type_hint(field, needs_annotated=needs_annotated, data_type=data_type):
         return None
     return data_type
 

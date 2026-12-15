@@ -102,13 +102,6 @@ class UnionTagsHost(SchemaRefsHost, Protocol):
     def _discriminator_mapping_ref(self, name: str, value: str, mapping: SchemaLocation | None) -> str:
         """Return a discriminator mapping value as a reference, with the edge of the mapping located at ``mapping``."""
 
-    def _get_single_literal_value(
-        self,
-        obj: JsonSchemaObject,
-        seen_refs: frozenset[_TargetNode] = frozenset(),
-    ) -> JsonSchemaLiteral | None:
-        """Return the one value a property schema admits as a tag (``get_single_literal_value``)."""
-
     def parse_item(
         self,
         name: str,
@@ -204,7 +197,7 @@ def get_referenced_single_literal_value(
     """Return the one value the schema a ``$ref`` names admits as a tag, reading each schema node once."""
     if not obj.ref or (target := _schema_refs.unmapped_ref_target(parser, obj.ref, seen_refs)) is None:
         return None
-    return parser._get_single_literal_value(*target)
+    return get_single_literal_value(parser, *target)
 
 
 def get_union_variant_literal_values(
@@ -227,7 +220,7 @@ def get_union_variant_literal_values(
         field = item.properties.get(field_name)
         if not isinstance(field, JsonSchemaObject):
             return None
-        value = parser._get_single_literal_value(field)
+        value = get_single_literal_value(parser, field)
         if value is None:
             return None
         values[index] = value
@@ -270,7 +263,7 @@ def is_null_only_schema(
 
 def is_single_literal_schema(parser: UnionTagsHost, obj: JsonSchemaObject | bool | None) -> bool:  # noqa: FBT001
     """Return whether a property schema admits a single literal value."""
-    return isinstance(obj, JsonSchemaObject) and parser._get_single_literal_value(obj) is not None
+    return isinstance(obj, JsonSchemaObject) and get_single_literal_value(parser, obj) is not None
 
 
 def all_of_adds_properties(parser: UnionTagsHost, items: Iterable[JsonSchemaObject | bool]) -> bool:
@@ -423,7 +416,7 @@ def _branch_tag_parts(
 
 def _pinned_value(parser: UnionTagsHost, schema: JsonSchemaObject | bool) -> JsonSchemaLiteral | None:  # noqa: FBT001
     """Return the one value a property schema admits as a tag, None for a boolean schema."""
-    return parser._get_single_literal_value(schema) if isinstance(schema, JsonSchemaObject) else None
+    return get_single_literal_value(parser, schema) if isinstance(schema, JsonSchemaObject) else None
 
 
 def _part_property_schema(

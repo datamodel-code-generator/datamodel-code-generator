@@ -331,7 +331,7 @@ def _merge_additional_properties_all_of(parser: ObjectMapsHost, obj: JsonSchemaO
         return None
     if len(schema_types) > 1 and schema_types != {"integer", "number"}:
         return None
-    merged_schema = parser._merge_primitive_schemas_for_allof(schemas)
+    merged_schema = _lightweight_types.merge_primitive_schemas_for_allof(parser, schemas)
     if merged_schema is None:  # pragma: no cover - not proven unreachable: members the merge refuses
         return None  # pragma: no cover - not proven unreachable: members the merge refuses
 
