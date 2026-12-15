@@ -96,6 +96,7 @@ from datamodel_code_generator.model.base import (
     linearize_data_models,
 )
 from datamodel_code_generator.model.enum import Enum
+from datamodel_code_generator.parser._passes._defaults import validates_structured_default
 from datamodel_code_generator.parser._passes._keys import inlined_site
 from datamodel_code_generator.parser._passes._shared import (
     _base_schema_paths,
@@ -113,7 +114,6 @@ from datamodel_code_generator.parser._passes._shared import (
     enum_member_literal_values,
     union_structs,
 )
-from datamodel_code_generator.parser._passes.render_prep import validates_structured_default
 from datamodel_code_generator.python_literal import stable_repr
 from datamodel_code_generator.reference import Reference, _is_special_path
 from datamodel_code_generator.types import ANY, NONE

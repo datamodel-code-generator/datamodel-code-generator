@@ -34,11 +34,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator.parser.generation import GraphBuilder
     from datamodel_code_generator.python_literal import PythonRuntimeExpression
 
-__all__ = [
-    "prepare_type_alias_fields",
-    "update_module_type_aliases",
-]
-
 
 def _is_generic_class_container(data_type: DataType) -> bool:
     """Return whether the type subscripts a generic class, whose arguments mypy resolves eagerly."""

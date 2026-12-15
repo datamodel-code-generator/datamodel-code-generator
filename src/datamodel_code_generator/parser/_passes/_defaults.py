@@ -6,6 +6,8 @@ from typing import TYPE_CHECKING, Any, Final, TypeAlias, cast
 
 from datamodel_code_generator._container_kinds import ITEM_CONTAINERS, MAPPINGS
 from datamodel_code_generator._graph import reach
+from datamodel_code_generator._graph_links import type_children
+from datamodel_code_generator._message_text import english_list, for_count
 from datamodel_code_generator._reference_graph import GroupGraph
 from datamodel_code_generator.enums import DefaultValueType
 from datamodel_code_generator.model._decisions.assignment import requires_value
@@ -17,30 +19,48 @@ from datamodel_code_generator.model.base import (
     _BuiltModel,
     _default_named_copies,
     _default_parts,
+    _default_state,
     _DefaultConstruction,
     _field_source_name,
     _model_of_reference,
     _renamed_default,
     get_effective_fields,
 )
+from datamodel_code_generator.model.enum import Enum, Member
 from datamodel_code_generator.parser._imports_plan import ImportProducer
 from datamodel_code_generator.parser._passes._default_reading import (
     DefaultConstructionHost,
+    PydanticValidation,
     RuntimeConstruction,
     SelectedValues,
     copied_items,
     copied_mapping,
+    deserialized_value,
     read_default,
 )
 from datamodel_code_generator.parser._passes._import_binding import ModuleImportTarget, import_references
 from datamodel_code_generator.parser._passes._shared import (
     _named_data_types,
+    _unwrap_type_alias,
+    has_import_override,
     module_member_keys,
+    normalize_default_value_constraints,
     register_runtime_expression,
+    required_fields_a_default_lacks,
+    resolve_default_value_descriptor,
     run_unused_models,
 )
+from datamodel_code_generator.parser._passes._warnings import warn_as_parser_base
 from datamodel_code_generator.parser._type_overrides import written_classes, written_members
-from datamodel_code_generator.python_literal import _LogicalDefault, _UnrepresentableDefault, runtime_expression_imports
+from datamodel_code_generator.python_literal import (
+    PythonCode,
+    PythonRuntimeExpression,
+    _LogicalDefault,
+    _text_constructor_expression,
+    _UnrepresentableDefault,
+    represent_python_value,
+    runtime_expression_imports,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
@@ -50,12 +70,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator.model.base import DataModelFieldBase
     from datamodel_code_generator.parser._passes._state import ModuleContextView, _FinalizeState
     from datamodel_code_generator.parser._passes.render_prep import RenderPrepHost
-    from datamodel_code_generator.types import DataType
-
-__all__ = [
-    "decide_nested_model_default_factories",
-]
-
+    from datamodel_code_generator.types import DataType, DefaultValueDescriptor
 
 _INTEGER_CLASSES: Final = frozenset({"int", "float", "bool"})
 """The classes (``written_classes``) that take an integer physical value: an Avro ``int`` or ``long``.
@@ -67,6 +82,197 @@ boolean (``--type-mappings date=boolean``) keeps the encoded integer that main w
 
 _BYTES_CLASSES: Final = frozenset({"bytes"})
 """The classes that take a bytes physical value: an Avro ``bytes`` or ``fixed``."""
+
+
+_DECIMAL_WARNING_EXAMPLE_LIMIT: Final = 5
+
+
+def _takes_validated_defaults(source: DataModel, *, root_model_aliases: bool) -> bool:
+    """Return whether Pydantic validates a default into a model: no enum, no alias, or a root model alias (option)."""
+    return not isinstance(source, Enum) and (not source.is_alias or (root_model_aliases and source.IS_ROOT_MODEL))
+
+
+def _contains_model_reference(data_type: DataType, *, root_model_aliases: bool = False) -> bool:
+    """Check if a data type tree contains any reference to a non-alias model.
+
+    With ``root_model_aliases`` (``--use-validate-default-for-root-model-type-aliases``) a root model written as an
+    alias (``Tags = RootModel[list[str]]``) is such a model too, as the root model class it is at runtime.
+    """
+    stack = [data_type]
+    seen: set[int] = set()
+    while stack:
+        resolved = _unwrap_type_alias(stack.pop())
+        resolved_id = id(resolved)
+        if resolved_id in seen:
+            continue
+        seen.add(resolved_id)
+        if (
+            resolved.reference
+            and isinstance(source := resolved.reference.source, DataModel)
+            and _takes_validated_defaults(source, root_model_aliases=root_model_aliases)
+        ):
+            return True
+        stack.extend(type_children(resolved))
+    return False
+
+
+def _needs_validate_default(data_type: DataType, *, root_model_aliases: bool = False) -> bool:
+    """Check if a field needs validate_default=True to coerce defaults into model instances."""
+    return _contains_model_reference(data_type, root_model_aliases=root_model_aliases)
+
+
+def _applies_default(field: DataModelFieldBase) -> bool:
+    """Return whether the default of a field is one that render preparation reads: set, and in effect for the field."""
+    return not (requires_value(field) or _default_state(field.default) != "value" or isinstance(field.default, Member))
+
+
+def validates_structured_default(field: DataModelFieldBase) -> bool:
+    """Return whether render preparation writes ``validate_default=True`` for the default of a field.
+
+    It reads the facts that are final at the end of the module loop: the required state, the default and the type.
+    The tag plan asks it for the root of a type alias, never for a type that names a root model written as an alias:
+    under ``--use-root-model-type-alias`` the only type aliases are the GraphQL scalars and unions, so
+    ``--use-validate-default-for-root-model-type-aliases`` changes no answer it gives.
+    """
+    return _applies_default(field) and _needs_validate_default(field.data_type)
+
+
+def set_validate_default_on_fields(
+    parser: RenderPrepHost,
+    models: Sequence[DataModel],
+) -> None:
+    """Set validate_default=True on fields with structured defaults needing validation.
+
+    The fields whose output validates an object default that lacks required fields of its model
+    (``required_fields_a_default_lacks``) are named in one warning; --omit-incomplete-model-defaults wrote them without
+    the default before (``parser/_incomplete_defaults.py``).
+    """
+    deserialized_default = False
+    incomplete: list[str] = []
+    root_model_aliases = parser.config.use_validate_default_for_root_model_type_aliases
+    builder, import_overrides = parser._graph_builder, parser._import_overrides
+    for model in models:
+        if isinstance(model, Enum):
+            continue
+        for model_field in model.fields:
+            if not _applies_default(model_field):
+                continue
+            if model_field.VALIDATES_STRUCTURED_DEFAULTS and (
+                lacks := required_fields_a_default_lacks(model_field, _model_of_reference)
+            ):
+                incomplete.append(_incomplete_model_default(model, model_field, *lacks))
+            if (
+                _needs_validate_default(model_field.data_type, root_model_aliases=root_model_aliases)
+                and model_field.enable_structured_default_validation()
+            ):
+                builder.set_field_extra(model_field, "validate_default", value=True)
+            if (value := deserialize_default_value(parser, model, model_field, import_overrides)) is None:
+                continue
+            imports = runtime_expression_imports(value)
+            builder.set_field_runtime_default(
+                model_field, value, tuple(dict.fromkeys((*model_field.runtime_expression_imports, *imports)))
+            )
+            if imports:
+                register_runtime_expression(parser)
+                deserialized_default = True
+    if deserialized_default:
+        normalize_default_value_constraints(
+            parser,
+            models,
+            data_type_manager=parser.data_type_manager,
+            import_overrides=import_overrides,
+        )
+    if incomplete:
+        warn_as_parser_base(_incomplete_model_defaults_message(incomplete), UserWarning, stacklevel=2)
+
+
+def _incomplete_model_default(model: DataModel, field: DataModelFieldBase, target: DataModel, lacked: list[str]) -> str:
+    """Describe a field whose default lacks required fields of its model: ``Spec.template ({} lacks 'a' of Pod)``."""
+    default, names = represent_python_value(field.default), english_list(map(repr, lacked), "and")
+    return f"{model.class_name}.{field.name} ({default} lacks {names} of {target.class_name})"
+
+
+def _incomplete_model_defaults_message(fields: list[str]) -> str:
+    """Return the warning naming the fields whose object default their model rejects, as it lacks required fields."""
+    count = len(fields)
+    return (
+        f"The {for_count(count, 'default')} of {english_list(fields, 'and')} {for_count(count, 'lacks', 'lack')} "
+        f"required fields of {for_count(count, 'its model', 'their models')}, which the generated "
+        f"{for_count(count, 'model validates', 'models validate')}, so valid input that leaves "
+        f"{for_count(count, 'the property', 'such a property')} out fails (JSON Schema does not validate a default). "
+        "--omit-incomplete-model-defaults writes such a property without its default."
+    )
+
+
+def deserialize_default_value(
+    parser: RenderPrepHost,
+    model: DataModel,
+    field: DataModelFieldBase,
+    import_overrides: dict[str, str] | None,
+) -> object | None:
+    """Return the default of a field as the Python value its type gives it, None to keep it as it is.
+
+    Where Pydantic validates the default (``validate_default``), the strict types it reaches take the value
+    ``read_default`` gives under ``PydanticValidation``; otherwise one backend-declared scalar default under
+    ``--deserialize-default-values`` (``deserialize_decimal_default``, which records the warning of a default it
+    cannot take). A type whose imports ``import_overrides`` redirect keeps its default.
+    """
+    if (
+        not model.SUPPORTS_DESERIALIZED_DEFAULT_VALUES
+        or field.has_default_factory
+        or isinstance(field.default, (PythonCode, PythonRuntimeExpression))
+    ):
+        return None
+    if (
+        field.extras.get("validate_default") is True
+        and (
+            value := read_default(
+                model,
+                field.data_type,
+                field.default,
+                PydanticValidation(
+                    parser.data_type_manager, import_overrides, alias_generator=bool(parser.config.alias_generator)
+                ),
+            )
+        )
+        is not field.default
+    ):
+        return value
+    if (resolved := resolve_default_value_descriptor(parser.data_type_manager, field.data_type)) is None:
+        return None
+    annotation_import, descriptor = resolved
+    if has_import_override(import_overrides, annotation_import, descriptor.constructor_import):
+        return None
+    return deserialize_decimal_default(parser, model, field, descriptor)
+
+
+def deserialize_decimal_default(
+    parser: RenderPrepHost,
+    model: DataModel,
+    field: DataModelFieldBase,
+    descriptor: DefaultValueDescriptor,
+) -> object | None:
+    """Return the Decimal default of one Decimal recipe after backend classification, or record its warning."""
+    default_type = type(field.default)
+    if default_type.__module__ == "decimal" and default_type.__name__ == "Decimal":
+        # Retain the constructor identity for alias resolution.
+        return _text_constructor_expression(descriptor.constructor_import, str(field.default))
+    if (
+        descriptor.option_kind not in parser.deserialize_default_value_types
+        or (value := deserialized_value(descriptor.recipe, descriptor.constructor_import, field.default)) is None
+    ):
+        record_decimal_default_warning(parser, model, field)
+        return None
+    return value
+
+
+def record_decimal_default_warning(parser: RenderPrepHost, model: DataModel, field: DataModelFieldBase) -> None:
+    """Record a bounded example set without retaining every affected field."""
+    parser._decimal_default_warning_count += 1
+    if (examples := parser._decimal_default_warning_examples) is None:
+        examples = parser._decimal_default_warning_examples = []
+    if len(examples) < _DECIMAL_WARNING_EXAMPLE_LIMIT:
+        examples.append(f"{model.class_name}.{field.name or '<root>'}")
 
 
 def _nested_factories_decided() -> AbstractContextManager[None]:

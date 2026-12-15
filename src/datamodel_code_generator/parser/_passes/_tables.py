@@ -324,7 +324,7 @@ MODULE_BODY: tuple[StepLike[PipelineHost, _ModuleState[Any]], ...] = (
     PassSpec("type_dict_keys_by_root_types", late(modules.type_dict_keys_by_root_types)),
     PassSpec(
         "fix_constructor_field_ordering_early",
-        lambda self, s: render_prep.fix_constructor_field_ordering(
+        lambda self, s: _constructor_order.fix_constructor_field_ordering(
             self, s.model_list_before_override_removal, early=True
         ),
         when=lambda self, _: not self.order_constructor_fields_by_final_names,
@@ -359,7 +359,7 @@ MODULE_RENDER_PREPARATION_BODY: tuple[StepLike[PipelineHost, _PreparedModule[Any
     PassSpec("collect_live_models", lambda _, s: render_prep.collect_live_models(s)),
     PassSpec(
         "set_validate_default_on_fields",
-        lambda self, s: render_prep.set_validate_default_on_fields(self, s.live_models),
+        lambda self, s: _defaults.set_validate_default_on_fields(self, s.live_models),
     ),
     PassSpec(
         "warn_required_assignments_after_defaults",
@@ -739,7 +739,9 @@ PIPELINE: tuple[StepLike[PipelineHost, _PipelineRun[Any, Any, Any]], ...] = (
                 lambda self, run: _constructor_order.fix_constructor_field_ordering_bases_first(
                     self,
                     _models_before_override_removal(self, run),
-                    render_prep.InheritedFieldCopies(run.contexts, run.internal_modules, run.model_path_to_module_name),
+                    _constructor_order.InheritedFieldCopies(
+                        run.contexts, run.internal_modules, run.model_path_to_module_name
+                    ),
                 ),
             ),
             PassSpec(

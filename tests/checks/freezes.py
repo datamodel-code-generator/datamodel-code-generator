@@ -22,7 +22,6 @@ from scripts.fact_tables import Fact, FreezePoint, RenderFact
 
 __all__ = ["FREEZES", "ORDERING_READS", "Freeze"]
 
-_RENDER_PREP: Final = "parser._passes.render_prep"
 _TYPE_ALIASES: Final = "parser._passes._type_aliases"
 _DEFAULTS: Final = "parser._passes._defaults"
 _CONSTRUCTOR_ORDER: Final = "parser._passes._constructor_order"
@@ -63,14 +62,9 @@ FREEZES: Final[dict[str, Freeze]] = {
     ),
     # The structured imports of the parser and the decided import aliases rewrite the types that name an import.
     **_group(FreezePoint.B1, (_IMPORT_ALIASES, _PARSER), "DataType.import_", "DataType.python_type", "DataType.type"),
-    # Defaults and keyword arguments that name an import follow its alias; render preparation validates (in
-    # ``render_prep``), converts and builds the defaults.
-    **_group(
-        FreezePoint.B1,
-        (_IMPORT_ALIASES, _PARSER, _RENDER_PREP, _DEFAULTS),
-        "DataType.kwargs",
-        "DataModelFieldBase.default",
-    ),
+    # Defaults and keyword arguments that name an import follow its alias; render preparation validates, converts and
+    # builds the defaults.
+    **_group(FreezePoint.B1, (_IMPORT_ALIASES, _PARSER, _DEFAULTS), "DataType.kwargs", "DataModelFieldBase.default"),
     # The imports a model adds follow the decided aliases; the backend adds those its hints and interfaces name.
     **_group(FreezePoint.B1, (_IMPORT_ALIASES, _PARSER, _BACKEND_CONFIG), "DataModel._additional_imports"),
     # The alias a type is written under: decided aliases, type alias bodies and the import collection's renames.

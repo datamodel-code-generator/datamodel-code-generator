@@ -1041,7 +1041,7 @@ not only one keyed by a backend module, leaves them out."""
 MODULE_NAME_READERS: Final = (
     "parser.base._naming_rules_of",
     "parser.jsonschema.JsonSchemaParser._reads_schema_version_per_document",
-    "parser._passes.render_prep.deserialize_decimal_default",
+    "parser._passes._defaults.deserialize_decimal_default",
 )
 """The parser code that reads the ``__module__`` of a class: each asks whether a class comes from this package or is
 ``decimal.Decimal``, never which backend a model is, so the contract, which refuses every read of ``__module__`` and

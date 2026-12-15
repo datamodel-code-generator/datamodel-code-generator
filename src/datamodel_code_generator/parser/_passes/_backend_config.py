@@ -34,11 +34,6 @@ if TYPE_CHECKING:
     from datamodel_code_generator.parser._passes.render_prep import RenderPrepHost
     from datamodel_code_generator.reference import Reference
 
-__all__ = [
-    "finalize_sequence_interface",
-    "mark_set_item_models_hashable",
-]
-
 
 def collect_set_item_references(models: list[DataModel]) -> list[Reference]:
     """Collect the references of all types used as set/frozenset items.

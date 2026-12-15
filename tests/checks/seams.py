@@ -97,7 +97,7 @@ SEAMS: Final = (
         None,
         "get_inherited_constructor_info",
         "parse.get_inherited_constructor_info",
-        holders=(f"{_PASSES}.modules", f"{_PASSES}.render_prep"),
+        holders=(f"{_PASSES}.modules", f"{_PASSES}._constructor_order"),
     ),
     Seam(f"{_PACKAGE}.parser.base", "Parser", "_get_module_future_imports", "module_imports.get_module_future_imports"),
     Seam(f"{_PACKAGE}.parser._imports_plan", "ModuleImportLedger", "add_name", "module_imports.add_name"),
