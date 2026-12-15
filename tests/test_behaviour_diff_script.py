@@ -52,6 +52,7 @@ from scripts._behaviour_signature import (
     canonical,
     example_value,
     meta_items,
+    module_classes,
 )
 from scripts._change_records import Category, CellKind, CellSelector, Record, covers_block, read_records
 from tests.capabilities import needs
@@ -2075,8 +2076,8 @@ def test_probe_examples_do_not_depend_on_the_names_built_together(source: str, m
     exec(source, module.__dict__)
     adapters = {
         name: pydantic.TypeAdapter(value)
-        for name, value in module.__dict__.items()
-        if isinstance(value, type) and issubclass(value, pydantic.BaseModel) and value.__module__ == "model"
+        for name, value in module_classes(module).items()
+        if issubclass(value, pydantic.BaseModel)
     }
 
     def definitions(names: list[str]) -> tuple[dict[str, object], dict[str, object]]:
