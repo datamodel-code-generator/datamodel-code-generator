@@ -1,7 +1,7 @@
 [[change]]
 id = "heki-0-29-contract-reports"
 category = "docs-text"
-title = "Store the heki contract reports of heki 0.29.0"
+title = "Store the heki contract reports of heki 0.30.0"
 covers = [
     "build_heki_contracts_script/heki_reports_a_decision_that_calls_the_write_of_another.txt",
     "build_heki_contracts_script/heki_reports_deep_warnings_the_records_do_not_list.txt",
