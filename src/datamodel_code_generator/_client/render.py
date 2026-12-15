@@ -91,7 +91,7 @@ from datamodel_code_generator._target_contract import NoneType, UnionType
 from datamodel_code_generator._target_contract import label as _label
 from datamodel_code_generator._target_module import TargetModule
 from datamodel_code_generator._target_naming import PATH_PLACEHOLDER, NameScope
-from datamodel_code_generator._target_operations import CLIENT, coded_use, operation_docstring, tags
+from datamodel_code_generator._target_operations import CLIENT, coded_use, operation_docstring, operation_head, tags
 from datamodel_code_generator._target_render import (
     Keyword,
     Parameter,
@@ -1958,18 +1958,19 @@ class _Resources(_Typing):
             _core_call(module, spec, media=media, values=values),
         )
 
-    def docstring(self, spec: OperationSpec, names: tuple[str, ...] = ()) -> str:
+    def docstring(self, spec: OperationSpec, names: tuple[str, ...]) -> str:
         """Return the docstring of an operation's methods, formatted once for every view of either client.
 
-        `names` are the keyword arguments of the method, which `describe_arguments` documents.
+        `names` are the keyword arguments of the method, which `describe_arguments` documents, with the route when
+        the docstring's head is not already the route (`operation_head`).
         """
         if (found := self.docstrings.get((spec.index, names))) is None:
             text = operation_docstring(
                 spec.contract, schema=self.use_schema_description, verb=CLIENT.verb, description=spec.description
             )
             if self.describe_arguments:
-                routed = text == f"{CLIENT.verb} {_label(spec.contract)}."
-                text = f"{text}\n\n{sections(spec, names, route=not routed)}"
+                told = operation_head(spec.contract, schema=self.use_schema_description, description=spec.description)
+                text = f"{text}\n\n{sections(spec, names, route=bool(told))}"
             found = self.docstrings[spec.index, names] = format_docstring(
                 text, 8, use_single_line_docstring=self.use_single_line_docstring
             )

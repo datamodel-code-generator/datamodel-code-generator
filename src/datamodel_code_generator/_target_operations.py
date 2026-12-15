@@ -210,12 +210,17 @@ def described(operation: OperationContract) -> str:
 def operation_docstring(
     operation: OperationContract, *, schema: bool, verb: str, description: str | None = None
 ) -> str:
-    """Return the text of an operation's docstring: its configured `description`, else its route after `verb`.
+    """Return the text of an operation's docstring: its head (`operation_head`), else its route after `verb`."""
+    return operation_head(operation, schema=schema, description=description) or f"{verb} {label(operation)}."
 
-    With `schema`, as `--use-schema-description` sets it, the operation's summary and description (`described`) come
-    before the route.
+
+def operation_head(operation: OperationContract, *, schema: bool, description: str | None = None) -> str:
+    """Return the head of an operation's docstring, or "" where the docstring names the route instead.
+
+    The head is the operation's configured `description`, else, with `schema` as `--use-schema-description` sets it,
+    its summary and description (`described`).
     """
-    return description or (schema and described(operation)) or f"{verb} {label(operation)}."
+    return description or (schema and described(operation)) or ""
 
 
 def parameter_notes(declaration: WireDeclaration, use: TypeUseBinding | None) -> tuple[str | None, bool]:

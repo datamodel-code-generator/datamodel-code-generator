@@ -18,12 +18,12 @@ if TYPE_CHECKING:
     from datamodel_code_generator._client.plan import BodySpec, OperationSpec
 
 
-def sections(spec: OperationSpec, names: Iterable[str], *, route: bool = True) -> str:
+def sections(spec: OperationSpec, names: Iterable[str], *, route: bool) -> str:
     """Return the Args, Returns and HTTP sections of an operation method that takes the keyword arguments `names`.
 
     An argument is listed when it stands for a parameter, the whole request body (`body`) or one of its fields; the
-    call options a method takes beside them are not. Without `route`, for a docstring that already names it, no HTTP
-    line is added.
+    call options a method takes beside them are not. Without `route`, for a docstring whose head is the route, no
+    HTTP line is added.
     """
     taken = set(names)
     blocks = [
