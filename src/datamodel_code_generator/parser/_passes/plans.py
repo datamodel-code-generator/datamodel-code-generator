@@ -85,8 +85,8 @@ class PlansHost(
         """The stand-ins of bases that the output cannot import, by base."""
 
     @property
-    def _collapsed_reuse_models(self) -> dict[int, list[DataModel]]:
-        """The models collapsed reuse removed, by the id of their canonical model."""
+    def _collapsed_reuse_unions(self) -> dict[int, list[tuple[DataModelFieldBase, DataModel, DataModelFieldBase]]]:
+        """The union fields of each duplicate collapsed reuse removed, with the duplicate, by the kept field's id."""
 
     @property
     def _hidden_named_types(self) -> dict[tuple[ModelKey, str | None], bool]:
@@ -163,7 +163,9 @@ def flatten_conflicting_base_layouts(parser: PlansHost, module_models: ModuleMod
 
     layout_models = reach(joins, layout_targets, key=id)
     tag_names = possible_tag_names(
-        iter_union_sites(chain(models, chain.from_iterable(parser._collapsed_reuse_models.values()))),
+        iter_union_sites(
+            chain(models, (entry[1] for entries in parser._collapsed_reuse_unions.values() for entry in entries))
+        ),
         layout_models,
         field_namer(parser.model_resolver, parser.field_name_model_type),
     )

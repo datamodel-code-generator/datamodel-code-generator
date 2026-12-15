@@ -2347,7 +2347,17 @@ def apply_discriminator_type(  # noqa: PLR0912, PLR0914, PLR0915
 
         tags: list[DiscriminatorTag] = []
         union_name = site_display_name(parser, model, field)
-        collapsed_unions = get_collapsed_unions(parser, model, field)
+        collapsed_unions: list[tuple[str, list[DataType], dict[str, str]]] = []
+        for _, duplicate, removed in parser._collapsed_reuse_unions.get(id(field), ()):
+            if len(duplicate.fields) != len(model.fields):
+                continue  # pragma: no cover - #8091: a flattened layout skips the union's tags
+            if len(types := removed.data_type.data_types) != len(field.data_type.data_types):
+                continue  # pragma: no cover - not proven unreachable
+            collapsed_unions.append((
+                site_display_name(parser, duplicate, removed),
+                types,
+                located_mapping(removed.extras["discriminator"].get("mapping"), types),
+            ))
         reused_variant = has_reused_variant(field.data_type.data_types)
         for index, data_type in (
             *enumerate(field.data_type.data_types),
@@ -2532,33 +2542,6 @@ def set_nested_discriminator_literal_defaults(parser: DiscriminatorHost, tag_fie
     for _, tag_field, values in tag_fields:
         if tag_field.data_type.literals == [*values]:
             set_tag_literal_default(parser, tag_field, values[0], "tag")
-
-
-def get_collapsed_unions(
-    parser: DiscriminatorHost, model: DataModel, field: DataModelFieldBase
-) -> list[tuple[str, list[DataType], dict[str, str]]]:
-    """Return the discriminated unions that collapsed reuse removed as duplicates of a union field of a model.
-
-    Users of a removed duplicate use the kept model, so their union decodes only the tags the kept one gives.
-    """
-    unions: list[tuple[str, list[DataType], dict[str, str]]] = []
-    if not (duplicates := parser._collapsed_reuse_models.get(id(model))):
-        return unions
-    index = model.fields.index(field)
-    for duplicate in duplicates:
-        if len(duplicate.fields) != len(model.fields):  # pragma: no cover - not proven unreachable
-            continue
-        duplicate_field = duplicate.fields[index]
-        if not isinstance(discriminator := duplicate_field.extras.get("discriminator"), dict) or len(
-            data_types := duplicate_field.data_type.data_types
-        ) != len(field.data_type.data_types):  # pragma: no cover - not proven unreachable
-            continue
-        unions.append((
-            site_display_name(parser, duplicate, duplicate_field),
-            data_types,
-            located_mapping(discriminator.get("mapping"), data_types),
-        ))
-    return unions
 
 
 def const_narrowed_data_type(

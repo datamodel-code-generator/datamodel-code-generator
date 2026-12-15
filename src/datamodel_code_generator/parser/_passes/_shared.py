@@ -352,8 +352,8 @@ class CollapsedReuseHost(GenerationStoreHost, MergedReferenceNullHost, MergedDup
     """The duplicates collapsed reuse removed and the users it redirected, with the builder that redirects them."""
 
     @property
-    def _collapsed_reuse_models(self) -> dict[int, list[DataModel]]:
-        """The models collapsed reuse removed, by the id of their canonical model."""
+    def _collapsed_reuse_unions(self) -> dict[int, list[tuple[DataModelFieldBase, DataModel, DataModelFieldBase]]]:
+        """The union fields of each duplicate collapsed reuse removed, with the duplicate, by the kept field's id."""
 
     @property
     def _collapsed_reuse_users(self) -> dict[int, tuple[DataType, Reference]]:
@@ -852,7 +852,10 @@ def merge_duplicate(
         collapsed_users = host._collapsed_reuse_users
         for user in users:
             collapsed_users.setdefault(id(user), (user, duplicate.reference))
-        host._collapsed_reuse_models.setdefault(id(canonical), []).append(duplicate)
+        unions = host._collapsed_reuse_unions
+        for kept, removed in zip(canonical.fields, duplicate.fields, strict=True):
+            if isinstance(removed.extras.get("discriminator"), dict):
+                unions.setdefault(id(kept), []).append((kept, duplicate, removed))
     if (base_dedup := row.base_dedup) is not None:
         _distinct_bases(host, base_dedup, duplicate)
     settle_python_bases(host, canonical.reference)
