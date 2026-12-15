@@ -164,7 +164,10 @@ def flatten_conflicting_base_layouts(parser: PlansHost, module_models: ModuleMod
     layout_models = reach(joins, layout_targets, key=id)
     tag_names = possible_tag_names(
         iter_union_sites(
-            chain(models, (entry[1] for entries in parser._collapsed_reuse_unions.values() for entry in entries))
+            chain(
+                models,
+                {id(d): d for entries in parser._collapsed_reuse_unions.values() for _, d, _ in entries}.values(),
+            )
         ),
         layout_models,
         field_namer(parser.model_resolver, parser.field_name_model_type),

@@ -853,7 +853,7 @@ def merge_duplicate(
         for user in users:
             collapsed_users.setdefault(id(user), (user, duplicate.reference))
         unions = host._collapsed_reuse_unions
-        for kept, removed in zip(canonical.fields, duplicate.fields, strict=True):
+        for kept, removed in zip(canonical.fields, duplicate.fields, strict=False):
             if isinstance(removed.extras.get("discriminator"), dict):
                 unions.setdefault(id(kept), []).append((kept, duplicate, removed))
     if (base_dedup := row.base_dedup) is not None:
