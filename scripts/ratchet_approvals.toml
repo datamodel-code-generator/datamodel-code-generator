@@ -11,13 +11,6 @@
 
 [[approved]]
 key = "allowlist:heki-baseline"
-head = 414
-pr = 8066
-decision = ["#8064"]
-reason = "#8066 forbids reads of DataModel.base_classes and Reference.source in the target and client modules; the 19 reads there today are baselined, each a site #8064 removes (owner decision, 2026-12-14)"
-
-[[approved]]
-key = "allowlist:heki-baseline"
 head = 431
 pr = 8080
 decision = ["#8080"]

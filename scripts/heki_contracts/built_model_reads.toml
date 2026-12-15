@@ -1,0 +1,10 @@
+# The target and client modules read the facts the generation records (the symbols, bindings and plans of
+# `_target_contract.py`), not the shape of the built models: `DataModel.base_classes` and `Reference.source` are read only
+# outside `_target_*` and `_client` (model, parser and the rest read them where their own work needs the shape). Each read
+# that remains is a site in scripts/heki_baseline.toml to remove, so the baseline only shrinks.
+
+[[read-owners]]
+name = "built-model-shape-not-read-by-targets"
+targets = ["DataModel.base_classes", "Reference.source"]
+forbidden-readers = ["datamodel_code_generator._target_*", "datamodel_code_generator._client", "datamodel_code_generator._client.*"]
+message = "A target or client module reads the recorded facts (the symbols and bindings), not the shape of the built models: record the fact where the model is built and read that."
