@@ -14,14 +14,16 @@ UNIQUE_ARRAY = {"type": "array", "uniqueItems": True}
 UNIQUE_STRINGS = {"type": "array", "uniqueItems": True, "items": {"type": "string"}}
 
 
-def _unique_values_model() -> dict[str, object]:
-    return {"type": "object", "properties": {"values": UNIQUE_STRINGS}}
+def _item_with_parent_rule(name: str) -> dict[str, object]:
+    """Return a reference to a root array model beside a parent rule on the path the model checks."""
+    return {"allOf": [{"$ref": f"#/$defs/{name}"}], "uniqueItems": True}
 
 
 def test_main_jsonschema_unique_items_union_branch_shapes(output_file: Path) -> None:
     """Keep a union's uniqueItems path only where every branch that may take an array has it.
 
-    A `true` branch, a `$ref` to a false schema, an allOf of strings, a const outside its enum and an item tail each
+    A `true` branch, a `$ref` to a false schema, an allOf of strings, a const outside its enum, a const or enum
+    holding an array or an object, a const and enum apart only by a nested `true` against `1`, and an item tail each
     decide whether a branch can take the array.
     """
     schema = {
@@ -33,6 +35,14 @@ def test_main_jsonschema_unique_items_union_branch_shapes(output_file: Path) -> 
             "never": {"anyOf": [{"$ref": "#/$defs/Never"}, UNIQUE_ARRAY]},
             "text": {"anyOf": [{"allOf": [{"type": "string"}]}, UNIQUE_ARRAY]},
             "conflict": {"anyOf": [{"const": 1, "enum": [2]}, UNIQUE_ARRAY]},
+            "constArray": {"anyOf": [UNIQUE_ARRAY, {"const": [1, 1]}]},
+            "enumObject": {
+                "anyOf": [
+                    {"type": "object", "additionalProperties": UNIQUE_ARRAY},
+                    {"enum": [{"x": [1, 1]}]},
+                ]
+            },
+            "nestedBool": {"anyOf": [UNIQUE_ARRAY, {"const": [{"nested": [True]}], "enum": [[{"nested": [1]}]]}]},
             "tail": {
                 "anyOf": [
                     {"type": "array", "prefixItems": [{"type": "string"}], "items": UNIQUE_ARRAY},
@@ -56,16 +66,18 @@ def test_main_jsonschema_unique_items_union_branch_shapes(output_file: Path) -> 
 def test_main_jsonschema_unique_items_owned_by_child_models(output_file: Path) -> None:
     """Leave a uniqueItems path to the child model that checks it, through unions, tuples, lists and aliases.
 
-    Three list branches share their child path; a recursive root model takes no array; a fixed-length tuple keeps
-    the path of each position; a holder's additional-values path names fewer input names than its child under
-    --allow-population-by-field-name and is still the child's.
+    Each of `groups`, `nested`, `pair` and `kept` has a parent rule on the path its child root model checks. Three
+    list branches share their child path and `nested` has a branch that takes no array, so the holder drops the
+    path; `kept` and the two tuple positions go through models that check nothing, so the holder keeps theirs. A
+    holder's additional-values path names fewer input names than its child under --allow-population-by-field-name
+    and is still the child's.
     """
     schema = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "$defs": {
-            "Tags": _unique_values_model(),
-            "Labels": _unique_values_model(),
-            "Marks": _unique_values_model(),
+            "Tags": UNIQUE_STRINGS,
+            "Labels": UNIQUE_STRINGS,
+            "Marks": UNIQUE_STRINGS,
             "Nested": {"anyOf": [{"type": "string"}, {"$ref": "#/$defs/Nested"}]},
             "Codes": {"allOf": [UNIQUE_ARRAY, {"uniqueItems": True}], "items": {"type": "string"}},
             "Holder": {
@@ -73,15 +85,24 @@ def test_main_jsonschema_unique_items_owned_by_child_models(output_file: Path) -
                 "properties": {
                     "groups": {
                         "anyOf": [
-                            {"type": "array", "items": {"$ref": "#/$defs/Tags"}},
-                            {"type": "array", "items": {"$ref": "#/$defs/Labels"}},
-                            {"type": "array", "items": {"$ref": "#/$defs/Marks"}},
+                            {"type": "array", "items": _item_with_parent_rule("Tags")},
+                            {"type": "array", "items": _item_with_parent_rule("Labels")},
+                            {"type": "array", "items": _item_with_parent_rule("Marks")},
                         ]
                     },
                     "nested": {
-                        "anyOf": [{"type": "array", "items": {"$ref": "#/$defs/Tags"}}, {"$ref": "#/$defs/Nested"}]
+                        "anyOf": [
+                            {"type": "array", "items": _item_with_parent_rule("Tags")},
+                            {"$ref": "#/$defs/Nested"},
+                        ]
                     },
-                    "pair": {"type": "array", "items": {"$ref": "#/$defs/Tags"}, "minItems": 2, "maxItems": 2},
+                    "pair": {
+                        "type": "array",
+                        "prefixItems": [_item_with_parent_rule("Tags"), _item_with_parent_rule("Labels")],
+                        "minItems": 2,
+                        "maxItems": 2,
+                    },
+                    "kept": {"type": "array", "uniqueItems": True, "items": _item_with_parent_rule("Tags")},
                     "codes": {"$ref": "#/$defs/Codes"},
                     "choice": {
                         "anyOf": [

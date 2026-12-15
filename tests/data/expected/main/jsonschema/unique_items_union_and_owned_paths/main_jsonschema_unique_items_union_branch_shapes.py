@@ -280,11 +280,20 @@ class Conflict(Enum):
     int_2 = 2
 
 
+class EnumObject(Enum):
+    value_0 = {'x': [1, 1]}
+
+
+class NestedBool(Enum):
+    list____nested____1___ = [{'nested': [1]}]
+
+
 class Model(_JsonSchemaRuntimeValidationBase):
     __json_schema_unique_items__: ClassVar[tuple[tuple[object, ...], ...]] = (
         (('never',),),
         (('text',),),
         (('conflict',),),
+        (('nestedBool',),),
         (('tail',), ('__json_schema_array_tail__', 1)),
     )
 
@@ -292,6 +301,9 @@ class Model(_JsonSchemaRuntimeValidationBase):
     never: list[Any] | None = None
     text: Text | list[Any] | None = None
     conflict: Conflict | list[Any] | None = None
+    constArray: list[Any] | list[int] | None = None
+    enumObject: dict[str, list[Any]] | EnumObject | None = None
+    nestedBool: list[Any] | NestedBool | None = None
     tail: list[str | list[Any]] | None = None
 
 

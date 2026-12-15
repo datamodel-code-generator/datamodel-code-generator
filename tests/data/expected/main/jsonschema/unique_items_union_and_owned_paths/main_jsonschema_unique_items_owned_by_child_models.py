@@ -306,37 +306,22 @@ class Model(RootModel[Any]):
     root: Any
 
 
-class Tags(_JsonSchemaRuntimeValidationBase):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    __json_schema_unique_items__: ClassVar[tuple[tuple[object, ...], ...]] = (
-        (('values',),),
-    )
+class Tags(_JsonSchemaRuntimeValidationBase, RootModel[list[str]]):
+    __json_schema_unique_items__: ClassVar[tuple[tuple[object, ...], ...]] = ((),)
 
-    values: list[str] | None = None
+    root: list[str]
 
 
-class Labels(_JsonSchemaRuntimeValidationBase):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    __json_schema_unique_items__: ClassVar[tuple[tuple[object, ...], ...]] = (
-        (('values',),),
-    )
+class Labels(_JsonSchemaRuntimeValidationBase, RootModel[list[str]]):
+    __json_schema_unique_items__: ClassVar[tuple[tuple[object, ...], ...]] = ((),)
 
-    values: list[str] | None = None
+    root: list[str]
 
 
-class Marks(_JsonSchemaRuntimeValidationBase):
-    model_config = ConfigDict(
-        populate_by_name=True,
-    )
-    __json_schema_unique_items__: ClassVar[tuple[tuple[object, ...], ...]] = (
-        (('values',),),
-    )
+class Marks(_JsonSchemaRuntimeValidationBase, RootModel[list[str]]):
+    __json_schema_unique_items__: ClassVar[tuple[tuple[object, ...], ...]] = ((),)
 
-    values: list[str] | None = None
+    root: list[str]
 
 
 class Nested(RootModel[Union[str, "Nested"]]):
@@ -354,6 +339,18 @@ class Codes(_JsonSchemaRuntimeValidationBase, RootModel[list[str] | Codes1]):
     __json_schema_unique_items__: ClassVar[tuple[tuple[object, ...], ...]] = ((),)
 
     root: list[str] | Codes1
+
+
+class PairItem(RootModel[Tags]):
+    root: Tags
+
+
+class PairItem1(RootModel[Labels]):
+    root: Labels
+
+
+class KeptItem(RootModel[Tags]):
+    root: Tags
 
 
 class Choice(_JsonSchemaRuntimeValidationBase):
@@ -407,12 +404,17 @@ class Holder(_JsonSchemaRuntimeValidationBase):
         populate_by_name=True,
     )
     __json_schema_unique_items__: ClassVar[tuple[tuple[object, ...], ...]] = (
+        (('pair',), 0),
+        (('pair',), 1),
+        (('kept',),),
+        (('kept',), None),
         (('choice',), ('entries',)),
     )
 
     groups: list[Tags] | list[Labels] | list[Marks] | None = None
     nested: list[Tags] | Nested | None = None
-    pair: tuple[Tags, Tags] | None = None
+    pair: tuple[PairItem, PairItem1] | None = None
+    kept: list[KeptItem] | None = None
     codes: Codes | None = None
     choice: Choice | Choice1 | None = None
     bags: list[Bag] | None = None
