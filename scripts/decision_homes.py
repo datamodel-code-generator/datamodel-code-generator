@@ -5649,8 +5649,8 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "are `schema` alone; an OpenAPI or JSON Schema document has no such wrapper, so a `schema` key there is an "
             "unknown keyword"
         ),
-        homes=(Home("_document_reader.py", "is_multi_format_schema_object"),),
-        core="`_document_reader.py:is_multi_format_schema_object`",
+        homes=(Home("_document_reader.py", "_is_multi_format_schema_object"),),
+        core="`_document_reader.py:_is_multi_format_schema_object`",
     ),
     DecisionHome(
         decision=(

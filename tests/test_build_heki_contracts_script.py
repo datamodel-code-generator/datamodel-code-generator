@@ -40,7 +40,7 @@ from scripts import build_heki_contracts, check_ratchets
 from scripts._decision_home_reads import default_repo
 from scripts._package_layers import CONCRETE_BACKEND_ROOTS
 from scripts.check_generation_store_usage import PARSER_STATE_OWNERS
-from scripts.decision_homes import BUILDER_HOMES, BuilderHome, Caller, DecisionHome, Home, Mark
+from scripts.decision_homes import BUILDER_HOMES, BuilderHome, Home, Mark
 from scripts.fact_tables import (
     ATTRIBUTE_FACTS,
     Access,
@@ -152,9 +152,7 @@ def test_the_package_has_no_heki_finding_beyond_the_baseline(tmp_path: Path) -> 
 
     assert result.returncode == 0, (
         "heki findings the baseline does not record: keep the write, read or call inside its owners "
-        "(scripts/build_heki_contracts.py names the records each contract comes from); for a read of a decision "
-        "home (a home: contract), go through an adapter site of its row, or name the reader in the row's Adapters "
-        "cell and its sites (scripts/decision_homes.py); for a read of the "
+        "(scripts/build_heki_contracts.py names the records each contract comes from); for a read of the "
         "environment (EFF201), key the decision on an option or a static rule (the help of each report). If the "
         "findings only moved "
         "(a function was renamed or moved), delete scripts/heki_baseline.toml and run heki check --config "
@@ -614,7 +612,7 @@ def test_heki_reports_unlisted_dict_keys_and_rows_that_name_nothing(tmp_path: Pa
 
 @pytest.mark.allow_direct_assert("the contracts' attribution must fail the test, not be stored as an expected output")
 def test_record_contracts_judge_the_scope_that_makes_the_access() -> None:
-    """Homes, builders, held parse methods, dispatch tables, fact rows and store members are judged where they are used.
+    """Builders, held parse methods, dispatch tables, fact rows and store members are judged where they are used.
 
     A call handed to a private helper is the helper's, not its caller's, as the baseline records it by the scope that
     holds it; a write is the function's that makes it, as heki names it with lexical attribution. A table that sets
@@ -625,7 +623,6 @@ def test_record_contracts_judge_the_scope_that_makes_the_access() -> None:
         for kind in ("call-owners", "read-owners", "write-owners")
         for table in check_ratchets.heki_tables(kind)
         if (name := str(table["name"])).startswith((
-            "home:",
             "builder:",
             "held:",
             "table:",
@@ -642,7 +639,6 @@ def test_record_contracts_judge_the_scope_that_makes_the_access() -> None:
         "store-call",
         "store-read",
         "store-write",
-        "home",
         "builder",
         "held",
         "table",
@@ -651,37 +647,6 @@ def test_record_contracts_judge_the_scope_that_makes_the_access() -> None:
         "cache",
     }
     assert [name for name, attribution in judged if attribution != "lexical"] == []
-
-
-SEEDED_HOME_RECORD = DecisionHome(
-    "seeded",
-    homes=(
-        Home("core.py", "decide"),
-        Home("core.py", "Rule"),
-        Home("core.py", "TABLE"),
-        Home("core.py", "Rule.method"),
-        Home("core.py", "Failure"),
-        Home("core.py", "Detail"),
-    ),
-    core="",
-    callers=(Caller("adapter.py", "site"), Caller("adapter.py", "Site"), Caller("whole.py"), Caller("parts/")),
-    unrouted=(Caller("through.py"),),
-)
-
-
-@needs("heki")
-def test_heki_reports_reads_of_a_home_outside_its_modules_and_sites(tmp_path: Path) -> None:
-    """A run-time read of a def or class home outside its row's home modules and sites is a finding; theirs is none.
-
-    A call, an ``isinstance`` check, a module attribute and a re-export read a home; an annotation, a name imported
-    only under ``if TYPE_CHECKING:``, a constant home and an exception home do not count. With lexical attribution a
-    call handed to a private helper is the helper's.
-    """
-    assert_output(
-        _record_reports(
-            "homes", tmp_path, lambda repo: build_heki_contracts.decision_home_contracts(repo, [SEEDED_HOME_RECORD])
-        )
-    )
 
 
 SEEDED_BUILDER_RECORDS = (

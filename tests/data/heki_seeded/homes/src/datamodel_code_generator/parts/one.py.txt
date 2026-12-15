@@ -1,5 +1,0 @@
-from ..core import decide
-
-
-def part() -> None:
-    decide()

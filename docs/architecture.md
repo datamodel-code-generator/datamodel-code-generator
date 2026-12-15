@@ -1666,7 +1666,7 @@ A table that `types.py` reads while it is imported is a top-level leaf instead, 
 | which fields of an AsyncAPI 2 channel hold an operation, in order: `publish`, then `subscribe` | `_document_reader.py:CHANNEL_OPERATIONS` | callers: `_asyncapi_connections.py`, `_recommend/_signals.py`, `parser/asyncapi.py` |
 | what a read of nested schemas ends in when it exceeds the Python recursion limit: the error "Schema nesting is too deep to generate", for a document whose schemas nest too deep and for one that holds a schema in itself through a YAML alias | `_document_reader.py:nesting_limit` | callers: `_recommend/__init__.py`, `parser/_passes/settle.py` |
 | which schema a media type object holds, and whether it is its `itemSchema`: the `schema`, else the `itemSchema` of OpenAPI 3.2; a key set to null holds nothing, so `schema: null` reads the `itemSchema` as an absent `schema` does | `parser/openapi.py:OpenAPIParser._pick_media_schema` | callers: `parser/openapi_scope.py` |
-| whether an AsyncAPI value is a Multi Format Schema Object, the wrapper of a schema in its `schema`: a mapping with a `schemaFormat`, or one whose keys other than `x-` extensions and keys that are no string are `schema` alone; an OpenAPI or JSON Schema document has no such wrapper, so a `schema` key there is an unknown keyword | `_document_reader.py:is_multi_format_schema_object` | - |
+| whether an AsyncAPI value is a Multi Format Schema Object, the wrapper of a schema in its `schema`: a mapping with a `schemaFormat`, or one whose keys other than `x-` extensions and keys that are no string are `schema` alone; an OpenAPI or JSON Schema document has no such wrapper, so a `schema` key there is an unknown keyword | `_document_reader.py:_is_multi_format_schema_object` | - |
 | the schema an AsyncAPI Multi Format Schema Object holds and the `schemaFormat` it is read in: its `schema`, in its own `schemaFormat`, else in the one it inherits (a message's, for its payload), so an empty or null `schemaFormat` inherits too | `_document_reader.py:held_schema` | callers: `_asyncapi_connections.py`, `_recommend/_signals.py`, `parser/_schema_documents.py`, `parser/asyncapi.py` |
 | the order an AsyncAPI operation or message and its traits apply in, the strongest last: the traits in their order, then the object, whose own fields win; under AsyncAPI 2, which merges each trait into the object by JSON Merge Patch, the object first, so each trait's fields win (row `legacy-own-headers-win-v2` keeps the message's own headers winning in the models under both versions) | `_document_reader.py:trait_layers` | callers: `_asyncapi_connections.py`, `parser/asyncapi.py` |
 | the media type an AsyncAPI `schemaFormat` or `contentType` names: its text before any `;` parameter, stripped and lowercased, so `application/vnd.apache.avro+json;version=1.9.0` names `application/vnd.apache.avro+json` | `_document_reader.py:schema_format_media_type` | callers: `_asyncapi_connections.py`, `parser/asyncapi.py` |
@@ -1689,14 +1689,13 @@ reads raw facts and hands them to the core; calling the core needs no adapter. E
 of `scripts/decision_homes.py`: its three cells and its homes, the definitions of its core where they are defined, and
 its sites, the defs, classes and modules its adapters cell names. `scripts/build_architecture_docs.py` writes the table
 from those records, and `tests/test_decision_homes.py` fails for a home or site that `src/` does not define and for one
-its cell does not name. heki's contracts (`scripts/build_heki_contracts.py`) report code of the package outside a row's
-home modules and sites that reads a def or class home of the row at run time (an annotation and a name imported only
-under `if TYPE_CHECKING:` read none; a name bound to a home by itself, such as `factory = Home` in a class body, counts
-where it is read by name but not through `self`, `cls` or its class; a class site holds its bases, class attributes and
-methods; and a method, constant, exception class or module home is not checked); today's readers that no row lists are
-in `scripts/heki_baseline.toml`, which may only shrink. The builder homes that L1 states (the parse method each position
-chooses from its dispatch table, the one builder of object maps, the resolver that names models) are records of the same
-file (`BUILDER_HOMES`), each with its passage of this page, which the test checks. heki's contracts report a parse
+its cell does not name. Who may call a home is not a list of today's callers: a home that only its own module calls is
+a private name, which Ruff checks (`SLF001`, `PLC2701`), a home in a private module is kept to its package by the
+import rules of the layers, and the decisions of `model/_decisions/` are imported only by `model`, `parser`, the
+modules of the root package and the client's codec plan (heki's `model-decisions-import`,
+`scripts/heki_contracts/model_decisions.toml`). The builder homes that L1 states (the parse method each position chooses from its dispatch table, the one builder of object
+maps, the resolver that names models) are records of the same file (`BUILDER_HOMES`), each with its passage of this
+page, which the test checks. heki's contracts report a parse
 method a table row holds that is called anywhere but where the tables are built, a table read outside its position's
 builder (its `choose` included) other than by a scope that only asks it for `typed_children`, and a call with an
 output's mark made outside its builder and the parts it hands the output to, each also through a host Protocol that
