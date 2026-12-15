@@ -4,7 +4,7 @@
 	where_script/where_all_lists_every_user_scope.txt
 [test_where_answers]
 claimed-by-two-rows	where_script/where_answers[claimed-by-two-rows].txt
-fact	where_script/where_answers[fact].txt
+fact	where_script/where_answers[fact].txt	= where_script/where_grammar[all].txt
 legacy-row	where_script/where_answers[legacy-row].txt
 option	where_script/where_answers[option].txt
 pass	where_script/where_answers[pass].txt

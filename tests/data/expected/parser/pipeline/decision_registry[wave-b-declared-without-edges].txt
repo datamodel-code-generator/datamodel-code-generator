@@ -1,4 +1,0 @@
-order: decide_constraints -> decide_defaults -> decide_unique_containers -> decide_literal_fields
-problem: decision phase: decide_unique_containers conflicts with decide_defaults on DEFAULTS and needs an explicit edge
-problem: decision phase: decide_literal_fields conflicts with decide_defaults on DEFAULTS and needs an explicit edge
-problem: decision phase: decide_literal_fields conflicts with decide_unique_containers on DEFAULTS and needs an explicit edge

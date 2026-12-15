@@ -1,9 +1,0 @@
-"""The reference home: it cuts reference keys at ``#`` for every other module, so none of its cuts is a report."""
-
-
-def document_part(key):
-    return key.partition("#")[0]
-
-
-def fragment(key):
-    return key.split("#", 1)[-1], key.rpartition("#")[2], key[key.find("#") + 1 :]

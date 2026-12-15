@@ -1,26 +1,23 @@
-"""Read the decision homes of scripts/decision_homes.py in the package: who may read them, and what builders hold.
+"""Read the decision homes of scripts/decision_homes.py in the package: where they are defined, and what builders hold.
 
 The record checks of `tests/test_decision_homes.py` and the heki contracts of `scripts/build_heki_contracts.py` read
-the same homes and held parse methods from here.
+the same builders and held parse methods from here.
 """
 
 from __future__ import annotations
 
 import ast
-import builtins
 from functools import cache
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from scripts._source_model import bases
-from scripts.decision_homes import BuilderHome, Caller, DecisionHome, Home
-from scripts.where import DEFS, PACKAGE_DIR, SPAN, Page, Repo, scope_name
+from scripts.decision_homes import BuilderHome, Home
+from scripts.where import PACKAGE_DIR, SPAN, Page, Repo, scope_name
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
     from scripts._source_model import Reference, Scope, SourceModule
-    from scripts.where import Found
 
 ROOT = Path(__file__).parents[1]
 PACKAGE = "datamodel_code_generator"
@@ -47,67 +44,9 @@ def missing(home: Home, repo: Repo | None = None) -> str | None:
     return None
 
 
-def _callable_homes(records: Iterable[DecisionHome]) -> dict[Home, tuple[set[str], set[Caller]]]:
-    """Return the module-level homes of records with the modules and callers that may call each, over every row.
-
-    A module home, a method (its calls are attribute reads that name resolution does not follow) and a module-level
-    assignment (a constant or table) are not checked. An unrouted place is no caller.
-    """
-    allowed: dict[Home, tuple[set[str], set[Caller]]] = {}
-    for record in records:
-        for home in record.homes:
-            if home.name and "." not in home.name:
-                modules, callers = allowed.setdefault(home, (set(), set()))
-                modules.update(other.path for other in record.homes)
-                callers.update(record.callers)
-    return allowed
-
-
 def _covers(site: Home, module: str, scope: str) -> bool:
     """Return whether an adapter site holds a scope: its whole module, its def or class, or a scope within."""
     return site.path == module and (not site.name or scope == site.name or scope.startswith(f"{site.name}."))
-
-
-def _is_exception(repo: Repo, path: str, name: str) -> bool:
-    """Return whether a class of the repository derives from ``BaseException``, through builtins or other classes.
-
-    A base the model cannot resolve to one origin does not make the class an exception.
-    """
-    model = repo.model(path)
-    modules = {module: rel for rel, (_, module) in repo.names.items()}
-    for scope in model.scopes:
-        if scope.kind != "class" or scope.qualname != name:
-            continue
-        for base in bases(scope):
-            module, _, leaf = (model.origin(base) or "").rpartition(".")
-            if module == "builtins":
-                if issubclass(getattr(builtins, leaf, object), BaseException):
-                    return True
-            elif module in modules and _is_exception(repo, modules[module], leaf):
-                return True
-    return False
-
-
-def checked_homes(
-    repo: Repo, records: Iterable[DecisionHome], package: str = PACKAGE_DIR
-) -> list[tuple[Home, Found, set[str], set[Caller]]]:
-    """Return the def and class homes of records whose readers heki checks, with what may read each.
-
-    Each comes with its definition in the package and the home modules and callers of every row that holds it
-    (`_callable_homes`). A home that is an exception class (it derives from ``BaseException``) is not checked: its
-    record states where the type is defined, not who may raise or catch it. `scripts/build_heki_contracts.py` writes
-    a contract per home: only those modules and callers read it at run time.
-    """
-    checked: list[tuple[Home, Found, set[str], set[Caller]]] = []
-    for home, (modules, callers) in _callable_homes(records).items():
-        path = f"{package}{home.path}"
-        for found in repo.definitions(home.name, path) if path in repo.names else []:
-            if found.qualname != home.name or found.parent != "module" or found.kind not in DEFS:
-                continue
-            if found.kind == "class" and _is_exception(repo, found.path, found.qualname):
-                continue
-            checked.append((home, found, modules, callers))
-    return checked
 
 
 DISPATCH = f"{PACKAGE}.parser._schema_dispatch"

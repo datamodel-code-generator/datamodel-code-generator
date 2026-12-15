@@ -385,6 +385,7 @@ references/backend_strings_and_modules: backend_strings_and_modules.py::RootMode
 references/backend_strings_and_modules: backend_strings_and_modules.py::TYPED_BACKEND_MODULE_ALIAS
 references/backend_strings_and_modules: backend_strings_and_modules.py::_source
 references/backend_strings_and_modules: backend_strings_and_modules.py::build_backend
+references/backend_strings_and_modules: backend_strings_and_modules.py::build_backend_by_mapping
 references/backend_strings_and_modules: backend_strings_and_modules.py::datamodel_code_generator
 references/backend_strings_and_modules: backend_strings_and_modules.py::dcg
 references/backend_strings_and_modules: backend_strings_and_modules.py::importlib
@@ -618,6 +619,7 @@ references/parser_pass_public_import: parser_pass_public_import.py::generation
 references/pass_spec_arguments: pass_spec_arguments.py::PIPELINE
 references/pass_spec_arguments: pass_spec_arguments.py::PassSpec
 references/pass_spec_arguments: pass_spec_arguments.py::step
+references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py::DataType
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py::Parser
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py::Parser::__enter
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py::Parser::__index
@@ -627,9 +629,13 @@ references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py::Store::seal
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py::decorate
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py::outside
+references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py::partial
+references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py::partials_of_the_builder_class
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py::reaches_by_name
+references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py::spreads_a_dict
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py::warn
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py::warns
+references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py::warns_for_each
 references/pipeline_calls_and_parser_members: pipeline_calls_and_parser_members.py::warns_later
 references/portable_names_by_key: portable_names_by_key.py::CASES
 references/portable_names_by_key: portable_names_by_key.py::KEY
