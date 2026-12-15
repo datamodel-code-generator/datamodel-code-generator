@@ -22,11 +22,11 @@ from scripts.fact_tables import Fact, FreezePoint, RenderFact
 
 __all__ = ["FREEZES", "ORDERING_READS", "Freeze"]
 
-_TYPE_ALIASES: Final = "parser._passes._type_aliases"
-_DEFAULTS: Final = "parser._passes._defaults"
-_CONSTRUCTOR_ORDER: Final = "parser._passes._constructor_order"
-_BACKEND_CONFIG: Final = "parser._passes._backend_config"
-_RENDERED_NULLABILITY: Final = "parser._passes._rendered_nullability"
+_TYPE_ALIASES: Final = "parser._passes.type_aliases"
+_DEFAULTS: Final = "parser._passes.defaults"
+_CONSTRUCTOR_ORDER: Final = "parser._passes.constructor_order"
+_BACKEND_CONFIG: Final = "parser._passes.backend_config"
+_RENDERED_NULLABILITY: Final = "parser._passes.rendered_nullability"
 _IMPORT_ALIASES: Final = "parser._passes._import_aliases"
 _IMPORTS: Final = "parser._passes.imports"
 _PARSER: Final = "parser.base"

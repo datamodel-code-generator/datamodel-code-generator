@@ -2504,7 +2504,7 @@ class _PydanticV2Model(DataModel):
         declaration, of its module or another one, the model
         writes a copy that leaves the pattern out, so the base keeps its output, and warns as for its own fields. A
         copy names the models of its type from the module of the model, which imports them
-        (``_backend_config.finalize_type_alias_users``).
+        (``backend_config.finalize_type_alias_users``).
         """
         if id(model) in done:
             return

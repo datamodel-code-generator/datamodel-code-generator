@@ -1310,7 +1310,7 @@ DefinitionReadsRow: TypeAlias = Literal[
 """Which fields of a model ``definition_reads`` reads, for each pass that orders or checks what a module evaluates.
 
 ``definition`` reads those that the statement defining the model evaluates, for the forward references the module
-quotes (``_type_aliases.py:update_type_aliases``). The legacy rows keep what their passes read before:
+quotes (``type_aliases.py:update_type_aliases``). The legacy rows keep what their passes read before:
 
 - ``legacy-class-body-without-alias-values``: only a root model's fields, for the order of the models whose class body
   evaluates others (``_sort_models_by_class_body_references``, ``settle.py:sort_data_models``); a type alias's value,

@@ -8,7 +8,6 @@ from typing import TYPE_CHECKING, Any, cast
 from datamodel_code_generator._records import record
 from datamodel_code_generator.model.base import DataModel, _effective_field_owners, ordering_constructor_fields
 from datamodel_code_generator.parser._imports_plan import ImportProducer
-from datamodel_code_generator.parser._passes._defaults import _nested_factories_decided
 from datamodel_code_generator.parser._passes._import_binding import ModuleImportTarget, import_references
 from datamodel_code_generator.parser._passes._shared import (
     _context_models,
@@ -22,6 +21,7 @@ from datamodel_code_generator.parser._passes._shared import (
     takes_positional_place,
 )
 from datamodel_code_generator.parser._passes._warnings import warn_as_parser_base
+from datamodel_code_generator.parser._passes.defaults import _nested_factories_decided
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence

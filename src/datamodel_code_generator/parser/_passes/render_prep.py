@@ -2,7 +2,7 @@
 
 Each pass is a function of the parser (``RenderPrepHost``) and of the state of one module or of every module, called
 from ``parser/_passes/_tables.py``. The passes that write a row of ``tests/checks/freezes.py`` live in one module per
-group of rows: ``_type_aliases``, ``_defaults``, ``_constructor_order``, ``_backend_config``, ``_rendered_nullability``.
+group of rows: ``type_aliases``, ``defaults``, ``constructor_order``, ``backend_config``, ``rendered_nullability``.
 """
 
 from __future__ import annotations
