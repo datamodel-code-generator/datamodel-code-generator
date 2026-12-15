@@ -751,12 +751,16 @@ def test_heki_reports_private_access_of_the_concern_modules(tmp_path: Path) -> N
     The host contracts report every other access, also by ``__dict__`` key or ``getattr`` name, and one heki cannot
     tie to a class; a module outside the concern modules is ruff's (SLF001).
     """
-    assert_output(_record_reports("host_package", tmp_path, build_heki_contracts.host_contracts))
+    _seeded("host_package", tmp_path)
+    contracts = tmp_path / "contracts.toml"
+    _contracts_file(contracts, [(HAND_WRITTEN / "host_private.toml").read_text(encoding="utf-8")])
+
+    assert_output(_reports(_heki("--output-format", "json", cwd=tmp_path, config=contracts)))
 
 
 @pytest.mark.allow_direct_assert("a scope that drifts from the ruff ignores must fail the test, not be stored")
 def test_host_contracts_cover_the_files_where_slf001_is_off() -> None:
-    """The host contracts check exactly the files where the ruff per-file ignores turn SLF001 off.
+    """The concern modules of the host contracts (``host-concerns``) are exactly the files where ruff's SLF001 is off.
 
     ruff's ``banned-api`` holds ``sys._getframe`` in the same files, which a negated per-file ignore names.
     """
@@ -767,11 +771,15 @@ def test_host_contracts_cover_the_files_where_slf001_is_off() -> None:
     (banned,) = [glob for glob, rules in ignores.items() if "banned-api" in rules]
     head, alternatives, tail = re.fullmatch(r"!(.*)\{(.*)\}(.*)", banned).groups()
     banned_globs = [f"{head}{alternative}{tail}" for alternative in alternatives.split(",")]
+    host = tomllib.loads((HAND_WRITTEN / "host_private.toml").read_text(encoding="utf-8"))
+    concerns = host["groups"]["host-concerns"]
 
     def scopes(relative: str) -> tuple[bool, bool, bool]:
+        inside = relative.startswith(f"{PACKAGE}/")
+        module = relative.removeprefix("src/").removesuffix(".py").removesuffix("/__init__").replace("/", ".")
         return (
             any(fnmatchcase(relative, glob) for glob in globs),
-            build_heki_contracts.in_host_scope(ROOT / relative),
+            inside and any(fnmatchcase(module, pattern) for pattern in concerns),
             any(fnmatchcase(relative, glob) for glob in banned_globs),
         )
 
