@@ -14,7 +14,6 @@ from hypothesis import strategies as st
 from tests.conftest import assert_inputs_not_mutated, assert_output
 
 from .payload_validation import (
-    SCHEMA_CASES,
     GeneratedModelCache,
     SchemaCase,
     load_generated_payload_adapter,
@@ -22,6 +21,7 @@ from .payload_validation import (
     source_schema_validator,
     validate_with_source_schema,
 )
+from .payload_validation.cases import SCHEMA_CASES
 from .payload_validation.native_numeric import (
     NATIVE_FLOAT_CONTRACT,
     native_float_multiple_errors,

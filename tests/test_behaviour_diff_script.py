@@ -3499,6 +3499,7 @@ def payload_strategy(case):
 def invalid_payload_mutations(case, payload):
     return [Mutation({"a": str(payload["a"])}, "type")]
 """,
+    "tests/main/payload_validation/cases.py": "from . import SCHEMA_CASES\n",
     "tests/main/payload_validation/codegen.py": """import json
 
 

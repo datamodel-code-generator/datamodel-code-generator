@@ -59,12 +59,12 @@ from datamodel_code_generator.parser.jsonschema import JsonSchemaObject
 from tests.checks.areas import Area, read_modes
 from tests.main.conftest import EXPERIMENTAL_MISSING_IMPORT_WARNING
 from tests.main.payload_validation import (
-    SCHEMA_CASES,
     PayloadBackend,
     PayloadRuntime,
     backend_acceptance_exclusion_reason,
     load_generated_payload_runtime,
 )
+from tests.main.payload_validation.cases import SCHEMA_CASES
 from tests.main.payload_validation.conformance import SCHEMA_KEYWORD_KINDS
 from tests.main.payload_validation.models import GeneratedModelCache
 from tests.main.payload_validation.native_numeric import pydantic_payload_dump

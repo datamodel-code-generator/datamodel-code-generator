@@ -3525,7 +3525,7 @@ def _payload_cases(root: Path, out: Path) -> None:
     dataclass arguments, and their payload verdicts come from the TypedDict's pydantic TypeAdapter.
     """
     _candidate_tests(root)
-    from tests.main.payload_validation import SCHEMA_CASES  # ruff: ignore[import-outside-top-level]
+    from tests.main.payload_validation.cases import SCHEMA_CASES  # ruff: ignore[import-outside-top-level]
     from tests.main.payload_validation.codegen import (  # ruff: ignore[import-outside-top-level]
         _payload_codegen_args,  # ruff: ignore[import-private-name]
         _write_input_schema,  # ruff: ignore[import-private-name]
