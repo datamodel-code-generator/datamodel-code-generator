@@ -1,0 +1,17 @@
+[[change]]
+id = "lever2-delegate-tests-e2e"
+category = "harness"
+title = "Replace unit tests of parser delegates with e2e cases"
+summary = "New e2e cases for the branches unit tests of removed private delegates reached, with no change to what dcg generates."
+refs = ["#8064"]
+covers = [
+    "main/jsonschema/request_response_property_name_refs/main_jsonschema_request_response_property_name_refs.py",
+    "main/jsonschema/unique_items_union_and_owned_paths/main_jsonschema_unique_items_owned_by_child_models.py",
+    "main/jsonschema/unique_items_union_and_owned_paths/main_jsonschema_unique_items_union_branch_shapes.py",
+    "parser/jsonschema/schema_validator_helpers_disabled.py",
+    "parser/jsonschema/schema_validator_property_count_helper_caches_effective_allof_rule.py",
+    "parser/jsonschema/schema_validator_unique_items_array_capability_branches.snapshot",
+    "parser/jsonschema/schema_validator_unique_items_branch_coverage.snapshot",
+    "parser/jsonschema/schema_validator_unique_items_executable_paths_cover_all_data_type_branches.snapshot",
+    "parser/jsonschema/schema_validator_unique_items_paths_cover_composed_input_shapes.snapshot",
+]
