@@ -1012,7 +1012,7 @@ def group_models_by_module(parser: StructureHost, state: _StructureState) -> Non
 
 def reset_collapsed_reuse_state(parser: StructureHost, _state: _StructureState) -> None:
     """Forget the models reuse merged or collapsed reuse removed, and the root models deduplication dropped, before."""
-    parser._collapsed_reuse_models.clear()
+    parser._collapsed_reuse_unions.clear()
     parser._merged_duplicates.clear()
     parser._collapsed_reuse_users.clear()
     parser._self_named_root_models.clear()
