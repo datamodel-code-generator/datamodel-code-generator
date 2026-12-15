@@ -3,7 +3,10 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, RootModel
+from enum import Enum
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, Field, RootModel
 
 
 class Pet(BaseModel):
@@ -14,6 +17,24 @@ class NullablePet(RootModel[Pet | None]):
     root: Pet | None = None
 
 
+class Kind(Enum):
+    cat = 'cat'
+
+
+class Cat(BaseModel):
+    kind: Literal['cat']
+    lives: int | None = None
+
+
+class Kind1(Enum):
+    dog = 'dog'
+
+
+class Dog(BaseModel):
+    kind: Literal['dog']
+    bark: str | None = None
+
+
 class Holder(BaseModel):
     names: list[str]
     label: str
@@ -22,3 +43,13 @@ class Holder(BaseModel):
     mapped: dict[str, list[str]] | None = None
     first: NullablePet | None = None
     second: NullablePet | None = None
+    animal: Cat | Dog | None = Field(None, discriminator='kind')
+    animal_reversed: Dog | Cat | None = Field(None, discriminator='kind')
+    either: Cat | Dog | None = None
+    animals: list[Annotated[Cat | Dog, Field(discriminator='kind')]] | None = None
+    inline_animals: list[Annotated[Cat | Dog, Field(discriminator='kind')]] | None = (
+        None
+    )
+    inline_animals_reversed: (
+        list[Annotated[Dog | Cat, Field(discriminator='kind')]] | None
+    ) = None

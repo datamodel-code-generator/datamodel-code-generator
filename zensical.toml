@@ -100,7 +100,8 @@ nav = [
       { "List Deprecations" = "cli-reference/manual/list-deprecations.md" },
       { "List Experimental" = "cli-reference/manual/list-experimental.md" },
       { "Output Format" = "cli-reference/manual/output-format.md" },
-      { "Output Format JSON Schema" = "cli-reference/manual/output-format-json-schema.md" }
+      { "Output Format JSON Schema" = "cli-reference/manual/output-format-json-schema.md" },
+      { "Search Options" = "cli-reference/manual/search-options.md" }
     ]}
   ]},
   { "Conformance Dashboard" = "conformance.md" },

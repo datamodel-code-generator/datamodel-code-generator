@@ -1,0 +1,3 @@
+[[change]]
+id = "runtime-imports-every-depth-input-count"
+extends = "fix-internal-cycle-rebuild-input-count"

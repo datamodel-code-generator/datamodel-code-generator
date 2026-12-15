@@ -1,0 +1,14 @@
+[[change]]
+id = "runtime-imports-every-depth-dataclass"
+category = "output-text"
+kind = "output-text"
+action = "none"
+source = "release-note"
+title = "A Pydantic dataclass default holding a nested record imports the datetime module its factory names"
+summary = "A default of a record inside a record with a date, time or date-time at the bottom was written into a default_factory lambda that names datetime_module, and the module was not imported, so building the model without the field raised NameError. The import is now written; the module, its fields and defaults are the same."
+refs = ["#8084"]
+
+[[change.cells]]
+input = ["tests/data/avro/nested_record_default_runtime_imports.avsc"]
+backends = ["pydantic_v2.dataclass"]
+options = "*"

@@ -20,3 +20,6 @@ pydantic_v2-keep_parent	main/openapi/collapse_nullable_roots/collapse_nullable_r
 pydantic_v2-keep_parent	main/openapi/collapse_nullable_roots/collapse_nullable_roots[pydantic_v2-keep_parent].py
 pydantic_v2-released	main/openapi/collapse_nullable_roots/collapse_nullable_roots[pydantic_v2-released].payloads.txt	= main/openapi/collapse_nullable_roots/collapse_nullable_roots[msgspec-released].payloads.txt
 pydantic_v2-released	main/openapi/collapse_nullable_roots/collapse_nullable_roots[pydantic_v2-released].py
+[test_collapse_nullable_roots_with_missing_sentinel]
+	main/openapi/collapse_nullable_roots/with_missing_sentinel.payloads.txt	= main/openapi/collapse_nullable_roots/collapse_nullable_roots[msgspec-keep].payloads.txt
+	main/openapi/collapse_nullable_roots/with_missing_sentinel.py

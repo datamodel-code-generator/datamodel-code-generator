@@ -1765,6 +1765,8 @@ pydantic_v2-enclosing-model-tags	main/openapi/main_openapi/naming_strategy_enclo
 pydantic_v2-full-path	main/openapi/main_openapi/naming_strategy_enclosing_model[pydantic_v2-full-path].py
 pydantic_v2-full-path-tags	main/openapi/main_openapi/naming_strategy_enclosing_model[pydantic_v2-full-path-tags].py
 typed_dict-enclosing-model	main/openapi/main_openapi/naming_strategy_enclosing_model[typed_dict-enclosing-model].py
+[test_main_openapi_nested_object_default_runtime_imports]
+	main/openapi/main_openapi/nested_object_default_runtime_imports.py
 [test_main_openapi_no_file]
 	main/openapi/main_openapi/no_file.stdout.py	= main_kr/main_no_file/output.py
 [test_main_openapi_non_operations_and_security]

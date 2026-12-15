@@ -11,3 +11,6 @@
 {"owner_map": {"a": null}}: rejected (dataclass_type)
 {"kinds": ["a"]}: accepted
 {"kinds": [null]}: rejected (enum)
+{"cats": [null, {"kind": "cat"}]}: rejected (dataclass_type)
+{"cats": [{"kind": "bird"}]}: rejected (enum)
+{"cat_map": {"a": null, "b": {"kind": "cat", "lives": 9}}}: rejected (dataclass_type)

@@ -3,11 +3,29 @@
 
 from __future__ import annotations
 
+from enum import Enum
+
 from msgspec import UNSET, Struct, UnsetType
 
 
 class Pet(Struct):
     n: str | UnsetType = UNSET
+
+
+class Kind(Enum):
+    cat = 'cat'
+
+
+class Cat(Struct, tag_field='kind', tag='cat'):
+    lives: int | UnsetType = UNSET
+
+
+class Kind1(Enum):
+    dog = 'dog'
+
+
+class Dog(Struct, tag_field='kind', tag='dog'):
+    bark: str | UnsetType = UNSET
 
 
 class Holder(Struct):
@@ -18,3 +36,9 @@ class Holder(Struct):
     mapped: dict[str, list[str] | None] | UnsetType = UNSET
     first: Pet | None | UnsetType = UNSET
     second: Pet | None | UnsetType = UNSET
+    animal: Cat | Dog | None | UnsetType = UNSET
+    animal_reversed: Dog | Cat | None | UnsetType = UNSET
+    either: Cat | Dog | None | UnsetType = UNSET
+    animals: list[Cat | Dog | None] | UnsetType = UNSET
+    inline_animals: list[Cat | Dog | None] | UnsetType = UNSET
+    inline_animals_reversed: list[Dog | Cat | None] | UnsetType = UNSET
