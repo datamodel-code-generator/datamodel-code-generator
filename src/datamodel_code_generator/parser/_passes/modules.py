@@ -3719,26 +3719,21 @@ def _alias_chain(model: DataModel) -> tuple[DataModel, tuple[DataModel, ...]] | 
     next alias or the class; the aliases come outermost first, ``model`` among them. A chain that comes back to an
     alias it walked names no class: ``reject_alias_cycles_without_schema`` refuses such a loop where a class uses it.
     """
+    if not isinstance(model, TypeAliasBase) or len(model.fields) != 1:
+        return None
     links: list[DataModel] = []
-    current = model
-    while all(current is not link for link in links):
+    for alias in (model, *(link for _, link, _ in _alias_links(model.fields[0].data_type))):
         if (
-            not isinstance(current, TypeAliasBase)
-            or not current._WRITES_REFERENCE_ALIAS_TYPE
-            or len(current.fields) != 1
-        ):
-            return None
-        data_type = current.fields[0].data_type
-        if (
-            (reference := data_type.reference) is None
+            not alias._WRITES_REFERENCE_ALIAS_TYPE
+            or len(alias.fields) != 1
+            or (reference := (data_type := alias.fields[0].data_type).reference) is None
             or not isinstance(target := reference.source, DataModel)
-            or current.fields[0].type_hint.strip("\"'") != _written_name(data_type, reference)
+            or alias.fields[0].type_hint.strip("\"'") != _written_name(data_type, reference)
         ):
             return None
-        links.append(current)
+        links.append(alias)
         if not target.IS_ALIAS:
             return target, tuple(links)
-        current = target
     return None
 
 
