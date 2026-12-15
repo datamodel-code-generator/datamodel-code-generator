@@ -660,7 +660,7 @@ run it need the `heki` capability), checks the same records statically:
 a kind share, once in the kind's `[<kind>-defaults]` table, and the files of
 `scripts/heki_contracts/` it includes. Those files hold the contracts written by
 hand, and `generated.toml` the contracts that `scripts/build_heki_contracts.py`
-writes from the fact rows of `scripts/fact_tables.py`, the homes and builders of
+writes from the fact rows of `scripts/fact_tables.py`, the builders of
 `scripts/decision_homes.py` and the concern modules above; it writes a run of
 entries that several lists of one key share once, as a named group of
 `[groups]` that the lists name as `@<group>`.

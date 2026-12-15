@@ -8,8 +8,8 @@ heki (a development dependency) checks the contracts statically: ``heki check --
 scripts/heki_baseline.toml src``. scripts/heki.toml, written by hand, holds the settings, the defaults table of each
 contract kind and the contracts written by hand, and includes the file this script writes. Every contract here comes
 from a record that a check of the repository already reads, so the file is never edited by hand. The contracts of
-homes, builders and tables judge each call or read in the scope that holds it (``attribution = "lexical"``), as the
-guards of those records do:
+builders and tables judge each call or read in the scope that holds it (``attribution = "lexical"``), as the guards of
+those records do:
 
 - ``write-owners`` (``MUT201``, ``MUT205``): the ``fact``, ``presentation`` and ``cache`` rows of
   ``scripts/fact_tables.py`` outside the parser run state, and the run-state rows that name store operations (the
@@ -29,18 +29,13 @@ guards of those records do:
   and may write whatever the store module may write, in every override; a call on a receiver heki cannot tie to a
   class is reported (``MUT207``), as untyped callbacks reach these methods so; the bookkeeping attributes of a
   reference are read or written only by the store module, their class's module and the modules their row names.
-- ``call-owners`` (``MUT204``): the def and class homes of ``scripts/decision_homes.py``
-  (`scripts._decision_home_reads.checked_homes`), read at run time (called, subclassed, handed on or read as a value:
-  ``references = "all"``; an annotation and a name imported only under ``if TYPE_CHECKING:`` read none, and a name
-  bound to the home by itself counts only where it is read by name, not through ``self``, ``cls`` or its class) only by
-  the home modules and the callers of their rows (a def or class, a module, a directory or a layer:
-  `decision_home_contracts`), where a class caller's own body counts as the code around it; the
-  parse methods that dispatch tables hold, callable only where the tables are built; and the outputs that builder
-  records mark by a call of a class or function, built only by the builder and its parts, and under the record's
-  ``within`` directory by no other function. A mark that binds a parameter to a constant (``DataType(is_dict=True)``) is
-  a project check of tests/test_build_heki_contracts_script.py: heki 0.29.0 has no argument-list target. A table, parse
-  method or mark that is a member of a class is also named as the member of every Protocol of the package that declares
-  it, since heki judges a use through a value typed with a host Protocol by the Protocol's declaration.
+- ``call-owners`` (``MUT204``) of the builder records of ``scripts/decision_homes.py``: the parse methods that
+  dispatch tables hold, callable only where the tables are built; and the outputs that builder records mark by a call
+  of a class or function, built only by the builder and its parts, and under the record's ``within`` directory by no
+  other function. A mark that binds a parameter to a constant (``DataType(is_dict=True)``) is a project check of
+  tests/test_build_heki_contracts_script.py: heki 0.29.0 has no argument-list target. A table, parse method or mark
+  that is a member of a class is also named as the member of every Protocol of the package that declares it, since
+  heki judges a use through a value typed with a host Protocol by the Protocol's declaration.
 - ``effect-boundaries`` (``EFF201``) and ``read-owners`` (``MUT203``, ``MUT206``) of the decisions: the modules of the
   decisions (``module`` of ``DECISION_DECLS`` in ``scripts/pass_decls.py``) read no render fact (an attribute or
   ``__dict__`` key of the graph whose ``ATTRIBUTE_FACTS`` row holds no ``Fact`` final at B1, or a dict attribute one of
@@ -116,7 +111,7 @@ from typing import TYPE_CHECKING, Final, NamedTuple, get_args
 import tomllib
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from scripts._decision_home_reads import checked_homes, held_parse_methods, typed_children_readers
+from scripts._decision_home_reads import held_parse_methods, typed_children_readers
 from scripts._package_layers import (
     CONCRETE_BACKEND_ROOTS,
     PARSER_LAYERS,
@@ -135,7 +130,7 @@ from scripts.check_ratchets import (
     GLUE_ADVICE,
     HEKI_CONFIG,
 )
-from scripts.decision_homes import BUILDER_HOMES, DECISION_HOMES, LAYER, Caller, Home
+from scripts.decision_homes import BUILDER_HOMES, Home
 from scripts.fact_tables import (
     ATTRIBUTE_FACTS,
     DECISION_ACCESSORS,
@@ -154,13 +149,13 @@ from scripts.fact_tables import (
     holds_render_facts,
 )
 from scripts.pass_decls import DECISION_DECLS, PASS_DECLS
-from scripts.where import ASSIGNS, DEFS, PACKAGE, PACKAGE_DIR, Page, Repo
+from scripts.where import ASSIGNS, PACKAGE, PACKAGE_DIR, Page, Repo
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping, Sequence
 
     from scripts._source_model import Scope, SourceModule
-    from scripts.decision_homes import BuilderHome, DecisionHome
+    from scripts.decision_homes import BuilderHome
     from scripts.pass_decls import PassDecl
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -552,68 +547,6 @@ def store_member_contracts(repo: Repo) -> list[str]:
             )
         )
     return contracts
-
-
-def _whole_packages(modules: set[str], every: set[str]) -> list[str]:
-    """Return the patterns of some modules of the package: a package whose every module is among them as one."""
-    packages = [
-        package
-        for package in modules
-        if len(below := _under(package, every)) > 1 and all(module in modules for module in below)
-    ]
-    tops = [package for package in packages if not any(package.startswith(f"{other}.") for other in packages)]
-    rest = [module for module in modules if not any(_under(top, [module]) for top in tops)]
-    return sorted([*(f"{top}.*" for top in tops), *rest])
-
-
-def _caller_patterns(repo: Repo, caller: Caller, layers: Mapping[str, list[str]]) -> list[str]:
-    """Return the scopes a caller of a decision home names.
-
-    A def names itself and its inner scopes, a module itself, a directory or a layer every module in it; a name no code
-    runs in (a constant, a class attribute) names none.
-    """
-    if caller.name:
-        path = f"{PACKAGE_DIR}{caller.path}"
-        found = repo.definitions(caller.name, path) if path in repo.names else []
-        runs = any(found.qualname == caller.name and found.kind in DEFS for found in found)
-        return _scope(_module(caller.path), caller.name) if runs else []
-    if caller.path.startswith(LAYER):
-        every = {module for found in layers.values() for module in found}
-        return _whole_packages(set(layers.get(caller.path.removeprefix(LAYER), [])), every)
-    if caller.path.endswith("/"):
-        return [f"{_module(f'{caller.path}__init__.py')}.*"]
-    return _scope(_module(caller.path), "")
-
-
-def decision_home_contracts(repo: Repo, records: Iterable[DecisionHome] = DECISION_HOMES) -> list[str]:
-    """Return a ``call-owners`` contract per set of callers of the def and class homes that `checked_homes` returns.
-
-    A run-time read of the home outside the home modules and the callers of every row that holds it is a finding, in
-    the scope that makes it; an unrouted place is no caller.
-    """
-    allowed: dict[Home, list[str]] = {}
-    layers = import_layers(repo)
-    for home, _, modules, callers in checked_homes(repo, records):
-        allowed[home] = sorted({
-            *(_module(module) for module in modules),
-            *(pattern for caller in callers for pattern in _caller_patterns(repo, caller, layers)),
-        })
-    shared: dict[tuple[str, ...], list[Home]] = defaultdict(list)
-    for home in sorted(allowed):
-        shared[tuple(allowed[home])].append(home)
-    return [
-        _table(
-            "call-owners",
-            name=_joined([f"home:{home.path}:{home.name}" for home in homes]),
-            targets=[f"{_module(home.path)}.{home.name}" for home in homes],
-            targets_call_each_other="report",
-            allowed_callers=list(callers),
-            references="all",
-            subclasses=False,
-            attribution="lexical",
-        )
-        for callers, homes in shared.items()
-    ]
 
 
 def decision_writer_contracts(repo: Repo, decls: Mapping[str, PassDecl] = DECISION_DECLS) -> list[str]:
@@ -1683,7 +1616,6 @@ def generate() -> str:
         *write_owner_contracts(repo),
         *store_member_contracts(repo),
         *store_operation_contracts(),
-        *decision_home_contracts(repo),
         *decision_writer_contracts(repo),
         *decision_contracts(repo),
         *builder_contracts(repo),
