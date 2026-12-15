@@ -1,1 +1,1 @@
-{"pass_name": "report_parse_diagnostics", "rule": "undeclared", "row": "DataType.strict", "facts": ["BASES"], "model": "Child", "phase": "SETTLE", "known": false}
+{"pass_name": "check_model_inheritance", "rule": "frozen", "row": "DataType.strict", "facts": ["BASES"], "model": "Model", "phase": "IMPORTS", "known": false}

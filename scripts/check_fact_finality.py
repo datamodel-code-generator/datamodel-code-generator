@@ -4,8 +4,7 @@
 ``DATAMODEL_CODE_GENERATOR_CHECK_FACT_FINALITY`` reports but never raises. Each entry names a
 witness, the arguments of one ``datamodel-codegen`` run that makes it. The script runs every witness with the check
 reporting and lists the entries whose witness no longer makes their violation: the change that removed it removes the
-entry too. The pass declarations (``scripts/pass_decls.py``) refuse their own contradictions when they are built, so
-importing this script checks them.
+entry too.
 
 Usage:
     python scripts/check_fact_finality.py

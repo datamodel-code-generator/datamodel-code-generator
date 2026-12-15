@@ -790,8 +790,8 @@ decision registry follows the rules of the [Decision Phase](#decision-phase); `D
 frame each names. heki's contracts hold the construction of `FinalFacts` to
 `GenerationStore.seal_facts` and the name-mangled members of `Parser` to its body. A pass trace (`scripts/check_pass_pipeline.py --trace`) records each pass that
 runs; the test suite keeps the traces of a few inputs and checks that some input runs every declared pass. The finality
-check ([Fact Finality](#fact-finality)) compares the writes of `fact` rows with the declarations while the generator
-runs; reads and the writes of presentation rows are declared from the code. heki's pass boundaries check the same
+check ([Fact Finality](#fact-finality)) compares the writes of `fact` rows with the freeze list while the generator
+runs; reads and writes are declared from the code. heki's pass boundaries check the
 declarations statically for the calls heki resolves ([Fact Finality](#fact-finality)). A new pass gets a declaration
 and a table entry.
 
@@ -1089,8 +1089,8 @@ first.
 The decisions run in registry order, which must be the order the order rule computes from their declarations
 (`decision_order`): a decision that reads what another writes runs after it, every other conflicting pair needs an
 `After` edge in the `after` of its declaration (the only explicit edges a decision has), and the registration order
-breaks ties. The finality check runs each inside the
-scope of its declaration, so it holds its writes to the facts it declares ([Fact Finality](#fact-finality)).
+breaks ties. The finality check runs each as a pass of `DECIDE`, before B1, so it may write every fact
+([Fact Finality](#fact-finality)).
 `scripts/check_pass_pipeline.py` checks every registry: unique names that no table pass has, global transforms of
 `DECIDE` that read and write facts only, an issue each, and the order rule, whose order the registry lists.
 
@@ -1177,48 +1177,44 @@ which is removed from the module that holds it: unused roots of other collapses 
 change presentation or derive from those facts.
 
 The finality check (`tests/checks/finality.py`, `DATAMODEL_CODE_GENERATOR_CHECK_FACT_FINALITY`) checks
-this table and the pass declarations while the generator runs. It is a value check of the test suite: the pull request
+this table while the generator runs. It is a value check of the test suite: the pull request
 shards pass `--skip-value-checks` except the Python 3.14 coverage shards, and runs of `main`, the schedule and manual runs keep
-it on. It keeps a fingerprint per model: the values of the
+it on. It reads what the pipeline tables of `parser/_passes/_tables.py` say of each pass (the phase of its segment,
+whether it runs in a `ForEachModule` body or the per-module hook, the module of the code it runs) and the freeze list
+`tests/checks/freezes.py`, and keeps a fingerprint per model: the values of the
 `fact` rows of `scripts/fact_tables.py` on the model, its fields and the data types of their types and of its bases,
 holding the objects it keys. When a pass ends, it compares the models the pass touched (the models of its module and the
 models they reference, for a module pass; the models that guarded writes and store operations reached; the models the
 pass reported changed with `GenerationStore.note_changed_models` or a field's `invalidate_semantic_caches`) and reports
 a changed row as
 
-- `undeclared` when the pass declares none of the row's facts,
 - `other-module` when a module pass changed a model of another module (whether that module is done is in the report),
-- `frozen` when every declared fact of the row is final at a freeze point the pipeline has passed: B1 (entering
-  `DECIDE`, right after `apply_generic_base_class`) for facts, B2 (entering `IMPORTS`) for the rendered nullability
-  rows and the render facts that `RENDER_FACT_FREEZE_POINTS` freezes there,
-- `after-final` when the phase is later than the row's `final_after`; a decision writes the facts it declares until
-  `DECIDE` ends, whatever the row's `final_after`.
+- `frozen` when the pipeline has passed the row's freeze point (B1, entering `RENDER_PREPARATION`, for every row the
+  freeze list does not name; B2, entering `IMPORTS`, or render, entering `RENDER`, where it says so) and the module of
+  the pass is not one of the row's late writers in the list. Late writers write until render; render writes only the
+  rows that freeze at render, from their writers.
 
 A change that no pass covers is `unattributed`, found at the next comparison of its model: when a pass touches it, when
 the next pass starts (for a guarded write outside every pass), at the start and the end of each module and when the
 pipeline leaves a phase: entering a phase (`GenerationStore.enter_phase`, which includes B1 and B2) compares every
-model. With `DATAMODEL_CODE_GENERATOR_CHECK_FACT_FINALITY_SWEEP` on as well (the test suite on the newest Python), a
-global pass that transforms or repairs compares every model too. A pass that runs in another phase than it declares is `wrong-phase`. At B2 the ordering-input
-check compares the fields of bases that constructor ordering read after the decision phase
-(`get_inherited_constructor_info` of `parser/_passes/_shared.py`), with the facts `fix_constructor_field_ordering` declares as reads, with those
-fields at B2 (`ordering-input`): render preparation of a later module must not change what an earlier module's
-ordering read. `KNOWN_WRITES` in
+model. With `DATAMODEL_CODE_GENERATOR_CHECK_FACT_FINALITY_SWEEP` on as well (the test suite on the newest Python), every
+global pass compares every model too. A pass that runs in another phase than the phase of its segment is `wrong-phase`.
+At B2 the ordering-input check compares the fields of bases that constructor ordering read after the decision phase
+(`get_inherited_constructor_info` of `parser/_passes/_shared.py`), with the facts `ORDERING_READS` of the freeze list
+names, with those fields at B2 (`ordering-input`): render preparation of a later module must not change what an earlier
+module's ordering read. `KNOWN_WRITES` in
 `tests/checks/finality.py` lists the violations of today's pipeline, each with the roadmap item that removes it and a
 witness, the `datamodel-codegen` arguments of one run that makes it; they are reported with `report:<path>` and never
 raise. `python scripts/check_fact_finality.py` (and the test suite) run the witnesses and report the entries
 whose witness no longer makes them, so the list only shrinks. Presentation rows, parser state, module imports and
-computed rows (a property of the model class) are not fingerprinted, and only type aliases hold `TYPE_ALIAS_BODY` in
-their rows. A row is judged by the freeze points of the facts the pass declares, so a pass that declares only
-`IMPORT_ALIASES` (final at render) can change `DataType.type`, `python_type`, `kwargs`, `extras` or
-`enum_member_literals` after B1 without a report, and one that declares only `TYPE_ALIAS_BODY` (final at B2) can
-change a type alias's `data_type` or `data_types` after B1, although `FIELD_TYPES` of those rows is final at B1. That
+computed rows (a property of the model class) are not fingerprinted. That
 a decision of the decision phase reads no render fact is heki's check ([Decision Phase](#decision-phase)), not this
 one's.
 
 The check also seals the graph at the freeze points: once the pipeline has passed B1, each guarded write to an object
 that a fingerprint holds (an attribute assignment of a fact or presentation row, or a mutation of a guarded list such as
 `fields`, `base_classes` or `data_types`) is judged when it is made, inside store operations as well, with the same
-`frozen` rule: the facts the running pass declares among the row's facts, or all of the row's facts outside every pass.
+`frozen` rule; a write outside every pass has no late writer.
 A write that changes no value is not judged, and it covers presentation rows, which no fingerprint holds.
 
 heki checks the declared writes statically as well, for the calls it resolves. `scripts/build_heki_contracts.py`
@@ -1234,7 +1230,7 @@ class, a callable kept in a table or passed as an argument) or writes on an obje
 says nothing there. A boundary cannot tell a type alias from another model either, so it lets a pass that declares
 `TYPE_ALIAS_BODY` write those rows on every model, and the `when` callables of a `PassSpec`, which the
 runner calls through an attribute, are in no scope. No heki finding therefore does not mean a pass keeps to its
-declaration, and the finality check keeps every rule above.
+declaration; the finality check judges the writes by the freeze list, not by the declarations.
 
 ### Generation Store
 

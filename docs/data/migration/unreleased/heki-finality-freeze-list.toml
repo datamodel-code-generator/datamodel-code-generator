@@ -1,0 +1,13 @@
+[[change]]
+id = "heki-finality-freeze-list"
+category = "harness"
+title = "Judge pass writes in the finality check by the pipeline tables and a freeze list"
+summary = "The finality check reads the phase, module scope and code module of each pass from the pipeline tables and one freeze list instead of the pass declarations; the undeclared and after-final reports are gone, other-module, ordering-input, frozen and the render-phase freeze stay. Only the check's own test outputs move."
+covers = [
+    "parser/fact_finality/reports_a_base_field_that_changes_after_constructor_ordering[BaseDefaultingAfterOrderingParser].txt",
+    "parser/fact_finality/reports_a_base_field_that_changes_after_constructor_ordering[BaseFieldDroppingAfterOrderingParser].txt",
+    "parser/fact_finality/reports_a_type_fact_of_a_base_class_as_the_bases.txt",
+    "parser/fact_finality/reports_a_write_after_the_phase_the_table_names.txt",
+    "parser/fact_finality/reports_a_write_the_pass_does_not_declare[report].violations.txt",
+    "parser/fact_finality/reports_known_violations_without_raising.violations.txt",
+]
