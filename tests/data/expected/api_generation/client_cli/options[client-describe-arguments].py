@@ -39,6 +39,20 @@ PetsPetIdPutHeaderXRequestNoteParameter = TypeAliasType(
 PetsGetQueryLimitParameter = TypeAliasType("PetsGetQueryLimitParameter", int)
 
 
+PetsGetQueryCursorParameter = TypeAliasType(
+    "PetsGetQueryCursorParameter",
+    Annotated[
+        str, Field(..., deprecated=True, description='Use the next link instead.')
+    ],
+)
+
+
+PetsGetQuerySortParameter = TypeAliasType(
+    "PetsGetQuerySortParameter",
+    Annotated[str, Field(..., description="Not the parameter's own.")],
+)
+
+
 class PetsGetResponse(RootModel[list[Pet]]):
     root: list[Pet]
 

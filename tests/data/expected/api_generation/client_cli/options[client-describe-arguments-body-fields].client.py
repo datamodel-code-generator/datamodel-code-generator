@@ -111,6 +111,8 @@ class PetsResource:
         self,
         *,
         limit: int = 20,
+        cursor: str | UNSET = UNSET,
+        sort: str | UNSET = UNSET,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> ListPetsResponse:
@@ -119,6 +121,8 @@ class PetsResource:
 
         Args:
             limit: At most this many pets.
+            cursor (deprecated): Use the next link instead.
+            sort
 
         Returns:
             200: The pets.
@@ -127,7 +131,7 @@ class PetsResource:
         """
         return self._core.execute(
             OPERATION_1,
-            (limit,),
+            (limit, cursor, sort),
             options=options,
             response_media_type=response_media_type,
         ).data
@@ -273,6 +277,8 @@ class PetsWithResponse:
         self,
         *,
         limit: int = 20,
+        cursor: str | UNSET = UNSET,
+        sort: str | UNSET = UNSET,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> Response[ListPetsResponse]:
@@ -281,6 +287,8 @@ class PetsWithResponse:
 
         Args:
             limit: At most this many pets.
+            cursor (deprecated): Use the next link instead.
+            sort
 
         Returns:
             200: The pets.
@@ -289,7 +297,7 @@ class PetsWithResponse:
         """
         return self._core.execute(
             OPERATION_1,
-            (limit,),
+            (limit, cursor, sort),
             options=options,
             response_media_type=response_media_type,
         )
@@ -435,6 +443,8 @@ class PetsWithRawResponse:
         self,
         *,
         limit: int = 20,
+        cursor: str | UNSET = UNSET,
+        sort: str | UNSET = UNSET,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> RawResponse:
@@ -443,6 +453,8 @@ class PetsWithRawResponse:
 
         Args:
             limit: At most this many pets.
+            cursor (deprecated): Use the next link instead.
+            sort
 
         Returns:
             200: The pets.
@@ -451,7 +463,7 @@ class PetsWithRawResponse:
         """
         return self._core.execute_raw(
             OPERATION_1,
-            (limit,),
+            (limit, cursor, sort),
             options=options,
             response_media_type=response_media_type,
         )
@@ -597,6 +609,8 @@ class PetsWithStreamingResponse:
         self,
         *,
         limit: int = 20,
+        cursor: str | UNSET = UNSET,
+        sort: str | UNSET = UNSET,
         response_media_type: Literal['application/json'] | None = None,
         options: RequestOptions | None = None,
     ) -> AbstractContextManager[RawResponse]:
@@ -605,6 +619,8 @@ class PetsWithStreamingResponse:
 
         Args:
             limit: At most this many pets.
+            cursor (deprecated): Use the next link instead.
+            sort
 
         Returns:
             200: The pets.
@@ -613,7 +629,7 @@ class PetsWithStreamingResponse:
         """
         return self._core.stream(
             OPERATION_1,
-            (limit,),
+            (limit, cursor, sort),
             options=options,
             response_media_type=response_media_type,
         )

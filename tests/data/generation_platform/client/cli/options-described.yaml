@@ -49,6 +49,8 @@ paths:
       deprecated: true
       parameters:
         - {name: limit, in: query, description: At most this many pets., schema: {type: integer, default: 20}}
+        - {name: cursor, in: query, schema: {type: string, deprecated: true, description: Use the next link instead.}}
+        - {name: sort, in: query, description: '', schema: {type: string, description: Not the parameter's own.}}
       responses:
         '200':
           description: The pets.

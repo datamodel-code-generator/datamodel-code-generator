@@ -14,7 +14,6 @@ from ast import literal_eval
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final
 
-from datamodel_code_generator._client.docstrings import parameter_description
 from datamodel_code_generator._client.plan import STREAMED
 from datamodel_code_generator._regex_syntax import python_rejects
 from datamodel_code_generator._runtime.client.positions import protected_positions, secret_names
@@ -109,7 +108,7 @@ def plan_tools(
                     parameter.use,
                     coded,
                     required=parameter.required,
-                    description=parameter_description(parameter) if describe_arguments else "",
+                    description=parameter.description if describe_arguments else "",
                 )
             )
         ]

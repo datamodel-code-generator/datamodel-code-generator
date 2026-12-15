@@ -46,7 +46,7 @@ TOOLS: Final[tuple[ToolPlan, ...]] = (
         route='GET /pets',
         tags=('pets',),
         description='Call GET /pets.',
-        signature='def pets_list_pets(\n    *,\n    limit: int = 20,\n) -> ListPetsResponse: ...',
+        signature='def pets_list_pets(\n    *,\n    limit: int = 20,\n    cursor: str | UNSET = UNSET,\n    sort: str | UNSET = UNSET,\n) -> ListPetsResponse: ...',
         safe=True,
         idempotent=True,
         arguments=(
@@ -55,6 +55,12 @@ TOOLS: Final[tuple[ToolPlan, ...]] = (
                 codec=model_bindings.codec_5,
                 description='At most this many pets.',
             ),
+            ToolArgument(
+                name='cursor',
+                codec=model_bindings.codec_6,
+                description='Use the next link instead.',
+            ),
+            ToolArgument(name='sort', codec=model_bindings.codec_7),
         ),
         result=PydanticCodec[ListPetsResponse](ListPetsResponse),
     ),
@@ -69,10 +75,10 @@ TOOLS: Final[tuple[ToolPlan, ...]] = (
         arguments=(
             ToolArgument(
                 name='x__',
-                codec=model_bindings.codec_7,
+                codec=model_bindings.codec_9,
                 description='A name no identifier has.',
             ),
-            ToolArgument(name='body', codec=model_bindings.codec_8, required=True),
+            ToolArgument(name='body', codec=model_bindings.codec_10, required=True),
         ),
         result=PydanticCodec[CreatePetResponse](CreatePetResponse),
     ),

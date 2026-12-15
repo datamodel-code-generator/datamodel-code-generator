@@ -100,6 +100,7 @@ from datamodel_code_generator._target_operations import (
     json_null,
     local,
     native_type,
+    parameter_notes,
     placeholder_problems,
     raise_planned,
     resolve_settings,
@@ -1132,11 +1133,10 @@ class Planner:  # noqa: PLR0904
         }
         if isinstance(title := schema.get("title"), str):
             yield "title", title
-        if isinstance(description := fact(declaration, "description"), str) or isinstance(
-            description := schema.get("description"), str
-        ):
+        description, deprecated = parameter_notes(declaration, use)
+        if description is not None:
             yield "description", description
-        if fact(declaration, "deprecated") is True or schema.get("deprecated") is True:
+        if deprecated:
             yield "deprecated", True
         if isinstance(examples := schema.get("examples"), list) and examples:
             yield "examples", examples

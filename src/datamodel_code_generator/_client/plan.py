@@ -83,6 +83,7 @@ from datamodel_code_generator._target_operations import (
     group_tag,
     json_null,
     local,
+    parameter_notes,
     placeholder_problems,
     raise_planned,
     resolve_settings,
@@ -192,8 +193,8 @@ class MediaSpec:
 class ParameterSpec:
     """One effective parameter: its location and names, requiredness, type use, and wire plan.
 
-    `description` and `deprecated` are what the parameter's declaration says of it. `argument` is the type its argument
-    takes: the model type, with each alias and root model by the type it stands
+    `description` (stripped) and `deprecated` are what the parameter or its schema says of it (`parameter_notes`).
+    `argument` is the type its argument takes: the model type, with each alias and root model by the type it stands
     for. A call `converts` an argument that stands for a root model into it before it encodes it, and sends any other
     as given. `default` is the schema's default of a builtin scalar argument.
     """
@@ -667,6 +668,7 @@ class Planner:
             required = plan.required
             use = self.use(type_uses(declaration))
             argument = None if use is None or use.type is None else self.facts.argument(use.type)
+            description, deprecated = parameter_notes(declaration, use)
             specs.append(
                 ParameterSpec(
                     location=location,
@@ -680,8 +682,8 @@ class Planner:
                     converts=use is not None
                     and use.type is not None
                     and argument != self.facts.argument(use.type, is_alias),
-                    description=described if isinstance(described := fact(declaration, "description"), str) else "",
-                    deprecated=fact(declaration, "deprecated") is True,
+                    description=(description or "").strip(),
+                    deprecated=deprecated,
                 )
             )
         self.problems.extend(

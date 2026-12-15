@@ -15,14 +15,7 @@ from datamodel_code_generator.python_literal import stable_repr
 if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
 
-    from datamodel_code_generator._client.plan import BodySpec, OperationSpec, ParameterSpec
-
-
-def parameter_description(parameter: ParameterSpec) -> str:
-    """Return what the document says of a parameter: its own description, else its schema's, else ""."""
-    if text := parameter.description.strip():
-        return text
-    return "" if parameter.use is None else _text(scalar_fact(parameter.use.keywords, "description"))
+    from datamodel_code_generator._client.plan import BodySpec, OperationSpec
 
 
 def sections(spec: OperationSpec, names: Iterable[str], *, route: bool = True) -> str:
@@ -54,7 +47,7 @@ def _arguments(spec: OperationSpec, taken: set[str]) -> Iterator[str]:
             continue
         flags = ["deprecated"] if parameter.deprecated else []
         flags.extend(_sent_as(parameter.python_name, (parameter.wire_name,)))
-        yield _item(_head(parameter.python_name, flags), parameter_description(parameter))
+        yield _item(_head(parameter.python_name, flags), parameter.description)
     fields = [name for name in spec.field_names if name in taken]
     if "body" in taken and spec.body is not None:
         flags = ["required unless its fields are given"] if fields and spec.body.required else []
