@@ -19,8 +19,8 @@ checks the records and heki's contracts (``scripts/build_heki_contracts.py``) re
 One ``Placement`` per row of the table of the Placement Guide that says where a decision reading some facts goes, in
 its order; ``scripts/build_architecture_docs.py`` writes that table from ``PLACEMENTS``. The two cells stay the Markdown
 the page shows; ``facts`` (members of ``Fact`` and ``RenderFact`` of ``scripts/fact_tables.py``) and ``after`` (passes
-of ``scripts/pass_decls.py``) are what ``tests/test_decision_homes.py`` checks: every pass a place names is declared,
-writes a fact its row reads and is named by the place cell, which names no other pass.
+of the pipeline tables, ``parser/_passes/_tables.py``) are what ``tests/test_decision_homes.py`` checks: every pass a
+place names is one a table runs and is named by the place cell, which names no other pass.
 """
 
 from __future__ import annotations
@@ -235,7 +235,7 @@ class Placement(NamedTuple):
     place: str
     """The Markdown of the earliest correct place."""
     after: tuple[str, ...] = ()
-    """The passes of ``scripts/pass_decls.py`` that ``place`` puts the decision after; empty where the
+    """The passes of the pipeline tables that ``place`` puts the decision after; empty where the
     place is no pass (L1, the module loop, the end of a hook, render, any pass)."""
 
 

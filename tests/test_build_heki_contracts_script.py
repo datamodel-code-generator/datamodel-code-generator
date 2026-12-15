@@ -31,7 +31,7 @@ from collections import Counter
 from dataclasses import replace
 from fnmatch import fnmatchcase
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 import pytest
 import tomllib
@@ -53,7 +53,6 @@ from scripts.fact_tables import (
     RenderFact,
     StoreMember,
 )
-from scripts.pass_decls import DECISION_DECLS, PASS_DECLS, PassDecl, PassKind, Scope
 from tests.capabilities import needs
 from tests.conftest import assert_output
 from tests.test_check_ratchets_script import _repository, _stable
@@ -167,13 +166,13 @@ def test_the_package_has_no_heki_finding_beyond_the_baseline(tmp_path: Path) -> 
 
 RUN = ("MUT201", "Model.fields", "fields")
 ENVIRONMENT = ("EFF201", "no-environment-reads:reads-environment", "no-environment-reads")
-PASS = ("EFF201", "pass:run:Model.fields", "pass:run")
+DECISION = ("EFF201", "decisions-read-final-facts:reads:Model.name", "decisions-read-final-facts")
 GLUE = ("EFF201", "pass-glue:Parser.state", "pass-glue")
 UNKNOWN_KIND = ("EFF201", "new-boundary:Model.fields", "new-boundary")
 ANY_CONTRACT = ("MUT205", "*", "")
-"""Baseline entries as (rule, target, contract): a write, a read of the environment, a write of a pass, a write between
-the passes, a boundary of a kind the counter has no key and no help for, and a write of a key that holds for every
-contract of its kind (no contract named)."""
+"""Baseline entries as (rule, target, contract): a write, a read of the environment, a read of a render fact in a
+decision, a write between the passes, a boundary of a kind the counter has no key and no help for, and a write of a
+key that holds for every contract of its kind (no contract named)."""
 
 
 def _baseline(sites: dict[tuple[str, str, str], int]) -> str:
@@ -191,12 +190,18 @@ RATCHET_CASES: dict[str, tuple[str | None, str]] = {
     "grows": (_baseline({RUN: 1}), _baseline({RUN: 3})),
     "shrinks": (_baseline({RUN: 3}), _baseline({RUN: 1})),
     "environment-swap": (_baseline({RUN: 2, ENVIRONMENT: 1}), _baseline({RUN: 1, ENVIRONMENT: 2})),
-    "pass-boundaries": (_baseline({RUN: 1, ENVIRONMENT: 1}), _baseline({RUN: 1, ENVIRONMENT: 1, PASS: 1, GLUE: 1})),
-    "kind-swap": (_baseline({RUN: 1, ENVIRONMENT: 1, PASS: 1}), _baseline({RUN: 1, ENVIRONMENT: 2})),
-    "kind-moves": (_baseline({RUN: 1, ENVIRONMENT: 1, PASS: 1, GLUE: 1}), _baseline({RUN: 1, PASS: 2, GLUE: 1})),
+    "glue-and-decision-boundaries": (
+        _baseline({RUN: 1, ENVIRONMENT: 1}),
+        _baseline({RUN: 1, ENVIRONMENT: 1, DECISION: 1, GLUE: 1}),
+    ),
+    "kind-swap": (_baseline({RUN: 1, ENVIRONMENT: 1, DECISION: 1}), _baseline({RUN: 1, ENVIRONMENT: 2})),
+    "kind-moves": (
+        _baseline({RUN: 1, ENVIRONMENT: 1, DECISION: 1, GLUE: 1}),
+        _baseline({RUN: 1, DECISION: 2, GLUE: 1}),
+    ),
     "effect-boundaries-shrink": (
-        _baseline({RUN: 1, ENVIRONMENT: 1, PASS: 1, GLUE: 1}),
-        _baseline({RUN: 1, PASS: 1, GLUE: 1}),
+        _baseline({RUN: 1, ENVIRONMENT: 1, DECISION: 1, GLUE: 1}),
+        _baseline({RUN: 1, DECISION: 1, GLUE: 1}),
     ),
     "unknown-boundary-kind": (_baseline({RUN: 1, ENVIRONMENT: 1}), _baseline({RUN: 1, UNKNOWN_KIND: 1})),
     "any-contract": (_baseline({RUN: 2}), _baseline({RUN: 1, ANY_CONTRACT: 1})),
@@ -842,13 +847,12 @@ def test_shared_producers_name_a_function_the_package_defines() -> None:
     assert producers - build_heki_contracts._package_functions(repo) == set()
 
 
-SEEDED_DECISION_DECLS = {
-    name: replace(DECISION_DECLS[name], module=module, writer_methods=methods)
-    for name, module, methods in (
-        ("omit_held_null", "parser/_held_null.py", ("drop_held_null",)),
-        ("omit_incomplete_model_defaults", "parser/_incomplete_defaults.py", ("omit_default",)),
-    )
-}
+SEEDED_DECISION_WRITERS = (
+    "decision-writer:held-null",
+    "decision-writer:incomplete-defaults",
+    "decision-writer:outcome",
+)
+"""The tables of ``scripts/heki_contracts/decisions.toml`` whose targets the seeded package defines."""
 
 
 @needs("heki")
@@ -856,35 +860,51 @@ def test_heki_reports_a_decision_that_calls_the_write_of_another(tmp_path: Path)
     """A write of the decision writer is called only in the module of the decision that writes through it.
 
     A call from another decision's module, through a helper of another module or on an untyped receiver is a finding,
-    and so is a call of a public method no decision names outside the decision phase.
+    and so is a call of ``outcome`` outside the decision phase.
     """
-    assert_output(
-        _record_reports(
-            "decision_writes",
-            tmp_path,
-            lambda repo: build_heki_contracts.decision_writer_contracts(repo, SEEDED_DECISION_DECLS),
-        )
+    _seeded("decision_writes", tmp_path)
+    contracts = tmp_path / "contracts.toml"
+    _contracts_file(
+        contracts, [_hand_written_table("decisions.toml", "call-owners", name) for name in SEEDED_DECISION_WRITERS]
     )
 
+    assert_output(_reports(_heki("--output-format", "json", cwd=tmp_path, config=contracts)))
 
-@pytest.mark.parametrize(
-    ("changes", "message"),
-    [
-        ({"module": ""}, "DECISION_DECLS: omit_held_null names no module or no write (module, writer_methods)"),
-        ({"writer_methods": ()}, "DECISION_DECLS: omit_held_null names no module or no write (module, writer_methods)"),
-    ],
-    ids=["no-module", "no-write"],
+
+@pytest.mark.allow_direct_assert(
+    "a writer method or a decision without its table must fail, not be stored as an output"
 )
-@pytest.mark.allow_direct_assert("a stale table row must stop the build, not be stored as an expected output")
-def test_decision_writes_name_a_method_of_the_writer(changes: dict[str, Any], message: str) -> None:
-    """Each declaration of ``DECISION_DECLS`` names its module and writes; heki refuses a method naming nothing."""
-    repo = build_heki_contracts.Repo(build_heki_contracts.ROOT, build_heki_contracts.Page([], [], [], []))
-    decls = {"omit_held_null": replace(DECISION_DECLS["omit_held_null"], **changes)}
+def test_each_decision_writes_through_the_methods_of_its_module() -> None:
+    """Every public method of the decision writer has a table, and the tables name the modules of the decisions.
 
-    with pytest.raises(SystemExit) as stopped:
-        build_heki_contracts.decision_writer_contracts(repo, decls)
+    ``decision-modules`` is each module that makes a ``DecisionPass``; the decision phase calls the rest.
+    """
+    models = {module: model for _, module, model in _modules((f"{PACKAGE_NAME}.parser",))}
+    writer_module, _, writer = build_heki_contracts.DECISION_WRITER.rpartition(".")
+    methods = sorted(
+        binding.name
+        for binding in models[writer_module].bindings()
+        if binding.kind == "def"
+        and binding.scope.kind == "class"
+        and binding.scope.code_name == writer
+        and binding.name[0] != "_"
+    )
+    decision_pass = f"{writer_module}.DecisionPass"
+    makers = sorted(
+        module for module, model in models.items() if any(decision_pass in origins for _, origins in model_calls(model))
+    )
+    document = tomllib.loads((HAND_WRITTEN / "decisions.toml").read_text(encoding="utf-8"))
+    modules = sorted(document["groups"]["decision-modules"]["entries"])
+    tables = document["call-owners"]
+    prefix = f"{build_heki_contracts.DECISION_WRITER}."
+    phase = build_heki_contracts.DECISION_PHASE.removesuffix(".py").replace("/", ".")
 
-    assert str(stopped.value) == message
+    assert sorted(target.removeprefix(prefix) for table in tables for target in table["targets"]) == methods
+    assert sorted(caller for table in tables for caller in table["allowed-callers"]) == sorted([
+        *modules,
+        f"{build_heki_contracts.PACKAGE}.{phase}",
+    ])
+    assert modules == makers
 
 
 SEEDED_DECISION_READS = {
@@ -957,13 +977,14 @@ def test_heki_reports_a_decision_that_reads_a_render_fact(tmp_path: Path) -> Non
     _write_seeded_files(tmp_path, SEEDED_DECISION_READS)
     repo = build_heki_contracts.Repo(tmp_path, build_heki_contracts.Page([], [], [], []))
     contracts = tmp_path / "contracts.toml"
+    modules = f'[groups]\ndecision-modules = ["{build_heki_contracts.PACKAGE}.parser._held_null"]\n'
     accessors = [
         DecisionAccessor("types.py", "DataType", "admits_none", "the rendered nullability"),
         DecisionAccessor("model/base.py", "DataModelFieldBase", "has_default_factory", "the default factory entry"),
         DecisionAccessor("model/helpers.py", None, "admits", "the rendered nullability"),
     ]
     _contracts_file(
-        contracts, build_heki_contracts.decision_contracts(repo, SEEDED_DECISION_DECLS, accessors, SEEDED_DECISION_ROWS)
+        contracts, [modules, *build_heki_contracts.decision_contracts(repo, accessors, SEEDED_DECISION_ROWS)]
     )
     result = _heki("--output-format", "json", cwd=tmp_path, config=contracts)
 
@@ -1151,52 +1172,15 @@ def test_heki_reports_what_bypasses_the_pass_pipeline(tmp_path: Path) -> None:
     ), result.stderr
 
 
-PHASES = {decl.phase.name: decl.phase for decl in PASS_DECLS}
-"""The phases of the pipeline by name, as the declarations name them."""
-
-
-def _seeded_pass(name: str, phase: str, *writes: Fact | RenderFact) -> PassDecl:
-    return PassDecl(name, PHASES[phase], Scope.MODULE, PassKind.TRANSFORM, writes=frozenset(writes))
-
-
-SEEDED_PASS_DECLS = (
-    _seeded_pass("parse_raw", "PARSE"),
-    _seeded_pass("declared", "MODULES", Fact.METADATA),
-    _seeded_pass("undeclared", "MODULES", Fact.REQUIRED),
-    _seeded_pass("after_final", "CROSS_MODULE", Fact.METADATA),
-    _seeded_pass("keyed", "MODULES", Fact.REQUIRED),
-    _seeded_pass("frozen_key", "IMPORTS", Fact.REQUIRED, RenderFact.KEYWORD_ONLY),
-    _seeded_pass("enters_phase", "MODULES"),
-)
-"""``parse_raw`` is a pass of L1 and ``declared`` declares what it writes. ``undeclared`` writes ``METADATA`` through a
-helper and declares ``REQUIRED``; ``after_final`` writes ``read_only`` after ``MODULES``; ``frozen_key`` writes the
-``kw_only`` entry after B2 (and the ``init`` entry after its ``final_after``); ``enters_phase`` changes the phase."""
-SEEDED_PASS_ROWS = [
-    row
-    for row in ATTRIBUTE_FACTS
-    if (row.owner, row.attribute)
-    in {
-        ("DataModelFieldBase", "read_only"),
-        ("DataModelFieldBase", "extras"),
-        ("DataModelFieldBase", 'extras["init"]'),
-        ("DataModelFieldBase", 'extras["kw_only"]'),
-    }
-]
+SEEDED_GLUE_ROWS = [row for row in ATTRIBUTE_FACTS if (row.owner, row.attribute) == ("DataModelFieldBase", "read_only")]
+"""The fact row the seeded pass and the parser method its hook calls write: a field's ``read_only`` (``METADATA``)."""
 
 
 @needs("heki")
-def test_heki_reports_a_pass_that_writes_beyond_its_declaration(tmp_path: Path) -> None:
-    """A pass after L1 writes only the facts it declares, before they are final, and the glue between passes none.
-
-    A write through a helper counts for the pass, an entry a store operation writes is the entry its key names, and the
-    phase is the pipeline's to enter.
-    """
+def test_heki_reports_a_fact_write_between_the_passes(tmp_path: Path) -> None:
+    """The glue between the passes writes no fact: the parser method a hook calls does, a pass may."""
     assert_output(
-        _record_reports(
-            "passes",
-            tmp_path,
-            lambda repo: build_heki_contracts.finality_contracts(repo, SEEDED_PASS_DECLS, {}, SEEDED_PASS_ROWS),
-        )
+        _record_reports("passes", tmp_path, lambda repo: build_heki_contracts.glue_contracts(repo, SEEDED_GLUE_ROWS))
     )
 
 
@@ -1246,15 +1230,11 @@ def test_heki_reports_a_when_that_reads_what_the_run_produces(tmp_path: Path) ->
                 "function or class of the package"
             ),
         ),
-        (
-            'PIPELINE = (PassSpec("other", late(steps.declared)),)\n',
-            f"declared: no step of {build_heki_contracts.TABLES} and no decision runs it",
-        ),
     ],
-    ids=["unknown-callee", "undefined-function", "undeclared-step"],
+    ids=["unknown-callee", "undefined-function"],
 )
 @pytest.mark.allow_direct_assert("a table the builder cannot read must stop the build, not be stored as an output")
-def test_pass_boundaries_name_the_functions_each_step_runs(tmp_path: Path, tables: str, message: str) -> None:
+def test_the_glue_boundary_reads_the_function_each_step_runs(tmp_path: Path, tables: str, message: str) -> None:
     """The builder reads the function every pass of the tables runs; one it cannot tell stops the build."""
     _seeded("passes", tmp_path)
     (tmp_path / f"{PACKAGE}/parser/_passes/_tables.py").write_text(
@@ -1266,29 +1246,14 @@ def test_pass_boundaries_name_the_functions_each_step_runs(tmp_path: Path, table
     repo = build_heki_contracts.Repo(tmp_path, build_heki_contracts.Page([], [], [], []))
 
     with pytest.raises(SystemExit) as stopped:
-        build_heki_contracts.finality_contracts(repo, SEEDED_PASS_DECLS[1:2], {}, SEEDED_PASS_ROWS)
+        build_heki_contracts.glue_contracts(repo, SEEDED_GLUE_ROWS)
 
     assert str(stopped.value) == message
 
 
-@pytest.mark.allow_direct_assert("a stale decision must stop the build, not be stored as an expected output")
-def test_pass_boundaries_name_the_function_each_decision_runs() -> None:
-    """Each decision of ``DECISION_DECLS`` is a ``DecisionPass`` of the module it declares."""
-    repo = build_heki_contracts.Repo(build_heki_contracts.ROOT, build_heki_contracts.Page([], [], [], []))
-    decls = {"omit_held_null": replace(DECISION_DECLS["omit_held_null"], module="parser/_unique_sets.py")}
-
-    with pytest.raises(SystemExit) as stopped:
-        build_heki_contracts.finality_contracts(repo, (), decls)
-
-    assert str(stopped.value) == "DECISION_DECLS: parser/_unique_sets.py makes no DecisionPass named omit_held_null"
-
-
 @pytest.mark.allow_direct_assert("a boundary without the help of its kind must fail, not be stored as an output")
 def test_each_effect_boundary_carries_the_help_its_ratchet_prints() -> None:
-    """The boundaries of each kind print one message, the help that the rise of the kind's baseline sites prints too.
-
-    A boundary that sets no message takes the one of ``[effect-boundaries-defaults]``.
-    """
+    """The boundaries of each kind print one message, the help that the rise of the kind's baseline sites prints too."""
     targets = [
         entry["target"]
         for entry in tomllib.loads(BASELINE.read_text(encoding="utf-8"))["entries"]
@@ -1304,27 +1269,21 @@ def test_each_effect_boundary_carries_the_help_its_ratchet_prints() -> None:
         )
         for kind in kinds
     }
-    default = check_ratchets.heki_tables("effect-boundaries-defaults")[0].get("message")
     silent = [
         boundary["name"]
         for boundary in check_ratchets.heki_tables("effect-boundaries")
-        if not isinstance(boundary.get("message", default), str)
+        if not isinstance(boundary.get("message"), str)
     ]
 
     assert silent == []
-    assert {
-        check_ratchets.boundary_kind(str(boundary["name"]))
-        for boundary in check_ratchets.heki_tables("effect-boundaries")
-        if "message" not in boundary
-    } <= {"pass"}
     assert {kind: found for kind, found in helps.items() if len(found) != 1} == {}
     assert kinds == check_ratchets.BOUNDARY_KINDS
     assert {check_ratchets.boundary_kind(target) for target in targets} <= kinds
 
 
 @pytest.mark.allow_direct_assert("a finding the baseline keeps without a reason must fail, not be stored as an output")
-def test_the_baseline_keeps_the_known_pass_findings_only() -> None:
-    """The findings of the pass boundaries in the baseline are those ``KNOWN_FINDINGS`` lists with what removes them.
+def test_the_baseline_keeps_the_known_glue_findings_only() -> None:
+    """The findings of the glue boundary in the baseline are those ``KNOWN_FINDINGS`` lists with what removes them.
 
     A new finding needs its entry there, and a finding the code no longer makes leaves both (heki shrinks the baseline).
     """
@@ -1332,7 +1291,7 @@ def test_the_baseline_keeps_the_known_pass_findings_only() -> None:
     kept = sorted(
         entry["target"]
         for entry in entries
-        if entry["rule_code"] == "EFF201" and entry["target"].startswith(("pass:", "pass-glue:"))
+        if entry["rule_code"] == "EFF201" and entry["target"].startswith("pass-glue:")
     )
 
     assert kept == sorted(finding.target for finding in build_heki_contracts.KNOWN_FINDINGS)

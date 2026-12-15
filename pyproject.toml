@@ -392,7 +392,6 @@ src.exclude = [
   "scripts/_template_compiler",
   "scripts/_source_model.py",
   "scripts/check_generation_store_usage.py",
-  "scripts/check_pass_pipeline.py",
   "scripts/coverage_exclusions.py",
   "scripts/_change_units.py",
   "scripts/behaviour_diff.py",

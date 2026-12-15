@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 from dataclasses import replace
-from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -23,7 +22,8 @@ from datamodel_code_generator.model import get_data_model_types
 from datamodel_code_generator.parser.jsonschema import JsonSchemaParser
 from datamodel_code_generator.parser.openapi import OpenAPIParser
 from datamodel_code_generator.types import DataType
-from scripts import check_fact_finality, check_pass_pipeline, pass_decls
+from scripts import check_fact_finality
+from scripts.check_fact_finality import decision
 from tests.checks.areas import CheckFailure
 from tests.conftest import (
     CHECK_FACT_FINALITY_ENV,
@@ -293,32 +293,6 @@ def test_known_violations_are_made_by_their_witnesses(capsys: pytest.CaptureFixt
     assert check_fact_finality.main([]) == 0, capsys.readouterr().err
 
 
-def test_pass_declarations_refuse_contradictions() -> None:
-    """A repeated name, a phase that goes back, a repair without removal and a quiet pass that writes are refused."""
-    first, *_, last = pass_decls.PASS_DECLS
-    kinds = pass_decls.PassKind
-    builds: list[Callable[[], object]] = [
-        partial(pass_decls.in_execution_order, last, first, first),
-        partial(replace, first, kind=kinds.REPAIR),
-        partial(replace, last, name="setting_up", kind=kinds.SETUP),
-        partial(replace, last, name="checking", kind=kinds.CHECK),
-        partial(replace, last, name="keeping", kind=kinds.BOOKKEEPING),
-        partial(replace, last, name="warning", kind=kinds.CHECK, writes=frozenset({pass_decls.RenderFact.STDERR})),
-        partial(replace, first, kind=kinds.REPAIR, removed_by="a change"),
-    ]
-
-    assert_output("".join(f"{_refusal(build)}\n" for build in builds))
-
-
-def _refusal(build: Callable[[], object]) -> str:
-    """Return the message of the error a build raises, or say it built."""
-    try:
-        build()
-    except ValueError as error:
-        return str(error)
-    return "built"
-
-
 def test_witness_problems_report_stale_entries_and_broken_witnesses() -> None:
     """An entry its witness no longer makes is stale; a witness that fails stops the check."""
     known = check_fact_finality.KNOWN_WRITES[0]
@@ -331,9 +305,9 @@ def test_witness_problems_report_stale_entries_and_broken_witnesses() -> None:
     assert_output("".join(f"{problem}\n" for problem in [*problems, str(error.value)]))
 
 
-def _decide_writing(name: str, run: Callable[[Any, Any], None]) -> tuple[check_pass_pipeline.DecisionPass, ...]:
+def _decide_writing(name: str, run: Callable[[Any, Any], None]) -> tuple[object, ...]:
     """Return a registry of one decision ``name`` that runs ``run``."""
-    return (check_pass_pipeline.DecisionPass({"name": name, "issue": "#0"}, run),)
+    return (decision(name, run),)
 
 
 MODELS: list[DataModel] = []

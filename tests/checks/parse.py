@@ -63,7 +63,7 @@ _HOOKS: Final = ("_process_single_module",)
 def render_ready() -> bool:
     """Return whether the parse that runs has entered B2: its facts and its fields' render plans are final from then on.
 
-    The pipeline enters B2 where its segment ``imports`` starts (``BOUNDARY_BEFORE``), right after
+    The pipeline enters B2 where its segment ``imports`` starts, right after
     ``freeze_field_render_plans`` froze the render plans; the renders before only build what passes compare, such as
     the deduplication keys of ``--reuse-model``.
     """

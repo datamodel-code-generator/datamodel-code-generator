@@ -58,9 +58,9 @@ the area is ``src``, ``tests``, ``scripts`` or ``other``; keys of configuration 
 - Entries: ty rules below error, coverage ``omit`` and ``exclude`` lists (by text), pytest ``ignore`` warning filters
   and the direct-assert exemption list, heki's baseline (its sites per contract as ``heki baseline summary`` counts
   them, so heki of the version the ``heki`` dependency group pins runs: ``allowlist:heki-baseline:EFF201:<kind>`` for
-  the effect boundaries, the reads of the environment the package runs in, the fact writes of the passes and the facts
-  a decision reads, one key per kind of boundary (`BOUNDARY_KINDS`), so that no other key and no other kind budgets a
-  site and a rise prints the help of its kind (`boundary_help`);
+  the effect boundaries, the reads of the environment the package runs in, the fact writes between the passes, the
+  facts a decision reads and what a pass's ``when`` reads, one key per kind of boundary (`BOUNDARY_KINDS`), so that
+  no other key and no other kind budgets a site and a rise prints the help of its kind (`boundary_help`);
   ``allowlist:heki-baseline`` for the rest;
   a site of no known kind counts under ``allowlist:heki-baseline:EFF201:unreadable``, and a baseline the summary
   refuses or whose entries name no contract under ``allowlist:heki-baseline:unreadable``, which always fail), and the
@@ -201,14 +201,14 @@ def boundary_help(kind: str) -> str:
     return " ".join(sorted(heki_messages("effect-boundaries", lambda name: boundary_kind(name) == kind)))
 
 
-GLUE_ADVICE = "The pipeline between the passes writes no fact: move the write into a pass and declare it."
+GLUE_ADVICE = "The pipeline between the passes writes no fact: move the write into a pass."
 """How to fix a fact write between the passes: the help of heki's ``pass-glue`` boundary."""
 DECISION_READ_ADVICE = (
     "A decision reads only the facts final at B1, never a render fact: read what it needs of such an attribute through "
     "a member that DECISION_ACCESSORS of scripts/fact_tables.py lists."
 )
 """How to fix a read of a render fact in a decision: the help of heki's ``decisions-read-final-facts`` boundary."""
-BOUNDARY_KINDS = frozenset({"no-environment-reads", "pass", "pass-glue", "decisions-read-final-facts", "pass-when"})
+BOUNDARY_KINDS = frozenset({"no-environment-reads", "pass-glue", "decisions-read-final-facts", "pass-when"})
 """The kinds of heki effect boundary (a name up to the first ``:``) the baseline tally knows: a rise of a kind's key
 prints the message of its boundaries in scripts/heki.toml (`boundary_help`)."""
 
@@ -1181,8 +1181,8 @@ def _heki_baseline_tally(tally: Tally, root: Path) -> None:
 def boundary_kind(name: str) -> str:
     """Return the kind of a heki effect boundary from its name or a baseline target: the part before the first ``:``.
 
-    ``pass:<pass>`` and ``pass:<pass>:<row>`` are of kind ``pass``, ``no-environment-reads:reads-environment`` of kind
-    ``no-environment-reads``.
+    ``pass-glue`` and ``pass-glue:<row>`` are of kind ``pass-glue``, ``no-environment-reads:reads-environment`` of
+    kind ``no-environment-reads``.
     """
     return name.partition(":")[0]
 

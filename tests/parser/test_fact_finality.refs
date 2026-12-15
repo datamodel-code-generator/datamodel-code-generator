@@ -38,8 +38,6 @@ touched	parser/fact_finality/reports_a_write_outside_every_pass[touched].txt	= p
 	parser/fact_finality/reports_known_violations_without_raising.violations.txt
 [test_fact_finality_reports_passes_in_a_later_phase]
 	parser/fact_finality/reports_passes_in_a_later_phase.txt
-[test_pass_declarations_refuse_contradictions]
-	parser/fact_finality/pass_declarations_refuse_contradictions.txt
 [test_usage_sides_final_before_first_parse]
 	parser/fact_finality/usage_sides_final_before_first_parse.parses.txt
 	parser/fact_finality/usage_sides_final_before_first_parse.sides.txt

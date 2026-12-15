@@ -11,7 +11,6 @@ import pytest
 from datamodel_code_generator.cli_options import OPTIONS
 from scripts import where
 from scripts.fact_tables import Fact, RenderFact
-from scripts.pass_decls import DECISION_DECLS, PASS_DECLS
 from tests.conftest import assert_output
 
 pytestmark = pytest.mark.xdist_group("where-repo")
@@ -259,7 +258,7 @@ def _vocabulary() -> set[str]:
     """Return the table entries a script must not copy: flags, config fields, passes, facts, row ids, files."""
     page = where.read_page((ROOT / where.PAGE).read_text(encoding="utf-8"))
     entries = {name for option in OPTIONS for name in (*option.flags, option.dest)}
-    entries |= {declaration.name for declaration in [*PASS_DECLS, *DECISION_DECLS.values()]}
+    entries |= {table_pass.name for table_pass in where.table_passes()}
     entries |= {value for member in [*Fact, *RenderFact] for value in (member.name, member.value)}
     entries |= {row.cells[0].strip("`") for row in page.legacy}
     entries |= {cite.file for row in page.decisions for cite in where.cites(row.cells[1]) if cite.file}
