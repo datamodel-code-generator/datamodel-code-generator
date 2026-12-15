@@ -279,6 +279,10 @@ jobs:
             name: Client deadlines Python 3.11
             os: ubuntu-24.04
             coverage: true
+          - tox_env: client-httpx2-min-e2e
+            name: Client HTTPX2 minimum HTTP/1.1, HTTP/2 and WebSocket
+            os: ubuntu-24.04
+            coverage: true
     runs-on: ${{ matrix.os }}
     env: &test-http-backends-env
       OS: ${{ matrix.os }}
