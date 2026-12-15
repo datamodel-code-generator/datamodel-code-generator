@@ -170,7 +170,7 @@ def _limits(options: object, helper_id: str) -> ResolvedWebhookOptions:
     return replace(_DEFAULTS, **given)
 
 
-def local_arguments(  # ruff: ignore[too-many-arguments]
+def local_arguments(  # ruff: ignore[too-many-parameters]
     helper_id: str,
     raw_body: object,
     headers: object,

@@ -78,7 +78,7 @@ def _header(headers: Sequence[tuple[str, str]], header: str, helper_id: str) -> 
     return values[0]
 
 
-def _matches(  # ruff: ignore[too-many-arguments, too-many-positional-arguments]
+def _matches(  # ruff: ignore[too-many-parameters, too-many-positional-parameters]
     algorithm: SignatureAlgorithm[K],
     index: int,
     key: K,
@@ -131,7 +131,7 @@ def _ascii(text: str) -> bytes:
     return text.encode("ascii") if text.isascii() else b""
 
 
-def _authenticate(  # ruff: ignore[too-many-arguments]
+def _authenticate(  # ruff: ignore[too-many-parameters]
     plan: WebhookPlan[T, K],
     raw_body: bytes,
     headers: Sequence[tuple[str, str]],
@@ -174,7 +174,7 @@ def _authenticate(  # ruff: ignore[too-many-arguments]
     return VerifiedSignature(delivery_id=delivery, timestamp=moment, matched_key_id=matched)
 
 
-def verify_webhook(  # ruff: ignore[too-many-arguments]
+def verify_webhook(  # ruff: ignore[too-many-parameters]
     plan: WebhookPlan[T, K],
     raw_body: bytes,
     headers: Sequence[tuple[str, str]],
@@ -187,7 +187,7 @@ def verify_webhook(  # ruff: ignore[too-many-arguments]
     return received(plan, raw_body, _authenticate(plan, raw_body, headers, keys, now=now, options=options))
 
 
-async def averify_webhook(  # ruff: ignore[too-many-arguments, unused-async]
+async def averify_webhook(  # ruff: ignore[too-many-parameters, unused-async]
     plan: WebhookPlan[T, K],
     raw_body: bytes,
     headers: Sequence[tuple[str, str]],
