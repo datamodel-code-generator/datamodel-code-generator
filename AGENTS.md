@@ -49,9 +49,8 @@ becomes final and where a decision belongs.
   mutation APIs. heki (pre-commit hook `heki`, `scripts/heki.toml`) reports graph writes and store calls outside the
   store; its baseline `scripts/heki_baseline.toml` only shrinks. A new attribute of the graph gets a row in
   `scripts/fact_tables.py`, then `python scripts/build_heki_contracts.py`.
-- Declare every pass in `scripts/pass_decls.py` and list it by name in the pipeline tables of `Parser`;
-  `scripts/check_pass_pipeline.py` says what is missing. heki sees only the calls it resolves, so no heki finding does
-  not mean a pass keeps to its declaration.
+- A pass is an entry of the pipeline tables of `Parser` (`parser/_passes/_tables.py`), by name; nothing else declares
+  it. `python -m scripts.where <pass>` prints its phase and scope.
 - The finality check (`DATAMODEL_CODE_GENERATOR_CHECK_FACT_FINALITY`, on in the Python 3.14 coverage shards and on
   `main`) reads the pipeline tables and the freeze list `tests/checks/freezes.py`: a row freezes at B1 unless the list
   says otherwise, and only the modules it names as late writers change it after that. A pass that must write a row

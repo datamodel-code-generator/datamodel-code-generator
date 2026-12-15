@@ -867,14 +867,12 @@ test suite) run the witnesses and fail for an entry whose witness no longer make
 list only shrinks. The check runs each pass of the pipeline tables of `Parser` inside the scope of what the tables say
 of it (`tests/checks/parse.py:run_pass`): the phase of its segment, whether it runs once per output module and the
 module of its code. A test that fails with "... frozen: ..." made a write after the row's freeze point from a module
-that `tests/checks/freezes.py` does not name as a late writer of the row. A new pass is declared in
-`scripts/pass_decls.py`, and `scripts/check_pass_pipeline.py` checks the tables and their order. heki checks the same declarations statically, only for the calls it resolves:
-the `pass:<name>` boundaries of `scripts/heki_contracts/generated.toml`, which `scripts/build_heki_contracts.py` builds from the
-declarations and the fact tables, report a write of a row whose facts the pass does not declare, or after they are
-frozen, and the `pass-glue` boundary a fact write between the passes. Most passes also reach calls and writes heki
-cannot resolve (a `getattr` call, a method of a protocol or of an object of unknown class, a callable kept in a table),
-where a boundary reports nothing; the boundaries leave `unresolved` at its default, so a write there passes heki, and
-`FACT_FINALITY` keeps every rule, on the shards and runs that keep the value checks on.
+that `tests/checks/freezes.py` does not name as a late writer of the row. A new pass is an entry of the pipeline
+tables, nothing else. heki holds only the glue between the passes (the `pass-glue` boundary of
+`scripts/heki_contracts/generated.toml`: no fact write outside a pass); what a pass writes, and when, is
+`FACT_FINALITY`'s, on the shards and runs that keep the value checks on. It fingerprints the facts of models, their
+fields and their data types (the `fact` rows of `ATTRIBUTE_FACTS`); a parser attribute such as
+`Parser._recursion_facts` is outside it, so a late write there is not reported.
 
 | Area | Checks |
 | --- | --- |

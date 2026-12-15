@@ -4,7 +4,7 @@
 # scripts/build_heki_contracts.py writes from the records of the repository (do not edit it by hand). A table there
 # takes the keys of the defaults tables below that it does not set.
 
-include = ["heki_contracts/environment.toml", "heki_contracts/pass_when.toml", "heki_contracts/import_ledger.toml", "heki_contracts/pipeline.toml", "heki_contracts/shared_objects.toml", "heki_contracts/built_model_reads.toml", "heki_contracts/host_private.toml", "heki_contracts/model_decisions.toml", "heki_contracts/generated.toml"]
+include = ["heki_contracts/environment.toml", "heki_contracts/pass_when.toml", "heki_contracts/import_ledger.toml", "heki_contracts/pipeline.toml", "heki_contracts/shared_objects.toml", "heki_contracts/built_model_reads.toml", "heki_contracts/host_private.toml", "heki_contracts/model_decisions.toml", "heki_contracts/decisions.toml", "heki_contracts/generated.toml"]
 
 # At least the heki that the heki dependency group of pyproject.toml pins (tests/test_build_heki_contracts_script.py
 # checks it), so an older heki stops with a clear error instead of failing on a key it does not know.
@@ -82,8 +82,6 @@ allow-calls = [
   # warns for that frame, or counts the stack for `warn()`
   "datamodel_code_generator.parser._pipeline.warn_at_parse_caller",
 ]
-# The help of each pass boundary, which the ratchet of their baseline sites prints too (scripts/check_ratchets.py).
-message = "A pass writes only the facts its declaration in scripts/pass_decls.py lists, before they are final: declare the fact, or move the write to a pass that runs before its freeze point."
 fail = true
 
 [import-boundaries-defaults]

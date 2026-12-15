@@ -1,0 +1,33 @@
+[[change]]
+id = "pass-declarations-dropped"
+category = "harness"
+title = "The pass declarations and their checks are gone"
+summary = "Only checks of the repository change: heki loses the per-pass boundaries, the pass declarations and the order check go, and the finality check reads the pipeline tables. The package writes the same output."
+covers = [
+    "build_heki_contracts_script/heki_reports_a_fact_write_between_the_passes.txt",
+    "checks_are_run/every_check_runs_on_the_tree.txt",
+    "parser/fact_finality/pass_declarations_refuse_contradictions.txt",
+    "parser/pipeline/check_order[cycle].txt",
+    "parser/pipeline/check_order[edge-to-a-later-pass-of-a-table].txt",
+    "parser/pipeline/check_order[edge-to-an-unknown-or-unrelated-pass].txt",
+    "parser/pipeline/check_order[wave-b-declared-without-edges].txt",
+    "parser/pipeline/check_order[wave-b-declared].txt",
+    "parser/pipeline/check_order[wave-b-measured-without-edges].txt",
+    "parser/pipeline/check_order[wave-b-measured].txt",
+    "parser/pipeline/decision_registry[broken].txt",
+    "parser/pipeline/decision_registry[undeclared].txt",
+    "parser/pipeline/decision_registry[wave-b-declared-out-of-order].txt",
+    "parser/pipeline/decision_registry[wave-b-declared-without-edges].txt",
+    "parser/pipeline/decision_registry[wave-b-declared].txt",
+    "parser/pipeline/decision_registry[wave-b-measured].txt",
+    "parser/pipeline/tables_follow_the_rules.provisional_reads.txt",
+    "where_script/where_answers[fact].txt",
+    "where_script/where_answers[pass].txt",
+    "where_script/where_grammar[all].txt",
+    "where_script/where_grammar[ambiguous-name].txt",
+    "where_script/where_grammar[decision-in-registry-order].txt",
+    "where_script/where_grammar[decision-without-a-definition].txt",
+    "where_script/where_grammar[fact-without-attribute-rows].txt",
+    "where_script/where_grammar[kind-fact].txt",
+    "where_script/where_runs_only_the_lookups_of_the_kind.txt",
+]

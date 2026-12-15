@@ -29,12 +29,19 @@ for path in (SRC, ROOT):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
+from datamodel_code_generator.parser._phases import DecisionPass  # noqa: E402, PLC2701
 from tests.checks.finality import KNOWN_WRITES  # noqa: E402
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Callable, Iterable
 
     from tests.checks.finality import KnownWrite
+
+
+def decision(name: str, run: Callable[..., None]) -> DecisionPass:
+    """Return the decision ``name`` that runs ``run`` with the final facts and the decision writer."""
+    return DecisionPass({"name": name, "issue": "#0"}, run)
+
 
 WITNESS_RUNNER = """\
 import json, os, shlex, sys

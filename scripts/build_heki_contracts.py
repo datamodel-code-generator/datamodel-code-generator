@@ -37,14 +37,10 @@ those records do:
   that is a member of a class is also named as the member of every Protocol of the package that declares it, since
   heki judges a use through a value typed with a host Protocol by the Protocol's declaration.
 - ``effect-boundaries`` (``EFF201``) and ``read-owners`` (``MUT203``, ``MUT206``) of the decisions: the modules of the
-  decisions (``module`` of ``DECISION_DECLS`` in ``scripts/pass_decls.py``) read no render fact (an attribute or
-  ``__dict__`` key of the graph whose ``ATTRIBUTE_FACTS`` row holds no ``Fact`` final at B1, or a dict attribute one of
-  whose entries is one), also through the functions
-  they call, outside the decision writer and the members ``DECISION_ACCESSORS`` lists, nor such an attribute on a value
-  heki cannot tie to a class.
-- ``call-owners`` (``MUT204``, ``MUT207``) of the decision writer: each method ``writer_methods`` of a decision's
-  declaration names is called only in the module of that decision (``module``, which every declaration names), and
-  every other public method only in the decision phase.
+  decisions (the ``decision-modules`` group of ``scripts/heki_contracts/decisions.toml``) read no render fact (an
+  attribute or ``__dict__`` key of the graph whose ``ATTRIBUTE_FACTS`` row holds no ``Fact`` final at B1, or a dict
+  attribute one of whose entries is one), also through the functions they call, outside the decision writer and the
+  members ``DECISION_ACCESSORS`` lists, nor such an attribute on a value heki cannot tie to a class.
 - ``read-owners`` (``MUT203``): each recorded dispatch table, read only by its builder and by the scopes that only ask
   it for ``typed_children`` (`scripts._decision_home_reads.typed_children_readers`).
 - ``IMP101``: no new import cycle of the package, and no module joins a cycle or merges two (``[imports] cycle-edges``
@@ -72,17 +68,10 @@ those records do:
   left out with their reasons (`MODULE_NAME_READERS`, `MODULE_REGISTRY_READERS`, `ENTRYPOINT_PRIVATE_READERS`,
   `CONFIG_DEFAULTS_BACKEND`). The checker's ``reference-backend-definition`` rule, a naming lint on the classes of
   reference code, has no contract (owner 2026-11-26): a use of a backend there is held by the import contracts.
-- ``effect-boundaries`` (``EFF201``) of the passes, from ``scripts/pass_decls.py`` and the pipeline tables
-  (``parser/_passes/_tables.py``): each pass after L1 and each decision, over the functions its step or its
-  ``DecisionPass`` runs and those they call, writes only the fact and presentation rows its declaration lets it write
-  in its phase (``may_write``: a fact it declares, not frozen at a freeze point the phase has passed, not after the
-  row's ``final_after``), and never the phase of the store; an ``Access.ITEM`` row is its entry
-  (``extras["init"]``), which heki follows through the key a store operation is given. The glue between the passes
-  (the hooks of the tables and the parser methods they call, the runner, the decision phase) writes no fact row. The
-  baseline keeps the findings ``KNOWN_FINDINGS`` lists, each with what removes it. The boundaries leave ``unresolved``
-  at its default: most passes reach calls and writes heki cannot resolve, where a boundary reports nothing, so they
-  check the declarations only through the calls heki follows, beside the finality check of the test suite
-  (``tests/checks/finality.py``), which holds every rule.
+- ``effect-boundaries`` (``EFF201``) of the glue between the passes (the hooks of the pipeline tables
+  ``parser/_passes/_tables.py`` and the parser methods they call, the runner, the decision phase): it writes no fact
+  row. The baseline keeps the findings ``KNOWN_FINDINGS`` lists, each with what removes it. What each pass writes, and
+  when, is the finality check's of the test suite (``tests/checks/finality.py``).
 - ``[groups.pass-when-state]``: the classes of the run state whose attributes a ``when`` reads as produced facts (every
   class of `WHEN_STATE` but `WHEN_OPTION_VIEWS`), which the ``pass-when`` boundary of
   ``scripts/heki_contracts/pass_when.toml`` names in its ``forbid-reads``.
@@ -138,17 +127,11 @@ from scripts.fact_tables import (
     Access,
     AttributeFact,
     DecisionAccessor,
-    Fact,
     FactKind,
-    FreezePoint,
     MemberUse,
-    Phase,
-    RenderFact,
     StoreMember,
-    freeze_point,
     holds_render_facts,
 )
-from scripts.pass_decls import DECISION_DECLS, PASS_DECLS
 from scripts.where import ASSIGNS, PACKAGE, PACKAGE_DIR, Page, Repo
 
 if TYPE_CHECKING:
@@ -156,10 +139,11 @@ if TYPE_CHECKING:
 
     from scripts._source_model import Scope, SourceModule
     from scripts.decision_homes import BuilderHome
-    from scripts.pass_decls import PassDecl
 
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACTS = ROOT / "scripts" / "heki_contracts" / "generated.toml"
+DECISION_MODULES: Final = "@decision-modules"
+"""The group of the modules of the decisions, which ``scripts/heki_contracts/decisions.toml`` writes by hand."""
 PYPROJECT = ROOT / "pyproject.toml"
 VERSION_FILE: Final[str] = tomllib.loads(PYPROJECT.read_text(encoding="utf-8"))["tool"]["hatch"]["build"]["hooks"][
     "vcs"
@@ -549,51 +533,8 @@ def store_member_contracts(repo: Repo) -> list[str]:
     return contracts
 
 
-def decision_writer_contracts(repo: Repo, decls: Mapping[str, PassDecl] = DECISION_DECLS) -> list[str]:
-    """Return a ``call-owners`` contract per method of the decision writer: only the module of its decision calls it.
-
-    ``writer_methods`` of ``DECISION_DECLS`` names the methods of ``_DecisionWriter`` each decision writes through, and
-    ``module`` the module of the decision. A public method no decision names belongs to the decision phase
-    (``DECISION_PHASE``), which runs the decisions and reads what they changed. A call from another module, also
-    through the functions it calls, or on a receiver heki cannot tie to a class is a finding.
-    """
-    module, _, owner = DECISION_WRITER.rpartition(".")
-    if empty := [decl.name for decl in decls.values() if not (decl.module and decl.writer_methods)]:
-        message = f"DECISION_DECLS: {', '.join(sorted(empty))} names no module or no write (module, writer_methods)"
-        raise SystemExit(message)
-    callers = [
-        (method, decl.module)
-        for decl in sorted(decls.values(), key=lambda decl: decl.name)
-        for method in decl.writer_methods
-    ]
-    prefix = f"{DECISION_WRITER}."
-    claimed = {method for method, _ in callers}
-    callers += [
-        (method, DECISION_PHASE)
-        for method in sorted(name.removeprefix(prefix) for name in _package_functions(repo) if name.startswith(prefix))
-        if not method.startswith("_") and "." not in method and method not in claimed
-    ]
-    methods: dict[str, list[str]] = defaultdict(list)
-    for method, path in callers:
-        methods[path].append(method)
-    return [
-        _table(
-            "call-owners",
-            name=_joined([f"decision-writer:{method}" for method in names]),
-            targets=list(dict.fromkeys(f"{module}.{owner}.{method}" for method in names)),
-            allowed_callers=_scope(_module(path), ""),
-            attribution="call-graph",
-            unresolved="report",
-            references="ignore",
-            subclasses=True,
-        )
-        for path, names in methods.items()
-    ]
-
-
 def decision_contracts(
     repo: Repo,
-    decls: Mapping[str, PassDecl] = DECISION_DECLS,
     accessors: Iterable[DecisionAccessor] = DECISION_ACCESSORS,
     rows: Iterable[AttributeFact] = ATTRIBUTE_FACTS,
 ) -> list[str]:
@@ -602,11 +543,11 @@ def decision_contracts(
     A render fact is an attribute or ``__dict__`` key of a graph class whose row holds facts none of which is a
     ``Fact`` final at B1 (``holds_render_facts``). An entry of a dict attribute that holds one makes the whole attribute
     a target, as heki reads an entry as a read of the whole attribute: the decisions read its other entries through
-    the members ``DECISION_ACCESSORS`` lists. The modules of the decisions (``module`` of ``DECISION_DECLS``) reach none
-    of them, through the functions they call too, outside the decision writer and those members
-    (``effect-boundaries``), and read none on a receiver heki cannot tie to a class (``read-owners``).
+    the members ``DECISION_ACCESSORS`` lists. The modules of the decisions (``DECISION_MODULES``, the group that
+    ``scripts/heki_contracts/decisions.toml`` writes) reach none of them, through the functions they call too,
+    outside the decision writer and those members (``effect-boundaries``), and read none on a receiver heki cannot tie
+    to a class (``read-owners``).
     """
-    modules = sorted({_module(decl.module) for decl in decls.values() if decl.module})
     targets = sorted({
         f"{row.owner}.{name}"
         for row in rows
@@ -618,7 +559,7 @@ def decision_contracts(
         _table(
             "effect-boundaries",
             name="decisions-read-final-facts",
-            scopes=[_functions(module) for module in modules],
+            scopes=[{"modules": [DECISION_MODULES], "exclude": ["*.<module>"]}],
             forbid_reads=targets,
             allow_calls=[DECISION_WRITER, *callees],
             message=DECISION_READ_ADVICE,
@@ -627,7 +568,7 @@ def decision_contracts(
             "read-owners",
             name="decisions-read-final-facts",
             targets=targets,
-            forbidden_readers=modules,
+            forbidden_readers=[DECISION_MODULES],
             attribution="lexical",
             unresolved="report",
         ),
@@ -1307,101 +1248,34 @@ MODEL_CLASS = f"{PACKAGE}.model.base.DataModel"
 PASS_CLASS = f"{PACKAGE}.parser._pipeline.PassSpec"
 """The step of one pass: its name, its run and its ``when``, by position or keyword."""
 STEP_CLASSES = {PASS_CLASS: "pass", f"{PACKAGE}.parser._pipeline.HookCall": "hook"}
-DECISION_CLASS = f"{PACKAGE}.parser._phases.DecisionPass"
 LATE = f"{PACKAGE}.parser._pipeline.late"
 """The marker of a step whose function the parser instance looks up when the step runs."""
 WHEN_STATE = f"{PACKAGE}.parser._passes._state"
 """The module of the classes of the second parameter of a ``when``: the run state the tables hand their steps."""
 WHEN_OPTION_VIEWS = ("_ParseArgs", "ParseConfigView")
 """The classes of `WHEN_STATE` that hold the arguments and the configuration of the run: options, all they hold."""
-FREEZE_PHASES = {FreezePoint.B1: Phase.RENDER_PREPARATION, FreezePoint.B2: Phase.IMPORTS}
-"""The first phase in which the facts final at each freeze point are frozen.
-
-The facts final at B1 stay writable for the decisions that declare them until the decision phase ends.
-"""
-PHASE_TARGET = "GenerationStore.phase"
-"""The phase of the pipeline: no pass enters a phase, the pipeline does."""
 FINALITY_KINDS = (FactKind.FACT, FactKind.PRESENTATION)
 
 
 class KnownFinding(NamedTuple):
-    """A finding of the pass boundaries that ``scripts/heki_baseline.toml`` keeps, with what removes it."""
+    """A finding of the glue boundary that ``scripts/heki_baseline.toml`` keeps, with what removes it."""
 
     target: str
-    """The target of the baseline entry: ``pass:<pass>:<row>`` or ``pass-glue:<row>``."""
+    """The target of the baseline entry: ``pass-glue:<row>``."""
     removed_by: str
 
 
-_B2_FREEZE: Final = (
-    "the owner's call on BACKEND_CONFIG and DEFAULT_EXPRESSION, final at B2, which the import passes write after "
-    "renaming classes: either they freeze later or the writes move before B2"
-)
-_FIELD_PLAN_C: Final = "the step that renders msgspec, dataclass, TypedDict and enum fields from one plan"
-_FRESH_COPY: Final = (
-    "a heki that reads the copy Parser._copy_inherited_field makes (copy_owning, model_copy) as a fresh object: "
-    "the pass writes these rows on that copy, never on a field of the input"
-)
-_COPIED_ROWS: Final = (
-    "DataModelFieldBase._nullable_without_default",
-    "DataType.data_types",
-    "DataType.is_dict",
-    "DataType.is_frozen_set",
-    "DataType.is_list",
-    "DataType.is_mapping",
-    "DataType.is_optional",
-    "DataType.is_sequence",
-    "DataType.is_set",
-    "DataType.is_tuple",
-    "DataType.kwargs",
-    "DataType.tuple_item_count",
-)
-"""The rows ``override_required_field`` writes on the copy of an inherited field before the copy replaces the
-placeholder; heki counts each as a write of the pass's input."""
-_FRESH_FIELD: Final = (
-    "a heki that reads the field Parser._build_field constructs as a fresh object: apply_discriminator_type records "
-    "the alias scope of the tag field it builds and appends in the same pass, never of a field of the input"
-)
 KNOWN_FINDINGS: Final = (
-    KnownFinding("pass:name_final_classes_of_additional_properties:DataModel._internal_template_data", _B2_FREEZE),
-    KnownFinding("pass:refresh_sequence_interface_after_renames:DataModel._internal_template_data", _B2_FREEZE),
-    KnownFinding(
-        "pass:set_nested_model_default_factory_metadata:DataModel._nested_model_default_factory_order", _B2_FREEZE
-    ),
-    KnownFinding(
-        "pass:set_nested_model_default_factory_metadata:DataModel._nested_model_default_factory_recursive_keys",
-        _B2_FREEZE,
-    ),
-    KnownFinding('pass:fix_constructor_field_ordering:DataModelFieldBase.extras["init"]', _FIELD_PLAN_C),
-    KnownFinding(
-        'pass:order_constructor_fields_by_decided_nested_factories:DataModelFieldBase.extras["init"]', _FIELD_PLAN_C
-    ),
     KnownFinding(
         "pass-glue:Parser._recursion_facts",
         "#7417: the module loop settles the update actions of each module, outside every pass",
     ),
-    *(KnownFinding(f"pass:override_required_field:{row}", _FRESH_COPY) for row in _COPIED_ROWS),
-    KnownFinding("pass:apply_discriminator_type:DataModelFieldBase._alias_resolution_class_name", _FRESH_FIELD),
 )
-"""The findings of the pass boundaries that the baseline keeps; the baseline holds exactly these.
-
-Constructor ordering, after B1, gives a required field back the ``init`` entry (``REQUIRED``) its base left out; the
-dataclass field plan will hold it. The import passes write the backend config of the template data and the order of
-the nested default factories after B2, where those facts are final. ``override_required_field`` writes the copy of an
-inherited field, which heki cannot tell from the field it copies, and ``apply_discriminator_type`` the tag field it
-builds, which heki cannot tell from a field of the input.
-"""
-
-
-def _names(spec: ast.expr, name: str) -> bool:
-    """Return whether ``spec`` is a dict display whose ``"name"`` entry is ``name``."""
-    return isinstance(spec, ast.Dict) and any(
-        isinstance(key, ast.Constant) and key.value == "name" and ast.literal_eval(value) == name
-        for key, value in zip(spec.keys, spec.values, strict=True)
-    )
+"""The findings of the glue boundary that the baseline keeps; the baseline holds exactly these."""
 
 
 class _TableSteps:
-    """The functions the steps of the pipeline tables and the decisions run, read from their sources.
+    """The functions the steps of the pipeline tables run, read from their sources.
 
     A step's run is a function (``late(f)`` or ``f``) or a lambda; a lambda runs every function it calls. A method
     called on the step's parser (its first parameter) is the method of every parser class that defines it, and one
@@ -1469,25 +1343,6 @@ class _TableSteps:
                 found[step] = (kind, self.run(call.args[1]))
         return found
 
-    def decisions(self, decls: Mapping[str, PassDecl]) -> dict[str, list[str]]:
-        """Return the scope of the function each decision runs: its ``DecisionPass`` in the module it declares."""
-        found: dict[str, list[str]] = {}
-        for decl in decls.values():
-            model = self.repo.model(f"{PACKAGE_DIR}{decl.module}")
-            for call in ast.walk(model.tree):
-                if (
-                    isinstance(call, ast.Call)
-                    and model.origin(call.func) == DECISION_CLASS
-                    and _names(call.args[0], decl.name)
-                    and (origin := model.origin(call.args[1])) is not None
-                    and (symbol := self._symbol(origin)) is not None
-                ):
-                    found[decl.name] = [symbol]
-            if decl.name not in found:
-                message = f"DECISION_DECLS: {decl.module} makes no DecisionPass named {decl.name}"
-                raise SystemExit(message)
-        return found
-
 
 def finality_targets(repo: Repo, rows: Iterable[AttributeFact] = ATTRIBUTE_FACTS) -> dict[str, list[AttributeFact]]:
     """Return the fact and presentation rows by the target heki names their writes by.
@@ -1507,71 +1362,15 @@ def finality_targets(repo: Repo, rows: Iterable[AttributeFact] = ATTRIBUTE_FACTS
     return dict(targets)
 
 
-def _frozen(fact: Fact | RenderFact, row: AttributeFact, phase: Phase) -> bool:
-    """Return whether ``fact`` of ``row`` is frozen in ``phase``: its freeze point has passed."""
-    return (first := FREEZE_PHASES.get(freeze_point(row, fact))) is not None and phase.value >= first.value
+def glue_contracts(repo: Repo, rows: Iterable[AttributeFact] = ATTRIBUTE_FACTS) -> list[str]:
+    """Return the effect boundary that holds the pipeline between the passes to no fact write.
 
-
-def may_write(decl: PassDecl, row: AttributeFact) -> bool:
-    """Return whether the pass of ``decl``, in the phase it declares, may write ``row``.
-
-    It declares one of the row's facts (a fact row), or ``BASES`` for a fact row of a base; not every fact it declares
-    of the row is frozen in its phase; and the phase is not later than the row's ``final_after`` (a fact row), which
-    for a decision is the end of the decision phase at the earliest.
-    """
-    facts = {*row.facts, *((Fact.BASES,) if any(isinstance(fact, Fact) for fact in row.facts) else ())}
-    declared = facts & decl.writes
-    if row.kind is FactKind.FACT and not declared:
-        return False
-    if declared and all(_frozen(fact, row, decl.phase) for fact in declared):
-        return False
-    final_after = row.final_after
-    if decl.phase is Phase.DECIDE and final_after.value < Phase.DECIDE.value:
-        final_after = Phase.DECIDE
-    return row.kind is not FactKind.FACT or decl.phase.value <= final_after.value
-
-
-def finality_contracts(
-    repo: Repo,
-    decls: Iterable[PassDecl] = PASS_DECLS,
-    decisions: Mapping[str, PassDecl] = DECISION_DECLS,
-    rows: Iterable[AttributeFact] = ATTRIBUTE_FACTS,
-) -> list[str]:
-    """Return the effect boundaries that hold each pass to its declaration, and the pipeline between them to none.
-
-    Every pass after L1 (the ``parse`` segment, whose passes build the graph) and every decision is a boundary over
-    the functions it runs, which reaches only the rows of its universe that ``may_write`` lets it write, and never the
-    phase. Its ``allow-writes`` lists the targets by the passes that may write them, so the targets one set of passes
-    shares stand together in each of its lists and `shared_lists` writes them once. The glue (the hooks of the tables,
-    the parser methods they call, the runner and the decision phase) writes no fact row.
+    The glue is the hooks of the tables, the parser methods they call, the runner and the decision phase. Reading the
+    tables also reads the function every pass runs, so a step the builder cannot read stops the build.
     """
     steps = _TableSteps(repo)
     tables = steps.steps()
     targets = finality_targets(repo, rows)
-    runs = {name: scopes for name, (kind, scopes) in tables.items() if kind == "pass"} | steps.decisions(decisions)
-    checked = [decl for decl in [*decls, *decisions.values()] if decl.phase is not Phase.PARSE]
-    if missing := [decl.name for decl in checked if decl.name not in runs]:
-        message = f"{missing[0]}: no step of {TABLES} and no decision runs it"
-        raise SystemExit(message)
-    allowed = {
-        decl.name: {target for target, written in targets.items() if all(may_write(decl, row) for row in written)}
-        for decl in checked
-    }
-    writers: dict[str, list[str]] = defaultdict(list)
-    for name, allows in allowed.items():
-        for target in allows:
-            writers[target].append(name)
-    universe = sorted([*targets, PHASE_TARGET])
-    contracts = [
-        _table(
-            "effect-boundaries",
-            name=f"pass:{decl.name}",
-            scopes=runs[decl.name],
-            forbid_writes=universe,
-            allow_writes=sorted(allowed[decl.name], key=lambda target: (writers[target], target)),
-        )
-        for decl in checked
-    ]
     hooks = [(name, scopes) for name, (kind, scopes) in tables.items() if kind == "hook"]
     glue = sorted({
         *(scope for _, scopes in hooks for scope in scopes),
@@ -1580,7 +1379,7 @@ def finality_contracts(
     fact_targets = sorted(
         target for target, written in targets.items() if any(r.kind is FactKind.FACT for r in written)
     )
-    contracts.append(
+    return [
         _table(
             "effect-boundaries",
             name="pass-glue",
@@ -1588,8 +1387,7 @@ def finality_contracts(
             forbid_writes=fact_targets,
             message=GLUE_ADVICE,
         )
-    )
-    return contracts
+    ]
 
 
 def when_state_group(repo: Repo) -> list[str]:
@@ -1616,12 +1414,11 @@ def generate() -> str:
         *write_owner_contracts(repo),
         *store_member_contracts(repo),
         *store_operation_contracts(),
-        *decision_writer_contracts(repo),
         *decision_contracts(repo),
         *builder_contracts(repo),
         *import_boundary_contracts(repo),
         *architecture_contracts(repo),
-        *finality_contracts(repo),
+        *glue_contracts(repo),
     ]
     groups, tables = shared_lists(contracts)
     return "\n".join([HEADER, *groups, *when_state_group(repo), *tables])

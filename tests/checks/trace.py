@@ -1,6 +1,6 @@
 """The pass trace: the name of every pass that runs, and ``MODULE_TRACE_MARK`` before each output module.
 
-``scripts/check_pass_pipeline.py`` records it; the wrappers of ``parse.py`` append to it.
+``tests/parser/test_pipeline.py`` records it; the wrappers of ``parse.py`` append to it.
 """
 
 from __future__ import annotations
