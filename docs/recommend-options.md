@@ -302,7 +302,8 @@ datamodel-codegen --input openapi.yaml --input-file-type openapi --recommend-opt
   component schema; with `--openapi-include-schemas` only the ones it selects, and those they and the operations and
   declarations of the other scopes reference. With neither scope it is the component schemas that the operations of
   the selected scopes reference. It also measures request, response, parameter, webhook, and request body schemas with
-  those scopes, filtered by `--openapi-include-paths`; parameter schemas follow every walked operation. A path item, request body or response that is a local `$ref` (percent-encoded or not) counts as the object it names,
+  those scopes; `--openapi-include-paths` filters the paths, not the webhooks; parameter schemas follow every walked
+  operation. A path item, request body or response that is a local `$ref` (percent-encoded or not) counts as the object it names,
   once however many operations name it.
   For AsyncAPI, it measures component schemas and the payload and header schemas of messages in components and
   channels, including multi-format schema objects.
