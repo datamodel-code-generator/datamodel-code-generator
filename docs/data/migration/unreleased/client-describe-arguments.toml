@@ -7,6 +7,8 @@ surface = ["--client-describe-arguments"]
 covers = [
     "api_generation/client_cli/options[client-describe-arguments-body-fields].client.py",
     "api_generation/client_cli/options[client-describe-arguments-body-fields].py",
+    "api_generation/client_cli/options[client-describe-arguments-reuse-model].client.py",
+    "api_generation/client_cli/options[client-describe-arguments-reuse-model].py",
     "api_generation/client_cli/options[client-describe-arguments-schema-description].client.py",
     "api_generation/client_cli/options[client-describe-arguments-schema-description].py",
     "api_generation/client_cli/options[client-describe-arguments-tools].client.py",

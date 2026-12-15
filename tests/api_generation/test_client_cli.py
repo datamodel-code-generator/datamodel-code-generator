@@ -1618,6 +1618,19 @@ read when they choose arguments; `--untrusted-input` leaves it out. `--no-client
             id="client-describe-arguments-body-fields",
         ),
         pytest.param(
+            "options-described-reuse.yaml",
+            [
+                "--client-describe-arguments",
+                "--client-body-arguments",
+                "both",
+                "--output-model-type",
+                "dataclasses.dataclass",
+                "--reuse-model",
+            ],
+            "client/resources/default/_sync.py",
+            id="client-describe-arguments-reuse-model",
+        ),
+        pytest.param(
             "options.yaml",
             ["--client-protocols", "protocols.json"],
             "client/protocols/_helpers.py",

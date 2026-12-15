@@ -76,7 +76,8 @@ def _field(spec: OperationSpec, name: str) -> str:
     found = [[field for field in branch.fields if field.python_name == name] for branch in spec.fields]
     fields = [field for branch in found for field in branch]
     required = all(any(field.required for field in branch) for branch in found)
-    flags = ["required without body"] if required else []
+    optional = spec.body is not None and not spec.body.required
+    flags = [f"required {'if any body field is given' if optional else 'without body'}"] if required else []
     flags.extend(_sent_as(name, dict.fromkeys(field.wire_name for field in fields)))
     return _item(_head(name, flags), next((text for field in fields if (text := field.description.strip())), ""))
 

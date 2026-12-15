@@ -130,6 +130,7 @@ class _Fields:
                 strict=True,
             )
         )
+        described = {media.media_type: dict(media.use.described) for media in spec.body.media if media.use is not None}
         branches = tuple(
             FieldBranch(
                 media_type=media_type,
@@ -139,7 +140,7 @@ class _Fields:
                         wire_name=item.wire_name,
                         required=item.required,
                         type=item.type,
-                        description=item.description,
+                        description=described[media_type].get(item.wire_name, ""),
                     )
                     for item in fields
                 ),

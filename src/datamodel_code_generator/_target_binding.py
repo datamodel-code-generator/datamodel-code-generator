@@ -690,7 +690,32 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
 
     def _schema_record(self, declaration: SchemaLocation, role: TypeUseRole) -> _SchemaRecord:
         """Record what an acquired parameter or body schema says that its model types do not: default and keywords."""
-        return _record(self.ref_annotations(declaration, self._site_facts)) if role in _DESCRIBED_ROLES else _UNRECORDED
+        if role not in _DESCRIBED_ROLES:
+            return _UNRECORDED
+        record = _record(self.ref_annotations(declaration, self._site_facts))
+        if role != "request_body":
+            return record
+        return replace(record, described=tuple(self._described_properties(declaration, set()).items()))
+
+    def _described_properties(self, location: SchemaLocation, seen: set[SchemaLocation]) -> dict[str, str]:
+        """Return what a schema says of each property it describes, by wire name.
+
+        They are its own, then those of its `allOf`, the last first, and of the schema it references. They are read
+        from the document, so models that reuse, collapse or share fields do not change them.
+        """
+        if location in seen:
+            return {}
+        seen.add(location)
+        site = self._site_facts(location)
+        found: dict[str, str] = {}
+        if site.ref is None or self._reads_ref_siblings_at(location):
+            for index in range(site.all_of):
+                found.update(self._described_properties(location.child("allOf", str(index)), seen))
+            for name in site.properties:
+                text = self.ref_annotations(location.child("properties", name), self._site_facts).get("description")
+                if isinstance(text, str):
+                    found[name] = text
+        return found if site.ref is None else {**self._described_properties(site.ref, seen), **found}
 
     def _resolve_local_ref_path(self, path: Path, ref: str) -> Path:
         """Refuse a local file that a served source document would publish, before reading it.
@@ -1093,6 +1118,7 @@ class _SchemaRecord:
 
     default: LiteralScalar | None
     keywords: tuple[tuple[str, FrozenLiteral], ...]
+    described: tuple[tuple[str, str], ...] = ()
 
 
 def _media_kind(media: str) -> MediaKind | None:
@@ -2372,7 +2398,6 @@ def _field_facts(
         field.required if backend == "typeddict" else in_init and default_kind == "absent",
         in_init,
         _default(field.default) if _default_state(field.default) == "value" else None,
-        described if isinstance(described := field.extras.get("description"), str) else "",
     )
 
 
@@ -4080,6 +4105,7 @@ class _Contracts(_Octets):
                 parts=parts,
                 default=record.default if role == "parameter" else None,
                 keywords=record.keywords,
+                described=record.described,
                 binary=None if octets else refused or (use.schema_site if partly else None),
                 octets=octets,
                 checked=checked,
