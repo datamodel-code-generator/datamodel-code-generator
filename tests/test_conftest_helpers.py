@@ -1415,14 +1415,14 @@ def test_format_refs_writes_each_line_once() -> None:
             "[test_a]\n\tm/a.txt\t@os==nt\n",
             (
                 "line 2: unknown predicate 'os==nt': 'os==nt' is not <fact><op><value> with a fact of python, "
-                "formatter, black, isort, platform, pydantic, heki"
+                "formatter, black, isort, platform, pydantic, heki, httpx2"
             ),
             units.BROKEN,
         ),
         pytest.param(
             "[test_a]\n\tm/a.txt\t@black=22\n",
             "line 2: unknown predicate 'black=22': 'black=22' is not <fact><op><value> with a fact of python, "
-            "formatter, black, isort, platform, pydantic, heki",
+            "formatter, black, isort, platform, pydantic, heki, httpx2",
             units.BROKEN,
             id="fact-value-override",
         ),
@@ -1797,6 +1797,7 @@ def test_ledger_applies_foreign_payloads(ledger: LedgerProject, tmp_path: Path) 
         "platform": "linux",
         "pydantic": "2.14.1",
         "heki": "",
+        "httpx2": "",
     }
     item = "suite/test_m.py::test_a"
     payloads = [
@@ -1874,6 +1875,7 @@ def test_ledger_applies_payloads_in_any_order(ledger: LedgerProject, tmp_path: P
         "platform": "linux",
         "pydantic": "2.14.1",
         "heki": "",
+        "httpx2": "",
     }
     item = "suite/test_m.py::test_a"
     payloads = [
@@ -1936,6 +1938,7 @@ def test_ledger_applies_a_payload_that_breaks_a_tie(
         "isort": "5.13.2",
         "platform": "linux",
         "heki": "",
+        "httpx2": "",
     }
     payload = {
         "facts": facts | {"pydantic": "2.14.1"},
@@ -1975,6 +1978,7 @@ def test_ledger_refuses_a_batch_a_class_never_recorded(ledger: LedgerProject, tm
         "isort": "5.13.2",
         "platform": "darwin",
         "heki": "",
+        "httpx2": "",
     }
     payload = {
         "facts": facts | {"pydantic": "2.14.1"},
@@ -2022,6 +2026,7 @@ def test_ledger_from_ci_refusal_skips_the_whole_item(ledger: LedgerProject, tmp_
         "isort": "5.13.2",
         "platform": "darwin",
         "heki": "",
+        "httpx2": "",
     }
     value = {
         "facts": facts | {"pydantic": "2.14.1"},
@@ -2512,6 +2517,7 @@ PY311 = {
     "platform": "linux",
     "pydantic": "2.14.1",
     "heki": "",
+    "httpx2": "",
 }
 PY314 = {**PY311, "python": "3.14"}
 WINDOWS = {**PY311, "platform": "win32"}
@@ -3593,6 +3599,7 @@ LANE = {
     "platform": "linux",
     "pydantic": "2.14.1",
     "heki": "",
+    "httpx2": "",
 }
 
 
