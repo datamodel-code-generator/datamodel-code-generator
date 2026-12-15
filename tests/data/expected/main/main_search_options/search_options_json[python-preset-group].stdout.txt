@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "format": "json",
+  "kind": "search-options",
+  "content": "--use-specialized-enum, --no-use-specialized-enum\n  category: Typing Customization\n  Use specialized Enum class (StrEnum, IntEnum). Requires --target-python-version 3.11+\n  pyproject.toml: use-specialized-enum\n  requires --target-python-version=3.11+\n    `--use-specialized-enum` requires `--target-python-version` 3.11 or higher.\n  preset standard: since 20260619; 20261208 sets True for Python 3.11+\n  preset practical: since 20260619; 20261208 sets True for Python 3.11+\n  recommender: not set by its rules (preset): Set by the dated presets for Python 3.11 and later; the recommendation starts from the preset.",
+  "query": "--use-specialized-enum",
+  "items": [
+    {
+      "name": "--use-specialized-enum",
+      "flags": [
+        "--use-specialized-enum",
+        "--no-use-specialized-enum"
+      ],
+      "dest": "use_specialized_enum",
+      "category": "Typing Customization",
+      "description": "Use specialized Enum class (StrEnum, IntEnum). Requires --target-python-version 3.11+",
+      "choices": null,
+      "nargs": 0,
+      "default": null,
+      "required": false,
+      "metavar": null,
+      "type": null,
+      "action": "BooleanOptionalAction",
+      "deprecated": false,
+      "deprecated_message": null,
+      "group": null,
+      "pyproject_key": "use-specialized-enum",
+      "relations": [
+        {
+          "flag": "--use-specialized-enum",
+          "kind": "requires",
+          "option": "--target-python-version",
+          "value": "3.11+",
+          "when": null,
+          "message": "`--use-specialized-enum` requires `--target-python-version` 3.11 or higher."
+        }
+      ],
+      "presets": [
+        {
+          "kind": "standard",
+          "first": "20260619",
+          "newest": "20261208",
+          "groups": [
+            {
+              "title": "Python 3.11+ targets",
+              "value": true,
+              "output_model_types": [],
+              "input_file_types": [],
+              "python_strenum": true
+            }
+          ]
+        },
+        {
+          "kind": "practical",
+          "first": "20260619",
+          "newest": "20261208",
+          "groups": [
+            {
+              "title": "Python 3.11+ targets",
+              "value": true,
+              "output_model_types": [],
+              "input_file_types": [],
+              "python_strenum": true
+            }
+          ]
+        }
+      ],
+      "recommender": {
+        "decision": "not-set-by-rules",
+        "rules": [],
+        "category": "preset",
+        "reason": "Set by the dated presets for Python 3.11 and later; the recommendation starts from the preset."
+      }
+    }
+  ]
+}

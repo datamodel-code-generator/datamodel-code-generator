@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Model",
+  "type": "object",
+  "$defs": {
+    "Blob": {"pattern": "^a+$", "anyOf": [{"type": "string", "format": "binary"}, {"type": "null"}]}
+  },
+  "properties": {
+    "blob": {"$ref": "#/$defs/Blob"}
+  }
+}

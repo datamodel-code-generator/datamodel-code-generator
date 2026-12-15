@@ -20,6 +20,7 @@ from ._runtime.client.operations import (
 from ._runtime.model_codecs.parameters import ParameterPlan
 from .types.default import (
     GetExcerptResponse,
+    StreamBothResponse,
     StreamRecordsResponse,
     TailLogsResponse,
     WatchEventsResponse,
@@ -43,7 +44,17 @@ OPERATION_0: Final[OperationPlan[WatchEventsResponse]] = OperationPlan(
     ),
 )
 
-OPERATION_1: Final[OperationPlan[TailLogsResponse]] = OperationPlan(
+OPERATION_1: Final[OperationPlan[StreamBothResponse]] = OperationPlan(
+    operation_id='streamBoth',
+    method='GET',
+    path='/both',
+    servers=_SERVERS_0,
+    responses=ResponseDecoder(
+        (model_branch('200', 'text/event-stream', 'text', model_bindings.codec_1),), ()
+    ),
+)
+
+OPERATION_2: Final[OperationPlan[TailLogsResponse]] = OperationPlan(
     operation_id='tailLogs',
     method='GET',
     path='/logs',
@@ -51,7 +62,7 @@ OPERATION_1: Final[OperationPlan[TailLogsResponse]] = OperationPlan(
     responses=ResponseDecoder((binary_branch('200', 'application/jsonl'),), ()),
 )
 
-OPERATION_2: Final[OperationPlan[StreamRecordsResponse]] = OperationPlan(
+OPERATION_3: Final[OperationPlan[StreamRecordsResponse]] = OperationPlan(
     operation_id='streamRecords',
     method='GET',
     path='/records',
@@ -59,14 +70,14 @@ OPERATION_2: Final[OperationPlan[StreamRecordsResponse]] = OperationPlan(
     responses=ResponseDecoder((binary_branch('200', 'application/x-ndjson'),), ()),
 )
 
-OPERATION_3: Final[OperationPlan[GetExcerptResponse]] = OperationPlan(
+OPERATION_4: Final[OperationPlan[GetExcerptResponse]] = OperationPlan(
     operation_id='getExcerpt',
     method='GET',
     path='/excerpt',
     servers=_SERVERS_0,
     responses=ResponseDecoder(
         (
-            model_branch('200', 'application/json', 'json', model_bindings.codec_1),
+            model_branch('200', 'application/json', 'json', model_bindings.codec_2),
             binary_branch('200', 'application/jsonl'),
         ),
         (binary_branch('404', 'application/jsonl'),),

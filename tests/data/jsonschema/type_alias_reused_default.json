@@ -1,0 +1,28 @@
+{
+  "$defs": {
+    "AccountId": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "OwnerId": {
+      "type": "string",
+      "maxLength": 64
+    },
+    "Owner": {
+      "$ref": "#/$defs/OwnerId"
+    }
+  },
+  "properties": {
+    "account_id": {
+      "$ref": "#/$defs/AccountId"
+    },
+    "owner_id": {
+      "default": "anonymous",
+      "$ref": "#/$defs/OwnerId"
+    },
+    "owner": {
+      "default": "anonymous",
+      "$ref": "#/$defs/Owner"
+    }
+  }
+}

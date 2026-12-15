@@ -334,7 +334,7 @@ class DirectoryChangedFile(NamedTuple)
     diff_lines: list[str]
 EXCLUDED_CONFIG_OPTIONS: frozenset[str] = COMMAND_DESTS | {'check', 'diff_against', 'debug', 'disable_warnings', 'list_deprecations', 'list_experimental', 'watch', 'watch_delay'}
     uses COMMAND_DESTS: Final = frozenset((option.dest for option in OPTIONS if not option.config))
-    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 333>
+    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 334>
     uses JSON_SCHEMA_NAMES: Final = tuple(_JSON_SCHEMAS)
     uses DEFAULT_WATCH_DELAY: Final = 0.5
     uses _JSON_SCHEMAS: Final[Mapping[str, _JsonSchemaSource]] = MappingProxyType({'config': _JsonSchemaSource('json_config', 'json_config_json_schema', 'argv'), 'generate-prompt': _JsonSchemaSource('prompt', 'generate_prompt_json_schema', 'parsed'), 'generation': _JsonSchemaSource('_structured_output', 'generation_output_json_schema', 'argv'), 'model-metadata': _JsonSchemaSource('model_metadata', 'model_metadata_json_schema', 'argv'), 'recommend-options': _JsonSchemaSource('_structured_output', 'recommend_options_json_schema', 'main'), 'structured-output': _JsonSchemaSource('_structured_output', 'structured_output_json_schema', 'argv')})
@@ -756,13 +756,13 @@ class CLIOptionMeta
     requires: tuple[CLIOptionRelation, ...] = ()
     conflicts: tuple[CLIOptionRelation, ...] = ()
 CLI_OPTION_META: dict[str, CLIOptionMeta] = _with_relation_rows(_documented_options(OPTIONS))
-    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 333>
+    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 334>
     uses JSON_SCHEMA_NAMES: Final = tuple(_JSON_SCHEMAS)
     uses DEFAULT_WATCH_DELAY: Final = 0.5
     uses _JSON_SCHEMAS: Final[Mapping[str, _JsonSchemaSource]] = MappingProxyType({'config': _JsonSchemaSource('json_config', 'json_config_json_schema', 'argv'), 'generate-prompt': _JsonSchemaSource('prompt', 'generate_prompt_json_schema', 'parsed'), 'generation': _JsonSchemaSource('_structured_output', 'generation_output_json_schema', 'argv'), 'model-metadata': _JsonSchemaSource('model_metadata', 'model_metadata_json_schema', 'argv'), 'recommend-options': _JsonSchemaSource('_structured_output', 'recommend_options_json_schema', 'main'), 'structured-output': _JsonSchemaSource('_structured_output', 'structured_output_json_schema', 'argv')})
 CLI_REFERENCE_ROOT = 'cli-reference'
 EXCLUDED_FROM_DOCS = datamodel_code_generator.cli_options.MANUAL_DOCS
-MANUAL_DOCS: frozenset[str] = frozenset({'--help', '--version', '--debug', '--profile', '--job', '--all-jobs', '--output-format', '--output-format-json-schema', '--no-color', '--generate-prompt', '--install-skill', '--skill-scope', '--overwrite-skill', '--list-deprecations', '--list-experimental'})
+MANUAL_DOCS: frozenset[str] = frozenset({'--help', '--version', '--debug', '--profile', '--job', '--all-jobs', '--output-format', '--output-format-json-schema', '--no-color', '--generate-prompt', '--install-skill', '--skill-scope', '--overwrite-skill', '--list-deprecations', '--list-experimental', '--search-options'})
 OPTION_RELATION_KINDS = ('implies', 'requires', 'conflicts')
 OPTION_TOPIC_ALLOWED_GROUPS: dict[OptionTopic, frozenset[OptionGroup]] = {OptionTopic.MODEL_CUSTOMIZATION: frozenset({OptionGroup.MODEL_NAMING, OptionGroup.MODEL_REUSE, OptionGroup.MODEL_SHAPE, OptionGroup.ROOT_MODEL}), OptionTopic.TEMPLATE_CUSTOMIZATION: frozenset({OptionGroup.CUSTOM_TEMPLATES, OptionGroup.GENERATED_OUTPUT, OptionGroup.IMPORTS, OptionGroup.OUTPUT_FORMATTING}), OptionTopic.TYPING_CUSTOMIZATION: frozenset({OptionGroup.COLLECTION_TYPES, OptionGroup.IMPORTS, OptionGroup.TYPE_ALIAS, OptionGroup.TYPE_MAPPING, OptionGroup.TYPE_SYNTAX}), OptionTopic.OPENAPI: frozenset({OptionGroup.OPENAPI_NAMING, OptionGroup.OPENAPI_PATHS, OptionGroup.OPENAPI_SCOPES, OptionGroup.READ_ONLY_WRITE_ONLY})}
 PythonVersion = datamodel_code_generator.format.PythonVersion
@@ -1360,6 +1360,7 @@ class OpenAPIVersion(Enum)
 class OpenEnums(Enum)
     None_ = 'none'
     Extensible = 'extensible'
+    Responses = 'responses'
     All = 'all'
 class ProtobufVersion(Enum)
     Proto2 = 'proto2'
@@ -1411,7 +1412,7 @@ class XMLSchemaVersion(Enum)
     Auto = 'auto'
 
 [datamodel_code_generator.experimental]
-EXPERIMENTAL_FEATURES: dict[ExperimentalFeatureId, ExperimentalFeature] = <dict of 24>
+EXPERIMENTAL_FEATURES: dict[ExperimentalFeatureId, ExperimentalFeature] = <dict of 25>
 @dataclass(frozen=True)
 class ExperimentalFeature
     id: ExperimentalFeatureId
@@ -1422,7 +1423,7 @@ class ExperimentalFeature
     tracking_issue: str | None = None
     note: str | None = None
 ExperimentalFeatureFormat = Literal['table', 'json', 'markdown']
-ExperimentalFeatureId = Literal[<tuple of 24>]
+ExperimentalFeatureId = Literal[<tuple of 25>]
 ExperimentalFeatureKind = Literal['input-format', 'formatter', 'cli-option', 'python-api', 'behavior', 'extra']
 def experimental_feature_as_dict(feature: ExperimentalFeature) -> dict[str, str | None]
 fill = textwrap.fill
@@ -1912,6 +1913,7 @@ class DataModel(TemplateBase, Nullable, ABC)
     def __init__(self, *, reference: Reference, fields: list[DataModelFieldBase], decorators: list[str] | None=None, base_classes: list[Reference] | None=None, custom_base_class: str | list[str] | None=None, custom_template_dir: Path | None=None, extra_template_data: defaultdict[str, dict[str, Any]] | None=None, methods: list[str] | None=None, path: Path | None=None, description: str | None=None, default: Any=UNDEFINED, nullable: bool=False, keyword_only: bool=False, frozen: bool=False, treat_dot_as_module: bool | None=None, dataclass_arguments: DataclassArguments | None=None) -> None
     def iter_all_fields(self, visited: set[ModelKey] | None=None) -> Iterator[DataModelFieldBase]
     def get_dedup_key(self, class_name: str | None=None, *, use_default: bool=True) -> tuple[Any, ...]
+    def patterns_matched_with_python_re(self) -> Iterator[tuple[str, DataModelFieldBase | None, DataType | None]]
     def create_reuse_model(self, base_ref: Reference) -> Self
     def replace_children_in_models(self, models: list[DataModel], new_ref: Reference) -> None
     def set_base_class(self) -> None
@@ -2129,10 +2131,12 @@ class DataModelFieldBase(_BaseModel)
     def represented_default(self) -> str
     @property
     def annotated(self) -> str | None
+    def alias_whole_value(self) -> DataType | None
     @property
     def needs_annotated_import(self) -> bool
     @property
     def has_default_factory(self) -> bool
+    def runtime_build(self) -> _RuntimeBuild | None
     @property
     def fall_back_to_nullable(self) -> bool
     @property
@@ -2358,6 +2362,8 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase)
     @property
     @override
     def field(self) -> str | None
+    @override
+    def runtime_build(self) -> _RuntimeBuild | None
     @property
     @override
     def type_hint(self) -> str
@@ -2374,6 +2380,8 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase)
     @property
     @override
     def annotated(self) -> str | None
+    @override
+    def alias_whole_value(self) -> DataType | None
     @property
     @override
     def needs_annotated_import(self) -> bool
@@ -2524,6 +2532,8 @@ class DataModelField(DataModelFieldBase)
     @property
     @override
     def annotated(self) -> str | None
+    @override
+    def alias_whole_value(self) -> DataType | None
     @property
     @override
     def imports(self) -> tuple[Import, ...]
@@ -2622,6 +2632,8 @@ class BaseModel(_PydanticV2Model, BaseModelBase)
     def invalidate_render_caches(self) -> None
     @override
     def refresh_field_config(self) -> None
+    @override
+    def patterns_matched_with_python_re(self) -> Iterator[tuple[str, DataModelFieldBase | None, DataType | None]]
     @classmethod
     @override
     def invalidate_module_code_cache(cls, models: list[DataModel]) -> None
@@ -2652,6 +2664,8 @@ class DataModelField(_PydanticBaseDataModelField)
     PATTERN_NEEDS_HOLDER_ENGINE = staticmethod(_pattern_needs_holder_engine)
     constraints: Optional[Constraints] = None
     can_have_extra_keys: ClassVar[bool] = False
+    @override
+    def runtime_build(self) -> _RuntimeBuild | None
     @property
     @override
     def dropped_constraints_warning(self) -> str | None
@@ -3827,6 +3841,8 @@ class GenerationStore
     @staticmethod
     def record_built_default(field_: DataModelFieldBase, built: _BuiltModel) -> None
     @staticmethod
+    def withdraw_default_build(field_: DataModelFieldBase) -> None
+    @staticmethod
     def record_raw_schema_default(field_: DataModelFieldBase) -> None
     @staticmethod
     def omit_field_default(field_: DataModelFieldBase) -> None
@@ -3953,6 +3969,7 @@ class GraphBuilder
     def record_hint_body_types(self, field_: DataModelFieldBase, data_types: Iterable[DataType]) -> None
     def record_default_named_types(self, field_: DataModelFieldBase, data_types: Iterable[DataType]) -> None
     def record_built_default(self, field_: DataModelFieldBase, built: _BuiltModel) -> None
+    def withdraw_default_build(self, field_: DataModelFieldBase) -> None
     def record_raw_schema_default(self, field_: DataModelFieldBase) -> None
     def omit_field_default(self, field_: DataModelFieldBase) -> None
     def set_field_extra(self, field_: DataModelFieldBase, key: str, value: Any) -> None
@@ -3992,7 +4009,7 @@ class ModelRename
     new_class_name: str
     scheme: RenameScheme | None
     reference_name: str
-NO_SITE_EFFECT: frozenset[str] = frozenset(<set of 59>)
+NO_SITE_EFFECT: frozenset[str] = frozenset(<set of 60>)
 OrderedSet: TypeAlias = dict[_OrderedSetItem, None]
     uses _OrderedSetItem = TypeVar('_OrderedSetItem')
 OwnerModels = typing.Any
@@ -5222,7 +5239,7 @@ class OptionMetadataPayload(_Payload)
     deprecated_message: str | None
 PROMPT_EXCLUDED_OPTIONS: frozenset[str] = COMMAND_DESTS - {'profile', 'job', 'all_jobs', 'ignore_pyproject', 'fail_on_multi_module_stdout'}
     uses COMMAND_DESTS: Final = frozenset((option.dest for option in OPTIONS if not option.config))
-    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 333>
+    uses OPTIONS: Final[tuple[Option, ...]] = <tuple of 334>
     uses JSON_SCHEMA_NAMES: Final = tuple(_JSON_SCHEMAS)
     uses DEFAULT_WATCH_DELAY: Final = 0.5
     uses _JSON_SCHEMAS: Final[Mapping[str, _JsonSchemaSource]] = MappingProxyType({'config': _JsonSchemaSource('json_config', 'json_config_json_schema', 'argv'), 'generate-prompt': _JsonSchemaSource('prompt', 'generate_prompt_json_schema', 'parsed'), 'generation': _JsonSchemaSource('_structured_output', 'generation_output_json_schema', 'argv'), 'model-metadata': _JsonSchemaSource('model_metadata', 'model_metadata_json_schema', 'argv'), 'recommend-options': _JsonSchemaSource('_structured_output', 'recommend_options_json_schema', 'main'), 'structured-output': _JsonSchemaSource('_structured_output', 'structured_output_json_schema', 'argv')})
@@ -6031,6 +6048,12 @@ SetItemHash: TypeAlias = Literal['value', 'identity', 'never', 'alias']
 class _RenderedDataModelField
     def __init__(self, field: DataModelFieldBase, docstring: str) -> None
     def __getattr__(self, name: str) -> Any
+# named by the signature of datamodel_code_generator.model.base.DataModelFieldBase
+@final
+@record(eq=False)
+class _RuntimeBuild
+    data_type: DataType
+    names: Literal['validation-input', 'encoded']
 # named by the signature of datamodel_code_generator.model.base.c3_merge
 _T = TypeVar('_T')
 # named by the signature of datamodel_code_generator.model.base.host_identifiers
@@ -6096,6 +6119,8 @@ class _PydanticV2Model(DataModel)
     @classmethod
     @override
     def finalize_type_alias_users(cls, models: list[DataModel]) -> None
+    @override
+    def patterns_matched_with_python_re(self) -> Iterator[tuple[str, DataModelFieldBase | None, DataType | None]]
     def reads_json_bytes_as_text(self) -> bool
     def applied_config(self) -> tuple[dict[str, str], frozenset[str] | None]
     @override

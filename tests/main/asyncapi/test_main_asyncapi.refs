@@ -10,6 +10,20 @@
 	main/asyncapi/main_asyncapi/3_json.py
 [test_main_asyncapi_auto_inference]
 	main/asyncapi/main_asyncapi/auto_inference.py	= main/asyncapi/main_asyncapi/generate_asyncapi.py
+[test_main_asyncapi_avro_date_default_in_a_strict_mapped_type]
+dataclass	main/asyncapi/main_asyncapi/avro_date_default_in_a_strict_mapped_type[dataclass].defaults.txt	= main/asyncapi/main_asyncapi/avro_date_default_takes_the_overridden_type[dataclass-int].defaults.txt
+dataclass	main/asyncapi/main_asyncapi/avro_date_default_in_a_strict_mapped_type[dataclass].py
+model	main/asyncapi/main_asyncapi/avro_date_default_in_a_strict_mapped_type[model].defaults.txt	= main/asyncapi/main_asyncapi/avro_date_default_takes_the_overridden_type[dataclass-int].defaults.txt
+model	main/asyncapi/main_asyncapi/avro_date_default_in_a_strict_mapped_type[model].py
+[test_main_asyncapi_avro_date_default_takes_the_overridden_type]
+dataclass-int	main/asyncapi/main_asyncapi/avro_date_default_takes_the_overridden_type[dataclass-int].defaults.txt
+dataclass-int	main/asyncapi/main_asyncapi/avro_date_default_takes_the_overridden_type[dataclass-int].py
+msgspec-int	main/asyncapi/main_asyncapi/avro_date_default_takes_the_overridden_type[msgspec-int].defaults.txt	= main/asyncapi/main_asyncapi/avro_date_default_takes_the_overridden_type[dataclass-int].defaults.txt
+msgspec-int	main/asyncapi/main_asyncapi/avro_date_default_takes_the_overridden_type[msgspec-int].py
+pydantic-int	main/asyncapi/main_asyncapi/avro_date_default_takes_the_overridden_type[pydantic-int].defaults.txt	= main/asyncapi/main_asyncapi/avro_date_default_takes_the_overridden_type[dataclass-int].defaults.txt
+pydantic-int	main/asyncapi/main_asyncapi/avro_date_default_takes_the_overridden_type[pydantic-int].py
+pydantic-str	main/asyncapi/main_asyncapi/avro_date_default_takes_the_overridden_type[pydantic-str].defaults.txt
+pydantic-str	main/asyncapi/main_asyncapi/avro_date_default_takes_the_overridden_type[pydantic-str].py
 [test_main_asyncapi_avro_date_default_with_type_override_on_the_record_name]
 	main/asyncapi/main_asyncapi/avro_date_default_with_type_override_on_the_record_name.model.py
 [test_main_asyncapi_avro_named_types]
@@ -128,3 +142,6 @@ per-document	main/asyncapi/main_asyncapi/v2_converted_payload_ref_siblings[per-d
 [test_main_asyncapi_xml_schema_temporal_defaults]
 	main/asyncapi/main_asyncapi/xml_schema_temporal_defaults.py
 	main/asyncapi/main_asyncapi/xml_schema_temporal_defaults.txt
+[test_main_asyncapi_xml_schema_temporal_defaults_as_text]
+	main/asyncapi/main_asyncapi/xml_schema_temporal_defaults_as_text.py
+	main/asyncapi/main_asyncapi/xml_schema_temporal_defaults_as_text.txt

@@ -390,6 +390,11 @@ text	main/openapi/main_openapi/generate_invalid_dotted_retry_preserves_relative_
 	main/openapi/main_openapi/generate_openapi_keeps_referenced_path_item_original_unchanged.py
 [test_generate_strict_dotted_module_names]
 	main/openapi/main_openapi/generate_strict_dotted_module_names.py
+[test_internal_cycle_rebuilds_forward_class]
+inherit	main/openapi/main_openapi/internal_cycle_rebuilds_forward_class[inherit]/
+issue	main/openapi/main_openapi/internal_cycle_rebuilds_forward_class[issue]/
+node	main/openapi/main_openapi/internal_cycle_rebuilds_forward_class[node]/
+root	main/openapi/main_openapi/internal_cycle_rebuilds_forward_class[root]/
 [test_main]
 	main/openapi/main_openapi/main.py	= main/openapi/custom_file_header_empty.py
 [test_main_allof_enum_ref]
@@ -1014,6 +1019,20 @@ dataclasses-py312	main/openapi/main_openapi/cross_module_evaluated_alias[datacla
 dataclasses-py312	main/openapi/main_openapi/cross_module_evaluated_alias[dataclasses-py312]/
 dataclasses-type-alias-type	main/openapi/main_openapi/cross_module_evaluated_alias[dataclasses-type-alias-type].payloads.txt	= main/openapi/main_openapi/cross_module_evaluated_alias[dataclasses-py312].payloads.txt
 dataclasses-type-alias-type	main/openapi/main_openapi/cross_module_evaluated_alias[dataclasses-type-alias-type]/
+default-dataclasses	main/openapi/main_openapi/cross_module_evaluated_alias[default-dataclasses].payloads.txt
+default-dataclasses	main/openapi/main_openapi/cross_module_evaluated_alias[default-dataclasses]/
+described-dataclasses	main/openapi/main_openapi/cross_module_evaluated_alias[described-dataclasses].payloads.txt
+described-dataclasses	main/openapi/main_openapi/cross_module_evaluated_alias[described-dataclasses]/
+described-msgspec	main/openapi/main_openapi/cross_module_evaluated_alias[described-msgspec].payloads.txt
+described-msgspec	main/openapi/main_openapi/cross_module_evaluated_alias[described-msgspec]/
+described-msgspec-checkers	main/openapi/main_openapi/cross_module_evaluated_alias[described-msgspec-checkers].payloads.txt	= main/openapi/main_openapi/cross_module_evaluated_alias[described-msgspec].payloads.txt
+described-msgspec-checkers	main/openapi/main_openapi/cross_module_evaluated_alias[described-msgspec-checkers]/	= main/openapi/main_openapi/cross_module_evaluated_alias[described-msgspec]/
+described-pydantic_v2-dataclass	main/openapi/main_openapi/cross_module_evaluated_alias[described-pydantic_v2-dataclass].payloads.txt	= main/openapi/main_openapi/cross_module_evaluated_alias[described-dataclasses].payloads.txt
+described-pydantic_v2-dataclass	main/openapi/main_openapi/cross_module_evaluated_alias[described-pydantic_v2-dataclass]/
+described-pydantic_v2-dataclass-annotated	main/openapi/main_openapi/cross_module_evaluated_alias[described-pydantic_v2-dataclass-annotated].payloads.txt	= main/openapi/main_openapi/cross_module_evaluated_alias[described-dataclasses].payloads.txt
+described-pydantic_v2-dataclass-annotated	main/openapi/main_openapi/cross_module_evaluated_alias[described-pydantic_v2-dataclass-annotated]/
+model-default-pydantic_v2-dataclass-annotated	main/openapi/main_openapi/cross_module_evaluated_alias[model-default-pydantic_v2-dataclass-annotated].payloads.txt
+model-default-pydantic_v2-dataclass-annotated	main/openapi/main_openapi/cross_module_evaluated_alias[model-default-pydantic_v2-dataclass-annotated]/
 msgspec	main/openapi/main_openapi/cross_module_evaluated_alias[msgspec].payloads.txt
 msgspec	main/openapi/main_openapi/cross_module_evaluated_alias[msgspec]/
 other-import-dataclasses-exact-imports	main/openapi/main_openapi/cross_module_evaluated_alias[other-import-dataclasses-exact-imports].payloads.txt
@@ -1746,6 +1765,8 @@ pydantic_v2-enclosing-model-tags	main/openapi/main_openapi/naming_strategy_enclo
 pydantic_v2-full-path	main/openapi/main_openapi/naming_strategy_enclosing_model[pydantic_v2-full-path].py
 pydantic_v2-full-path-tags	main/openapi/main_openapi/naming_strategy_enclosing_model[pydantic_v2-full-path-tags].py
 typed_dict-enclosing-model	main/openapi/main_openapi/naming_strategy_enclosing_model[typed_dict-enclosing-model].py
+[test_main_openapi_nested_object_default_runtime_imports]
+	main/openapi/main_openapi/nested_object_default_runtime_imports.py
 [test_main_openapi_no_file]
 	main/openapi/main_openapi/no_file.stdout.py	= main_kr/main_no_file/output.py
 [test_main_openapi_non_operations_and_security]
@@ -2437,6 +2458,8 @@ cli	main/openapi/main_openapi/numeric_union_preserves_nullable_warning[cli].py	=
 	main/openapi/main_openapi/query_parameters_with_model_config.py
 [test_ref_merge_parameters]
 	main/openapi/main_openapi/ref_merge_parameters.py
+[test_single_module_rebuilds_forward_class]
+	main/openapi/main_openapi/single_module_rebuilds_forward_class.py
 [test_stdin]
 	main/openapi/main_openapi/stdin.py	= main/openapi/custom_file_header_empty.py
 [test_target_python_version]

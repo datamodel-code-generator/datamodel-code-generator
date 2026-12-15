@@ -63,16 +63,18 @@ lacks; a PR that changes nothing under src/ passes without generating (a record 
 except one whose own `refs` all name pull requests merged after the latest tag up to that base, extending, if it
 extends, a record of the base: a change already on main, whose cells the release runs judge), and one that changes the
 gate's own files also runs the base's gate. A release run (BASE a release version or `refs/tags/<tag>`) judges by the
-fragments the tag lacks. Presets come from the latest tag. The run adds the cells the records' selectors name and, in
-a PR run, the nightly cells of the inputs it changes; a differing cell's head runs twice, and the records that cover
-it must admit every kind of its difference with their categories' evidence (`_behaviour_classify.judge`: payload
-cells, rule (b), companion cells). Every selector must match a differing cell (in a release run, staleness in a run of
-the whole nightly or release tier), judged by the runs that build its label space (fixture paths in every run;
-`payload:` and `project:` cells in the nightly and release tiers); the stored modules an `output-text` record covers,
-and the changed labels a `harness` record covers in a src PR, are proved by signatures, rule (b) and values drawn from
-their models' schemas (`_stored-module`); `--verdicts OUT` (shard 1) writes the verdicts on those `harness` labels by
-their base and head contents, which `declared_changes.py check --verdicts OUT` reads. The report lists the uncovered
-cells with a starting `[[change.cells]]` block.
+fragments the tag lacks. Presets come from the latest tag. The run adds the cells the records' selectors name and, in a
+PR run, the nightly cells of the inputs it changes; a differing cell's head runs twice, and the records that cover it
+must admit every kind of its difference with their categories' evidence (`_behaviour_classify.judge`: payload cells,
+rule (b), companion cells). In a PR run, a differing cell whose head gives the latest tag's facts is `restored`
+(`RESTORED`): it comes back to the release, which the release runs find equal, so it needs no record; the tag runs from
+its tree on the differing cells only (`tag_outcome`). Every selector must match a differing cell that is not restored
+(in a release run, staleness in a run of the whole nightly or release tier), judged by the runs that build its label
+space (fixture paths in every run; `payload:` and `project:` cells in the nightly and release tiers); the stored modules
+an `output-text` record covers, and the changed labels a `harness` record covers in a src PR, are proved by signatures,
+rule (b) and values drawn from their models' schemas (`_stored-module`); `--verdicts OUT` (shard 1) writes the verdicts
+on those `harness` labels by their base and head contents, which `declared_changes.py check --verdicts OUT` reads. The
+report lists the uncovered cells with a starting `[[change.cells]]` block.
 
 A selector of paths may pin other packages (`requires`, exact `name==version` pins) for a change only those versions
 show. Its cells run on both sides in an environment of the candidate's packages with those versions, built with uv
@@ -90,10 +92,13 @@ scripts/behaviour_diff_allowlist.toml holds `base`, `families` and `[[base_skip]
 a `[[base_skip]]` entry without those keys, and, in a run of the whole tier, on one that names BASE (`bases`) and
 covers no cell (an entry for another release is not judged), and, where the table has `[[accepted]]` entries, on a
 table whose base is neither BASE nor an older release. The PR tier is a sample, so it never judges staleness.
-`--shard I/N` runs the cells of shard I by input hash; the cells a `[[base_skip]]` entry covers all run in one shard
-with those of each entry that shares a cell with them, the shard of their first input. So the N shards report the
-stale entries the unsharded run reports: each shard the entries whose cells it runs, shard 1 also the entries that
-cover no cell. `--select` narrows the inputs, so a selection may leave an entry's cells out.
+`--shard I/N` runs the cells of shard I by the hash of each cell (input, input file type, output model type, options
+and pins: `cell_key`), so the option cells of one input spread over the shards. A selector of the change records or an
+`[[accepted]]` entry is judged in the shard of its first cell in that order (shard 1 where it covers none), which,
+where none of its own cells settles it, runs the node's cells of the other shards until one does (`settle`: their
+results judge that node only); shard 1 judges the `[[base_skip]]` entries by the cells of the whole run. So the N
+shards report the stale entries the unsharded run reports. `--select` narrows the inputs, so a selection may leave an
+entry's cells out.
 
 `--pick CATALOG` adds to the cells of the tier (and of `--select`) the catalog's cells that run the change against a
 BASE revision (`scripts/_cell_catalog.py`): it only adds cells, it never drops one, and the evidence stays the judge of
@@ -105,7 +110,7 @@ revision of this repository (default: HEAD), with what each cell ran, and of the
 library where `--select` names them (`family:*`); its `-j` defaults to 2, as each recording worker imports the whole
 package first. A pick only adds cells, so the PR tier runs every family cell, recorded in the catalog or not.
 
-`record VERSION --shard I/N` records the cells of shard I (by input hash) and marks the record as that shard;
+`record VERSION --shard I/N` records the cells of shard I (by cell hash) and marks the record as that shard;
 `merge-record VERSION PART... --out DIR` merges the records of all N shards into the record an unsharded run writes.
 """
 
@@ -126,8 +131,8 @@ import sys
 import tempfile
 import threading
 import time
-from collections import Counter
-from concurrent.futures import ThreadPoolExecutor
+from collections import Counter, deque
+from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field, replace
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING, Any, Final, TypedDict
@@ -135,7 +140,7 @@ from typing import TYPE_CHECKING, Any, Final, TypedDict
 import tomllib
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable, Sequence
+    from collections.abc import Callable, Generator, Iterable, Mapping, Sequence
 
     from scripts._change_records import CellSelector, Record
 
@@ -164,7 +169,7 @@ from scripts._behaviour_classify import (  # ruff: ignore[module-import-not-at-t
     rule_b,
     selector_paths,
 )
-from scripts._behaviour_report import compare_records, redact, summarize_gate  # ruff: ignore[module-import-not-at-top-of-file]
+from scripts._behaviour_report import compare_records, redact, signer_of, summarize_gate  # ruff: ignore[module-import-not-at-top-of-file]
 from scripts._change_records import (  # ruff: ignore[module-import-not-at-top-of-file]
     COMPOSITION_SPACE,
     FAMILY_SPACE,
@@ -185,6 +190,11 @@ from scripts._change_records import (  # ruff: ignore[module-import-not-at-top-o
 )
 
 SIGNATURE_SCRIPT = Path(__file__).with_name("_behaviour_signature.py")
+SIGNATURE_BASE_MEMORY = 200 << 20
+"""Peak memory of signing a small output: at most 0.16 GB measured for outputs up to 215 KB (#7984)."""
+SIGNATURE_MEMORY_PER_BYTE = 3300
+"""Peak memory of a signature per byte of the Python it imports, the largest ratio measured (#7984): the GitHub API
+schema's models (tests/data/graphql/github-api.graphql, 1.5 MB) take 4.8 GB to import, every smaller output less."""
 DEFAULT_ALLOWLIST = Path(__file__).with_name("behaviour_diff_allowlist.toml")
 MIGRATION_DATA = ROOT / "docs" / "data" / "migration"
 FIXTURE_DIRS = (
@@ -329,6 +339,12 @@ UNSIGNED_CLASS = "differs-unsigned"
 The PR tier signs no such cell: a target cell signs every module of its packages in a process of its own (about 5 s a
 cell on a runner), and the class would change nothing. The nightly tier signs and classes every family cell.
 """
+RESTORED = "restored"
+"""The records' verdict, in a PR run, on a cell whose facts differ from the merge base's and equal the latest tag's.
+
+Its head brings the cell back to the release after an unreleased change on main moved it, so no record is needed:
+the release runs find the cell equal (`tag_outcome`), and `selector_problems` treats it as an equal cell.
+"""
 VERDICTS_OPTION = "--verdicts"
 PICK_OPTION = "--pick"
 HEAD_ONLY_OPTIONS = (VERDICTS_OPTION, PICK_OPTION)
@@ -466,7 +482,8 @@ class Result:
     """The classification of one cell and, where its facts differ, the verdict of the change records on it.
 
     `judged` is None for a cell whose sides' facts are equal, or that the timeout or the memory cap stopped on both
-    sides; `lines` are the change lines of a differing cell.
+    sides, and `restored` (`RESTORED`) for one whose head's facts equal the latest tag's in a PR run; `lines` are the
+    change lines of a differing cell.
     """
 
     cell: Cell
@@ -479,6 +496,11 @@ class Result:
     def final(self) -> Verdict:
         """The verdict the run fails on: the records' where the facts differ, else the classification."""
         return self.judged or self.verdict
+
+    @property
+    def changed(self) -> bool:
+        """Whether the records judge the cell as a change for users: its facts differ, and not back to the tag's."""
+        return self.judged is not None and self.judged.cls != RESTORED
 
 
 @dataclass
@@ -581,7 +603,8 @@ class Gate:
 
     `sides` holds the sides of each set of pins a cell of the run needs (`sides_of`), or why its environment cannot be
     built; they are built below `requires_dir`, from `base_spec` (None for an installed base, `--base-python`) and
-    `cache_dir`.
+    `cache_dir`. `tags` holds, in a PR run, the sides whose base is the latest tag in each such environment
+    (`tag_outcome`), and `tag_skips` the allowlist file's `[[base_skip]]` entries they keep to.
     """
 
     base: compare_release.Runner
@@ -620,6 +643,8 @@ class Gate:
     requires_lock: threading.Lock = field(default_factory=threading.Lock)
     base_spec: str | None = None
     cache_dir: Path = Path()
+    tag_skips: Allowlist = field(default_factory=Allowlist)
+    tags: dict[tuple[str, ...], Sides] = field(default_factory=dict)
 
 
 def environment_sides(
@@ -694,6 +719,32 @@ def _requirement_sides(gate: Gate, requires: tuple[str, ...]) -> Sides | str:
     return environment_sides(base, replace(candidate, python=python), cache, limits, rerun=gate.rerun is not None)
 
 
+def tag_outcome(gate: Gate, plan: Plan, cell: Cell) -> compare_release.Outcome | None:
+    """Return what the latest tag generates for a cell of a PR run, or None where it does not run: a release run.
+
+    The tag runs from its tree with the cell's interpreter (that of its pins, `sides_of`), as `tag_inventory` reads
+    its options and as a release run given `refs/tags/<tag>` runs it; its outputs are cached by that environment's
+    packages, so a tag that is the merge base reuses the base's. It does not run where a `[[base_skip]]` entry names
+    the tag's version for the input, as the release runs do not. `judge_cell` asks only for a cell whose facts differ
+    from the merge base's, so a run pays one generation per differing cell.
+    """
+    if plan.release or gate.tag_skips.skip_for(cell.label, plan.tag) is not None:
+        return None
+    python = sides_of(gate, cell).candidate.side.python
+    with gate.requires_lock:
+        if cell.requires not in gate.tags:
+            base = compare_release.resolve_base(
+                f"refs/tags/{plan.tag}", python, gate.cache_dir, gate.candidate_info.repo
+            )
+            cache = compare_release.OutputCache(gate.cache_dir / "outputs" / base.cache_name)
+            limits = (gate.base.timeout, gate.base.memory_mb)
+            candidate = replace(gate.candidate_info, python=python)
+            gate.tags[cell.requires] = environment_sides(base, candidate, cache, limits, rerun=False)
+        sides = gate.tags[cell.requires]
+    with tempfile.TemporaryDirectory() as name:
+        return sides.base_outcome(cell.input, cell.args(), Path(name))
+
+
 def pinned_sides(gate: Gate) -> list[Sides]:
     """Return the sides of each set of pins the gate built, read under its lock: other cells may be adding theirs."""
     with gate.requires_lock:
@@ -707,7 +758,7 @@ def every_sides(gate: Gate) -> list[Sides]:
 
 def close_gate(gate: Gate) -> None:
     """Stop the workers of every side of the gate and remove the environments of its sets of pins."""
-    for sides in every_sides(gate):
+    for sides in [*every_sides(gate), *gate.tags.values()]:
         sides.close()
     if gate.requires_dir is not None:
         shutil.rmtree(gate.requires_dir, ignore_errors=True)
@@ -1064,62 +1115,91 @@ def in_verdict(gate: Gate, cell: Cell) -> bool:
     return cell.kind != FAMILY_KIND or gate.families_judged
 
 
+def cell_key(cell: Cell) -> str:
+    """Return the identity of a cell: its input, input file type, output model type, options and pins.
+
+    `build_cells` keeps one cell per key, and a cell runs in the shard of its key's hash (`Placement.shard`).
+    """
+    return "\0".join((cell.label, cell.file_type, cell.backend, *cell.options, "\0", *cell.requires))
+
+
+@dataclass(frozen=True)
+class Node:
+    """A selector of the change records or an `[[accepted]]` entry, as a run places it (`place`).
+
+    `covered` are the cells of the run it covers, by key (`cell_key`).
+    """
+
+    covered: tuple[Cell, ...] = ()
+
+    def judge(self, total: int) -> int:
+        """Return the shard of `total` that judges the node: that of its first cell, shard 1 where it covers none."""
+        return Placement.shard(self.covered[0], total) if self.covered else 1
+
+
 @dataclass(frozen=True)
 class Placement:
-    """Where the cells of a run go, and the allowlist entries that cover a cell of it."""
+    """The nodes of a run (`place`) and the `[[base_skip]]` entries it uses.
 
-    anchors: dict[tuple[str, str], str] = field(default_factory=dict)
-    entries: frozenset[int] = frozenset()
+    `selectors` holds each selector by its position in `Plan.selectors`, `entries` each `[[accepted]]` entry by its
+    index, `skips` the `[[base_skip]]` entries that skip the release on a cell of the run that runs, `opt_ins` the
+    result of each cell that runs nowhere, as the release lacks one of its options (`opt_in_result`), and `reported`
+    the `[[accepted]]` entries that cover a cell that runs but only reports (`with_reported`).
+    """
+
+    selectors: dict[int, Node] = field(default_factory=dict)
+    entries: dict[int, Node] = field(default_factory=dict)
     skips: frozenset[int] = frozenset()
-    groups: frozenset[int] = frozenset()
+    opt_ins: Mapping[Cell, Result] = field(default_factory=dict)
+    reported: frozenset[int] = frozenset()
 
-    def shard(self, cell: Cell, total: int) -> int:
-        """Return the 1-based shard of a cell by the hash of its input, or of the first input of its entries."""
-        return int(_stable(self.anchors.get((cell.label, cell.backend), cell.label)), 16) % total + 1
+    @staticmethod
+    def shard(cell: Cell, total: int) -> int:
+        """Return the 1-based shard of a cell by the hash of its key (`cell_key`)."""
+        return int(_stable(cell_key(cell)), 16) % total + 1
 
 
 def place(
-    pairs: Iterable[tuple[str, str]],
+    cells: Sequence[Cell],
+    opt_ins: Mapping[Cell, Result],
     allowlist: Allowlist,
     version: str,
-    groups: Sequence[frozenset[tuple[str, str]]] = (),
+    selectors: Sequence[CellSelector] = (),
 ) -> Placement:
-    """Place the cells of these (input, output model type) pairs, so the cells of an allowlist entry share a shard.
+    """Return the nodes of a run whose verdict counts these cells (`in_verdict`), of every shard.
 
-    Entries that cover a common pair form a group (`[[base_skip]]` entries that skip the release `version` too, and
-    `groups`: the pairs each selector of the change records covers); the pairs of a group are placed by its first
-    input, and every other pair by its own input.
+    A cell in `opt_ins` runs nowhere (the release lacks one of its options): it has that result. A `[[base_skip]]`
+    entry is used where it skips the release `version` on a cell that runs, as `run_cell` skips it.
     """
-    count = len(allowlist.entries)
-    skips = count + len(allowlist.base_skips)
-    covering: dict[tuple[str, str], list[int]] = {}
-    for label, backend in set(pairs):
-        nodes = [index for index in range(count) if allowlist.covers(index, label, backend)]
-        if (skip := allowlist.skip_for(label, version)) is not None:
-            nodes.append(count + skip)
-        nodes += [skips + index for index, group in enumerate(groups) if (label, backend) in group]
-        if nodes:
-            covering[label, backend] = nodes
-    parent = list(range(skips + len(groups)))
-
-    def root(node: int) -> int:
-        while parent[node] != node:
-            node = parent[node]
-        return node
-
-    for nodes in covering.values():
-        for node in nodes[1:]:
-            parent[root(node)] = root(nodes[0])
-    first: dict[int, str] = {}
-    for (label, _), nodes in covering.items():
-        group = root(nodes[0])
-        first[group] = min(first.get(group, label), label)
-    used = {node for nodes in covering.values() for node in nodes}
+    ordered = sorted(cells, key=cell_key)
     return Placement(
-        {pair: first[root(nodes[0])] for pair, nodes in covering.items()},
-        frozenset(node for node in used if node < count),
-        frozenset(node - count for node in used if count <= node < skips),
-        frozenset(node - skips for node in used if node >= skips),
+        {
+            position: Node(tuple(cell for cell in ordered if covers(selector, cell)))
+            for position, selector in enumerate(selectors)
+        },
+        {
+            index: Node(tuple(cell for cell in ordered if allowlist.covers(index, cell.label, cell.backend)))
+            for index in range(len(allowlist.entries))
+        },
+        frozenset(
+            skip
+            for cell in cells
+            if cell not in opt_ins and (skip := allowlist.skip_for(cell.label, version)) is not None
+        ),
+        opt_ins,
+    )
+
+
+def with_reported(run: Placement, reported: Placement) -> Placement:
+    """Return `run` with `reported`, the placement of the cells that run but only report (`report_families`), added.
+
+    Those cells use `[[base_skip]]` entries like every cell that runs; an `[[accepted]]` entry that covers one of them
+    is not judged unless it covers a cell of the verdict too (`judged_entries`).
+    """
+    return replace(
+        run,
+        skips=run.skips | reported.skips,
+        reported=frozenset(index for index, node in reported.entries.items() if node.covered),
     )
 
 
@@ -1163,20 +1243,70 @@ def signature_of(python: Path, timeout: int, target: Path, backend: str, payload
     return _signed(python, timeout, target, [backend, *([str(payloads)] if payloads else [])])
 
 
+class SignatureMemory:
+    """Keep the memory of the signatures running at once within half of the machine's.
+
+    The other half is left to the gate and its generation workers (no budget where Python cannot tell the machine's
+    memory, on Windows). A signature holds the estimate of its peak (`signature_memory`) while it runs, so `-j`
+    signatures of large outputs do not run out of memory together; one larger than the budget runs alone. Signatures
+    start in the order they asked, so a large one is not passed over by small ones.
+    """
+
+    def __init__(self) -> None:
+        pages = os.sysconf("SC_PHYS_PAGES") * os.sysconf("SC_PAGE_SIZE") if hasattr(os, "sysconf") else 0
+        self.total = pages // 2 or sys.maxsize
+        self.held = 0
+        self.waiting: deque[object] = deque()
+        self.changed = threading.Condition()
+
+    @contextlib.contextmanager
+    def hold(self, size: int) -> Generator[None, None, None]:
+        """Wait until `size` fits beside the signatures running and every earlier one started, then hold it."""
+        size, turn = min(size, self.total), object()
+        with self.changed:
+            self.waiting.append(turn)
+            try:
+                self.changed.wait_for(lambda: self.waiting[0] is turn and self.held + size <= self.total)
+            finally:
+                self.waiting.remove(turn)
+                self.changed.notify_all()
+            self.held += size
+        try:
+            yield
+        finally:
+            with self.changed:
+                self.held -= size
+                self.changed.notify_all()
+
+
+SIGNATURES = SignatureMemory()
+"""The one budget of every signature this process starts."""
+
+
+def signature_memory(target: Path) -> int:
+    """Return the estimated peak memory of signing `target` (a module, or a directory of packages) by its size."""
+    files = target.rglob("*.py") if target.is_dir() else [target]
+    return SIGNATURE_BASE_MEMORY + SIGNATURE_MEMORY_PER_BYTE * sum(file.stat().st_size for file in files)
+
+
 def _signed(python: Path, timeout: int, target: Path, arguments: list[str]) -> dict[str, object]:
-    """Run `scripts/_behaviour_signature.py` on `target` with `arguments` in a fresh process of `python`."""
+    """Run `scripts/_behaviour_signature.py` on `target` with `arguments` in a fresh process of `python`.
+
+    It runs once its memory fits the budget of the signatures running at once (`SignatureMemory`).
+    """
     env = {k: v for k, v in os.environ.items() if not k.startswith("DATAMODEL_CODE_GENERATOR")}
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     try:
-        result = subprocess.run(
-            [str(python), "-I", str(SIGNATURE_SCRIPT), str(target), *arguments],
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-            cwd=target.parent,
-            env=env,
-            check=False,
-        )
+        with SIGNATURES.hold(signature_memory(target)):
+            result = subprocess.run(
+                [str(python), "-I", str(SIGNATURE_SCRIPT), str(target), *arguments],
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                cwd=target.parent,
+                env=env,
+                check=False,
+            )
     except subprocess.TimeoutExpired:
         return {"import_error": f"signature timed out after {timeout}s", SIGNATURE_FAILED: True}
     try:
@@ -1376,11 +1506,9 @@ class Plan:
     base's own, for a release the repository has no tag of). `changed` are the files below tests/data a PR changes;
     `src` says whether the candidate's src/ differs from the base's, which decides whether cells are generated (the
     stored proofs are judged per change, `stored_problems`), and `oracle` whether it changes the gate's own files (a
-    release run always runs); `groups`
-    the (input, output model type) pairs of the run each selector covers, which share a shard (`place`); `spaces` the
-    label spaces whose cells the run builds (`build_cells`), which judge the selectors of those spaces only. `landed`
-    are the records of a PR run that record a change merged before its base (`landed_records`), by id, with the
-    pull requests they name.
+    release run always runs); `spaces` the label spaces whose cells the run builds (`build_cells`), which judge the
+    selectors of those spaces only. `landed` are the records of a PR run that record a change merged before its base
+    (`landed_records`), by id, with the pull requests they name.
     """
 
     base: str | None
@@ -1395,7 +1523,6 @@ class Plan:
     oracle: bool = False
     head: dict[str, Record] = field(default_factory=dict)
     before: dict[str, Record] = field(default_factory=dict)
-    groups: list[frozenset[tuple[str, str]]] = field(default_factory=list)
     spaces: frozenset[str] = frozenset({FIXTURE_SPACE})
     landed: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
@@ -1751,7 +1878,7 @@ def companion_equal(gate: Gate, cell: Cell, records: Sequence[Record]) -> bool:
     if (rest := without_features(cell.options, features)) == cell.options:
         return True
     companion = run_cell(gate, replace(cell, options=rest, kind="companion"))
-    return companion.judged is None or companion.judged.cls == "accepted"
+    return companion.judged is None or companion.judged.cls in {"accepted", RESTORED}
 
 
 def removed_options(gate: Gate, cell: Cell) -> frozenset[str]:
@@ -1777,10 +1904,13 @@ def judge_cell(
     """Judge a cell by the change records where its sides' facts differ, and return the verdict and change lines.
 
     Equal facts, and sides the timeout or the memory cap stopped both, need nothing (None). A head stopped where the
-    base finished is a violation no record covers: its output is unfinished. Otherwise the head runs a second time,
-    which must give the same facts; then the records that cover the cell must admit every kind of its difference and
-    explain it together with the evidence of their categories (`judge`), computed only for the categories that cover
-    it.
+    base finished is a violation no record covers: its output is unfinished (also where the tag stops too). Otherwise
+    the head runs a second time, which must give the same facts. In a PR run, a head whose facts equal the latest
+    tag's (`tag_outcome`: the same `compare_release.cell_facts` a release run compares) brings the cell back to the
+    release after an unreleased change on main moved it: it is `restored` and needs no record, as the release runs
+    find it equal (as `declared_changes.py` asks no record of a stored output the change brings back to the tag's).
+    Otherwise the records that cover the cell must admit every kind of its difference and explain it together with
+    the evidence of their categories (`judge`), computed only for the categories that cover it.
     """
     base, candidate = outcomes
     old, new = compare_release.cell_facts(base), compare_release.cell_facts(candidate)
@@ -1794,6 +1924,8 @@ def judge_cell(
         if repeated != new:
             rows = (f"head: {json.dumps(new)[:300]}", f"rerun: {json.dumps(repeated)[:300]}")
             return Verdict("violation", ("nondeterministic: the head's second run gives other facts", *rows)), ()
+    if (tag := tag_outcome(gate, gate.plan, cell)) is not None and compare_release.cell_facts(tag) == new:
+        return Verdict(RESTORED, (f"the latest tag {gate.plan.tag} gives the head's facts: no record needed",)), ()
     old_sig, new_sig = sides[0].signature, sides[1].signature
     changes = (
         [*diff(old_sig, new_sig), *probe_changes(old_sig, new_sig), *payload_changes(old_sig, new_sig)]
@@ -2181,9 +2313,9 @@ def build_cells(ns: argparse.Namespace, gate: Gate, inventory: dict[str, list[st
     if plan is not None:
         plan.spaces = frozenset(spaces)
     cells += picked_cells(gate)
-    unique: dict[tuple[str, str, str, tuple[str, ...], tuple[str, ...]], Cell] = {}
+    unique: dict[str, Cell] = {}
     for cell in cells:
-        unique.setdefault((cell.label, cell.file_type, cell.backend, cell.options, cell.requires), cell)
+        unique.setdefault(cell_key(cell), cell)
     return list(unique.values())
 
 
@@ -2400,31 +2532,162 @@ COMPOSITION_PREFIX: Final = COMPOSITION_SPACE
 """The start of the labels of the random tier's composition cells, which the gate has none of."""
 
 
-def selector_problems(
-    plan: Plan, results: list[Result], ns: argparse.Namespace, shards: tuple[Placement, Placement]
-) -> list[str]:
-    """Return the selectors that match no differing cell of the run (9.3): no cell, or only equal ones.
+@dataclass(frozen=True)
+class ShardRun:
+    """What the report of a shard reads besides its own results.
+
+    `run` places the cells of every shard (`place`); `probed` holds the results of the other shards' cells this shard
+    ran to judge its nodes (`settle`), which judge those nodes only; `cached` counts the base outputs its own cells
+    took from the caches.
+    """
+
+    run: Placement
+    probed: Mapping[Cell, Result] = field(default_factory=dict)
+    cached: int = 0
+
+
+def judged_selectors(plan: Plan, ns: argparse.Namespace) -> list[tuple[int, Record, int, CellSelector]]:
+    """Return the selectors whose staleness the run judges, each with its position in `Plan.selectors`.
 
     A PR run judges every selector of its records; a release run judges staleness in a run of the whole nightly or
     release tier only, as the PR tier is a sample. A selection may leave a selector's cells out, so it judges none.
-    A selector is judged in the shard that runs its cells (`place`), or in shard 1 where it covers no cell at all.
     A run judges only the selectors of the label spaces it builds (`Plan.spaces`): the PR tier has no payload or
     project cells, and no run of this gate the random tier's compositions.
     """
-    here, run = shards
     if ns.select or (plan.release and ns.tier == "pr"):
         return []
-    lead = ns.shard_index == 1
+    return [
+        (position, record, index, selector)
+        for position, (record, index, selector) in enumerate(plan.selectors())
+        if selector.spaces <= plan.spaces
+    ]
+
+
+def judged_entries(gate: Gate, ns: argparse.Namespace, run: Placement) -> list[int]:
+    """Return the `[[accepted]]` entries whose staleness the run judges.
+
+    None in the PR tier (a sample); in the full tiers each entry that covers a cell of the run, and in a run of the
+    whole tier (no `--select`, which narrows the inputs) also each entry that covers none, unless it covers a cell
+    that only reports (`Placement.reported`).
+    """
+    if ns.tier == "pr":
+        return []
+    return [
+        index
+        for index in range(len(gate.allowlist.entries))
+        if run.entries[index].covered or (not ns.select and index not in run.reported)
+    ]
+
+
+@contextlib.contextmanager
+def apart(gate: Gate) -> Generator[None, None, None]:
+    """Give the cells run inside fresh sinks for the gate's notes of a run, and give the gate its own back after.
+
+    The evidence and the payload notes the report prints (`signature_only`, `refused_alike`, `no_payloads`) stay those
+    of the cells the shard owns; what the gate sets up for itself (environments, indexes) stays on the gate, which
+    `close_gate` cleans.
+    """
+    kept = (gate.evidence, gate.signature_only, gate.refused_alike, gate.no_payloads)
+    gate.evidence, gate.signature_only, gate.refused_alike, gate.no_payloads = (
+        compare_release.Evidence(None),
+        set(),
+        set(),
+        set(),
+    )
+    try:
+        yield
+    finally:
+        gate.evidence, gate.signature_only, gate.refused_alike, gate.no_payloads = kept
+
+
+def settle(
+    gate: Gate,
+    ns: argparse.Namespace,
+    run: Placement,
+    results: list[Result],
+    pool: ThreadPoolExecutor,
+) -> dict[Cell, Result]:
+    """Run the other shards' cells of each node this shard judges and none of its own results settles.
+
+    A selector is settled by a cell it covers that changed (`Result.changed`), an `[[accepted]]` entry by a cell it
+    accepted. The cells of the unsettled nodes go to the pool in key order, each cell at most once; a node waits until
+    one of its results settles it or it has them all, and the cells no unsettled node still waits for are cancelled
+    before they start. So a node no result settles has the result of every cell it covers, as in the unsharded run: a
+    cell the release lacks an option of has its run-less result (`Placement.opt_ins`). The cells run apart (`apart`):
+    the evidence, the payload notes and the shard's own cells' cached-output count (`ShardRun.cached`) leave them
+    out; their base outputs join the cache. An exception of a cell fails the shard.
+    """
+    here = ns.shard_index
+    local = [result for result in results if in_verdict(gate, result.cell)]
+    nodes: list[tuple[str, Node, Callable[[Result], bool]]] = []
+    if gate.plan is not None:
+        nodes += [
+            (f"entry {record.id}: cells {index}", node, lambda result: result.changed)
+            for position, record, index, selector in judged_selectors(gate.plan, ns)
+            if (node := run.selectors[position]).judge(ns.shard_total) == here
+            and not any(result.changed for result in local if covers(selector, result.cell))
+        ]
+    nodes += [
+        (f"allowlist entry {index + 1}", node, lambda result, index=index: index in result.verdict.accepted_by)
+        for index in judged_entries(gate, ns, run)
+        if (node := run.entries[index]).judge(ns.shard_total) == here
+        and not any(index in result.verdict.accepted_by for result in local)
+    ]
+    todo = [
+        (name, meets, remote)
+        for name, node, meets in nodes
+        if (remote := [cell for cell in node.covered if Placement.shard(cell, ns.shard_total) != here])
+    ]
+    probed: dict[Cell, Result] = {}
+    futures: dict[Cell, Future[Result]] = {}
+    with apart(gate):
+        waiting: dict[str, tuple[Callable[[Result], bool], list[Future[Result]]]] = {}
+        for name, meets, remote in todo:
+            for cell in remote:
+                if cell in run.opt_ins:
+                    probed[cell] = run.opt_ins[cell]
+                elif cell not in futures:
+                    futures[cell] = pool.submit(run_cell, gate, cell)
+            waiting[name] = (meets, [futures[cell] for cell in remote if cell in futures])
+        while True:
+            for name, (meets, runs) in list(waiting.items()):
+                done = [future for future in runs if future.done()]
+                if len(done) == len(runs) or any(meets(future.result()) for future in done):
+                    del waiting[name]
+            needed = {future for _, runs in waiting.values() for future in runs}
+            for future in futures.values():
+                if future not in needed:
+                    future.cancel()
+            if not waiting:
+                break
+            wait({future for future in needed if not future.done()}, return_when=FIRST_COMPLETED)
+        probed |= {cell: future.result() for cell, future in futures.items() if not future.cancelled()}
+    for name, _, remote in todo:
+        if ran := sum(cell in futures and cell in probed for cell in remote):
+            print(f"probed: {name}: {ran} cells of other shards ran to judge it")
+    return probed
+
+
+def selector_problems(plan: Plan, results: list[Result], ns: argparse.Namespace, shard: ShardRun) -> list[str]:
+    """Return the selectors that match no differing cell of the run (9.3): no cell, or only equal ones.
+
+    A `restored` cell of a PR run counts as an equal one: the release runs find it equal (`RESTORED`). The selectors
+    `judged_selectors` names are judged each in the shard `place` gives it, by the shard's results and the results of
+    the other shards' cells it ran for them (`settle`), so the shards of a run find the selectors the unsharded run
+    finds.
+    """
     stale = " (stale: edit the record)" if plan.release else ""
     found = []
-    for position, (record, index, selector) in enumerate(plan.selectors()):
-        if not selector.spaces <= plan.spaces:
-            continue
-        if position not in here.groups and not (lead and position not in run.groups):
+    for position, record, index, selector in judged_selectors(plan, ns):
+        node = shard.run.selectors[position]
+        if node.judge(ns.shard_total) != ns.shard_index:
             continue
         matched = [result for result in results if covers(selector, result.cell)]
-        if not any(result.judged is not None for result in matched):
+        matched += [shard.probed[cell] for cell in node.covered if cell in shard.probed]
+        if not any(result.changed for result in matched):
+            restored = any(result.judged is not None for result in matched)
             what = "only equal cells" if matched else "no cell of the run"
+            what += " (some restored: the latest tag gives their facts)" * restored
             landed = (
                 f" (it records {', '.join(plan.landed[record.id])}, merged before {(plan.base or '')[:12]}: name its "
                 "cells in a PR that changes nothing under src/)"
@@ -2439,7 +2702,9 @@ def cells_block(results: list[Result]) -> list[str]:
     """Return a starting `[[change.cells]]` block for the differing cells no record covers, one selector per input.
 
     `options = "*"` where an input's uncovered cells span more than one option set; the change lines' aspects and a
-    first line as a `match` for a decision category, as comments.
+    first line as a `match` for a decision category, as comments. It is a hint built from the results it is given:
+    under `--shard` each shard writes the block of its own cells, so an input whose uncovered cells several shards
+    hold gets a block in each, with the output model types and option sets of that shard's cells.
     """
     groups: dict[tuple[str, str], list[Result]] = {}
     for result in results:
@@ -2482,11 +2747,13 @@ def report_families(results: list[Result]) -> None:
     print(f"families (report only, the allowlist file's {FAMILIES_KEY} key): {len(results)} cells, {classes}")
 
 
-def _report(results: list[Result], gate: Gate, ns: argparse.Namespace, run: Placement | None = None) -> int:
-    """Print the results of a shard and return the exit code; `run` places the cells of every shard (default: these).
+def _report(results: list[Result], gate: Gate, ns: argparse.Namespace, shard: ShardRun) -> int:
+    """Print the results of a shard and return the exit code; `shard` places the cells of every shard.
 
     With change records (`Gate.plan`) a cell fails on the records' verdict where its facts differ (`Result.final`),
-    and the run on the records' problems (`Plan.problems`) and on a selector that matches no differing cell.
+    and the run on the records' problems (`Plan.problems`) and on a selector that matches no differing cell. Each
+    selector and `[[accepted]]` entry is judged in the shard `place` gives it (`settle`), each `[[base_skip]]` entry in
+    shard 1 by the cells of the whole run.
     """
     counts = dict.fromkeys(CLASSES, 0)
     used: set[int] = set()
@@ -2500,46 +2767,43 @@ def _report(results: list[Result], gate: Gate, ns: argparse.Namespace, run: Plac
             print(f"{shown.cls}: {result.cell.run_label}")
             for note in [*shown.notes, *(result.verdict.notes if shown is not result.verdict else ())][:6]:
                 print(f"    {note[:240]}")
+    for probe in shard.probed.values():
+        used |= probe.verdict.accepted_by
     for index, cells in sorted(skipped.items()):
         entry = gate.allowlist.base_skips[index]
         print(f"base-skipped: {entry.get('input')} | {entry.get('reason')} ({entry.get('issue')}) | {cells} cells")
     problems = gate.loaded_allowlist.problems(ns.base)
-    groups = plan.groups if plan is not None else ()
-    here = place([(r.cell.label, r.cell.backend) for r in results], gate.allowlist, ns.base, groups)
-    run = here if run is None else run
-    judged = ns.tier != "pr"
-    whole = judged and not ns.select
-    lead = whole and ns.shard_index == 1
+    run = shard.run
+    lead = ns.tier != "pr" and not ns.select and ns.shard_index == 1
     problems += [
         f"base_skip entry {index + 1} ({entry.get('input')}) is stale: it covers no cell"
         for index, entry in enumerate(gate.allowlist.base_skips)
-        if whole
-        and index not in skipped
-        and gate.allowlist.skip_applies(index, ns.base)
-        and (index in here.skips or (lead and index not in run.skips))
+        if lead and index not in run.skips and gate.allowlist.skip_applies(index, ns.base)
     ]
     problems += [
         f"allowlist entry {index + 1} ({gate.allowlist.entries[index].get('input')}) is stale: "
-        + ("it accepted no change" if index in here.entries else "it covers no cell")
-        for index in range(len(gate.allowlist.entries))
-        if judged and index not in used and (index in here.entries or (lead and index not in run.entries))
+        + ("it accepted no change" if node.covered else "it covers no cell")
+        for index in judged_entries(gate, ns, run)
+        if index not in used and (node := run.entries[index]).judge(ns.shard_total) == ns.shard_index
     ]
     for problem in problems:
         print(f"allowlist: {problem}")
     print("summary:", ", ".join(f"{name}={count}" for name, count in counts.items()))
     print(
         f"cells: {len(results)} (tier {ns.tier}, shard {ns.shard_index}/{ns.shard_total}), "
-        f"cached base outputs: {gate.cache.hits + sum(sides.cache.hits for sides in pinned_sides(gate))}"
+        f"cached base outputs: {shard.cached}"
     )
     failed = counts["violation"]
     if plan is not None:
-        records = [*plan.problems, *selector_problems(plan, results, ns, (here, run))]
+        records = [*plan.problems, *selector_problems(plan, results, ns, shard)]
         problems += records
         verdicts = Counter(result.judged.cls for result in results if result.judged is not None)
         failed = sum(result.final.cls == "violation" for result in results)
         accepted, violations = verdicts["accepted"], verdicts["violation"]
         if verdicts or records:
             print(f"records: {len(plan.judged)} judged; differing cells accepted={accepted}, violation={violations}")
+        if verdicts[RESTORED]:
+            print(f"restored: {verdicts[RESTORED]} differing cells give the latest tag's facts: no record needed")
         print("".join(f"records: {problem}\n" for problem in records), end="")
         applied = Counter(
             index for result in results if result.judged is not None for index in result.judged.accepted_by
@@ -2582,8 +2846,8 @@ def build_gate(ns: argparse.Namespace) -> Gate:
         if ns.base_python is not None
         else compare_release.resolve_base(spec, candidate.python, cache_dir, candidate.repo)
     )
-    listed = not ns.identity and base.revision is None and ns.allowlist.exists()
-    allowlist = Allowlist.load(ns.allowlist) if listed else Allowlist()
+    loaded = Allowlist.load(ns.allowlist) if not ns.identity and ns.allowlist.exists() else Allowlist()
+    allowlist = loaded if base.revision is None else Allowlist()
     units = (
         compare_release.changed_units(
             candidate.python, candidate.repo, base, candidate.revision, candidate.root / "src"
@@ -2621,6 +2885,7 @@ def build_gate(ns: argparse.Namespace) -> Gate:
         rerun=sides.rerun,
         base_spec=None if ns.base_python is not None else spec,
         cache_dir=cache_dir,
+        tag_skips=Allowlist(base_skips=loaded.base_skips),
     )
     if units is not None:
         gate.base.probes, gate.candidate.probes = units.probes["base"], units.probes["head"]
@@ -2670,6 +2935,21 @@ def shortcut(gate: Gate, plan: Plan, ns: argparse.Namespace) -> int:
     return 1 if ns.check and (problems or status) else 0
 
 
+def opt_in_result(cell: Cell, reason: str, offered: dict[str, list[str] | None]) -> Result:
+    """Return the result of a cell the release lacks an option of (`reason`), which runs on neither side.
+
+    It is `opt-in` where the candidate lacks it too (`offered`: the candidate's options), and a violation otherwise.
+    """
+    if opt_in_reason(cell.args(), offered):
+        return Result(cell, Verdict("opt-in", (f"the release has no {reason}",)))
+    return Result(cell, Verdict("violation", (f"the base has no {reason}, the candidate has it",)))
+
+
+def cached_outputs(gate: Gate) -> int:
+    """Return how many base outputs the run took from the caches: the gate's and those of its sets of pins."""
+    return gate.cache.hits + sum(sides.cache.hits for sides in pinned_sides(gate))
+
+
 def gate_main(ns: argparse.Namespace) -> int:
     """Run the gate; `--identity` fails on any difference, as `--check` does.
 
@@ -2687,18 +2967,24 @@ def gate_main(ns: argparse.Namespace) -> int:
     if plan is not None:
         plan.problems += plan_surface_problems(gate, inventory, ns.cache_dir.absolute())
     cells = build_cells(ns, gate, inventory)
-    if plan is not None:
-        plan.groups = [
-            frozenset((cell.label, cell.backend) for cell in cells if covers(selector, cell))
-            for *_, selector in plan.selectors()
-        ]
-    run = place([(cell.label, cell.backend) for cell in cells], gate.allowlist, ns.base, plan.groups if plan else ())
-    cells = [cell for cell in cells if run.shard(cell, ns.shard_total) == ns.shard_index]
-    reasons = {cell: reason for cell in cells if (reason := opt_in_reason(cell.args(), inventory))}
-    runnable = [cell for cell in cells if cell not in reasons]
+    opt_ins = {
+        cell: opt_in_result(cell, reason, offered)
+        for cell in cells
+        if (reason := opt_in_reason(cell.args(), inventory))
+    }
+    selectors = [selector for *_, selector in plan.selectors()] if plan is not None else []
+    judged = [cell for cell in cells if in_verdict(gate, cell)]
+    reported = [cell for cell in cells if not in_verdict(gate, cell)]
+    run = with_reported(
+        place(judged, opt_ins, gate.allowlist, ns.base, selectors), place(reported, opt_ins, gate.allowlist, ns.base)
+    )
+    cells = [cell for cell in cells if Placement.shard(cell, ns.shard_total) == ns.shard_index]
+    runnable = [cell for cell in cells if cell not in opt_ins]
     pool = ThreadPoolExecutor(ns.j)
     try:
         results = list(pool.map(lambda cell: run_cell(gate, cell), runnable))
+        cached = cached_outputs(gate)
+        shard = ShardRun(run, settle(gate, ns, run, results, pool), cached)
     except BaseException:
         pool.shutdown(wait=True, cancel_futures=True)
         raise
@@ -2713,16 +2999,11 @@ def gate_main(ns: argparse.Namespace) -> int:
             results.append(
                 Result(Cell(Path(), "option surface", "", "", (), "options"), Verdict("violation", tuple(surface)))
             )
-    results += [
-        Result(cell, Verdict("opt-in", (f"the release has no {reason}",)))
-        if opt_in_reason(cell.args(), offered)
-        else Result(cell, Verdict("violation", (f"the base has no {reason}, the candidate has it",)))
-        for cell, reason in reasons.items()
-    ]
+    results += [opt_ins[cell] for cell in cells if cell in opt_ins]
     results += family_problem(gate) if ns.shard_index == 1 else []
     report_families([result for result in results if not in_verdict(gate, result.cell)])
     results = [result for result in results if in_verdict(gate, result.cell)]
-    code = _report(results, gate, ns, run)
+    code = _report(results, gate, ns, shard)
     if plan is not None and base_gate(plan, ns, gate.candidate_info.repo) and ns.check:
         code = 1
     if gate.identity:
@@ -2816,8 +3097,20 @@ def release_environment(python: Path) -> str:
     return json.dumps([*compare_release._probe(python), pins])  # ruff: ignore[private-member-access]
 
 
-def record_cell(gate: Gate, cell: Cell, args: list[str], out: Path, environment: str) -> dict[str, Any]:
-    """Generate one cell with the recorded release and store its signature under `out/signatures`."""
+def signer_hash() -> str:
+    """Return the content hash of the signer (`_behaviour_signature.py` imports only the standard library).
+
+    A signature is only comparable with one the same signer wrote, so records and their signature files carry it.
+    """
+    return hashlib.sha256(SIGNATURE_SCRIPT.read_bytes()).hexdigest()
+
+
+def record_cell(gate: Gate, cell: Cell, args: list[str], out: Path, identity: str) -> dict[str, Any]:
+    """Generate one cell with the recorded release and store its signature under `out/signatures`.
+
+    `identity` is who made the signature: the release environment and the signer's hash (`signer_hash`), so a signature
+    file an older signer wrote is not reused.
+    """
     with tempfile.TemporaryDirectory() as name:
         tmp = Path(name)
         outcome = sides_of_locked(gate).base_outcome(cell.input, args, tmp)
@@ -2825,7 +3118,7 @@ def record_cell(gate: Gate, cell: Cell, args: list[str], out: Path, environment:
             return {"gen": "fail", "error": redact(outcome.error)[:200]}
         payloads = payloads_for(gate, cell)
         payload_text = payloads.read_text(encoding="utf-8") if payloads else ""
-        key = _stable(json.dumps([outcome.tree, cell.backend, payload_text, environment]))[:24]
+        key = _stable(json.dumps([outcome.tree, cell.backend, payload_text, identity]))[:24]
         path = out / "signatures" / f"{key}.json"
         if not path.exists():
             _write_json(path, cell_signature(gate, cell, outcome.tree, tmp / "sig", payloads))
@@ -2914,22 +3207,24 @@ def record_main(ns: argparse.Namespace) -> int:
     cells = [Cell(recorder.root / name, name, file_type, backend) for name, file_type in inputs for backend in types]
     if not ns.select or any(pattern.startswith("payload:") for pattern in ns.select):
         cells += [cell for cell in payload_cells(gate, types) if _selected(cell.label, ns.select)]
-    cells = [cell for cell in cells if Placement().shard(cell, ns.shard_total) == ns.shard_index]
+    cells = [cell for cell in cells if Placement.shard(cell, ns.shard_total) == ns.shard_index]
     inventory = option_inventory(python, env)
+    signer = signer_hash()
+    identity = json.dumps([environment, signer])
 
     def run(cell: Cell) -> tuple[str, dict[str, Any]]:
         key = f"{cell.label}|{cell.backend}|{cell.option_label}"
         args = _drop_unsupported_formatters(cell.args(), inventory)
         if reason := opt_in_reason(args, inventory):
             return key, {"gen": "unsupported", "error": f"the release has no {reason}"}
-        return key, record_cell(gate, cell, args, out, environment)
+        return key, record_cell(gate, cell, args, out, identity)
 
     try:
         with ThreadPoolExecutor(ns.j) as pool:
             entries = dict(pool.map(run, cells))
     finally:
         runner.close()
-    record: dict[str, Any] = {"version": ns.version, "types": types, "cells": entries}
+    record: dict[str, Any] = {"version": ns.version, "types": types, "signer": signer, "cells": entries}
     if ns.shard_total > 1:
         record["shard"] = [ns.shard_index, ns.shard_total]
     _write_json(out / f"{ns.version}.json", record)
@@ -2950,13 +3245,17 @@ def merge_record_main(ns: argparse.Namespace) -> int:
     if any(record["types"] != records[0]["types"] for record in records):
         msg = f"merge-record {ns.version}: the parts record different types"
         raise SystemExit(msg)
+    if len(signers := sorted({signer_of(record) for record in records})) > 1:
+        msg = f"merge-record {ns.version}: the parts were signed by different signers: {', '.join(signers)}"
+        raise SystemExit(msg)
     (out / "signatures").mkdir(parents=True, exist_ok=True)
     for part in ns.parts:
         for path in sorted((part / "signatures").glob("*.json")):
             if not (target := out / "signatures" / path.name).exists():
                 shutil.copyfile(path, target)
     cells = {key: entry for record in records for key, entry in record["cells"].items()}
-    _write_json(out / f"{ns.version}.json", {"version": ns.version, "types": records[0]["types"], "cells": cells})
+    merged = {"version": ns.version, "types": records[0]["types"], "signer": signers[0], "cells": cells}
+    _write_json(out / f"{ns.version}.json", merged)
     print(f"merged {ns.version}: {len(cells)} cells from {total} shards")
     return 0
 
@@ -2995,7 +3294,11 @@ def query_main(ns: argparse.Namespace) -> int:
     if parts := [v for v in (*olds, ns.version) if "shard" in records[v]]:
         msg = f"query: {', '.join(parts)} in {ns.records} is a shard part: merge the parts with `merge-record` first"
         raise SystemExit(msg)
-    comparisons = [compare_records(records, old, ns.version, load) for old in olds]
+    try:
+        comparisons = [compare_records(records, old, ns.version, load) for old in olds]
+    except ValueError as error:
+        msg = f"query: {error}"
+        raise SystemExit(msg) from error
     data: dict[str, Any] = (
         {"schema_version": 1, "to": ns.version, "rows": comparisons} if ns.base == "all" else comparisons[0]
     )

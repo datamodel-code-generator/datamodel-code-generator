@@ -290,13 +290,14 @@ def _execute_multi_module(
 
     ``models_by_module`` receives the models of each module, by its dotted name below the package. With ``register``,
     the caller has checked that the package name is free, and the package and its modules, with specs, stay registered
-    once their code ran.
+    once their code ran. Every model is rebuilt while the modules are registered, against its own module's globals, as
+    after an import of the written package.
     """
     package_name = _dynamic_package_name(module_name)
 
     created_modules: list[str] = []
     previous_modules: dict[str, types.ModuleType | object] = {}
-    all_namespaces: dict[str, dict[str, Any]] = {}
+    executed: list[tuple[tuple[str, ...], types.ModuleType]] = []
 
     def register_module(name: str, module: types.ModuleType, *, is_package: bool) -> None:
         if register:
@@ -321,7 +322,7 @@ def _execute_multi_module(
                 generated_module_name if is_package_init(path_tuple[-1]) else generated_module_name.rpartition(".")[0]
             )
             register_module(generated_module_name, module, is_package=is_package_init(path_tuple[-1]))
-            all_namespaces[generated_module_name] = module.__dict__
+            executed.append((path_tuple, module))
 
         if package_name not in sys.modules:
             pkg = types.ModuleType(package_name)
@@ -329,22 +330,23 @@ def _execute_multi_module(
             pkg.__package__ = package_name
             register_module(package_name, pkg, is_package=True)
 
-        for path_tuple in sorted_paths:
-            generated_module_name = dotted_module(path_tuple, package_name)
-            exec(modules[path_tuple], all_namespaces[generated_module_name])  # noqa: S102
+        for path_tuple, module in executed:
+            exec(modules[path_tuple], module.__dict__)  # noqa: S102
 
         models: dict[str, type] = {}
-        combined_namespace: dict[str, Any] = {}
-        for path_tuple, ns in zip(sorted_paths, all_namespaces.values(), strict=True):
-            combined_namespace.update(ns)
-            module_models = _extract_models(ns, code=modules[path_tuple], include_private=include_private_models)
+        every_model: list[type] = []
+        for path_tuple, module in executed:
+            module_models = _extract_models(
+                module.__dict__, code=modules[path_tuple], include_private=include_private_models
+            )
             models.update(module_models)
+            every_model.extend(module_models.values())
             if models_by_module is not None:
                 models_by_module[dotted_module(path_tuple)] = module_models
 
-        for obj in models.values():
+        for obj in every_model:
             if issubclass(obj, BaseModel):
-                obj.model_rebuild(_types_namespace=combined_namespace)
+                obj.model_rebuild(_parent_namespace_depth=0)
 
         kept = register
         return models
@@ -355,7 +357,12 @@ def _execute_multi_module(
 
 
 def _extract_models(namespace: dict[str, Any], *, code: str = "", include_private: bool = False) -> dict[str, type]:
-    """Extract model and enum classes from namespace."""
+    """Extract model and enum classes from namespace.
+
+    Pydantic binds a module-level specialization such as ``RootModel[str]`` under that name in the module creating it,
+    and gives it that module or the origin's depending on its version, so a specialization is a model of the code only
+    where the code assigns it to a name.
+    """
     module_name = namespace["__name__"]
 
     models: dict[str, type] = {}
@@ -363,14 +370,11 @@ def _extract_models(namespace: dict[str, Any], *, code: str = "", include_privat
     for name, obj in namespace.items():
         if not isinstance(obj, type):
             continue
-        if obj.__module__ != module_name:
-            if not (
-                issubclass(obj, BaseModel)
-                and obj.__pydantic_root_model__
-                and obj.__pydantic_generic_metadata__["origin"] is not None
-            ):
-                continue
-            # Specialized RootModel classes belong to Pydantic; admit only generated assignments, not imports.
+        if (
+            obj is not BaseModel
+            and issubclass(obj, BaseModel)
+            and obj.__pydantic_generic_metadata__["origin"] is not None
+        ):
             if assigned_names is None:
                 assigned_names = {
                     target.id
@@ -381,6 +385,8 @@ def _extract_models(namespace: dict[str, Any], *, code: str = "", include_privat
                 }
             if name not in assigned_names:
                 continue
+        elif obj.__module__ != module_name:
+            continue
         if not include_private and name.startswith("_"):
             continue
         if (issubclass(obj, BaseModel) and obj is not BaseModel) or (issubclass(obj, Enum) and obj is not Enum):

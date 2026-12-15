@@ -17,7 +17,7 @@ from datamodel_code_generator._debug import enable_debug_message
 from datamodel_code_generator._facade import generate
 from datamodel_code_generator._generation import _validate_generation_path_conflicts, get_version
 from datamodel_code_generator._generation_timestamp import current_timestamp
-from datamodel_code_generator._message_text import is_installed
+from datamodel_code_generator._message_text import english_list, for_count, is_installed
 from datamodel_code_generator._shared_types import (
     Error,
     InvalidClassNameError,
@@ -1309,7 +1309,6 @@ def _target_usage_errors(config: Config) -> list[str]:
 
     Target keys of pyproject.toml are validated like model keys but have no effect while their target is not selected.
     """
-    from datamodel_code_generator._message_text import english_list, for_count  # noqa: PLC0415
     from datamodel_code_generator.base_config import _selected_target, _target_options_error  # noqa: PLC0415
 
     arguments: Mapping[str, Any] = config._run_options.arguments  # noqa: SLF001
@@ -2115,8 +2114,9 @@ def _command_output(namespace: Namespace) -> Exit | None:
     """Run a command that installs a skill or prints and exits, or None for a command that generates.
 
     Such a command installs the agent skill, prints the version, a JSON Schema, the pyproject.toml configuration of
-    the arguments or a prompt. Options it cannot take are refused first: those --recommend-options refuses, the
-    options of ``--install-skill`` without it, and ``--write-pyproject-config`` without a command that prints a table.
+    the arguments, a prompt or the options a search finds. Options it cannot take are refused first: those
+    --recommend-options refuses, the options of ``--install-skill`` without it, and ``--write-pyproject-config``
+    without a command that prints a table.
     """
     writes = namespace.write_pyproject_config
     recommends = namespace.recommend_options is not None
@@ -2166,7 +2166,22 @@ def _command_output(namespace: Namespace) -> Exit | None:
         prompt_output = generate_prompt(namespace, help_text, arg_parser)
         print(prompt_output)
         return Exit.OK
-    return None
+
+    return None if namespace.search_options is None else _print_option_search(namespace.search_options)
+
+
+def _print_option_search(query: str) -> Exit:
+    """Print the options the query finds, or with ``--output-format json`` their JSON items (experimental)."""
+    from datamodel_code_generator._option_search import (  # noqa: PLC0415
+        option_records,
+        render_option_search,
+        search_options,
+    )
+
+    rows = search_options(query, option_records(arg_parser))
+    return _print_command_output(
+        "search-options", render_option_search(query, rows), lambda: {"query": query, "items": rows}
+    )
 
 
 def _print_pyproject_config(namespace: Namespace) -> Exit:

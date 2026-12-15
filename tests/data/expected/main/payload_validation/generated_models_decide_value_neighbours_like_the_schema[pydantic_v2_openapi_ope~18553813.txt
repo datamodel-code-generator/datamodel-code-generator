@@ -1,0 +1,3 @@
+[
+  "/outcome enum null: invalid, model accepts"
+]

@@ -1,0 +1,34 @@
+# allof-alias-members dataclasses.dataclass
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 46] b'{"site":{"name":"a","kind":"cat","meow":true}}'
+  site cat = Row(site=Site2(name='a', kind='cat', meow=True))
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 46] b'{"site":{"name":"b","kind":"dog","bark":true}}'
+  site dog = Row(site=Site3(name='b', kind='dog', bark=True))
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  site null = Row(site=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  no site = Row(site=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  site of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"site":{"kind":"lion"}}', truncated=False, cause=KeyError('lion')] invalid_value
+  build site of an unknown kind ! KeyError: 'lion' []
+# allof-alias-members typing.TypedDict
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 46] b'{"site":{"name":"a","kind":"cat","meow":true}}'
+  site cat = {'site': {'name': 'a', 'kind': 'cat', 'meow': True}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 46] b'{"site":{"name":"b","kind":"dog","bark":true}}'
+  site dog = {'site': {'name': 'b', 'kind': 'dog', 'bark': True}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 13] b'{"site":null}'
+  site null = {'site': None}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  no site = {}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  site of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"site":{"kind":"lion"}}', truncated=False, cause=KeyError('lion')] invalid_value
+  build site of an unknown kind ! KeyError: 'lion' []

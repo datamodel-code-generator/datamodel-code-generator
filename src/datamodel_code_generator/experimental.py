@@ -31,6 +31,7 @@ ExperimentalFeatureId = Literal[
     "cli-option.install-skill",
     "cli-option.recommend-options",
     "cli-option.schema-validator-type",
+    "cli-option.search-options",
     "cli-option.untrusted-input",
     "cli-option.use-missing-sentinel",
     "cli-option.use-type-alias",
@@ -298,6 +299,21 @@ EXPERIMENTAL_FEATURES: dict[ExperimentalFeatureId, ExperimentalFeature] = {
             "Pydantic v2 validator behavior."
         ),
     ),
+    "cli-option.search-options": ExperimentalFeature(
+        id="cli-option.search-options",
+        kind="cli-option",
+        target="--search-options and its search-options JSON payload",
+        message=(
+            "The option search is experimental; how a query matches and the preset and recommender keys of its "
+            "items may change."
+        ),
+        since_version="0.113.0",
+        note=(
+            "One word that starts with a dash finds only the option of that flag; one word that names an option or a "
+            "config field finds that option; other words find the options whose flags, config field, category, "
+            "group, help or choices hold all of them."
+        ),
+    ),
     "cli-option.untrusted-input": ExperimentalFeature(
         id="cli-option.untrusted-input",
         kind="cli-option",
@@ -310,11 +326,12 @@ EXPERIMENTAL_FEATURES: dict[ExperimentalFeatureId, ExperimentalFeature] = {
         note=(
             "With --untrusted-input (untrusted_input=True in generate() and in the GenerateConfig of the dynamic "
             "API), dcg reads no file or URL but the input, refuses x-python-type, x-python-import, customTypePath "
-            "and customBasePath, Protocol Buffers input, --validation and a schema nested more than 100 levels deep "
-            "or holding more than 2,000,000 objects and arrays, and implies --no-allow-remote-refs. It does not "
-            "sandbox the generated code. In the tools of a generated client (--client-tools), no tool description "
-            "holds the operation's summary or description, no JSON schema its descriptions, titles, or examples, and "
-            "no search or catalog entry its tags."
+            "and customBasePath, Protocol Buffers input, --validation, patterns that need Python's backtracking regex "
+            "engine (python-re; msgspec output checks the patterns it writes with Python's re, which the option does "
+            "not refuse) and a schema nested more than 100 levels deep or holding more than 2,000,000 objects "
+            "and arrays, and implies --no-allow-remote-refs. It does not sandbox the generated code. In the tools of "
+            "a generated client (--client-tools), no tool description holds the operation's summary or description, "
+            "no JSON schema its descriptions, titles, or examples, and no search or catalog entry its tags."
         ),
     ),
     "cli-option.use-missing-sentinel": ExperimentalFeature(

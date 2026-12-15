@@ -1,0 +1,3 @@
+[
+  "/links/0 minLength \"https://example.com\": invalid, model accepts"
+]

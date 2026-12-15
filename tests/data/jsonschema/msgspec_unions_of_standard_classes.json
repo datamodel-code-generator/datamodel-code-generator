@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Unions",
+  "type": "object",
+  "$defs": {
+    "PathOrInt": {"type": "object", "properties": {"value": {"anyOf": [{"$ref": "#/$defs/FilePath"}, {"type": "integer"}]}}},
+    "PathIntOrNull": {"type": "object", "properties": {"value": {"anyOf": [{"type": "string", "x-python-type": "pathlib.Path"}, {"type": "integer"}, {"type": "null"}]}}},
+    "PathOrAddress": {"type": "object", "properties": {"value": {"anyOf": [{"type": "string", "x-python-type": "pathlib.Path"}, {"type": "string", "x-python-type": "ipaddress.IPv4Address"}]}}},
+    "PathItems": {"type": "object", "properties": {"value": {"type": "array", "items": {"anyOf": [{"type": "string", "x-python-type": "pathlib.Path"}, {"type": "integer"}]}}}},
+    "PathOrPoint": {"type": "object", "properties": {"value": {"anyOf": [{"type": "string", "x-python-type": "pathlib.Path"}, {"$ref": "#/$defs/Point"}]}}},
+    "OrderedOrInt": {"type": "object", "properties": {"value": {"anyOf": [{"type": "object", "additionalProperties": {"type": "integer"}, "x-python-type": "collections.OrderedDict[str, int]"}, {"type": "integer"}]}}},
+    "PathAnnotation": {"type": "object", "properties": {"value": {"type": "string", "x-python-type": "pathlib.Path | int"}}},
+    "MomentAnnotation": {"type": "object", "properties": {"value": {"type": "string", "x-python-type": "str | datetime.datetime"}}},
+    "MappingAnnotation": {"type": "object", "properties": {"value": {"type": "object", "x-python-type": "typing.Dict[str, int] | int"}}},
+    "PathOrNull": {"type": "object", "properties": {"value": {"anyOf": [{"type": "string", "x-python-type": "pathlib.Path"}, {"type": "null"}]}}},
+    "PathListOrInt": {"type": "object", "properties": {"value": {"anyOf": [{"type": "array", "items": {"type": "string", "x-python-type": "pathlib.Path"}}, {"type": "integer"}]}}},
+    "StatusOrText": {"type": "object", "properties": {"value": {"anyOf": [{"type": "integer", "x-python-type": "http.HTTPStatus"}, {"type": "string"}]}}},
+    "AliasOrText": {"type": "object", "properties": {"value": {"anyOf": [{"type": "integer", "x-python-type": "tests.data.python.annotated_string_key_aliases.IntegerValueWithAVeryLongTypeAliasName"}, {"type": "string"}]}}},
+    "FractionOrInt": {"type": "object", "properties": {"value": {"anyOf": [{"type": "string", "x-python-type": "fractions.Fraction"}, {"type": "integer"}]}}},
+    "LoggerOrInt": {"type": "object", "properties": {"value": {"anyOf": [{"type": "string", "x-python-type": "logging.Logger"}, {"type": "integer"}]}}},
+    "FilePath": {"type": "string", "x-python-type": "pathlib.Path"},
+    "Point": {"type": "object", "properties": {"x": {"type": "integer"}}}
+  }
+}

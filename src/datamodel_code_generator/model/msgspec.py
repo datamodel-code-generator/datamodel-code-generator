@@ -68,6 +68,8 @@ from datamodel_code_generator.model._render_plan import (
     written_text,
 )
 from datamodel_code_generator.model.base import (
+    _IMPORT_CAST,
+    _UNBUILT_CAST,
     UNDEFINED,
     BaseLayoutView,
     _apply_literal_default,
@@ -85,7 +87,9 @@ from datamodel_code_generator.model.base import (
     _nested_model_factory,
     _NestedModelFactory,
     _normalized_constraint_kwargs,
+    _RuntimeBuild,
     _same_model,
+    _unbuilt_default,
     _ValueFactory,
     linearize_data_models,
 )
@@ -112,6 +116,7 @@ from datamodel_code_generator.types import (
     NONE,
     DataType,
     Types,
+    _annotated_alias_value,
     _copy_data_type,
     _is_value_literal,
     _qualified_type_path,
@@ -1438,6 +1443,30 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         """For backwards compatibility."""
         return self._plan_text(self._render_plan()) or None
 
+    def _default_conversion(self) -> _StructConversion | None:
+        """Return the factory the field's call writes to convert the default to Structs (``convert``), or None.
+
+        A required field, a default that is no value, a factory the schema gives and a default whose build
+        ``build_default_values`` withdrew (``_unbuilt_default``) convert nothing.
+        """
+        if (
+            requires_value(self)
+            or _default_state(self.default) != "value"
+            or "default_factory" in self.extras
+            or _unbuilt_default(self)
+        ):
+            return None
+        return self._get_default_as_struct_model()
+
+    @override
+    def runtime_build(self) -> _RuntimeBuild | None:
+        """Return the build of the default the factory converts to Structs, read by the names the Structs encode."""
+        if (conversion := self._default_conversion()) is None:
+            return None
+        return _RuntimeBuild(
+            conversion.container or (self.data_type if conversion.of_list else conversion.target), "encoded"
+        )
+
     def _field_call_arguments(self, omitted: list[Omitted]) -> tuple[CallArguments, bool]:
         """Build the ``field(...)`` arguments in the order the call writes them, and whether one converts Structs."""
         args = CallArguments(omitted)
@@ -1456,11 +1485,7 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         if requires_value(self):
             args.pop("default", "factory-not-applicable", REQUIRED_FIELD)
             args.pop("default_factory", "factory-not-applicable", REQUIRED_FIELD)
-        elif (
-            _default_state(self.default) == "value"
-            and "default_factory" not in args
-            and (conversion := self._get_default_as_struct_model()) is not None
-        ):
+        elif (conversion := self._default_conversion()) is not None:
             default = cast("Kwarg", args.take("default"))
             args.put("default_factory", conversion, _STRUCT_CONVERSION, default.items)
             converts = True
@@ -1471,7 +1496,8 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
             and "default_factory" not in args
         ):
             args.take("default")
-            args.put("default_factory", _ValueFactory(entry.value), MUTABLE_FACTORY, entry.items)
+            factory = _ValueFactory(entry.value, cast_to=self if _unbuilt_default(self) else None)
+            args.put("default_factory", factory, MUTABLE_FACTORY, entry.items)
 
         if (
             self._takes_nested_model_factory()
@@ -1523,6 +1549,8 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
                 symbol_imports.append((IMPORT_MSGSPEC_META, meta.why))
             if args.get("default") is UNSET:
                 symbol_imports.append((IMPORT_MSGSPEC_UNSET, _UNSET_DEFAULT))
+            if isinstance(factory := args.get("default_factory"), _ValueFactory) and factory.cast_to is not None:
+                symbol_imports.append((_IMPORT_CAST, _UNBUILT_CAST))
         form, why = (
             ("classvar", _CLASS_VAR)
             if self.is_class_var
@@ -1632,7 +1660,8 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
         Numbers take bounds, sized types take lengths and str takes a pattern, as the msgspec type table lists;
         a mapping and a mapping class msgspec decodes as a dict (``DataTypeManager.MAPPING_CLASS_PATHS``, also
         subscripted, as ``counts_keys`` reads it) take lengths, which count their keys, a fixed tuple and a union take
-        none, and an unclassified type keeps them all. A referenced type alias takes what its type takes
+        none, a standard-library class the table does not list takes none (``_MetaTypeManager``) and another
+        unclassified type keeps them all. A referenced type alias takes what its type takes
         (``constrained_value_type``); any other referenced model, such as an enum or a Struct, takes none.
         """
         if (target := self.constrained_value_type(data_type)) is None:
@@ -1641,8 +1670,8 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
             return keywords
         version = self.target_version_key(target)
         return _applicability.meta_keywords(
-            DataTypeManager.constraint_keywords(target, version)
-            | DataTypeManager.constraint_keywords(target, version, counts_keys=True)
+            _MetaTypeManager.constraint_keywords(target, version)
+            | _MetaTypeManager.constraint_keywords(target, version, counts_keys=True)
         )
 
     def _shape_meta_keywords(self, data_type: DataType) -> frozenset[str] | None:
@@ -2216,6 +2245,22 @@ class DataModelField(_FieldCallWriter, DataModelFieldBase):
             return None
         return cast("DataType", plan.written_type).type_hint
 
+    @override
+    def alias_whole_value(self) -> DataType | None:
+        """Return the value a type alias of the field writes: ``Annotated`` with the ``Meta()`` call, else None.
+
+        It is the value ``annotated`` writes where the field has one: over the type without its top-level None, which
+        it writes around ``Annotated`` (``_annotated_union_data_type``); else the one of the field's ``field``.
+        """
+        if self.annotated and (call := self._render_plan().annotated_call) is not None:
+            return _annotated_alias_value(
+                self._annotated_base_data_type(),
+                _meta_call_text(call),
+                (IMPORT_MSGSPEC_META,),
+                optional=self._field_has_top_level_none(),
+            )
+        return super().alias_whole_value()
+
     @property
     @override
     def needs_annotated_import(self) -> bool:
@@ -2398,6 +2443,17 @@ class DataTypeManager(_DataTypeManager):
         ):
             return super().get_map_key_str_type(**kwargs)
         return self._context_class("MsgspecMetaStrKeyType", _MetaType)(type="str", meta_keywords=keywords)
+
+
+class _MetaTypeManager(DataTypeManager):
+    """The msgspec type manager as ``msgspec.Meta`` reads a type, which ``DataModelField._meta_keywords`` asks.
+
+    ``msgspec.Meta`` constrains only the types the msgspec type table lists, so a standard-library class it does not
+    list takes none (``OutputKeywords.lists_standard_types``). The type manager itself keeps the keywords the schema
+    declares on a class it cannot classify, as they decide the constraints a field and a type alias hold.
+    """
+
+    _LISTS_STANDARD_TYPES: ClassVar[bool] = _applicability.MSGSPEC_OUTPUT.lists_standard_types
 
 
 _rebuild_model_with_datamodel_namespace(Constraints)

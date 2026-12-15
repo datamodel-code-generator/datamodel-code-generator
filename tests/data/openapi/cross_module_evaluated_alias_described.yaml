@@ -1,0 +1,60 @@
+openapi: 3.1.0
+info:
+  title: cross module evaluated alias with a description, user module with a field named like the type
+  version: "1"
+paths: {}
+components:
+  schemas:
+    a.EventRef:
+      $ref: '#/components/schemas/a.Event'
+      description: The event.
+    a.MaybeRef:
+      anyOf:
+        - $ref: '#/components/schemas/a.Event'
+        - type: 'null'
+      description: Maybe an event.
+    a.Event:
+      type: object
+      properties:
+        parent:
+          $ref: '#/components/schemas/a.EventRef'
+        name:
+          type: string
+    a.Events:
+      type: array
+      items:
+        $ref: '#/components/schemas/a.EventRef'
+      description: The events.
+    a.Local:
+      type: object
+      properties:
+        listed:
+          type: array
+          items:
+            $ref: '#/components/schemas/a.EventRef'
+          default: []
+    b.Holder:
+      type: object
+      required: [viaref]
+      properties:
+        Event:
+          type: string
+          default: x
+        viaref:
+          $ref: '#/components/schemas/a.EventRef'
+        later:
+          $ref: '#/components/schemas/a.EventRef'
+        many:
+          $ref: '#/components/schemas/a.Events'
+        maybe:
+          $ref: '#/components/schemas/a.MaybeRef'
+        listed:
+          type: array
+          items:
+            $ref: '#/components/schemas/a.EventRef'
+          default: []
+        mapped:
+          type: object
+          additionalProperties:
+            $ref: '#/components/schemas/a.EventRef'
+          default: {}

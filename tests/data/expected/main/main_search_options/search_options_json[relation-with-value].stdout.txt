@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "format": "json",
+  "kind": "search-options",
+  "content": "--collapse-root-models-name-strategy\n  category: Model Customization\n  Strategy for naming when collapsing root models that reference other models. 'child': Keep inner\n  model's name (default). 'parent': Use wrapper's name for inner model. Requires\n  --collapse-root-models to be set.\n  choices: child, parent\n  pyproject.toml: collapse-root-models-name-strategy\n  requires --collapse-root-models=True\n    `--collapse-root-models-name-strategy` requires `--collapse-root-models`.\n  recommender: not set by its rules (style): Which name survives --collapse-root-models; a naming preference.",
+  "query": "--collapse-root-models-name-strategy",
+  "items": [
+    {
+      "name": "--collapse-root-models-name-strategy",
+      "flags": [
+        "--collapse-root-models-name-strategy"
+      ],
+      "dest": "collapse_root_models_name_strategy",
+      "category": "Model Customization",
+      "description": "Strategy for naming when collapsing root models that reference other models. 'child': Keep inner model's name (default). 'parent': Use wrapper's name for inner model. Requires --collapse-root-models to be set.",
+      "choices": [
+        "child",
+        "parent"
+      ],
+      "nargs": null,
+      "default": null,
+      "required": false,
+      "metavar": null,
+      "type": null,
+      "action": "StoreAction",
+      "deprecated": false,
+      "deprecated_message": null,
+      "group": "root-model",
+      "pyproject_key": "collapse-root-models-name-strategy",
+      "relations": [
+        {
+          "flag": "--collapse-root-models-name-strategy",
+          "kind": "requires",
+          "option": "--collapse-root-models",
+          "value": true,
+          "when": null,
+          "message": "`--collapse-root-models-name-strategy` requires `--collapse-root-models`."
+        }
+      ],
+      "presets": [],
+      "recommender": {
+        "decision": "not-set-by-rules",
+        "rules": [],
+        "category": "style",
+        "reason": "Which name survives --collapse-root-models; a naming preference."
+      }
+    }
+  ]
+}

@@ -1,6 +1,9 @@
-valid {"names": ["a"], "label": "x", "alias": ["b"], "listed": [["c"]], "mapped": {"k": ["d"]}, "first": {"n": "p"}}: accepted
-valid {"names": null, "label": null, "alias": null, "listed": [null], "mapped": {"k": null}, "first": null, "second": null}: accepted
+valid {"names": ["a"], "label": "x", "alias": ["b"], "listed": [["c"]], "mapped": {"k": ["d"]}, "first": {"n": "p"}, "animal": {"kind": "cat"}, "animal_reversed": {"kind": "dog", "bark": "w"}, "either": {"kind": "dog"}, "animals": [{"kind": "cat", "lives": 9}], "inline_animals": [{"kind": "dog"}], "inline_animals_reversed": [{"kind": "cat"}]}: accepted
+valid {"names": null, "label": null, "alias": null, "listed": [null], "mapped": {"k": null}, "first": null, "second": null, "animal": null, "animal_reversed": null, "either": null, "animals": [null], "inline_animals": [null], "inline_animals_reversed": [null]}: accepted
 invalid {"names": "a", "label": "x"}: rejected
 invalid {"names": [1], "label": "x"}: rejected
 invalid {"names": ["a"], "label": 1}: rejected
 invalid {"names": ["a"], "label": "x", "listed": [1]}: rejected
+invalid {"names": ["a"], "label": "x", "animal": {"kind": "bird"}}: rejected
+invalid {"names": ["a"], "label": "x", "inline_animals": [{"kind": "bird"}]}: rejected
+invalid {"names": ["a"], "label": "x", "animal_reversed": 1}: rejected

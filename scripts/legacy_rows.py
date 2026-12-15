@@ -1784,7 +1784,8 @@ LEGACY_ROWS: Final[tuple[LegacyRow, ...]] = (
         "legacy-anyurl-keeps-string-keywords",
         (
             "without `--keep-string-keywords-beside-formats`, `AnyUrl` takes every string keyword and Pydantic then "
-            "drops them all at render"
+            "drops them all at render, and a reference site adds to a field whose value is an alias of `AnyUrl` only "
+            "the keywords of the type table, with a warning"
         ),
         fix=KEEP,
         witness=(

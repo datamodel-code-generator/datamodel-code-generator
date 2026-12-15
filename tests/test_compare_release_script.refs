@@ -2,6 +2,8 @@
 # Each line records the expected output a test compares; to accept changed output add --inline-snapshot=fix (see AGENTS.md).
 [test_a_run_out_of_memory_closes_its_worker]
 	compare_release_script/a_run_out_of_memory_closes_its_worker.txt
+[test_a_run_that_takes_its_worker_past_the_memory_bound_is_its_last]
+	compare_release_script/a_run_that_takes_its_worker_past_the_memory_bound_is_its_last.txt
 [test_a_worker_runs_each_job_as_a_fresh_process]
 	compare_release_script/a_worker_runs_each_job_as_a_fresh_process.txt
 [test_an_output_outside_the_directory_is_a_difference_of_output]

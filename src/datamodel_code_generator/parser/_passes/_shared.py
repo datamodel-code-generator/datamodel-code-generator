@@ -66,6 +66,7 @@ from datamodel_code_generator.model.base import (
     _hint_types_beyond_fields,
     _inherited_field_owners,
     _keyword_only_last_places,
+    _model_of_reference,
     _ModelKeys,
     _written_name,
     direct_base_models,
@@ -74,7 +75,7 @@ from datamodel_code_generator.model.base import (
     sort_data_models_for_mro,
 )
 from datamodel_code_generator.model.enum import Enum, get_raw_enum_member_value
-from datamodel_code_generator.model.type_alias import TypeAliasBase, TypeStatement, _alias_value
+from datamodel_code_generator.model.type_alias import TypeAliasBase, TypeStatement, _alias_links, _alias_value
 from datamodel_code_generator.parser._field_rows import uses_default_with_required
 from datamodel_code_generator.parser._graph_ids import keyed_models
 from datamodel_code_generator.parser._intersection import inherits_keyword
@@ -140,7 +141,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator.parser._imports_plan import ModuleImportLedger
     from datamodel_code_generator.parser._model_shapes import BaseDedup, ModelShapes, ReuseGroups, ShapeRow
     from datamodel_code_generator.parser._null_facts import NullRule
-    from datamodel_code_generator.parser._passes._state import ModuleContextView, ModulePath
+    from datamodel_code_generator.parser._passes._state import ModuleContextView, ModulePath, _PreparedModule
     from datamodel_code_generator.parser.generation import GenerationStore, GraphBuilder
     from datamodel_code_generator.reference import ModelResolver
     from datamodel_code_generator.types import DataTypeManager, DefaultValueDescriptor
@@ -195,29 +196,16 @@ def iter_models_field_data_types(
                 yield model, field, data_type
 
 
-def _unwrap_type_alias(data_type: DataType) -> DataType:
-    return follow_type_aliases(data_type, _type_alias_source)
+def _unwrap_type_alias(data_type: DataType, model_of: Callable[[Reference], object] = _model_of_reference) -> DataType:
+    """Return the type the aliases ``data_type`` names alone stand for: the value of the last one with a field.
 
-
-def _type_alias_source(reference: Reference) -> TypeAliasBase | None:
-    """Return the type alias a reference names, or None for any other target."""
-    return source if isinstance(source := reference.source, TypeAliasBase) else None
-
-
-def follow_type_aliases(data_type: Any, alias_of: Callable[[Any], Any]) -> Any:
-    """Follow the references to type aliases from ``data_type`` to the type of the last alias's field.
-
-    ``alias_of`` gives the type alias a reference names, or None for any other target; an alias without a field, or
-    one met again, ends the walk.
+    ``model_of`` gives the model a reference names; an alias it gives not, or one without a field, ends the walk.
     """
-    current = data_type
-    seen: set[int] = set()
-    while (reference := current.reference) is not None and (alias := alias_of(reference)) is not None:
-        if id(alias) in seen or not alias.fields:
+    for reference, alias, value in _alias_links(data_type):
+        if not alias.fields or model_of(reference) is not alias:
             break
-        seen.add(id(alias))
-        current = alias.fields[0].data_type
-    return current
+        data_type = value
+    return data_type
 
 
 def required_fields_a_default_lacks(
@@ -232,15 +220,11 @@ def required_fields_a_default_lacks(
     """
     if requires_value(field) or not isinstance(default := field.default, dict):
         return None
-
-    def alias_of(reference: Reference) -> DataModel | None:
-        return model if (model := model_of(reference)) is not None and model.form == "alias" else None
-
-    data_type: DataType = follow_type_aliases(field.data_type, alias_of)
+    data_type = _unwrap_type_alias(field.data_type, model_of)
     if data_type._writes_nothing_of_its_own:
         if (member := _sole_member(data_type.data_types)) is None:
             return None
-        data_type = follow_type_aliases(member, alias_of)
+        data_type = _unwrap_type_alias(member, model_of)
     if (reference := data_type.reference) is None or (model := model_of(reference)) is None or model.form != "object":
         return None
     lacked = [
@@ -330,6 +314,14 @@ class GraphBuilderHost(Protocol):
     @property
     def _graph_builder(self) -> GraphBuilder:
         """The builder that changes the model graph through the generation store."""
+
+
+class PreparedModulesHost(Protocol):
+    """The output modules, whose model lists the passes that move models write."""
+
+    @property
+    def _prepared_modules(self) -> list[_PreparedModule[Any]]:
+        """The output modules as ``_process_single_module`` left them, for their render preparation."""
 
 
 class GenerationStoreHost(GraphBuilderHost, Protocol):
@@ -1182,6 +1174,18 @@ def assignment_facts_of(model: AssignmentFactsHost) -> Callable[[DataModelFieldB
         return found
 
     return facts_of
+
+
+class InheritedAttributeBindingsHost(Protocol):
+    """The model whose inherited names the library binds as attributes of a base a pass reads."""
+
+    def _inherited_attribute_bindings(self) -> dict[str, Literal["none", "object"]]:
+        """Return what the library binds on the class under the names it inherits, as the namespace of a base."""
+
+
+def inherited_attribute_bindings_of(model: InheritedAttributeBindingsHost) -> dict[str, Literal["none", "object"]]:
+    """Return what the library binds on ``model``'s class under the names it inherits, as the namespace of a base."""
+    return model._inherited_attribute_bindings()
 
 
 def get_constructor_ordering_conflicts(
@@ -2485,6 +2489,37 @@ class _ModelPositions:
         the model itself.
         """
         return self.rank(reference, view=view) >= index
+
+    def forward_name(
+        self,
+        data_type: DataType,
+        model: DataModel,
+        index: int,
+        hidden_names: Collection[str | None] = (),
+        *,
+        quotes_type_statements: bool = False,
+    ) -> str | None:
+        """Return the name the module quotes ``data_type`` by in an annotation of ``model``, at ``index``, or None.
+
+        It quotes a type that names a model of the model's module declared at or after the model (row
+        ``legacy-forward-by-name``) by the model's class name, and one whose name is in ``hidden_names`` as if declared
+        later. A ``type`` statement counts only with ``quotes_type_statements``, for a type that the module evaluates as
+        it runs: its value is deferred, but its name is bound only when the statement runs, and a deferred annotation
+        reaches the name later. ``update_type_aliases`` quotes by it, and the move of an alias whose string a class
+        reads asks it for the alias's value.
+        """
+        if (
+            not (reference := data_type.reference)
+            or not isinstance(source := reference.source, DataModel)
+            or source.module_path != model.module_path
+        ):
+            return None
+        name = reference.short_name
+        if name in hidden_names and not data_type.alias:
+            return name
+        if isinstance(source, TypeStatement) and not quotes_type_statements:
+            return None
+        return name if self.names_at_or_after(reference, index, view="legacy-forward-by-name") else None
 
 
 def _derived_models(models: Iterable[DataModel]) -> dict[ModelKey, list[DataModel]]:

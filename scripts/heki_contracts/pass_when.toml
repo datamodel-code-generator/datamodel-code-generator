@@ -49,6 +49,7 @@ allow-reads = [
   "datamodel_code_generator.parser.base.Parser.run_context",
   "datamodel_code_generator.parser.base.Parser.set_default_enum_member",
   "datamodel_code_generator.parser.base.Parser.type_overrides",
+  "datamodel_code_generator.parser.base.Parser.untrusted_input",
   "datamodel_code_generator.parser.base.Parser.use_annotated",
   "datamodel_code_generator.parser.base.Parser.use_default_factory_for_optional_nested_models",
   "datamodel_code_generator.parser.base.Parser.use_generic_base_class",

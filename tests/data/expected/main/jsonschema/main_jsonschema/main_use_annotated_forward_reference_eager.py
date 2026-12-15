@@ -18,10 +18,10 @@ class Tree(BaseModel):
     nodes: Annotated[Optional[list["Node"]], Field(min_length=1)] = None
     labels: Optional[Labels] = None
     pick: Annotated[Optional["Node"], Field(title='Pick', validate_default=True)] = (
-        cast('Optional["Node"]', {})
+        cast('Optional[Node]', {})
     )
     spare: Annotated[Optional["Node"], Field(validate_default=True)] = cast(
-        'Optional["Node"]', {'nodeValue': 8}
+        'Optional[Node]', {'nodeValue': 8}
     )
     branches: Optional["Branches"] = None
 
@@ -43,3 +43,4 @@ class Twigs(RootModel[list[Branches]]):
 
 Tree.model_rebuild()
 Branches.model_rebuild()
+Node.model_rebuild()

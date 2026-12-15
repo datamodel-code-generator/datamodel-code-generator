@@ -6,13 +6,14 @@ a tuple with a type per position), the values of a mapping, the members of a uni
 same for every backend; what differs is how the runtime reads each step, a ``_DefaultReading`` (``model/base.py``):
 ``PydanticValidation`` gives the values Pydantic validates as Python input where a strict type refuses the JSON value,
 and a backend that builds the models a default holds declares its own (``DataModel._default_construction``), given
-the values the selected ``--deserialize-default-values`` give (``SelectedValues``).
+the values the selected ``--deserialize-default-values`` give (``SelectedValues``); ``RuntimeConstruction`` gives the
+models the runtime builds of a default it validates or converts when a call leaves the field out.
 """
 
 from __future__ import annotations
 
 from decimal import Decimal, InvalidOperation
-from typing import TYPE_CHECKING, Final, runtime_checkable
+from typing import TYPE_CHECKING, Final, Literal, runtime_checkable
 
 from typing_extensions import Protocol, final, override
 
@@ -23,6 +24,7 @@ from datamodel_code_generator.enums import DefaultValueType
 from datamodel_code_generator.imports import IMPORT_DATETIME_MODULE
 from datamodel_code_generator.model.base import (
     _UNTAKEN,
+    _BuiltModel,
     _DefaultReading,
     _model_of_reference,
     _SelectedValues,
@@ -126,9 +128,45 @@ def copied_mapping(value: dict[object, object], items: dict[object, object]) -> 
     return value if unchanged(items.values(), value.values()) else items
 
 
+class _ReadingBySoleMember(_DefaultReading):
+    """The steps ``PydanticValidation`` and ``RuntimeConstruction`` read alike: a union by its one member beside None.
+
+    A union reads a value by its one member beside ``None`` (``_sole_member``) and keeps it for another number, a tuple
+    with a type per position reads each item by the type of its position and keeps the items past the last, an array
+    keeps ``value``'s own kind of container and a container type reads a value of another kind by its members.
+    """
+
+    __slots__ = ()
+
+    @override
+    def member_value(
+        self, walk: _DefaultWalker, members: Sequence[DataType], value: object, holder: DataModel
+    ) -> object:
+        """Return the value as the one member beside ``None`` reads it, the value itself for another number."""
+        return value if (member := _sole_member(members)) is None else walk.read(member, value, holder)
+
+    @override
+    def places_value(
+        self, walk: _DefaultWalker, places: Sequence[DataType], value: _ArrayValue, holder: DataModel
+    ) -> object:
+        """Return the items read by the types of their positions, an item past the last position kept."""
+        items = [walk.read(place, item, holder) for place, item in zip(places, value, strict=False)]
+        return copied_items(value, [*items, *list(value)[len(items) :]])
+
+    @override
+    def copied_items(self, node: DataType, value: _ArrayValue, items: list[object]) -> object:
+        """Return the array as ``value``'s own kind of container."""
+        return copied_items(value, items)
+
+    @override
+    def other_kind_value(self, walk: _DefaultWalker, node: DataType, value: object, holder: DataModel) -> object:
+        """Return the value as the members of the container type read it."""
+        return walk.members_or_leaf(node, value, holder)
+
+
 @final
 @record(eq=False)
-class PydanticValidation(_DefaultReading):
+class PydanticValidation(_ReadingBySoleMember):
     """How Pydantic validates a default as Python input (``validate_default``), where a strict type refuses JSON values.
 
     A strict type refuses the JSON value it reads from a JSON document: text for bytes, a date, a time or a datetime,
@@ -171,31 +209,6 @@ class PydanticValidation(_DefaultReading):
         )
 
     @override
-    def member_value(
-        self, walk: _DefaultWalker, members: Sequence[DataType], value: object, holder: DataModel
-    ) -> object:
-        """Return the value as the one member beside ``None`` reads it, the value itself for another number."""
-        return value if (member := _sole_member(members)) is None else walk.read(member, value, holder)
-
-    @override
-    def places_value(
-        self, walk: _DefaultWalker, places: Sequence[DataType], value: _ArrayValue, holder: DataModel
-    ) -> object:
-        """Return the items read by the types of their positions, an item past the last position kept."""
-        items = [walk.read(place, item, holder) for place, item in zip(places, value, strict=False)]
-        return copied_items(value, [*items, *list(value)[len(items) :]])
-
-    @override
-    def copied_items(self, node: DataType, value: _ArrayValue, items: list[object]) -> object:
-        """Return the array as ``value``'s own kind of container."""
-        return copied_items(value, items)
-
-    @override
-    def other_kind_value(self, walk: _DefaultWalker, node: DataType, value: object, holder: DataModel) -> object:
-        """Return the value as the members of the container type read it."""
-        return walk.members_or_leaf(node, value, holder)
-
-    @override
     def leaf_value(self, node: DataType, value: object, holder: DataModel) -> object:
         """Return the Python value of a strict type's recipe, the value itself where it has none."""
         if (
@@ -209,6 +222,56 @@ class PydanticValidation(_DefaultReading):
         ):
             return value
         return value if (converted := deserialized_value(*strict_recipe, value)) is None else converted
+
+
+@final
+@record(eq=False)
+class RuntimeConstruction(_ReadingBySoleMember):
+    """What the runtime builds of a default when a call leaves its field out (``DataModelFieldBase.runtime_build``).
+
+    Pydantic builds it where it validates the default (``validate_default``), msgspec where a factory converts it
+    (``convert``). An object for an object model is the build of that model (``_BuiltModel``) with the fields its keys
+    set, each key read by the field that reads it: by the names Pydantic reads in every config the generator writes
+    (``_certain_input_names``) or by the names a Struct encodes (``name=``, else the name). An object with a key no
+    field certainly reads, a union with more than one member beside None (``_sole_member``), a value of another kind
+    than its container type (an object for an array, which the runtime refuses) and every leaf keep the value, so the
+    reading builds no more than the runtime does and a cycle of builds it shows never ends.
+    """
+
+    names: Literal["validation-input", "encoded"]
+    alias_generator: bool
+
+    def _field_names(self, field: DataModelFieldBase) -> tuple[str, ...]:
+        """Return the names the runtime certainly reads ``field`` by."""
+        if self.names == "validation-input":
+            return _certain_input_names(field, alias_generator=self.alias_generator)
+        return () if (name := field.alias if field.alias is not None else field.name) is None else (name,)
+
+    @override
+    def enum_value(self, node: DataType, target: DataModel, value: object) -> object:
+        """Return the value: an enum builds no model."""
+        return value
+
+    @override
+    def object_value(self, walk: _DefaultWalker, node: DataType, target: DataModel, value: object) -> object:
+        """Return the build of ``target`` from the object, the object itself where a key may set no field."""
+        if not isinstance(value, dict):
+            return value
+        fields = {name: field for field in target.effective_fields for name in self._field_names(field)}
+        if any(key not in fields for key in value):
+            return value
+        arguments = tuple((fields[key], walk.read(fields[key].data_type, item, target)) for key, item in value.items())
+        return _BuiltModel(node, target, arguments, "runtime")
+
+    @override
+    def leaf_value(self, node: DataType, value: object, holder: DataModel) -> object:
+        """Return the value: a leaf builds no model."""
+        return value
+
+    @override
+    def other_kind_value(self, walk: _DefaultWalker, node: DataType, value: object, holder: DataModel) -> object:
+        """Return the value: an array type refuses an object and a mapping type an array, so neither builds a model."""
+        return value
 
 
 def deserialized_value(recipe: DefaultValueRecipe, constructor_import: Import | None, value: object) -> object | None:

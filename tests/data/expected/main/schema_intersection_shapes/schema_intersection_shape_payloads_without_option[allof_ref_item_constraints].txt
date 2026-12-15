@@ -916,10 +916,10 @@ pydantic_v2.BaseModel --field-constraints --collapse-root-models two_map {"k": 4
 pydantic_v2.BaseModel --field-constraints --collapse-root-models two_map {"k": 5} accepted
 pydantic_v2.BaseModel --field-constraints --collapse-root-models two_map {"k": 3} rejected
 pydantic_v2.BaseModel --field-constraints --collapse-root-models two_map {"k": 6} rejected
-pydantic_v2.BaseModel --field-constraints --collapse-root-models stamp_items ["2020-01-01T00:00:00Z"] raised TypeError
-pydantic_v2.BaseModel --field-constraints --collapse-root-models stamp_items ["2020-01-01T00:00:00.1234567890123456789012+00:00"] raised TypeError
-pydantic_v2.BaseModel --field-constraints --collapse-root-models stamp_map {"k": "2020-01-01T00:00:00Z"} raised TypeError
-pydantic_v2.BaseModel --field-constraints --collapse-root-models stamp_map {"k": "2020-01-01T00:00:00.1234567890123456789012+00:00"} raised TypeError
+pydantic_v2.BaseModel --field-constraints --collapse-root-models stamp_items ["2020-01-01T00:00:00Z"] accepted
+pydantic_v2.BaseModel --field-constraints --collapse-root-models stamp_items ["2020-01-01T00:00:00.1234567890123456789012+00:00"] accepted
+pydantic_v2.BaseModel --field-constraints --collapse-root-models stamp_map {"k": "2020-01-01T00:00:00Z"} accepted
+pydantic_v2.BaseModel --field-constraints --collapse-root-models stamp_map {"k": "2020-01-01T00:00:00.1234567890123456789012+00:00"} accepted
 pydantic_v2.BaseModel --field-constraints --collapse-root-models enum_items [1] accepted
 pydantic_v2.BaseModel --field-constraints --collapse-root-models enum_items [2] accepted
 pydantic_v2.BaseModel --field-constraints --collapse-root-models enum_items [3] accepted
@@ -989,10 +989,10 @@ pydantic_v2.dataclass --field-constraints two_map {"k": 4} accepted
 pydantic_v2.dataclass --field-constraints two_map {"k": 5} accepted
 pydantic_v2.dataclass --field-constraints two_map {"k": 3} rejected
 pydantic_v2.dataclass --field-constraints two_map {"k": 6} rejected
-pydantic_v2.dataclass --field-constraints stamp_items ["2020-01-01T00:00:00Z"] raised TypeError
-pydantic_v2.dataclass --field-constraints stamp_items ["2020-01-01T00:00:00.1234567890123456789012+00:00"] raised TypeError
-pydantic_v2.dataclass --field-constraints stamp_map {"k": "2020-01-01T00:00:00Z"} raised TypeError
-pydantic_v2.dataclass --field-constraints stamp_map {"k": "2020-01-01T00:00:00.1234567890123456789012+00:00"} raised TypeError
+pydantic_v2.dataclass --field-constraints stamp_items ["2020-01-01T00:00:00Z"] accepted
+pydantic_v2.dataclass --field-constraints stamp_items ["2020-01-01T00:00:00.1234567890123456789012+00:00"] accepted
+pydantic_v2.dataclass --field-constraints stamp_map {"k": "2020-01-01T00:00:00Z"} accepted
+pydantic_v2.dataclass --field-constraints stamp_map {"k": "2020-01-01T00:00:00.1234567890123456789012+00:00"} accepted
 pydantic_v2.dataclass --field-constraints enum_items [1] accepted
 pydantic_v2.dataclass --field-constraints enum_items [2] accepted
 pydantic_v2.dataclass --field-constraints enum_items [3] accepted

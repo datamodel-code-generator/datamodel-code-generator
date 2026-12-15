@@ -26,7 +26,7 @@ from datamodel_code_generator._debug import snooper_to_methods
 from datamodel_code_generator._document_reader import as_mapping as _as_mapping
 from datamodel_code_generator._document_reader import discriminator_mapping_ref, string_key, string_keys
 from datamodel_code_generator._graph import reach
-from datamodel_code_generator._json_pointer import document_part
+from datamodel_code_generator._json_pointer import document_part, join_pointer
 from datamodel_code_generator._message_text import install_command
 from datamodel_code_generator._openapi_objects import OBJECT_MEMBERS as _OBJECT_MEMBERS
 from datamodel_code_generator._openapi_paths import (
@@ -36,14 +36,16 @@ from datamodel_code_generator._openapi_paths import (
     effective_parameters,
     holds_path_item,
     operation_responses,
+    path_item_operations,
     path_key_row,
     path_selected,
     rooted_path,
 )
 from datamodel_code_generator._records import record
 from datamodel_code_generator._runtime.model_codecs.parameters import parameter_key
-from datamodel_code_generator._shared_types import Error, SchemaParseError
+from datamodel_code_generator._shared_types import DanglingRefWarning, Error, SchemaParseError
 from datamodel_code_generator._source import YamlValue, is_swagger_2
+from datamodel_code_generator._url_redaction import redact_reference
 from datamodel_code_generator._user_keys import ClassScope, class_key
 from datamodel_code_generator.deprecations import warn_deprecated
 from datamodel_code_generator.enums import (
@@ -54,15 +56,17 @@ from datamodel_code_generator.enums import (
     VersionMode,
     _openapi_scopes_or_default,
 )
-from datamodel_code_generator.parser import _schema_documents, _schema_refs, _union_tags
+from datamodel_code_generator.parser import _rw_split, _schema_documents, _schema_refs, _union_tags
 from datamodel_code_generator.parser._api_reference import pointer_fragment as _pointer_fragment
 from datamodel_code_generator.parser._naming import composed_name
+from datamodel_code_generator.parser._pipeline import warn_at_parse_caller
 from datamodel_code_generator.parser._rw_split import update_field_refs_for_variant
 from datamodel_code_generator.parser._schema_dispatch import Default, DispatchTable, Row, SchemaSite
 from datamodel_code_generator.parser._schema_graph import keep_resolved_ref, validate_resolved_ref
 from datamodel_code_generator.parser._schema_object import _has_map_key_keywords, _located_model_schema
 from datamodel_code_generator.parser._schema_refs import read_ref_value as read_ref_value
 from datamodel_code_generator.parser._schema_refs import ref_file_document as ref_file_document
+from datamodel_code_generator.parser._usage_sides import Side, path_item_schema_roots, reached_sides
 from datamodel_code_generator.parser.base import Result, get_special_path
 from datamodel_code_generator.parser.jsonschema import (
     Discriminator,
@@ -100,7 +104,7 @@ from datamodel_code_generator.types import EmptyDataType as EmptyDataType
 from datamodel_code_generator.util import BaseModel, YamlStringKeywords
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Generator, Iterator, Sequence
+    from collections.abc import Callable, Generator, Iterable, Iterator, Mapping, Sequence
     from contextlib import AbstractContextManager
     from pathlib import Path
     from urllib.parse import ParseResult
@@ -113,6 +117,8 @@ if TYPE_CHECKING:
     from datamodel_code_generator.config import OpenAPIParserConfig
     from datamodel_code_generator.model import DataModel, DataModelFieldBase
     from datamodel_code_generator.parser._null_facts import NullMode
+    from datamodel_code_generator.parser._usage_sides import Follow
+    from datamodel_code_generator.parser.base import Source
     from datamodel_code_generator.parser.schema_version import OpenAPISchemaFeatures, SchemaKind
     from datamodel_code_generator.reference import SchemaLocation
 
@@ -893,6 +899,22 @@ class OpenAPIParser(JsonSchemaParser):
         self.resolve_ref(ref)
         return _with_subtype_ref(super().get_ref_data_type(ref), ref)
 
+    def _discriminator_union_refs(self, ref: str) -> tuple[list[str], bool]:
+        """Return the references of the union the discriminator schema at the key ``ref`` stands for, and their source.
+
+        The allOf subtypes linked to it come first; without them, the references its ``mapping`` names (the flag is
+        then True). A key that holds no discriminator has its allOf subtypes, or none. The union of
+        ``_get_discriminator_union_type`` and the usage-side walk of ``--open-enums responses`` both read them here.
+        """
+        subtypes = (
+            self._discriminator_subtypes.get(ref, [])
+            if not self._discriminator_scan.string_discriminators or ref in self._string_discriminators
+            else []
+        )
+        if subtypes or not (mapping := self._discriminator_schemas.get(ref, {}).get("mapping")):
+            return subtypes, False
+        return [*_union_tags.discriminator_mapping_refs(self, mapping).values()], True
+
     def _get_discriminator_union_type(self, ref: str) -> DataType | None:
         """Create a union type for discriminator subtypes if available.
 
@@ -901,19 +923,11 @@ class OpenAPIParser(JsonSchemaParser):
         where schemas don't use allOf inheritance but have explicit discriminator mappings.
         """
         current_document = self.model_resolver.current_document
-        subtypes = (
-            self._discriminator_subtypes.get(ref, [])
-            if not self._discriminator_scan.string_discriminators or ref in self._string_discriminators
-            else []
-        )
-        if not subtypes:
-            discriminator = self._discriminator_schemas[ref]
-            mapping = discriminator.get("mapping", {})
-            if mapping:
-                subtypes = [*_union_tags.discriminator_mapping_refs(self, mapping).values()]
-                if subtypes and document_part(ref) == current_document:
-                    return build_union(self.data_type, [self._get_discriminator_subtype_data_type(v) for v in subtypes])
-                subtypes = [keep_resolved_ref(v, self._ref_path(v)) for v in subtypes]
+        subtypes, mapped = self._discriminator_union_refs(ref)
+        if mapped:
+            if subtypes and document_part(ref) == current_document:
+                return build_union(self.data_type, [self._get_discriminator_subtype_data_type(v) for v in subtypes])
+            subtypes = [keep_resolved_ref(v, self._ref_path(v)) for v in subtypes]
         if not subtypes:
             return None
         data_types: list[DataType] = []
@@ -1566,8 +1580,9 @@ class OpenAPIParser(JsonSchemaParser):
     def parse_raw(self) -> None:
         """Parse OpenAPI specification including schemas, paths, and operations.
 
-        Operations resolve references outside schema parsing, so models specialized for a dynamic scope
-        there are parsed once every specification has been read.
+        Under ``--open-enums responses`` the sides the operations of the input specifications reach
+        (``_read_usage_sides``) are final before the first is parsed. Operations resolve references outside schema
+        parsing, so models specialized for a dynamic scope there are parsed once every specification has been read.
         """
         self._discriminator_documents.clear()
         self._discriminator_schemas.clear()
@@ -1576,6 +1591,8 @@ class OpenAPIParser(JsonSchemaParser):
         self._parameter_models.clear()
         with self._parsing_session(self._resolve_specification_targets):
             self._prepare_input_documents()
+            if self.open_enums == "responses":
+                self._usage_sides = self._read_usage_sides(self._prepared_input_specifications())
             for source, path_parts in _schema_documents.get_context_source_path_parts(self):
                 if self.validation:
                     if self.untrusted_input:
@@ -1616,15 +1633,166 @@ class OpenAPIParser(JsonSchemaParser):
                                 stacklevel=2,
                             )
 
-                specification = self._load_source_dict(source)
-                _schema_documents.cache_source_ref_body(self, source, specification)
-                self.raw_obj = specification
-                self.raw_obj = specification = _schema_documents.prepare_schema_resources(
-                    self, specification, path_parts
-                )
-                self._specification_documents.add(_schema_documents.schema_resource_document(self, path_parts))
+                specification = self._prepare_input_specification(source, self._load_source_dict(source), path_parts)
                 with self.openapi_self_context(specification):
                     self._parse_specification(specification, path_parts)
+
+    def _prepare_input_specification(
+        self, source: Source, specification: dict[str, YamlValue], path_parts: list[str]
+    ) -> dict[str, YamlValue]:
+        """Return a loaded input specification prepared (L0) as its parse reads it, its body kept for references."""
+        _schema_documents.cache_source_ref_body(self, source, specification)
+        self.raw_obj = specification
+        self.raw_obj = specification = _schema_documents.prepare_schema_resources(self, specification, path_parts)
+        self._specification_documents.add(_schema_documents.schema_resource_document(self, path_parts))
+        return specification
+
+    def _prepared_input_specifications(self) -> Iterator[dict[str, YamlValue]]:
+        """Yield each input specification the run has prepared when the first is parsed, in its context.
+
+        Those of a directory or list input are the documents ``_prepare_input_documents`` read, every one of them (it
+        refuses an input that is no mapping), which ``--open-enums responses`` requires there
+        (--read-refs-in-their-resources). A single input is read and prepared
+        here as its parse prepares it, and its parse is handed the same dictionary (``_input_documents``).
+        """
+        for source, path_parts in _schema_documents.get_context_source_path_parts(self):
+            document = source.path.as_posix()
+            if not self.model_resolver.after_load_files:
+                self._input_documents[document] = raw = self._load_source_dict(source)
+                specification = self._prepare_input_specification(source, raw, path_parts)
+            else:
+                self.raw_obj = raw = self._input_documents[document]
+                specification = _schema_documents.prepare_schema_resources(self, raw, path_parts)
+            with self.openapi_self_context(specification):
+                yield specification
+
+    def _read_usage_sides(
+        self, specifications: Iterable[dict[str, YamlValue]]
+    ) -> dict[SchemaLocation, frozenset[Side]]:
+        """Return the sides of the operations of every input specification that reach each schema (``_usage_sides``).
+
+        ``specifications`` yields each input specification in its context. One walk from the roots of all of them
+        (``_usage_side_roots``) follows what a model types (``typed_children_of_key``) and the members of the union a
+        discriminator stands for (``_discriminator_union_refs``: its allOf subtypes, else its mapping), also into the
+        schemas of another document. A root on the request side that has no key, below a reference the walk cannot read
+        (``_usage_side_target``), leaves every side unknown: no schema is then reached from responses only. So does a
+        schema on the request side that the walk cannot read, or whose children it cannot read (a reference in it names
+        no schema, which only a parse that reads the schema refuses); each such schema warns once.
+        """
+        roots: list[tuple[str, Side]] = []
+        unknown: set[Side] = set()
+        unread: set[str] = set()
+        follow = partial(self._usage_side_target, unread)
+        for specification in specifications:
+            self._collect_discriminator_document(specification)
+            for key, side in self._usage_side_roots(specification, follow):
+                if key is None:
+                    unknown.add(side)
+                else:
+                    roots.append((key, side))
+        if "request" in unknown:
+            return {}
+
+        unread_schemas: set[str] = set()
+        locations: dict[str, SchemaLocation | None] = {}
+
+        def children(key: str) -> Iterator[str]:
+            subtypes, mapped = self._discriminator_union_refs(key)
+            yield from (self._ref_path(subtype) for subtype in subtypes) if mapped else subtypes
+            found: list[str] = []
+            try:
+                schema = self._load_inherited_schema_object(key)
+                locations[key] = schema.schema_location
+                for child in _rw_split.typed_children_of_key(self, schema, key):
+                    if (reference := child.reference) is None:
+                        continue
+                    if child.position == "key":
+                        found.append(reference)
+                    elif child.position == "ref" and (nested := self._resolve_rw_model_reference(reference, key)):
+                        found.append(nested)
+            except (Error, OSError) as error:
+                self._warn_unread_usage_side(unread, "schema", key, error)
+                unread_schemas.add(key)
+            yield from found
+
+        reached = reached_sides(roots, children)
+        if any("request" in reached[key] for key in unread_schemas):
+            return {}
+        sides: dict[SchemaLocation, frozenset[Side]] = {}
+        for key, found_sides in reached.items():
+            if (location := locations.get(key)) is not None:
+                sides[location] = sides.get(location, frozenset()) | found_sides
+        return sides
+
+    def _usage_side_roots(
+        self, specification: dict[str, YamlValue], follow: Follow
+    ) -> Iterator[tuple[str | None, Side]]:
+        """Yield the key of each schema the operations of an input specification send or receive, with its side.
+
+        The operations are those of the path items of ``paths`` that the paths scope reads (``holds_path_item``, which
+        skips an ``x-`` key under ``--skip-path-extension-keys``) and ``--openapi-include-paths`` selects, and those of
+        ``webhooks``; the parameters of every path (``PATHS_PARAMETERS``, which the paths scope gives each operation)
+        are the request side. A reference to something other than a schema is read where ``follow`` finds it; a root
+        below one it cannot read has no key (None). The key of a schema is its own site, also where it is a ``$ref``:
+        the walk reads the keywords beside the reference as the parse reads them.
+        """
+        paths = _as_mapping(specification.get("paths"))
+        items: list[tuple[tuple[str, ...], object, bool]] = []
+        if isinstance(parameters := paths.get(PATHS_PARAMETERS), list):
+            items.append((("paths",), {PATHS_PARAMETERS: parameters}, False))
+        row = path_key_row(skip_extension_keys=self.skip_path_extension_keys)
+        items.extend(
+            (("paths", name), item, False)
+            for name, item in paths.items()
+            if holds_path_item(name, item, row) and self._matches_path_pattern(name)
+        )
+        items.extend(
+            (("webhooks", name), item, True) for name, item in _as_mapping(specification.get("webhooks")).items()
+        )
+        for tokens, item, flipped in items:
+            yield from path_item_schema_roots(
+                item,
+                self._ref_path(f"#{join_pointer(tokens)}"),
+                flipped=flipped,
+                follow=follow,
+                operations=self._path_item_operations,
+            )
+
+    def _usage_side_target(self, unread: set[str], ref: str, role: str) -> tuple[str, object] | None:
+        """Return the key and the object of a role that a ``$ref`` of an operation's objects names, read as parsed.
+
+        The reference is read in the document that holds it, also where that is another document of the input. One
+        that cannot be read is None, which the walk of ``--open-enums responses`` takes as unknown; the run warns once
+        for each such reference (``unread``).
+        """
+        try:
+            return self._ref_path(ref), self.get_ref_model(ref, role)
+        except (Error, OSError) as error:
+            self._warn_unread_usage_side(unread, role, ref, error)
+            return None
+
+    @staticmethod
+    def _warn_unread_usage_side(unread: set[str], role: str, ref: str, error: Exception) -> None:
+        """Warn once (``unread``) that the walk of ``--open-enums responses`` cannot read the object of a reference."""
+        if ref not in unread:
+            unread.add(ref)
+            warn_at_parse_caller(
+                f"--open-enums responses cannot read the {role} {stable_repr(redact_reference(ref))} ({error}). "
+                "The enums it may reach stay closed; where a request may send it, every enum does.",
+                DanglingRefWarning,
+            )
+
+    def _path_item_operations(self, item: Mapping[str, object], at: str) -> Iterator[tuple[tuple[str, ...], object]]:
+        """Return the tokens and the operation of each field of the path item at the key ``at`` that holds one.
+
+        They are read as the API walk reads them (``path_item_operations``): ``query`` and ``additionalOperations``
+        from OpenAPI 3.2.
+        """
+        return path_item_operations(
+            item,
+            openapi_32=self._features_at(self._raw_location(item)).media_item_schema,
+            invalid=lambda message, tokens: SchemaParseError(message, path=[f"{at}{join_pointer(tokens)}"]),
+        )
 
     def _resolve_specification_targets(self) -> None:
         """Parse what the specifications leave: the models specialized for a dynamic scope, then the reserved targets.

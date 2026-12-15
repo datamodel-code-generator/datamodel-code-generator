@@ -1,0 +1,10 @@
+exit: 1
+tests/first.py:1: floor-syntax: Lazy imports require Python 3.15 (oldest supported: 3.14)
+tests/group.py:2: floor-syntax: Lazy imports require Python 3.15 (oldest supported: 3.14)
+tests/last.py:2: floor-syntax: Lazy imports require Python 3.15 (oldest supported: 3.14)
+tests/nested.py:2: floor-syntax: Lazy imports require Python 3.15 (oldest supported: 3.14)
+tests/plain.py:1: floor-syntax: Lazy imports require Python 3.15 (oldest supported: 3.14)
+tests/relative.py:1: floor-syntax: Lazy imports require Python 3.15 (oldest supported: 3.14)
+
+rule counts:
+  floor-syntax: 6 (absolute); fix: store the file as `<name>.py.txt` and copy it where a test reads it on a Python that parses it, or write it in the oldest supported grammar

@@ -7,6 +7,7 @@ import json
 import warnings
 from contextlib import nullcontext
 from datetime import datetime, timezone
+from functools import partial
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -387,6 +388,61 @@ def test_main_xmlschema_temporal_default_moves_to_parentheses_when_its_head_over
         expected_attribute_path=("aVeryLongEventTimestampFieldName",),
         expected_attribute_value=datetime(2026, 6, 4, 12, 34, 56, tzinfo=timezone.utc),
     )
+
+
+@pytest.mark.parametrize(
+    ("output_model_type", "extra_args"),
+    [
+        pytest.param("dataclasses.dataclass", [], id="dataclass"),
+        pytest.param("msgspec.Struct", [], id="msgspec"),
+        pytest.param("pydantic_v2.BaseModel", [], id="pydantic"),
+        pytest.param(
+            "pydantic_v2.BaseModel",
+            ["--type-overrides", '{"Stop.day": "builtins.str", "Stop.opens": "str | None"}'],
+            id="pydantic-str-overrides",
+        ),
+        pytest.param("pydantic_v2.BaseModel", ["--type-mappings", "string+date=string"], id="pydantic-date-mapping"),
+        pytest.param(
+            "pydantic_v2.BaseModel",
+            ["--type-mappings", "string+date=string", "--strict-types", "str"],
+            id="pydantic-strict-date-mapping",
+        ),
+    ],
+)
+def test_main_xmlschema_converted_defaults_take_the_type_of_their_field(
+    output_file: Path, output_model_type: str, extra_args: list[str]
+) -> None:
+    """Write a date, time, dateTime or dayTimeDuration default in the type its field is written as (#7809).
+
+    A field written as ``str`` (dataclass and msgspec output, a ``str`` type override, a type mapping to ``string``,
+    also as ``StrictStr`` under ``--strict-types str``), also as a member of a union without the logical type or as the
+    items of a list, takes the default's text; a field
+    with a member of the logical type keeps the object (``time | str``). A member that is a type alias reads as the
+    type it holds (msgspec ``str | DayCount``). An absent field reads the default, a field the payload sets reads the
+    payload.
+    """
+    run_main_and_assert(
+        input_path=XML_SCHEMA_DATA_PATH / "temporal_default_types.xsd",
+        output_path=output_file,
+        input_file_type="xmlschema",
+        extra_args=[
+            *BACKEND_GOLDEN_TARGET_ARGS,
+            "--formatters",
+            "builtin",
+            "--output-model-type",
+            output_model_type,
+            *extra_args,
+        ],
+        force_exec_validation=True,
+    )
+    with _generated_model(output_file, "generated_xmlschema_temporal_default_types", "Stop") as model:
+        read = (
+            partial(msgspec.json.decode, type=model)
+            if output_model_type == "msgspec.Struct"
+            else _model_json_validator(model)
+        )
+        parsed = [read(payload) for payload in ("{}", '{"day": "2022-02-01", "days": ["2022-02-01"]}')]
+    assert_output("".join(f"{value!r}\n" for value in parsed))
 
 
 def test_main_xmlschema_single_root_same_name(output_file: Path) -> None:

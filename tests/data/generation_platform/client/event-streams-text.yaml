@@ -1,0 +1,60 @@
+openapi: 3.1.0
+info:
+  title: Event streams without item schemas
+  version: 1.0.0
+servers:
+  - url: https://api.example.com
+paths:
+  /chat:
+    get:
+      operationId: streamChat
+      parameters:
+        - {name: topic, in: query, schema: {type: string}}
+      responses:
+        '200':
+          description: Chat chunks as server-sent events whose data is text.
+          content:
+            text/event-stream:
+              schema: {type: string}
+  /feed:
+    get:
+      operationId: watchFeed
+      responses:
+        '200':
+          description: An event feed that does not end.
+          content:
+            text/event-stream:
+              schema: {}
+  /bare:
+    get:
+      operationId: tailBare
+      responses:
+        '200':
+          description: Events without a schema.
+          content:
+            text/event-stream: {}
+  /chunks:
+    get:
+      operationId: streamChunks
+      responses:
+        '200':
+          description: Events whose whole body the schema names an object.
+          content:
+            text/event-stream:
+              schema: {$ref: '#/components/schemas/ChatChunk'}
+  /declared:
+    get:
+      operationId: watchDeclared
+      responses:
+        '200':
+          description: Events a declared helper decodes.
+          content:
+            text/event-stream:
+              schema: {type: string}
+components:
+  schemas:
+    ChatChunk:
+      type: object
+      required: [text]
+      properties:
+        text: {type: string}

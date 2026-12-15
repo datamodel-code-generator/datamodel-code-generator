@@ -1,0 +1,291 @@
+# The changes of 0.112.0, moved from docs/data/migration/unreleased/ when the release was stamped.
+
+[[change]]
+id = "base-field-named-like-quoted-alias-name-in-another-module"
+category = "experimental"
+title = "A base in another module whose field a quoted alias names keeps the output of 0.111.0"
+summary = "Pydantic dataclass output for `--target-pydantic-version 2` where a class of one module has a base of another module with a field named like a model that a quoted alias names. The output, with and without `--untrusted-input`, is the same as in 0.111.0: the field keeps its name, and the alias is not renamed or moved. Pydantic 2.1 and later do not resolve the quoted name in the namespace of a base of another module."
+refs = ["#7958", "#8005"]
+decision = ["#7958", "#8005"]
+kind = "experimental"
+action = "review"
+source = "release-note"
+affects = { experimental = ["cli-option.untrusted-input"] }
+
+[[change]]
+id = "cast-type-names-unquoted"
+category = "output-text"
+kind = "output-text"
+action = "none"
+source = "release-note"
+title = "A default cast to its field's type names the models in the cast's string unquoted"
+summary = "A default written as `cast('<type>', value)` (--use-annotated with a model default) wrote the field's hint inside the string as the annotation writes it, so under --disable-future-imports a forward reference was quoted again inside it, `cast('Optional[\"Node\"]', {})`, which a strict type checker rejects as no type. The string now holds the hint with its names unquoted, `cast('Optional[Node]', {})`. cast returns its value unchanged, so the model, its fields, defaults and JSON schema are the same."
+refs = ["#8019", "#8040"]
+
+[[change]]
+id = "client-allof-discriminated-unions"
+category = "experimental"
+title = "A generated client tells apart the variants an allOf distributes over a discriminated union"
+summary = "A dataclass or TypedDict client stopped with 'needs a declared discriminator' where a body, a field, an item or a parameter named a schema written as allOf over one discriminated oneOf or anyOf, such as the OpenAPI 3.0 nullable reference allOf: [$ref] with nullable: true. Each variant now takes the tag of the branch of that union it is built from, so the client is generated and decodes each variant. An allOf over two discriminated unions still stops. Models and clients that generated before do not change."
+refs = ["#8021"]
+kind = "experimental"
+action = "none"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-client"] }
+
+[[change]]
+id = "client-allof-union-spellings"
+category = "experimental"
+title = "A generated client is made for an allOf that holds a discriminated union in a nested member, an alias or another allOf"
+summary = "A dataclass or TypedDict client stopped with 'needs a declared discriminator' where the union of a nullable allOf sat in a nested allOf member, behind an alias under intersect_combined_schema_keywords, or in a schema that is itself an allOf. The client is now generated and decodes each variant by the tag of the union. Pydantic output and the models of every backend do not change."
+refs = ["#8067"]
+kind = "experimental"
+action = "none"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-client"] }
+
+[[change]]
+id = "client-nullable-discriminated-unions"
+category = "experimental"
+title = "A generated client tells apart the models of a discriminated union beside null"
+summary = "A dataclass or TypedDict client stopped with 'needs a declared discriminator' where a request or response body, a field, an item or a parameter held a discriminated oneOf beside null, a string or another union, such as anyOf of a $ref and null under --collapse-root-models, or an inline discriminated oneOf in an anyOf with null. Each model now keeps the discriminator of the union it comes from, so the client is generated and decodes each variant. Models and clients that generated before do not change."
+refs = ["#7837"]
+kind = "experimental"
+action = "none"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-client"] }
+
+[[change]]
+id = "constraint-keywords-a-field-type-cannot-take"
+category = "default-fix"
+title = "A field leaves out the keywords that raise TypeError on the values its type admits"
+summary = "Valid payloads no longer raise TypeError where a field wrote a keyword its type cannot check: a length, bound or pattern keyword beside a nullable union written as a type alias (`anyOf: [string, null]` with `maxLength` under `--use-type-alias` or Pydantic dataclass output), a keyword the warning already said an array item or map value of a `$ref` to a type without it leaves out (`items: {allOf: [{$ref: Stamp}], maxLength: 40}` with a date-time Stamp; at `--target-pydantic-version 2` an item alias that names another alias keeps it, see `item-alias-keyword-at-target-2-restored`), a keyword beside an `x-python-type` `Literal` that holds None and whose other values all meet it (now written into the same call's `json_schema_extra`, see `literal-holding-none-keeps-its-call`), and a keyword a union member already writes in place under `--collapse-constrained-root-models-as-annotated` where another member's values cannot take it (an integer, an object, a root model or an enum of integers). Class names, field names, bases and the values valid payloads parse to are the same."
+refs = ["#7991", "#7919", "#7920", "#7922"]
+decision = ["#7991"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+
+[[change]]
+id = "dataclass-defaults-building-themselves-again"
+category = "default-fix"
+title = "Dataclass defaults that build their own model again no longer recurse"
+summary = "A dataclass whose init=False field has an object default that builds the model again, directly or through other models, raised RecursionError when constructed. Such a default is now written as its JSON value, the same as an init=True field's default on a cycle. Every field on the cycle is written so, an init=True field on the cycle included, which only changes in modules where constructing the model never ended on 0.111.0. A default whose call sets the field that would close the cycle still builds the model."
+refs = ["#7836"]
+decision = ["#7836"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+affects = { output_model_types = ["dataclasses.dataclass"], options = ["--field-extra-keys"] }
+
+[[change]]
+id = "defaults-building-their-own-model-api"
+category = "api"
+title = "A store call that keeps a default whose building never ends as its JSON value, and the field method that tells it"
+summary = "GenerationStore.withdraw_default_build (with the GraphBuilder method of the same name) keeps a field's default as its JSON value where building the models it holds never ends: Pydantic no longer validates the default and msgspec no longer converts it. DataModelFieldBase.runtime_build returns how the runtime builds the models of a field's default when a call leaves the field out (a `_RuntimeBuild`), or None; the Pydantic v2 and msgspec fields override it. Nothing is removed or changed."
+refs = ["#7836", "#8019"]
+decision = ["#8019"]
+kind = "python-api"
+action = "review"
+source = "release-note"
+affects = { python_api = ["datamodel_code_generator.parser.generation.GenerationStore", "datamodel_code_generator.parser.generation.GraphBuilder", "datamodel_code_generator.model.base.DataModelFieldBase", "datamodel_code_generator.model.pydantic_v2.base_model.DataModelField", "datamodel_code_generator.model.msgspec.DataModelField"] }
+
+[[change]]
+id = "defaults-building-their-own-model"
+category = "default-fix"
+title = "Pydantic and msgspec defaults that build their own model again no longer recurse"
+summary = "A field whose object, list or mapping default builds its own model again, directly, through other models or through a model of another module, made the model impossible to create without the field: Pydantic validated the default (`validate_default=True`) and msgspec converted it (`convert(...)`) each time, which never ended (ValidationError or RecursionError on every release). Such a default is now kept as its JSON value, as the dataclass backend already writes it, cast to the field's type as --use-annotated already wrote a validated default, with the names in the cast's string unquoted, so the module type-checks as before (ty's disjoint-cast rule, off by default, reports the cast of a dict to a model type, as it does for the --use-annotated cast of 0.111.0): BaseModel writes `child: Node | None = cast('Node | None', {'name': 'leaf'})`, a Pydantic dataclass `Field(default_factory=lambda: cast('Node | None', {...}))` and msgspec `field(default_factory=lambda: cast('Node | UnsetType', {...}))`. Only fields on such a cycle change, and only in modules where creating the model without them never ended; a default that builds another model once keeps being built. The unset field holds the dict where its annotation names the model, and a Pydantic dump of it warns PydanticSerializationUnexpectedValue and writes the dict. Class names, field names, bases, required-ness, constructor parameters, JSON schemas and the values valid payloads that set the field parse to are the same."
+refs = ["#8019", "#8040"]
+decision = ["#8019"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+affects = { output_model_types = ["pydantic_v2.BaseModel", "pydantic_v2.dataclass", "msgspec.Struct"] }
+
+[[change]]
+id = "described-alias-of-another-module-written-whole"
+category = "default-fix"
+title = "A described alias of another module is written whole where its name would not resolve"
+summary = "An alias of a model with a description is written `EventRef: TypeAlias = Annotated[\"Event\", Field(..., description=...)]` (msgspec: `Meta(description=...)`) where its module defines the model after it. A hint of another module that named it, `last: a.EventRef | None`, resolved the quoted name in its own module and class, where no `Event` is or a field of that name was found first: the Pydantic dataclass did not build, and the msgspec struct did not decode. An alias with a title or other metadata, `ParameterisedIncrement: TypeAlias = Annotated[\"Schema\", Meta(title=...)]`, is the same: a crash fix, as the output did not build. Such a hint now writes the alias's whole value with the names unquoted, `Annotated[a.Event, Field(..., description=...)] | None`, as it already did for an alias without a description, also through a list alias and a nullable alias (`Optional[Annotated[a.Event, Meta(...)]]`), and a Pydantic dataclass under `--use-annotated` imports the `Annotated` it writes where the field takes a default. The description and the other `Field()` or `Meta()` arguments stay, so the JSON Schema of the model is the one the alias gives. Class names, field names, required-ness and the values of valid data stay the same."
+refs = ["#7958"]
+decision = ["#7958"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+
+[[change]]
+id = "detected-xml-schema-formatters"
+category = "notice"
+title = "Detected XML Schema files that now resolve their dependencies can reach the formatter warning"
+summary = "When a local include, import, redefine or override previously stopped generation, the CLI never reached formatting. Successful runs now reach the existing formatter FutureWarning: the notice that the default formatters will change, or the notice that Black and isort will become optional extras when those formatters are selected. Runs that already succeeded keep the same warnings."
+refs = ["#8006", "#7890"]
+kind = "warning"
+action = "warn"
+source = "release-note"
+
+[[change]]
+id = "detected-xml-schema-locations"
+category = "crash-fix"
+title = "Detected XML Schema files resolve local dependencies beside the input"
+summary = "When the input type was inferred from a local XML Schema file, an include, import, redefine or override beside the file could be rejected as outside the input directory. For such a location the generator now tries the directory of the detected file, subject to the same boundary and `--untrusted-input` checks. A location that already resolved inside the input directory keeps its meaning."
+refs = ["#8006", "#7890"]
+kind = "default-output"
+action = "none"
+source = "release-note"
+affects = { input_file_types = ["xmlschema"] }
+
+[[change]]
+id = "dynamic-models-generic-specializations"
+category = "default-fix"
+title = "Dynamic models return a generic specialization only where the generated code names it"
+summary = "generate_dynamic_models() and generate_dynamic_module() returned every class whose module was the generated one. Pydantic binds a module-level specialization such as Foo[int] or RootModel[str] under that name in the module that creates it, and gives it that module or the origin's depending on its version, so the result held entries such as 'Foo[int]' on some Pydantic releases and not on others, and missed an assignment such as IntFoo = Foo[int] when Pydantic gave it the origin's module. A specialization of a Pydantic model is now returned exactly when the generated code assigns it to a name, whatever its module. The generated code and the CLI output are unchanged."
+refs = ["#7974"]
+decision = ["#7974"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+affects = { python_api = ["datamodel_code_generator.generate_dynamic_models", "datamodel_code_generator.generate_dynamic_module"] }
+
+[[change]]
+id = "dynamic-models-resolve-names-in-own-module"
+category = "default-fix"
+title = "Dynamic models of split output resolve their forward references in their own module"
+summary = "generate_dynamic_models() and generate_dynamic_module() rebuilt the models of split output (module_split_mode, or an OpenAPI document with dotted schema names) from one namespace merged from every module, keyed by class name. With Pydantic 2.11 and later, a model left incomplete in its module (a reference cycle across modules, written to _internal.py) got a same-named class of another module for its forward reference, so customers.Customer.lastOrder took shipping.Order and refused a valid payload; when another module defined a class with the model's own name, the model was not rebuilt at all and raised PydanticUserError on its first validation. Each model is now rebuilt against its own module's globals, as when the package generate() writes is imported. The generated code and the CLI output are unchanged; payloads the wrong class accepted can now be refused."
+refs = ["#7947"]
+decision = ["#7947"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+affects = { python_api = ["datamodel_code_generator.generate_dynamic_models", "datamodel_code_generator.generate_dynamic_module"] }
+
+[[change]]
+id = "field-alias-whole-value-method"
+category = "api"
+title = "Field method that gives the whole value written in place of an alias of another module"
+summary = "DataModelFieldBase.alias_whole_value returns the whole `Annotated[...]` value that the type alias of a field writes in place of an alias of another module, or None; the Pydantic and msgspec fields override it. Nothing is removed or changed."
+refs = ["#7958"]
+decision = ["#7958"]
+source = "release-note"
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.model.base.DataModelFieldBase", "datamodel_code_generator.model.pydantic_base.DataModelField", "datamodel_code_generator.model.msgspec.DataModelField"] }
+
+[[change]]
+id = "field-named-like-quoted-alias-name"
+category = "default-fix"
+title = "An alias a class reads by a quoted name is written after the class it names"
+summary = "Pydantic dataclass output for `--target-pydantic-version 2` writes an alias of a model as `EventRef: TypeAlias = Annotated[\"Event\", Field(...)]` where the module defines the model after the alias (the model names the alias back, or reaches the root alias `Model: TypeAlias = \"Log\"` through `$ref: \"#\"`). Pydantic resolves the quoted name in the class whose field names the alias, so a field of that class named like it (`Event`, with a default) was found first: the class did not build, or read every valid value of the aliased field as the default. The alias is now written after the class it names, so the quoted name is no longer read by a class that has a field of that name: the field is not renamed, and its name, alias, required-ness and default stay the same. This holds through a list of the alias, a chain of aliases, aliases that name each other, the root alias, a class's own name and a field of a base, and under `--field-type-collision-strategy rename-type`. The moved alias loses its quotes where it no longer needs them (`EventRef: TypeAlias = Annotated[Event, Field(...)]`) and is written as `X | None` where a quoted name before made it `Optional[X]`; the module attribute of the class name holds the class. On Pydantic 2.10 and later the standalone JSON schema of a class that was an alias no longer carries a top-level `description` that came from the alias's field annotation. A field that named a dataclass the alias reaches (`last: Event | None`) accepts an `Event` object where it only accepted `None`, and the error of an invalid value is `dataclass_type` instead of `none_required`. With `--untrusted-input` the output of a base in another module is the same as in 0.111.0."
+refs = ["#7958", "#8005"]
+decision = ["#7958", "#8005"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+
+[[change]]
+id = "fix-alias-read-field-names"
+category = "default-fix"
+title = "Pins for aliases a class reads by a quoted name in more shapes"
+summary = "Chains of aliases, aliases that name each other, a list of the root alias and a field of a base that Pydantic keeps as an attribute: the alias is written after the class it names, as for the shapes of the record it extends. The base of another module is read only with `--untrusted-input`: without it the output is the same as 0.111.0, with it the alias moves like one of the module's own base."
+refs = ["#8005", "#8012"]
+decision = ["#8005"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+
+[[change]]
+id = "item-alias-keyword-at-target-2-restored"
+category = "default-fix"
+title = "At --target-pydantic-version 2 an array item alias beside a $ref to another alias keeps its keyword as in 0.111.0"
+summary = "With `--use-type-alias` and `--target-pydantic-version 2`, the alias of an array item that adds a keyword beside `allOf: [$ref]` to another alias is written as in 0.111.0 again (`StampModel = TypeAliasType(\"StampModel\", Annotated[Stamp, Field(..., max_length=40)])`, or the same `type` statement under `--target-python-version 3.12`), so the module imports on Pydantic 2.8 and 2.9 again: Pydantic before 2.10 builds an alias of another alias only through the validator such a keyword wraps around it. This covers the two cases that leave the keyword out at other targets: a type that takes no such keyword, like a date-time (`constraint-keywords-a-field-type-cannot-take`), and a type that admits null, like a nullable URL (`url-alias-site-keywords-restored`). As in 0.111.0, on Pydantic 2.8 and 2.9 a non-empty list of such items still raises `TypeError`, as in 0.111.0. The warnings stay as they were, and no output changes at an unset target or at 2.10 and newer."
+refs = ["#8059", "#7991", "#8034"]
+decision = ["#8059"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+
+[[change]]
+id = "literal-holding-none-keeps-its-call"
+category = "default-fix"
+title = "A Literal holding None keeps its Field call and moves the keywords its other values meet into json_schema_extra"
+summary = "A field typed as an `x-python-type` `Literal` that holds None (`Literal['new', 'done', None]` beside `maxLength`, `Literal[1, 2, None]` beside `minimum`) wrote the keywords every other value meets as checks, which Pydantic runs on None too and raised TypeError on every version (#7922). The field now keeps its `Field(...)` call and writes those keywords into `json_schema_extra` under the key Pydantic exported them as (`maxLength`, `minLength`, `ge`, `gt`, `le`, `lt`, `multiple_of`), so None validates while the field keeps its place in a dataclass constructor, its constructor parameters (order, kinds, defaults), its required-ness and its JSON schema, also on a type alias of such a `Literal`. On BaseModel the annotated-types metadata (`MaxLen`, `Ge`, ...) leaves `FieldInfo.metadata` and the annotation `inspect.signature` shows. A field whose hint already writes None around the `Literal` (an optional field), a keyword some value fails, and a field that keeps a `pattern` keep the released form. Class names, field names, bases and the values valid payloads parse to are the same."
+refs = ["#8004", "#7922", "#7991"]
+decision = ["#8004"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+
+[[change]]
+id = "msgspec-standard-library-classes"
+category = "default-fix"
+title = "msgspec output leaves out the Meta keywords msgspec refuses on a standard-library class"
+summary = "msgspec Structs whose field wrote `Annotated[<class>, Meta(...)]` on a standard-library class that msgspec's type table does not list (`Fraction` by `x-python-type` beside `maximum` or `minimum`, also as a type alias, `Logger` beside `minLength`, `HTTPStatus` by `customTypePath` beside `maximum`) raised TypeError when a decoder was built, so every decode failed. The field is now written as the class alone, with the warning a known class already gets. The keyword is left out only where the field writes `msgspec.Meta`, not in the type manager every output shares, so field constraints, root-model collapsing (a type alias such as `Limit` stays named under the standard preset) and the written names are the same as before. `int`, `typing.Text` and a user's NewType or alias keep their keywords, which msgspec checks. Class names, field names, bases and the values valid payloads parse to are the same."
+refs = ["#8000", "#7870", "#7860"]
+decision = ["#8000"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+
+[[change]]
+id = "msgspec-union-beside-any"
+category = "notice"
+title = "msgspec output warns about a union that also holds Any only where msgspec refuses it"
+summary = "msgspec reads the members of a union in written order and decodes the union as `Any` from `typing.Any` on: of the members before it, it refuses only a second class it has no decoder for, a second `dict`, a second array type (`list`, `set`, `tuple`) and a second Enum of str or of int values. The generator no longer warns about the other unions that also hold `Any` (an `anyOf` with `{}` or `true`, or an `x-python-type` annotation with `typing.Any`): two str-like members such as `UUID | str | Any`, a `dict` beside a Struct, Struct types that are not tagged, an Enum beside `str` or `int`, a class msgspec has no decoder for beside other members (`IPv4Address | Any`, `Path | int | Any`), and every member written after `Any`. `Path | IPv4Address | Any`, two maps, two arrays and two Enums of one kind before `Any` keep their warning. The output is unchanged."
+refs = ["#8000", "#7993"]
+kind = "warning"
+action = "none"
+source = "release-note"
+
+[[change]]
+id = "msgspec-union-of-class-without-decoder"
+category = "notice"
+title = "msgspec output warns about a union msgspec refuses for a standard-library class it has no decoder for"
+summary = "msgspec holds a class it has no decoder for (`Path`, the `ipaddress` classes, `OrderedDict` and the other `collections` classes, `re.Pattern`) in a union only beside None, and refuses any other such union when a decoder is built. The generator now warns about it: `Path | int`, `Path | IPv4Address`, `Path` beside a Struct, in a list, through a type alias, `IPv4Address | IPv6Address` under `--use-standard-primitive-types`, and an `x-python-type` union annotation such as `pathlib.Path | int`; the annotation `str | datetime.datetime` gets the str-like union warning that the same union written in the schema gets. Only classes the generator knows count: unions of `Fraction`, `Logger` or a user's class stay unwarned, as a NewType or alias of a type msgspec decodes is a user class too. The warnings where a `Meta` keyword is left out on a standard-library class are listed here too. The output is unchanged."
+refs = ["#8000", "#7860", "#7870"]
+kind = "warning"
+action = "warn"
+source = "release-note"
+
+[[change]]
+id = "open-enums-responses-api"
+category = "api"
+title = "OpenEnums.Responses for --open-enums responses"
+summary = "The OpenEnums enum of the Python API has the member Responses, the value responses of --open-enums."
+refs = ["#7955"]
+decision = ["#7955"]
+kind = "python-api"
+action = "review"
+affects = { python_api = ["datamodel_code_generator.OpenEnums"] }
+source = "release-note"
+
+[[change]]
+id = "pattern-beside-binary-union-restored"
+category = "default-fix"
+title = "A pattern beside a union of a binary string and another type is written as in 0.111.0"
+summary = "A `pattern` beside an `anyOf` or `oneOf` of a `format: binary` string and an integer, an object, an array or a string stays on the bytes member that checks it (`root: bytes = Field(..., pattern='^a+$')`) and is no longer written again on the field that holds the union, where it raised TypeError on the other members' valid values; the output equals 0.111.0's. A string member written in place with `StringConstraints` takes the keywords `constr` takes, so a keyword beside a union whose members all hold strings stays on the field as in 0.111.0. A keyword beside a union that also holds a null, held by an optional field, stays beside the union as in 0.111.0 (`blob: Blob | None = None` with `Blob = Annotated[Blob1 | Blob2, Field(..., pattern='^a+$')]`): no None reaches it there, so the member of None no longer drops it, which let a binary string that broke the pattern through below Pydantic 2.14 and dropped a `maxLength` or `pattern` beside a `minLength` string and another string member under `--use-annotated`. Where a None reaches the keyword (a required field, a list item, a map value), it stays dropped and raises no TypeError. Where the union becomes a root model of the binary member, the warning that Pydantic does not take the pattern on it is no longer printed, as in 0.111.0: the root model writes it. Pydantic checks a pattern on bytes from 2.14 on, as before. Class names, field names, bases and the values valid payloads parse to are the same."
+refs = ["#8037", "#7991"]
+decision = ["#8037"]
+kind = "default-output"
+action = "review"
+source = "release-note"
+
+[[change]]
+id = "server-form-data-media-type-case"
+category = "experimental"
+title = "A generated server reads a multipart/form-data body whose media type is written in capitals"
+summary = "Media types compare without case. The generated FastAPI server read the parts of a form-data body only when its Content-Type spelled multipart/form-data in lower case; a body sent as Multipart/Form-Data got a 422 for its missing members. It now reads the parts, as python-multipart 0.0.34 and later already did."
+refs = ["#7974"]
+kind = "experimental"
+action = "none"
+source = "release-note"
+affects = { experimental = ["cli-option.generate-server"] }
+
+[[change]]
+id = "url-alias-site-keywords-restored"
+category = "default-fix"
+title = "A keyword beside a reference to a URL alias is written as in 0.111.0, and the AnyUrl warning names the real reason"
+summary = "A `maxLength` or `minLength` beside `allOf: [$ref]` to a `format: uri` type is written again on the array item, map value, nullable item or `$defs` array item that caps it (`LinkModel = TypeAliasType(\"LinkModel\", Annotated[Link, Field(..., max_length=30)])` under `--field-constraints --use-type-alias`), so a too-long URL is rejected again; the output equals 0.111.0's. Beside a reference to a URL type that admits null (`type: [string, null]`, directly or through an alias of it) the keyword stays left out, with the warning, as 0.111.0's form raised `TypeError` on a null value; at `--target-pydantic-version 2` an item alias written with `--use-type-alias` keeps it, see `item-alias-keyword-at-target-2-restored`. The warning such an item printed, that Pydantic does not take the keyword on the URL type, is gone, as the keyword is written; the warning of a field that holds `AnyUrl` outside a container no longer adds that Pydantic does not take `max_length` or `min_length` on `AnyUrl`, which it does, and says only that the field is written without them. A property beside such a reference keeps 0.111.0's output and warning; `--keep-string-keywords-beside-formats` writes the keyword there."
+refs = ["#8034", "#8020"]
+decision = ["#8020"]
+kind = "default-output"
+action = "review"
+source = "release-note"

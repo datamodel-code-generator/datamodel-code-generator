@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "format": "json",
+  "kind": "search-options",
+  "content": "--ignore-ref-siblings-by-schema-version, --no-ignore-ref-siblings-by-schema-version\n  category: Base Options\n  Read a $ref as its target alone where the schema version ignores the keywords beside it (JSON\n  Schema draft 4, 6 and 7, OpenAPI 3.0, AsyncAPI 2), as those versions specify: a $ref with a\n  sibling format: binary takes the referenced type instead of bytes, a sibling uniqueItems makes no\n  set, and a sibling description or default is left out too. Versions that apply the keywords beside\n  a $ref (2019-09 and later, OpenAPI 3.1 and later, AsyncAPI 3) read them as before. Without it the\n  keywords beside such a $ref overlay its target, as in 0.88.0. The version is the one\n  --read-schema-version-per-document reads, else that of the document parsed. A schema converted\n  from Avro, XML Schema or Protocol Buffers keeps the keywords its converter writes beside a $ref,\n  such as the default of a field typed by a named type.\n  pyproject.toml: ignore-ref-siblings-by-schema-version\n  preset standard: since 20261104; 20261208 sets True\n  preset practical: since 20261104; 20261208 sets True\n  recommender: no registry entry; the dated preset it starts from decides it\n\n--input-file-type\n  category: Base Options\n  Input file type (default: auto). Use 'jsonschema', 'openapi', 'asyncapi', 'graphql', 'mcp-tools',\n  'xmlschema', 'protobuf', or 'avro' for schema definitions. Use 'json', 'yaml', or 'csv' for raw\n  sample data to infer a schema automatically; Genson infers it and will become optional: declare\n  the genson extra.\n  choices: auto, openapi, asyncapi, jsonschema, mcp-tools, xmlschema, protobuf, avro, json, yaml, dict, csv, graphql\n  pyproject.toml: input-file-type\n  recommender: not set by its rules (io): The type of the input; the recommender reads or detects it.\n\n--schema-version\n  category: Base Options\n  Schema version. Valid values depend on input type: JsonSchema: auto, draft-04, draft-06, draft-07,\n  2019-09, 2020-12. OpenAPI: auto, 3.0, 3.1, 3.2. AsyncAPI: auto, 2.0, 3.0. XMLSchema: auto, 1.0,\n  1.1. Protobuf: auto, proto2, proto3, 2023. (default: auto - detected from $schema,\n  openapi/asyncapi field, XML Schema versioning attributes, or Protobuf syntax/edition)\n  pyproject.toml: schema-version\n  recommender: not set by its rules (io): How the input is read; it follows the schema, not a naming choice.\n\n--untrusted-input, --no-untrusted-input\n  category: General Options\n  Treat the input as a schema from an untrusted source (experimental): read no file or URL but the\n  input, so every $ref and XML Schema include must name a location in the input; refuse the schema\n  keywords whose values the generated module imports or evaluates as Python code (x-python-type,\n  x-python-import, customTypePath, customBasePath), Protocol Buffers input, --validation, patterns\n  that need Python's backtracking regex engine (python-re; msgspec output checks the patterns it\n  writes with Python's re, which the option does not refuse) and a schema nested more than 100\n  levels deep or holding more than 2,000,000 objects and arrays. Implies --no-allow-remote-refs.\n  Pass --no-untrusted-input to override a configuration file that enables it.\n  pyproject.toml: untrusted-input\n  implies --allow-remote-refs=False\n  recommender: not set by its rules (io): Whether the input comes from an untrusted source; a security decision of the project.\n\n--name-converted-payloads-by-message, --no-name-converted-payloads-by-message\n  category: Model Customization\n  AsyncAPI only: name a payload that an Avro or XML Schema converter gives no name of its own, such\n  as an Avro string or array, after its message, as a JSON Schema payload is, and drop the\n  placeholder title Model the converter gives it (Field(..., title='Model'), and the class Model\n  under --use-title-as-name); without it the placeholder stays, as in 0.88.0\n  pyproject.toml: name-converted-payloads-by-message\n  preset standard: since 20261104; 20261208 sets True\n  preset practical: since 20261104; 20261208 sets True\n  recommender: not set by its rules (preset): AsyncAPI Avro and XML Schema payloads only: set by the 20261104 presets; the recommendation starts from a preset.",
+  "query": "xml schema",
+  "items": [
+    {
+      "name": "--ignore-ref-siblings-by-schema-version",
+      "flags": [
+        "--ignore-ref-siblings-by-schema-version",
+        "--no-ignore-ref-siblings-by-schema-version"
+      ],
+      "dest": "ignore_ref_siblings_by_schema_version",
+      "category": "Base Options",
+      "description": "Read a $ref as its target alone where the schema version ignores the keywords beside it (JSON Schema draft 4, 6 and 7, OpenAPI 3.0, AsyncAPI 2), as those versions specify: a $ref with a sibling format: binary takes the referenced type instead of bytes, a sibling uniqueItems makes no set, and a sibling description or default is left out too. Versions that apply the keywords beside a $ref (2019-09 and later, OpenAPI 3.1 and later, AsyncAPI 3) read them as before. Without it the keywords beside such a $ref overlay its target, as in 0.88.0. The version is the one --read-schema-version-per-document reads, else that of the document parsed. A schema converted from Avro, XML Schema or Protocol Buffers keeps the keywords its converter writes beside a $ref, such as the default of a field typed by a named type.",
+      "choices": null,
+      "nargs": 0,
+      "default": null,
+      "required": false,
+      "metavar": null,
+      "type": null,
+      "action": "BooleanOptionalAction",
+      "deprecated": false,
+      "deprecated_message": null,
+      "group": null,
+      "pyproject_key": "ignore-ref-siblings-by-schema-version",
+      "relations": [],
+      "presets": [
+        {
+          "kind": "standard",
+          "first": "20261104",
+          "newest": "20261208",
+          "groups": [
+            {
+              "title": "Ignored $ref siblings left out",
+              "value": true,
+              "output_model_types": [],
+              "input_file_types": [],
+              "python_strenum": false
+            }
+          ]
+        },
+        {
+          "kind": "practical",
+          "first": "20261104",
+          "newest": "20261208",
+          "groups": [
+            {
+              "title": "Ignored $ref siblings left out",
+              "value": true,
+              "output_model_types": [],
+              "input_file_types": [],
+              "python_strenum": false
+            }
+          ]
+        }
+      ],
+      "recommender": {
+        "decision": "preset",
+        "rules": [],
+        "category": null,
+        "reason": null
+      }
+    },
+    {
+      "name": "--input-file-type",
+      "flags": [
+        "--input-file-type"
+      ],
+      "dest": "input_file_type",
+      "category": "Base Options",
+      "description": "Input file type (default: auto). Use 'jsonschema', 'openapi', 'asyncapi', 'graphql', 'mcp-tools', 'xmlschema', 'protobuf', or 'avro' for schema definitions. Use 'json', 'yaml', or 'csv' for raw sample data to infer a schema automatically; Genson infers it and will become optional: declare the genson extra.",
+      "choices": [
+        "auto",
+        "openapi",
+        "asyncapi",
+        "jsonschema",
+        "mcp-tools",
+        "xmlschema",
+        "protobuf",
+        "avro",
+        "json",
+        "yaml",
+        "dict",
+        "csv",
+        "graphql"
+      ],
+      "nargs": null,
+      "default": null,
+      "required": false,
+      "metavar": null,
+      "type": null,
+      "action": "StoreAction",
+      "deprecated": false,
+      "deprecated_message": null,
+      "group": null,
+      "pyproject_key": "input-file-type",
+      "relations": [],
+      "presets": [],
+      "recommender": {
+        "decision": "not-set-by-rules",
+        "rules": [],
+        "category": "io",
+        "reason": "The type of the input; the recommender reads or detects it."
+      }
+    },
+    {
+      "name": "--schema-version",
+      "flags": [
+        "--schema-version"
+      ],
+      "dest": "schema_version",
+      "category": "Base Options",
+      "description": "Schema version. Valid values depend on input type: JsonSchema: auto, draft-04, draft-06, draft-07, 2019-09, 2020-12. OpenAPI: auto, 3.0, 3.1, 3.2. AsyncAPI: auto, 2.0, 3.0. XMLSchema: auto, 1.0, 1.1. Protobuf: auto, proto2, proto3, 2023. (default: auto - detected from $schema, openapi/asyncapi field, XML Schema versioning attributes, or Protobuf syntax/edition)",
+      "choices": null,
+      "nargs": null,
+      "default": null,
+      "required": false,
+      "metavar": null,
+      "type": null,
+      "action": "StoreAction",
+      "deprecated": false,
+      "deprecated_message": null,
+      "group": null,
+      "pyproject_key": "schema-version",
+      "relations": [],
+      "presets": [],
+      "recommender": {
+        "decision": "not-set-by-rules",
+        "rules": [],
+        "category": "io",
+        "reason": "How the input is read; it follows the schema, not a naming choice."
+      }
+    },
+    {
+      "name": "--untrusted-input",
+      "flags": [
+        "--untrusted-input",
+        "--no-untrusted-input"
+      ],
+      "dest": "untrusted_input",
+      "category": "General Options",
+      "description": "Treat the input as a schema from an untrusted source (experimental): read no file or URL but the input, so every $ref and XML Schema include must name a location in the input; refuse the schema keywords whose values the generated module imports or evaluates as Python code (x-python-type, x-python-import, customTypePath, customBasePath), Protocol Buffers input, --validation, patterns that need Python's backtracking regex engine (python-re; msgspec output checks the patterns it writes with Python's re, which the option does not refuse) and a schema nested more than 100 levels deep or holding more than 2,000,000 objects and arrays. Implies --no-allow-remote-refs. Pass --no-untrusted-input to override a configuration file that enables it.",
+      "choices": null,
+      "nargs": 0,
+      "default": null,
+      "required": false,
+      "metavar": null,
+      "type": null,
+      "action": "BooleanOptionalAction",
+      "deprecated": false,
+      "deprecated_message": null,
+      "group": null,
+      "pyproject_key": "untrusted-input",
+      "relations": [
+        {
+          "flag": "--untrusted-input",
+          "kind": "implies",
+          "option": "--allow-remote-refs",
+          "value": false,
+          "when": null,
+          "message": null
+        }
+      ],
+      "presets": [],
+      "recommender": {
+        "decision": "not-set-by-rules",
+        "rules": [],
+        "category": "io",
+        "reason": "Whether the input comes from an untrusted source; a security decision of the project."
+      }
+    },
+    {
+      "name": "--name-converted-payloads-by-message",
+      "flags": [
+        "--name-converted-payloads-by-message",
+        "--no-name-converted-payloads-by-message"
+      ],
+      "dest": "name_converted_payloads_by_message",
+      "category": "Model Customization",
+      "description": "AsyncAPI only: name a payload that an Avro or XML Schema converter gives no name of its own, such as an Avro string or array, after its message, as a JSON Schema payload is, and drop the placeholder title Model the converter gives it (Field(..., title='Model'), and the class Model under --use-title-as-name); without it the placeholder stays, as in 0.88.0",
+      "choices": null,
+      "nargs": 0,
+      "default": null,
+      "required": false,
+      "metavar": null,
+      "type": null,
+      "action": "BooleanOptionalAction",
+      "deprecated": false,
+      "deprecated_message": null,
+      "group": "model-naming",
+      "pyproject_key": "name-converted-payloads-by-message",
+      "relations": [],
+      "presets": [
+        {
+          "kind": "standard",
+          "first": "20261104",
+          "newest": "20261208",
+          "groups": [
+            {
+              "title": "Model names taken from the schema",
+              "value": true,
+              "output_model_types": [],
+              "input_file_types": [],
+              "python_strenum": false
+            }
+          ]
+        },
+        {
+          "kind": "practical",
+          "first": "20261104",
+          "newest": "20261208",
+          "groups": [
+            {
+              "title": "Model names taken from the schema",
+              "value": true,
+              "output_model_types": [],
+              "input_file_types": [],
+              "python_strenum": false
+            }
+          ]
+        }
+      ],
+      "recommender": {
+        "decision": "not-set-by-rules",
+        "rules": [],
+        "category": "preset",
+        "reason": "AsyncAPI Avro and XML Schema payloads only: set by the 20261104 presets; the recommendation starts from a preset."
+      }
+    }
+  ]
+}

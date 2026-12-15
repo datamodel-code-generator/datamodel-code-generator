@@ -362,6 +362,9 @@ class _Union:
 
     members: tuple[DataType, ...]
     selector: _Selector | None
+    variants: tuple[tuple[Reference, DataType], ...] = ()
+    """For the union an allOf distributes over a union, each model member's reference and the type of the branch of
+    that union it combines (``AllOfUnion.models``), as that union holds it; the selector is that union's."""
 
 
 @dataclass(slots=True)
@@ -384,12 +387,15 @@ class _WalkedObject(_WalkedHolder):
     ``key`` names it in its holder as the document spells it, so a YAML status such as ``200:`` is a number; the other
     names are checked to be text before the bindings read them: a parameter's name, a media type, an encoding's
     property, a header's or a callback's name. ``schemas`` are the schemas the walk acquired in it, with their
-    projections; a callback is kept as written, since its metadata follows its references itself.
+    projections; a callback is kept as written, since its metadata follows its references itself. ``item_schema``
+    says a media type object declares an ``itemSchema`` its document's version reads, also where its ``schema`` wins
+    and the walk acquires no projection of it.
     """
 
     kind: ApiObjectKind
     key: Any
     schemas: dict[SchemaLocation, tuple[Projection, ...]]
+    item_schema: bool = False
 
 
 @dataclass(slots=True)
@@ -427,6 +433,7 @@ class _TargetRecording(OpenAPIParser):
         self.module_outputs: list[tuple[ModulePath, tuple[DataModel, ...], Result]] = []
         self.model_imports: set[str] = set()
         self.unions: dict[int, _Union] = {}
+        self.located_unions: dict[tuple[SchemaLocation | None, str], _Union] = {}
         self.copies: dict[int, tuple[DataModelFieldBase, DataModelFieldBase]] = {}
         self.left_out: dict[str, tuple[tuple[DataModelFieldBase, ...], tuple[DataModelFieldBase, ...]]] = {}
         self.schema_records: dict[SchemaLocation, _SchemaRecord] = {}
@@ -510,7 +517,46 @@ class _TargetRecording(OpenAPIParser):
         )
         union = _Union(tuple(members), selector)
         self.unions.update((id(member), union) for member in members)
+        self.located_unions[obj.schema_location, target_attribute_name] = union
         return members
+
+    def _all_of_union_type(
+        self, base_class_name: str, obj: JsonSchemaObject, reference: Reference | None, union: AllOfUnion
+    ) -> DataType:
+        """Record the union an allOf distributes over one union with the discriminator that union declares.
+
+        Each union model combines one branch of that union with the allOf's shared part (``AllOfUnion.models``), so
+        the branch's tag tells the members apart as it tells the branches apart. The branches are the members of the
+        union as parsed, each taken once, a member that is itself a union by its own members; else the parser
+        distributed over a union the walk did not see. An allOf over two unions or more records nothing, nor does one
+        with a value member that is a model, or over a union that declares no discriminator.
+        """
+        data_type = super()._all_of_union_type(base_class_name, obj, reference, union)
+        held = union.models[0][0].parent
+        if (
+            len(union.parts) != 1
+            or (part := self.located_unions.get(union.parts[0].site)) is None
+            or part.selector is None
+            or not isinstance(held, DataType)
+            or any(value.reference is not None for value in union.values)
+        ):
+            return data_type
+        found = {
+            id(branch.reference): branch
+            for member in part.members
+            for branch in member.all_data_types
+            if branch.reference is not None
+        }
+        variants = [
+            (model, branches[0]) for member, branches in union.models if (model := member.reference) is not None
+        ]
+        taken = [id(branch) for _, branch in variants]
+        if len(set(taken)) == len(taken) and set(taken) == found.keys():
+            record = _Union(
+                tuple(held.data_types), part.selector, tuple((model, found[id(branch)]) for model, branch in variants)
+            )
+            self.unions.update((id(member), record) for member in held.data_types)
+        return data_type
 
     def _copy_model_type(self, data_type: DataType) -> DataType:
         """Record each copy of a union's member as a member of the union its source is a member of.
@@ -612,6 +658,7 @@ class _TargetRecording(OpenAPIParser):
         self.module_outputs.clear()
         self.model_imports.clear()
         self.unions.clear()
+        self.located_unions.clear()
         self.copies.clear()
         self.schema_records.clear()
         self.free_schemas.clear()
@@ -724,7 +771,9 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
         declaration, value = (
             (self._declared(target), target) if isinstance(target, dict) else (target.declaration, target.value)
         )
-        node = _WalkedObject(declaration, value, [], kind, key, {})
+        node = _WalkedObject(
+            declaration, value, [], kind, key, {}, item_schema=kind == "media" and self._declares_item_schema(value)
+        )
         if kind == "parameter":
             operation = self.operations[self._walked_operations[-1]]
             operation.parameters.append((
@@ -761,6 +810,10 @@ class TargetApiOpenAPIParser(_TargetRecording, ApiOpenAPIParser):
     def _reads_media_type(self, medium: dict[str, YamlValue], path: list[str], owner: MediaOwner) -> bool:
         """Return True: the bindings locate every medium by its media type, so walking one reads it."""
         return True
+
+    def _declares_item_schema(self, medium: dict[str, YamlValue]) -> bool:
+        """Return whether a media type object declares an ``itemSchema`` as the version of its document reads it."""
+        return medium.get("itemSchema") is not None and self._features_at(self._raw_location(medium)).media_item_schema
 
     def _visited(self) -> _WalkedObject | None:
         """Return the object of an operation the walk is visiting, None where it visits none."""
@@ -1226,20 +1279,37 @@ def _ordered_union(
     preserve_order: bool,
     hint: Callable[[tuple[TypeView, ...]], ModelHint],
     discriminator: UnionDiscriminator | None = None,
+    sources: tuple[TypeView, ...] | None = None,
 ) -> TypeView:
     """Return the union of types without repeats, spelled by a hint of its members, or the one type itself.
 
-    A union the model's annotation discriminates stays one member, as its annotation wraps it.
+    A union the model's annotation discriminates stays one member, as its annotation wraps it. Each kept member keeps
+    the discriminator of the nested union of `sources` (the members before they were flattened, `members` by default)
+    it comes from, so the codec planner can tell the members apart where `discriminator` does not.
     """
     flattened = tuple(member for value in members for member in _members(value))
     unique = merge_members(WrittenMember(member, member) for member in flattened).kept
-    discriminator = discriminator or next(
-        (value.discriminator for value in members if isinstance(value, UnionType) and value.discriminator is not None),
-        None,
-    )
     if len(unique) == 1:
         return unique[0]
-    return UnionType(unique, preserve_order, discriminator, hint(unique))
+    found = _member_discriminators(members if sources is None else sources)
+    kept = tuple((member, found[member]) for member in unique if member in found)
+    return UnionType(unique, preserve_order, discriminator, hint(unique), member_discriminators=kept)
+
+
+def _member_discriminators(values: tuple[TypeView, ...]) -> dict[TypeView, UnionDiscriminator]:
+    """Return the discriminator of each member the nested unions of `values` merge in, the outermost declaration first.
+
+    A nested union's own discriminator comes before the one its own nested unions gave the member. A member two nested
+    unions list keeps the first one's, as the codec planner keeps a member's first path.
+    """
+    found: dict[TypeView, UnionDiscriminator] = {}
+    for value in values:
+        if isinstance(value, UnionType) and value.tag is None:
+            inner = dict(value.member_discriminators)
+            for member in value.members:
+                if (declared := value.discriminator or inner.get(member)) is not None:
+                    found.setdefault(member, declared)
+    return found
 
 
 def _constraint_base(data_type: DataType, *, encoded: bool = False) -> str | None:
@@ -1912,6 +1982,7 @@ class _Projector:
                 preserve_order=preserve_order,
                 hint=lambda parts: hints.composed(data_type, members=parts, preserve_union_member_order=preserve_order),
                 discriminator=self.selector(data_type) if len(dict.fromkeys(flattened)) > 1 else None,
+                sources=projected,
             )
             if members
             else ImportedType(IMPORT_ANY)
@@ -1929,7 +2000,8 @@ class _Projector:
             hint = ModelHint(HintText(annotation.parts, (*annotation.imports, IMPORT_FIELD)), hints.of(union).static)
             hints.fixed[IMPORT_FIELD] = None
             schema = union.discriminator if isinstance(union, UnionType) else None
-            union = UnionType(parts, preserve_order, schema, hint, discriminator)
+            merged = union.member_discriminators if isinstance(union, UnionType) else ()
+            union = UnionType(parts, preserve_order, schema, hint, discriminator, merged)
         if data_type.items_admit_none and union != ImportedType(IMPORT_ANY):
             items = union
             union = _ordered_union(
@@ -1942,10 +2014,29 @@ class _Projector:
     def selector(self, data_type: DataType) -> UnionDiscriminator | None:
         """Return the discriminator a union's schema declares, with the tags the model reads for each of its variants.
 
-        A variant is named by the source of its model, which its read and write variants share.
+        A variant is named by the source of its model, which its read and write variants share. The members of a union
+        an allOf distributes over a union take the tags the branches they were combined from read in that union, when
+        the tag walk reads each branch as one variant. A branch the walk spreads into the variants of a union or an
+        alias it names (one the allOf kept as one model, ``legacy-union-branch-of-union-as-one``) gives its member no
+        tag of its own, so the union declares none for the members.
         """
         if (union := self.union(data_type)) is None or (selector := union.selector) is None:
             return None
+        if union.variants:
+            combined = {
+                id(branch.source): member for member, base in union.variants if (branch := base.reference) is not None
+            }
+            found = list(
+                self.binder.parser.variant_tags(
+                    selector.property_name, selector.mapping, [base for _, base in union.variants]
+                )
+            )
+            if not all(id(branch) in combined for branch, _ in found):
+                return None
+            return UnionDiscriminator(
+                selector.property_name,
+                tuple((self.binder.source(combined[id(branch)]), tuple(tags)) for branch, tags in found),
+            )
         variants = self.binder.parser.variant_tags(selector.property_name, selector.mapping, data_type.data_types)
         return UnionDiscriminator(
             selector.property_name,
@@ -4073,7 +4164,11 @@ class _Contracts(_Octets):
                     name,
                     DeclarationId(locate(media_declaration, "declaration")),
                     locate(media_use, "use"),
-                    _facts(medium.value, ("example", "examples"), media_declaration),
+                    _facts(
+                        {**medium.value, "declaresItemSchema": medium.item_schema},
+                        ("example", "examples", "declaresItemSchema"),
+                        media_declaration,
+                    ),
                     tuple(uses),
                     tuple(encodings),
                 )
@@ -4664,6 +4759,7 @@ def _unnamed(parser: TargetParser) -> str:
 if TYPE_CHECKING:
     from collections.abc import Callable, Collection, Container, Generator, Iterable, Iterator, Mapping, Sequence
 
+    from datamodel_code_generator._all_of_union import AllOfUnion
     from datamodel_code_generator._asyncapi_connections import (
         ReadChannel,
         ReadHandshakeParameter,

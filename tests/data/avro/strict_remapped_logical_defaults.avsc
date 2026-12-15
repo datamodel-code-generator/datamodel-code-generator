@@ -1,0 +1,51 @@
+{
+  "type": "record",
+  "name": "Stop",
+  "fields": [
+    {
+      "name": "day",
+      "type": {"type": "int", "logicalType": "date"},
+      "default": 19000
+    },
+    {
+      "name": "amount",
+      "type": {"type": "bytes", "logicalType": "decimal", "precision": 4, "scale": 2},
+      "default": "\u0000\u0096"
+    },
+    {
+      "name": "days",
+      "type": {"type": "array", "items": {"type": "int", "logicalType": "date"}},
+      "default": [19000, 19001]
+    },
+    {
+      "name": "byName",
+      "type": {"type": "map", "values": {"type": "int", "logicalType": "date"}},
+      "default": {"a": 19000}
+    },
+    {
+      "name": "leg",
+      "type": {
+        "type": "record",
+        "name": "Leg",
+        "fields": [
+          {
+            "name": "on",
+            "type": {"type": "int", "logicalType": "date"},
+            "default": 19000
+          },
+          {
+            "name": "price",
+            "type": {"type": "bytes", "logicalType": "decimal", "precision": 4, "scale": 2},
+            "default": "\u0000\u0096"
+          }
+        ]
+      },
+      "default": {"on": 19000, "price": "\u0000\u0096"}
+    },
+    {
+      "name": "wait",
+      "type": {"type": "fixed", "name": "Wait", "size": 12, "logicalType": "duration"},
+      "default": "\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000è\u0003\u0000\u0000"
+    }
+  ]
+}

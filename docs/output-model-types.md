@@ -513,7 +513,9 @@ without the alias.
 APIs add enum values over time. A closed Enum class rejects a payload that carries a value the generated models do not
 know yet, so [`--open-enums`](cli-reference/typing-customization.md#open-enums) opens enums: `extensible` the enums
 whose schema marks them open (`x-extensible-enum: true`, or `x-ms-enum` with `modelAsString: true`), `all` every enum
-of two or more values except one whose schema closes it (`x-extensible-enum: false`, `modelAsString: false`).
+of two or more values except one whose schema closes it (`x-extensible-enum: false`, `modelAsString: false`), and
+`responses`, for an OpenAPI document, the enums as `all` does where only the responses of its operations reach them
+and as `extensible` everywhere else, so the values a client sends keep their closed type.
 
 Without more options an open enum is written as `Literal[...]` joined with the type of its schema, where
 `--enum-field-as-literal all` would write the `Literal`:

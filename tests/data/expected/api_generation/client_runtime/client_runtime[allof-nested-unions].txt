@@ -1,0 +1,60 @@
+# allof-nested-unions dataclasses.dataclass
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 46] b'{"site":{"name":"a","kind":"cat","meow":true}}'
+  site cat = Row(site=Site2(name='a', kind='cat', meow=True), inline_site=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 46] b'{"site":{"name":"b","kind":"dog","bark":true}}'
+  site dog = Row(site=Site3(name='b', kind='dog', bark=True), inline_site=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  site null = Row(site=None, inline_site=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  no site = Row(site=None, inline_site=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  site of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"site":{"kind":"lion"}}', truncated=False, cause=KeyError('lion')] invalid_value
+  build site of an unknown kind ! KeyError: 'lion' []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 53] b'{"inline_site":{"name":"a","kind":"cat","meow":true}}'
+  inline site cat = Row(site=None, inline_site=InlineSite2(name='a', kind='cat', meow=True))
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 53] b'{"inline_site":{"name":"b","kind":"dog","bark":true}}'
+  inline site dog = Row(site=None, inline_site=InlineSite3(name='b', kind='dog', bark=True))
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  inline site null = Row(site=None, inline_site=None)
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  inline site of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"inline_site":{"kind":"lion"}}', truncated=False, cause=KeyError('lion')] invalid_value
+  build inline site of an unknown kind ! KeyError: 'lion' []
+# allof-nested-unions typing.TypedDict
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 46] b'{"site":{"name":"a","kind":"cat","meow":true}}'
+  site cat = {'site': {'name': 'a', 'kind': 'cat', 'meow': True}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 46] b'{"site":{"name":"b","kind":"dog","bark":true}}'
+  site dog = {'site': {'name': 'b', 'kind': 'dog', 'bark': True}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 13] b'{"site":null}'
+  site null = {'site': None}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  no site = {}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  site of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"site":{"kind":"lion"}}', truncated=False, cause=KeyError('lion')] invalid_value
+  build site of an unknown kind ! KeyError: 'lion' []
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 53] b'{"inline_site":{"name":"a","kind":"cat","meow":true}}'
+  inline site cat = {'inline_site': {'name': 'a', 'kind': 'cat', 'meow': True}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 53] b'{"inline_site":{"name":"b","kind":"dog","bark":true}}'
+  inline site dog = {'inline_site': {'name': 'b', 'kind': 'dog', 'bark': True}}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 20] b'{"inline_site":null}'
+  inline site null = {'inline_site': None}
+  > POST https://api.example.com/rows
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json, content-type: application/json, content-length: 2] b'{}'
+  inline site of an unknown kind ! DecodeError: DecodeError(status_code=200, operation_id='createRow', reason='invalid_value') [operation_id='createRow', body_bytes=b'{"inline_site":{"kind":"lion"}}', truncated=False, cause=KeyError('lion')] invalid_value
+  build inline site of an unknown kind ! KeyError: 'lion' []

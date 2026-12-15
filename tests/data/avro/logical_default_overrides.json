@@ -59,20 +59,6 @@
     ]
   },
   {
-    "name": "renamed",
-    "fixture": "invalid_temporal_default_nanos_precision",
-    "model": "Renamed",
-    "overrides": {
-      "Renamed.count": "builtins.int"
-    },
-    "args": [
-      "--class-name",
-      "Renamed",
-      "--aliases",
-      "{\"Renamed.value\": \"count\"}"
-    ]
-  },
-  {
     "name": "nested",
     "fixture": "duration_defaults",
     "model": "DurationDefaults",
@@ -89,6 +75,16 @@
     "model": "DurationDefaults",
     "overrides": {
       "Elapsed": "builtins.bytes"
+    },
+    "args": []
+  },
+  {
+    "name": "text",
+    "fixture": "temporal_defaults_simple",
+    "model": "TemporalDefaults",
+    "overrides": {
+      "TemporalDefaults.day": "builtins.str",
+      "TemporalDefaults.clock": "str | None"
     },
     "args": []
   },
@@ -214,5 +210,40 @@
       "{\"MappedDefaults.instant\":1000}"
     ],
     "auxiliary_models": []
+  },
+  {
+    "name": "annotation_classes",
+    "fixture": "container_override_logical_defaults",
+    "model": "Trip",
+    "overrides": {
+      "Trip.days": "list[pydantic.StrictInt]",
+      "Trip.byName": "dict[str, pydantic.StrictInt]",
+      "Trip.dayOrDays": "pydantic.StrictInt | None"
+    },
+    "args": []
+  },
+  {
+    "name": "annotation_unions",
+    "fixture": "container_override_logical_defaults",
+    "model": "Trip",
+    "overrides": {
+      "Trip.days": "list[int] | list[str]",
+      "Trip.byName": "dict[str, int] | dict[str, str]",
+      "Trip.dayOrDays": "int | list[int]"
+    },
+    "args": [
+      "--type-mappings",
+      "date=integer"
+    ]
+  },
+  {
+    "name": "mapping_members",
+    "fixture": "mapping_override_logical_defaults",
+    "model": "Holder",
+    "overrides": {
+      "Holder.any_day": "Any",
+      "Holder.union_day": "str | dict[str, str]"
+    },
+    "args": []
   }
 ]

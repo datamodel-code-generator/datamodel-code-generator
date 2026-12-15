@@ -1,0 +1,19 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Root",
+  "type": "object",
+  "properties": {
+    "nested": {
+      "type": "object",
+      "properties": {
+        "inner": {
+          "type": "object",
+          "properties": {
+            "d": {"type": "string", "format": "date-time"}
+          }
+        }
+      },
+      "default": {"inner": {"d": "2020-01-01T00:00:00Z"}}
+    }
+  }
+}

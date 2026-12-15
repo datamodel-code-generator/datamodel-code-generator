@@ -808,9 +808,12 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         in the input; refuse the schema keywords whose values
                         the generated module imports or evaluates as Python
                         code (x-python-type, x-python-import, customTypePath,
-                        customBasePath), Protocol Buffers input, --validation
-                        and a schema nested more than 100 levels deep or
-                        holding more than 2,000,000 objects and arrays.
+                        customBasePath), Protocol Buffers input, --validation,
+                        patterns that need Python's backtracking regex engine
+                        (python-re; msgspec output checks the patterns it
+                        writes with Python's re, which the option does not
+                        refuse) and a schema nested more than 100 levels deep
+                        or holding more than 2,000,000 objects and arrays.
                         Implies --no-allow-remote-refs. Pass --no-untrusted-
                         input to override a configuration file that enables
                         it.
@@ -1013,18 +1016,24 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         open enum whose class has no entry, or that is written
                         as a Literal, is written as Literal[...] joined with
                         its type
-  --open-enums {none,extensible,all}
+  --open-enums {none,extensible,responses,all}
                         Accept values an enum does not list. extensible: the
                         enums whose schema marks them open (x-extensible-enum:
-                        true, or x-ms-enum with modelAsString: true); all:
-                        every enum of two or more values, except one whose
-                        schema closes it (x-extensible-enum: false,
-                        modelAsString: false); none: no enum, as without the
-                        option. An open enum is written as its Enum class on
-                        the base --open-enum-base-class-map names for that
-                        class, else as Literal[...] joined with its type
-                        (Literal['red', 'green'] | str), whatever the options
-                        say about Literals
+                        true, or x-ms-enum with modelAsString: true);
+                        responses: as all for an enum that only the responses
+                        of the operations of an OpenAPI document reach
+                        (parameters and request bodies count as requests,
+                        those of webhooks and callbacks, which the API calls,
+                        as responses), as extensible for every other enum,
+                        also one requests and responses share; all: every enum
+                        of two or more values, except one whose schema closes
+                        it (x-extensible-enum: false, modelAsString: false);
+                        none: no enum, as without the option. An open enum is
+                        written as its Enum class on the base --open-enum-
+                        base-class-map names for that class, else as
+                        Literal[...] joined with its type (Literal['red',
+                        'green'] | str), whatever the options say about
+                        Literals
   --read-allof-parents-as-their-models, --no-read-allof-parents-as-their-models
                         Read each allOf parent as its model holds it: a parent
                         written as a $ref beside sibling keywords with the
@@ -2489,6 +2498,14 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
                         are also compared by generating the candidate
                         configurations in memory. With --generate-prompt, the
                         prompt includes the recommendation instead.
+  --search-options QUERY
+                        Print the options whose flag, config field, category,
+                        group, help or choices match QUERY, with their
+                        relations, the dated presets that set them and the
+                        recommender's decision, then exit (experimental). A
+                        flag or a config field finds that option; words find
+                        the options that contain all of them. With --output-
+                        format json the options are JSON items.
   --skill-scope {project,user}
                         Installation scope for --install-skill (default:
                         project). Project installs use .agents/skills or

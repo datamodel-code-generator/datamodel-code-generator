@@ -1,0 +1,3 @@
+{"title": "A", "type": "object", "required": ["b"],
+ "properties": {"b": {"$ref": "#/$defs/B", "init": false, "default": {"m": 1}}},
+ "$defs": {"B": {"type": "object", "properties": {"m": {"type": "integer"}, "a": {"$ref": "#", "default": {}}}}}}

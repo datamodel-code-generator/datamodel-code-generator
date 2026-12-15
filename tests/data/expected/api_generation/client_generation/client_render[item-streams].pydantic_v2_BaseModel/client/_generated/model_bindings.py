@@ -16,19 +16,24 @@ codec_0: Final[PydanticCodec[models.EventsGetQueryTopicParameter]] = PydanticCod
 )
 """Codec of /paths/~1events/get parameter (request query topic)."""
 
-codec_1: Final[PydanticCodec[models.ExcerptGetResponse]] = PydanticCodec(
+codec_1: Final[PydanticCodec[models.BothGetResponse]] = PydanticCodec(
+    models.BothGetResponse
+)
+"""Codec of /paths/~1both/get response_body (response 200 text/event-stream)."""
+
+codec_2: Final[PydanticCodec[models.ExcerptGetResponse]] = PydanticCodec(
     models.ExcerptGetResponse
 )
 """Codec of /paths/~1excerpt/get response_body (response 200 application/json)."""
 
-codec_2: Final[PydanticCodec[models.Event]] = PydanticCodec(models.Event)
+codec_3: Final[PydanticCodec[models.Event]] = PydanticCodec(models.Event)
 """Codec of /paths/~1events/get response_body (response 200 text/event-stream)."""
 
-codec_3: Final[PydanticCodec[models.LogEntry]] = PydanticCodec(models.LogEntry)
+codec_4: Final[PydanticCodec[models.LogEntry]] = PydanticCodec(models.LogEntry)
 """Codec of /paths/~1logs/get response_body (response 200 application/jsonl)."""
 
-codec_4: Final[PydanticCodec[models.LogEntry]] = PydanticCodec(models.LogEntry)
+codec_5: Final[PydanticCodec[models.LogEntry]] = PydanticCodec(models.LogEntry)
 """Codec of /paths/~1records/get response_body (response 200 application/x-ndjson)."""
 
-codec_5: Final[PydanticCodec[models.LogEntry]] = PydanticCodec(models.LogEntry)
+codec_6: Final[PydanticCodec[models.LogEntry]] = PydanticCodec(models.LogEntry)
 """Codec of /paths/~1excerpt/get response_body (response 200 application/jsonl)."""

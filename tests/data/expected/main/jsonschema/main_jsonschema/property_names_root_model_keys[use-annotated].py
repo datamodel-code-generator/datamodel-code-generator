@@ -51,3 +51,6 @@ class Lookbehind(RootModel[str]):
 class Kind(Enum):
     p = 'p'
     q = 'q'
+
+
+Model.model_rebuild()

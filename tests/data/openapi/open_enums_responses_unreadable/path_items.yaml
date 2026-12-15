@@ -1,0 +1,26 @@
+openapi: 3.1.0
+info:
+  title: Usage sides of enums where a path item is in a document that is not there
+  version: 1.0.0
+paths:
+  /pets:
+    get:
+      responses:
+        '200':
+          description: The pets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Pet'
+  /archive:
+    $ref: 'archive.yaml#/components/pathItems/Archive'
+  /archive/{id}:
+    $ref: 'archive.yaml#/components/pathItems/Archive'
+components:
+  schemas:
+    Pet:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum: [cat, dog]

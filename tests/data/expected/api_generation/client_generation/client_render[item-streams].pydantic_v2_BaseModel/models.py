@@ -30,6 +30,10 @@ class LogEntry(BaseModel):
 EventsGetQueryTopicParameter = TypeAliasType("EventsGetQueryTopicParameter", str)
 
 
+class BothGetResponse(RootModel[str]):
+    root: str
+
+
 class ExcerptGetResponse(RootModel[list[LogEntry]]):
     root: list[LogEntry]
 

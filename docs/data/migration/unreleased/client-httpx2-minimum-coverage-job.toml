@@ -1,0 +1,18 @@
+[[change]]
+id = "client-httpx2-minimum-coverage-job"
+category = "harness"
+title = "Cover the client runtime on the minimum HTTPX2 in its own coverage job"
+summary = "A coverage job runs the generated client e2e on HTTPX2 2.13, WebSocket cases included, so the runtime branches only older HTTPX2 releases reach stay covered."
+refs = ["#7976"]
+covers = [
+    "ci_coverage_script/coverage_artifact_cli[entrypoint-complete].txt",
+    "ci_coverage_script/coverage_artifact_cli[entrypoint-report-missing-input].txt",
+    "ci_coverage_script/coverage_artifact_cli[entrypoint-report-stale-data].txt",
+    "ci_coverage_script/coverage_artifact_cli[subprocess-complete].txt",
+    "ci_coverage_script/coverage_artifact_cli[subprocess-report-missing-input].txt",
+    "ci_coverage_script/coverage_artifact_cli[subprocess-report-stale-data].txt",
+    "ci_coverage_script/download_unpacks_the_artifacts_prepare_reads[complete].txt",
+    "ci_coverage_script/download_unpacks_the_artifacts_prepare_reads[digest-mismatch].txt",
+    "ci_coverage_script/download_unpacks_the_artifacts_prepare_reads[flaky].txt",
+    "ci_workflow/workflow_matrix_and_coverage_contract.txt",
+]

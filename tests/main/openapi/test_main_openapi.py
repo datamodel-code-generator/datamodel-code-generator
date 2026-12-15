@@ -2180,6 +2180,98 @@ def test_main_modular_reuse_model(output_dir: Path) -> None:
         )
 
 
+_ORDER_OF_CUSTOMER = {"trackingNumber": "t", "customer": {"name": "A", "lastOrder": {"id": "o"}}}
+
+
+@pytest.mark.allow_direct_assert("whether the merged module's classes are complete after import is the fact under test")
+@pytest.mark.parametrize(
+    ("input_name", "args", "module", "model", "data"),
+    [
+        pytest.param(
+            "circular_imports_forward_class_first.yaml", (), "shipping", "Order", _ORDER_OF_CUSTOMER, id="issue"
+        ),
+        pytest.param(
+            "circular_imports_forward_class_inherited.yaml", (), "shipping", "Order", _ORDER_OF_CUSTOMER, id="inherit"
+        ),
+        pytest.param(
+            "circular_imports_forward_class_through_root.yaml",
+            ("--use-type-alias",),
+            "shipping",
+            "Order",
+            {"trackingNumber": "t", "customer": {"name": "A", "orders": [{"id": "o"}]}},
+            id="root",
+        ),
+        pytest.param(
+            "circular_imports_type_statement_cycle.yaml",
+            ("--use-type-alias", "--target-python-version", "3.14"),
+            "z",
+            "Node",
+            {"w": "w", "nodes": {"k": {"rank": {"j": {}}}}},
+            id="node",
+            marks=needs("native-deferred-annotations"),
+        ),
+    ],
+)
+def test_internal_cycle_rebuilds_forward_class(
+    output_dir: Path, input_name: str, args: tuple[str, ...], module: str, model: str, data: dict[str, object]
+) -> None:
+    """The merged module of a cycle rebuilds each class that names a class it defines later (#7948).
+
+    The cycle ``orders.Order`` <-> ``customers.Customer`` goes into ``_internal``, which writes ``Customer`` before
+    ``Order``. ``Customer`` stayed incomplete, and ``shipping.Order``, which uses it, resolved its ``lastOrder`` to
+    itself: the payload failed for a missing ``trackingNumber``. The same held for a subclass of ``Customer`` (an
+    ``allOf``) and for ``Order`` named through a root model. The ``node`` case, with ``type`` statements, pins that
+    ``b.Node``, whose ``rank`` names the alias ``Rank`` of its own value, is complete too; it does not fail by value.
+    """
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / input_name,
+        output_path=output_dir,
+        input_file_type="openapi",
+        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--disable-timestamp", *args],
+        force_exec_validation=True,
+        runtime_validation_module=module,
+        runtime_validation_model_name=model,
+        runtime_validation_data=data,
+    )
+    with _generated_package_module(output_dir, "_internal") as internal:
+        assert [
+            name
+            for name, value in vars(internal).items()
+            if isinstance(value, type)
+            and issubclass(value, pydantic.BaseModel)
+            and value.__module__ == internal.__name__
+            and not value.__pydantic_complete__
+        ] == []
+
+
+@pytest.mark.allow_direct_assert("the user's class that captures the reference is the fact under test")
+def test_single_module_rebuilds_forward_class(output_file: Path) -> None:
+    """A class that names a class written after it is rebuilt in a single module too (#7948).
+
+    Pydantic completes ``Customer`` on first use from the namespace of the class that uses it, so a class of the
+    user's code named ``Order`` took the place of the generated ``Order``.
+    """
+    run_main_and_assert(
+        input_path=JSON_SCHEMA_DATA_PATH / "circular_imports_forward_class_single_module.json",
+        output_path=output_file,
+        input_file_type="jsonschema",
+        extra_args=["--output-model-type", "pydantic_v2.BaseModel", "--disable-timestamp", "--keep-model-order"],
+    )
+    spec = importlib.util.spec_from_file_location("single_module_forward_class", output_file)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    class Order(pydantic.BaseModel):
+        tracking: str
+        customer: module.Customer
+
+    order = Order.model_validate({"tracking": "t", "customer": {"name": "A", "lastOrder": {"id": "o"}}})
+    assert order.customer.lastOrder is not None
+    assert order.customer.lastOrder.id == "o"
+
+
 def test_main_modular_allof_inheritance_mro_conflict(output_dir: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Reject an inconsistent method resolution order across generated modules."""
     run_main_and_assert(
@@ -13949,6 +14041,19 @@ _CROSS_MODULE_ALIAS_PAYLOADS: dict[str, dict[str, tuple[tuple[str, dict[str, obj
     "cross_module_evaluated_alias_partly_imported": {
         "b": (("Holder", {"viaref": {"name": "x", "pair": {"code": 1}}, "direct": {"name": "y"}}),)
     },
+    "cross_module_evaluated_alias_default": {"b": (("Holder", {"many": [_EVENT]}),)},
+    "cross_module_evaluated_alias_model_default": {"b": (("Holder", {"nested": _EVENT}),)},
+    "cross_module_evaluated_alias_described": {
+        "b": (
+            ("Holder", {"viaref": _EVENT, "Event": "y"}),
+            ("Holder", {"later": _EVENT, "viaref": _EVENT}),
+            ("Holder", {"many": [_EVENT], "viaref": _EVENT}),
+            ("Holder", {"maybe": _EVENT, "viaref": _EVENT}),
+            ("Holder", {"maybe": None, "viaref": _EVENT}),
+            ("Holder", {"listed": [_EVENT], "mapped": {"k": _EVENT}, "viaref": _EVENT}),
+        ),
+        "a": (("Local", {"listed": [_EVENT]}),),
+    },
 }
 """The holders of each module of the inputs of ``test_main_openapi_cross_module_evaluated_alias``, with a payload."""
 
@@ -14019,6 +14124,33 @@ _CROSS_MODULE_ALIAS_PAYLOADS: dict[str, dict[str, tuple[tuple[str, dict[str, obj
             id="same-import-dataclasses-exact-imports",
         ),
         pytest.param(
+            "cross_module_evaluated_alias_described",
+            "pydantic_v2.dataclass",
+            ["--target-pydantic-version", "2"],
+            id="described-pydantic_v2-dataclass",
+        ),
+        pytest.param(
+            "cross_module_evaluated_alias_described",
+            "pydantic_v2.dataclass",
+            ["--target-pydantic-version", "2", "--use-annotated"],
+            id="described-pydantic_v2-dataclass-annotated",
+        ),
+        pytest.param("cross_module_evaluated_alias_described", "msgspec.Struct", [], id="described-msgspec"),
+        pytest.param(
+            "cross_module_evaluated_alias_described",
+            "msgspec.Struct",
+            ["--rename-fields-hiding-types-from-type-checkers"],
+            id="described-msgspec-checkers",
+        ),
+        pytest.param("cross_module_evaluated_alias_described", "dataclasses.dataclass", [], id="described-dataclasses"),
+        pytest.param("cross_module_evaluated_alias_default", "dataclasses.dataclass", [], id="default-dataclasses"),
+        pytest.param(
+            "cross_module_evaluated_alias_model_default",
+            "pydantic_v2.dataclass",
+            ["--target-pydantic-version", "2", "--use-annotated"],
+            id="model-default-pydantic_v2-dataclass-annotated",
+        ),
+        pytest.param(
             "cross_module_evaluated_alias_other_import",
             "dataclasses.dataclass",
             ["--use-exact-imports"],
@@ -14043,7 +14175,12 @@ def test_main_openapi_cross_module_evaluated_alias(
     and every payload decodes to ``a.Event``. A module that imports ``a.Event`` as ``Event`` resolves the string to it,
     as it always did, and keeps the alias; one that binds ``Event`` to another class, its own or an import of another
     module's, writes ``a.Event`` too, under the name its import of ``a.Event`` takes (#7678), as does one that imports
-    only one of the names a value quotes (``Union["Event", "Other"]``). The type statement,
+    only one of the names a value quotes (``Union["Event", "Other"]``). An alias with a description,
+    ``Annotated["Event", Field(...)]``, is written whole, ``Annotated[a.Event, Field(...)]``, so the field keeps the
+    description, also in a class with a field named ``Event``, through a list alias and a nullable alias too, and the
+    standard dataclass writes the ``field()`` of a list alias with a default the same way. A Pydantic dataclass under
+    ``--use-annotated`` imports the ``Annotated`` such a value writes where its field takes a default (a list, a dict,
+    a model's), and a field of the alias's own module keeps the alias. The type statement,
     ``TypeAliasType`` and ``BaseModel`` outputs resolve the name in the alias's module and stay as they were. With
     ``--use-plain-alias-for-recursive-models`` the alias that ``a.Event`` names back is the plain ``EventRef:
     TypeAlias = Event``, written after the class, which the holders of ``b`` and ``c`` build (#7673).
@@ -18903,6 +19040,25 @@ def test_main_openapi_bool_before_float_nullable_nested(options: tuple[str, ...]
             *options,
             "--target-python-version",
             "3.11",
+            "--formatters",
+            "builtin",
+            "--disable-timestamp",
+        ],
+        force_exec_validation=True,
+    )
+
+
+def test_main_openapi_nested_object_default_runtime_imports(output_file: Path) -> None:
+    """Import the module of an object default two objects deep with a date-time at the bottom (#8084)."""
+    run_main_and_assert(
+        input_path=OPEN_API_DATA_PATH / "nested_object_default_runtime_imports.yaml",
+        output_path=output_file,
+        input_file_type="openapi",
+        extra_args=[
+            "--output-model-type",
+            "pydantic_v2.BaseModel",
+            "--strict-types",
+            "datetime",
             "--formatters",
             "builtin",
             "--disable-timestamp",

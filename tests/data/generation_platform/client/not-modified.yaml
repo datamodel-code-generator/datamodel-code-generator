@@ -1,0 +1,134 @@
+openapi: 3.1.0
+info:
+  title: Not modified
+  version: 1.0.0
+servers:
+  - url: https://api.example.com
+paths:
+  /item:
+    get:
+      operationId: getItem
+      responses:
+        '200':
+          description: The current item.
+          headers:
+            ETag:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+        '304':
+          description: The item the request's validator names is current.
+  /stale:
+    get:
+      operationId: getStale
+      responses:
+        '200':
+          description: The current item.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+        '304':
+          description: Content declared for a status that never has any.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+  /configured:
+    get:
+      operationId: getConfigured
+      responses:
+        '200':
+          description: The current item.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+        '304':
+          description: Also configured as a success status.
+  /moved:
+    get:
+      operationId: getMoved
+      responses:
+        '200':
+          description: The current item.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+        '302':
+          description: A redirect, which is no result.
+  /redirected:
+    get:
+      operationId: getRedirected
+      responses:
+        '200':
+          description: The current item.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+        3XX:
+          description: Any redirect.
+  /ranged:
+    get:
+      operationId: getRanged
+      responses:
+        '200':
+          description: The current item.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Item'
+        '304':
+          description: The item the request's validator names is current.
+        3XX:
+          description: Any other redirect, with a note.
+          content:
+            text/plain:
+              schema:
+                type: string
+  /items:
+    get:
+      operationId: listItems
+      parameters:
+        - name: cursor
+          in: query
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A page of items.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ItemPage'
+        '204':
+          description: No items at all.
+        '304':
+          description: The page the request's validator names is current.
+components:
+  schemas:
+    ItemPage:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Item'
+        next:
+          type:
+            - string
+            - 'null'
+      required:
+        - items
+    Item:
+      type: object
+      properties:
+        name:
+          type: string
+      required:
+        - name

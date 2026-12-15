@@ -88,76 +88,20 @@ env:
   UV_PYTHON_PREFERENCE: "only-managed"
 
 jobs:
-  pr-tier:
-    name: PR tier
-    if: github.event_name == 'pull_request' || github.event_name == 'push'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - name: Install the latest version of uv
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-        with:
-          enable-cache: true
-          cache-suffix: behaviour-diff
-      - name: Resolve the base release
-        id: base
-        run: echo "tag=$(git describe --tags --abbrev=0)" >> "$GITHUB_OUTPUT"
-      - name: Restore base outputs
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ${{ env.BEHAVIOUR_DIFF_CACHE }}
-          key: behaviour-diff-pr-${{ steps.base.outputs.tag }}-${{ hashFiles('uv.lock') }}-${{ hashFiles('tests/data/**', 'tests/main/shape_families/**') }}
-          restore-keys: |
-            behaviour-diff-pr-${{ steps.base.outputs.tag }}-${{ hashFiles('uv.lock') }}-
-      - name: Setup environment
-        run: uv sync --locked --python 3.14.6 --extra all --group dev
-      - name: Run the PR tier
-        env:
-          BASE: ${{ steps.base.outputs.tag }}
-        run: |
-          set -o pipefail
-          .venv/bin/python scripts/behaviour_diff.py gate "$BASE" --tier pr --check \
-            --cache-dir "$BEHAVIOUR_DIFF_CACHE" --json behaviour-diff-pr.jsonl | tee behaviour-diff-pr.txt
-      - name: Check the upgrade guide's keep claims
-        run: .venv/bin/python scripts/build_migration_docs.py --verify -j 4
-      - name: Write job summary
-        if: always()
-        run: |
-          [ -f behaviour-diff-pr.txt ] || exit 0
-          {
-            echo "## Behaviour diff (PR tier)"
-            echo
-            echo '```text'
-            awk '/^violation: /{p=1; print; next} /^    /{if (p) print; next} {p=0} /^(allowlist|summary|cells): /{print}' \
-              behaviour-diff-pr.txt | head -c 60000
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Upload PR tier cells
-        if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: behaviour-diff-pr
-          path: |
-            behaviour-diff-pr.jsonl
-            behaviour-diff-pr.txt
-          if-no-files-found: ignore
-
+  # Pull requests and pushes run the PR tier against the base release in four shards, the schedule the nightly tier
+  # and a dispatch the tier it names in twelve; `combine` joins the shards, named after the tier, and fails when one did.
   sharded:
-    name: ${{ github.event_name == 'schedule' && 'nightly' || inputs.tier }} tier (shard ${{ matrix.shard }})
-    if: (github.event_name == 'schedule' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch'
+    name: ${{ github.event_name == 'schedule' && 'nightly' || github.event_name == 'workflow_dispatch' && inputs.tier || 'PR' }} tier (shard ${{ matrix.shard }})
+    if: github.event_name != 'schedule' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: ${{ (github.event_name == 'pull_request' || github.event_name == 'push') && 45 || 180 }}
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+        shard: ${{ fromJSON((github.event_name == 'pull_request' || github.event_name == 'push') && '[1, 2, 3, 4]' || '[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]') }}
     env:
-      TIER: ${{ github.event_name == 'schedule' && 'nightly' || inputs.tier }}
-      SHARDS: "12"
+      TIER: ${{ github.event_name == 'schedule' && 'nightly' || github.event_name == 'workflow_dispatch' && inputs.tier || 'pr' }}
+      SHARDS: ${{ strategy.job-total }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -175,9 +119,9 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ env.BEHAVIOUR_DIFF_CACHE }}
-          key: behaviour-diff-${{ env.TIER }}-${{ steps.base.outputs.tag }}-${{ hashFiles('uv.lock') }}-${{ matrix.shard }}-${{ hashFiles('tests/data/**', 'tests/main/shape_families/**') }}
+          key: behaviour-diff-${{ env.TIER }}-${{ steps.base.outputs.tag }}-${{ hashFiles('uv.lock') }}-${{ matrix.shard }}of${{ env.SHARDS }}-${{ hashFiles('tests/data/**', 'tests/main/shape_families/**') }}
           restore-keys: |
-            behaviour-diff-${{ env.TIER }}-${{ steps.base.outputs.tag }}-${{ hashFiles('uv.lock') }}-${{ matrix.shard }}-
+            behaviour-diff-${{ env.TIER }}-${{ steps.base.outputs.tag }}-${{ hashFiles('uv.lock') }}-${{ matrix.shard }}of${{ env.SHARDS }}-
       - name: Setup environment
         run: uv sync --locked --python 3.14.6 --extra all --group dev
       - name: Run the shard
@@ -188,6 +132,9 @@ jobs:
           set -o pipefail
           .venv/bin/python scripts/behaviour_diff.py gate "$BASE" --tier "$TIER" --shard "$SHARD/$SHARDS" --check \
             --cache-dir "$BEHAVIOUR_DIFF_CACHE" --json "behaviour-diff-$SHARD.jsonl" | tee "behaviour-diff-$SHARD.txt"
+      - name: Check the upgrade guide's keep claims
+        if: env.TIER == 'pr' && matrix.shard == 1
+        run: .venv/bin/python scripts/build_migration_docs.py --verify -j 4
       - name: Upload shard cells
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -199,10 +146,14 @@ jobs:
           if-no-files-found: ignore
 
   combine:
-    name: Combine shards
+    name: ${{ github.event_name == 'schedule' && 'nightly' || github.event_name == 'workflow_dispatch' && inputs.tier || 'PR' }} tier
     needs: sharded
     if: always() && needs.sharded.result != 'skipped'
     runs-on: ubuntu-24.04
+    env:
+      TIER: ${{ github.event_name == 'schedule' && 'nightly' || github.event_name == 'workflow_dispatch' && inputs.tier || 'pr' }}
+      # release-draft.yaml downloads the PR tier's cells as `behaviour-diff-pr` and reads behaviour-diff-pr.jsonl
+      CELLS: ${{ (github.event_name == 'pull_request' || github.event_name == 'push') && 'behaviour-diff-pr' || 'behaviour-diff' }}
     steps:
       - name: Download shard cells
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -211,24 +162,52 @@ jobs:
           path: shards
           merge-multiple: true
       - name: Combine cells and write job summary
-        env:
-          TIER: ${{ github.event_name == 'schedule' && 'nightly' || inputs.tier }}
+        id: cells
         run: |
           set -euo pipefail
-          cat shards/*.jsonl > behaviour-diff.jsonl
+          find shards -name '*.txt' | sort -V | xargs cat > "$CELLS.txt"
+          # Every shard that ran names the shard count on its `cells:` line. The cells are published only when every
+          # shard wrote its cells: the release draft reads the artifact as the whole tier, and a shard that failed
+          # before the gate ran leaves no cells (it says the gate did not run when there is no artifact).
+          total=$(sed -n 's/^cells: [0-9]* (tier [^,]*, shard [0-9]*\/\([0-9]*\)).*/\1/p' shards/*.txt | sort -u)
+          written=$(find shards -name '*.jsonl' | wc -l)
+          if [ -n "$total" ] && [ "$written" -eq "$total" ]; then
+            # Sorted, so the file (and the release draft's first differing cells) does not depend on the shard count.
+            cat shards/*.jsonl | jq -s -c \
+              'sort_by(.input, .file_type, .type, (.options | tostring), (.requires | tostring), .kind)[]' > "$CELLS.jsonl"
+            echo "complete=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::$written of ${total:-?} shards wrote their cells: $CELLS is not published"
+          fi
+          # The text goes to a file first: with pipefail, `head` closing the pipe of a longer text would fail the step
+          # (SIGPIPE) and skip the upload below.
+          for report in shards/*.txt; do
+            awk '/^violation: /{p=1; print; next} /^    /{if (p) print; next} {p=0} /^(allowlist|summary|cells): /{print}' \
+              "$report"
+          done > behaviour-diff-summary.txt
+          size=$(wc -c < behaviour-diff-summary.txt)
           {
             echo "## Behaviour diff ($TIER tier)"
             echo
             echo '```text'
-            for report in shards/*.txt; do
-              awk '/^violation: /{p=1; print; next} /^    /{if (p) print; next} {p=0} /^(allowlist|summary|cells): /{print}' \
-                "$report"
-            done | head -c 60000
-            echo '```'
+            head -c 60000 behaviour-diff-summary.txt
+            if [ "$size" -gt 60000 ]; then
+              echo
+              echo '```'
+              echo "Cut at 60000 of $size bytes: the $CELLS artifact holds every cell."
+            else
+              echo '```'
+            fi
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Upload combined cells
+        if: steps.cells.outputs.complete == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: behaviour-diff
-          path: behaviour-diff.jsonl
+          name: ${{ env.CELLS }}
+          path: |
+            ${{ env.CELLS }}.jsonl
+            ${{ env.CELLS }}.txt
           if-no-files-found: error
+      - name: Fail when a shard failed
+        if: needs.sharded.result != 'success'
+        run: exit 1

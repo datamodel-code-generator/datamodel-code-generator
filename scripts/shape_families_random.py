@@ -81,8 +81,10 @@ from scripts import compare_release
 from scripts.behaviour_diff import (
     COMPOSITION_PREFIX,
     NOT_COMPARED_STOPPED,
+    RESTORED,
     Cell,
     Gate,
+    close_gate,
     gate_of,
     judge_outcomes,
     opt_in_reason,
@@ -253,10 +255,8 @@ class Explorer:
     counts: Counter[str] = field(default_factory=Counter)
 
     def close(self) -> None:
-        """Stop the gate's workers."""
-        for runner in (self.gate.candidate, self.gate.base, self.gate.rerun):
-            if runner is not None:
-                runner.close()
+        """Stop the gate's workers (`close_gate`)."""
+        close_gate(self.gate)
 
     def judgeable(self, example: Example) -> bool:
         """Return whether the payload suite finds a seed for an example's composition; count it where it does not."""
@@ -312,8 +312,11 @@ class Explorer:
         """
         self.counts["compared"] += 1
         result = judge_outcomes(self.gate, cell, outcomes, directory)
-        if result.judged is None or result.judged.cls == "accepted":
-            self.counts["same outcomes" if result.judged is None else "declared"] += 1
+        if result.judged is None or result.judged.cls in {"accepted", RESTORED}:
+            kind = (
+                "same outcomes" if result.judged is None else {"accepted": "declared"}.get(result.judged.cls, RESTORED)
+            )
+            self.counts[kind] += 1
             return []
         reasons = "; ".join(result.judged.notes)
         if not (base := outcomes[0]).ok:

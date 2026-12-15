@@ -316,6 +316,14 @@ def _recommend_mode(value: str) -> str:
     return value
 
 
+def _search_query(value: str) -> str:
+    """Accept the query of --search-options as given; a blank one names nothing to search for."""
+    if not value.strip():
+        msg = "give a flag, a config field or words to search for"
+        raise ArgumentTypeError(msg)
+    return value
+
+
 def _package_options(kind: str) -> tuple[Option, ...]:
     """Return the output directory and package options of the generated server or client package."""
     return tuple(
@@ -375,8 +383,11 @@ OPTIONS: Final[tuple[Option, ...]] = (
         help="Treat the input as a schema from an untrusted source (experimental): read no file or URL but the input, "
         "so every $ref and XML Schema include must name a location in the input; refuse the schema keywords whose "
         "values the generated module imports or evaluates as Python code (x-python-type, x-python-import, "
-        "customTypePath, customBasePath), Protocol Buffers input, --validation and a schema nested more than 100 "
-        "levels deep or holding more than 2,000,000 objects and arrays. Implies --no-allow-remote-refs. Pass "
+        "customTypePath, customBasePath), Protocol Buffers input, --validation, patterns that need Python's "
+        "backtracking regex engine (python-re; msgspec output checks the patterns it writes with Python's re, which "
+        "the option does not refuse) "
+        "and a schema nested more than 100 levels deep or holding more than "
+        "2,000,000 objects and arrays. Implies --no-allow-remote-refs. Pass "
         "--no-untrusted-input to override a configuration file that enables it.",
         implies=_relations("--allow-remote-refs", value=False),
     ),
@@ -1294,6 +1305,10 @@ OPTIONS: Final[tuple[Option, ...]] = (
         help="Accept values an enum does not list. "
         "extensible: the enums whose schema marks them open (x-extensible-enum: true, or x-ms-enum with "
         "modelAsString: true); "
+        "responses: as all for an enum that only the responses of the operations of an OpenAPI document reach "
+        "(parameters and request bodies count as requests, those of webhooks and callbacks, which the API calls, as "
+        "responses), as extensible for "
+        "every other enum, also one requests and responses share; "
         "all: every enum of two or more values, except one whose schema closes it (x-extensible-enum: false, "
         "modelAsString: false); "
         "none: no enum, as without the option. "
@@ -2771,6 +2786,17 @@ OPTIONS: Final[tuple[Option, ...]] = (
         "Optionally provide your question as an argument. "
         "Pipe to CLI tools (e.g., `| claude -p`, `| codex exec`) "
         "or copy to clipboard (e.g., `| pbcopy`, `| xclip`) for web LLM chats.",
+        config=False,
+    ),
+    value(
+        Section.GENERAL,
+        "--search-options",
+        type=_search_query,
+        metavar="QUERY",
+        help="Print the options whose flag, config field, category, group, help or choices match QUERY, with their "
+        "relations, the dated presets that set them and the recommender's decision, then exit (experimental). A flag "
+        "or a config field finds that option; words find the options that contain all of them. With --output-format "
+        "json the options are JSON items.",
         config=False,
     ),
     value(

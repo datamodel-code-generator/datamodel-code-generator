@@ -24,6 +24,7 @@ from pathlib import Path
 from types import FunctionType, ModuleType, SimpleNamespace
 from typing import TYPE_CHECKING, Any, TypeVar
 
+import pydantic
 import pytest
 import tomllib
 
@@ -43,7 +44,15 @@ from scripts._behaviour_classify import (
     kinds,
     rule_b,
 )
-from scripts._behaviour_signature import TARGETS_FLAG, Context, _pydantic_item, canonical, example_value, meta_items
+from scripts._behaviour_signature import (
+    TARGETS_FLAG,
+    Context,
+    _probe_examples,
+    _pydantic_item,
+    canonical,
+    example_value,
+    meta_items,
+)
 from scripts._change_records import Category, CellKind, CellSelector, Record, covers_block, read_records
 from tests.capabilities import needs
 from tests.conftest import assert_output
@@ -583,6 +592,13 @@ REPORT_CASES = {
     "pr_covered_unused": ("pr", [REPORT_ENTRY], "tests/data/a.json", "1/1"),
     "pr_covers_no_cell": ("pr", [REPORT_ENTRY], "tests/data/a.yaml", "1/1"),
     "nightly_covered_unused": ("nightly", [REPORT_ENTRY], "tests/data/a.json", "1/1"),
+    "nightly_select_covers_no_cell": (
+        "nightly",
+        [{**REPORT_ENTRY, "input": ["tests/data/b.json"]}],
+        "tests/data/a.json",
+        "1/1",
+        ["tests/data/a.json"],
+    ),
     "nightly_listed_unused": (
         "nightly",
         [{**REPORT_ENTRY, "input": ["tests/data/b.json", "tests/data/a.json"]}],
@@ -605,9 +621,9 @@ REPORT_CASES = {
 @pytest.mark.parametrize("case", sorted(REPORT_CASES))
 def test_report_stale_entries_by_tier(case: str) -> None:
     """The PR tier is a sample and judges no staleness; the full tiers do; malformed entries fail every tier."""
-    tier, entries, label, shard = REPORT_CASES[case]
+    tier, entries, label, shard = REPORT_CASES[case][:4]
     allowlist = Allowlist("0.86.0", entries)
-    cell = SimpleNamespace(label=label, backend="pydantic_v2.BaseModel")
+    cell = behaviour_diff.Cell(Path(label), label, "jsonschema", "pydantic_v2.BaseModel")
     result = SimpleNamespace(
         cell=cell, verdict=SimpleNamespace(cls="same", accepted_by=set(), notes=[]), base_skip=None
     )
@@ -626,13 +642,14 @@ def test_report_stale_entries_by_tier(case: str) -> None:
         shard=shard,
         shard_index=int(index),
         shard_total=int(total),
-        select=[],
+        select=next(iter(REPORT_CASES[case][4:]), []),
         check=True,
         json=None,
     )
+    run = behaviour_diff.place([cell], {}, allowlist, "0.86.0")
     stdout = StringIO()
     with redirect_stdout(stdout):
-        code = behaviour_diff._report([result], gate, ns)
+        code = behaviour_diff._report([result], gate, ns, behaviour_diff.ShardRun(run))
     assert_output(f"exit={code}\n{stdout.getvalue()}")
 
 
@@ -715,10 +732,11 @@ BASE_SKIP_REPORT_CASES = {
 
 @pytest.mark.parametrize("case", sorted(BASE_SKIP_REPORT_CASES))
 def test_report_base_skipped_cells_and_stale_entries(case: str) -> None:
-    """The report counts the skipped cells per entry; a whole-tier run fails an entry that covers no cell."""
+    """The report counts the skipped cells per entry; shard 1 of a whole-tier run fails an entry that covers no cell."""
     tier, shard, select, used, base = BASE_SKIP_REPORT_CASES[case]
     allowlist = Allowlist("0.86.0", [], [BASE_SKIP_ENTRY])
-    cell = SimpleNamespace(label="tests/data/a.json", backend="pydantic_v2.BaseModel", option_label="default")
+    label = "tests/data/a.json" if used else "tests/data/a.yaml"
+    cell = behaviour_diff.Cell(Path(label), label, "jsonschema", "pydantic_v2.BaseModel")
     verdict = SimpleNamespace(cls="base-skipped" if used else "same", accepted_by=set(), notes=[])
     result = SimpleNamespace(cell=cell, verdict=verdict, base_skip=0 if used else None)
     gate = SimpleNamespace(
@@ -739,67 +757,75 @@ def test_report_base_skipped_cells_and_stale_entries(case: str) -> None:
         check=True,
         json=None,
     )
+    run = behaviour_diff.place([cell], {}, allowlist, base)
     stdout = StringIO()
     with redirect_stdout(stdout):
-        code = behaviour_diff._report([result, result], gate, ns)
+        code = behaviour_diff._report([result, result], gate, ns, behaviour_diff.ShardRun(run))
     assert_output(f"exit={code}\n{stdout.getvalue()}")
 
 
+SHARDED_REPORT_LABELS = ("tests/data/a.json", "tests/data/b.json", "tests/data/c.json", "tests/data/a.yaml")
 SHARDED_REPORT_CASES = {
-    "shard_1_holds_the_entries": ("1/2", "tests/data/a.json", ["tests/data/a.json", "tests/data/a.yaml"]),
-    "shard_2_holds_the_entries": ("2/2", "tests/data/a.json", ["tests/data/a.json", "tests/data/a.yaml"]),
-    "shard_1_without_the_entries": ("1/2", "tests/data/a.yaml", ["tests/data/a.json", "tests/data/a.yaml"]),
-    "shard_1_entries_cover_no_cell": ("1/2", "tests/data/a.yaml", ["tests/data/a.yaml"]),
-    "shard_2_entries_cover_no_cell": ("2/2", "tests/data/a.yaml", ["tests/data/a.yaml"]),
+    "judging_shard_of_the_entry": ("judge", SHARDED_REPORT_LABELS),
+    "another_shard": ("other", SHARDED_REPORT_LABELS),
+    "shard_1_of_the_run": ("1", SHARDED_REPORT_LABELS),
+    "shard_1_entries_cover_no_cell": ("1", ("tests/data/a.yaml",)),
+    "shard_2_entries_cover_no_cell": ("2", ("tests/data/a.yaml",)),
 }
 
 
 @pytest.mark.parametrize("case", sorted(SHARDED_REPORT_CASES))
 def test_report_stale_entries_of_a_shard(case: str) -> None:
-    """The shard that runs the cells of an entry judges it; shard 1 also fails the entries that cover no cell."""
-    shard, label, run_labels = SHARDED_REPORT_CASES[case]
-    allowlist = Allowlist("0.86.0", [REPORT_ENTRY], [BASE_SKIP_ENTRY])
-    cell = SimpleNamespace(label=label, backend="pydantic_v2.BaseModel", option_label="default")
+    """The shard of an entry's first cell judges it, shard 1 the entries that cover no cell and every base skip.
+
+    An `[[accepted]]` entry and a `[[base_skip]]` entry cover the run's .json cells, which three shards hold; another
+    `[[base_skip]]` entry covers no cell. The shard reports its own cells (all the same on both sides).
+    """
+    which, labels = SHARDED_REPORT_CASES[case]
+    missing = {**BASE_SKIP_ENTRY, "input": "tests/data/missing.json"}
+    allowlist = Allowlist("0.86.0", [REPORT_ENTRY], [BASE_SKIP_ENTRY, missing])
+    cells = [behaviour_diff.Cell(Path(label), label, "jsonschema", "pydantic_v2.BaseModel") for label in labels]
+    run = behaviour_diff.place(cells, {}, allowlist, "0.86.0")
+    judge = run.entries[0].judge(3)
+    index = {"judge": judge, "other": judge % 3 + 1}.get(which) or int(which)
     verdict = SimpleNamespace(cls="same", accepted_by=set(), notes=[])
-    result = SimpleNamespace(cell=cell, verdict=verdict, base_skip=allowlist.skip_for(label, "0.86.0"))
-    run = behaviour_diff.place([(name, cell.backend) for name in run_labels], allowlist, "0.86.0")
-    gate = SimpleNamespace(
-        allowlist=allowlist,
-        loaded_allowlist=allowlist,
-        cache=SimpleNamespace(hits=0),
-        sides={},
-        requires_lock=threading.Lock(),
-        plan=None,
-    )
-    index, _, total = shard.partition("/")
+    results = [
+        SimpleNamespace(cell=cell, verdict=verdict, base_skip=None)
+        for cell in cells
+        if behaviour_diff.Placement.shard(cell, 3) == index
+    ]
+    gate = SimpleNamespace(allowlist=allowlist, loaded_allowlist=allowlist, plan=None)
     ns = SimpleNamespace(
         base="0.86.0",
         tier="nightly",
-        shard=shard,
-        shard_index=int(index),
-        shard_total=int(total),
+        shard=f"{index}/3",
+        shard_index=index,
+        shard_total=3,
         select=[],
         check=True,
         json=None,
     )
     stdout = StringIO()
     with redirect_stdout(stdout):
-        code = behaviour_diff._report([result], gate, ns, run)
-    assert_output(f"exit={code}\n{stdout.getvalue()}")
+        code = behaviour_diff._report(results, gate, ns, behaviour_diff.ShardRun(run))
+    assert_output(f"shard {index}/3, entry judged in shard {judge}: exit={code}\n{stdout.getvalue()}")
 
 
 PLACE_ENTRY = {"reason": "r", "decision": "#1"}
-PLACE_PAIRS = [
-    (f"tests/data/{name}", backend)
+PLACE_CELLS = [
+    behaviour_diff.Cell(Path(f"tests/data/{name}"), f"tests/data/{name}", "jsonschema", backend, options)
     for name in ("a.json", "b.json", "c.json", "d.json")
     for backend in ("pydantic_v2.BaseModel", "msgspec.Struct")
+    for options in ((), ("--use-annotated",))
 ]
 PLACE_CASES = {
-    "no_entries": ([], []),
-    "entry_of_two_inputs": ([{**PLACE_ENTRY, "input": ["tests/data/b.json", "tests/data/d.json"]}], []),
+    "no_entries": ([], [], (), ()),
+    "entry_of_two_inputs": ([{**PLACE_ENTRY, "input": ["tests/data/b.json", "tests/data/d.json"]}], [], (), ()),
     "entry_of_one_backend": (
         [{**PLACE_ENTRY, "input": "tests/data/[bd].json", "backends": ["msgspec.Struct"]}],
         [],
+        (),
+        (),
     ),
     "entries_sharing_a_cell": (
         [
@@ -808,6 +834,8 @@ PLACE_CASES = {
             {**PLACE_ENTRY, "input": "tests/data/missing.json"},
         ],
         [],
+        (),
+        (),
     ),
     "base_skip_beside_an_entry": (
         [{**PLACE_ENTRY, "input": "tests/data/c.json"}],
@@ -815,21 +843,68 @@ PLACE_CASES = {
             {**BASE_SKIP_ENTRY, "input": ["tests/data/b.json", "tests/data/c.json"]},
             {**BASE_SKIP_ENTRY, "input": "tests/data/d.json", "bases": ["0.85.0"]},
         ],
+        (),
+        (),
+    ),
+    "base_skip_of_cells_that_only_report": (
+        [{**PLACE_ENTRY, "input": "tests/data/d.json"}],
+        [{**BASE_SKIP_ENTRY, "input": "tests/data/d.json"}],
+        (),
+        (),
+        ("tests/data/d.json",),
+    ),
+    "base_skip_of_cells_that_do_not_run": (
+        [],
+        [{**BASE_SKIP_ENTRY, "input": "tests/data/d.json"}],
+        (),
+        ("tests/data/d.json",),
+    ),
+    "selectors": (
+        [],
+        [],
+        (
+            CellSelector(("tests/data/b.json",), input_file_type="jsonschema"),
+            CellSelector(("tests/data/*.json",), ("msgspec.Struct",), (("--use-annotated",),), "jsonschema"),
+            CellSelector(("tests/data/missing.json",), input_file_type="jsonschema"),
+        ),
+        ("tests/data/b.json",),
     ),
 }
 
 
 @pytest.mark.parametrize("case", sorted(PLACE_CASES))
 def test_place(case: str) -> None:
-    """The cells of entries that share a cell run in the shard of their first input; the others by their own input."""
-    entries, skips = PLACE_CASES[case]
-    run = behaviour_diff.place(PLACE_PAIRS, Allowlist("0.86.0", entries, skips), "0.86.0")
-    shards = {
-        f"{label} | {backend}": run.shard(behaviour_diff.Cell(Path(label), label, "jsonschema", backend), 3)
-        for label, backend in PLACE_PAIRS
+    """Each cell runs in the shard of its own key; an entry or a selector is judged in the shard of its first cell.
+
+    One that covers no cell is judged in shard 1. A cell the release lacks an option of covers as in the unsharded run,
+    but a `[[base_skip]]` entry is used only by a cell that runs; a cell that only reports uses it, and an entry that
+    covers one is listed under `reported`.
+    """
+    entries, skips, selectors, opt_in = PLACE_CASES[case][:4]
+    reported = next(iter(PLACE_CASES[case][4:]), ())
+    opt_ins = {cell: behaviour_diff.opt_in_result(cell, "--x", {}) for cell in PLACE_CELLS if cell.label in opt_in}
+    allowlist = Allowlist("0.86.0", entries, skips)
+    run = behaviour_diff.with_reported(
+        behaviour_diff.place(
+            [cell for cell in PLACE_CELLS if cell.label not in reported], opt_ins, allowlist, "0.86.0", selectors
+        ),
+        behaviour_diff.place([cell for cell in PLACE_CELLS if cell.label in reported], opt_ins, allowlist, "0.86.0"),
+    )
+
+    def nodes(placed: dict[int, behaviour_diff.Node]) -> dict[int, dict[str, object]]:
+        return {
+            index: {"judge": node.judge(3), "covered": [cell.run_label for cell in node.covered]}
+            for index, node in placed.items()
+        }
+
+    data = {
+        "shards": {cell.run_label: behaviour_diff.Placement.shard(cell, 3) for cell in PLACE_CELLS},
+        "entries": nodes(run.entries),
+        "selectors": nodes(run.selectors),
+        "skips": sorted(run.skips),
+        "reported": sorted(run.reported),
     }
-    data = {"anchors": {" | ".join(pair): anchor for pair, anchor in sorted(run.anchors.items())}, "shards": shards}
-    assert_output(json.dumps({**data, "entries": sorted(run.entries), "skips": sorted(run.skips)}, indent=2) + "\n")
+    assert_output(json.dumps(data, indent=2) + "\n")
 
 
 OPT_IN_CASES = {
@@ -941,6 +1016,215 @@ def test_families_key_refuses_another_value(tmp_path: Path) -> None:
         behaviour_diff.families_judged(path)
     assert_output(f"{refused.value}\n".replace(str(path), "<allowlist>"))
 
+
+SHARED_SCHEMA_SHAPES = (
+    "from __future__ import annotations\n"
+    "import dataclasses\n"
+    "from typing import Annotated, Callable, Literal, Optional, Union\n"
+    "from typing_extensions import TypedDict\n"
+    "from uuid import UUID\n"
+    "from pydantic import BaseModel, Field, RootModel\n"
+    "class Node(BaseModel):\n"
+    "    value: int = Field(ge=3)\n"
+    "    children: list[Node] = []\n"
+    "class Leaf(BaseModel):\n"
+    "    name: str = Field(min_length=2)\n"
+    "    when: Optional[UUID] = Field(None, min_length=36)\n"
+    "class Holder(BaseModel):\n"
+    "    node: Node\n"
+    "    leaf: Leaf\n"
+    "class Bad(BaseModel):\n"
+    "    call: Callable[[], int]\n"
+    "    again: Optional[Bad] = None\n"
+    "class Pets(RootModel[list[Leaf]]):\n"
+    "    root: list[Leaf]\n"
+    "class Wrap(RootModel[Holder]):\n"
+    "    root: Holder\n"
+    "class Cat(BaseModel):\n"
+    "    kind: Literal['cat']\n"
+    "class Dog(BaseModel):\n"
+    "    kind: Literal['dog']\n"
+    "Pet = Annotated[Union[Cat, Dog], Field(discriminator='kind')]\n"
+    "LeafAlias = Leaf\n"
+    "IntOrBad = Union[int, Bad]\n"
+    "class HoldsBad(BaseModel):\n"
+    "    inner: Union[int, Bad] = 0\n"
+    "    other: Union[int, Bad] = 0\n"
+    "IntOrHoldsBad = Union[int, HoldsBad]\n"
+    "class Document(TypedDict):\n"
+    "    leaf: Leaf\n"
+    "    count: int\n"
+    "@dataclasses.dataclass\n"
+    "class Box:\n"
+    "    holder: Holder\n"
+    "class A(BaseModel):\n"
+    "    b: Optional[B] = None\n"
+    "class B(BaseModel):\n"
+    "    a: Optional[A] = None\n"
+    "class C(BaseModel):\n"
+    "    a: A\n"
+    "class Deep3(BaseModel):\n"
+    "    xs: list[int]\n"
+    "class Deep2(BaseModel):\n"
+    "    deep: Deep3\n"
+    "class Deep1(BaseModel):\n"
+    "    deep: Deep2\n"
+    "class Deep0(BaseModel):\n"
+    "    deep: Deep1\n"
+    "class Loop(BaseModel):\n"
+    "    xs: list[int]\n"
+    "    back: Optional[Loop] = None\n"
+    "Loop.model_rebuild()\n"
+    "Node.model_rebuild()\n"
+    "Bad.model_rebuild()\n"
+    "A.model_rebuild()\n"
+    "B.model_rebuild()\n"
+)
+"""Names whose probe examples come from one schema of the whole module: a model that reaches itself, two that
+reach each other, root models, a discriminated union alias, a TypedDict and a dataclass; `Bad` reaches a definition
+invalid for JSON Schema, so its own schema, `IntOrBad`'s and through `HoldsBad` `IntOrHoldsBad`'s fail while the shared
+one leaves the definition out (their entries there would give 0). `Deep0`'s example reaches the depth limit exactly,
+as its own schema is its definition; `Loop`'s and `Node`'s reach past it, where the example holds their minimal valid
+values."""
+
+NESTED_MODELS = (
+    "from __future__ import annotations\n"
+    "from pydantic import BaseModel\n"
+    "class Next44(BaseModel):\n    v: int | None = None\n"
+    + "".join(
+        f"class Next{level}(BaseModel):\n    v: int | None = None\n    next: Next{level + 1} | None = None\n"
+        for level in reversed(range(44))
+    )
+    + "class Model(BaseModel):\n    v: int | None = None\n    next: Next0 | None = None\n"
+)
+"""The models `--input` generates for 45 levels of nested objects (`main_nesting_within_recursion_limit`). The
+signature's own schema of the outermost names raised RecursionError before the schemas were built once per module, so
+their probes were rejected; the module's one schema builds, so they are accepted: the verdict moved."""
+
+ALIASED_RECURSION = (
+    "from __future__ import annotations\n"
+    "from pydantic import BaseModel\n"
+    "from typing_extensions import TypeAliasType\n"
+    "class Chain(BaseModel):\n"
+    "    v: int\n"
+    "    kids: list[ChainAlias] | None = None\n"
+    "ChainAlias = TypeAliasType('ChainAlias', Chain)\n"
+)
+"""A model that reaches itself through a `TypeAliasType` alias of itself. The module's one schema writes the alias as a
+reference to the model where `Chain`'s own schema inlined the model's body; the example counts the reference and the
+copy as one hop, so both give `Chain` the same probe."""
+
+ALIASED_LEVELS = (
+    "from __future__ import annotations\n"
+    "from typing import Callable, List\n"
+    "from pydantic import BaseModel\n"
+    "from typing_extensions import TypeAliasType\n"
+    "class L4(BaseModel):\n    xs: List[int]\n"
+    "class L3(BaseModel):\n    x: L4\n"
+    "class L2(BaseModel):\n    x: L3\n"
+    "class L1(BaseModel):\n    x: L2\n"
+)
+"""Four levels of required nested models. pydantic writes an alias of `L1` as a reference to it or as a copy of its
+body, depending on the names it built before; the probes of `L1Alias` and `Holder` must not depend on which."""
+
+ALIAS_HOLDER = "class Holder(BaseModel):\n    a: {a}\n    b: L1Alias\n"
+ALIAS_AFTER_HOLDER = "L1Alias = TypeAliasType('L1Alias', L1)\nHolder.model_rebuild()\n"
+ALIASED_MODEL_MODULES = {
+    "pkg/__init__.py": "",
+    "pkg/held_twice.py": ALIASED_LEVELS + ALIAS_HOLDER.format(a="L1") + ALIAS_AFTER_HOLDER,
+    "pkg/held_once.py": ALIASED_LEVELS + ALIAS_HOLDER.format(a="int") + ALIAS_AFTER_HOLDER,
+    "pkg/alias_first.py": ALIASED_LEVELS + "L1Alias = TypeAliasType('L1Alias', L1)\n" + ALIAS_HOLDER.format(a="L1"),
+    "pkg/shared_schema_raises.py": (
+        ALIASED_LEVELS
+        + ALIAS_HOLDER.format(a="L1")
+        + ALIAS_AFTER_HOLDER
+        + "class CallOnly(BaseModel):\n    call: Callable[[], int]\n"
+    ),
+}
+"""The same alias of a model in modules that differ only in what else they hold: the model held by `Holder` too or not,
+the alias written before `Holder`, and a model whose schema raises (each half of the names is then built again)."""
+
+CHAIN_AND_ALIAS = (
+    "class Chain(BaseModel):\n"
+    "    next: ChainAlias | None = None\n"
+    "    kids: list[ChainAlias] | None = None\n"
+    "ChainAlias = TypeAliasType('ChainAlias', Chain)\n"
+)
+ALIAS_IMPORTS = (
+    "from __future__ import annotations\nfrom pydantic import BaseModel\nfrom typing_extensions import TypeAliasType\n"
+)
+ALIASED_RECURSION_MODULES = {
+    "pkg/__init__.py": "",
+    "pkg/alone.py": ALIAS_IMPORTS + CHAIN_AND_ALIAS,
+    "pkg/held_first.py": ALIAS_IMPORTS + "class Pre(BaseModel):\n    c: Chain\n    d: ChainAlias\n" + CHAIN_AND_ALIAS,
+    "pkg/dataclass_map.py": (
+        "from __future__ import annotations\n"
+        "from pydantic.dataclasses import dataclass\n"
+        "from typing_extensions import TypeAliasType\n"
+        "@dataclass\n"
+        "class Chain:\n"
+        "    v: int\n"
+        "    next: ChainAlias | None = None\n"
+        "    m: dict[str, ChainAlias] | None = None\n"
+        "ChainAlias = TypeAliasType('ChainAlias', Chain)\n"
+    ),
+}
+"""A model that reaches itself only through its alias, alone, held by a model built before it, and as a dataclass
+behind a map. A copy of the model's body and the model are one definition when the example decides recursion, and past
+the depth cut the optional fields are left out, so every name is accepted."""
+
+ROOT_MODEL_AROUND_RECURSION = (
+    "from __future__ import annotations\n"
+    "from pydantic import BaseModel, RootModel\n"
+    "class Event(BaseModel):\n    children: list[Event] | None = None\n"
+    "class Concert(Event):\n    Event: str | None = None\n"
+    "class Model(RootModel[Concert]):\n    root: Concert\n"
+    "Event.model_rebuild()\nConcert.model_rebuild()\n"
+)
+"""The models of `field_name_bindings_dataclass_bases/class_self_base_in_list.json`: a RootModel around a recursive
+model. pydantic writes the RootModel as `{"$ref": Concert, "title": "Model"}`, which its own build never unpacks: one
+hop."""
+
+ROOT_MODEL_AROUND_A_CYCLE = (
+    "from __future__ import annotations\n"
+    "from pydantic import BaseModel, RootModel\n"
+    "class Event(BaseModel):\n    Place: str | None = None\n    where: str | None = None\n"
+    "class Concert(Event):\n    where: Place | None = None\n"
+    "class Place(BaseModel):\n    name: str | None = None\n    next: Concert | None = None\n"
+    "class Model(RootModel[Concert]):\n    root: Concert\n"
+    "Concert.model_rebuild()\n"
+)
+"""The models of `field_name_bindings_dataclass_bases/class_forward.json`: a RootModel around a model on a cycle of two
+(`Concert` -> `Place` -> `Concert`). Its `{"$ref": Concert, "title": "Model"}` costs one hop whichever build met
+`Concert` first, so `Model` does not start at the depth of a body on a cycle."""
+
+REQUIRED_PAST_THE_CUT = (
+    "from __future__ import annotations\n"
+    "from pydantic import BaseModel\n"
+    "class Leaf(BaseModel):\n    v: int\n"
+    "class Level3(BaseModel):\n    x: Leaf\n"
+    "class Level2(BaseModel):\n    x: Level3\n"
+    "class Level1(BaseModel):\n    x: Level2\n"
+    "class Model(BaseModel):\n    x: Level1\n    items: list[Level1] | None = None\n"
+)
+"""Required nested models deeper than the example's depth cut: past the cut the example holds each definition's minimal
+valid value (`{"v": 0}` for `Leaf`) where it held None, which rejected `Model`."""
+
+TYPE_STATEMENT_ALIAS = (
+    "from __future__ import annotations\n"
+    "from typing import List\n"
+    "from pydantic import BaseModel\n"
+    "class L4(BaseModel):\n    xs: List[int]\n"
+    "class L3(BaseModel):\n    x: L4\n"
+    "class L2(BaseModel):\n    x: L3\n"
+    "class L1(BaseModel):\n    x: L2\n"
+    "type L1Alias = L1\n"
+    "class Holder(BaseModel):\n    a: L1\n    b: L1Alias\n"
+)
+"""`type X = Model`, as `--use-type-alias` writes for Python 3.12 targets: the alias of `ALIASED_LEVELS` as a type
+statement."""
+
+TYPE_STATEMENT_CASE = "probe_examples_of_a_type_statement_alias"
 
 SIGNATURE_CASES: dict[str, tuple[str, dict[str, str], list[dict[str, Any]] | None]] = {
     "alias_none_union": (
@@ -1120,6 +1404,55 @@ SIGNATURE_CASES: dict[str, tuple[str, dict[str, str], list[dict[str, Any]] | Non
             {"id": "i0", "payload": {"pair": ["a", 1, 2]}},
         ],
     ),
+    "probe_examples_from_one_shared_schema": (
+        "pydantic_v2.BaseModel",
+        {"model.py": SHARED_SCHEMA_SHAPES},
+        None,
+    ),
+    "probe_examples_of_deeply_nested_models": ("pydantic_v2.BaseModel", {"model.py": NESTED_MODELS}, None),
+    "probe_examples_of_a_model_reached_through_its_alias": (
+        "pydantic_v2.BaseModel",
+        {"model.py": ALIASED_RECURSION},
+        None,
+    ),
+    "probe_examples_of_an_alias_of_a_model_whatever_the_module_holds": (
+        "pydantic_v2.BaseModel",
+        ALIASED_MODEL_MODULES,
+        None,
+    ),
+    "probe_examples_of_a_recursive_model_and_its_alias": ("pydantic_v2.BaseModel", ALIASED_RECURSION_MODULES, None),
+    "probe_examples_of_a_root_model_around_a_recursive_model": (
+        "pydantic_v2.BaseModel",
+        {"model.py": ROOT_MODEL_AROUND_RECURSION},
+        None,
+    ),
+    "probe_examples_of_required_models_past_the_depth_cut": (
+        "pydantic_v2.BaseModel",
+        {"model.py": REQUIRED_PAST_THE_CUT},
+        None,
+    ),
+    "probe_examples_of_a_type_statement_alias": ("pydantic_v2.BaseModel", {"model.py": TYPE_STATEMENT_ALIAS}, None),
+    "probe_examples_when_the_shared_schema_raises": (
+        "pydantic_v2.BaseModel",
+        {"model.py": SHARED_SCHEMA_SHAPES + "class CallOnly(BaseModel):\n    call: Callable[[], int]\n"},
+        None,
+    ),
+    "msgspec_probe_examples_when_the_shared_schema_raises": (
+        "msgspec.Struct",
+        {
+            "model.py": (
+                "from __future__ import annotations\n"
+                "from typing import Annotated, Optional\n"
+                "from msgspec import Meta, Struct\n"
+                "class Item(Struct):\n"
+                "    code: Annotated[str, Meta(min_length=2)]\n"
+                "    next: Optional[Item] = None\n"
+                "class Anything(Struct):\n"
+                "    value: object\n"
+            )
+        },
+        None,
+    ),
     "msgspec_validation_probe": (
         "msgspec.Struct",
         {
@@ -1136,7 +1469,13 @@ SIGNATURE_CASES: dict[str, tuple[str, dict[str, str], list[dict[str, Any]] | Non
 }
 
 
-@pytest.mark.parametrize("case", sorted(SIGNATURE_CASES))
+@pytest.mark.parametrize(
+    "case",
+    [
+        *(case for case in sorted(SIGNATURE_CASES) if case != TYPE_STATEMENT_CASE),
+        pytest.param(TYPE_STATEMENT_CASE, marks=needs("type-statements")),
+    ],
+)
 def test_signature(case: str, tmp_path: Path) -> None:
     """The signature of a generated module is independent of how its types are spelled."""
     backend, files, payloads = SIGNATURE_CASES[case]
@@ -1250,7 +1589,10 @@ def test_gate_skips_the_release_on_a_listed_input(tmp_path: Path) -> None:
 
 @needs("posix")
 def test_gate_shards_judge_the_stale_entries_of_an_unsharded_run(tmp_path: Path) -> None:
-    """The shards of a run report the stale entries the unsharded run reports, each from the shard of its cells."""
+    """The shards of a run report the stale entries the unsharded run reports, each from the shard of its first cell.
+
+    Every cell is the same on both sides, so the shard judging an entry runs its cells of the other shards (`probed`).
+    """
     allowlist = tmp_path / "allowlist.toml"
     allowlist.write_text(
         'base = "0.0.0"\n[[accepted]]\ninput = ["tests/data/jsonschema/const.json", '
@@ -1292,7 +1634,7 @@ def test_gate_shards_judge_the_stale_entries_of_an_unsharded_run(tmp_path: Path)
             ])
         lines = stdout.getvalue().splitlines()
         problems[shard] = [line for line in lines if line.startswith("allowlist:")]
-        cells = [line.partition(", cached")[0] for line in lines if line.startswith("cells:")]
+        cells = [line.partition(", cached")[0] for line in lines if line.startswith(("cells:", "probed:"))]
         outputs += [f"shard {shard}: exit={code}", *problems[shard], *cells]
     union = sorted(line for name, found in problems.items() if name != "1/1" for line in found)
     assert_output("\n".join([*outputs, f"shards == unsharded: {union == sorted(problems['1/1'])}"]) + "\n")
@@ -1656,6 +1998,21 @@ EXAMPLE_CASES: dict[str, dict[str, Any]] = {
         "$ref": "#/$defs/Node",
     },
     "any": {},
+    "reference_cycle": {"$defs": {"A": {"$ref": "#/$defs/B"}, "B": {"$ref": "#/$defs/A"}}, "$ref": "#/$defs/A"},
+    "definitions_past_the_cut": {
+        "$defs": {
+            "Base": {"type": "object", "properties": {"id": {"type": ["integer", "null"]}}, "required": ["id"]},
+            "Left": {"allOf": [{"$ref": "#/$defs/Base"}], "properties": {"l": {"type": "string"}}, "required": ["l"]},
+            "Right": {"allOf": [{"$ref": "#/$defs/Base"}, {"$ref": "#/$defs/Missing"}]},
+            "Pair": {"type": "array", "prefixItems": [{"type": "boolean"}, {"type": ["object"], "properties": {}}]},
+            "Both": {
+                "allOf": [{"$ref": "#/$defs/Left"}, {"$ref": "#/$defs/Right"}],
+                "properties": {"pair": {"$ref": "#/$defs/Pair"}, "next": {"$ref": "#/$defs/Both"}},
+                "required": ["pair"],
+            },
+        },
+        "$ref": "#/$defs/Both",
+    },
 }
 
 
@@ -1663,6 +2020,83 @@ EXAMPLE_CASES: dict[str, dict[str, Any]] = {
 def test_example_value(case: str) -> None:
     """The probe value of a validator's own schema reaches every property, map value and item."""
     assert_output(json.dumps(example_value(EXAMPLE_CASES[case])) + "\n")
+
+
+def _object(**properties: object) -> dict[str, object]:
+    """Return an object schema whose properties are all required."""
+    return {"type": "object", "properties": properties, "required": list(properties)}
+
+
+ONE_GRAPH = {
+    "L4": _object(xs={"type": "array", "items": {"type": "integer"}}),
+    "L3": _object(x={"$ref": "#/$defs/L4"}),
+    "L2": _object(x={"$ref": "#/$defs/L3"}),
+    "L1": _object(x={"$ref": "#/$defs/L2"}),
+    "Chain": {
+        "type": "object",
+        "properties": {
+            "kids": {"anyOf": [{"type": "array", "items": {"$ref": "#/$defs/ChainAlias"}}, {"type": "null"}]}
+        },
+    },
+    "Holder": _object(a={"$ref": "#/$defs/L1"}, b={"$ref": "#/$defs/L1Alias"}, c={"$ref": "#/$defs/ChainAlias"}),
+}
+"""Definitions as pydantic writes them, but for the aliases `L1Alias` and `ChainAlias`, which
+`test_probe_example_of_one_graph` writes."""
+
+
+def test_probe_example_of_one_graph() -> None:
+    """A name's probe example is the same however its graph is written.
+
+    The definitions come in either order, and each alias is a reference to its model or a copy of the model's body, as
+    pydantic writes it depending on the names it built before.
+    """
+    spellings = {
+        "reference": {"L1Alias": {"$ref": "#/$defs/L1"}, "ChainAlias": {"$ref": "#/$defs/Chain"}},
+        "copy": {"L1Alias": ONE_GRAPH["L1"], "ChainAlias": ONE_GRAPH["Chain"]},
+    }
+    examples: dict[str, set[str]] = {}
+    for aliases in spellings.values():
+        for order in (1, -1):
+            defs = dict(list({**ONE_GRAPH, **aliases}.items())[::order])
+            for root in ("Holder", "L1Alias", "Chain", "ChainAlias"):
+                example = example_value({"$ref": f"#/$defs/{root}", "$defs": defs}, unpacks=True)
+                examples.setdefault(root, set()).add(json.dumps(example))
+    assert_output(json.dumps({root: sorted(found) for root, found in examples.items()}, indent=2) + "\n")
+
+
+@pytest.mark.parametrize("source", [ROOT_MODEL_AROUND_RECURSION, ROOT_MODEL_AROUND_A_CYCLE], ids=["recursion", "cycle"])
+def test_probe_examples_do_not_depend_on_the_names_built_together(source: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A name's probe example is the same in the module's shared build, the reversed one, and builds of the name alone.
+
+    pydantic writes a RootModel around a model as a `$ref` with siblings, and the model's body or a `$ref` to it
+    depending on the names it built before; the root rule of `_Definitions.root_example` makes them one example.
+    """
+    monkeypatch.setitem(sys.modules, "model", module := ModuleType("model"))
+    exec(source, module.__dict__)
+    adapters = {
+        name: pydantic.TypeAdapter(value)
+        for name, value in module.__dict__.items()
+        if isinstance(value, type) and issubclass(value, pydantic.BaseModel) and value.__module__ == "model"
+    }
+
+    def definitions(names: list[str]) -> tuple[dict[str, object], dict[str, object]]:
+        entries, shared = pydantic.TypeAdapter.json_schemas([(name, "validation", adapters[name]) for name in names])
+        return {name: entries[name, "validation"] for name in names}, shared.get("$defs", {})
+
+    def own_definitions(names: list[str]) -> tuple[dict[str, object], dict[str, object]]:
+        defs = (schema := dict(adapters[names[0]].json_schema())).pop("$defs", {})
+        return {names[0]: schema}, defs
+
+    def examples(names: list[str], build: Callable[[list[str]], tuple[dict[str, object], dict[str, object]]]) -> dict:
+        return _probe_examples(names, build, lambda name: adapters[name].json_schema(), unpacks=True)
+
+    builds = [examples(list(adapters), definitions), examples(list(adapters)[::-1], definitions)]
+    builds += [examples([name], build) for name in adapters for build in (definitions, own_definitions)]
+    found: dict[str, set[str]] = {}
+    for build in builds:
+        for name, example in build.items():
+            found.setdefault(name, set()).add(json.dumps(example))
+    assert_output(json.dumps({name: sorted(examples) for name, examples in sorted(found.items())}, indent=2) + "\n")
 
 
 def _git(*args: str, cwd: Path, dates: dict[str, str] | None = None) -> str:
@@ -2100,7 +2534,7 @@ def test_gate_against_a_git_revision(case: str, tmp_path: Path) -> None:
     rerun = (
         f"second run, from the extracted tree and the cached base outputs: {'same' if runs[1] == runs[0] else runs[1]}"
     )
-    text = "\n".join([*runs[0], rerun, *(tree.read_text(encoding="utf-8") for tree in trees)])
+    text = "\n".join([*runs[0], rerun, *sorted(tree.read_text(encoding="utf-8") for tree in trees)])
     assert_output(
         text.replace(commits[base][:9], "<sha>").replace(commits[base][:7], "<sha>"), varies_with=("no-sys-monitoring",)
     )
@@ -2645,6 +3079,66 @@ def test_record_shards_merge_into_the_unsharded_record(tmp_path: Path) -> None:
     )
 
 
+@needs("posix")
+def test_records_follow_the_signer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A record carries the hash of the signer that wrote it; signatures and records of two signers do not mix."""
+    common = [
+        "0.0.0",
+        str(ROOT),
+        "--python",
+        sys.executable,
+        "--types",
+        "pydantic_v2.BaseModel",
+        "--select",
+        "tests/data/jsonschema/person*",
+        "-j",
+        "2",
+        "--cache-dir",
+        str(tmp_path / "cache"),
+    ]
+    lines = []
+    with redirect_stdout(StringIO()), redirect_stderr(StringIO()):
+        behaviour_diff.main(["record", *common, "--out", str(tmp_path / "own")])
+        own = json.loads((tmp_path / "own" / "0.0.0.json").read_text(encoding="utf-8"))
+        lines.append(f"recorded with the signer's own hash: {own['signer'] == behaviour_diff.signer_hash()}")
+        for signer in ("signer-a", "signer-b"):
+            monkeypatch.setattr(behaviour_diff, "signer_hash", lambda signer=signer: signer)
+            behaviour_diff.main(["record", *common, "--out", str(tmp_path / "shared")])
+            lines.append(
+                f"signature files after {signer}: {len(list((tmp_path / 'shared' / 'signatures').glob('*.json')))}"
+            )
+        for index, signer in ((1, "signer-a"), (2, "signer-b")):
+            monkeypatch.setattr(behaviour_diff, "signer_hash", lambda signer=signer: signer)
+            behaviour_diff.main([
+                *("record", *common, "--out", str(tmp_path / f"part-{index}")),
+                *("--shard", f"{index}/2"),
+            ])
+        parts = [str(tmp_path / f"part-{index}") for index in (1, 2)]
+        with pytest.raises(SystemExit) as mixed:
+            behaviour_diff.main(["merge-record", "0.0.0", *parts, "--out", str(tmp_path / "merged")])
+        lines.append(f"merge-record: {mixed.value.code}")
+        monkeypatch.setattr(behaviour_diff, "signer_hash", lambda: "signer-a")
+        behaviour_diff.main(["record", *common, "--out", str(tmp_path / "part-2"), "--shard", "2/2"])
+        behaviour_diff.main(["merge-record", "0.0.0", *parts, "--out", str(tmp_path / "merged")])
+    merged = json.loads((tmp_path / "merged" / "0.0.0.json").read_text(encoding="utf-8"))
+    lines.append(f"merged signer: {merged['signer']}")
+    records = tmp_path / "records"
+    records.mkdir()
+    for version, signer in (("0.0.1", "signer-a"), ("0.0.2", "signer-a"), ("0.0.3", "signer-b")):
+        record = {"version": version, "types": [], "signer": signer, "cells": {}}
+        (records / f"{version}.json").write_text(json.dumps(record), encoding="utf-8")
+    (records / "0.0.0.json").write_text(json.dumps({"version": "0.0.0", "types": [], "cells": {}}), encoding="utf-8")
+    for old, new in (("0.0.1", "0.0.2"), ("0.0.2", "0.0.3"), ("0.0.0", "0.0.1"), ("0.0.3", "0.0.1")):
+        with redirect_stdout(StringIO()):
+            try:
+                behaviour_diff.main(["query", old, new, "--records", str(records)])
+            except SystemExit as refused:
+                lines.append(f"query {old} {new}: {refused.code}")
+            else:
+                lines.append(f"query {old} {new}: compared")
+    assert_output("\n".join(lines).replace(str(tmp_path), "<tmp>") + "\n")
+
+
 def test_shard_argument_and_shard_part_records(tmp_path: Path) -> None:
     """A malformed `--shard` is a usage error and `query` refuses a record that is only one shard part."""
     usage = []
@@ -3171,7 +3665,8 @@ class CellsCase:
     the passing shape it keeps. `merged` ends the subject of main's next commit with that pull request, `(#n)`, and
     `released` the release's, as a squash merge writes it. `pushed` are commits before the head, and origin/main
     points at the head: a push of several pull requests to main. `wheels` runs the gate where uv finds the stand-in
-    versions of `dcg-gate-probe` offline (`pinned_environment`), for selectors that pin it (`requires`).
+    versions of `dcg-gate-probe` offline (`pinned_environment`), for selectors that pin it (`requires`). `base_skip`
+    names an input glob a `[[base_skip]]` entry of the allowlist file names for the release.
     """
 
     verdict: str
@@ -3189,6 +3684,7 @@ class CellsCase:
     released: str = ""
     pushed: tuple[dict[str, str | None], ...] = ()
     wheels: bool = False
+    base_skip: str = ""
 
 
 COMMENT_PLAIN = _cells_src(("plain", None, "comment"))
@@ -3271,6 +3767,15 @@ with 1.0 it does not, and 3.0 requires a package no index has."""
 WARNS_WITH_PROBE = _cells_src(("plain", None, "warn-installed:dcg-gate-probe==2.0"))
 """A head that warns on `plain` only where `dcg-gate-probe` 2.0 is installed, as a package that reads the version of
 a dependency it imports."""
+
+
+WARNS_OTHER = _cells_src(("other", None, "warn:Meta drops maxLength"))
+"""A release that warns on `other`, as 0.111.0 warned on a `Literal` holding None; main's next commit drops it."""
+WARNS_OTHER_AGAIN = _cells_src(("other", None, "warn:Meta drops minLength"))
+"""A head that warns on `other` in other words than the release."""
+QUIET = _cells_src()
+"""Main's next commit after a release that warns: no output change."""
+WARNS_NOTICE = _record("other-warns", "notice", _cells("other.json", match="Meta drops"))
 
 
 def _probe_notice(*requires: str, entry: str = "probe-notice") -> dict[str, str]:
@@ -3950,6 +4455,53 @@ CELLS_CASES: dict[str, CellsCase] = {
     "fail: requires of a range": CellsCase(
         "fail", "requires, no exact pin", WARNS_WITH_PROBE | _probe_notice("dcg-gate-probe>=2"), records=True
     ),
+    "pass: a change back to the release needs no record": CellsCase(
+        "pass",
+        "restored: main dropped the release's warning, the head brings it back",
+        WARNS_OTHER,
+        release=WARNS_OTHER,
+        base=QUIET,
+    ),
+    "pass: the release run of a change back to the release": CellsCase(
+        "pass", "restored, release run", WARNS_OTHER, release=WARNS_OTHER, base=QUIET, against="tag", tier="nightly"
+    ),
+    "fail: a selector that matches restored cells only": CellsCase(
+        "fail",
+        "restored, selector matches restored cells only",
+        WARNS_OTHER | WARNS_NOTICE,
+        release=WARNS_OTHER,
+        base=QUIET,
+    ),
+    "fail: a selector of restored cells in an environment of pinned versions": CellsCase(
+        "fail",
+        "restored, requires, the release warns where the pinned version is installed",
+        WARNS_WITH_PROBE | _probe_notice("dcg-gate-probe==2.0"),
+        release=WARNS_WITH_PROBE,
+        base=QUIET,
+        wheels=True,
+    ),
+    "fail: a change back to the release the release is known to hang on": CellsCase(
+        "fail",
+        "restored, base_skip of the release",
+        WARNS_OTHER,
+        release=WARNS_OTHER,
+        base=QUIET,
+        base_skip=f"{CELLS_INPUTS}/other*",
+    ),
+    "pass: a selector of a restored cell and a changed one": CellsCase(
+        "pass",
+        "restored beside a change the same selector covers",
+        _cells_src(("other", None, "warn:Meta drops maxLength"), ("plain", None, "comment"))
+        | _record("plain-note", "output-text", _cells("plain.json", "other.json")),
+        release=WARNS_OTHER,
+        base=QUIET,
+    ),
+    "fail: a change away from both the base and the release without a record": CellsCase(
+        "fail", "differs from both the base and the release", WARNS_OTHER_AGAIN, release=WARNS_OTHER, base=QUIET
+    ),
+    "pass: a change away from both the base and the release with its record": CellsCase(
+        "pass", "differs from both, recorded", WARNS_OTHER_AGAIN | WARNS_NOTICE, release=WARNS_OTHER, base=QUIET
+    ),
 }
 """Every fail-closed rule of the cell gate and every passing shape it must keep, with the verdict it must give."""
 
@@ -4220,12 +4772,16 @@ def _cells_verdict(case: CellsCase, tmp_path: Path) -> tuple[str, str]:
         return _cells_run(case, tmp_path, pinned_environment(patch, tmp_path) if case.wheels else sys.executable)
 
 
-def _cells_argv(tmp_path: Path, against: str, tier: str, python: str = sys.executable) -> list[str]:
-    """Return the arguments of the gate of the case's repository (`tmp_path / "repo"`) as CI runs it, by `python`."""
+def _cells_argv(tmp_path: Path, against: str, tier: str, python: str = sys.executable, skip: str = "") -> list[str]:
+    """Return the arguments of the gate of the case's repository (`tmp_path / "repo"`) as CI runs it, by `python`.
+
+    `skip` is the input glob of a `[[base_skip]]` entry for the release, if any.
+    """
     projects = tmp_path / "projects.json"
     projects.write_text('{"projects": []}', encoding="utf-8")
     allowlist = tmp_path / "allowlist.toml"
-    allowlist.write_text(f'base = "{CELLS_TAG}"\n', encoding="utf-8")
+    entry = f'[[base_skip]]\ninput = "{skip}"\nbases = ["{CELLS_TAG}"]\nreason = "hangs"\nissue = "#1"\n'
+    allowlist.write_text(f'base = "{CELLS_TAG}"\n' + entry * bool(skip), encoding="utf-8")
     argv = ["gate", against, str(tmp_path / "repo"), "--tier", tier, "--check", "--candidate-python", python]
     argv += ["--cache-dir", str(tmp_path / "cache"), "--projects", str(projects), "--allowlist", str(allowlist)]
     return [*argv, "--verdicts", str(tmp_path / "verdicts.json")]
@@ -4234,7 +4790,7 @@ def _cells_argv(tmp_path: Path, against: str, tier: str, python: str = sys.execu
 def _cells_run(case: CellsCase, tmp_path: Path, python: str) -> tuple[str, str]:
     repo = tmp_path / "repo"
     against = _cells_project(case, repo)[case.against]
-    argv = _cells_argv(tmp_path, against, case.tier, python)
+    argv = _cells_argv(tmp_path, against, case.tier, python, case.base_skip)
     verdicts = tmp_path / "verdicts.json"
     log = StringIO()
     shards = [
@@ -4302,6 +4858,7 @@ REPORT_LINES = (
     "back",
     "options",
     "# ",
+    "restored",
 )
 
 
@@ -4313,6 +4870,7 @@ REPORT_LINES = (
         "pass: decided-change inside aspects and match",
         "pass: output-text whose payload cases both sides refuse alike",
         "pass: output-text with a covered stored module that has no payloads",
+        "fail: a selector that matches restored cells only",
     ],
 )
 def test_cells_report(case: str, tmp_path: Path, shared_root: Path) -> None:
@@ -4323,6 +4881,71 @@ def test_cells_report(case: str, tmp_path: Path, shared_root: Path) -> None:
     _, log = cells_verdict(CELLS_CASES[case], tmp_path, shared_root)
     lines = [line for line in log.splitlines() if line.startswith(REPORT_LINES)]
     assert_output("\n".join(sorted(set(lines), key=lines.index)) + "\n")
+
+
+PLAIN_NOTE = _record("plain-note", "output-text", _cells("plain.json"))
+"""A record of a comment on every cell of `plain`."""
+SHARD_CASES = {
+    "a selector whose only differing cell another shard holds": CellsCase(
+        "pass",
+        "one msgspec option set of plain changes; the selector's first cell is in another shard",
+        _cells_src(("plain", "--keyword-only", "comment"))
+        | _record("plain-keyword-only", "output-text", _cells("plain.json", backends=["msgspec.Struct"])),
+    ),
+    "stale selectors over several shards": CellsCase(
+        "fail",
+        "two selectors of other, whose cells are all equal, beside a change of plain; one shard judges both",
+        COMMENT_PLAIN
+        | _record("plain-note", "output-text", _cells("plain.json"))
+        | _record(
+            "other-stale", "output-text", _cells("other.json"), _cells("other.json", backends=["pydantic_v2.BaseModel"])
+        ),
+    ),
+    "a stale selector of cells the release lacks an option of": CellsCase(
+        "fail",
+        "a selector of plain with an option only the head has: its cells run nowhere",
+        _cells_src(("plain", "--new-flag", "comment"), flags=(*CELLS_FLAGS, "--new-flag"))
+        | _record("flag-note", "output-text", _cells("plain.json", options=[["--new-flag"]])),
+    ),
+}
+"""Runs whose shards each judge part of the selectors of their records."""
+SHARD_PROBLEMS = ("violation:", "allowlist:", "records: entry")
+"""The lines of a gate's verdict on cells, entries and selectors."""
+
+
+@needs("posix")
+@pytest.mark.parametrize("case", sorted(SHARD_CASES))
+def test_cells_shards_report_what_the_unsharded_run_reports(case: str, tmp_path: Path, shared_root: Path) -> None:
+    """Four shards of a run give the verdict and the problems of the unsharded run.
+
+    The shard of a selector's first cell judges it, and runs the selector's cells of the other shards where none of
+    its own settles it (`probed`, the count of cells as the pool's timing leaves it): a selector whose only differing
+    cell another shard holds passes, and a stale selector fails once, with the message of the unsharded run, also
+    where its cells run nowhere (the release lacks one of their options). The problems of the records themselves are
+    printed by every shard.
+    """
+    shape = SHARD_CASES[case]
+    against = _cells_project(shape, tmp_path / "repo")[shape.against]
+    argv = [*_cells_argv(tmp_path, against, shape.tier), "-j", "2"]
+    outputs, problems, codes = [], {}, {}
+    with shared_runs(shared_root):
+        for shard in ("1/1", "1/4", "2/4", "3/4", "4/4"):
+            log = StringIO()
+            codes[shard] = _cells_exit(lambda shard=shard: behaviour_diff.main([*argv, "--shard", shard]), log)
+            lines = log.getvalue().splitlines()
+            problems[shard] = [line for line in lines if line.startswith(SHARD_PROBLEMS)]
+            probes = [re.sub(r": \d+ cells", ": N cells", line) for line in lines if line.startswith("probed:")]
+            outputs += [f"shard {shard}: exit={codes[shard]}", *problems[shard], *probes]
+    union = sorted(line for name, found in problems.items() if name != "1/1" for line in found)
+    sharded = max(code for name, code in codes.items() if name != "1/1")
+    verdict = {"pass" if code == 0 else "fail" for code in (codes["1/1"], sharded)}
+    stale = [line for line in union if " matches " in line]
+    outputs += [
+        f"shards == unsharded: {set(union) == set(problems['1/1'])}",
+        f"each stale selector in one shard: {len(stale) == len(set(stale))}",
+        f"verdict: {' / '.join(sorted(verdict))}",
+    ]
+    assert_output("\n".join(outputs) + "\n")
 
 
 @pytest.mark.allow_direct_assert(

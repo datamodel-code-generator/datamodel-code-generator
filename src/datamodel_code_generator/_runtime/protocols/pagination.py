@@ -1233,6 +1233,7 @@ def _fetch(
         options=limits.options,
         session=session,
         read_request=walk.sent,
+        body_required=True,
     )
 
 
@@ -1251,6 +1252,7 @@ async def _afetch(
         options=limits.options,
         session=session,
         read_request=walk.sent,
+        body_required=True,
     )
 
 

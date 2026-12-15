@@ -5604,6 +5604,17 @@ admits it with or without the option.
           properties:
             name:
               type: string
+        Cat:
+          type: object
+          required:
+            - kind
+          properties:
+            kind:
+              type: string
+              enum:
+                - cat
+            lives:
+              type: integer
         Matrix:
           type: object
           properties:
@@ -5682,6 +5693,18 @@ admits it with or without the option.
                   - a
                   - b
                 nullable: true
+            cats:
+              type: array
+              items:
+                allOf:
+                  - $ref: '#/components/schemas/Cat'
+                nullable: true
+            cat_map:
+              type: object
+              additionalProperties:
+                allOf:
+                  - $ref: '#/components/schemas/Cat'
+                nullable: true
     ```
 
     **Output:**
@@ -5707,12 +5730,21 @@ admits it with or without the option.
             name: str | None = None
 
 
+        class Kind(Enum):
+            cat = 'cat'
+
+
+        class Cat(BaseModel):
+            kind: Kind
+            lives: int | None = None
+
+
         CountedRow = TypeAliasType(
             "CountedRow", Annotated[list[float] | None, Field(min_length=1)]
         )
 
 
-        class Kind(Enum):
+        class Kind1(Enum):
             a = 'a'
             b = 'b'
 
@@ -5727,7 +5759,9 @@ admits it with or without the option.
             pair: tuple[list[float] | None, str] | None = None
             owners: list[Owner | None] | None = None
             owner_map: dict[str, Owner | None] | None = None
-            kinds: list[Kind] | None = None
+            kinds: list[Kind1] | None = None
+            cats: list[Cat | None] | None = None
+            cat_map: dict[str, Cat | None] | None = None
         ```
 
         <!-- fmt: on -->
@@ -5753,12 +5787,21 @@ admits it with or without the option.
             name: str | None = None
 
 
+        class Kind(Enum):
+            cat = 'cat'
+
+
+        class Cat(BaseModel):
+            kind: Kind
+            lives: int | None = None
+
+
         CountedRow = TypeAliasType(
             "CountedRow", Annotated[list[float] | None, Field(min_length=1)]
         )
 
 
-        class Kind(Enum):
+        class Kind1(Enum):
             a = 'a'
             b = 'b'
 
@@ -5773,7 +5816,9 @@ admits it with or without the option.
             pair: tuple[list[float], str] | None = None
             owners: list[Owner] | None = None
             owner_map: dict[str, Owner] | None = None
-            kinds: list[Kind] | None = None
+            kinds: list[Kind1] | None = None
+            cats: list[Cat] | None = None
+            cat_map: dict[str, Cat] | None = None
         ```
 
         <!-- fmt: on -->
@@ -5828,6 +5873,47 @@ also where a name strategy gives the field the model a nullable root names.
         NullablePet:
           $ref: '#/components/schemas/Pet'
           nullable: true
+        Cat:
+          type: object
+          required:
+            - kind
+          properties:
+            kind:
+              type: string
+              enum:
+                - cat
+            lives:
+              type: integer
+        Dog:
+          type: object
+          required:
+            - kind
+          properties:
+            kind:
+              type: string
+              enum:
+                - dog
+            bark:
+              type: string
+        NullableAnimal:
+          oneOf:
+            - $ref: '#/components/schemas/Cat'
+            - $ref: '#/components/schemas/Dog'
+          discriminator:
+            propertyName: kind
+          nullable: true
+        NullableAnimalReversed:
+          oneOf:
+            - $ref: '#/components/schemas/Dog'
+            - $ref: '#/components/schemas/Cat'
+          discriminator:
+            propertyName: kind
+          nullable: true
+        NullableEither:
+          oneOf:
+            - $ref: '#/components/schemas/Cat'
+            - $ref: '#/components/schemas/Dog'
+          nullable: true
         Holder:
           type: object
           required:
@@ -5852,6 +5938,34 @@ also where a name strategy gives the field the model a nullable root names.
               $ref: '#/components/schemas/NullablePet'
             second:
               $ref: '#/components/schemas/NullablePet'
+            animal:
+              $ref: '#/components/schemas/NullableAnimal'
+            animal_reversed:
+              $ref: '#/components/schemas/NullableAnimalReversed'
+            either:
+              $ref: '#/components/schemas/NullableEither'
+            animals:
+              type: array
+              items:
+                $ref: '#/components/schemas/NullableAnimal'
+            inline_animals:
+              type: array
+              items:
+                oneOf:
+                  - $ref: '#/components/schemas/Cat'
+                  - $ref: '#/components/schemas/Dog'
+                discriminator:
+                  propertyName: kind
+                nullable: true
+            inline_animals_reversed:
+              type: array
+              items:
+                oneOf:
+                  - $ref: '#/components/schemas/Dog'
+                  - $ref: '#/components/schemas/Cat'
+                discriminator:
+                  propertyName: kind
+                nullable: true
     ```
 
     **Output:**
@@ -5866,7 +5980,10 @@ also where a name strategy gives the field the model a nullable root names.
 
         from __future__ import annotations
 
-        from pydantic import BaseModel, RootModel
+        from enum import Enum
+        from typing import Annotated, Literal
+
+        from pydantic import BaseModel, Field, RootModel
 
 
         class Pet(BaseModel):
@@ -5877,6 +5994,24 @@ also where a name strategy gives the field the model a nullable root names.
             root: Pet | None = None
 
 
+        class Kind(Enum):
+            cat = 'cat'
+
+
+        class Cat(BaseModel):
+            kind: Literal['cat']
+            lives: int | None = None
+
+
+        class Kind1(Enum):
+            dog = 'dog'
+
+
+        class Dog(BaseModel):
+            kind: Literal['dog']
+            bark: str | None = None
+
+
         class Holder(BaseModel):
             names: list[str] | None
             label: str | None
@@ -5885,6 +6020,18 @@ also where a name strategy gives the field the model a nullable root names.
             mapped: dict[str, list[str] | None] | None = None
             first: NullablePet | None = None
             second: NullablePet | None = None
+            animal: Cat | Dog | None = Field(None, discriminator='kind')
+            animal_reversed: Dog | Cat | None = Field(None, discriminator='kind')
+            either: Cat | Dog | None = None
+            animals: list[Annotated[Cat | Dog, Field(discriminator='kind')] | None] | None = (
+                None
+            )
+            inline_animals: (
+                list[Annotated[Cat | Dog, Field(discriminator='kind')] | None] | None
+            ) = None
+            inline_animals_reversed: (
+                list[Annotated[Dog | Cat, Field(discriminator='kind')] | None] | None
+            ) = None
         ```
 
         <!-- fmt: on -->
@@ -5899,7 +6046,10 @@ also where a name strategy gives the field the model a nullable root names.
 
         from __future__ import annotations
 
-        from pydantic import BaseModel, RootModel
+        from enum import Enum
+        from typing import Annotated, Literal
+
+        from pydantic import BaseModel, Field, RootModel
 
 
         class Pet(BaseModel):
@@ -5910,6 +6060,24 @@ also where a name strategy gives the field the model a nullable root names.
             root: Pet | None = None
 
 
+        class Kind(Enum):
+            cat = 'cat'
+
+
+        class Cat(BaseModel):
+            kind: Literal['cat']
+            lives: int | None = None
+
+
+        class Kind1(Enum):
+            dog = 'dog'
+
+
+        class Dog(BaseModel):
+            kind: Literal['dog']
+            bark: str | None = None
+
+
         class Holder(BaseModel):
             names: list[str]
             label: str
@@ -5918,6 +6086,16 @@ also where a name strategy gives the field the model a nullable root names.
             mapped: dict[str, list[str]] | None = None
             first: NullablePet | None = None
             second: NullablePet | None = None
+            animal: Cat | Dog | None = Field(None, discriminator='kind')
+            animal_reversed: Dog | Cat | None = Field(None, discriminator='kind')
+            either: Cat | Dog | None = None
+            animals: list[Annotated[Cat | Dog, Field(discriminator='kind')]] | None = None
+            inline_animals: list[Annotated[Cat | Dog, Field(discriminator='kind')]] | None = (
+                None
+            )
+            inline_animals_reversed: (
+                list[Annotated[Dog | Cat, Field(discriminator='kind')]] | None
+            ) = None
         ```
 
         <!-- fmt: on -->
@@ -9421,7 +9599,7 @@ values.
 
 **Option relationships:**
 
-- **Requires:** [`--open-enums`](typing-customization.md#open-enums) - `--open-enum-base-class-map` requires `--open-enums extensible` or `--open-enums all`.
+- **Requires:** [`--open-enums`](typing-customization.md#open-enums) - `--open-enum-base-class-map` requires `--open-enums extensible`, `--open-enums responses` or `--open-enums all`.
 
 !!! tip "Usage"
 
@@ -10875,6 +11053,9 @@ for the generated code. Supported values include `pydantic_v2.BaseModel`,
 
             Film.model_rebuild()
             Person.model_rebuild()
+            Planet.model_rebuild()
+            Species.model_rebuild()
+            Starship.model_rebuild()
             ```
 
             <!-- fmt: on -->
@@ -13037,60 +13218,275 @@ as `str = 'value'`, not `str | None = 'value'`, unless the schema allows null.
 
 ??? example "Examples"
 
-    **Input Schema:**
+    === "OpenAPI"
 
-    ```json
-    {
-        "$schema": "http://json-schema.org/draft-07/schema#",
-        "type": "object",
-        "title": "Use default with const",
-        "properties": {
-            "foo": {
-                "const": "foo"
-            },
-            "bool_default": {
-                "type": "boolean",
-                "const": true,
-                "default": false
-            },
-            "int_default": {
-                "type": "integer",
-                "const": 3,
-                "default": 0
-            },
-            "str_default": {
-                "type": "string",
-                "const": "fast",
-                "default": ""
+        **Input Schema:**
+
+        ```yaml
+        openapi: 3.1.0
+        info:
+          title: Defaults holding an object of their own model, also through a model of another module
+          version: "1"
+        paths: {}
+        components:
+          schemas:
+            trees.Node:
+              type: object
+              properties:
+                name:
+                  type: string
+                child:
+                  $ref: '#/components/schemas/trees.Node'
+                  default:
+                    name: leaf
+            trees.Forest:
+              type: object
+              properties:
+                root:
+                  $ref: '#/components/schemas/trees.Node'
+                  default:
+                    name: root
+            threads.Comment:
+              type: object
+              properties:
+                text:
+                  type: string
+                replies:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/threads.Comment'
+                  default:
+                    - text: first
+            menus.MenuItem:
+              type: object
+              properties:
+                label:
+                  type: string
+                submenus:
+                  type: object
+                  additionalProperties:
+                    $ref: '#/components/schemas/menus.MenuItem'
+                  default:
+                    more:
+                      label: More
+            org.Unit:
+              type: object
+              properties:
+                name:
+                  type: string
+                head:
+                  $ref: '#/components/schemas/people.Person'
+                  default:
+                    name: lead
+            people.Person:
+              type: object
+              properties:
+                name:
+                  type: string
+                unit:
+                  $ref: '#/components/schemas/org.Unit'
+                  default:
+                    name: team
+            catalog.Category:
+              type: object
+              required:
+                - parent
+              properties:
+                name:
+                  type: string
+                parent:
+                  anyOf:
+                    - $ref: '#/components/schemas/catalog.Category'
+                    - type: 'null'
+                  default:
+                    name: all
+        ```
+
+        **Output:**
+
+        <!-- fmt: off -->
+
+        ```python
+        # __init__.py
+        # generated by datamodel-codegen:
+        #   filename:  model_defaults_building_their_own_model.yaml
+
+        # _internal.py
+        # generated by datamodel-codegen:
+        #   filename:  _internal
+
+        from __future__ import annotations
+
+        from typing import cast
+
+        from pydantic import BaseModel
+
+
+        class Unit(BaseModel):
+            name: str | None = None
+            head: Person | None = cast('Person | None', {'name': 'lead'})
+
+
+        class Person(BaseModel):
+            name: str | None = None
+            unit: Unit | None = cast('Unit | None', {'name': 'team'})
+
+
+        Unit.model_rebuild()
+
+        # catalog.py
+        # generated by datamodel-codegen:
+        #   filename:  model_defaults_building_their_own_model.yaml
+
+        from __future__ import annotations
+
+        from typing import cast
+
+        from pydantic import BaseModel
+
+
+        class Category(BaseModel):
+            name: str | None = None
+            parent: Category | None = cast('Category | None', {'name': 'all'})
+
+
+        Category.model_rebuild()
+
+        # menus.py
+        # generated by datamodel-codegen:
+        #   filename:  model_defaults_building_their_own_model.yaml
+
+        from __future__ import annotations
+
+        from typing import cast
+
+        from pydantic import BaseModel
+
+
+        class MenuItem(BaseModel):
+            label: str | None = None
+            submenus: dict[str, MenuItem] | None = cast(
+                'dict[str, MenuItem] | None', {'more': {'label': 'More'}}
+            )
+
+
+        MenuItem.model_rebuild()
+
+        # org.py
+        # generated by datamodel-codegen:
+        #   filename:  model_defaults_building_their_own_model.yaml
+
+        from ._internal import Unit
+
+        __all__ = ["Unit"]
+
+        # people.py
+        # generated by datamodel-codegen:
+        #   filename:  model_defaults_building_their_own_model.yaml
+
+        from ._internal import Person
+
+        __all__ = ["Person"]
+
+        # threads.py
+        # generated by datamodel-codegen:
+        #   filename:  model_defaults_building_their_own_model.yaml
+
+        from __future__ import annotations
+
+        from typing import cast
+
+        from pydantic import BaseModel
+
+
+        class Comment(BaseModel):
+            text: str | None = None
+            replies: list[Comment] | None = cast('list[Comment] | None', [{'text': 'first'}])
+
+
+        Comment.model_rebuild()
+
+        # trees.py
+        # generated by datamodel-codegen:
+        #   filename:  model_defaults_building_their_own_model.yaml
+
+        from __future__ import annotations
+
+        from typing import cast
+
+        from pydantic import BaseModel, Field
+
+
+        class Node(BaseModel):
+            name: str | None = None
+            child: Node | None = cast('Node | None', {'name': 'leaf'})
+
+
+        class Forest(BaseModel):
+            root: Node | None = Field({'name': 'root'}, validate_default=True)
+
+
+        Node.model_rebuild()
+        ```
+
+        <!-- fmt: on -->
+
+    === "JSON Schema"
+
+        **Input Schema:**
+
+        ```json
+        {
+            "$schema": "http://json-schema.org/draft-07/schema#",
+            "type": "object",
+            "title": "Use default with const",
+            "properties": {
+                "foo": {
+                    "const": "foo"
+                },
+                "bool_default": {
+                    "type": "boolean",
+                    "const": true,
+                    "default": false
+                },
+                "int_default": {
+                    "type": "integer",
+                    "const": 3,
+                    "default": 0
+                },
+                "str_default": {
+                    "type": "string",
+                    "const": "fast",
+                    "default": ""
+                }
             }
         }
-    }
-    ```
+        ```
 
-    **Output:**
+        **Output:**
 
-    <!-- fmt: off -->
+        <!-- fmt: off -->
 
-    ```python
-    # generated by datamodel-codegen:
-    #   filename:  use_default_with_const.json
-    #   timestamp: 2019-07-26T00:00:00+00:00
+        ```python
+        # generated by datamodel-codegen:
+        #   filename:  use_default_with_const.json
+        #   timestamp: 2019-07-26T00:00:00+00:00
 
-    from __future__ import annotations
+        from __future__ import annotations
 
-    from typing import Literal
+        from typing import Literal
 
-    from pydantic import BaseModel
+        from pydantic import BaseModel
 
 
-    class UseDefaultWithConst(BaseModel):
-        foo: Literal['foo'] | None = None
-        bool_default: Literal[True] = False
-        int_default: Literal[3] = 0
-        str_default: Literal['fast'] = ''
-    ```
+        class UseDefaultWithConst(BaseModel):
+            foo: Literal['foo'] | None = None
+            bool_default: Literal[True] = False
+            int_default: Literal[3] = 0
+            str_default: Literal['fast'] = ''
+        ```
 
-    <!-- fmt: on -->
+        <!-- fmt: on -->
 
 ---
 

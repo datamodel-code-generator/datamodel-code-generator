@@ -181,7 +181,8 @@ class EventPlan(Generic[T]):
 
     `kind` frames the body as server-sent events or as NDJSON records, one line each. `event` decodes the data of a
     helper with one event schema; `routes` decode it by the discriminator the event's SSE type gives, or the string
-    `discriminator` reads from its JSON data, and `unknown` keeps an unmapped one. `errors` decode the declared error
+    `discriminator` reads from its JSON data, and `unknown` keeps an unmapped one. `text` instead gives each event's
+    data as its value, for an event stream no item schema types. `errors` decode the declared error
     events, by the same discriminator. A `sentinel` completion ends at the raw data `terminal` and an `event_type` one
     at that SSE type; neither terminal event is decoded or delivered. An NDJSON body's bytes after its last line end
     are a record only when `final_line` is `allow_eof`. `resume` is how a helper declaring resumption reopens it.
@@ -204,6 +205,7 @@ class EventPlan(Generic[T]):
     final_line: Literal["require_newline", "allow_eof"] = "require_newline"
     resume: StreamResumePlan | None = None
     fields: bool = False
+    text: Callable[[str], T] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -816,7 +818,9 @@ class _Events(Generic[T]):
         if (error := self._errors.get(key)) is not None:
             data = self._decoded(error, frame)
             raise self._stamped(ProtocolDataError(reason="error_event", data=data))
-        if (decoder := plan.event) is None and (decoder := self._routes.get(key)) is None:
+        if (text := plan.text) is not None:
+            value = text(frame.data)
+        elif (decoder := plan.event) is None and (decoder := self._routes.get(key)) is None:
             if (unknown := plan.unknown) is None:
                 raise self._stamped(self._decode_error(frame.body, "value", location=selector))
             value = unknown(key, frame.data)

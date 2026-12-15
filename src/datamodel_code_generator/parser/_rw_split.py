@@ -1136,40 +1136,53 @@ def get_ref_schema_rw_model_reference_facts(
     has_inline_variant = False
     references: dict[str, None] = {}
     base_refs: dict[str, None] = {}
+    for child in typed_children_of_key(parser, root_schema, resolved_ref):
+        match child.position:
+            case "fields":
+                if has_inline_variant or not schema_has_rw_model_fields(
+                    parser, cast("JsonSchemaObject", child.schema), resolved_ref
+                ):
+                    continue
+                if "legacy-rw-parsed-facts" not in parser._legacy_rw_variants:
+                    parser._rw_model_references_cache[resolved_ref] = result = (True, ())
+                    return result
+                has_inline_variant = True
+            case "ref":
+                if nested_ref := parser._resolve_rw_model_reference(cast("str", child.reference), resolved_ref):
+                    references.setdefault(nested_ref, None)
+            case "key":
+                references.setdefault(cast("str", child.reference), None)
+            case _:
+                base_refs.update(dict.fromkeys(_member_base_refs(parser, child, resolved_ref)))
+    parser._rw_model_base_refs[resolved_ref] = tuple(base_refs)
+    parser._rw_model_references_cache[resolved_ref] = result = (has_inline_variant, tuple(references))
+    return result
+
+
+def typed_children_of_key(
+    parser: RwSplitHost, root_schema: JsonSchemaObject, resolved_ref: str
+) -> Iterator[TypedChild[JsonSchemaObject]]:
+    """Yield what the model of a key types, its ``root_schema``, and the sites below it (``_DEFINITION_TABLE``).
+
+    Each child that is a site of its own (no fields, reference or key) is followed after it is yielded. A key whose
+    schema is a ``$ref`` that an import types (``_import_types_ref``) types nothing.
+    """
     stack: list[_Site] = (
         [] if _is_imported_ref(parser, root_schema, resolved_ref) else [SchemaSite("", root_schema, [resolved_ref])]
     )
     while stack:
         for child in parser._DEFINITION_TABLE.typed_children(parser, stack.pop()):
-            match child.position:
-                case "fields":
-                    if has_inline_variant or not schema_has_rw_model_fields(
-                        parser, cast("JsonSchemaObject", child.schema), resolved_ref
-                    ):
-                        continue
-                    if "legacy-rw-parsed-facts" not in parser._legacy_rw_variants:
-                        parser._rw_model_references_cache[resolved_ref] = result = (True, ())
-                        return result
-                    has_inline_variant = True
-                case "ref":
-                    if nested_ref := parser._resolve_rw_model_reference(cast("str", child.reference), resolved_ref):
-                        references.setdefault(nested_ref, None)
-                case "key":
-                    references.setdefault(cast("str", child.reference), None)
-                case _:
-                    base_refs.update(dict.fromkeys(_member_base_refs(parser, child, resolved_ref)))
-                    stack.append(
-                        SchemaSite(
-                            "",
-                            cast("JsonSchemaObject", child.schema),
-                            [resolved_ref],
-                            parent=child.into,
-                            root=child.position == "root",
-                        )
+            yield child
+            if child.position not in {"fields", "ref", "key"}:
+                stack.append(
+                    SchemaSite(
+                        "",
+                        cast("JsonSchemaObject", child.schema),
+                        [resolved_ref],
+                        parent=child.into,
+                        root=child.position == "root",
                     )
-    parser._rw_model_base_refs[resolved_ref] = tuple(base_refs)
-    parser._rw_model_references_cache[resolved_ref] = result = (has_inline_variant, tuple(references))
-    return result
+                )
 
 
 def _member_base_refs(parser: RwSplitHost, child: TypedChild[JsonSchemaObject], defining_ref: str) -> Iterator[str]:

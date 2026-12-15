@@ -62,3 +62,6 @@ class ProcessingStatusUnionTitle(
 
 
 ProcessingTaskTitle.model_rebuild()
+ProcessingTasksTitle.model_rebuild()
+ExtendedProcessingTask.model_rebuild()
+ExtendedProcessingTasksTitle.model_rebuild()

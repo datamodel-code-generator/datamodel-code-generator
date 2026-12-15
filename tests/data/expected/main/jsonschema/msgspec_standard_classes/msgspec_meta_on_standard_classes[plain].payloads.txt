@@ -1,0 +1,7 @@
+valid: accepted
+ratio beyond maximum: accepted
+limit beyond maximum: accepted
+status beyond maximum: accepted
+code beyond maxLength: rejected
+count beyond maximum: rejected
+alias Limit: written

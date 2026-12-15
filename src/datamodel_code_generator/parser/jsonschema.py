@@ -74,6 +74,7 @@ from typing_extensions import (
 from typing_extensions import final as final
 
 from datamodel_code_generator._alias_generators import generate_alias as generate_alias
+from datamodel_code_generator._all_of_union import AllOfUnion, UnionPart
 from datamodel_code_generator._constraint_applicability import (
     LENGTH_KEYWORD_ORDER,
     NO_KEYWORDS,
@@ -265,6 +266,7 @@ from datamodel_code_generator.model.runtime_validation import (
     UniqueItemsRule,
     _is_internal_schema_runtime_validation,
     _make_internal_schema_runtime_validation,
+    _record_pattern_matcher,
 )
 from datamodel_code_generator.model.runtime_validation import (
     IndependentDeclaredPatternPropertiesRule as IndependentDeclaredPatternPropertiesRule,
@@ -285,6 +287,7 @@ from datamodel_code_generator.parser import (
     _schema_validators,
     _type_overrides,
     _union_tags,
+    _usage_sides,
     _value_keywords,
 )
 from datamodel_code_generator.parser._all_of_values import (
@@ -2235,12 +2238,15 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             if all(keep_names(input_names) for input_names, _ in rule.condition)
         ]
 
-        target = _make_internal_schema_runtime_validation(
-            pattern_properties=pattern_properties,
-            required_groups=required_groups,
-            conditional_required=conditional_required,
-            property_count=source.property_count,
-            unique_items=[],
+        target = _record_pattern_matcher(
+            _make_internal_schema_runtime_validation(
+                pattern_properties=pattern_properties,
+                required_groups=required_groups,
+                conditional_required=conditional_required,
+                property_count=source.property_count,
+                unique_items=[],
+            ),
+            matches_with_pydantic_core=self.untrusted_input,
         )
         target.conditional_bounds = [
             bounds_rule
@@ -4402,7 +4408,9 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
     def _schema_runtime_validation(self, reference_path: str) -> SchemaRuntimeValidation:
         runtime_validation = self.extra_template_data[reference_path].get("schema_runtime_validation")
         if not _is_internal_schema_runtime_validation(runtime_validation):
-            runtime_validation = _make_internal_schema_runtime_validation()
+            runtime_validation = _record_pattern_matcher(
+                _make_internal_schema_runtime_validation(), matches_with_pydantic_core=self.untrusted_input
+            )
             self.extra_template_data[reference_path]["schema_runtime_validation"] = runtime_validation
         return runtime_validation
 
@@ -4830,7 +4838,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         fields: list[DataModelFieldBase],
         base_classes: list[Reference],
         required: list[str],
-        union_parts: list[list[Reference]],
+        union_parts: list[UnionPart],
         declared_property_names: frozenset[str],
         inherited_parent_refs: Iterable[Reference] = (),
         *,
@@ -4932,7 +4940,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         name: str,
         schema: JsonSchemaObject,
         path: list[str],
-        union_parts: list[list[Reference]],
+        union_parts: list[UnionPart],
         walk: _UnionWalk,
     ) -> None:
         """Parse the ``anyOf`` and the ``oneOf`` of an allOf member, each one more union part of the allOf.
@@ -4995,7 +5003,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                             else branch
                         )
                         part.append(data_type.reference)
-                union_parts.append(part)
+                union_parts.append(UnionPart((schema.schema_location, keyword), part))
 
     def _parsed_branch_models(self, data_type: DataType, written: JsonSchemaObject) -> list[Reference]:
         """Return the models the parse of a ``$ref`` branch built for it where that parse gave a union of models.
@@ -5060,9 +5068,9 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             and bool(read.anyOf) != bool(read.oneOf)
             and not read.allOf
         ):
-            nested: list[list[Reference]] = []
+            nested: list[UnionPart] = []
             self._parse_all_of_union_parts(name, read, branch.path, nested, walk)
-            return nested[0]
+            return nested[0].models
         member = (
             branch.parsed.model_copy(update={"ref": read})
             if isinstance(read, str)
@@ -5556,7 +5564,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             fields: list[DataModelFieldBase] = []
             base_classes: list[Reference] = []
             required: list[str] = []
-            union_parts: list[list[Reference]] = []
+            union_parts: list[UnionPart] = []
             branch_schemas: dict[str, JsonSchemaObject] = {}
             self._parse_all_of_item(
                 name,
@@ -5571,7 +5579,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 written=Counter(),
                 branch_schemas=branch_schemas,
             )
-            union_models = [model for part in union_parts for model in part]
+            union_models = [model for part in union_parts for model in part.models]
             if not (fields or required or union_models) and (
                 value_root := _all_of_values.merge_all_of_value_schema(self, obj, path, base_classes)
                 or (
@@ -5614,10 +5622,10 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                 )
             assert all_of_data_type.reference is not None
             part_declarations = _inherited_schemas.model_declarations(self, obj, base_classes)
-            union_members: list[DataType] = []
+            union_members: list[tuple[DataType, tuple[Reference, ...]]] = []
             for index, branches in enumerate(self._all_of_union_combinations(obj, union_parts)):
                 with self._claiming(AllOfPart(index + 1, branches)) as claimed:
-                    union_members.append(
+                    union_members.append((
                         claimed.built(
                             self._parse_all_of_union_model(
                                 name,
@@ -5630,26 +5638,32 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
                                 ),
                                 part_declarations=part_declarations,
                             )
-                        )
-                    )
-            union_members.extend(
+                        ),
+                        branches,
+                    ))
+            value_members = (
                 self.parse_any_of(name, self._schema_object({"anyOf": values}), get_special_path("union_values", path))
                 if values
-                else ()
+                else []
             )
-            return frame.built(self._all_of_union_type(class_key("predicted", name), obj, reference, union_members))
+            return frame.built(
+                self._all_of_union_type(
+                    class_key("predicted", name), obj, reference, AllOfUnion(union_parts, union_members, value_members)
+                )
+            )
 
     def _all_of_union_type(
-        self, base_class_name: str, obj: JsonSchemaObject, reference: Reference | None, members: list[DataType]
+        self, base_class_name: str, obj: JsonSchemaObject, reference: Reference | None, union: AllOfUnion
     ) -> DataType:
-        """Return the type of an allOf over a union: its root model (``reference``) of the union of ``members``.
+        """Return the type of an allOf over a union: its root model (``reference``) of the union of its members.
 
         The root model takes ``base_class_name``, the class key of the allOf's name.
 
-        The members are its variants, then the types of its value branches; the union admits None where every part of
-        the allOf does (``_all_of_union_null``). Without a ``reference`` (a site ``_UNION_VARIANTS_KEY`` marks)
+        The members are its union models, then the types of its value branches; the union admits None where every part
+        of the allOf does (``_all_of_union_null``). Without a ``reference`` (a site ``_UNION_VARIANTS_KEY`` marks)
         the union of the members alone.
         """
+        members = [*(model for model, _ in union.models), *union.values]
         if reference is None:
             return build_union(self.data_type, members)
         field = self.get_object_field(
@@ -5676,7 +5690,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         return reference
 
     def _all_of_union_combinations(
-        self, obj: JsonSchemaObject, union_parts: list[list[Reference]]
+        self, obj: JsonSchemaObject, union_parts: list[UnionPart]
     ) -> list[tuple[Reference, ...]]:
         """Return the branch models of each union model of an allOf, which also takes the class of its other parts.
 
@@ -5685,10 +5699,10 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
         slowest), each model once in it and each set of models once (``branch_combinations``); above
         ``BRANCH_COMBINATION_LIMIT`` combinations a site keeps a union model per branch, with a warning.
         """
-        joined: list[tuple[Reference, ...]] = [(model,) for part in union_parts for model in part]
+        joined: list[tuple[Reference, ...]] = [(model,) for part in union_parts for model in part.models]
         if (
             "legacy-union-parts-joined" in self._legacy_intersection
-            or len(parts := [part for part in union_parts if part]) <= 1
+            or len(parts := [part.models for part in union_parts if part.models]) <= 1
         ):
             return joined
         if (combinations := branch_combinations(parts, BRANCH_COMBINATION_LIMIT, key=lambda model: model.path)) is None:
@@ -8320,6 +8334,7 @@ class JsonSchemaParser(Parser["JSONSchemaParserConfig", "JsonSchemaFeatures"]):
             marker=enum_open_marker(obj.extras),
             member_count=sum(value is not None for value in obj.enum),
             const_beside="const" in obj.extras,
+            response_only=_usage_sides.response_only(self._usage_sides, obj.schema_location),
         )
 
     def _enum_class_has_value_base(self, obj: JsonSchemaObject) -> bool:

@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, RootModel, StringConstraints
 
@@ -14,6 +14,14 @@ class Owner(BaseModel):
         populate_by_name=True,
     )
     name: str | None = None
+
+
+class Cat(BaseModel):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    kind: Literal['cat']
+    lives: int | None = None
 
 
 class CountedRow(RootModel[list[float] | None]):
@@ -41,3 +49,5 @@ class Matrix(BaseModel):
     owners: list[Owner] | None = None
     owner_map: dict[str, Owner] | None = None
     kinds: list[Kind] | None = None
+    cats: list[Cat] | None = None
+    cat_map: dict[str, Cat] | None = None

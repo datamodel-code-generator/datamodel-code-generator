@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Tracker",
+  "type": "object",
+  "required": ["ticket", "bug"],
+  "$defs": {
+    "Stage": {
+      "type": "string",
+      "maxLength": 10,
+      "x-python-type": "typing.Literal['draft', 'review', None]"
+    },
+    "Ticket": {
+      "type": "object",
+      "required": ["title", "status", "stage", "points", "code"],
+      "properties": {
+        "title": {"type": "string", "minLength": 1},
+        "status": {
+          "type": "string",
+          "maxLength": 10,
+          "x-display": "Status",
+          "json_schema_extra": {"maxLength": 8},
+          "x-python-type": "typing.Literal['new', 'done', None]"
+        },
+        "stage": {"$ref": "#/$defs/Stage"},
+        "points": {
+          "type": "integer",
+          "minimum": 1,
+          "exclusiveMaximum": 9,
+          "multipleOf": 2,
+          "x-python-type": "typing.Literal[2, 4, 8, None]"
+        },
+        "code": {
+          "type": "string",
+          "maxLength": 2,
+          "pattern": "^a",
+          "x-python-type": "typing.Literal['ab', 'ac', None]"
+        },
+        "note": {"type": "string", "maxLength": 20},
+        "prio": {
+          "type": "integer",
+          "minimum": 1,
+          "x-python-type": "typing.Literal[1, 2, None]"
+        }
+      }
+    },
+    "Bug": {
+      "allOf": [
+        {"$ref": "#/$defs/Ticket"},
+        {
+          "type": "object",
+          "required": ["severity", "owner"],
+          "properties": {
+            "severity": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 3,
+              "x-python-type": "typing.Literal[1, 2, 3, None]"
+            },
+            "owner": {"type": "string"}
+          }
+        }
+      ]
+    }
+  },
+  "properties": {
+    "ticket": {"$ref": "#/$defs/Ticket"},
+    "bug": {"$ref": "#/$defs/Bug"}
+  }
+}

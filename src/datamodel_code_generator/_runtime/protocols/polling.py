@@ -609,8 +609,17 @@ class LroHandle(_Operation[T, P], StepHandle):
 
     def _create(self, arguments: tuple[object, ...], body: object, media_type: str | None) -> None:
         """Send the create request as the session's first child call and settle what it gives."""
-        create = (self._plan.create, lambda: (arguments, body, None), self._created)
-        self._settle(self._send(*create, body=body, media_type=media_type))
+        options, session = self._limits.options, self._session
+        created = self._core.execute_page(
+            self._plan.create,
+            lambda: (arguments, body, None),
+            self._created,
+            body=body,
+            media_type=media_type,
+            options=options,
+            session=session,
+        )
+        self._settle(created)
 
     def _pause(self, call: OperationPlan[Any]) -> None:
         """Wait until the next poll or result fetch is due."""
@@ -623,13 +632,19 @@ class LroHandle(_Operation[T, P], StepHandle):
         request: Callable[[], tuple[tuple[object, ...], object, None]],
         build: Callable[[V, JSONValue, bytes, ResponseInfo, str, frozenset[str]], R],
         *,
-        body: object = UNSET,
-        media_type: str | None = None,
+        body_required: bool = False,
     ) -> R:
-        """Send a child call of the handle's session, with no body but the caller's of the create call."""
+        """Send a child call of the handle's session after the create call, with no body."""
         options, session = self._limits.options, self._session
         return self._core.execute_page(
-            call, request, build, body=body, media_type=media_type, options=options, session=session
+            call,
+            request,
+            build,
+            body=UNSET,
+            media_type=None,
+            options=options,
+            session=session,
+            body_required=body_required,
         )
 
     def _poll(self) -> None:
@@ -639,7 +654,7 @@ class LroHandle(_Operation[T, P], StepHandle):
         self._pause(polled.call)
         admitted = self._session.sends
         try:
-            step = self._send(polled.call, polled.sent(self._bound), self._polled)
+            step = self._send(polled.call, polled.sent(self._bound), self._polled, body_required=True)
         except Exception as error:
             self._failed(error)
             raise
@@ -654,7 +669,7 @@ class LroHandle(_Operation[T, P], StepHandle):
         assert fetched is not None
         self._pause(fetched.call)
         try:
-            result = self._send(fetched.call, fetched.sent(self._bound), _kept)
+            result = self._send(fetched.call, fetched.sent(self._bound), _kept, body_required=True)
         except Exception as error:
             self._failed(error)
             raise
@@ -719,8 +734,17 @@ class AsyncLroHandle(_Operation[T, P], AsyncStepHandle):
 
     async def _create(self, arguments: tuple[object, ...], body: object, media_type: str | None) -> None:
         """Send the create request as the session's first child call and settle what it gives."""
-        create = (self._plan.create, lambda: (arguments, body, None), self._created)
-        self._settle(await self._send(*create, body=body, media_type=media_type))
+        options, session = self._limits.options, self._session
+        created = await self._core.execute_page(
+            self._plan.create,
+            lambda: (arguments, body, None),
+            self._created,
+            body=body,
+            media_type=media_type,
+            options=options,
+            session=session,
+        )
+        self._settle(created)
 
     async def _pause(self, call: OperationPlan[Any]) -> None:
         """Wait until the next poll or result fetch is due."""
@@ -733,13 +757,19 @@ class AsyncLroHandle(_Operation[T, P], AsyncStepHandle):
         request: Callable[[], tuple[tuple[object, ...], object, None]],
         build: Callable[[V, JSONValue, bytes, ResponseInfo, str, frozenset[str]], R],
         *,
-        body: object = UNSET,
-        media_type: str | None = None,
+        body_required: bool = False,
     ) -> R:
-        """Send a child call of the handle's session, with no body but the caller's of the create call."""
+        """Send a child call of the handle's session after the create call, with no body."""
         options, session = self._limits.options, self._session
         return await self._core.execute_page(
-            call, request, build, body=body, media_type=media_type, options=options, session=session
+            call,
+            request,
+            build,
+            body=UNSET,
+            media_type=None,
+            options=options,
+            session=session,
+            body_required=body_required,
         )
 
     async def _poll(self) -> None:
@@ -749,7 +779,7 @@ class AsyncLroHandle(_Operation[T, P], AsyncStepHandle):
         await self._pause(polled.call)
         admitted = self._session.sends
         try:
-            step = await self._send(polled.call, polled.sent(self._bound), self._polled)
+            step = await self._send(polled.call, polled.sent(self._bound), self._polled, body_required=True)
         except Exception as error:
             self._failed(error)
             raise
@@ -764,7 +794,7 @@ class AsyncLroHandle(_Operation[T, P], AsyncStepHandle):
         assert fetched is not None
         await self._pause(fetched.call)
         try:
-            result = await self._send(fetched.call, fetched.sent(self._bound), _kept)
+            result = await self._send(fetched.call, fetched.sent(self._bound), _kept, body_required=True)
         except Exception as error:
             self._failed(error)
             raise

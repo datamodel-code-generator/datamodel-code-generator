@@ -17,6 +17,7 @@ This page lists features that are available but still experimental.
 | `cli-option.install-skill` | cli-option | `--install-skill, --skill-scope, and --overwrite-skill` | 0.76.0 | - |
 | `cli-option.recommend-options` | cli-option | `--recommend-options, its rule data, its candidate comparison, its JSON payload, and --generate-prompt --recommend-options with the prompt JSON field recommendation` | 0.86.0 | - |
 | `cli-option.schema-validator-type` | cli-option | `--schema-validator-type` | 0.66.1 | - |
+| `cli-option.search-options` | cli-option | `--search-options and its search-options JSON payload` | 0.113.0 | - |
 | `cli-option.untrusted-input` | cli-option | `--untrusted-input` | 0.92.0 | - |
 | `cli-option.use-missing-sentinel` | cli-option | `--use-missing-sentinel` | 0.66.1 | - |
 | `cli-option.use-type-alias` | cli-option | `--use-type-alias` | 0.36.0 | - |
@@ -143,6 +144,16 @@ Schema-derived runtime validator backend selection is experimental and may chang
 
 The only currently implemented backend is 'pydantic-v2', which preserves the existing generated Pydantic v2 validator behavior.
 
+### `cli-option.search-options`
+
+- **Kind:** cli-option
+- **Target:** `--search-options and its search-options JSON payload`
+- **Since:** 0.113.0
+
+The option search is experimental; how a query matches and the preset and recommender keys of its items may change.
+
+One word that starts with a dash finds only the option of that flag; one word that names an option or a config field finds that option; other words find the options whose flags, config field, category, group, help or choices hold all of them.
+
 ### `cli-option.untrusted-input`
 
 - **Kind:** cli-option
@@ -151,7 +162,7 @@ The only currently implemented backend is 'pydantic-v2', which preserves the exi
 
 The untrusted input switch is experimental; the references and schema keywords it refuses may grow as new ways for a schema to read files or write code are found.
 
-With --untrusted-input (untrusted_input=True in generate() and in the GenerateConfig of the dynamic API), dcg reads no file or URL but the input, refuses x-python-type, x-python-import, customTypePath and customBasePath, Protocol Buffers input, --validation and a schema nested more than 100 levels deep or holding more than 2,000,000 objects and arrays, and implies --no-allow-remote-refs. It does not sandbox the generated code. In the tools of a generated client (--client-tools), no tool description holds the operation's summary or description, no JSON schema its descriptions, titles, or examples, and no search or catalog entry its tags.
+With --untrusted-input (untrusted_input=True in generate() and in the GenerateConfig of the dynamic API), dcg reads no file or URL but the input, refuses x-python-type, x-python-import, customTypePath and customBasePath, Protocol Buffers input, --validation, patterns that need Python's backtracking regex engine (python-re; msgspec output checks the patterns it writes with Python's re, which the option does not refuse) and a schema nested more than 100 levels deep or holding more than 2,000,000 objects and arrays, and implies --no-allow-remote-refs. It does not sandbox the generated code. In the tools of a generated client (--client-tools), no tool description holds the operation's summary or description, no JSON schema its descriptions, titles, or examples, and no search or catalog entry its tags.
 
 ### `cli-option.use-missing-sentinel`
 

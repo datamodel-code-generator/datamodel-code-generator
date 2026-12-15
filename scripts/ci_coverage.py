@@ -42,6 +42,7 @@ COVERAGE_ENVS = (
     "httpx2-min-e2e",
     "fastapi-e2e",
     "client-py311-e2e",
+    "client-httpx2-min-e2e",
 )
 EXPECTED_NAMES = frozenset({
     *(f".coverage.{env}-ubuntu-24.04" for env in COVERAGE_ENVS),
@@ -221,7 +222,8 @@ def _collect(data: Path, target: Path) -> None:
 def _report(root: Path, compare_branch: str) -> int:
     """Combine the prepared inputs in parallel groups, then write the XML and diff report beside the summary gate.
 
-    The executed exclusions are listed once the checks start, so only from the data file this run's combine wrote.
+    Read executed exclusions alongside the checks, only after both combines succeeded.
+    Print them last and keep their exit status out of the coverage verdict.
     """
     coverage = [sys.executable, "-m", "coverage"]
     names = sorted(EXPECTED_NAMES)
@@ -248,18 +250,19 @@ def _report(root: Path, compare_branch: str) -> int:
             [[*coverage, "report", data, "--fail-under=100", "--skip-covered", "--show-missing"]],
         ],
     )
-    code, combined = 0, False
+    code, exclusions = 0, None
     for stage in stages:
-        combined = stage is stages[-1]
-        with ThreadPoolExecutor(len(stage)) as pool:
+        with ThreadPoolExecutor(len(stage) + 1) as pool:
+            if stage is stages[-1]:
+                script = Path(__file__).with_name("coverage_exclusions.py")
+                exclusions = pool.submit(_run, [[sys.executable, str(script), str(root / ".coverage")]])
             results = list(pool.map(_run, stage))
         for _, output in results:
             print(output, end="", flush=True)
         if code := next((code for code, _ in results if code), 0):
             break
-    if combined:
-        script = Path(__file__).with_name("coverage_exclusions.py")
-        print(_run([[sys.executable, str(script), str(root / ".coverage")]])[1], end="", flush=True)
+    if exclusions is not None:
+        print(exclusions.result()[1], end="", flush=True)
     return code
 
 

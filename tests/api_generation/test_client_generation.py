@@ -49,10 +49,23 @@ def _client_files(root: Path) -> dict[tuple[str, ...], str]:
 
 
 @pytest.mark.parametrize(
-    "case", ["input-cycle-dict", "input-cycle-list", "input-cycle-mutual", "input-cycle-reference", "input-aliases"]
+    "case",
+    [
+        "input-cycle-dict",
+        "input-cycle-list",
+        "input-cycle-mutual",
+        "input-cycle-reference",
+        "input-aliases",
+        "collapsed-discriminator-unjoinable",
+        "distributed-discriminator-unjoinable",
+        "repeated-branch-unjoinable",
+    ],
 )
 def test_client_input(case: str, tmp_path: Path) -> None:
-    """Accept cyclic input the loader keeps, which nothing traverses, and shared aliases."""
+    """Accept cyclic input the loader keeps, which nothing traverses, and shared aliases.
+
+    Refuse a union of models that no one discriminator tells apart, as a converter needs one.
+    """
     assert_output(client_input_report(case, tmp_path))
 
 
@@ -315,6 +328,12 @@ def test_client_input(case: str, tmp_path: Path) -> None:
         "tools-mcp-patterns",
         "tools-mcp-patterns-fields",
         "bound-text-import-overrides",
+        "collapsed-nullable-discriminator",
+        "nested-nullable-discriminator",
+        "nullable-discriminator-30",
+        "allof-nullable-discriminator",
+        "allof-nullable-discriminator-collapsed",
+        "allof-expanded-discriminator",
     ],
 )
 def test_client_render(case: str, tmp_path: Path) -> None:
@@ -422,6 +441,30 @@ def test_client_protocols(case: str, tmp_path: Path) -> None:
             assert_generated_modules_output(
                 {parts: content for parts, content in rendered[backend].items() if parts[0] != "client"}, name=backend
             )
+
+
+def test_event_stream_schema_declared_helper_wins(tmp_path: Path) -> None:
+    """Derive a text event helper for each 3.1 event stream except the one a declared SSE helper names."""
+    report, rendered = client_render("event-streams-text-declared", tmp_path)
+    assert_output(report)
+    assert_generated_modules_output(rendered["pydantic_v2_BaseModel"], name="pydantic_v2_BaseModel")
+
+
+def test_event_stream_schema_helper_collision(tmp_path: Path) -> None:
+    """Refuse a declared helper whose name contains the text event helper derived from a 3.1 event stream."""
+    report, _ = client_render("event-streams-text-collision", tmp_path)
+    assert_output(report)
+
+
+def test_declared_not_modified_with_configured_status(tmp_path: Path) -> None:
+    """Take a declared 304 as a success once, also where the operation configures it, and type its result optional.
+
+    A declared redirect, exact or a range, stays out of the success statuses, also beside an exact 304, and a pageable
+    operation that also declares a 204 and a 304 keeps its one page response.
+    """
+    report, rendered = client_render("not-modified", tmp_path)
+    assert_output(report)
+    assert_generated_modules_output(rendered["pydantic_v2_BaseModel"], name="pydantic_v2_BaseModel")
 
 
 @pytest.mark.parametrize(

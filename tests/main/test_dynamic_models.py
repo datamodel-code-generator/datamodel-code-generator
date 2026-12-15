@@ -1427,6 +1427,37 @@ def test_dynamic_module_root_class_and_source_refs() -> None:
     assert_output(f"{json.dumps(actual, indent=2)}\n")
 
 
+def load_dotted_schema_cycle(other_module_class: str) -> dict[str, object]:
+    """Load the orders/customers cycle with a ``shipping`` module defining ``other_module_class``."""
+    spec = json.loads((DATA_PATH / "dotted_schema_cycle.json").read_text(encoding="utf-8"))
+    schemas = spec["components"]["schemas"]
+    schemas[f"shipping.{other_module_class}"] = schemas.pop("shipping.Order")
+    return spec
+
+
+def openapi_pydantic_v2_config() -> GenerateConfig:
+    """Return the config generating Pydantic v2 models from an OpenAPI document."""
+    return GenerateConfig(input_file_type=InputFileType.OpenAPI, output_model_type=DataModelType.PydanticV2BaseModel)
+
+
+def test_cycle_model_resolves_names_in_its_own_module() -> None:
+    """A model of the cycle module gets its own module's class, not a same-named class of another module (#7947)."""
+    assert_dynamic_models(
+        load_dotted_schema_cycle("Order"),
+        {"Customer": {"name": "Ann", "lastOrder": {"id": "o1"}}},
+        config=openapi_pydantic_v2_config(),
+    )
+
+
+def test_cycle_model_is_rebuilt_when_another_module_has_its_name() -> None:
+    """A model of the cycle module is completed even when another module defines a class of the same name (#7947)."""
+    module = generate_dynamic_module(load_dotted_schema_cycle("Customer"), config=openapi_pydantic_v2_config())
+    customer = module.models_by_source_ref["#/components/schemas/customers.Customer"]
+    assert issubclass(customer, pydantic.BaseModel)
+    payload = {"name": "Ann", "lastOrder": {"id": "o1"}}
+    assert_output(customer.model_validate(payload).model_dump(mode="json"), suffix=".json")
+
+
 DYNAMIC_MODULE_SOURCE_REF_CASES: dict[str, tuple[dict[str, Any] | Path, dict[str, Any]]] = {
     "nullable_enum_root": ({"title": "Level", "type": "string", "enum": ["low", "high", None]}, {}),
     "allof_union_members": (

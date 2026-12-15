@@ -179,8 +179,12 @@ PARSE_RAW = PassDecl(
     Phase.PARSE,
     Scope.GLOBAL,
     PassKind.TRANSFORM,
-    writes=_facts(*Fact, RenderFact.MODEL_ORDER, RenderFact.CLASS_NAMES),
-    summary="L0 and L1, the parser subclass hook: builds and registers every model.",
+    writes=_facts(*Fact, RenderFact.MODEL_ORDER, RenderFact.CLASS_NAMES, RenderFact.PLANS),
+    summary=(
+        "L0 and L1, the parser subclass hook: builds and registers every model. An OpenAPI parse under `--open-enums "
+        "responses` walks the sides the operations of the input documents prepared before the first schema parse "
+        "reach (`_usage_sides`): the one input, or every input under `--read-refs-in-their-resources`."
+    ),
 )
 INDEX_CONST_NARROWED_VALUES = PassDecl(
     "index_const_narrowed_values",
@@ -857,6 +861,39 @@ APPLY_BASE_CLASS_TYPE_OVERRIDES = PassDecl(
     condition="--type-overrides gives a model-level key",
 )
 
+WRITE_ALIASES_READ_BY_CLASS_NAMESPACES_AFTER_THEIR_CLASSES = PassDecl(
+    "write_aliases_read_by_class_namespaces_after_their_classes",
+    Phase.MODULES,
+    Scope.GLOBAL,
+    PassKind.TRANSFORM,
+    reads=_facts(
+        Fact.FIELD_NAMES,
+        Fact.BASES,
+        Fact.FIELD_SET,
+        Fact.REQUIRED,
+        Fact.DEFAULTS,
+        Fact.NULLABLE,
+        Fact.FIELD_TYPES,
+        RenderFact.CLASS_NAMES,
+        RenderFact.KEYWORD_ONLY,
+        RenderFact.FORCED_ASSIGNMENT,
+        RenderFact.MODEL_ORDER,
+        Fact.MODEL_KIND,
+    ),
+    writes=_facts(RenderFact.MODEL_ORDER),
+    summary=(
+        "After every module is processed: writes each plain alias whose quoted name a class binds, by a field of the "
+        "class or of a base, right after the class the name gives, so that the alias names the class unquoted; the "
+        "field of a base of another module counts only with --untrusted-input."
+    ),
+    condition="an output that renames fields, or --rename-fields-hiding-types-from-type-checkers",
+    after=(
+        After(
+            "write_plain_aliases_for_recursive_models",
+            "it reads the module order and the aliases that pass leaves final",
+        ),
+    ),
+)
 FOLLOW_HIDING_FIELD_RENAMES = PassDecl(
     "follow_hiding_field_renames",
     Phase.MODULES,
@@ -1534,7 +1571,10 @@ FINALIZE_TYPE_ALIAS_USERS = PassDecl(
         Fact.BASES,
         Fact.MODEL_KIND,
         Fact.FIELD_TYPES,
+        Fact.REQUIRED,
+        Fact.DEFAULTS,
         Fact.CONSTRAINTS,
+        Fact.METADATA,
         RenderFact.MODULE_MEMBERSHIP,
         RenderFact.CLASS_NAMES,
         RenderFact.MODULE_IMPORTS,
@@ -1556,6 +1596,32 @@ FINALIZE_TYPE_ALIAS_USERS = PassDecl(
     ),
     after=(After("prepare_type_alias_fields", "the alias bodies, whose patterns the copies leave out, are final"),),
 )
+WRITE_CONVERTED_DEFAULTS_IN_FINAL_TYPES = PassDecl(
+    "write_converted_defaults_in_final_types",
+    Phase.RENDER_PREPARATION,
+    Scope.GLOBAL,
+    PassKind.TRANSFORM,
+    reads=_facts(
+        Fact.DEFAULTS,
+        Fact.FIELD_TYPES,
+        Fact.MODEL_KIND,
+        Fact.BASES,
+        Fact.FIELD_SET,
+        Fact.FIELD_NAMES,
+        RenderFact.DEFAULT_EXPRESSION,
+    ),
+    writes=_facts(Fact.DEFAULTS, RenderFact.DEFAULT_EXPRESSION, RenderFact.MODULE_IMPORTS),
+    summary=(
+        "Writes each default a schema converter read as a logical value (an XML Schema date, time, dateTime or "
+        "dayTimeDuration; an Avro date, time, timestamp, decimal or duration) in the first form a member of the "
+        "field's final type takes, a root model or type alias read by the type it holds: the logical object where a "
+        "member is its class, the text it read where one is `str`, the physical value Avro encodes it as where one "
+        "is `int`, `float` or `bool` for an integer or `bytes` for bytes; else the logical object, or the "
+        "conversion's error where the logical class cannot hold the value; the values in a list, a mapping or an "
+        "object default are read by the item, value and field types; the imports of an expression left out leave."
+    ),
+    after=(After("finalize_type_alias_users", "the field types the mappings and type overrides give are final"),),
+)
 BUILD_DEFAULT_VALUES = PassDecl(
     "build_default_values",
     Phase.RENDER_PREPARATION,
@@ -1566,9 +1632,12 @@ BUILD_DEFAULT_VALUES = PassDecl(
         Fact.FIELD_TYPES,
         Fact.FIELD_SET,
         Fact.FIELD_NAMES,
+        Fact.FIELD_ALIASES,
         Fact.REQUIRED,
         Fact.MODEL_KIND,
+        RenderFact.BACKEND_CONFIG,
         RenderFact.DEFAULT_EXPRESSION,
+        RenderFact.DEFAULT_VALIDATION,
         RenderFact.MODULE_MEMBERSHIP,
         RenderFact.CLASS_NAMES,
         RenderFact.MODULE_IMPORTS,
@@ -1577,6 +1646,7 @@ BUILD_DEFAULT_VALUES = PassDecl(
     writes=_facts(
         Fact.DEFAULTS,
         RenderFact.DEFAULT_EXPRESSION,
+        RenderFact.DEFAULT_VALIDATION,
         RenderFact.MODULE_IMPORTS,
         RenderFact.IMPORT_ALIASES,
     ),
@@ -1587,10 +1657,16 @@ BUILD_DEFAULT_VALUES = PassDecl(
         "default, kept beside the default, which a custom template still reads as the object (`_built_default`); "
         "each field keeps its copy of the types of other fields' types its default names a model or an enum by, which "
         "its module imports. A field the decided nested factories (decide_nested_model_default_factories, before) "
-        "give a factory has a default an object need not set."
+        "give a factory has a default an object need not set. A default whose building never ends, as one walk of "
+        "the construction states over the dataclass writes and what Pydantic validates and msgspec converts tells "
+        "(`_endless_builds`), is not built: a dataclass write is left out, and Pydantic no longer validates the "
+        "default and msgspec no longer converts it (`withdraw_default_build`)."
     ),
-    condition="an output model type that builds the models of defaults (dataclasses.dataclass)",
-    after=(After("finalize_type_alias_users", "the field types and the models their references name are final"),),
+    condition="an output model type that builds the models of defaults (dataclasses, Pydantic v2, msgspec)",
+    after=(
+        After("finalize_type_alias_users", "the field types and the models their references name are final"),
+        After("write_converted_defaults_in_final_types", "reads the converted defaults in the form their types take"),
+    ),
 )
 MARK_SET_ITEM_MODELS_HASHABLE = PassDecl(
     "mark_set_item_models_hashable",
@@ -1639,7 +1715,7 @@ FINALIZE_STRUCTURED_IMPORTS = PassDecl(
         After("apply_decided_import_aliases", "aliases imports after the types written late took the decided aliases"),
         After("build_default_values", "aliases imports after the defaults built imported what they name"),
     ),
-    summary="Aliases imports that runtime default expressions shadow (Avro also aligns shared defaults).",
+    summary="Aliases imports that runtime default expressions shadow.",
     target=Phase.IMPORTS,
 )
 FINALIZE_SEQUENCE_INTERFACE = PassDecl(
@@ -1649,7 +1725,10 @@ FINALIZE_SEQUENCE_INTERFACE = PassDecl(
     PassKind.TRANSFORM,
     reads=_facts(Fact.MODEL_KIND, Fact.FIELD_TYPES, RenderFact.CLASS_NAMES),
     writes=_facts(RenderFact.BACKEND_CONFIG),
-    after=(After("finalize_type_alias_users", "both write backend config; the sequence interface is decided last"),),
+    after=(
+        After("finalize_type_alias_users", "both write backend config; the sequence interface is decided last"),
+        After("build_default_values", "the defaults built read the dataclass decorator, which the interface leaves"),
+    ),
     condition="use_root_model_sequence_interface",
 )
 DECIDE_NESTED_MODEL_DEFAULT_FACTORIES = PassDecl(
@@ -2122,6 +2201,21 @@ SET_NESTED_MODEL_DEFAULT_FACTORY_METADATA = PassDecl(
         " (GraphQL unions, custom output models; row legacy.L-NF)."
     ),
 )
+REJECT_PYTHON_REGEX_UNTRUSTED_INPUT = PassDecl(
+    "reject_python_regex_untrusted_input",
+    Phase.IMPORTS,
+    Scope.GLOBAL,
+    PassKind.CHECK,
+    reads=_facts(
+        Fact.MODEL_KIND,
+        Fact.FIELD_SET,
+        Fact.FIELD_TYPES,
+        Fact.CONSTRAINTS,
+        RenderFact.TYPE_ALIAS_BODY,
+        RenderFact.BACKEND_CONFIG,
+    ),
+    condition="untrusted_input",
+)
 RECORD_PYDANTIC_FLOOR = PassDecl(
     "record_pydantic_floor",
     Phase.IMPORTS,
@@ -2226,6 +2320,7 @@ PASS_DECLS: tuple[PassDecl, ...] = in_execution_order(
     CONSTRAIN_FIELDS_BY_THEIR_REFERENCE_SITES,
     TYPE_USERS_OF_LOOPING_REF_CHAINS_BY_ANY,
     WRITE_PLAIN_ALIASES_FOR_RECURSIVE_MODELS,
+    WRITE_ALIASES_READ_BY_CLASS_NAMESPACES_AFTER_THEIR_CLASSES,
     TAG_FIELDS_OF_TAGGED_BASES,
     FLATTEN_CONFLICTING_FINAL_LAYOUTS,
     FLATTEN_NARROWED_INHERITED_FIELDS,
@@ -2250,6 +2345,7 @@ PASS_DECLS: tuple[PassDecl, ...] = in_execution_order(
     PREPARE_TYPE_ALIAS_FIELDS,
     FINALIZE_TYPE_ALIAS_USERS,
     DECIDE_NESTED_MODEL_DEFAULT_FACTORIES,
+    WRITE_CONVERTED_DEFAULTS_IN_FINAL_TYPES,
     BUILD_DEFAULT_VALUES,
     MARK_SET_ITEM_MODELS_HASHABLE,
     APPLY_DECIDED_IMPORT_ALIASES,
@@ -2289,6 +2385,7 @@ PASS_DECLS: tuple[PassDecl, ...] = in_execution_order(
     WARN_ABOUT_MSGSPEC_DECODING,
     WARN_ABOUT_UNMATCHED_TYPE_OVERRIDE_KEYS,
     SET_NESTED_MODEL_DEFAULT_FACTORY_METADATA,
+    REJECT_PYTHON_REGEX_UNTRUSTED_INPUT,
     RECORD_PYDANTIC_FLOOR,
     ADD_ROOT_INIT_RESULT,
     RENDER_MODULES,

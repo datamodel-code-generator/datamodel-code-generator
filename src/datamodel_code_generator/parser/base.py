@@ -37,6 +37,7 @@ from urllib.parse import ParseResult
 from warnings import warn
 
 from pydantic import BaseModel, ConfigDict
+from pydantic_core import SchemaValidator, core_schema
 from typing_extensions import Unpack, final
 
 from datamodel_code_generator._caches import cached_path_exists as cached_path_exists
@@ -77,6 +78,7 @@ from datamodel_code_generator._reference_graph import (
     EdgeKind,
     GraphSnapshot,
 )
+from datamodel_code_generator._regex_syntax import PATTERN_SEARCH
 from datamodel_code_generator._requirements import REQUIREMENTS as REQUIREMENTS
 from datamodel_code_generator._shared_types import (
     DefaultPutDict,
@@ -164,6 +166,7 @@ from datamodel_code_generator.model.output import (
     OutputModelContext,
     prepare_output_model_config,
 )
+from datamodel_code_generator.model.type_alias import TypeStatement
 from datamodel_code_generator.parser import _inheritance_check, _init_exports, _stdout_repair, _type_overrides
 from datamodel_code_generator.parser._field_copies import (
     _copy_data_model_field,
@@ -298,6 +301,7 @@ if TYPE_CHECKING:
     from datamodel_code_generator.parser._field_rows import FieldAliasRow, FieldFacts, FieldIdentity, FieldRow
     from datamodel_code_generator.parser._phases import DecisionPass
     from datamodel_code_generator.parser._schema_graph import SchemaGraphBuilder
+    from datamodel_code_generator.parser._usage_sides import UsageSides
     from datamodel_code_generator.parser.generation import GraphBuilder
 
 
@@ -327,6 +331,15 @@ _TOP_LEVEL_RELATIVE_IMPORT_PATTERN: Final = re.compile(r"(?m)^from \.")
 
 _ADDITIONAL_IMPORTS: Final = ImportProducer("additional-imports")
 _DEFERRED_ANNOTATIONS: Final = ImportProducer("deferred-annotations")
+
+
+def _pydantic_core_search(pattern: str, value: str) -> bool:
+    """Return whether pydantic-core's default engine finds a pattern in a string, as ``re.search`` finds it.
+
+    The engine runs in time linear in the string: the parse searches the patterns of a schema read under
+    ``--untrusted-input`` with it (``PATTERN_SEARCH``).
+    """
+    return SchemaValidator(core_schema.str_schema(pattern=pattern, strict=True)).isinstance_python(value)
 
 
 def _get_model_field_constructor(
@@ -544,6 +557,51 @@ def _forward_root_model_aliases(models: Sequence[DataModel], positions: _ModelPo
             if (reference := data_type.reference) is not None
         )
     }
+
+
+def _incomplete_at_module_end(models: Sequence[DataModel], positions: _ModelPositions) -> set[ModelKey]:
+    """Return the keys of the classes of a module that stay incomplete after the module ran, without a rebuild call.
+
+    A class reads, as Pydantic builds it, the names of its field types and bases, and through them the models they
+    name. It stays incomplete when those names reach a model at a later position, which the module binds only after
+    the class, or the class itself through the value of a ``type`` statement, which Pydantic evaluates from the
+    module's globals before the class name is bound. An earlier class the walk meets is complete or in the result
+    already: a complete one reaches no model after it, so the walk does not enter it. ``positions`` indexes
+    ``models``.
+    """
+    models_by_key = positions.keyed.models
+    incomplete: set[ModelKey] = set()
+    for index, model in enumerate(models):
+        if model.is_alias:
+            continue
+        pending = [(reference, False) for reference in _class_body_references(model)]
+        entered: set[tuple[ModelKey, bool]] = set()
+        while pending:
+            reference, through_type_statement = pending.pop()
+            if (position := positions.rank(reference, view="model-key")) > index or (
+                position == index and through_type_statement
+            ):
+                incomplete.add(model_key_of(model.reference))
+                break
+            if (
+                position < 0
+                or position == index
+                or (marker := (model_key_of(reference), through_type_statement)) in entered
+            ):
+                continue
+            entered.add(marker)
+            if not (target := models_by_key[marker[0]]).is_alias and marker[0] not in incomplete:
+                continue
+            is_type_statement = isinstance(target, TypeStatement)
+            pending.extend((name, is_type_statement) for name in _class_body_references(target))
+    return incomplete
+
+
+def _class_body_references(model: DataModel) -> Iterator[Reference]:
+    """Yield the references of the field types and the bases of ``model``, which its class body names."""
+    for data_type in model.all_data_types:
+        if (reference := data_type.reference) is not None:
+            yield reference
 
 
 ReferenceMapSet = dict[str, set[str]]
@@ -1102,6 +1160,9 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
         """The definitions parsed as their ``$ref`` alone whose users a model that named them took, so that its root
         names itself, by the path of that model: the name and path of each, from the one it named."""
         self._recursion_facts: RecursionFacts = _NO_RECURSION
+        self._usage_sides: UsageSides = {}
+        """The sides of the operations of the input that reach each schema, final before the first schema is parsed
+        (``OpenAPIParser.parse_raw`` under ``--open-enums responses``); empty, no side known, elsewhere."""
         self._quotes_hidden_types = False
 
         self.keyword_only = config.keyword_only
@@ -1758,10 +1819,19 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
             new_import = Import.from_full_path(additional_import_string)
             self._import_ledger.append(self.imports, new_import, _ADDITIONAL_IMPORTS)
 
-    def _enum_is_open(self, *, marker: bool | None, member_count: int, const_beside: bool) -> bool:
-        """Return whether an enum accepts the values of its type that it does not list (``enum_is_open``)."""
+    def _enum_is_open(
+        self, *, marker: bool | None, member_count: int, const_beside: bool, response_only: bool = False
+    ) -> bool:
+        """Return whether an enum accepts the values of its type that it does not list (``enum_is_open``).
+
+        ``response_only`` says that only the responses of the input's operations reach the enum (``_usage_sides``).
+        """
         return enum_is_open(
-            setting=self.open_enums, marker=marker, member_count=member_count, const_beside=const_beside
+            setting=self.open_enums,
+            marker=marker,
+            member_count=member_count,
+            const_beside=const_beside,
+            response_only=response_only,
         )
 
     def _open_enum_base(self, enum_class: type[Enum]) -> str | None:
@@ -2167,6 +2237,7 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
                 ),
             )
         required_keys_in_module |= _forward_root_model_aliases(models, positions)
+        required_keys_in_module |= _incomplete_at_module_end(models, positions)
 
         return [
             "\n",
@@ -2996,6 +3067,7 @@ class Parser(ABC, Generic[ParserConfigT, SchemaFeaturesT]):
                 RENDER_READY: RenderReady(type(self), self.generation_store._memo),  # noqa: SLF001
                 PARSE_MEMO: self.generation_store._memo,  # noqa: SLF001
                 PARSE_CALLER: parse_caller(),
+                PATTERN_SEARCH: _pydantic_core_search if self.untrusted_input else None,
             }),
             yaml_number_reading(as_text=True) if self.read_yaml_1_1_numbers_as_text else contextlib.nullcontext(),
         ):

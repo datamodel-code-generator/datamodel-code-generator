@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import typing
-from contextlib import nullcontext
+from contextlib import ExitStack
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -30,8 +30,14 @@ OPTION_SETS = {
     "preset_20261123": ("--preset", "standard-py311-20261123"),
 }
 WARNING_SETS = ("released", "preset_20260619")
-"""The option sets that write the classes msgspec cannot decode: ``short_address`` loses ``maxLength``."""
-WARNING = r"msgspec\.Meta does not take max_length on IPv4Address; .* is generated without this constraint"
+"""The option sets that write the classes msgspec cannot decode: ``short_address`` loses ``maxLength``, and the unions
+``either_address``, ``address_or_count`` and ``endpoint`` hold one of them beside another member."""
+WARNINGS = (
+    r"msgspec\.Meta does not take max_length on IPv4Address; .* is generated without this constraint",
+    r"msgspec cannot decode the union Model\.either_address: msgspec has no decoder for its members",
+    r"msgspec cannot decode the union Model\.address_or_count: msgspec has no decoder for its member",
+    r"msgspec cannot decode the union Model\.endpoint: msgspec has no decoder for its members",
+)
 
 
 @pytest.mark.cli_doc(
@@ -68,13 +74,16 @@ def test_msgspec_standard_primitive_types(output_file: Path, option_set: str) ->
     ``--use-standard-primitive-types`` (which every preset turns on for msgspec) writes Structs that reject every
     document holding such a field unless the caller decodes it with a ``dec_hook``, and unions that msgspec refuses
     to build. ``released`` keeps those classes, as in 0.100.0: its documents decode only with the hook, which the
-    payload file records beside the plain verdict. With the option (and with the 20261123 presets, which set it)
-    ``Model`` holds each format as a property, nullable, with a default, as list items, map values, pattern property
-    values, the items of a ``prefixItems`` array, union members, a type alias and a nested Struct, and beside
-    ``maxLength``; all are ``str`` as without ``--use-standard-primitive-types``, so the documents decode and the JSON
-    types still reject, while ``UUID`` keeps its check.
+    payload file records beside the plain verdict, and it warns that msgspec refuses the unions ``either_address``,
+    ``address_or_count`` and ``endpoint``. With the option (and with the 20261123 presets, which set it) ``Model``
+    holds each format as a property, nullable, with a default, as list items, map values, pattern property values,
+    the items of a ``prefixItems`` array, union members, a type alias and a nested Struct, and beside ``maxLength``;
+    all are ``str`` as without ``--use-standard-primitive-types``, so the documents decode and the JSON types still
+    reject, while ``UUID`` keeps its check.
     """
-    with pytest.warns(UserWarning, match=WARNING) if option_set in WARNING_SETS else nullcontext():
+    with ExitStack() as expected:
+        for warning in WARNINGS if option_set in WARNING_SETS else ():
+            expected.enter_context(pytest.warns(UserWarning, match=warning))
         run_main_and_assert(
             input_path=INPUT,
             output_path=output_file,

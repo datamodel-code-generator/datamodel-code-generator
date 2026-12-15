@@ -16,6 +16,10 @@ render pydantic_v2.BaseModel
   client/bodies.py
   client/errors.py
   client/options.py
+  client/protocols/__init__.py
+  client/protocols/_async_helpers.py
+  client/protocols/_helpers.py
+  client/protocols/_plans.py
   client/py.typed
   client/resources/__init__.py
   client/resources/owners/__init__.py
@@ -49,6 +53,10 @@ render pydantic_v2.dataclass
   client/bodies.py
   client/errors.py
   client/options.py
+  client/protocols/__init__.py
+  client/protocols/_async_helpers.py
+  client/protocols/_helpers.py
+  client/protocols/_plans.py
   client/py.typed
   client/resources/__init__.py
   client/resources/owners/__init__.py

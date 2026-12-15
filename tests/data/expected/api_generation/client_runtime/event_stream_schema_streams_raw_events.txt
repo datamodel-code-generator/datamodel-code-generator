@@ -1,0 +1,32 @@
+# event-streams-text pydantic_v2.BaseModel
+  > GET https://api.example.com/chat?topic=a
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: text/event-stream] b''
+  string schema
+    1 delta id='7' retry=1500 data=str'Hel\nlo' raw='Hel\nlo'
+    2 message id='7' retry=1500 data=str'{"text": "not decoded"}' raw='{"text": "not decoded"}'
+    3 done id='7' retry=1500 data=str'[DONE]' raw='[DONE]'
+    end
+  > GET https://api.example.com/feed
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: text/event-stream] b''
+  empty schema
+    1 delta id='7' retry=1500 data=str'Hel\nlo' raw='Hel\nlo'
+    2 message id='7' retry=1500 data=str'{"text": "not decoded"}' raw='{"text": "not decoded"}'
+    3 done id='7' retry=1500 data=str'[DONE]' raw='[DONE]'
+    end
+  > GET https://api.example.com/bare
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: text/event-stream] b''
+  no schema
+    1 delta id='7' retry=1500 data=str'Hel\nlo' raw='Hel\nlo'
+    2 message id='7' retry=1500 data=str'{"text": "not decoded"}' raw='{"text": "not decoded"}'
+    3 done id='7' retry=1500 data=str'[DONE]' raw='[DONE]'
+    end
+  > GET https://api.example.com/chat?topic=a
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: text/event-stream] b''
+  chat whole = 'ChatGetResponse(root=\'event: delta\\ndata: Hel\\ndata: lo\\nid: 7\\nretry: 1500\\n\\n: a comment\\ndata: {"text": "not decoded"}\\n\\nevent: done\\ndata: [DONE]\\n\\n\')'
+  > GET https://api.example.com/chat
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: text/event-stream] b''
+  async string schema
+    1 delta id='7' retry=1500 data=str'Hel\nlo' raw='Hel\nlo'
+    2 message id='7' retry=1500 data=str'{"text": "not decoded"}' raw='{"text": "not decoded"}'
+    3 done id='7' retry=1500 data=str'[DONE]' raw='[DONE]'
+    end

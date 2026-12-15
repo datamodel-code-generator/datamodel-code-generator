@@ -1,0 +1,22 @@
+# not-modified pydantic_v2.BaseModel
+  > GET https://api.example.com/item
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
+  200 = Item(name='current')
+  > GET https://api.example.com/item
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
+  304 = None
+  > GET https://api.example.com/item
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
+  304 with response = '304 None'
+  > GET https://api.example.com/stale
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
+  304 declared with content = None
+  > GET https://api.example.com/configured
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
+  304 declared and configured = None
+  > GET https://api.example.com/item
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
+  async 200 = Item(name='current')
+  > GET https://api.example.com/item
+    [host: api.example.com, accept-encoding: gzip, deflate, accept: application/json] b''
+  async 304 = None
