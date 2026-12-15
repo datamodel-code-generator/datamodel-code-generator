@@ -493,13 +493,20 @@ def test_exempt_on_purpose_needs_quote(tmp_path: Path, capsys: pytest.CaptureFix
         assert len(problems) == (problem is not None), quote
 
 
-def _line(kind: str, objects: list[str], errors: tuple[str, ...] = ("TypeError",), **keys: str) -> str:
+def _line(
+    kind: str,
+    objects: list[str],
+    errors: tuple[str, ...] = ("TypeError",),
+    messages: tuple[str, ...] = (),
+    **keys: str,
+) -> str:
     fields = {"test": "tests/test_models.py::test_models", "kind": kind, "reason": "r"} | keys
     return (
         "[[exempt]]\n"
         + "".join(f'{key} = "{value}"\n' for key, value in fields.items())
         + f"objects = {objects!r}\n".replace("'", '"')
         + f"errors = {[*errors]!r}\n".replace("'", '"')
+        + (f"messages = {json.dumps([*messages])}\n" if messages else "")
     )
 
 
@@ -523,6 +530,8 @@ def _line(kind: str, objects: list[str], errors: tuple[str, ...] = ("TypeError",
         (_line("bug", ["model:Thing"], issue="1", note="x"), "unknown key 'note'"),
         (_line("bug", [], issue="1"), "needs 'objects'"),
         (_line("bug", ["model:Thing"], (), issue="1"), "needs 'errors'"),
+        (_line("bug", ["model"], ("ModuleNotFoundError",), issue="1"), "Timeout needs 'messages'"),
+        (_line("bug", ["<unit>"], ("Crash", "Timeout"), issue="1"), "Timeout needs 'messages'"),
     ],
 )
 @pytest.mark.allow_direct_assert("the problem each table line names is compared with the parameter")
@@ -793,10 +802,57 @@ def test_child_crash_and_timeout(tmp_path: Path, capsys: pytest.CaptureFixture[s
     )
     code, _out, rows = _check(repo, capsys, "--all", "--timeout", "3")
     assert code == 1
-    assert {key: columns[2:5] for key, columns in rows.items()} == {
-        ("crash.py", "<unit>"): ["crash", "<unit>", "Crash"],
-        ("hang.py", "<unit>"): ["timeout", "<unit>", "Timeout"],
+    assert {key: columns[2:6] for key, columns in rows.items()} == {
+        ("crash.py", "<unit>"): ["crash", "<unit>", "Crash", "the child ended without a result (wait status 9)"],
+        ("hang.py", "<unit>"): ["timeout", "<unit>", "Timeout", "over 3 s while building"],
     }
+
+
+@pytest.mark.allow_direct_assert("the verdicts of a run on a temporary repository are the contract")
+def test_line_covers_the_messages_it_names(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """A line naming messages covers only the missing module or the timeout phase it names, not another one."""
+    repo = _repo(
+        tmp_path,
+        {
+            "named.py": "import missing_named\n",
+            "other.py": "import missing_other\n",
+            "hang.py": "import time\n\ntime.sleep(60)\n",
+            "slow.py": """
+            import time
+
+            from pydantic import BaseModel, field_validator
+
+
+            class Thing(BaseModel):
+                x: int
+
+                @field_validator("x")
+                @classmethod
+                def slow(cls, value: int) -> int:
+                    time.sleep(60)
+                    return value
+            """,
+        },
+    )
+    _write(
+        repo,
+        {
+            check_stored_builds.EXEMPTIONS: _line(
+                "bug", ["model"], ("ModuleNotFoundError",), ("No module named 'missing_named'",), issue="1"
+            )
+            + _line("bug", ["<unit>"], ("Timeout",), ("while validating values",), issue="1")
+        },
+    )
+    code, _out, rows = _check(repo, capsys, "--all", "--values", "--timeout", "6", "--draw-budget", "2")
+    assert (code, {key: [columns[0], columns[5]] for key, columns in rows.items()}) == (
+        1,
+        {
+            ("named.py", "model"): ["bug", "No module named 'missing_named'"],
+            ("other.py", "model"): ["unexempted", "No module named 'missing_other'"],
+            ("hang.py", "<unit>"): ["unexempted", "over 6 s while building"],
+            ("slow.py", "<unit>"): ["bug", "over 6 s while validating values"],
+        },
+    )
 
 
 @pytest.mark.allow_direct_assert("the verdicts of a run on a temporary repository are the contract")

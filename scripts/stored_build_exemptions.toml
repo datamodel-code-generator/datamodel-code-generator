@@ -3001,6 +3001,7 @@ test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_dataclass_neste
 kind = "on-purpose"
 objects = ["<unit>"]
 errors = ["Timeout"]
+messages = ["while validating values"]
 quote = "Each level's default builds two of the next level, so the default of ``M0`` makes 2**30 instances and validating values of it does not end."
 reason = "the values tier times out on a default that builds 2**30 instances; the build tier passes"
 
@@ -3016,6 +3017,7 @@ params = "final-imports"
 kind = "on-purpose"
 objects = ["models.0.models"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'palette'"]
 quote = "The bindings map types to palette, custom_uuid and custom_dates, modules this test names but does not ship"
 reason = "the output imports a module the test names and does not ship (or install)"
 
@@ -3025,6 +3027,7 @@ params = "session-extra-items"
 kind = "on-purpose"
 objects = ["models.2.models"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'custom_uuid'"]
 quote = "The bindings map types to palette, custom_uuid and custom_dates, modules this test names but does not ship"
 reason = "the output imports a module the test names and does not ship (or install)"
 
@@ -3034,6 +3037,7 @@ params = "session-final-imports"
 kind = "on-purpose"
 objects = ["models.0.models"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'custom_uuid'"]
 quote = "The bindings map types to palette, custom_uuid and custom_dates, modules this test names but does not ship"
 reason = "the output imports a module the test names and does not ship (or install)"
 
@@ -3043,6 +3047,7 @@ params = "session-global-imports-partial"
 kind = "on-purpose"
 objects = ["models.1.models"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'custom_uuid'"]
 quote = "The bindings map types to palette, custom_uuid and custom_dates, modules this test names but does not ship"
 reason = "the output imports a module the test names and does not ship (or install)"
 
@@ -3052,6 +3057,7 @@ params = "session-imported-helper"
 kind = "on-purpose"
 objects = ["models.0.models"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'custom_uuid'"]
 quote = "The bindings map types to palette, custom_uuid and custom_dates, modules this test names but does not ship"
 reason = "the output imports a module the test names and does not ship (or install)"
 
@@ -3061,6 +3067,7 @@ params = "session-import-override"
 kind = "on-purpose"
 objects = ["bindings.pydantic_v2_BaseModel.default.client._generated.model_bindings", "models.0.models"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'custom_dates'"]
 quote = "The bindings map types to palette, custom_uuid and custom_dates, modules this test names but does not ship"
 reason = "the output imports a module the test names and does not ship (or install)"
 
@@ -3069,6 +3076,7 @@ test = "tests/api_generation/test_fastapi_server.py::test_fastapi_entrypoint"
 kind = "on-purpose"
 objects = ["stubs.flags.services.default"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'flags_models'"]
 quote = "The stubs import flags_models, the models package this run writes beside them and does not store"
 reason = "the output imports a module the test names and does not ship (or install)"
 
@@ -3077,6 +3085,7 @@ test = "tests/main/asyncapi/test_main_asyncapi.py::test_main_asyncapi_merge_mess
 kind = "on-purpose"
 objects = ["model"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'pkg'"]
 quote = "pkg, which --external-ref-mapping names for missing.yaml, is a module this test names but does not ship"
 reason = "the output imports a module the test names and does not ship (or install)"
 
@@ -3085,6 +3094,7 @@ test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_literal_member_
 kind = "on-purpose"
 objects = ["model"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'mypkg'"]
 quote = "mypkg is a module this test names but does not ship"
 reason = "the output imports a module the test names and does not ship (or install)"
 
@@ -3093,6 +3103,7 @@ test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_names_the_targe
 kind = "on-purpose"
 objects = ["model"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'mypkg'"]
 quote = "mypkg is a module this test names but does not ship"
 reason = "the output imports a module the test names and does not ship (or install)"
 
@@ -3101,6 +3112,7 @@ test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_paths_the_targe
 kind = "on-purpose"
 objects = ["model"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'mypkg'"]
 quote = "mypkg is a module this test names but does not ship"
 reason = "the output imports a module the test names and does not ship (or install)"
 
@@ -3110,6 +3122,7 @@ params = "typed-dict-extra-items-3.11"
 kind = "on-purpose"
 objects = ["model"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'mypkg'"]
 quote = "mypkg is a module this test names but does not ship"
 reason = "the output imports a module the test names and does not ship (or install)"
 
@@ -3119,6 +3132,7 @@ params = "typed-dict-extra-items-3.12"
 kind = "on-purpose"
 objects = ["model"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'mypkg'"]
 quote = "mypkg is a module this test names but does not ship"
 reason = "the output imports a module the test names and does not ship (or install)"
 
@@ -3127,6 +3141,7 @@ test = "tests/main/jsonschema/test_main_jsonschema.py::test_main_text_holding_a_
 kind = "on-purpose"
 objects = ["model"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'mypkg'"]
 quote = "mypkg is a module this test names but does not ship"
 reason = "the output imports a module the test names and does not ship (or install)"
 
@@ -3136,6 +3151,7 @@ params = "pendulum"
 kind = "on-purpose"
 objects = ["model"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'pendulum'"]
 quote = "pendulum is not installed in the test environment, so the pendulum output does not import"
 reason = "the output imports a module the test names and does not ship (or install)"
 
@@ -3145,6 +3161,7 @@ params = "import-override"
 kind = "on-purpose"
 objects = ["model"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'decimal_compat'"]
 quote = "decimal_compat is a module this test names but does not ship"
 reason = "the output imports a module the test names and does not ship (or install)"
 
@@ -3154,6 +3171,7 @@ params = "dedupe"
 kind = "on-purpose"
 objects = ["model"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'pets'"]
 quote = "pets is a module the input's x-python-import names; this test does not ship it"
 reason = "the output imports a module the test names and does not ship (or install)"
 
@@ -3163,6 +3181,7 @@ params = "dedupe"
 kind = "on-purpose"
 objects = ["model"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'pets'"]
 quote = "pets is a module the input's x-python-import names; this test does not ship it"
 reason = "the output imports a module the test names and does not ship (or install)"
 
@@ -3172,6 +3191,7 @@ params = "dedupe-every-ref"
 kind = "on-purpose"
 objects = ["model"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'pets'"]
 quote = "pets is a module the input's x-python-import names; this test does not ship it"
 reason = "the output imports a module the test names and does not ship (or install)"
 
@@ -3181,6 +3201,7 @@ params = "dedupe"
 kind = "on-purpose"
 objects = ["pkg.b"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'pets'"]
 quote = "pets is a module the input's x-python-import names; this test does not ship it"
 reason = "the output imports a module the test names and does not ship (or install)"
 
@@ -3190,6 +3211,7 @@ params = "file"
 kind = "on-purpose"
 objects = ["model"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'trees'"]
 quote = "trees is a module the input's x-python-import names; this test does not ship it"
 reason = "the output imports a module the test names and does not ship (or install)"
 
@@ -3199,6 +3221,7 @@ params = "stdin"
 kind = "on-purpose"
 objects = ["model"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'trees'"]
 quote = "trees is a module the input's x-python-import names; this test does not ship it"
 reason = "the output imports a module the test names and does not ship (or install)"
 
@@ -3207,6 +3230,7 @@ test = "tests/main/test_shadowed_modules.py::test_directory_without_init_does_no
 kind = "on-purpose"
 objects = ["tree"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'tree.pets.cats'"]
 quote = "A leftover directory without `__init__.py` loses to the module of its name"
 reason = "the test keeps a leftover module of an earlier run, shadowed by the module of its name"
 
@@ -3225,6 +3249,7 @@ params = "url"
 kind = "on-purpose"
 objects = ["model"]
 errors = ["ModuleNotFoundError"]
+messages = ["No module named 'trees'"]
 quote = "trees is a module the input's x-python-import names; this test does not ship it"
 reason = "the output imports a module the test names and does not ship (or install)"
 

@@ -52,14 +52,16 @@ A failure is exempt when a fact the check reads explains it (derived), or when a
   a line of the unit that is a line of a string of the test or of an input it reads (a custom file header, a class
   decorator: the line the test wrote into the output);
 - derived `excerpt`: a unit that does not parse, stored by a test that passes `transform=` (it keeps part of a run);
-- an `[[exempt]]` line: `test` (`path::function`), optional `params` (a glob of the item's parameter id), `objects`
-  (the failing objects it covers: `module:Name`, a module for an import failure, `<unit>` for a timeout or crash),
-  `errors` (the exception classes of those failures: the same object failing with another class is not covered),
-  `kind` and `reason`. `on-purpose` needs a `quote` of at least `QUOTE_WORDS` words found in one string of the test
-  function or its parametrize cases (its docstring too), in its comments, in the test module's docstring, or in a
-  stored text file of the unit (beside it or named by the item's `.refs` lines), never in the test's code; `legacy`
-  names the `option` or `preset` that builds the unit; `bug` names an `issue`; `upstream` names the library
-  `version`.
+- an `[[exempt]]` line: `test` (`path::function`), optional `params` (a glob of the item's parameter id), `objects` (the
+  failing objects it covers: `module:Name`, a module for an import failure, `<unit>` for a timeout or crash), `errors`
+  (the exception classes of those failures: the same object failing with another class is not covered), optional
+  `messages` (texts one of which the failure's message holds; required for `MESSAGE_ERRORS`, whose class alone says too
+  little: the missing module, `No module named 'x'`, or the phase a timeout ran out in, `while building` or `while
+  validating values`), `kind` and `reason`. `on-purpose` needs a `quote` of at least `QUOTE_WORDS` words found in one
+  string of the test function or its parametrize cases (its docstring too), in its comments, in the test module's
+  docstring, or in a stored text file of the unit (beside it or named by the item's `.refs` lines), never in the test's
+  code; `legacy` names the `option` or `preset` that builds the unit; `bug` names an `issue`; `upstream` names the
+  library `version`.
 
 A unit that needs more time than the run gives (`--timeout`, else 60 s, 180 s for a unit drawing values) gets it from a
 `[[timeout]]` line of the table: `test`, optional `params`, `seconds` (the measured need) and `reason`.
@@ -146,6 +148,7 @@ KEYS = frozenset({
     "kind",
     "objects",
     "errors",
+    "messages",
     "reason",
     "quote",
     "option",
@@ -153,6 +156,8 @@ KEYS = frozenset({
     "issue",
     "version",
 })
+MESSAGE_ERRORS = frozenset({"ModuleNotFoundError", "Timeout"})
+"""The errors an `[[exempt]]` line covers only with `messages`: any other missing module or phase is a new failure."""
 TIMEOUT_KEYS = frozenset({"test", "params", "seconds", "reason"})
 """The keys of a `[[timeout]]` line: the test item, the seconds its units need and why."""
 DERIVED = {
@@ -490,7 +495,8 @@ class _Probe:
         self.not_drawn: list[str] = []
         self.counts: Counter[str] = Counter()
 
-    def run(self, *, values: bool, budget: float) -> dict[str, object]:
+    def run(self, mark: Callable[[str], None], *, values: bool, budget: float) -> dict[str, object]:
+        mark("building")
         classes, failure = _attempt(
             "import", self.target.stem, partial(model_types, self.target), self.root, by_module=True
         )
@@ -506,6 +512,7 @@ class _Probe:
             self.build_classes(classes)
             self.build_aliases(modules, classes)
             if values:
+                mark("validating values")
                 self.draw(budget)
         return {
             "failures": [dataclasses.asdict(failure) for failure in self.failures],
@@ -589,7 +596,7 @@ class _Probe:
         drawn (no JSON Schema, or a schema nothing is drawn from), is not drawn; a draw that crashes fails the unit.
         """
         for built in self.built:
-            values, failure = _forked(partial(drawn, built.target, built.output_model_type), budget, own_group=False)
+            values, failure = _forked(partial(_drawn, built), budget, own_group=False)
             if failure is not None and failure.stage == "crash":
                 self.failures.append(failure)
                 return
@@ -599,6 +606,11 @@ class _Probe:
             for value in values:
                 if self.add("value", built.where, partial(_checked, built.validate, value)) is None:
                     break
+
+
+def _drawn(built: _Built, _mark: Callable[[str], None]) -> list[object]:
+    """Draw the values of a built object in a forked child, which has no phases to name."""
+    return drawn(built.target, built.output_model_type)
 
 
 def _reap(pid: int, deadline: float, *, group: bool) -> tuple[bool, int]:
@@ -611,8 +623,13 @@ def _reap(pid: int, deadline: float, *, group: bool) -> tuple[bool, int]:
     return False, done[1]
 
 
-def _forked(run: Callable[[], object], timeout: float, *, own_group: bool = True) -> tuple[object, Failure | None]:
+def _forked(
+    run: Callable[[Callable[[str], None]], object], timeout: float, *, own_group: bool = True
+) -> tuple[object, Failure | None]:
     """Return what `run` returns in a forked child (as JSON), or a failure of the unit when the child crashed or hung.
+
+    `run` gets a function that names the phase the child enters (one line on the pipe before the result); a timeout
+    says the last phase named (`over 60 s while building`).
 
     One deadline bounds the child's whole life: a child still running at the deadline is killed, also one that wrote
     its result and then does not end (an exit hook that blocks), whose result still counts. The child never returns
@@ -630,7 +647,12 @@ def _forked(run: Callable[[], object], timeout: float, *, own_group: bool = True
                 os.setpgid(0, 0)
             os.close(read)
             with os.fdopen(write, "w", encoding="utf-8") as handle:
-                json.dump(run(), handle)
+
+                def mark(phase: str) -> None:
+                    handle.write(f"{phase}\n")
+                    handle.flush()
+
+                json.dump(run(mark), handle)
             status = 0
         finally:
             os._exit(status)
@@ -643,23 +665,25 @@ def _forked(run: Callable[[], object], timeout: float, *, own_group: bool = True
         chunks.append(chunk)
     os.close(read)
     killed, status = _reap(pid, deadline, group=own_group)
+    *phases, text = b"".join(chunks).split(b"\n")
     try:
-        result = json.loads(b"".join(chunks))
+        result = json.loads(text)
     except ValueError:
         if killed:
-            return None, Failure("timeout", UNIT, "Timeout", f"over {timeout:g} s")
+            phase = f" while {phases[-1].decode()}" if phases else ""
+            return None, Failure("timeout", UNIT, "Timeout", f"over {timeout:g} s{phase}")
         return None, Failure("crash", UNIT, "Crash", f"the child ended without a result (wait status {status})")
     return result, None
 
 
-def _build(root: Path, *, values: bool, msgspec: bool, budget: float) -> dict[str, object]:
-    """Build a unit in this forked child, its output silenced."""
+def _build(root: Path, mark: Callable[[str], None], *, values: bool, msgspec: bool, budget: float) -> dict[str, object]:
+    """Build a unit in this forked child, its output silenced, naming each phase it enters through `mark`."""
     devnull = os.open(os.devnull, os.O_WRONLY)
     os.dup2(devnull, 1)
     os.dup2(devnull, 2)
     os.close(devnull)
     os.chdir(root)
-    return _Probe(root, msgspec=msgspec).run(values=values, budget=budget)
+    return _Probe(root, msgspec=msgspec).run(mark, values=values, budget=budget)
 
 
 def worker(budget: float) -> int:
@@ -1205,6 +1229,8 @@ class Judge:
             return [*problems, f"kind {kind!r} is none of {', '.join(KINDS)}"]
         if (needed := KINDS[kind]) and not entry.get(needed):
             problems.append(f"a {kind} line needs {needed!r}")
+        if MESSAGE_ERRORS.intersection(map(str, _listed(entry, "errors"))) and not _listed(entry, "messages"):
+            problems.append(f"a line covering {' or '.join(sorted(MESSAGE_ERRORS))} needs 'messages'")
         if kind == "on-purpose" and entry.get("quote") and len(str(entry["quote"]).split()) < QUOTE_WORDS:
             problems.append(f"an on-purpose quote has at least {QUOTE_WORDS} words")
         if entry.get("test") and _test_text(self.repo, str(entry["test"])) is None:
@@ -1413,6 +1439,10 @@ class Judge:
                 if (
                     failure.where not in _listed(entry, "objects")
                     or failure.error not in _listed(entry, "errors")
+                    or (
+                        "messages" in entry
+                        and not any(str(text) in failure.message for text in _listed(entry, "messages"))
+                    )
                     or not _names_item(entry, unit)
                 ):
                     continue
