@@ -4,6 +4,5 @@ category = "internal"
 title = "Pin the heki hook to 0.29.0"
 summary = "The pre-commit heki hook installs heki 0.29.0, the version the heki dependency group pins; the package writes the same output."
 covers = [
-    "change_records/owner_of[the checks the tree runs are internal].txt",
     "pre_commit_hooks/hook_dependency_pins_are_locked_versions.txt",
 ]
