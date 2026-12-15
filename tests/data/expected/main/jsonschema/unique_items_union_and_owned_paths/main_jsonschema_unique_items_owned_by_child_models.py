@@ -324,6 +324,17 @@ class Marks(_JsonSchemaRuntimeValidationBase, RootModel[list[str]]):
     root: list[str]
 
 
+class Values(_JsonSchemaRuntimeValidationBase):
+    model_config = ConfigDict(
+        populate_by_name=True,
+    )
+    __json_schema_unique_items__: ClassVar[tuple[tuple[object, ...], ...]] = (
+        (('values',),),
+    )
+
+    values: list[str] | None = None
+
+
 class Nested(RootModel[Union[str, "Nested"]]):
     root: Union[str, "Nested"]
 
@@ -415,6 +426,7 @@ class Holder(_JsonSchemaRuntimeValidationBase):
     nested: list[Tags] | Nested | None = None
     pair: tuple[PairItem, PairItem1] | None = None
     kept: list[KeptItem] | None = None
+    fixed: tuple[Values, Values] | None = None
     codes: Codes | None = None
     choice: Choice | Choice1 | None = None
     bags: list[Bag] | None = None
