@@ -70,7 +70,8 @@ def test_main_jsonschema_unique_items_owned_by_child_models(output_file: Path) -
     list branches share their child path and `nested` has a branch that takes no array, so the holder drops the
     path; `kept` and the two tuple positions go through models that check nothing, so the holder keeps theirs. A
     holder's additional-values path names fewer input names than its child under --allow-population-by-field-name
-    and is still the child's.
+    and is still the child's. `fixed` is a two-item array of models that check their own values, so each position
+    is the child's.
     """
     schema = {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -78,6 +79,7 @@ def test_main_jsonschema_unique_items_owned_by_child_models(output_file: Path) -
             "Tags": UNIQUE_STRINGS,
             "Labels": UNIQUE_STRINGS,
             "Marks": UNIQUE_STRINGS,
+            "Values": {"type": "object", "properties": {"values": UNIQUE_STRINGS}},
             "Nested": {"anyOf": [{"type": "string"}, {"$ref": "#/$defs/Nested"}]},
             "Codes": {"allOf": [UNIQUE_ARRAY, {"uniqueItems": True}], "items": {"type": "string"}},
             "Holder": {
@@ -103,6 +105,7 @@ def test_main_jsonschema_unique_items_owned_by_child_models(output_file: Path) -
                         "maxItems": 2,
                     },
                     "kept": {"type": "array", "uniqueItems": True, "items": _item_with_parent_rule("Tags")},
+                    "fixed": {"type": "array", "items": {"$ref": "#/$defs/Values"}, "minItems": 2, "maxItems": 2},
                     "codes": {"$ref": "#/$defs/Codes"},
                     "choice": {
                         "anyOf": [
