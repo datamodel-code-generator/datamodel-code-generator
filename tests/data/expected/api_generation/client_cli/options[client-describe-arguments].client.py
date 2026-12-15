@@ -56,10 +56,10 @@ class PetsResource:
         Call PUT /pets/{petId}.
 
         Args:
-            petId (path, required): The pet's id.
-            dryRun (query): Validate only; change nothing.
-            X_Request_Note (header, deprecated, sent as 'X-Request-Note')
-            body (required): The new pet.
+            petId: The pet's id.
+            dryRun: Validate only; change nothing.
+            X_Request_Note (deprecated, sent as 'X-Request-Note')
+            body: The new pet.
                 Every field is replaced.
 
         Returns:
@@ -85,7 +85,7 @@ class PetsResource:
         Call GET /pets.
 
         Args:
-            limit (query): At most this many pets.
+            limit: At most this many pets.
 
         Returns:
             200: The pets.
@@ -112,8 +112,8 @@ class PetsResource:
         Call POST /pets.
 
         Args:
-            x__ (query, sent as 'x-🫨'): A name no identifier has.
-            body (required): A pet to register.
+            x__ (sent as 'x-🫨'): A name no identifier has.
+            body: A pet to register.
 
         Returns:
             201: Created.
@@ -152,10 +152,10 @@ class PetsWithResponse:
         Call PUT /pets/{petId}.
 
         Args:
-            petId (path, required): The pet's id.
-            dryRun (query): Validate only; change nothing.
-            X_Request_Note (header, deprecated, sent as 'X-Request-Note')
-            body (required): The new pet.
+            petId: The pet's id.
+            dryRun: Validate only; change nothing.
+            X_Request_Note (deprecated, sent as 'X-Request-Note')
+            body: The new pet.
                 Every field is replaced.
 
         Returns:
@@ -181,7 +181,7 @@ class PetsWithResponse:
         Call GET /pets.
 
         Args:
-            limit (query): At most this many pets.
+            limit: At most this many pets.
 
         Returns:
             200: The pets.
@@ -208,8 +208,8 @@ class PetsWithResponse:
         Call POST /pets.
 
         Args:
-            x__ (query, sent as 'x-🫨'): A name no identifier has.
-            body (required): A pet to register.
+            x__ (sent as 'x-🫨'): A name no identifier has.
+            body: A pet to register.
 
         Returns:
             201: Created.
@@ -248,10 +248,10 @@ class PetsWithRawResponse:
         Call PUT /pets/{petId}.
 
         Args:
-            petId (path, required): The pet's id.
-            dryRun (query): Validate only; change nothing.
-            X_Request_Note (header, deprecated, sent as 'X-Request-Note')
-            body (required): The new pet.
+            petId: The pet's id.
+            dryRun: Validate only; change nothing.
+            X_Request_Note (deprecated, sent as 'X-Request-Note')
+            body: The new pet.
                 Every field is replaced.
 
         Returns:
@@ -277,7 +277,7 @@ class PetsWithRawResponse:
         Call GET /pets.
 
         Args:
-            limit (query): At most this many pets.
+            limit: At most this many pets.
 
         Returns:
             200: The pets.
@@ -304,8 +304,8 @@ class PetsWithRawResponse:
         Call POST /pets.
 
         Args:
-            x__ (query, sent as 'x-🫨'): A name no identifier has.
-            body (required): A pet to register.
+            x__ (sent as 'x-🫨'): A name no identifier has.
+            body: A pet to register.
 
         Returns:
             201: Created.
@@ -344,10 +344,10 @@ class PetsWithStreamingResponse:
         Call PUT /pets/{petId}.
 
         Args:
-            petId (path, required): The pet's id.
-            dryRun (query): Validate only; change nothing.
-            X_Request_Note (header, deprecated, sent as 'X-Request-Note')
-            body (required): The new pet.
+            petId: The pet's id.
+            dryRun: Validate only; change nothing.
+            X_Request_Note (deprecated, sent as 'X-Request-Note')
+            body: The new pet.
                 Every field is replaced.
 
         Returns:
@@ -373,7 +373,7 @@ class PetsWithStreamingResponse:
         Call GET /pets.
 
         Args:
-            limit (query): At most this many pets.
+            limit: At most this many pets.
 
         Returns:
             200: The pets.
@@ -400,8 +400,8 @@ class PetsWithStreamingResponse:
         Call POST /pets.
 
         Args:
-            x__ (query, sent as 'x-🫨'): A name no identifier has.
-            body (required): A pet to register.
+            x__ (sent as 'x-🫨'): A name no identifier has.
+            body: A pet to register.
 
         Returns:
             201: Created.

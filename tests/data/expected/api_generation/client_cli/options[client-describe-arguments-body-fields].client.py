@@ -86,13 +86,13 @@ class PetsResource:
         Call PUT /pets/{petId}.
 
         Args:
-            petId (path, required): The pet's id.
-            dryRun (query): Validate only; change nothing.
-            X_Request_Note (header, deprecated, sent as 'X-Request-Note')
+            petId: The pet's id.
+            dryRun: Validate only; change nothing.
+            X_Request_Note (deprecated, sent as 'X-Request-Note')
             body (required unless its fields are given): The new pet.
                 Every field is replaced.
-            name (body field, required without body)
-            tags (body field)
+            name (required without body)
+            tags
 
         Returns:
             200: The updated pet.
@@ -118,7 +118,7 @@ class PetsResource:
         Call GET /pets.
 
         Args:
-            limit (query): At most this many pets.
+            limit: At most this many pets.
 
         Returns:
             200: The pets.
@@ -174,11 +174,11 @@ class PetsResource:
         Call POST /pets.
 
         Args:
-            x__ (query, sent as 'x-🫨'): A name no identifier has.
+            x__ (sent as 'x-🫨'): A name no identifier has.
             body (required unless its fields are given): A pet to register.
-            name (body field, required without body): The pet's call name.
-            birth_date (body field, sent as 'birth-date'): Leave out when unknown.
-            note (body field)
+            name (required without body): The pet's call name.
+            birth_date (sent as 'birth-date'): Leave out when unknown.
+            note
 
         Returns:
             201: Created.
@@ -248,13 +248,13 @@ class PetsWithResponse:
         Call PUT /pets/{petId}.
 
         Args:
-            petId (path, required): The pet's id.
-            dryRun (query): Validate only; change nothing.
-            X_Request_Note (header, deprecated, sent as 'X-Request-Note')
+            petId: The pet's id.
+            dryRun: Validate only; change nothing.
+            X_Request_Note (deprecated, sent as 'X-Request-Note')
             body (required unless its fields are given): The new pet.
                 Every field is replaced.
-            name (body field, required without body)
-            tags (body field)
+            name (required without body)
+            tags
 
         Returns:
             200: The updated pet.
@@ -280,7 +280,7 @@ class PetsWithResponse:
         Call GET /pets.
 
         Args:
-            limit (query): At most this many pets.
+            limit: At most this many pets.
 
         Returns:
             200: The pets.
@@ -336,11 +336,11 @@ class PetsWithResponse:
         Call POST /pets.
 
         Args:
-            x__ (query, sent as 'x-🫨'): A name no identifier has.
+            x__ (sent as 'x-🫨'): A name no identifier has.
             body (required unless its fields are given): A pet to register.
-            name (body field, required without body): The pet's call name.
-            birth_date (body field, sent as 'birth-date'): Leave out when unknown.
-            note (body field)
+            name (required without body): The pet's call name.
+            birth_date (sent as 'birth-date'): Leave out when unknown.
+            note
 
         Returns:
             201: Created.
@@ -410,13 +410,13 @@ class PetsWithRawResponse:
         Call PUT /pets/{petId}.
 
         Args:
-            petId (path, required): The pet's id.
-            dryRun (query): Validate only; change nothing.
-            X_Request_Note (header, deprecated, sent as 'X-Request-Note')
+            petId: The pet's id.
+            dryRun: Validate only; change nothing.
+            X_Request_Note (deprecated, sent as 'X-Request-Note')
             body (required unless its fields are given): The new pet.
                 Every field is replaced.
-            name (body field, required without body)
-            tags (body field)
+            name (required without body)
+            tags
 
         Returns:
             200: The updated pet.
@@ -442,7 +442,7 @@ class PetsWithRawResponse:
         Call GET /pets.
 
         Args:
-            limit (query): At most this many pets.
+            limit: At most this many pets.
 
         Returns:
             200: The pets.
@@ -498,11 +498,11 @@ class PetsWithRawResponse:
         Call POST /pets.
 
         Args:
-            x__ (query, sent as 'x-🫨'): A name no identifier has.
+            x__ (sent as 'x-🫨'): A name no identifier has.
             body (required unless its fields are given): A pet to register.
-            name (body field, required without body): The pet's call name.
-            birth_date (body field, sent as 'birth-date'): Leave out when unknown.
-            note (body field)
+            name (required without body): The pet's call name.
+            birth_date (sent as 'birth-date'): Leave out when unknown.
+            note
 
         Returns:
             201: Created.
@@ -572,13 +572,13 @@ class PetsWithStreamingResponse:
         Call PUT /pets/{petId}.
 
         Args:
-            petId (path, required): The pet's id.
-            dryRun (query): Validate only; change nothing.
-            X_Request_Note (header, deprecated, sent as 'X-Request-Note')
+            petId: The pet's id.
+            dryRun: Validate only; change nothing.
+            X_Request_Note (deprecated, sent as 'X-Request-Note')
             body (required unless its fields are given): The new pet.
                 Every field is replaced.
-            name (body field, required without body)
-            tags (body field)
+            name (required without body)
+            tags
 
         Returns:
             200: The updated pet.
@@ -604,7 +604,7 @@ class PetsWithStreamingResponse:
         Call GET /pets.
 
         Args:
-            limit (query): At most this many pets.
+            limit: At most this many pets.
 
         Returns:
             200: The pets.
@@ -660,11 +660,11 @@ class PetsWithStreamingResponse:
         Call POST /pets.
 
         Args:
-            x__ (query, sent as 'x-🫨'): A name no identifier has.
+            x__ (sent as 'x-🫨'): A name no identifier has.
             body (required unless its fields are given): A pet to register.
-            name (body field, required without body): The pet's call name.
-            birth_date (body field, sent as 'birth-date'): Leave out when unknown.
-            note (body field)
+            name (required without body): The pet's call name.
+            birth_date (sent as 'birth-date'): Leave out when unknown.
+            note
 
         Returns:
             201: Created.

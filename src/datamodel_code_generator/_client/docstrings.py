@@ -52,19 +52,13 @@ def _arguments(spec: OperationSpec, taken: set[str]) -> Iterator[str]:
     for parameter in spec.parameters:
         if parameter.python_name not in taken:
             continue
-        flags = [parameter.location]
-        if parameter.required:
-            flags.append("required")
-        if parameter.deprecated:
-            flags.append("deprecated")
+        flags = ["deprecated"] if parameter.deprecated else []
         flags.extend(_sent_as(parameter.python_name, (parameter.wire_name,)))
-        yield _item(f"{parameter.python_name} ({', '.join(flags)})", parameter_description(parameter))
+        yield _item(_head(parameter.python_name, flags), parameter_description(parameter))
     fields = [name for name in spec.field_names if name in taken]
     if "body" in taken and spec.body is not None:
-        flag = (
-            "optional" if not spec.body.required else "required unless its fields are given" if fields else "required"
-        )
-        yield _item(f"body ({flag})", _body_description(spec, spec.body))
+        flags = ["required unless its fields are given"] if fields and spec.body.required else []
+        yield _item(_head("body", flags), _body_description(spec, spec.body))
     for name in fields:
         yield _field(spec, name)
 
@@ -81,13 +75,15 @@ def _field(spec: OperationSpec, name: str) -> str:
     """Return the entry of a body field's argument, which stands for that field in each media that has it."""
     found = [[field for field in branch.fields if field.python_name == name] for branch in spec.fields]
     fields = [field for branch in found for field in branch]
-    flags = ["body field"]
-    if all(any(field.required for field in branch) for branch in found):
-        flags.append("required without body")
+    required = all(any(field.required for field in branch) for branch in found)
+    flags = ["required without body"] if required else []
     flags.extend(_sent_as(name, dict.fromkeys(field.wire_name for field in fields)))
-    return _item(
-        f"{name} ({', '.join(flags)})", next((text for field in fields if (text := field.description.strip())), "")
-    )
+    return _item(_head(name, flags), next((text for field in fields if (text := field.description.strip())), ""))
+
+
+def _head(name: str, flags: list[str]) -> str:
+    """Return an argument's name with what the method's signature does not say of it."""
+    return f"{name} ({', '.join(flags)})" if flags else name
 
 
 def _sent_as(name: str, wire_names: Iterable[str]) -> Iterator[str]:
