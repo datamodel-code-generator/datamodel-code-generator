@@ -178,26 +178,6 @@ class SchemaValidatorsHost(
     ) -> DataType:
         """Parse a schema into the data type of a field or a value."""
 
-    def _add_conditional_validator(
-        self,
-        reference_path: str,
-        obj: JsonSchemaObject,
-        names_by_property: dict[str, tuple[str, ...]],
-    ) -> None:
-        """Register the if/then/else required-property rule of ``obj``, deduplicated by value."""
-
-    def _add_property_count_validator(self, reference_path: str, obj: JsonSchemaObject) -> None:
-        """Add raw-object property-count rules from this schema and its allOf sources."""
-
-    def _add_required_groups_validator(
-        self,
-        reference_path: str,
-        keyword: Literal["anyOf", "oneOf", "not"],
-        groups: Sequence[Sequence[str]],
-        names_by_property: dict[str, tuple[str, ...]],
-    ) -> None:
-        """Register a required-property group runtime rule for keyword, deduplicated by value."""
-
     def _add_path_rules_validator(
         self,
         reference_path: str,
@@ -209,34 +189,6 @@ class SchemaValidatorsHost(
     ) -> None:
         """Register the ``uniqueItems`` and the constant checks as compact paths through raw input data."""
 
-    def _collect_pattern_property_validators(
-        self,
-        name: str,
-        obj: JsonSchemaObject,
-        path: list[str],
-    ) -> tuple[list[tuple[str, DataType]], list[str], DataType | None, bool]:
-        """Return the pattern value types and rejected patterns, the additionalProperties type and unmatched keys."""
-
-    def _data_type_may_accept_array(
-        self,
-        data_type: DataType,
-        visited: frozenset[int] = frozenset(),
-    ) -> bool:
-        """Return whether a generated type can receive an array from raw input."""
-
-    def _field_input_names(self, field: DataModelFieldBase) -> tuple[str, ...]:
-        """Return Pydantic's ordered raw input names for one declared field."""
-
-    def _get_common_executable_unique_items_paths(
-        self,
-        data_types: Sequence[DataType],
-        path: UniqueItemsPath,
-        visited: set[int],
-        *,
-        filter_array_branches: bool = True,
-    ) -> set[UniqueItemsPath]:
-        """Return paths every branch delegates to an executable validator."""
-
     def _get_executable_unique_items_paths(
         self,
         data_type: DataType,
@@ -244,19 +196,6 @@ class SchemaValidatorsHost(
         visited: set[int] | None = None,
     ) -> set[UniqueItemsPath]:
         """Return raw paths delegated by every applicable generated type branch."""
-
-    def _get_input_names_by_property(
-        self,
-        fields: Sequence[DataModelFieldBase],
-        base_classes: Sequence[Reference],
-    ) -> dict[str, tuple[str, ...]]:
-        """Return the raw input names of each property that the fields and the base classes declare."""
-
-    def _get_property_count_rule(self, obj: JsonSchemaObject) -> PropertyCountRule | None:
-        """Aggregate one immutable count rule and cache it for this parse only."""
-
-    def _has_property_count_validator(self, obj: JsonSchemaObject) -> bool:
-        """Return whether an object or its allOf sources constrain property counts."""
 
     def _is_required_only_schema(
         self,
@@ -285,29 +224,8 @@ class SchemaValidatorsHost(
     def _plain_pattern_root_annotations(self, obj: JsonSchemaObject, patterns: list[tuple[str, DataType]]) -> bool:
         """Recognize inert root annotations only in the standard generation context."""
 
-    def _required_group_input_names(
-        self,
-        groups: Sequence[Sequence[str]],
-        names_by_property: dict[str, tuple[str, ...]],
-    ) -> tuple[tuple[tuple[str, ...], ...], ...]:
-        """Return each group of property names as the raw input names of its properties."""
-
-    def _schema_item_may_accept_container(
-        self,
-        item: JsonSchemaObject | bool,  # noqa: FBT001
-        container_type: Literal["array", "object"],
-        visited_refs: frozenset[_TargetNode],
-    ) -> bool:
-        """Return whether a schema item can accept one raw JSON container shape."""
-
     def _schema_runtime_validation(self, reference_path: str) -> SchemaRuntimeValidation:
         """Return the runtime validation rules of ``reference_path``, created on first use."""
-
-    def _unique_items_path_container_type(
-        self,
-        path: UniqueItemsPath,
-    ) -> Literal["array", "object"]:
-        """Return the raw container shape needed for one relative uniqueItems path: an array for an item step."""
 
 
 _CONSTANT_TYPES = frozenset({"boolean", "integer", "number"})
@@ -546,7 +464,7 @@ def has_schema_validator_constraints(parser: SchemaValidatorsHost, obj: JsonSche
         has_required_group_validators(parser, obj)
         or has_conditional_validator(parser, obj)
         or parser._has_pattern_properties_validator(obj)
-        or parser._has_property_count_validator(obj)
+        or has_property_count_validator(parser, obj)
     )
 
 
@@ -570,13 +488,11 @@ def has_core_schema_runtime_rules(parser: SchemaValidatorsHost, runtime_validati
 
 def has_property_count_validator(parser: SchemaValidatorsHost, obj: JsonSchemaObject) -> bool:
     """Return whether an object or its allOf sources constrain property counts."""
-    return parser._get_property_count_rule(obj) is not None
+    return get_property_count_rule(parser, obj) is not None
 
 
 def get_property_count_rule(parser: SchemaValidatorsHost, obj: JsonSchemaObject) -> PropertyCountRule | None:
     """Aggregate one immutable count rule and cache it for this parse only."""
-    if not parser.generate_schema_validators:
-        return None
     cache_key = id(obj)
     if (cached := parser._property_count_rule_cache.get(cache_key)) is not None and cached[0] is obj:
         return cached[1]
@@ -627,7 +543,7 @@ def should_parse_object_with_schema_validators(parser: SchemaValidatorsHost, obj
         return True
     if obj.properties and has_required_group_validators(parser, obj):
         return True
-    if obj.properties and parser._has_property_count_validator(obj):
+    if obj.properties and has_property_count_validator(parser, obj):
         return True
     has_conditional_properties = any(
         branch.properties or branch.patternProperties for branch in iter_conditional_branches(parser, obj)
@@ -681,7 +597,7 @@ def get_input_names_by_property(
             continue
         property_name = _field_source_name(field)
         if property_name is not None:
-            names_by_property[property_name] = parser._field_input_names(field)
+            names_by_property[property_name] = field_input_names(parser, field)
 
     for base_class in base_classes:
         data_model = base_class.source if isinstance(base_class.source, DataModel) else None
@@ -691,7 +607,7 @@ def get_input_names_by_property(
                     continue
                 property_name = _field_source_name(field)
                 if property_name is not None:
-                    names_by_property.setdefault(property_name, parser._field_input_names(field))
+                    names_by_property.setdefault(property_name, field_input_names(parser, field))
             continue
 
         for schema, _, _ in _inherited_schemas.iter_inherited_schema_objects(parser, [base_class], frozenset()):
@@ -877,10 +793,10 @@ def schema_may_accept_container(
     if obj.type is not None and container_type not in declared_types(obj.type):
         return False
 
-    if any(not parser._schema_item_may_accept_container(item, container_type, visited_refs) for item in obj.allOf):
+    if any(not schema_item_may_accept_container(parser, item, container_type, visited_refs) for item in obj.allOf):
         return False
     return all(
-        not items or any(parser._schema_item_may_accept_container(item, container_type, visited_refs) for item in items)
+        not items or any(schema_item_may_accept_container(parser, item, container_type, visited_refs) for item in items)
         for items in (obj.anyOf, obj.oneOf)
     )
 
@@ -974,10 +890,10 @@ def iter_union_path_rules(
         container_type = (
             "object"
             if isinstance(candidate, RequiredGroupsPathRule) and not relative_path
-            else parser._unique_items_path_container_type(relative_path)
+            else unique_items_path_container_type(parser, relative_path)
         )
         for branch, rules in branch_rules:
-            if not parser._schema_item_may_accept_container(branch, container_type, visited_refs):
+            if not schema_item_may_accept_container(parser, branch, container_type, visited_refs):
                 continue
             if candidate not in rules:
                 break
@@ -1072,7 +988,7 @@ def get_common_executable_unique_items_paths(
 ) -> set[UniqueItemsPath]:
     """Return paths every branch delegates to an executable validator."""
     executable_data_types = (
-        tuple(data_type for data_type in data_types if parser._data_type_may_accept_array(data_type))
+        tuple(data_type for data_type in data_types if data_type_may_accept_array(parser, data_type))
         if filter_array_branches
         else data_types
     )
@@ -1105,10 +1021,10 @@ def data_type_may_accept_array(
             return bool(
                 source.IS_ROOT_MODEL
                 and source.fields
-                and parser._data_type_may_accept_array(source.fields[0].data_type, visited)
+                and data_type_may_accept_array(parser, source.fields[0].data_type, visited)
             )
         case DataType(data_types=data_types) if data_types:
-            return any(parser._data_type_may_accept_array(child, visited) for child in data_types)
+            return any(data_type_may_accept_array(parser, child, visited) for child in data_types)
         case DataType(type="None" | "str" | "int" | "float" | "bool" | "bytes"):
             return False
         case _:
@@ -1149,11 +1065,8 @@ def get_executable_unique_items_paths(  # noqa: PLR0911, PLR0912
 
         match data_type:
             case DataType() if data_type in ITEM_CONTAINERS:
-                return parser._get_common_executable_unique_items_paths(
-                    data_type.data_types,
-                    (*path, None),
-                    visited,
-                    filter_array_branches=False,
+                return get_common_executable_unique_items_paths(
+                    parser, data_type.data_types, (*path, None), visited, filter_array_branches=False
                 )
             case DataType(is_tuple=True, tuple_item_count=int() as item_count):
                 owned_paths = cast("set[UniqueItemsPath]", set())
@@ -1161,14 +1074,12 @@ def get_executable_unique_items_paths(  # noqa: PLR0911, PLR0912
                     owned_paths.update(parser._get_executable_unique_items_paths(child, (*path, index), visited))
                 return owned_paths
             case DataType(is_tuple=True):
-                return parser._get_common_executable_unique_items_paths(
-                    data_type.data_types,
-                    (*path, None),
-                    visited,
-                    filter_array_branches=False,
+                return get_common_executable_unique_items_paths(
+                    parser, data_type.data_types, (*path, None), visited, filter_array_branches=False
                 )
             case DataType() if data_type in MAPPINGS:
-                return parser._get_common_executable_unique_items_paths(
+                return get_common_executable_unique_items_paths(
+                    parser,
                     data_type.data_types,
                     (*path, UNIQUE_ITEMS_MAPPING_VALUES_PATH_STEP),
                     visited,
@@ -1176,7 +1087,7 @@ def get_executable_unique_items_paths(  # noqa: PLR0911, PLR0912
                 )
             case _:
                 pass
-        return parser._get_common_executable_unique_items_paths(data_type.data_types, path, visited)
+        return get_common_executable_unique_items_paths(parser, data_type.data_types, path, visited)
     finally:
         visited.remove(data_type_id)
 
@@ -1184,7 +1095,7 @@ def get_executable_unique_items_paths(  # noqa: PLR0911, PLR0912
 def _model_input_names(parser: SchemaValidatorsHost, model: DataModel) -> dict[str, tuple[str, ...]]:
     """Return the raw input names of each property the fields of ``model`` and its bases declare."""
     return {
-        property_name: parser._field_input_names(field)
+        property_name: field_input_names(parser, field)
         for field in model.iter_all_fields()
         if (property_name := _field_source_name(field)) is not None
     }
@@ -1671,10 +1582,10 @@ def add_path_rules_validator(
             obj,
             (),
             owned_paths,
-            parser._get_input_names_by_property(fields, base_classes),
+            get_input_names_by_property(parser, fields, base_classes),
         )
     else:
-        names_by_property = parser._get_input_names_by_property(fields, base_classes)
+        names_by_property = get_input_names_by_property(parser, fields, base_classes)
         fields_by_property = {
             property_name: field for field in fields if (property_name := _field_source_name(field)) is not None
         }
@@ -1965,7 +1876,7 @@ def add_pattern_properties_validator(
 ) -> None:
     """Register the patternProperties rule of ``obj`` and its allOf sources.
 
-    ``pattern_validators`` is what ``_collect_pattern_property_validators`` collected for ``obj``.
+    ``pattern_validators`` is what ``collect_pattern_property_validators`` collected for ``obj``.
     """
     pattern_value_types, rejected_patterns, additional_property_type, allow_unmatched = pattern_validators
     if not pattern_value_types and not rejected_patterns:
@@ -2024,7 +1935,7 @@ def add_required_groups_validator(
     """Register a required-property group runtime rule for keyword, deduplicated by what it writes (``_add_rule``)."""
     rule = RequiredGroupsRule(
         keyword=keyword,
-        groups=parser._required_group_input_names(groups, names_by_property),
+        groups=required_group_input_names(parser, groups, names_by_property),
     )
     _add_rule(parser, parser._schema_runtime_validation(reference_path).required_groups, rule)
 
@@ -2060,7 +1971,7 @@ def _add_rule(
 
 def add_property_count_validator(parser: SchemaValidatorsHost, reference_path: str, obj: JsonSchemaObject) -> None:
     """Add raw-object property-count rules from this schema and its allOf sources."""
-    if (property_count_rule := parser._get_property_count_rule(obj)) is None:
+    if (property_count_rule := get_property_count_rule(parser, obj)) is None:
         return
     parser._schema_runtime_validation(reference_path).property_count = property_count_rule
 
@@ -2084,8 +1995,8 @@ def add_conditional_validator(
 
     rule = ConditionalRequiredRule(
         condition=_condition_input_names(predicate, names_by_property),
-        then_groups=parser._required_group_input_names(then_groups, names_by_property),
-        else_groups=parser._required_group_input_names(else_groups, names_by_property),
+        then_groups=required_group_input_names(parser, then_groups, names_by_property),
+        else_groups=required_group_input_names(parser, else_groups, names_by_property),
     )
     _add_rule(parser, parser._schema_runtime_validation(reference_path).conditional_required, rule)
 
@@ -2158,11 +2069,8 @@ def add_schema_validators(  # noqa: PLR0917
     include_property_count: bool = True,
 ) -> None:
     """Register every runtime validation rule this schema and its allOf sources contribute."""
-    if not parser.generate_schema_validators:
-        return
-
-    pattern_validators = parser._collect_pattern_property_validators(name, obj, path)
-    names_by_property = parser._get_input_names_by_property(fields, base_classes)
+    pattern_validators = collect_pattern_property_validators(parser, name, obj, path)
+    names_by_property = get_input_names_by_property(parser, fields, base_classes)
     add_pattern_properties_validator(parser, reference_path, obj, pattern_validators, names_by_property)
     if (
         not parser.force_optional_for_required_fields
@@ -2170,12 +2078,12 @@ def add_schema_validators(  # noqa: PLR0917
         and not customizes_models(parser.config)
         and (missing_required := [name for name in obj.required if name not in names_by_property])
     ):
-        parser._add_required_groups_validator(reference_path, "anyOf", [missing_required], names_by_property)
+        add_required_groups_validator(parser, reference_path, "anyOf", [missing_required], names_by_property)
     add_group_validators(parser, reference_path, obj, names_by_property)
     add_conditional_bounds_validator(parser, reference_path, obj, names_by_property)
     add_conditional_group_rules_validator(parser, reference_path, obj, names_by_property)
     if include_property_count:
-        parser._add_property_count_validator(reference_path, obj)
+        add_property_count_validator(parser, reference_path, obj)
     parser._add_path_rules_validator(reference_path, obj, fields, base_classes, is_root_model=False)
     if not obj.allOf:
         return
@@ -2204,8 +2112,8 @@ def add_group_validators(
 ) -> None:
     """Register the required-property groups of the oneOf, anyOf and not of ``source``, then its if/then/else."""
     for keyword, groups in _group_rules(parser, source):
-        parser._add_required_groups_validator(reference_path, keyword, groups, names_by_property)
-    parser._add_conditional_validator(reference_path, source, names_by_property)
+        add_required_groups_validator(parser, reference_path, keyword, groups, names_by_property)
+    add_conditional_validator(parser, reference_path, source, names_by_property)
 
 
 def is_required_only_schema(
@@ -2226,9 +2134,6 @@ def is_required_only_schema(
 
 
 def merge_conditional_properties(parser: SchemaValidatorsHost, obj: JsonSchemaObject) -> JsonSchemaObject:
-    if not parser.generate_schema_validators:
-        return obj
-
     merged_properties: dict[str, Any] = {key: _schema_dump(value) for key, value in (obj.properties or {}).items()}
     for branch in iter_conditional_branches(parser, obj):
         if not branch.properties:
@@ -2278,7 +2183,7 @@ def collect_pattern_property_validators(
                         value_type = with_item_null(parser, schema, parser.parse_item(name, schema, value_path))
                         value_type = parser._pattern_value_alias(name, schema, value_type, value_path)
                     pattern_value_types.append((pattern, value_type))
-                case False | JsonSchemaObject():
+                case _:
                     rejected_patterns.append(pattern)
 
     if not pattern_value_types and not rejected_patterns:
