@@ -1360,21 +1360,32 @@ def test_ratchet_counts_lines_that_only_fall(tmp_path: Path) -> None:
     """The ratchet counts the bug, legacy and upstream lines per kind; on-purpose lines and a broken table differ."""
     table = tmp_path / "tree" / check_stored_builds.EXEMPTIONS
     table.parent.mkdir(parents=True)
-    table.write_text(
-        "".join(f'[[exempt]]\nkind = "{kind}"\n\n' for kind in ("bug", "bug", "legacy", "on-purpose", "upstream")),
-        encoding="utf-8",
-    )
     script = [
         sys.executable,
         str(check_stored_builds.ROOT / "scripts" / "check_ratchets.py"),
         "--count",
         str(table.parents[1]),
     ]
-    counts = json.loads(subprocess.run(script, check=True, capture_output=True, text=True).stdout)
-    assert counts == {
+    counted = {
         f"allowlist:stored-build-exemptions:{kind}": {check_stored_builds.EXEMPTIONS: count}
         for kind, count in (("bug", 2), ("legacy", 1), ("upstream", 1))
     }
-    table.write_text("[[exempt]\n", encoding="utf-8")
-    counts = json.loads(subprocess.run(script, check=True, capture_output=True, text=True).stdout)
-    assert counts == {"allowlist:stored-build-exemptions:unreadable": {check_stored_builds.EXEMPTIONS: 1}}
+    unreadable = {"allowlist:stored-build-exemptions:unreadable": {check_stored_builds.EXEMPTIONS: 1}}
+    for text, expected in (
+        (
+            "".join(f'[[exempt]]\nkind = "{kind}"\n\n' for kind in ("bug", "bug", "legacy", "on-purpose", "upstream")),
+            counted,
+        ),
+        ("[[exempt]\n", unreadable),
+        ('[[exempt]]\nkind = ["bug"]\n', unreadable),
+        ('[exempt]\nkind = "bug"\n', unreadable),
+        ('exempt = ["bug"]\n', unreadable),
+        ("[[exempt]]\nobjects = []\n", unreadable),
+        (None, {}),
+    ):
+        if text is None:
+            table.unlink()
+        else:
+            table.write_text(text, encoding="utf-8")
+        counts = json.loads(subprocess.run(script, check=True, capture_output=True, text=True).stdout)
+        assert {key: value for key, value in counts.items() if "stored-build" in key} == expected, text

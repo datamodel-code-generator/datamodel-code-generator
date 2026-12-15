@@ -1193,17 +1193,25 @@ def boundary_kind(name: str) -> str:
 
 
 def _stored_build_tally(tally: Tally, root: Path) -> None:
-    """Count the `bug`, `legacy` and `upstream` lines of the stored-build exemptions, one key per kind."""
+    """Count the `bug`, `legacy` and `upstream` lines of the stored-build exemptions, one key per kind.
+
+    A table that does not parse, or whose ``exempt`` is not a list of tables each with a string ``kind``, counts once
+    as ``unreadable``; a tree without the table counts nothing.
+    """
     path = root / STORED_BUILD_EXEMPTIONS
     if not path.is_file():
         return
     try:
         entries = tomllib.loads(path.read_text(encoding="utf-8")).get("exempt", [])
     except tomllib.TOMLDecodeError:
+        entries = None
+    if not isinstance(entries, list) or not all(
+        isinstance(entry, dict) and isinstance(entry.get("kind"), str) for entry in entries
+    ):
         tally.add("allowlist:stored-build-exemptions:unreadable", STORED_BUILD_EXEMPTIONS)
         return
     for entry in entries:
-        if isinstance(entry, dict) and (kind := entry.get("kind")) in COUNTED_EXEMPTIONS:
+        if (kind := entry["kind"]) in COUNTED_EXEMPTIONS:
             tally.add(f"allowlist:stored-build-exemptions:{kind}", STORED_BUILD_EXEMPTIONS)
 
 
