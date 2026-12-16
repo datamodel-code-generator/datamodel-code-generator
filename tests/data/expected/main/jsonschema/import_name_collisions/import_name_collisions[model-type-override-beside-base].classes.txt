@@ -1,0 +1,3 @@
+Note(billing.base.Base): text=builtins.str
+Root(pydantic.main.BaseModel): t=collisions_output.Tag, n=collisions_output.Note
+Tag(crm.base.Base): name=builtins.str

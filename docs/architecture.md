@@ -639,7 +639,11 @@ under a `ReimportRow` named after the pass: collapsed holders, renamed types, re
 relative import text it writes, which the forwarders of `parser/base.py` write too, is `_module_paths.py` (`relative`,
 `join_module`, `exact_import`, `is_ancestor_package_reference`, `absolute`). The aliases imports take where a field name of the module hides the names they bind
 are `parser/_passes/_import_aliases.py` (`alias_shadowed_imports`), which writes them into every type, runtime
-expression, additional import and base class that carries the import.
+expression, additional import and base class that carries the import. Where two imports of a module's bases and field
+types bind one name (two configured bases named `Base`, two type overrides of one class name),
+`apply_decided_import_aliases` first gives the second `<name>_aliased`, once the type overrides and base stand-ins are
+written (the base class of the backend keeps its name; imports its `ONE_CLASS_IMPORTS` joins count as one
+class), and writes it with the other aliases.
 The import block that `_generate_module_output` writes is `ModuleImportLedger.rendered`: a copy of the live `Imports` minus what the entries
 wrote of their models' unrendered imports (`DataModel._unrendered_imports`), counted as the difference between the
 replay of the entries and their replay without those imports, so the module lines keep their order and imports

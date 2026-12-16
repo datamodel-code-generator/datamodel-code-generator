@@ -1,0 +1,2 @@
+Note(crm.base.Base): text=builtins.str
+Tag(billing.base.Base): name=builtins.str

@@ -1805,6 +1805,7 @@ class DataModel(TemplateBase, Nullable, ABC)
     TEMPLATE_FILE_PATH: ClassVar[str] = ''
     BASE_CLASS: ClassVar[str] = ''
     DEFAULT_IMPORTS: ClassVar[tuple[Import, ...]] = ()
+    ONE_CLASS_IMPORTS: ClassVar[tuple[tuple[Import, ...], ...]] = ()
     IS_ALIAS: ClassVar[bool] = False
     IS_ROOT_MODEL: ClassVar[bool] = False
     DEFERS_RECURSIVE_TYPE_HINT: ClassVar[bool] = False
@@ -3168,6 +3169,7 @@ class TypedDict(DataModel)
     TEMPLATE_FILE_PATH: ClassVar[str] = 'TypedDict.jinja2'
     BASE_CLASS: ClassVar[str] = 'typing.TypedDict'
     DEFAULT_IMPORTS: ClassVar[tuple[Import, ...]] = (IMPORT_TYPED_DICT,)
+    ONE_CLASS_IMPORTS: ClassVar[tuple[tuple[Import, ...], ...]] = ((IMPORT_TYPED_DICT_BACKPORT, IMPORT_TYPED_DICT),)
     REQUIRES_ADDITIONAL_PROPERTIES_REFERENCE_CLASSES: ClassVar[bool] = True
     SUPPORTS_TYPED_DICT_TOTAL_FALSE: ClassVar[bool] = True
     WRITES_CLOSED_ADDITIONAL_PROPERTIES: ClassVar[bool] = True
