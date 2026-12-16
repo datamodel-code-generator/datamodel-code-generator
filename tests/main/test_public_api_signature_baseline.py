@@ -1477,6 +1477,7 @@ def test_config_models_force_rebuild_after_defer_build() -> None:
         "ParserConfig",
         "ProtobufParserConfig",
         "XMLSchemaParserConfig",
+        "ConfigFields",
     }
     config_model_types = {
         name: model_type

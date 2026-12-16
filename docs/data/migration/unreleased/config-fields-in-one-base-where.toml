@@ -1,0 +1,8 @@
+[[change]]
+id = "config-fields-in-one-base-where"
+extends = "preset-20261216-where"
+covers = [
+    "where_script/where_answers[option].txt",
+    "where_script/where_grammar[config-field].txt",
+    "where_script/where_grammar[negated-flag].txt",
+]

@@ -331,8 +331,8 @@ def implied_target_settings(config: Any, explicit: AbstractSet[str]) -> dict[str
     return implied
 
 
-class BaseGenerateConfig(BaseModel):
-    """Shared generation configuration fields."""
+class ConfigFields(BaseModel):
+    """The settings ``BaseGenerateConfig`` and ``ParserConfig`` declare alike: the same type and default."""
 
     model_config = ConfigDict(
         extra="forbid",
@@ -341,32 +341,13 @@ class BaseGenerateConfig(BaseModel):
         defer_build=True,
     )
 
-    _generation_timestamp: str | None = PrivateAttr(default=None)
-    # ``--diff-against`` writes each generated revision to a temporary path while
-    # retaining the caller-selected output path as the formatter/process context.
-    # Keeping this private preserves the public configuration schema.
-    _logical_output: Path | None = PrivateAttr(default=None)
-    _logical_model_metadata: Path | None = PrivateAttr(default=None)
-    _directory_input_filter: DirectoryInputFilter | None = PrivateAttr(default=None)
-    _target_document_bases: dict[str, Path] | None = PrivateAttr(default=None)
-    # The pyproject.toml ``load_pyproject_config()`` read: the default lockfile lies beside it, as on the command line.
-    _pyproject_path: Path | None = PrivateAttr(default=None)
-
-    input_file_type: InputFileType = InputFileType.Auto
-    output: Path | None = None
-    emit_model_metadata: Path | None = None
-    output_model_type: DataModelType = DataModelType.PydanticV2BaseModel
-    preset: PresetNameValue | None = None
-    read_implied_options_from_merged_values: bool = False
     target_python_version: PythonVersion = PythonVersionMin
     target_pydantic_version: TargetPydanticVersion | None = None
-    base_class: str = ""
     base_class_map: dict[str, str | list[str]] | None = None
     model_name_map: dict[str, str] | None = None
     additional_imports: list[str] | None = None
     class_decorators: list[str] | None = None
     custom_template_dir: Path | None = None
-    schema_validator_type: SchemaValidatorType | None = None
     generate_schema_validators: bool = False
     check_pattern_maps_strictly: bool = False
     schema_validator_base_class_name: str | None = None
@@ -376,10 +357,6 @@ class BaseGenerateConfig(BaseModel):
     pin_aliases_with_alias_generator: bool = False
     snake_case_field: bool = False
     strip_default_none: bool = False
-    disable_timestamp: bool = False
-    enable_version_header: bool = False
-    enable_command_header: bool = False
-    enable_generated_header_marker: bool = False
     allow_population_by_field_name: bool = False
     allow_extra_fields: bool = False
     extra_fields: str | None = None
@@ -394,7 +371,6 @@ class BaseGenerateConfig(BaseModel):
     class_name_prefix: str | None = None
     class_name_suffix: str | None = None
     class_name_affix_scope: ClassNameAffixScope = ClassNameAffixScope.All
-    use_standard_collections: bool = True
     use_schema_description: bool = False
     use_field_description: bool = False
     use_field_description_example: bool = False
@@ -407,7 +383,6 @@ class BaseGenerateConfig(BaseModel):
     deserialize_default_values: Sequence[DefaultValueType] = ()
     use_missing_sentinel: bool = False
     reuse_model: bool = False
-    reuse_scope: ReuseScope = ReuseScope.Module
     shared_module_name: str = DEFAULT_SHARED_MODULE_NAME
     encoding: str = DEFAULT_ENCODING
     enum_field_as_literal: LiteralType | None = None
@@ -477,12 +452,6 @@ class BaseGenerateConfig(BaseModel):
     field_extra_keys_without_x_prefix: set[str] | None = None
     model_extra_keys: set[str] | None = None
     model_extra_keys_without_x_prefix: set[str] | None = None
-    include_path_parameters: bool = False
-    openapi_include_paths: list[str] | None = None
-    openapi_include_schemas: list[str] | None = None
-    openapi_include_info_version: bool = False
-    openapi_as_definitions: Sequence[OpenAPIAsDefinitions] = ()
-    graphql_no_typename: bool = False
     wrap_string_literal: bool | None = None
     use_title_as_name: bool = False
     infer_union_variant_names: bool = False
@@ -509,6 +478,136 @@ class BaseGenerateConfig(BaseModel):
     http_local_ref_path: Path | None = None
     http_ignore_tls: bool = False
     http_timeout: float | None = None
+    use_annotated: bool = False
+    use_serialize_as_any: bool = False
+    use_serialize_as_any_for_every_subclass: bool = False
+    use_non_positive_negative_number_constrained_types: bool = False
+    use_decimal_for_multiple_of: bool = False
+    use_decimal_in_field_forms: bool = False
+    use_encoded_str_for_constrained_base64: bool = False
+    use_strict_str_for_base64: bool = False
+    use_msgspec_meta_for_map_keys: bool = False
+    merge_msgspec_str_like_union_members: bool = False
+    order_bool_before_float_union_members: bool = False
+    omit_redundant_constraints: bool = False
+    read_length_keywords_by_type: bool = False
+    read_object_keywords_by_type: bool = False
+    read_msgspec_union_bounds_exactly: bool = False
+    keep_string_keywords_beside_formats: bool = False
+    use_site_models_for_constrained_refs: bool = False
+    use_one_model_per_ref_site: bool = False
+    original_field_name_delimiter: str | None = None
+    use_double_quotes: bool = False
+    collapse_root_models: bool = False
+    collapse_root_models_name_strategy: CollapseRootModelsNameStrategy | None = None
+    collapse_shared_parent_wrappers: bool = False
+    keep_constrained_root_models_in_every_container: bool = False
+    keep_enum_literal_aliases: bool = False
+    keep_reference_null_on_collapsed_root_models: bool = False
+    keep_shared_members_on_collapsed_root_models: bool = False
+    keep_discriminators_on_collapsed_root_models: bool = False
+    collapse_constrained_root_models_as_annotated: bool = False
+    remove_unused_models_beside_type_overrides: bool = False
+    keep_self_referencing_array_items: bool = False
+    keep_defaults_of_inherited_required_fields: bool = False
+    omit_incomplete_model_defaults: bool = False
+    collapse_reuse_models: bool = False
+    skip_root_model: bool = False
+    use_root_model_sequence_interface: bool = False
+    use_type_alias: bool = False
+    use_validate_default_for_root_model_type_aliases: bool = False
+    keep_constrained_map_roots_as_classes: bool = False
+    keep_root_model_bases_of_fieldless_children: bool = False
+    use_plain_alias_for_recursive_models: bool = False
+    special_field_name_prefix: str | None = None
+    remove_special_field_name_prefix: bool = False
+    capitalise_enum_members: bool = False
+    capitalise_numbered_enum_members: bool = False
+    keep_model_order: bool = False
+    order_constructor_fields_by: Sequence[ConstructorFieldOrder] = ()
+    custom_formatters: list[str] | None = None
+    use_pendulum: bool = False
+    use_standard_primitive_types: bool = False
+    use_str_for_formats_msgspec_cannot_decode: bool = False
+    use_object_type: bool = False
+    untyped_value_type: str | None = None
+    http_query_parameters: Sequence[tuple[str, str]] | None = None
+    treat_dot_as_module: bool | None = None
+    strict_dotted_module_names: bool = False
+    rename_submodules_hidden_by_classes: bool = False
+    use_exact_imports: bool = False
+    use_type_checking_imports: bool | None = None
+    keyword_only: bool = False
+    frozen_dataclasses: bool = False
+    no_alias: bool = False
+    use_serialization_alias: bool = False
+    use_frozen_field: bool = False
+    use_default_factory_for_optional_nested_models: bool = False
+    formatters: list[Formatter] | None = None
+    builtin_format_line_length: int | None = None
+    parent_scoped_naming: bool = False
+    naming_strategy: NamingStrategy | None = None
+    duplicate_name_suffix: dict[str, str] | None = None
+    use_duplicate_name_suffix_for_every_collision: bool = False
+    dataclass_arguments: DataclassArguments | None = None
+    keep_false_dataclass_arguments: bool = False
+    import_overrides: dict[str, str] | None = None
+    type_mappings: list[str] | None = None
+    type_overrides: dict[str, str] | None = None
+    type_overrides_replace_whole_type: bool = False
+    use_x_python_type_as_written: bool = False
+    use_x_python_import_for_every_ref: bool = False
+    use_bytes_for_content_media_type: bool = False
+    use_bounds_for_float_const: bool = False
+    read_only_write_only_model_type: ReadOnlyWriteOnlyModelType | None = None
+    dedupe_request_response_variants: bool = False
+    dedupe_numbered_request_response_variants: bool = False
+    field_type_collision_strategy: FieldTypeCollisionStrategy | None = None
+    external_ref_mapping: dict[str, str] | None = None
+
+    @field_validator("additional_imports")
+    @classmethod
+    def validate_additional_imports(cls, value: list[str] | None) -> list[str] | None:
+        """Require additional imports to be safe Python import paths."""
+        return _validate_additional_import_paths(value, NEWEST_TARGET)
+
+    _validate_untyped_value_type = field_validator("untyped_value_type")(validate_untyped_value_type)
+
+
+class BaseGenerateConfig(ConfigFields):
+    """Shared generation configuration fields."""
+
+    _generation_timestamp: str | None = PrivateAttr(default=None)
+    # ``--diff-against`` writes each generated revision to a temporary path while
+    # retaining the caller-selected output path as the formatter/process context.
+    # Keeping this private preserves the public configuration schema.
+    _logical_output: Path | None = PrivateAttr(default=None)
+    _logical_model_metadata: Path | None = PrivateAttr(default=None)
+    _directory_input_filter: DirectoryInputFilter | None = PrivateAttr(default=None)
+    _target_document_bases: dict[str, Path] | None = PrivateAttr(default=None)
+    # The pyproject.toml ``load_pyproject_config()`` read: the default lockfile lies beside it, as on the command line.
+    _pyproject_path: Path | None = PrivateAttr(default=None)
+
+    input_file_type: InputFileType = InputFileType.Auto
+    output: Path | None = None
+    emit_model_metadata: Path | None = None
+    output_model_type: DataModelType = DataModelType.PydanticV2BaseModel
+    preset: PresetNameValue | None = None
+    read_implied_options_from_merged_values: bool = False
+    base_class: str = ""
+    schema_validator_type: SchemaValidatorType | None = None
+    disable_timestamp: bool = False
+    enable_version_header: bool = False
+    enable_command_header: bool = False
+    enable_generated_header_marker: bool = False
+    use_standard_collections: bool = True
+    reuse_scope: ReuseScope = ReuseScope.Module
+    include_path_parameters: bool = False
+    openapi_include_paths: list[str] | None = None
+    openapi_include_schemas: list[str] | None = None
+    openapi_include_info_version: bool = False
+    openapi_as_definitions: Sequence[OpenAPIAsDefinitions] = ()
+    graphql_no_typename: bool = False
     lockfile: Path | None = None
     update_lock: bool = False
     locked: bool = False
@@ -530,103 +629,19 @@ class BaseGenerateConfig(BaseModel):
         self._remote_lock = remote_lock
         self._remote_lock_resolved = True
 
-    use_annotated: bool = False
-    use_serialize_as_any: bool = False
-    use_serialize_as_any_for_every_subclass: bool = False
-    use_non_positive_negative_number_constrained_types: bool = False
-    use_decimal_for_multiple_of: bool = False
-    use_decimal_in_field_forms: bool = False
-    use_encoded_str_for_constrained_base64: bool = False
-    use_strict_str_for_base64: bool = False
-    use_msgspec_meta_for_map_keys: bool = False
-    merge_msgspec_str_like_union_members: bool = False
-    order_bool_before_float_union_members: bool = False
-    omit_redundant_constraints: bool = False
-    read_length_keywords_by_type: bool = False
-    read_object_keywords_by_type: bool = False
-    read_msgspec_union_bounds_exactly: bool = False
-    keep_string_keywords_beside_formats: bool = False
     read_input_model_dataclass_fields_by_alias: bool = False
     reuse_every_reached_input_model_type: bool = False
     keep_typed_input_model_root_python_types: bool = False
-    use_site_models_for_constrained_refs: bool = False
-    use_one_model_per_ref_site: bool = False
-    original_field_name_delimiter: str | None = None
-    use_double_quotes: bool = False
     use_union_operator: bool = True
-    collapse_root_models: bool = False
-    collapse_root_models_name_strategy: CollapseRootModelsNameStrategy | None = None
-    collapse_shared_parent_wrappers: bool = False
-    keep_constrained_root_models_in_every_container: bool = False
-    keep_enum_literal_aliases: bool = False
-    keep_reference_null_on_collapsed_root_models: bool = False
-    keep_shared_members_on_collapsed_root_models: bool = False
-    keep_discriminators_on_collapsed_root_models: bool = False
-    collapse_constrained_root_models_as_annotated: bool = False
-    remove_unused_models_beside_type_overrides: bool = False
-    keep_self_referencing_array_items: bool = False
-    keep_defaults_of_inherited_required_fields: bool = False
-    omit_incomplete_model_defaults: bool = False
-    collapse_reuse_models: bool = False
-    skip_root_model: bool = False
-    use_root_model_sequence_interface: bool = False
-    use_type_alias: bool = False
     use_type_alias_type: bool = False
     use_root_model_type_alias: bool = False
-    use_validate_default_for_root_model_type_aliases: bool = False
-    keep_constrained_map_roots_as_classes: bool = False
-    keep_root_model_bases_of_fieldless_children: bool = False
-    use_plain_alias_for_recursive_models: bool = False
-    special_field_name_prefix: str | None = None
-    remove_special_field_name_prefix: bool = False
-    capitalise_enum_members: bool = False
-    capitalise_numbered_enum_members: bool = False
-    keep_model_order: bool = False
-    order_constructor_fields_by: Sequence[ConstructorFieldOrder] = ()
     custom_file_header: str | None = None
     custom_file_header_path: Path | None = None
     custom_file_header_mode: CustomFileHeaderMode = CustomFileHeaderMode.Replace
-    custom_formatters: list[str] | None = None
-    use_pendulum: bool = False
-    use_standard_primitive_types: bool = False
-    use_str_for_formats_msgspec_cannot_decode: bool = False
-    use_object_type: bool = False
-    untyped_value_type: str | None = None
-    http_query_parameters: Sequence[tuple[str, str]] | None = None
-    treat_dot_as_module: bool | None = None
-    strict_dotted_module_names: bool = False
-    rename_submodules_hidden_by_classes: bool = False
-    use_exact_imports: bool = False
-    use_type_checking_imports: bool | None = None
     union_mode: UnionMode | None = None
     output_datetime_class: DatetimeClassType | None = None
     output_date_class: DateClassType | None = None
-    keyword_only: bool = False
-    frozen_dataclasses: bool = False
-    no_alias: bool = False
-    use_serialization_alias: bool = False
-    use_frozen_field: bool = False
-    use_default_factory_for_optional_nested_models: bool = False
-    formatters: list[Formatter] | None = None
-    builtin_format_line_length: int | None = None
-    parent_scoped_naming: bool = False
-    naming_strategy: NamingStrategy | None = None
-    duplicate_name_suffix: dict[str, str] | None = None
-    use_duplicate_name_suffix_for_every_collision: bool = False
-    dataclass_arguments: DataclassArguments | None = None
-    keep_false_dataclass_arguments: bool = False
     disable_future_imports: bool = False
-    import_overrides: dict[str, str] | None = None
-    type_mappings: list[str] | None = None
-    type_overrides: dict[str, str] | None = None
-    type_overrides_replace_whole_type: bool = False
-    use_x_python_type_as_written: bool = False
-    use_x_python_import_for_every_ref: bool = False
-    use_bytes_for_content_media_type: bool = False
-    use_bounds_for_float_const: bool = False
-    read_only_write_only_model_type: ReadOnlyWriteOnlyModelType | None = None
-    dedupe_request_response_variants: bool = False
-    dedupe_numbered_request_response_variants: bool = False
     use_status_code_in_response_name: bool = False
     keep_first_character_of_path_keys: bool = False
     keep_content_parameter_refs: bool = False
@@ -636,11 +651,9 @@ class BaseGenerateConfig(BaseModel):
     merge_message_trait_headers: bool = False
     all_exports_scope: AllExportsScope | None = None
     all_exports_collision_strategy: AllExportsCollisionStrategy | None = None
-    field_type_collision_strategy: FieldTypeCollisionStrategy | None = None
     module_split_mode: ModuleSplitMode | None = None
     schema_version: str | None = None
     schema_version_mode: VersionMode | None = None
-    external_ref_mapping: dict[str, str] | None = None
     generate_server: ServerType | None = None
     server_output: Path | None = None
     server_package: str | None = None
@@ -670,14 +683,7 @@ class BaseGenerateConfig(BaseModel):
     client_protocols: Mapping[str, Any] | None = None
     client_tools: ClientTools | None = None
 
-    @field_validator("additional_imports")
-    @classmethod
-    def validate_additional_imports(cls, value: list[str] | None) -> list[str] | None:
-        """Require additional imports to be safe Python import paths."""
-        return _validate_additional_import_paths(value, NEWEST_TARGET)
-
     _validate_named_paths = field_validator(*_NAMED_PATHS)(validate_named_paths)
-    _validate_untyped_value_type = field_validator("untyped_value_type")(validate_untyped_value_type)
 
     @model_validator(mode="after")
     def normalize_schema_validator_type(self) -> Self:
