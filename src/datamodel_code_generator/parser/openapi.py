@@ -29,6 +29,7 @@ from datamodel_code_generator._graph import reach
 from datamodel_code_generator._json_pointer import document_part, join_pointer
 from datamodel_code_generator._message_text import install_command
 from datamodel_code_generator._openapi_objects import OBJECT_MEMBERS as _OBJECT_MEMBERS
+from datamodel_code_generator._openapi_objects import parameter_identity
 from datamodel_code_generator._openapi_paths import (
     OPERATION_METHODS,
     PATHS_PARAMETERS,
@@ -40,10 +41,10 @@ from datamodel_code_generator._openapi_paths import (
     path_item_operations,
     path_key_row,
     path_selected,
+    paths_scope_reads,
     rooted_path,
 )
 from datamodel_code_generator._records import record
-from datamodel_code_generator._runtime.model_codecs.parameters import parameter_key
 from datamodel_code_generator._shared_types import DanglingRefWarning, Error, SchemaParseError
 from datamodel_code_generator._source import YamlValue, is_swagger_2
 from datamodel_code_generator._url_redaction import redact_reference
@@ -504,15 +505,6 @@ def is_object_map_body(obj: JsonSchemaObject) -> bool:
     other than one that ``_is_closed_pattern_map_body`` gives that model by default.
     """
     return obj.is_object and not obj.properties and _has_map_key_keywords(obj) and not _is_closed_pattern_map_body(obj)
-
-
-def _parameter_identity(name: str, location: str) -> tuple[str, str]:
-    """Return what identifies a parameter among those of an operation: its name and its location.
-
-    A header's name is read without regard to case (``parameter_key``), so an operation's header overrides the path
-    item's one that another case spells. Both walks of an operation's parameters identify a parameter by this pair.
-    """
-    return parameter_key(location, name)[1], location
 
 
 def _missing_operation_id(path_name: str) -> Error:
@@ -1272,8 +1264,8 @@ class OpenAPIParser(JsonSchemaParser):
                     self.parse_operation(operation, [*path, operation_name], location=self._raw_location(raw_operation))
 
     def _declared_identity(self, parameter: Any) -> tuple[str, str] | None:
-        """Return what identifies a parameter among its operation's (`_parameter_identity`), or None without it."""
-        return None if (declared := self._parameter_key(parameter)) is None else _parameter_identity(*declared)
+        """Return what identifies a parameter among its operation's (`parameter_identity`), or None without it."""
+        return None if (declared := self._parameter_key(parameter)) is None else parameter_identity(*declared)
 
     def _parameter_key(self, parameter: Any) -> tuple[str, str] | None:
         """Return the name and location a parameter declares, its reference resolved, or None without both."""
@@ -1463,7 +1455,7 @@ class OpenAPIParser(JsonSchemaParser):
             return _locate(JsonSchemaObject.model_validate({"$ref": schema.ref}), source.location)
         return self._site_schema(self.resolve_object(schema, JsonSchemaObject))
 
-    def parse_all_parameters(  # noqa: PLR0912, PLR0914, PLR0915
+    def parse_all_parameters(  # noqa: PLR0912, PLR0914
         self,
         name: str,
         parameters: list[ReferenceObject | ParameterObject],
@@ -1485,16 +1477,13 @@ class OpenAPIParser(JsonSchemaParser):
         output_names = self.model_resolver.output_names(reference.path)
         for parameter_ in parameters:
             parameter = self.resolve_object(parameter_, ParameterObject, "parameter")
-            match parameter.in_:
-                case ParameterLocation.querystring if self._features_at(None).querystring_parameter:
-                    parameter_name = parameter.name or "querystring"
-                case ParameterLocation.query | ParameterLocation.path:
-                    if not (parameter_name := parameter.name):
-                        continue
-                case _:
-                    continue
-
-            if parameter.in_ == ParameterLocation.path and not self.include_path_parameters:
+            in_ = parameter.in_.value if parameter.in_ else None
+            querystring = in_ == ParameterLocation.querystring.value
+            if not paths_scope_reads(
+                in_,
+                path_parameters=self.include_path_parameters,
+                querystring=querystring and self._features_at(None).querystring_parameter,
+            ) or not (parameter_name := parameter.name or ("querystring" if querystring else None)):
                 continue
 
             if parameter_name in seen_parameter_names:

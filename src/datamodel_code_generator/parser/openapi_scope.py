@@ -18,6 +18,7 @@ from datamodel_code_generator._openapi_objects import (
     COMPONENT_ROLES,
     ignored_header_parameter,
     ignores_header,
+    parameter_identity,
 )
 from datamodel_code_generator._openapi_paths import (
     PATHS_PARAMETERS,
@@ -57,7 +58,6 @@ from datamodel_code_generator.parser.openapi import (
     _mapping,
     _missing_operation_id,
     _parameter_array,
-    _parameter_identity,
 )
 from datamodel_code_generator.parser.openapi_media import (
     MediaOwner,
@@ -726,7 +726,7 @@ class ApiOpenAPIParser(OpenAPIParser):
                 msg = "API_INVALID_OBJECT: parameter name/in required"
                 raise SchemaParseError(msg, path=parameter.path)
             name, location = key
-            key = _parameter_identity(name, location)
+            key = parameter_identity(name, location)
             if key in seen:
                 msg = "API_INVALID_OBJECT: duplicate parameter identity"
                 raise SchemaParseError(msg, path=parameter_path)
