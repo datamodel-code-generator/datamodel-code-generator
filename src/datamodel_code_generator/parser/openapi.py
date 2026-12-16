@@ -42,7 +42,6 @@ from datamodel_code_generator._openapi_paths import (
     path_key_row,
     path_selected,
     paths_scope_reads,
-    rooted_path,
 )
 from datamodel_code_generator._records import record
 from datamodel_code_generator._shared_types import DanglingRefWarning, Error, SchemaParseError
@@ -58,7 +57,7 @@ from datamodel_code_generator.enums import (
     VersionMode,
     _openapi_scopes_or_default,
 )
-from datamodel_code_generator.parser import _rw_split, _schema_documents, _schema_refs, _union_tags
+from datamodel_code_generator.parser import _all_of_values, _rw_split, _schema_documents, _schema_refs, _union_tags
 from datamodel_code_generator.parser._api_reference import pointer_fragment as _pointer_fragment
 from datamodel_code_generator.parser._naming import composed_name
 from datamodel_code_generator.parser._pipeline import warn_at_parse_caller
@@ -1167,17 +1166,9 @@ class OpenAPIParser(JsonSchemaParser):
             return get_special_path("itemSchema", path)
         return path
 
-    def _normalize_path(self, path: str) -> str:  # noqa: PLR6301
-        """Normalize path for consistent matching.
-
-        Note: This is an instance method (not static) due to the snooper_to_methods
-        class decorator which does not preserve staticmethod descriptors.
-        """
-        return rooted_path(path)
-
     def _matches_path_pattern(self, path: str) -> bool:
         """Check if path matches any of the include patterns."""
-        return path_selected(path, self.openapi_include_paths, self._normalize_path)
+        return path_selected(path, self.openapi_include_paths)
 
     def _process_path_items(
         self,
@@ -1270,7 +1261,7 @@ class OpenAPIParser(JsonSchemaParser):
         path: list[str],
     ) -> DataType:
         """Parse a JSON schema object into a data type (``_OPENAPI_OPERATION_TABLE``)."""
-        site = SchemaSite(name, self._site_schema(obj), path)
+        site = SchemaSite(name, _all_of_values.site_schema(self, obj), path)
         choice = self._OPENAPI_OPERATION_TABLE.choose(self, site)
         data_type = choice.build(self, choice.site)
         self.parse_ref(site.obj, path)
@@ -1436,10 +1427,12 @@ class OpenAPIParser(JsonSchemaParser):
         """
         schema = source.schema
         if isinstance(schema, bool):
-            return self._site_schema(self._schema_value(schema=schema, path=path, location=source.location))
+            return _all_of_values.site_schema(
+                self, self._schema_value(schema=schema, path=path, location=source.location)
+            )
         if isinstance(schema, ReferenceObject) and self.keep_content_parameter_refs:
             return _locate(JsonSchemaObject.model_validate({"$ref": schema.ref}), source.location)
-        return self._site_schema(self.resolve_object(schema, JsonSchemaObject))
+        return _all_of_values.site_schema(self, self.resolve_object(schema, JsonSchemaObject))
 
     def parse_all_parameters(  # noqa: PLR0912, PLR0914
         self,
@@ -1487,7 +1480,8 @@ class OpenAPIParser(JsonSchemaParser):
             if parameter.schema_ is not None:
                 schema_path = [*path, name, parameter_name]
                 schema_location = (declared := parameter.schema_location) and declared.child("schema")
-                field_schema = self._site_schema(
+                field_schema = _all_of_values.site_schema(
+                    self,
                     self._schema_value(schema=parameter.schema_, path=schema_path, location=schema_location),
                     merge_ref_siblings=True,
                 )
