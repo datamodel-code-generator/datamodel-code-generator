@@ -163,13 +163,28 @@ class DecisionHome(NamedTuple):
     """What the decision decides: the Markdown of its first cell, which no other record repeats."""
     homes: tuple[Home, ...]
     """Every definition of the pure core that ``core`` names, in its order."""
-    core: str
-    """The Markdown of the pure core cell."""
+    core: str = ""
+    """The Markdown of the pure core cell where it says more than the list of the homes (`core_cell`)."""
     callers: tuple[Caller, ...] = ()
     """The places besides the home modules that read the facts and call the core: heki's contracts
     (``scripts/heki_contracts/decisions.toml``) report a read of a home anywhere else."""
     unrouted: tuple[Caller, ...] = ()
     """The places that decide again without the home; none of them may read a home."""
+
+    @property
+    def core_cell(self) -> str:
+        """The Markdown of the pure core cell: ``core``, else the homes by module (`types.py:name`)."""
+        if self.core:
+            return self.core
+        modules: dict[str, list[str]] = {}
+        for home in self.homes:
+            modules.setdefault(home.path, []).extend([home.name] if home.name else [])
+        return "; ".join(
+            f"`{path}:{names[0]}`"
+            if len(names) == 1
+            else f"`{path}`" + (": " + ", ".join(f"`{name}`" for name in names) if names else "")
+            for path, names in modules.items()
+        )
 
     @property
     def adapters(self) -> str:
@@ -401,7 +416,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
     DecisionHome(
         decision="whether a member of a union is the None it adds: the type None without members of its own",
         homes=(Home("types.py", "_is_plain_none"),),
-        core="`types.py:_is_plain_none`",
         callers=(
             Caller("parser/_field_copies.py"),
             Caller("parser/_passes/imports.py"),
@@ -427,7 +441,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("types.py", "type_expr_of"),
             Home("types.py", "render_type_expr"),
         ),
-        core="`types.py`: `type_expr_of`, `render_type_expr`",
         callers=(Caller("parser/_passes/render_prep.py"),),
     ),
     DecisionHome(
@@ -498,7 +511,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("model/_decisions/enum_kind.py", "enum_is_open"),
             Home("model/_decisions/enum_kind.py", "open_enum_base"),
         ),
-        core="`model/_decisions/enum_kind.py`: `enum_open_marker`, `enum_is_open`, `open_enum_base`",
         callers=(
             Caller("parser/base.py"),
             Caller("parser/jsonschema.py"),
@@ -713,7 +725,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_constraint_applicability.py", "literal_check"),
             Home("_constraint_applicability.py", "LITERAL_DECIDABLE_KEYWORDS"),
         ),
-        core="`_constraint_applicability.py`: `literal_check`, `LITERAL_DECIDABLE_KEYWORDS`",
         callers=(Caller("parser/_value_keywords.py"),),
     ),
     DecisionHome(
@@ -722,7 +733,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "own copy, `_runtime/model_codecs/media.py:json_number`, as it never imports the generator)"
         ),
         homes=(Home("_constraint_applicability.py", "json_number"),),
-        core="`_constraint_applicability.py:json_number`",
         callers=(Caller("_recommend/_signals.py"),),
         unrouted=(
             Caller("_option_names.py", "toml_text", "the dispatch that tells a bool before a number"),
@@ -742,7 +752,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "copy, `_runtime/model_codecs/media.py:json_integer`)"
         ),
         homes=(Home("_constraint_applicability.py", "json_integer"),),
-        core="`_constraint_applicability.py:json_integer`",
         callers=(
             Caller("_builtin_formatter.py"),
             Caller("parser/_value_keywords.py"),
@@ -772,7 +781,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_constraint_applicability.py", "integer_bound"),
             Home("_constraint_applicability.py", "union_bound_arithmetic"),
         ),
-        core="`_constraint_applicability.py`: `integer_bound`, `union_bound_arithmetic`",
         callers=(
             Caller("model/msgspec.py"),
             Caller("types.py"),
@@ -886,7 +894,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_json_schema.py", "json_value_type"),
             Home("_json_schema.py", "json_type"),
         ),
-        core="`_json_schema.py`: `literal_value_kind`, `json_value_type`, `json_type`",
         callers=(
             Caller("_client/pagination.py"),
             Caller("_client/polling.py"),
@@ -941,7 +948,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_json_schema.py", "json_value_key"),
             Home("_json_schema.py", "json_values_equal"),
         ),
-        core="`_json_schema.py`: `json_value_key`, `json_values_equal`",
         callers=(
             Caller("model/enum.py"),
             Caller("parser/_all_of_values.py"),
@@ -1141,7 +1147,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("model/_decisions/literal_default.py", "decide_literal_default"),
             Home("model/_decisions/literal_default.py", "const_type"),
         ),
-        core="`model/_decisions/literal_default.py`: `decide_literal_default`, `const_type`",
         callers=(
             Caller("model/base.py"),
             Caller("model/msgspec.py"),
@@ -1196,7 +1201,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "`DataModel._DECODES_VALUE_UNIONS` through `model/output.py:OutputModelContext.decodes_value_unions`)"
         ),
         homes=(Home("parser/jsonschema.py", "JsonSchemaParser._parse_object_map"),),
-        core="`parser/jsonschema.py:JsonSchemaParser._parse_object_map`",
         callers=(
             Caller("parser/_object_maps.py"),
             Caller("parser/jsonschema.py"),
@@ -1338,7 +1342,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_lock_plan.py", "owns_lock_update"),
             Home("_lock_plan.py", "models_lockfile"),
         ),
-        core="`_lock_plan.py`: `default_lock_parent`, `remote_lock_plan`, `owns_lock_update`, `models_lockfile`",
         callers=(
             Caller("__main__.py"),
             Caller("_api_generation.py"),
@@ -1356,7 +1359,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("remote_lock.py", "_open_lock_staging"),
             Home("remote_lock.py", "_staged_lock"),
         ),
-        core="`remote_lock.py`: `_open_lock_staging`, `_staged_lock`",
         callers=(
             Caller("__main__.py"),
             Caller("_api_generation.py"),
@@ -1381,7 +1383,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_publication.py", "StagedOutputs"),
             Home("_publication.py", "StagedArtifact"),
         ),
-        core="`_publication.py`: `artifact_roots`, `stage_outputs`, `StagedOutputs`, `StagedArtifact`",
         callers=(
             Caller("__main__.py"),
             Caller("_generation.py"),
@@ -1408,7 +1409,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "asks"
         ),
         homes=(Home("_publication.py", "staged_artifact_path"),),
-        core="`_publication.py:staged_artifact_path`",
         callers=(Caller("_api_generation.py"),),
     ),
     DecisionHome(
@@ -1421,7 +1421,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_api_generation.py", "file_encoding"),
             Home("_api_generation.py", "artifact_text"),
         ),
-        core="`_api_generation.py`: `file_encoding`, `artifact_text`",
         callers=(
             Caller("_target_cli.py"),
             Caller("_target_selection.py"),
@@ -1434,7 +1433,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "back in its encoding, and the files of a target are staged for Ruff in UTF-8"
         ),
         homes=(Home("format.py", "_RUFF_ENCODING"),),
-        core="`format.py:_RUFF_ENCODING`",
         callers=(
             Caller("_api_generation.py"),
             Caller("format.py", "CodeFormatter._ruff_check"),
@@ -1462,7 +1460,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_paths.py", "missing_root"),
             Home("_paths.py", "creation_root"),
         ),
-        core="`_paths.py`: `existing_ancestor`, `missing_root`, `creation_root`",
         callers=(
             Caller("_generation.py"),
             Caller("_publication.py"),
@@ -1482,7 +1479,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_paths.py", "concrete"),
             Home("_paths.py", "concrete_parent"),
         ),
-        core="`_paths.py`: `concrete`, `concrete_parent`",
         callers=(
             Caller("_api_generation.py"),
             Caller("_generation.py"),
@@ -1512,7 +1508,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_paths.py", "lexical"),
             Home("_paths.py", "resolved"),
         ),
-        core="`_paths.py`: `lexical`, `resolved`",
         callers=(
             Caller("__main__.py"),
             Caller("_api_generation.py"),
@@ -1537,7 +1532,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_paths.py", "overlaps"),
             Home("_paths.py", "same_file"),
         ),
-        core="`_paths.py`: `overlaps`, `same_file`",
         callers=(
             Caller("__main__.py"),
             Caller("_api_generation.py"),
@@ -1561,7 +1555,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_paths.py", "output_files"),
             Home("_paths.py", "layout_refusal"),
         ),
-        core="`_paths.py`: `output_layout`, `output_files`, `layout_refusal`",
         callers=(
             Caller("__main__.py"),
             Caller("_api_generation.py"),
@@ -1620,11 +1613,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_regex_syntax.py", "patterns_conjoin_on_every_engine"),
             Home("parser/_all_of_values.py", "pattern_selects_holder_engine"),
             Home("parser/_all_of_values.py", "_literal_site_row"),
-        ),
-        core=(
-            "`_regex_syntax.py`: `pattern_engine`, `selects_python_engine`, `is_portable_pattern`, "
-            "`patterns_conjoin_on_every_engine`; `parser/_all_of_values.py`: `pattern_selects_holder_engine`, "
-            "`_literal_site_row`"
         ),
         callers=(
             Caller("model/pydantic_v2/base_model.py"),
@@ -1798,7 +1786,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("types.py", "_copy_data_type"),
             Home("types.py", "DataType.__deepcopy__"),
         ),
-        core="`types.py`: `_copied_node`, `_copy_data_type`, `DataType.__deepcopy__`",
         callers=(
             Caller(
                 "parser/base.py", "Parser", "its body binds the copy as the hook parsers override (`_copy_model_type`)"
@@ -1883,10 +1870,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_graph_links.py", "data_type_children"),
             Home("reference.py", "Reference.iter_data_model_children"),
         ),
-        core=(
-            "`_graph_links.py`: `add_child`, `drop_child`, `drop_child_and_detached`, `drop_tree`, `clear_children`, "
-            "`data_type_children`; `reference.py:Reference.iter_data_model_children`"
-        ),
         callers=(
             Caller("_target_binding.py"),
             Caller("model/base.py"),
@@ -1916,10 +1899,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_graph_links.py", "chain_root"),
             Home("_graph_links.py", "base_owners"),
             Home("_graph_links.py", "clear_parents"),
-        ),
-        core=(
-            "`_graph_links.py`: `type_children`, `link_members`, `nearest_field`, `chain_root`, `base_owners`, "
-            "`clear_parents`"
         ),
         callers=(
             Caller("_parse_memo.py"),
@@ -1988,7 +1967,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_target_unicode.py", "is_dotted_python_name"),
             Home("_target_unicode.py", "is_importable_part"),
         ),
-        core="`_target_unicode.py`: `is_python_name`, `is_dotted_python_name`, `is_importable_part`",
         callers=(
             Caller("layer:output-model"),
             Caller("layer:parser"),
@@ -2012,7 +1990,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_target_naming.py", "fold_key"),
             Home("_target_naming.py", "TargetNames"),
         ),
-        core="`_target_naming.py`: `fold_key`, `TargetNames`",
         callers=(
             Caller("layer:shared"),
             Caller("layer:target"),
@@ -2034,10 +2011,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_python_target_names.py", "target_builtin_names"),
             Home("_python_target_names.py", "target_builtin_type_attributes"),
         ),
-        core=(
-            "`_python_target_names.py`: `is_builtin_type_name`, `target_builtin_names`, "
-            "`target_builtin_type_attributes`"
-        ),
         callers=(
             Caller("_python_type_import_registry.py"),
             Caller("parser/_passes/imports.py"),
@@ -2051,7 +2024,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "interpreter"
         ),
         homes=(Home("_python_target_names.py", "target_stdlib_module_names"),),
-        core="`_python_target_names.py:target_stdlib_module_names`",
         callers=(
             Caller("_builtin_formatter.py"),
             Caller("parser/_type_overrides.py"),
@@ -2163,7 +2135,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "implied setting names it: the minimum of the construct's row in the requirement table"
         ),
         homes=(Home("_requirements.py", "REQUIREMENTS"),),
-        core="`_requirements.py:REQUIREMENTS`",
         callers=(
             Caller("_option_rules.py"),
             Caller("base_config.py"),
@@ -2229,7 +2200,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_name_words.py", "first_upper"),
             Home("_name_words.py", "ASCII_WORD"),
         ),
-        core="`_name_words.py`: `pascal_words`, `first_upper`, `ASCII_WORD`",
         callers=(
             Caller("_recommend/_rules.py"),
             Caller("parser/_convert_common.py"),
@@ -2357,7 +2327,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "XML Schema by namespace, absent first, then kind)"
         ),
         homes=(Home("parser/_convert_common.py", "_name_definitions"),),
-        core="`parser/_convert_common.py:_name_definitions`",
         callers=(
             Caller("parser/avro.py"),
             Caller("parser/xmlschema.py"),
@@ -2375,10 +2344,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("python_literal.py", "_isoformat_expression"),
             Home("python_literal.py", "_rfc3339_expression"),
         ),
-        core=(
-            "`imports.py:IMPORT_DATETIME_MODULE`; `python_literal.py`: `_datetime_expression`, "
-            "`_isoformat_expression`, `_rfc3339_expression`"
-        ),
         callers=(
             Caller("parser/_avro_defaults.py"),
             Caller("parser/_passes/_default_reading.py"),
@@ -2392,7 +2357,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "string literal of the text, an expression whose value (`str()`) stays the text"
         ),
         homes=(Home("python_literal.py", "_text_constructor_expression"),),
-        core="`python_literal.py:_text_constructor_expression`",
         callers=(
             Caller("model/pydantic_v2/base_model.py"),
             Caller("parser/_passes/_default_reading.py"),
@@ -2411,7 +2375,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("python_literal.py", "_converted_float"),
             Home("python_literal.py", "_safe_non_finite_value"),
         ),
-        core="`python_literal.py`: `_converted_float`, `_safe_non_finite_value`",
         callers=(
             Caller("parser/_xmlschema_literals.py"),
             Caller("parser/jsonschema.py"),
@@ -2436,10 +2399,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_module_paths.py", "expanded_path"),
             Home("_module_paths.py", "written_path"),
         ),
-        core=(
-            "`_module_paths.py`: `written_name`, `written_names`, `flat_name`, `normalized_path`, `package_path`, "
-            "`expanded_path`, `written_path`"
-        ),
         callers=(
             Caller("layer:parser"),
             Caller("layer:parser-passes"),
@@ -2458,7 +2417,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_module_paths.py", "dotted_module"),
             Home("_module_paths.py", "is_package_init"),
         ),
-        core="`_module_paths.py`: `module_parts`, `dotted_module`, `is_package_init`",
         callers=(
             Caller("_openapi_codec_plan.py"),
             Caller("_source.py"),
@@ -2511,10 +2469,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_python_type_annotation.py", "_is_literal_base"),
             Home("_python_type_annotation.py", "is_literal_python_type_expr"),
         ),
-        core=(
-            "`_python_type_annotation.py`: `_children`, `_with_children`, `_is_literal_base`, "
-            "`is_literal_python_type_expr`"
-        ),
         callers=(Caller("_python_type_annotation_codec.py"),),
         unrouted=(
             Caller("model/_decisions/nullability.py", "written_annotation_null"),
@@ -2533,7 +2487,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "position, the same object"
         ),
         homes=(Home("_copy_on_change.py", "unchanged"),),
-        core="`_copy_on_change.py:unchanged`",
         callers=(
             Caller("_python_type_annotation.py"),
             Caller("model/dataclass.py"),
@@ -2555,7 +2508,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_module_paths.py", "is_below_name"),
             Home("_module_paths.py", "is_within_name"),
         ),
-        core="`_module_paths.py`: `is_below`, `is_within`, `is_below_name`, `is_within_name`",
         callers=(
             Caller("parser/_stdout_repair.py"),
             Caller("parser/base.py"),
@@ -2585,10 +2537,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("parser/_passes/_import_edges.py", "init_load_edges"),
             Home("parser/_passes/_import_edges.py", "init_loads"),
             Home("parser/_passes/_import_edges.py", "_written_package"),
-        ),
-        core=(
-            "`parser/_passes/_import_edges.py`: `relative_import_targets`, `module_import_edges`, `init_load_edges`, "
-            "`init_loads`, `_written_package`"
         ),
         callers=(Caller("parser/_passes/imports.py"),),
     ),
@@ -2632,10 +2580,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("parser/_passes/_import_edges.py", "failing_import_reads"),
             Home("parser/_passes/_import_edges.py", "import_cycle_seeds"),
         ),
-        core=(
-            "`parser/_passes/_import_edges.py`: `written_import_blocks`, `import_plan`, `runs_into_import_cycle`, "
-            "`failing_import_reads`, `import_cycle_seeds`"
-        ),
         callers=(Caller("parser/_passes/imports.py"),),
     ),
     DecisionHome(
@@ -2649,7 +2593,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "`legacy-evaluated-without-root-model`)"
         ),
         homes=(Home("parser/_passes/_shared.py", "definition_reads"),),
-        core="`parser/_passes/_shared.py:definition_reads`",
         callers=(
             Caller("parser/_passes/imports.py"),
             Caller("parser/_passes/type_aliases.py"),
@@ -2665,7 +2608,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("parser/_init_exports.py", "exported_names"),
             Home("parser/_init_exports.py", "exported_modules"),
         ),
-        core="`parser/_init_exports.py`: `exported_names`, `exported_modules`",
         callers=(
             Caller("parser/_passes/structure.py"),
             Caller("parser/base.py"),
@@ -2715,10 +2657,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_fastapi/packages.py", "implementations_owner"),
             Home("_fastapi/packages.py", "adopted"),
         ),
-        core=(
-            "`_fastapi/packages.py`: `SERVICES`, `services_package`, `beside`, `server_docstring`, `generated_server`, "
-            "`implementations_docstring`, `implementations_owner`, `adopted`"
-        ),
         callers=(
             Caller("_api_generation.py"),
             Caller("_fastapi/render.py"),
@@ -2740,10 +2678,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_json_pointer.py", "fragment_tokens"),
             Home("_json_pointer.py", "reference_tokens"),
             Home("_json_pointer.py", "decode_token"),
-        ),
-        core=(
-            "`_json_pointer.py`: `escape_token`, `unescape_token`, `join_pointer`, `fragment_pointer`, "
-            "`pointer_tokens`, `fragment_tokens`, `reference_tokens`, `decode_token`"
         ),
         callers=(
             Caller("_recommend/_metrics.py", "_identity_steps"),
@@ -2770,7 +2704,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_json_pointer.py", "pointer_opening"),
             Home("_json_pointer.py", "is_pointer_fragment"),
         ),
-        core="`_json_pointer.py`: `pointer_opening`, `is_pointer_fragment`",
         callers=(
             Caller("layer:parser"),
             Caller("layer:reference"),
@@ -2784,7 +2717,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "fragment is a pointer that pointer below the entry of its document part"
         ),
         homes=(Home("_json_pointer.py", "uri_entry"),),
-        core="`_json_pointer.py:uri_entry`",
         callers=(
             Caller("layer:schema-graph"),
             Caller("layer:target"),
@@ -2849,7 +2781,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
     DecisionHome(
         decision="the line endings of a text read as Python's universal newlines read a file: CRLF and a lone CR as LF",
         homes=(Home("_python_syntax.py", "normalize_newlines"),),
-        core="`_python_syntax.py:normalize_newlines`",
         callers=(
             Caller("layer:entrypoint"),
             Caller("layer:shared"),
@@ -2862,7 +2793,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "seconds, as ISO 8601 text"
         ),
         homes=(Home("_generation_timestamp.py", "current_timestamp"),),
-        core="`_generation_timestamp.py:current_timestamp`",
         callers=(
             Caller("__main__.py"),
             Caller("_api_generation.py"),
@@ -2932,7 +2862,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "pointer's first token, then its other tokens (the path the resolver adds the target's model at)"
         ),
         homes=(Home("parser/jsonschema.py", "JsonSchemaParser._pointer_parse_path"),),
-        core="`parser/jsonschema.py:JsonSchemaParser._pointer_parse_path`",
         callers=(
             Caller("parser/asyncapi.py", "AsyncAPIParser._resolve_asyncapi_ref"),
             Caller("parser/jsonschema.py"),
@@ -2955,7 +2884,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "members, keys or items in it"
         ),
         homes=(Home("_document_reader.py", "as_mapping"),),
-        core="`_document_reader.py:as_mapping`",
         callers=(
             Caller("layer:output-model"),
             Caller("layer:parser"),
@@ -2977,7 +2905,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("reference.py", "_rw_direction"),
             Home("reference.py", "_rw_variant_flag"),
         ),
-        core="`reference.py`: `_rw_variant_path`, `_rw_variant_of`, `_rw_direction`, `_rw_variant_flag`",
         callers=(
             Caller("_client/fields.py"),
             Caller("_client/plan.py"),
@@ -2997,7 +2924,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("reference.py", "_is_special_path"),
             Home("reference.py", "_special_token_pattern"),
         ),
-        core="`reference.py`: `_special_path`, `_is_special_path`, `_special_token_pattern`",
         callers=(
             Caller("_generation.py"),
             Caller("_recommend/_metrics.py"),
@@ -3281,12 +3207,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_openapi_paths.py", "inherited_security"),
             Home("_openapi_paths.py", "effective_operation"),
         ),
-        core=(
-            "`_openapi_paths.py`: `PATH_ITEM_METHODS`, `OPERATION_METHODS`, `QUERY_METHOD`, `ADDITIONAL_OPERATIONS`, "
-            "`FIXED_HTTP_METHODS`, `PATHS_PARAMETERS`, `path_item_operations`, `holds_path_item`, "
-            "`operation_responses`, `path_selected`, `name_selected`, `rooted_path`, `effective_parameters`, "
-            "`inherited_security`, `effective_operation`"
-        ),
         callers=(
             Caller("_recommend/_signals.py"),
             Caller("_target_binding.py"),
@@ -3317,10 +3237,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_openapi_objects.py", "held_schemas"),
             Home("_openapi_objects.py", "callback_path_items"),
         ),
-        core=(
-            "`_openapi_objects.py`: `OBJECT_MEMBERS`, `COMPONENT_KINDS`, `COMPONENT_ROLES`, `API_DECLARATIONS`, "
-            "`object_members`, `held_schemas`, `callback_path_items`"
-        ),
         callers=(
             Caller("_recommend/_signals.py"),
             Caller("parser/_schema_documents.py"),
@@ -3347,10 +3263,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_target_contract.py", "operation_schemes"),
             Home("_target_contract.py", "http_scheme"),
         ),
-        core=(
-            "`_target_contract.py`: `requirement_alternatives`, `security_requirements`, `scope_problem`, "
-            "`scheme_catalogues`, `operation_schemes`, `http_scheme`"
-        ),
         callers=(
             Caller("_client/security.py"),
             Caller("_fastapi/plan.py"),
@@ -3363,7 +3275,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "holding a `str`), and none for any other literal"
         ),
         homes=(Home("_target_contract.py", "literal_text"),),
-        core="`_target_contract.py:literal_text`",
         callers=(
             Caller("_client/sockets.py"),
             Caller("_fastapi/plan.py"),
@@ -3377,7 +3288,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "all run (each records its problem, or may raise) reads them into a list first"
         ),
         homes=(Home("_all_or_none.py", "all_or_none"),),
-        core="`_all_or_none.py:all_or_none`",
         callers=(
             Caller("_client/plan.py"),
             Caller("_client/webhooks.py"),
@@ -3527,7 +3437,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_target_render.py", "record_plan"),
             Home("_target_render.py", "member_plan"),
         ),
-        core="`_target_render.py`: `runtime_record`, `record_plan`, `member_plan`",
         callers=(
             Caller("_client/render.py", "_Helpers"),
             Caller("_client/render.py", "_Registry.branches"),
@@ -3563,7 +3472,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_client/protocol_plan.py", "HelperPlanner.schema_type"),
             Home("_client/protocol_plan.py", "missing_schema"),
         ),
-        core="`_client/protocol_plan.py`: `HelperPlanner.location`, `HelperPlanner.schema_type`, `missing_schema`",
         callers=(
             Caller("_client/pagination.py"),
             Caller("_client/streams.py"),
@@ -3581,7 +3489,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_client/streams.py", "discriminator"),
             Home("_client/streams.py", "StreamSpec.keeps_unknown"),
         ),
-        core="`_client/streams.py`: `discriminator`, `StreamSpec.keeps_unknown`",
         callers=(
             Caller("_client/render.py"),
             Caller("_client/sockets.py"),
@@ -3613,11 +3520,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_client/plan.py", "Planner._resource_pascal"),
             Home("_client/plan.py", "_opened"),
             Home("_client/plan.py", "_namespace_parts"),
-        ),
-        core=(
-            "`_client/naming.py`: `numbered`, `response_alias`, `header_decoder`, `header_constant`, `resource_class`, "
-            "`helper_classes`, `namespace_class`; `_client/plan.py`: `Planner._resource_pascal`, `_opened`, "
-            "`_namespace_parts`"
         ),
         callers=(
             Caller("_client/codec_render.py"),
@@ -3943,7 +3845,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "that selects none reads, watches, recommends for and names the base table"
         ),
         homes=(Home("_project_config.py", "names_profile"),),
-        core="`_project_config.py:names_profile`",
         callers=(Caller("__main__.py"),),
     ),
     DecisionHome(
@@ -3960,10 +3861,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_option_rules.py", "implied_option_sources"),
             Home("_option_rules.py", "enabled_implied_options"),
             Home("_option_rules.py", "enable_implied_options"),
-        ),
-        core=(
-            "`_option_rules.py`: `IMPLIED_OPTIONS`, `implied_options`, `implied_option_sources`, "
-            "`enabled_implied_options`, `enable_implied_options`"
         ),
         callers=(
             Caller("_cli_config.py"),
@@ -4023,10 +3920,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_option_rules.py", "check_option_relation"),
             Home("_option_rules.py", "TARGET_REQUIRED_OPTIONS"),
             Home("_option_rules.py", "TARGET_INPUTS"),
-        ),
-        core=(
-            "`_option_rules.py`: `OPTION_RELATIONS`, `check_option_relations`, `check_option_relation`, "
-            "`TARGET_REQUIRED_OPTIONS`, `TARGET_INPUTS`"
         ),
         callers=(
             Caller("__main__.py", "_apply_model_run_options"),
@@ -4153,7 +4046,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("enums.py", "_PYDANTIC_MODEL_TYPES"),
             Home("enums.py", "DataclassArguments"),
         ),
-        core="`enums.py`: `_PYDANTIC_MODEL_TYPES`, `DataclassArguments`",
         callers=(
             Caller("_generation.py"),
             Caller("_option_table.py"),
@@ -4171,7 +4063,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "their order"
         ),
         homes=(Home("_option_table.py", "_values"),),
-        core="`_option_table.py:_values`",
     ),
     DecisionHome(
         decision=(
@@ -4193,7 +4084,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "the deprecation registry, by the flag each targets"
         ),
         homes=(Home("deprecations.py", "cli_deprecations"),),
-        core="`deprecations.py:cli_deprecations`",
         callers=(
             Caller("_option_table.py"),
             Caller("cli_options.py"),
@@ -4210,7 +4100,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "namespace the argument parser fills"
         ),
         homes=(Home("arguments.py", "_reset_namespace"),),
-        core="`arguments.py:_reset_namespace`",
         callers=(
             Caller("__main__.py"),
             Caller("_agent_skill_cli.py"),
@@ -4219,7 +4108,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
     DecisionHome(
         decision="which command-line arguments set a config field to a value",
         homes=(Home("_option_names.py", "option_arguments"),),
-        core="`_option_names.py:option_arguments`",
         callers=(
             Caller("cli_options.py"),
             Caller("preset.py"),
@@ -4231,7 +4119,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "spelling is `PresetConfigItem.pyproject_value`)"
         ),
         homes=(Home("preset.py", "_pyproject_values"),),
-        core="`preset.py:_pyproject_values`",
         callers=(
             Caller("_recommend/__init__.py"),
             Caller("_recommend/_rules.py"),
@@ -4243,7 +4130,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "(`option_arguments`) in the given order, a value that no option can express left out"
         ),
         homes=(Home("_option_names.py", "values_arguments"),),
-        core="`_option_names.py:values_arguments`",
         callers=(Caller("cli_options.py"),),
     ),
     DecisionHome(
@@ -4252,7 +4138,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "and configured values are compared in"
         ),
         homes=(Home("_option_names.py", "configured_value"),),
-        core="`_option_names.py:configured_value`",
         callers=(
             Caller("_recommend/__init__.py"),
             Caller("_recommend/_rules.py"),
@@ -4264,7 +4149,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "value of a field replacing an earlier one's"
         ),
         homes=(Home("_recommend/__init__.py", "_merged_values"),),
-        core="`_recommend/__init__.py:_merged_values`",
     ),
     DecisionHome(
         decision=(
@@ -4273,7 +4157,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "none); a renamed pair is renumbered when the names differ in digits only"
         ),
         homes=(Home("_recommend/_metrics.py", "_match"),),
-        core="`_recommend/_metrics.py:_match`",
     ),
     DecisionHome(
         decision=(
@@ -4282,7 +4165,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "option the candidate adds or removes"
         ),
         homes=(Home("_recommend/__init__.py", "_label"),),
-        core="`_recommend/__init__.py:_label`",
     ),
     DecisionHome(
         decision=(
@@ -4290,7 +4172,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "fact written as `none`"
         ),
         homes=(Home("_recommend/_rules.py", "format_text"),),
-        core="`_recommend/_rules.py:format_text`",
         callers=(Caller("_recommend/_report.py"),),
     ),
     DecisionHome(
@@ -4299,7 +4180,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "hyphen, the first line and the others each after its indent"
         ),
         homes=(Home("_message_text.py", "wrapped_lines"),),
-        core="`_message_text.py:wrapped_lines`",
         callers=(Caller("layer:shared"),),
     ),
     DecisionHome(
@@ -4368,10 +4248,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_registry_render.py", "_render_registry_entries_json"),
             Home("_registry_render.py", "_render_release_notes"),
         ),
-        core=(
-            "`_registry_render.py`: `_RegistryPage`, `_render_registry`, `_render_registry_table`, "
-            "`_render_registry_markdown`, `_render_registry_entries_json`, `_render_release_notes`"
-        ),
         callers=(
             Caller("deprecations.py"),
             Caller("experimental.py"),
@@ -4391,10 +4267,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_option_search.py", "render_option_search"),
             Home("_option_search.py", "label_lines"),
         ),
-        core=(
-            "`_option_search.py`: `option_records`, `preset_participation`, `recommender_decision`, `search_options`, "
-            "`render_option_search`, `label_lines`"
-        ),
         callers=(Caller("__main__.py", "_print_option_search"),),
     ),
     DecisionHome(
@@ -4412,7 +4284,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_json_output.py", "json_schema_path"),
             Home("_json_output.py", "json_schema_text"),
         ),
-        core="`_json_output.py`: `JSON_SCHEMA_NAMES`, `json_schema_path`, `json_schema_text`",
         callers=(Caller("__main__.py"),),
     ),
     DecisionHome(
@@ -4621,7 +4492,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "`set`, `frozenset`, `dict`, `tuple`)"
         ),
         homes=(Home("_target_contract.py", "BuiltinName"),),
-        core="`_target_contract.py:BuiltinName`",
         callers=(
             Caller("_target_binding.py"),
             Caller("_target_module.py"),
@@ -4712,10 +4582,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_target_contract.py", "is_required"),
             Home("_target_contract.py", "unresolved_reference"),
         ),
-        core=(
-            "`_target_contract.py`: `uses_by_id`, `symbols_by_id`, `members_by_consumer`, `schema_uses`, "
-            "`wrapped_facts`, `wrapped_type`, `is_required`, `unresolved_reference`"
-        ),
         callers=(
             Caller("_client/model_facts.py"),
             Caller("_client/plan.py"),
@@ -4733,7 +4599,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "binds and the lookups of the extra and helper schemas find by that id"
         ),
         homes=(Home("_target_binding.py", "_SchemaUses.use_id"),),
-        core="`_target_binding.py:_SchemaUses.use_id`",
         callers=(Caller("_target_binding.py"),),
     ),
     DecisionHome(
@@ -4748,7 +4613,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_target_contract.py", "request_media"),
             Home("_target_contract.py", "encoding_headers"),
         ),
-        core="`_target_contract.py`: `children_of`, `request_media`, `encoding_headers`",
         callers=(
             Caller("_client/plan.py", "Planner._headers"),
             Caller("_client/plan.py", "Planner.media_list"),
@@ -4782,7 +4646,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "`explode` that is not given is true for the form and cookie styles"
         ),
         homes=(Home("_openapi_wire_plan.py", "_style_of"),),
-        core="`_openapi_wire_plan.py:_style_of`",
         unrouted=(
             Caller("_fastapi/plan.py", "_planned"),
             Caller("_client/plan.py", "_encoded", "whether an encoding's written facts differ from the defaults"),
@@ -4851,7 +4714,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "warning by default) ignored while the block runs, and the filters restored after it"
         ),
         homes=(Home("_warning_control.py", "quiet"),),
-        core="`_warning_control.py:quiet`",
         callers=(
             Caller("__main__.py"),
             Caller("_generation.py"),
@@ -4869,7 +4731,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "request/response walk read schemas) leaves the key to the parse that shows it"
         ),
         homes=(Home("_warning_control.py", "first_report"),),
-        core="`_warning_control.py:first_report`",
         callers=(Caller("parser/jsonschema.py"),),
     ),
     DecisionHome(
@@ -4878,7 +4739,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "`--debug` puts around the functions it traces"
         ),
         homes=(Home("_warning_control.py", "is_tracer_frame"),),
-        core="`_warning_control.py:is_tracer_frame`",
         callers=(Caller("parser/_pipeline.py"),),
     ),
     DecisionHome(
@@ -4887,7 +4747,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "it came from, and the package for a frame in the generation core"
         ),
         homes=(Home("_warning_control.py", "warn_at_frame"),),
-        core="`_warning_control.py:warn_at_frame`",
         callers=(
             Caller("parser/_passes/_warnings.py"),
             Caller("parser/_pipeline.py"),
@@ -4954,7 +4813,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "also when the block raises"
         ),
         homes=(Home("_context_scope.py", "context_values"),),
-        core="`_context_scope.py:context_values`",
         callers=(
             Caller("_naming_hint.py"),
             Caller("_parse_memo.py"),
@@ -5029,7 +4887,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "(`_clear_inherited_field_caches`) and of the local source cache"
         ),
         homes=(Home("parser/jsonschema.py", "JsonSchemaParser._parsing_session"),),
-        core="`parser/jsonschema.py:JsonSchemaParser._parsing_session`",
         callers=(Caller("parser/_schema_documents.py"),),
     ),
     DecisionHome(
@@ -5069,7 +4926,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "returns, in their order; a walk that needs only the set of nodes reads the same walk"
         ),
         homes=(Home("_graph.py", "reach"),),
-        core="`_graph.py:reach`",
         callers=(
             Caller("layer:input-model"),
             Caller("layer:output-model"),
@@ -5085,7 +4941,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "one of them; each user gives the edges (the types of a model's fields and its bases, or its bases alone)"
         ),
         homes=(Home("_graph.py", "reaching"),),
-        core="`_graph.py:reaching`",
         callers=(
             Caller("layer:output-model"),
             Caller("layer:parser"),
@@ -5100,7 +4955,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "document being parsed when the part is empty"
         ),
         homes=(Home("parser/_schema_refs.py", "ref_file_document"),),
-        core="`parser/_schema_refs.py:ref_file_document`",
         callers=(
             Caller("parser/jsonschema.py"),
             Caller("parser/openapi_scope.py"),
@@ -5170,7 +5024,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "reads the same text without a name"
         ),
         homes=(Home("_json_schema.py", "definition_ref"),),
-        core="`_json_schema.py:definition_ref`",
         callers=(
             Caller("input_model.py"),
             Caller("parser/asyncapi.py"),
@@ -5187,7 +5040,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "`integer` where the second admits only integers), and those of them that no other of them admits"
         ),
         homes=(Home("_json_schema.py", "admitted_types"),),
-        core="`_json_schema.py:admitted_types`",
         callers=(
             Caller("_client/pagination.py"),
             Caller("parser/_inherited_schemas.py"),
@@ -5209,7 +5061,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "constraints a schema takes)"
         ),
         homes=(Home("_json_schema.py", "non_null_types"),),
-        core="`_json_schema.py:non_null_types`",
         callers=(
             Caller("parser/_all_of_values.py"),
             Caller("parser/_inherited_schemas.py", "copy_carries_override"),
@@ -5246,7 +5097,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "constraints"
         ),
         homes=(Home("parser/jsonschema.py", "JsonSchemaParser._type_list_branch"),),
-        core="`parser/jsonschema.py:JsonSchemaParser._type_list_branch`",
         callers=(
             Caller("parser/jsonschema.py", "JsonSchemaParser._add_array_union_non_array_types"),
             Caller("parser/jsonschema.py", "JsonSchemaParser._build_constrained_type_union"),
@@ -5274,7 +5124,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("parser/_passes/_shared.py", "run_unused_models"),
             Home("parser/_passes/_shared.py", "unused_model_lists"),
         ),
-        core="`parser/_passes/_shared.py`: `UnusedModels`, `run_unused_models`, `unused_model_lists`",
         callers=(
             Caller("parser/_passes/decide.py"),
             Caller("parser/_passes/imports.py"),
@@ -5307,7 +5156,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "client stack and response observer)"
         ),
         homes=(Home("http.py", "_get_configured_body"),),
-        core="`http.py:_get_configured_body`",
         callers=(
             Caller("_generation.py"),
             Caller("_recommend/__init__.py"),
@@ -5323,7 +5171,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_process_state.py", "ABSENT"),
             Home("_process_state.py", "restore_entry"),
         ),
-        core="`_process_state.py`: `ABSENT`, `restore_entry`",
         callers=(
             Caller("dynamic.py", "_execute_multi_module"),
             Caller("input_model.py"),
@@ -5346,7 +5193,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "(`get_origin` gives none) and a `type`"
         ),
         homes=(Home("input_model.py", "_plain_class"),),
-        core="`input_model.py:_plain_class`",
     ),
     DecisionHome(
         decision=(
@@ -5354,7 +5200,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "included"
         ),
         homes=(Home("input_model.py", "_model_class"),),
-        core="`input_model.py:_model_class`",
         unrouted=(Caller("dynamic.py", "", "the models of a generated module are classes already"),),
     ),
     DecisionHome(
@@ -5375,7 +5220,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "Pydantic model, a dataclass or a TypedDict, with the Python types JSON Schema cannot express added"
         ),
         homes=(Home("input_model.py", "_model_schema_with_python_types"),),
-        core="`input_model.py:_model_schema_with_python_types`",
     ),
     DecisionHome(
         decision=(
@@ -5390,7 +5234,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("input_model.py", "_pydantic_fields"),
             Home("input_model.py", "_model_field_annotations"),
         ),
-        core="`input_model.py`: `_pydantic_fields`, `_model_field_annotations`",
     ),
     DecisionHome(
         decision=(
@@ -5399,7 +5242,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "is an argument like any other"
         ),
         homes=(Home("input_model.py", "_annotation_nodes"),),
-        core="`input_model.py:_annotation_nodes`",
     ),
     DecisionHome(
         decision=(
@@ -5407,7 +5249,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "`localhost` making it a UNC share, its query and fragment left out"
         ),
         homes=(Home("_paths.py", "file_uri_path"),),
-        core="`_paths.py:file_uri_path`",
         callers=(
             Caller("_target_documents.py"),
             Caller("parser/_schema_documents.py"),
@@ -5461,7 +5302,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "parser caches it: one answer for both variants, `Request` and `Response`, which split together"
         ),
         homes=(Home("parser/_rw_split.py", "_cache_request_response_split"),),
-        core="`parser/_rw_split.py:_cache_request_response_split`",
         unrouted=(
             Caller(
                 "parser/jsonschema.py",
@@ -5476,7 +5316,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "and none for any other value"
         ),
         homes=(Home("_json_schema.py", "declared_types"),),
-        core="`_json_schema.py:declared_types`",
         callers=(
             Caller("_recommend/_signals.py"),
             Caller("parser/_all_of_values.py"),
@@ -5494,7 +5333,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "defines (its module is under `datamodel_code_generator.model.`), not a custom one"
         ),
         homes=(Home("model/base.py", "_model_package_class"),),
-        core="`model/base.py:_model_package_class`",
         callers=(Caller("parser/base.py"),),
         unrouted=(
             Caller("model/_render_plan.py", "_package_class"),
@@ -5516,7 +5354,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "template directory renders it with Jinja, and so does a model rendered with positional arguments"
         ),
         homes=(Home("model/base.py", "_builtin_renderer"),),
-        core="`model/base.py:_builtin_renderer`",
         callers=(Caller("model/pydantic_v2/base_model.py"),),
     ),
     DecisionHome(
@@ -5526,7 +5363,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "expression rendered, with the bound type as its `python_type`"
         ),
         homes=(Home("parser/_type_overrides.py", "python_type_data_type"),),
-        core="`parser/_type_overrides.py:python_type_data_type`",
         callers=(Caller("parser/jsonschema.py"),),
         unrouted=(
             Caller(
@@ -5545,7 +5381,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "the output has several modules decide)"
         ),
         homes=(Home("format.py", "_model_formatter_arguments"),),
-        core="`format.py:_model_formatter_arguments`",
         callers=(
             Caller("_api_generation.py"),
             Caller("_generation.py"),
@@ -5558,7 +5393,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "name the target Python binds (row `target` of `is_python_name`), or none given; the message when it cannot"
         ),
         homes=(Home("base_config.py", "_schema_validator_base_class_name_error"),),
-        core="`base_config.py:_schema_validator_base_class_name_error`",
         callers=(
             Caller("_cli_config.py"),
             Caller("config.py"),
@@ -5590,7 +5424,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "(`parser/_intersection.py:inherits_keyword`) and the override declares no default, else the override"
         ),
         homes=(Home("parser/_passes/_shared.py", "inherited_default_source"),),
-        core="`parser/_passes/_shared.py:inherited_default_source`",
         callers=(
             Caller("parser/_rw_split.py"),
             Caller("parser/jsonschema.py"),
@@ -5626,7 +5459,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
     DecisionHome(
         decision="which fields of an AsyncAPI 2 channel hold an operation, in order: `publish`, then `subscribe`",
         homes=(Home("_document_reader.py", "CHANNEL_OPERATIONS"),),
-        core="`_document_reader.py:CHANNEL_OPERATIONS`",
         callers=(
             Caller("_asyncapi_connections.py"),
             Caller("_recommend/_signals.py"),
@@ -5640,7 +5472,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "schema in itself through a YAML alias"
         ),
         homes=(Home("_document_reader.py", "nesting_limit"),),
-        core="`_document_reader.py:nesting_limit`",
         callers=(
             Caller("_recommend/__init__.py"),
             Caller("parser/_passes/settle.py"),
@@ -5653,7 +5484,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "an absent `schema` does"
         ),
         homes=(Home("_openapi_objects.py", "media_schema"),),
-        core="`_openapi_objects.py:media_schema`",
         callers=(Caller("_recommend/_signals.py"), Caller("parser/openapi.py"), Caller("parser/openapi_scope.py")),
     ),
     DecisionHome(
@@ -5664,7 +5494,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "unknown keyword"
         ),
         homes=(Home("_document_reader.py", "_is_multi_format_schema_object"),),
-        core="`_document_reader.py:_is_multi_format_schema_object`",
     ),
     DecisionHome(
         decision=(
@@ -5673,7 +5502,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "empty or null `schemaFormat` inherits too"
         ),
         homes=(Home("_document_reader.py", "held_schema"),),
-        core="`_document_reader.py:held_schema`",
         callers=(
             Caller("_asyncapi_connections.py"),
             Caller("_recommend/_signals.py"),
@@ -5689,7 +5517,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "keeps the message's own headers winning in the models under both versions)"
         ),
         homes=(Home("_document_reader.py", "trait_layers"),),
-        core="`_document_reader.py:trait_layers`",
         callers=(
             Caller("_asyncapi_connections.py"),
             Caller("parser/asyncapi.py"),
@@ -5702,7 +5529,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "`application/vnd.apache.avro+json`"
         ),
         homes=(Home("_document_reader.py", "schema_format_media_type"),),
-        core="`_document_reader.py:schema_format_media_type`",
         callers=(
             Caller("_asyncapi_connections.py"),
             Caller("parser/asyncapi.py"),
@@ -5715,7 +5541,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "none is given, and none for a media type the table does not list"
         ),
         homes=(Home("parser/asyncapi.py", "schema_format_kind"),),
-        core="`parser/asyncapi.py:schema_format_kind`",
         callers=(
             Caller("_asyncapi_connections.py"),
             Caller("_recommend/_signals.py"),
@@ -5727,7 +5552,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "media type object a document is read from as a validated object and as a raw one"
         ),
         homes=(Home("_openapi_objects.py", "item_schema_array"),),
-        core="`_openapi_objects.py:item_schema_array`",
         callers=(Caller("_recommend/_signals.py"), Caller("parser/openapi.py")),
         unrouted=(
             Caller("parser/openapi_scope.py"),
@@ -5742,7 +5566,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "schema"
         ),
         homes=(Home("parser/openapi.py", "OpenAPIParser._parse_media_schema"),),
-        core="`parser/openapi.py:OpenAPIParser._parse_media_schema`",
         callers=(Caller("parser/openapi.py"),),
     ),
     DecisionHome(
@@ -5751,7 +5574,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "a stream (`item_stream_array`, the `itemSchema` of a media type)"
         ),
         homes=(Home("_site_facts.py", "Projection"),),
-        core="`_site_facts.py:Projection`",
         callers=(
             Caller("_target_binding.py"),
             Caller("_target_contract.py"),
@@ -5766,7 +5588,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "(`request_encoding_header`, `response_encoding_header`)"
         ),
         homes=(Home("_site_facts.py", "TypeUseRole"),),
-        core="`_site_facts.py:TypeUseRole`",
         callers=(
             Caller("_target_binding.py"),
             Caller("_target_contract.py"),
@@ -5781,7 +5602,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "schema name too)"
         ),
         homes=(Home("_document_reader.py", "discriminator_mapping_ref"),),
-        core="`_document_reader.py:discriminator_mapping_ref`",
         callers=(
             Caller("_fastapi/source_document.py"),
             Caller("parser/openapi.py"),
@@ -5795,7 +5615,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "directory for its keys)"
         ),
         homes=(Home("json_config.py", "document_base"),),
-        core="`json_config.py:document_base`",
         callers=(
             Caller("_project_config.py"),
             Caller("_target_cli.py"),
@@ -5807,7 +5626,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "project and the settings the run implied"
         ),
         homes=(Home("_target_cli.py", "_payload_fields"),),
-        core="`_target_cli.py:_payload_fields`",
     ),
     DecisionHome(
         decision=(
@@ -5816,7 +5634,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             "`force_optional_for_required_fields` and `default_values` is `default_value_overrides`"
         ),
         homes=(Home("_option_names.py", "GENERATE_FIELD_NAMES"),),
-        core="`_option_names.py:GENERATE_FIELD_NAMES`",
         callers=(
             Caller("__main__.py"),
             Caller("_project_config.py"),
@@ -5825,7 +5642,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
     DecisionHome(
         decision="whether a `--url` input allows the remote references it names: an unset `--allow-remote-refs` is on",
         homes=(Home("__main__.py", "_imply_remote_refs"),),
-        core="`__main__.py:_imply_remote_refs`",
     ),
     DecisionHome(
         decision=(
@@ -5840,7 +5656,6 @@ DECISION_HOMES: Final[tuple[DecisionHome, ...]] = (
             Home("_recommend_vocabulary.py", "OptionValue"),
             Home("_recommend_vocabulary.py", "DisagreementKind"),
         ),
-        core="`_recommend_vocabulary.py`: `RecommendMode`, `InputSource`, `OptionValue`, `DisagreementKind`",
         callers=(
             Caller("_recommend/"),
             Caller("_recommend/__init__.py"),
