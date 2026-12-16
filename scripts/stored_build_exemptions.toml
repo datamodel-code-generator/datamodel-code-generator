@@ -675,10 +675,19 @@ reason = "msgspec cannot hold an integer enum value wider than 64 bits; the test
 test = "tests/main/jsonschema/test_msgspec_wide_int_tags.py::test_msgspec_wide_int_tags"
 params = "tagged_unions"
 kind = "on-purpose"
-objects = ["model:BigCat", "model:Model", "model:Wide"]
+objects = ["model:BigCat", "model:Wide"]
 errors = ["NotImplementedError"]
 quote = "Discriminator 'k' of Model cannot be represented as msgspec tags: Wide cannot take exactly one tag for it; its variants are left untagged."
 reason = "msgspec cannot hold an integer enum value wider than 64 bits; the test pins the refusal"
+
+[[exempt]]
+test = "tests/main/jsonschema/test_msgspec_wide_int_tags.py::test_msgspec_wide_int_tags"
+params = "tagged_unions"
+kind = "on-purpose"
+objects = ["model:Model"]
+errors = ["TypeError"]
+quote = "Discriminator 'k' of Model cannot be represented as msgspec tags: Wide cannot take exactly one tag for it; its variants are left untagged."
+reason = "the variants Wide and Wide1 stay untagged, and msgspec refuses a union of untagged Structs before it reads their literals"
 
 [[exempt]]
 test = "tests/main/jsonschema/test_msgspec_wide_int_tags.py::test_msgspec_wide_int_tags"
