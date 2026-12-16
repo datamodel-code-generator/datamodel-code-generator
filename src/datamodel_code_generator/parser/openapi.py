@@ -651,7 +651,7 @@ class OpenAPIParser(JsonSchemaParser):
         ):
             if patterns and scope not in self.open_api_scopes and OpenAPIScope.Api not in self.open_api_scopes:
                 warn(
-                    f"--openapi-include-{scope.value} has no effect without --openapi-scopes {scope.value}",
+                    f"--openapi-include-{scope.value} has no effect without --openapi-scopes {scope.value} or api",
                     stacklevel=2,
                 )
         self._discriminator_documents: set[str] = set()

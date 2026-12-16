@@ -2382,15 +2382,16 @@ For detailed usage, see: https://datamodel-code-generator.koxudaxi.dev
   --openapi-include-paths PATTERN [PATTERN ...]
                         Include only OpenAPI paths matching fnmatch patterns.
                         Use wildcards: '*' matches any chars, '?' matches
-                        single char. Example: '/users/*' '/products'. Requires
-                        '--openapi-scopes' to include 'paths'.
+                        single char; letter case counts on every OS. Example:
+                        '/users/*' '/products'. Requires '--openapi-scopes' to
+                        include 'paths' or 'api'.
   --openapi-include-schemas PATTERN [PATTERN ...]
                         Include only the component schemas whose names match
                         fnmatch patterns, with the schemas they reference. Use
                         wildcards: '*' matches any chars, '?' matches single
-                        char. Example: 'User' 'Order*'. Requires '--openapi-
-                        scopes' to include 'schemas' (the default) or 'api'
-                        (Only OpenAPI).
+                        char; letter case counts on every OS. Example: 'User'
+                        'Order*'. Requires '--openapi-scopes' to include
+                        'schemas' (the default) or 'api' (Only OpenAPI).
   --openapi-scopes {schemas,paths,tags,parameters,webhooks,requestbodies,api} [{schemas,paths,tags,parameters,webhooks,requestbodies,api} ...]
                         Scopes of OpenAPI model generation (default: schemas)
   --read-only-write-only-model-type {request-response,all}

@@ -14934,7 +14934,9 @@ def test_main_openapi_use_default_with_default_values_parameters(output_file: Pa
     options=["--openapi-include-paths"],
     option_description="""Filter OpenAPI paths to include in model generation.
 
-The `--openapi-include-paths` flag allows filtering which paths are processed.""",
+The `--openapi-include-paths` flag allows filtering which paths are processed. It filters the paths of the `paths` and
+`api` scopes. A pattern is matched with `*` and `?`, with or without its leading slash, and letter case counts on every
+OS.""",
     input_schema="openapi/body_and_parameters.yaml",
     cli_args=["--openapi-scopes", "paths", "schemas", "--openapi-include-paths", "/pets*"],
     golden_output="openapi/main_openapi/include_paths.py",
@@ -14942,7 +14944,9 @@ The `--openapi-include-paths` flag allows filtering which paths are processed.""
 def test_main_openapi_include_paths(output_file: Path) -> None:
     """Filter OpenAPI paths to include in model generation.
 
-    The `--openapi-include-paths` flag allows filtering which paths are processed.
+    The `--openapi-include-paths` flag allows filtering which paths are processed. It filters the paths of the `paths`
+    and `api` scopes. A pattern is matched with `*` and `?`, with or without its leading slash, and letter case counts
+    on every OS.
     """
     run_main_and_assert(
         input_path=OPEN_API_DATA_PATH / "body_and_parameters.yaml",
@@ -14981,7 +14985,16 @@ INCLUDE_SCHEMAS_INPUT = OPEN_API_DATA_PATH / "include_schemas" / "api.yaml"
     option_description="""Filter OpenAPI component schemas to include in model generation.
 
 The `--openapi-include-schemas` flag keeps only the component schemas whose names match, with the schemas they
-reference.""",
+reference and the schemas their `discriminator.mapping` names. A name is the key under `components/schemas`, matched
+with `*` and `?`; letter case counts on every OS. An `allOf` subtype that no selected mapping names is not selected:
+name it too (`'Animal' 'Dog'`, or `'Pet*'`).
+
+The option filters the `schemas` scope (the default) and the `api` scope; the other scopes still generate the schemas
+they reference. `--openapi-scopes schemas paths` adds the schemas of the operations, which `--openapi-include-paths`
+filters. The `api` scope walks every parameter, request body, response, header, path item and callback under
+`components` whatever the option selects, so the schemas these reference are generated too, and the paths, which
+`--openapi-include-paths` filters. With `--openapi-scopes paths` alone the option has no effect, and a warning says
+so.""",
     input_schema="openapi/include_schemas/api.yaml",
     cli_args=[
         "--openapi-scopes",
@@ -14998,12 +15011,18 @@ def test_main_openapi_include_schemas(output_file: Path) -> None:
     """Filter OpenAPI component schemas to include in model generation.
 
     The `--openapi-include-schemas` flag keeps only the component schemas whose names match, with the schemas they
-    reference. Beside `--openapi-include-paths` it adds schemas that no selected path uses, such as webhook payloads,
-    without generating every component schema. A name is the key under `components/schemas`, matched with `*` and `?`
-    as in `--openapi-include-paths`; letter case counts. The schemas of a document another file references are all
-    generated, as with `--openapi-include-paths`. Selecting a discriminator parent does not select its `allOf`
-    subtypes: name them too (`'Animal' 'Dog'`, or `'Pet*'`). Only OpenAPI: it filters the `schemas` scope (the
-    default) and the `api` scope.
+    reference and the schemas their `discriminator.mapping` names. A name is the key under `components/schemas`, matched
+    with `*` and `?`; letter case counts on every OS. An `allOf` subtype that no selected mapping names is not selected:
+    name it too (`'Animal' 'Dog'`, or `'Pet*'`).
+
+    The option filters the `schemas` scope (the default) and the `api` scope; the other scopes still generate the
+    schemas they reference. `--openapi-scopes schemas paths` adds the schemas of the operations, which
+    `--openapi-include-paths` filters. The `api` scope walks every parameter, request body, response, header, path item
+    and callback under `components` whatever the option selects, so the schemas these reference are generated too, and
+    the paths, which `--openapi-include-paths` filters. With `--openapi-scopes paths` alone the option has no effect,
+    and a warning says so. Beside `--openapi-include-paths` it adds schemas that no selected path uses, such as webhook
+    payloads, without generating every component schema. The schemas of a document another file references are all
+    generated, as with `--openapi-include-paths`.
     """
     run_main_and_assert(
         input_path=INCLUDE_SCHEMAS_INPUT,
@@ -15214,7 +15233,7 @@ def test_main_openapi_include_option_warning_without_its_scope(scope: str, other
             f"--openapi-include-{scope}",
             pattern,
         ])
-        assert_warnings_contain(w, f"--openapi-include-{scope} has no effect without --openapi-scopes {scope}")
+        assert_warnings_contain(w, f"--openapi-include-{scope} has no effect without --openapi-scopes {scope} or api")
 
 
 def test_main_openapi_deprecated_field(output_file: Path) -> None:

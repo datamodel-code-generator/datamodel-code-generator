@@ -2467,9 +2467,9 @@ OPTIONS: Final[tuple[Option, ...]] = (
         nargs="+",
         metavar="PATTERN",
         help="Include only OpenAPI paths matching fnmatch patterns. "
-        "Use wildcards: '*' matches any chars, '?' matches single char. "
+        "Use wildcards: '*' matches any chars, '?' matches single char; letter case counts on every OS. "
         "Example: '/users/*' '/products'. "
-        "Requires '--openapi-scopes' to include 'paths'.",
+        "Requires '--openapi-scopes' to include 'paths' or 'api'.",
     ),
     value(
         (Section.OPENAPI, _G.OPENAPI_SCOPES),
@@ -2477,7 +2477,7 @@ OPTIONS: Final[tuple[Option, ...]] = (
         nargs="+",
         metavar="PATTERN",
         help="Include only the component schemas whose names match fnmatch patterns, with the schemas they reference. "
-        "Use wildcards: '*' matches any chars, '?' matches single char. "
+        "Use wildcards: '*' matches any chars, '?' matches single char; letter case counts on every OS. "
         "Example: 'User' 'Order*'. "
         "Requires '--openapi-scopes' to include 'schemas' (the default) or 'api' (Only OpenAPI).",
     ),
