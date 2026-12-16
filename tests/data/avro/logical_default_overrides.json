@@ -27,9 +27,6 @@
     "args": [
       "--class-name",
       "Decimals"
-    ],
-    "auxiliary_models": [
-      "DecimalDefaults"
     ]
   },
   {
@@ -138,9 +135,6 @@
       "--class-name",
       "Mapped",
       "--collapse-root-models"
-    ],
-    "auxiliary_models": [
-      "MappedDefaults"
     ]
   },
   {
@@ -154,12 +148,9 @@
       "--class-name",
       "Decimals",
       "--default-values",
-      "{\"DecimalDefaults.positive\":3}",
+      "{\"Decimals.zero\":3}",
       "--deserialize-default-values",
       "decimal"
-    ],
-    "auxiliary_models": [
-      "DecimalDefaults"
     ]
   },
   {
@@ -186,9 +177,6 @@
       "Decimals",
       "--type-mappings",
       "decimal=binary"
-    ],
-    "auxiliary_models": [
-      "DecimalDefaults"
     ]
   },
   {
@@ -207,9 +195,8 @@
       "Mapped",
       "--collapse-root-models",
       "--default-values",
-      "{\"MappedDefaults.instant\":1000}"
-    ],
-    "auxiliary_models": []
+      "{\"Mapped.instant\":2000}"
+    ]
   },
   {
     "name": "annotation_classes",
