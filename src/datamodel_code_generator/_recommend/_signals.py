@@ -403,14 +403,17 @@ def _component_refs(kind: SchemaKind, components: Iterable[str]) -> dict[tuple[s
     return {(*prefix, key): key for key in components for prefix in prefixes}
 
 
-def _media_schemas(document: Mapping[str, Any], key: str, container: object) -> Iterator[tuple[str, object]]:
+def _media_schemas(
+    document: Mapping[str, Any], key: str, container: object
+) -> Iterator[tuple[str, dict[str, YamlValue]]]:
     """Yield the schemas of the media of a request body or response, which may be a local reference.
 
-    A medium holds the schemas its role names (``schema`` and, from OpenAPI 3.2, ``itemSchema``).
+    A medium holds the schemas its role names (``schema`` and, from OpenAPI 3.2, ``itemSchema``); a boolean schema
+    declares nothing, as ``held_schemas`` has it.
     """
     for media_type, media in as_mapping(as_mapping(_dereferenced(document, container)).get("content")).items():
         for _, schema, role in object_members(as_mapping(media), "mediaType"):
-            if role == "schema":
+            if role == "schema" and isinstance(schema, dict):
                 yield f"{key} {media_type}", schema
 
 
@@ -499,7 +502,7 @@ def _scope_operations(
 
 def _scoped_schemas(
     document: Mapping[str, Any], scopes: AbstractSet[str], operations: Iterable[tuple[str, str, Any]], reads: _Reads
-) -> Iterator[tuple[str, object]]:
+) -> Iterator[tuple[str, dict[str, YamlValue]]]:
     """Yield the schemas the OpenAPI scopes read in each holder: operations, and the component kinds the scope walks."""
     for _, name, operation in operations:
         yield from _operation_parts(document, name, operation, reads)
@@ -522,17 +525,16 @@ def _scoped_schemas(
 
 def _operation_schemas(
     document: Mapping[str, Any], scopes: AbstractSet[str], operations: Iterable[tuple[str, str, Any]], reads: _Reads
-) -> Iterator[tuple[str, object]]:
+) -> Iterator[tuple[str, dict[str, YamlValue]]]:
     """Yield the request, response, header, parameter, and request body schemas the OpenAPI scopes generate, once each.
 
     A response or request body that several operations, or an operation and the request bodies scope, name is one
     loaded node, and generation writes its inline models once, as is a parameter's or a header's (``reads.walked``).
     """
     for key, schema in _scoped_schemas(document, scopes, operations, reads):
-        if isinstance(schema, dict):
-            if id(schema) in reads.walked:
-                continue
-            reads.walked[id(schema)] = schema
+        if id(schema) in reads.walked:
+            continue
+        reads.walked[id(schema)] = schema
         yield key, schema
 
 
@@ -543,12 +545,10 @@ def _schema_object_type() -> type[JsonSchemaObject]:
     return JsonSchemaObject
 
 
-def _is_inline_object_body(schema: object) -> bool:
+def _is_inline_object_body(schema: dict[str, YamlValue]) -> bool:
     """Return whether ``--openapi-as-definitions paths-bodies`` changes the model of a paths or webhooks body."""
     from datamodel_code_generator.parser.openapi import is_inline_object_body, is_object_map_body  # noqa: PLC0415
 
-    if not isinstance(schema, dict):
-        return False
     try:
         obj = _schema_object_type().model_validate(schema)
         return is_inline_object_body(obj) or is_object_map_body(obj)
@@ -574,7 +574,7 @@ def _inline_object_bodies(
 
 def _operation_parts(
     document: Mapping[str, Any], key: str, operation: object, reads: _Reads
-) -> Iterator[tuple[str, object]]:
+) -> Iterator[tuple[str, dict[str, YamlValue]]]:
     """Yield the request body, response, header, and parameter schemas of one operation (``_message_parts``).
 
     A request body, a response, a header and a parameter may be a local reference.
@@ -591,7 +591,7 @@ def _operation_parts(
 
 def _message_parts(
     document: Mapping[str, object], key: str, container: object, owner: MediaOwner, reads: _Reads
-) -> Iterator[tuple[str, object]]:
+) -> Iterator[tuple[str, dict[str, YamlValue]]]:
     """Yield the media type schemas of a request body or response, then the headers of it the api scope reads.
 
     Those are a response's headers and those of the encodings that apply (``encoding_media``) to a multipart medium
@@ -625,7 +625,9 @@ def _message_parts(
         )
 
 
-def _parameters_object(key: str, parameters: list[_Parameter], reads: _Reads) -> Iterator[tuple[str, object]]:
+def _parameters_object(
+    key: str, parameters: list[_Parameter], reads: _Reads
+) -> Iterator[tuple[str, dict[str, YamlValue]]]:
     """Yield the parameters ``reads`` accepts as one object (``_properties_object``), each by its identity."""
     return _properties_object(
         key,
@@ -640,14 +642,14 @@ def _parameters_object(key: str, parameters: list[_Parameter], reads: _Reads) ->
 
 def _properties_object(
     key: str, holders: Iterable[tuple[tuple[str, str], _Parameter]], reads: _Reads
-) -> Iterator[tuple[str, object]]:
+) -> Iterator[tuple[str, dict[str, YamlValue]]]:
     """Yield the schema or content schemas of parameters or headers, each node once.
 
     The paths scopes read them as the properties of one object, named by the parameter or header. The api scope names
     each one by its path whatever the naming strategy, so each is a member of its own with no property name, under a
     parent of its own that holds the properties of its object.
     """
-    fields: dict[tuple[str, str], object] = {}
+    fields: dict[tuple[str, str], dict[str, YamlValue]] = {}
     for identity, holder in holders:
         for _, schema in held_schemas(holder, "parameter"):
             if id(schema) not in reads.walked:
@@ -662,7 +664,7 @@ def _properties_object(
         )
 
 
-def _property_name(key: tuple[str, str], fields: Mapping[tuple[str, str], object]) -> str:
+def _property_name(key: tuple[str, str], fields: Mapping[tuple[str, str], dict[str, YamlValue]]) -> str:
     """Return a parameter's name, with its location when another location of the operation has the name too."""
     name, location = key
     return f"{name} in {location}" if sum(other[0] == name for other in fields) > 1 else name
