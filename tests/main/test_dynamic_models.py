@@ -49,6 +49,7 @@ from tests.conftest import (
     assert_generated_modules_output,
     assert_inputs_not_mutated,
     assert_output,
+    forget_modules,
 )
 from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
@@ -613,7 +614,7 @@ def test_module_name_of_importable_module(
     module_name: str, base_class: str | None, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """Import a module that module_name names before the generated code imports from it, instead of masking it."""
-    monkeypatch.delitem(sys.modules, module_name, raising=False)
+    forget_modules(monkeypatch, module_name)
     config = GenerateConfig(
         input_file_type=InputFileType.JsonSchema,
         output_model_type=DataModelType.PydanticV2BaseModel,

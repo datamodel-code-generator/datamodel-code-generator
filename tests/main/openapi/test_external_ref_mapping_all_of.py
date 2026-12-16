@@ -22,7 +22,7 @@ from pydantic import ValidationError
 from datamodel_code_generator import DanglingRefWarning
 from datamodel_code_generator.__main__ import Exit
 from tests.capabilities import needs
-from tests.conftest import MockHttpxResponse, assert_output
+from tests.conftest import MockHttpxResponse, assert_output, forget_modules
 from tests.main.conftest import (
     JSON_SCHEMA_DATA_PATH,
     OPEN_API_DATA_PATH,
@@ -408,8 +408,7 @@ def test_python_import_all_of_base(
         input_file_type="openapi",
         extra_args=["--output-model-type", output_model_type, *COMMON_ARGS],
     )
-    for module_name in ("python_import_bases.models", "python_import_bases"):
-        monkeypatch.delitem(sys.modules, module_name, raising=False)
+    forget_modules(monkeypatch, "python_import_bases.models", "python_import_bases")
     _generate_mapped_package(tmp_path, "python_import_bases", output_model_type)
     monkeypatch.syspath_prepend(str(tmp_path))
     with _generated_model(output_file, "python_import_all_of_base", "Branch") as branch:

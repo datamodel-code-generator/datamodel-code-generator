@@ -2291,6 +2291,17 @@ def _own_storage(ledger: _Ledger, item: pytest.Item, name: str) -> str | None:
     return None
 
 
+def forget_modules(monkeypatch: pytest.MonkeyPatch, *names: str) -> None:
+    """Remove modules from ``sys.modules`` for the test and again at its end, whatever the test imports under them.
+
+    ``monkeypatch.delitem(..., raising=False)`` records nothing for a name that is not there, so a module the test
+    imports from its temporary folder would stay and shadow the next test's package of that name.
+    """
+    for name in names:
+        monkeypatch.setitem(sys.modules, name, ModuleType(name))
+        monkeypatch.delitem(sys.modules, name)
+
+
 def stored_expected(path: Path) -> Path:
     """Return the file that stores the expected output at a path below the expected root.
 
