@@ -1,8 +1,8 @@
 """The architecture layers of the package's modules.
 
-`classify_source_path` gives each module of ``src/datamodel_code_generator`` its layer: the callers of a decision home
-may name one (``scripts/decision_homes.py``). ``scripts/heki_contracts/layers.toml`` holds the modules of each layer
-and its imports and reads. `PackageIndex` reads the package's modules once.
+`classify_source_path` gives each module of ``src/datamodel_code_generator`` its layer.
+``scripts/heki_contracts/layers.toml`` holds the modules of each layer and its imports and reads.
+`PackageIndex` reads the package's modules once.
 """
 
 from __future__ import annotations
